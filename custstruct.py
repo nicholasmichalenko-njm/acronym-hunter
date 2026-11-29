@@ -13,6 +13,7 @@ kept until one is accepted.
 
 Kept in the matrix's setup, read only when there: "cust_heads" ({piece id or line key: {"num", "title", "level"}}) and
 "to_outline" ([piece ids]). Rules only (No AI); nothing leaves the PC. Standard library only."""
+import bisect
 import re
 
 import setupdoc as SD
@@ -195,9 +196,13 @@ def suggest(M, file, lines, toc=()):
     lines: the reader's heading lines [{"text", "at", "id" (the piece that holds the line, when one does)}]; toc: the
     PDF's bookmarks [(depth, title)]. A line is suggested when it carries a printed number (L.3.2, 4.2.3(b), J-3,
     Section L) or is one of the bookmarks; its level goes by the number, else by the bookmark's depth. A heading
-    already marked is not suggested again."""
+    already marked is not suggested again, nor is a line whose first piece was marked as that heading (how a heading
+    line had to be marked before 4.90.0)."""
     hs = heads(M)
     depth = {_norm(t): d for d, t in toc or () if _norm(t)}
+    after = []                                      # a heading marked on the first piece under a line stands for the line
+    if any(not is_line(k) for k in hs):
+        after = sorted((_pos(it.get("place")), it.get("id")) for it in M.items if it.get("file") == file and _pos(it.get("place")))
     out = []
     for ln in lines or ():
         text = " ".join((ln.get("text") or "").split())
@@ -205,6 +210,11 @@ def suggest(M, file, lines, toc=()):
         key = iid or line_key(file, ln.get("at", ""))
         if not text or key in hs:
             continue
+        if after and not iid and _pos(ln.get("at")):
+            k = bisect.bisect_right(after, (_pos(ln["at"]), "\uffff"))
+            h = hs.get(after[k][1]) if k < len(after) else None
+            if h is not None and _norm(text).startswith(_norm(label(h)) or "\0"):
+                continue
         num, title, level = propose({"text": text})
         m = None if num else _SEC_WORD.match(text)
         if m:

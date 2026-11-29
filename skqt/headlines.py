@@ -83,6 +83,21 @@ def reset(page):
     page.head_boxes, page._head_pick, page._head_marks = {}, None, []
 
 
+def alive(page):
+    """The heading boxes still on the page. The page clears its scene when another document opens; boxes that went
+    with it are forgotten here, so nothing ever touches one that is gone."""
+    boxes = getattr(page, "head_boxes", None)
+    if not boxes:
+        return {}
+    try:
+        if next(iter(boxes.values())).scene() is page.view.scene():
+            return boxes
+    except RuntimeError:
+        pass
+    page.head_boxes, page._head_pick, page._head_marks = {}, None, []
+    return page.head_boxes
+
+
 def draw(page, sc, page_no, m, y0, margin):
     """The heading lines of one page as boxes (in place of the plain outlines)."""
     if not hasattr(page, "head_boxes"):
@@ -111,7 +126,7 @@ def lines_of(page):
     """The document's heading lines in its order: the boxes drawn, and the pieces that are themselves a heading line
     (the reader made a piece of a line it also took for a heading)."""
     import pagesent as PS
-    out = [{"text": b.text, "at": at, "id": ""} for at, b in getattr(page, "head_boxes", {}).items()]
+    out = [{"text": b.text, "at": at, "id": ""} for at, b in alive(page).items()]
     try:
         doc = PS.doc_of(page.pdf) if page.pdf else {"pages": [], "paras": []}
         heads = set()
@@ -133,8 +148,8 @@ def lines_of(page):
 def suggestions(page):
     """What the app suggests for the open document (worked out again each time; nothing is kept)."""
     M = M_of(page)
-    if M is None or not page.file or page.cx is not None or not getattr(page, "pdf", ""):
-        return []
+    if M is None or not page.file or page.cx is not None or not getattr(page, "pdf", "") or getattr(page, "sheet", None):
+        return []                                           # not in a library document, nor in Sheet view
     key = (page.file, page.pdf)
     if getattr(page, "_head_toc", (None, None))[0] != key:
         page._head_toc = (key, toc_of(page.pdf))
@@ -146,6 +161,7 @@ def restyle(page):
     pieces that are suggested. Returns how many headings are suggested."""
     if not hasattr(page, "head_boxes"):
         return 0
+    alive(page)
     M = M_of(page)
     sc = page.view.scene()
     for x in getattr(page, "_head_marks", []):
@@ -168,10 +184,13 @@ def restyle(page):
     pen = QPen(QColor(SUGGESTED)); pen.setCosmetic(True); pen.setWidthF(1.0); pen.setStyle(Qt.DashLine)
     for s in sugs:
         box = page.view.boxes.get(s["id"]) if s["id"] else None
-        if box is not None:
-            r = sc.addRect(box.sceneBoundingRect().adjusted(-3, -3, 3, 3), pen)
-            r.setZValue(-1); r.setAcceptedMouseButtons(Qt.NoButton)
-            page._head_marks.append(r)
+        try:
+            if box is not None:
+                r = sc.addRect(box.sceneBoundingRect().adjusted(-3, -3, 3, 3), pen)
+                r.setZValue(-1); r.setAcceptedMouseButtons(Qt.NoButton)
+                page._head_marks.append(r)
+        except RuntimeError:                     # the piece's box went with a cleared page
+            pass
     return len(sugs)
 
 
@@ -189,12 +208,12 @@ def opened(page):
 # ------------------------------------------------------------------ a heading line picked: the bar asks
 def picked(page):
     p = getattr(page, "_head_pick", None)
-    return p if p and p.get("at") in getattr(page, "head_boxes", {}) and pass_on(page) else None
+    return p if p and p.get("at") in alive(page) and pass_on(page) else None
 
 
 def clear(page):
     p, page._head_pick = getattr(page, "_head_pick", None), None
-    b = getattr(page, "head_boxes", {}).get((p or {}).get("at"))
+    b = alive(page).get((p or {}).get("at"))
     if b is not None:
         b.style(picked=False)
     return p
@@ -202,7 +221,7 @@ def clear(page):
 
 def pick(page, at):
     """A click on a heading line: the selection is put down and the bar asks about the line."""
-    b = getattr(page, "head_boxes", {}).get(at)
+    b = alive(page).get(at)
     if b is None or not pass_on(page) or M_of(page) is None:
         return None
     clear(page)

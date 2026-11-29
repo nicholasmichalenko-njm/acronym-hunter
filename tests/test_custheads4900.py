@@ -56,6 +56,10 @@ check("... and never added to our outline", [C.outline_label(o) for o in M.outli
 check("the pieces after it take its reference; another document does not", [CS.ref_of(M, it[k]) for k in ("K-1", "K-2", "K-3", "K-6")] == ["L.1", "L.1", "L.1", "3.1"],
       [CS.ref_of(M, it[k]) for k in ("K-1", "K-2", "K-3", "K-6")])
 check("it is no longer suggested", "L.1" not in [x["num"] for x in CS.suggest(M, F, LINES, TOC)])
+CS.mark(M, it["K-4"], "L.3.2", "Technical Risk", 2)                 # before 4.90.0: the first piece under the line stood for it
+check("a line whose first piece was marked as that heading is not suggested", "L.3.2" not in [x["num"] for x in CS.suggest(M, F, LINES, TOC)]
+      and "L.3" in [x["num"] for x in CS.suggest(M, F, LINES, TOC)])
+CS.unmark(M, it["K-4"])
 check("a line with no number or title, or no place, is not marked", CS.mark_line(M, F, "1:1-2", "", "") == "" and CS.mark_line(M, F, "", "L.9", "X") == "")
 CS.mark(M, it["K-3"], "L.3", "Volume I - Technical", 1)             # a heading on a piece, as before
 k2 = CS.mark_line(M, F, "2:10-30", "L.3.2", "Technical Risk", 2)
@@ -74,7 +78,7 @@ check("merge a line up: its pieces fall under the heading above", CS.merge_up(M,
 check("take a line off", CS.take_off(M, k1) and CS.ref_of(M, it["K-1"]) == "L.1" and CS.above(M, it["K-1"]) is None and not CS.take_off(M, k1))
 
 n = CS.accept(M, F, CS.suggest(M, F, LINES, TOC))
-check("Accept all marks every suggestion once", n == 5 and CS.accept(M, F, CS.suggest(M, F, LINES, TOC)) == 0 and len(CS.tree(M, F)) == 6, (n, CS.tree(M, F)))
+check("Accept all marks every suggestion once", n == 4 and CS.accept(M, F, CS.suggest(M, F, LINES, TOC)) == 0 and len(CS.tree(M, F)) == 5, (n, CS.tree(M, F)))
 check("a piece that is itself a heading line is marked on the piece", CS.accept(M, F, [{"id": "K-2", "key": "", "num": "L.1.1", "title": "Due date", "level": 2, "at": "1:170-200"}]) == 1
       and CS.is_head(M, it["K-2"]) and not CS.is_line("K-2"))
 CS.unmark(M, it["K-2"])
@@ -85,7 +89,7 @@ check("the piece after a line goes: the line is put before the next one", CS.hea
 last = CS.line_key(F, "2:150-166")
 check("a line after the last piece comes last in the tree", CS.heads(M)[last]["before"] == "" and CS.tree(M, F)[-1]["id"] == last)
 cards = ID.add_heads(M)
-check("the idea tray gets a card for a heading line too", cards == 6 and any(c.get("src") == last for c in ID.store(M)) and ID.add_heads(M) == 0, cards)
+check("the idea tray gets a card for a heading line too", cards == 5 and any(c.get("src") == last for c in ID.store(M)) and ID.add_heads(M) == 0, cards)
 M.save(); M2 = C.Matrix(os.path.join(d, "Kestrel_Matrix.xlsx"), "Kestrel"); M2.load()
 check("saved and opened again: the lines are there, in order", CS.heads(M2) == CS.heads(M) and [r["id"] for r in CS.tree(M2, F)] == [r["id"] for r in CS.tree(M, F)])
 

@@ -86,7 +86,7 @@ pg.select(c["id"]); app.processEvents(); QTest.keyClick(pg.view, Qt.Key_2); app.
 pg.select(d["id"]); app.processEvents(); QTest.keyClick(pg.view, Qt.Key_2); app.processEvents()
 check("marked headings show nested by level, each with the pieces captured under it", rows_tree() ==
       [("L.3 Proposal Content", "0", 0), ("L.3.2 Technical Approach", "2", 1), ("L.3.3 Management", "1", 1)], rows_tree())
-check("... the line above says how many", pg.cds_state.text() == "This document: 3 headings marked", pg.cds_state.text())
+check("... the line above says how many", pg.cds_state.text().startswith("This document: 3 headings marked"), pg.cds_state.text())   # 4.90.0: and how many more are suggested
 if SHOT:
     pg.select(h2["id"]); app.processEvents(); pg.cds_tree.setCurrentItem(item_of("L.3.2 Technical Approach")); app.processEvents()
     w.grab().save(os.path.join(SHOT, "s5_tree.png"))

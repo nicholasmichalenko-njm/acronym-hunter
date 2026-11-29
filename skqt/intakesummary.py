@@ -22,8 +22,9 @@ Shown only in an effort, and only when there is a new version or a document to c
   this package. Not here: J-3 DD Form 254."). An attachment Section J lists that is not in the package brings the
   window up on its own, even for a first release.
 
-4.90.0 (step S7 of the shred structure direction): a new version's line counts the customer headings marked in Shred
-that it touches, and a line under the list names each one ("L.3.2 Technical Risk: 1 changed; now L.3.3 Technical Risk").
+4.90.0 (step S7 of the shred structure direction): a line under the list of new versions names each customer heading
+marked in Shred that a new version touches ("L.3.2 Technical Risk: 1 changed; now L.3.3 Technical Risk"); a version's
+hover names its own. The version's line itself is unchanged, so it still fits the window.
 Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -68,8 +69,6 @@ def what(s):
         bits.append(f"{len(s['requirements'])} requirement" + ("" if len(s["requirements"]) == 1 else "s"))
     if s.get("not_in_matrix"):
         bits.append(f"{s['not_in_matrix']} new not in the matrix")
-    if s.get("headings"):                                   # 4.90.0 (S7): the marked customer headings it touches
-        bits.append(f"{len(s['headings'])} customer heading" + ("" if len(s["headings"]) == 1 else "s"))
     return "  ·  ".join(bits)
 
 
