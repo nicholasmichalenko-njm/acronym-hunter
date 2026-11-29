@@ -433,7 +433,7 @@ def place_map(pdf, page_no, items, headings=(), pd=None):
                 out.append((l, h - top, r, h - bot))
             return out
         t = (tp.get_text_range(0, n) if n else "").replace("\ufffe", "-")
-        out = {"size": (w, h), "items": [], "headings": [], "missing": [], "chars": n,
+        out = {"size": (w, h), "items": [], "headings": [], "head_lines": [], "missing": [], "chars": n,
                "furniture": furniture(doc, page_no, skip)}
         covered = []
         for it in items:
@@ -468,7 +468,9 @@ def place_map(pdf, page_no, items, headings=(), pd=None):
             if (page_no - 1, li) in skip:
                 continue
             if (li in heads or _norm(ln["text"]) in titles) and not any(x < ln["b"] and y > ln["a"] for x, y in covered):
-                out["headings"] += rects(ln["a"], ln["b"])
+                rs = rects(ln["a"], ln["b"])
+                out["headings"] += rs
+                out["head_lines"].append({"a": ln["a"], "b": ln["b"], "text": ln["text"], "rects": rs})   # 4.90.0
                 continue
             run = None
             lm = _LIST.match(ln["text"]) or _SECNO.match(ln["text"])      # list marks and paragraph numbers are not text

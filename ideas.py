@@ -266,7 +266,7 @@ def add_heads(M):
     by = {it.get("id"): it for it in M.items}
     n = 0
     for h in CS.tree(M):
-        it = by.get(h["id"])
+        it = by.get(h["id"]) or CS.by_id(M, h["id"])              # 4.90.0: a heading line is not a piece
         if it is not None and h["id"] not in have:
             hh = CS.heads(M).get(h["id"]) or {}
             add(M, hh.get("title") or h["label"], tag="Requirement", it=it)

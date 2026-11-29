@@ -155,6 +155,14 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+SHRED: HEADINGS SUGGESTED, AND HEADING LINES YOU CAN MARK (4.90.0)
+  - In Shred's three passes, click a heading line of the customer's document. The bar asks as H does: the number and
+    title read from the line, its level, Mark it (Enter), Cancel (Esc). Click a marked one for Take the heading off.
+  - A heading line with a printed number, or one that is a bookmark of the PDF, is suggested: it is drawn dashed.
+    Customer Doc Structure says how many are suggested; Accept the N suggested marks them all, and Ctrl+Z takes them
+    back in one step. A suggestion keeps nothing and never adds to the outline.
+  - After Add documents, a new version says which customer headings marked in Shred it touches.
+
 OUTLINE: THE IDEA TRAY (4.89.0)
   - Idea tray, above the outline on the Outline page, opens a pane of ideas beside the outline. Its number is how many
     are not yet placed. + Idea types one (a title, a note, a tag); More adds the evaluation factors or the customer

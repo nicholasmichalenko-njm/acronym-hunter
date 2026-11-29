@@ -44,7 +44,8 @@ def rows_between(lib, va, vb):
 def summary(lib, d, vb, va=None, M=None, data_dir=""):
     """What vb changed against the version before it (or va). {"title", "doc", "from", "to", "changed", "added", "removed",
     "rules": [text], "requirements": [{id, owner, decision}], "owners": [names], "not_in_matrix": n, "to_decide": n,
-    "text": one paragraph}. None when vb is the first version."""
+    "headings": [the marked customer headings it touches, custstruct.touched], "text": one paragraph}. None when vb is
+    the first version."""
     if va is None:
         vs = d["versions"]
         i = next((k for k, v in enumerate(vs) if v["id"] == vb["id"]), 0)
@@ -73,6 +74,14 @@ def summary(lib, d, vb, va=None, M=None, data_dir=""):
                         owners.add(h["owner"])
             if r["kind"] == "added" and not hits:
                 not_in += 1
+    heads = []
+    if M is not None:                               # 4.90.0 (S7): the marked customer headings this version touches
+        try:
+            import custstruct as CS
+            if CS.tree(M, va.get("file", "")):
+                heads = CS.touched(M, va.get("file", ""), rows, lib.text(va), lib.text(vb))
+        except Exception:
+            heads = []
     to_decide = sum(1 for r in rows if r["kind"] != "same")
     if data_dir:
         try:
@@ -94,10 +103,12 @@ def summary(lib, d, vb, va=None, M=None, data_dir=""):
         parts.append(f"{len(reqs)} compliance requirement(s) affected" + (f" (owners: {', '.join(sorted(owners)[:4])})" if owners else ""))
         if not_in:
             parts.append(f"{not_in} new piece(s) not in the matrix yet")
+    if heads:
+        parts.append(f"{len(heads)} marked customer heading(s) touched")
     parts.append(f"{to_decide} change(s) to decide in What changed")
     return {"title": title, "doc": d, "from": va, "to": vb, "changed": c["changed"], "added": c["added"], "removed": c["removed"],
             "rules": rules, "requirements": reqs, "owners": sorted(owners), "not_in_matrix": not_in, "to_decide": to_decide,
-            "text": "; ".join(parts) + "."}
+            "headings": heads, "text": "; ".join(parts) + "."}
 
 
 def marks(lib, file_name):

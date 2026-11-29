@@ -62,6 +62,10 @@ def install(page):
     v.addWidget(D.label(TITLE, "h3"))
     page.cds_state = D.label("", "muted")
     v.addWidget(page.cds_state)
+    page.cds_accept = D.button("Accept the suggested", None, lambda: __import__("skqt.headlines", fromlist=["x"]).accept_all(page),
+                               "Mark every heading the app suggests in this document (the dashed boxes on the page). One Undo step")
+    page.cds_accept.setVisible(False)                                # 4.90.0: only while something is suggested
+    v.addWidget(page.cds_accept)
     t = page.cds_tree = HeadTree(page)
     t.setHeaderLabels(["Heading", "Under it"])
     t.setIndentation(14)
@@ -163,14 +167,23 @@ def fill(page):
     _columns(t)
     t.blockSignals(False)
     k = len(rows)
-    page.cds_state.setText(f"This document: {k} heading{'s' if k != 1 else ''} marked" if k else
-                           "No heading marked in this document yet. Select one on the page and press H.")
+    try:
+        ns = len(__import__("skqt.headlines", fromlist=["x"]).suggestions(page)) if _pass_on(page) else 0
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        ns = 0
+    page.cds_state.setText((f"This document: {k} heading{'s' if k != 1 else ''} marked" if k else
+                            "No heading marked in this document yet. Select one on the page and press H.")
+                           + (f", {ns} more suggested" if ns and k else f" {ns} suggested (the dashed boxes)." if ns else ""))
+    page.cds_accept.setText(f"Accept the {ns} suggested"); page.cds_accept.setVisible(bool(ns))
     page.cds_hint.setVisible(bool(k))
     return k
 
 
 def show(page, iid):
     M = M_of(page)
+    if CS.is_line(iid):                                              # 4.90.0: a heading line, not a piece
+        return __import__("skqt.headlines", fromlist=["x"]).show(page, iid)
     it = CS.by_id(M, iid) if M is not None and iid else None
     if it is None:
         return None
@@ -306,6 +319,10 @@ def refresh(page, sync=False):
             n = DM.sync_refs(RR.Record(page.host.ws.root), M)
         except Exception:  # noqa: BLE001
             diag.swallowed()
+    try:
+        __import__("skqt.headlines", fromlist=["x"]).restyle(page)   # 4.90.0: the heading lines as they now stand
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     if page.cds_panel.isVisibleTo(page):
         fill(page)
     return n

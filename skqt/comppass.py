@@ -95,6 +95,13 @@ def apply(w, step):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     __import__("skqt.custtree", fromlist=["x"]).apply(pg, want, was)       # 4.88.0: the Customer Doc Structure tree
+    try:
+        HL = __import__("skqt.headlines", fromlist=["x"])                   # 4.90.0: suggestions show only in a pass
+        if not want:
+            HL.clear(pg)
+        HL.opened(pg) if want else HL.restyle(pg)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     return want
 
 
@@ -530,6 +537,8 @@ def enter(page):
     rows = page.selected() if M is not None else []
     if getattr(page, "_cust_ask", None):
         return head_take(page)
+    if not rows and __import__("skqt.headlines", fromlist=["x"]).picked(page):       # 4.90.0: a heading line asked about
+        return __import__("skqt.headlines", fromlist=["x"]).take(page)
     if subm(page):                                                     # 4.82.0: the Key Date question, else a date's piece
         return __import__("skqt.keypass", fromlist=["x"]).enter(page)
     if deliv(page) and getattr(page, "_deliv_file", None):             # 4.81.0: Its file: the suggestion, else None yet

@@ -86,7 +86,10 @@ def refresh(page):
     try:
         close(page)
         rows = wanted(page)
-        if not rows:
+        HL = __import__("skqt.headlines", fromlist=["x"])
+        if rows:
+            HL.clear(page)                       # 4.90.0: a piece selected puts a picked heading line down
+        elif HL.picked(page) is None:
             return None
         page.sel_bar = build(page, rows)
         page.sel_bar.show()
@@ -121,6 +124,8 @@ def build(page, rows):
     sh = QGraphicsDropShadowEffect(f); sh.setBlurRadius(18); sh.setOffset(0, 4); sh.setColor(QColor(0, 0, 0, 80))
     f.setGraphicsEffect(sh)
     col = f.col = QVBoxLayout(f); col.setContentsMargins(6, 6, 6, 6); col.setSpacing(4)
+    if not rows:                                                        # 4.90.0: a heading line picked on the page
+        return __import__("skqt.headlines", fromlist=["x"]).fill_bar(page, f)
     if getattr(page, "focus", None) == "struct":                        # 4.70.0: the Response Structure pass has its own buttons
         return __import__("skqt.structpass", fromlist=["x"]).fill_bar(page, f, rows)
     if getattr(page, "focus", None) in ("comp", "deliv", "subm"):                  # 4.72.0: the Compliance pass; 4.82.0 the Key Date pass
@@ -193,6 +198,8 @@ def place(page):
         return None
     try:
         top = first_top(page)
+        if top is None:
+            top = __import__("skqt.headlines", fromlist=["x"]).pick_top(page)
         if top is None:
             return close(page)
         v = page.view

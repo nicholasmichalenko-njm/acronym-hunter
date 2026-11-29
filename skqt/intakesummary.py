@@ -21,6 +21,9 @@ Shown only in an effort, and only when there is a new version or a document to c
 - Under the line, Section J's count for the package the add was part of ("Section J lists 4 attachments; 3 are in
   this package. Not here: J-3 DD Form 254."). An attachment Section J lists that is not in the package brings the
   window up on its own, even for a first release.
+
+4.90.0 (step S7 of the shred structure direction): a new version's line counts the customer headings marked in Shred
+that it touches, and a line under the list names each one ("L.3.2 Technical Risk: 1 changed; now L.3.3 Technical Risk").
 Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -65,7 +68,16 @@ def what(s):
         bits.append(f"{len(s['requirements'])} requirement" + ("" if len(s["requirements"]) == 1 else "s"))
     if s.get("not_in_matrix"):
         bits.append(f"{s['not_in_matrix']} new not in the matrix")
+    if s.get("headings"):                                   # 4.90.0 (S7): the marked customer headings it touches
+        bits.append(f"{len(s['headings'])} customer heading" + ("" if len(s["headings"]) == 1 else "s"))
     return "  ·  ".join(bits)
+
+
+def heads_lines(s, most=8):
+    """The marked customer headings a new version touches, one line each (the row's hover and the line under the list)."""
+    import custstruct as CS
+    hs = s.get("headings") or []
+    return [CS.touched_text(t) for t in hs[:most]] + ([f"and {len(hs) - most} more"] if len(hs) > most else [])
 
 
 def plan_of(page, plan, made, summaries):
@@ -168,7 +180,8 @@ class SummaryDialog(QDialog):
             it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
             it.setCheckState(Qt.Checked if on else Qt.Unchecked)
             it.setData(Qt.UserRole, (s["doc"]["id"], s["from"]["id"], s["to"]["id"]))
-            it.setToolTip("\n".join([s.get("text", "")] + [f"Rule: {r[:160]}" for r in s.get("rules", [])[:4]]))
+            it.setToolTip("\n".join([s.get("text", "")] + [f"Rule: {r[:160]}" for r in s.get("rules", [])[:4]]
+                                    + [f"Customer heading: {x}" for x in heads_lines(s)]))
             self.versions.addItem(it)
         self.versions.setContextMenuPolicy(Qt.CustomContextMenu)
         self.versions.customContextMenuRequested.connect(self.version_menu)
@@ -176,6 +189,14 @@ class SummaryDialog(QDialog):
         if p["versions"]:
             v.addWidget(D.label("New versions", "label"))
             v.addWidget(self.versions); fit(self.versions)
+        self.heads_line = None                                        # 4.90.0 (S7): the marked customer headings touched
+        touched = [f"{s['doc'].get('name', '')}: {x}" for s, _on in p["versions"] for x in heads_lines(s)]
+        if touched:
+            self.heads_line = D.label("Customer headings marked in Shred that these touch:\n" + "\n".join(touched[:10])
+                                      + (f"\nand {len(touched) - 10} more" if len(touched) > 10 else ""), "muted")
+            self.heads_line.setWordWrap(True)
+            self.heads_line.setToolTip("Marked in the earlier version. Open the new version in Shred to mark its headings; the suggestions help")
+            v.addWidget(self.heads_line)
         self.confirm = QListWidget()
         for d in p["confirm"]:
             vs = d.get("versions") or [{}]

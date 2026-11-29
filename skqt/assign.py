@@ -876,7 +876,7 @@ class AssignPage(QWidget):
                          if self.cx is None else None),                         # 4.19.0: Structure sets our structure
                         ("Ctrl+A", lambda: self.select_all()), ("H", lambda: __import__("skqt.comppass", fromlist=["x"]).head_ask(self) if getattr(self, "focus", None) in ("comp", "deliv", "subm") else self.toggle_pan()),
                         ("Return", lambda: SF.enter(self)),                 # 4.5.0: Place it on Place
-                        ("Escape", lambda: self.toggle_capture(False) if self.view.capturing else
+                        ("Escape", lambda: None if __import__("skqt.headlines", fromlist=["x"]).escape(self) else self.toggle_capture(False) if self.view.capturing else
                          (self.clear_split() if self.split_at is not None else self.view.scene().clearSelection()))):
             QShortcut(QKeySequence(key), self.view, activated=fn)
         for i in range(9):                                       # 3.21.0: the effort's own bins, in order
@@ -1307,6 +1307,8 @@ class AssignPage(QWidget):
 
     def build_boxes(self):
         sc = self.view.scene()
+        from . import headlines as HL
+        HL.reset(self)                                    # 4.90.0: the heading lines are drawn again with the boxes
         if getattr(self, "sheet", None):                  # 2.96.0
             old, self.view.boxes, self.view.words = self.view.boxes, {}, {}
             self._guard = True
@@ -1344,9 +1346,7 @@ class AssignPage(QWidget):
             for x in m["items"]:
                 rects.setdefault(x["id"], []).extend((l + MARGIN, t + y0, r + MARGIN, b + y0) for l, t, r, b in x["rects"])
                 self.view.words.setdefault(x["id"], []).extend(QRectF(l + MARGIN, t + y0, r - l, b - t) for l, t, r, b in x["words"])
-            for l, t, r, b in m["headings"]:
-                pen = QPen(QColor("#475569")); pen.setWidthF(0.6); pen.setCosmetic(True)
-                sc.addRect(QRectF(l + MARGIN - 1, t + y0 - 1, r - l + 2, b - t + 2), pen)
+            HL.draw(self, sc, n, m, y0, MARGIN)             # 4.90.0: each heading line a box that can be marked
         if pd is not None:
             pd.close()
         for it in ([] if self.cx is not None else rows):    # 3.19.0: text added from an area its words could not be found
@@ -1376,6 +1376,7 @@ class AssignPage(QWidget):
         self.restyle()
         if self.cx is None:
             self.refresh_bulk(self.selected())                     # 3.29.0: the selection bar is there from the start
+            HL.opened(self)
 
     # ------------------------------------------------------------ drawing decisions
     def restyle(self):
