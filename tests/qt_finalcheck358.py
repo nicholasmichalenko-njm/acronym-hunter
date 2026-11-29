@@ -27,17 +27,18 @@ app = QApplication([]); theme.apply(app)
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 from skqt import mainwin as MW
 check("Submit holds Final Check (3.75.0: nine groups)", ("finalcheck", "Submission Check") in dict(MW.RAIL)["Effort"])   # 4.61.0
-check("... with Submission Check and Final Checks as its tabs", [k for k, _t in MW.TABS["finalcheck"]][:3] == ["finalcheck", "qa", "checks"])
+check("4.91.0: the two older pages are no longer its tabs", [k for k, _t in MW.TABS["finalcheck"]] == ["finalcheck", "postsub", "keywords"])
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 import unfiled as UF
 w.work_on(UF.NAME); app.processEvents()
 w.step_btns["finalcheck"].click(); app.processEvents()
 fp = w.finalcheck_page
-check("the menu item opens the report, with its tabs", w.stack.currentWidget() is fp and w._tab_keys == ["finalcheck", "qa", "checks", "postsub", "keywords"])
+check("the menu item opens the report, with its tabs", w.stack.currentWidget() is fp and w._tab_keys == ["finalcheck", "postsub", "keywords"])
 w.go("checks"); app.processEvents()
-check("Final Checks is a tab of it", w.stack.currentWidget() is w.checks_page and w._tab_keys == ["finalcheck", "qa", "checks", "postsub", "keywords"])
+check("4.91.0: Checks in detail is a tab only while it is open, after the report", w.stack.currentWidget() is w.checks_page and w._tab_keys == ["finalcheck", "checks", "postsub", "keywords"]
+      and w.step_btns["finalcheck"].isChecked())
 w.go("finalcheck"); app.processEvents()
-check("no volumes yet: it says what to do", fp.check() == [] and "Add volumes" in fp.note.text())
+check("no volumes yet: one sentence and one button (4.91.0)", fp.check() == [] and fp.none.isVisibleTo(w) and not fp.rcard.isVisibleTo(w) and not fp.top.isVisibleTo(w))
 
 # a volume: Word file and PDF
 from pdfmake import make_pdf, PAGES as pages   # noqa: E402  (the engine test's fictional PDF)
@@ -61,17 +62,17 @@ got = fp.check()
 import finalcheck as FC
 check("Check: the volume's eight sections", got and {x["section"] for x in got[0]["lines"]} == set(FC.SECTIONS),
       {x["section"] for x in got[0]["lines"]} if got else None)
-top = fp.tree.topLevelItem(0)
+top = next(fp.tree.topLevelItem(i) for i in range(fp.tree.topLevelItemCount()) if fp.tree.topLevelItem(i).text(0) == "Volume I Technical")
 check("the report tree: the volume, its sections and lines", top.text(0) == "Volume I Technical" and top.childCount() == 8)
 check("... and the Format rules section says what the checks worked from (4.47.1)", [x for x in got[0]["lines"] if x["check"] == "Working from" and x["section"] == "Format rules" and "Production Datum" in x["detail"]], [x for x in got[0]["lines"] if x["section"] == "Format rules"])
 check("the counts in the pills", fp.p_fail.text().endswith("fail") and fp.p_pass.text().endswith("pass"))
 pl = [x for x in got[0]["lines"] if x["check"] == "Pages against the limit"][0]
 check("the page count leaves out what was ticked", "5 of 7 pages counted" in pl["detail"], pl["detail"])
-out = fp.export(os.path.join(tmp, "Final Check.xlsx"))
+out = fp.export(os.path.join(tmp, "Submission Check.xlsx"))
 check("Export writes the report", os.path.isfile(out))
 import effortrec as R
 ev = R.Record(w.ws.root).events(kinds=["check"])
-check("... and records it in the effort record", ev and ev[0]["text"].startswith("Final Check: 1 volume(s)"), ev[:1])
+check("... and records it in the effort record", ev and ev[0]["text"].startswith("Submission Check: 1 volume(s)"), ev[:1])
 check("guide topic and title", "finalcheck" in __import__("skqt.guide", fromlist=["TOPIC"]).TOPIC
       and "finalcheck" in __import__("skqt.pagetitles", fromlist=["TITLES"]).TITLES)
 w.close()

@@ -593,7 +593,7 @@ CAPTIONS = {   # 3.35.0: what each sketch shows, in one line above it
     "terms": "Words to avoid and fix, as the check flags them.",
     "office": "A worksheet and a slide in the fonts set for Excel and PowerPoint.",
     "graphics": "The graphics rules: sizes, resolution and placement.",
-    "checks": "What Final Checks looks for.",
+    "checks": "What the Submission Check looks for.",
 }
 
 

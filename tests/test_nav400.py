@@ -80,7 +80,7 @@ n = NS.next_step(sts, f3)
 check("... Your next step: read the drafts back", n["go"] == "drafts" and n["title"] == "Read the drafts back" and n["button"] == "Open Drafts")
 f3 = dict(f3, drafts_read=True)
 n = NS.next_step(NS.steps(f3), f3)
-check("... then run the Final Check", n["go"] == "finalcheck" and n["title"] == "Run the Final Check")
+check("... then run the Final Check", n["go"] == "finalcheck" and n["title"] == "Run the Submission Check")
 f4 = dict(f3, check={"at": "2026-12-01", "ok": True})
 check("every step done: the next step says so", NS.next_step(NS.steps(f4), f4)["title"] == "Every step is done")
 check("Shred with nothing read in", NS.steps(facts(docs=1))[1]["summary"] == "Nothing shredded yet."

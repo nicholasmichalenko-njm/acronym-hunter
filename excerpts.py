@@ -39,7 +39,7 @@ BIN_KEYS = {"objective": "O", "keypoint": "K"}            # the two new bins mos
 FEEDS = (("setup", "Response Setup"), ("matrix", "a matrix column"), ("truth", "Wall of Truth"), ("dashboard", "Overview"))
 COLORS = ("#7C3AED", "#0E7490", "#B45309", "#BE185D", "#15803D", "#1D4ED8", "#9F1239", "#4D7C0F", "#6D28D9")
 FORMAT_KINDS = (("measured", "Measured (a value: font, margins, page limit)"), ("written", "Written (text: a marking, a label, a phrase)"))
-WRITTEN_CHECKS = (("phrase", "A phrase check (Audit looks for these words)"), ("final", "A Final Checks item (someone ticks it)"))
+WRITTEN_CHECKS = (("phrase", "A phrase check (Audit looks for these words)"), ("final", "A Submission Check item (someone ticks it)"))
 TEAM_FILE = "team_bins.json"
 
 

@@ -25,7 +25,7 @@ STEPS = (("read", "Read", "library", "The customer's documents, in Documents"),
          ("reqs", "Requirements", "assign", "Every shall, must, should and may, typed in Shred"),
          ("structure", "Structure", "structure", "The response outline; every kept requirement in a section"),
          ("setup", "Setup", "setups", "Each section's lead, then the volume files"),
-         ("check", "Check", "finalcheck", "Final Check on each volume before it goes"))
+         ("check", "Check", "finalcheck", "The Submission Check on each volume before it goes"))
 STATE_WORDS = {"core": "Core", "opt": "Optional", "skip": "Not needed"}
 
 
@@ -87,7 +87,7 @@ def steps(rec, lib=None, M=None, unadded=0):
             import diag
             diag.swallowed()
     last_check = next((e for e in reversed((rec.data.get("timeline") or []) if rec is not None else [])
-                       if e.get("kind") == "check" and str(e.get("text", "")).startswith("Final Check")), None)
+                       if e.get("kind") == "check" and str(e.get("text", "")).startswith(("Final Check", "Submission Check:"))), None)
     ndocs = len(getattr(lib, "docs", []) or [])
     for key, label, page, what in STEPS:
         state = t["steps"].get(key, "core")

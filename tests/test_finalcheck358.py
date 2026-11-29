@@ -70,9 +70,10 @@ check("no standard, no matrix, no acronym list: each needs a person, never a pas
       all(L[k]["status"] == FC.HUMAN for k in [("Format rules", "Against the standards"), ("Compliance", "Requirements placed in a section"),
                                                 ("Acronyms", "First use and the list")]))
 check("files: the PDF as the portal takes it (fonts not embedded here)", L[("Files", "The PDF as the portal takes it")]["status"] == FC.FAIL)
-check("counts", r["counts"][FC.PASS] + r["counts"][FC.FAIL] + r["counts"][FC.HUMAN] == len(r["lines"]))
+check("counts", sum(r["counts"][k] for k in FC.STATUSES) == len(r["lines"]))
 rn = FC.run({"name": "Volume II", "docx": docx, "pdf": ""}, {})
-check("no PDF set: the PDF's checks ask for it", any(x["status"] == FC.HUMAN and "Set this volume's PDF" in x["detail"] for x in rn["lines"]))
+check("no PDF set: the PDF's checks say Needs the PDF, never a fail (4.91.0)", rn["counts"][FC.NEEDPDF] == 3 and all("Set this volume's PDF" in x["detail"] for x in rn["lines"] if x["status"] == FC.NEEDPDF)
+      and not any(x["status"] == FC.FAIL and x["section"] in ("Page limits", "Markings", "Files") for x in rn["lines"]), rn["counts"])
 xl = FC.export(os.path.join(tmp, "fc.xlsx"), [r, rn], "Kestrel")
 import openpyxl
 wb = openpyxl.load_workbook(xl)

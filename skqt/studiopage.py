@@ -31,7 +31,7 @@ class StudioPage(QWidget):
         top.addWidget(D.button("Field recipes", "ghost", lambda: self.open_recipes(), "Rules > Field recipes: your field codes"))
         v.addWidget(D.label("Everything that makes this volume's template, read from where it lives: the libraries, the "
                             "effort type's profile and this effort's formatting. Change each where it lives; Sections and "
-                            "numbering is set here and Final Check reads it.", "muted"))
+                            "numbering is set here and the Submission Check reads it.", "muted"))
         self.tabs = QTabWidget(); v.addWidget(self.tabs, 1)
         # ---- anatomy
         aw = QWidget(); al = QVBoxLayout(aw); al.setContentsMargins(0, D.SPACE["s"], 0, 0)

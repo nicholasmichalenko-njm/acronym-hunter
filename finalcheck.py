@@ -1,9 +1,15 @@
-"""Final Check (3.58.0, claude/stationkeeper-final-check-decisions-2026-11-05.md): one ready-to-send report per volume,
+"""The Submission Check's report (3.58.0 as Final Check, claude/stationkeeper-final-check-decisions-2026-11-05.md; 4.91.0:
+the entry opens on it, claude/stationkeeper-submission-check-one-report-direction-2026-11-25.md): one report per volume,
 on its Word file and its PDF together. Eight sections, each line Pass, Fail or Needs a person, with where and what to
 do: Compliance, Page limits, Format rules, Structure, Acronyms, Leftovers, Markings, Files. Every page counts against a
 page limit until it is ticked out (the cover, the TOC, the acronym list, resumes, dividers). The markings checked are the
 proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)). Reads only; nothing is changed.
 Rules only; nothing leaves the PC.
+
+4.91.0: a line that needs the volume's PDF says Needs the PDF, never a fail, so the report is of use from the first Word
+draft; each line names the page where it is fixed ("open", a page key); whole() gives the lines that belong to the effort
+and not to one volume (the RFP's written rules, the response elements, the package folder), which the older Final Checks
+page held; stamp(), changed() and as_of() keep when the last check ran and say which files changed since.
 
 run(volume, ctx) -> {"volume", "docx", "pdf", "lines": [{"section", "check", "status", "detail"}], "counts"}
 volume: {"name", "docx", "pdf", "exclude": [kinds]}; ctx (each optional): std, matrix, rows (submission rules),
@@ -12,7 +18,12 @@ allowed_sizes, marking."""
 import os, re
 import formcheck as FM          # 3.68.0: customer forms
 
-PASS, FAIL, HUMAN = "Pass", "Fail", "Needs a person"
+PASS, FAIL, HUMAN, NEEDPDF = "Pass", "Fail", "Needs a person", "Needs the PDF"
+STATUSES = (PASS, FAIL, HUMAN, NEEDPDF)
+TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in the export and in the effort record
+WHOLE = "The whole effort"
+OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
+         "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio"}   # where a line is fixed
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),
            ("resumes", "Resumes"), ("dividers", "Dividers and blank pages"), ("appendices", "Appendices"))   # 3.66.0: appendices
@@ -160,8 +171,17 @@ def toc_mismatches(texts):
 
 
 # ------------------------------------------------------------------ the report
-def _line(section, check, status, detail=""):
-    return {"section": section, "check": check, "status": status, "detail": detail}
+def _line(section, check, status, detail="", open=""):
+    return {"section": section, "check": check, "status": status, "detail": detail, "open": open}
+
+
+def logged(text):
+    """True for a line of the effort record written by this report, under today's name or the one before 4.91.0."""
+    return str(text or "").startswith((TITLE + ":", "Final Check"))
+
+
+def _counts(lines):
+    return {s: sum(1 for x in lines if x["status"] == s) for s in STATUSES}
 
 
 def _pages(nums, k=12):
@@ -177,7 +197,7 @@ def run(volume, ctx=None):
     lines = []
     P = read_pdf(pdf) if has_pdf else {"texts": [], "meta": {}, "error": "not set"}
     texts = P["texts"]
-    no_pdf = _line("", "", HUMAN, "Set this volume's PDF beside its Word file to check this.")
+    no_pdf = _line("", "", NEEDPDF, "Set this volume's PDF to check this. Not a fail: the Word file is checked without it.")
     form_pages = set()
 
     # 1 compliance
@@ -189,10 +209,10 @@ def run(volume, ctx=None):
         unp = SD.export_check(M)["unplaced"]
         lines.append(_line("Compliance", "Requirements placed in a section", FAIL if unp else PASS,
                            (f"{len(unp)} requirement(s) not placed: " + ", ".join(unp[:10]) + (" ..." if len(unp) > 10 else ""))
-                           if unp else "Every requirement and context is placed."))
+                           if unp else "Every requirement and context is placed.", "place"))
     if ctx.get("amendments"):
         lines.append(_line("Compliance", "Amendments acknowledged", HUMAN,
-                           f"The Library holds {ctx['amendments']} amendment(s): confirm each is acknowledged where the RFP asks."))
+                           f"The Library holds {ctx['amendments']} amendment(s): confirm each is acknowledged where the RFP asks.", "library"))
 
     # 2 page limits
     limit, subject = limit_for(ctx.get("rows"), name)
@@ -237,7 +257,7 @@ def run(volume, ctx=None):
             lines.append(_line("Format rules", "Against the standards", FAIL if errs else PASS,
                                ("; ".join(f"{n} in {a}" for a, n in sorted(areas.items(), key=lambda x: -x[1])) + ". Audit lists each one.")
                                if errs else f"No errors against {std.get('name', 'the standard')}"
-                               + (f" ({len(chk.findings)} warning(s) or note(s) in Audit)." if chk.findings else ".")))
+                               + (f" ({len(chk.findings)} warning(s) or note(s) in Audit)." if chk.findings else "."), "audit"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Format rules", "Against the standards", HUMAN, f"The Word file could not be checked ({type(e).__name__})."))
     if has_pdf:
@@ -255,7 +275,7 @@ def run(volume, ctx=None):
             pr = X.check(docx)["problems"]
             lines.append(_line("Structure", "Numbering and cross-references", FAIL if pr else PASS,
                                "; ".join(f"{p['kind']}: {p['text']}" for p in pr[:6]) + (" ..." if len(pr) > 6 else "") if pr
-                               else "Figures and tables in order, every reference resolves."))
+                               else "Figures and tables in order, every reference resolves.", "checks"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Structure", "Numbering and cross-references", HUMAN, f"Not read ({type(e).__name__})."))
         if ctx.get("recipes"):                                           # 3.66.0: the team's field recipes
@@ -281,7 +301,7 @@ def run(volume, ctx=None):
                 dr = SF.drift(M)
                 lines.append(_line("Structure", "The required structure", FAIL if dr else PASS,
                                    "; ".join(t for _k, t in dr[:5]) + (" ..." if len(dr) > 5 else "") if dr else
-                                   "Our outline holds every required heading, by its name and in its order."))
+                                   "Our outline holds every required heading, by its name and in its order.", "outline"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Structure", "The required structure", HUMAN, f"Not checked ({type(e).__name__})."))
 
@@ -300,19 +320,19 @@ def run(volume, ctx=None):
         lines.append(_line("Acronyms", "First use, the volume's list, banned words", FAIL if bad else PASS,
                            (f"{len(bad)} to fix" + (f", {len(warn)} to check" if warn else "") + ": "
                             + "; ".join(f"{x.get('term') or x.get('found', '')} ({x.get('state') or x.get('phrase', '')})" for x in bad[:6])
-                            + (" ..." if len(bad) > 6 else "") + ". Submission Check lists each.") if bad else
-                           ("Defined at first use; the list matches use" + (f"; {len(warn)} to check in Submission Check." if warn else "."))))
+                            + (" ..." if len(bad) > 6 else "") + ". Acronyms in the volumes lists each.") if bad else
+                           ("Defined at first use; the list matches use" + (f"; {len(warn)} to check in Acronyms in the volumes." if warn else ".")), "qa"))
         s_ = qr.get("summary") or {}
         if s_.get("missing") or s_.get("not_approved"):
             lines.append(_line("Acronyms", "Terms in the effort list and approved", HUMAN,
-                               f"Across the volumes checked: {s_.get('missing', 0)} not in the effort list, {s_.get('not_approved', 0)} with no definition yet."))
+                               f"Across the volumes checked: {s_.get('missing', 0)} not in the effort list, {s_.get('not_approved', 0)} with no definition yet.", "qa"))
 
     # 6 leftovers
     if has_docx:
         import leftovers as LO
         r = LO.check(docx)
         lines.append(_line("Leftovers", "Setup text, hidden text, comments, tracked changes, placeholders",
-                           FAIL if any(r["counts"].values()) else PASS, LO.summary(r)))
+                           FAIL if any(r["counts"].values()) else PASS, LO.summary(r), "checks"))
         names = [n for n in (ctx.get("other_names") or []) if n and len(n) > 3]
         if names:
             import techedit as T
@@ -359,8 +379,103 @@ def run(volume, ctx=None):
         at = max([i for i, x in enumerate(lines) if x["section"] == "Format rules"], default=len(lines) - 1) + 1   # with its section
         lines.insert(at, _line("Format rules", "Working from", HUMAN if none else PASS,
                                ctx["datum_line"] + (". The standards checked are Stationkeeper's own defaults." if none else ".")))
-    counts = {s: sum(1 for x in lines if x["status"] == s) for s in (PASS, FAIL, HUMAN)}
-    return {"volume": name, "docx": docx, "pdf": pdf, "lines": lines, "counts": counts}
+    for x in lines:
+        x.setdefault("open", "")
+    return {"volume": name, "docx": docx, "pdf": pdf, "lines": lines, "counts": _counts(lines)}
+
+
+# ------------------------------------------------------------------ 4.91.0: the whole effort
+def whole(ctx=None):
+    """The lines that belong to the effort and not to one volume, which the Final Checks page held: the RFP's written
+    rules (ctx written: [{"text", "check", "phrase", "done"}], docx: the volumes' Word files), the response elements
+    (ctx elements: elementcheck's rows, or None with no response structure) and the package folder (ctx package:
+    pkgcheck's result, or None with no folder chosen). Reads only: a phrase found is not ticked here. Same shape as run()."""
+    ctx = ctx or {}
+    lines = []
+    wr = ctx.get("written") or []
+    if wr:
+        import excerpts as EX
+        docx = [p for p in (ctx.get("docx") or []) if os.path.isfile(p)]
+        gone, untick, nofile = [], 0, 0
+        for r in wr:
+            if r.get("check") == "phrase" and r.get("phrase"):
+                if not docx:
+                    nofile += 1
+                    continue
+                miss = []
+                for p in docx:
+                    got = EX.phrase_in(p, r["phrase"])
+                    if not (got["headers"] or got["footers"] or got["body"]):
+                        miss.append(os.path.basename(p))
+                if miss:
+                    gone.append(f"\u201c{r['phrase']}\u201d is not in " + ", ".join(miss))
+            elif not r.get("done"):
+                untick += 1
+        said = "; ".join(gone[:5]) + (" ..." if len(gone) > 5 else "")
+        rest = ([f"{untick} for a person to tick"] if untick else []) + ([f"{nofile} with no Word volume to look in"] if nofile else [])
+        lines.append(_line("Written rules", "The RFP's written rules", FAIL if gone else HUMAN if rest else PASS,
+                           ((said + ". ") if gone else "") + ("; ".join(rest).capitalize() + "." if rest else "")
+                           if gone or rest else f"{len(wr)} written rule(s): each phrase is in every volume, each of the others is ticked.",
+                           "checks"))
+    if "elements" in ctx:
+        el = ctx["elements"]
+        if el is None:
+            lines.append(_line("Structure", "Response elements", HUMAN, "No response structure in this effort yet.", "outline"))
+        else:
+            lines.append(_line("Structure", "Response elements", FAIL if el else PASS,
+                               "; ".join(f"{r.get('volume', '')}: {r.get('check', '')} {r.get('element', '')}".strip() for r in el[:6])
+                               + (" ..." if len(el) > 6 else "") if el else
+                               "Every element the RFP names is in its volume, in the RFP's order and in its part.", "checks"))
+    if "package" in ctx:
+        pk = ctx["package"]
+        if pk is None:
+            lines.append(_line("Files", "The package folder", HUMAN, "No package folder chosen yet: the folder with the PDFs you will upload.", "checks"))
+        else:
+            n, miss = pk.get("problems", 0), list(pk.get("missing") or [])
+            lines.append(_line("Files", "The package folder", FAIL if n or miss else PASS,
+                               (f"{n} problem(s) in {len(pk.get('files') or [])} PDF(s)" + (". No file for: " + ", ".join(miss[:6]) if miss else "") + ".")
+                               if n or miss else f"{len(pk.get('files') or [])} PDF(s), each as the portal takes it; every required file is there.",
+                               "checks"))
+    return {"volume": WHOLE, "docx": "", "pdf": "", "whole": True, "lines": lines, "counts": _counts(lines)}
+
+
+def _mtime(p):
+    try:
+        return int(os.path.getmtime(p)) if p and os.path.isfile(p) else 0
+    except OSError:
+        return 0
+
+
+def stamp(reports, when=None):
+    """What the effort keeps of the last check: when it ran, each file's saved time then, and the report itself."""
+    import datetime
+    when = when or datetime.datetime.now()
+    files = {p: _mtime(p) for r in reports for p in (r.get("docx"), r.get("pdf")) if p}
+    return {"at": when.strftime("%Y-%m-%d %H:%M"), "files": files, "reports": reports}
+
+
+def changed(last, volumes=()):
+    """The volumes (by name) whose Word file or PDF was saved, set or replaced since the last check."""
+    files = (last or {}).get("files") or {}
+    out = []
+    for r in (last or {}).get("reports") or []:
+        if r.get("whole"):
+            continue
+        now = next((v for v in volumes if v.get("docx") == r.get("docx")), None)
+        if any(p and _mtime(p) != files.get(p) for p in (r.get("docx"), r.get("pdf"))) or (now is not None and (now.get("pdf") or "") != (r.get("pdf") or "")):
+            out.append(r["volume"])
+    return out
+
+
+def as_of(last, today=None):
+    """"today 14:02" or "Nov 27, 14:02": when the last check ran, for the page's line."""
+    import datetime
+    try:
+        at = datetime.datetime.strptime((last or {}).get("at", ""), "%Y-%m-%d %H:%M")
+    except ValueError:
+        return ""
+    today = today or datetime.date.today()
+    return f"today {at:%H:%M}" if at.date() == today else f"{at:%b} {at.day}, {at:%H:%M}"
 
 
 def export(path, reports, effort="", when=None):
@@ -370,11 +485,11 @@ def export(path, reports, effort="", when=None):
     from openpyxl.styles import Alignment, Font, PatternFill
     when = when or datetime.datetime.now()
     wb = openpyxl.Workbook(); ws = wb.active; ws.title = "Summary"
-    ws.append(["Final Check", effort, f"{when:%Y-%m-%d %H:%M}"])
-    ws.append(["Volume", "Word file", "PDF", PASS, FAIL, HUMAN])
+    ws.append([TITLE, effort, f"{when:%Y-%m-%d %H:%M}"])
+    ws.append(["Volume", "Word file", "PDF", PASS, FAIL, HUMAN, NEEDPDF])
     for r in reports:
-        ws.append([r["volume"], os.path.basename(r["docx"]), os.path.basename(r["pdf"]), r["counts"][PASS], r["counts"][FAIL], r["counts"][HUMAN]])
-    fills = {PASS: "DCFCE7", FAIL: "FEE2E2", HUMAN: "FEF3C7"}
+        ws.append([r["volume"], os.path.basename(r["docx"]), os.path.basename(r["pdf"]), r["counts"][PASS], r["counts"][FAIL], r["counts"][HUMAN], r["counts"].get(NEEDPDF, 0)])
+    fills = {PASS: "DCFCE7", FAIL: "FEE2E2", HUMAN: "FEF3C7", NEEDPDF: "E0E7FF"}
     used = set()
     for r in reports:
         t = re.sub(r"[\[\]:*?/\\]", "", r["volume"])[:28] or "Volume"
@@ -382,13 +497,13 @@ def export(path, reports, effort="", when=None):
             t = t[:26] + str(len(used))
         used.add(t)
         sh = wb.create_sheet(t)
-        sh.append(["Section", "Check", "Result", "Detail"])
+        sh.append(["Section", "Check", "Result", "Detail", "Where it is fixed"])
         for x in r["lines"]:
-            sh.append([x["section"], x["check"], x["status"], x["detail"]])
+            sh.append([x["section"], x["check"], x["status"], x["detail"], OPENS.get(x.get("open") or "", "")])
             sh.cell(sh.max_row, 3).fill = PatternFill("solid", fgColor=fills[x["status"]])
         for c in sh[1]:
             c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1E3A8A")
-        for col, wdt in zip("ABCD", (16, 34, 16, 90)):
+        for col, wdt in zip("ABCDE", (16, 34, 16, 90, 30)):
             sh.column_dimensions[col].width = wdt
         for row in sh.iter_rows(min_row=2):
             for c in row:

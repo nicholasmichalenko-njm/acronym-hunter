@@ -64,7 +64,7 @@ CAPTURES = {
     "detail": ("the Overview's banner, under the effort's name", [("overview", "skqt/brandview.py", "BR.identity(rec)")]),
     "hot": ("Shred > Evaluation Criteria, under Hot buttons", [("evalcrit", "skqt/evalpage.py", "F.hot_buttons(r)")]),
     "other": ("Shred > Submission Checklist", [("requirements", "skqt/rulesdates.py", "Other submission detail")]),
-    "written": ("Submit > Final Checks, under The RFP's written rules", [("checks", "skqt/checkspage.py", "The RFP's written rules")]),
+    "written": ("Submission Check > the report > The RFP's written rules", [("checks", "skqt/checkspage.py", "The RFP's written rules")]),
     "unit": ("Settings > Units of measurement", [("settings", "skqt/unitsview.py", "import units")]),
 }
 

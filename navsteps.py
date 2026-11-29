@@ -96,7 +96,7 @@ def facts(ws, effort_path="", M=None, acronyms_left=None, today=None, drafts_on=
         rec = R.Record(ws.root)
         f["drafts_read"] = bool(SRD.dashboard(rec)["read"])
         last = next((e for e in reversed(rec.data.get("timeline") or [])
-                     if e.get("kind") == "check" and str(e.get("text", "")).startswith("Final Check")), None)
+                     if e.get("kind") == "check" and str(e.get("text", "")).startswith(("Final Check", "Submission Check:"))), None)
         if last:
             f["check"] = {"at": str(last.get("at", ""))[:10], "ok": " 0 fail" in str(last.get("text", ""))}
     except Exception:  # noqa: BLE001
@@ -170,7 +170,7 @@ def steps(f):
     out.append({"key": "finalcheck", "done": bool(ck and ck["ok"]), "progress": 1.0 if ck and ck["ok"] else 0.5 if ck else 0.0,
                 "badge": short_date(f["due_date"]),
                 "summary": ((f"Due {f['due']}. " if f["due"] else "No due date yet. ")
-                            + (f"Final Check last run {ck['at']}" + ("." if ck["ok"] else ", with things to fix.") if ck else "Final Check not run."))})
+                            + (f"Submission Check last run {ck['at']}" + ("." if ck["ok"] else ", with things to fix.") if ck else "Submission Check not run."))})
     seen_now = seen_next = False
     for n, s in enumerate(out, 1):
         s["n"], s["name"], s["what"] = n, NAME[s["key"]], dict((k, w) for k, _n, w in STEPS)[s["key"]]
@@ -199,7 +199,7 @@ def next_step(sts, f):
     now = next((s for s in sts if s["state"] == "now"), None)
     if now is None:
         return {"key": "finalcheck", "go": "finalcheck", "title": "Every step is done", "button": "Open Submit",
-                "why": "The Final Check passed. Keep it current until the proposal goes.", "then": ""}
+                "why": "The Submission Check found nothing to fix at its last run. Keep it current until the proposal goes.", "then": ""}
     k = now["key"]
     later = [s["name"].lower() for s in sts if s["state"] in ("next", "later")][:2]
     then = ("then: " + ", then ".join(later)) if later else ""
@@ -231,7 +231,7 @@ def next_step(sts, f):
     if k == "drafts":
         return {"key": k, "go": "drafts", "title": "Read the drafts back", "button": "Open Drafts", "then": then,
                 "why": "Where each section stands against its page allocation and requirements."}
-    return {"key": k, "go": "finalcheck", "title": "Run the Final Check", "button": "Open Submit", "then": then,
+    return {"key": k, "go": "finalcheck", "title": "Run the Submission Check", "button": "Open Submission Check", "then": then,
             "why": "One report: the submission rules, the page limits, the acronyms and every check."}
 
 

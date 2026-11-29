@@ -68,12 +68,11 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         "setups": [("setups", "Setup"), ("effortfmt", "Effort Formatting"), ("studio", "Template Studio")],   # 4.29.1: it works on the open effort's volume
         "drafts": [("draftacr", "Acronyms"), ("drafts", "Status"), ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.65.0: Acronyms first
                    ("truth", "Wall of Truth"), ("markups", "Reviewer markups")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
-        "finalcheck": [("finalcheck", "Report"), ("qa", "Submission Check"), ("checks", "Final Checks"), ("postsub", "After Submission"),
-                       ("keywords", "Keywords")],
+        "finalcheck": [("finalcheck", "Report"), ("postsub", "After Submission"), ("keywords", "Keywords")],   # 4.91.0: the two older pages are where a report line opens (DETAIL)
         "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
         "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
 HEAD_OF = {k: h for h, tabs in TABS.items() for k, _t in tabs}
-HEAD_OF.update({"docs": "library", "impact": "library", "dashboard": "home", "place": "matrix", "prove": "matrix", "crosswalk": "matrix"})   # pages opened from inside another
+DETAIL = {"finalcheck": ("qa", "checks")}; HEAD_OF.update({"qa": "finalcheck", "checks": "finalcheck", "docs": "library", "impact": "library", "dashboard": "home", "place": "matrix", "prove": "matrix", "crosswalk": "matrix"})   # pages opened from inside another
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools
 TOOL_PAGES = ("shredacc", "sort")
 TEAM, TEMPLATES = ("rules", "audit", "refs"), ("styles", "designs", "formatstd", "templates")   # 4.28.0: the standards have their own group
@@ -1121,7 +1120,7 @@ class MainWindow(QMainWindow):
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
         from .navrail import STEP_TITLES                          # 3.96.0: a step's pages carry the step's name
         e = RAIL_OF.get(step, step)
-        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or e == "assign") and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
+        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or e == "assign" or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
         self.page_crumb.setText(GROUP_OF.get(step, ""))
         self.page_title.setText(t)
@@ -1155,7 +1154,7 @@ class MainWindow(QMainWindow):
             self._tab_keys = []
             self.page_tabs_box.setVisible(True)
             return [k for k, _t in TABS["assign"]]
-        tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, TABS.get(head) if step in dict(TABS.get(head, [])) else None)
+        tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, TABS.get(head) if step in dict(TABS.get(head, [])) else (TABS[head][:1] + [(step, TITLES[step][0])] + TABS[head][1:]) if step in DETAIL.get(head, ()) else None)   # 4.91.0 DETAIL: a page a report line opens is a tab only while it is open
         if __import__("skqt.noeffort", fromlist=["x"]).wanted(self, step):   # 4.60.0: no parts until an effort is open
             tabs = []
         if tabs:                                                          # 3.57.0: set-aside tabs leave the bar

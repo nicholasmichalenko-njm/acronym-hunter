@@ -61,7 +61,7 @@ def build_office(ed, v):
 
 def build_terms(ed, v):
     c = D.Card("Words Fix a Copy reports", "Reported in every copy; a suggestion is offered for review, never applied without "
-               "you. (Team References > Banned phrases is the list Technical Edit, Final Check and Apply in Word read.)")
+               "you. (Team References > Banned phrases is the list Technical Edit, the Submission Check and Apply in Word read.)")
     v.addWidget(c)
     ed.table(c.body, ("terms", "banned"), [("find", "Word or phrase", "text"), ("suggest", "Suggest", "text"), ("why", "Why", "text")])
     c2 = D.Card("Fix automatically", "Misspellings and trademark or registered marks, applied with Fix all. Case: exact, or "

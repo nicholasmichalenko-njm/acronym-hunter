@@ -535,13 +535,13 @@ class RequirementsPage(QWidget):
         self.excerpts = {}
         for label, xs, tip in (("Other submission detail", EX.excerpts(rec, "other"), "Put here from Shred (Bins > Other submission detail)"),
                                ("Written formatting rules", [x for x in EX.excerpts(rec, "format") if x.get("sub") == "written"],
-                                "Formatting the customer states in words: a phrase check or a Final Checks item")):
+                                "Formatting the customer states in words: a phrase check or a Submission Check item")):
             g = QTreeWidgetItem([f"{label} ({len(xs)})", "none yet" if not xs else "", "", ""])
             f = g.font(0); f.setBold(True); g.setFont(0, f); g.setToolTip(0, tip)
             self.tree.addTopLevelItem(g)
             for x in xs:
                 words = EX.text_of(x)
-                how = ("phrase check" if x.get("check") == "phrase" else "Final Checks item") if x.get("sub") == "written" else "Excerpt"
+                how = ("phrase check" if x.get("check") == "phrase" else "Submission Check item") if x.get("sub") == "written" else "Excerpt"
                 it = QTreeWidgetItem([words[:60] + ("..." if len(words) > 60 else ""), x.get("value") or words[:200], how,
                                       EX.where_of(x)[:120]])
                 it.setData(0, Qt.UserRole, "x:" + x["id"]); it.setToolTip(1, words[:1500])
@@ -588,7 +588,7 @@ class RequirementsPage(QWidget):
             if x.get("sub") == "written":
                 self.body.addWidget(D.label(("Checked by phrase: Audit looks for \u201c" + EX.phrase_of(EX.text_of(x)) + "\u201d")
                                             if x.get("check") == "phrase" and EX.phrase_of(EX.text_of(x)) else
-                                            "Checked on Final Checks: someone ticks it before submission.", None))
+                                            "Checked in the Submission Check: someone ticks it before submission.", None))
             if x.get("value"):
                 self.body.addWidget(D.label("Value: " + x["value"], "title"))
             if x.get("note"):

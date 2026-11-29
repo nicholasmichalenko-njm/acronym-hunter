@@ -213,7 +213,7 @@ class ChecksPage(QWidget):
                 res[r["id"]] = "missing in " + ", ".join(missing)
             else:
                 res[r["id"]] = f"found in every draft ({len(paths)})"
-                EX.tick(rec, r["id"], True, who="Final Checks")
+                EX.tick(rec, r["id"], True, who="Submission Check")
         diag.activity("written_rules_checked", n=len(res))
         self.fill_written(res)
         return res

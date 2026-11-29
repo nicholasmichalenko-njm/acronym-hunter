@@ -319,7 +319,7 @@ TOPICS = [
    "hides the sentences that stayed the same. Redline (Word)... exports the changes marked; Tracked changes (Word)... "
    "saves a Word file where each change is a tracked change to accept or reject. Two Word files are compared by Word "
    "itself (formatting kept) when Word is on this PC; other files as their text.",
-   "Final Checks' Open in What changed, and dropping two files on Quick tools, open Any two files with both picked."],
+   "Checks in detail's Open in What changed, and dropping two files on Quick tools, open Any two files with both picked."],
   ["Adding a new version says at once what it changed. Review the changes opens this page on that pair."]),
  ("outline", "Outline", "Outline",
   "Our response structure: volumes and sections at H1 to H9. Start our structure offers two doors to the one outline: "
@@ -506,23 +506,24 @@ TOPICS = [
    "When it comes back, press Read back a packet... Verdicts and Word comments land on each requirement.",
    "See the score by section, and open a requirement to read its comments."],
   ["Reviewers only need Word. The packet holds no app data beyond the requirements and sections."]),
- ("finalcheck", "Submission Check", "Final Check",
-  "One ready-to-send report per submission volume, on its Word file and the PDF you will upload, with Pass, Fail or "
-  "Needs a person on every line: compliance, page limits, format rules, structure, acronyms, leftovers, markings and "
-  "files. Submission Check and Final Checks are its tabs.",
-  "At gold team and before every upload; again after any late change.",
-  ["The volumes are Submission Check's. Add volumes... adds Word files you will submit.",
-   "Select a volume and Set the PDF... once: the PDF you will upload for it.",
+ ("finalcheck", "Submission Check", "The report",
+  "What is not right yet, on one page: the whole effort's lines first (the RFP's written rules, the response elements, "
+  "the package folder), then each submission volume on its Word file and, once there is one, the PDF you will upload, "
+  "with Pass, Fail, Needs a person or Needs the PDF on every line.",
+  "From the first Word draft on; at gold team and before every upload; again after any late change.",
+  ["With no volume yet, press Add volumes... and pick the Word files you will submit (later: More > Add volumes...).",
+   "Select a volume and Set the PDF... once you have the PDF you will upload; until then its PDF lines say Needs the PDF.",
    "Pages that do not count...: tick only what the RFP leaves out of the page limit (the cover, the TOC, the acronym "
    "list, resumes, dividers). Every page counts until you do.",
-   "Press Check. Each volume shows its eight sections; a fail says where and what to do, and Needs a person asks what "
-   "only a person can answer.",
-   "Export... writes the report to Excel and records it in the effort record."],
+   "Press Check now. A section with nothing to fix is closed and says so, as of the last check; the others are open. A "
+   "fail says where and what to do, and Needs a person asks what only a person can answer.",
+   "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. The line "
+   "beside the counts says when the last check ran and which volume changed since. More > Export the report... writes Excel."],
   ["Markings checked: the proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)); the "
    "effort's own marking text when Effort Formatting sets one.",
-   "Nothing is changed. The tabs hold each check in full: Submission Check for acronyms and banned words, Final Checks "
-   "for the PDF package, leftovers, cross-references and Compare."]),
- ("qa", "Submission Check", "Submission Check",
+   "Nothing is changed or ticked for you. Two pages hold a check in full and open from a line: Acronyms in the volumes, "
+   "and Checks in detail (the PDF package, written rules, response elements, leftovers, cross-references, Compare)."]),
+ ("qa", "Submission Check", "Acronyms in the volumes",
   "The volumes you will submit, checked against the effort list, first use, banned words and page limits.",
   "Before each gate and before submission.",
   ["Press Add volumes... and choose the Word files, then Check the submission volumes.",
@@ -531,7 +532,7 @@ TOPICS = [
    "you pick (not a heading or figure, say); entries in a table of contents never count.",
    "Export report (Excel)... records the check."],
   ["First use of an acronym belongs in running text, not in a figure or table."]),
- ("checks", "Submission Check", "Final Checks",
+ ("checks", "Submission Check", "Checks in detail",
   "The last checks before the proposal goes out: the final PDF package, cross-references and numbering in the drafts, "
   "and what changed between two versions of a draft.",
   "At gold team and in the last hours before upload; Compare two drafts whenever a reviewer asks what changed.",
@@ -606,7 +607,7 @@ TOPICS = [
    "Field recipes: your field codes, written and changed here (name, where used, the code one field per line, the text "
    "between, the bookmark it needs and what it spans, the style it reads). The starters are yours to change or remove. "
    "This effort's own code... sets a different one for the open effort only. Read a template... lists a file's fields "
-   "against the recipes; Make a recipe from it adds one. Final Check's Structure section checks every field against them."],
+   "against the recipes; Make a recipe from it adds one. The Submission Check's Structure section checks every field against them."],
   ["Audit and Fix a Copy report each finding under its rule.",
    "Make templates follows Rules 4 to 8; its footers are Rule 7's table unless you build another."]),
  ("audit", "Team", "Audit",

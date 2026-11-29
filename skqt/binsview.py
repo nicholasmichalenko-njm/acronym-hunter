@@ -191,7 +191,7 @@ class ExcerptsDialog(QDialog):
         names = {x["id"]: x["name"] for x in EX.bins(self.rec, self.page.host.config_dir)}
         for x in xs:
             r = self.t.rowCount(); self.t.insertRow(r)
-            sub = {"measured": " (measured)", "written": " (written: " + ("phrase check" if x.get("check") == "phrase" else "Final Checks") + ")"}.get(x.get("sub"), "")
+            sub = {"measured": " (measured)", "written": " (written: " + ("phrase check" if x.get("check") == "phrase" else "Submission Check") + ")"}.get(x.get("sub"), "")
             val = x.get("value", "")
             for c, s in enumerate((names.get(x["bin"], x["bin"]) + sub, EX.text_of(x), val, ", ".join(x.get("sections", [])),
                                    EX.where_of(x), x.get("note", ""), EX.SOURCE_NAME[EX.source_of(x)])):

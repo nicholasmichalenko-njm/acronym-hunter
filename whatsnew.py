@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.91.0": ["Submission Check opens on the report, and the report is the whole page: one main button, Check now, with Add volumes and Export the report under More. With no volume yet the page is one sentence and one button.",
+               "The older Submission Check and Final Checks pages are no longer tabs beside it. What they found is in the report: the RFP's written rules, the response elements and the package folder are lines of their own, at the top under The whole effort. Each line names where it is fixed; double-click it to open that page (Acronyms in the volumes, Checks in detail, Outline, Check a Draft), and the Report tab goes back.",
+               "The report is of use from the first Word draft: a line that waits for a volume's PDF says Needs the PDF, which is not a fail.",
+               "Nothing says done. A section with nothing to fix is closed and reads \"Nothing to fix, as of the last check\"; the others are open. The line beside the counts says when the last check ran and which volume was saved since, and the last report is still there after a restart.",
+               "\"Final Check\" and \"Final Checks\" are gone as names on the screen: the entry is Submission Check and the export is Submission Check.xlsx."],
     "4.90.0": ["Shred: the headings in the customer's document can now be marked where they are. In Submission Formatting Requirements, Compliance and Deliverables, click a heading line on the page and the bar asks as H does: the number and title read from the line, its level, Mark it (Enter) or Cancel (Esc). Before, a heading line could not be selected and the first piece under it had to stand in for it.",
                "The app suggests the headings: a heading line with a printed number (L.3.2, 4.2.3(b), J-3, Section L) or one that is a bookmark of the PDF is drawn dashed. Click one and press Enter, or open Customer Doc Structure and press Accept the N suggested to mark them all; Ctrl+Z takes them back in one step. Nothing is kept for a suggestion, and none is added to our outline.",
                "Customer Doc Structure says how many headings are marked and how many more are suggested; a click on a heading in the tree goes to it on the page, where Take the heading off is.",

@@ -33,8 +33,8 @@ f = w.home_page.start; f.name.setText("Osprey"); f.saved.choose(tmp); f.create()
 w.go("record"); app.processEvents(); w.record_page.sol.setText("FA8810-26-R-0042"); w.record_page.save_details()   # 4.79.0: set on Effort Settings
 rec = RR.Record(w.ws.root)
 DL.add(rec, "Volume I Technical", kind="Volume"); DL.add(rec, "SF 33", kind="Form")
-check("Final Checks is a tab of Final Check in Check and Submit, after Submission Check (3.58.0)",
-      "finalcheck" in dict(dict(RAIL)["Effort"]) and [k for k, _t in MW_TABS["finalcheck"]][:3] == ["finalcheck", "qa", "checks"])   # 3.75.0: Submit
+check("4.91.0: Checks in detail opens from the Submission Check's report, no longer a tab beside it",
+      "finalcheck" in dict(dict(RAIL)["Effort"]) and [k for k, _t in MW_TABS["finalcheck"]] == ["finalcheck", "postsub", "keywords"])   # 3.75.0: Submit
 vdir = EF.folder(w.effort_path, "volumes")
 d = docxw.Doc(); d.heading("1.1 Approach", 2); d.para("See Figure 2."); d.para("Figure 1. The bus")
 d.save(os.path.join(vdir, "Volume I Technical v1.docx"))

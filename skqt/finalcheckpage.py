@@ -1,19 +1,24 @@
-"""Check and Submit > Final Check (3.58.0, claude/stationkeeper-final-check-decisions-2026-11-05.md): one ready-to-send
-report per submission volume, on its Word file and its PDF together, eight sections with Pass, Fail or Needs a person on
-every line (finalcheck.py). The volumes are Submission Check's; each one's PDF is set once beside its Word file, and the
-pages that do not count against the limit are ticked out per volume (every page counts until then). Export writes the
-report to Excel and records it in the effort record. Submission Check and Final Checks are this page's tabs. Reads only."""
+"""Submission Check: the report (3.58.0 as Final Check, claude/stationkeeper-final-check-decisions-2026-11-05.md; 4.91.0,
+claude/stationkeeper-submission-check-one-report-direction-2026-11-25.md). The entry opens here. One main button, Check
+now; Add volumes and Export are under More. The report leads with the whole effort's lines (the RFP's written rules, the
+response elements, the package folder), then each volume in its sections, on its Word file and on its PDF once one is set
+(a line that waits for the PDF says Needs the PDF, not a fail). A section with nothing to fix is closed and says so, "as
+of the last check"; a line names where it is fixed and a double-click opens it. The older Submission Check and Final
+Checks pages are no longer tabs: they are where a line opens. The last check is kept in the effort with each file's saved
+time, so the page says when it ran and which volume changed since. With no volume, one sentence and one button. Reads only."""
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QHeaderView,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QHeaderView,
                                QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 import diag
 import finalcheck as FC
 from . import design as D
+from .commandbar import CommandBar
 
-TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn"}
+TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
+NOTHING = "Nothing to fix, as of the last check"
 
 
 class FinalCheckPage(QWidget):
@@ -22,38 +27,55 @@ class FinalCheckPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.reports = []
+        self.last = None
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         v.setSpacing(D.SPACE["m"])
-        top = QHBoxLayout(); v.addLayout(top)
-        self.p_pass, self.p_fail, self.p_human = D.Pill("0 pass", "ok"), D.Pill("0 fail", "ok"), D.Pill("0 need a person", "ok")
-        for p in (self.p_pass, self.p_fail, self.p_human):
+        self.none = D.EmptyState("No volumes to check yet", "The Word files you will submit. The report checks each one as it "
+                                 "stands, and its PDF once there is one.", "Add volumes...", lambda: self.add_volumes())
+        v.addWidget(self.none, 1)
+        self.top = QWidget(); top = QHBoxLayout(self.top); top.setContentsMargins(0, 0, 0, 0); top.setSpacing(D.SPACE["s"])
+        v.addWidget(self.top)
+        self.p_fail, self.p_human, self.p_pdf, self.p_pass = (D.Pill("0 fail", "ok"), D.Pill("0 need a person", "ok"),
+                                                              D.Pill("0 need the PDF", "ok"), D.Pill("0 pass", "ok"))
+        for p in (self.p_fail, self.p_human, self.p_pdf, self.p_pass):
             top.addWidget(p)
+        self.asof = D.label("Not checked yet.", "muted", wrap=False); top.addWidget(self.asof)
         top.addStretch(1)
-        card = D.Card("Submission volumes", "Each volume's Word file and the PDF you will upload. Every page counts against "
-                      "the limit until you tick it out under Pages that do not count.", key=True,
-                      actions=[D.button("Check", "primary", lambda: self.check()), D.button("Export...", None, lambda: self.export())])
+        self.bar = CommandBar(); top.addWidget(self.bar)
+        self.bar.more("Add volumes...", lambda: self.add_volumes(), "Word files you will submit")
+        self.bar.more("Export the report...", lambda: self.export(), "The report as an Excel file, recorded in the effort record")
+        self.b_check = self.bar.primary("Check now", lambda: self.check(), "Reads every volume as it stands. Nothing is changed")
+        self.vcard = card = D.Card("Volumes", "Each volume's Word file, and the PDF you will upload once there is one. Every page "
+                                   "counts against the limit until you tick it out.", key=True)
         self.vols = QTableWidget(0, 3); self.vols.setHorizontalHeaderLabels(["Word file", "PDF", "Pages that do not count"])
         self.vols.verticalHeader().setVisible(False); self.vols.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.vols.setSelectionBehavior(QAbstractItemView.SelectRows); self.vols.setSelectionMode(QAbstractItemView.SingleSelection)
         hh = self.vols.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.Stretch); hh.setSectionResizeMode(1, QHeaderView.Stretch); self.vols.setColumnWidth(2, 260)
-        self.vols.setMaximumHeight(200)
         card.add(self.vols)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         row.addWidget(D.button("Set the PDF...", None, lambda: self.set_pdf(), "The PDF you will upload for the selected volume"))
         row.addWidget(D.button("Pages that do not count...", None, lambda: self.set_exclude(),
                                "The cover, the TOC, the acronym list, resumes, dividers: tick only what the RFP leaves out"))
-        row.addWidget(D.button("Add volumes...", "ghost", lambda: self.add_volumes(), "Word files you will submit (Submission Check's list)"))
         row.addStretch(1)
         card.body.addLayout(row)
         v.addWidget(card)
-        rc = D.Card("The report", "Pass, Fail or Needs a person on every line. A fail says where and what to do; nothing is changed.")
-        self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Check", "Result", "Detail"])
-        self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 120); self.tree.setWordWrap(True)
+        self.rcard = rc = D.Card("The report", "What is not right yet, first. Double-click a line to open where it is fixed. Nothing is changed.")
+        self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Check", "Result", "Detail", "Where it is fixed"])
+        self.tree.setWordWrap(True); self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 250)
+        self.tree.itemDoubleClicked.connect(lambda it, _c: self.open_line(it))
         rc.add(self.tree)
-        self.note = rc.add(D.label("Not checked yet.", "muted"))
+        self.note = rc.add(D.label("", "muted"))
         v.addWidget(rc, 1)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.fit()
+
+    def fit(self):
+        """Detail takes the room that is left; Where it is fixed (the last column) keeps 190 pixels and is never cut."""
+        self.tree.setColumnWidth(2, max(200, self.tree.viewport().width() - self.tree.columnWidth(0) - self.tree.columnWidth(1) - 190))
 
     # ------------------------------------------------------------ the volumes
     def _ws(self):
@@ -72,6 +94,18 @@ class FinalCheckPage(QWidget):
 
     def refresh(self):
         self.setEnabled(self._ws() is not None)
+        every = self.volumes()
+        for w in (self.top, self.vcard, self.rcard):             # 4.62.0's rule: with nothing to list, one sentence and one button
+            w.setVisible(bool(every))
+        self.none.setVisible(not every)
+        self.fit()
+        last = (self._ws().get("final_last") if self._ws() is not None else None) or None
+        if last != self.last:                                    # another effort, or the first look since it was opened
+            self.last = last
+            self.reports = list((last or {}).get("reports") or [])
+            self.fill()
+        else:
+            self.say()
         keep = self.vols.currentRow()
         self.vols.setRowCount(0)
         names = dict(FC.EXCLUDE)
@@ -86,6 +120,7 @@ class FinalCheckPage(QWidget):
             c = QTableWidgetItem(", ".join(names[x] for x in vol["exclude"] if x in names) or "every page counts")
             for col, it in enumerate((a, b, c)):
                 self.vols.setItem(k, col, it)
+        self.vols.setFixedHeight(min(150, self.vols.horizontalHeader().height() + 4 + sum(self.vols.rowHeight(i) for i in range(self.vols.rowCount()))))
         if self.vols.rowCount():
             self.vols.selectRow(min(max(keep, 0), self.vols.rowCount() - 1))
 
@@ -140,6 +175,10 @@ class FinalCheckPage(QWidget):
     # ------------------------------------------------------------ the check
     def context(self, vols):
         h = self.host
+        try:
+            h.checks_page.refresh()                                  # its values (page size, file size, the required list) as the effort has them
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         ctx = {"effort_name": h.effort_name or ""}
         if h.review is not None:
             ctx["matrix"] = h.review.M
@@ -176,71 +215,153 @@ class FinalCheckPage(QWidget):
                 diag.swallowed()
         return ctx
 
+    def whole_context(self, vols, ctx):
+        """What the whole effort's lines read (4.91.0): the written rules, the response elements, the package folder."""
+        h = self.host
+        out = {"docx": [v["docx"] for v in vols]}
+        try:
+            import effortrec as RR, excerpts as EX
+            out["written"] = EX.written_rules(RR.Record(h.ws.root))
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        try:
+            import elementcheck as EC, responseelements as RE
+            M = h.review.M if h.review is not None else None
+            out["elements"] = EC.check(M, RE.load(h.config_dir)) if M is not None and getattr(M, "outline", None) else None
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        try:
+            import pkgcheck as PK
+            d, cp = (h.ws.get("final_dir", "") or ""), h.checks_page
+            out["package"] = None
+            if d and os.path.isdir(d):
+                out["package"] = PK.check([os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(".pdf")],
+                                          [r for r in ctx.get("rows") or () if r.get("kind") == "Page limit"], ctx.get("size_mb"),
+                                          ctx.get("must_contain") or (), [x.strip() for x in cp.required.toPlainText().splitlines() if x.strip()],
+                                          tuple(ctx.get("allowed_sizes") or ("Letter",)))
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        return out
+
     def check(self, vols=None):
         vols = vols if vols is not None else self.volumes()
         if not vols:
-            self.note.setText("Add the Word volumes you will submit (Add volumes...).")
+            self.refresh()
             return []
-        ctx = self.context(vols)
-        out = []
-        for vol in vols:
-            c = dict(ctx)
-            try:
-                c["std"] = self.host.fixcopy_page.std_for(vol["docx"]) if os.path.isfile(vol["docx"]) else None
-            except Exception:  # noqa: BLE001
-                diag.swallowed(); c["std"] = None
-            try:
-                c["marking"] = ((c["std"] or {}).get("variables") or {}).get("marking") or ""
-            except Exception:  # noqa: BLE001
-                c["marking"] = ""
-            c["datum_line"] = __import__("datum").line(__import__("skqt.datummark", fromlist=["x"]).state(self.host))    # 4.47.1
-            out.append(FC.run(vol, c))
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            ctx = self.context(vols)
+            out = []
+            for vol in vols:
+                c = dict(ctx)
+                try:
+                    c["std"] = self.host.fixcopy_page.std_for(vol["docx"]) if os.path.isfile(vol["docx"]) else None
+                except Exception:  # noqa: BLE001
+                    diag.swallowed(); c["std"] = None
+                try:
+                    c["marking"] = ((c["std"] or {}).get("variables") or {}).get("marking") or ""
+                except Exception:  # noqa: BLE001
+                    c["marking"] = ""
+                c["datum_line"] = __import__("datum").line(__import__("skqt.datummark", fromlist=["x"]).state(self.host))    # 4.47.1
+                out.append(FC.run(vol, c))
+            whole = FC.whole(self.whole_context(vols, ctx))
+            if whole["lines"]:
+                out.append(whole)                                    # kept last, shown first: the volumes keep their places in the list
+        finally:
+            QApplication.restoreOverrideCursor()
         self.reports = out
+        self.last = FC.stamp(out)
+        if self._ws() is not None:
+            self._ws().set("final_last", self.last)                  # 4.91.0: "as of the last check" holds after a restart
         self.fill()
         diag.activity("final_check_run", n=sum(r["counts"][FC.FAIL] for r in out))
         return out
 
+    def totals(self):
+        return {k: sum(r["counts"].get(k, 0) for r in self.reports) for k in FC.STATUSES}
+
     def fill(self):
         self.tree.clear()
-        tot = {FC.PASS: 0, FC.FAIL: 0, FC.HUMAN: 0}
-        for r in self.reports:
-            for k in tot:
-                tot[k] += r["counts"][k]
-            top = QTreeWidgetItem([r["volume"], f"{r['counts'][FC.FAIL]} fail", f"{r['counts'][FC.PASS]} pass, "
-                                   f"{r['counts'][FC.HUMAN]} need a person"])
+        stale = set(FC.changed(self.last, self.volumes()))
+        for r in sorted(self.reports, key=lambda r: not r.get("whole")):   # the whole effort leads
+            c = r["counts"]
+            rest = ", ".join(t for t in (f"{c[FC.HUMAN]} need a person" if c[FC.HUMAN] else "",
+                                         f"{c.get(FC.NEEDPDF, 0)} need the PDF" if c.get(FC.NEEDPDF) else "") if t)
+            top = QTreeWidgetItem([r["volume"], f"{c[FC.FAIL]} fail" if c[FC.FAIL] else (NOTHING if not rest else "No fail"),
+                                   rest + ((". " if rest else "") + "Changed since the last check: check again." if r["volume"] in stale else "")])
             f = top.font(0); f.setBold(True); top.setFont(0, f)
+            top.setForeground(1, D.color("crit" if c[FC.FAIL] else "ok" if not rest else "warn"))
             self.tree.addTopLevelItem(top)
-            sec = None
+            secs = {}
             for x in r["lines"]:
-                if x["section"] != sec:
-                    sec = x["section"]
-                    s_it = QTreeWidgetItem([sec, "", ""]); top.addChild(s_it)
-                it = QTreeWidgetItem([x["check"], x["status"], x["detail"]])
+                s_it = secs.get(x["section"])
+                if s_it is None:
+                    s_it = secs[x["section"]] = QTreeWidgetItem([x["section"], "", ""]); top.addChild(s_it)
+                key = x.get("open") or ""
+                it = QTreeWidgetItem([x["check"], x["status"], x["detail"], FC.OPENS.get(key, "")])
+                it.setData(0, Qt.UserRole, key)
                 it.setForeground(1, D.color(TONE[x["status"]])); it.setToolTip(2, x["detail"])
+                if key:
+                    it.setToolTip(3, "Double-click to open it")
                 s_it.addChild(it)
-        self.tree.expandAll()
-        self.p_pass.setText(f"{tot[FC.PASS]} pass")
+            top.setExpanded(True)
+            for name, s_it in secs.items():
+                kids = [s_it.child(i).text(1) for i in range(s_it.childCount())]
+                clean = all(k == FC.PASS for k in kids)
+                if clean:                                            # nothing says "done": content can still change
+                    s_it.setText(1, NOTHING); s_it.setForeground(1, D.color("ok"))
+                else:
+                    n = {k: kids.count(k) for k in (FC.FAIL, FC.HUMAN, FC.NEEDPDF)}
+                    s_it.setText(1, ", ".join(t for t in (f"{n[FC.FAIL]} fail" if n[FC.FAIL] else "", f"{n[FC.HUMAN]} need a person" if n[FC.HUMAN] else "",
+                                                          f"{n[FC.NEEDPDF]} need the PDF" if n[FC.NEEDPDF] else "") if t))
+                    s_it.setForeground(1, D.color("crit" if n[FC.FAIL] else "warn" if n[FC.HUMAN] else "accent"))
+                s_it.setExpanded(not clean)
+        tot = self.totals()
         self.p_fail.setText(f"{tot[FC.FAIL]} fail"); self.p_fail.set_tone("crit" if tot[FC.FAIL] else "ok")
         self.p_human.setText(f"{tot[FC.HUMAN]} need a person"); self.p_human.set_tone("warn" if tot[FC.HUMAN] else "ok")
-        self.note.setText("Export... writes the report to Excel and records it in the effort record." if self.reports else "Not checked yet.")
+        self.p_pdf.setText(f"{tot[FC.NEEDPDF]} need the PDF"); self.p_pdf.set_tone("accent" if tot[FC.NEEDPDF] else "ok")
+        self.p_pdf.setVisible(bool(tot[FC.NEEDPDF]))
+        self.p_pass.setText(f"{tot[FC.PASS]} pass")
+        self.say()
+        self.fit()
+
+    def say(self):
+        """The line beside the counts: when the last check ran, and what changed since."""
+        if not self.reports:
+            self.asof.setText("Not checked yet.")
+            self.note.setText("Check now reads each volume's Word file as it stands, and its PDF once one is set."); self.note.setVisible(True)
+            return
+        stale = FC.changed(self.last, self.volumes())
+        when = FC.as_of(self.last)
+        self.asof.setText((f"As of the last check, {when}." if when else "As of the last check.")
+                          + (f" Changed since: {', '.join(stale)}." if stale else ""))
+        self.note.setVisible(False)
+
+    def open_line(self, it):
+        """A line opens the page where it is fixed (the older pages are no longer tabs; 4.91.0)."""
+        key = it.data(0, Qt.UserRole) if it is not None else ""
+        if not key:
+            return False
+        diag.activity("final_check_line_opened")
+        return self.host.go(key) is not False
 
     def export(self, path=None):
         if not self.reports:
             self.host.status("Check first.")
             return ""
         if path is None:
-            start = os.path.join(os.path.dirname(self.host.out_path("xref_check")), "Final Check.xlsx") if self.host.effort_path else ""
-            path, _ = QFileDialog.getSaveFileName(self, "Export the Final Check", start, "Excel (*.xlsx)")
+            start = os.path.join(os.path.dirname(self.host.out_path("xref_check")), FC.TITLE + ".xlsx") if self.host.effort_path else ""
+            path, _ = QFileDialog.getSaveFileName(self, "Export the report", start, "Excel (*.xlsx)")
             if not path:
                 return ""
         FC.export(path, self.reports, self.host.effort_name or "")
         try:
             import effortrec as R
             rec = R.Record(self.host.ws.root)
-            fails = sum(r["counts"][FC.FAIL] for r in self.reports)
-            rec.log("check", f"Final Check: {len(self.reports)} volume(s), {fails} fail, "
-                    f"{sum(r['counts'][FC.HUMAN] for r in self.reports)} need a person ({os.path.basename(path)})", save=True)
+            tot = self.totals()
+            rec.log("check", f"{FC.TITLE}: {sum(1 for r in self.reports if not r.get('whole'))} volume(s), {tot[FC.FAIL]} fail, "
+                    f"{tot[FC.HUMAN]} need a person ({os.path.basename(path)})", save=True)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        self.host.toast("Final Check exported and recorded")
+        self.host.toast("The report is exported and recorded")
         return path

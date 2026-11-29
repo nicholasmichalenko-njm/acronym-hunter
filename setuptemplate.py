@@ -652,6 +652,6 @@ def ready(M, rec=None):
         nv = [x for x in EX.excerpts(rec, "submit") if not x.get("value") and not x.get("text_only")]
         out.append((not nv, "Every submission excerpt has its value or is marked text only", len(nv)))
         wr = [x for x in EX.excerpts(rec, "format") if x.get("sub") == "written" and x.get("check") not in ("phrase", "final")]
-        out.append((not wr, "Every written formatting rule is a phrase check or a Final Checks item", len(wr)))
+        out.append((not wr, "Every written formatting rule is a phrase check or a Submission Check item", len(wr)))
     out.append((bool(getattr(M, "outline", None)), "The response structure has sections", len(getattr(M, "outline", []) or [])))
     return out

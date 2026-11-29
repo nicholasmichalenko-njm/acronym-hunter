@@ -155,6 +155,16 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+SUBMISSION CHECK: THE REPORT (4.91.0)
+  - Submission Check opens on the report. Check now reads every volume as it stands; More has Add volumes... and
+    Export the report.... With no volume yet, the page is one sentence and Add volumes....
+  - The whole effort leads: the RFP's written rules, the response elements and the package folder. Then each volume,
+    on its Word file and, once Set the PDF... is done, its PDF. Until then a PDF line says Needs the PDF, not a fail.
+  - A section with nothing to fix is closed and says "Nothing to fix, as of the last check". The line beside the
+    counts says when the last check ran and which volume was saved since.
+  - Double-click a line to open where it is fixed (the last column names it). The older Submission Check page is
+    Acronyms in the volumes and Final Checks is Checks in detail; each opens from a line, and the Report tab goes back.
+
 SHRED: HEADINGS SUGGESTED, AND HEADING LINES YOU CAN MARK (4.90.0)
   - In Shred's three passes, click a heading line of the customer's document. The bar asks as H does: the number and
     title read from the line, its level, Mark it (Enter), Cancel (Esc). Click a marked one for Take the heading off.

@@ -17,7 +17,7 @@ class RecipesView(QWidget):
         self.rows, self.found = [], []
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
         v.addWidget(D.label("Your field codes, exactly as your templates use them. Every check reads this list: the template "
-                            "check, Final Check and Read a template. Change one and the next check follows it. The starters "
+                            "check, the Submission Check and Read a template. Change one and the next check follows it. The starters "
                             "are yours to change or remove; appendices use Heading 7 to 9.", "muted"))
         split = QSplitter(Qt.Vertical); v.addWidget(split, 1)
         top = QWidget(); tv = QVBoxLayout(top); tv.setContentsMargins(0, 0, 0, 0)

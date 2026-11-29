@@ -93,7 +93,7 @@ w.rail_go("matrix"); app.processEvents()
 check("4.29.1: no step has a bar at the bottom (answer 10 of 2026-11-13)", not w.next_bar.isVisibleTo(w))
 w.rail_go("finalcheck"); app.processEvents()
 check("Submit, the last step: its tabs, and no bar", not w.next_bar.isVisibleTo(w)
-      and w._tab_keys == ["finalcheck", "qa", "checks", "postsub", "keywords"])
+      and w._tab_keys == ["finalcheck", "postsub", "keywords"])
 # the Dashboard
 w.rail_go("home"); app.processEvents()
 check("4.27.0: the Overview entry opens the Overview", w.stack.currentWidget() is w.overview_page and w.step_btns["home"].isChecked())

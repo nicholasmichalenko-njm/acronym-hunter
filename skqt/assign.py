@@ -1880,7 +1880,7 @@ class AssignPage(QWidget):
             bits = [x.get("value", "")] if x.get("value") else []
             bits.append(("answers: " if x["bin"] == "objective" else "in: ") + (", ".join(x.get("sections", [])) or "no section yet"))
             if x.get("sub") == "written":
-                bits.append("phrase check" if x.get("check") == "phrase" else "Final Checks item")
+                bits.append("phrase check" if x.get("check") == "phrase" else "Submission Check item")
             if x.get("note"):
                 bits.append(x["note"])
             lab = D.label(f"<b>{names.get(x['bin'], x['bin'])}</b>: \u201c{words[:120]}{'...' if len(words) > 120 else ''}\u201d"
