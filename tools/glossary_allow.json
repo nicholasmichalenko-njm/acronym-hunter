@@ -610,10 +610,6 @@
     "why": "Compare is the button that compares two files"
    },
    {
-    "s": "Nothing is changed. The tabs hold each check in fu",
-    "why": "Final Checks' compare of two drafts, not the Changes page"
-   },
-   {
     "s": "Compare two drafts: pick the earlier and later ver",
     "why": "Compare two drafts and its Compare button"
    }

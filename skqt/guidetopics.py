@@ -522,7 +522,7 @@ TOPICS = [
   ["Markings checked: the proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)); the "
    "effort's own marking text when Effort Formatting sets one.",
    "Nothing is changed or ticked for you. Two pages hold a check in full and open from a line: Acronyms in the volumes, "
-   "and Checks in detail (the PDF package, written rules, response elements, leftovers, cross-references, Compare)."]),
+   "and Checks in detail (the PDF package, written rules, response elements, leftovers, cross-references, two drafts)."]),
  ("qa", "Submission Check", "Acronyms in the volumes",
   "The volumes you will submit, checked against the effort list, first use, banned words and page limits.",
   "Before each gate and before submission.",
