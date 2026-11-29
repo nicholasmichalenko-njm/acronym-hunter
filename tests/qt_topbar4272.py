@@ -56,6 +56,7 @@ def wait(cond, secs=60):
 w.open_effort("Osprey")
 OUT = os.path.join(EDIR, "Osprey_Compliance_Matrix.xlsx")
 w.read_page.read([PDF], OUT)
+wait(lambda: w.review is not None and not w.read_page.running(), 120)      # 4.88.0: the read runs on its own thread; wait for it
 from PySide6.QtWidgets import QMenu
 from skqt import frame as FR, undoline as UL
 from skqt.mainwin import RAIL, TITLES
