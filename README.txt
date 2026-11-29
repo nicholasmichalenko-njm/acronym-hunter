@@ -155,6 +155,15 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+SHRED: THE CUSTOMER DOC STRUCTURE TREE (4.88.0)
+  - In Shred's three passes, Customer Doc Structure (on the row above the page) opens the customer headings marked
+    in the open document as a tree beside the page. Mark a heading with H, as before.
+  - Each heading shows how many pieces under it were captured from. Click one to go to it.
+  - Double-click to rename. Drag onto a heading to put it one level under it, or above or below one to take its level.
+    Right-click: Level, Merge with the heading above, Take it off. Ctrl+Z undoes each fix.
+  - The status line says how many references a fix changed; the matrix's Customer reference and deliverables marked
+    in Shred follow it.
+
 DOCUMENTS: CANCELLED AND RE-ISSUED (4.87.0)
   - When the customer cancels a solicitation and issues it again, right-click its group line on Documents >
     Cancelled and re-issued..., and name the package it was re-issued as, with its solicitation number. For the

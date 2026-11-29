@@ -67,6 +67,7 @@ def apply(w, step):
     """Called at the end of structpass.apply: the pass's mode for its tab, and its row put away for any other."""
     pg = w.assign_page
     want = step in STEP_OF and pg.cx is None
+    was = on(pg)
     try:
         install(pg)
         if want:
@@ -93,6 +94,7 @@ def apply(w, step):
                     SSB.gutter(pg, True)
     except Exception:  # noqa: BLE001
         diag.swallowed()
+    __import__("skqt.custtree", fromlist=["x"]).apply(pg, want, was)       # 4.88.0: the Customer Doc Structure tree
     return want
 
 
@@ -116,6 +118,7 @@ def done(page, msg=""):
     if msg:
         page.after(msg)
     fill(page)
+    __import__("skqt.custtree", fromlist=["x"]).refresh(page)
     try:
         page.host.stepper.show_for("delivpass" if deliv(page) else "subpass" if subm(page) else KEY)
     except Exception:  # noqa: BLE001
@@ -282,6 +285,7 @@ def head_take(page):
     if not lab:
         page.host.status("A heading needs a number or a title.")
         return None
+    __import__("skqt.custtree", fromlist=["x"]).refresh(page, sync=True)
     done(page, f"Customer heading: {lab}. The pieces under it now say so.")
     page.view.setFocus()
     return lab
@@ -304,6 +308,7 @@ def head_off(page):
             CS.unmark(M, it)
             if CM.marks(M, mk(page)).get(it["id"]) == "h":
                 CM.marks(M, mk(page)).pop(it["id"])
+    __import__("skqt.custtree", fromlist=["x"]).refresh(page, sync=True)
     done(page, f"{rows[0]['id']}: no longer a customer heading.")
     return len(rows)
 

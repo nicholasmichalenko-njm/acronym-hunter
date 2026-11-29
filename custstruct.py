@@ -137,3 +137,102 @@ def unsend(M, iid):
     S["to_outline"] = cur
     M.pending = True
     return True
+
+
+# ------------------------------------------------------------------ the tree's fixes (4.88.0, step S5)
+def by_id(M, iid):
+    return next((x for x in M.items if x.get("id") == iid), None)
+
+
+def refs(M, file=None):
+    """{piece id: its customer reference} for every piece (of one document), to say what a fix changed."""
+    return {it["id"]: ref_of(M, it) for it in M.items if it.get("id") and (file is None or it.get("file") == file)}
+
+
+def changed(before, after):
+    """How many pieces' references a fix changed. A heading's own piece is not counted."""
+    return sum(1 for k, v in after.items() if before.get(k, v) != v)
+
+
+def set_level(M, iid, level):
+    h = heads(M).get(iid)
+    if h is None or level not in NAME or h.get("level") == level:
+        return False
+    h["level"] = level
+    M.pending = True
+    return True
+
+
+def rename(M, iid, text):
+    """A heading renamed in place: "L.3.2: Technical Approach" or "L.3.2 Technical Approach". The level stays."""
+    h = heads(M).get(iid)
+    num, title = parse(text)
+    if h is None or not (num or title) or (num, title) == (h.get("num", ""), h.get("title", "")):
+        return ""
+    h["num"], h["title"] = " ".join(num.split()), " ".join(title.split())[:160]
+    M.log(iid, f"Customer heading renamed: {label(h)}")
+    M.pending = True
+    return label(h)
+
+
+def above_head(M, iid):
+    """The id of the customer heading marked just above this one in the same document, or None."""
+    it = by_id(M, iid)
+    if it is None:
+        return None
+    hs, best = heads(M), None
+    for x in M.items:
+        if x is it:
+            break
+        if x.get("file") == it.get("file") and x.get("id") in hs:
+            best = x["id"]
+    return best
+
+
+def merge_up(M, iid):
+    """Merge with the heading above: this heading's mark comes off, so the pieces under it fall under the one above,
+    which keeps its own number and title. Returns the heading above's label, or ""."""
+    up = above_head(M, iid)
+    if up is None or iid not in heads(M):
+        return ""
+    heads(M).pop(iid)
+    M.log(iid, f"Customer heading merged into {label(heads(M)[up])}")
+    M.pending = True
+    return label(heads(M)[up])
+
+
+def take_off(M, iid):
+    if heads(M).pop(iid, None) is None:
+        return False
+    M.log(iid, "Customer heading taken off")
+    M.pending = True
+    return True
+
+
+def dropped_level(M, src, tgt, where):
+    """The level a heading gets when dragged on the tree: onto another heading, one level under it (Subhead at most);
+    above or below one, that heading's level. The customer's order never changes."""
+    t = heads(M).get(tgt)
+    if t is None or src == tgt or src not in heads(M):
+        return None
+    lv = t.get("level", 2)
+    return min(3, lv + 1) if where == "into" else lv
+
+
+def under(M, marked, file=None):
+    """{heading id: how many pieces sit directly under it that something was captured from} (marked: a set of
+    piece ids). A piece under a subhead counts for the subhead, not again for the heading above it."""
+    hs = heads(M)
+    out = {i: 0 for i in hs}
+    cur = {}
+    for it in M.items:
+        f = it.get("file")
+        if file is not None and f != file:
+            continue
+        if it.get("id") in hs:
+            cur[f] = it["id"]
+            continue
+        h = cur.get(f)
+        if h is not None and it.get("id") in marked:
+            out[h] += 1
+    return out

@@ -3318,6 +3318,7 @@ class AssignPage(QWidget):
             self.show_score()
         self.placer.show_left()
         self.placer.gutter.update()
+        __import__("skqt.custtree", fromlist=["x"]).refresh(self, sync=bool(getattr(self, "_undoing", False)))   # 4.88.0
 
     def do_req(self):
         if self.cx is not None:

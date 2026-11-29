@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.88.0": ["Shred: in Submission Formatting Requirements, Compliance and Deliverables, the Customer Doc Structure button on the row above the page opens the customer headings marked in the open document as a tree beside the page. It is closed each time Shred opens and stays open while you move between the passes.",
+               "Each heading shows how many pieces under it you captured something from (a requirement, a deliverable, a key date, For the setup or a capture from More). Click one to go to it on the page.",
+               "Fix a heading in place: double-click to rename it; drag it onto another heading to put it one level under that heading, or above or below one to give it that heading's level (its place in the customer's document never changes); right-click for Level, Merge with the heading above and Take it off.",
+               "Every fix is one step for Ctrl+Z, and the status line says how many references it changed. The matrix's Customer reference and a deliverable marked in Shred follow it. Our outline is never changed."],
     "4.87.0": ["Documents: when the customer cancels a solicitation and issues it again, right-click the package's group line > Cancelled and re-issued..., and name the package it was re-issued as, with its own solicitation number. For the Solicitation, a tick (on) makes that number the effort's, on Customer information and Effort Settings.",
                "The cancelled package's documents stay in Documents and in their groups. Each says Cancelled with its package, and they stop building the matrix; the rows they built are not touched. The group line says \"Cancelled, re-issued as ...\".",
                "Add documents no longer offers a cancelled package in Part of; it offers the re-issue, starting at its Final RFP. A re-issued file that is a new version of a cancelled document brings that document back, with the purpose it had, and Compare with works as for any new version.",

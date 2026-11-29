@@ -222,3 +222,31 @@ def docs(M, rec):
         out.append({"file": f, "finds": n, "none": f in none and not n,
                     "state": f"Has finds ({n})" if n else ("Nothing of this kind here" if f in none else "Not looked at")})
     return out
+
+
+def sync_refs(rec, M):
+    """4.88.0 (S5): the customer's reference kept on a deliverable marked in Shred follows its Customer Doc Structure
+    when a heading is fixed, renamed, merged, taken off or put back by Undo. Only rows marked in Shred and pieces still
+    in the matrix are touched. Returns how many deliverables changed; saves only then."""
+    import custstruct as CS
+    byid = {x.get("id"): x for x in M.items}
+    n = 0
+    for d in DL.items(rec):
+        if not (d.get("from_shred") or d.get("shred_kind")):
+            continue
+        ps = [p for p in d.get("pieces", []) if p.get("sid") in byid]
+        if not ps:
+            continue
+        new = CS.ref_of(M, byid[ps[0]["sid"]])
+        moved = False
+        for p in ps:
+            it = byid[p["sid"]]
+            r = CS.ref_of(M, it) if CS.above(M, it) else piece_of(it)["loc"]
+            if r and p.get("loc") != r:
+                p["loc"], moved = r, True
+        if new and d.get("cust_ref") != new:
+            d["cust_ref"], moved = new, True
+        n += moved
+    if n:
+        rec.save()
+    return n
