@@ -194,7 +194,7 @@ def fill_bar(page, f, rows):
     it = rows[-1]
     one = len(rows) == 1
     f.kinds, f.lead, f.take, f.pick, f.later, f.where = {}, None, None, None, None, None
-    f.head, f.head_edit, f.head_level, f.head_ok, f.head_off, f.under, f.send = None, None, None, None, None, None, None
+    f.head, f.head_edit, f.head_level, f.head_ok, f.head_off, f.under, f.send, f.tray = None, None, None, None, None, None, None, None
     ask = getattr(page, "_cust_ask", None)
     if ask and one and ask[0] == it["id"]:                             # 4.74.0: Customer heading, proposed; Enter takes it
         col.addWidget(QLabel("Customer heading:"))
@@ -236,6 +236,10 @@ def fill_bar(page, f, rows):
     f.send = D.button("Send to Outline", "ghost", lambda: send_outline(page), "It waits on the Outline page to be marked there. The shred is not interrupted")
     f.send.setCheckable(True); f.send.setChecked(one and it["id"] in [x["id"] for x in CS.sent(M)])
     col.addWidget(f.send)
+    f.tray = D.button("Send to idea tray  K", "ghost", lambda: __import__("skqt.ideatray", fromlist=["x"]).send(page),
+                      "A card on the Outline page's idea tray, to grow the outline from. The shred is not interrupted")   # 4.89.0
+    f.tray.setCheckable(True); f.tray.setChecked(one and __import__("ideas").for_piece(M, it["id"]) is not None)
+    col.addWidget(f.tray)
     f.more = D.button("More  M", "ghost", None, "Four captures: Customer info, Objective, Hot button, Graphic need (M, then 1 to 4)")
     f.more_menu = more_menu(page, f.more); f.more.setMenu(f.more_menu)
     col.addWidget(f.more)

@@ -73,7 +73,8 @@ def section_pack(rec, M, label):
     reqs.sort(key=lambda r: r["support"])
     out = {"label": label, "lead": p.get("lead", ""), "with": p.get("with", ""), "pages": PB.pages(M, label),
            "reqs": reqs, "factors": MD._factors(M, Ls, inh) if Ls else "",
-           "objectives": [], "hot": [], "keypoints": [], "captures": [], "themes": [], "topics": [], "qa": [], "storyboard": {}}
+           "objectives": [], "hot": [], "keypoints": [], "captures": [], "themes": [], "topics": [], "qa": [], "storyboard": {},
+           "ideas": __import__("ideas").packet_rows(M, label, __import__("excerpts").excerpts(rec) if rec is not None else [])}   # 4.89.0
     if rec is None:
         return out
     try:
@@ -184,7 +185,7 @@ def _section(d, pack, role):
         d.heading("How it is scored (Section M)", 2)
         for line in pack["factors"].splitlines():
             d.para("- " + line)
-    for key, title in (("objectives", "The customer's objectives"), ("hot", "Hot buttons"), ("keypoints", "Key points")):
+    for key, title in (("objectives", "The customer's objectives"), ("hot", "Hot buttons"), ("keypoints", "Key points"), ("ideas", "Ideas from the idea tray")):
         if pack[key]:
             d.heading(title, 2)
             d.table(["What", "Source"], [[x["text"] + (f" ({x['note']})" if x.get("note") else ""), x["where"]] for x in pack[key]],
@@ -280,7 +281,7 @@ def panel_groups(pack):
               + [f"{r['ref']} ({r['lm']}): {r['text']}" if r["lm"] else f"{r['ref']}: {r['text']}" for r in pack["reqs"] if not r["support"]]))
     if pack["factors"]:
         g.append(("How it is scored (Section M)", pack["factors"].splitlines()))
-    for key, title in (("objectives", "The customer's objectives"), ("hot", "Hot buttons"), ("keypoints", "Key points")):
+    for key, title in (("objectives", "The customer's objectives"), ("hot", "Hot buttons"), ("keypoints", "Key points"), ("ideas", "Ideas from the idea tray")):
         if pack[key]:
             g.append((title, [f"{x['text']}  ({x['where']})" if x["where"] else x["text"] for x in pack[key]]))
     if pack["themes"]:

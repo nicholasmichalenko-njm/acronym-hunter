@@ -155,6 +155,17 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+OUTLINE: THE IDEA TRAY (4.89.0)
+  - Idea tray, above the outline on the Outline page, opens a pane of ideas beside the outline. Its number is how many
+    are not yet placed. + Idea types one (a title, a note, a tag); More adds the evaluation factors or the customer
+    headings marked in Shred, one card each.
+  - In Shred's three passes, Send to idea tray (K) makes a card from the selected words, with their customer reference.
+    Nothing opens. Key points captured before are cards tagged Theme; pieces sent with Send to Outline are To mark
+    cards until they are marked on From the customer's document.
+  - Drag a card between two headings of the outline: it becomes a heading there. Drop it on a heading: a writing note
+    for that section, in the setup and the author's kickoff packet with its source. Right-click: Make one heading from
+    these, Edit..., Park, Back to the tray, Remove. Ctrl+Z undoes each change.
+
 SHRED: THE CUSTOMER DOC STRUCTURE TREE (4.88.0)
   - In Shred's three passes, Customer Doc Structure (on the row above the page) opens the customer headings marked
     in the open document as a tree beside the page. Mark a heading with H, as before.

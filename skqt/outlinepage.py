@@ -8,6 +8,7 @@ decisions-2026-11-10.md, decision 4):
 - Prescribed: the sections the RFP names, in its order (structstart.prescribed), then Apply; marked as the customer's.
 - Ours: start from Section M's evaluation factors, the customer's headings, a Word outline, or blank.
 Either way our own subsections go under the customer's. The answer is kept with the matrix (setup "outline_from").
+4.89.0: the idea tray (skqt/ideatray.py), a pane beside the outline opened by the Idea tray button above it.
 Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
 
@@ -82,7 +83,16 @@ class OutlinePage(QWidget):
         v.addWidget(self.started)
         self.sent = D.button("", "ghost", lambda: self.host.go("structpass"), "Pieces sent with Send to Outline while shredding")
         sent_row = QHBoxLayout(); sent_row.addWidget(self.sent); sent_row.addStretch(1); v.addLayout(sent_row); self.sent.setVisible(False)
-        self.slot = QVBoxLayout(); v.addLayout(self.slot, 1)
+        self.b_tray = D.button("Idea tray", "ghost", lambda: self.toggle_tray(), "Ideas to grow the outline from: typed, or sent from Shred (K)")
+        self.b_tray.setCheckable(True); sent_row.addWidget(self.b_tray)          # 4.89.0: the idea tray (skqt/ideatray.py)
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QSplitter
+        from .ideatray import IdeaTray, WIDTH
+        self.tray_split = QSplitter(Qt.Horizontal); self.tray_split.setChildrenCollapsible(False)
+        self.holder = QWidget(); self.slot = QVBoxLayout(self.holder); self.slot.setContentsMargins(0, 0, 0, 0)
+        self.tray = IdeaTray(self); self.tray.setVisible(False); self._tray_w = WIDTH
+        self.tray_split.addWidget(self.holder); self.tray_split.addWidget(self.tray)
+        v.addWidget(self.tray_split, 1)
         from PySide6.QtWidgets import QSizePolicy                  # 4.73.0: a question is as tall as its words, at the top
         for c in (self.start, self.build, self.started):
             c.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
@@ -104,7 +114,7 @@ class OutlinePage(QWidget):
 
     def showEvent(self, e):
         b = self.builder()
-        if b.parent() is not self:
+        if b.parent() is not self.holder:
             self.slot.addWidget(b, 1)
             b.show()
         self.refresh()
@@ -134,6 +144,8 @@ class OutlinePage(QWidget):
         wait = asked and not ours and not has and not texting          # the customer tells us; nothing marked yet
         self.wait.setVisible(M is not None and wait)
         b.setVisible(has or texting)
+        self.holder.setVisible(has or texting)
+        self.refresh_tray_button()
         self.rest.setVisible(not (has or texting) and M is not None and not wait)
         self.back.setVisible(M is not None and not has and not texting and asked)
         nsent = 0
@@ -167,6 +179,31 @@ class OutlinePage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         return has
+
+    # ------------------------------------------------------------------ 4.89.0: the idea tray
+    def refresh_tray_button(self):
+        """The button says how many cards are not yet placed; the pane and the split follow whether it is open."""
+        import ideas as I
+        M = self.M()
+        open_ = M is not None and self.b_tray.isChecked()
+        n = I.counts(M, __import__("skqt.ideatray", fromlist=["x"]).rec_of(self.host))[I.NOT_PLACED] if M is not None else 0
+        self.b_tray.setVisible(M is not None)
+        self.b_tray.setText(f"Idea tray  {n}" if n else "Idea tray")
+        was = self.tray.isVisibleTo(self)
+        self.tray.setVisible(open_)
+        self.tray_split.setVisible(open_ or not self.holder.isHidden())
+        if open_:
+            self.tray.hook()
+            if not was:
+                self.tray_split.setSizes([1000, self._tray_w])
+            self.tray.refresh()
+        return n
+
+    def toggle_tray(self, on=None):
+        if on is not None:
+            self.b_tray.setChecked(bool(on))
+        self.refresh_tray_button()
+        return self.b_tray.isChecked()
 
     # ------------------------------------------------------------------ the start question
     def _keep(self, how):

@@ -896,6 +896,8 @@ def _doc_for(M, name, entries, P, inh, stamp, context=None, rules=None, styles=N
         tps = [t["name"] for t in ((bins or {}).get("topics") or []) if lab in (t.get("sections") or [])]
         if tps:                                                   # 3.29.0: the topics this section answers
             d.para("Topics: " + ", ".join(tps), color="4338CA", kind="topic")
+        for text, k in __import__("ideas").setup_lines(M, o, xs):  # 4.89.0: the idea tray's writing notes
+            d.para(text, color=GREEN if k == "pm" else "1E3A8A", kind=k)
         for x in xs:                                              # 3.29.0: the customer's objectives mapped here
             if x.get("bin") == "objective" and lab in (x.get("sections") or []):
                 d.rich([("Customer objective" + (f" ({EX.where_of(x)})" if EX.where_of(x) else "") + ": ", {"color": "B45309", "bold": True}),
