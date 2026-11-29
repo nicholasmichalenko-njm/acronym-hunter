@@ -251,6 +251,8 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
         entries[k]["made_doc"] = d["id"]
         made.append((d, v))
     if made:
+        import docreissue as DR                          # 4.87.0: a new version in a re-issue: back in force
+        DR.took_up(lib, made)
         lib.save()                                       # 2.83.0: once for the batch, not once per file
         diag.activity("submission_added", n=len(made))
         other = {}

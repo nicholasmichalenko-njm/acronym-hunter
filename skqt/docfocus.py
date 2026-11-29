@@ -229,6 +229,9 @@ def needs(page, d):
     gone = __import__("docpackages").no_longer(d)
     if gone:                                                 # 4.85.0: said in Status, where the row has room
         return f"No longer in force with {gone}", "muted"
+    was = __import__("docreissue").cancelled_with(d)
+    if was:                                                  # 4.87.0: its package was cancelled and re-issued
+        return f"Cancelled with {was}", "muted"
     if d.get("withdrawn") or page.lib.role_of(d) == "not_needed":
         return "", ""
     ch = DS._changes(page, d)
@@ -268,7 +271,11 @@ def fill_row(page, r, d, st, terms, item):
     it = item(name + (f"   {len(vs)} versions" if len(vs) > 1 else ""), d["id"], vs[-1].get("file", "") if vs else "")
     if d.get("withdrawn"):
         gone = __import__("docpackages").no_longer(d)          # 4.85.0: marked no longer in force with a release
-        it.setText(name + ("" if gone else "  (withdrawn)")); it.setForeground(D.color("muted"))
+        was = __import__("docreissue").cancelled_with(d)       # 4.87.0: its package was cancelled
+        it.setText(name + ("" if gone or was else "  (withdrawn)")); it.setForeground(D.color("muted"))
+        if was:
+            it.setToolTip(f"{was} was cancelled and re-issued. It is kept and no longer builds the matrix. Right-click "
+                          f"the group line > Not cancelled undoes it.")
         if gone:
             it.setToolTip(f"Marked {d['withdrawn'].get('when', '').replace('T', ' ')} by {d['withdrawn'].get('who', '')}. "
                           "It is kept and no longer builds the matrix. Right-click > Back in force undoes it.")

@@ -155,6 +155,15 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+DOCUMENTS: CANCELLED AND RE-ISSUED (4.87.0)
+  - When the customer cancels a solicitation and issues it again, right-click its group line on Documents >
+    Cancelled and re-issued..., and name the package it was re-issued as, with its solicitation number. For the
+    Solicitation, a tick (on) makes that number the effort's.
+  - The cancelled package's documents stay in Documents and in their groups, say "Cancelled with ...", and stop
+    building the matrix. Add documents no longer offers that package in Part of: it offers the re-issue.
+  - A re-issued file that is a new version of a cancelled document brings that document back, with its purpose.
+  - Right-click the line > Not cancelled undoes it.
+
 DOCUMENTS: TYPES, CHANGE NOTICES, SECTION J AND LAST CHANGED BY (4.86.0)
   - Document types has the rest of a solicitation's usual parts, each guessed from a file's name. A list your team
     saved is not changed: Settings > Document types names the new types with Add them (then Save) and Leave them out.

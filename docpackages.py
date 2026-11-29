@@ -17,7 +17,11 @@ marked no longer in force keeps everything; it is "withdrawn" with why "not in f
 matrix as a withdrawn document does, and can be put back in force.
 
 4.86.0 (step I4): a change notice (an amendment's SF 30, a Q&A set, an Evaluation Notice, an FPR request) added with no
-release said stands for one (release_of_notice), so the summary after the add still lists what it did not replace."""
+release said stands for one (release_of_notice), so the summary after the add still lists what it did not replace.
+
+4.87.0: a package can be marked Cancelled and re-issued (docreissue.py). Its documents keep their groups (a cancelled
+document is withdrawn with why "cancelled" and still counts here), Part of guesses the package it was re-issued as, and
+its old solicitation number is still left out of name matching."""
 import datetime
 import re
 
@@ -72,7 +76,7 @@ def releases(lib):
     """[{"key", "part", "name", "date"}] every release a customer document's version arrived as, oldest first."""
     seen = {}
     for d in lib.all:
-        if d.get("category", "customer") not in CUSTOMER_SIDE or d.get("withdrawn") and not no_longer(d):
+        if d.get("category", "customer") not in CUSTOMER_SIDE or d.get("withdrawn") and not (no_longer(d) or _cancelled(d)):
             continue
         for v in d.get("versions") or []:
             if not v.get("arrived_as"):
@@ -111,6 +115,8 @@ def add_package(lib, name, number=""):
 def numbers(lib, solicitation=""):
     """The solicitation numbers to strip when names are matched: the effort's one value and any a package holds."""
     out = [solicitation] if solicitation and solicitation.strip() else []
+    import docreissue as DR                                  # 4.87.0: a cancelled package's number too
+    out += DR.numbers_was(lib)
     for p in (getattr(lib, "extra", {}) or {}).get("packages", []) or []:
         if (p or {}).get("number"):
             out.append(p["number"])
@@ -144,12 +150,14 @@ def guess(lib, names):
         part = PACKAGES[2]
     else:
         part = rs[-1]["part"] if rs and rs[-1]["part"] else PACKAGES[0]
+    part = _open(lib, part)                                  # 4.87.0
     m = _AMD.search(text)
     if m:
-        return part if part != PACKAGES[1] else PACKAGES[0], "Amendment", int(m.group(1)) or next_number(lib, part, "Amendment")
+        return part if part != PACKAGES[1] else _open(lib, PACKAGES[0]), "Amendment", int(m.group(1)) or next_number(lib, part, "Amendment")
     m = _DRAFT.search(text)
     if m:
-        return PACKAGES[0], "Draft RFP", int(m.group(1)) if m.group(1) else next_number(lib, PACKAGES[0], "Draft RFP")
+        p0 = _open(lib, PACKAGES[0])
+        return p0, "Draft RFP", int(m.group(1)) if m.group(1) else next_number(lib, p0, "Draft RFP")
     m = _QA.search(text)
     if m:
         return part, "Q&A set", int(m.group(1)) if m.group(1) else next_number(lib, part, "Q&A set")
@@ -160,6 +168,17 @@ def guess(lib, names):
     if any(r["part"] == part for r in rs) or (part == PACKAGES[0] and amendments(lib)):
         return part, "Amendment", next_number(lib, part, "Amendment")
     return part, "Final RFP", None
+
+
+def _open(lib, part):
+    """4.87.0: a cancelled package is guessed as the package it was re-issued as."""
+    import docreissue as DR
+    return DR.current(lib, part)
+
+
+def _cancelled(d):
+    w = d.get("withdrawn") or {}
+    return w.get("why") == "cancelled"
 
 
 def today():
@@ -178,7 +197,7 @@ def _order(d):
 
 def amendments(lib):
     """The amendments, in the order issued (by their number, then by when they came in)."""
-    return sorted((d for d in lib.all if is_amendment(d) and not d.get("withdrawn")), key=_order)
+    return sorted((d for d in lib.all if is_amendment(d) and (not d.get("withdrawn") or _cancelled(d))), key=_order)
 
 
 def packages(lib):
@@ -193,7 +212,8 @@ def of(lib, d):
     if d.get("category", "customer") not in CUSTOMER_SIDE:
         return ""
     keys = [k for k, _n in packages(lib)]
-    r = first_release(d)
+    import docreissue as DR                                  # 4.87.0: taken up by a re-issue: grouped there
+    r = DR.home_release(lib, d)
     if r and release_key(r[0], r[1]) in keys:
         return release_key(r[0], r[1])
     if d.get("package") in keys:
@@ -311,9 +331,10 @@ def release_of_notice(d, lib=None):
     if not n and kind == "Amendment":
         mi = re.search(r"(\d+)\s*$", str(d.get("initial") or ""))
         n = int(mi.group(1)) if mi else 0
+    p0 = _open(lib, PACKAGES[0]) if lib is not None else PACKAGES[0]      # 4.87.0: the Solicitation as re-issued
     if not n:
-        n = next_number(lib, PACKAGES[0], kind) if lib is not None else 1
-    return PACKAGES[0], release_name(kind, n)
+        n = next_number(lib, p0, kind) if lib is not None else 1
+    return p0, release_name(kind, n)
 
 
 def not_replaced(lib, part, release, touched):

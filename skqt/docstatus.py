@@ -190,6 +190,15 @@ def go_next(page, d, key):
 def row_menu(page, at=None, run=True):
     """Open, Set type, Add a newer version, Leave out (or Put back), Show in folder. Returns the menu."""
     from PySide6.QtWidgets import QMenu
+    if at is not None:                                            # 4.87.0: a group line has a menu of its own
+        from PySide6.QtCore import Qt
+        vp = page.table.viewport()
+        row = page.table.rowAt(vp.mapFromGlobal(at).y())
+        it = page.table.item(row, 0) if row >= 0 else None
+        key = it.data(Qt.UserRole + 1) if it is not None and it.data(Qt.UserRole) is None else None
+        if key is not None:
+            from . import reissue
+            return reissue.group_menu(page, key, at, run)
     ids = page.selected_ids()
     m = QMenu(page)
     if not ids or page.lib is None:

@@ -14,7 +14,10 @@ in Add documents are not asked about again.
 release, and right-click > Back in force undoes it.
 
 4.86.0 (step I4): the group line of the release that brought a package's Section J says how many of the attachments it
-lists are in the package ("Section J: 13 of 14 here"; the missing ones on hover)."""
+lists are in the package ("Section J: 13 of 14 here"; the missing ones on hover).
+
+4.87.0: right-click a group line: Cancelled and re-issued... (skqt/reissue.py). A cancelled package's lines say so, muted
+("Cancelled, re-issued as Solicitation (re-issued)"), and the same right-click says Not cancelled."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 
@@ -48,14 +51,19 @@ def fill(page, docs, item):
     t.setRowCount(len(rs))
     ncol = len(DF.COLUMNS)
     sj = sectionj_lines(page.lib) if any(row[0] == "group" for row in rs) else {}
+    import docreissue as DR
     for r, row in enumerate(rs):
         if row[0] == "group":
             k, name, n = row[1:]
             when = DP.date_of(page.lib, k) if k else ""
+            gone = DR.group_note(page.lib, k) if page.lib is not None else None      # 4.87.0
             it = item(f"{name}   ·   " + (f"{when}   ·   " if when else "") + f"{n} document" + ("" if n == 1 else "s")
-                      + (f"   ·   {sj[k][0]}" if k in sj else ""))
-            if k in sj and sj[k][1]:
+                      + (f"   ·   {sj[k][0]}" if k in sj and not gone else "") + (f"   ·   {gone[0]}" if gone else ""))
+            if k in sj and sj[k][1] and not gone:
                 it.setToolTip(sj[k][1])
+            it.setData(Qt.UserRole + 1, k)                    # 4.87.0: the group's key, for its right-click
+            if gone:
+                it.setToolTip(gone[1]); it.setForeground(D.color("muted"))
             f = it.font(); f.setWeight(QFont.DemiBold); it.setFont(f)
             it.setFlags(Qt.ItemIsEnabled)
             it.setBackground(D.color("surface2"))

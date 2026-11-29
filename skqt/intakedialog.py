@@ -239,7 +239,8 @@ class IntakeDialog(QDialog):
             d = self.lib.doc(w["what"].currentData()[1])
             if d is not None:
                 w["cat"].setCurrentIndex(max(0, w["cat"].findData(d.get("category", "customer"))))
-                w["role"].setCurrentIndex(max(0, w["role"].findData(DV.use_key(self.lib.role_of(d)))))
+                had = (d.get("withdrawn") or {}).get("role") if __import__("docreissue").cancelled_with(d) else ""   # 4.87.0
+                w["role"].setCurrentIndex(max(0, w["role"].findData(DV.use_key(had or self.lib.role_of(d)))))
                 w["ini"].setText(d.get("initial", ""))
         self._show(r)
         self.show_count()

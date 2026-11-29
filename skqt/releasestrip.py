@@ -40,7 +40,8 @@ class ReleaseStrip(QWidget):
         h.addWidget(D.label("Part of", "label", wrap=False))
         self.part = QComboBox()
         self.part.setToolTip("The package these files belong to. Pick New package... to name another.")
-        for n in DP.package_names(lib):
+        import docreissue as DR
+        for n in DR.open_names(lib):                    # 4.87.0: a cancelled package is not offered
             self.part.addItem(n)
         self.part.addItem(NEW_PACKAGE)
         h.addWidget(self.part)
