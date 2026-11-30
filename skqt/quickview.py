@@ -215,8 +215,12 @@ def move_into(host, quick, target):
             pg.files.setCurrentText(f)
     except Exception:  # noqa: BLE001
         diag.swallowed()
-    h.toast(QC.moved_text(quick, target, out["documents"].get("same", 0), out["pieces"], len(out.get("review") or []),
-                          QH.holds_text(docs, shredded, total)))
+    holds = QH.holds_text(docs, shredded, total)
+    full = QC.moved_text(quick, target, out["documents"].get("same", 0), out["pieces"], len(out.get("review") or []), holds)
+    short = QC.moved_text(quick, target, 0, {}, 0, holds)
+    h.toast(short)                                      # the notice stays one short line; the status line says the rest
+    if full != short:
+        h.status(full)
     return target
 
 

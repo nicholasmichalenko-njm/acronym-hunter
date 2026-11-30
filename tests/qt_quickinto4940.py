@@ -172,8 +172,9 @@ check("the same document moved in again: no second copy, no second set of pieces
 ms = piece("monthly status report")
 check("... the piece Kestrel had marked keeps Kestrel's mark", "requirement" in ST._keys(ms.get(ST.FIELD)) and "instruction" not in ST._keys(ms.get(ST.FIELD)), ms.get(ST.FIELD))
 check("... the piece Kestrel had not marked takes the quick work's", done(piece("maintain the ground station")))
-check("... the notice says both", toasts and "Kestrel already had that document: no second copy." in toasts[-1]
-      and "1 piece Kestrel had already marked kept its mark." in toasts[-1], toasts[-1:])
+check("... the status line says both, and the notice stays one short line", "Kestrel already had that document: no second copy." in msgs[-1]
+      and "1 piece Kestrel had already marked kept its mark." in msgs[-1] and toasts
+      and toasts[-1] == f"{h3} moved into Kestrel: 1 document, 2 of 3 pieces shredded.", (toasts[-1:], msgs[-1:]))
 
 # ---- an effort with no matrix yet
 w.close_effort(); pump()
