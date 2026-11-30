@@ -1,0 +1,355 @@
+"""The Submission Check's three sections he asked for (4.92.0; section 2 of
+claude/stationkeeper-submission-check-one-report-direction-2026-11-25.md): Deliverables, for the whole effort, which
+leads the report; and, for each volume, Outline (its headings against our outline: missing, added, renamed, out of
+order) and Template (the template the volume was picked to start from: its starting pages there and in order, no style
+in use the template does not have). Never a false pass: no deliverables list, no outline or no template picked is Needs
+a person. Reads only; nothing is changed, and a deliverable's state is not set from here. Rules only (No AI); nothing
+leaves the PC.
+
+deliverables(rec, lib, folder, vols, effort_folder) -> a report in finalcheck's shape, "lead": True
+volume_lines(volume, ctx) -> the Outline and Template lines of one volume (ctx: matrix, n_volumes, templates, std)
+NAMES: the three checks' one plain name each, and whether the macros could carry it (UX decisions 121, 276, 277)."""
+import difflib, os, re
+
+PASS, FAIL, HUMAN = "Pass", "Fail", "Needs a person"
+LEAD = "Deliverables"
+NAMES = {"Deliverables": ("Deliverables", "app only"),            # the list is the app's; the macros have none
+         "Outline": ("Outline", "both sides, once the macros read the outline workbook"),
+         "Template": ("Template", "both sides, once the macros read which template a volume started from")}
+WORDISH = (".docx", ".docm", ".dotx")
+FRONT = {"table of contents", "contents", "acronyms", "acronym list", "list of figures", "list of tables", "figures", "tables",
+         "acronyms and abbreviations", "abbreviations", "list of acronyms"}
+_NUM = re.compile(r"^\s*((?:[A-Za-z]{1,2}[.\-])?\d+(?:\.\d+)*|[A-Z]\.\d+(?:\.\d+)*)[.)]?\s+")
+
+
+def _line(section, check, status, detail="", open=""):
+    return {"section": section, "check": check, "status": status, "detail": detail, "open": open}
+
+
+def _norm(t):
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).split())
+
+
+def _few(items, k=5):
+    items = list(items)
+    return "; ".join(items[:k]) + (" ..." if len(items) > k else "")
+
+
+def _n(n, one, many=None):
+    return f"{n} {one if n == 1 else (many or one + 's')}"
+
+
+# ------------------------------------------------------------------ Deliverables, for the whole effort
+def _marks(path):
+    """(tracked changes, comments) in a Word file, or None when it cannot be read."""
+    try:
+        import leftovers as LO
+        c = LO.check(path)["counts"]
+        return c.get(LO.TRACKED, 0), c.get(LO.COMMENT, 0)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _outside(path, effort_folder):
+    """True when the file is kept outside the effort's folder (nothing said when the folder is not known)."""
+    if not path or not effort_folder:
+        return False
+    try:
+        a, b = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(effort_folder))
+        return os.path.commonpath([a, b]) != b
+    except ValueError:
+        return True
+
+
+def _one(d, lib, folder, vols, effort_folder):
+    import delivnext as DN
+    k = DN.kind_key(d)
+    nx = DN.next_of(d, lib, folder)
+    sec = DN.NAME.get(k) or "Other deliverables"
+    name = d.get("name") or "Deliverable"
+    cust, cpath = DN._latest_path(lib, d.get("doc_id"))
+    ours, opath = DN._latest_path(lib, d.get("our_doc"))
+    if ours is None and d.get("file"):
+        opath = d["file"]
+
+    def out(status, detail):
+        return _line(sec, name, status, detail, "deliverables")
+
+    def away(path):
+        return " It is kept outside the effort's folder." if _outside(path, effort_folder) else ""
+
+    if k == "write":
+        import subreq as SR
+        want = [name, d.get("volume") or ""]
+        got = next((v for v in vols if any(w and (_norm(w) == _norm(v["name"]) or _norm(w) in _norm(v["name"]) or _norm(v["name"]) in _norm(w)
+                                                    or SR.match_volume(w, v["name"])) for w in want)), None)
+        if got is None and opath and os.path.isfile(opath):
+            return out(HUMAN, f"Its file is {os.path.basename(opath)}, but no volume in this report is this document. More > Add volumes... adds its Word file.")
+        if got is None:
+            return out(FAIL, "No Word file for it in this report. More > Add volumes... adds it.")
+        if not os.path.isfile(got["docx"]):
+            return out(FAIL, f"{os.path.basename(got['docx'])} is not where it was added from.")
+        return out(PASS, f"Checked below as {got['name']}.")
+    if k in ("form", "redline"):
+        what = "form" if k == "form" else "document to redline"
+        if cust is None:
+            return out(FAIL, f"No file yet: the customer's {what} is not attached.")
+        if not cpath or not os.path.isfile(cpath):
+            return out(FAIL, f"{cust.get('name', 'Its file')} is not where Documents keeps it.")
+        work = cpath
+        if os.path.splitext(cpath)[1].lower() in DN.PDFISH:
+            work = DN.copy_of(cpath, folder)
+            if not work or not os.path.isfile(work):
+                if k == "form":
+                    return out(HUMAN, f"{cust.get('name', '')} is a PDF with no Word file made of it. Whether it is filled in cannot be told." + away(cpath))
+                return out(FAIL, f"No Word file made of {cust.get('name', '')} yet, so nothing is redlined.")
+        if k == "redline":
+            m = _marks(work) if os.path.splitext(work)[1].lower() in WORDISH else None
+            if m is None:
+                return out(HUMAN, f"{os.path.basename(work)} could not be read for tracked changes." + away(work))
+            if not (m[0] or m[1]):
+                return out(HUMAN, f"{os.path.basename(work)} has no tracked change or comment in it yet." + away(work))
+            return out(PASS, f"{os.path.basename(work)} holds {_n(m[0], 'tracked change')} and {_n(m[1], 'comment')}." + away(work))
+        blank = ((cust.get("versions") or [{}])[-1]).get("sha256", "")
+        if work == cpath and blank:
+            try:
+                import docversions as DV
+                same = DV.sha256_cached(work) == blank
+            except Exception:  # noqa: BLE001
+                same = None
+            if same is None:
+                return out(HUMAN, f"{os.path.basename(work)} could not be read." + away(work))
+            if same:
+                return out(HUMAN, f"{os.path.basename(work)} is as it arrived: nothing is filled in yet." + away(work))
+            return out(PASS, f"{os.path.basename(work)} has changed since the blank arrived." + away(work))
+        return out(HUMAN, f"Whether {os.path.basename(work)} is filled in cannot be told from the file. Open the form and look." + away(work))
+    if ours is None and not opath and cust is None:                  # a File We Submit, or a kind from before the four
+        return out(FAIL, "No file yet.")
+    path = opath or cpath
+    if not path or not os.path.isfile(path):
+        return out(FAIL, f"{os.path.basename(path) if path else 'Its file'} is not where Documents keeps it.")
+    return out(HUMAN if away(path) else PASS, f"File is here: {os.path.basename(path)}." + away(path))
+
+
+def deliverables(rec, lib=None, folder="", vols=(), effort_folder=""):
+    """The report's leading part: one line per deliverable on the list, under its kind."""
+    import deliverables as DL
+    lines = []
+    try:
+        items = list(DL.items(rec)) if rec is not None else []
+    except Exception:  # noqa: BLE001
+        items = []
+    if not items:
+        lines.append(_line(LEAD, "The deliverables list", HUMAN, "No deliverable is on the list yet. Shred > Deliverables marks what the "
+                           "customer asks us to send.", "deliverables"))
+    for d in items:
+        try:
+            lines.append(_one(d, lib, folder, list(vols), effort_folder))
+        except Exception as e:  # noqa: BLE001
+            lines.append(_line(LEAD, d.get("name") or "Deliverable", HUMAN, f"Not checked ({type(e).__name__}).", "deliverables"))
+    counts = {s: sum(1 for x in lines if x["status"] == s) for s in (PASS, FAIL, HUMAN, "Needs the PDF")}
+    return {"volume": LEAD, "docx": "", "pdf": "", "whole": True, "lead": True, "lines": lines, "counts": counts}
+
+
+# ------------------------------------------------------------------ which volume of the outline a file is
+def volume_for(name, names, n_volumes=1):
+    """The outline volume a report volume (a file's name) is, or None when its name does not say."""
+    import subreq as SR
+    a = _norm(name)
+    for k in names:
+        b = _norm(k)
+        if a and b and (a == b or a in b or b in a or SR.match_volume(k, name)):
+            return k
+    return names[0] if len(names) == 1 and n_volumes == 1 else None
+
+
+def _headings(path):
+    """[(level, text)] the Word file's headings in order, the front matter's own (contents, acronyms) left out."""
+    import setupread as SR_
+    paras, _pages = SR_.paragraphs(path)
+    out = []
+    for p in paras:
+        t = " ".join((p["text"] or "").split())
+        s = (p["style"] or "")
+        if not t or s.lower() in ("title", "toc heading") or s.lower().startswith("toc"):
+            continue
+        lvl = p["outline"] + 1 if p["outline"] is not None else None
+        m = re.match(r"heading\s+(\d)", s, re.I)
+        if lvl is None and m:
+            lvl = int(m.group(1))
+        if lvl is None or _norm(t) in FRONT:
+            continue
+        out.append((lvl, t))
+    return out
+
+
+def _strip(t):
+    return _norm(_NUM.sub("", t or "", 1))
+
+
+def outline_lines(volume, ctx):
+    import compliance as C
+    import setupdoc as SD
+    S, CHECK = "Outline", "Headings match our outline"
+    M = ctx.get("matrix")
+    docx = volume.get("docx") or ""
+    if M is None or not getattr(M, "outline", None):
+        return [_line(S, CHECK, HUMAN, "No outline in this effort yet.", "outline")]
+    if not docx or not os.path.isfile(docx):
+        return [_line(S, CHECK, HUMAN, "No Word file for this volume.")]
+    groups = dict(SD.volume_groups(M))
+    key = volume_for(volume.get("name") or "", list(groups), ctx.get("n_volumes", 1))
+    if key is None:
+        return [_line(S, CHECK, HUMAN, "Which volume of our outline this file is cannot be told from its name ("
+                      + ", ".join(groups) + ").", "outline")]
+    want = [(o.get("level", 1), C.outline_label(o), o.get("num") or "", o.get("title") or "") for o in groups[key]]
+    want = [w for w in want if _norm(w[1]) and w[1] != key]        # the heading that starts the volume is its name, not a section
+    if not want:
+        return [_line(S, CHECK, HUMAN, f"{key} has no heading in our outline yet.", "outline")]
+    try:
+        have = _headings(docx)
+    except Exception as e:  # noqa: BLE001
+        return [_line(S, CHECK, HUMAN, f"The Word file's headings could not be read ({type(e).__name__}).")]
+    deep = max(w[0] for w in want)
+    used, at = set(), {}
+    for i, (_l, lab, _num, title) in enumerate(want):                # each outline heading, the first file heading that is it
+        for j, (_hl, ht) in enumerate(have):
+            if j in used:
+                continue
+            if _norm(ht) == _norm(lab) or _strip(ht) == _norm(title) or _norm(ht) == _norm(title):
+                at[i] = j; used.add(j)
+                break
+    renamed = []
+    for i, (_l, lab, num, title) in enumerate(want):                 # same number, or nearly the same words, under another name
+        if i in at:
+            continue
+        for j, (_hl, ht) in enumerate(have):
+            if j in used:
+                continue
+            m = _NUM.match(ht)
+            same_num = bool(num) and m is not None and m.group(1).strip(".").lower() == num.strip(".").lower()
+            if same_num or difflib.SequenceMatcher(None, _norm(title), _strip(ht)).ratio() >= 0.75:
+                renamed.append(f"{lab} reads “{ht}”"); at[i] = j; used.add(j)
+                break
+    missing = [want[i][1] for i in range(len(want)) if i not in at]
+    first = min(at.values()) if at else len(have)
+    added = [ht for j, (hl, ht) in enumerate(have) if j not in used and j > first and hl <= deep]
+    seq = sorted(at.items(), key=lambda x: x[1])                      # in the file's order: the outline places they hold
+    keep = _rising([i for i, _j in seq])
+    moved = [want[i][1] for i, _j in seq if i not in keep]
+    bits = []
+    if missing:
+        bits.append("Not in the volume: " + _few(missing))
+    if renamed:
+        bits.append("Renamed: " + _few(renamed))
+    if moved:
+        bits.append("Out of order: " + _few(moved))
+    if added:
+        bits.append("Not in our outline: " + _few(added))
+    if bits:
+        return [_line(S, CHECK, FAIL, ". ".join(bits) + ".", "outline")]
+    return [_line(S, CHECK, PASS, f"{_n(len(want), 'heading')} of {key}, each in the volume by its name and in our order.", "outline")]
+
+
+def _rising(seq):
+    """The members of the longest rising run of seq (the headings that are in order; the rest moved)."""
+    best = []
+    tails = []
+    for x in seq:
+        cur = max((t for t in tails if t[-1] < x), key=len, default=[]) + [x]
+        tails.append(cur)
+        if len(cur) > len(best):
+            best = cur
+    return set(best)
+
+
+# ------------------------------------------------------------------ Template
+def _page_words(path):
+    """A starting page's own fixed words: its paragraphs of two words or more that are not a fill-in."""
+    import setupread as SR_
+    out = []
+    for p in SR_.paragraphs(path)[0]:
+        t = _norm(p["text"])
+        if len(t) >= 8 and len(t.split()) >= 2 and "[" not in p["text"] and "<" not in p["text"] and t not in out:
+            out.append(t)
+    return out[:6]
+
+
+def template_lines(volume, ctx):
+    import setupdoc as SD
+    S = "Template"
+    M = ctx.get("matrix")
+    docx = volume.get("docx") or ""
+    names = [n for n, _e in SD.volume_groups(M)] if M is not None and getattr(M, "outline", None) else []
+    picks = ctx.get("templates") or {}
+    key = volume_for(volume.get("name") or "", names or list(picks), ctx.get("n_volumes", 1))
+    t = picks.get(key) if key else None
+    if t is None:
+        return [_line(S, "The volume's template", HUMAN, "No template is picked for this volume, so there is none to check it against. "
+                      "Setup > Templates for the volumes picks one.", "setups")]
+    if not docx or not os.path.isfile(docx):
+        return [_line(S, "The volume's template", HUMAN, "No Word file for this volume.")]
+    if not t.get("path") or not os.path.isfile(t["path"]):
+        return [_line(S, "The volume's template", HUMAN, f"The file of {t.get('name', 'its template')} is gone: make the template again.", "setups")]
+    import setupread as SR_
+    lines = []
+    try:
+        paras, _p = SR_.paragraphs(docx)
+    except Exception as e:  # noqa: BLE001
+        return [_line(S, "The volume's template", HUMAN, f"The Word file could not be read ({type(e).__name__}).")]
+    body = [_norm(p["text"]) for p in paras]
+    starts = list(t.get("starts") or [])
+    if not starts:
+        lines.append(_line(S, "Starting pages", PASS, f"{t['name']} starts with no pages of its own.", "setups"))
+    else:
+        gone, unknown, where = [], [], []
+        for _kind, path, name in starts:
+            try:
+                words = _page_words(path)
+            except Exception:  # noqa: BLE001
+                words = []
+            if not words:
+                unknown.append(name)
+                continue
+            hits = [next((i for i, b in enumerate(body) if w in b), None) for w in words]
+            found = [h for h in hits if h is not None]
+            if len(found) * 2 < len(words):
+                gone.append(name)
+            else:
+                where.append((min(found), name))
+        order = [n for _i, n in where]
+        swapped = [n for (i, n), k in zip(where, range(len(where))) if any(i < j for j, _m in where[:k])]
+        if gone or swapped:
+            lines.append(_line(S, "Starting pages", FAIL, ". ".join(b for b in (("Not found: " + _few(gone)) if gone else "",
+                                                                                 ("Out of the template's order: " + _few(swapped)) if swapped else "") if b) + ".", "setups"))
+        elif unknown:
+            lines.append(_line(S, "Starting pages", HUMAN, "Cannot be told from its words (a page of pictures or fill-ins): " + _few(unknown)
+                               + (". Found, in order: " + ", ".join(order) if order else "") + ".", "setups"))
+        else:
+            lines.append(_line(S, "Starting pages", PASS, f"{', '.join(order)}: each is there, in {t['name']}'s order.", "setups"))
+    base = {s.lower() for s in SR_.baseline(ctx.get("std"), t["path"], M)}
+    extra = {}
+    for p in paras:
+        if not (p["text"] or "").strip():
+            continue
+        for s in p["styles_used"]:
+            if s and s.lower() not in base:
+                extra[s] = extra.get(s, 0) + 1
+    if extra:
+        top = sorted(extra.items(), key=lambda x: (-x[1], x[0]))
+        lines.append(_line(S, "Styles in use", FAIL, f"Not in {t['name']}: " + _few([f"{s} ({_n(n, 'paragraph')})" for s, n in top]) + ".", "audit"))
+    else:
+        lines.append(_line(S, "Styles in use", PASS, f"Every style in use is one {t['name']} has.", "audit"))
+    return lines
+
+
+def volume_lines(volume, ctx=None):
+    """The Outline and Template lines of one volume, which lead its part of the report."""
+    ctx = ctx or {}
+    out = []
+    for fn, sec, chk in ((outline_lines, "Outline", "Headings match our outline"), (template_lines, "Template", "The volume's template")):
+        try:
+            out += fn(volume, ctx)
+        except Exception as e:  # noqa: BLE001
+            out.append(_line(sec, chk, HUMAN, f"Not checked ({type(e).__name__})."))
+    return out

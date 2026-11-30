@@ -74,9 +74,10 @@ EX.add(rec, "format", [EX.part_of(dict(a, id="L.4-02", text="Pages shall be numb
 w.ws.set("final_dir", pkg)
 
 got = fp.check(); app.processEvents()
-check("Check now: a report per volume, and the whole effort's", [r["volume"] for r in got] == ["Volume I Technical", "Volume II Management", FC.WHOLE])
+check("Check now: a report per volume, and the whole effort's", [r["volume"] for r in got] == ["Volume I Technical", "Volume II Management", FC.WHOLE, "Deliverables"])   # 4.92.0: and Deliverables
 tops = [fp.tree.topLevelItem(i) for i in range(fp.tree.topLevelItemCount())]
-check("the whole effort leads the report", [t.text(0) for t in tops] == [FC.WHOLE, "Volume I Technical", "Volume II Management"])
+check("Deliverables, then the whole effort, lead the report (4.92.0)", [t.text(0) for t in tops] == ["Deliverables", FC.WHOLE, "Volume I Technical", "Volume II Management"])
+tops = tops[1:]                                              # the checks below are of 4.91.0's parts
 whole = {tops[0].child(i).child(j).text(0): tops[0].child(i).child(j) for i in range(tops[0].childCount()) for j in range(tops[0].child(i).childCount())}
 wr = whole.get("The RFP's written rules")
 check("the written rules are a line: the phrase missing from Volume II is a fail, and one rule waits for a person",
@@ -114,13 +115,13 @@ w.go("finalcheck"); app.processEvents()
 
 # ---- the last check is kept, and a volume saved since is named
 last = w.ws.get("final_last")
-check("the last check is kept in the effort", last and last["at"] and len(last["reports"]) == 3 and v2 in last["files"])
+check("the last check is kept in the effort", last and last["at"] and len(last["reports"]) == 4 and v2 in last["files"])
 os.utime(v2, (time.time() + 120, time.time() + 120))
 w.go("home"); w.go("finalcheck"); app.processEvents()
 check("a volume saved since the check is named beside the counts", "Changed since: Volume II Management." in fp.asof.text(), fp.asof.text())
 fp.reports = []; fp.last = None; fp.tree.clear()             # as after a restart
 fp.refresh(); app.processEvents()
-check("after a restart the last report is shown again, with when it ran", fp.tree.topLevelItemCount() == 3 and fp.asof.text().startswith("As of the last check"))
+check("after a restart the last report is shown again, with when it ran", fp.tree.topLevelItemCount() == 4 and fp.asof.text().startswith("As of the last check"))
 out = fp.export(os.path.join(tmp, "Submission Check.xlsx"))
 ev = RR.Record(w.ws.root).events(kinds=["check"])
 check("Export the report writes it and records it under today's name", os.path.isfile(out) and ev and ev[0]["text"].startswith("Submission Check: 2 volume(s)"), ev[:1])

@@ -11,6 +11,10 @@ draft; each line names the page where it is fixed ("open", a page key); whole() 
 and not to one volume (the RFP's written rules, the response elements, the package folder), which the older Final Checks
 page held; stamp(), changed() and as_of() keep when the last check ran and say which files changed since.
 
+4.92.0: the three sections he asked for are in subsections.py. Deliverables is a part of its own, for the whole effort,
+and leads the report; each volume's part leads with Outline and Template (FIRST), then the eight sections above. The
+order of the report: Deliverables, The whole effort, then each volume.
+
 run(volume, ctx) -> {"volume", "docx", "pdf", "lines": [{"section", "check", "status", "detail"}], "counts"}
 volume: {"name", "docx", "pdf", "exclude": [kinds]}; ctx (each optional): std, matrix, rows (submission rules),
 amendments (n), qa_report (Submission Check's report on the volumes), other_names, effort_name, size_mb, must_contain,
@@ -23,7 +27,9 @@ STATUSES = (PASS, FAIL, HUMAN, NEEDPDF)
 TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in the export and in the effort record
 WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
-         "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio"}   # where a line is fixed
+         "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
+         "deliverables": "Deliverables", "setups": "Setup"}   # where a line is fixed
+FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),
            ("resumes", "Resumes"), ("dividers", "Dividers and blank pages"), ("appendices", "Appendices"))   # 3.66.0: appendices
@@ -379,6 +385,9 @@ def run(volume, ctx=None):
         at = max([i for i, x in enumerate(lines) if x["section"] == "Format rules"], default=len(lines) - 1) + 1   # with its section
         lines.insert(at, _line("Format rules", "Working from", HUMAN if none else PASS,
                                ctx["datum_line"] + (". The standards checked are Stationkeeper's own defaults." if none else ".")))
+    if ctx.get("first", True):                              # 4.92.0: Outline and Template lead the volume's part
+        import subsections as SS
+        lines = SS.volume_lines(dict(volume, name=name), ctx) + lines
     for x in lines:
         x.setdefault("open", "")
     return {"volume": name, "docx": docx, "pdf": pdf, "lines": lines, "counts": _counts(lines)}

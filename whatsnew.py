@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.92.0": ["Submission Check: the report now leads with Deliverables, for the whole effort. Each deliverable on the list is a line under its kind: one with no file is a fail; a Redline We Return with no tracked change or comment yet, and a Form We Fill In that is still as it arrived, need a person; a Document We Write passes once its Word file is a volume of the report. Nothing on the list is changed by the check.",
+               "Each volume's part of the report leads with Outline: the volume's headings against our outline, naming a heading that is not in the volume, one that was renamed, one out of order, and one that is not in our outline.",
+               "Then Template, when a template is picked for the volume: its starting pages are there and in the template's order, and no style is in use that the template does not have. With no template picked, the line needs a person and says where one is picked.",
+               "The order of the report is Deliverables, The whole effort, then each volume. With no deliverables list, no outline or no template, the line says Needs a person: never a pass. Double-click a line to open where it is fixed (Deliverables, Outline, Setup, Check a Draft)."],
     "4.91.0": ["Submission Check opens on the report, and the report is the whole page: one main button, Check now, with Add volumes and Export the report under More. With no volume yet the page is one sentence and one button.",
                "The older Submission Check and Final Checks pages are no longer tabs beside it. What they found is in the report: the RFP's written rules, the response elements and the package folder are lines of their own, at the top under The whole effort. Each line names where it is fixed; double-click it to open that page (Acronyms in the volumes, Checks in detail, Outline, Check a Draft), and the Report tab goes back.",
                "The report is of use from the first Word draft: a line that waits for a volume's PDF says Needs the PDF, which is not a fail.",

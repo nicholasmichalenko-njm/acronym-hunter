@@ -507,8 +507,9 @@ TOPICS = [
    "See the score by section, and open a requirement to read its comments."],
   ["Reviewers only need Word. The packet holds no app data beyond the requirements and sections."]),
  ("finalcheck", "Submission Check", "The report",
-  "What is not right yet, on one page: the whole effort's lines first (the RFP's written rules, the response elements, "
-  "the package folder), then each submission volume on its Word file and, once there is one, the PDF you will upload, "
+  "What is owed and what is not right yet, on one page: Deliverables first (every deliverable on the list and its file), "
+  "then the whole effort's lines (the RFP's written rules, the response elements, the package folder), then each "
+  "submission volume, its headings against our outline and its template first, on its Word file and, once there is one, the PDF you will upload, "
   "with Pass, Fail, Needs a person or Needs the PDF on every line.",
   "From the first Word draft on; at gold team and before every upload; again after any late change.",
   ["With no volume yet, press Add volumes... and pick the Word files you will submit (later: More > Add volumes...).",

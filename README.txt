@@ -155,6 +155,19 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+SUBMISSION CHECK: DELIVERABLES, OUTLINE AND TEMPLATE (4.92.0)
+  - The report leads with Deliverables: one line for each deliverable on the list, under its kind. No file is a fail.
+    A Redline We Return with no tracked change or comment yet, and a Form We Fill In that is still as it arrived,
+    need a person. A Document We Write passes once its Word file is a volume of the report. Nothing on the list is
+    changed by the check. With no deliverable on the list, one line says so and needs a person.
+  - Each volume's part leads with Outline: its headings against our outline (not in the volume, renamed, out of
+    order, not in our outline). A heading deeper than our outline, and the contents and acronym pages, are not counted.
+  - Then Template, when a template is picked for the volume (Setup > Templates for the volumes): its starting pages
+    there and in the template's order, and no style in use that the template does not have. With no template picked
+    the line needs a person: there is nothing to check the volume against.
+  - The order is Deliverables, The whole effort, then each volume. Double-click a line to open Deliverables, Outline,
+    Setup or Check a Draft.
+
 SUBMISSION CHECK: THE REPORT (4.91.0)
   - Submission Check opens on the report. Check now reads every volume as it stands; More has Add volumes... and
     Export the report.... With no volume yet, the page is one sentence and Add volumes....

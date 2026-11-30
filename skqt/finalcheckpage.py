@@ -1,6 +1,8 @@
 """Submission Check: the report (3.58.0 as Final Check, claude/stationkeeper-final-check-decisions-2026-11-05.md; 4.91.0,
 claude/stationkeeper-submission-check-one-report-direction-2026-11-25.md). The entry opens here. One main button, Check
-now; Add volumes and Export are under More. The report leads with the whole effort's lines (the RFP's written rules, the
+now; Add volumes and Export are under More. 4.92.0: the report leads with Deliverables (every deliverable on the list:
+its file, a redline marked, a form filled in), and each volume's part leads with Outline and Template (subsections.py).
+Then the whole effort's lines (the RFP's written rules, the
 response elements, the package folder), then each volume in its sections, on its Word file and on its PDF once one is set
 (a line that waits for the PDF says Needs the PDF, not a fail). A section with nothing to fix is closed and says so, "as
 of the last check"; a line names where it is fixed and a double-click opens it. The older Submission Check and Final
@@ -61,7 +63,7 @@ class FinalCheckPage(QWidget):
         row.addStretch(1)
         card.body.addLayout(row)
         v.addWidget(card)
-        self.rcard = rc = D.Card("The report", "What is not right yet, first. Double-click a line to open where it is fixed. Nothing is changed.")
+        self.rcard = rc = D.Card("The report", "What is owed first, then what is not right yet. Double-click a line to open where it is fixed. Nothing is changed.")
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Check", "Result", "Detail", "Where it is fixed"])
         self.tree.setWordWrap(True); self.tree.setColumnWidth(0, 300); self.tree.setColumnWidth(1, 250)
         self.tree.itemDoubleClicked.connect(lambda it, _c: self.open_line(it))
@@ -206,6 +208,11 @@ class FinalCheckPage(QWidget):
             ctx["recipes"] = FR.effective(h.config_dir, h.ws)
         except Exception:  # noqa: BLE001
             diag.swallowed()
+        ctx["n_volumes"] = len(vols)                                 # 4.92.0: Outline and Template (subsections.py)
+        try:
+            ctx["templates"] = self.templates()
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         docx = [v["docx"] for v in vols if os.path.isfile(v["docx"])]
         s = getattr(h.acronym_page, "session", None)
         if docx and s is not None and s.effort is not None:
@@ -214,6 +221,41 @@ class FinalCheckPage(QWidget):
             except Exception:  # noqa: BLE001
                 diag.swallowed()
         return ctx
+
+    def templates(self):
+        """{outline volume: {"name", "path", "starts": [(kind, the page's Word file, its name)]}} the templates picked for
+        the effort's volumes (namedtemplates.picks), each with its made file and its starting pages."""
+        import namedtemplates as NT, templatesets as TS
+        h, out = self.host, {}
+        for vol, p in NT.picks(h.ws).items():
+            t = NT.get(h.config_dir, p.get("id"))
+            if not t:
+                continue
+            rec = TS.recipe({TS.KEY: t.get("sets") or {}})
+            out[vol] = {"name": t.get("name") or p.get("name") or "the template", "path": (t.get("made") or {}).get("path") or "",
+                        "starts": [(k, path, name) for k, path, _g, name in TS.start_files(h.config_dir, rec)]}
+        return out
+
+    def deliverables(self, vols):
+        """The report's leading part (4.92.0): every deliverable on the list, read from the effort record and Documents."""
+        import subsections as SS
+        h = self.host
+        rec = lib = None
+        try:
+            import effortrec as RR
+            rec = RR.Record(h.ws.root)
+            import docversions as DV
+            lib = DV.Library(h.ws.p("documents")).load()
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        from .delivact import copies
+        eff = ""
+        try:
+            import effortfolders as EF
+            eff = EF.root(h.effort_path) if getattr(h, "effort_path", "") else ""
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        return SS.deliverables(rec, lib, copies(h), vols, eff)
 
     def whole_context(self, vols, ctx):
         """What the whole effort's lines read (4.91.0): the written rules, the response elements, the package folder."""
@@ -267,6 +309,7 @@ class FinalCheckPage(QWidget):
             whole = FC.whole(self.whole_context(vols, ctx))
             if whole["lines"]:
                 out.append(whole)                                    # kept last, shown first: the volumes keep their places in the list
+            out.append(self.deliverables(vols))                      # 4.92.0: what is owed leads the report
         finally:
             QApplication.restoreOverrideCursor()
         self.reports = out
@@ -283,7 +326,7 @@ class FinalCheckPage(QWidget):
     def fill(self):
         self.tree.clear()
         stale = set(FC.changed(self.last, self.volumes()))
-        for r in sorted(self.reports, key=lambda r: not r.get("whole")):   # the whole effort leads
+        for r in sorted(self.reports, key=lambda r: 0 if r.get("lead") else 1 if r.get("whole") else 2):   # Deliverables, the whole effort, each volume
             c = r["counts"]
             rest = ", ".join(t for t in (f"{c[FC.HUMAN]} need a person" if c[FC.HUMAN] else "",
                                          f"{c.get(FC.NEEDPDF, 0)} need the PDF" if c.get(FC.NEEDPDF) else "") if t)

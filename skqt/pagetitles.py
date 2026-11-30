@@ -27,7 +27,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "markups": ("Reviewer markups", "A reviewer's commented PDF of one of our drafts, turned into tracked changes and Word comments"),
           "rcheck": ("Redlining", "The copy against its PDF, word for word; a returned redline's edits made with Track Changes off"),
           "exceptions": ("Redlining", "Each tracked change of a redline as a row: the customer's number, the original and our text, the comment"),
-          "finalcheck": ("Submission Check", "What is not right yet: the whole effort, then each volume on its Word file and its PDF"),
+          "finalcheck": ("Submission Check", "What is owed and what is not right yet: the deliverables, the whole effort, then each volume on its Word file and its PDF"),
           "checks": ("Checks in detail", "The PDF package, leftovers, cross-references and numbering, and what changed between two drafts"),
           "truth": ("Wall of Truth", "The one approved way to state every fact and number, and the drafts checked against it"),
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),

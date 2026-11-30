@@ -60,10 +60,10 @@ check("Pages that do not count: kept per volume", fp.vols.item(0, 2).text() == "
       and w.ws.get("final_exclude", {}).get(docx) == ["cover", "toc"])
 got = fp.check()
 import finalcheck as FC
-check("Check: the volume's eight sections", got and {x["section"] for x in got[0]["lines"]} == set(FC.SECTIONS),
+check("Check: the volume's eight sections, after Outline and Template (4.92.0)", got and {x["section"] for x in got[0]["lines"]} == set(FC.FIRST + FC.SECTIONS),
       {x["section"] for x in got[0]["lines"]} if got else None)
 top = next(fp.tree.topLevelItem(i) for i in range(fp.tree.topLevelItemCount()) if fp.tree.topLevelItem(i).text(0) == "Volume I Technical")
-check("the report tree: the volume, its sections and lines", top.text(0) == "Volume I Technical" and top.childCount() == 8)
+check("the report tree: the volume, its sections and lines", top.text(0) == "Volume I Technical" and top.childCount() == 10)
 check("... and the Format rules section says what the checks worked from (4.47.1)", [x for x in got[0]["lines"] if x["check"] == "Working from" and x["section"] == "Format rules" and "Production Datum" in x["detail"]], [x for x in got[0]["lines"] if x["section"] == "Format rules"])
 check("the counts in the pills", fp.p_fail.text().endswith("fail") and fp.p_pass.text().endswith("pass"))
 pl = [x for x in got[0]["lines"] if x["check"] == "Pages against the limit"][0]
