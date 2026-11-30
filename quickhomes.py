@@ -1,0 +1,114 @@
+"""Quick work (4.93.0; Nicholas 2026-11-23: "we may start with an effort or we may not"; 2026-11-30 00:36: no question
+first). A Quick tool works at once, with no question about an effort. What it makes is kept under the file's own name
+(decision 60's named home, with nothing asked): an ordinary effort the registry marks quick, saved in
+Stationkeeper Data\\Quick work\\<name>, so Documents, Shred and every other page work in it as in any effort. It is not
+listed with the efforts: Quick tools lists it under Recent work, and while it is open the line across the page reads
+"Kept in: <name>" with Move to an effort... beside it. Moving makes it an effort the person names and saves where they
+choose (decisions 184, 185); skqt/quickview does that, by an effort package, so every path follows and nothing is read
+again. Nothing here moves or removes a file. Standard library plus the effort modules.
+"""
+import datetime, os, re
+
+KEY = "quick"
+FOLDER = "Quick work"
+FALLBACK = "Quick work"
+KEPT_WHY = "Work from Quick tools, kept under its file's name until you move it to an effort."
+
+
+def quick_dir(data_dir):
+    return os.path.join(data_dir, FOLDER)
+
+
+def _info(registry, name):
+    return (registry.get(name) or {}) if name else {}
+
+
+def is_quick(registry, name):
+    return bool(_info(registry, name).get(KEY))
+
+
+def names(registry):
+    """The quick homes this PC knows, newest first (by when each was made), only those whose list is still there."""
+    got = [n for n in registry.names() if is_quick(registry, n) and os.path.isfile(_info(registry, n).get("path", ""))]
+    return sorted(got, key=lambda n: (_info(registry, n).get("made", ""), n.casefold()), reverse=True)
+
+
+def _stem(name):
+    return re.sub(r"[^A-Za-z0-9 _.-]+", "", name).strip().replace(" ", "_") or "Quick_work"
+
+
+def make(registry, data_dir, paths, when=None):
+    """A home named from the first file's name (" 2", " 3"... when the name is taken), made empty and registered quick.
+    Nothing is asked. Returns its name."""
+    import effort as E
+    import effortfolders as EF
+    import homes as HM
+    name = HM.free_name(registry, HM.suggest_name(paths) or FALLBACK)
+    root, stem = quick_dir(data_dir), _stem(name)
+    folder, k = os.path.join(root, stem), 2
+    while os.path.exists(folder):
+        folder = os.path.join(root, f"{stem}_{k}")
+        k += 1
+    os.makedirs(folder)
+    path = os.path.join(folder, f"{stem}_Effort_List.xlsx")
+    L = E.EffortList(path, name)
+    L.pending = True
+    L.save()
+    EF.create_all(path)
+    made = (when or datetime.datetime.now()).isoformat(timespec="seconds")
+    registry.put(name, path=path, customer_dir=EF.folder(path, "customer"), volumes_dir=EF.folder(path, "volumes"),
+                 first_use="volume", **{KEY: True, "made": made})
+    return name
+
+
+def documents(registry, name):
+    """How many documents the home holds, read from its saved files (0 when it cannot be read)."""
+    path = _info(registry, name).get("path", "")
+    if not path or not os.path.isfile(path):
+        return 0
+    try:
+        import docversions as DV
+        import workspace as W
+        return len(DV.Library(os.path.join(W.data_dir_for(path), "documents")).load().all)
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def holds_text(docs, shredded=None, total=None):
+    """'1 document', '2 documents, 31 of 77 pieces shredded' or 'nothing yet'."""
+    parts = []
+    if docs:
+        parts.append(f"{docs} document" + ("" if docs == 1 else "s"))
+    if total:
+        import shredwords as SW
+        parts.append(SW.progress(shredded or 0, total))
+    return ", ".join(parts) if parts else "nothing yet"
+
+
+def row_text(registry, name):
+    """Recent work's line for a home: its name, what it holds and the day it was made."""
+    made = str(_info(registry, name).get("made", ""))[:10]
+    return f"{name}    ({holds_text(documents(registry, name))}{', ' + made if made else ''})"
+
+
+def listed(registry, name, open_name=""):
+    """Whether a home shows in the Working on box: an effort or a program always; a quick home only while it is open;
+    Unfiled while it is open or holds work from before (4.51.0)."""
+    info = _info(registry, name)
+    if info.get(KEY):
+        return name == open_name
+    if info.get("unfiled"):
+        import homes as HM
+        return name == open_name or HM.holds_work(registry)
+    return True
+
+
+def kept_line(name):
+    return f"Kept in: {name}"
+
+
+def moved_text(old, new, docs, shredded=None, total=None):
+    """The notice after a move: 'SOW Rev 2 moved to Kestrel: 1 document, 31 of 77 pieces shredded.'"""
+    what = holds_text(docs, shredded, total)
+    who = f"{old} moved to {new}" if old.casefold() != new.casefold() else f"{new} is an effort now"
+    return f"{who}: {what}." if what != "nothing yet" else f"{who}."

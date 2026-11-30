@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.93.0": ["Quick tools: Shred to setup works at once, with no question about an effort. With an effort open it goes into that effort. With none open, the work is kept under the file's own name, and the line across the page reads Kept in: with that name.",
+               "Move to an effort... on that line makes it an effort: one small window asks the effort's name (the file's name is filled in) and where it is saved, which you choose. The document, every type and mark made in Shred, and the rest of the work move with it; nothing is read again. A copy of what was kept is put in the new effort's backups.",
+               "Quick tools lists work kept this way under Recent work, newest first, while there is any: double-click opens it, and Move to an effort... is under the list. It is not listed with the efforts.",
+               "Not yet: moving into an effort that already exists, and the same for the Acronym Finder, Make a Word file from a PDF, Reviewer markups and the Submission Check on one file. The Overview's doors still ask where the work goes."],
     "4.92.0": ["Submission Check: the report now leads with Deliverables, for the whole effort. Each deliverable on the list is a line under its kind: one with no file is a fail; a Redline We Return with no tracked change or comment yet, and a Form We Fill In that is still as it arrived, need a person; a Document We Write passes once its Word file is a volume of the report. Nothing on the list is changed by the check.",
                "Each volume's part of the report leads with Outline: the volume's headings against our outline, naming a heading that is not in the volume, one that was renamed, one out of order, and one that is not in our outline.",
                "Then Template, when a template is picked for the volume: its starting pages are there and in the template's order, and no style is in use that the template does not have. With no template picked, the line needs a person and says where one is picked.",

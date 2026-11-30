@@ -411,8 +411,7 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ efforts
     def fill_efforts(self):
         names = [n for n in self.efforts.names() if not (self.efforts.get(n) or {}).get("archived")]   # 4.51.0: Unfiled (always there
-        names = [n for n in names if not (self.efforts.get(n) or {}).get("unfiled") or n == self.effort_name   # since 3.53.0) only
-                 or __import__("homes").holds_work(self.efforts)]                                     # while it holds work
+        names = [n for n in names if __import__("quickhomes").listed(self.efforts, n, self.effort_name)]   # 4.51.0: Unfiled only while open or holding work; 4.93.0: a quick home only while open
         __import__("skqt.programsview", fromlist=["x"]).fill_box(self.effort_box, self.efforts, names)   # 4.50.0: efforts, a line, programs
         cur = self.efforts.current
         if cur in names:

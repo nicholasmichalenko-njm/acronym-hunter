@@ -40,7 +40,7 @@ def names(registry):
 
 def effort_names(registry):
     """The homes that are efforts: not a program, not Unfiled, not archived."""
-    return [n for n in registry.names() if not any(_info(registry, n).get(k) for k in (KEY, "unfiled", "archived"))]
+    return [n for n in registry.names() if not any(_info(registry, n).get(k) for k in (KEY, "unfiled", "archived", "quick"))]
 
 
 def programs_dir(data_dir):

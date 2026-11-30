@@ -234,9 +234,12 @@ def refresh_stage_tools(w, rail_of, prof=None):
     tools, color, name = [], "", ""
     from . import programsview as PV                                # 4.50.0: a program has no stages
     prog = PV.is_open(w)
-    w.rail_effort.cap.setText("Program" if prog else "Effort")
+    quick = w.ws is not None and __import__("quickhomes").is_quick(w.efforts, w.effort_name)   # 4.93.0: kept under its file's name
+    w.rail_effort.cap.setText("Program" if prog else "Quick work" if quick else "Effort")
     if prog:
         name = "Program"
+    elif quick:
+        name = "Not an effort yet"
     elif w.ws is not None:
         try:
             import effortrec as _R

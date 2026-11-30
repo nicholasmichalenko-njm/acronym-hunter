@@ -100,7 +100,7 @@ def settle(host, picked):
     name = (name or "").strip()
     if kind == HM.HOME:
         info = reg.get(name) or {}
-        if not info or info.get("archived") or info.get("unfiled") or name == UF.NAME:
+        if not info or info.get("archived") or info.get("unfiled") or info.get("quick") or name == UF.NAME:
             host.status("Pick where it goes: an effort or a program.")
             return None
         if (host.ws is None or host.effort_name != name) and not host.open_effort(name):

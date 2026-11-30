@@ -34,6 +34,7 @@ USES = (("acrfinder", "Find acronyms (Acronym Finder, its own window)", None),
 # is Drafts', Strip is Setup's and Final Checks is Submit's (programs.OUT); Audit reads the effort's volume standards
 NEEDS_HOME = ("acronyms", "copyreview", "library", "audit", "strip", "leftovers", "shred")
 EFFORT_ONLY = ("copyreview", "strip", "leftovers", "shred")     # 4.52.0: Audit works in a program too; 4.54.0: Shred to setup
+NO_QUESTION = ("shred",)        # 4.93.0: works at once, in the effort open now or kept under the file's name (quickhomes)
 NO_HOME = object()
 # the tools Home can pin: key -> (title, what, kind) ; kind "window" opens its own window, "page" goes to the page
 TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart from any effort", "window"),
@@ -154,14 +155,14 @@ class UseDialog(QDialog):
 
     def use_changed(self):
         use = self.picked()
-        self.where.setVisible(use in NEEDS_HOME)
-        if use in NEEDS_HOME:
+        self.where.setVisible(self.asks(use))
+        if self.asks(use):
             self.where.fill(programs=use not in EFFORT_ONLY)
         return self.settle_ok()
 
     def settle_ok(self):
         use = self.picked()
-        ok = use is not None and (use not in NEEDS_HOME or self.where.ok())
+        ok = use is not None and (not self.asks(use) or self.where.ok())
         self.ok_btn.setEnabled(ok)
         return ok
 
@@ -169,9 +170,14 @@ class UseDialog(QDialog):
         it = self.list.currentItem()
         return it.data(Qt.UserRole) if it is not None else None
 
+    @staticmethod
+    def asks(use):
+        """Whether the use asks where the file goes (4.93.0: a use in NO_QUESTION never does)."""
+        return use in NEEDS_HOME and use not in NO_QUESTION
+
     def home(self):
-        """The home picked, as WhereBox.picked() gives it; None for a use beside any home."""
-        return self.where.picked() if self.picked() in NEEDS_HOME else None
+        """The home picked, as WhereBox.picked() gives it; None for a use that asks nothing."""
+        return self.where.picked() if self.asks(self.picked()) else None
 
 
 def hand(h, use, paths, choices=None):
@@ -232,6 +238,14 @@ class ToolsHome(QWidget):
         ef = D.Card("Your efforts", "Double-click to work on one."); g.addWidget(ef, 0, 1)
         self.eff = QListWidget(); self.eff.setMinimumHeight(170); ef.add(self.eff)
         self.eff.itemDoubleClicked.connect(lambda it: self.work_on(it.data(Qt.UserRole)))
+        # 4.93.0: work a Quick tool made with no effort open, kept under its file's name; shown only while there is any
+        self.qw_card = D.Card("Recent work", "Kept under its file's name until you move it to an effort. Double-click to open it.")
+        self.qw_list = QListWidget(); self.qw_list.setMinimumHeight(70); self.qw_list.setMaximumHeight(130); self.qw_card.add(self.qw_list)
+        self.qw_list.itemDoubleClicked.connect(lambda it: self.work_on(it.data(Qt.UserRole)))
+        from . import quickview as QV
+        self.qw_move = D.button(QV.BUTTON, None, lambda: self.move_quick(), "Make the selected one an effort: its name and where it is saved")
+        qr = FlowLayout(None, D.SPACE["s"]); self.qw_card.body.addLayout(qr); qr.addWidget(self.qw_move)
+        v.addWidget(self.qw_card)
         # 4.27.2 (Nicholas 2026-11-12 21:25, answer 4): Unfiled is a list here, not an effort; 4.51.0: only while it holds work
         import homes as HM
         self.uf_card = D.Card(HM.SHOWN, "What was made with a tool before every document had a named home.")
@@ -279,14 +293,36 @@ class ToolsHome(QWidget):
         self.eff.clear()
         h = self.host
         import unfiled as UF
-        names = [n for n in h.efforts.names() if not (h.efforts.get(n) or {}).get("archived") and n != UF.NAME]
+        import quickhomes as QH
+        names = [n for n in h.efforts.names() if not any((h.efforts.get(n) or {}).get(k) for k in ("archived", "quick")) and n != UF.NAME]
         cur = h.effort_name
         for n in sorted(names, key=lambda x: (x != cur, x.casefold())):
             it = QListWidgetItem(n + ("   (program)" if (h.efforts.get(n) or {}).get("program") else "") + ("   (working on)" if n == cur else ""))   # 4.50.0
             it.setData(Qt.UserRole, n); self.eff.addItem(it)
         if not names:
             self.eff.addItem(QListWidgetItem("No efforts yet. All Efforts starts one."))
+        self.fill_quick()
         self.fill_unfiled()
+
+    def fill_quick(self):
+        """Recent work: the quick homes, newest first; the card shows only while there is one."""
+        import quickhomes as QH
+        reg = self.host.efforts
+        got = QH.names(reg)
+        self.qw_list.clear()
+        for n in got:
+            it = QListWidgetItem(QH.row_text(reg, n) + ("   (working on)" if n == self.working_on() else ""))
+            it.setData(Qt.UserRole, n); self.qw_list.addItem(it)
+        if got:
+            self.qw_list.setCurrentRow(0)
+        self.qw_card.setVisible(bool(got))
+        return got
+
+    def move_quick(self, answer=None):
+        """Move to an effort... for the row picked. answer (tests): (name, folder)."""
+        from . import quickview as QV
+        it = self.qw_list.currentItem()
+        return QV.ask_move(self.host, it.data(Qt.UserRole), answer) if it is not None and it.data(Qt.UserRole) else None
 
     def unfiled_rows(self):
         """What Unfiled holds, one line each: its documents by name, then its terms, its matrix and its notes as counts."""
@@ -405,6 +441,15 @@ class ToolsHome(QWidget):
             return open_tool(h.config_dir, paths)
         if use == "redline":                                # 4.22.0: beside the file; no effort needed
             return [h.redline_page.prepare(path=p) for p in paths]
+        if use in NO_QUESTION and home is None:           # 4.93.0: no question. In the effort open now; with none open (or a
+            import programs as PG                         # program, or other quick work), kept under the file's own name
+            import quickhomes as QH
+            from . import quickview as QV
+            here = h.effort_name if h.ws is not None else ""
+            if (not here or PG.is_program(h.efforts, here) or QH.is_quick(h.efforts, here)) and not QV.start(h, paths):
+                return NO_HOME
+            h.status(QH.kept_line(h.effort_name))
+            return hand(h, use, paths, choices)
         if use in NEEDS_HOME and (home is not None or h.ws is None):   # 4.51.0: the home picked in the same step (the
             from .homeask import settle                   # dialog always gives one, never Unfiled); a call from code with
             import programs as PG                         # none works on the home open now, as before

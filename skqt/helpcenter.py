@@ -186,6 +186,7 @@ class Finder(QDialog):
         import homes as HM                   # 4.51.0: Unfiled only while it holds work from before, by the name it shows
         out += [(("Program", n, "Open this program", ("effort", n)) if (h.efforts.get(n) or {}).get("program")   # 4.50.0
                  else ("Effort", HM.shown_name(h.efforts, n), "Open it", ("effort", n)) if (h.efforts.get(n) or {}).get("unfiled")
+                 else ("Effort", n, "Kept from Quick tools. Open it", ("effort", n)) if (h.efforts.get(n) or {}).get("quick")   # 4.93.0
                  else ("Effort", n, "Open this effort", ("effort", n))) for n in h.efforts.names() if not (h.efforts.get(n) or {}).get("archived")
                 and (not (h.efforts.get(n) or {}).get("unfiled") or HM.holds_work(h.efforts))]
         if h.review is not None:

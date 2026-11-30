@@ -6,7 +6,7 @@ and Undo takes it back; Enter takes the suggestion and goes to the next row not 
 suggestion; N goes to the next; two documents' pieces are refused. Switching keeps the place both ways; Open on the page
 works without a double-click. Export > Draft compliance matrix... writes the rows shown in the order shown with an About
 sheet, and never over a file read. Quick shred is gone (no page, role, tile or Ctrl+K line) and an old pin opens Shred;
-Quick tools' Shred to setup asks for a home and lands the file in the effort picked. Fictional (Kestrel, Heron)."""
+Quick tools' Shred to setup, given a home from code, lands the file in the effort picked (4.93.0: it asks nothing). Fictional (Kestrel, Heron)."""
 import json, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -263,7 +263,7 @@ w.go("tools"); pump()
 d = TH.UseDialog(w.tools_page, [SOW], w)
 row = next(i for i in range(d.list.count()) if d.list.item(i).data(Qt.UserRole) == "shred")
 d.list.setCurrentRow(row); pump()
-check("... it asks where, in the same step", not d.where.isHidden())
+check("... it asks nothing (4.93.0: no question first)", d.where.isHidden())
 d.close()
 L2 = os.path.join(tmp, "Heron", "Heron_Effort_List.xlsx"); os.makedirs(os.path.dirname(L2))
 H = E.EffortList(L2, "Heron"); H.pending = True; H.save()

@@ -52,7 +52,7 @@ def free_name(registry, name):
 def _live(registry, name):
     import unfiled as UF
     info = _info(registry, name)
-    return bool(info) and not info.get("archived") and not info.get("unfiled") and name != UF.NAME
+    return bool(info) and not info.get("archived") and not info.get("unfiled") and not info.get("quick") and name != UF.NAME
 
 
 def choices(registry, open_name, paths=None, programs=True):

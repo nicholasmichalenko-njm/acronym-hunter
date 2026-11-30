@@ -31,9 +31,9 @@ TOPICS = [
    "use, pull out all the text, add to Documents, audit). Pick one. A tool that works in an effort or a program asks, in the same step, where the file goes: the one open now, another one, a new effort or a new program (a name is enough).",
    "Paste a picture: a screenshot or a copied figure, read in Acronym Finder.",
    "Pinned tools: one click each. Edit pins... picks them; your role's starting set is only a start.",
-   "Recent files: double-click to open one again with any tool. Your efforts: double-click to work on one.",
+   "Shred to setup asks nothing: it works in the effort open now, or with none open keeps the work under the file's own name. The line across the page then reads Kept in: with Move to an effort..., which asks the effort's name and where it is saved; everything moves and nothing is read again. Recent work lists what is kept that way. Recent files: double-click to open one again with any tool. Your efforts: double-click to work on one.",
    "Unfiled, from before shows here only while it holds work from before. Name it... makes that work an effort or a program."],
-  ["Every document has a named home: an effort or a program. Unfiled takes no new work.",
+  ["Every document has a named home: an effort, a program, or its own name under Recent work until it is moved. Unfiled takes no new work.",
    "Ctrl+K finds any page, effort, piece or person."]),
  ("mywork", "Home", "My Work",
   "One person's work in every effort on this PC, soonest first: tasks, questions for them, customer questions, "

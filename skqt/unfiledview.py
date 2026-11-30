@@ -19,11 +19,25 @@ class UnfiledStrip(QWidget):
         self.text = QLabel(""); self.text.setWordWrap(True); h.addWidget(self.text, 1)
         self.mk = D.button("Name it...", "primary", lambda: host.make_unfiled_effort())
         self.add = D.button("Add to an effort...", None, lambda: (host.go("efforts"), host.efforts_page.add_unfiled_to()))
-        h.addWidget(self.mk); h.addWidget(self.add)
+        from . import quickview as QV               # 4.93.0: the same line says where quick work is kept
+        self.move = D.button(QV.BUTTON, "primary", lambda: QV.ask_move(host), "Make it an effort: its name and where it is saved. Everything moves")
+        h.addWidget(self.mk); h.addWidget(self.add); h.addWidget(self.move)
         self.setVisible(False)
 
     def refresh(self):
         h = self.host
+        import quickhomes as QH
+        quick = h.ws is not None and QH.is_quick(h.efforts, h.effort_name)
+        self.move.setVisible(quick); self.mk.setVisible(not quick); self.add.setVisible(not quick)
+        box = [h.effort_box.itemText(i) for i in range(h.effort_box.count())]      # a quick home is in the Working on box only while open
+        if any(QH.is_quick(h.efforts, n) != (quick and n == h.effort_name) for n in box if QH.is_quick(h.efforts, n)) or (quick and h.effort_name not in box):
+            h.fill_efforts()
+            h.effort_box.setCurrentText(h.effort_name) if h.ws is not None else None
+        if quick:                                   # 4.93.0: Kept in: <name>, and the way to an effort
+            D.themed(self, lambda t: f"QWidget#unfiledStrip{{background:{t['accent_soft']};}} QWidget#unfiledStrip QLabel{{color:{t['text']};}}")
+            self.text.setText(f"<b>{QH.kept_line(h.effort_name)}</b>   {QH.KEPT_WHY}")
+            self.setVisible(True)
+            return True
         on = h.ws is not None and UF.is_unfiled(h.efforts, h.effort_name)
         c = UF.counts(h.efforts) if on else {}
         t = D.tokens()

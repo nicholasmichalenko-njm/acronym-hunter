@@ -62,7 +62,7 @@ def _update_args(args):
 
 def _real(w):
     """2.91.0: the efforts on this PC other than Unfiled work."""
-    return [n for n in w.efforts.names() if not (w.efforts.get(n) or {}).get("unfiled")]
+    return [n for n in w.efforts.names() if not any((w.efforts.get(n) or {}).get(k) for k in ("unfiled", "quick"))]
 
 
 def main(argv=None):
