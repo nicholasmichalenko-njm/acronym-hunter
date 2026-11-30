@@ -108,7 +108,7 @@ def kept_line(name):
 
 
 def moved_text(old, new, docs, shredded=None, total=None):
-    """The notice after a move: 'SOW Rev 2 moved to Kestrel: 1 document, 31 of 77 pieces shredded.'"""
+    """The notice after a move: the home's name, the effort's name and what moved."""
     what = holds_text(docs, shredded, total)
     who = f"{old} moved to {new}" if old.casefold() != new.casefold() else f"{new} is an effort now"
     return f"{who}: {what}." if what != "nothing yet" else f"{who}."
