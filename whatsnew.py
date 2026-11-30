@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.94.0": ["Quick tools: Move to an effort... now also moves work into an effort that already exists. The window has Move to, with A new effort first and then each effort by name. Pick an effort and nothing else is asked.",
+               "The document, every piece with its type, and what was marked in Shred's passes (customer headings, deliverables, key dates, cards sent to the idea tray) land in that effort, and its Shred opens on the work. Nothing is read again.",
+               "A document the effort already has is used, with no second copy. A piece the effort has already marked keeps the effort's mark; a piece it has not marked takes the quick work's. The notice says how many of each.",
+               "Before anything changes, a copy of the effort is put in its backups, and a copy of the quick work beside it. There is no Undo for a move.",
+               "Not yet: a program as the place to move to, and the same for the Acronym Finder, Make a Word file from a PDF, Reviewer markups and the Submission Check on one file."],
     "4.93.0": ["Quick tools: Shred to setup works at once, with no question about an effort. With an effort open it goes into that effort. With none open, the work is kept under the file's own name, and the line across the page reads Kept in: with that name.",
                "Move to an effort... on that line makes it an effort: one small window asks the effort's name (the file's name is filled in) and where it is saved, which you choose. The document, every type and mark made in Shred, and the rest of the work move with it; nothing is read again. A copy of what was kept is put in the new effort's backups.",
                "Quick tools lists work kept this way under Recent work, newest first, while there is any: double-click opens it, and Move to an effort... is under the list. It is not listed with the efforts.",

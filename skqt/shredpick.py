@@ -122,6 +122,10 @@ def fill(page):
         page.files.setCurrentIndex(-1)
         page.files.setPlaceholderText("Pick a document to shred" if ents else "No customer documents yet")
         page.note.setText(HINT if ents else "Add the customer's documents in Documents. They are listed here to shred.")
+    else:                                       # 4.94.0: a matrix is open, so the list shows its document, never an earlier
+        page.files.setPlaceholderText("")       # effort's "No customer documents yet" (Qt picks no row while a placeholder is set)
+        if page.files.currentIndex() < 0 and page.files.count():
+            page.files.setCurrentIndex(0)
     return page.extract_entries
 
 

@@ -20,7 +20,7 @@ class UnfiledStrip(QWidget):
         self.mk = D.button("Name it...", "primary", lambda: host.make_unfiled_effort())
         self.add = D.button("Add to an effort...", None, lambda: (host.go("efforts"), host.efforts_page.add_unfiled_to()))
         from . import quickview as QV               # 4.93.0: the same line says where quick work is kept
-        self.move = D.button(QV.BUTTON, "primary", lambda: QV.ask_move(host), "Make it an effort: its name and where it is saved. Everything moves")
+        self.move = D.button(QV.BUTTON, "primary", lambda: QV.ask_move(host), "Move it to an effort: a new one, or one that exists. Everything moves")
         h.addWidget(self.mk); h.addWidget(self.add); h.addWidget(self.move)
         self.setVisible(False)
 

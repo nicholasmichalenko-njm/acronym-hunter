@@ -155,6 +155,14 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+QUICK TOOLS: MOVE INTO AN EFFORT THAT ALREADY EXISTS (4.94.0)
+  - Move to an effort... has Move to: A new effort, then each effort by name. Pick an effort and nothing else is asked.
+  - The document, every piece with its type, and what was marked in Shred land in that effort. Nothing is read again.
+  - A document the effort already has is used, with no second copy. A piece the effort has already marked keeps its
+    mark; a piece it has not marked takes the quick work's.
+  - A copy of the effort from before, and of the quick work, is put in the effort's backups. There is no Undo.
+  - Not yet: moving into a program; the same for the other Quick tools.
+
 QUICK TOOLS: SHRED WITH NO QUESTION, AND MOVE TO AN EFFORT (4.93.0)
   - On Quick tools, Shred to setup asks nothing. With an effort open it goes into that effort. With none open, the
     work is kept under the file's own name, in Stationkeeper Data\Quick work, and the line across the page reads
@@ -163,7 +171,7 @@ QUICK TOOLS: SHRED WITH NO QUESTION, AND MOVE TO AN EFFORT (4.93.0)
     never guessed, and the Effort Backup folder is refused). The document, everything marked in Shred and the rest
     of the work move with it. Nothing is read again. A copy is put in the new effort's backups.
   - Quick tools lists what is kept this way under Recent work, newest first. It is not listed with the efforts.
-  - Not yet: moving into an effort that already exists; the same for the other Quick tools.
+  - The same for the other Quick tools is not built yet.
 
 SUBMISSION CHECK: DELIVERABLES, OUTLINE AND TEMPLATE (4.92.0)
   - The report leads with Deliverables: one line for each deliverable on the list, under its kind. No file is a fail.

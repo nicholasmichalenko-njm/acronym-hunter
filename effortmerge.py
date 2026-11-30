@@ -249,10 +249,11 @@ def _match_ids(ours, theirs):
     return out
 
 
-def merge_record(src, dst_data, who=None):
+def merge_record(src, dst_data, who=None, theirs=None):
+    """theirs (4.94.0, quickcarry): the other copy's record already read, with its references rewritten to ours."""
     import effortrec as R
     import workspace as W
-    theirs = W.read_json(os.path.join(src["data"], "record.json"), None) or {}
+    theirs = theirs if theirs is not None else (W.read_json(os.path.join(src["data"], "record.json"), None) or {})
     rec = R.Record(dst_data)
     ours = rec.data
     ids = _match_ids(ours, theirs)

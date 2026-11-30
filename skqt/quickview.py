@@ -4,10 +4,15 @@ name, filled in from the home's, and Saved in, chosen by the person: decisions 1
 The move goes by an effort package, as naming Unfiled did (skqt/unfiledview), so every path follows: the documents,
 every mark in Shred, the matrix's setup, the record. Nothing is read again. A copy of the home's folder is kept in the
 new effort's backups before the home's own folder goes. Every function that would ask takes the answer (tests).
+
+4.94.0: the same window offers the efforts that already exist (Move to: A new effort, then each effort by name). Picked,
+the name and Saved in are not asked: the work is laid into that effort (quickcarry), a piece it has already marked
+keeping its mark, and its Shred opens on the work. A copy of the effort from before, and of the home, is kept in the
+effort's backups.
 Rules only (No AI); nothing leaves the PC."""
 import datetime, os, shutil
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLineEdit, QVBoxLayout
+from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QLineEdit, QVBoxLayout
 
 import diag
 import homes as HM
@@ -16,6 +21,13 @@ from . import design as D
 
 TITLE = "Move to an effort"
 BUTTON = "Move to an effort..."
+NEW = "A new effort"
+
+
+def targets(registry):
+    """The efforts the work can move into: every effort on this PC, by name (not a program, not archived)."""
+    import programs as PG
+    return sorted(PG.effort_names(registry), key=str.casefold)
 
 
 def start(host, paths):
@@ -71,11 +83,18 @@ class MoveDialog(QDialog):
         self.host, self.quick = host, quick
         self.setWindowTitle(TITLE); self.setMinimumWidth(520)
         v = QVBoxLayout(self)
-        self.what = D.label(f"{quick}: {holds}. All of it moves, and nothing is read again." if holds else f"{quick}", None)
+        self.holds = holds
+        self.what = D.label("", None)
         self.what.setWordWrap(True); v.addWidget(self.what)
-        v.addWidget(D.label("Effort name", "label"))
+        self.to_label = D.label("Move to", "label"); v.addWidget(self.to_label)
+        self.to = QComboBox(); self.to.addItem(NEW, "")
+        for n in targets(host.efforts):
+            self.to.addItem(n, n)
+        v.addWidget(self.to)
+        self.to_label.setVisible(self.to.count() > 1); self.to.setVisible(self.to.count() > 1)   # no effort yet: nothing to pick
+        self.name_label = D.label("Effort name", "label"); v.addWidget(self.name_label)
         self.name = QLineEdit(quick); v.addWidget(self.name)
-        v.addWidget(D.label("Saved in", "label"))
+        self.saved_label = D.label("Saved in", "label"); v.addWidget(self.saved_label)
         self.saved = SavedIn(host); v.addWidget(self.saved)
         self.reason = D.label("", "warn"); v.addWidget(self.reason)
         bb = QDialogButtonBox()
@@ -85,10 +104,32 @@ class MoveDialog(QDialog):
         v.addWidget(bb)
         self.name.textChanged.connect(lambda _t: self.check())
         self.saved.changed.connect(self.check)
+        self.to.currentIndexChanged.connect(lambda _i: self.picked())
+        self.picked()
+
+    def target(self):
+        """The effort picked, or '' for a new one."""
+        return self.to.currentData() or ""
+
+    def pick(self, name):
+        i = self.to.findData(name or "")
+        if i >= 0:
+            self.to.setCurrentIndex(i)
+        return i >= 0
+
+    def picked(self):
+        t = self.target()
+        for w in (self.name_label, self.name, self.saved_label, self.saved):
+            w.setVisible(not t)
+        lead = f"{self.quick}: {self.holds}. " if self.holds else f"{self.quick}. "
+        self.what.setText(lead + (f"All of it moves into {t}, and nothing is read again. A piece {t} has already marked keeps its mark."
+                                  if t else "All of it moves, and nothing is read again."))
         self.check()
 
     def why(self):
         from .starteffort import saved_in_problem
+        if self.target():
+            return ""
         return name_problem(self.host.efforts, self.quick, self.name.text()) or saved_in_problem(self.host, self.saved.folder())
 
     def check(self):
@@ -102,8 +143,9 @@ class MoveDialog(QDialog):
 
 
 def ask_move(host, quick=None, answer=None):
-    """Ask the effort's name and where it is saved, then move. quick: the home (the open one when None). answer
-    (tests): (name, folder). Returns the effort's name, or None."""
+    """Ask where it moves (a new effort: its name and where it is saved; or an effort that exists), then move. quick:
+    the home (the open one when None). answer (tests): (name, folder), or {"into": effort}. Returns the effort's name,
+    or None."""
     h = host
     quick = quick or (h.effort_name if h.ws is not None else "")
     if not QH.is_quick(h.efforts, quick):
@@ -115,8 +157,72 @@ def ask_move(host, quick=None, answer=None):
         d = MoveDialog(h, quick, QH.holds_text(*counts(h)))
         if d.exec() != QDialog.Accepted:
             return None
-        answer = d.values()
+        answer = {"into": d.target()} if d.target() else d.values()
+    if isinstance(answer, dict):
+        return move_into(h, quick, answer.get("into", ""))
     return move(h, quick, answer[0], answer[1])
+
+
+def move_into(host, quick, target):
+    """The home named quick is laid into the effort named target (quickcarry), which then opens on Shred. Returns the
+    effort's name, or None (the status line says why; the home is as it was)."""
+    import compliance as C
+    import quickcarry as QC
+    h = host
+    if target not in targets(h.efforts) or not QH.is_quick(h.efforts, quick):
+        h.status("Pick an effort to move it to.")
+        return None
+    if (h.ws is None or h.effort_name != quick) and not h.open_effort(quick):
+        return None
+    h.save_now()
+    docs, shredded, total = counts(h)
+    info = dict(h.efforts.get(quick) or {})
+    h.close_effort()
+    if not h.open_effort(target):                       # held by another window or person: nothing changes
+        h.status(f"{target} could not be opened, so nothing moved: it is still kept in {quick}.")
+        h.open_effort(quick)
+        return None
+    h.save_now()
+    mpath = (h.ws.get("compliance_path") or "") or h.out_path("compliance_matrix")
+    tinfo = dict(h.efforts.get(target) or {})
+    data = h.ws.root
+    h.close_effort()
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    try:
+        QC.keep_copy(tinfo, mpath, os.path.join(data, "backups", f"{programs_safe(target)} before {QH.FOLDER} moved in {stamp}.zip"))
+        out = QC.carry(h.efforts, target, quick, mpath, who=getattr(h, "my_name", None) or None)
+    except C.Locked:
+        out = {"ok": False, "why": f"{target}'s matrix is open in Excel. Close it and move again: nothing of Shred moved, and it is still kept in {quick}."}
+    except Exception as e:  # noqa: BLE001
+        diag.swallowed()
+        out = {"ok": False, "why": f"It could not all be moved ({type(e).__name__}). It is still kept in {quick}, and a copy of {target} "
+                                   "from before is in its backups."}
+    if not out.get("ok"):
+        h.open_effort(quick)
+        h.status(out.get("why", "Nothing moved."))
+        return None
+    h.efforts.forget(quick)
+    _retire(os.path.dirname(info.get("path", "")), os.path.join(data, "backups", f"{QH.FOLDER} before it moved into {programs_safe(target)} {stamp}.zip"))
+    h.fill_efforts()
+    if not h.open_effort(target):
+        return None
+    h.effort_box.setCurrentText(target)
+    diag.activity("quick_home_moved_into", n=docs)
+    h.go("assign" if docs else "overview")
+    try:                                                # Shred opens on the work that moved, not on the effort's first document
+        pg, f = h.assign_page, next(iter(out.get("moved_files") or []), "")
+        if docs and pg.R is not None and f in pg.R.files() and pg.files.currentText() != f:
+            pg.files.setCurrentText(f)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    h.toast(QC.moved_text(quick, target, out["documents"].get("same", 0), out["pieces"], len(out.get("review") or []),
+                          QH.holds_text(docs, shredded, total)))
+    return target
+
+
+def programs_safe(name):
+    import programs as PG
+    return PG.safe_name(name) or "effort"
 
 
 def move(host, quick, name, folder):

@@ -243,7 +243,7 @@ class ToolsHome(QWidget):
         self.qw_list = QListWidget(); self.qw_list.setMinimumHeight(70); self.qw_list.setMaximumHeight(130); self.qw_card.add(self.qw_list)
         self.qw_list.itemDoubleClicked.connect(lambda it: self.work_on(it.data(Qt.UserRole)))
         from . import quickview as QV
-        self.qw_move = D.button(QV.BUTTON, None, lambda: self.move_quick(), "Make the selected one an effort: its name and where it is saved")
+        self.qw_move = D.button(QV.BUTTON, None, lambda: self.move_quick(), "Move the selected one to an effort: a new one, or one that exists")
         qr = FlowLayout(None, D.SPACE["s"]); self.qw_card.body.addLayout(qr); qr.addWidget(self.qw_move)
         v.addWidget(self.qw_card)
         # 4.27.2 (Nicholas 2026-11-12 21:25, answer 4): Unfiled is a list here, not an effort; 4.51.0: only while it holds work
@@ -319,7 +319,7 @@ class ToolsHome(QWidget):
         return got
 
     def move_quick(self, answer=None):
-        """Move to an effort... for the row picked. answer (tests): (name, folder)."""
+        """Move to an effort... for the row picked. answer (tests): (name, folder), or {"into": effort}."""
         from . import quickview as QV
         it = self.qw_list.currentItem()
         return QV.ask_move(self.host, it.data(Qt.UserRole), answer) if it is not None and it.data(Qt.UserRole) else None
