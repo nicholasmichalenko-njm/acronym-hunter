@@ -5,16 +5,20 @@ above. Pick a row for that person's items. It contacts nobody: it shows what the
 4.100.0 (A2; decisions 94, 101): the page's one send is Send author packets..., one Word file per author
 (authorpacket.py) with their assignment, their tasks (storyboards, then data calls) and what they need to know, for
 the authors picked or for everyone it should go to now. A packet carries the data calls in the box the Data calls page
-reads, so Read answers... takes a returned packet. The rows still count data calls only: a storyboard joins them when
-a returned one can be read (A3). A call opens in the Data calls page's own window. Rules only (No AI); nothing leaves
-the PC."""
+reads, so Read answers... takes a returned packet. A call opens in the Data calls page's own window.
+
+4.101.0 (A3; decisions 93, 94): Read answers... reads a returned packet in one go (authorback.py): the data call
+answers and the storyboard boxes, each by its code; reading a file twice changes nothing. A storyboard that went out
+is on its lead's row, Out until it is ready, then Back, and Late past its section's date; it is in the items with the
+data calls, and opens to show what it holds. Rules only (No AI); nothing leaves the PC."""
 import datetime, os
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHeaderView, QPlainTextEdit, QTableWidget,
+                               QTableWidgetItem, QVBoxLayout, QWidget)
 
+import authorback as AB
 import authorpacket as AP
 import authorsout as AO
 import datacalls as DC
@@ -25,6 +29,18 @@ from .commandbar import CommandBar
 COLS = ("Author", "Out", "Back", "Late", "Not sent yet", "Next due", "Sections")
 ITEM_COLS = ("Item", "Status", "Due", "For", "What we need")
 EMPTY = ("No authors yet", "An author is anyone who leads or writes a section in Setup, or who owns a data call.", "Add a data call...")
+
+
+SB_NEED = "The storyboard: key message, approach, features with benefit and proof, a graphic idea"
+
+
+def _things(row):
+    """One author's items in the order to chase them: late, out, not sent yet, back; a storyboard before a data call."""
+    def rank(x):
+        if "code" in x:
+            return (0 if x["late"] else 3 if x["back"] else 1, 0)
+        return (0 if AO.is_late(x) else AO.ORDER.get(x.get("status", "Draft"), 2), 1)
+    return sorted(list(row.get("sbs", [])) + list(row["calls"]), key=rank)
 
 
 def _table(cols, widths):
@@ -52,7 +68,8 @@ class AuthorsPage(QWidget):
                          "One Word file per author: their assignment, their tasks (storyboards, then data calls) and what they "
                          "need to know. For the authors picked, or for everyone with something owed or changed when no row is "
                          "picked. Nothing is sent by the app: you send the files.")
-        self.bar.add("Read answers...", lambda: self.read(), "Returned files: each data call answer goes back on its data call")
+        self.bar.add("Read answers...", lambda: self.read(), "Returned files, read in one go: each data call answer goes back on its "
+                     "data call, and each storyboard box on its section's storyboard. Reading a file twice changes nothing.")
         self.bar.more("Add a data call...", lambda: self.add(), "Ask the author picked for what a section needs")
         v.addWidget(self.bar)
         self.line = D.label("", "label"); v.addWidget(self.line)
@@ -127,7 +144,7 @@ class AuthorsPage(QWidget):
 
     def fill_items(self):
         sel = self.picked()
-        self.calls = [c for row in sel for c in row["calls"]]
+        self.calls = [x for row in sel for x in _things(row)]
         if not sel:
             self.who.setText("Pick an author to see their items.")
         else:
@@ -140,10 +157,15 @@ class AuthorsPage(QWidget):
         crit = QColor(t.get("crit", "#B91C1C"))
         self.items.setRowCount(len(self.calls))
         for r, c in enumerate(self.calls):
-            late = AO.is_late(c)
-            status = {"Draft": "Not sent yet", "Sent": "Out", "Answered": "Back", "Placed": "Back, placed"}.get(c.get("status", "Draft"), "")
-            vals = (f"Data call {DC.code_of(c)}", status + (", late" if late else ""), c.get("due", ""),
-                    " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x), c.get("question", ""))
+            late = c["late"] if "code" in c else AO.is_late(c)
+            if "code" in c:                                      # 4.101.0: a storyboard that went out in a packet
+                status = ("Back, approved" if c["status"] == "Approved" else "Back") if c["back"] else \
+                         "Out, begun" if c["status"] == "Drafting" else "Out"
+                vals = (f"Storyboard {c['code']}", status + (", late" if late else ""), c["due"], c["label"], SB_NEED)
+            else:
+                status = {"Draft": "Not sent yet", "Sent": "Out", "Answered": "Back", "Placed": "Back, placed"}.get(c.get("status", "Draft"), "")
+                vals = (f"Data call {DC.code_of(c)}", status + (", late" if late else ""), c.get("due", ""),
+                        " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x), c.get("question", ""))
             for k, val in enumerate(vals):
                 it = QTableWidgetItem(val)
                 if late and k in (1, 2):
@@ -182,6 +204,8 @@ class AuthorsPage(QWidget):
         r = self.items.currentRow()
         if rec is None or not 0 <= r < len(self.calls):
             return False
+        if "code" in self.calls[r]:
+            return self.show_storyboard(self.calls[r], show=values is None)
         c = DC.get(rec, self.calls[r]["id"])
         if c is None:
             return False
@@ -229,8 +253,32 @@ class AuthorsPage(QWidget):
         self.fill()
         return out
 
+    def show_storyboard(self, x, show=True):
+        """What a storyboard holds, to read (it is filled in by its author, in the packet). Returns the text."""
+        import storyboard as SB
+        sb = SB.get(self.rec(), x["label"])
+        cur = AB.held(self.rec(), x["label"])
+        text = "\n\n".join(f"{lab}\n{cur[k] or '(nothing yet)'}" for k, lab, _p in AP.BOXES)
+        text += f"\n\nStatus: {sb['status']}" + (f". Last changed by {sb['by']}, {sb['at'][:10]}." if sb.get("by") else ".")
+        if show:
+            d = QDialog(self); d.setWindowTitle(f"Storyboard {x['code']}: {x['label']}"); d.resize(640, 520)
+            lay = QVBoxLayout(d)
+            box = QPlainTextEdit(text); box.setReadOnly(True); lay.addWidget(box)
+            lay.addWidget(D.button("Close", "primary", d.accept))
+            d.exec()
+        return text
+
     def read(self, paths=None):
-        """Returned files, read by the Data calls page's own read."""
-        got = self.host.datacalls_page.read(paths)
+        """Returned files, read in one go: data call answers and storyboard boxes (authorback.read_files)."""
+        rec = self.rec()
+        if rec is None:
+            return None
+        if paths is None:
+            paths, _ = QFileDialog.getOpenFileNames(self, "Returned files", os.path.expanduser("~"), "Word (*.docx)")
+            if not paths:
+                return None
+        got = AB.read_files(rec, self.M(), paths)
+        diag.activity("author_files_read", n=got["answered"] + got["storyboards"])
+        self.host.status(AB.said(got))
         self.fill()
         return got

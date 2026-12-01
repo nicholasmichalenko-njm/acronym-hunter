@@ -279,7 +279,10 @@ AUTHORS = ("authors", "Setup", "Authors",
    "fill), and What you need to know (the customer's words, how each section is scored, objectives, hot buttons, themes, "
    "answers and facts).",
    "A second packet asks only for what is still owed and starts with what changed since the last one.",
-   "Read answers... takes the returned files and puts each data call answer back on its data call.",
+   "Read answers... takes the returned files and reads each in one go: a data call answer goes back on its data call, "
+   "and a storyboard's boxes go onto its section's storyboard. Reading a file twice changes nothing.",
+   "A storyboard that went out is on its lead's row: Out until all four boxes are back, then Back; Late once its "
+   "section's date has passed. Double-click it under the rows to read what it holds.",
    "More > Add a data call... asks the author picked for what a section needs."],
-  ["The rows count data calls. A storyboard typed into a returned packet is not read back yet; that comes in a later "
-   "release. The customer's words in a storyboard task are never read back, so a change to them changes nothing."])
+  ["An empty box, or a box that came back as it went out, changes nothing. The customer's words in a storyboard task "
+   "are never read back, so a change to them changes nothing. An Approved storyboard is never changed by a file."])

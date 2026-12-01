@@ -1,6 +1,18 @@
-"""What changed in the 2.x and 3.0.x versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x and 3.0.x to 3.3.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.3.0": ["Deliver > Wall of Truth: one approved value for every fact and number, names and terms; Check the drafts finds "
+              "every number that disagrees, every old value still in use and every wrong form, by volume and section.",
+              "The team's wall carries company facts to every effort; Export the wall makes the page to post."],
+    "3.2.0": ["Win themes on Effort Home: themes and discriminators with proof and sections; Check the drafts says where each "
+              "is said and where it is missing.",
+              "Deliver > Storyboards: one sheet per section before the first draft, exported to Word for the review."],
+    "3.1.0": ["Schedule from due date... on Effort Home dates every stage backward from the due date, skipping weekends and "
+              "holidays; you see every date before it is set.",
+              "Opening an effort says what your teammates did since your last visit, on Effort Home too.",
+              "Page budget... (Review and Structure) splits each volume's page limit across its sections; the Response Setup "
+              "documents print each section's budget.",
+              "Home > My Work: one person's work in every effort, soonest first, late items on top."],
     "3.0.4": ["Review: select several sentences (or Select undecided, or Ctrl+A) and one bar decides them all, puts them all in "
               "a section or gives them all one author.",
               "Graphic needs: press P in Review (or Graphic on a note) to tag what needs a graphic; Effort Home lists them for the "

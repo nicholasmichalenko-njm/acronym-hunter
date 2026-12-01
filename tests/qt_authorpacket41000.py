@@ -145,13 +145,13 @@ check("an author with a data call and no section: the assignment and the task, n
       and ">Storyboard<" not in sam and f">{AP.PARTS[2]}<" not in sam)
 rec = pg.rec()
 check("a data call not sent yet goes out with the packet", DC.get(rec, c1)["status"] == "Sent" and DC.get(rec, c3)["status"] == "Sent"
-      and pg.line.text() == "3 authors: 2 out, 0 back, 1 late (Dana Ruiz).", pg.line.text())
+      and pg.line.text() == "3 authors: 4 out, 0 back, 1 late (Dana Ruiz).", pg.line.text())     # 4.101.0: two storyboards are out too
 x = AP.last(rec, "dana  ruiz")
 check("the send is kept in the effort record: who, when, the file and its tasks", x is not None and x["storyboards"] == ["SB-1"] and x["calls"] == ["DC-1"]
       and x["file"] == os.path.basename(names["Dana Ruiz"]) and len(AP.sends(rec)) == 3, x)
 check("... a section's code never changes", AP.sb_code(rec, TA) == "SB-1" and AP.sb_code(rec, RISK) == "SB-2")
 pg.select("Dana Ruiz"); app.processEvents()
-check("picking an author says when their packet was last sent", pg.who.text() == "Dana Ruiz: 1 item" and pg.sent.text() == f"Packet last sent {today}." and pg.sent.isVisibleTo(w), pg.sent.text())
+check("picking an author says when their packet was last sent", pg.who.text() == "Dana Ruiz: 2 items" and pg.sent.text() == f"Packet last sent {today}." and pg.sent.isVisibleTo(w), pg.sent.text())
 
 # a returned packet: Sam's answer typed into the Your answer box
 back = os.path.join(tmp, "sam_back.docx")
@@ -163,7 +163,7 @@ for t in d.tables:
 d.save(back)
 got = pg.read([back])
 check("Read answers... takes a returned packet: Sam's data call is back", got and got["answered"] == 1 and DC.get(pg.rec(), c3)["status"] == "Answered"
-      and pg.line.text() == "3 authors: 1 out, 1 back, 1 late (Dana Ruiz).", (got, pg.line.text()))
+      and pg.line.text() == "3 authors: 3 out, 1 back, 1 late (Dana Ruiz).", (got, pg.line.text()))
 
 # a second send
 pg.select("Sam Whitlow"); app.processEvents()

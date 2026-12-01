@@ -6,13 +6,14 @@ like), What you need to know (kickoff.section_pack, the same facts as Setup's Ev
 
 A storyboard task is a table whose first row is "Storyboard" and its code (SB-1, SB-2 ...), kept per section in the
 effort record under the section's label, so a returned file finds its section whatever was added or moved since
-(reading it back is A3; a section renamed after a send gets a new code). A data call is the table datacalls.py writes, so Read answers... reads a returned packet today. The customer's
+(authorback.py reads it back, 4.101.0; a section renamed after a send gets a new code). A data call is the table datacalls.py writes, so Read answers... reads a returned packet today. The customer's
 words in a storyboard task are never read back, so a change to them cannot reach the effort: no Word protection is
 used, since not every site allows it. A file says what it is in its properties (Stationkeeper = StationkeeperAuthorPacket,
 Effort, Author), which is how the macros can leave it alone (decision 119).
 
 Each send is kept in the effort record (record.json, "author_packets"): who, when, which tasks, and what the file
-said, so the next packet asks only for what is still owed and says what changed. No worked examples (decision 96)
+said, so the next packet asks only for what is still owed and says what changed; and a short mark of what each
+storyboard box held ("sb_sent", 4.101.0), so a box that comes back as it went out is known to be untouched. No worked examples (decision 96)
 while no team-written value leaves the code. Rules only (No AI); nothing leaves the PC."""
 import datetime, hashlib, re
 
@@ -309,6 +310,7 @@ def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who
     """A packet for each author it should go to now (wanted), or for those of the names given. Their data calls not
     sent yet become Sent, and the send is kept in the effort record. Returns [(name, path)]."""
     import os
+    import authorback as AB
     when = when or datetime.datetime.now()
     ppl = people(rec, M)
     pick = None if names is None else {key(n) for n in names}
@@ -323,7 +325,8 @@ def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who
             if c.get("status") == "Draft":
                 DC.update(rec, c["id"], who=who, status="Sent")
         store["sends"].append({"at": when.isoformat(timespec="minutes"), "author": n, "file": os.path.basename(got["path"]),
-                               "storyboards": got["storyboards"], "calls": got["calls"], "sig": got["sig"]})
+                               "storyboards": got["storyboards"], "calls": got["calls"], "sig": got["sig"],
+                               "sb_sent": {c: AB.marks(rec, AB.label_of(rec, c)) for c in got["storyboards"]}})   # 4.101.0
         out.append((n, got["path"]))
     store["sends"] = store["sends"][-400:]
     rec.log("authors", f"Author packets sent: {len(out)}", who=who)

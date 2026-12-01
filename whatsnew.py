@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.101.0": ["Authors > Read answers... now reads a returned author packet in one go: each data call answer goes back on its data call, and each storyboard box (Key message, Approach, Features with benefit and proof, A graphic idea) goes onto its section's storyboard, found by the box's code. Reading the same file twice changes nothing.",
+                "A storyboard with all four boxes filled becomes Ready for review and is no longer asked for; one partly filled is still owed, and the next packet goes out with what it holds. An empty box, or a box that came back as it went out, changes nothing. The customer's words are never read back.",
+                "A storyboard that went out is on its lead's row on Authors: Out until it is ready, then Back, and Late once its section's date has passed. It is listed with the author's data calls; double-click it to read what it holds."],
     "4.100.0": ["Authors > Send author packets... writes the author packet: one Word file per author, in the order they work. Your assignment (sections, role, pages, dates, and a numbered list of what to hand back), Your tasks (a storyboard for each section they lead, then their data calls, with boxes to fill), and What you need to know. It takes the place of Send data calls... on that page.",
                 "A second packet asks only for what is still owed and starts with what changed since the last one. Pick an author to see when their packet was last sent. Read answers... takes a returned packet for its data calls; a storyboard typed into one is not read back yet.",
                 "Kickoff packet is retired as a name: Setup's Send author packets... opens Authors."],
@@ -773,19 +776,7 @@ WHATS_NEW = {
     "3.4.0": ["Deliver > Final Checks: the final PDF package (page limits, page size, embedded fonts, searchable text, file size "
               "and names, every volume and form there), cross-references and numbering in the drafts, and Compare two drafts "
               "with a Word redline."],
-    "3.3.0": ["Deliver > Wall of Truth: one approved value for every fact and number, names and terms; Check the drafts finds "
-              "every number that disagrees, every old value still in use and every wrong form, by volume and section.",
-              "The team's wall carries company facts to every effort; Export the wall makes the page to post."],
-    "3.2.0": ["Win themes on Effort Home: themes and discriminators with proof and sections; Check the drafts says where each "
-              "is said and where it is missing.",
-              "Deliver > Storyboards: one sheet per section before the first draft, exported to Word for the review."],
-    "3.1.0": ["Schedule from due date... on Effort Home dates every stage backward from the due date, skipping weekends and "
-              "holidays; you see every date before it is set.",
-              "Opening an effort says what your teammates did since your last visit, on Effort Home too.",
-              "Page budget... (Review and Structure) splits each volume's page limit across its sections; the Response Setup "
-              "documents print each section's budget.",
-              "Home > My Work: one person's work in every effort, soonest first, late items on top."],
 }
 
-from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x versions live in their own file (4.59.1, 4.96.0: size limit)
+from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.3.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0: size limit)
 WHATS_NEW.update(OLDER)

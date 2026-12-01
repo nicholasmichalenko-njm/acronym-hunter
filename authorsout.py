@@ -3,6 +3,10 @@ who has what out, what is back and what is late, one row per author, late first.
 writes a section of our outline (kickoff.authors) or owns a data call (datacalls). In A1 the only thing an author can
 have out is a data call; the author packet (A2 to A4) adds storyboards and questions to the same rows.
 
+4.101.0 (A3): a storyboard that went out in a packet to the section's lead is on the lead's row. It is Out until it is
+Ready for review or Approved (authorback.py sets the first when a filled one is read back), then Back; Late when the
+section's due date is a date that has passed. A storyboard never sent is on no row: the send is what makes it.
+
 Reads the effort record and the open matrix; writes nothing and no file. Rules only (No AI); nothing leaves the PC."""
 import datetime
 
@@ -34,8 +38,9 @@ def is_late(c, today=None):
 
 
 def rows(rec, M=None, today=None):
-    """One row per author: {"name", "lead", "with", "out", "back", "late", "tosend", "next", "calls"}, late first, then
-    whoever has something out (soonest due first), then by name. "out" counts every Sent call, the late ones included."""
+    """One row per author: {"name", "lead", "with", "out", "back", "late", "tosend", "next", "calls", "sbs"}, late
+    first, then whoever has something out (soonest due first), then by name. "out" counts every Sent call and every
+    storyboard that went out and is not ready yet (4.101.0), the late ones included."""
     by = {}
 
     def row(name):
@@ -62,9 +67,39 @@ def rows(rec, M=None, today=None):
         if st in OPEN and c.get("due") and (not r["next"] or c["due"][:10] < r["next"]):
             r["next"] = c["due"][:10]
     for r in by.values():
+        r["sbs"] = storyboards(rec, M, r, today)
+        for x in r["sbs"]:
+            r["back" if x["back"] else "out"] += 1
+            r["late"] += 1 if x["late"] else 0
+            if not x["back"] and x["date"] and (not r["next"] or x["date"] < r["next"]):
+                r["next"] = x["date"]
         r["calls"] = items(r["calls"], today)
     return sorted(by.values(), key=lambda r: (0 if r["late"] else 1, -r["late"], 0 if r["out"] else 1, r["next"] or "9999",
                                               r["name"].casefold()))
+
+
+def storyboards(rec, M, r, today=None):
+    """The storyboards a packet carried to this author for the sections they lead: [{"code", "label", "status", "due",
+    "date" (the due date when it is a date, else ''), "back", "late"}], late first, then out, then back."""
+    import re
+    import authorpacket as AP
+    import storyboard as SB
+    if rec is None or not r["lead"]:
+        return []
+    t = (today or datetime.date.today()).isoformat()
+    mine = {c for x in AP.sends(rec, r["name"]) for c in (x.get("storyboards") or [])}
+    out = []
+    for lab in r["lead"]:
+        code = AP.sb_code(rec, lab, make=False)
+        if not code or code not in mine:
+            continue
+        st = SB.get(rec, lab)["status"]
+        due = AP.section_due(M, lab)
+        date = due[:10] if re.match(r"\d{4}-\d{2}-\d{2}", due) else ""
+        back = st in AP.DONE
+        out.append({"code": code, "label": lab, "status": st, "due": due, "date": date, "back": back,
+                    "late": bool(date) and date < t and not back})
+    return sorted(out, key=lambda x: (0 if x["late"] else 2 if x["back"] else 1, int(x["code"][3:] or 0)))
 
 
 def items(calls, today=None):

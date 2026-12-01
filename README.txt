@@ -177,9 +177,21 @@ AUTHORS: THE AUTHOR PACKET GOES OUT (4.100.0)
     customer's answers, and the effort's facts.
   - A second packet to the same author asks only for what is still owed and starts with what changed since the last
     one. Pick an author to see when their packet was last sent.
-  - Read answers... takes a returned packet and puts each data call answer back. A storyboard typed into a returned
-    packet is not read back yet. The customer's words in a storyboard task are never read back.
+  - Read answers... takes a returned packet and puts each data call answer back (since 4.101.0 the storyboard boxes
+    too). The customer's words in a storyboard task are never read back.
   - "Kickoff packet" is retired as a name. Setup's Export > Send author packets... opens Authors.
+
+AUTHORS: THE AUTHOR PACKET COMES BACK (4.101.0)
+  - Read answers... reads a returned packet in one go: each data call answer goes back on its data call, and each
+    storyboard box (Key message, Approach, Features with benefit and proof, A graphic idea) goes onto its section's
+    storyboard, found by the box's code (SB-1 ...). Reading the same file twice changes nothing.
+  - A storyboard with all four boxes filled becomes Ready for review and is no longer asked for. One partly filled is
+    still owed: the next packet goes out with what it holds. An empty box, or a box that came back as it went out,
+    changes nothing. The customer's words are never read back. An Approved storyboard is never changed by a file.
+  - A storyboard that went out is on its lead's row: Out until it is ready, then Back, and Late once its section's due
+    date (when it is a date) has passed. It is listed with the author's data calls; double-click it to read what it
+    holds. The status line says what was read, and names any box it left: from a packet this effort did not send, for
+    a section no longer in the outline, or already approved.
 
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,

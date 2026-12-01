@@ -127,22 +127,33 @@ check("Send data calls... with an author picked writes that author's file only",
       and DC.get(pg.rec(), c1)["status"] == "Sent" and DC.get(pg.rec(), c2)["status"] == "Draft", sent)
 names = [pg.table.item(r, 0).text() for r in range(pg.table.rowCount())]
 check("the late author is first, and the line names them", names[0] == "Dana Ruiz" and pg.table.item(0, 3).text() == "1"
-      and pg.line.text() == "3 authors: 1 out, 0 back, 1 late (Dana Ruiz). 2 not sent yet.", (names, pg.line.text()))
+      and pg.line.text() == "3 authors: 2 out, 0 back, 1 late (Dana Ruiz). 2 not sent yet.", (names, pg.line.text()))
 pg.table.clearSelection(); app.processEvents()
 check("with no row picked the items say so", pg.who.text() == "Pick an author to see their items." and pg.items.rowCount() == 0, pg.who.text())
 sent = pg.send(os.path.join(tmp, "send2"))
 check("... with no row picked, everyone with something open", sorted(o for o, _p in sent) == ["Dana Ruiz", "Lee Okafor", "Sam Whitlow"]
       and all(c["status"] == "Sent" for c in DC.items(pg.rec())), sent)
-check("the line: three out, one late", pg.line.text() == "3 authors: 3 out, 0 back, 1 late (Dana Ruiz).", pg.line.text())
+check("the line: three data calls and two storyboards out (4.101.0: a storyboard that went out is on its lead's row), one late",
+      pg.line.text() == "3 authors: 5 out, 0 back, 1 late (Dana Ruiz).", pg.line.text())
 
 pg.select("Dana Ruiz"); app.processEvents()
 row = [pg.items.item(0, k).text() for k in range(pg.items.columnCount())]
-check("picking a row lists that person's items", pg.who.text() == "Dana Ruiz: 1 item" and row[0] == "Data call DC-1" and row[1] == "Out, late"
-      and row[4] == "Past performance on Osprey" and row[2] == days(-2), (pg.who.text(), row))
-pg.items.selectRow(0)
+check("picking a row lists that person's items, the late one first, then the storyboard that is out (4.101.0)",
+      pg.who.text() == "Dana Ruiz: 2 items" and row[0] == "Data call DC-1" and row[1] == "Out, late"
+      and row[4] == "Past performance on Osprey" and row[2] == days(-2) and pg.items.item(1, 0).text().startswith("Storyboard SB-")
+      and pg.items.item(1, 1).text() == "Out", (pg.who.text(), row))
+
+
+def pick_call():
+    for r_ in range(pg.items.rowCount()):
+        if pg.items.item(r_, 0).text().startswith("Data call"):
+            pg.items.selectRow(r_)
+
+
+pick_call()
 check("an item opens in the data call's own window; a change is kept", pg.open_item({"due": days(7)}) and DC.get(pg.rec(), c1)["due"] == days(7)
-      and pg.line.text() == "3 authors: 3 out, 0 back, 0 late.", pg.line.text())
-pg.items.selectRow(0); pg.open_item({"due": days(-2)})
+      and pg.line.text() == "3 authors: 5 out, 0 back, 0 late.", pg.line.text())
+pick_call(); pg.open_item({"due": days(-2)})
 
 # a returned file: Sam's answer typed into the Your answer box
 sam = next(p for o, p in sent if o == "Sam Whitlow")
@@ -157,7 +168,7 @@ for t in d.tables:
 d.save(back)
 got = pg.read([back])
 check("Read answers... puts the answer back: Sam has one back", done and got and got["answered"] == 1 and DC.get(pg.rec(), c3)["status"] == "Answered"
-      and pg.line.text() == "3 authors: 2 out, 1 back, 1 late (Dana Ruiz).", (got, pg.line.text()))
+      and pg.line.text() == "3 authors: 4 out, 1 back, 1 late (Dana Ruiz).", (got, pg.line.text()))
 names = [pg.table.item(r, 0).text() for r in range(pg.table.rowCount())]
 check("... the order: late, then out, then the rest", names == ["Dana Ruiz", "Lee Okafor", "Sam Whitlow"], names)
 pg.select("Sam Whitlow"); app.processEvents()
