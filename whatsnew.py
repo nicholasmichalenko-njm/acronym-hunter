@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.95.2": ["A fix. Adding documents or a new version to a large compliance matrix no longer holds the window while the pieces are linked to the instructions they concern: above 2,000 pieces the linking runs in the background, and the window says Linking the pieces until it is done. The links are the same as before."],
     "4.95.1": ["A fix. Making a Word file from a PDF no longer holds the window: Quick tools' Make a Word file from a PDF, Redlining's Prepare, Reviewer markups and Deliverables' Make a Word file build it in the background, and the window says Making the Word file until it is done. The file is the same as before. Keys, clicks and Close wait until it is done."],
     "4.95.0": ["Acronym Finder: Move to an effort... takes the place of Send the list to an effort. It moves the documents the list was scanned from, every find with its places, and every decision (in the list, Not a term, for later with its reason) into an effort. The acronym scan is not run again.",
                "The window is the one Quick tools' Shred uses: Move to, with A new effort first and then each effort by name. It also asks what the document is (Customer document, Reference, One of our drafts) and, for one document, its name.",

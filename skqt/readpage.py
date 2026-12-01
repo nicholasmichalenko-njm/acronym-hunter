@@ -595,7 +595,12 @@ class ReadPage(QWidget):
             msg = f"{len(items)} pieces from {len(src)} file(s). {start_msg}".strip()
         else:
             merge, self._merge = getattr(self, "_merge", None), None       # 4.2.0: a new version (newversion.merge)
-            add = merge(items, heads, src) if merge else CR.add_read(self.host.review.M, items, heads, src)
+            import complink as CL                       # 4.95.2 (E2): the linking waits and is done off the window's thread
+            from . import offthread as OT
+            with CL.later() as held:
+                add = merge(items, heads, src) if merge else CR.add_read(self.host.review.M, items, heads, src)
+            if held.items is not None:
+                OT.link(self.host, held.items)
             fixed = CR.complete(self.host.review.M)
             self._apply_pending(self.host.review.M)
             self.host.changed()

@@ -7,8 +7,9 @@ are held back until the work is done, so nothing else can start halfway through.
 shape: it still gets its result on the next line.
 
 First user: the Word copy of a PDF (redlineprep.prepare: Redlining's Prepare, Quick tools, Reviewer markups,
-Deliverables' Make a Word file), which took 12 s on the window's thread for eight pages. Rules only (No AI); nothing
-leaves the PC."""
+Deliverables' Make a Word file), which took 12 s on the window's thread for eight pages. 4.95.2 (error E2): link(),
+the linking of a large matrix's pieces after documents or a new version are added. Rules only (No AI); nothing leaves
+the PC."""
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread
 from PySide6.QtWidgets import QApplication
 
@@ -84,3 +85,18 @@ def run(host, title, detail, fn):
     if isinstance(res, BaseException):
         raise res
     return res
+
+
+def link(host, items):
+    """4.95.2 (error E2): complink.link_items for the window. Up to complink.INLINE pieces it is done in place, as
+    before (under half a second). Above that the working out is done on a copy, on a worker thread, under the cover,
+    and each piece is given its links when it comes back: 35 s at 25,000 pieces no longer holds the window."""
+    import complink as CL
+    if len(items) <= CL.INLINE:
+        return CL.link_items(items)
+    rows = CL.rows_of(items)
+    links = run(host, "Linking the pieces", f"{len(items):,} pieces: each to the instructions it concerns",
+                lambda: CL.links_of(rows))
+    for it, got in zip(items, links):
+        it["links"] = got
+    return items
