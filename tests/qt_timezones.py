@@ -72,24 +72,28 @@ check("Effort Record saves the due date, time and zone", r.data["due"] == "2026-
 # + Due date and + Event
 from skqt.calview import entry_dialog, EntryDialog
 w.go("home"); app.processEvents()
-eid = entry_dialog(hp, "Due", answer={"kind": "Due", "title": "Drafts to Production", "date": "2026-11-18", "start": "17:00", "end": "",
+# 4.97.0: the two days are counted from today (they were 2026-11-18 and 2026-11-20, and the overview shows only what is
+# ahead, so the test failed from 2026-12-01 on); the zone names and the exact moment are worked out for those days
+D1, D2 = datetime.date.today() + datetime.timedelta(days=3), datetime.date.today() + datetime.timedelta(days=5)
+E1, M1, M2 = TZ.label("ET", dt(D1.year, D1.month, D1.day, 17)), TZ.label("MT", dt(D1.year, D1.month, D1.day, 15)), TZ.label("MT", dt(D2.year, D2.month, D2.day, 9))
+eid = entry_dialog(hp, "Due", answer={"kind": "Due", "title": "Drafts to Production", "date": D1.isoformat(), "start": "17:00", "end": "",
                                        "zone": "ET", "owner": "A. Lee", "location": "", "details": "Volume I and II"})
-e2 = entry_dialog(hp, "Meeting", answer={"kind": "Review", "title": "Red team review", "date": "2026-11-20", "start": "09:00", "end": "16:00",
+e2 = entry_dialog(hp, "Meeting", answer={"kind": "Review", "title": "Red team review", "date": D2.isoformat(), "start": "09:00", "end": "16:00",
                                           "zone": "MT", "owner": "", "location": "Room 2B", "details": ""})
 r = RR.Record(w.ws.root)
-cal = r.calendar(first=datetime.date(2026, 11, 18), last=datetime.date(2026, 11, 20), mine="MT")
-d18 = cal.get(datetime.date(2026, 11, 18), [])
-check("+ Due date: on the calendar with its time, zone and your time", any(k == "deadline" and "5:00 p.m. EST (3:00 p.m. MST your time)" in t
+cal = r.calendar(first=D1, last=D2, mine="MT")
+d18 = cal.get(D1, [])
+check("+ Due date: on the calendar with its time, zone and your time", any(k == "deadline" and f"5:00 p.m. {E1} (3:00 p.m. {M1} your time)" in t
                                                                           and "Drafts to Production" in t for k, t in d18), d18)
-check("+ Event: start and end, in its zone", any(k == "meeting" and t.startswith("9:00 a.m. MST to 4:00 p.m.") for k, t in cal.get(datetime.date(2026, 11, 20), [])))
+check("+ Event: start and end, in its zone", any(k == "meeting" and t.startswith(f"9:00 a.m. {M2} to 4:00 p.m.") for k, t in cal.get(D2, [])))
 dlg = EntryDialog(hp, w, entry=next(e for e in r.data["events"] if e["id"] == e2))
 check("Edit opens the entry with its values", dlg.title.text() == "Red team review" and dlg.zone.currentData() == "MT" and dlg.has_end.isChecked())
 entry_dialog(hp, entry=next(e for e in r.data["events"] if e["id"] == e2), answer={"start": "10:00"})
 check("an edit is saved", next(e for e in RR.Record(w.ws.root).data["events"] if e["id"] == e2)["start"] == "10:00")
-hp.pick_day(datetime.date(2026, 11, 18)); app.processEvents()
+hp.pick_day(D1); app.processEvents()
 # the readable calendar export carries exact moments
 ics = hp.calfiles.export("ics", os.path.join(tmp, "cal.ics"))
-check("Outlook gets exact moments", "DTSTART:20261118T220000Z" in open(ics).read())
+check("Outlook gets exact moments", "DTSTART:" + TZ.to_utc(dt(D1.year, D1.month, D1.day, 17), "ET").strftime("%Y%m%dT%H%M%SZ") in open(ics).read())
 # the overview
 RR.Record(w.ws.root).add_task("Write 1.1", owner="A. Lee", due="2020-01-01")
 r = RR.Record(w.ws.root); r.add_note("Page limit for resumes?", question=True); r = RR.Record(w.ws.root)
