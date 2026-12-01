@@ -46,7 +46,7 @@ check("one command bar: Make the setup is the one main button, four more command
       and bar.main.text() == "Make the setup" and len(bar.commands) <= MAX, [b.text() for b in bar.commands])
 check("More holds the rest, Export every file", all(bar.action(t) for t in ("Edit as text / Start from", "Sort in document order",
       "Show what is placed", "What fills each section...", "Setup styles...", "Outline versions...", "Outline layouts..."))
-      and all(bar.action(t) for t in ("Plain setup...", "Changes for authors...", "Kickoff packets...", "Strip setup...")))
+      and all(bar.action(t) for t in ("Plain setup...", "Changes for authors...", "Send author packets...", "Strip setup...")))
 check("no sections: one card to bring them in, the sections area hidden, Make the setup off",
       sp.start_card.isVisibleTo(w) and not sp.builder.isVisibleTo(w) and not sp.b_make.isEnabled())
 M = sp.use_headings("Volume I Technical\n  1 Ground Segment\n    1.1 Antenna Sites\n  2 Mission Operations")

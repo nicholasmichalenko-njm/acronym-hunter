@@ -270,9 +270,16 @@ AUTHORS = ("authors", "Setup", "Authors",
   "Any day you ask: who owes me what, and who is late?",
   ["Read the line at the top, then the rows: Out is what the author has, Back is what came back, Late is out and past its "
    "due date, Not sent yet is waiting for you.",
-   "Pick an author: their items are listed below, the late ones first. Double-click an item to see or change it.",
-   "Send data calls... writes one Word file per person with their open data calls, for the authors picked, or for "
-   "everyone with something open when no row is picked. You send the files; the app contacts nobody.",
-   "Read answers... takes the returned files and puts each answer back on its data call.",
+   "Pick an author: their items are listed below, the late ones first, with a line saying when their packet was last "
+   "sent. Double-click an item to see or change it.",
+   "Send author packets... writes one Word file per author, the author packet, for the authors picked, or for everyone "
+   "with something owed or changed when no row is picked. You send the files; the app contacts nobody.",
+   "The packet reads in the order an author works: Your assignment (sections, role, pages, dates and a numbered list of "
+   "what to hand back), Your tasks (a storyboard for each section they lead, then their data calls, each with boxes to "
+   "fill), and What you need to know (the customer's words, how each section is scored, objectives, hot buttons, themes, "
+   "answers and facts).",
+   "A second packet asks only for what is still owed and starts with what changed since the last one.",
+   "Read answers... takes the returned files and puts each data call answer back on its data call.",
    "More > Add a data call... asks the author picked for what a section needs."],
-  ["Today an author's items are data calls. The author packet, with storyboards and questions, comes in a later release."])
+  ["The rows count data calls. A storyboard typed into a returned packet is not read back yet; that comes in a later "
+   "release. The customer's words in a storyboard task are never read back, so a change to them changes nothing."])

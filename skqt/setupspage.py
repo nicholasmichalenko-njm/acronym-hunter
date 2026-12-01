@@ -69,8 +69,8 @@ class SetupsPage(QWidget):
         bar.export("Changes for authors...", lambda: self.packets(),
                    "One Word file per person: what changed in their sections since the last setup")
         bar.export("Changes only (one file)...", lambda: self.host.setup_page.export_changes(), "Just what changed since the last export")
-        self.a_kickoff = bar.export("Kickoff packets...", lambda: self.builder.kickoff(),
-                                    "One Word file per author: their sections, the customer's words, how each is scored, and dates")
+        self.a_kickoff = bar.export("Send author packets...", lambda: self.builder.kickoff(),          # 4.100.0 (101)
+                                    "Opens Authors, which sends one Word file per author: their assignment, tasks and what to know")
         bar.export("Strip setup...", lambda: self.strip_files(),
                    "Before a volume goes out: a clean copy with the setup's reference text, styles and file properties taken out")
         v.addWidget(bar)

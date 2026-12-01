@@ -158,9 +158,9 @@ class BuilderPage(QWidget):
         _sm = QMenu(self.b_struct); _sm.aboutToShow.connect(lambda: (_sm.clear(), __import__("skqt.structdoors", fromlist=["x"]).more_items(self, _sm)))
         self.b_struct.setMenu(_sm)
         top.addWidget(self.b_struct)
-        self.b_kickoff = D.button("Kickoff packets...", None, lambda: self.kickoff(),                    # 3.37.0
-                                  "One Word file per author: their sections, the customer's words, how each is scored, "
-                                  "objectives, themes, topics, answers, pages and dates")
+        self.b_kickoff = D.button("Send author packets...", None, lambda: self.kickoff(),               # 4.100.0 (101)
+                                  "Opens Authors, which sends one Word file per author: their assignment, their tasks and "
+                                  "what they need to know")
         top.addWidget(self.b_kickoff)
         top.addWidget(D.button("Make the setup", "primary", lambda: self.host.go("setups"),       # 3.56.0: the Setup page
                                "Who writes each section, when it is due, what fills it, and each volume's setup on its template"))
@@ -927,9 +927,10 @@ class BuilderPage(QWidget):
         self.show_everything(lab)                     # 3.37.0
 
     def kickoff(self, run=True, folder=None):
-        """3.37.0: the author kickoff packets."""
-        from .kickoffview import open_dialog
-        return open_dialog(self.host, run, folder)
+        """4.100.0 (decision 101): Send author packets... opens the Authors page, which sends them."""
+        if run:
+            return self.host.go("authors") or []
+        return self.host.authors_page.send(folder, everyone=True)
 
     def show_everything(self, lab):
         """3.37.0 Everything for this section: who, pages, the customer's words, how it is scored, objectives, hot

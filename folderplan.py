@@ -68,7 +68,7 @@ OUTPUTS = [
     ("redline", "Redline between two versions", "exports", "{Doc}_{From}_to_{To}_Redline", ".docx"),
     ("change_list", "Change list between two versions", "exports", "{Doc}_{From}_to_{To}_Changes", ".xlsx"),
     ("author_briefs", "Author briefs for a new version", "exports", "{Doc}_{DocVersion}_Author_Briefs", ".docx"),
-    ("kickoff_packets", "Author kickoff packets (one Word file per author, a folder)", "exports", "", ""),   # 3.37.0
+    ("kickoff_packets", "Author packets (one Word file per author, a folder)", "exports", "", ""),   # 3.37.0; 4.100.0
     ("data_calls", "Data calls (one Word file per person, a folder)", "exports", "", ""),                   # 3.39.0
     ("comment_log", "Review comment dispositions", "exports", "{Effort}_{Stage}_Comment_Dispositions_{Date}", ".xlsx"),
     ("impact_review", "Impact review of a new version", "exports", "{Doc}_{DocVersion}_Impact", ".docx"),

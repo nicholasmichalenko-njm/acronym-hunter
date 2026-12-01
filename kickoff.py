@@ -1,13 +1,13 @@
-"""Author kickoff packets (3.37.0): one Word file per author with everything they need for the sections they own, in
-the order a writer reads it. For each section: their role, the page budget and due dates, the customer's requirements
-word for word with where each is (and its L, M or SOW designation), the Section M factors that score it, the customer's
+"""Everything for a section's author (3.37.0; 4.100.0, decision 101: the kickoff packet is retired, and what it held
+is the last part of the author packet, authorpacket.py). For each section: their role, the page budget and due dates,
+the customer's requirements word for word with where each is (and its L, M or SOW designation), the Section M factors that score it, the customer's
 objectives, hot buttons and key points captured for it (verbatim, with their source), the win themes it carries with
 their discriminator and proof, open meeting topics, answered customer questions, and the storyboard so far. Then the
 effort's facts (Wall of Truth). The effort's marking sits at the top and bottom of every page.
 
 section_pack() is also what Structure Builder's "Everything for this section" panel shows, so the packet and the panel
 always agree. Built from the effort's own records: rules only, no AI; nothing leaves the PC."""
-import datetime, os, re
+import re
 
 GRAY, INK, NAVY = "64748B", "0F172A", "1E3A8A"
 LM_WORD = {"L": "L", "M": "M", "C": "SOW", "I": "Interest"}
@@ -163,7 +163,7 @@ def count(pack):
             "themes": len(pack["themes"]), "topics": len(pack["topics"]), "qa": len(pack["qa"])}
 
 
-# ------------------------------------------------------------------ the Word packet
+# ------------------------------------------------------------------ a section, in Word (the author packet's last part)
 def _section(d, pack, role):
     import pagebudget as PB
     d.heading(pack["label"], 1)
@@ -214,59 +214,6 @@ def _section(d, pack, role):
         for line in (sb.get("approach") or "").splitlines():
             if line.strip():
                 d.para(line)
-
-
-def write(path, rec, M, name, roles, effort="", marking=None, when=None):
-    """One author's packet. roles: {"lead": [labels], "with": [labels]}. Returns the path."""
-    import docxw
-    when = when or datetime.datetime.now()
-    d = docxw.Doc()
-    d.marking = marking
-    d.props = {"StationkeeperKickoff": effort}
-    d.rich([(f"AUTHOR KICKOFF PACKET  |  {effort}" if effort else "AUTHOR KICKOFF PACKET", {"color": GRAY, "size": 18, "bold": True})])
-    d.rich([(name, {"bold": True, "size": 36, "color": INK})])
-    d.rich([(f"Made {when:%B %d, %Y}", {"color": GRAY, "size": 18})])
-    secs = [(lab, "Lead") for lab in roles.get("lead", [])] + [(lab, "Writer") for lab in roles.get("with", [])]
-    d.heading("Your sections", 2)
-    packs = {lab: section_pack(rec, M, lab) for lab, _r in secs}
-    import pagebudget as PB
-    d.table(["Section", "Your role", "Page budget", "Requirements"],
-            [[lab, role, (PB.fmt(packs[lab]["pages"]) + " pages") if packs[lab]["pages"] else "not set", str(count(packs[lab])["reqs"])]
-             for lab, role in secs], [4560, 1400, 1700, 1700])
-    dl = dates(rec)
-    if dl:
-        d.heading("Dates", 2)
-        d.table(["What", "When"], [[a, b] for a, b in dl], [4680, 4680])
-    for lab, role in secs:
-        d.page_break()
-        _section(d, packs[lab], role)
-    fx = facts(rec)
-    if fx:
-        d.page_break()
-        d.heading("Facts to use (Wall of Truth)", 1)
-        d.table(["Fact", "Value", "Source"], [[a, b, c] for a, b, c in fx], [3400, 3200, 2760])
-    d.rich([("Made by Stationkeeper on this PC from the effort's own records. Rules only, no AI. It quotes customer documents: "
-             "share it the way you share the proposal.", {"color": GRAY, "size": 16})])
-    d.save(path)
-    return path
-
-
-def safe(name):
-    return re.sub(r"[^A-Za-z0-9 _.-]+", "", name).strip().replace(" ", "_") or "Author"
-
-
-def write_all(folder, rec, M, effort="", marking=None, names=None, when=None):
-    """A packet for each author (or the names given), into a dated folder. Returns [(name, path)]."""
-    when = when or datetime.datetime.now()
-    people = authors(M)
-    os.makedirs(folder, exist_ok=True)
-    out = []
-    for name in sorted(people, key=str.casefold):
-        if names is not None and name not in names:
-            continue
-        p = os.path.join(folder, f"{safe(effort) + '_' if effort else ''}Kickoff_{safe(name)}_{when:%Y-%m-%d}.docx")
-        out.append((name, write(p, rec, M, name, people[name], effort, marking, when)))
-    return out
 
 
 def panel_groups(pack):

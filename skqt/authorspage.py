@@ -2,10 +2,12 @@
 page. One row per author with what is out, what is back and what is late, late first, and a line for the whole effort
 above. Pick a row for that person's items. It contacts nobody: it shows what the effort's record says.
 
-In A1 the only items are data calls (datacalls.py), so the page's one action is their existing send, Send data
-calls..., for the authors picked or for everyone with something open. Read answers... is the Data calls page's own
-read, here because that page is set aside (menufocus). A call opens in the Data calls page's own window. The author
-packet (A2 to A4) arrives later. Rules only (No AI); nothing leaves the PC."""
+4.100.0 (A2; decisions 94, 101): the page's one send is Send author packets..., one Word file per author
+(authorpacket.py) with their assignment, their tasks (storyboards, then data calls) and what they need to know, for
+the authors picked or for everyone it should go to now. A packet carries the data calls in the box the Data calls page
+reads, so Read answers... takes a returned packet. The rows still count data calls only: a storyboard joins them when
+a returned one can be read (A3). A call opens in the Data calls page's own window. Rules only (No AI); nothing leaves
+the PC."""
 import datetime, os
 
 from PySide6.QtCore import Qt
@@ -13,6 +15,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout,
                                QWidget)
 
+import authorpacket as AP
 import authorsout as AO
 import datacalls as DC
 import diag
@@ -45,10 +48,11 @@ class AuthorsPage(QWidget):
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["s"])
         self.bar = CommandBar()
-        self.bar.primary("Send data calls...", lambda: self.send(),
-                         "One Word file per person with their open data calls, for the authors picked, or for everyone with "
-                         "something open when no row is picked. Nothing is sent by the app: you send the files.")
-        self.bar.add("Read answers...", lambda: self.read(), "Returned files: each answer goes back on its data call")
+        self.bar.primary("Send author packets...", lambda: self.send(),
+                         "One Word file per author: their assignment, their tasks (storyboards, then data calls) and what they "
+                         "need to know. For the authors picked, or for everyone with something owed or changed when no row is "
+                         "picked. Nothing is sent by the app: you send the files.")
+        self.bar.add("Read answers...", lambda: self.read(), "Returned files: each data call answer goes back on its data call")
         self.bar.more("Add a data call...", lambda: self.add(), "Ask the author picked for what a section needs")
         v.addWidget(self.bar)
         self.line = D.label("", "label"); v.addWidget(self.line)
@@ -56,6 +60,7 @@ class AuthorsPage(QWidget):
         self.table.itemSelectionChanged.connect(self.fill_items)
         v.addWidget(self.table, 3)
         self.who = D.label("", "muted", wrap=False); v.addWidget(self.who)
+        self.sent = D.label("", "muted", wrap=False); v.addWidget(self.sent); self.sent.hide()
         self.items = _table(ITEM_COLS, (130, 120, 110, 280))
         self.items.setSelectionMode(QAbstractItemView.SingleSelection)
         self.items.itemDoubleClicked.connect(lambda _i: self.open_item())
@@ -93,6 +98,8 @@ class AuthorsPage(QWidget):
         none = not self.rows
         for x in (self.bar, self.line, self.table, self.who, self.items):
             x.setVisible(not none)
+        if none:
+            self.sent.hide()
         self.empty.setVisible(none)
         self.line.setText(AO.line(self.rows, loose))
         t = D.tokens()
@@ -127,6 +134,8 @@ class AuthorsPage(QWidget):
             names = sel[0]["name"] if len(sel) == 1 else f"{len(sel)} authors"
             self.who.setText(f"{names}: {len(self.calls)} item" + ("" if len(self.calls) == 1 else "s") if self.calls
                              else f"{names}: nothing out and nothing back yet.")
+        sent = AP.last_text(self.rec(), sel[0]["name"]) if len(sel) == 1 else ""       # 4.100.0: when their packet last went
+        self.sent.setText(sent + "." if sent else ""); self.sent.setVisible(bool(sent))
         t = D.tokens()
         crit = QColor(t.get("crit", "#B91C1C"))
         self.items.setRowCount(len(self.calls))
@@ -186,28 +195,37 @@ class AuthorsPage(QWidget):
         self.fill()
         return True
 
-    def send(self, folder=None):
-        """One Word file per person with their open data calls (datacalls.export_all): the authors picked, or everyone
-        with something open. Their calls not sent yet become Out."""
+    def send(self, folder=None, everyone=False):
+        """One author packet per author (authorpacket.send_all): the authors picked, or everyone a packet should go to
+        now (something owed, never sent one, or their last one has changed). Their data calls not sent yet become Out."""
         rec = self.rec()
         if rec is None:
             return []
-        sel = self.picked()
-        every = DC.owners(rec)
-        owners = [o for o in every if AO.key(o) in {AO.key(r["name"]) for r in sel}] if sel else every
-        if not owners:
-            self.host.status("Nothing is open for " + ", ".join(r["name"] for r in sel) + "." if sel else "No open data call has an owner yet.")
+        sel = [] if everyone else self.picked()
+        M = self.M()
+        ppl = AP.people(rec, M)
+        want = {AO.key(r["name"]) for r in sel}
+        names = [n for n in ppl if (not sel or AO.key(n) in want) and AP.wanted(rec, M, n, ppl[n])]
+        if not names:
+            self.host.status("Nothing is owed by " + ", ".join(r["name"] for r in sel) + ", and nothing changed since their last packet."
+                             if sel else "Nobody is owed a packet: no section has a lead or a writer, and no open data call has an owner.")
             return []
         if folder is None:
-            start = self.host.out_path("data_calls") if self.host.effort_path else os.path.expanduser("~")
-            folder = QFileDialog.getExistingDirectory(self, "Folder for the data call files", start)
+            start = self.host.out_path("kickoff_packets") if self.host.effort_path else os.path.expanduser("~")
+            folder = QFileDialog.getExistingDirectory(self, "Folder for the author packets", start)
             if not folder:
                 return []
-            folder = os.path.join(folder, f"Data calls {datetime.datetime.now():%Y-%m-%d %H%M}")
-        from .custqapage import export_info
-        out = DC.export_all(folder, rec, effort=self.host.effort_name or "", marking=export_info(self.host, rec).get("marking", ""), owners_=owners)
-        diag.activity("data_calls_sent", n=len(out))
-        self.host.status(f"{len(out)} Word file(s), one per person, in {folder}. Send each to its author.")
+            folder = os.path.join(folder, f"Author packets {datetime.datetime.now():%Y-%m-%d %H%M}")
+        from .kickoffview import marking_of
+        from .sharedfacts import effort_list
+        try:
+            out = AP.send_all(folder, rec, M, effort=self.host.effort_name or "", marking=marking_of(self.host), names=names,
+                              effort_list=effort_list(self.host))
+        except PermissionError:
+            self.host.status("A packet with that name is open in Word. Close it, then send again.")
+            return []
+        diag.activity("author_packets_sent", n=len(out))
+        self.host.status(f"{len(out)} author packet(s), one Word file per author, in {folder}. Send each to its author.")
         self.fill()
         return out
 

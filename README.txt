@@ -165,6 +165,22 @@ AUTHORS: WHO HAS WHAT OUT, WHAT IS BACK, WHAT IS LATE (4.99.0)
     takes the returned files. More > Add a data call... asks the author picked for what a section needs.
   - Today an author's items are data calls. The author packet comes in a later release. A program has no Authors page.
 
+AUTHORS: THE AUTHOR PACKET GOES OUT (4.100.0)
+  - Send author packets... is the Authors page's main button, in place of Send data calls.... It writes one Word file
+    per author, named "<effort> - Author packet for <name> <date>", for the authors picked, or for everyone with
+    something owed or changed when no row is picked. You send the files: the app contacts nobody.
+  - The packet has three parts, the same for every author. Your assignment: sections, role, pages, dates and a numbered
+    list of what to hand back, each with its due date. Your tasks: a storyboard for each section the author leads (the
+    customer's words, then Key message, Approach, Features with benefit and proof, A graphic idea, each with a question
+    as its prompt and a line on how the section is scored), then their data calls. What you need to know: for each
+    section, the customer's words and where each is, objectives, hot buttons, key points, win themes, open topics, the
+    customer's answers, and the effort's facts.
+  - A second packet to the same author asks only for what is still owed and starts with what changed since the last
+    one. Pick an author to see when their packet was last sent.
+  - Read answers... takes a returned packet and puts each data call answer back. A storyboard typed into a returned
+    packet is not read back yet. The customer's words in a storyboard task are never read back.
+  - "Kickoff packet" is retired as a name. Setup's Export > Send author packets... opens Authors.
+
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,
     every find with its places and every decision move into an effort; the acronym scan is not run again.

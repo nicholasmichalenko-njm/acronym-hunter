@@ -203,7 +203,7 @@ TOPICS = [
    "Send Word files... writes one Word file per person with their open calls (they become Sent). Each call has a code (DC-1...).",
    "The person types in each Your answer box and sends the file back. Read answers... puts each answer back on its call.",
    "Place in the section puts an answer into the response structure as context: the section's author sees it in the setup, "
-   "the kickoff packet and Everything for this section."],
+   "the author packet and Everything for this section."],
   ["Show: Overdue lists calls past their due date with no answer. The Author drafts gate can hold until every call is answered."]),
  ("assign", "Shred", "Shred",
   "The customer's document as it looks, every piece boxed. Say what each piece is (4.5.0: one job here; placing is "
@@ -350,7 +350,7 @@ TOPICS = [
    "Add elements... puts the Table of Contents, the lists, Acronyms and Abbreviations and the rest in. Place library "
    "items and what is not placed yet from the right.",
    "Make the setup: each volume's template with the setup written on it. Export has Plain setup, Changes for authors, "
-   "Kickoff packets and Strip setup; More has Edit as text / Start from, What fills each section, Setup styles, Outline "
+   "Send author packets and Strip setup; More has Edit as text / Start from, What fills each section, Setup styles, Outline "
    "versions and Outline layouts."],
   ["Show/Hide in Word shows the hidden reference text. The Structure Builder became part of this page in 3.74.0."]),
  ("storyboards", "Setup", "Storyboards",

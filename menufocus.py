@@ -10,7 +10,7 @@ SET_ASIDE = {"mywork": ("2026-11-05", "Authors and the proposal manager track th
              "truth": ("2026-11-05", "Authors check facts in the shared document"),
              "datacalls": ("2026-11-05", "Coordinating authors and experts happens in SharePoint and email"),
              "reviews": ("2026-11-05", "Color review comments live in the shared document"),
-             "kickoff": ("2026-11-05", "Author coordination (Setup's Kickoff packets)"),
+             "kickoff": ("2026-11-05", "Author coordination (Setup's Send author packets, once Kickoff packets)"),
              # 3.61.0: the Effort Dashboard's proposal-management parts, not fleshed out for production
              "stages": ("2026-11-05", "Stages and gates are not managed in the app for now (the stage track, the stage pill, "
                                       "the Stages card, Move stage)"),
@@ -33,5 +33,5 @@ def hidden(settings=None):
 def names():
     """The set-aside pages' menu names, for the Settings line."""
     return ("My Work, Wall of Truth, Data calls, Color Reviews, Setup's "
-            "Kickoff packets, and Overview's stages and gates, gate goals, win themes, All overviews and the "
+            "Send author packets, and Overview's stages and gates, gate goals, win themes, All overviews and the "
             "Evaluation and hot buttons card")

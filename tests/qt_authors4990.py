@@ -108,8 +108,8 @@ check("whoever leads or writes a section is an author, with nothing out", sorted
 lee = names.index("Lee Okafor")
 check("... the row says the sections, the labels on hover", pg.table.item(lee, 6).text() == "Leads 1, writes in 1"
       and "1.2 Risk" in pg.table.item(lee, 6).toolTip(), pg.table.item(lee, 6).text())
-check("the bar: one main button, Send data calls..., and Read answers...; Add a data call... under More",
-      [b.text() for b in pg.bar.visible_commands()][:2] == ["Send data calls...", "Read answers..."] and len(pg.bar.visible_commands()) <= 5,
+check("the bar: one main button, Send author packets... (4.100.0: was Send data calls...), and Read answers...; Add a data call... under More",
+      [b.text() for b in pg.bar.visible_commands()][:2] == ["Send author packets...", "Read answers..."] and len(pg.bar.visible_commands()) <= 5,
       [b.text() for b in pg.bar.visible_commands()])
 
 # data calls: one late for Dana, one not sent for Lee, one out for Sam (no section), one answered

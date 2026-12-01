@@ -140,13 +140,17 @@ def export_docx(path, calls, effort="", owner="", marking="", when=None, from_na
              + ". Keep the call codes as they are: they put each answer back where it belongs.", None)])
     for c in calls:
         d.rich([(f"{code_of(c)}", {"bold": True, "size": 26, "color": "1F3864"})])
-        vals = (c.get("question", ""), " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x) or "The response",
-                c.get("words", "") or "As much as it takes, no more", c.get("example", "") or "None given", c.get("due", ""),
-                c.get("answer", ""))
-        rows = [[[(lab, {"bold": True})], val] for lab, val in zip(ROWS, vals)]
-        d.table(["Call", code_of(c)], rows, [2600, 6760])
+        call_table(d, c)
     d.save(path)
     return path
+
+
+def call_table(d, c):
+    """One call's box, the one read_back reads (4.100.0: the author packet writes the same box)."""
+    vals = (c.get("question", ""), " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x) or "The response",
+            c.get("words", "") or "As much as it takes, no more", c.get("example", "") or "None given", c.get("due", ""),
+            c.get("answer", ""))
+    d.table(["Call", code_of(c)], [[[(lab, {"bold": True})], val] for lab, val in zip(ROWS, vals)], [2600, 6760])
 
 
 def export_all(folder, rec, effort="", marking="", when=None, who=None, owners_=None):
