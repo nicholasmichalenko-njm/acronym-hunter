@@ -1,0 +1,190 @@
+"""Keep part of a find as the term (4.96.0; Nicholas 2026-11-24 15:41: "I need to be able to also split an item found
+even though the item found isn't wrong. For example, OPGA-8 is accurately found but I just want OPGA to save as an
+acronym."; claude/stationkeeper-acronyms-keep-part-of-a-find-direction-2026-11-24.md).
+
+The reading is right, and only a part of it is the term. The part is kept as the term; the find as written is tied to
+it and is not offered again in this effort. Nothing new is kept for that tie: it is the effort's forms record (3.34.1,
+session.forms: FY27 is written as FY plus a number), so the find stays found, its places and uses count for the part,
+and it is never a row of its own in the lists you submit.
+
+What is new is the answer for the same pattern, asked once: "Also keep OPGA from OPGA-12, OPGA-3?". It is kept with the
+effort beside the joined-term answers of 4.30.8 (rules_extra["keep"] = {part: {"tail": "-#", "all": True or False}})
+and holds on every later scan: the same letters, then a hyphen and a number, read as the part (apply, after each scan).
+
+Rules only (No AI). Standard library only; nothing leaves the PC."""
+import re
+
+KEY = "keep"
+TAIL = "-#"                                      # the one pattern: the part, then a hyphen and a number
+_PIECE = re.compile(r"[A-Za-z&]+|\d+|[^A-Za-z0-9&]+")
+
+
+def pieces(term):
+    """The find as its pieces, in order: [(text, start, end, True when it can be kept)]. Letters, numbers and the marks
+    between them are pieces of their own (OPGA | - | 8; FY | 27); a piece with a letter can be kept."""
+    return [(m.group(0), m.start(), m.end(), any(c.isalpha() for c in m.group(0))) for m in _PIECE.finditer(term or "")]
+
+
+def can_keep(term):
+    """True when the find has a part that could be kept: two pieces or more that are not marks, one with a letter."""
+    ps = [p for p in pieces(term) if p[0][0].isalnum() or p[0][0] == "&"]
+    return len(ps) >= 2 and any(p[3] for p in ps)
+
+
+def lead(term):
+    """The pieces picked when the choice opens: the letters in front, up to the first number ([indexes] in pieces)."""
+    out = []
+    for i, (text, _a, _b, keepable) in enumerate(pieces(term)):
+        if text.isdigit():
+            break
+        if keepable:
+            out.append(i)
+    return out
+
+
+def part_of(term, picked):
+    """The part the picked pieces spell: from the first picked piece to the last, as written (GSFC-STD of
+    GSFC-STD-7000). "" when nothing is picked or everything is."""
+    ps = pieces(term)
+    idx = sorted(i for i in picked if 0 <= i < len(ps) and ps[i][3])
+    if not idx:
+        return ""
+    part = term[ps[idx[0]][1]:ps[idx[-1]][2]]
+    return "" if part == term else part
+
+
+def _rules(s):
+    return dict((getattr(s, "rules_extra", None) or {}).get(KEY) or {})
+
+
+def _set_rules(s, rules):
+    extra = dict(getattr(s, "rules_extra", None) or {})
+    if rules:
+        extra[KEY] = rules
+    else:
+        extra.pop(KEY, None)
+    s.rules_extra = extra
+
+
+def _like(part):
+    return re.compile("^" + re.escape(part) + r"-\d+$")
+
+
+def patterned(find, part):
+    """True when the find is the part, then a hyphen and a number: the one pattern the question is asked for."""
+    return bool(part and _like(part).match(find or ""))
+
+
+def _open(s, t, d):
+    """A find nobody has decided: not in the list, not Not a term, not tied to another term."""
+    import acrpages as AG
+    return AG.state_of(d) == "decide" and t not in (getattr(s, "forms", None) or {})
+
+
+def alike(s, find, part):
+    """The other finds of the same pattern still to decide (OPGA-12, OPGA-3 for OPGA-8), in reading order of the name."""
+    if not patterned(find, part):
+        return []
+    rx = _like(part)
+    got = [t for t, d in (s.results or {}).items() if t != find and rx.match(t) and _open(s, t, d)]
+    return sorted(got, key=lambda t: (len(t), t))
+
+
+def places(s, terms):
+    """How many places the finds are written in, over the effort."""
+    return sum(len((s.results.get(t) or {}).get("locations") or []) for t in terms)
+
+
+def answer(s, part):
+    """The remembered answer for the part's pattern: True (every one), False (just the ones said) or None (not asked)."""
+    r = _rules(s).get(part)
+    return None if not isinstance(r, dict) or "all" not in r else bool(r["all"])
+
+
+def question(part, others, n_places):
+    """The one question, asked once for a pattern."""
+    names = ", ".join(others[:3]) + ("..." if len(others) > 3 else "")
+    return f"Also keep {part} from {names} ({n_places} more place{'' if n_places == 1 else 's'})?"
+
+
+def keep(s, find, part, every=None):
+    """The part is the term; the find as written is tied to it. every: the answer to the question (True: every find of
+    the pattern, now and on later scans; False: just this one; None: not asked, nothing remembered).
+    Returns (the finds tied now, a function that takes it all back)."""
+    part = " ".join((part or "").split())
+    if not find or not part or part == find or part not in find or find not in (s.results or {}):
+        return [], None
+    was_rules = _rules(s)
+    was_forms = dict(getattr(s, "forms", None) or {})
+    was_status = {t: d.get("status") for t, d in s.results.items()}
+    todo = [find] + (alike(s, find, part) if every else [])
+    tied = [t for t in todo if s.set_form(t, part)]
+    if every is not None and patterned(find, part):
+        rules = _rules(s)
+        rules[part] = {"tail": TAIL, "all": bool(every)}
+        _set_rules(s, rules)
+    s.save()
+
+    def back():
+        for t in tied:
+            if t in was_forms:
+                s.set_form(t, was_forms[t])
+            else:
+                s.clear_form(t)
+                if t in s.results and was_status.get(t):
+                    s.results[t]["status"] = was_status[t]
+        _set_rules(s, was_rules)
+        s.save()
+        return len(tied)
+    return tied, back
+
+
+def apply(s):
+    """After every scan, before the forms are applied: each find of a pattern the person answered Yes for (OPGA-15,
+    new in this scan) is tied to its part, unless it has been decided by itself. Returns how many were tied."""
+    rules = {p: r for p, r in _rules(s).items() if isinstance(r, dict) and r.get("all")}
+    if not rules:
+        return 0
+    forms = dict(getattr(s, "forms", None) or {})
+    n = 0
+    for part in rules:
+        rx = _like(part)
+        for t, d in (s.results or {}).items():
+            if t in forms or not rx.match(t):
+                continue
+            if d.get("excluded") or d.get("effort") or d.get("plural_of") or d.get("part_of"):
+                continue                                   # decided by itself: that decision stands
+            forms[t] = part
+            n += 1
+    if n:
+        s.forms = forms
+    return n
+
+
+def found_as(s, term, key=None):
+    """The finds kept as this term (its forms), as written: on the page key, or over the effort."""
+    import acrpages as AG
+    out = []
+    for t, base in (getattr(s, "forms", None) or {}).items():
+        if base != term or t not in (s.results or {}):
+            continue
+        locs = (s.results[t].get("locations") or [])
+        if key is None or any(AG.place_of(l) == key for l in locs):
+            out.append(t)
+    return sorted(out, key=lambda t: (len(t), t))
+
+
+def reads(s):
+    """For the check of our drafts: a function that gives the term a word reads as in this effort (OPGA for OPGA-8, by
+    a tie or by the pattern), or "" when it reads as itself."""
+    forms = dict(getattr(s, "forms", None) or {})
+    rules = [(p, _like(p)) for p, r in _rules(s).items() if isinstance(r, dict) and r.get("all")]
+
+    def as_(word):
+        if word in forms:
+            return forms[word]
+        for part, rx in rules:
+            if rx.match(word):
+                return part
+        return ""
+    return as_

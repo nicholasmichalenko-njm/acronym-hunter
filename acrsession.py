@@ -365,6 +365,7 @@ class AcronymSession(AcronymRules):
                 d["status"] = A.KNOWN_STATUS + (f": {d['omit_reason']}" if d.get("omit_reason") else "")
         self.mark_known_in()
         self.apply_plurals()
+        __import__("acrkeep").apply(self)                       # 4.96.0: a kept part's pattern (OPGA-15 reads as OPGA)
         self.apply_forms()                                      # 3.34.1
         self.apply_omitted()                                    # 3.51.0: Omit holds on every scan
         import acrparts

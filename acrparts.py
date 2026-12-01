@@ -25,8 +25,8 @@ def longer_forms(results, part):
     mine = {place(l) for l in (results.get(part) or {}).get("locations", [])}
     out = []
     for t, d in results.items():
-        if t == part or len(t) <= len(part):
-            continue
+        if t == part or len(t) <= len(part) or d.get("form_of") == part:
+            continue                                   # 4.96.0: a find kept as the part (acrkeep) is not a longer term
         pieces = [p for p in _SPLIT.split(t) if p]
         if part not in pieces:
             continue

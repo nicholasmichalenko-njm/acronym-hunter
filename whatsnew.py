@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.96.0": ["Acronyms, on the page: when a find is read right and only part of it is the term (PCU of PCU-28), Keep only PCU (K) on its card keeps PCU as the term. PCU-28 stays found as written, counts for PCU, and is not offered again in this effort.",
+               "The same pattern is asked once, on the card: Also keep PCU from PCU-12, PCU-3? Yes (Enter) or Just this one. Yes also reads any PCU with a hyphen and a number found in a later scan as PCU.",
+               "The card of a longer find has Keep part of it..., which shows the find as its pieces: pick the part that is the term and press Enter. Undo takes it back.",
+               "Our drafts: a draft that writes PCU-28 uses PCU, for first use and spelled-out checks, and PCU-28 is not said as missing from the list."],
     "4.95.2": ["A fix. Adding documents or a new version to a large compliance matrix no longer holds the window while the pieces are linked to the instructions they concern: above 2,000 pieces the linking runs in the background, and the window says Linking the pieces until it is done. The links are the same as before."],
     "4.95.1": ["A fix. Making a Word file from a PDF no longer holds the window: Quick tools' Make a Word file from a PDF, Redlining's Prepare, Reviewer markups and Deliverables' Make a Word file build it in the background, and the window says Making the Word file until it is done. The file is the same as before. Keys, clicks and Close wait until it is done."],
     "4.95.0": ["Acronym Finder: Move to an effort... takes the place of Send the list to an effort. It moves the documents the list was scanned from, every find with its places, and every decision (in the list, Not a term, for later with its reason) into an effort. The acronym scan is not run again.",
@@ -765,29 +769,7 @@ WHATS_NEW = {
               "Page budget... (Review and Structure) splits each volume's page limit across its sections; the Response Setup "
               "documents print each section's budget.",
               "Home > My Work: one person's work in every effort, soonest first, late items on top."],
-    "3.0.4": ["Review: select several sentences (or Select undecided, or Ctrl+A) and one bar decides them all, puts them all in "
-              "a section or gives them all one author.",
-              "Graphic needs: press P in Review (or Graphic on a note) to tag what needs a graphic; Effort Home lists them for the "
-              "graphics team, with an Excel export.",
-              "Settings > Custom dictionaries: your team's words for Word, imported from a .dic, from the effort's acronyms or typed, "
-              "and exported as a .dic for Word.",
-              "Effort Home fits a 1440-pixel screen with no sideways scroll."],
-    "3.0.3": ["Start an effort in one short form: a name is all it needs. Effort Home shows it whenever no effort is open, "
-              "and + Add an Effort opens it too. Add the picture (click or drop one), client, solicitation, due date and proposal "
-              "manager now or later; the folders are made for you.",
-              "Drop a picture on the effort image on Effort Home to set or change it.",
-              "The company logos are built into Stationkeeper: no more Add your company logo."],
-    "3.0.2": ["The Guide: how to use every page, in the order of the menu, with a picture of each page. F1 opens it at the "
-              "page you are on; Go to this page jumps there; search finds a topic. Settings > Help and support opens it too."],
-    "3.0.1": ["Assign is now Review: the page where you read every sentence, decide it and capture what it holds. Reviews "
-              "(color team packets) is now Color Reviews.",
-              "Customer Q&A in Word: one Reference column (the document, then section, page and paragraph), the customer's "
-              "words, your question and a Government Response column. Nothing internal goes out.",
-              "SCIF-ready: the administrator self test keeps only a content-free result and never creates a logs folder."],
-    "3.0.0": ["Amendments that say what to change (delete and insert, replace or delete a paragraph, add one) are applied to "
-              "the document they change: Library > Apply its instructions makes its Conformed version and says what did not apply.",
-              "Task orders and delivery orders are document types of their own, filed under the base contract or RFP in Library."],
 }
 
-from whatsnew2 import OLDER  # noqa: E402  the 2.x versions live in their own file (4.59.1, size limit)
+from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x versions live in their own file (4.59.1, 4.96.0: size limit)
 WHATS_NEW.update(OLDER)

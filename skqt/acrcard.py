@@ -135,6 +135,9 @@ def build(page, t, kind_tone):
         pills.addWidget(D.Pill(f"Written as {d['form_of']} plus a number", "ctx"))
     if d.get("from_forms"):
         pills.addWidget(D.Pill("Found inside its forms", "ctx"))
+    kept = __import__("acrkeep").found_as(s, t)              # 4.96.0: the finds this term was kept from, as written
+    if kept:
+        pills.addWidget(D.Pill("Found as " + ", ".join(kept[:4]) + ("..." if len(kept) > 4 else ""), "ctx"))
     pills.addStretch(1)
     inner.addLayout(pills)
     known = s.known_cell(t, d)

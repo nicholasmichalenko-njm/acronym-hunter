@@ -91,7 +91,8 @@ class DraftAcrPage(QWidget):
             return None
         from .acrlayout import list_entries
         import acrpage as P
-        self.rows = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [])
+        self.rows = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
+                                      __import__("acrkeep").reads(s) if s is not None else None)   # 4.96.0
         added = 0
         for r in self.rows:
             rep = r["report"]

@@ -590,7 +590,7 @@ class OnPage(QWidget):
         from . import acrselbar as SB
         from .acrlayout import _typing
         self.keys = []
-        for seq in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Escape, "X", "N", "L", "R", "1", "2", "A", "B", "U", "S"):
+        for seq in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Escape, "X", "N", "L", "R", "K", "1", "2", "A", "B", "U", "S"):
             sc = QShortcut(QKeySequence(seq), self); sc.setContext(Qt.WidgetWithChildrenShortcut)
             name = {Qt.Key_Return: "enter", Qt.Key_Enter: "enter", Qt.Key_Escape: "Escape"}.get(seq, seq)
             sc.activated.connect(lambda n=name: None if (self.bar is None or (n not in ("enter", "Escape") and _typing())) else SB.key(self, n))

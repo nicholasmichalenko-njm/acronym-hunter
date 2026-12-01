@@ -110,8 +110,9 @@ def counts(r):
 
 
 # ------------------------------------------------------------------ acronyms in our drafts
-def check_acronyms(ws, M, entries):
-    """Every volume's newest draft against the effort's list. [{volume, folder, file, saved, report, said}]."""
+def check_acronyms(ws, M, entries, reads=None):
+    """Every volume's newest draft against the effort's list. [{volume, folder, file, saved, report, said}].
+    reads (4.96.0): acrkeep.reads of the effort, so a find kept as its part is a use of the part."""
     import acrfix as F
     rows = []
     for d in drafts(ws, M):
@@ -120,7 +121,7 @@ def check_acronyms(ws, M, entries):
             r["said"] = _why_not(d)
         else:
             try:
-                r["report"] = F.check(d["file"], entries)
+                r["report"] = F.check(d["file"], entries, reads)
             except Exception as e:  # noqa: BLE001
                 r["said"] = f"Could not be read as a Word document ({type(e).__name__})"
         rows.append(r)

@@ -106,6 +106,10 @@ def decide_bar(op, host, items):
     v.addWidget(D.label(head))
     f.sugs, f.pick, f.cand = [], 1, None
     if len(terms) == 1:
+        from . import acrkeepbar as KB                     # 4.96.0: a term kept from longer finds says how it is written here
+        fa = KB.found_as_line(s, terms[0], op.key)
+        if fa:
+            v.addWidget(D.label(html.escape(fa), "muted"))
         d = s.results.get(terms[0]) or {}
         f.sugs = AS.suggestions(d)[:2]
         f.sug_btns = []
@@ -156,6 +160,9 @@ def decide_bar(op, host, items):
         row2 += [("Plural of...", "ghost", lambda: (op.page.plural(t), op.decided())),
                  ("A form of...", "ghost", lambda: (op.page.form(t), op.decided())),
                  ("Part of a longer term...", "ghost", lambda: (APT.part_of(op.page, t), op.decided()))]
+        import acrkeep as KP                               # 4.96.0: the read is right and only a part of it is the term
+        if KP.can_keep(t) and AG.state_of(s.results.get(t) or {}) == "decide":
+            row2.append((KB.PART, "ghost", lambda: KB.open_pieces(op, f, t)))
     f.choices = _buttons(v, row2) if row2 else []
     f.b_take_off = f.choices[0] if row2 and row2[0][0] == DC.TAKE_OFF else None
     f.b_more = None
@@ -307,10 +314,19 @@ def partial_bar(op, host, items):
     v.addWidget(D.label(f"<b>{html.escape(t)} is part of {html.escape(lg['whole'])} here</b>"))
     v.addWidget(D.label(f"{html.escape(lg['whole'])} is in {lg['places']} place(s); {html.escape(t)} sits inside it in "
                         f"{lg['shared']}.", "muted"))
-    f.main, f.b_keep, f.b_not, f.b_skip = _buttons(v, [(f"Use {lg['whole']}  Enter", "primary", lambda: use_whole(op, t, lg["whole"])),
-                                             (f"Keep {t} too", None, lambda: keep_part(op)),
-                                             ("Not a term  X", None, lambda: not_term(op, [t])),
-                                             ("Skip  N", None, lambda: skip_card(op))])
+    from . import acrkeepbar as KB                         # 4.96.0: the longer find is read right; only the part is the term
+    only = KB.can_only(s, t, lg["whole"])
+    got = _buttons(v, [(f"Use {lg['whole']}  Enter", "primary", lambda: use_whole(op, t, lg["whole"])),
+                       (f"Keep {t} too", None, lambda: keep_part(op)),
+                       (KB.only_label(t) if only else None, None, lambda: KB.run(op, f, lg["whole"], t)),
+                       ("Not a term  X", None, lambda: not_term(op, [t])),
+                       ("Skip  N", None, lambda: skip_card(op))])
+    f.main, f.b_keep, f.b_not, f.b_skip = got[0], got[1], got[-2], got[-1]
+    f.b_only = got[2] if only else None
+    if only:
+        f.b_only.setToolTip(f"{lg['whole']} is read right and only {t} is the term. {lg['whole']} stays found as written, "
+                            f"counts for {t}, and is not offered again in this effort")
+        f.keys["K"] = f.b_only.click
     v.addWidget(D.label("Letters joined by a hyphen can be one term for the whole effort: Everything found, More.", "muted"))
     f.keys["enter"] = f.main.click
     f.keys["X"] = f.b_not.click

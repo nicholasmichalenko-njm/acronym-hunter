@@ -141,13 +141,26 @@ def _within(f, g):
     return f["box"][0] >= g["box"][0] - 1 and f["box"][2] <= g["box"][2] + 1 and abs(f["box"][1] - g["box"][1]) < 4
 
 
+def _as_part(f, finds, results):
+    """4.96.0: a find kept as its part (FY27 as FY) whose part has no find of its own on that spot stands for the part
+    there, so the part can be selected and decided on the page. It keeps how it is written (found_as)."""
+    base = (results.get(f["term"]) or {}).get("form_of")
+    if not base or base not in results or any(g["term"] == base and _within(g, f) for g in finds if g is not f):
+        return f
+    return dict(f, term=base, found_as=f["term"])
+
+
 def resolve(finds, results):
     """Two terms on the same spot (DC inside DC-RVM): while the part is still to decide it stays, with the whole term
     behind it (drawn dashed: partly found); once the part is decided, the whole term takes the spot."""
     out = []
+    kept = lambda whole, part: (results.get(whole["term"]) or {}).get("form_of") == part["term"]   # 4.96.0 (acrkeep)
+    finds = [_as_part(f, finds, results) for f in finds]
     for f in finds:
-        outer = [g for g in finds if g is not f and len(g["term"]) > len(f["term"]) and _within(f, g)]
+        outer = [g for g in finds if g is not f and len(g["term"]) > len(f["term"]) and _within(f, g) and not kept(g, f)]
         inner = [g for g in finds if g is not f and len(g["term"]) < len(f["term"]) and _within(g, f)]
+        if any(kept(f, g) for g in inner):
+            continue                           # 4.96.0: a find kept as its part: the part takes the spot
         if outer:
             if state_of(results.get(f["term"]) or {}) == "decide":
                 out.append(dict(f, whole=max(outer, key=lambda g: len(g["term"]))))

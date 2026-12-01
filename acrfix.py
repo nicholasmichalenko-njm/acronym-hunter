@@ -81,7 +81,9 @@ def _spelled_rx(term, definition):
     return re.compile(words + r"\s*\(\s*" + re.escape(term) + r"\s*\)", re.I)
 
 
-def check(path, entries):
+def check(path, entries, reads=None):
+    """reads (4.96.0, acrkeep.reads): gives the term a word reads as in this effort (OPGA for OPGA-8), or "". Such a
+    word is a use of that term (the term's own search counts it already), so it is not said as unlisted itself."""
     with zipfile.ZipFile(path) as z:
         root = etree.fromstring(z.read("word/document.xml"))
     paras = _paras(root)
@@ -115,6 +117,8 @@ def check(path, entries):
     for i, tx in enumerate(texts):
         for m in _ACR.finditer(tx):
             t = m.group(1)
+            if reads is not None and t not in listed:
+                t = reads(t) or t                      # 4.96.0: OPGA-8 reads as OPGA here
             if t not in listed and t not in _SKIP and len(t) >= 2:
                 seen.setdefault(t, (i, m.start(), m.end()))
     for t, at in sorted(seen.items()):

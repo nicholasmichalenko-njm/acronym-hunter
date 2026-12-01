@@ -857,6 +857,11 @@ ACRONYMS IN TWO TABS: ON THE PAGE AND THE LIST (3.93.0)
       only, Plural of, A form of, Part of a longer term. Each decision selects the next find to decide, then the next
       page with finds. A read fixed in Candidate is kept with the decision (the buttons then read Fix and...).
       partly found (DC inside DC-RVM, with the rest of DC-RVM dashed): Use DC-RVM (Enter), or Keep DC too.
+      4.96.0: when the longer find is read right and only the part is the term (PCU inside PCU-28): Keep only PCU
+      (K). PCU-28 stays found as written, counts for PCU, and is not offered again in this effort. The same pattern
+      is asked once (Also keep PCU from PCU-12, PCU-3? Yes with Enter, or Just this one); Yes also reads any PCU
+      with a hyphen and a number found later as PCU. The card of a longer find has Keep part of it..., which shows
+      its pieces to pick from. Undo takes it back. A draft that writes PCU-28 uses PCU.
       read with doubt: what it was read as and how sure; It says (type the right text), Fix the reading (Enter), Read
       again, Not text.
       not found before: what the reader sees there now, the term and its definition, the type, Add as a term (Enter),

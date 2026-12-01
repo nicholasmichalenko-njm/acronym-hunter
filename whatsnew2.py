@@ -1,6 +1,28 @@
-"""What changed in the 2.x versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x and 3.0.x versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.0.4": ["Review: select several sentences (or Select undecided, or Ctrl+A) and one bar decides them all, puts them all in "
+              "a section or gives them all one author.",
+              "Graphic needs: press P in Review (or Graphic on a note) to tag what needs a graphic; Effort Home lists them for the "
+              "graphics team, with an Excel export.",
+              "Settings > Custom dictionaries: your team's words for Word, imported from a .dic, from the effort's acronyms or typed, "
+              "and exported as a .dic for Word.",
+              "Effort Home fits a 1440-pixel screen with no sideways scroll."],
+    "3.0.3": ["Start an effort in one short form: a name is all it needs. Effort Home shows it whenever no effort is open, "
+              "and + Add an Effort opens it too. Add the picture (click or drop one), client, solicitation, due date and proposal "
+              "manager now or later; the folders are made for you.",
+              "Drop a picture on the effort image on Effort Home to set or change it.",
+              "The company logos are built into Stationkeeper: no more Add your company logo."],
+    "3.0.2": ["The Guide: how to use every page, in the order of the menu, with a picture of each page. F1 opens it at the "
+              "page you are on; Go to this page jumps there; search finds a topic. Settings > Help and support opens it too."],
+    "3.0.1": ["Assign is now Review: the page where you read every sentence, decide it and capture what it holds. Reviews "
+              "(color team packets) is now Color Reviews.",
+              "Customer Q&A in Word: one Reference column (the document, then section, page and paragraph), the customer's "
+              "words, your question and a Government Response column. Nothing internal goes out.",
+              "SCIF-ready: the administrator self test keeps only a content-free result and never creates a logs folder."],
+    "3.0.0": ["Amendments that say what to change (delete and insert, replace or delete a paragraph, add one) are applied to "
+              "the document they change: Library > Apply its instructions makes its Conformed version and says what did not apply.",
+              "Task orders and delivery orders are document types of their own, filed under the base contract or RFP in Library."],
     "2.99.0": ["More captures in Assign: evaluation factors with their importance, page limits, deliverables, effort details "
                "(NAICS, contract type, set-aside...) and hot buttons. Effort Home shows Evaluation and hot buttons.",
                "Tasks and team questions on a sentence, shown on its card and in the effort record.",
