@@ -18,6 +18,8 @@ def install(w):
     w.linkcheck_page = CheckView(w); w.pages["linkcheck"] = w.linkcheck_page
     from .custinfopage import CustInfoPage                 # 4.75.0: Customer information, a tab of the Overview
     w.custinfo_page = CustInfoPage(w); w.pages["custinfo"] = w.custinfo_page
+    from .authorspage import AuthorsPage                   # 4.99.0 (98): who has what out, back and late
+    w.authors_page = AuthorsPage(w); w.pages["authors"] = w.authors_page
     from .namedtplpage import NamedTemplatesPage           # 4.28.2: the templates you name are the Template entry's first tab;
     w.named_page = NamedTemplatesPage(w)                   # the ones the Effort Profiles make are the next ("From profiles")
     w.pages.update({"tplprofiles": w.templates_page, "templates": w.named_page})

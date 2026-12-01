@@ -155,6 +155,16 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+AUTHORS: WHO HAS WHAT OUT, WHAT IS BACK, WHAT IS LATE (4.99.0)
+  - Authors is in the menu after Setup. It is the proposal manager's page: one row per author, late first, with a line
+    for the whole effort above. An author is anyone who leads or writes a section in Setup, or who owns a data call.
+  - Out is what the author has, Back is what came back, Late is out and past its due date, Not sent yet is waiting for
+    you. Pick an author to list their items below; double-click an item to see or change it.
+  - Send data calls... writes one Word file per person with their open data calls, for the authors picked, or for
+    everyone with something open when no row is picked. You send the files: the app contacts nobody. Read answers...
+    takes the returned files. More > Add a data call... asks the author picked for what a section needs.
+  - Today an author's items are data calls. The author packet comes in a later release. A program has no Authors page.
+
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,
     every find with its places and every decision move into an effort; the acronym scan is not run again.

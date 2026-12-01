@@ -780,8 +780,8 @@ TOPICS = [
   [], []),
 ]
 
-from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD      # 3.66.0: kept apart so this file stays under 800 lines
-TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD]     # 3.84.0: Verify; 3.96.0: Team, the path
+from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS      # 3.66.0: kept apart so this file stays under 800 lines
+TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS]     # 3.84.0: Verify; 3.96.0: Team, the path
 TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "fixcopy") + 1, APPLYWORD)   # 3.67.0
 for _k, _line in CHECKS369:                     # 3.69.0: Production Standards' sections in their new homes
     for _t in TOPICS:
@@ -790,7 +790,7 @@ for _k, _line in CHECKS369:                     # 3.69.0: Production Standards' 
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
 _ORDER = ("path tools shredacc sort acrtool firstuse fulltext home calendar tasks record meetings exportall library read compare datacalls graphics "
           "deliverables redline rcheck exceptions assign verify requirements evalcrit "
-          "custqa acronyms acrlist lists matrix crosswalk prove impact outline setups effortfmt storyboards drafts techedit reviews truth "
+          "custqa acronyms acrlist lists matrix crosswalk prove impact outline setups effortfmt storyboards authors drafts techedit reviews truth "
           "finalcheck qa checks postsub keywords globalstd prodstd rules refs templates profiles formatstd layoutstd styles designs qpstd studio "
           "audit applyword fixcopy team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.61.0: the foot
 _pos, _last = {}, -1.0

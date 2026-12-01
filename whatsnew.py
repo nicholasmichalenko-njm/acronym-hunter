@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.99.0": ["Authors is a new page in the menu, after Setup. It answers: who owes me what, and who is late? One row per author, late first, with what is out, what is back, what is late and what you have not sent yet, and a line for the whole effort above. An author is anyone who leads or writes a section in Setup, or who owns a data call.",
+               "Pick an author to list their items; double-click an item to see or change it. Send data calls... writes the Word files of the authors picked, or of everyone with something open; you send them. Read answers... takes the returned files. More > Add a data call... asks the author picked.",
+               "Today an author's items are data calls; the author packet comes later. The Data calls page itself stays where it was (Settings > Show the pages set aside)."],
     "4.98.0": ["Styles > Bring in styles... now shows a document's styles in three groups: used in the document (ticked), custom and not used, and Word's built-in and not used (closed until you double-click its line). The line at the top counts them. A style that a used style is based on comes with it.",
                "A style you already have under the same name with other values is no longer ticked. Its row shows yours beside the file's and what differs, and answers Keep mine, Take the file's as a new version, or Keep both. The box at the top right gives one answer to every one that differs. Nothing of yours changes unless a row says Take the file's.",
                "A style that differs only because the style it is based on differs is listed under that style (Show the N that follow it) and changes with it; it is not asked on its own.",

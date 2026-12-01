@@ -47,11 +47,11 @@ def _WAU():
 RAIL = [("Tools", [("tools", "Quick tools")]),
         ("Effort", [("home", "Overview"), ("library", "Documents"), ("graphics", "Graphics"), ("deliverables", "Deliverables"), ("redline", "Redlining"),
                     ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
-                    ("setups", "Setup"), ("drafts", "Drafts"), ("finalcheck", "Submission Check")]),
+                    ("setups", "Setup"), ("authors", "Authors"), ("drafts", "Drafts"), ("finalcheck", "Submission Check")]),   # 4.99.0 (98): Authors
         (FORMATTING, [("globalstd", "Global Standards"), ("rules", "Rules"), ("refs", "Team References"), ("templates", "Templates"),
                       ("formatstd", "Page Layout"), ("styles", "Styles"), ("designs", "Quick Parts"), ("audit", "Check a Draft")]),
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
-STEP_KEYS = tuple(k for k, _t in RAIL[1][1] if k not in ("graphics", "deliverables", "redline", "outline"))   # the six steps navsteps counts, after Overview
+STEP_KEYS = tuple(k for k, _t in RAIL[1][1] if k not in ("graphics", "deliverables", "redline", "outline", "authors"))   # the six steps navsteps counts, after Overview
 SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work"), ("tools", "Quick tools")]
 # 3.16.0: one place per job. Pages that belong to a menu item are tabs under its title, never menu items of their own.
 TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings")],   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu

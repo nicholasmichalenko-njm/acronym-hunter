@@ -17,6 +17,7 @@ SAY = {"library": "Documents holds an effort's files, each marked with what it i
        "matrix": "Matrix shows each requirement of an effort and where our response answers it.",
        "outline": "Outline is the structure of an effort's response.",
        "setups": "Setup makes each author's starting draft for an effort.",
+       "authors": "Authors says what each author of an effort has out, what is back and what is late.",
        "drafts": "Drafts reads an effort's drafts back and says where each section stands.",
        "redline": "Redlining makes a Word file of a customer's PDF for an effort, to mark up and return. To redline one file "
                   "without an effort, use Quick tools.",

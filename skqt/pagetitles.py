@@ -33,6 +33,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),
           "draftacr": ("Acronyms in our drafts", "Each volume's draft against the acronym list: first use, spelled out again, not in the list, the Acronyms table"),
           "storyboards": ("Storyboards", "One sheet per section before the first draft: message, themes, approach, features and proof"),
+          "authors": ("Authors", "Each author: what is out, what is back and what is late, late first"),
           "mywork": ("My Work", "One person's work in every effort, soonest first"),
           "tasks": ("Tasks", "This effort's tasks by gate, and one person's items across every effort"),
           "calendar": ("Calendar", "Every dated thing in the effort: the month, the day picked, and what is coming up"),

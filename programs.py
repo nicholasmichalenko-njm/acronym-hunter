@@ -17,7 +17,7 @@ import re
 
 KEY = "program"
 TYPE = "program"                     # the effort type id that no longer starts an effort
-OUT = ("assign", "matrix", "setups", "drafts", "finalcheck", "calendar", "tasks")   # menu entries a program never shows
+OUT = ("assign", "matrix", "setups", "authors", "drafts", "finalcheck", "calendar", "tasks")   # menu entries a program never shows
 DOCS = "Program Documents"
 LIST_TAIL = "_Program_List.xlsx"
 KEPT = "kept"

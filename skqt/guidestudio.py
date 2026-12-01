@@ -263,3 +263,16 @@ GLOBALSTD = \
    "is ready and what Use it now would replace. Nothing moves until you press it."],
   ["Setting this PC up is the mark in the top bar (or Settings > Where the Production Datum comes from): Connect to a folder, or Connect from a file.",
    "An effort takes a value from the Global Standards only when someone on the effort chooses it."])
+
+AUTHORS = ("authors", "Setup", "Authors",
+  "The proposal manager's page: one row per author with what is out, what is back and what is late, late first, and a "
+  "line for the whole effort above. An author is anyone who leads or writes a section in Setup, or who owns a data call.",
+  "Any day you ask: who owes me what, and who is late?",
+  ["Read the line at the top, then the rows: Out is what the author has, Back is what came back, Late is out and past its "
+   "due date, Not sent yet is waiting for you.",
+   "Pick an author: their items are listed below, the late ones first. Double-click an item to see or change it.",
+   "Send data calls... writes one Word file per person with their open data calls, for the authors picked, or for "
+   "everyone with something open when no row is picked. You send the files; the app contacts nobody.",
+   "Read answers... takes the returned files and puts each answer back on its data call.",
+   "More > Add a data call... asks the author picked for what a section needs."],
+  ["Today an author's items are data calls. The author packet, with storyboards and questions, comes in a later release."])

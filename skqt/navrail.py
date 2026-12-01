@@ -29,6 +29,7 @@ STEP_TITLES = {"home": ("Overview", "Where the effort is, what is left, and your
                "outline": ("Outline", "The structure of our response"),
                "deliverables": ("Deliverables", "Everything that goes back to the customer, and whether it is ready"),
                "setups": ("Setup", "Who writes what, when and how long; the setup in Word"),
+               "authors": ("Authors", "Who has what out, what is back and what is late"),
                "drafts": ("Drafts", "The team's drafts read back: where each section stands"),
                "finalcheck": ("Submission Check", "Everything done so far, checked before it goes"),
                "redline": ("Redlining", "A customer's document as a Word file to mark up and return"),
