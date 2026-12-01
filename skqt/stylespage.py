@@ -572,9 +572,9 @@ class StylesPage(QWidget):
         self.fill_sets(); self.fill_rows()
         return len(ids)
 
-    def bring_in(self, path=None, run=True):
+    def bring_in(self, path=None, run=True, pick=None):
         from .styleimport import bring_in
-        return bring_in(self, path, run)
+        return bring_in(self, path, run, pick)                # 4.98.0 (FS2): with no path, the effort's Word files are offered first
 
 
 class StyleForm(QDialog):

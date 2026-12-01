@@ -40,10 +40,12 @@ rfp = sp.new_set(name="RFP volume")
 check("a new set shows on the left with its count", sp.sets.count() == 2 and "RFP volume" in sp.sets.item(1).text())
 dlg = sp.bring_in(DOC, run=False)
 shown = [r["name"] for r in dlg.shown]
-check("only styles, New ticked by default; Already have it hidden", dlg.rows and all(r["state"] == "new" for r in dlg.rows)
-      and len(shown) == len(dlg.rows) and dlg.count() == len(dlg.rows))
-dlg.tick_all(); app.processEvents()
-check("Untick all shown, then Tick all shown", dlg.count() == 0 and dlg.b_all.text() == "Tick all shown")
+# 4.98.0 (FS2; decision 91; rewritten at Nicholas's word of 2026-12-01 10:56): only the styles the document uses start ticked
+used = [r for r in dlg.rows if r["group"] == "used"]
+check("only styles, all new; the ones the document uses are ticked, the rest are not", dlg.rows and all(r["state"] == "new" for r in dlg.rows)
+      and used and all(r["keep"] == (r["group"] == "used") for r in dlg.rows) and dlg.count() == len(used), (len(used), dlg.count()))
+dlg.tick_all(False); app.processEvents()
+check("a group's tick unticks every style of the open groups", dlg.count() == 0 and not dlg.b_go.isEnabled())
 for r in dlg.rows:
     r["keep"] = r["name"] in ("Heading 1", "Normal", "Heading 2")
     r["set"] = rfp["id"] if r["name"] != "Normal" else None
@@ -54,10 +56,12 @@ check("they come in, into their set", c["new"] == 3 and len(sp.row_ids) == 3 and
 check("each row: a preview in the style's look", len(sp.rows.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QWidget, "stylePreview")) == 3)   # 4.28.1: a box
 dlg2 = sp.bring_in(DOC, run=False)
 same = [r["name"] for r in dlg2.rows if r["state"] == "same"]
-check("met again: the three kept are Already have it; 4.30.1: shown and ticked, so they can join a set", sorted(same) == ["Heading 1", "Heading 2", "Normal"]
-      and all(r["name"] in [x["name"] for x in dlg2.shown] and r["keep"] for r in dlg2.rows if r["state"] == "same")
-      and dlg2.chips["same"].text() == "Identical to one you have 3", (same, dlg2.chips["same"].text()))
-dlg2.chips["same"].setChecked(True); app.processEvents()
+# 4.98.0 (FS2): the chips are gone and the row says it; one the document uses is shown and ticked, so it can join a set, and
+# Heading 2, which this document does not use, waits unticked under Word's built-in, closed
+check("met again: the three kept are Identical to one you have; the two the document uses are shown and ticked", sorted(same) == ["Heading 1", "Heading 2", "Normal"]
+      and all((r["name"] in [x["name"] for x in dlg2.shown] and r["keep"]) == (r["group"] == "used") for r in dlg2.rows if r["state"] == "same")
+      and sorted(r["name"] for r in dlg2.rows if r["state"] == "same" and r["group"] == "used") == ["Heading 1", "Normal"]
+      and all("Identical to one you have" in r["words"] for r in dlg2.rows if r["state"] == "same"), same)
 check("... shown when asked, with yours beside the file's", len(dlg2.shown) == len(dlg2.rows) and dlg2.table.cellWidget(0, 2) is not None
       or any(dlg2.table.cellWidget(i, 2) is not None for i in range(dlg2.table.rowCount())))
 dlg2.reject()

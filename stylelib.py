@@ -64,10 +64,14 @@ def bring_in(lib, picks, path, set_of=None, tags=None, who=None, mode="merge"):
     counts = {"new": 0, "same": 0, "variant": 0}
     with lib.transaction():
         for p in picks:
+            pull = bool(p.get("pull") and p.get("differs"))                    # 4.98.0 (FS2, decision 90): any style that differs is answered
+            if pull and p.get("choice") not in ("both", "replace"):           # Keep mine: nothing of yours changes
+                counts["mine"] = counts.get("mine", 0) + (0 if p.get("follows") else 1)
+                continue
             if not p.get("keep"):
                 continue
             sid = (set_of or {}).get(p["name"])
-            choice = p.get("choice") if (sid and p.get("clash")) else ""      # 4.30.2: asked only where the set has the name
+            choice = p.get("choice") if ((sid and p.get("clash")) or pull) else ""      # 4.30.2: asked only where the set has the name
             if sid and p.get("clash") and choice not in ("both", "replace"):   # 4.30.5: Skip, or not answered: left out
                 counts["skipped"] = counts.get("skipped", 0) + 1
                 continue

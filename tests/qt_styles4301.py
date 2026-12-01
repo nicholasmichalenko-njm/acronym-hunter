@@ -79,8 +79,11 @@ rows = SL.against(pg.lib, [{"name": "Osprey Emphasis", "type": "character", "val
 check("every style of the file is ticked, one you already have too; each row says what bringing it in does",
       all(r["keep"] for r in rows) and [r["state"] for r in rows] == ["same", "new"] and "joins the set" in rows[0]["words"] and "added to your library" in rows[1]["words"], rows)
 from skqt.styleimport import StyleImport
+import stylepull as SP
+# 4.98.0 (FS2; rewritten at Nicholas's word of 2026-12-01 10:56): the window's rows are judged by stylepull; the chips are gone
+rows = SP.judge(pg.lib, [{k: r[k] for k in ("name", "type", "values", "xml")} for r in rows])
 di = StyleImport(pg, os.path.join(tmp, "Osprey.docx"), rows)
-check("the three kinds all show, and one box sets the set for the whole import", all(b.isChecked() for b in di.chips.values()) and di.table.rowCount() == 2
+check("both styles show under one group heading, and one box sets the set for the whole import", di.table.rowCount() == 3 and len(di.shown) == 2
       and di.set_all.itemText(di.set_all.count() - 1) == "New set...")
 sid = di.pick_set("__new__", name="Osprey volume")
 check("New set...: made, and every row takes it, shown or not", sid and all(r["set"] == sid for r in rows) and "2 go into a set" in di.n_lab.text(), di.n_lab.text())

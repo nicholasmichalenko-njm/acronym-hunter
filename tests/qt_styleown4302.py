@@ -79,19 +79,23 @@ body, cap, quo = r
 check("the set has Body with other values: that row carries the choice and starts on Update the style", body["clash"] and body["clash"]["id"] == b_rfp["id"] and body["choice"] == "replace", body["choice"])
 check("... the identical Caption and the new Quote carry none", not cap["clash"] and not quo["clash"])
 page.pick_set(rfp["id"])
+# 4.98.0 (FS2; decision 90; rewritten at Nicholas's word of 2026-12-01 10:56): in the window a style that differs starts on Keep mine
+import stylepull as SP
+r = SP.judge(lib, [st("Body", 12), st("Caption", 9), st("Quote", 10)], rfp["id"])
 dlg = SI.StyleImport(page, path, r)
 from PySide6.QtWidgets import QLabel
 ch = [w for w in dlg.table.findChildren(QComboBox, "clashChoice")]
 flags = [x.text() for x in dlg.table.findChildren(QLabel, "clashFlag")]
-check("the dialog shows the choice once: Update the style, Keep both, Skip, with what would change", len(ch) == 1
-      and [ch[0].itemText(i) for i in range(3)] == ["Update the style", "Keep both", "Skip"] and flags == ["Size: 10 pt to 12 pt"], flags)
+check("the dialog shows the choice once: Keep mine, Take the file's, Keep both, starting on Keep mine, with what would change", len(ch) == 1
+      and [ch[0].itemText(i) for i in range(3)] == ["Keep mine", "Take the file's, as a new version", "Keep both"] and ch[0].currentData() == "mine"
+      and len(flags) == 1 and "Size: 10 pt to 12 pt" in flags[0], flags)
 check("the two ways are offered before anything changes, starting on Only what differs", [dlg.mode.itemText(i) for i in range(2)] == ["Only what differs", "Everything the document has"]
       and dlg.mode.currentData() == SH.MERGE and "keeps everything else" in dlg.mode_say.text())
 check("Bring in does not wait", dlg.b_go.isEnabled() and "still need" not in dlg.n_lab.text(), dlg.n_lab.text())
-ch[0].setCurrentIndex(ch[0].findData("skip")); app.processEvents()
-check("Skip is counted at the foot", dlg.b_go.isEnabled() and "1 skipped" in dlg.n_lab.text(), dlg.n_lab.text())
+ch[0].setCurrentIndex(ch[0].findData("both")); ch[0].setCurrentIndex(ch[0].findData("mine")); app.processEvents()
+check("Keep mine is counted at the foot", dlg.b_go.isEnabled() and "1 differ and stay yours" in dlg.n_lab.text(), dlg.n_lab.text())
 c = dlg.go()
-check("Skip: the file's Body is left out; the style stays", c.get("skipped") == 1 and [x["id"] for x in SO.held(lib, rfp["id"], SO.fam(b_rfp))] == [b_rfp["id"]]
+check("Keep mine: the file's Body is left out; the style stays", c.get("mine") == 1 and [x["id"] for x in SO.held(lib, rfp["id"], SO.fam(b_rfp))] == [b_rfp["id"]]
       and not any(lib.values(i).get("size") == 12 for i in lib.items if i["kind"] == "style"))
 r = SO.against(lib, [st("Body", 12)], rfp["id"]); r[0]["choice"] = "both"
 c = SL.bring_in(lib, r, path, set_of={"Body": rfp["id"]})

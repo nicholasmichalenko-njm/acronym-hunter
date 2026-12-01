@@ -853,6 +853,14 @@ STYLES: ONE LIBRARY, WITH SETS (3.94.0)
     set; the styles based on it follow. One of Word's own styles is not renamed. The row on the Styles tab keeps its
     name, and the style's row says "On the tab as ...". Nothing is written to the workbook: the app's styles and the
     Styles tab are two places until a later release joins them.
+  - 4.98.0, Bring in styles...: with an effort open, the Word files already in its Documents are listed first, by
+    purpose (Another file... opens the file window). The styles are in three groups: Used in the document (ticked; a
+    style a used one is based on comes with it), Custom, not used, and Word's built-in, not used (closed; double-click
+    its line to open). Tick a group's line to tick or untick its styles.
+  - A style you have under the same name with other values is not ticked. Its row shows yours beside the file's and
+    answers Keep mine (nothing of yours changes), Take the file's, as a new version (the earlier versions are kept) or
+    Keep both (the file's comes in under a numbered name). The box at the top right answers every one at once. A style
+    that differs only because the style it is based on differs sits under that style and changes with it.
 
 ACRONYMS IN TWO TABS: ON THE PAGE AND THE LIST (3.93.0)
   - On the page: the customer's pages one at a time, like Verify. The pages with finds to decide are on the left (each

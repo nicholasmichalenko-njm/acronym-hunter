@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.98.0": ["Styles > Bring in styles... now shows a document's styles in three groups: used in the document (ticked), custom and not used, and Word's built-in and not used (closed until you double-click its line). The line at the top counts them. A style that a used style is based on comes with it.",
+               "A style you already have under the same name with other values is no longer ticked. Its row shows yours beside the file's and what differs, and answers Keep mine, Take the file's as a new version, or Keep both. The box at the top right gives one answer to every one that differs. Nothing of yours changes unless a row says Take the file's.",
+               "A style that differs only because the style it is based on differs is listed under that style (Show the N that follow it) and changes with it; it is not asked on its own.",
+               "With an effort open, the window first lists the Word files already in its Documents, by purpose; Another file... opens the file window as before.",
+               "A style's row says where it first came from when a later version came from another file."],
     "4.97.0": ["Styles: each row now says where the style is kept. Kept in reads Styles tab and app, Both and they differ, or App only, with the row's status on the Styles tab of the Global Standards workbook (Approved, Draft, Retired). Rest the pointer on one that differs to see each value: what the row says and what the app has.",
                "A line under the bar counts them: how many styles are on the Styles tab, how many are only in the app, how many are in both and different, and how many names two sets each hold with other values. The box beside Find shows only one kind: On the Styles tab, In the app only, In both and different.",
                "A row of the Styles tab that the app does not have is listed after the others, greyed, with its values. A style the macros captured shows there as Draft.",
