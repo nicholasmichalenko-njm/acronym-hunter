@@ -155,6 +155,17 @@ DOCUMENTS: PACKAGES (4.25.4)
   - A document is As issued until you say otherwise. Right-click a customer document > Arrived as (was Package)
     and pick the release or amendment that brought it. Several rows can be set at once.
 
+ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
+  - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,
+    every find with its places and every decision move into an effort; the acronym scan is not run again.
+  - Move to: A new effort (its name, and Saved in, which you choose), then each effort by name. The window also asks
+    what the document is (Customer document, Reference, One of our drafts) and, for one document, its name.
+  - The effort's Acronyms page opens on the work. A find not yet decided is still to decide; a term marked for later
+    keeps its reason. A term the effort has already decided keeps its own meaning, and yours is listed to review.
+  - A document the effort already has is used, with no second copy. A copy of the effort from before, and of the
+    Finder's list, is put in the effort's backups. The Finder's list then starts empty. There is no Undo.
+  - Not yet: moving into a program; the same for the other three Quick tools.
+
 QUICK TOOLS: MOVE INTO AN EFFORT THAT ALREADY EXISTS (4.94.0)
   - Move to an effort... has Move to: A new effort, then each effort by name. Pick an effort and nothing else is asked.
   - The document, every piece with its type, and what was marked in Shred land in that effort. Nothing is read again.
@@ -896,8 +907,8 @@ ACRONYMS ON THE PAGE (3.92.0)
     abbreviations, it now finds one letter and digits given in brackets (C2), initials with periods (U.S., D.C.) and a
     small letter before capitals (eMASS). The word after a designator is no longer read as a unit (F-35 feed), and a
     unit ending a sentence is listed once (dB, not dB. too).
-  - Acros & Abs Finder: Send the list to an effort... puts its terms and meanings into an effort's acronym list; the
-    same meaning is not added twice.
+  - Acros & Abs Finder: Send the list to an effort... put its terms and meanings into an effort's acronym list
+    (4.95.0: Move to an effort... moves the documents, the finds and the decisions as well).
   - Keys on the card: 1 to 4 pick a definition, Enter adds the term to the list with it, X says Not a term. A line joins
     the words that spell the term out on the page to the definition picked.
   - The card says when a find sits inside a longer term (DC in DC-RVM, with Use DC-RVM, one term); More > Letters

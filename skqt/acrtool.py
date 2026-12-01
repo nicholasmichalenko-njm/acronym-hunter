@@ -107,16 +107,17 @@ class AcronymToolWindow(QMainWindow):
         root = QWidget(); v = QVBoxLayout(root); v.setContentsMargins(D.SPACE["m"], D.SPACE["m"], D.SPACE["m"], D.SPACE["m"])
         bar = QHBoxLayout(); v.addLayout(bar)
         bar.addWidget(D.label("Acronym Finder", "title"))
-        bar.addWidget(D.label("Its own list on this PC, apart from every effort. Scan, check the meanings and where each was "
-                              "found, then export the list.", "muted"), 1)
+        self.kept = D.label("", "muted")                    # 4.95.0: Kept in: <list>, as Quick tools' Shred says it
+        bar.addWidget(self.kept, 1)
         self.b_export = D.button("Export the list...", "primary", lambda: self.export(), "Each term and its meaning: Word "
                                  "(a two-column table), Excel or CSV")
         self.b_first = D.button("Check first use...", None, lambda: self.first_use(), "Your own Word files, in order: where each "
                                 "acronym first appears and whether it is spelled out there")
         self.b_new = D.button("Start a new list", "ghost", lambda: self.new_list(), "Clear the results and the list (the files are untouched)")
-        self.b_send = D.button("Send the list to an effort...", None, lambda: self.send_to_effort(), "The terms of this list, "
-                               "with their meanings, into an effort's acronym list (4.23.0). The same meaning is not added twice")
-        for b in (self.b_export, self.b_send, self.b_first, self.b_new):
+        from .acrtoeffort import BUTTON                     # 4.95.0 (decision 114): was Send the list to an effort...
+        self.b_move = D.button(BUTTON, None, lambda: self.move_to_effort(), "The documents, every find and every decision "
+                               "of this list into an effort. The acronym scan is not run again")
+        for b in (self.b_export, self.b_move, self.b_first, self.b_new):
             bar.addWidget(b)
         lists = QHBoxLayout(); v.addLayout(lists)                         # 3.51.0: named lists
         lists.addWidget(D.label("List", "label"))
@@ -148,6 +149,7 @@ class AcronymToolWindow(QMainWindow):
         self.pick.setCurrentText(self.host.name)
         self.pick.blockSignals(False)
         self.b_rename.setEnabled(self.host.name != AL.FIRST)
+        self.kept.setText(__import__("quickhomes").kept_line(self.host.name))
         self.setWindowTitle(("Acronym Finder" if self.host.name == AL.FIRST else f"Acronym Finder: {self.host.name}") + " - Stationkeeper")
 
     def open_list(self, name):
@@ -238,45 +240,11 @@ class AcronymToolWindow(QMainWindow):
         self.host.status(f"{n} terms exported to {path}")
         return path
 
-    def efforts(self):
-        """The efforts this PC knows: {name: its acronym list's path}."""
-        import effort as E
-        reg = E.Registry(os.path.join(self.host.config_dir, "efforts.json"))
-        return {nm: (reg.get(nm) or {}).get("path", "") for nm in reg.names() if (reg.get(nm) or {}).get("path")}
-
-    def send_to_effort(self, name=None):
-        """4.23.0 (Nicholas 2026-11-12 13:51: "I can't attach it to an effort easily"): this list's terms and meanings into
-        an effort's acronym list, with the merge's rules. Returns the merge's counts, or None."""
-        import acrimport as AI
-        import effort as E
-        s = self.page.session
-        rows = list_rows(s) if s is not None else []
-        if not rows:
-            self.host.status("Nothing to send yet: scan files first.")
-            return None
-        known = self.efforts()
-        if not known:
-            self.host.status("No effort on this PC yet: make one in Stationkeeper, then send the list.")
-            return None
-        if name is None:
-            name, ok = QInputDialog.getItem(self, "Send the list to an effort", f"{len(rows)} term(s) go into the acronym list of:",
-                                            sorted(known), 0, False)
-            if not ok:
-                return None
-        if name not in known:
-            self.host.status("That effort is not on this PC.")
-            return None
-        try:
-            L = E.EffortList(known[name], name).load()
-            n = AI.merge(L, [{"Term": t, "Definition": m} for t, m in rows], f"Acronym Finder: {self.host.name}")
-        except PermissionError:
-            self.host.status("That effort's acronym list is open in Excel. Close it, then send again.")
-            return None
-        diag.activity("acronym_tool_sent", n=n["added"] + n["filled"])
-        self.host.status(f"Sent to {name}: {n['added']} new, {n['filled']} filled in, {n['same']} already there"
-                         + (f", {len(n['review'])} with another meaning there (theirs kept; yours under Other definitions)" if n["review"] else "")
-                         + ". Open the effort's Acronyms to see them.")
-        return n
+    def move_to_effort(self, answer=None):
+        """4.95.0 (UX decision 114): the documents, the finds and the decisions of this list into an effort, whose
+        Acronyms page then opens on them. answer (tests): see acrtoeffort.ask_move. Returns the effort's name, or None."""
+        from .acrtoeffort import ask_move
+        return ask_move(self, answer)
 
     def new_list(self):
         s = self.page.session

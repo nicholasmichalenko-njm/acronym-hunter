@@ -2,6 +2,12 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.95.0": ["Acronym Finder: Move to an effort... takes the place of Send the list to an effort. It moves the documents the list was scanned from, every find with its places, and every decision (in the list, Not a term, for later with its reason) into an effort. The acronym scan is not run again.",
+               "The window is the one Quick tools' Shred uses: Move to, with A new effort first and then each effort by name. It also asks what the document is (Customer document, Reference, One of our drafts) and, for one document, its name.",
+               "The effort's Acronyms page then opens on the work: the finds are there to go on with, and a find not yet decided is still to decide. A term the effort has already decided keeps its own meaning; the Finder's is put under Other definitions and listed to review.",
+               "A document the effort already has is used, with no second copy. A copy of the effort from before, and of the Finder's list, is put in the effort's backups. The Finder's list then starts empty. There is no Undo for a move.",
+               "The Finder's top line reads Kept in: with the list's name.",
+               "Not yet: a program as the place to move to; the same for Make a Word file from a PDF, Reviewer markups and the Submission Check on one file."],
     "4.94.0": ["Quick tools: Move to an effort... now also moves work into an effort that already exists. The window has Move to, with A new effort first and then each effort by name. Pick an effort and nothing else is asked.",
                "The document, every piece with its type, and what was marked in Shred's passes (customer headings, deliverables, key dates, cards sent to the idea tray) land in that effort, and its Shred opens on the work. Nothing is read again.",
                "A document the effort already has is used, with no second copy. A piece the effort has already marked keeps the effort's mark; a piece it has not marked takes the quick work's. The notice says how many of each.",

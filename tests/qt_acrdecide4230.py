@@ -92,24 +92,20 @@ if len(many) == 2:
 tw = w.open_tool("acronyms"); app.processEvents()
 said = []
 tw.host.status = lambda m: said.append(m)
-check("the Finder has Send the list to an effort...", tw.b_send.text() == "Send the list to an effort...")
-check("... and knows this PC's efforts", sorted(tw.efforts()) == ["Kestrel", "Osprey"], tw.efforts())
-check("nothing to send before a scan", tw.send_to_effort("Osprey") is None and "scan files first" in said[-1], said[-1:])
+check("the Finder has Move to an effort... (4.95.0: was Send the list to an effort...)", tw.b_move.text() == "Move to an effort...")
+check("... and nothing to move before a scan", tw.move_to_effort({"into": "Osprey"}) is None and "scan files first" in said[-1], said[-1:])
 tw.page.scan([os.path.join(S, "Kestrel_Technical_Volume.docx")])
 while tw.page.worker is not None and tw.page.worker.isRunning():
     app.processEvents()
 app.processEvents()
 from skqt.acrtool import list_rows
 rows = list_rows(tw.page.session)
-n = tw.send_to_effort("Osprey")
+tw.page.session.add([rows[0][0]], "a meaning typed in the Finder"); tw.page.session.flush()
+got = tw.move_to_effort({"into": "Osprey", "what": "reference"}); app.processEvents()
 O = E.EffortList(E.Registry(os.path.join(cfg, "efforts.json")).get("Osprey")["path"], "Osprey").load()
-check("Send the list to an effort: its terms are in that effort's list", n and n["added"] == len(rows) > 3 and all(t in O.rows for t, _m in rows),
-      (n, len(rows)))
-check("... with their meanings", all((O.rows[t].get("Definition") or "") == m for t, m in rows if m), [(t, m, O.rows[t].get("Definition")) for t, m in rows if m][:2])
-check("... and the message says how many", said and said[-1].startswith("Sent to Osprey: ") and "new" in said[-1], said[-1:])
-n2 = tw.send_to_effort("Osprey")
-check("sent again, nothing is added twice", n2 and n2["added"] == 0 and n2["same"] + n2["filled"] >= len(rows) - len(n2["review"]), n2)
-check("an effort this PC does not know is refused", tw.send_to_effort("Heron") is None and "not on this PC" in said[-1])
+check("Move to an effort: the decided term is in that effort's list with its meaning; undecided ones are not (4.95.0, D19)",
+      got == "Osprey" and O.rows.get(rows[0][0], {}).get("Definition") == "a meaning typed in the Finder" and len(O.rows) == 1, (got, len(O.rows)))
+check("... and the effort's Acronyms page holds the finds", w.effort_name == "Osprey" and len(w.acronym_page.session.results) >= len(rows) > 3 and len(w.acronym_page.terms) > 3, (len(rows), len(w.acronym_page.terms)))
 k = sum(checks)
 print(f"QT ACR DECIDE 4230 {'PASS' if k == len(checks) else 'FAIL'} ({k}/{len(checks)})")
 sys.exit(0 if k == len(checks) else 1)

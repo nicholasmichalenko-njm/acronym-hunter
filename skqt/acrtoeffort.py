@@ -1,0 +1,234 @@
+"""Move to an effort... from the Acronym Finder (4.95.0; UX decision 114; acrcarry holds the rules). The same window
+Quick tools' Shred uses (skqt/quickview: Move to, with A new effort first and then each effort by name; a new effort
+asks its name and where it is saved, decisions 184 and 185), with what decision 114 asks as well: what the documents
+are, and one document's name. Moved, the effort's Acronyms page opens on the work in the main window: the finds, the
+decisions and the documents, with no second scan. A copy of the effort from before and of the Finder's list go in the
+effort's backups; the Finder's list then starts empty. Every function that would ask takes the answer (tests).
+Rules only (No AI); nothing leaves the PC."""
+import datetime, os
+
+from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QDialogButtonBox, QLineEdit, QVBoxLayout
+
+import acrcarry as AC
+import diag
+from . import design as D
+from .quickview import BUTTON, NEW, TITLE, programs_safe, targets
+
+__all__ = ["BUTTON", "MoveDialog", "ask_move", "main_window", "move"]
+
+
+def main_window():
+    """The main window when it is running in this program (the Finder can also run alone, with --acronyms)."""
+    for w in QApplication.topLevelWidgets():
+        if hasattr(w, "open_effort") and hasattr(w, "efforts") and hasattr(w, "acronym_page"):
+            return w
+    return None
+
+
+def registry_of(tool, main=None):
+    import effort as E
+    return main.efforts if main is not None else E.Registry(os.path.join(tool.host.config_dir, "efforts.json"))
+
+
+class MoveDialog(QDialog):
+    """Move to an effort: what moves, where to, what the documents are."""
+
+    def __init__(self, tool, main, registry, holds):
+        super().__init__(tool)
+        self.tool, self.main, self.registry, self.h = tool, main, registry, holds
+        self.setWindowTitle(TITLE); self.setMinimumWidth(540)
+        v = QVBoxLayout(self)
+        self.what = D.label("", None); self.what.setWordWrap(True); v.addWidget(self.what)
+        self.to_label = D.label("Move to", "label"); v.addWidget(self.to_label)
+        self.to = QComboBox()
+        if main is not None:                                # a new effort is made by the main window
+            self.to.addItem(NEW, "")
+        for n in targets(registry):
+            self.to.addItem(n, n)
+        v.addWidget(self.to)
+        self.name_label = D.label("Effort name", "label"); v.addWidget(self.name_label)
+        self.name = QLineEdit(); v.addWidget(self.name)
+        self.saved_label = D.label("Saved in", "label"); v.addWidget(self.saved_label)
+        if main is not None:
+            from .starteffort import SavedIn
+            self.saved = SavedIn(main)
+        else:
+            self.saved = QLineEdit()
+        v.addWidget(self.saved)
+        one = holds["documents"] == 1
+        self.kind_label = D.label("What it is" if one else "What they are", "label"); v.addWidget(self.kind_label)
+        self.kind = QComboBox()
+        for k, words, _c, _r in AC.WHAT:
+            self.kind.addItem(words, k)
+        v.addWidget(self.kind)
+        self.doc_label = D.label("Document name", "label"); v.addWidget(self.doc_label)
+        self.doc = QLineEdit(os.path.splitext(holds["names"][0])[0].replace("_", " ") if one else ""); v.addWidget(self.doc)
+        for w in (self.kind_label, self.kind):
+            w.setVisible(bool(holds["documents"]))
+        for w in (self.doc_label, self.doc):
+            w.setVisible(one)
+        self.reason = D.label("", "warn"); v.addWidget(self.reason)
+        bb = QDialogButtonBox()
+        self.go = bb.addButton("Move", QDialogButtonBox.AcceptRole)
+        bb.addButton(QDialogButtonBox.Cancel)
+        bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
+        v.addWidget(bb)
+        self.name.textChanged.connect(lambda _t: self.check())
+        if main is not None:
+            self.saved.changed.connect(self.check)
+        self.to.currentIndexChanged.connect(lambda _i: self.picked())
+        self.picked()
+
+    def target(self):
+        return self.to.currentData() or ""
+
+    def pick(self, name):
+        i = self.to.findData(name or "")
+        if i >= 0:
+            self.to.setCurrentIndex(i)
+        return i >= 0
+
+    def is_new(self):
+        return self.main is not None and not self.target()
+
+    def picked(self):
+        t = self.target()
+        for w in (self.name_label, self.name, self.saved_label, self.saved):
+            w.setVisible(self.is_new())
+        lead = f"{self.tool.host.name}: {AC.holds_text(self.h)}. "
+        self.what.setText(lead + (f"All of it moves into {t}, and the acronym scan is not run again. A term {t} has already decided keeps its decision."
+                                  if t else "All of it moves, and the acronym scan is not run again."))
+        self.check()
+
+    def why(self):
+        if not self.is_new():
+            return "" if self.target() else "Pick an effort to move it to."
+        import homes as HM
+        from .starteffort import saved_in_problem
+        return HM.check_new(self.registry, " ".join(self.name.text().split()), "effort") or saved_in_problem(self.main, self.saved.folder())
+
+    def check(self):
+        why = self.why()
+        self.reason.setText(why); self.reason.setVisible(bool(why))
+        self.go.setEnabled(not why)
+        return why
+
+    def answer(self):
+        a = {"what": self.kind.currentData(), "doc_name": " ".join(self.doc.text().split())}
+        if self.is_new():
+            a.update(name=" ".join(self.name.text().split()), folder=self.saved.folder())
+        else:
+            a["into"] = self.target()
+        return a
+
+
+def ask_move(tool, answer=None):
+    """Ask where the Finder's list moves, then move it. answer (tests): {"into": effort} or {"name", "folder"}, with
+    "what" and "doc_name". Returns the effort's name, or None (the status line says why)."""
+    host, page = tool.host, tool.page
+    if page.worker is not None:
+        host.status("Wait for the scan to finish, or stop it, then move the list.")
+        return None
+    if page.session is not None:
+        page.session.flush()
+        page.session.save_now()
+    h = AC.holds(host.ws.root, host.effort_path)
+    if AC.empty(h):
+        host.status("Nothing to move yet: scan files first.")
+        return None
+    main = main_window()
+    reg = registry_of(tool, main)
+    if main is None and not targets(reg):
+        host.status("No effort on this PC yet: open Stationkeeper and make one, then move the list.")
+        return None
+    if answer is None:
+        d = MoveDialog(tool, main, reg, h)
+        if d.exec() != QDialog.Accepted:
+            return None
+        answer = d.answer()
+    return move(tool, main, reg, answer)
+
+
+def move(tool, main, reg, answer):
+    """The Finder's open list laid into an effort (answer["into"]) or a new one (answer["name"], answer["folder"])."""
+    import acrlists as AL
+    import effort as E
+    import picreadings as PR
+    import quickcarry as QC
+    import workspace as W
+    host, page = tool.host, tool.page
+    source, folder, list_path = host.name, host.ws.root, host.effort_path
+    target = answer.get("into") or ""
+    if not target:
+        if main is None:
+            host.status("Open Stationkeeper to make a new effort, then move the list.")
+            return None
+        import homes as HM
+        from .starteffort import list_path as new_list, saved_in_problem, start_effort
+        name = " ".join((answer.get("name") or "").split())
+        why = HM.check_new(reg, name, "effort") or saved_in_problem(main, answer.get("folder", ""))
+        if why:
+            host.status(why)
+            return None
+        target = start_effort(main, {"name": name, "path": new_list(answer["folder"], name), "first_use": "volume"})
+        if not target:
+            host.status(main.statusBar().currentMessage() or "The effort was not created, so nothing moved.")
+            return None
+    if target not in targets(reg):
+        host.status("That effort is not on this PC.")
+        return None
+    was_open = main is not None and main.ws is not None and main.effort_name == target
+    if was_open:                                            # the effort's files change: it is closed first, as any move does
+        main.save_now()
+        main.close_effort()
+    info = dict(reg.get(target) or {})
+    ddata = W.data_dir_for(info["path"])
+    ws = W.Workspace(ddata, target)
+    if not ws.acquire_lock():
+        host.status(f"{target} is open in another window, so nothing moved: it is still kept in {source}.")
+        return None
+    PR.flush()
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    backups = os.path.join(ddata, "backups")
+    try:
+        mpath = (W.read_json(os.path.join(ddata, "settings.json"), {}) or {}).get("compliance_path") or ""
+        QC.keep_copy(info, mpath, os.path.join(backups, f"{programs_safe(target)} before an Acronym Finder list moved in {stamp}.zip"))
+        out = AC.carry(reg, target, folder, list_path, source, what=answer.get("what") or "customer",
+                       name=answer.get("doc_name") or "", who=getattr(main, "my_name", None) or None)
+    except (E.ListLocked, PermissionError):
+        out = {"ok": False, "why": f"{target}'s acronym list is open in Excel. Close it and move again: it is still kept in {source}."}
+    except Exception as e:  # noqa: BLE001
+        diag.swallowed()
+        out = {"ok": False, "why": f"It could not all be moved ({type(e).__name__}). It is still kept in {source}, and a copy of {target} "
+                                   "from before is in its backups."}
+    finally:
+        ws.release_lock()
+    if not out.get("ok"):
+        if was_open:
+            main.open_effort(target)
+        host.status(out.get("why", "Nothing moved."))
+        return None
+    page.session = None
+    PR.use(None)
+    gone = AC.retire(folder, source == AL.FIRST, os.path.join(backups, f"Acronym Finder list before it moved into {programs_safe(target)} {stamp}.zip"))
+    if gone:
+        host.use(AL.FIRST)
+    page.load()
+    tool.fill_lists()
+    diag.activity("acronym_tool_moved", n=out["documents"]["documents"] + out["documents"]["same"])
+    short, more = AC.moved_text(source, target, out), AC.more_text(target, out)
+    if main is None:
+        host.status(f"{short} Open {target} in Stationkeeper to go on." + (f" {more}" if more else ""))
+        return target
+    main.fill_efforts()
+    if not main.open_effort(target):
+        host.status(short)
+        return target
+    main.effort_box.setCurrentText(target)
+    main.go("acronyms")
+    main.toast(short)                                       # the notice stays one short line; the status line says the rest
+    if more:
+        main.status(more)
+    main.show(); main.raise_(); main.activateWindow()
+    tool.close()                                            # the work goes on in the effort's own Acronyms page
+    return target
