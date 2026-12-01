@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.97.0": ["Styles: each row now says where the style is kept. Kept in reads Styles tab and app, Both and they differ, or App only, with the row's status on the Styles tab of the Global Standards workbook (Approved, Draft, Retired). Rest the pointer on one that differs to see each value: what the row says and what the app has.",
+               "A line under the bar counts them: how many styles are on the Styles tab, how many are only in the app, how many are in both and different, and how many names two sets each hold with other values. The box beside Find shows only one kind: On the Styles tab, In the app only, In both and different.",
+               "A row of the Styles tab that the app does not have is listed after the others, greyed, with its values. A style the macros captured shows there as Draft.",
+               "Rename... is a button in the bar, and on a style's right-click: the selected style takes a new name, every version of it and in every set, and the styles based on it follow. One of Word's own styles (Normal, Heading 1) is not renamed. The row on the Styles tab keeps its name, and the style's row here says so.",
+               "This release only shows. Nothing is merged or moved, and nothing is written to the workbook: the app's styles and the Styles tab are still two places."],
     "4.96.0": ["Acronyms, on the page: when a find is read right and only part of it is the term (PCU of PCU-28), Keep only PCU (K) on its card keeps PCU as the term. PCU-28 stays found as written, counts for PCU, and is not offered again in this effort.",
                "The same pattern is asked once, on the card: Also keep PCU from PCU-12, PCU-3? Yes (Enter) or Just this one. Yes also reads any PCU with a hyphen and a number found in a later scan as PCU.",
                "The card of a longer find has Keep part of it..., which shows the find as its pieces: pick the part that is the term and press Enter. Undo takes it back.",

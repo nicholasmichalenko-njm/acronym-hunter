@@ -842,6 +842,17 @@ STYLES: ONE LIBRARY, WITH SETS (3.94.0)
     yours (a new version under the same name) and Already have it, yours beside the file's, a tick and a set each.
   - Each style keeps Word's own definition exactly as the file had it, beside its readable values. New style makes a
     simple one here (font, size, color, bold, italic, underline, hidden), with its definition written from that look.
+  - 4.97.0, taking stock: each row has Kept in: Styles tab and app, Both and they differ, or App only, with the row's
+    status on the Styles tab of the Global Standards workbook (Approved, Draft, Retired). Rest on one that differs to see
+    each value: what the row says and what the app has. A style is matched to its row by name.
+  - The line under the bar counts the styles on the Styles tab, in the app only, in both and different, and the names
+    two sets each hold with other values. The box beside Find shows one kind only.
+  - A row of the Styles tab the app does not have is listed after the others, greyed, with its values (a style the
+    macros captured shows as Draft). It cannot be selected: nothing is done with it here.
+  - Rename... (a button, and on the right-click): the selected style under a new name, every version of it, in every
+    set; the styles based on it follow. One of Word's own styles is not renamed. The row on the Styles tab keeps its
+    name, and the style's row says "On the tab as ...". Nothing is written to the workbook: the app's styles and the
+    Styles tab are two places until a later release joins them.
 
 ACRONYMS IN TWO TABS: ON THE PAGE AND THE LIST (3.93.0)
   - On the page: the customer's pages one at a time, like Verify. The pages with finds to decide are on the left (each

@@ -18,6 +18,7 @@ import templatelib as TL
 from . import design as D
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
+from . import stylestockview as SV          # 4.97.0 (FS1): where each style is kept, the count line, Rename
 
 MIME = "application/x-sk-style-ids"
 SAMPLE_PARA = "Our ground segment hands each pass between the two sites in under 90 seconds."
@@ -185,9 +186,12 @@ class StylesPage(QWidget):
         top.addWidget(self.find)
         from . import styleedit as SE                         # 4.30.1: paragraph or character styles; double-click a row
         SE.add_kind_filter(self, top)
+        SV.add_filter(self, top)                              # 4.97.0: Kept anywhere, On the Styles tab, In the app only, different
         self.bar = CommandBar(self)
         self.b_new = self.bar.add("New style", lambda: self.new_style(), "A simple style made here: font, size, color, bold, italic, "
                                   "underline, hidden")
+        self.b_rename = self.bar.add("Rename...", lambda: self.rename(), "The selected style under a new name: every version of it, in "
+                                     "every set. The Styles tab's row is not changed.")     # 4.97.0 (decisions 72, 84)
         self.b_bring = self.bar.primary("Bring in styles...", lambda: self.bring_in(),
                                         "Only the styles of a Word file or template: tick the ones you keep (the file is only read)")
         self.bar.more("New set...", lambda: self.new_set())
@@ -202,6 +206,8 @@ class StylesPage(QWidget):
             __import__("teamlib").book_path(self.host.config_dir)), "Global Standards.xlsx in the team library, in Excel")
         top.addWidget(self.bar)
         v.addLayout(top)
+        self.stock_line = D.label("", "muted"); self.stock_line.setObjectName("stockLine"); v.addWidget(self.stock_line)   # 4.97.0
+        self.tab_rows = None
         body = QHBoxLayout(); body.setSpacing(D.SPACE["l"])
         left = QVBoxLayout(); left.setSpacing(D.SPACE["s"])
         left.addWidget(D.label("SETS", "faint", wrap=False))
@@ -219,7 +225,7 @@ class StylesPage(QWidget):
         nh.addWidget(self.b_move); nh.addWidget(self.b_keep)
         self.notice.hide(); mid.addWidget(self.notice)
         head = QHBoxLayout(); head.setContentsMargins(8, 0, 8, 0)
-        for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W)):     # 4.28.1
+        for t, w in (("Style", NAME_W), ("How it looks, at its true size", BOX[0] + 12), ("Size", SIZE_W), ("Kept in", SV.KEPT_W - 8)):     # 4.28.1; 4.97.0
             lab = D.label(t, "label", wrap=False); lab.setFixedWidth(w); head.addWidget(lab)
         for t in ("Font", "Paragraph", "Characters", "Other"):
             head.addWidget(D.label(t, "label", wrap=False), 1)
@@ -239,6 +245,7 @@ class StylesPage(QWidget):
     # ------------------------------------------------------------ filling
     def refresh(self):
         self.lib.fresh()
+        SV.read_tab(self)                                  # 4.97.0: the Styles tab as last read, each time the page opens
         self.fill_sets()
         self.fill_rows()
 
@@ -264,6 +271,7 @@ class StylesPage(QWidget):
 
     def fill_rows(self):
         rows = __import__("skqt.styleedit", fromlist=["x"]).keep_kind(self, SO.rows(self.lib, self.sid, self.find.text(), self.shown_ver))
+        rows = SV.keep_where(self, rows)                   # 4.97.0: only the rows kept where the filter says
         self.earlier = {r["shown"]: r["earlier"] for r in rows if r.get("earlier")}      # 4.30.2: versions no row shows
         self.rows.clear()
         self.row_ids = []
@@ -274,8 +282,11 @@ class StylesPage(QWidget):
             li = QListWidgetItem(); li.setData(Qt.UserRole, it["id"]); li.setSizeHint(w.sizeHint())
             self.rows.addItem(li); self.rows.setItemWidget(li, w)
             self.row_ids.append(it["id"])
-        has = any(i["kind"] == "style" for i in self.lib.items)
+        only = SV.add_tab_only(self)                       # 4.97.0: the tab's rows the app does not have, greyed
+        SV.fill_line(self)
+        has = any(i["kind"] == "style" for i in self.lib.items) or bool(only)
         self.rows.setVisible(has); self.empty.setVisible(not has); self.b_bring.setVisible(has)   # 4.46.0 (decision 72): one Bring in at a time
+        self.b_rename.setVisible(any(i["kind"] == "style" for i in self.lib.items))     # 4.97.0: nothing to rename, no button
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         self.count.setText((f"{k['name']}: {len(rows)} style(s)" if k else f"{len(rows)} style(s) · {len(SL.sets(self.lib))} set(s)")
                            if has else "")
@@ -320,6 +331,7 @@ class StylesPage(QWidget):
         h.addWidget(bw)
         sz = D.label(size_words(v) + ("\ncut off" if box.cut_off() else ""), "muted", wrap=False); sz.setObjectName("styleSize"); sz.setFixedWidth(SIZE_W)
         sz.setAlignment(Qt.AlignTop | Qt.AlignLeft); h.addWidget(sz)
+        h.addWidget(SV.cell_for(self, it))                 # 4.97.0: Kept in
         d = SL.describe(v)
         for key in ("font", "paragraph", "characters", "other"):       # the details across the width, each with a share of it
             lab = D.label(d[key], None if key == "font" else "muted"); lab.setContentsMargins(0, 0, 10, 0); lab.setAlignment(Qt.AlignTop | Qt.AlignLeft)
@@ -375,6 +387,7 @@ class StylesPage(QWidget):
             m.addAction("Take out of this set").triggered.connect(lambda: self.take_out(ids))
         if len(ids) == 1:
             m.addAction("See or change...").triggered.connect(lambda: self.review(ids[0]))        # 4.30.1; a double-click too
+            m.addAction("Rename...").triggered.connect(lambda: self.rename(ids[0]))                 # 4.97.0
             m.addAction("Duplicate...").triggered.connect(lambda: self.duplicate(ids[0]))
             m.addAction("Versions...").triggered.connect(lambda: self.versions(ids[0]))            # 4.35.0: its history, Restore
             m.addAction("Create another version...").triggered.connect(                            # 4.35.1 (ST26): one name, told apart by its sets
@@ -525,6 +538,10 @@ class StylesPage(QWidget):
         """4.30.1: a new style under its own name with this one's values."""
         from . import styleedit as SE
         return SE.duplicate(self, iid, name, values)
+
+    def rename(self, iid=None, name=None):
+        """4.97.0: the selected style under a new name (every version; the Styles tab's row is not changed)."""
+        return SV.rename(self, iid, name)
 
     def versions(self, iid, run=True):
         """4.35.0: the style's versions, Latest first, with Restore this version."""
