@@ -106,8 +106,8 @@ names = [pg.table.item(r, 0).text() for r in range(pg.table.rowCount())]
 check("whoever leads or writes a section is an author, with nothing out", sorted(names) == ["Dana Ruiz", "Lee Okafor"] and pg.table.isVisibleTo(w)
       and not pg.empty.isVisibleTo(w) and pg.line.text() == "2 authors: 0 out, 0 back, 0 late.", (names, pg.line.text()))
 lee = names.index("Lee Okafor")
-check("... the row says the sections, the labels on hover", pg.table.item(lee, 1).text() == "Leads 1, writes in 1"
-      and "1.2 Risk" in pg.table.item(lee, 1).toolTip(), pg.table.item(lee, 1).text())
+check("... the row says the sections, the labels on hover", pg.table.item(lee, 6).text() == "Leads 1, writes in 1"
+      and "1.2 Risk" in pg.table.item(lee, 6).toolTip(), pg.table.item(lee, 6).text())
 check("the bar: one main button, Send data calls..., and Read answers...; Add a data call... under More",
       [b.text() for b in pg.bar.visible_commands()][:2] == ["Send data calls...", "Read answers..."] and len(pg.bar.visible_commands()) <= 5,
       [b.text() for b in pg.bar.visible_commands()])
@@ -126,7 +126,7 @@ sent = pg.send(out_dir)
 check("Send data calls... with an author picked writes that author's file only", [o for o, _p in sent] == ["Dana Ruiz"] and os.path.isfile(sent[0][1])
       and DC.get(pg.rec(), c1)["status"] == "Sent" and DC.get(pg.rec(), c2)["status"] == "Draft", sent)
 names = [pg.table.item(r, 0).text() for r in range(pg.table.rowCount())]
-check("the late author is first, and the line names them", names[0] == "Dana Ruiz" and pg.table.item(0, 4).text() == "1"
+check("the late author is first, and the line names them", names[0] == "Dana Ruiz" and pg.table.item(0, 3).text() == "1"
       and pg.line.text() == "3 authors: 1 out, 0 back, 1 late (Dana Ruiz). 2 not sent yet.", (names, pg.line.text()))
 pg.table.clearSelection(); app.processEvents()
 check("with no row picked the items say so", pg.who.text() == "Pick an author to see their items." and pg.items.rowCount() == 0, pg.who.text())
@@ -138,7 +138,7 @@ check("the line: three out, one late", pg.line.text() == "3 authors: 3 out, 0 ba
 pg.select("Dana Ruiz"); app.processEvents()
 row = [pg.items.item(0, k).text() for k in range(pg.items.columnCount())]
 check("picking a row lists that person's items", pg.who.text() == "Dana Ruiz: 1 item" and row[0] == "Data call DC-1" and row[1] == "Out, late"
-      and row[2] == "Past performance on Osprey" and row[4] == days(-2), (pg.who.text(), row))
+      and row[4] == "Past performance on Osprey" and row[2] == days(-2), (pg.who.text(), row))
 pg.items.selectRow(0)
 check("an item opens in the data call's own window; a change is kept", pg.open_item({"due": days(7)}) and DC.get(pg.rec(), c1)["due"] == days(7)
       and pg.line.text() == "3 authors: 3 out, 0 back, 0 late.", pg.line.text())

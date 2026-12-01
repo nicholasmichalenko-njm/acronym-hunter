@@ -19,17 +19,20 @@ import diag
 from . import design as D
 from .commandbar import CommandBar
 
-COLS = ("Author", "Sections", "Out", "Back", "Late", "Not sent yet", "Next due")
-ITEM_COLS = ("Item", "Status", "What we need", "For", "Due")
+COLS = ("Author", "Out", "Back", "Late", "Not sent yet", "Next due", "Sections")
+ITEM_COLS = ("Item", "Status", "Due", "For", "What we need")
 EMPTY = ("No authors yet", "An author is anyone who leads or writes a section in Setup, or who owns a data call.", "Add a data call...")
 
 
-def _table(cols, stretch):
+def _table(cols, widths):
+    """A read-only table. The last column takes the room that is left, as every table in the app does."""
     t = QTableWidget(0, len(cols)); t.setHorizontalHeaderLabels(cols)
     t.verticalHeader().setVisible(False); t.setSelectionBehavior(QAbstractItemView.SelectRows)
     t.setEditTriggers(QAbstractItemView.NoEditTriggers)
-    for c in range(len(cols)):
-        t.horizontalHeader().setSectionResizeMode(c, QHeaderView.Stretch if c == stretch else QHeaderView.ResizeToContents)
+    t.horizontalHeader().setStretchLastSection(True)
+    for c, wd in enumerate(widths):
+        t.horizontalHeader().setSectionResizeMode(c, QHeaderView.Interactive)
+        t.setColumnWidth(c, wd)
     return t
 
 
@@ -49,11 +52,11 @@ class AuthorsPage(QWidget):
         self.bar.more("Add a data call...", lambda: self.add(), "Ask the author picked for what a section needs")
         v.addWidget(self.bar)
         self.line = D.label("", "label"); v.addWidget(self.line)
-        self.table = _table(COLS, 1)
+        self.table = _table(COLS, (220, 70, 70, 70, 110, 120))
         self.table.itemSelectionChanged.connect(self.fill_items)
         v.addWidget(self.table, 3)
         self.who = D.label("", "muted", wrap=False); v.addWidget(self.who)
-        self.items = _table(ITEM_COLS, 2)
+        self.items = _table(ITEM_COLS, (130, 120, 110, 280))
         self.items.setSelectionMode(QAbstractItemView.SingleSelection)
         self.items.itemDoubleClicked.connect(lambda _i: self.open_item())
         v.addWidget(self.items, 2)
@@ -98,14 +101,14 @@ class AuthorsPage(QWidget):
         self.table.setRowCount(len(self.rows))
         for r, row in enumerate(self.rows):
             secs, tip = AO.sections_text(row)
-            vals = (row["name"], secs, row["out"] or "", row["back"] or "", row["late"] or "", row["tosend"] or "", row["next"])
+            vals = (row["name"], row["out"] or "", row["back"] or "", row["late"] or "", row["tosend"] or "", row["next"], secs)
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(str(val))
-                if c >= 2:
+                if 1 <= c <= 5:
                     it.setTextAlignment(Qt.AlignCenter)
-                if c == 1 and tip:
+                if c == 6 and tip:
                     it.setToolTip(tip)
-                if row["late"] and c in (0, 4):
+                if row["late"] and c in (0, 3):
                     it.setForeground(crit)
                 self.table.setItem(r, c, it)
         self.table.clearSelection()
@@ -130,11 +133,11 @@ class AuthorsPage(QWidget):
         for r, c in enumerate(self.calls):
             late = AO.is_late(c)
             status = {"Draft": "Not sent yet", "Sent": "Out", "Answered": "Back", "Placed": "Back, placed"}.get(c.get("status", "Draft"), "")
-            vals = (f"Data call {DC.code_of(c)}", status + (", late" if late else ""), c.get("question", ""),
-                    " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x), c.get("due", ""))
+            vals = (f"Data call {DC.code_of(c)}", status + (", late" if late else ""), c.get("due", ""),
+                    " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x), c.get("question", ""))
             for k, val in enumerate(vals):
                 it = QTableWidgetItem(val)
-                if late and k in (1, 4):
+                if late and k in (1, 2):
                     it.setForeground(crit)
                 self.items.setItem(r, k, it)
 
