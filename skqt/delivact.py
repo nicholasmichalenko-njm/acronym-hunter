@@ -108,7 +108,9 @@ def make_word(page, d, path):
     f, cf = rp._folders()
     try:
         host.status("Making the Word file...")
-        res = RP.prepare(path, f or os.path.dirname(path), cf)
+        from . import offthread as OT                      # 4.95.1 (E3): built off the window's thread, under a cover
+        res = OT.run(host, "Making the Word file", os.path.basename(path) + ": its text, pictures and tables",
+                     lambda: RP.prepare(path, f or os.path.dirname(path), cf))
     except ValueError as e:
         host.status(str(e) + " Read its pages in Shred first.")
         return None

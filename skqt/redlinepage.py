@@ -191,7 +191,9 @@ class PreparePage(QWidget):
         try:
             if RP.kind(path) == "picture" or RP.page_form(path, cf, make=False) == "":
                 self.host.status("Reading the words on its pages first...")
-            res = RP.prepare(path, f, cf, layout=layout, comments=comments)
+            from . import offthread as OT                  # 4.95.1 (E3): built off the window's thread, under a cover
+            res = OT.run(self.host, "Making the Word file", os.path.basename(path) + ": its text, pictures and tables",
+                         lambda: RP.prepare(path, f, cf, layout=layout, comments=comments))
         except ValueError as e:
             self.host.status(str(e) + " Read its pages in Shred first.")
             return None

@@ -1,0 +1,86 @@
+"""4.95.1 (error E3's freeze): long work the person started and waits for, done off the window's thread.
+
+run(host, title, detail, fn) runs fn() on a worker thread and comes back with what it returned, or raises what it
+raised, exactly as a plain call would. While it works the window is covered (progress.Overlay) with what is happening,
+it keeps drawing and its timers keep running, so it never reads as Not Responding; keys, clicks and the window's Close
+are held back until the work is done, so nothing else can start halfway through. The caller's code does not change
+shape: it still gets its result on the next line.
+
+First user: the Word copy of a PDF (redlineprep.prepare: Redlining's Prepare, Quick tools, Reviewer markups,
+Deliverables' Make a Word file), which took 12 s on the window's thread for eight pages. Rules only (No AI); nothing
+leaves the PC."""
+from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread
+from PySide6.QtWidgets import QApplication
+
+from . import progress as PR
+
+SAFE = "The window answers again as soon as it is done."
+_HELD = (QEvent.KeyPress, QEvent.KeyRelease, QEvent.Shortcut, QEvent.ShortcutOverride, QEvent.MouseButtonPress,
+         QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick, QEvent.Wheel, QEvent.ContextMenu, QEvent.DragEnter,
+         QEvent.Drop, QEvent.Close)
+_running = []                                             # the windows with work under way (one job at a time each)
+
+
+class _Hold(QObject):
+    """Holds back what the person does while the work runs. A Close is refused, not kept for later."""
+
+    def eventFilter(self, obj, ev):
+        if ev.type() in _HELD:
+            if ev.type() == QEvent.Close:
+                ev.ignore()
+            return True
+        return False
+
+
+class _Work(QThread):
+    """fn() on its own thread. What it returned, or the error it raised, is kept for the caller, who decides what an
+    error means (a file open in Word is not a fault), so nothing is logged here."""
+
+    def __init__(self, fn):
+        super().__init__()
+        self.fn, self.res = fn, None
+
+    def run(self):
+        try:
+            self.res = self.fn()
+        except BaseException as ex:  # noqa: BLE001
+            self.res = ex
+
+
+def busy(host):
+    return host in _running
+
+
+def run(host, title, detail, fn):
+    """fn() on a worker thread, the window covered meanwhile. Returns fn's result; raises what fn raised."""
+    app = QApplication.instance()
+    if app is None or host is None or busy(host):         # no window to keep answering (or already inside one): plainly
+        return fn()
+    if getattr(host, "overlay", None) is None:
+        host.overlay = PR.Overlay(host)
+    ov = host.overlay
+    was = ov.safe.text()
+    worker = _Work(fn)
+    loop = QEventLoop()
+    worker.finished.connect(loop.quit)                    # queued to the window's thread, also when it is already done
+    hold = _Hold()
+    _running.append(host)
+    ov.safe.setText(SAFE)
+    ov.begin(title, detail)
+    ov.bar.setRange(0, 0)                                 # how long is not known: a bar that moves, not a share done
+    app.installEventFilter(hold)
+    try:
+        worker.start()
+        loop.exec()
+        worker.wait()
+    finally:
+        app.removeEventFilter(hold)
+        ov.bar.setRange(0, PR.SCALE)
+        ov.finish()
+        ov.safe.setText(was)
+        _running.remove(host)
+        PR.let_go(worker)
+    res = worker.res
+    if isinstance(res, BaseException):
+        raise res
+    return res
