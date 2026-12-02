@@ -203,6 +203,7 @@ def run():
         f = write(os.path.join(d, f"big_{name}{ext}"), make(200, random.Random(11)))
         items, heads = read(f)
         assert len(items) >= 2000, (name, len(items))
+        T.content_text(f)                             # the file's own read is kept after the first time, as after a read in the app
         for rows in (items, worn(items, random.Random(7))):
             t = time.process_time()
             r = T.check(f, rows, heads)

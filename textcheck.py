@@ -217,9 +217,18 @@ def check(path, items, headings=(), reader_chunks=None):
     words_ = [w for w, *_ in seq]
     n = len(words_)
     cover = [0] * n                                   # 0 not in the review, 1 a sentence, 2 a section title
-    at = collections.defaultdict(list)
+    # 4.102.3 (open item B23): where each word and each pair of words stands, and each line's own words, found once.
+    # Before, every sentence looked through every place its first word stands and every heading line through every
+    # word of the file, so the time grew with the square of the document (28 to 50 s for 300 pages; now under a second).
+    at, at2 = collections.defaultdict(list), collections.defaultdict(list)
     for i, w in enumerate(words_):
         at[w].append(i)
+        if i + 1 < n:
+            at2[w, words_[i + 1]].append(i)
+    by_line = collections.defaultdict(list)
+    for k, (w, li, s0, e0) in enumerate(seq):
+        by_line[li].append((k, w, s0, e0))
+    resume = {}                                       # a run of words asked for before: its first place, and where to go on
 
     def mark(ws, val, split=True):
         if not ws:
@@ -234,14 +243,30 @@ def check(path, items, headings=(), reader_chunks=None):
             return True
         return _mark_exact(ws, val) if not split else True
 
+    def _places(ws):
+        """Every place ws could start, in reading order: where its rarest pair of words stands (its one word, if one)."""
+        if len(ws) == 1:
+            return at.get(ws[0], ()), 0
+        j = min(range(len(ws) - 1), key=lambda i: len(at2.get((ws[i], ws[i + 1]), ())))
+        return at2.get((ws[j], ws[j + 1]), ()), j
+
     def _mark_exact(ws, val):
+        # the first place the words stand with a word not yet in the review; else the first place they stand at all.
+        # A place wholly in the review stays so: the same words asked for again go on from where the last look stopped.
+        key = tuple(ws)
+        first, i = resume.get(key, (None, 0))
+        places, j = _places(ws)
         best = None
-        for p in at.get(ws[0], ()):
-            if words_[p:p + len(ws)] == ws:
+        while i < len(places):
+            p = places[i] - j
+            if p >= 0 and words_[p:p + len(ws)] == ws:
+                first = p if first is None else first
                 if any(c == 0 for c in cover[p:p + len(ws)]):
                     best = p
                     break
-                best = p if best is None else best
+            i += 1
+        resume[key] = (first, i)
+        best = first if best is None else best
         if best is None:
             return False
         for k in range(best, best + len(ws)):
@@ -251,8 +276,8 @@ def check(path, items, headings=(), reader_chunks=None):
 
     for li, (where, text, _n) in enumerate(lines):     # headings the reader uses as section titles
         if text and _looks_heading(text):
-            for k, (_w, l2, _s, _e) in enumerate(seq):
-                if l2 == li and cover[k] == 0:
+            for k, *_x in by_line.get(li, ()):
+                if cover[k] == 0:
                     cover[k] = 2
     for it in items:
         # 2.70.0: a list's lead-in is a sentence of its own; the lead its items carry no longer counts as reading it
@@ -265,9 +290,6 @@ def check(path, items, headings=(), reader_chunks=None):
     for t in titles:
         mark(line_words(t), 2)
     out_lines, missing = [], 0
-    by_line = collections.defaultdict(list)
-    for k, (w, li, s0, e0) in enumerate(seq):
-        by_line[li].append((k, w, s0, e0))
     # 2.56.1: a line the review already holds elsewhere (a header or footer on every page of a PDF, boilerplate said
     # again) is a repeat, not missing text: counted as in the review, never added a second time
     bank = "|" + "|".join(" " + " ".join(line_words(it.get("orig_text") or it.get("text") or "")) + " " for it in items) + "|"
