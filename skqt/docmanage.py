@@ -51,7 +51,7 @@ def _replace(host, d, new_path, title):
         if res is not None:
             DS.warm(lib, [(res["doc"], res["version"])])
         return res
-    return OT.run(host, title, f"{d['name']}: its sentences and its pages", work)
+    return OT.run(host, title, f"{d['name']}: its text and its pages", work)
 
 
 def replace_file(page, d, path=None):
