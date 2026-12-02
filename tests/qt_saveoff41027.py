@@ -54,7 +54,7 @@ w.read_page.read([SECL], MX)
 check("a matrix is open", wait(lambda: w.review is not None and not w.read_page.running()))
 M = w.review.M
 
-seen = {"threads": [], "late": [], "cover": []}
+seen = {"threads": [], "late": [], "cover": [], "drawn": []}
 real = C.Matrix.save
 
 
@@ -72,6 +72,8 @@ def tick():
     now = time.perf_counter(); seen["late"].append(now - last[0]); last[0] = now
     ov = getattr(w, "overlay", None)
     seen["cover"].append(bool(ov is not None and ov.isVisible()) and (ov.title.text(), ov.detail.text()))
+    if seen["cover"][-1]:
+        seen["drawn"].append(w.centralWidget().updatesEnabled())   # 4.102.7: is the page under the cover still being redrawn?
 
 
 def saved(act=None):
@@ -117,6 +119,8 @@ check("... the window answered throughout", held() < 0.45, round(held(), 2))
 covers = [c for c in seen["cover"] if c]
 check("... under a cover that says the matrix is being saved", any("Saving the matrix" in c[0] and "pieces" in c[1] for c in covers), covers[:2])
 check("... which is gone when it is saved", getattr(w, "overlay", None) is not None and not w.overlay.isVisible())
+check("... the page under the cover is not redrawn while the cover is up", seen["drawn"] and not any(seen["drawn"]), seen["drawn"][:4])
+check("... and is drawn again afterwards", w.centralWidget().updatesEnabled())
 check("... the matrix is marked saved and the title no longer says otherwise", not M.pending)
 got = rows(MX)
 plain = os.path.join(tmp, "plain.xlsx")
@@ -161,6 +165,7 @@ saved()
 w.save_timer.stop()
 check("a matrix open in Excel: it says so, and stays not saved", any("open in Excel" in x for x in said) and M.pending, said[-2:])
 check("... with no cover left up", getattr(w, "overlay", None) is None or not w.overlay.isVisible())
+check("... and the page under it drawn again", w.centralWidget().updatesEnabled())
 
 # ---- closing the effort saves the same way
 C.Matrix.save = watched
