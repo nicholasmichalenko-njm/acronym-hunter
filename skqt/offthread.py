@@ -16,7 +16,7 @@ Rules only (No AI); nothing leaves the PC."""
 import os
 
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
 from . import progress as PR
 
@@ -67,6 +67,27 @@ def _hide_note(host):
         pass
 
 
+def _still(host, ov):
+    """4.102.7: what is under the cover is not redrawn while the cover is up. Each time the cover's bar moved, the page
+    under it was drawn again, and with a worker busy in Python that kept the window's thread from its timers and from
+    everything else for seconds at a time (the build PC: 5.5 s of a 6.5 s save; 0.5 s with this). Returns what to
+    let draw again."""
+    held = []
+    for c in host.children():
+        if isinstance(c, QWidget) and c is not ov and not c.isWindow() and c.isVisible() and c.updatesEnabled():
+            c.setUpdatesEnabled(False)
+            held.append(c)
+    return held
+
+
+def _draw_again(held):
+    for c in held:
+        try:
+            c.setUpdatesEnabled(True)
+        except RuntimeError:                              # the widget went while the work ran
+            pass
+
+
 def busy(host):
     return host in _running
 
@@ -88,17 +109,19 @@ def run(host, title, detail, fn, safe=SAFE):
     worker.finished.connect(loop.quit)                    # queued to the window's thread, also when it is already done
     hold = _Hold()
     _running.append(host)
-    if not up:
-        ov.safe.setText(safe)
-        ov.begin(title, detail)
-    ov.bar.setRange(0, 0)                                 # how long is not known: a bar that moves, not a share done
-    app.installEventFilter(hold)
-    _hide_note(host)
+    still = _still(host, ov)                              # before the cover is drawn: its first drawing counts too
     try:
+        if not up:
+            ov.safe.setText(safe)
+            ov.begin(title, detail)
+        ov.bar.setRange(0, 0)                             # how long is not known: a bar that moves, not a share done
+        app.installEventFilter(hold)
+        _hide_note(host)
         worker.start()
         loop.exec()
         worker.wait()
     finally:
+        _draw_again(still)
         app.removeEventFilter(hold)
         ov.bar.setRange(0, PR.SCALE)
         if up:
