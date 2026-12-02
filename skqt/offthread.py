@@ -9,13 +9,19 @@ shape: it still gets its result on the next line.
 First user: the Word copy of a PDF (redlineprep.prepare: Redlining's Prepare, Quick tools, Reviewer markups,
 Deliverables' Make a Word file), which took 12 s on the window's thread for eight pages. 4.95.2 (error E2): link(),
 the linking of a large matrix's pieces after documents or a new version are added. 4.102.1 (C2 checkpoint):
-text_check(), the check after a read that nothing was missed. Rules only (No AI); nothing leaves the PC."""
+text_check(), the check after a read that nothing was missed. 4.102.2: while the work runs, Python's thread switch
+interval is shortened (SWITCH), because a worker doing plain Python work otherwise keeps the window's thread waiting
+each time it enters Python: 28 s with nothing answered during a 30 s check on the build PC, 0.6 s with this. Rules
+only (No AI); nothing leaves the PC."""
+import sys
+
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread
 from PySide6.QtWidgets import QApplication
 
 from . import progress as PR
 
 SAFE = "The window answers again as soon as it is done."
+SWITCH = 0.0005                                           # seconds: Python's thread switch interval while work runs (its own: 0.005)
 _HELD = (QEvent.KeyPress, QEvent.KeyRelease, QEvent.Shortcut, QEvent.ShortcutOverride, QEvent.MouseButtonPress,
          QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick, QEvent.Wheel, QEvent.ContextMenu, QEvent.DragEnter,
          QEvent.Drop, QEvent.Close)
@@ -70,11 +76,14 @@ def run(host, title, detail, fn):
     ov.begin(title, detail)
     ov.bar.setRange(0, 0)                                 # how long is not known: a bar that moves, not a share done
     app.installEventFilter(hold)
+    switch = sys.getswitchinterval()
+    sys.setswitchinterval(min(switch, SWITCH))           # 4.102.2: the window's thread gets its turn ten times as often
     try:
         worker.start()
         loop.exec()
         worker.wait()
     finally:
+        sys.setswitchinterval(switch)
         app.removeEventFilter(hold)
         ov.bar.setRange(0, PR.SCALE)
         ov.finish()
