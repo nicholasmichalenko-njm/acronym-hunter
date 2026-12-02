@@ -293,7 +293,7 @@ class FinalCheckPage(QWidget):
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             ctx = self.context(vols)
-            out = []
+            todo = []                                                # 4.102.8: gathered here, checked off the window's thread
             for vol in vols:
                 c = dict(ctx)
                 try:
@@ -305,7 +305,10 @@ class FinalCheckPage(QWidget):
                 except Exception:  # noqa: BLE001
                     c["marking"] = ""
                 c["datum_line"] = __import__("datum").line(__import__("skqt.datummark", fromlist=["x"]).state(self.host))    # 4.47.1
-                out.append(FC.run(vol, c))
+                todo.append((vol, c))
+            from . import offthread as OT                            # 4.102.8 (B23; 50 l, 51 o): each volume read and checked on a worker
+            out = OT.run(self.host, "Checking the volumes", f"{len(todo)} volume{'s' if len(todo) != 1 else ''}: each Word file and its PDF",
+                         lambda: [FC.run(vol, c) for vol, c in todo])
             whole = FC.whole(self.whole_context(vols, ctx))
             if whole["lines"]:
                 out.append(whole)                                    # kept last, shown first: the volumes keep their places in the list
