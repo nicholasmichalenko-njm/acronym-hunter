@@ -27,9 +27,19 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
+import compliance_read as CR, effort as E, pdfmini
+from PySide6.QtWidgets import QMessageBox
+QMessageBox.information = staticmethod(lambda *a, **k: None)
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
+ED = os.path.join(tmp, "Kestrel"); os.makedirs(ED)
+BIG = os.path.join(tmp, "Statement_of_Work.pdf")
+pdfmini.write(BIG, [[f"The Offeror shall describe item {p * 30 + k} of the Kestrel bus for the customer." for k in range(30)]
+                    for p in range(24)], size=9, lead=20)
+LIST = os.path.join(ED, "Kestrel_Effort_List.xlsx"); L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
+E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
+w.open_effort("Kestrel"); app.processEvents()
 MAIN = threading.current_thread()
 before = sys.getswitchinterval()
 seen = {}
@@ -72,12 +82,29 @@ ticks = [0]
 tm = QTimer(); tm.setInterval(50); tm.timeout.connect(lambda: ticks.__setitem__(0, ticks[0] + 1)); tm.start()
 P = Ping(); app.processEvents(); P.late.clear()
 SECS = 6
+# as it happens in use: a large document is read into the matrix, and the check after it is long plain Python work
+real = CR.text_check
+
+
+def long_check(M):
+    seen["n"] = work(SECS)
+    return real(M)
+
+
+CR.text_check = long_check
 t0 = time.perf_counter()
-got = OT.run(w, "Working", "a test", lambda: work(SECS))
+w.read_page.read([BIG], os.path.join(ED, "Kestrel_Compliance_Matrix.xlsx"))
+while not (w.review is not None and w.stack.currentWidget() is w.assign_page and "Text check" in w.statusBar().currentMessage()) \
+        and time.perf_counter() - t0 < 120:
+    app.processEvents(); time.sleep(0.01)
 took = time.perf_counter() - t0
+CR.text_check = real
+got = seen.get("n", 0)
 tm.stop(); P.on = False; app.processEvents()
+check("a large read: its matrix is made", w.review is not None and len(w.review.M.items) > CR.INLINE_CHECK,
+      w.review is not None and len(w.review.M.items))
 late = max(P.late) if P.late else 99.0
-print(f"TIMING plain Python work for {took:.1f} s off the window's thread: a posted event was at most {late:.2f} s late; "
+print(f"TIMING a read whose check is {SECS} s of plain Python work off the window's thread ({took:.1f} s in all): a posted event was at most {late:.2f} s late; "
       f"{ticks[0]} timer ticks; {len(P.late)} events handled")
 check("the work ran off the window's thread and came back with its result", seen.get("thread") is not MAIN and got > 0, seen)
 check("... with the switch interval shortened while it ran", seen.get("switch", 1) <= 0.001, seen.get("switch"))
