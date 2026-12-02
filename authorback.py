@@ -8,7 +8,11 @@ the effort holds, and a box that came back as it went out (each send keeps a sho
 author leaving it alone. A storyboard whose four boxes all hold something becomes Ready for review, so the next packet
 stops asking for it; one partly filled becomes Drafting and is still owed. An Approved storyboard is never changed by a
 file. A box from another effort's packet is refused: the file must be one this effort sent to that author, or carry no
-packet properties at all. Rules only (No AI); nothing leaves the PC."""
+packet properties at all.
+
+4.102.0 (A4): the same read takes the question boxes into the question log (authorq.py), and ask_again sets a
+storyboard that is Ready for review back to Drafting, so the next packet asks for it again and says why. Rules only
+(No AI); nothing leaves the PC."""
 import datetime, hashlib, zipfile
 
 import authorpacket as AP
@@ -101,7 +105,8 @@ def read(path):
                 if head == lab or head.startswith(lab + "\n") or head.startswith(lab + " "):
                     got[k] = _cell_text(cells[1])
         boxes[code] = got
-    return {"props": props, "boxes": boxes, "answers": DC.read_back(path)}
+    import authorq as AQ
+    return {"props": props, "boxes": boxes, "answers": DC.read_back(path), "questions": AQ.read_tables(root)}
 
 
 def label_of(rec, code):
@@ -167,9 +172,10 @@ def apply_boxes(rec, M, got, who=None, file=""):
                  "Drafting" if sb["status"] == "Not started" else sb["status"]
         if SB.save(rec, label, who=(f"{author}, by author packet" if author else who), status=status, **take):
             out["read"].append(code)
+            s = AP._store(rec)
             if status == "Ready for review":
                 out["ready"].append(code)
-            s = AP._store(rec)
+                (s.get("again") or {}).pop(code, None)           # 4.102.0: it is back, so no longer asked for again
             back = s.setdefault("back", {})
             back[code] = {"at": datetime.datetime.now().isoformat(timespec="minutes"), "author": author, "file": file,
                           "boxes": sorted(set((back.get(code) or {}).get("boxes", [])) | set(take))}
@@ -178,17 +184,40 @@ def apply_boxes(rec, M, got, who=None, file=""):
     return out
 
 
+def again(rec, code):
+    """{"at", "note", "by"} when the storyboard was asked for again and is not back yet, else None."""
+    a = ((rec.data.get(AP.KEY) or {}).get("again") or {}).get(code) if rec is not None and code else None
+    return a if isinstance(a, dict) else None
+
+
+def ask_again(rec, label, note="", who=None):
+    """Ask for a returned storyboard again (4.102.0, open item 63 k): one that is Ready for review goes back to
+    Drafting, so it is owed, its lead's row shows it Out and the next packet asks for it with the note. An Approved
+    storyboard, or one not yet back, is left. Returns whether it was set back."""
+    code = AP.sb_code(rec, label, make=False)
+    if not code or SB.get(rec, label)["status"] != "Ready for review":
+        return False
+    AP._store(rec).setdefault("again", {})[code] = {"at": datetime.datetime.now().isoformat(timespec="minutes"),
+                                                   "note": " ".join(str(note or "").split())[:400], "by": who or ""}
+    SB.save(rec, label, who=who, status="Drafting")
+    rec.log("authors", f"Storyboard {code} asked for again", who=who, save=True)
+    return True
+
+
 def read_files(rec, M, paths, who=None):
     """Every returned file in one go: data call answers and storyboard boxes. A file that cannot be read is counted and
     left. Returns {"answered": n, "storyboards": n, "ready": n, "unknown": [...], "other": [...], "gone": [...],
-    "approved": [...], "unread": n}."""
+    "approved": [...], "unread": n, "questions": n, "q_other": n}."""
     import os
-    tot = {"answered": 0, "storyboards": 0, "ready": 0, "unknown": [], "other": [], "gone": [], "approved": [], "unread": 0}
+    import authorq as AQ
+    tot = {"answered": 0, "storyboards": 0, "ready": 0, "unknown": [], "other": [], "gone": [], "approved": [], "unread": 0,
+           "questions": 0, "q_other": 0}
     for p in paths:
         try:
             got = read(p)
             a = DC.apply_answers(rec, got["answers"], who=who)
             b = apply_boxes(rec, M, got, who=who, file=os.path.basename(p))
+            q = AQ.apply_questions(rec, got, who=who, file=os.path.basename(p))
         except Exception:  # noqa: BLE001  one file that is not a Word file must not stop the others
             import diag
             diag.swallowed()
@@ -196,6 +225,7 @@ def read_files(rec, M, paths, who=None):
             continue
         tot["answered"] += a["answered"]; tot["unknown"] += a["unknown"] + b["unknown"]
         tot["storyboards"] += len(b["read"]); tot["ready"] += len(b["ready"])
+        tot["questions"] += len(q["added"]); tot["q_other"] += q["other"]
         for k in ("other", "gone", "approved"):
             tot[k] += b[k]
     return tot
@@ -212,6 +242,10 @@ def said(tot):
                    ("gone", "its section is no longer in the outline"), ("approved", "already approved, not changed")):
         if tot[k]:
             s += f"; {why}: {', '.join(tot[k])}"
+    if tot.get("questions"):
+        s += f"; {n(tot['questions'], 'question')} added to the Question log"
+    if tot.get("q_other"):
+        s += f"; {n(tot['q_other'], 'question')} left, from a packet this effort did not send"
     if tot["unread"]:
         s += f"; {n(tot['unread'], 'file')} could not be read"
     return s + "."

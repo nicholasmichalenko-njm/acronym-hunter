@@ -10,13 +10,18 @@ reads, so Read answers... takes a returned packet. A call opens in the Data call
 4.101.0 (A3; decisions 93, 94): Read answers... reads a returned packet in one go (authorback.py): the data call
 answers and the storyboard boxes, each by its code; reading a file twice changes nothing. A storyboard that went out
 is on its lead's row, Out until it is ready, then Back, and Late past its section's date; it is in the items with the
-data calls, and opens to show what it holds. Rules only (No AI); nothing leaves the PC."""
+data calls, and opens to show what it holds.
+
+4.102.0 (A4; decision 97, open item 63 k): the page has two tabs, Authors and Question log (questionlog.py: what
+authors asked in their packets, and the answers that ride out with the next one). The window a returned storyboard
+opens in has Ask for it again..., which sets it back so the next packet asks for it. Rules only (No AI); nothing
+leaves the PC."""
 import datetime, os
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHeaderView, QPlainTextEdit, QTableWidget,
-                               QTableWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog,
+                               QPlainTextEdit, QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import authorback as AB
 import authorpacket as AP
@@ -61,15 +66,20 @@ class AuthorsPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.rows, self.calls = [], []
-        v = QVBoxLayout(self)
-        v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["s"])
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["s"])
+        self.tabs = QTabWidget(); outer.addWidget(self.tabs, 1)     # 4.102.0: Authors, Question log
+        first = QWidget()
+        v = QVBoxLayout(first)
+        v.setContentsMargins(0, D.SPACE["s"], 0, 0); v.setSpacing(D.SPACE["s"])
         self.bar = CommandBar()
         self.bar.primary("Send author packets...", lambda: self.send(),
                          "One Word file per author: their assignment, their tasks (storyboards, then data calls) and what they "
                          "need to know. For the authors picked, or for everyone with something owed or changed when no row is "
                          "picked. Nothing is sent by the app: you send the files.")
         self.bar.add("Read answers...", lambda: self.read(), "Returned files, read in one go: each data call answer goes back on its "
-                     "data call, and each storyboard box on its section's storyboard. Reading a file twice changes nothing.")
+                     "data call, each storyboard box on its section's storyboard, and each question into the Question log. "
+                     "Reading a file twice changes nothing.")
         self.bar.more("Add a data call...", lambda: self.add(), "Ask the author picked for what a section needs")
         v.addWidget(self.bar)
         self.line = D.label("", "label"); v.addWidget(self.line)
@@ -82,8 +92,12 @@ class AuthorsPage(QWidget):
         self.items.setSelectionMode(QAbstractItemView.SingleSelection)
         self.items.itemDoubleClicked.connect(lambda _i: self.open_item())
         v.addWidget(self.items, 2)
+        from .questionlog import QuestionLog
+        self.qlog = QuestionLog(self)
+        self.tabs.addTab(first, "Authors"); self.tabs.addTab(self.qlog, "Question log")
+        self.tabs.setTabToolTip(1, "What authors asked in their packets, and your answers. For a question to the customer, use the Q&A log.")
         self.empty = D.EmptyState(EMPTY[0], EMPTY[1], EMPTY[2], lambda: self.add())
-        v.addWidget(self.empty, 1)
+        outer.addWidget(self.empty, 1)
 
     # ------------------------------------------------------------ data
     def rec(self):
@@ -112,11 +126,15 @@ class AuthorsPage(QWidget):
         keep = [r["name"] for r in self.picked()]
         self.rows = AO.rows(rec, self.M()) if rec is not None else []
         loose = len(AO.unowned(rec)) if rec is not None else 0
-        none = not self.rows
-        for x in (self.bar, self.line, self.table, self.who, self.items):
-            x.setVisible(not none)
+        nq = self.qlog.fill()                                    # 4.102.0: the Question log, and how many wait on him
+        import authorq as AQ
+        still = AQ.counts(rec)["Open"] if rec is not None else 0
+        self.tabs.setTabText(1, f"Question log ({still})" if still else "Question log")
+        none = not self.rows and not nq
+        self.tabs.setVisible(not none)
         if none:
             self.sent.hide()
+            self.tabs.setCurrentIndex(0)
         self.empty.setVisible(none)
         self.line.setText(AO.line(self.rows, loose))
         t = D.tokens()
@@ -264,9 +282,31 @@ class AuthorsPage(QWidget):
             d = QDialog(self); d.setWindowTitle(f"Storyboard {x['code']}: {x['label']}"); d.resize(640, 520)
             lay = QVBoxLayout(d)
             box = QPlainTextEdit(text); box.setReadOnly(True); lay.addWidget(box)
-            lay.addWidget(D.button("Close", "primary", d.accept))
+            row = QHBoxLayout()
+            if sb["status"] == "Ready for review":               # 4.102.0 (63 k): the one way to ask for it again
+                row.addWidget(D.button("Ask for it again...", "ghost", lambda: (self.ask_again(x), d.accept()),
+                                       "Set it back to drafting: the lead's next packet asks for it again, with your note"))
+            row.addStretch(1); row.addWidget(D.button("Close", "primary", d.accept))
+            lay.addLayout(row)
             d.exec()
         return text
+
+    def ask_again(self, x, note=None):
+        """Ask for a returned storyboard again: it is owed once more, and the next packet says why (authorback.ask_again)."""
+        rec = self.rec()
+        if rec is None:
+            return False
+        if note is None:
+            note, ok = QInputDialog.getText(self, f"Ask for storyboard {x['code']} again", "What should change? It leads the author's next packet.")
+            if not ok:
+                return False
+        if not AB.ask_again(rec, x["label"], note):
+            self.host.status(f"Storyboard {x['code']} is not back yet, or is approved: nothing was changed.")
+            return False
+        diag.activity("storyboard_asked_again")
+        self.host.status(f"Storyboard {x['code']} is asked for again. Send author packets... sends it to its lead.")
+        self.fill()
+        return True
 
     def read(self, paths=None):
         """Returned files, read in one go: data call answers and storyboard boxes (authorback.read_files)."""
@@ -278,7 +318,7 @@ class AuthorsPage(QWidget):
             if not paths:
                 return None
         got = AB.read_files(rec, self.M(), paths)
-        diag.activity("author_files_read", n=got["answered"] + got["storyboards"])
+        diag.activity("author_files_read", n=got["answered"] + got["storyboards"] + got["questions"])
         self.host.status(AB.said(got))
         self.fill()
         return got

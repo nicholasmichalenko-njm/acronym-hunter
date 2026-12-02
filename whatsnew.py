@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.102.0": ["Authors can ask back. Every task in an author packet has a box under it named A question for the proposal manager, and Your assignment has one for anything general. Read answers... puts the questions of a returned file in the Question log, a second tab on Authors: who asked, about which task and section, when, and Open, Answered or Applied. A packet can come back with only a question in it.",
+                "Pick a question and press Answer... The answer goes out at the top of that author's next packet, once; one tick sends it to every author. An answer changed later goes out again.",
+                "A storyboard that is back can be asked for again: double-click it under the author's row and press Ask for it again... with a note. It is owed again, and the lead's next packet says why."],
     "4.101.0": ["Authors > Read answers... now reads a returned author packet in one go: each data call answer goes back on its data call, and each storyboard box (Key message, Approach, Features with benefit and proof, A graphic idea) goes onto its section's storyboard, found by the box's code. Reading the same file twice changes nothing.",
                 "A storyboard with all four boxes filled becomes Ready for review and is no longer asked for; one partly filled is still owed, and the next packet goes out with what it holds. An empty box, or a box that came back as it went out, changes nothing. The customer's words are never read back.",
                 "A storyboard that went out is on its lead's row on Authors: Out until it is ready, then Back, and Late once its section's date has passed. It is listed with the author's data calls; double-click it to read what it holds."],

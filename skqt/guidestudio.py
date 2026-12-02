@@ -283,6 +283,11 @@ AUTHORS = ("authors", "Setup", "Authors",
    "and a storyboard's boxes go onto its section's storyboard. Reading a file twice changes nothing.",
    "A storyboard that went out is on its lead's row: Out until all four boxes are back, then Back; Late once its "
    "section's date has passed. Double-click it under the rows to read what it holds.",
-   "More > Add a data call... asks the author picked for what a section needs."],
+   "More > Add a data call... asks the author picked for what a section needs.",
+   "An author can ask back: every task in a packet has a box under it named A question for the proposal manager, and Your "
+   "assignment has one for anything general. Read answers... puts them in the Question log, the second tab: pick one "
+   "and press Answer... The answer goes out at the top of that author's next packet, once; one tick sends it to every "
+   "author.",
+   "To ask for a storyboard that is back again, double-click it under its author's row and press Ask for it again..."],
   ["An empty box, or a box that came back as it went out, changes nothing. The customer's words in a storyboard task "
    "are never read back, so a change to them changes nothing. An Approved storyboard is never changed by a file."])

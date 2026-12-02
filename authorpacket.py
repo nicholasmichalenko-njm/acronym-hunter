@@ -14,7 +14,12 @@ Effort, Author), which is how the macros can leave it alone (decision 119).
 Each send is kept in the effort record (record.json, "author_packets"): who, when, which tasks, and what the file
 said, so the next packet asks only for what is still owed and says what changed; and a short mark of what each
 storyboard box held ("sb_sent", 4.101.0), so a box that comes back as it went out is known to be untouched. No worked examples (decision 96)
-while no team-written value leaves the code. Rules only (No AI); nothing leaves the PC."""
+while no team-written value leaves the code.
+
+4.102.0 (A4, decision 97): every task is followed by a box of its own, "A question for the proposal manager" (a
+table headed Question and the task's code, so the task's own table is as it was), and Your assignment has one for
+anything general (authorq.py reads them into the question log); the answers to an author's
+questions lead their next packet. A storyboard asked for again (authorback.ask_again) says so at its task. Rules only (No AI); nothing leaves the PC."""
 import datetime, hashlib, re
 
 import datacalls as DC
@@ -115,6 +120,12 @@ def people(rec, M):
         if key(o) and key(o) not in by and c.get("status") in ("Draft", "Sent"):
             by[key(o)] = o
             out[o] = {"lead": [], "with": []}
+    if rec is not None:                                          # 4.102.0: whoever asked and has an answer waiting
+        import authorq as AQ
+        for k, n in AQ.askers(rec).items():
+            if k not in by:
+                by[k] = n
+                out[n] = {"lead": [], "with": []}
     return out
 
 
@@ -173,8 +184,9 @@ def changes(prev, cur):
 def wanted(rec, M, name, roles):
     """Whether a packet goes to this author now: something is owed, or they have a section and were never sent one, or
     what their last packet said has changed."""
+    import authorq as AQ
     o = owed(rec, M, name, roles)
-    if o["storyboards"] or o["calls"]:
+    if o["storyboards"] or o["calls"] or AQ.riding(rec, name):   # 4.102.0: an answer to ride out is a reason too
         return True
     if not (roles.get("lead") or roles.get("with")):
         return False
@@ -195,11 +207,14 @@ def _features_text(sb):
 
 def storyboard_task(d, rec, M, label, pack):
     """One storyboard task: what it is for, how it is scored, then the table A3 reads back by its code."""
-    import storyboard as SB
+    import authorback as AB, authorq as AQ, storyboard as SB
     sb = SB.get(rec, label)
     code = sb_code(rec, label)
     d.rich([(f"{code}  ", {"bold": True, "size": 26, "color": NAVY}), (f"Storyboard: {label}", {"bold": True, "size": 26, "color": INK})])
     d.para(DONE_SB, color=GRAY)
+    again = AB.again(rec, code)                                  # 4.102.0: asked for again, and why
+    if again:
+        d.rich([("Asked for again: ", {"bold": True}), (again.get("note") or "please look at it once more.", {})])
     if pack["factors"]:
         d.rich([("How the customer will score this section: ", {"bold": True}), ("; ".join(x for x in pack["factors"].splitlines() if x.strip()), {})])
     for k, title in (("objectives", "The customer's objectives"), ("hot", "Hot buttons")):
@@ -213,6 +228,7 @@ def storyboard_task(d, rec, M, label, pack):
     for k, lab, prompt in BOXES:
         rows.append([[(lab, {"bold": True}), ("\n" + prompt, {"color": GRAY, "size": 18})], vals[k]])
     d.table([SB_HEAD, code], rows, [2900, 6460])
+    AQ.task_box(d, code)                                         # 4.102.0 (97): the author asks back here
     return code
 
 
@@ -221,12 +237,15 @@ def call_task(d, c):
     d.rich([(DC.code_of(c) + "  ", {"bold": True, "size": 26, "color": NAVY}), ("Data call", {"bold": True, "size": 26, "color": INK})])
     d.para(DONE_DC, color=GRAY)
     DC.call_table(d, c)
+    import authorq as AQ
+    AQ.task_box(d, DC.code_of(c))                                # 4.102.0 (97)
 
 
 def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_name="", effort_list=None):
     """One author's packet. roles: {"lead": [labels], "with": [labels]}. Returns {"path", "storyboards": [codes],
     "calls": [codes], "sig", "changes": [lines]}."""
     import docxw, pagebudget as PB
+    import authorback as AB, authorq as AQ
     when = when or datetime.datetime.now()
     secs = [(lab, "Lead") for lab in roles.get("lead", [])] + [(lab, "Writer") for lab in roles.get("with", [])]
     packs = {lab: KO.section_pack(rec, M, lab) for lab, _r in secs} if M is not None else {}
@@ -234,6 +253,10 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
     sig = signature(rec, M, name, roles, packs) if M is not None else {"due": "", "sections": {}, "calls": [DC.code_of(c) for c in o["calls"]]}
     prev = last(rec, name)
     ch = changes(prev.get("sig"), sig) if prev else []
+    for lab in o["storyboards"]:                                 # 4.102.0: a storyboard asked for again since the last file
+        a = AB.again(rec, sb_code(rec, lab, make=False))
+        if prev and a and a.get("at", "") >= prev.get("at", ""):
+            ch.append(f"{sb_code(rec, lab)}: the storyboard for {lab} is asked for again" + (f": {a['note']}" if a.get("note") else "."))
     d = docxw.Doc()
     d.marking = marking
     d.props = {"Stationkeeper": MARK, "Effort": effort, "Author": name, "Sent": when.isoformat(timespec="minutes")}
@@ -243,7 +266,9 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
     d.rich([(f"{when:%B %d, %Y}".replace(" 0", " "), {"color": GRAY, "size": 18})])
     d.para("Work down this file in order: your assignment, your tasks, then what you need to know. Fill in the boxes under "
            "Your tasks, save the file under the same name and send it back" + (f" to {from_name}" if from_name else "")
-           + ". Keep the codes (SB-1, DC-1) as they are: they put each answer back where it belongs.")
+           + ". Keep the codes (SB-1, DC-1) as they are: they put each answer back where it belongs. A question goes in a "
+           "box named " + AQ.BOX + ": its answer comes at the top of your next file.")
+    answered = AQ.answers_part(d, rec, name)                     # 4.102.0 (97): answers ride out at the top
     if prev:
         d.heading(f"Changed since your last file ({prev.get('at', '')[:10]})", 2)
         for line in ch or ["Nothing changed. This file asks only for what is still owed."]:
@@ -280,6 +305,7 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
         d.table(["No.", "What", "Due"], [[str(i), a, b] for i, (a, b) in enumerate(back, start=1)], [700, 6660, 2000])
     else:
         d.para("Nothing is owed right now. This file is for what you need to know.", color=GRAY)
+    AQ.general_box(d)                                            # 4.102.0 (97): a question about anything general
     # ---- 2. Your tasks
     if back:
         d.page_break()
@@ -303,14 +329,15 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
     d.rich([("Made by Stationkeeper on this PC from the effort's own records. Rules only, no AI. It quotes customer documents: "
              "share it the way you share the proposal.", {"color": GRAY, "size": 16})])
     d.save(path)
-    return {"path": path, "storyboards": sb_codes, "calls": [DC.code_of(c) for c in o["calls"]], "sig": sig, "changes": ch}
+    return {"path": path, "storyboards": sb_codes, "calls": [DC.code_of(c) for c in o["calls"]], "sig": sig, "changes": ch,
+            "answers": answered}
 
 
 def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who=None, from_name="", effort_list=None):
     """A packet for each author it should go to now (wanted), or for those of the names given. Their data calls not
     sent yet become Sent, and the send is kept in the effort record. Returns [(name, path)]."""
     import os
-    import authorback as AB
+    import authorback as AB, authorq as AQ
     when = when or datetime.datetime.now()
     ppl = people(rec, M)
     pick = None if names is None else {key(n) for n in names}
@@ -326,7 +353,9 @@ def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who
                 DC.update(rec, c["id"], who=who, status="Sent")
         store["sends"].append({"at": when.isoformat(timespec="minutes"), "author": n, "file": os.path.basename(got["path"]),
                                "storyboards": got["storyboards"], "calls": got["calls"], "sig": got["sig"],
-                               "sb_sent": {c: AB.marks(rec, AB.label_of(rec, c)) for c in got["storyboards"]}})   # 4.101.0
+                               "sb_sent": {c: AB.marks(rec, AB.label_of(rec, c)) for c in got["storyboards"]},   # 4.101.0
+                               "answers": got["answers"]})                                                       # 4.102.0
+        AQ.went(rec, n, got["answers"])
         out.append((n, got["path"]))
     store["sends"] = store["sends"][-400:]
     rec.log("authors", f"Author packets sent: {len(out)}", who=who)

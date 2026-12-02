@@ -193,6 +193,20 @@ AUTHORS: THE AUTHOR PACKET COMES BACK (4.101.0)
     holds. The status line says what was read, and names any box it left: from a packet this effort did not send, for
     a section no longer in the outline, or already approved.
 
+AUTHORS: THE QUESTION LOG, AND ASKING AGAIN (4.102.0)
+  - Every task in an author packet has a box under it named "A question for the proposal manager", and Your assignment
+    has one for anything general. An author types a question there and sends the file back; a file can come back with
+    only a question in it.
+  - Read answers... puts each question in the Question log, the second tab on Authors: who asked, about which task
+    and section, when, and Open, Answered or Applied. Reading the same file twice adds nothing. These are your
+    authors' questions; a question for the customer is in the Q&A log.
+  - Pick a question and press Answer... (or double-click it). The answer goes out at the top of that author's next
+    packet, once, and the question is then Applied. Tick "Send this answer to every author" and each author gets it
+    once. An answer changed after it went out goes out again; an answer taken out makes the question Open again.
+  - A storyboard that is back (Ready for review) can be asked for again: double-click it under its author's row and
+    press Ask for it again..., with a note on what should change. It is owed again and shows Out; the next packet
+    asks for it and says why. An Approved storyboard is never set back.
+
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,
     every find with its places and every decision move into an effort; the acronym scan is not run again.
