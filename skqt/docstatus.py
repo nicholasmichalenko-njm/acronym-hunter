@@ -30,6 +30,24 @@ def _verify(page, d):
         return None
 
 
+def warm(lib, made):
+    """4.102.5 (open item B23): read the pages of the customer PDFs an add just made, on the add's own worker thread,
+    before it ends. _verify asks whether the file has scanned pages (ocrpdf.scanned_pages), which reads every page
+    (pagesent.doc_of, kept while the file is unchanged); asked first by the panel, that read held the window: about
+    2.5 s for 300 pages. Nothing is written, and a file that cannot be read is left for the panel to say so."""
+    import pagesent as PS
+    for d, v in made or []:
+        try:
+            if d.get("category", "customer") != "customer":
+                continue
+            path = lib.path_of(v)
+            if path and path.lower().endswith(".pdf") and os.path.isfile(path):
+                PS.doc_of(path)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+    return made
+
+
 def _changes(page, d):
     """None for a document with one version; else (opened, changes still to decide)."""
     if len(d.get("versions") or []) < 2:

@@ -944,7 +944,7 @@ class LibraryPage(QWidget):
 
         def job(prog, stop):
             lib = DV.Library(folder).load()               # the job's own copy; the page reloads when it ends
-            return DI.apply(lib, plan, cd, lambda k, t, ref=None: lines.append((k, t, ref)), prog)
+            return __import__("skqt.docstatus", fromlist=["x"]).warm(lib, DI.apply(lib, plan, cd, lambda k, t, ref=None: lines.append((k, t, ref)), prog))   # 4.102.5
         self.worker = JobWorker(job)
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(lambda made, lines=lines: (__import__("skqt.usedfor", fromlist=["x"]).after_added(self, plan, made), self._added(made, lines)))
