@@ -505,7 +505,7 @@ class MainWindow(QMainWindow):
         if p and os.path.isfile(p):
             say(0.3, f"{name}: loading the compliance matrix")
             try:
-                M = C.Matrix(p).load()
+                M = __import__("skqt.offthread", fromlist=["x"]).load_matrix(self, p, name)   # 4.102.4: a large one off the window's thread
                 recovered = self.safety.offer_recovery(M)
                 self.set_matrix(M)
                 if recovered:

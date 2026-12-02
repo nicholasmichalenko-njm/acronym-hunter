@@ -10,7 +10,11 @@ First user: the Word copy of a PDF (redlineprep.prepare: Redlining's Prepare, Qu
 Deliverables' Make a Word file), which took 12 s on the window's thread for eight pages. 4.95.2 (error E2): link(),
 the linking of a large matrix's pieces after documents or a new version are added. 4.102.1 (C2 checkpoint):
 text_check(), the check after a read that nothing was missed. 4.102.2: a note still showing at the foot of the
-window is put away before the cover goes up (_hide_note). Rules only (No AI); nothing leaves the PC."""
+window is put away before the cover goes up (_hide_note). 4.102.4 (open item B23): load_matrix(), the compliance
+matrix read from its workbook when an effort opens; run() under a cover that is already up keeps that cover.
+Rules only (No AI); nothing leaves the PC."""
+import os
+
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread
 from PySide6.QtWidgets import QApplication
 
@@ -67,8 +71,10 @@ def busy(host):
     return host in _running
 
 
-def run(host, title, detail, fn):
-    """fn() on a worker thread, the window covered meanwhile. Returns fn's result; raises what fn raised."""
+def run(host, title, detail, fn, safe=SAFE):
+    """fn() on a worker thread, the window covered meanwhile. Returns fn's result; raises what fn raised.
+    4.102.4: when a cover is already up (an effort opening after a start or an update, open_with_progress), it is
+    kept as it is, with its own words and how far it had come, and it stays up afterwards for whoever put it up."""
     app = QApplication.instance()
     if app is None or host is None or busy(host):         # no window to keep answering (or already inside one): plainly
         return fn()
@@ -76,13 +82,15 @@ def run(host, title, detail, fn):
         host.overlay = PR.Overlay(host)
     ov = host.overlay
     was = ov.safe.text()
+    up, far = ov.isVisible(), ov.bar.value()
     worker = _Work(fn)
     loop = QEventLoop()
     worker.finished.connect(loop.quit)                    # queued to the window's thread, also when it is already done
     hold = _Hold()
     _running.append(host)
-    ov.safe.setText(SAFE)
-    ov.begin(title, detail)
+    if not up:
+        ov.safe.setText(safe)
+        ov.begin(title, detail)
     ov.bar.setRange(0, 0)                                 # how long is not known: a bar that moves, not a share done
     app.installEventFilter(hold)
     _hide_note(host)
@@ -93,8 +101,11 @@ def run(host, title, detail, fn):
     finally:
         app.removeEventFilter(hold)
         ov.bar.setRange(0, PR.SCALE)
-        ov.finish()
-        ov.safe.setText(was)
+        if up:
+            ov.bar.setValue(far)
+        else:
+            ov.finish()
+            ov.safe.setText(was)
         _running.remove(host)
         PR.let_go(worker)
     res = worker.res
@@ -137,3 +148,23 @@ def text_check(host, M):
     rows = _Rows(M)
     return run(host, "Checking that nothing was missed", f"{len(M.items):,} pieces against the words of each file",
                lambda: CR.text_check(rows))
+
+
+LOAD_INLINE = 200 * 1024       # a matrix workbook up to this many bytes (about 1,200 pieces) is read in place (4.102.4)
+OPEN_SAFE = "Your work is safe. Nothing is lost while it opens."
+
+
+def load_matrix(host, path, name=""):
+    """4.102.4 (open item B23, error E2's kind): compliance.Matrix(path).load() for the window, when an effort opens.
+    A workbook up to LOAD_INLINE bytes is read in place, as before (about a third of a second). A larger one is read
+    on a worker thread under the cover an effort opens under: 2 of the 3.7 s the window did not answer when an effort
+    of 7,500 pieces was opened. The matrix is the same; an error is raised to the caller as a plain read raises it."""
+    import compliance as C
+    try:
+        big = os.path.getsize(path) > LOAD_INLINE
+    except OSError:
+        big = False
+    if not big:
+        return C.Matrix(path).load()
+    return run(host, f"Opening {name}" if name else "Opening the effort", "Loading the compliance matrix",
+               lambda: C.Matrix(path).load(), safe=OPEN_SAFE)
