@@ -51,7 +51,12 @@ def settle(win):
     """Wait for a write under way and finish what follows it (before a save on this thread, a close, another effort)."""
     t = getattr(win, "_matrix_saver", None)
     if t is not None and t.isRunning():
-        t.wait()
+        from . import offthread as OT                    # 4.102.7: a large matrix's write is waited for under the cover,
+        M = getattr(t, "M", None)                        # so the window keeps answering (it was held until the write ended)
+        if M is not None and len(M.items) > OT.SAVE_INLINE and not OT.busy(win):
+            OT.run(win, "Saving the matrix", f"{len(M.items):,} pieces to the effort's workbook", t.wait)
+        else:
+            t.wait()
     if t is not None and not getattr(t, "handled", True):
         _done(win, t)
 

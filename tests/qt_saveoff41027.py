@@ -132,6 +132,21 @@ saved(lambda: (QTimer.singleShot(100, lambda: MS.soon(w)), w.save_now())[1])
 check("the timer's save, coming due while the cover is up, writes nothing of its own", not started and len(seen["threads"]) == 1, (started, seen["threads"]))
 MS._Saver.start = real_soon_thread
 
+# ---- a background write under way is waited for under the cover too (settle), then the newest is written
+def after_a_background_write():
+    t = MS.soon(w)                                         # the timer's save: a copy written on its own thread
+    M.items[1]["decision"] = "Drop" if M.items[1].get("decision") == "Keep" else "Keep"   # changed while it is written
+    M.pending = True
+    w.save_now()
+    return t
+
+
+saved(after_a_background_write)
+check("a save while the timer's write is under way: both writes off the window's thread",
+      len(seen["threads"]) == 2 and all(th is not MAIN for th in seen["threads"]), seen["threads"])
+check("... the window answered throughout", held() < 0.45, round(held(), 2))
+check("... and the newest is what is on disk, marked saved", not M.pending and rows(MX)[0][1][4] == M.items[1]["decision"])
+
 # ---- a workbook open in Excel says so, as before
 def locked(self):
     seen["threads"].append(threading.current_thread())
