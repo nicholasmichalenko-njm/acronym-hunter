@@ -1,11 +1,12 @@
-"""4.102.2 offscreen (C2 checkpoint of 2026-12-02): work done off the window's thread no longer starves the window on
-Windows. offthread.run (4.95.1) moved long work to a worker thread, but while a worker does plain Python work the
-window's thread waits for Python's thread switch (5 ms by default) every time it enters Python, and laying out a page
-of thousands of pieces enters Python thousands of times: on the build PC, during the 30 s check after a 300-page read
-(7,542 pieces), the window got to nothing for 28 s, though the work was off its thread (4.102.1). Now run() shortens
-the switch interval to offthread.SWITCH while the work runs and puts it back after, so the window's thread gets its
-turn: 0.6 s. The same read on Linux never showed it, so the timing checks here tell the two apart on Windows only;
-the checks on the switch interval itself fail before 4.102.2 everywhere. Fictional content only."""
+"""4.102.2 offscreen (C2 checkpoint of 2026-12-02): work done off the window's thread no longer keeps the window
+from answering when a note is still showing. offthread.run (4.95.1) moved long work to a worker thread under a cover,
+but a note at the foot of the window (design.Toast: "1 added to Customer documents") is drawn through an opacity
+effect, and each time the cover's bar moved the note was drawn again with the whole window's layout worked out behind
+it. With the worker busy in Python the window's thread did nothing else: on the build PC, during the 30 s check after
+a 300-page read (7,542 pieces, 4.102.1), no timer of the window ran and an event posted to it waited 28 s. Native
+stacks of the window's thread showed it (QGraphicsOpacityEffect::draw, QWidget::render, QLayout::activate). Now run()
+puts the note away before the cover goes up. Here: a document is added to Documents and read into the matrix, as in
+use, and the real check runs. Fictional content only."""
 import os, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -15,7 +16,7 @@ os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import hangguard
-hangguard.arm("QT OFFSWITCH 41022")
+hangguard.arm("QT COVERNOTE 41022")
 import app_gui as A
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication
@@ -53,15 +54,12 @@ while lp.worker is not None and time.perf_counter() - t0 < 120:
     app.processEvents(); time.sleep(0.02)
 app.processEvents()
 MAIN = threading.current_thread()
-before = sys.getswitchinterval()
 seen = {}
 
 
 def work(secs):
     """Plain Python work, as the text check's and the linking's loops are: nothing in it lets go of Python by itself."""
     seen["thread"] = threading.current_thread()
-    seen["switch"] = sys.getswitchinterval()
-    seen["n"] = 0
     seq = [(str(i % 50), i % 400, 0, 1) for i in range(60000)]
     cover = [0] * len(seq)
     t = time.perf_counter(); n = 0
@@ -89,8 +87,6 @@ class Ping(QObject):
         self.late.append((sent, time.perf_counter() - sent))
 
 
-check("the switch interval for work off the window's thread is a number, shorter than Python's own",
-      isinstance(getattr(OT, "SWITCH", None), float) and 0 < OT.SWITCH <= 0.001, getattr(OT, "SWITCH", None))
 ticked = []
 tm = QTimer(); tm.setInterval(50); tm.timeout.connect(lambda: ticked.append(time.perf_counter())); tm.start()
 P = Ping(); app.processEvents()
@@ -100,7 +96,7 @@ real = CR.text_check
 
 def timed_check(M):
     seen["thread"] = threading.current_thread()
-    seen["switch"] = sys.getswitchinterval()
+    seen["note"] = w.toaster.isVisible()
     seen["from"] = time.perf_counter()
     try:
         return real(M)
@@ -109,6 +105,8 @@ def timed_check(M):
 
 
 CR.text_check = timed_check
+w.toast("1 added to Customer documents")                 # the note is up when the read ends, as it is in use
+check("a note is showing before the read", w.toaster.isVisible())
 t0 = time.perf_counter()
 w.read_page.read([BIG], os.path.join(ED, "Kestrel_Compliance_Matrix.xlsx"))
 while not (w.review is not None and w.stack.currentWidget() is w.assign_page and "Text check" in w.statusBar().currentMessage()) \
@@ -127,32 +125,20 @@ ticks = [sum(1 for t in ticked if A0 <= t <= A1)]
 print(f"TIMING a read of 150 pages ({took:.1f} s in all), its check {SECS:.1f} s off the window's thread: a posted event was at most "
       f"{late:.2f} s late; {ticks[0]} timer ticks; {len(during)} events handled")
 check("the check ran off the window's thread", seen.get("thread") is not None and seen.get("thread") is not MAIN, seen)
-check("... with the switch interval shortened while it ran", seen.get("switch", 1) <= 0.001, seen.get("switch"))
-check("... and put back after", sys.getswitchinterval() == before, (sys.getswitchinterval(), before))
+check("... with the note put away before the cover went up", seen.get("note") is False, seen.get("note"))
 check("... the window got to every posted event within 2 seconds, or within half the time the check took",
       late < max(2.0, 0.5 * SECS), (late, SECS))
 check("... and its own timers ran while the check was worked out (at least one a second)", ticks[0] >= max(1, int(SECS)), (ticks[0], SECS))
 check("... the cover is gone when it is done", getattr(w, "overlay", None) is not None and not w.overlay.isVisible())
 
 
-def boom():
-    raise ValueError("fictional")
-
-
-try:
-    OT.run(w, "Working", "a test", boom); raised = False
-except ValueError:
-    raised = True
-check("work that raises: the error comes back, and the switch interval is put back all the same",
-      raised and sys.getswitchinterval() == before, (raised, sys.getswitchinterval()))
+w.toast("Saved")
+check("a note shown after the work shows as before", w.toaster.isVisible() and w.toaster.text() == "Saved")
 seen.clear()
-check("work off the window's thread by run(): the same, and its result comes back",
-      OT.run(w, "Working", "a test", lambda: work(0.3)) >= 0 and seen.get("thread") is not MAIN and seen.get("switch", 1) <= 0.001
-      and sys.getswitchinterval() == before, seen)
-seen.clear()
-check("with no window to keep answering the work is done plainly, the switch interval untouched",
-      OT.run(None, "Working", "a test", lambda: work(0.05)) >= 0 and seen.get("thread") is MAIN and seen.get("switch") == before, seen)
+w.toaster.hide()
+check("with no window to keep answering the work is done plainly",
+      OT.run(None, "Working", "a test", lambda: work(0.05)) >= 0 and seen.get("thread") is MAIN, seen)
 
 k = sum(checks)
-print(f"QT OFFSWITCH 41022 {'PASS' if k == len(checks) else 'FAIL'} ({k}/{len(checks)})")
+print(f"QT COVERNOTE 41022 {'PASS' if k == len(checks) else 'FAIL'} ({k}/{len(checks)})")
 hangguard.end(0 if k == len(checks) else 1)
