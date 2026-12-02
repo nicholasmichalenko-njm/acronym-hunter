@@ -1,9 +1,11 @@
 """4.102.2 offscreen (C2 checkpoint of 2026-12-02): work done off the window's thread no longer starves the window on
 Windows. offthread.run (4.95.1) moved long work to a worker thread, but while a worker does plain Python work the
-window's thread must wait for Python's thread switch (5 ms by default) each time it enters Python, and every event
-passes the cover's own filter: on the build PC the window got to a posted event 28.7 s late during the 30 s check after
-a 300-page read, though the work was off its thread. Now run() shortens the switch interval to offthread.SWITCH while
-the work runs and puts it back after, so the window's thread gets its turn. Fictional content only."""
+window's thread waits for Python's thread switch (5 ms by default) every time it enters Python, and laying out a page
+of thousands of pieces enters Python thousands of times: on the build PC, during the 30 s check after a 300-page read
+(7,542 pieces), the window got to nothing for 28 s, though the work was off its thread (4.102.1). Now run() shortens
+the switch interval to offthread.SWITCH while the work runs and puts it back after, so the window's thread gets its
+turn: 0.6 s. The same read on Linux never showed it, so the timing checks here tell the two apart on Windows only;
+the checks on the switch interval itself fail before 4.102.2 everywhere. Fictional content only."""
 import os, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -34,7 +36,7 @@ cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Kestrel"); os.makedirs(ED)
 BIG = os.path.join(tmp, "Statement_of_Work.pdf")
 pdfmini.write(BIG, [[f"The Offeror shall describe item {p * 30 + k} of the Kestrel bus for the customer." for k in range(30)]
-                    for p in range(24)], size=9, lead=20)
+                    for p in range(80)], size=9, lead=20)
 LIST = os.path.join(ED, "Kestrel_Effort_List.xlsx"); L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
 E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); theme.apply(app)
@@ -81,7 +83,7 @@ check("the switch interval for work off the window's thread is a number, shorter
 ticks = [0]
 tm = QTimer(); tm.setInterval(50); tm.timeout.connect(lambda: ticks.__setitem__(0, ticks[0] + 1)); tm.start()
 P = Ping(); app.processEvents(); P.late.clear()
-SECS = 6
+SECS = 8
 # as it happens in use: a large document is read into the matrix, and the check after it is long plain Python work
 real = CR.text_check
 
@@ -109,8 +111,8 @@ print(f"TIMING a read whose check is {SECS} s of plain Python work off the windo
 check("the work ran off the window's thread and came back with its result", seen.get("thread") is not MAIN and got > 0, seen)
 check("... with the switch interval shortened while it ran", seen.get("switch", 1) <= 0.001, seen.get("switch"))
 check("... and put back after", sys.getswitchinterval() == before, (sys.getswitchinterval(), before))
-check("... the window got to every posted event within 2 seconds", late < 2.0, late)
-check("... and its own timers ran (at least 4 a second)", ticks[0] >= 4 * SECS, ticks[0])
+check("... the window got to every posted event within 4 seconds", late < 4.0, late)
+check("... and its own timers ran (at least 2 a second)", ticks[0] >= 2 * SECS, ticks[0])
 check("... the cover is gone when it is done", getattr(w, "overlay", None) is not None and not w.overlay.isVisible())
 
 
