@@ -33,17 +33,25 @@ import compliance_read as CR, effort as E, pdfmini
 from PySide6.QtWidgets import QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
-ED = os.path.join(tmp, "Kestrel"); os.makedirs(ED)
+ED = os.path.join(tmp, "Kestrel"); CD = os.path.join(ED, "Customer documents"); os.makedirs(CD)
 BIG = os.path.join(tmp, "Section_L.pdf")
 SUBJ = ["thermal design", "power system", "attitude control", "data handling", "structure", "propulsion", "ground segment"]
 VERB = ["describe", "provide", "identify", "demonstrate", "explain", "submit", "address"]
 pdfmini.write(BIG, [[f"L.{1 + p // 6}.{k + 1} The Offeror shall {VERB[(p + k) % 7]} the {SUBJ[(p * 3 + k) % 7]} for the Kestrel bus, item {p * 26 + k}."
                      for k in range(26)] for p in range(150)], size=9, lead=13)
 LIST = os.path.join(ED, "Kestrel_Effort_List.xlsx"); L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
-E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
+E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST, customer_dir=CD, solicitation="KES-26-R-0001")
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 w.open_effort("Kestrel"); app.processEvents()
+w.go("library"); app.processEvents()                      # as in use: the document is in Documents before it is read into the matrix
+lp = w.library_page
+lp.add(paths=[BIG], choices={"Section_L.pdf": {"part_of": "Solicitation", "arrived_as": "Final RFP", "arrived_on": "2026-11-02",
+                                              "initial": "L", "type": "Section L"}})
+t0 = time.perf_counter()
+while lp.worker is not None and time.perf_counter() - t0 < 120:
+    app.processEvents(); time.sleep(0.02)
+app.processEvents()
 MAIN = threading.current_thread()
 before = sys.getswitchinterval()
 seen = {}
