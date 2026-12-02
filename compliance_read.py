@@ -230,12 +230,16 @@ def add_missing(M, results):
     return added
 
 
-def complete(M):
-    """Nothing missed: the text check's missing lines go into the review in place. Returns how many."""
+INLINE_CHECK = 500                                      # up to this many pieces the text check is done in place (4.102.1)
+
+
+def complete(M, res=None):
+    """Nothing missed: the text check's missing lines go into the review in place. Returns how many.
+    4.102.1: res, the text check's results when they are already worked out (offthread.text_check), is used as it is."""
     if M is None or not M.items:
         return 0
     try:
-        res = text_check(M)
+        res = text_check(M) if res is None else res
         if any(r["missing"] for r in res):
             return len(add_missing(M, res))
     except Exception:

@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.102.1": ["A fix. After a document is read into the compliance matrix, the check that nothing was missed no longer holds the window: above 500 pieces it runs in the background, and the window says Checking that nothing was missed until it is done. It is worked out once, not twice, so a large read also finishes sooner. What it finds and adds is the same as before."],
     "4.102.0": ["Authors can ask back. Every task in an author packet has a box under it named A question for the proposal manager, and Your assignment has one for anything general. Read answers... puts the questions of a returned file in the Question log, a second tab on Authors: who asked, about which task and section, when, and Open, Answered or Applied. A packet can come back with only a question in it.",
                 "Pick a question and press Answer... The answer goes out at the top of that author's next packet, once; one tick sends it to every author. An answer changed later goes out again.",
                 "A storyboard that is back can be asked for again: double-click it under the author's row and press Ask for it again... with a note. It is owed again, and the lead's next packet says why."],

@@ -538,6 +538,20 @@ class ReadPage(QWidget):
         self.worker.start()
         return self.worker
 
+    def _complete(self, M):
+        """4.102.1: the check that nothing was missed, worked out once and off the window's thread for a large matrix
+        (offthread.text_check). Returns (lines added, the check's results when they still stand, else None)."""
+        from . import offthread as OT
+        if M is None or not M.items:
+            return 0, None
+        try:
+            res = OT.text_check(self.host, M)
+        except Exception:  # noqa: BLE001  as compliance_read.complete always did: the status line's check says so
+            diag.swallowed()
+            return 0, None
+        fixed = CR.complete(M, res)
+        return fixed, (None if fixed else res)
+
     def read_done(self, res):
         self.worker = PR.let_go(self.worker); self._busy = False
         try:
@@ -588,7 +602,7 @@ class ReadPage(QWidget):
         self.aside_btn.setEnabled(bool(self.aside))
         if self.host.review is None:
             M = CR.new_matrix(self._out, items, heads, src, (self.host.ws.get("outline_text") or "") if self.host.ws else "")
-            fixed = CR.complete(M)
+            fixed, checked = self._complete(M)
             self._apply_pending(M)
             start_msg = self._start_structure(M, getattr(self, "_start", "auto"))
             self.host.set_matrix(M, new=True)
@@ -601,7 +615,7 @@ class ReadPage(QWidget):
                 add = merge(items, heads, src) if merge else CR.add_read(self.host.review.M, items, heads, src)
             if held.items is not None:
                 OT.link(self.host, held.items)
-            fixed = CR.complete(self.host.review.M)
+            fixed, checked = self._complete(self.host.review.M)
             self._apply_pending(self.host.review.M)
             self.host.changed()
             msg = f"{len(add)} pieces added."
@@ -612,7 +626,10 @@ class ReadPage(QWidget):
         if self.aside:
             msg += f" {len(self.aside)} header, footer or repeated line(s) set aside: Set aside... lists them."
         diag.activity("compliance_read", files=len(src), items=len(items))
-        self.host.status(msg + " " + CR.text_check_line(CR.text_check(self.host.review.M)))
+        if checked is None:                     # lines were added (or the check failed): it is worked out again
+            from . import offthread as OT
+            checked = OT.text_check(self.host, self.host.review.M)
+        self.host.status(msg + " " + CR.text_check_line(checked))
         self.panel.done("Extracted", msg)
         self.refresh()
         self.host.go("assign")                  # 3.16.0: reading never stops for the structure: build it beside the page

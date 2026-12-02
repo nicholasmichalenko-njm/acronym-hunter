@@ -8,8 +8,8 @@ shape: it still gets its result on the next line.
 
 First user: the Word copy of a PDF (redlineprep.prepare: Redlining's Prepare, Quick tools, Reviewer markups,
 Deliverables' Make a Word file), which took 12 s on the window's thread for eight pages. 4.95.2 (error E2): link(),
-the linking of a large matrix's pieces after documents or a new version are added. Rules only (No AI); nothing leaves
-the PC."""
+the linking of a large matrix's pieces after documents or a new version are added. 4.102.1 (C2 checkpoint):
+text_check(), the check after a read that nothing was missed. Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread
 from PySide6.QtWidgets import QApplication
 
@@ -100,3 +100,24 @@ def link(host, items):
     for it, got in zip(items, links):
         it["links"] = got
     return items
+
+
+class _Rows:
+    """What the text check reads of a matrix, copied, so the worker never reads a list the window may change."""
+
+    def __init__(self, M):
+        self.items = [dict(it) for it in M.items]
+        self.sources, self.headings = list(M.sources), list(M.headings)
+        self.setup = dict(M.setup) if isinstance(getattr(M, "setup", None), dict) else None
+
+
+def text_check(host, M):
+    """4.102.1 (C2 checkpoint, error E2's kind): compliance_read.text_check for the window, after a read. Up to
+    compliance_read.INLINE_CHECK pieces it is done in place, as before. Above that it is worked out on a copy, on a
+    worker thread, under the cover: 6 to 83 s for 7,500 pieces no longer holds the window. The results are the same."""
+    import compliance_read as CR
+    if M is None or len(M.items) <= CR.INLINE_CHECK:
+        return CR.text_check(M)
+    rows = _Rows(M)
+    return run(host, "Checking that nothing was missed", f"{len(M.items):,} pieces against the words of each file",
+               lambda: CR.text_check(rows))
