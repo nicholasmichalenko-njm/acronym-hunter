@@ -168,3 +168,17 @@ def load_matrix(host, path, name=""):
         return C.Matrix(path).load()
     return run(host, f"Opening {name}" if name else "Opening the effort", "Loading the compliance matrix",
                lambda: C.Matrix(path).load(), safe=OPEN_SAFE)
+
+
+SAVE_INLINE = 2000             # a matrix of up to this many pieces is saved in place (4.102.7), as complink.INLINE
+
+
+def save_matrix(host, M):
+    """4.102.7 (open item B23, error E2's kind): M.save() for the window, when the save has to be on disk before what
+    follows (MainWindow.save_now: the end of a first read, before an export, closing or switching efforts). Up to
+    SAVE_INLINE pieces it is written in place, as before (about half a second). Above that it is written on a worker
+    thread under the cover: 2.6 s for 7,500 pieces no longer holds the window. Keys and clicks wait meanwhile, so
+    the matrix cannot change under the write. The workbook is the same; a workbook open in Excel raises as before."""
+    if M is None or len(M.items) <= SAVE_INLINE:
+        return M.save()
+    return run(host, "Saving the matrix", f"{len(M.items):,} pieces to the effort's workbook", M.save)

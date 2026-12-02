@@ -999,7 +999,7 @@ class MainWindow(QMainWindow):
                 self.title()
                 return
             try:
-                self.review.M.save()
+                __import__("skqt.offthread", fromlist=["x"]).save_matrix(self, self.review.M)   # 4.102.7: a large one off the window's thread
                 self.review.M.pending = False
                 self.safety.saved(self.review.M.path)      # 2.78.0: clear the recovery copy; a dated copy now and then
                 try:                                         # 4.2.0: the day's copy in Matrix history (decision 4)

@@ -64,7 +64,7 @@ def soon(win):
         win.title()
         return None
     t = getattr(win, "_matrix_saver", None)
-    if t is not None and t.isRunning():
+    if (t is not None and t.isRunning()) or __import__("skqt.offthread", fromlist=["x"]).busy(win):   # 4.102.7: or a save under the cover
         win.save_timer.start()                           # one write at a time: this change waits for the next
         return None
     M = r.M
