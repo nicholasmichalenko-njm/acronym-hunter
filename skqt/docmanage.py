@@ -37,16 +37,31 @@ def _log(host, text, ref=None):
         diag.swallowed()
 
 
+def _replace(host, d, new_path, title):
+    """4.102.6 (open item B23): docreplace.replace off the window's thread, under the cover. The new file is read for
+    its sentences there, and then for its pages (docstatus.warm), which Documents' status panel asks for as soon as
+    it shows the document again: together about 2.5 s for 300 pages, on the window's thread before. The result, or
+    the error, comes back as from a plain call."""
+    import docreplace as RP
+    from . import docstatus as DS, offthread as OT
+    lib, M = _lib(host), _M(host)
+
+    def work():
+        res = RP.replace(host.ws, lib, d["id"], new_path=new_path, M=M)
+        if res is not None:
+            DS.warm(lib, [(res["doc"], res["version"])])
+        return res
+    return OT.run(host, title, f"{d['name']}: its sentences and its pages", work)
+
+
 def replace_file(page, d, path=None):
     """Pick the edited file (or take path) and put it in place of d's latest version. Returns the result or None."""
-    import docreplace as RP
     host = page.host
     if path is None:
         path, _f = QFileDialog.getOpenFileName(page, f"The new file for {d['name']}", "")
         if not path:
             return None
-    lib = _lib(host)
-    res = RP.replace(host.ws, lib, d["id"], new_path=path, M=_M(host))
+    res = _replace(host, d, path, "Replacing the file")
     if res is None:
         host.status("The document's file is not here to replace.")
         return None
@@ -59,9 +74,8 @@ def replace_file(page, d, path=None):
 
 def read_again(page, d):
     """The file was edited where it sits: read it as the same version."""
-    import docreplace as RP
     host = page.host
-    res = RP.replace(host.ws, _lib(host), d["id"], new_path=None, M=_M(host))
+    res = _replace(host, d, None, "Reading the file again")
     if res is None:
         return None
     _log(host, f"{d['name']}: read again (the file was edited)", {"version": res["version"]["id"]})

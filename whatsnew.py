@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.102.6": ["A fix. Replacing a document's file, or reading an edited file again, no longer holds the window. The new file is read under a cover that says Replacing the file, and the window keeps answering; a 300-page file held it for two to four seconds before. What is kept, what goes to the Trash and what the shred then reads are the same."],
     "4.102.5": ["A fix. Adding a new version of a large customer document no longer holds the window when the add ends. The pages of the new file are read while it is added, not when Documents shows it afterwards; for a 300-page document that held the window for two to four seconds. What Documents says about the document is the same."],
     "4.102.4": ["A fix. Opening an effort with a large compliance matrix no longer holds the window while the matrix is read from its workbook. The window is covered and says Opening and the effort's name, as after a start, and it keeps answering; an effort of 7,500 pieces held it for about four seconds before. A small effort opens as it did. The matrix that opens is the same."],
     "4.102.3": ["A fix. After a large document is read into the compliance matrix, the check that nothing was missed is much faster. For a 300-page document it took half a minute to a minute; it now takes about a second, so the read ends sooner. Before, its time grew with the square of the document's length. What it finds and adds is the same as before."],
