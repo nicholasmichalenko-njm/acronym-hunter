@@ -61,7 +61,7 @@ class QuestionLog(QWidget):
         t.verticalHeader().setVisible(False); t.setSelectionBehavior(QAbstractItemView.SelectRows)
         t.setSelectionMode(QAbstractItemView.SingleSelection); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.horizontalHeader().setStretchLastSection(True)
-        for c, wd in enumerate((60, 150, 240, 100, 110, 360)):
+        for c, wd in enumerate((60, 150, 250, 100, 190, 330)):
             t.horizontalHeader().setSectionResizeMode(c, QHeaderView.Interactive)
             t.setColumnWidth(c, wd)
         t.itemSelectionChanged.connect(self._picked)
