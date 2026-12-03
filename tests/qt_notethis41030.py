@@ -16,7 +16,6 @@ os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
 import issuelog as IL
 import walknotes as WN
-import formats as F
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 from PySide6.QtTest import QTest
@@ -93,7 +92,7 @@ check("the stamp: the last actions, by name only", isinstance(s.get("recent_acti
       and all(isinstance(x, str) and " " not in x for x in s["recent_actions"]), s.get("recent_actions"))
 check("the note's file is in the data folder's feedback\\notes, with its format number",
       os.path.dirname(items[0][0]) == os.path.join(os.environ["SK_DATA_DIR"], "feedback", "notes")
-      and json.load(open(items[0][0], encoding="utf-8"))["format"] == F.number("walk note") == WN.FORMAT)
+      and json.load(open(items[0][0], encoding="utf-8"))["format"] == WN.FORMAT == 1)
 
 # ---- a kind, and a thing selected
 w.go("settings"); app.processEvents()

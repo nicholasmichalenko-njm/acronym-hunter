@@ -22,7 +22,6 @@ FORMATS = {
     "named layouts": ("pagelayouts.save -> layouts_named.json", "format", 1),   # 4.42.0: page layouts and numbering a template picks
     "outline layouts": ("outlinelayouts.save -> outline_layouts.json", "format", 1),   # 3.73.0
     "button use": ("skqt.usage.save -> button_use.json", "format", 1),   # 3.74.0: on this PC only
-    "walk note": ("walknotes.add -> feedback/notes/note_<number>.json in the data folder", "format", 1),   # 4.103.0: on this PC only
     "training samples": ("efftrain.add -> training_samples.json in the effort's working folder", "format", 1),   # 3.76.0
     "picture readings": ("picreadings.flush -> picture_readings.json in the effort's working folder", "format", 1),   # 3.80.0
     "verify": ("verifystate.Store.save -> verify.json in the effort's working folder", "format", 1),   # 3.84.0

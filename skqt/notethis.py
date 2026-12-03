@@ -21,7 +21,7 @@ KEY = "Ctrl+Shift+F"
 LIST_KEY = "Ctrl+Shift+I"
 SETTING = "note_this"
 OFF = "Note this is turned off. Settings > Help and support turns it on."
-THING = {"assign": "piece", "acronyms": "find", "styles": "style"}       # by the menu entry; anything else is a row
+THING = {"assign": "piece"}       # by the menu entry: Shred holds pieces; a page of acronyms finds, of styles styles; else a row
 
 
 def is_on():
@@ -74,7 +74,7 @@ def _selected(host, page, entry, key):
         elif isinstance(v, QAbstractItemView) and v.selectionModel() is not None:
             n = len(v.selectionModel().selectedRows()) or len({i.row() for i in v.selectionModel().selectedIndexes()})
         if n:
-            return ("find" if "acr" in key else THING.get(entry, "row")), n
+            return ("find" if "acr" in key else "style" if "style" in key else THING.get(entry, "row")), n
     return "", 0
 
 
@@ -151,7 +151,8 @@ class NoteBox(QFrame):
 
     def open(self):
         fw = QApplication.focusWidget()
-        self.back_to = fw if fw is not None and fw is not self.line and fw is not self.kind and fw.window() is self.host else self.back_to
+        if fw is not self.line and fw is not self.kind:
+            self.back_to = fw if fw is not None and fw.window() is self.host else None
         self.where = where(self.host)               # taken now: the page as it is when the key is pressed
         self.line.clear(); self.kind.setCurrentIndex(0)
         self.place(); self.show(); self.raise_()
