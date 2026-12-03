@@ -147,6 +147,7 @@ class ViewTuner(QObject):
         super().__init__(app)
         self.app = app
         self._whole = set()
+        self._held = {}                                    # 4.103.1: see hold()
         from PySide6.QtCore import QTimer
         self.timer = QTimer(self); self.timer.setSingleShot(True); self.timer.setInterval(0); self.timer.timeout.connect(lambda: self.sweep(True))
         app.focusChanged.connect(lambda *_a: self.timer.start())
@@ -169,6 +170,7 @@ class ViewTuner(QObject):
     def within(self, root):
         """Every table and tree under root that is not hidden and not yet tuned; and the wheel's rule on its boxes."""
         n = 0
+        self.hold(root)
         try:
             from . import nowheel, usage
             nowheel.within(root)
@@ -180,10 +182,25 @@ class ViewTuner(QObject):
                 n += bool(self.one(v))
         return n
 
+    def hold(self, root):
+        """4.103.1 (error E4): keep Python's own handle on every part that is looked through, for as long as the part
+        lives. A part Qt made itself (the row of buttons inside a question box) has no handle until the sweep asks for
+        one; looking through it ties its children's handles to that one, and when it was let go at the end of the
+        sweep the children's went dead with it. The button a question had added then never matched the button
+        pressed, so Update now read as Not now and Install update pack... did nothing (since 4.59.4, which put the
+        button-use counter into this sweep). Handles of parts that are gone are dropped at each sweep."""
+        self._held[id(root)] = root
+
+    def let_go(self):
+        import shiboken6
+        for k in [k for k, v in self._held.items() if not shiboken6.isValid(v)]:
+            del self._held[k]
+
     def sweep(self, light=False):
         """The windows on screen now. light: in a window that holds pages, only the page shown and the part being
         worked in (looking through every page of the main window takes too long to do every two seconds)."""
         n = 0
+        self.let_go()
         for w in self.app.topLevelWidgets():
             if not w.isVisible():
                 continue
