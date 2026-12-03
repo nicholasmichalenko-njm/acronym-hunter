@@ -27,6 +27,8 @@ import os
 import sys
 import weakref
 
+import shiboken6
+
 from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QAbstractButton, QAbstractItemView, QApplication, QCheckBox, QComboBox, QGraphicsView,
@@ -40,6 +42,7 @@ NOT_HERE = {"design.py", "commandbar.py"}          # the helpers that make a but
 MOUSE = (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick)
 WIRED = []                                         # [weak reference to a control or menu entry, its action, the action's name]
 MAX_ALSO = 12
+_prune_at = [4000]
 _LOADS = ("LOAD_DEREF", "LOAD_FAST", "LOAD_GLOBAL", "LOAD_NAME", "LOAD_FAST_BORROW")
 _ATTRS = ("LOAD_ATTR", "LOAD_METHOD")
 
@@ -50,9 +53,23 @@ def wired(control, fn):
     if fn is not None:
         try:
             WIRED.append([weakref.ref(control), fn, None])
+            if len(WIRED) > _prune_at[0]:           # a page that makes its rows again and again: let the gone ones go
+                _prune()
         except TypeError:
             diag.swallowed()
     return control
+
+
+def _live(x):
+    try:
+        return x is not None and shiboken6.isValid(x)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _prune():
+    WIRED[:] = [e for e in WIRED if _live(e[0]())]
+    _prune_at[0] = max(4000, 2 * len(WIRED))
 
 
 def does_of(fn, depth=0):
@@ -174,7 +191,7 @@ def same_action(host, control, guard=None):
         if not does:
             return []
         out = []
-        WIRED[:] = [e for e in WIRED if e[0]() is not None]
+        _prune()
         for e in WIRED:
             x = e[0]()
             if x is control:

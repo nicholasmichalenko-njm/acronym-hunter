@@ -18,7 +18,7 @@ os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
 import issuelog as IL
 import walknotes as WN
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QVBoxLayout, QWidget
 QMessageBox.information = staticmethod(lambda *a, **k: None)
@@ -199,6 +199,16 @@ QTest.mouseClick(sender.send_btn, Qt.LeftButton); app.processEvents()
 n4 = box.keep(); app.processEvents()
 check("... unless its kind is Duplicate", n4 and len(n4["stamp"]["point"].get("also") or []) >= 3, n4)
 check("a control with no action known lists nothing", NTH.PA.same_action(w, sender, None) == [])
+had = len(NTH.PA.WIRED)
+gone = [theme.button(f"Row {i}", None, sender.later) for i in range(5000)]
+grew = len(NTH.PA.WIRED)
+for g in gone:
+    g.deleteLater()
+del gone, g
+app.sendPostedEvents(None, QEvent.DeferredDelete); app.processEvents()
+NTH.PA.same_action(w, sender.send_btn, None)
+check("controls that are gone are let go, so a long session does not keep them", grew >= had + 1000 and len(NTH.PA.WIRED) <= had + 5,
+      (had, grew, len(NTH.PA.WIRED)))
 
 # ---- words of the effort never go out
 put(other, "library")
