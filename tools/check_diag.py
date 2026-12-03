@@ -43,7 +43,7 @@ FILES = ["skqt/acrmargin.py", "skqt/acrmove.py", "skqt/acrdecide.py", "skqt/reft
          "mywork.py", "skqt/schedview.py", "skqt/budgetview.py", "skqt/myworkpage.py", "themes.py", "storyboard.py",
          "skqt/storyboardpage.py", "walloftruth.py", "skqt/wallpage.py", "pkgcheck.py",
          "xrefcheck.py", "draftcompare.py", "skqt/checkspage.py", "prodrules.py", "prodfix.py", "prodcopy.py",
-         "prodword.py", "prodlearn.py", "prodtemplate.py", "issuelog.py", "walknotes.py", "skqt/notethis.py", "skqt/walkview.py", "skqt/notethread.py", "skqt/pointat.py", "prodparts.py",
+         "prodword.py", "prodlearn.py", "prodtemplate.py", "issuelog.py", "walknotes.py", "skqt/notethis.py", "skqt/walkview.py", "skqt/notethread.py", "skqt/pointat.py", "skqt/quickword.py", "prodparts.py",
          "prodoffice.py", "stagecolors.py", "roleaccess.py", "skqt/roleview.py", "skqt/prodstdpage.py",
          "skqt/prodfixpage.py", "acrrules.py", "qacheck.py", "trainerkit.py"]
 LOG_FUNCS = {"log_error"}
