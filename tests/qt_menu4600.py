@@ -102,10 +102,14 @@ json.dump({"pins": ["acrfinder"]}, open(pf, "w"))
 check("pins saved before 4.60.0 gain it once", TH.load_pins(cfg) == ["acrfinder", "redline", "markups"], TH.load_pins(cfg))
 TH.save_pins(cfg, ["acrfinder"])
 check("... and unpinning it stays", TH.load_pins(cfg) == ["acrfinder"], TH.load_pins(cfg))
-made = []
-w.redline_page.prepare = lambda path=None, **k: made.append(path) or path
+made = []                                               # 4.106.0 (Nicholas 2026-12-02 23:09 MT, "In the work"): the tool works in the
+w.redline_page.prepare = lambda r=None, path=None, **k: made.append((r, path)) or P     # effort open now; before, the file went to Prepare by its path
 out = w.tools_page.open("redline", paths=[P])
-check("Redline a document hands the file to Prepare, with no question about an effort", made == [P], (made, out))
+libq = DV.Library(ws.p("documents")).load()
+dq = next((d for d in libq.all for v in d["versions"] if v.get("sha256") == DV.sha256(P)), {})
+check("Make a Word file from a PDF works in the open effort, with no question: its document's row goes to Prepare", out == "redline"
+      and len(made) == 1 and made[0][1] is None and w.redline_page.rows[made[0][0]][0] == dq.get("id") and "redline" in libq.returns_of(dq)
+      and w.effort_name == "Kestrel", (made, out, dq.get("id")))
 
 # the watch: no version by likeness
 lib = DV.Library(ws.p("documents")).load()

@@ -10,6 +10,8 @@ sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
+tmp = tempfile.mkdtemp()
+os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")     # 4.106.0: Quick tools keeps the work as quick work
 import hangguard
 hangguard.arm("QT WORDCOPY 4951")
 import app_gui as A
@@ -27,7 +29,6 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 loose = os.path.join(tmp, "loose"); os.makedirs(loose)
 PDF = os.path.join(loose, "Kestrel_Program_Manual.pdf")
@@ -60,7 +61,10 @@ def tick():
 t = QTimer(); t.setInterval(50); t.timeout.connect(tick); t.start()
 out = w.tools_page.run("redline", [PDF]); t.stop(); app.processEvents()
 out = out[0] if out else None
-check("Quick tools: the Word file is made beside the PDF, as before", out and os.path.dirname(out) == loose and os.path.isfile(out), out)
+import quickhomes as QH                                 # 4.106.0 (Nicholas 2026-12-02 23:09 MT, "In the work"): not beside the PDF
+check("Quick tools: the Word file is made in the quick work's Redlines folder (4.106.0; beside the PDF before)", out and os.path.isfile(out)
+      and os.path.basename(os.path.dirname(out)) == "Redlines" and os.path.normcase(out).startswith(os.path.normcase(QH.quick_dir(A.DATA_DIR)))
+      and QH.is_quick(w.efforts, w.effort_name), out)
 check("... whole, with its sidecar", out and __import__("zipfile").is_zipfile(out) and len((RC.sidecar(out) or {}).get("paragraphs") or []) >= 10
       and (RC.sidecar(out) or {}).get("source") == os.path.basename(PDF), (out and os.path.getsize(out), (RC.sidecar(out) or {}).get("source")))
 check("the copy is built off the window's thread", seen["threads"] and all(th is not MAIN for th in seen["threads"]), seen["threads"])
