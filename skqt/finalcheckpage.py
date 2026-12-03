@@ -7,7 +7,10 @@ response elements, the package folder), then each volume in its sections, on its
 (a line that waits for the PDF says Needs the PDF, not a fail). A section with nothing to fix is closed and says so, "as
 of the last check"; a line names where it is fixed and a double-click opens it. The older Submission Check and Final
 Checks pages are no longer tabs: they are where a line opens. The last check is kept in the effort with each file's saved
-time, so the page says when it ran and which volume changed since. With no volume, one sentence and one button. Reads only."""
+time, so the page says when it ran and which volume changed since. With no volume, one sentence and one button. Reads only.
+4.108.0: in quick work (the Submission Check on one file, from Quick tools; skqt/quickcheck) the report shows only what the
+file alone can tell: no deliverables, no whole effort, no outline, template, compliance or acronyms, and a line under it
+says those come once the work is moved to an effort."""
 import os
 
 from PySide6.QtCore import Qt
@@ -21,6 +24,8 @@ from .commandbar import CommandBar
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
 NOTHING = "Nothing to fix, as of the last check"
+QUICK_LINE = ("Checked as one file: what the file alone shows. The deliverables, the outline, the template, the compliance "
+              "matrix and the acronym list are checked too once it is moved to an effort.")
 
 
 class FinalCheckPage(QWidget):
@@ -69,6 +74,8 @@ class FinalCheckPage(QWidget):
         self.tree.itemDoubleClicked.connect(lambda it, _c: self.open_line(it))
         rc.add(self.tree)
         self.note = rc.add(D.label("", "muted"))
+        self.quickline = rc.add(D.label(QUICK_LINE, "muted"))      # 4.108.0: one file, in quick work
+        self.quickline.setVisible(False)
         v.addWidget(rc, 1)
 
     def resizeEvent(self, e):
@@ -82,6 +89,15 @@ class FinalCheckPage(QWidget):
     # ------------------------------------------------------------ the volumes
     def _ws(self):
         return self.host.ws
+
+    def one_file(self):
+        """The home open now is quick work (4.108.0): the report is the file's alone."""
+        try:
+            import quickhomes as QH
+            return self._ws() is not None and QH.is_quick(self.host.efforts, self.host.effort_name)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return False
 
     def volumes(self):
         """[{"name", "docx", "pdf", "exclude"}] Submission Check's volumes with their PDFs and tick-outs."""
@@ -100,6 +116,7 @@ class FinalCheckPage(QWidget):
         for w in (self.top, self.vcard, self.rcard):             # 4.62.0's rule: with nothing to list, one sentence and one button
             w.setVisible(bool(every))
         self.none.setVisible(not every)
+        self.quickline.setVisible(bool(every) and self.one_file())
         self.fit()
         last = (self._ws().get("final_last") if self._ws() is not None else None) or None
         if last != self.last:                                    # another effort, or the first look since it was opened
@@ -182,7 +199,9 @@ class FinalCheckPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         ctx = {"effort_name": h.effort_name or ""}
-        if h.review is not None:
+        if self.one_file():                                          # 4.108.0: one file, in quick work
+            ctx.update(one_file=True, first=False)
+        if h.review is not None and not ctx.get("one_file"):
             ctx["matrix"] = h.review.M
         try:
             ctx["rows"] = h.checks_page._rows()
@@ -215,7 +234,7 @@ class FinalCheckPage(QWidget):
             diag.swallowed()
         docx = [v["docx"] for v in vols if os.path.isfile(v["docx"])]
         s = getattr(h.acronym_page, "session", None)
-        if docx and s is not None and s.effort is not None:
+        if docx and s is not None and s.effort is not None and not ctx.get("one_file"):
             try:
                 ctx["qa_report"] = s.qa_check(docx, None, ctx.get("rows") or (), ())
             except Exception:  # noqa: BLE001
@@ -309,10 +328,11 @@ class FinalCheckPage(QWidget):
             from . import offthread as OT                            # 4.102.8 (B23; 50 l, 51 o): each volume read and checked on a worker
             out = OT.run(self.host, "Checking the volumes", f"{len(todo)} volume{'s' if len(todo) != 1 else ''}: each Word file and its PDF",
                          lambda: [FC.run(vol, c) for vol, c in todo])
-            whole = FC.whole(self.whole_context(vols, ctx))
-            if whole["lines"]:
-                out.append(whole)                                    # kept last, shown first: the volumes keep their places in the list
-            out.append(self.deliverables(vols))                      # 4.92.0: what is owed leads the report
+            if not ctx.get("one_file"):                              # 4.108.0: one file: the effort's parts come once it is one
+                whole = FC.whole(self.whole_context(vols, ctx))
+                if whole["lines"]:
+                    out.append(whole)                                # kept last, shown first: the volumes keep their places in the list
+                out.append(self.deliverables(vols))                  # 4.92.0: what is owed leads the report
         finally:
             QApplication.restoreOverrideCursor()
         self.reports = out

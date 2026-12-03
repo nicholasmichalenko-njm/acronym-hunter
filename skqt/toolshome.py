@@ -30,6 +30,7 @@ USES = (("acrfinder", "Find acronyms (Acronym Finder, its own window)", None),
         ("audit", "Audit against the standards (changes nothing)", OFFICE),
         ("leftovers", "Check for leftovers before it goes out", (".docx",)),     # 3.57.0
         ("strip", "Strip the setup out (a clean copy)", (".docx",)),                             # 3.60.0
+        ("subcheck", "Check it before it goes (Submission Check)", (".docx",)),                     # 4.108.0: kept in the work
         ("redline", "Make a Word file from it, to mark up and return",                          # 4.22.0; 4.106.0: kept in the work
          (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp")))
 # 4.51.0: the uses that work in a home (asked where in the same step), and those of them only an effort has: Technical Edit
@@ -47,7 +48,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          "library": ("Documents", "The customer's documents", "page"), "compare": ("What changed", "Two versions of a document", "page"),
          "structure": ("Setup", "The sections and each author's starting draft", "page"), "storyboards": ("Storyboards", "One sheet per section", "page"),
          "drafts": ("Draft Status", "A draft read back", "page"), "truth": ("Wall of Truth", "One approved way to state each fact", "page"),
-         "reviews": ("Color Reviews", "Review packets and comments", "page"), "qa": ("Submission Check", "The volumes you will submit", "page"),
+         "reviews": ("Color Reviews", "Review packets and comments", "page"), "qa": ("Submission Check", "A Word file you will submit, checked before it goes. No effort needed", "file"),   # 4.108.0
          "checks": ("Checks in detail", "The PDF package, cross-references", "page"), "templates": ("Templates", "Every template the profiles make", "page"),
          "profiles": ("Effort Profiles", "Profiles built by picking", "page"), "fixcopy": ("Fix a Copy", "Fixes into a dated copy", "page"),
          "audit": ("Audit", "Files against every standard", "page"), "home": ("Overview", "Where the effort stands", "page"),
@@ -59,7 +60,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          # 4.60.0 (Nicholas 2026-11-23 11:39: "I want it on the page for quick tools"): a tool on a file, no effort needed
          "redline": ("Make a Word file from a PDF", "A Word file of a PDF or a picture, to mark up and return. No effort needed", "file"),
          "markups": ("Reviewer markups", "A reviewer's commented PDF, into your Word file as tracked changes and comments", "page")}   # 4.61.0
-FILE_USE = {"redline": "redline"}            # a "file" tool: choose files, then this use
+FILE_USE = {"redline": "redline", "qa": "subcheck"}            # a "file" tool: choose files, then this use
 ROLE_PINS = {"Production": ["acrfinder", "firstuse", "techedit", "templates", "checks", "fixcopy", "refs"],
              "Proposal Manager": ["home", "assign", "reviews", "mywork", "acrfinder", "qa"],
              "Author": ["mywork", "drafts", "techedit", "acrfinder", "firstuse", "truth", "storyboards"],
@@ -441,6 +442,10 @@ class ToolsHome(QWidget):
         if use == "fulltext":
             from .fulltexttool import open_tool
             return open_tool(h.config_dir, paths)
+        if use == "subcheck":                               # 4.108.0: checked at once, in the effort open now or as quick work
+            from . import quickcheck as QC
+            got = QC.check(h, paths)
+            return NO_HOME if got is None else got
         if use == "redline":                                # 4.22.0: no effort needed; 4.106.0: kept in the effort open now, or
             from . import quickword as QW                   # under the file's own name as quick work, with nothing asked
             got = QW.make(h, paths)

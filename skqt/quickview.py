@@ -78,9 +78,18 @@ def word_files(host):
         return 0
 
 
+def volumes(host):
+    """How many volumes the home open now holds for its Submission Check (4.108.0)."""
+    try:
+        return len(host.ws.get("submission_volumes", []) or []) if host.ws is not None else 0
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return 0
+
+
 def holds(host):
-    """What the home open now holds, in words: its documents, how far Shred is, the Word files made."""
-    return QH.holds_text(*counts(host), copies=word_files(host))
+    """What the home open now holds, in words: its documents, how far Shred is, the Word files made, the volumes."""
+    return QH.holds_text(*counts(host), copies=word_files(host), volumes=volumes(host))
 
 
 def _markups_only(host):
@@ -94,10 +103,14 @@ def _markups_only(host):
         return False
 
 
-def land(host, docs, total, copies, doc_id="", markups=False):
+def land(host, docs, total, copies, doc_id="", markups=False, vols=0):
     """The page a move opens on: Shred when anything was read for it, Redlining when the work is a Word file made
-    from a PDF (4.106.0: no page that looks empty), the Overview with no document. doc_id: the row to select."""
+    from a PDF (4.106.0: no page that looks empty), the Overview with no document. doc_id: the row to select.
+    vols (4.108.0): work that is only a Submission Check's volumes opens Submission Check."""
     h = host
+    if vols and not docs and not copies:
+        h.go("finalcheck")
+        return "finalcheck"
     if copies and not total and markups:                 # 4.107.0: Reviewer markups' own Word files: its page, not Redlining
         h.go("markups")
         return "markups"
@@ -225,6 +238,7 @@ def move_into(host, quick, target):
     docs, shredded, total = counts(h)
     made = word_files(h)                                # 4.106.0: the Word files made from its PDFs move too
     mk = _markups_only(h)                               # 4.107.0: all of them Reviewer markups' own
+    nv = volumes(h)                                     # 4.108.0: the Submission Check's volumes move too
     info = dict(h.efforts.get(quick) or {})
     h.close_effort()
     if not h.open_effort(target):                       # held by another window or person: nothing changes
@@ -258,14 +272,14 @@ def move_into(host, quick, target):
     h.effort_box.setCurrentText(target)
     diag.activity("quick_home_moved_into", n=docs)
     f = next(iter(out.get("moved_files") or []), "")
-    if land(h, docs, total, made, _doc_of_file(h, f), mk) == "assign":
+    if land(h, docs, total, made, _doc_of_file(h, f), mk, nv) == "assign":
         try:                                            # Shred opens on the work that moved, not on the effort's first document
             pg = h.assign_page
             if docs and pg.R is not None and f in pg.R.files() and pg.files.currentText() != f:
                 pg.files.setCurrentText(f)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-    holds = QH.holds_text(docs, shredded, total, made)
+    holds = QH.holds_text(docs, shredded, total, made, nv)
     full = QC.moved_text(quick, target, out["documents"].get("same", 0), out["pieces"], len(out.get("review") or []), holds)
     kept = (out.get("word_files") or {}).get("kept", 0)
     if kept:                                            # a Word file of that name was already the effort's: the effort's stays
@@ -320,6 +334,7 @@ def move(host, quick, name, folder):
     docs, shredded, total = counts(h)
     made = word_files(h)
     mk = _markups_only(h)
+    nv = volumes(h)                                     # 4.108.0: carried in the package's settings
     info = dict(h.efforts.get(quick) or {})
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     pkg = os.path.join(app_gui.SANDBOX_TEMP, f"quick-{stamp}{P.EXT}")
@@ -367,8 +382,8 @@ def move(host, quick, name, folder):
         diag.swallowed()
     h.effort_box.setCurrentText(name)
     diag.activity("quick_home_moved", n=docs)
-    land(h, docs, total, made, markups=mk)
-    h.toast(QH.moved_text(quick, name, docs, shredded, total, made))
+    land(h, docs, total, made, markups=mk, vols=nv)
+    h.toast(QH.moved_text(quick, name, docs, shredded, total, made, nv))
     return name
 
 

@@ -245,6 +245,21 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
   - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
+QUICK TOOLS: THE SUBMISSION CHECK ON ONE FILE (4.108.0)
+  - On Quick tools, Submission Check asks for the Word file you will submit and checks it at once. Nothing else is
+    asked. A Word file dropped on Quick tools can be checked the same way (Check it before it goes).
+  - With an effort open, the file joins that effort's volumes and the whole report is made, as Check now makes it.
+    With none open, the work is kept under the file's own name, and the line across the page reads "Kept in:" with
+    that name.
+  - Kept that way, the report shows only what the file alone can tell: page limits, format rules, structure,
+    leftovers, markings and files. The deliverables, the whole effort, the outline, the template, the compliance
+    matrix and the acronym list are checked once the work is moved to an effort; a line under the report says so.
+  - Set the PDF..., Pages that do not count... and More > Add volumes... work there as in an effort.
+  - The Word file is only read. It is not changed, copied, or added to Documents.
+  - Move to an effort... carries the volumes, their PDFs and the last report, into a new effort or one that exists,
+    and Submission Check there opens on them. A volume the effort already has keeps its own PDF.
+  - Not yet: moving into a program.
+
 QUICK TOOLS: REVIEWER MARKUPS KEEPS ITS WORK (4.107.0)
   - Reviewer markups (on Quick tools, and in Drafts) asks nothing. With an effort open it works in that effort. With
     none open, the work is kept under the reviewer's PDF's own name, and the line across the page reads "Kept in:"
@@ -257,7 +272,7 @@ QUICK TOOLS: REVIEWER MARKUPS KEEPS ITS WORK (4.107.0)
     did, who, and what it became. Double-click a file to open it.
   - Move to an effort... carries the PDF and its Word files, into a new effort or one that exists, and Reviewer
     markups there opens on them. A Word file of that name the effort already has stays the effort's.
-  - Not yet: the same for the Submission Check on one file; moving into a program.
+  - Not yet: moving into a program (the Submission Check on one file: 4.108.0).
 
 QUICK TOOLS: MAKE A WORD FILE FROM A PDF KEEPS ITS WORK (4.106.0)
   - On Quick tools, Make a Word file from a PDF asks nothing. With an effort open it works in that effort. With none
@@ -272,7 +287,7 @@ QUICK TOOLS: MAKE A WORD FILE FROM A PDF KEEPS ITS WORK (4.106.0)
     exists, and Redlining there opens on the work. A Word file of that name the effort already has stays the effort's.
   - The Word file is made from the PDF as read, as this tool always did. Redlining's own Prepare button still stops
     for pages that are to be looked at first.
-  - Not yet: the same for the Submission Check on one file (Reviewer markups: 4.107.0); moving into a program.
+  - Not yet: moving into a program (Reviewer markups: 4.107.0; the Submission Check on one file: 4.108.0).
 
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,

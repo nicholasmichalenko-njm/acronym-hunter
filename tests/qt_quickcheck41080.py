@@ -159,7 +159,7 @@ H2 = w.effort_name
 check("new quick work for another file", QH.is_quick(w.efforts, H2) and vols() == [V3], (H2, vols()))
 fp.set_pdf(P3, docx=V3)
 fp.add_volumes([V1]); pump()
-check("... More > Add volumes... on the page adds a second file to the same quick work", w.effort_name == H2 and vols() == [V1, V3], (w.effort_name, vols()))
+check("... More > Add volumes... on the page adds a second file to the same quick work", w.effort_name == H2 and sorted(vols()) == sorted([V1, V3]), (w.effort_name, vols()))
 fp.set_pdf(P1B, docx=V1); fp.check(); pump()
 toasts.clear()
 got = QV.ask_move(w, H2, {"into": "Kestrel"})

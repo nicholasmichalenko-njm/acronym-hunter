@@ -21,7 +21,8 @@ SAY = {"library": "Documents holds an effort's files, each marked with what it i
        "drafts": "Drafts reads an effort's drafts back and says where each section stands.",
        "redline": "Redlining makes a Word file of a customer's PDF for an effort, to mark up and return. To redline one file "
                   "without an effort, use Quick tools.",
-       "finalcheck": "Submission Check checks an effort's volumes before they go.",
+       "finalcheck": "Submission Check checks an effort's volumes before they go. To check one file without an effort, use "
+                     "Quick tools.",                         # 4.108.0
        "activity": "Effort Activity lists everything that happened in an effort, by day."}
 BUTTON = "Open or create an effort"
 ON = True        # a test of a page itself, with nothing open, turns this off

@@ -6,7 +6,8 @@ listed with the efforts: Quick tools lists it under Recent work, and while it is
 "Kept in: <name>" with Move to an effort... beside it. Moving makes it an effort the person names and saves where they
 choose (decisions 184, 185); skqt/quickview does that, by an effort package, so every path follows and nothing is read
 again. 4.106.0: Make a Word file from a PDF keeps its work the same way (skqt/quickword): the PDF in Documents, its Word
-file in the work's Redlines folder. Nothing here moves or removes a file. Standard library plus the effort modules.
+file in the work's Redlines folder. 4.108.0: the Submission Check on one file keeps its volume and its last report
+the same way (skqt/quickcheck). Nothing here moves or removes a file. Standard library plus the effort modules.
 """
 import datetime, os, re
 
@@ -75,9 +76,22 @@ def documents(registry, name):
         return 0
 
 
-def holds_text(docs, shredded=None, total=None, copies=0):
+def volumes(registry, name):
+    """How many volumes the home's Submission Check holds (4.108.0), read from its saved settings (0 when not read)."""
+    path = _info(registry, name).get("path", "")
+    if not path or not os.path.isfile(path):
+        return 0
+    try:
+        import workspace as W
+        return len((W.read_json(os.path.join(W.data_dir_for(path), "settings.json"), {}) or {}).get("submission_volumes") or [])
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def holds_text(docs, shredded=None, total=None, copies=0, volumes=0):
     """'1 document', '2 documents, 31 of 77 pieces shredded', '1 document, 1 Word file' or 'nothing yet'.
-    copies (4.106.0): the Word files Make a Word file from a PDF made, kept in the work's Redlines folder."""
+    copies (4.106.0): the Word files Make a Word file from a PDF made, kept in the work's Redlines folder.
+    volumes (4.108.0): the Word files the Submission Check holds as volumes ("1 volume")."""
     parts = []
     if docs:
         parts.append(f"{docs} document" + ("" if docs == 1 else "s"))
@@ -86,6 +100,8 @@ def holds_text(docs, shredded=None, total=None, copies=0):
         parts.append(SW.progress(shredded or 0, total))
     if copies:
         parts.append(f"{copies} Word file" + ("" if copies == 1 else "s"))
+    if volumes:
+        parts.append(f"{volumes} volume" + ("" if volumes == 1 else "s"))
     return ", ".join(parts) if parts else "nothing yet"
 
 
@@ -100,7 +116,7 @@ def word_files(list_path):
 def row_text(registry, name):
     """Recent work's line for a home: its name, what it holds and the day it was made."""
     made = str(_info(registry, name).get("made", ""))[:10]
-    return f"{name}    ({holds_text(documents(registry, name))}{', ' + made if made else ''})"
+    return f"{name}    ({holds_text(documents(registry, name), volumes=volumes(registry, name))}{', ' + made if made else ''})"
 
 
 def listed(registry, name, open_name=""):
@@ -119,8 +135,8 @@ def kept_line(name):
     return f"Kept in: {name}"
 
 
-def moved_text(old, new, docs, shredded=None, total=None, copies=0):
+def moved_text(old, new, docs, shredded=None, total=None, copies=0, volumes=0):
     """The notice after a move: the home's name, the effort's name and what moved."""
-    what = holds_text(docs, shredded, total, copies)
+    what = holds_text(docs, shredded, total, copies, volumes)
     who = f"{old} moved to {new}" if old.casefold() != new.casefold() else f"{new} is an effort now"
     return f"{who}: {what}." if what != "nothing yet" else f"{who}."

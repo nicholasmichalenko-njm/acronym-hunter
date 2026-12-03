@@ -310,6 +310,7 @@ def carry(registry, target, quick, matrix_path, who=None):
             got = mine.setdefault(sid, [])
             got.extend(k for k in kinds if k not in got)
         W.write_json(os.path.join(ddata, "settings.json"), d)
+    out["checks"] = lay_checks(sset, ddata)                  # 4.108.0: the Submission Check's volumes and last report
     rec = R.Record(ddata)
     import datetime
     when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -318,6 +319,52 @@ def carry(registry, target, quick, matrix_path, who=None):
             f"{out['pieces']['filled']} mark(s) laid on our pieces, {out['pieces']['kept']} kept as ours", who=who)
     rec.save()
     return out
+
+
+# ---------------------------------------------------------------- the Submission Check on one file (4.108.0)
+def _k(p):
+    return os.path.normcase(os.path.abspath(p))
+
+
+def lay_checks(sset, dst_data):
+    """The quick work's Submission Check (its volumes, each volume's PDF and pages that do not count, and the last report;
+    sset: its settings) laid into the effort's. A volume the effort has keeps its own PDF and pages; one it lacks is added
+    with the quick work's. The last report: with none in the effort, the quick work's; else the quick work's report of each
+    volume the effort's has none for joins it, under the earlier of the two times, so it never says it is newer than it is.
+    The volumes are Word files by their paths, as in any effort: nothing is copied. Returns how many volumes were added."""
+    import workspace as W
+    vols = [p for p in (sset.get("submission_volumes") or []) if p]
+    last = sset.get("final_last") or None
+    if not vols and not last:
+        return 0
+    st = os.path.join(dst_data, "settings.json")
+    d = W.read_json(st, {}) or {}
+    have = list(d.get("submission_volumes") or [])
+    keys = {_k(p) for p in have}
+    add = [p for p in vols if _k(p) not in keys]
+    d["submission_volumes"] = have + add
+    for key in ("final_pdfs", "final_exclude"):
+        mine = dict(d.get(key) or {})
+        for p, v in (sset.get(key) or {}).items():
+            if not any(_k(p) == _k(q) for q in mine) and v:
+                mine[p] = v
+        if mine:
+            d[key] = mine
+    if last:
+        ours = d.get("final_last") or None
+        if not ours:
+            d["final_last"] = last
+        else:
+            got = {_k(r.get("docx")) for r in ours.get("reports") or [] if r.get("docx")}
+            theirs = [r for r in last.get("reports") or [] if r.get("docx") and _k(r["docx"]) not in got
+                      and not r.get("lead") and not r.get("whole")]
+            if theirs:
+                ours = dict(ours, reports=list(ours.get("reports") or []) + theirs,
+                            files=dict(last.get("files") or {}, **(ours.get("files") or {})),
+                            at=min(x for x in (ours.get("at"), last.get("at")) if x) if (ours.get("at") or last.get("at")) else "")
+                d["final_last"] = ours
+    W.write_json(st, d)
+    return len(add)
 
 
 # ---------------------------------------------------------------- the Word files made from PDFs (4.106.0)

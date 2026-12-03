@@ -15,6 +15,10 @@ page held; stamp(), changed() and as_of() keep when the last check ran and say w
 and leads the report; each volume's part leads with Outline and Template (FIRST), then the eight sections above. The
 order of the report: Deliverables, The whole effort, then each volume.
 
+4.108.0: ctx one_file (the Submission Check on one file, in quick work from Quick tools): only what the file alone can
+tell, so no Compliance and no Acronyms section (they read the effort's matrix and its acronym list); the caller leaves out
+Outline, Template, the deliverables and the whole effort. Never a line that says a person must look for want of an effort.
+
 run(volume, ctx) -> {"volume", "docx", "pdf", "lines": [{"section", "check", "status", "detail"}], "counts"}
 volume: {"name", "docx", "pdf", "exclude": [kinds]}; ctx (each optional): std, matrix, rows (submission rules),
 amendments (n), qa_report (Submission Check's report on the volumes), other_names, effort_name, size_mb, must_contain,
@@ -208,7 +212,10 @@ def run(volume, ctx=None):
 
     # 1 compliance
     M = ctx.get("matrix")
-    if M is None:
+    one = bool(ctx.get("one_file"))                     # 4.108.0: one file, no effort: what it alone can tell
+    if one:
+        pass
+    elif M is None:
         lines.append(_line("Compliance", "Requirements placed in a section", HUMAN, "No compliance matrix in this effort."))
     else:
         import setupdoc as SD
@@ -216,7 +223,7 @@ def run(volume, ctx=None):
         lines.append(_line("Compliance", "Requirements placed in a section", FAIL if unp else PASS,
                            (f"{len(unp)} requirement(s) not placed: " + ", ".join(unp[:10]) + (" ..." if len(unp) > 10 else ""))
                            if unp else "Every requirement and context is placed.", "place"))
-    if ctx.get("amendments"):
+    if ctx.get("amendments") and not one:
         lines.append(_line("Compliance", "Amendments acknowledged", HUMAN,
                            f"The Library holds {ctx['amendments']} amendment(s): confirm each is acknowledged where the RFP asks.", "library"))
 
@@ -313,7 +320,9 @@ def run(volume, ctx=None):
 
     # 5 acronyms
     qr = ctx.get("qa_report")
-    if not has_docx:
+    if one:
+        pass
+    elif not has_docx:
         lines.append(_line("Acronyms", "First use and the list", HUMAN, "No Word file for this volume."))
     elif not qr:
         lines.append(_line("Acronyms", "First use and the list", HUMAN, "No effort acronym list to check against (Acronyms > Scan)."))
