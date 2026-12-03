@@ -1,15 +1,24 @@
 """Drafts > Reviewer markups (4.25.3; answer 2: "a second entry in Drafts for reviewer markups"). A reviewer marked up
 a PDF of one of our drafts in Acrobat. Two ways to bring the marks into Word, both the same work Prepare for Redline
 does for a customer's document (redlineprep): a Word file made from the PDF with each mark where it was made, or the
-marks put into a dated copy of the Word file the draft was printed from. Nothing is added to Documents: a draft of
-ours is not a customer document. Rules only (No AI); nothing leaves the PC."""
+marks put into a dated copy of the Word file the draft was printed from.
+4.107.0 (Quick tools work into an effort; Nicholas 2026-12-03 00:21 MT: "In the work"): it keeps its work and asks
+nothing (skqt/quickmarkups). In the effort open now, or kept under the PDF's own name as quick work; the reviewer's PDF
+joins Documents as one of our drafts, and the Word file goes in the Redlines folder with its list of markups. The page
+lists the Word files kept and, under them, the markups of the one picked; double-click opens the Word file. Your own Word
+file is only read. Rules only (No AI); nothing leaves the PC."""
 import os
 
-from PySide6.QtWidgets import QFileDialog, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QFileDialog, QTableWidgetItem, QVBoxLayout, QWidget
 
 import diag
 from . import design as D
 from .commandbar import CommandBar
+from .redlinepage import _open, _table, folder
+
+BECAME = {"deletion": "Tracked deletion", "insertion": "Tracked insertion", "replacement": "Tracked replacement",
+          "comment": "Word comment", "listed only": "Listed only (not placed)"}
 
 
 class MarkupsPage(QWidget):
@@ -21,39 +30,88 @@ class MarkupsPage(QWidget):
         self.bar = CommandBar()
         self.bar.primary("Put a PDF's comments into my Word file...", lambda: self.into_word(),
                          "Pick the reviewer's PDF, then the Word file it was printed from. The comments go into a dated copy "
-                         "of your file, as tracked changes and Word comments. Your file is not changed.")
+                         "of your file, kept in the Redlines folder, as tracked changes and Word comments. Your file is not changed.")
         self.bar.add("Make a Word file from the PDF...", lambda: self.from_pdf(),
-                     "When you do not have the Word file: a Word file that reads like the PDF, with each comment where it was made")
+                     "When you do not have the Word file: a Word file that reads like the PDF, with each comment where it was made, "
+                     "kept in the Redlines folder")
         v.addWidget(self.bar)
         self.card = D.Card("A reviewer's markups on one of our drafts",
                            "A reviewer returned a PDF of a draft with cross-outs, inserts, highlights and notes made in Acrobat. "
                            "Each cross-out, insert and replacement becomes a tracked change; each highlight and note becomes a "
-                           "Word comment; replies stay threaded.")
-        self.last = self.card.add(D.label("Nothing brought in yet.", "muted")); self.last.setWordWrap(True)
-        v.addWidget(self.card); v.addStretch(1)
+                           "Word comment; replies stay threaded. The work is kept in the effort open now, or under the PDF's own name.")
+        self.last = self.card.add(D.label("Nothing kept here yet.", "muted")); self.last.setWordWrap(True)
+        v.addWidget(self.card)
+        self.files = _table(["Reviewer's PDF", "Word file", "Made", "Markups"])      # 4.107.0: what the work keeps
+        self.files.setColumnWidth(0, 260); self.files.setColumnWidth(1, 330); self.files.setColumnWidth(2, 140)
+        self.files.itemSelectionChanged.connect(lambda: self.show_marks())
+        self.files.itemDoubleClicked.connect(lambda it: self.open_file(it.row()))
+        v.addWidget(self.files, 1)
+        self.marks = _table(["Page", "What the reviewer did", "Reviewer", "Became", "Words"])
+        self.marks.setColumnWidth(0, 60); self.marks.setColumnWidth(1, 170); self.marks.setColumnWidth(2, 150); self.marks.setColumnWidth(3, 190)
+        v.addWidget(self.marks, 2)
+        self.rows = []
+        self.files.hide(); self.marks.hide()
 
-    def refresh(self):
-        return None
+    def refresh(self, select=None):
+        """The Word files Reviewer markups kept in the home open now, newest first; select: one's path to pick."""
+        from . import quickmarkups as QM
+        self.rows = QM.kept(folder(self.host)) if self.host.ws is not None else []
+        self.files.setRowCount(len(self.rows))
+        for r, (c, side) in enumerate(self.rows):
+            made = (side.get("made") or "")[:16].replace("T", " ")
+            word = os.path.basename(c) + (f" (from {side['into']})" if side.get("into") else "")
+            for col, val in enumerate((side.get("source") or "", word, made, QM.said(side))):
+                self.files.setItem(r, col, QTableWidgetItem(val))
+        keep = next((i for i, (c, _s) in enumerate(self.rows) if c == select), 0)
+        if self.rows:
+            self.files.selectRow(keep)
+        self.files.setVisible(bool(self.rows)); self.marks.setVisible(bool(self.rows))
+        n = len(self.rows)
+        self.last.setText(f"{n} Word file{'' if n == 1 else 's'} kept here, in the Redlines folder. Pick one to see its markups; "
+                          "double-click to open it." if n else "Nothing kept here yet.")
+        self.show_marks()
+
+    def show_marks(self):
+        """The list of markups of the Word file picked: each one's page, what the reviewer did, who, and what it became."""
+        r = self.files.currentRow()
+        recs = (self.rows[r][1].get("comments") or []) if 0 <= r < len(self.rows) else []
+        self.marks.setRowCount(len(recs))
+        for i, rec in enumerate(recs):
+            words = rec.get("marked") or rec.get("note") or ""
+            for col, val in enumerate((str(rec.get("page", "")), rec.get("kind") or "", rec.get("author") or "",
+                                       BECAME.get(rec.get("became"), rec.get("became") or ""), words)):
+                self.marks.setItem(i, col, QTableWidgetItem(val))
+        return len(recs)
+
+    def open_file(self, r=None):
+        r = self.files.currentRow() if r is None else r
+        return _open(self.rows[r][0]) if 0 <= r < len(self.rows) else None
 
     def _pdf(self, pdf):
         if pdf is None:
             pdf, _f = QFileDialog.getOpenFileName(self, "The reviewer's PDF", "", "PDF (*.pdf)")
         return pdf or ""
 
+    def _back(self, path):
+        """Back on this page, in the home the work went to, with the new Word file picked."""
+        self.host.go("markups")
+        self.refresh(select=path)
+
     def from_pdf(self, pdf=None):
-        """A Word file beside the PDF, with its comments placed. Returns its path, or None."""
+        """A Word file made from the PDF, kept in the work's Redlines folder. Returns its path, or None."""
+        from . import quickmarkups as QM
         pdf = self._pdf(pdf)
         if not pdf:
             return None
-        out = self.host.redline_page.prepare(path=pdf)
+        out = QM.from_pdf(self.host, pdf)
         if out:
-            self.last.setText(f"Made {os.path.basename(out)} beside the PDF, in {os.path.dirname(out)}.")
-            diag.activity("qt_markups_from_pdf")
+            self._back(out)
         return out
 
     def into_word(self, pdf=None, docx=None):
-        """The PDF's comments into a dated copy of the Word file, beside that file. Returns redlineprep's result, or None."""
-        import redlineprep as RP
+        """The PDF's comments into a dated copy of the Word file, kept in the work's Redlines folder. Returns
+        redlineprep's result, or None."""
+        from . import quickmarkups as QM
         pdf = self._pdf(pdf)
         if not pdf:
             return None
@@ -61,23 +119,18 @@ class MarkupsPage(QWidget):
             docx, _f = QFileDialog.getOpenFileName(self, "The Word file the PDF was printed from", os.path.dirname(pdf), "Word (*.docx)")
             if not docx:
                 return None
-        try:
-            res = RP.into_word(pdf, docx, os.path.dirname(docx), "")
-        except ValueError as e:
-            self.host.status(str(e))
-            return None
-        except PermissionError:
-            self.host.status("Today's copy of that Word file is open in Word: close it, then try again.")
+        res = QM.into_word(self.host, pdf, docx)
+        if res is None:
             return None
         if not res["comments"]:
             self.host.status("This PDF has no comments to put into a Word file.")
-            self.last.setText(f"{os.path.basename(pdf)} has no comments.")
+            self._back(None)
             return res
         pdf_w, got = res["words"]
-        self.last.setText(f"{len(res['comments'])} comment(s) from {os.path.basename(pdf)} put into {os.path.basename(res['path'])}: "
-                          f"{res['changes']} tracked change(s), {res['word_comments']} Word comment(s)"
-                          + (f", {res['listed']} listed only" if res["listed"] else "")
-                          + f". The Word file holds {got} of the PDF's {pdf_w} words.")
-        self.host.toast(f"{len(res['comments'])} comment(s) put into a copy of {os.path.basename(docx)}")
-        diag.activity("qt_markups_into_word", n=len(res["comments"]))
+        self._back(res["path"])
+        self.host.status(f"{len(res['comments'])} comment(s) from {os.path.basename(pdf)} put into {os.path.basename(res['path'])}: "
+                         f"{res['changes']} tracked change(s), {res['word_comments']} Word comment(s)"
+                         + (f", {res['listed']} listed only" if res["listed"] else "")
+                         + f". The Word file holds {got} of the PDF's {pdf_w} words.")
+        diag.activity("qt_markups_page_into_word")
         return res

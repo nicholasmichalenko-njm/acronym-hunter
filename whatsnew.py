@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.107.0": ["Reviewer markups now keeps its work. It asks nothing. With an effort open it works in that effort; with none open the work is kept under the PDF's own name, and the line across the page reads Kept in: with Move to an effort... beside it. The reviewer's PDF joins Documents as one of our drafts, and its Word file (made from the PDF, or a dated copy of your Word file with the markups put in) is kept in the Redlines folder, not beside the files as before. Your own Word file is never changed.",
+                "The Reviewer markups page lists the Word files kept, and under them the markups of the one you pick: the page, what the reviewer did, who, and what it became. Double-click a file to open it. Move to an effort... carries the PDF and its Word files, and the page there opens on them."],
     "4.106.0": ["Quick tools > Make a Word file from a PDF now keeps its work. It still asks nothing. With an effort open it works in that effort; with none open the work is kept under the file's own name, and the line across the page reads Kept in: with Move to an effort... beside it. The PDF joins Documents marked Redline to return, its Word file is made in the Redlines folder (not beside the PDF, as before), and Redlining opens on it. Right-click its row to open the file or its folder.",
                 "Move to an effort... carries the PDF, its Word file and the tie between them, into a new effort or one that exists, and Redlining there opens on the work. A document the effort already has is used, and its purpose is not changed."],
     "4.105.0": ["Note this has threads. A thread is one note about several places: a job split across two pages, the same thing in two menus, a hand-off that is missing. In the Note this box (Ctrl+Shift+F) type one line and press Ctrl+Enter. A strip then stays at the foot of the window with the thread's line, how many places it holds, Add this place and Close thread. Keep working: on the next place press Add this place, click the control you mean (it is not pressed) and press Enter. Ctrl+Enter on an empty line in the box adds a place from the keyboard; Enter still keeps a note by itself.", "Walk notes writes a thread as one note: each place, what it points at, and the pages you went through between them. A control you point at in a thread also lists the other buttons and menu entries that do the same thing, with the page each is on, where Stationkeeper can tell. An open thread is still there after a restart."],
@@ -759,34 +761,7 @@ WHATS_NEW = {
                "Profiles keep their cover and back cover pages, learned from a template or a finished volume (pictures "
                "included). Make a .dotx template puts them in; Check reports a draft whose cover or back cover is built "
                "differently, and never changes it."],
-    "3.9.0": ["Issues and ideas: write down a bug, an improvement or an idea from any page (Issue or idea in the top bar, "
-              "or Ctrl+Shift+I). Reports stay on this PC and a guard keeps document words out; Export... saves a text-only zip.",
-              "Fix a Copy: Check every draft reads each draft against its own profile (Format Check is now part of Fix a Copy), "
-              "Export findings... makes a workbook, Make it a rule turns a table answer into a rule, and list numbering "
-              "(bullets and numbers by level) is checked and set from the profile."],
-    "3.8.0": ["Production Standards: effort types (RFP response, page-limited RFP response, white paper, program "
-              "deliverables to start) hold the document profiles their deliverables use, rules every profile in them follows, "
-              "and changes for one profile. Start an effort asks for its effort type; a draft takes the profile whose words "
-              "are in its name. Make templates for every profile of an effort type in one step.",
-              "Styles also carry tab stops, paragraph borders and shading: checked, set, learned and edited like the rest."],
-    "3.7.0": ["Production Standards: each document profile is a full template. Learn from a file... reads your master "
-              "template or a finished volume and takes its styles (each one whole), table looks, page setups, headers and "
-              "footers, heading numbering and TOC into the profile. The Style library section shows and edits every "
-              "style property.",
-              "Make a template... writes a Word template with every value of the profile to the output folder; it "
-              "passes its own check. Fix a Copy checks and sets every style property of the library, uses each deliverable's "
-              "own profile, and compares Word's page count with the deliverable's page limit."],
-    "3.6.1": ["Fix a Copy: headers take this effort's solicitation and the volume's name (from the Deliverables board, or typed "
-              "on the page); with either one blank, headers and footers are left as they are. The Company Standards (Default) hold no "
-              "sample names, products or numbers.",
-              "Fix a Copy: terms come from the team's Banned Phrases, the custom dictionaries, the author list and the "
-              "effort's approved acronyms. Copies go in the effort's own folder in the output folder, and the effort's "
-              "record notes each one. Fill from the RFP also reads line spacing."],
-    "3.6.0": ["Production > Fix a Copy: fixes a Word draft to the production standard in a dated copy in the output folder; "
-              "the original is never changed, and a file someone has open is not copied. Tables by row role, captions and "
-              "numbering, TOC, pages, headers and footers, lists, fonts and styles, then Word updates the fields.",
-              "Production > Production Standards: every rule, value by value, for the team, each document type and this effort."],
 }
 
-from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.5.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0: size limit)
+from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.9.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0: size limit)
 WHATS_NEW.update(OLDER)

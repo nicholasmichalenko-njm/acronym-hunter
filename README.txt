@@ -245,6 +245,20 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
   - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
+QUICK TOOLS: REVIEWER MARKUPS KEEPS ITS WORK (4.107.0)
+  - Reviewer markups (on Quick tools, and in Drafts) asks nothing. With an effort open it works in that effort. With
+    none open, the work is kept under the reviewer's PDF's own name, and the line across the page reads "Kept in:"
+    with that name.
+  - The reviewer's PDF joins Documents as one of our drafts. It is not marked Redline to return, so Redlining and
+    Deliverables do not list it. Two reviewers' copies of one draft are two documents, even with the same words.
+  - Its Word file is kept in the Redlines folder, with its list of markups: a Word file made from the PDF, or a dated
+    copy of your Word file with the markups put in. Your own Word file is only read, never changed or moved.
+  - The page lists the Word files kept and, under them, the markups of the one picked: the page, what the reviewer
+    did, who, and what it became. Double-click a file to open it.
+  - Move to an effort... carries the PDF and its Word files, into a new effort or one that exists, and Reviewer
+    markups there opens on them. A Word file of that name the effort already has stays the effort's.
+  - Not yet: the same for the Submission Check on one file; moving into a program.
+
 QUICK TOOLS: MAKE A WORD FILE FROM A PDF KEEPS ITS WORK (4.106.0)
   - On Quick tools, Make a Word file from a PDF asks nothing. With an effort open it works in that effort. With none
     open, the work is kept under the file's own name, as Shred to setup's is, and the line across the page reads
@@ -258,7 +272,7 @@ QUICK TOOLS: MAKE A WORD FILE FROM A PDF KEEPS ITS WORK (4.106.0)
     exists, and Redlining there opens on the work. A Word file of that name the effort already has stays the effort's.
   - The Word file is made from the PDF as read, as this tool always did. Redlining's own Prepare button still stops
     for pages that are to be looked at first.
-  - Not yet: the same for Reviewer markups and for the Submission Check on one file; moving into a program.
+  - Not yet: the same for the Submission Check on one file (Reviewer markups: 4.107.0); moving into a program.
 
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,

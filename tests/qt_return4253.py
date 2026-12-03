@@ -125,14 +125,16 @@ check("Drafts has Reviewer markups; Redlining opens from Deliverables (4.60.0)",
 w.go("markups"); mp = w.markups_page; app.processEvents()
 mine = os.path.join(tmp, "Our draft.docx"); shutil.copy2(os.path.join(S, "comments", "C01_prose.docx"), mine)
 res = mp.into_word(pdf=P, docx=mine)
-check("a reviewer's PDF comments go into a dated copy of our Word file, beside it; our file is not changed", res and res["comments"]
-      and os.path.dirname(res["path"]) == tmp and os.path.isfile(res["path"]) and res["path"] != mine
-      and "tracked change" in mp.last.text() and w.stack.currentWidget() is mp, mp.last.text())
+import effortfolders as EF   # 4.107.0 (Nicholas 2026-12-03 00:21 MT, "In the work"): kept in the effort's Redlines folder
+check("a reviewer's PDF comments go into a dated copy of our Word file, kept in the effort's Redlines folder; our file is not changed", res and res["comments"]
+      and os.path.dirname(res["path"]) == EF.folder(w.effort_path, "redlines", make=False) and os.path.isfile(res["path"]) and res["path"] != mine
+      and res["changes"] and any(c == res["path"] for c, _s in mp.rows) and w.stack.currentWidget() is mp, (res and res.get("path"), EF.folder(w.effort_path, "redlines", make=False), [c for c, _s in mp.rows], type(w.stack.currentWidget()).__name__))
 check("... one main button and one more on the page", mp.bar.main is not None and len(mp.bar.labels()) == 2, mp.bar.labels())
 n_docs = len(DV.Library(ws.p("documents")).load().all)
 made = mp.from_pdf(pdf=os.path.join(tmp, "missing.pdf")) if False else mp.from_pdf(pdf=shutil.copy2(P, os.path.join(tmp, "Reviewer copy.pdf")))
-check("a Word file made from the reviewer's PDF sits beside the PDF; nothing is added to Documents", made and os.path.dirname(made) == tmp
-      and len(DV.Library(ws.p("documents")).load().all) == n_docs, made)
+check("a Word file made from the reviewer's PDF is kept in the effort's Redlines folder; the PDF is the document Documents has (4.107.0)",
+      made and os.path.dirname(made) == EF.folder(w.effort_path, "redlines", make=False)
+      and len(DV.Library(ws.p("documents")).load().all) == n_docs, made)   # the same file by content: the document it is already
 w.close()
 n = sum(checks)
 print(f"QT RETURN 4253 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

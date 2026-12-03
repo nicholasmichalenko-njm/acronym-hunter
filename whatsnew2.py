@@ -1,6 +1,33 @@
-"""What changed in the 2.x and 3.0.x to 3.5.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x and 3.0.x to 3.9.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.9.0": ["Issues and ideas: write down a bug, an improvement or an idea from any page (Issue or idea in the top bar, "
+              "or Ctrl+Shift+I). Reports stay on this PC and a guard keeps document words out; Export... saves a text-only zip.",
+              "Fix a Copy: Check every draft reads each draft against its own profile (Format Check is now part of Fix a Copy), "
+              "Export findings... makes a workbook, Make it a rule turns a table answer into a rule, and list numbering "
+              "(bullets and numbers by level) is checked and set from the profile."],
+    "3.8.0": ["Production Standards: effort types (RFP response, page-limited RFP response, white paper, program "
+              "deliverables to start) hold the document profiles their deliverables use, rules every profile in them follows, "
+              "and changes for one profile. Start an effort asks for its effort type; a draft takes the profile whose words "
+              "are in its name. Make templates for every profile of an effort type in one step.",
+              "Styles also carry tab stops, paragraph borders and shading: checked, set, learned and edited like the rest."],
+    "3.7.0": ["Production Standards: each document profile is a full template. Learn from a file... reads your master "
+              "template or a finished volume and takes its styles (each one whole), table looks, page setups, headers and "
+              "footers, heading numbering and TOC into the profile. The Style library section shows and edits every "
+              "style property.",
+              "Make a template... writes a Word template with every value of the profile to the output folder; it "
+              "passes its own check. Fix a Copy checks and sets every style property of the library, uses each deliverable's "
+              "own profile, and compares Word's page count with the deliverable's page limit."],
+    "3.6.1": ["Fix a Copy: headers take this effort's solicitation and the volume's name (from the Deliverables board, or typed "
+              "on the page); with either one blank, headers and footers are left as they are. The Company Standards (Default) hold no "
+              "sample names, products or numbers.",
+              "Fix a Copy: terms come from the team's Banned Phrases, the custom dictionaries, the author list and the "
+              "effort's approved acronyms. Copies go in the effort's own folder in the output folder, and the effort's "
+              "record notes each one. Fill from the RFP also reads line spacing."],
+    "3.6.0": ["Production > Fix a Copy: fixes a Word draft to the production standard in a dated copy in the output folder; "
+              "the original is never changed, and a file someone has open is not copied. Tables by row role, captions and "
+              "numbering, TOC, pages, headers and footers, lists, fonts and styles, then Word updates the fields.",
+              "Production > Production Standards: every rule, value by value, for the team, each document type and this effort."],
     "3.5.0": ["Production > Format Check: Word drafts read against the production standard (fonts by kind of text, margins and "
               "page size, captions, the table of contents, typed lists, page numbers), each finding with where it is and why. "
               "The files are only read, never changed.",

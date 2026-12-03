@@ -83,10 +83,24 @@ def holds(host):
     return QH.holds_text(*counts(host), copies=word_files(host))
 
 
-def land(host, docs, total, copies, doc_id=""):
+def _markups_only(host):
+    """Every Word file in the home's Redlines folder is Reviewer markups' own (4.107.0)."""
+    try:
+        import effortfolders as EF
+        from . import quickmarkups as QM
+        return QM.only_markups(EF.folder(getattr(host, "effort_path", "") or "", "redlines", make=False))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return False
+
+
+def land(host, docs, total, copies, doc_id="", markups=False):
     """The page a move opens on: Shred when anything was read for it, Redlining when the work is a Word file made
     from a PDF (4.106.0: no page that looks empty), the Overview with no document. doc_id: the row to select."""
     h = host
+    if copies and not total and markups:                 # 4.107.0: Reviewer markups' own Word files: its page, not Redlining
+        h.go("markups")
+        return "markups"
     if copies and not total:
         h.go("redline")
         try:
@@ -210,6 +224,7 @@ def move_into(host, quick, target):
     h.save_now()
     docs, shredded, total = counts(h)
     made = word_files(h)                                # 4.106.0: the Word files made from its PDFs move too
+    mk = _markups_only(h)                               # 4.107.0: all of them Reviewer markups' own
     info = dict(h.efforts.get(quick) or {})
     h.close_effort()
     if not h.open_effort(target):                       # held by another window or person: nothing changes
@@ -243,7 +258,7 @@ def move_into(host, quick, target):
     h.effort_box.setCurrentText(target)
     diag.activity("quick_home_moved_into", n=docs)
     f = next(iter(out.get("moved_files") or []), "")
-    if land(h, docs, total, made, _doc_of_file(h, f)) == "assign":
+    if land(h, docs, total, made, _doc_of_file(h, f), mk) == "assign":
         try:                                            # Shred opens on the work that moved, not on the effort's first document
             pg = h.assign_page
             if docs and pg.R is not None and f in pg.R.files() and pg.files.currentText() != f:
@@ -304,6 +319,7 @@ def move(host, quick, name, folder):
     h.save_now()
     docs, shredded, total = counts(h)
     made = word_files(h)
+    mk = _markups_only(h)
     info = dict(h.efforts.get(quick) or {})
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     pkg = os.path.join(app_gui.SANDBOX_TEMP, f"quick-{stamp}{P.EXT}")
@@ -351,7 +367,7 @@ def move(host, quick, name, folder):
         diag.swallowed()
     h.effort_box.setCurrentText(name)
     diag.activity("quick_home_moved", n=docs)
-    land(h, docs, total, made)
+    land(h, docs, total, made, markups=mk)
     h.toast(QH.moved_text(quick, name, docs, shredded, total, made))
     return name
 
