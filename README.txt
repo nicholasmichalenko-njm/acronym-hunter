@@ -245,6 +245,21 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
   - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
+QUICK TOOLS: MAKE A WORD FILE FROM A PDF KEEPS ITS WORK (4.106.0)
+  - On Quick tools, Make a Word file from a PDF asks nothing. With an effort open it works in that effort. With none
+    open, the work is kept under the file's own name, as Shred to setup's is, and the line across the page reads
+    "Kept in:" with that name.
+  - The PDF (or picture) joins Documents, marked Redline to return, so Deliverables has its Redline We Return. Its
+    Word file is made in the Redlines folder, not beside the PDF as before, and Redlining opens on its row. Right-click
+    the row to open the file or its folder.
+  - A document the effort already has is used: no second copy, and its purpose stays (a Customer document is still
+    one, and is Redline to return as well).
+  - Move to an effort... carries the PDF, its Word file and the tie between them, into a new effort or one that
+    exists, and Redlining there opens on the work. A Word file of that name the effort already has stays the effort's.
+  - The Word file is made from the PDF as read, as this tool always did. Redlining's own Prepare button still stops
+    for pages that are to be looked at first.
+  - Not yet: the same for Reviewer markups and for the Submission Check on one file; moving into a program.
+
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,
     every find with its places and every decision move into an effort; the acronym scan is not run again.
@@ -683,7 +698,7 @@ REDLINE (4.8.0)
   - A picture with no background (a see-through PNG) is read and shown on white everywhere (4.22.0): the acronym
     review, the reader, Shred's page copy. Before, it was black where the picture had no background.
   - Right-click a row: Prepare it as slides, as a document, or without the comments; open the prepared file or its
-    folder. A file outside the effort: Your Tools, Prepare it for redline (the Word file goes beside it).
+    folder. A file outside the effort: Quick tools, Make a Word file from a PDF (4.106.0: kept as quick work).
   - Check: Check the copy compares it with its PDF word for word and lists every word added, dropped or changed, with
     its page and the heading above it; a line set aside in Fix text is listed as set aside on purpose. Check the
     returned redline... reads the redline the authors sent back with every tracked change rejected: any difference is
