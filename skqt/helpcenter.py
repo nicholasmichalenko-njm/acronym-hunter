@@ -10,7 +10,8 @@ import supportfile as SF
 from . import design as D
 
 SHORTCUTS = [("Anywhere", "Ctrl+K", "Find a page, an effort, a piece or a person, or start a door, a new effort or a new program"),
-             ("Anywhere", "Ctrl+Shift+I", "Issues and ideas: write down a bug, an improvement or an idea (stays on this PC)"),
+             ("Anywhere", "Ctrl+Shift+F", "Note this: one line about the app, kept on this PC (when Help and support has it turned on)"),
+             ("Anywhere", "Ctrl+Shift+I", "Walk notes: the notes kept with Note this, and their export"),
              ("Anywhere", "Ctrl+F", "Find a piece by its words or number"),
              ("Anywhere", "F1", "The Guide, open at the page you are on"),
              ("Shred (on the page)", "R", "SOW (Work): the selected pieces go to the target section as requirements"),
@@ -30,17 +31,22 @@ def support_card(host):
     card = D.Card("Help and support", "Get help without sending any document content.",
                   actions=[D.button("Guide", "primary", lambda: __import__("skqt.guide", fromlist=["x"]).open_guide(host, "start")),
                            D.button("Keyboard shortcuts", None, lambda: show_shortcuts(host)),
-                           D.button("Issues and ideas...", None, lambda: host.open_issues()),
+                           D.button("Walk notes...", None, lambda: host.open_notes()),
                            D.button("Create a support file...", None, lambda: make_support_file(host))])
     lab = card.add(D.label("The support file holds versions, the content-free logs and the checks, for whoever maintains "
                            "Stationkeeper. It holds no document text, terms, names, file names or folder paths. You save it "
                            "and decide who gets it.", "muted"))
     lab.setWordWrap(True)
+    from PySide6.QtWidgets import QCheckBox
+    from . import notethis as NT                       # 4.103.0: Note this ships turned off
+    card.note_on = card.add(QCheckBox("Note this: Ctrl+Shift+F on any page keeps one line about the app, on this PC"))
+    card.note_on.setChecked(NT.is_on()); card.note_on.toggled.connect(NT.set_on)
     import secure
     if secure.ACTIVE:                                  # 2.97.0: SCIF-ready keeps no logs, so there is nothing to send
         for b in card.findChildren(type(D.button("x", None, None))):
-            if b.text().startswith("Create a support file") or b.text().startswith("Issues and ideas"):
+            if b.text().startswith("Create a support file") or b.text().startswith("Walk notes"):
                 b.setVisible(False)
+        card.note_on.setVisible(False)
         lab.setText("SCIF-ready: Stationkeeper keeps no logs and makes no support files. Describe a problem to whoever "
                     "maintains Stationkeeper in words, without document content.")
     return card

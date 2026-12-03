@@ -68,8 +68,8 @@ APPEARANCE AND PEOPLE (4.27.3)
   - The customer's pages and Word previews stay white in both, as before.
 
 THE TOP BAR AND QUICK TOOLS (4.27.2)
-  - Quick note. The top bar's button opens the note at once (Ctrl+Shift+N). Issue or idea left the bar: it is in
-    Settings > Updates and help (Issues and ideas...) and on Ctrl+Shift+I.
+  - Quick note. The top bar's button opens the note at once (Ctrl+Shift+N). Issue or idea left the bar; since
+    4.103.0 Note this takes its place (see NOTE THIS).
   - Undo left the top bar. Ctrl+Z undoes the last change on the page, as before. After a change the foot of the
     window says what Undo would put back; click it to undo. History, beside it, lists what the page can still undo,
     newest first: pick a line and everything down to it is undone.
@@ -206,6 +206,27 @@ AUTHORS: THE QUESTION LOG, AND ASKING AGAIN (4.102.0)
   - A storyboard that is back (Ready for review) can be asked for again: double-click it under its author's row and
     press Ask for it again..., with a note on what should change. It is owed again and shows Out; the next packet
     asks for it and says why. An Approved storyboard is never set back.
+
+NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
+  - Turn it on once: Settings > Help and support > Note this. It ships turned off.
+  - Ctrl+Shift+F on any page opens a small box where you are working. Type one line about the app and press Enter.
+    The box goes and you are back where you were, with your selection as it was. Esc leaves without a note.
+  - A kind can be picked beside the line (Broken, Wrong result, Confusing, Missing, Split, Duplicate, Rename, Idea,
+    Other) or left as it is.
+  - Stationkeeper adds, by itself: the note's number, the time and the version; the page and its tab; the page you
+    came from and how long ago; the kind of thing selected (a piece, a find, a row, a style) and how many, never its
+    words; whether an effort, a program or quick work is open, never its name; your last 20 actions; and any error
+    recorded in the two minutes before.
+  - A note is about the app, never document content. A line that holds a word from the effort or your lists is still
+    kept, marked Held, and left out of the export until you reword it. The words to take out are shown on this PC only.
+  - Walk notes... on the same card (or Ctrl+Shift+I) lists the notes: Reword..., Remove, and Export Walk notes...,
+    which shows the whole text first and then saves one text file. Notes already exported are left out next time
+    unless you tick Include notes already exported.
+  - Notes are kept in Stationkeeper Data, feedback, notes. Update packs never touch that folder.
+  - Note this takes the place of Issues and ideas. Reports written there are in the list as notes; their files were
+    left where they were.
+  - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
+  - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
 ACRONYM FINDER: MOVE TO AN EFFORT (4.95.0)
   - Move to an effort... takes the place of Send the list to an effort. The documents the list was scanned from,
@@ -1225,7 +1246,7 @@ FEWER CONTROLS PER SCREEN, PART ONE (3.75.0)
     belong together are tabs of one item: Requirements and Accuracy; After Submission's Checklist and Keywords;
     Standards (Formatting, Quick Parts, Layout); Effort Profiles and Templates; Check a Draft (Audit, Apply in Word, Fix a
     Copy). Export All is on the Effort Dashboard's Export menu.
-  - The bar on every screen: Undo and Note (Issue or idea is a choice inside Note). Find a sentence shows on the screens
+  - The bar on every screen: Undo and Note. Find a sentence shows on the screens
     that hold sentences. Click the effort's card at the top of the menu for its Dashboard or another effort. Saved is in
     the status line; the work mode shows only until it is set.
   - Effort Dashboard: one bar. + Add holds every new thing (note, question, task, due date, event, meeting notes, graphic

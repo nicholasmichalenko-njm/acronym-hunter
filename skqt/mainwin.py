@@ -178,21 +178,13 @@ class MainWindow(QMainWindow):
         self.beta_pill = D.Pill("Beta", "warn"); self.beta_pill.setVisible(False)          # 3.16.0
         self.beta_pill.setToolTip("Still being proven on real documents: check what it makes before you rely on it")
         trow.addWidget(self.beta_pill, 0, Qt.AlignVCenter); trow.addStretch(1)
-        self.page_sub = D.label("", "muted"); self.page_sub.setMinimumWidth(120); tcol.addWidget(self.page_sub)   # 3.0.4: wraps; 3.9.0: 120 so the bar fits 1280 with Issue or idea
+        self.page_sub = D.label("", "muted"); self.page_sub.setMinimumWidth(120); tcol.addWidget(self.page_sub)   # 3.0.4: wraps; 3.9.0: 120 so the bar fits 1280
         bh.addLayout(tcol, 1)
         self.undo_btn = D.button("Undo", "ghost", lambda: self.undo_here(), "Undo the last change on this page (Ctrl+Z)")   # 3.18.2
         self.undo_btn.setEnabled(False)
         bh.addWidget(self.undo_btn)
-        self.issue_btn = D.button("Issue or idea", "ghost", lambda: self.open_issues(),
-                                  "Write down a bug, an improvement or an idea about this page (Ctrl+Shift+I). It stays on this PC.")
-        bh.addWidget(self.issue_btn)                 # 3.9.0
         from . import quicknote as QNV                # 3.63.0: a quick note from any page (Ctrl+Shift+N)
-        self.note_btn = D.button("Note", "ghost", lambda: QNV.open_note(self), "A quick note from this page (Ctrl+Shift+N)"); bh.insertWidget(bh.indexOf(self.issue_btn), self.note_btn); QNV.install(self)
-        try:
-            import secure as _sec
-            self.issue_btn.setVisible(not _sec.ACTIVE)   # SCIF-ready keeps no reports
-        except Exception:
-            diag.swallowed()
+        self.note_btn = D.button("Note", "ghost", lambda: QNV.open_note(self), "A quick note from this page (Ctrl+Shift+N)"); bh.addWidget(self.note_btn); QNV.install(self)
         self.search = QLineEdit(); self.search.setPlaceholderText("Find a piece (words or ID)...")
         self.search.setMinimumWidth(104); self.search.setClearButtonEnabled(True)   # 3.12.0: room for "Effort Dashboard" at 1280; 3.18.2: and Undo; 3.63.0: and Note
         self.search.returnPressed.connect(self.find_go)
@@ -356,7 +348,7 @@ class MainWindow(QMainWindow):
         from . import guide as GD                    # 3.0.2: F1 opens the Guide at the page you are on
         QShortcut(QKeySequence("F1"), self, activated=lambda: GD.open_guide(self))
         QShortcut(QKeySequence("Ctrl+Z"), self, activated=lambda: self.undo_here())    # 3.18.2: one Undo for the window
-        QShortcut(QKeySequence("Ctrl+Shift+I"), self, activated=lambda: self.open_issues())   # 3.9.0: issues and ideas
+        __import__("skqt.notethis", fromlist=["x"]).install(self)    # 4.103.0: Note this (Ctrl+Shift+F); Ctrl+Shift+I lists the notes
         self.save_timer = QTimer(self, singleShot=True, interval=2000, timeout=lambda: __import__("skqt.matrixsave", fromlist=["x"]).soon(self))
         __import__("skqt.frame", fromlist=["x"]).simplify(self)         # 3.75.0: a smaller bar on every screen
         self.lock_timer = QTimer(self, interval=60000, timeout=lambda: self.ws.refresh_lock() if self.ws else None)
@@ -1183,11 +1175,11 @@ class MainWindow(QMainWindow):
             return
         self.go(self._tab_keys[i])
 
-    def open_issues(self, feature=None, run=True):
-        """3.9.0: Issues and ideas, opened on the page you are on."""
-        from .issueview import open_issues
-        diag.activity("issues_opened")
-        return open_issues(self, feature, run)
+    def open_notes(self, run=True):
+        """4.103.0: Walk notes, the list of the notes kept with Note this (was Issues and ideas, 3.9.0)."""
+        from .walkview import open_notes
+        diag.activity("walk_notes_opened")
+        return open_notes(self, run)
 
     def import_package(self, path=None, dest=None, mode=None):
         """2.74.0: an effort package (.skpkg) someone handed over."""

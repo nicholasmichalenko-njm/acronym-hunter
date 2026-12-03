@@ -698,12 +698,12 @@ TOPICS = [
    "Appearance > Colors: Station navy, Slate and teal, or My colors (an accent, a menu and a page color as hex values). A line says what would be hard to read; Reset goes back. Branding shows the built-in logos.",
    "Install a team pack... takes your team's stages, document types, folders and author list in one step.",
    "In Updates, Install update pack... installs a new version from its .skupdate file. Roll back the update goes back one step.",
-   "Help and support opens this Guide, the shortcuts, what's new, Issues and ideas, and the support file.",
-   "Issues and ideas (Issue or idea in the top bar, or Ctrl+Shift+I, on any page): choose Bug, Improvement or Idea, "
-   "the feature (the page you are on is filled in), the importance, a title and the details, then Save. Describe the "
-   "feature, never document content: a report with a word from the effort or your lists is not saved, and the words "
-   "to take out are shown. Mark a report Done when it is fixed. Export... saves every report (or the ones selected) as "
-   "a text-only zip to give whoever maintains Stationkeeper."],
+   "Help and support opens this Guide, the shortcuts, what's new, Walk notes, and the support file.",
+   "Note this (Ctrl+Shift+F on any page, once Help and support has it turned on): a small box opens where you are working. "
+   "Type one line about the app and press Enter; the box goes and you are back where you were. A kind can be picked "
+   "beside the line or left as it is. Stationkeeper adds the page, the page you came from, the kind of thing selected "
+   "and your last actions, never document words. Walk notes... (or Ctrl+Shift+I) lists the notes: a note that holds a word from the effort or your lists is marked Held until you reword it. Export Walk notes... shows the whole text, "
+   "then saves it as a text file to give whoever maintains Stationkeeper."],
   ["SCIF-ready keeps no logs, no training data and no bug reports, and cannot be switched back.",
    "Your data folder can move: Move the data folder..."]),
  ("prodstd", "Advanced", "Production Standards",

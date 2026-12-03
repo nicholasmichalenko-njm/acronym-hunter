@@ -1,5 +1,5 @@
 """The bar on every screen, made smaller (3.75.0, claude/stationkeeper-simplify-decisions-2026-11-06.md decision 5):
-the title with its job sentence, Undo and Note stay; Issue or idea is a choice inside Note; Find a sentence shows on the
+the title with its job sentence, Undo and Note stay; Find a sentence shows on the
 screens that hold sentences; the effort is switched from the effort's card at the top of the menu (the effort box is
 gone from the bar); Saved sits in the status line; the mode shows only until it is set."""
 from PySide6.QtWidgets import QMenu
@@ -9,12 +9,11 @@ SENTENCES = {"assign", "structpass", "comppass", "delivpass", "subpass", "prove"
 
 
 def simplify(w):
-    # 4.27.2 (Nicholas's recording 07:05): the button is Quick note and opens the note; Issue or idea is in Help (the
-    # Guide's Issues and ideas..., Ctrl+Shift+I); Undo is Ctrl+Z, with a line at the foot and History (skqt/undoline)
+    # 4.27.2 (Nicholas's recording 07:05): the button is Quick note and opens the note; Undo is Ctrl+Z, with a line at
+    # the foot and History (skqt/undoline). 4.103.0: Issue or idea is gone; Note this (Ctrl+Shift+F) takes its place
     w.note_btn.setText("Quick note")
     w.note_btn.setToolTip("A note from this page, kept with the effort (Ctrl+Shift+N)")
     __import__("skqt.undoline", fromlist=["x"]).install(w)
-    w.issue_btn.setVisible(False)
     w.effort_box.setVisible(False)
     w.statusBar().addPermanentWidget(w.saved)
     from . import datummark                                   # 4.47.0: the Production Datum's mark, on every page

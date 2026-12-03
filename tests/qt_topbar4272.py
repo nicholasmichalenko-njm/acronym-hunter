@@ -68,7 +68,7 @@ by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E7
 # ---- the top bar
 check("the top bar's button is Quick note and opens the note (no menu under it)", w.note_btn.text() == "Quick note" and w.note_btn.menu() is None
       and w.note_btn.isVisibleTo(w))
-check("Issue or idea is off the top bar (it is in Help, Ctrl+Shift+I)", not w.issue_btn.isVisibleTo(w))
+check("Issue or idea is off the top bar (4.103.0: gone; Note this takes its place and Ctrl+Shift+I lists the notes)", not hasattr(w, "issue_btn") and hasattr(w, "notes_key"))
 check("Undo is off the top bar", not w.undo_btn.isVisibleTo(w))
 check("... with nothing to undo the foot says nothing", not w.undo_line.isVisibleTo(w))
 a = by("Integrated Master Schedule")

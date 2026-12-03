@@ -237,6 +237,7 @@ QScrollBar:horizontal {{ background: transparent; height: 11px; margin: 2px; }}
 QScrollBar::handle:horizontal {{ background: {t['border_strong']}; border-radius: 4px; min-width: 30px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
 QLabel#toast {{ background: {t['text']}; color: {t['surface']}; border-radius: 8px; padding: 9px 14px; font-weight: 600; }}
+QFrame#noteBox {{ background: {t['surface']}; border: 2px solid {t['border_strong']}; border-radius: 8px; }}
 """
 
 
