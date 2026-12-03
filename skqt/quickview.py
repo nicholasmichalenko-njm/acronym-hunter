@@ -9,6 +9,9 @@ new effort's backups before the home's own folder goes. Every function that woul
 the name and Saved in are not asked: the work is laid into that effort (quickcarry), a piece it has already marked
 keeping its mark, and its Shred opens on the work. A copy of the effort from before, and of the home, is kept in the
 effort's backups.
+
+4.106.0: the Word files Make a Word file from a PDF made (the home's Redlines folder) move too, into a new effort and
+into one that exists, and a move of such work opens Redlining on it, not an empty Shred.
 Rules only (No AI); nothing leaves the PC."""
 import datetime, os, shutil
 
@@ -64,6 +67,36 @@ def counts(host):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return docs, shredded, total
+
+
+def word_files(host):
+    """How many Word files the home open now has made from its PDFs (4.106.0), in its Redlines folder."""
+    try:
+        return len(QH.word_files(getattr(host, "effort_path", "") or "")) if host.ws is not None else 0
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return 0
+
+
+def holds(host):
+    """What the home open now holds, in words: its documents, how far Shred is, the Word files made."""
+    return QH.holds_text(*counts(host), copies=word_files(host))
+
+
+def land(host, docs, total, copies, doc_id=""):
+    """The page a move opens on: Shred when anything was read for it, Redlining when the work is a Word file made
+    from a PDF (4.106.0: no page that looks empty), the Overview with no document. doc_id: the row to select."""
+    h = host
+    if copies and not total:
+        h.go("redline")
+        try:
+            rows = h.redline_page.rows
+            h.redline_page.select(doc_id if any(r[0] == doc_id for r in rows) else (rows[0][0] if rows else ""))
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        return "redline"
+    h.go("assign" if docs else "overview")
+    return "assign" if docs else "overview"
 
 
 def name_problem(registry, quick, name):
@@ -154,7 +187,7 @@ def ask_move(host, quick=None, answer=None):
     if answer is None:
         if (h.ws is None or h.effort_name != quick) and not h.open_effort(quick):
             return None
-        d = MoveDialog(h, quick, QH.holds_text(*counts(h)))
+        d = MoveDialog(h, quick, holds(h))
         if d.exec() != QDialog.Accepted:
             return None
         answer = {"into": d.target()} if d.target() else d.values()
@@ -176,6 +209,7 @@ def move_into(host, quick, target):
         return None
     h.save_now()
     docs, shredded, total = counts(h)
+    made = word_files(h)                                # 4.106.0: the Word files made from its PDFs move too
     info = dict(h.efforts.get(quick) or {})
     h.close_effort()
     if not h.open_effort(target):                       # held by another window or person: nothing changes
@@ -208,20 +242,35 @@ def move_into(host, quick, target):
         return None
     h.effort_box.setCurrentText(target)
     diag.activity("quick_home_moved_into", n=docs)
-    h.go("assign" if docs else "overview")
-    try:                                                # Shred opens on the work that moved, not on the effort's first document
-        pg, f = h.assign_page, next(iter(out.get("moved_files") or []), "")
-        if docs and pg.R is not None and f in pg.R.files() and pg.files.currentText() != f:
-            pg.files.setCurrentText(f)
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-    holds = QH.holds_text(docs, shredded, total)
+    f = next(iter(out.get("moved_files") or []), "")
+    if land(h, docs, total, made, _doc_of_file(h, f)) == "assign":
+        try:                                            # Shred opens on the work that moved, not on the effort's first document
+            pg = h.assign_page
+            if docs and pg.R is not None and f in pg.R.files() and pg.files.currentText() != f:
+                pg.files.setCurrentText(f)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+    holds = QH.holds_text(docs, shredded, total, made)
     full = QC.moved_text(quick, target, out["documents"].get("same", 0), out["pieces"], len(out.get("review") or []), holds)
+    kept = (out.get("word_files") or {}).get("kept", 0)
+    if kept:                                            # a Word file of that name was already the effort's: the effort's stays
+        full += f" {target} already had {'a Word file' if kept == 1 else f'{kept} Word files'} of that name: its own stayed."
     short = QC.moved_text(quick, target, 0, {}, 0, holds)
     h.toast(short)                                      # the notice stays one short line; the status line says the rest
     if full != short:
         h.status(full)
     return target
+
+
+def _doc_of_file(host, file):
+    """The id of the effort's document whose newest file has this name ('' when none)."""
+    try:
+        import docversions as DV
+        return next((d["id"] for d in DV.Library(host.ws.p("documents")).load().all
+                     if d.get("versions") and d["versions"][-1].get("file") == file), "") if file else ""
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return ""
 
 
 def programs_safe(name):
@@ -254,6 +303,7 @@ def move(host, quick, name, folder):
         return None
     h.save_now()
     docs, shredded, total = counts(h)
+    made = word_files(h)
     info = dict(h.efforts.get(quick) or {})
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     pkg = os.path.join(app_gui.SANDBOX_TEMP, f"quick-{stamp}{P.EXT}")
@@ -277,6 +327,11 @@ def move(host, quick, name, folder):
             pass
     h.efforts.forget(quick)
     EF.create_all(got["list"])
+    try:                                                # 4.106.0: the package does not hold the Redlines folder; it is laid in
+        import quickcarry as QC                         # here, before the home's own folder goes
+        QC.word_files(info.get("path", ""), got["list"])
+    except Exception:  # noqa: BLE001  the copy kept in the new effort's backups still holds them
+        diag.swallowed()
     h.efforts.put(name, path=got["list"], customer_dir=got["customer_dir"] or EF.folder(got["list"], "customer"),
                   volumes_dir=got["volumes_dir"] or EF.folder(got["list"], "volumes"), first_use=info.get("first_use", "volume"))
     try:
@@ -296,8 +351,8 @@ def move(host, quick, name, folder):
         diag.swallowed()
     h.effort_box.setCurrentText(name)
     diag.activity("quick_home_moved", n=docs)
-    h.go("assign" if docs else "overview")
-    h.toast(QH.moved_text(quick, name, docs, shredded, total))
+    land(h, docs, total, made)
+    h.toast(QH.moved_text(quick, name, docs, shredded, total, made))
     return name
 
 

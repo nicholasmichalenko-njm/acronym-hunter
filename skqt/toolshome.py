@@ -3,7 +3,9 @@ it from the tools that take that kind of file (plan decision 3: ask which tool);
 (decision 4: a starting set by role, changed freely); the files you last opened from here; your efforts and programs.
 4.51.0: a use that works in a home asks where the file goes in the same step (skqt/homeask: the open effort or program
 first, another one, a new effort or a new program); a tool beside any home asks nothing more. Unfiled takes no new work:
-what it holds from before shows here, as Unfiled, from before, only while it holds anything. Rules only; nothing leaves the PC."""
+what it holds from before shows here, as Unfiled, from before, only while it holds anything. 4.93.0: Shred to setup asks
+nothing and keeps its work under the file's name (quick work); 4.106.0: so does Make a Word file from a PDF
+(skqt/quickword). Rules only; nothing leaves the PC."""
 import os
 
 from PySide6.QtCore import Qt
@@ -28,7 +30,7 @@ USES = (("acrfinder", "Find acronyms (Acronym Finder, its own window)", None),
         ("audit", "Audit against the standards (changes nothing)", OFFICE),
         ("leftovers", "Check for leftovers before it goes out", (".docx",)),     # 3.57.0
         ("strip", "Strip the setup out (a clean copy)", (".docx",)),                             # 3.60.0
-        ("redline", "Prepare it for redline (a Word file beside it)",                           # 4.22.0: a file outside any effort
+        ("redline", "Make a Word file from it, to mark up and return",                          # 4.22.0; 4.106.0: kept in the work
          (".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp")))
 # 4.51.0: the uses that work in a home (asked where in the same step), and those of them only an effort has: Technical Edit
 # is Drafts', Strip is Setup's and Final Checks is Submit's (programs.OUT); Audit reads the effort's volume standards
@@ -439,8 +441,10 @@ class ToolsHome(QWidget):
         if use == "fulltext":
             from .fulltexttool import open_tool
             return open_tool(h.config_dir, paths)
-        if use == "redline":                                # 4.22.0: beside the file; no effort needed
-            return [h.redline_page.prepare(path=p) for p in paths]
+        if use == "redline":                                # 4.22.0: no effort needed; 4.106.0: kept in the effort open now, or
+            from . import quickword as QW                   # under the file's own name as quick work, with nothing asked
+            got = QW.make(h, paths)
+            return NO_HOME if got is None else got
         if use in NO_QUESTION and home is None:           # 4.93.0: no question. In the effort open now; with none open (or a
             import programs as PG                         # program, or other quick work), kept under the file's own name
             import quickhomes as QH

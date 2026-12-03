@@ -3,7 +3,8 @@ claude/stationkeeper-direction-for-build-sessions.md and open item 52 (h); Nicho
 of 3.70.0 (effortmerge) carries documents, acronyms, files and the record. This carries the rest, so the effort's Shred
 opens on the work and no page looks empty: the matrix's pieces with every type and mark, the matrix's setup (the three
 passes' marks, customer headings, heading lines, the idea tray, pieces sent to Outline), the outline headings a mark
-made, and the marks on the page. Nothing is read again.
+made, and the marks on the page. Nothing is read again. 4.106.0: and the Word files made from the work's PDFs (its
+Redlines folder), with each document's Redline to return mark.
 
 How the two meet:
   documents  by content, as the merge does. A document the effort already has is used: no second copy.
@@ -17,7 +18,7 @@ plan(...) only reads. carry(...) writes the effort's matrix first (a matrix open
 changed), then the record and the page marks. Moving twice adds nothing twice. Rules only (No AI); nothing leaves the PC;
 the quick work's own files are only read. Standard library plus the effort modules.
 """
-import copy, os, zipfile
+import copy, os, shutil, zipfile
 
 MARKS = ("decision", "map", "owner", "status", "notes", "response_page", "context_for", "draft", "draft_cf", "context",
          "orig_text", "lm", "type", "piece", "left_out", "hlevel", "base", "cl")
@@ -289,9 +290,18 @@ def carry(registry, target, quick, matrix_path, who=None):
     out["acronyms"] = EM.merge_acronyms(src, dst, target)
     out["review"] += out["acronyms"].pop("review")
     out["files"] = EM.merge_files(src, dst)
+    out["word_files"] = word_files(src["list"], dst["path"], doc_maps(src["data"], ddata)[0])   # 4.106.0: every document's name there
+    out["returns"] = lay_returns(src["data"], ddata)
     theirs = remap(W.read_json(os.path.join(src["data"], "record.json"), None) or {}, ids, files)
+    theirs = _without_tiles(theirs, ddata)
     out["record"] = EM.merge_record(src, ddata, who, theirs=theirs)
     out["review"] += out["record"].pop("review")
+    try:                                                # a document that goes back has its deliverable (docreturn)
+        import docreturn as DR
+        import docversions as DV
+        DR.sync(R.Record(ddata), DV.Library(os.path.join(ddata, "documents")).load())
+    except Exception:  # noqa: BLE001  the mark and the Word file are there; the tile is made when the document is next marked
+        pass
     marks = remap(sset.get("page_marks") or {}, ids, files)
     if marks:
         d = W.read_json(os.path.join(ddata, "settings.json"), {}) or {}
@@ -308,6 +318,72 @@ def carry(registry, target, quick, matrix_path, who=None):
             f"{out['pieces']['filled']} mark(s) laid on our pieces, {out['pieces']['kept']} kept as ours", who=who)
     rec.save()
     return out
+
+
+# ---------------------------------------------------------------- the Word files made from PDFs (4.106.0)
+def lay_returns(src_data, dst_data):
+    """How a document goes back to the customer (Redline to return, Form to fill in, File to submit), laid on the
+    effort's own document of the same content: a mark it lacks is added, and nothing of its own is changed (a Customer
+    document stays one). Returns the effort's ids of the documents that gained a mark."""
+    import docversions as DV
+    sl = DV.Library(os.path.join(src_data, "documents")).load()
+    dl = DV.Library(os.path.join(dst_data, "documents")).load()
+    ours = {v["sha256"]: d["id"] for d in dl.all for v in d["versions"] if v.get("sha256")}
+    got = []
+    for d in sl.all:
+        marks = sl.returns_of(d)
+        oid = next((ours[v["sha256"]] for v in d["versions"] if v.get("sha256") in ours), None)
+        if not marks or oid is None:
+            continue
+        have = dl.returns_of(dl.doc(oid))
+        if [m for m in marks if m not in have]:
+            dl.set_returns(oid, have + [m for m in marks if m not in have])
+            got.append(oid)
+    return got
+
+
+def word_files(src_list, dst_list, files=None):
+    """The quick work's Redlines folder (the Word files Make a Word file from a PDF made, each with its sidecar, and
+    anything else kept there) into the effort's. A file the effort has under that name stays the effort's. files:
+    {their document's file name: ours}, so a sidecar names the document as the effort keeps it and Redlining shows it
+    prepared. Returns {"copied", "same", "kept"}."""
+    import json
+    import effortfolders as EF
+    import redlinecopy as RC
+    from effortmerge import _sha
+    n = {"copied": 0, "same": 0, "kept": 0}
+    sdir = EF.folder(src_list, "redlines", make=False)
+    if not sdir or not os.path.isdir(sdir):
+        return n
+    ddir = EF.folder(dst_list, "redlines")
+    for f in sorted(os.listdir(sdir)):
+        sp, tp = os.path.join(sdir, f), os.path.join(ddir, f)
+        if f.startswith("~$") or f.endswith(RC.SIDE) or not os.path.isfile(sp):      # a sidecar goes with its Word file
+            continue
+        if os.path.exists(tp):
+            n["same" if _sha(tp) == _sha(sp) else "kept"] += 1
+            continue
+        shutil.copy2(sp, tp)
+        n["copied"] += 1
+        side = RC.sidecar(sp)
+        if side is not None:
+            side["source"] = (files or {}).get(side.get("source"), side.get("source"))
+            with open(tp + RC.SIDE, "w", encoding="utf-8") as fh:
+                json.dump(side, fh, indent=1, ensure_ascii=False)
+    return n
+
+
+def _without_tiles(theirs, dst_data):
+    """Their record without a deliverable that only stands for a document the effort's own list already has one for
+    (the same PDF made a Word file of twice): the effort's stays, and nothing is listed to review for it."""
+    import docreturn as DR
+    import effortrec as R
+    rec = R.Record(dst_data)
+    rows = theirs.get("deliverables")
+    if isinstance(rows, list):
+        theirs["deliverables"] = [x for x in rows if not (isinstance(x, dict) and x.get("doc_id") and not x.get("shred_kind")
+                                                          and DR.tile_of(rec, x["doc_id"], x.get("returns") or None) is not None)]
+    return theirs
 
 
 def moved_text(quick, target, had, pieces, review=0, holds=""):

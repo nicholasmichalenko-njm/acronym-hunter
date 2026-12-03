@@ -5,7 +5,8 @@ Stationkeeper Data\\Quick work\\<name>, so Documents, Shred and every other page
 listed with the efforts: Quick tools lists it under Recent work, and while it is open the line across the page reads
 "Kept in: <name>" with Move to an effort... beside it. Moving makes it an effort the person names and saves where they
 choose (decisions 184, 185); skqt/quickview does that, by an effort package, so every path follows and nothing is read
-again. Nothing here moves or removes a file. Standard library plus the effort modules.
+again. 4.106.0: Make a Word file from a PDF keeps its work the same way (skqt/quickword): the PDF in Documents, its Word
+file in the work's Redlines folder. Nothing here moves or removes a file. Standard library plus the effort modules.
 """
 import datetime, os, re
 
@@ -74,15 +75,26 @@ def documents(registry, name):
         return 0
 
 
-def holds_text(docs, shredded=None, total=None):
-    """'1 document', '2 documents, 31 of 77 pieces shredded' or 'nothing yet'."""
+def holds_text(docs, shredded=None, total=None, copies=0):
+    """'1 document', '2 documents, 31 of 77 pieces shredded', '1 document, 1 Word file' or 'nothing yet'.
+    copies (4.106.0): the Word files Make a Word file from a PDF made, kept in the work's Redlines folder."""
     parts = []
     if docs:
         parts.append(f"{docs} document" + ("" if docs == 1 else "s"))
     if total:
         import shredwords as SW
         parts.append(SW.progress(shredded or 0, total))
+    if copies:
+        parts.append(f"{copies} Word file" + ("" if copies == 1 else "s"))
     return ", ".join(parts) if parts else "nothing yet"
+
+
+def word_files(list_path):
+    """The Word files made from the work's PDFs and pictures (4.106.0), in its Redlines folder: their paths."""
+    import effortfolders as EF
+    import redlinecopy as RC
+    folder = EF.folder(list_path, "redlines", make=False) if list_path else ""
+    return RC.copies(folder) if folder and os.path.isdir(folder) else []
 
 
 def row_text(registry, name):
@@ -107,8 +119,8 @@ def kept_line(name):
     return f"Kept in: {name}"
 
 
-def moved_text(old, new, docs, shredded=None, total=None):
+def moved_text(old, new, docs, shredded=None, total=None, copies=0):
     """The notice after a move: the home's name, the effort's name and what moved."""
-    what = holds_text(docs, shredded, total)
+    what = holds_text(docs, shredded, total, copies)
     who = f"{old} moved to {new}" if old.casefold() != new.casefold() else f"{new} is an effort now"
     return f"{who}: {what}." if what != "nothing yet" else f"{who}."
