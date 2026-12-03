@@ -1,6 +1,13 @@
-"""What changed in the 2.x and 3.0.x to 3.3.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x and 3.0.x to 3.5.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.5.0": ["Production > Format Check: Word drafts read against the production standard (fonts by kind of text, margins and "
+              "page size, captions, the table of contents, typed lists, page numbers), each finding with where it is and why. "
+              "The files are only read, never changed.",
+              "Production > Production Standards: the team's document types, and each effort's own rules filled from the RFP."],
+    "3.4.0": ["Deliver > Final Checks: the final PDF package (page limits, page size, embedded fonts, searchable text, file size "
+              "and names, every volume and form there), cross-references and numbering in the drafts, and Compare two drafts "
+              "with a Word redline."],
     "3.3.0": ["Deliver > Wall of Truth: one approved value for every fact and number, names and terms; Check the drafts finds "
               "every number that disagrees, every old value still in use and every wrong form, by volume and section.",
               "The team's wall carries company facts to every effort; Export the wall makes the page to post."],

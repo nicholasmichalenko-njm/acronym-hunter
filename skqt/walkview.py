@@ -2,7 +2,7 @@
 and the one export. Opened from Settings > Help and support, or Ctrl+Shift+I. A note that holds words from the
 documents or lists is marked Held and stays out of the export until it is reworded; the words to take out are shown on
 this PC only. The export is plain text, shown in full before it is written. The reports Issues and ideas kept (3.9.0)
-are brought in as notes the first time the list opens."""
+are brought in as notes the first time the list opens. 4.105.0: a thread is one row, which says how many places it holds."""
 import datetime, os
 
 from PySide6.QtCore import Qt
@@ -63,6 +63,9 @@ class WalkNotes(QDialog):
             s = n.get("stamp") or {}
             r = self.table.rowCount(); self.table.insertRow(r)
             place = " > ".join(x for x in (s.get("page_title") or s.get("page"), s.get("tab")) if x)
+            if isinstance(n.get("thread"), dict):   # 4.105.0: a thread is one note with several places
+                k = len(WN.places(n))
+                place = f"Thread, {k} place" + ("" if k == 1 else "s") + (", open" if n["thread"].get("open") else "") + ": " + place
             for c, val in enumerate((str(n["n"]), str(s.get("time", ""))[:16].replace("T", " "), n.get("kind", ""), place,
                                      status_of(n), n.get("text", ""))):
                 it = QTableWidgetItem(val); it.setData(Qt.UserRole, p); self.table.setItem(r, c, it)
@@ -75,6 +78,8 @@ class WalkNotes(QDialog):
              + (f" {held} held until reworded." if held else ""))
             + (f" {came} came from Issues and ideas." if came else ""))
         self.export_btn.setEnabled(bool(self.items))
+        from . import notethread as NTH             # 4.105.0: a thread reworded or removed here shows on the strip at once
+        NTH.refresh(self.host)
 
     def selected(self):
         rows = sorted({i.row() for i in self.table.selectedIndexes()})

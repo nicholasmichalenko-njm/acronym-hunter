@@ -215,7 +215,7 @@ check("... its words left out, its name kept", any(a.get("name") == "Other.effor
 # ---- Walk notes: one row, and the export
 d = w.open_notes(run=False); app.processEvents()
 row = next((r for r in range(d.table.rowCount()) if d.table.item(r, 0).text() == "1"), -1)
-check("Walk notes lists the thread as one note that says how many places", row >= 0 and "Thread, 4 places" in d.table.item(row, 3).text(),
+check("Walk notes lists the thread as one note that says how many places", row >= 0 and "Thread, 4 places, open" in d.table.item(row, 3).text(),
       d.table.item(row, 3).text() if row >= 0 else "")
 check("... and its three commands are as they were", [b.text() for b in (d.export_btn, d.reword_btn, d.remove_btn)]
       == ["Export Walk notes...", "Reword...", "Remove"])
@@ -280,7 +280,7 @@ d = w.open_notes(run=False); app.processEvents()
 row = next(r for r in range(d.table.rowCount()) if d.table.item(r, 0).text() == "5")
 d.table.selectRow(row); got = d.reword("Osprey Lancer has this twice"); app.processEvents()
 check("a thread's line is reworded like any note's, and held when it holds the effort's words", got and got["held"]
-      and "thread" in got and "Osprey" not in strip.text.text(), (got or {}).get("held"))
+      and "thread" in got and "until reworded" in strip.text.text(), (strip.text.text(), (got or {}).get("held")))
 row = next(r for r in range(d.table.rowCount()) if d.table.item(r, 0).text() == "5")
 d.table.selectRow(row); d.remove(); app.processEvents()
 check("Remove takes the open thread away, and the strip with it", WN.open_thread() is None and not strip.isVisibleTo(w))

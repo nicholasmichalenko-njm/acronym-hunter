@@ -12,6 +12,10 @@ Rules (the user's, 2026-10-23, and the direction page):
     (never its name), the last 20 action names, and the error records near that moment.
   - The line is checked against what this PC knows is content (issuelog.Guard). A match never stops the note: it is
     kept, marked held, and left out of the export until it is reworded.
+  - 4.105.0: a note may be a thread ("thread"): one line, several places in order, and the pages passed through
+    between them (the route). Its first place is its stamp; the others are in thread["places"], each a stamp's
+    place and nothing else. A control a place points at may list the other controls wired to the same action
+    ("also"). All optional keys: the format number is unchanged.
   - Never in SCIF-ready, nor while an effort marked above CUI is open (secure.feedback_ok).
 Files: <data folder>\\feedback\\notes\\note_<number>.json, one per note (update packs never touch the data folder).
 Nothing is sent anywhere. Standard library only."""
@@ -25,6 +29,9 @@ KINDS = ["Broken", "Wrong result", "Confusing", "Missing", "Split", "Duplicate",
 FROM_REPORT = {"Bug": "Broken", "Improvement": "Other", "Idea": "Idea"}
 MAX_LINE = 600
 NEAR_S = 120
+PLACE_KEYS = ("page", "page_title", "entry", "tab", "from_page", "from_title", "from_s", "selected", "selected_n", "home", "point")
+MAX_PLACES = 40                              # places in one thread
+MAX_ROUTE = 80                               # pages kept of a thread's route; the rest are counted
 
 
 class Blocked(Exception):
@@ -112,7 +119,7 @@ def stamp(where=None, app_version="", number=0, now=None):
         recent = []
     s = {"n": number, "time": now.isoformat(timespec="seconds"), "version": app_version, "recent_actions": recent,
          "errors_near": near_errors(now)}
-    for k in ("page", "page_title", "entry", "tab", "from_page", "from_title", "from_s", "selected", "selected_n", "home", "point"):
+    for k in PLACE_KEYS:
         v = (where or {}).get(k)
         if v not in (None, ""):
             s[k] = v
@@ -124,8 +131,9 @@ def held(text, guard):
     return sorted({m for _a, _b, m in guard.find(str(text or ""))}, key=str.casefold)
 
 
-def add(text, guard, where=None, kind="", data_dir=None, app_version=""):
-    """Keep a note. Never refused for its words: a match is kept on the note as held. Returns (path, note)."""
+def add(text, guard, where=None, kind="", data_dir=None, app_version="", thread=False):
+    """Keep a note. Never refused for its words: a match is kept on the note as held. Returns (path, note).
+    thread=True (4.105.0) keeps it as a thread, open: its stamp is its first place."""
     line = " ".join(str(text or "").split())[:MAX_LINE]
     if not line:
         raise ValueError("Type one line first.")
@@ -133,10 +141,90 @@ def add(text, guard, where=None, kind="", data_dir=None, app_version=""):
     n = next_number(data_dir)
     note = {"format": FORMAT, "n": n, "kind": kind if kind in KINDS else "", "text": line,
             "stamp": stamp(where, app_version, n), "held": held(line, guard), "exported": ""}
+    if thread:
+        note["thread"] = {"open": True, "closed": "", "places": [], "route": [], "route_more": 0}
     path = os.path.join(d, f"note_{n:04d}.json")
     _write(path, note)
-    diag.activity("note_kept")
+    if thread:
+        diag.activity("thread_started")
+    else:
+        diag.activity("note_kept")
     return path, note
+
+
+# ---- 4.105.0: the thread (N3)
+def open_thread(data_dir=None):
+    """(path, note) of the thread that is open, the newest when a file was copied in by hand; None when there is none."""
+    got = [(p, n) for p, n in notes(data_dir) if isinstance(n.get("thread"), dict) and n["thread"].get("open")]
+    return got[-1] if got else None
+
+
+def _thread(path, data_dir=None):
+    d = notes_dir(data_dir)
+    if os.path.dirname(os.path.abspath(path)) != os.path.abspath(d):
+        raise ValueError("Not a note.")
+    with open(path, encoding="utf-8") as f:
+        note = json.load(f)
+    if not isinstance(note.get("thread"), dict):
+        raise ValueError("Not a thread.")
+    return note
+
+
+def places(note):
+    """Every place of a note, in order: its stamp first, then the places a thread added. A note by itself has one."""
+    s = note.get("stamp") or {}
+    first = {k: s[k] for k in ("time",) + PLACE_KEYS if s.get(k) not in (None, "")}
+    return [first] + [p for p in ((note.get("thread") or {}).get("places") or []) if isinstance(p, dict)]
+
+
+def add_place(path, where=None, data_dir=None, now=None):
+    """One more place on an open thread: where he is now, and the control he clicked. Returns the note. A thread that
+    was exported goes out again."""
+    note = _thread(path, data_dir)
+    th = note["thread"]
+    if not th.get("open"):
+        raise ValueError("That thread is closed.")
+    if len(th.setdefault("places", [])) + 1 >= MAX_PLACES:
+        raise ValueError(f"A thread holds {MAX_PLACES} places. Close it and start another.")
+    place = {"time": (now or datetime.datetime.now()).isoformat(timespec="seconds")}
+    place.update({k: v for k, v in (where or {}).items() if k in PLACE_KEYS and v not in (None, "")})
+    th["places"].append(place)
+    note["exported"] = ""
+    _write(path, note)
+    diag.activity("thread_place_added")
+    return note
+
+
+def add_step(path, page, title="", data_dir=None, now=None):
+    """A page he went to while the thread is open: the route. Returns the note, or None when nothing was kept."""
+    try:
+        note = _thread(path, data_dir)
+    except (OSError, ValueError):
+        return None
+    th = note["thread"]
+    if not th.get("open") or not page:
+        return None
+    route = th.setdefault("route", [])
+    if len(route) >= MAX_ROUTE:
+        th["route_more"] = int(th.get("route_more") or 0) + 1
+    else:
+        try:
+            began = datetime.datetime.fromisoformat(str((note.get("stamp") or {}).get("time", "")))
+            s = max(0, int(((now or datetime.datetime.now()) - began).total_seconds()))
+        except ValueError:
+            s = 0
+        route.append({"page": page, "title": title, "s": s})
+    _write(path, note)
+    return note
+
+
+def close_thread(path, data_dir=None, now=None):
+    note = _thread(path, data_dir)
+    note["thread"]["open"] = False
+    note["thread"]["closed"] = (now or datetime.datetime.now()).isoformat(timespec="seconds")
+    _write(path, note)
+    diag.activity("thread_closed")
+    return note
 
 
 def reword(path, text, guard, kind=None, data_dir=None):
@@ -199,21 +287,42 @@ def _ago(s):
     return f"{s} s" if s < 90 else (f"{s // 60} min" if s < 5400 else f"{s // 3600} h")
 
 
+def _place_lines(p, lead="", pad=""):
+    where = " > ".join(x for x in (p.get("entry") if p.get("entry") != p.get("page_title") else "", p.get("page_title") or p.get("page"),
+                                   p.get("tab")) if x) or "not recorded"
+    lines = [f"{lead}{where}" + (f" (page key {p['page']})" if p.get("page") else "")]
+    if p.get("from_title") or p.get("from_page"):
+        lines.append(f"{pad}Came from: {p.get('from_title') or p.get('from_page')}, {_ago(p.get('from_s'))} before")
+    if p.get("selected"):
+        lines.append(f"{pad}Selected: {p.get('selected_n') or 1} {p['selected']}")
+    if p.get("point"):                              # 4.104.0: the control clicked while the box was open
+        lines.append(f"{pad}Points at: " + point_text(p["point"]))
+        if p["point"].get("also"):                  # 4.105.0: the other controls wired to the same action
+            lines.append(f"{pad}The same action is also on: " + "; ".join(point_text(a) for a in p["point"]["also"])
+                         + (f"; and {p['point']['also_more']} more" if p["point"].get("also_more") else ""))
+    return lines
+
+
 def note_text(note):
-    """One note as the export writes it."""
+    """One note as the export writes it. A thread (4.105.0) writes each place, then the route."""
     s = note.get("stamp") or {}
-    where = " > ".join(x for x in (s.get("entry") if s.get("entry") != s.get("page_title") else "", s.get("page_title") or s.get("page"),
-                                   s.get("tab")) if x) or "not recorded"
-    lines = [f"Note {note['n']} | {str(s.get('time', '')).replace('T', ' ')[:16]} | version {s.get('version', '')}"
-             + (f" | {note['kind']}" if note.get("kind") else ""),
-             "Line: " + note.get("text", ""),
-             f"Where: {where}" + (f" (page key {s['page']})" if s.get("page") else "")]
-    if s.get("from_title") or s.get("from_page"):
-        lines.append(f"Came from: {s.get('from_title') or s.get('from_page')}, {_ago(s.get('from_s'))} before")
-    if s.get("selected"):
-        lines.append(f"Selected: {s.get('selected_n') or 1} {s['selected']}")
-    if s.get("point"):                              # 4.104.0: the control clicked while the box was open
-        lines.append("Points at: " + point_text(s["point"]))
+    th = note.get("thread") if isinstance(note.get("thread"), dict) else None
+    all_places = places(note)
+    head = f"Note {note['n']} | {str(s.get('time', '')).replace('T', ' ')[:16]} | version {s.get('version', '')}" \
+           + (f" | {note['kind']}" if note.get("kind") else "")
+    if th is not None:
+        head += f" | thread, {len(all_places)} place" + ("" if len(all_places) == 1 else "s") + \
+                (", still open" if th.get("open") else ", closed " + str(th.get("closed", "")).replace("T", " ")[:16])
+    lines = [head, "Line: " + note.get("text", "")]
+    if th is None:
+        lines += _place_lines(all_places[0], "Where: ")
+    else:
+        for i, p in enumerate(all_places, 1):
+            lines += _place_lines(p, f"Place {i}: ", "  ")
+        route = [f"{r.get('title') or r.get('page')} ({_ago(r.get('s'))})" for r in th.get("route") or []]
+        lines.append("Route: " + (" > ".join(route) or "no other page")
+                     + (f" > and {th['route_more']} more" if th.get("route_more") else "")
+                     + (" (each page gone to, and how long after the thread started)" if route else ""))
     if s.get("home"):
         lines.append("Open: " + s["home"])
     lines.append("Last actions: " + (", ".join(s.get("recent_actions") or []) or "none"))
@@ -230,13 +339,13 @@ def point_text(point):
     export needs no window)."""
     the = {"button": "the button", "tick box": "the tick box", "choice": "the choice", "tab": "the tab",
            "column heading": "the column heading", "row": "a row of the list", "list": "the list", "box": "the box",
-           "text box": "the text box", "page view": "the page view", "area": "an area"}
+           "text box": "the text box", "page view": "the page view", "area": "an area", "menu entry": "the menu entry"}
     t = the.get(point.get("kind"), "a control")
     if point.get("words"):
         t += f' "{point["words"]}"'
     elif point.get("words_left_out"):
         t += " (its words left out: they hold words from your documents or lists)"
-    for k, lead in (("name", "name "), ("made", "made in "), ("inside", "in ")):
+    for k, lead in (("name", "name "), ("made", "made in "), ("inside", "in "), ("page_title", "on ")):
         if point.get(k):
             t += f" | {lead}{point[k]}"
     return t
@@ -259,7 +368,8 @@ def walk_text(guard, data_dir=None, app_version="", again=False):
             f"{len(going)} note" + ("" if len(going) == 1 else "s") + ". Notes on the app's features only: no document text, "
             "names, terms or file names.",
             "Each note: its number, when, the version and the kind when one was given; the line as typed; then what the app "
-            "added by itself."]
+            "added by itself.",
+            "A thread is one note with several places, in the order they were met, and the pages gone through between them."]
     if kept_back:
         head.append("Held back until reworded: note" + ("" if len(kept_back) == 1 else "s") + " "
                     + ", ".join(str(k) for k in kept_back) + ".")

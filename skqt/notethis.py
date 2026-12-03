@@ -7,10 +7,14 @@ Off until Settings > Help and support turns it on (the direction's default: it s
 opened Issues and ideas, opens the list of notes (skqt/walkview). Kind is offered beside the line and never required.
 
 4.104.0 (N2): while the box is open, a click on a control in the main window does not press it; it goes on the note as
-what the note points at (skqt/pointat). A second click points at the other control instead."""
+what the note points at (skqt/pointat). A second click points at the other control instead.
+
+4.105.0 (N3): Ctrl+Enter keeps the line as a thread, a note with several places, and a strip stays at the foot of the
+window while it is open (skqt/notethread). With a thread open, Ctrl+Enter on an empty line adds the place he is on;
+Enter is still a note by itself. Add this place on the strip opens the box with no line: click the control, Enter."""
 import time
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame, QGraphicsView, QHBoxLayout, QLineEdit,
                                QTabBar, QVBoxLayout)
@@ -19,12 +23,19 @@ import diag
 import issuelog as IL
 import walknotes as WN
 from . import design as D
+from . import notethread as NTH
 from . import pointat as PA
 
 KEY = "Ctrl+Shift+F"
 LIST_KEY = "Ctrl+Shift+I"
 SETTING = "note_this"
 OFF = "Note this is turned off. Settings > Help and support turns it on."
+HINT = ("Enter keeps it. Ctrl+Enter starts a thread: one note with several places. Esc leaves. Click a control to point at "
+        "it. About the app only: no document words or names.")
+HINT_THREAD = ("Enter keeps it as a note of its own. Ctrl+Enter on an empty line adds this place to the open thread. Esc "
+               "leaves. Click a control to point at it. About the app only: no document words or names.")
+HINT_PLACE = "Place {n} of the thread. Click a control to point at it. Enter adds it. Esc leaves."
+NEEDS_EMPTY = "A place is added with an empty line. Enter keeps this line as a note of its own."
 THING = {"assign": "piece"}       # by the menu entry: Shred holds pieces; a page of acronyms finds, of styles styles; else a row
 
 
@@ -37,6 +48,9 @@ def set_on(on):
     from .modes import save
     save(**{SETTING: bool(on)})
     diag.activity("note_this_switched")
+    for w in QApplication.topLevelWidgets():        # 4.105.0: an open thread's strip goes and comes back with the switch
+        if getattr(w, "note_strip", None) is not None:
+            NTH.refresh(w)
     return bool(on)
 
 
@@ -62,7 +76,9 @@ def install(host):
         key = _key_of(host, host.stack.currentWidget())
         if key != host._note_here[0]:
             host._note_before, host._note_here = host._note_here, (key, time.monotonic())
+            NTH.step(host, key)                     # 4.105.0: with a thread open, the page joins its route
     host.stack.currentChanged.connect(moved)
+    NTH.install(host)
     return host.note_this_key
 
 
@@ -130,6 +146,9 @@ class NoteBox(QFrame):
         self.back_to = None
         self.where = {}
         self.point = {}                             # 4.104.0: the control the note points at (pointat.describe)
+        self.place_mode = False                     # 4.105.0: opened by Add this place: no line, Enter adds the place
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.setFixedWidth(660)
         self.guard = None
         self.pointer = PA.Pointer(self)
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["m"], D.SPACE["s"], D.SPACE["m"], D.SPACE["s"]); v.setSpacing(D.SPACE["xs"])
@@ -137,6 +156,7 @@ class NoteBox(QFrame):
         self.line = QLineEdit(); self.line.setPlaceholderText("Note this: one line about the app, then Enter")
         self.line.setMaxLength(WN.MAX_LINE); self.line.setMinimumWidth(420)
         self.line.returnPressed.connect(self.keep)
+        self.line.installEventFilter(self)          # Ctrl+Enter: a thread, or a place of the open one
         row.addWidget(self.line, 1)
         self.kind = QComboBox(); self.kind.addItem("No kind", ""); self.kind.setToolTip("What kind of note it is. It can be left as it is.")
         for k in WN.KINDS:
@@ -145,31 +165,42 @@ class NoteBox(QFrame):
         self.pointed = D.label("", wrap=True)
         self.pointed.hide()
         v.addWidget(self.pointed)
-        self.hint = D.label("Enter keeps it. Esc leaves. Click a control to point at it. About the app only: no document words or names.",
-                            "muted", wrap=False)
+        self.hint = D.label(HINT, "muted", wrap=True)
         v.addWidget(self.hint)
         self.hide()
 
+    def fit(self):
+        """As tall as what it shows (its labels wrap, and a line that is hidden takes no room)."""
+        lay = self.layout()
+        lay.activate()
+        self.setFixedHeight(max(lay.totalHeightForWidth(self.width()), lay.totalMinimumSize().height()))
+
     def place(self):
-        self.adjustSize()
+        self.fit()
         fw, host = self.back_to, self.host
         x, y = (host.width() - self.width()) // 2, 90
-        if fw is not None and fw.isVisibleTo(host):
+        if self.place_mode:                         # 4.105.0: above the strip, clear of the page's controls
+            x, y = host.width() - self.width() - 16, host.height() - self.height() - 60
+        elif fw is not None and fw.isVisibleTo(host):
             p = fw.mapTo(host, fw.rect().topLeft())
             x = p.x() + min(40, max(0, fw.width() - self.width()))
             y = p.y() + min(fw.height(), 60) + 8
         self.move(max(8, min(x, host.width() - self.width() - 8)), max(8, min(y, host.height() - self.height() - 40)))
 
-    def open(self):
+    def open(self, place=False):
         fw = QApplication.focusWidget()
-        if fw is not self.line and fw is not self.kind:
-            self.back_to = fw if fw is not None and fw.window() is self.host else None
+        if fw is not self.line and fw is not self.kind and fw is not self and not self.isAncestorOf(fw or self.host):
+            self.back_to = fw if fw is not None and fw.window() is self.host and not NTH.in_strip(self.host, fw) else None
         self.where = where(self.host)               # taken now: the page as it is when the key is pressed
         self.line.clear(); self.kind.setCurrentIndex(0)
         self.point, self.guard = {}, None
         self.pointed.hide()
+        th = NTH.open_now(self.host)
+        self.place_mode = bool(place and th)
+        self.line.setVisible(not self.place_mode); self.kind.setVisible(not self.place_mode)
+        self.hint.setText(HINT_PLACE.format(n=len(WN.places(th[1])) + 1) if self.place_mode else HINT_THREAD if th else HINT)
         self.place(); self.show(); self.raise_()
-        self.line.setFocus()
+        (self if self.place_mode else self.line).setFocus()
         self.pointer.start()
 
     def point_at(self, widget, pos):
@@ -186,10 +217,10 @@ class NoteBox(QFrame):
         self.point = got
         self.pointed.setText("Points at: " + PA.text_of(got).split(" | ")[0] + ". Click another control to change it.")
         self.pointed.show()
-        self.adjustSize()
+        self.fit()
         self.move(max(8, min(self.x(), self.host.width() - self.width() - 8)), max(8, min(self.y(), self.host.height() - self.height() - 40)))
         self.raise_()
-        self.line.setFocus()
+        (self if self.place_mode else self.line).setFocus()
         diag.activity("note_this_pointed")
         return got
 
@@ -202,34 +233,86 @@ class NoteBox(QFrame):
             except RuntimeError:                    # the widget is gone
                 self.back_to = None
 
-    def keep(self):
-        """Keep the line as a note. Returns the note, or None when there is no line or notes are not kept now."""
+    def _here(self, also):
+        """Where he is and what he clicked, for the stamp. The other controls on the same action stay only when asked."""
+        if not self.point:
+            return self.where
+        return dict(self.where, point=self.point if also else {k: v for k, v in self.point.items() if k not in ("also", "also_more")})
+
+    def keep(self, thread=False):
+        """Keep the line as a note, or as a thread (4.105.0). Returns the note, or None when there is no line or notes
+        are not kept now."""
+        if self.place_mode:
+            return self.add_place()
         text = self.line.text()
         if not text.strip():
             return None
+        kind = self.kind.currentData()
         try:
             guard = self.guard or IL.guard_for(self.host, getattr(self.host, "config_dir", None))
-            _p, note = WN.add(text, guard, dict(self.where, point=self.point) if self.point else self.where, self.kind.currentData(),
-                              app_version=getattr(self.host, "version", ""))
+            path, note = WN.add(text, guard, self._here(thread or kind == "Duplicate"), kind,
+                                app_version=getattr(self.host, "version", ""), thread=thread)
         except (WN.Blocked, ValueError, OSError) as e:
             self.leave()
             self.host.status(str(e) if not isinstance(e, OSError) else "The note could not be kept.")
             return None
         self.leave()
         self.point = {}
-        self.host.toast(f"Noted ({note['n']})." if not note["held"] else
-                        f"Noted ({note['n']}). It holds words from your documents or lists, so it stays out of Walk notes until reworded.")
+        held = "" if not note["held"] else " It holds words from your documents or lists, so it stays out of Walk notes until reworded."
+        if thread:
+            NTH.refresh(self.host)
+            self.host.toast(f"Thread started ({note['n']}). Add each place as you meet it: the strip at the foot of the window." + held)
+        else:
+            self.host.toast(f"Noted ({note['n']})." + held)
         return note
+
+    def ctrl_enter(self):
+        """Ctrl+Enter: with no thread open, the line starts one; with one open, an empty line adds the place he is on."""
+        th = NTH.open_now(self.host)
+        if th is None:
+            return self.keep(thread=True)
+        if self.line.text().strip():
+            self.host.status(NEEDS_EMPTY)
+            return None
+        return self.add_place()
+
+    def add_place(self):
+        """One more place on the open thread: where he is, and the control he clicked."""
+        th = NTH.open_now(self.host)
+        try:
+            if th is None:
+                raise ValueError("No thread is open.")
+            note = WN.add_place(th[0], self._here(True))
+        except (WN.Blocked, ValueError, OSError) as e:
+            self.leave()
+            self.host.status(str(e) if not isinstance(e, OSError) else "The place could not be kept.")
+            return None
+        self.leave()
+        self.point = {}
+        NTH.refresh(self.host)
+        self.host.toast(f"Place {len(WN.places(note))} added to the thread.")
+        return note
+
+    def eventFilter(self, obj, ev):
+        if obj is self.line and ev.type() == QEvent.KeyPress and ev.key() in (Qt.Key_Return, Qt.Key_Enter) \
+                and ev.modifiers() & Qt.ControlModifier:
+            self.ctrl_enter()
+            return True
+        return False
 
     def keyPressEvent(self, ev):
         if ev.key() == Qt.Key_Escape:
             self.leave()
             return
+        if self.place_mode and ev.key() in (Qt.Key_Return, Qt.Key_Enter):
+            self.add_place()
+            return
         super().keyPressEvent(ev)
 
 
-def open_box(host):
-    """The key was pressed. Returns the box when it opened, else None (turned off, or notes are not kept now)."""
+def open_box(host, place=False):
+    """The key was pressed (place=True: Add this place on the strip). Returns the box when it opened, else None (turned
+    off, or notes are not kept now)."""
     if not is_on():
         host.status(OFF)
         return None
@@ -240,9 +323,11 @@ def open_box(host):
     box = getattr(host, "note_box", None)
     if box is None:
         box = host.note_box = NoteBox(host)
-    if box.isVisible():                             # the key again: back to the line
-        box.line.setFocus()
+    if box.isVisible() and box.place_mode == bool(place):      # the key again: back to the line
+        (box if box.place_mode else box.line).setFocus()
         return box
+    if box.isVisible():
+        box.leave()
     diag.activity("note_this_opened")
-    box.open()
+    box.open(place)
     return box

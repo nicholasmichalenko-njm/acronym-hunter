@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.105.0": ["Note this has threads. A thread is one note about several places: a job split across two pages, the same thing in two menus, a hand-off that is missing. In the Note this box (Ctrl+Shift+F) type one line and press Ctrl+Enter. A strip then stays at the foot of the window with the thread's line, how many places it holds, Add this place and Close thread. Keep working: on the next place press Add this place, click the control you mean (it is not pressed) and press Enter. Ctrl+Enter on an empty line in the box adds a place from the keyboard; Enter still keeps a note by itself.", "Walk notes writes a thread as one note: each place, what it points at, and the pages you went through between them. A control you point at in a thread also lists the other buttons and menu entries that do the same thing, with the page each is on, where Stationkeeper can tell. An open thread is still there after a restart."],
     "4.104.0": ["Note this can point at a control. While the Note this box is open (Ctrl+Shift+F), click a button, a tab, a column heading, a tick box or a row: it is not pressed, and the note says which control you mean. Click another to change it. The box shows what it points at; Walk notes adds a Points at line with the control's words, the name the code keeps it under and where it was made. A row is named as a row, never by what it holds, and words that hold something from your documents or lists are left out."],
     "4.103.1": ["A fix: Settings > Updates > Install update pack... works again. Since 4.59.4, pressing Update now closed the question and nothing happened: the answer was read as Not now. Stationkeeper now reads the button you pressed. Because 4.103.0 and earlier cannot install a pack from Settings, get to 4.103.1 with the full copy, or with Stationkeeper.exe --apply-update and the pack's path; from 4.103.1 on, packs install from Settings.", "The same fault could misread other questions with named buttons (Keep mine or Open theirs, Put them back or Leave them out, Keep working or Restart): it read the second choice whatever was pressed. They are read as pressed now."],
     "4.103.0": ["Note this. Ctrl+Shift+F on any page opens a small box where you are working: type one line about the app, press Enter, and you are back where you were. Stationkeeper adds the page, the page you came from, the kind of thing selected and your last actions, never document words. It ships turned off: Settings > Help and support > Note this turns it on.", "Walk notes... on the same card (or Ctrl+Shift+I) lists the notes and exports them as one text file, shown in full before it is written. A note that holds a word from the effort or your lists is kept, marked Held, and left out of the export until you reword it.", "Note this takes the place of Issues and ideas. Reports written there are in the list as notes."],
@@ -783,14 +784,7 @@ WHATS_NEW = {
               "the original is never changed, and a file someone has open is not copied. Tables by row role, captions and "
               "numbering, TOC, pages, headers and footers, lists, fonts and styles, then Word updates the fields.",
               "Production > Production Standards: every rule, value by value, for the team, each document type and this effort."],
-    "3.5.0": ["Production > Format Check: Word drafts read against the production standard (fonts by kind of text, margins and "
-              "page size, captions, the table of contents, typed lists, page numbers), each finding with where it is and why. "
-              "The files are only read, never changed.",
-              "Production > Production Standards: the team's document types, and each effort's own rules filled from the RFP."],
-    "3.4.0": ["Deliver > Final Checks: the final PDF package (page limits, page size, embedded fonts, searchable text, file size "
-              "and names, every volume and form there), cross-references and numbering in the drafts, and Compare two drafts "
-              "with a Word redline."],
 }
 
-from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.3.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0: size limit)
+from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.5.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0: size limit)
 WHATS_NEW.update(OLDER)

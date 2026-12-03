@@ -311,9 +311,9 @@ def label(text, role=None, wrap=True):
     return l
 
 
-def _made_here(b):
-    from .pointat import made_here
-    return made_here(b, 1)
+def _made_here(b, fn=None):
+    from .pointat import made_here, wired
+    return wired(made_here(b, 1), fn)
 
 
 def button(text, kind=None, on_click=None, tip=""):
@@ -324,7 +324,7 @@ def button(text, kind=None, on_click=None, tip=""):
         b.clicked.connect(on_click)
     if tip:
         b.setToolTip(tip)
-    return _made_here(b)              # 4.104.0: the file and line it was made on, for a note that points at it
+    return _made_here(b, on_click)    # 4.104.0: the file and line it was made on, for a note that points at it; 4.105.0: its action
 
 
 class Card(QFrame):

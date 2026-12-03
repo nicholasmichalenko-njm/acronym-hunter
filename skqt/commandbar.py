@@ -65,7 +65,7 @@ class CommandBar(QWidget):
             a.triggered.connect(lambda *_x: fn())
         self.more_menu.setToolTipsVisible(True)
         self.b_more.setVisible(True)
-        return a
+        return D._made_here(a, fn)        # 4.105.0: a note can say this entry does what a button does
 
     def more_sep(self):
         self.more_menu.addSeparator()
@@ -77,7 +77,7 @@ class CommandBar(QWidget):
         a.triggered.connect(lambda *_x: fn())
         self.export_menu.setToolTipsVisible(True)
         self.b_export.setVisible(True)
-        return a
+        return D._made_here(a, fn)
 
     def action(self, text):
         """A More or Export item by its words (tests, and the Guide)."""

@@ -223,6 +223,17 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
     them, the name the code keeps it under, and the file and line it was made on. A row is named as a row, never by
     what it holds; words that hold something from your documents or lists are left out. A menu that is already open
     (More, a right-click) cannot be pointed into: point at the button that opens it and say which entry in the line.
+  - 4.105.0: threads. A thread is one note about several places (a job split across two pages, the same thing in
+    two menus, a hand-off that is missing). In the box, type one line and press Ctrl+Enter. A strip stays at the foot
+    of the window while the thread is open: its line, how many places it holds, Add this place and Close thread.
+    Keep working. On the next place press Add this place, click the control you mean and press Enter; or press
+    Ctrl+Shift+F and then Ctrl+Enter on an empty line. Enter in the box still keeps a note by itself. One thread is
+    open at a time; it is still open after a restart, and it waits while Note this is turned off.
+  - Walk notes writes a thread as one note: each place in order, what each points at, and the route (the pages you
+    went to in between, and how long after the start). A control pointed at in a thread, or in a note whose kind is
+    Duplicate, also lists the other buttons and menu entries wired to the same action, with the page each is on.
+    Stationkeeper knows only the controls it has made so far in that session, and only buttons and More or Export
+    entries; a right-click menu's entries are not listed.
   - A note is about the app, never document content. A line that holds a word from the effort or your lists is still
     kept, marked Held, and left out of the export until you reword it. The words to take out are shown on this PC only.
   - Walk notes... on the same card (or Ctrl+Shift+I) lists the notes: Reword..., Remove, and Export Walk notes...,

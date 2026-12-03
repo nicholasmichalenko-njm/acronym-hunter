@@ -699,7 +699,7 @@ TOPICS = [
    "Install a team pack... takes your team's stages, document types, folders and author list in one step.",
    "In Updates, Install update pack... installs a new version from its .skupdate file. Roll back the update goes back one step.",
    "Help and support opens this Guide, the shortcuts, what's new, Walk notes, and the support file.",
-   "Note this (Ctrl+Shift+F on any page, once Help and support has it turned on): a small box opens where you are working. While it is open, click a control to point the note at it (the control is not pressed). "
+   "Note this (Ctrl+Shift+F on any page, once Help and support has it turned on): a small box opens where you are working. While it is open, click a control to point the note at it (the control is not pressed). Ctrl+Enter keeps the line as a thread, one note about several places: a strip stays at the foot of the window with Add this place and Close thread. "
    "Type one line about the app and press Enter; the box goes and you are back where you were. A kind can be picked "
    "beside the line or left as it is. Stationkeeper adds the page, the page you came from, the kind of thing selected "
    "and your last actions, never document words. Walk notes... (or Ctrl+Shift+I) lists the notes: a note that holds a word from the effort or your lists is marked Held until you reword it. Export Walk notes... shows the whole text, "

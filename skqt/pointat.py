@@ -13,12 +13,22 @@ What a control is known by (a button had no internal name before this; about 1,0
   - inside: the nearest part of the page that is one of the app's own classes.
 A row is named as a row of its list, never by what it holds; a box or a text box is never named by what is in it.
 
+4.105.0 (N3): the other places an action is wired. design.button and the command bar are handed the action when a
+control is made; wired() keeps the pair. does_of() names the action: a method by its class and name; a lambda by
+what it calls (read from its code, so "lambda: self.send()" and "self.send" are the same action). same_action()
+lists the other controls made so far that are wired to the same one. A control made another way, or wired after it
+was made, is not known; neither is a page's part that has not been built yet.
+
 Nothing listens to the application's clicks except while the box is open (4.59.4 took the always-on filter out
 because every event then ran Python code). No findChildren on parts Qt made itself (4.103.1's cause)."""
+import dis
+import functools
 import os
 import sys
+import weakref
 
 from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QAbstractButton, QAbstractItemView, QApplication, QCheckBox, QComboBox, QGraphicsView,
                                QHeaderView, QLineEdit, QPlainTextEdit, QRadioButton, QTabBar, QTabWidget, QTextEdit, QWidget)
 
@@ -28,6 +38,161 @@ import walknotes as WN
 MADE = "sk_made"
 NOT_HERE = {"design.py", "commandbar.py"}          # the helpers that make a button for a page: the page's own line is wanted
 MOUSE = (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick)
+WIRED = []                                         # [weak reference to a control or menu entry, its action, the action's name]
+MAX_ALSO = 12
+_LOADS = ("LOAD_DEREF", "LOAD_FAST", "LOAD_GLOBAL", "LOAD_NAME", "LOAD_FAST_BORROW")
+_ATTRS = ("LOAD_ATTR", "LOAD_METHOD")
+
+
+def wired(control, fn):
+    """Called where a control or a menu entry is given its action: keep the pair, so a note can say what else does
+    the same. Costs one list entry; the action's name is worked out only when a note asks."""
+    if fn is not None:
+        try:
+            WIRED.append([weakref.ref(control), fn, None])
+        except TypeError:
+            diag.swallowed()
+    return control
+
+
+def does_of(fn, depth=0):
+    """The name of an action, the same for every way of writing it: 'Class.method' or 'module.function', with the plain
+    text and numbers it is called with. '' when it cannot be told."""
+    try:
+        if isinstance(fn, functools.partial):
+            lead = does_of(fn.func, depth + 1)
+            said = [repr(a) for a in fn.args if isinstance(a, (str, int)) and not isinstance(a, bool)]
+            return lead + ("(" + ", ".join(said) + ")" if said else "") if lead else ""
+        me = getattr(fn, "__self__", None)
+        if me is not None and getattr(fn, "__name__", ""):
+            return _named(me, fn.__name__)
+        code = getattr(fn, "__code__", None)
+        if code is None:
+            return ""
+        if fn.__name__ != "<lambda>":
+            return f"{os.path.basename(code.co_filename).rsplit('.', 1)[0]}.{fn.__qualname__}"
+        cells = dict(zip(code.co_freevars, fn.__closure__ or ()))
+        args = code.co_varnames[:code.co_argcount]
+        obj, started = None, False
+        for ins in dis.get_instructions(code):
+            if not started and ins.opname in _LOADS:
+                name, started = ins.argval, True
+                if name in cells:
+                    try:
+                        obj = cells[name].cell_contents
+                    except ValueError:              # the cell is still empty
+                        obj = None
+                elif name in args:                  # lambda on, rid=3: the value given when it was made
+                    at = args.index(name) - (len(args) - len(fn.__defaults__ or ()))
+                    obj = fn.__defaults__[at] if at >= 0 else None
+                else:
+                    obj = fn.__globals__.get(name)
+            elif started and ins.opname in _ATTRS:
+                nxt = getattr(obj, ins.argval, None) if obj is not None else None
+                if obj is not None and (nxt is None or callable(nxt)):
+                    return _named(obj, ins.argval) + _texts(code)      # lambda: self.host.send("x") is Host.send('x')
+                if obj is None:
+                    break
+                obj = nxt
+            elif started and (ins.opname.startswith("CALL") or ins.opname == "PRECALL"):
+                break
+        if started and callable(obj) and depth < 2:                 # lambda: send(): the action is send itself
+            lead = does_of(obj, depth + 1)
+            if lead:
+                return lead + _texts(code)
+        return "~" + ".".join(code.co_names) + _texts(code) if code.co_names else ""   # as written, when it cannot be followed
+    except Exception:  # noqa: BLE001  a note is kept even when an action cannot be named
+        diag.swallowed()
+        return ""
+
+
+def _texts(code):
+    said = [repr(c) for c in code.co_consts if isinstance(c, (str, int)) and not isinstance(c, bool) and c != ""]
+    return "(" + ", ".join(said[:3]) + ")" if said else ""
+
+
+def _named(obj, attr):
+    lead = getattr(obj, "__name__", "").split(".")[-1] if type(obj).__name__ == "module" or isinstance(obj, type) else type(obj).__name__
+    return f"{lead}.{attr}"
+
+
+def _does(control):
+    """The action a control was made with ('' when none is known)."""
+    for e in WIRED:
+        if e[0]() is control:
+            if e[2] is None:
+                e[2] = does_of(e[1])
+            return e[2]
+    return ""
+
+
+def _page_of(host, chain):
+    for a in chain:
+        key = next((k for k, pg in getattr(host, "pages", {}).items() if pg is a), "")
+        if key:
+            return key
+    return ""
+
+
+def _one(host, x, guard):
+    """A control or a menu entry made elsewhere, as a note lists it: every value is the app's own word."""
+    if isinstance(x, QAction):
+        at = x.parent() if isinstance(x.parent(), QWidget) else None
+        out = {"kind": "menu entry"}
+        text = x.text()
+        chain = _chain(at.parentWidget(), host) if at is not None and at.parentWidget() is not None else []
+        name = _held_as(at, chain) if at is not None else ""
+    else:
+        chain = _chain(x, host)
+        _ctl, kind, text = _control(x, x.rect().center())
+        out = {"kind": kind}
+        name = _held_as(x, chain[1:])
+    if not chain or chain[-1] is not host:
+        return None                                 # not in the main window (a dialog's own button, or not placed yet)
+    said = WN.words(text)
+    if said:
+        if guard is not None and guard.find(str(text)):
+            out["words_left_out"] = True
+        else:
+            out["words"] = said
+    if name and not (guard is not None and guard.find(name)):
+        out["name"] = name
+    if x.property(MADE):
+        out["made"] = str(x.property(MADE))
+    key = _page_of(host, chain)
+    if key:
+        from .mainwin import TITLES
+        out["page"], out["page_title"] = key, TITLES.get(key, ("", ""))[0] or key
+    return out
+
+
+def same_action(host, control, guard=None):
+    """The other controls and menu entries in the main window wired to the action this control was made with:
+    [{"kind", "words", "name", "made", "page", "page_title"}], at most MAX_ALSO (the count beyond is the caller's)."""
+    try:
+        does = _does(control)
+        if not does:
+            return []
+        out = []
+        WIRED[:] = [e for e in WIRED if e[0]() is not None]
+        for e in WIRED:
+            x = e[0]()
+            if x is control:
+                continue
+            if e[2] is None:
+                e[2] = does_of(e[1])
+            if e[2] != does:
+                continue
+            try:
+                got = _one(host, x, guard)
+            except RuntimeError:                    # the control is gone
+                got = None
+            if got:
+                out.append(got)
+        return sorted(out, key=lambda a: (a.get("page_title", ""), a.get("name", ""), a.get("words", "")))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return []
 
 def made_here(widget, depth=2):
     """Called where a control is made: keep the file, line and function of the page's own code on it."""
@@ -133,6 +298,11 @@ def describe(host, widget, pos, guard=None):
                      and a is not host), "")
         if part:
             out["inside"] = part
+        also = same_action(host, ctl, guard)        # 4.105.0: kept on a thread's place, and on a note of kind Duplicate
+        if also:
+            out["also"] = also[:MAX_ALSO]
+            if len(also) > MAX_ALSO:
+                out["also_more"] = len(also) - MAX_ALSO
         return out
     except Exception:  # noqa: BLE001  a note is kept even when the control cannot be told
         diag.swallowed()
