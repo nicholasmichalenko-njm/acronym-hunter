@@ -217,6 +217,12 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
     came from and how long ago; the kind of thing selected (a piece, a find, a row, a style) and how many, never its
     words; whether an effort, a program or quick work is open, never its name; your last 20 actions; and any error
     recorded in the two minutes before.
+  - 4.104.0: point at a control. While the box is open, click a button, a tab, a column heading, a tick box or a row
+    in the main window. It is not pressed: the note says which control you mean, and the box shows it (Points at).
+    Click another control to change it. Walk notes then has a Points at line: the control's words as the app wrote
+    them, the name the code keeps it under, and the file and line it was made on. A row is named as a row, never by
+    what it holds; words that hold something from your documents or lists are left out. A menu that is already open
+    (More, a right-click) cannot be pointed into: point at the button that opens it and say which entry in the line.
   - A note is about the app, never document content. A line that holds a word from the effort or your lists is still
     kept, marked Held, and left out of the export until you reword it. The words to take out are shown on this PC only.
   - Walk notes... on the same card (or Ctrl+Shift+I) lists the notes: Reword..., Remove, and Export Walk notes...,

@@ -311,6 +311,11 @@ def label(text, role=None, wrap=True):
     return l
 
 
+def _made_here(b):
+    from .pointat import made_here
+    return made_here(b, 1)
+
+
 def button(text, kind=None, on_click=None, tip=""):
     b = QPushButton(text)
     if kind:
@@ -319,7 +324,7 @@ def button(text, kind=None, on_click=None, tip=""):
         b.clicked.connect(on_click)
     if tip:
         b.setToolTip(tip)
-    return b
+    return _made_here(b)              # 4.104.0: the file and line it was made on, for a note that points at it
 
 
 class Card(QFrame):

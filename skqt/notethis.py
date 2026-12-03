@@ -4,7 +4,10 @@ they were. No window, no page change, no question that must be answered. The app
 page and its tab, the page before it and how long ago, the kind of thing selected, what kind of home is open.
 
 Off until Settings > Help and support turns it on (the direction's default: it ships turned off). Ctrl+Shift+I, which
-opened Issues and ideas, opens the list of notes (skqt/walkview). Kind is offered beside the line and never required."""
+opened Issues and ideas, opens the list of notes (skqt/walkview). Kind is offered beside the line and never required.
+
+4.104.0 (N2): while the box is open, a click on a control in the main window does not press it; it goes on the note as
+what the note points at (skqt/pointat). A second click points at the other control instead."""
 import time
 
 from PySide6.QtCore import Qt
@@ -16,6 +19,7 @@ import diag
 import issuelog as IL
 import walknotes as WN
 from . import design as D
+from . import pointat as PA
 
 KEY = "Ctrl+Shift+F"
 LIST_KEY = "Ctrl+Shift+I"
@@ -125,6 +129,9 @@ class NoteBox(QFrame):
         self.setObjectName("noteBox")
         self.back_to = None
         self.where = {}
+        self.point = {}                             # 4.104.0: the control the note points at (pointat.describe)
+        self.guard = None
+        self.pointer = PA.Pointer(self)
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["m"], D.SPACE["s"], D.SPACE["m"], D.SPACE["s"]); v.setSpacing(D.SPACE["xs"])
         row = QHBoxLayout(); v.addLayout(row)
         self.line = QLineEdit(); self.line.setPlaceholderText("Note this: one line about the app, then Enter")
@@ -135,7 +142,11 @@ class NoteBox(QFrame):
         for k in WN.KINDS:
             self.kind.addItem(k, k)
         row.addWidget(self.kind)
-        self.hint = D.label("Enter keeps it. Esc leaves. About the app only: no document words or names.", "muted", wrap=False)
+        self.pointed = D.label("", wrap=True)
+        self.pointed.hide()
+        v.addWidget(self.pointed)
+        self.hint = D.label("Enter keeps it. Esc leaves. Click a control to point at it. About the app only: no document words or names.",
+                            "muted", wrap=False)
         v.addWidget(self.hint)
         self.hide()
 
@@ -155,10 +166,35 @@ class NoteBox(QFrame):
             self.back_to = fw if fw is not None and fw.window() is self.host else None
         self.where = where(self.host)               # taken now: the page as it is when the key is pressed
         self.line.clear(); self.kind.setCurrentIndex(0)
+        self.point, self.guard = {}, None
+        self.pointed.hide()
         self.place(); self.show(); self.raise_()
         self.line.setFocus()
+        self.pointer.start()
+
+    def point_at(self, widget, pos):
+        """A click on a control while the box is open: the note points at it. The control is not pressed."""
+        if self.guard is None:
+            try:
+                self.guard = IL.guard_for(self.host, getattr(self.host, "config_dir", None))
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
+                self.guard = IL.Guard()
+        got = PA.describe(self.host, widget, pos, self.guard)
+        if not got:
+            return {}
+        self.point = got
+        self.pointed.setText("Points at: " + PA.text_of(got).split(" | ")[0] + ". Click another control to change it.")
+        self.pointed.show()
+        self.adjustSize()
+        self.move(max(8, min(self.x(), self.host.width() - self.width() - 8)), max(8, min(self.y(), self.host.height() - self.height() - 40)))
+        self.raise_()
+        self.line.setFocus()
+        diag.activity("note_this_pointed")
+        return got
 
     def leave(self):
+        self.pointer.stop()
         self.hide()
         if self.back_to is not None:
             try:
@@ -172,13 +208,15 @@ class NoteBox(QFrame):
         if not text.strip():
             return None
         try:
-            guard = IL.guard_for(self.host, getattr(self.host, "config_dir", None))
-            _p, note = WN.add(text, guard, self.where, self.kind.currentData(), app_version=getattr(self.host, "version", ""))
+            guard = self.guard or IL.guard_for(self.host, getattr(self.host, "config_dir", None))
+            _p, note = WN.add(text, guard, dict(self.where, point=self.point) if self.point else self.where, self.kind.currentData(),
+                              app_version=getattr(self.host, "version", ""))
         except (WN.Blocked, ValueError, OSError) as e:
             self.leave()
             self.host.status(str(e) if not isinstance(e, OSError) else "The note could not be kept.")
             return None
         self.leave()
+        self.point = {}
         self.host.toast(f"Noted ({note['n']})." if not note["held"] else
                         f"Noted ({note['n']}). It holds words from your documents or lists, so it stays out of Walk notes until reworded.")
         return note

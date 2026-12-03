@@ -5,6 +5,8 @@ brought in once as notes, and their files are left where they were.
 
 Rules (the user's, 2026-10-23, and the direction page):
   - No screenshots, video or attachments. A note is about the app's features, never document content.
+  - 4.104.0: the stamp may hold "point", the control clicked while the box was open: its kind, its words as the app
+    wrote them (left out when they hold content), the name the code keeps it under, where it was made.
   - The stamp holds only the app's own words and counts: the note's number, the time, the version, the page and its
     tab, the page before it and how long ago, the kind of thing selected (never its words), what kind of home is open
     (never its name), the last 20 action names, and the error records near that moment.
@@ -110,7 +112,7 @@ def stamp(where=None, app_version="", number=0, now=None):
         recent = []
     s = {"n": number, "time": now.isoformat(timespec="seconds"), "version": app_version, "recent_actions": recent,
          "errors_near": near_errors(now)}
-    for k in ("page", "page_title", "entry", "tab", "from_page", "from_title", "from_s", "selected", "selected_n", "home"):
+    for k in ("page", "page_title", "entry", "tab", "from_page", "from_title", "from_s", "selected", "selected_n", "home", "point"):
         v = (where or {}).get(k)
         if v not in (None, ""):
             s[k] = v
@@ -210,6 +212,8 @@ def note_text(note):
         lines.append(f"Came from: {s.get('from_title') or s.get('from_page')}, {_ago(s.get('from_s'))} before")
     if s.get("selected"):
         lines.append(f"Selected: {s.get('selected_n') or 1} {s['selected']}")
+    if s.get("point"):                              # 4.104.0: the control clicked while the box was open
+        lines.append("Points at: " + point_text(s["point"]))
     if s.get("home"):
         lines.append("Open: " + s["home"])
     lines.append("Last actions: " + (", ".join(s.get("recent_actions") or []) or "none"))
@@ -219,6 +223,23 @@ def note_text(note):
     if note.get("from_report"):
         lines.append("Written as a report in Issues and ideas, before Note this.")
     return "\n".join(lines)
+
+
+def point_text(point):
+    """What a note points at, as the export writes it (4.104.0; the same words as skqt/pointat.text_of, kept here so the
+    export needs no window)."""
+    the = {"button": "the button", "tick box": "the tick box", "choice": "the choice", "tab": "the tab",
+           "column heading": "the column heading", "row": "a row of the list", "list": "the list", "box": "the box",
+           "text box": "the text box", "page view": "the page view", "area": "an area"}
+    t = the.get(point.get("kind"), "a control")
+    if point.get("words"):
+        t += f' "{point["words"]}"'
+    elif point.get("words_left_out"):
+        t += " (its words left out: they hold words from your documents or lists)"
+    for k, lead in (("name", "name "), ("made", "made in "), ("inside", "in ")):
+        if point.get(k):
+            t += f" | {lead}{point[k]}"
+    return t
 
 
 def walk_text(guard, data_dir=None, app_version="", again=False):
