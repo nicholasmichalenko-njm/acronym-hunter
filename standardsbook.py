@@ -228,7 +228,8 @@ def book_rows(company, recipes=None):
         rows = rows_of(company, sheet)
         held = [(n, p) for n, p in (meta.get("_held") or {}).items()]            # Draft and Retired rows wait here
         allrows = rows + [(n, p) for n, p in held if n not in dict(rows)]
-        keys = _columns(allrows)
+        extra = [x for x in (meta.get("_sets") or []) if isinstance(x, dict) and x.get("name")]   # 4.110.0: Name and Set
+        keys = _columns(allrows + [(x["name"], x.get("props") or {}) for x in extra])
         cols[sheet] = keys
         out = []
         for name, props in allrows:
@@ -243,6 +244,7 @@ def book_rows(company, recipes=None):
             r[OTHER] = m.get("other", "")
             r.update(m.get("own") or {})
             out.append(r)
+        out += __import__("stylerows").book_rows(extra, keys)   # 4.110.0: a set's own row, as the workbook had it
         sheets[sheet] = out
     sheets[SETTINGS] = [{"Name": k, "Value": v} for k, v in sorted((company.get("variables") or {}).items())] + \
         [{"Name": lab, "Value": _dig(company, key.split("."))} for key, lab in SETTING_ROWS
@@ -623,9 +625,16 @@ def apply(company, recipes, book, user=None, removed_answer=None):
             meta["_plain_rows"] = book["plain_fonts"]["rows"]
             meta["_plain_seen"] = book["plain_fonts"]["seen"]
         id_name = {m.get("id"): n for n, m in old_meta.items() if isinstance(m, dict) and m.get("id")}
-        for r in book["sheets"][sheet]:
+        import stylerows as SR                                  # 4.110.0 (FS4, U2): on Styles, Name and Set together
+        set_rows = SR.set_rows(book["sheets"][sheet]) if sheet == "Styles" else set()
+        if sheet == "Styles":
+            meta["_sets"] = []
+        for k, r in enumerate(book["sheets"][sheet]):
             name = str(r.get("Name") or "").strip()
             if not name:
+                continue
+            if k in set_rows:                                      # a set's own row: kept apart, written back as it is
+                meta["_sets"].append(SR.set_row(r, kmap, prop_cols, own))
                 continue
             props = {}
             rid = str(r.get("ID") or "").strip()

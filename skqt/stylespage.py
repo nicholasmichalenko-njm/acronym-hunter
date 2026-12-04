@@ -191,7 +191,7 @@ class StylesPage(QWidget):
         self.b_new = self.bar.add("New style", lambda: self.new_style(), "A simple style made here: font, size, color, bold, italic, "
                                   "underline, hidden")
         self.b_rename = self.bar.add("Rename...", lambda: self.rename(), "The selected style under a new name: every version of it, in "
-                                     "every set. The Styles tab's row is not changed.")     # 4.97.0 (decisions 72, 84)
+                                     "every set. Its row on the Styles tab is renamed too.")     # 4.97.0 (decisions 72, 84)
         self.b_bring = self.bar.primary("Bring in styles...", lambda: self.bring_in(),
                                         "Only the styles of a Word file or template: tick the ones you keep (the file is only read)")
         self.bar.more("New set...", lambda: self.new_set())
@@ -270,6 +270,7 @@ class StylesPage(QWidget):
         self.fill_rows()
 
     def fill_rows(self):
+        SV.join(self)                                      # 4.110.0 (FS4): the library and the Styles tab, one record
         rows = __import__("skqt.styleedit", fromlist=["x"]).keep_kind(self, SO.rows(self.lib, self.sid, self.find.text(), self.shown_ver))
         rows = SV.keep_where(self, rows)                   # 4.97.0: only the rows kept where the filter says
         self.earlier = {r["shown"]: r["earlier"] for r in rows if r.get("earlier")}      # 4.30.2: versions no row shows
@@ -375,7 +376,7 @@ class StylesPage(QWidget):
     def row_menu(self, pos=None, run=True):
         ids = self.selected_ids()
         if not ids:
-            return None
+            return SV.tab_menu(self, pos, run)              # 4.110.0: a greyed Draft row of the tab: Approve
         m = QMenu(self)
         add = m.addMenu("Add to set")
         for k in SL.sets(self.lib):
@@ -394,6 +395,7 @@ class StylesPage(QWidget):
                 lambda: __import__("skqt.styleversions", fromlist=["x"]).another(self, ids[0]))
             m.addAction("Name this version...").triggered.connect(lambda: self.label_version(ids[0]))
             m.addAction("Every value...").triggered.connect(lambda: self.every_value(ids[0]))      # 3.98.0
+        SV.add_answers(self, m, ids)                       # 4.110.0: the three answers when the tab's row differs
         m.addSeparator()
         m.addAction("Remove from the library").triggered.connect(lambda: self.remove(ids))
         if run and pos is not None:

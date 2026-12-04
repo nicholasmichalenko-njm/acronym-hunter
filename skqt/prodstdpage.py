@@ -793,6 +793,8 @@ class StandardsPage(QWidget):
                    "writes them. Blank or Not set leaves that property as the draft has it. Format variables win where they "
                    "drive a style (body, table and caption fonts and sizes). Import from a file... fills this from a template.")
         v.addWidget(c)
+        c.body.addWidget(D.label("These are the rows of the Styles tab. The Styles page works on the same rows: a change "
+                                 "here shows there as a new version, and a change there is written here.", "muted"))   # 4.110.0, U10
         self.table_editor(v, "styledefs", ("style_defs",), STYLE_COLS, dict_rows=True, adapter="styledefs")
         self.tables["styledefs"]["w"].setMinimumHeight(420)
         # 3.38.0: the styles the rules read. Rule 2 and Rule 7 find the A number by its style; Rule 2 finds the restriction

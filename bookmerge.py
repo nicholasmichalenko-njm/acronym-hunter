@@ -11,14 +11,15 @@ keeps the workbook's values and is reported by name; a row is removed only when 
 it as it was. With no base (the first time, or a base that cannot be read) nothing is removed and a row that differs
 keeps the workbook's values and is reported.
 
-Rows are matched by each sheet's key column (Name on most; Phrase, Word or Key on some lists), with Volume beside it in
-an effort's workbook. Rules only (No AI); nothing leaves the PC."""
+Rows are matched by each sheet's key column (Name on most; Phrase, Word or Key on some lists), with Set beside it on
+Styles (4.110.0) and Volume beside it in an effort's workbook. Rules only (No AI); nothing leaves the PC."""
 import hashlib, json, os, shutil
 
 import diag
 
 IGNORE = ("ID", "Changed")                       # the app fills these; they never make a row "changed"
 KEYS = {"Phrases": "Phrase", "Suggestion rules": "Phrase", "Compliance words": "Word", "Piece types": "Key"}
+ALSO = {"Styles": ("Set",)}                      # 4.110.0 (FS4, U2): a Styles row is told apart by Name and Set
 APP_ONLY = ("About", "Columns")                  # the app's own sheets: never merged row by row
 VOLUME = "Volume"
 BASES = "book_base"
@@ -91,7 +92,7 @@ def merge(base, mine, theirs, readonly=None):
         if key not in head:                          # a sheet with no key column cannot be matched: the app's stands
             out["sheets"][sheet], out["headers"][sheet] = list(m_rows), m_head
             continue
-        cols = [key] + ([VOLUME] if VOLUME in head else [])
+        cols = [key] + [c for c in ALSO.get(sheet, ()) if c in head] + ([VOLUME] if VOLUME in head else [])
         ign = tuple(IGNORE) + tuple((readonly or {}).get(sheet) or ())
         has_base = base is not None and sheet in (base.get("sheets") or {})
         B = _keyed(base["sheets"][sheet], cols) if has_base else {}

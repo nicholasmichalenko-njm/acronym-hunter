@@ -3,11 +3,15 @@
 What this adds to the page (stylespage): a Kept in column on every row (Styles tab and app, Both and they differ, App
 only), with the row's status on the tab (Approved, Draft, Retired) and, on hover, each value the two do not agree on;
 a count line under the bar; a Kept in filter beside Find; the tab's rows the app does not have, listed greyed with
-their values (they cannot be selected: nothing is done with them here); and Rename..., a visible button (UX decisions
-72 and 84) and the same on the row's menu. Nothing is merged, moved or written to the workbook (that is step FS4).
+their values (they cannot be selected); and Rename..., a visible button (UX decisions 72 and 84) and the same on the
+row's menu. 4.110.0 (FS4): the page works on the Styles tab (stylerows): join() each time it fills, the three answers
+on a row whose row differs, and Approve on a greyed Draft row.
 Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QListWidgetItem, QVBoxLayout, QWidget
+import os
+
+from PySide6.QtWidgets import (QComboBox, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QListWidgetItem, QMenu, QVBoxLayout,
+                               QWidget)
 
 import diag
 import stylelib as SL
@@ -147,7 +151,8 @@ def fill_line(page):
         "In both and different: the row and the app's style do not hold the same values (rest on a row's Kept in to see which).\n"
         "In two sets with other values: names that two sets each hold with their own values"
         + (": " + ", ".join(names[:12]) + (f" and {len(names) - 12} more" if len(names) > 12 else "") if names else "") + ".\n"
-        "Nothing here is changed by looking: the app's library and the Styles tab are not joined yet.")
+        "Since 4.110.0 the Styles tab's row is the record: a change on either side is taken across."
+        + ("\n" + __import__("stylerows").waiting_words(page.waits) if getattr(page, "waits", None) else ""))
     page.stock_line.setVisible(bool(c["tab"] or any(i["kind"] == "style" for i in lib.items)))
     return c
 
@@ -168,7 +173,7 @@ def rename(page, iid=None, name=None):
         page.host.status(f"{old} is one of Word's own styles, and Word does not rename those. Duplicate... makes a copy under another name.")
         return None
     if name is None:
-        note = (f"\nThe Styles tab keeps its row as {row['name']}: the workbook is not changed here." if row is not None else "")
+        note = (f"\nIts row on the Styles tab is renamed too." if row is not None else "")
         name, ok = QInputDialog.getText(page, "Rename the style", f"New name for {old} (every version of it, in every set):{note}", text=old)
         if not ok:
             return None
@@ -185,3 +190,109 @@ def rename(page, iid=None, name=None):
     diag.activity("style_renamed")
     page.fill_sets(); page.fill_rows(); page.select(new["id"])
     return new
+
+
+# ------------------------------------------------------------------ 4.110.0 (FS4): one record, the Styles tab
+def join(page):
+    """The library and the Styles tab joined (stylerows): what only one side changed is taken across, the rest waits
+    for an answer on the row. Run when the page fills and either side changed since the last time."""
+    import prodrules as PRL
+    import stylerows as SR
+    try:
+        p = os.path.join(__import__("effortset").base(page.host.config_dir), PRL.FILE)
+        stamp = (page.lib._mtime, os.path.getmtime(p) if os.path.isfile(p) else 0)
+    except Exception:  # noqa: BLE001
+        stamp = None
+    page.clash_ids = getattr(page, "clash_ids", set())
+    page.waits = getattr(page, "waits", [])
+    if stamp is not None and stamp == getattr(page, "joined_at", None):
+        return None
+    try:
+        res = SR.apply(page.host.config_dir, page.lib)
+    except Exception:  # noqa: BLE001  the page still shows when the join cannot be made
+        diag.swallowed()
+        return None
+    if res.get("effort"):
+        page.clash_ids, page.waits = set(), []
+    else:
+        page.clash_ids = {it["id"] for it, _r in res["clash"]}
+        page.waits = list(res["waits"])
+        n = res["counts"]
+        bits = [f"{n['write']} written to the Styles tab" if n["write"] else "",
+                f"{n['read']} changed in the workbook, taken as new versions" if n["read"] else "",
+                f"{n['add']} new from the Styles tab" if n["add"] else "",
+                f"{n['remove']} taken off the Styles tab" if n["remove"] else ""]
+        if any(bits):
+            page.host.status("Styles: " + "; ".join(b for b in bits if b) + ".")
+            diag.activity("styles_joined", wrote=n["write"], read=n["read"], added=n["add"], removed=n["remove"], clash=n["clash"])
+        read_tab(page)
+    page.lib.fresh()
+    try:
+        page.joined_at = (page.lib._mtime, os.path.getmtime(p) if os.path.isfile(p) else 0)
+    except Exception:  # noqa: BLE001
+        page.joined_at = None
+    return res
+
+
+def add_answers(page, m, ids):
+    """On the row's menu of a style whose row on the Styles tab differs and was changed on both sides (or never joined):
+    the three answers (decisions 90, 103). The row stands until one is picked."""
+    if len(ids) != 1 or ids[0] not in getattr(page, "clash_ids", set()):
+        return None
+    import stylerows as SR
+    m.addSeparator()
+    sub = m.addMenu("The Styles tab's row differs")
+    for k, t in SR.CHOICES:
+        sub.addAction(t).triggered.connect(lambda _c=False, k=k: answer(page, ids[0], k))
+    return sub
+
+
+def answer(page, iid, choice, new_name=None):
+    """Keep mine, take the row's as a new version, or keep both (the app's under a new name, asked here)."""
+    import stylerows as SR
+    it = page.lib.get(iid)
+    if it is None:
+        return None
+    if choice == "both" and new_name is None:
+        new_name, ok = QInputDialog.getText(page, "Keep both", f"A name for your {page.lib.base_of(it)}; the Styles tab's row keeps its name:",
+                                            text=f"{page.lib.base_of(it)} 2")
+        if not ok:
+            return None
+    out, st = SR.answer(page.host.config_dir, page.lib, iid, choice, new_name)
+    if out is None:
+        page.host.status("The library has a style of that name: give it another." if st == "taken" else "Nothing was changed.")
+        return None
+    page.host.toast({"mine": "The Styles tab's row now holds your style.", "theirs": "The Styles tab's row is your style's new version.",
+                     "both": "Both kept: the row's under its name, yours under the new one."}.get(st, "Done."))
+    diag.activity("style_tab_answer", choice=st)
+    page.joined_at = None
+    page.fill_sets(); page.fill_rows(); page.select(out["id"])
+    return out
+
+
+def tab_menu(page, pos=None, run=True, name=None):
+    """A greyed Draft row of the Styles tab: Approve (decision 103; U6: everyone, while there is no admin list)."""
+    if name is None and pos is not None:
+        li = page.rows.itemAt(page.rows.viewport().mapFromGlobal(pos))
+        name = li.data(TAB_ROLE) if li is not None else None
+    r = tab_rows(page).get(str(name or "").casefold())
+    if r is None or r["status"] != "Draft":
+        return None
+    m = QMenu(page)
+    m.addAction("Approve").triggered.connect(lambda: approve(page, r["name"]))
+    if run and pos is not None:
+        m.exec(pos)
+    return m
+
+
+def approve(page, name):
+    import stylerows as SR
+    if not SR.approve(page.host.config_dir, name):
+        page.host.status("Only a Draft row of the Global Standards can be approved here.")
+        return False
+    page.host.toast(f"{name} is Approved on the Styles tab.")
+    diag.activity("style_approved")
+    page.joined_at = None
+    read_tab(page)
+    page.fill_sets(); page.fill_rows()
+    return True
