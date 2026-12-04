@@ -90,6 +90,11 @@ class Library:
         except (OSError, ValueError):
             self.items, self.kits = [], []
         self._families()
+        if any(i.get("kind") == "style" and not i.get("x49") for i in self.items):
+            try:                                        # 4.109.0 (FS3): a kept style gets the 18 values from its Word definition
+                __import__("stylecells").fill_library(self)
+            except OSError:
+                pass
         return self
 
     # ------------------------------------------------------------ 3.33.0 versions

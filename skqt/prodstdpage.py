@@ -80,6 +80,8 @@ STYLE_COLS = [("key", "Style", "text"), ("type", "Type", ("enum", [("paragraph",
 
 
 def tabs_text(tabs):
+    if isinstance(tabs, str):                                 # 4.109.0: a Tab stops cell not understood, as written
+        return tabs
     return "; ".join(f"{float(p):g} {a}" + (f" {l}" if l and l != "none" else "") for p, a, l in (tabs or []))
 
 

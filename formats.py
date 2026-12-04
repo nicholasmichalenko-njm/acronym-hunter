@@ -30,11 +30,13 @@ FORMATS = {
     "section designs": ("sectiondesigns -> section_designs/index.json in the config folder", "format", 1),   # 3.87.0
     "piece types": ("shredtypes.save -> piece_types.json in the config folder", "format", 1),   # 4.1.0
     "Company Standards workbook": ("standardsbook.write -> Company Standards.xlsx in the team library, and an effort's "
-                                   "Effort Standards.xlsx; the Read me sheet", "Format", 4),   # 4.7.0; 2 in 4.10.0: an effort's
+                                   "Effort Standards.xlsx; the Read me sheet", "Format", 5),   # 4.7.0; 2 in 4.10.0: an effort's
     # workbook has a Volume column (a Format 1 workbook has none: every row is every volume) and the team's has the Theme
     # and Suggestion rules sheets (a Format 1 workbook has neither: nothing to read). 3 in 4.58.0: the plain column
     # names and Word's words (bookwrite); a Format 2 workbook is read by bookshape and copied once before it is written.
-    # 4 in 4.59.0: the Read me tab says what it is and holds the format; the About tab goes (bookreadme)
+    # 4 in 4.59.0: the Read me tab says what it is and holds the format; the About tab goes (bookreadme). 5 in 4.109.0
+    # (FS3): a style's 18 more values, Tab stops and borders in the forms agreed with the macros on 2026-12-03, Type in
+    # Word's words (stylecells); a Format 4 workbook is read as before (bookshape), and a copy before 4.109.0 refuses a 5
     "team library state": ("teamlib -> team_library_state.json in the config folder", "format", 1),   # 4.7.0
     "suggestion scores": ("teamlib.sync_scores -> suggestion_scores.json in the config folder and Lists, Suggestion "
                           "scores, <PC>.json in the team library", "format", 1),   # 4.10.0

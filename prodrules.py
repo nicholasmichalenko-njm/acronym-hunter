@@ -643,12 +643,32 @@ def variable_style_spec(std):
     return spec
 
 
+def _cells(props):
+    """4.109.0 (FS3): a Tab stops or border cell kept as it was written (not understood as a whole) gives Word the parts
+    that are understood, as the Stationkeeper Macros do (1.30.0); a border not understood gives nothing."""
+    import stylecells as SC
+    if isinstance(props.get("tabs"), str):
+        stops = SC.tabs_read(props["tabs"])[0]
+        if stops:
+            props["tabs"] = stops
+        else:
+            props.pop("tabs")
+    for k in ("border_top", "border_bottom", "border_left", "border_right"):
+        if isinstance(props.get(k), str) and ("," in props[k] or props[k].strip()[:1] == "["):   # the app's own "1 1F3864" as before
+            b = SC.border_read(props[k])
+            if b is None:
+                props.pop(k)
+            else:
+                props[k] = b
+
+
 def style_spec(std):
     """3.7.0: every style the standard defines, whole: the style library with the format variables on top (the
     variables win, so changing body size in one place changes every style it drives)."""
     spec = {}
     for name, d in (std.get("style_defs") or {}).items():
         props = {k: v for k, v in (d or {}).items() if v not in (None, "") and k != "used_on"}   # 3.38.0: Used on is ours, not Word's
+        _cells(props)
         if props:
             spec[name] = props
     if (std.get("styles") or {}).get("apply_variables", True):

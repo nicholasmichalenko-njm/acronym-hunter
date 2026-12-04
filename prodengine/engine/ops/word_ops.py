@@ -11,6 +11,7 @@ from lxml import etree
 from ..pkg import W, NS
 from ..ordered import ensure, insert_ordered, remove, q, local
 from ..fingerprint import visible_text
+from . import style_extras as SE
 
 WP = q("p"); WR = q("r"); WT = q("t")
 
@@ -298,7 +299,10 @@ def effective(root, s, what, theme=None, no_defaults=False):
             b = ppr.find("w:pBdr/w:" + what[7:], NS)
             if b.get(q("val")) in ("nil", "none"):
                 return "none"
-            return f"{int(b.get(q('sz'), '4')) / 8:g} {theme_hex(b, theme) or (b.get(q('color')) or 'auto').upper()}"
+            out = f"{int(b.get(q('sz'), '4')) / 8:g} {theme_hex(b, theme) or (b.get(q('color')) or 'auto').upper()}"
+            if b.get(q("val")) in BORDER_KINDS:              # 4.109.0 (FS3): a line that is not single, with its distance
+                out += f" {b.get(q('val'))}" + (f" {int(b.get(q('space')))}" if (b.get(q("space")) or "").isdigit() else "")
+            return out
         if what == "shading" and ppr is not None and ppr.find("w:shd", NS) is not None:
             f = (ppr.find("w:shd", NS).get(q("fill")) or "auto").upper()
             return "none" if f == "AUTO" else f
@@ -329,13 +333,35 @@ STYLE_PROPS = ("font", "size", "bold", "italic", "underline", "caps", "small_cap
                "line_rule", "left", "right", "first", "hanging", "keep_next", "keep_lines", "page_break_before", "widow",
                "based_on", "next", "tabs", "border_top", "border_bottom", "border_left", "border_right", "shading", "hidden")
 RUN_PROPS = ("font", "size", "bold", "italic", "underline", "caps", "small_caps", "color")
+BORDER_KINDS = ("double", "dotted", "dashed", "dotDash", "dotDotDash", "triple", "thick")   # 4.109.0: the agreed words' lines
+
+
+def _border(v):
+    """4.109.0 (FS3): a held border ("0.5 1F3864", "0.5 1F3864 double 4", "none") as (width, color, line, distance), or
+    None when it is not understood (a cell kept as it was written is never applied)."""
+    t = str(v or "none").split()
+    if not t or t[0].lower() in ("none", "nil"):
+        return ("none",)
+    try:
+        w = float(t[0])
+    except ValueError:
+        return None
+    kind = t[2] if len(t) > 2 else "single"
+    kind = {"dashdot": "dotDash", "dashdotdot": "dotDotDash", "dotdash": "dotDash", "dotdotdash": "dotDotDash"}.get(kind.lower(), kind)
+    return (w, (t[1] if len(t) > 1 else "auto").upper(), kind if kind in BORDER_KINDS else "single",
+            t[3] if len(t) > 3 and kind in BORDER_KINDS + ("single",) else "")
 
 
 def _same_value(what, have, want):
     if what == "tabs":
-        norm_t = lambda ts: sorted([round(float(a), 1), b or "left", c or "none"] for a, b, c in (ts or []))  # noqa: E731
+        if isinstance(want, str):                           # 4.109.0: a cell not understood is not applied
+            return True
+        norm_t = lambda ts: sorted([round(float(a), 1), b or "left", c or "none"] for a, b, c in (ts or []) if b != "clear")  # noqa: E731
         return norm_t(have) == norm_t(want)
-    if what.startswith("border_") or what == "shading":
+    if what.startswith("border_"):
+        bk = lambda b: b[:3] if len(b) > 3 and b[2] == "single" else b  # noqa: E731  (Word reads a single line's distance as its own)
+        return _border(want) is None or (_border(have) is not None and bk(_border(have)) == bk(_border(want)))
+    if what == "shading":
         return str(have or "none").upper() == str(want or "none").upper()
     if what == "based_on" and have is None:
         return want in (None, "")
@@ -391,7 +417,7 @@ def set_more_props(root, s, props):
             sp.set(q("lineRule"), props["line_rule"])
             if props["line_rule"] != "auto" and props.get("line") is not None:      # exact/at least: line is points
                 sp.set(q("line"), str(int(round(float(props["line"]) * 20))))
-        if props.get("tabs") is not None:
+        if props.get("tabs") is not None and not isinstance(props["tabs"], str):
             remove(ppr, "tabs")
             if props["tabs"]:
                 tabs = ensure(ppr, "tabs")
@@ -400,18 +426,19 @@ def set_more_props(root, s, props):
                     if leader and leader != "none":
                         t.set(q("leader"), leader)
                     t.set(q("pos"), str(int(round(float(pos) * 20))))
-        sides = [k[7:] for k in ("border_top", "border_bottom", "border_left", "border_right") if props.get(k) is not None]
+        sides = [k[7:] for k in ("border_top", "border_bottom", "border_left", "border_right")
+                 if props.get(k) is not None and _border(props[k]) is not None]
         if sides:
             bdr = ensure(ppr, "pBdr")
             for side in sides:
                 remove(bdr, side)
-                v = str(props["border_" + side]).split()
+                v = _border(props["border_" + side])
                 el = ensure(bdr, side)
-                if not v or v[0].lower() == "none":
+                if v[0] == "none":
                     el.set(q("val"), "nil")
-                else:
-                    el.set(q("val"), "single"); el.set(q("sz"), str(int(round(float(v[0]) * 8))))
-                    el.set(q("space"), "1"); el.set(q("color"), (v[1] if len(v) > 1 else "auto"))
+                else:                                      # 4.109.0: the line and the distance when the cell gives them
+                    el.set(q("val"), v[2]); el.set(q("sz"), str(int(round(v[0] * 8))))
+                    el.set(q("space"), str(int(float(v[3]))) if v[3] else "1"); el.set(q("color"), v[1] if v[1] != "AUTO" else "auto")
             order = ["top", "left", "bottom", "right", "between", "bar"]    # the schema's order
             kids = sorted(list(bdr), key=lambda c: order.index(local(c)) if local(c) in order else 99)
             for c in kids:
@@ -452,6 +479,7 @@ def op_styles(pkg, spec):
             created.append(name)
         else:
             need = {k: v for k, v in props.items() if k in STYLE_PROPS and not _same_value(k, effective(root, s, k, theme), v)}
+            need.update(SE.needs(s, props, theme))              # 4.109.0 (FS3): the style's own 18 values
             if not need:
                 continue
             props = dict(need, **{k: v for k, v in props.items() if k not in STYLE_PROPS})
@@ -463,6 +491,7 @@ def op_styles(pkg, spec):
             line = props.get("line") if props.get("line_rule", "auto") == "auto" else None
             set_para_props(ppr, props.get("before"), props.get("after"), props.get("keep_next"), line, props.get("jc"))
         set_more_props(root, s, props)
+        SE.write(s, props, theme)
         if rpr is not None and len(rpr) == 0:
             s.remove(rpr)
         linked = sync_linked(pkg, root, s)

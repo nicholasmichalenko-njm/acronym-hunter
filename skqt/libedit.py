@@ -46,6 +46,11 @@ class StyleEditor(QWidget):
 
     def _widget(self, key, kind, names):
         val = self.values.get(key)
+        if key in LS.SHOWN:                             # 4.109.0 (FS3): read from Word and shown; changed on the Styles tab (FS4)
+            e = QLineEdit("" if val is None else ("On" if val is True else "Off" if val is False else str(val)))
+            e.setReadOnly(True); e.setEnabled(False)
+            e.setToolTip("Read from the style's Word definition. It is changed in Word or on the Styles tab, not here yet.")
+            return e
         if kind == "bool":
             cb = QComboBox()
             for t in ("Not set", "On", "Off"):
@@ -100,7 +105,7 @@ class StyleEditor(QWidget):
                                                      ("Not set" if base is None else f"Not set (base: {base})"))
             it = QTableWidgetItem(txt); it.setForeground(D.color("accent" if where == "here" else "muted"))
             self.t.setItem(r, 2, it)
-            b.setEnabled(where == "here" and key not in LS.OWN and bool(LS.chain(self.lib, self.item, self.values)))
+            b.setEnabled(where == "here" and key not in LS.OWN and key not in LS.SHOWN and bool(LS.chain(self.lib, self.item, self.values)))
 
     def where(self, key):
         """'Set here', 'From Body Text' or 'Not set' (tests)."""

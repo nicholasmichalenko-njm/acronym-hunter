@@ -245,6 +245,25 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
   - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
+STYLES: ALL 49 VALUES OF A STYLE (4.109.0)
+  - The app reads the 18 values of a style it did not read before, from each style's own Word definition: theme font,
+    strikethrough, double strikethrough, superscript or subscript, character spacing, kerning, character shading, do
+    not check spelling, outline level, no hyphenation, no space between paragraphs of the same style, automatically
+    update, linked style, locked, show in the Styles gallery, semi-hidden, unhide when used, order in the gallery.
+    Styles you already have get them once, from the Word definition each version keeps.
+  - Every value... shows all 49. The 18 are shown and not changed there yet.
+  - The Styles tab of the Global Standards workbook (and an effort's) fills those 18 columns. Tab stops are written in
+    inches with their kind and leader, stops separated by semicolons: 0.5; 3.25 Center; 6.5 Right Dots ("Clear 0.5" for
+    a stop cleared from the base). A border is width, color, then the line and the distance from the text: 0.5, 1F3864
+    or 0.5, 1F3864, Double, 4; None takes a line away. Type, Outline level, Superscript or subscript and Theme font are
+    in Word's words with a drop-down; Caption position and a caption's Separator are words too (Above, Em dash). These
+    are the forms the Stationkeeper Macros read since 1.30.0.
+  - The older forms are still read (tab stops in points in brackets, "1 1F3864"). A cell the app cannot read is kept as
+    you wrote it, and Word gets only the parts it can read.
+  - A style learned from a Word file keeps its theme font and linked style in Styles (a template made from it keeps the
+    font by its name). A linked style is never set by the app.
+  - The workbook says format 5. A copy before 4.109.0 does not read it and says to update that PC first.
+
 QUICK TOOLS: THE SUBMISSION CHECK ON ONE FILE (4.108.0)
   - On Quick tools, Submission Check asks for the Word file you will submit and checks it at once. Nothing else is
     asked. A Word file dropped on Quick tools can be checked the same way (Check it before it goes).

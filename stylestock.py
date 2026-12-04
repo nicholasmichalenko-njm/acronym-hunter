@@ -100,6 +100,8 @@ def differs(app_values, tab_values):
     out = []
     a, t = app_values or {}, tab_values or {}
     for key, label, _kind in LS.PROPS:
+        if key in LS.SHOWN and _norm(key, t.get(key)) is None:
+            continue                                         # 4.109.0: the 18 are compared where the row holds one
         if _norm(key, a.get(key)) != _norm(key, t.get(key)):
             out.append((label, _say(t.get(key)), _say(a.get(key))))
     return out

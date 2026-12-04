@@ -10,6 +10,7 @@ they go into the file:
 - choices in Word's own words (Justified, Exactly, "1, 2, 3", Portrait), a switch as TRUE, FALSE or blank, and a
   drop-down on each choice and switch (the same lists as the Stationkeeper Macros' New Workbook);
 - an edge as "0.5, 8EA9DB";
+- 4.109.0 (FS3): a style's Tab stops and borders, and the choice words, in the forms agreed 2026-12-03 (stylecells);
 - a table type's kinds of row as "Has ... row" columns, and a kind it changes as a look of its own on Table looks,
   named after the type and the kind of row ("Shaded header"; Nicholas 2026-11-22 12:01); two types with the same change
   share one look;
@@ -20,6 +21,7 @@ Rules only (No AI); nothing leaves the PC."""
 import json, uuid
 
 import bookshape as BS
+import stylecells as SC
 
 # The columns of each tab after the twelve organizing columns (and Volume), in the agreed order.
 STYLE_GROUPS = (
@@ -80,6 +82,9 @@ KIND_WORDS = {"caption": "caption", "header": "header", "header2": "second heade
 
 
 def choices(sheet, column):
+    agreed = SC.choices(sheet, column)                     # 4.109.0 (FS3): the words agreed 2026-12-03
+    if agreed:
+        return agreed
     if column in SWITCHES:
         return ("TRUE", "FALSE")
     c = column.casefold()
@@ -268,6 +273,7 @@ def convert(book, metas, label, effort=False):
                 w = WORDS_OUT.get((sheet, p))
                 if w and isinstance(v, str):
                     v = w.get(v, v)
+                v = SC.cell_out(sheet, p, v)                    # 4.109.0 (FS3): tab stops, borders, the agreed words
                 new[p] = v
             if sheet == "Styles" and not effort and new.get("Line rule") in (None, "") and \
                     new.get("Line spacing (lines, or pt if exact)") not in (None, ""):

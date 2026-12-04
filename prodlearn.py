@@ -106,6 +106,8 @@ def style_definition(root, s, theme=None):
         d[k] = v
     if d.get("line_rule") == "auto":
         d.pop("line_rule")
+    import stylecells as SC                     # 4.109.0 (FS3): the values of the 18 the style sets itself that a
+    d.update(SC.extras(s, lambda sid: WO._name_of(root, sid), d["type"], learned=True))   # template made from it carries
     return d
 
 

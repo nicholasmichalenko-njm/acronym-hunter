@@ -168,6 +168,25 @@ def _values(book, sheet):
             for h in header:
                 if h.startswith("Edges: "):
                     r[h] = _edge(r.get(h))
+    _agreed(book, sheet, header)
+
+
+AGREED = {"Styles": ("Tab stops", "Border above", "Border below", "Border left", "Border right", "Type", "Outline level",
+                     "Superscript or subscript", "Theme font"),
+          "Table types": ("Caption position",), "Captions": ("Separator",)}
+
+
+def _agreed(book, sheet, header):
+    """4.109.0 (FS3): the forms agreed 2026-12-03 (a style's tab stops and borders, the choice words) as the app holds
+    them; the older forms are read as before, and a cell not understood is left as it was written."""
+    import stylecells as SC
+    for name in AGREED.get(sheet, ()):
+        h = _col(header, name)
+        if h is None:
+            continue
+        for r in book["sheets"].get(sheet) or []:
+            if not _blank(r.get(h)):
+                r[h] = SC.cell_in(sheet, name, r.get(h))
 
 
 def _props(row, sheet):

@@ -19,6 +19,7 @@ Rules only (No AI); nothing leaves the PC."""
 import copy, datetime, getpass, json, os, re, uuid
 
 import diag
+import stylecells as SC
 
 ORG = ("ID", "Name", "Category", "Status", "Changed", "Used on", "Set", "Menu group", "Show in menu", "Notes", "Tags", "Owner")
 OTHER = "Other Word settings"
@@ -33,6 +34,7 @@ _GROUP_OF = {"font": "Font", "size": "Font", "bold": "Font", "italic": "Font", "
              "right": "Indents", "first": "Indents", "hanging": "Indents", "tabs": "Indents", "number_at": "Numbering",
              "text_at": "Numbering", "fmt": "Numbering", "text": "Numbering", "restart": "Numbering", "level": "Numbering",
              "fill": "Borders and shading", "shading": "Borders and shading"}
+_GROUP_OF.update(SC.GROUP)                               # 4.109.0 (FS3): the 18 values of a style the app now holds
 _FIXED = ("used_on",)                     # a style's Used on is an organizing column, not a property
 # (sheet, path in the standard, shape, the field that names a row)
 SHEETS = (("Styles", ("style_defs",), "map", None), ("Table looks", ("row_types",), "map", None),
@@ -43,8 +45,9 @@ SETTINGS = "Settings"
 FIELDS = "Fields"
 COLUMNS = "Columns"
 ABOUT = "About"
-FORMAT = 4                                   # formats.py "Global Standards workbook" (2: 4.10.0, Volume, Theme, Suggestion rules;
-#                                              3: 4.58.0, the plain column names and Word's words; 4: 4.59.0, Read me, no About)
+FORMAT = 5                                   # formats.py "Global Standards workbook" (2: 4.10.0, Volume, Theme, Suggestion rules;
+#                                              3: 4.58.0, the plain column names and Word's words; 4: 4.59.0, Read me, no About;
+#                                              5: 4.109.0, a style's 49 values and the cell forms agreed 2026-12-03)
 FIELD_COLS = (("Field code(s)", "codes"), ("Text between", "between"), ("What it does", "note"), ("Where it goes", "where"),
               ("Use case", "use_case"), ("Bookmark it needs", "bookmark"), ("What the bookmark spans", "spans"),
               ("Style it reads", "style"), ("Depends on", "depends"), ("Sample result", "sample"))
@@ -172,6 +175,8 @@ def _same(props):
     """4.58.0: a row's values as compared: a table type's kinds of row are a set (the Has columns give no order)."""
     if isinstance(props.get("roles"), list):
         return dict(props, roles=sorted(map(str, props["roles"])))
+    if isinstance(props.get("tabs"), list):                     # 4.109.0: tab stops are read back in the order of the page
+        return dict(props, tabs=sorted(props["tabs"], key=lambda t: float(t[0]) if t else 0))
     return props
 
 

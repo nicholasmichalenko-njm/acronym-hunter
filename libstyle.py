@@ -9,6 +9,8 @@ Anything else: its values as a tree of what and value; plain values (words, numb
 XML and pictures are kept whole and shown by size. Rules only; no Qt."""
 import copy, json
 
+import stylecells as SC
+
 # (key, label, kind): kind text, num, bool, align, line_rule, stylename, type
 PROPS = (("type", "Type", "type"), ("based_on", "Based on", "stylename"), ("next", "Next style", "stylename"),
          ("font", "Font", "text"), ("size", "Size (pt)", "num"), ("bold", "Bold", "bool"), ("italic", "Italic", "bool"),
@@ -21,10 +23,13 @@ PROPS = (("type", "Type", "type"), ("based_on", "Based on", "stylename"), ("next
          ("page_break_before", "Page break before", "bool"), ("widow", "Widow control", "bool"),
          ("tabs", "Tab stops", "text"), ("border_top", "Border above", "text"), ("border_bottom", "Border below", "text"),
          ("border_left", "Border left", "text"), ("border_right", "Border right", "text"), ("shading", "Shading (hex, or none)", "text"))
+PROPS += SC.EXTRA                                    # 4.109.0 (FS3): all 49 values of a style; the 18 read from Word, shown
+SHOWN = SC.KEYS                                      # the 18: what the style sets itself, shown and not changed here (FS4, FS5)
 CHOICES = {"type": [("paragraph", "Paragraph"), ("character", "Character"), ("table", "Table")],
            "align": [("", "Not set"), ("left", "Left"), ("center", "Center"), ("right", "Right"), ("both", "Justified")],
            "line_rule": [("", "Multiple"), ("exact", "Exactly"), ("atLeast", "At least")],
            "bool": [(None, "Not set"), (True, "On"), (False, "Off")]}
+CHOICES.update(SC.CHOICES)
 OWN = ("type", "based_on", "next")                      # a style's own, never taken from its base
 BLOBS = ("xml", "header", "footer", "b64", "header_media", "footer_media")
 
@@ -60,7 +65,7 @@ def origins(lib, item, values):
     out = {}
     for k, _l, _kind in PROPS:
         have = values.get(k)
-        if k in OWN or not ch:
+        if k in OWN or k in SHOWN or not ch:
             out[k] = ("here" if have not in (None, "") else "", None)
         elif have in (None, ""):
             out[k] = ("", base.get(k))

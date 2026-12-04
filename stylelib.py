@@ -37,13 +37,19 @@ def read_styles(path):
     raw = open(path, "rb").read()
     pkg = Package.from_bytes(raw, os.path.basename(path))
     defs = PL.learn_styles(pkg)
-    xml = {}
+    xml, more = {}, {}
     root = WO.styles_root(pkg)
+    import stylecells as SC
     for s in root.findall("w:style", NS):
         n = s.find("w:name", NS)
         if n is not None:
-            xml.setdefault(PL.shown_style_name(n.get(_w("val"))), etree.tostring(s, encoding="unicode"))
-    return [{"name": k, "type": v.get("type", "paragraph"), "values": v, "xml": xml.get(k, "")} for k, v in sorted(defs.items())]
+            nm = PL.shown_style_name(n.get(_w("val")))
+            xml.setdefault(nm, etree.tostring(s, encoding="unicode"))
+            if nm in defs and nm not in more:                # 4.109.0 (FS3): a version keeps all 18, its theme font too
+                ex = SC.extras(s, lambda sid: WO._name_of(root, sid))
+                more[nm] = {k: v for k, v in ex.items() if k in SC.LIBRARY_ONLY}
+    return [{"name": k, "type": v.get("type", "paragraph"), "values": dict(v, **more.get(k, {})), "xml": xml.get(k, "")}
+            for k, v in sorted(defs.items())]
 
 
 def against(lib, styles):
@@ -391,6 +397,8 @@ TAB_LEADERS = {"dots": "dot", "dashes": "hyphen", "line": "underscore"}
 
 def tabs_text(tabs):
     """[[468, 'right', 'dot']] -> '6.5 right dots' (inches), tabs separated by '; '."""
+    if isinstance(tabs, str):                           # 4.109.0: a Tab stops cell not understood is kept as written
+        return tabs
     back = {v: k for k, v in TAB_LEADERS.items()}
     out = []
     for pos, kind, leader in sorted(tabs or [], key=lambda t: float(t[0])):
