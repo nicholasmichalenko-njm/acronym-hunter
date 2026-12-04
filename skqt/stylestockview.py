@@ -224,7 +224,7 @@ def join(page):
                 f"{n['remove']} taken off the Styles tab" if n["remove"] else ""]
         if any(bits):
             page.host.status("Styles: " + "; ".join(b for b in bits if b) + ".")
-            diag.activity("styles_joined", wrote=n["write"], read=n["read"], added=n["add"], removed=n["remove"], clash=n["clash"])
+            diag.activity("styles_joined", n=n["write"] + n["read"] + n["add"] + n["remove"], rows=n["clash"])
         read_tab(page)
     page.lib.fresh()
     try:
@@ -264,7 +264,7 @@ def answer(page, iid, choice, new_name=None):
         return None
     page.host.toast({"mine": "The Styles tab's row now holds your style.", "theirs": "The Styles tab's row is your style's new version.",
                      "both": "Both kept: the row's under its name, yours under the new one."}.get(st, "Done."))
-    diag.activity("style_tab_answer", choice=st)
+    diag.activity("style_tab_answer")
     page.joined_at = None
     page.fill_sets(); page.fill_rows(); page.select(out["id"])
     return out

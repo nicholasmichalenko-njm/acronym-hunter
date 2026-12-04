@@ -245,6 +245,20 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
   - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
+STYLES: ONE RECORD, THE STYLES TAB (4.110.0)
+  - The Styles page works on the Styles tab of the Global Standards workbook. A style saved, renamed, brought in,
+    restored or removed on the page is written as its row; the workbook is written a moment later.
+  - A row changed in Excel or by the Stationkeeper Macros comes back as a new version of the style, labelled "changed
+    in the workbook". A row the app did not have comes in as a style ("from the Styles tab").
+  - Nothing is written over. The first time, a style only the app had is written as a Draft row, and where a style
+    and its row differ the row stands. Right-click such a style: The Styles tab's row differs > Keep mine, Take the
+    row's as a new version, or Keep both (yours under a new name).
+  - A Draft row (the macros' Capture Styles) is listed greyed; right-click it > Approve. Only Approved rows are used.
+  - A row is told apart by Name and Set together. A set's own row is kept as it is. Two styles of the library with one
+    name (Create another version) stay in the app only until the macros read Name and Set.
+  - Changed and Approve use the Windows user name, as the macros do.
+  - Not yet: while an effort is open, its own styles are not written to its workbook.
+
 STYLES: ALL 49 VALUES OF A STYLE (4.109.0)
   - The app reads the 18 values of a style it did not read before, from each style's own Word definition: theme font,
     strikethrough, double strikethrough, superscript or subscript, character spacing, kerning, character shading, do
