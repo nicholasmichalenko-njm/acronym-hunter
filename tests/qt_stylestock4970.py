@@ -59,10 +59,13 @@ check("the tab is read with each row's status", {r["name"]: r["status"] for r in
 check("a row kept aside keeps its values and its set", tab["osprey captured"]["values"].get("font") == "Georgia" and tab["osprey captured"]["set"] == "RFP")
 
 w.go("styles"); app.processEvents()
-check("the tab's rows are listed though the app has no style yet", pg.rows.isVisible() and not pg.empty.isVisible()
-      and pg.rows.count() == 5 and pg.row_ids == [] and len(pg.tab_only_names) == 5, (pg.rows.count(), pg.tab_only_names))
+# 4.110.0 (FS4): the checks of this test that held "nothing is written" are rewritten for the join (Nicholas, 2026-12-04:
+# "Rewrite the 21 checks"); qt_tabrows41100 tests the join itself.
+check("the tab's Approved rows come into the app; its Draft and Retired rows are listed greyed", pg.rows.isVisible()
+      and not pg.empty.isVisible() and pg.rows.count() == 5 and len(pg.row_ids) == 3
+      and pg.tab_only_names == ["Osprey Captured", "Osprey Old"], (pg.rows.count(), pg.tab_only_names))
 check("the count line says what is on the tab", pg.stock_line.isVisible() and pg.stock_line.text().startswith(
-    "On the Styles tab: 5 (3 Approved, 1 Draft, 1 Retired) · In the app only: 0 · In both and different: 0 · On the Styles tab only: 5"),
+    "On the Styles tab: 5 (3 Approved, 1 Draft, 1 Retired) · In the app only: 0 · In both and different: 0 · On the Styles tab only: 2"),
     pg.stock_line.text())
 
 # ---------------------------------------------------------------- styles in the app: the same, different, and the app's own
@@ -70,14 +73,22 @@ body = pg.new_style("Osprey Body", "paragraph", {"font": "Arial", "size": 11})
 head = pg.new_style("Osprey Head", "paragraph", {"font": "Arial", "size": 16, "bold": True})
 extra = pg.new_style("Osprey Extra", "character", {"italic": True})
 app.processEvents()
+check("a style made or changed in the app is written as its row", pg.kept[head["id"]]["where"] == SK.BOTH
+      and pg.kept[head["id"]]["row"]["values"].get("size") == 16 and pg.kept[extra["id"]]["where"] == SK.BOTH, pg.kept[head["id"]])
+data = PRL.load(w.config_dir)                                    # the row changed in the workbook and the style in the app:
+data["company"]["style_defs"]["Osprey Head"]["size"] = 14        # both changed, so the row stands and they differ
+data["company"]["style_defs"].pop("Osprey Extra")                # a row taken out of the workbook is not written back
+PRL.save(w.config_dir, data)
+head, _s = SL.change_style(pg.lib, head["id"], {"font": "Arial", "size": 18, "bold": True})
+pg.refresh(); app.processEvents()
 check("a style with its row's values is kept in both", pg.kept[body["id"]]["where"] == SK.BOTH and pg.kept[body["id"]]["status"] == "Approved", pg.kept[body["id"]])
 check("a style with other values is in both and different, and says which value",
-      pg.kept[head["id"]]["where"] == SK.DIFFER and pg.kept[head["id"]]["diff"] == [("Size (pt)", "14", "16")], pg.kept[head["id"]])
+      pg.kept[head["id"]]["where"] == SK.DIFFER and pg.kept[head["id"]]["diff"] == [("Size (pt)", "14", "18")], pg.kept[head["id"]])
 check("a style with no row is in the app only", pg.kept[extra["id"]]["where"] == SK.APP and pg.kept[extra["id"]]["row"] is None)
 check("the count line counts each", pg.stock_line.text() == "On the Styles tab: 5 (3 Approved, 1 Draft, 1 Retired) · In the app only: 1 · "
-      "In both and different: 1 · On the Styles tab only: 3 · In two sets with other values: 0", pg.stock_line.text())
-check("the list: the app's three styles, then the tab's three the app lacks", len(pg.row_ids) == 3 and pg.rows.count() == 6
-      and pg.tab_only_names == ["Osprey Captured", "Osprey Note", "Osprey Old"], (pg.row_ids, pg.tab_only_names))
+      "In both and different: 1 · On the Styles tab only: 2 · In two sets with other values: 0", pg.stock_line.text())
+check("the list: the app's four styles, then the tab's two the app lacks", len(pg.row_ids) == 4 and pg.rows.count() == 6
+      and pg.tab_only_names == ["Osprey Captured", "Osprey Old"], (pg.row_ids, pg.tab_only_names))
 
 
 def cells(i):
@@ -91,10 +102,10 @@ check("each row has a Kept in cell with the tab's status", cells(by_id[body["id"
       [cells(i) for i in range(3)])
 kept_cell = pg.rows.itemWidget(pg.rows.item(by_id[head["id"]])).findChild(QLabel, "keptIn").parentWidget()
 check("resting on a different one says what the row says and what the app has",
-      "Size (pt): the row says 14, the app has 16" in kept_cell.toolTip(), kept_cell.toolTip())
+      "Size (pt): the row says 14, the app has 18" in kept_cell.toolTip(), kept_cell.toolTip())
 grey = [i for i in range(pg.rows.count()) if pg.rows.item(i).data(SV.TAB_ROLE)]
 check("a row of the tab the app lacks is greyed, says Draft or Retired, and cannot be selected",
-      [cells(i) for i in grey] == [["Styles tab only", "Draft"], ["Styles tab only", "Approved"], ["Styles tab only", "Retired"]]
+      [cells(i) for i in grey] == [["Styles tab only", "Draft"], ["Styles tab only", "Retired"]]
       and all(pg.rows.itemWidget(pg.rows.item(i)).graphicsEffect() is not None for i in grey)
       and all(not (pg.rows.item(i).flags() & Qt.ItemIsSelectable) for i in grey), [cells(i) for i in grey])
 pg.rows.selectAll(); app.processEvents()
@@ -106,11 +117,11 @@ seen = {}
 for key, _t in SK.WHERE:
     pg.where_f.setCurrentIndex(pg.where_f.findData(key)); app.processEvents()
     seen[key] = (sorted(pg.lib.base_of(pg.lib.get(i)) for i in pg.row_ids), list(pg.tab_only_names))
-check("On the Styles tab: the styles with a row, and the rows the app lacks", seen[SK.TAB] == (["Osprey Body", "Osprey Head"],
-      ["Osprey Captured", "Osprey Note", "Osprey Old"]), seen[SK.TAB])
+check("On the Styles tab: the styles with a row, and the rows the app lacks", seen[SK.TAB] == (["Osprey Body", "Osprey Head", "Osprey Note"],
+      ["Osprey Captured", "Osprey Old"]), seen[SK.TAB])
 check("In the app only", seen[SK.APP] == (["Osprey Extra"], []), seen[SK.APP])
 check("In both and different", seen[SK.DIFFER] == (["Osprey Head"], []), seen[SK.DIFFER])
-check("Kept anywhere shows all", seen[""] == (["Osprey Body", "Osprey Extra", "Osprey Head"], ["Osprey Captured", "Osprey Note", "Osprey Old"]), seen[""])
+check("Kept anywhere shows all", seen[""] == (["Osprey Body", "Osprey Extra", "Osprey Head", "Osprey Note"], ["Osprey Captured", "Osprey Old"]), seen[""])
 check("the count line is for the whole library whatever is filtered", "In the app only: 1" in pg.stock_line.text())
 pg.where_f.setCurrentIndex(0)
 pg.kind_f.setCurrentIndex(pg.kind_f.findData("character")); app.processEvents()
@@ -161,8 +172,8 @@ labs = [x.text() for x in pg.rows.itemWidget(pg.rows.item(pg.row_ids.index(head[
 check("its row says the name it has on the tab", "On the tab as Osprey Head" in labs, labs)
 both = [i for i in pg.lib.items if i["kind"] == "style" and pg.lib.base_of(i) == "Osprey Body"]
 r2 = pg.rename(body["id"], "Osprey Text")
-check("every version of a name is renamed", r2 is not None and len(both) == 2 and all(pg.lib.base_of(pg.lib.get(i["id"])) == "Osprey Text" for i in both)
-      and len({pg.lib.get(i["id"])["name"].casefold() for i in both}) == 2, [pg.lib.get(i["id"])["name"] for i in both])
+check("every version of a name is renamed", r2 is not None and len(both) == 3 and all(pg.lib.base_of(pg.lib.get(i["id"])) == "Osprey Text" for i in both)
+      and len({pg.lib.get(i["id"])["name"].casefold() for i in both}) == 3, [pg.lib.get(i["id"])["name"] for i in both])   # 4.110.0: the tab's version too
 check("a name the library has is refused", pg.rename(extra["id"], "osprey text") is None and pg.lib.base_of(pg.lib.get(extra["id"])) == "Osprey Extra")
 check("an empty name is refused", pg.rename(extra["id"], "   ") is None)
 back = pg.rename(body["id"], "Osprey Body")
@@ -177,8 +188,11 @@ check("with no style selected, Rename says to select one", pg.rename() is None)
 
 # ---------------------------------------------------------------- nothing was written to the standard or a workbook
 after = json.dumps(PRL.load(w.config_dir)["company"], sort_keys=True, default=str)
-check("the standard (the Styles tab as read) is as it was", after == before)
-check("the workbook is not marked to be written", not TLB.state(w.config_dir).get("dirty"), TLB.state(w.config_dir))
+_c = PRL.load(w.config_dir)["company"]                     # 4.110.0 (FS4): the page works on the Styles tab
+check("the standard holds the styles as rows; the row that differs stands, under its name, until answered; the row taken out stays out",
+      {"Osprey Body", "Osprey Head", "Osprey Note", "Osprey Follower"} <= set(_c["style_defs"]) and "Osprey Heading" not in _c["style_defs"]
+      and _c["style_defs"]["Osprey Head"].get("size") == 14 and "Osprey Extra" not in _c["style_defs"], sorted(_c["style_defs"]))
+check("the workbook is marked to be written", TLB.state(w.config_dir).get("dirty"), TLB.state(w.config_dir))
 check("the comparison takes Normal as naming no base, and a color with or without #",
       SK.differs({"based_on": "Normal", "color": "#c00000", "bold": False}, {"color": "C00000"}) == [])
 check("a workbook's cell words compare as the app's values", SK.differs({"size": 11.0, "jc": "start"}, {"size": "11", "jc": "left"}) == [])

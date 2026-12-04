@@ -246,6 +246,7 @@ class StylesPage(QWidget):
     def refresh(self):
         self.lib.fresh()
         SV.read_tab(self)                                  # 4.97.0: the Styles tab as last read, each time the page opens
+        SV.join(self, say=True)                            # 4.110.0 (FS4): joined as it opens, and said
         self.fill_sets()
         self.fill_rows()
 

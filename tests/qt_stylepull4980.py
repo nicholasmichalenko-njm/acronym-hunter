@@ -201,8 +201,12 @@ check("its buttons: Another file..., Cancel, Read its styles", [b.text() for b i
 dlg.reject()
 check("Another file... goes to the file window", pg.bring_in(run=False, pick="") is None and pg.source_dialog.path == "")
 
-# ---------------------------------------------------------------- nothing shared is written
-check("the workbook is not marked to be written", bool(TLB.state(w.config_dir).get("dirty")) == dirty0, TLB.state(w.config_dir))
+# ---------------------------------------------------------------- 4.110.0 (FS4): the styles brought in are written as rows
+import prodrules as PRL                                       # (was: the workbook is not marked to be written; rewritten at
+_c = PRL.load(w.config_dir)["company"]                        # Nicholas's word of 2026-12-04, "Rewrite the 21 checks")
+_rows = set(_c.get("style_defs") or {}) | set(((_c.get("book_meta") or {}).get("Styles") or {}).get("_held") or {})
+check("the styles brought in are written as rows of the Styles tab, and the workbook is marked to be written",
+      bool(TLB.state(w.config_dir).get("dirty")) and {"Osprey Body", "Osprey Base"} <= _rows, (TLB.state(w.config_dir), sorted(_rows)))
 check("the earlier contract holds for a caller that judges the old way: every row ticked, a set's clash on Update the style",
       all(x["keep"] for x in SL.against(pg.lib, SL.read_styles(ONE))) and SO.CHOICES[0] == ("replace", "Update the style"))
 

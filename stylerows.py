@@ -295,7 +295,9 @@ def apply(config_dir, lib, who=None, data=None):
         for it, row in p["write"]:
             v = lib.values(it) or {}
             new = _write_row(c, lib.base_of(it), v, row, draft=first and row is None)
-            it.pop("tab_name", None)
+            for x in lib.items:                              # the row now has the style's name: no version needs another
+                if x.get("family") == it.get("family"):
+                    x.pop("tab_name", None)
             st[lib.base_of(it).casefold()] = {"lib": it["id"], "row": sig(new)}
             changed = True
         for it, row in p["read"]:

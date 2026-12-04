@@ -193,9 +193,10 @@ def rename(page, iid=None, name=None):
 
 
 # ------------------------------------------------------------------ 4.110.0 (FS4): one record, the Styles tab
-def join(page):
+def join(page, say=False):
     """The library and the Styles tab joined (stylerows): what only one side changed is taken across, the rest waits
-    for an answer on the row. Run when the page fills and either side changed since the last time."""
+    for an answer on the row. Run when the page fills and either side changed since the last time. say: the status
+    line tells what was taken across (when the page opens; after an action, the action's own words stand)."""
     import prodrules as PRL
     import stylerows as SR
     try:
@@ -222,8 +223,9 @@ def join(page):
                 f"{n['read']} changed in the workbook, taken as new versions" if n["read"] else "",
                 f"{n['add']} new from the Styles tab" if n["add"] else "",
                 f"{n['remove']} taken off the Styles tab" if n["remove"] else ""]
-        if any(bits):
+        if any(bits) and say:
             page.host.status("Styles: " + "; ".join(b for b in bits if b) + ".")
+        if any(bits):
             diag.activity("styles_joined", n=n["write"] + n["read"] + n["add"] + n["remove"], rows=n["clash"])
         read_tab(page)
     page.lib.fresh()
