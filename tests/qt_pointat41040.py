@@ -5,7 +5,10 @@ app wrote them, the name the code keeps it under, where it was made, the part of
 open with the keyboard in its line; a second click points at the other control instead; a tab clicked is not changed
 and a row clicked is named as a row, never by its words; words that hold something of the effort are left out and the
 name is kept; a click inside the box is the box's own; once the box is gone clicks press again; the note's file and
-Walk notes carry the line; a note with no click has none."""
+Walk notes carry the line; a note with no click has none.
+
+4.111.0 (N4): the clicks that point are Alt+clicks and the hint says "Alt+click a control", rewritten at his answer
+of 2026-12-04 (about 08:43 MT, "Rewrite them (Recommended)"); a plain click now presses (tests/qt_notekeys41110)."""
 import json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -75,10 +78,10 @@ check("a button made with design.button knows the file and line it was made on",
 
 # ---- a click while the box is open points, and presses nothing
 box = NT.open_box(w); app.processEvents()
-check("the box says a control can be clicked", box is not None and "Click a control" in box.hint.text(), box.hint.text() if box else "")
+check("the box says a control can be clicked", box is not None and "Alt+click a control" in box.hint.text(), box.hint.text() if box else "")
 check("before any click the note points at nothing", box.point == {} and not box.pointed.isVisible())
 box.line.setText("This button should say how many authors, not packets")
-QTest.mouseClick(panel.send_btn, Qt.LeftButton); app.processEvents()
+QTest.mouseClick(panel.send_btn, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 pt = dict(box.point)
 check("the click did not press the button", pressed == [], pressed)
 check("the box is still open, with the keyboard in its line and the line as typed", box.isVisible() and QApplication.focusWidget() is box.line
@@ -93,32 +96,32 @@ check("the box shows what it points at", box.pointed.isVisible() and "Send # pac
 check("the box is still inside the window", w.rect().contains(box.geometry()), box.geometry())
 
 # ---- a second click points at the other control instead
-QTest.mouseClick(panel.rows[1], Qt.LeftButton); app.processEvents()
+QTest.mouseClick(panel.rows[1], Qt.LeftButton, Qt.AltModifier); app.processEvents()
 check("a second click points at the other control, kept in a list under its place", box.point.get("name") == "Panel.rows[1]"
       and box.point.get("words") == "Later" and pressed == [], box.point)
 
 # ---- a tab is not changed; a column heading; a row is a row
 bar = panel.tabs.tabBar()
-QTest.mouseClick(bar, Qt.LeftButton, pos=bar.tabRect(1).center()); app.processEvents()
+QTest.mouseClick(bar, Qt.LeftButton, Qt.AltModifier, pos=bar.tabRect(1).center()); app.processEvents()
 check("a tab clicked is pointed at and not changed", panel.tabs.currentIndex() == 0 and box.point.get("kind") == "tab"
       and box.point.get("words") == "Question log (#)" and box.point.get("name") == "Panel.tabs", box.point)
 hd = panel.table.horizontalHeader()
-QTest.mouseClick(hd.viewport(), Qt.LeftButton, pos=QPoint(hd.sectionPosition(1) + 10, 5)); app.processEvents()
+QTest.mouseClick(hd.viewport(), Qt.LeftButton, Qt.AltModifier, pos=QPoint(hd.sectionPosition(1) + 10, 5)); app.processEvents()
 check("a column heading is pointed at by its words", box.point.get("kind") == "column heading" and box.point.get("words") == "Next due"
       and box.point.get("name") == "Panel.table", box.point)
 vp = panel.table.viewport()
-QTest.mouseClick(vp, Qt.LeftButton, pos=panel.table.visualItemRect(panel.table.item(1, 0)).center()); app.processEvents()
+QTest.mouseClick(vp, Qt.LeftButton, Qt.AltModifier, pos=panel.table.visualItemRect(panel.table.item(1, 0)).center()); app.processEvents()
 check("a row clicked is a row of its list: no words, nothing selected by the click", box.point.get("kind") == "row"
       and "words" not in box.point and box.point.get("name") == "Panel.table" and not panel.table.selectedItems()
       and "Kestrel" not in json.dumps(box.point), box.point)
 
 # ---- words that hold something of the effort are left out
-QTest.mouseClick(panel.effort_btn, Qt.LeftButton); app.processEvents()
+QTest.mouseClick(panel.effort_btn, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 check("words that hold the effort's name are left out; the name is kept", "words" not in box.point and box.point.get("words_left_out") is True
       and box.point.get("name") == "Panel.effort_btn" and "Osprey" not in json.dumps(box.point) and "Osprey" not in box.pointed.text(), box.point)
 
 # ---- a click inside the box is the box's own
-QTest.mouseClick(panel.send_btn, Qt.LeftButton); app.processEvents()
+QTest.mouseClick(panel.send_btn, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 before = dict(box.point)
 QTest.mouseClick(box.kind, Qt.LeftButton); app.processEvents()
 box.kind.hidePopup(); app.processEvents()
@@ -149,7 +152,7 @@ check("the page's own handle on each control still works", all(shiboken6.isValid
 # ---- a note with no click has no such line; Esc forgets a click
 box = NT.open_box(w); app.processEvents()
 check("the next note starts pointing at nothing", box.point == {} and not box.pointed.isVisible())
-QTest.mouseClick(panel.rows[0], Qt.LeftButton); app.processEvents()
+QTest.mouseClick(panel.rows[0], Qt.LeftButton, Qt.AltModifier); app.processEvents()
 QTest.keyClick(box.line, Qt.Key_Escape); app.processEvents()
 QTest.mouseClick(panel.rows[1], Qt.LeftButton); app.processEvents()
 check("Esc leaves: nothing kept, and clicks press again", len(WN.notes()) == 1 and pressed == ["send", "later"], pressed)
@@ -163,7 +166,7 @@ box = NT.open_box(w); app.processEvents()
 real = next((b for b in page.findChildren(type(panel.send_btn)) if b.isVisibleTo(w) and b.isEnabled() and b.property("sk_made")
              and not panel.isAncestorOf(b) and b.visibleRegion().boundingRect().contains(b.rect().center())), None)
 if real is not None:
-    QTest.mouseClick(real, Qt.LeftButton); app.processEvents()
+    QTest.mouseClick(real, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 check("a button of the app's own page is named by where it was made, in the app's own files", real is not None
       and box.point.get("kind") == "button" and str(box.point.get("made", "")).split(":")[0].endswith(".py")
       and not str(box.point.get("made", "")).startswith("design.py") and box.point.get("page") is None, box.point)

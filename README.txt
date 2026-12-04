@@ -217,16 +217,18 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
     came from and how long ago; the kind of thing selected (a piece, a find, a row, a style) and how many, never its
     words; whether an effort, a program or quick work is open, never its name; your last 20 actions; and any error
     recorded in the two minutes before.
-  - 4.104.0: point at a control. While the box is open, click a button, a tab, a column heading, a tick box or a row
-    in the main window. It is not pressed: the note says which control you mean, and the box shows it (Points at).
-    Click another control to change it. Walk notes then has a Points at line: the control's words as the app wrote
+  - 4.104.0: point at a control. While the box is open, Alt+click a button, a tab, a column heading, a tick box or a
+    row in the main window (4.111.0; before, any click pointed). It is not pressed: the note says which control you
+    mean, and the box shows it (Points at). Alt+click another control to change it. A plain click, and Shift+click,
+    work as always while the box is open: the box stays until you keep the note or press Esc. Esc closes the box on
+    every page, wherever the keyboard is in the window. Walk notes then has a Points at line: the control's words as the app wrote
     them, the name the code keeps it under, and the file and line it was made on. A row is named as a row, never by
     what it holds; words that hold something from your documents or lists are left out. A menu that is already open
     (More, a right-click) cannot be pointed into: point at the button that opens it and say which entry in the line.
   - 4.105.0: threads. A thread is one note about several places (a job split across two pages, the same thing in
     two menus, a hand-off that is missing). In the box, type one line and press Ctrl+Enter. A strip stays at the foot
     of the window while the thread is open: its line, how many places it holds, Add this place and Close thread.
-    Keep working. On the next place press Add this place, click the control you mean and press Enter; or press
+    Keep working. On the next place press Add this place, Alt+click the control you mean and press Enter; or press
     Ctrl+Shift+F and then Ctrl+Enter on an empty line. Enter in the box still keeps a note by itself. One thread is
     open at a time; it is still open after a restart, and it waits while Note this is turned off.
   - Walk notes writes a thread as one note: each place in order, what each points at, and the route (the pages you

@@ -11,6 +11,7 @@ from . import design as D
 
 SHORTCUTS = [("Anywhere", "Ctrl+K", "Find a page, an effort, a piece or a person, or start a door, a new effort or a new program"),
              ("Anywhere", "Ctrl+Shift+F", "Note this: one line about the app, kept on this PC (when Help and support has it turned on); Ctrl+Enter in its box starts a thread or adds a place"),
+             ("Anywhere", "Alt+click", "With the Note this box open: point the note at a control (a plain click works as always)"),
              ("Anywhere", "Ctrl+Shift+I", "Walk notes: the notes kept with Note this, and their export"),
              ("Anywhere", "Ctrl+F", "Find a piece by its words or number"),
              ("Anywhere", "F1", "The Guide, open at the page you are on"),

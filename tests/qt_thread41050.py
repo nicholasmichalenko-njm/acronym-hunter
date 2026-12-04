@@ -6,7 +6,10 @@ which is not pressed; Ctrl+Enter in the box adds a place too; a control pointed 
 to the same action (a button, a button on another page, a More entry), and never one wired to something else; Enter in
 the box is still a note by itself; Close thread ends it and the strip goes; an open thread comes back after a restart
 and waits while Note this is turned off; Walk notes lists a thread as one note and writes every place, the route and
-the other places of each action; nothing of the effort is in it; the note's format number is unchanged."""
+the other places of each action; nothing of the effort is in it; the note's format number is unchanged.
+
+4.111.0 (N4): the clicks that point are Alt+clicks and the hint says "Alt+click a control", rewritten at his answer
+of 2026-12-04 (about 08:43 MT, "Rewrite them (Recommended)"); a plain click now presses (tests/qt_notekeys41110)."""
 import json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -101,14 +104,14 @@ check("the strip is a part of the window's foot, and not showing with no thread"
       and strip.parent() is not None and WN.open_thread() is None)
 box = NT.open_box(w); app.processEvents()
 check("the box says how a thread starts, and still that a control can be clicked", "Ctrl+Enter" in box.hint.text()
-      and "thread" in box.hint.text() and "Click a control" in box.hint.text(), box.hint.text())
+      and "thread" in box.hint.text() and "Alt+click a control" in box.hint.text(), box.hint.text())
 
 # ---- Ctrl+Enter starts a thread
 QTest.keyClick(box.line, Qt.Key_Return, Qt.ControlModifier); app.processEvents()
 check("Ctrl+Enter on an empty line starts nothing", WN.notes() == [] and box.isVisible())
 box.line.setText("Sending packets is in two places and I cannot tell which to use")
 box.kind.setCurrentIndex(box.kind.findData("Duplicate"))
-QTest.mouseClick(sender.send_btn, Qt.LeftButton); app.processEvents()
+QTest.mouseClick(sender.send_btn, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 QTest.keyClick(box.line, Qt.Key_Return, Qt.ControlModifier); app.processEvents()
 t = thread() or {}
 check("Ctrl+Enter keeps the line as a thread, open, and the box goes", len(WN.notes()) == 1 and not box.isVisible()
@@ -150,7 +153,7 @@ QTest.mouseClick(strip.add_btn, Qt.LeftButton); app.processEvents()
 box = w.note_box
 check("Add this place opens the small box with no line to type: it says which place this is", box.isVisible() and not box.line.isVisible()
       and not box.kind.isVisible() and "Place 2" in box.hint.text() and "Enter" in box.hint.text(), box.hint.text())
-QTest.mouseClick(other.from_here, Qt.LeftButton); app.processEvents()
+QTest.mouseClick(other.from_here, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 check("a click on the second control points at it and does not press it", pressed == [] and box.point.get("name") == "Other.from_here"
       and box.isVisible(), box.point)
 QTest.keyClick(box, Qt.Key_Return); app.processEvents()
@@ -190,12 +193,12 @@ check("Ctrl+Enter on an empty line adds the place he is on", len(places) == 3 an
 # ---- a note by itself: the other places only when its kind is Duplicate
 w.go("record"); app.processEvents()
 box = NT.open_box(w); app.processEvents()
-box.line.setText("This button is hard to see"); QTest.mouseClick(sender.send_btn, Qt.LeftButton); app.processEvents()
+box.line.setText("This button is hard to see"); QTest.mouseClick(sender.send_btn, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 n3 = box.keep(); app.processEvents()
 check("a note by itself has no list of other places", n3 and "also" not in n3["stamp"]["point"] and n3["stamp"]["point"].get("name") == "Sender.send_btn", n3)
 box = NT.open_box(w); app.processEvents()
 box.line.setText("The same thing twice"); box.kind.setCurrentIndex(box.kind.findData("Duplicate"))
-QTest.mouseClick(sender.send_btn, Qt.LeftButton); app.processEvents()
+QTest.mouseClick(sender.send_btn, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 n4 = box.keep(); app.processEvents()
 check("... unless its kind is Duplicate", n4 and len(n4["stamp"]["point"].get("also") or []) >= 3, n4)
 check("a control with no action known lists nothing", NTH.PA.same_action(w, sender, None) == [])
@@ -213,7 +216,7 @@ check("controls that are gone are let go, so a long session does not keep them",
 # ---- words of the effort never go out
 put(other, "library")
 QTest.mouseClick(strip.add_btn, Qt.LeftButton); app.processEvents()
-QTest.mouseClick(sender.parentWidget() and other.from_here, Qt.LeftButton); app.processEvents()
+QTest.mouseClick(sender.parentWidget() and other.from_here, Qt.LeftButton, Qt.AltModifier); app.processEvents()
 QTest.keyClick(w.note_box, Qt.Key_Return); app.processEvents()
 t = thread() or {}
 check("a control whose words hold the effort's name is listed without them", "Osprey" not in json.dumps(t)

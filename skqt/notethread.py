@@ -8,7 +8,7 @@ remember to reopen is a thread he loses. It covers nothing and changes no page.
 
   - One thread is open at a time. It stays open across a restart, and waits while Note this is turned off.
   - Each page he goes to while it is open joins the thread's route (walknotes.add_step), with how long after the start.
-  - Add this place opens the Note this box with no line to type (skqt/notethis): a click on a control points at it,
+  - Add this place opens the Note this box with no line to type (skqt/notethis): an Alt+click on a control points at it,
     Enter adds the place. Ctrl+Enter on an empty line in the box does the same from the keyboard.
   - No strip in SCIF-ready, nor while an effort above CUI is open: notes are not kept there (walknotes.blocked).
 The strip's two buttons never take the keyboard, so the place he was working in keeps it."""
@@ -32,7 +32,7 @@ class Strip(QFrame):
         h = QHBoxLayout(self); h.setContentsMargins(D.SPACE["s"], 0, D.SPACE["s"], 0); h.setSpacing(D.SPACE["s"])
         self.text = D.label("", wrap=False)
         self.add_btn = D.button("Add this place", None, lambda: add_place(host),
-                                "Add the page you are on to the open thread, then click the control you mean")
+                                "Add the page you are on to the open thread, then Alt+click the control you mean")
         self.close_btn = D.button("Close thread", None, lambda: close(host), "The thread is finished: it holds every place it needs")
         for b in (self.add_btn, self.close_btn):
             b.setFocusPolicy(Qt.NoFocus)
@@ -110,7 +110,7 @@ def step(host, key):
 
 
 def add_place(host):
-    """Add this place: the box with no line. A click on a control points at it; Enter adds the place."""
+    """Add this place: the box with no line. An Alt+click on a control points at it; Enter adds the place."""
     from .notethis import open_box
     if open_now(host) is None:
         return None

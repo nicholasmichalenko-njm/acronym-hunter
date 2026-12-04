@@ -1,5 +1,5 @@
 """Note this, point at a control (4.104.0, N2 of claude/stationkeeper-note-this-direction.md): while the Note this box
-is open, a click on a control in the main window does not press it. It goes on the note as what the note points at,
+is open, an Alt+click on a control in the main window does not press it (4.111.0, N4: a plain click presses as always). It goes on the note as what the note points at,
 so "this button" is exact with no picture.
 
 What a control is known by (a button had no internal name before this; about 1,070 are made with none):
@@ -40,6 +40,8 @@ import walknotes as WN
 MADE = "sk_made"
 NOT_HERE = {"design.py", "commandbar.py"}          # the helpers that make a button for a page: the page's own line is wanted
 MOUSE = (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick)
+POINT_MOD = Qt.AltModifier                        # 4.111.0: Alt+click points (Shift+click selects on many pages)
+KEYS = (Qt.Key_Escape, Qt.Key_Return, Qt.Key_Enter)
 WIRED = []                                         # [weak reference to a control or menu entry, its action, the action's name]
 MAX_ALSO = 12
 _prune_at = [4000]
@@ -332,13 +334,17 @@ def text_of(point):
 
 
 class Pointer(QObject):
-    """Listens to the application's clicks only while the box is open. A left click on the main window outside the box
-    is taken (the control is not pressed) and handed to the box."""
+    """Listens to the application's clicks and keys only while the box is open. 4.111.0 (N4, his answer of 2026-12-04):
+    an Alt+click on the main window outside the box is taken (the control is not pressed) and handed to the box; a plain
+    click, and Shift+click, do their own job. Esc closes the box wherever the keyboard is in the main window, and Esc,
+    Enter and Ctrl+Enter in the box reach the box before a page's own shortcut for the same key (error E5: Shred's page
+    view keeps Esc and Enter as window-wide shortcuts, which took the key from the box's line)."""
 
     def __init__(self, box):
         super().__init__(box)
         self.box = box
         self.on = False
+        self.taking = False                         # an Alt+click's press was taken: its release and double click too
 
     def start(self):
         if not self.on:
@@ -349,10 +355,31 @@ class Pointer(QObject):
         if self.on:
             QApplication.instance().removeEventFilter(self)
             self.on = False
+        self.taking = False
+
+    def _key(self, obj, ev):
+        box, host = self.box, self.box.host
+        if ev.key() not in KEYS or obj.window() is not host:
+            return False                            # another window (the Kind list, a dialog): its own keys
+        mine = obj is box or box.isAncestorOf(obj)
+        if ev.type() == QEvent.ShortcutOverride:
+            if ev.key() == Qt.Key_Escape or mine:   # the key goes to the box, not to a page's shortcut
+                ev.accept()
+            return False
+        if ev.key() == Qt.Key_Escape:               # a key press: Esc closes the box wherever the keyboard is
+            box.leave()
+            return True
+        return False
 
     def eventFilter(self, obj, ev):
         try:
-            if ev.type() not in MOUSE or not isinstance(obj, QWidget) or ev.button() != Qt.LeftButton:
+            t = ev.type()
+            if t in (QEvent.ShortcutOverride, QEvent.KeyPress) and isinstance(obj, QWidget):
+                if not self.box.isVisible():
+                    self.stop()
+                    return False
+                return self._key(obj, ev)
+            if t not in MOUSE or not isinstance(obj, QWidget) or ev.button() != Qt.LeftButton:
                 return False
             box, host = self.box, self.box.host
             if not box.isVisible():
@@ -360,9 +387,17 @@ class Pointer(QObject):
                 return False
             if obj.window() is not host or obj is box or box.isAncestorOf(obj):
                 return False                        # the box's own controls, and any other window (the Kind list)
-            if ev.type() == QEvent.MouseButtonPress:
+            if t == QEvent.MouseButtonPress:
+                self.taking = bool(ev.modifiers() & POINT_MOD)
+                if not self.taking:
+                    return False                    # a plain click does its own job
                 box.point_at(obj, ev.position().toPoint())
-            return True
+                return True
+            if self.taking:
+                if t == QEvent.MouseButtonRelease:
+                    self.taking = False
+                return True
+            return False
         except Exception:  # noqa: BLE001  pointing never gets in the way of the app
             diag.swallowed()
             return False

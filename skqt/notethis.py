@@ -6,8 +6,11 @@ page and its tab, the page before it and how long ago, the kind of thing selecte
 Off until Settings > Help and support turns it on (the direction's default: it ships turned off). Ctrl+Shift+I, which
 opened Issues and ideas, opens the list of notes (skqt/walkview). Kind is offered beside the line and never required.
 
-4.104.0 (N2): while the box is open, a click on a control in the main window does not press it; it goes on the note as
+4.104.0 (N2): while the box is open, a click (4.111.0: an Alt+click) on a control in the main window does not press it; it goes on the note as
 what the note points at (skqt/pointat). A second click points at the other control instead.
+
+4.111.0 (N4 and error E5): a plain click works while the box is open; Alt+click points. Esc closes the box on every
+page (a page's own Esc or Enter shortcut no longer takes the key from it).
 
 4.105.0 (N3): Ctrl+Enter keeps the line as a thread, a note with several places, and a strip stays at the foot of the
 window while it is open (skqt/notethread). With a thread open, Ctrl+Enter on an empty line adds the place he is on;
@@ -30,11 +33,11 @@ KEY = "Ctrl+Shift+F"
 LIST_KEY = "Ctrl+Shift+I"
 SETTING = "note_this"
 OFF = "Note this is turned off. Settings > Help and support turns it on."
-HINT = ("Enter keeps it. Ctrl+Enter starts a thread: one note with several places. Esc leaves. Click a control to point at "
-        "it. About the app only: no document words or names.")
+HINT = ("Enter keeps it. Ctrl+Enter starts a thread: one note with several places. Esc leaves. Alt+click a control to "
+        "point at it. About the app only: no document words or names.")
 HINT_THREAD = ("Enter keeps it as a note of its own. Ctrl+Enter on an empty line adds this place to the open thread. Esc "
-               "leaves. Click a control to point at it. About the app only: no document words or names.")
-HINT_PLACE = "Place {n} of the thread. Click a control to point at it. Enter adds it. Esc leaves."
+               "leaves. Alt+click a control to point at it. About the app only: no document words or names.")
+HINT_PLACE = "Place {n} of the thread. Alt+click a control to point at it. Enter adds it. Esc leaves."
 NEEDS_EMPTY = "A place is added with an empty line. Enter keeps this line as a note of its own."
 THING = {"assign": "piece"}       # by the menu entry: Shred holds pieces; a page of acronyms finds, of styles styles; else a row
 
@@ -204,7 +207,7 @@ class NoteBox(QFrame):
         self.pointer.start()
 
     def point_at(self, widget, pos):
-        """A click on a control while the box is open: the note points at it. The control is not pressed."""
+        """An Alt+click on a control while the box is open: the note points at it. The control is not pressed."""
         if self.guard is None:
             try:
                 self.guard = IL.guard_for(self.host, getattr(self.host, "config_dir", None))
@@ -215,7 +218,7 @@ class NoteBox(QFrame):
         if not got:
             return {}
         self.point = got
-        self.pointed.setText("Points at: " + PA.text_of(got).split(" | ")[0] + ". Click another control to change it.")
+        self.pointed.setText("Points at: " + PA.text_of(got).split(" | ")[0] + ". Alt+click another control to change it.")
         self.pointed.show()
         self.fit()
         self.move(max(8, min(self.x(), self.host.width() - self.width() - 8)), max(8, min(self.y(), self.host.height() - self.height() - 40)))
