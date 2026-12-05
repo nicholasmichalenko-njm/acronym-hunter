@@ -3,6 +3,7 @@ Documents: Customer and Ours tabs, Find / More / Add documents..., the columns w
 the versions once. Changes: a card per change with No impact, Re-shred and Ask a question on it, Next change, Open in
 Word as tracked changes, the footer to the re-shred queue, the page view and Any two files under More. Fictional
 content (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Customer's acronyms is a Drafts tab.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -90,7 +91,7 @@ from skqt import changecards as CC, docfocus as DF
 w.rail_go("library"); app.processEvents()
 lp, op = w.library_page, w.ours_page
 check("4.25.0: Documents' tabs: List, Changes, Data calls; All, Customer and Internal are chips on the list",
-      [t for _k, t in __import__("skqt.mainwin", fromlist=["x"]).TABS["library"]] == ["List", "What changed", "Data calls"]
+      [t for _k, t in __import__("skqt.mainwin", fromlist=["x"]).TABS["library"]] == ["List", "What changed", "Customer Q&A", "Data calls"]
       and [b.text() for b in lp.side_btns.values()] == ["All", "Customer", "Internal"]
       and [lp.type_f.itemText(i) for i in range(3)] == ["Every folder", "Customer document", "Returned to the customer"]
       and lp.side_btns["all"].isChecked() and op is lp)
@@ -139,7 +140,7 @@ check("Submission Checklist: Structure and page limits, Format, Submission and d
 kids = [rp.tree.topLevelItem(i).child(j) for i in range(3) for j in range(rp.tree.topLevelItem(i).childCount())]
 check("... each rule says what uses it", kids and all(k.text(4) for k in kids) and rp.tree.headerItem().text(4) == "Used by",
       [(k.text(0), k.text(4)) for k in kids][:4])
-check("... and Add a rule... is the main button", rp.cbar.main.text() == "Add a rule..." and "Show the ones set aside" in rp.cbar.labels())
+check("... with no Add a rule... (his mark of 2026-12-04 10:27 MT)", rp.cbar.main is None and "Show the ones set aside" in rp.cbar.labels())
 # Changes: a card per change
 w.go("compare"); app.processEvents()
 cp = w.compare_page

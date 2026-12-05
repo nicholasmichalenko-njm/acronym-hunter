@@ -1,7 +1,10 @@
 """4.88.0 (S5): the Customer Doc Structure tree on the screen. In the three Shred passes a Customer Doc Structure button
 on the row above the page opens the tree beside the page (closed each time Shred opens); each heading shows how many
 pieces under it were captured from, and a click goes to it; rename, Level, Merge with the heading above and Take it off
-are one Undo step each and say how many references changed. Fictional (Kestrel)."""
+are one Undo step each and say how many references changed. Fictional (Kestrel).
+4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)". The tree is gone
+from Shred by his marks of that morning (09:46 MT: "Remove. I like the idea but i think it is repetitive."; 10:32 MT:
+"... Not necessary."). What stays: a heading marked in the menu gives the pieces under it its reference."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -36,6 +39,7 @@ t0 = time.time()
 while not (w.review is not None and w.stack.currentWidget() is w.assign_page) and time.time() - t0 < 120:
     app.processEvents(); time.sleep(0.02)
 from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 import compmark as CM, custstruct as CS
 from skqt import custtree as CT
 pg = w.assign_page
@@ -68,79 +72,20 @@ def item_of(label):
     return None
 
 
+SM = __import__("skqt.shredmenu", fromlist=["x"])
+import custstruct as CSZ
 w.go("comppass"); app.processEvents()
-check("in a pass: the Customer Doc Structure button on the row above the page; the tree is closed", pg.cds_btn.isVisibleTo(pg)
-      and pg.cds_btn.text() == "Customer Doc Structure" and not pg.cds_panel.isVisibleTo(pg) and not pg.cds_btn.isChecked())
-pg.cds_btn.click(); app.processEvents()
-check("the button opens the tree beside the page", pg.cds_panel.isVisibleTo(pg) and pg.cds_btn.isChecked() and pg.page_split.sizes()[-1] > 200
-      or pg.cds_panel.width() > 200, pg.page_split.sizes())
-check("... with no heading marked it says how to mark one", "press H" in pg.cds_state.text() and pg.cds_tree.topLevelItemCount() == 0, pg.cds_state.text())
-M = pg.R.M
-rows = [it for it in pg.R.rows_of(pg.file) if it.get("type") != "Heading"]
-h1, a, h2, b, c, h3, d = rows[2], rows[3], rows[4], rows[5], rows[6], rows[7], rows[8]
-CS.mark(M, h1, "L.3", "Proposal Content", 1); CS.mark(M, h2, "L.3.2", "Technical Approach", 2); CS.mark(M, h3, "L.3.3", "Management", 2)
-pg.select(b["id"]); app.processEvents()
-from PySide6.QtTest import QTest
-QTest.keyClick(pg.view, Qt.Key_2); app.processEvents()            # b: a Response Instruction (L), captured
-pg.select(c["id"]); app.processEvents(); QTest.keyClick(pg.view, Qt.Key_2); app.processEvents()
-pg.select(d["id"]); app.processEvents(); QTest.keyClick(pg.view, Qt.Key_2); app.processEvents()
-check("marked headings show nested by level, each with the pieces captured under it", rows_tree() ==
-      [("L.3 Proposal Content", "0", 0), ("L.3.2 Technical Approach", "2", 1), ("L.3.3 Management", "1", 1)], rows_tree())
-check("... the line above says how many", pg.cds_state.text().startswith("This document: 3 headings marked"), pg.cds_state.text())   # 4.90.0: and how many more are suggested
-if SHOT:
-    pg.select(h2["id"]); app.processEvents(); pg.cds_tree.setCurrentItem(item_of("L.3.2 Technical Approach")); app.processEvents()
-    w.grab().save(os.path.join(SHOT, "s5_tree.png"))
-pg.select(a["id"]); app.processEvents()
-pg.cds_tree.itemClicked.emit(item_of("L.3.3 Management"), 0); app.processEvents()
-check("a click on a heading goes to it on the page", [x["id"] for x in pg.selected()] == [h3["id"]])
-
-it = item_of("L.3.2 Technical Approach")
-it.setText(0, "L.3.4: Technical Approach"); app.processEvents()
-check("a rename in place: the heading and the references under it follow", CS.heads(M)[h2["id"]]["num"] == "L.3.4" and CS.ref_of(M, b) == "L.3.4"
-      and item_of("L.3.4 Technical Approach") is not None)
-check("... the status line says how many references changed, and that Ctrl+Z undoes it", "References changed: 3 items" in status() and "Ctrl+Z" in status(), status())
-pg.do_undo(); app.processEvents()
-check("Undo puts it back, tree and references alike", CS.heads(M)[h2["id"]]["num"] == "L.3.2" and CS.ref_of(M, b) == "L.3.2"
-      and item_of("L.3.2 Technical Approach") is not None, (CS.heads(M).get(h2["id"]), rows_tree()))
-
-m = CT.menu(pg, item_of("L.3.3 Management"), run=False)
-it = None
-check("right-click a heading: Level, Rename, Merge with the heading above, Take it off", [x.text() for x in m.actions()] ==
-      ["Level", "Rename", "Merge with the heading above", "Take it off"], [x.text() for x in m.actions()])
-check("... Level has the three, the heading's own ticked", [(x.text(), x.isChecked()) for x in m.actions()[0].menu().actions()] ==
-      [("Section", False), ("Heading", True), ("Subhead", False)])
-m0 = CT.menu(pg, item_of("L.3 Proposal Content"), run=False)
-check("... the first heading cannot be merged up", not m0.actions()[2].isEnabled())
-m.actions()[0].menu().actions()[2].trigger(); app.processEvents()
-check("Level > Subhead: it sits under the heading above it in the tree", rows_tree() ==
-      [("L.3 Proposal Content", "0", 0), ("L.3.2 Technical Approach", "2", 1), ("L.3.3 Management", "1", 2)], rows_tree())
-check("... a level changes no reference, and says so", "No reference changed" in status(), status())
-CT.dropped(pg, h3["id"], h1["id"], "after"); app.processEvents()
-check("a drag below the Section: it takes the Section's level, in the same place", CS.heads(M)[h3["id"]]["level"] == 1 and rows_tree()[-1] == ("L.3.3 Management", "1", 0), rows_tree())
-CT.dropped(pg, h3["id"], h1["id"], "into"); app.processEvents()
-check("... dragged onto it: one level under it", CS.heads(M)[h3["id"]]["level"] == 2)
-
-nd = sum(1 for x in M.items if x.get("file") == pg.file and CS.above(M, x) is CS.heads(M)[h3["id"]])
-CT.merge_up(pg, h3["id"]); app.processEvents()
-check("Merge with the heading above: its pieces now sit under the one above", not CS.is_head(M, h3) and CS.ref_of(M, d) == "L.3.2"
-      and rows_tree() == [("L.3 Proposal Content", "0", 0), ("L.3.2 Technical Approach", "3", 1)], rows_tree())
-check("... References changed: every piece that was under it", nd > 1 and f"References changed: {nd} items" in status(), (nd, status()))
-CT.take_off(pg, h2["id"]); app.processEvents()
-check("Take it off: its pieces fall under the Section", not CS.is_head(M, h2) and CS.ref_of(M, b) == "L.3" and rows_tree() == [("L.3 Proposal Content", "3", 0)], rows_tree())
-pg.do_undo(); app.processEvents(); pg.do_undo(); app.processEvents()
-check("two Undos bring both back", CS.is_head(M, h2) and CS.is_head(M, h3) and len(rows_tree()) == 3, rows_tree())
-
-w.go("delivpass"); app.processEvents()
-check("moving to another pass, the tree stays open", pg.cds_panel.isVisibleTo(pg) and pg.cds_btn.isVisibleTo(pg))
-pg.cds_btn.click(); app.processEvents()
-check("the button closes it", not pg.cds_panel.isVisibleTo(pg))
-pg.cds_btn.click(); app.processEvents()
-w.go("assign"); app.processEvents()
-check("out of the passes: no button and no tree; Requirements as it was", not pg.cds_btn.isVisibleTo(pg) and not pg.cds_panel.isVisibleTo(pg)
-      and pg.page_side.isVisibleTo(pg))
-w.go("comppass"); app.processEvents()
-check("back in Shred: closed again, as each time Shred opens", not pg.cds_panel.isVisibleTo(pg) and pg.cds_btn.isVisibleTo(pg))
-check("our outline never changed", all(CS.label(h) not in [C.outline_label(o) for o in M.outline] for h in CS.heads(M).values()))
-w.close()
-print(f"QT CUSTTREE 4880 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
+check("Shred has no Customer Doc Structure button and no tree beside the page", SM.active(pg) and not pg.cds_btn.isVisibleTo(pg)
+      and not pg.cds_panel.isVisibleTo(pg))
+rs = [it for it in pg.R.rows_of(pg.file) if it.get("type") != "Heading"]
+h, under = rs[3], rs[4]
+h["text"] = "L.7 Past Performance"
+pg.select(h["id"]); app.processEvents()
+SM.pick(pg, "heading"); app.processEvents(); app.processEvents()
+f = pg.sel_bar
+QTest.keyClick(f.head_edit, Qt.Key_Return); app.processEvents()
+check("a heading marked in the menu gives the piece under it its reference", CSZ.ref_of(pg.R.M, under) == "L.7", CSZ.ref_of(pg.R.M, under))
+w.go("structpass"); app.processEvents()
+check("... and Outline's From the customer's document is as it was", pg.focus == "struct")
+print(f"{sum(checks)}/{len(checks)}")
 sys.exit(0 if all(checks) else 1)

@@ -108,6 +108,8 @@ def place_row(page):
             x = getattr(page, name, None)
             if x is not None:
                 x.setVisible(False)
+        if __import__("skqt.shredmenu", fromlist=["x"]).active(page):   # 4.112.0: N to re-shred stays above the one Shred
+            __import__("skqt.reshredbar", fromlist=["x"]).refresh(page)
         if page.focus in ("comp", "deliv", "subm") and getattr(page, "comp_state", None) is not None:
             __import__("skqt.comppass", fromlist=["x"]).fill(page)
         return False

@@ -1,5 +1,6 @@
 """4.65.0 offscreen (Nicholas 2026-11-23): Drafts opens on Acronyms; Status, Edit and the rest are the tabs after it;
 nothing is removed. Fictional (Merlin)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Customer's acronyms is a Drafts tab.
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -32,12 +33,12 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 w.open_effort("Merlin"); app.processEvents()
 keys = [k for k, _t in MW.TABS["drafts"]]
 check("Acronyms is the first of Drafts' tabs, and every tab it had is still there", keys[0] == "draftacr"
-      and sorted(keys) == sorted(["drafts", "draftacr", "techedit", "reviews", "truth", "markups"]), keys)
+      and sorted(keys) == sorted(["drafts", "draftacr", "acronyms", "techedit", "reviews", "truth", "markups"]), keys)
 w.step_btns["drafts"].click(); app.processEvents()
 check("the Drafts entry opens Acronyms", w.stack.currentWidget() is w.draftacr_page and w.step_btns["drafts"].isChecked()
       and w.page_title.text() == "Drafts" and w._tab_keys[0] == "draftacr" and w.page_tabs.currentIndex() == 0, w._tab_keys)
-check("Status is the tab after it", w._tab_keys[1] == "drafts" and w.page_tabs.tabText(1) == "Status", w._tab_keys)
-w.page_tabs.setCurrentIndex(1); app.processEvents()
+check("Status is the tab after Customer's acronyms", w._tab_keys[2] == "drafts" and w.page_tabs.tabText(2) == "Status", w._tab_keys)
+w.page_tabs.setCurrentIndex(2); app.processEvents()
 check("... and still opens", w.stack.currentWidget() is w.drafts_page and w.step_btns["drafts"].isChecked())
 w.go("drafts"); app.processEvents()
 check("a link to Draft Status from another page still lands on Status", w.stack.currentWidget() is w.drafts_page)

@@ -1,7 +1,10 @@
 """4.82.0 (K1): the Submission Formatting Requirements pass on the screen. Shred's first tab; Key Date (4 or D) asks the
 kind with the app's reading suggested; Proposal due and Questions due fill Customer information; the other kinds go on
 the calendar; an amendment's date asks Replace or Keep; Other is named and offered again; the calendar's way back to the
-sentence; Key date off the Deliverables bar. Fictional (Kestrel); the pieces' words are changed in memory for the test."""
+sentence; Key date off the Deliverables bar. Fictional (Kestrel); the pieces' words are changed in memory for the test.
+4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Key Date is in
+the one menu's Submission group, for the other dates (his answer 4); Proposal due and Questions due are Customer info's,
+read as a date the same way; no number keys, no D, no X, no tab counts."""
 import datetime, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -10,7 +13,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
 import effort as E, workspace as W
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QAbstractButton
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 import skqt.mainwin as MW
@@ -57,14 +60,16 @@ def key(k):
     QTest.keyClick(pg.view, k); app.processEvents()
 
 
-check("Shred's tabs start with Submission Formatting Requirements (his order of the passes)", [k for k, _t in MW.TABS["assign"]] ==
-      ["subpass", "comppass", "delivpass", "assign", "requirements", "evalcrit", "acronyms"]
-      and dict(MW.TABS["assign"])["subpass"] == "Submission Formatting Requirements")
+SM = __import__("skqt.shredmenu", fromlist=["x"])
+
+
+def pick(k):
+    SM.pick(pg, k); app.processEvents(); app.processEvents()
+    return bar()
+
+
 w.go("subpass"); app.processEvents()
-check("the tab opens the Shred page in the pass, titled Shred", w.stack.currentWidget() is pg and pg.focus == "subm" and w.page_title.text() == "Shred")
-check("nothing is beside the page; the row above says the document's state", not pg.page_side.isVisibleTo(pg) and pg.comp_state.isVisibleTo(pg)
-      and "Not looked at" in pg.comp_state.text() and "key date" in pg.comp_none.toolTip(), pg.comp_state.text())
-check("the tab's count starts at none marked", w.stepper.chips["subpass"].ct.text() == "none marked", w.stepper.chips["subpass"].ct.text())
+check("the old tab's key opens the one Shred, titled Shred", w.stack.currentWidget() is pg and SM.active(pg) and w.page_title.text() == "Shred")
 M = pg.R.M
 rows = [it for it in pg.R.rows_of(pg.file) if it.get("type") != "Heading"]
 q, p, p2, sv, aw, nd, x_ = rows[2], rows[3], rows[4], rows[5], rows[6], rows[7], rows[8]
@@ -76,101 +81,82 @@ aw["text"] = "Contract award is expected by June 1, 2027."
 nd["text"] = "Answers will be posted to the website after the question period closes."
 
 pg.select(q["id"]); app.processEvents(); f = bar()
-check("one button of the four is built: 4 Key Date", f.keyd is not None and f.keyd.text().startswith("4") and len(f.kinds) == 1
-      and getattr(f, "lead", None) is None and f.head is not None and f.x is not None and f.ask is not None, f.keyd.text() if f.keyd else None)
-check("the bar says what the words read as before anything is marked", f.reads is not None and "Mar 1, 2027, 2:00 p.m. ET" in f.reads.text()
-      and "Questions due" in f.reads.text(), f.reads.text() if f.reads else None)
-key(Qt.Key_4); f = bar()
-check("4 asks one thing, the kind, with the date read and editable", f.key_edit is not None and f.key_edit.text() == "Mar 1, 2027, 2:00 p.m. ET"
-      and len(f.key_kinds) == 7 and f.key_kinds["questions"].text().endswith("Enter") and "Questions due" in f.key_kinds["questions"].text(),
-      f.key_edit.text() if f.key_edit else None)
-key(Qt.Key_Return); f = bar()
+check("Key Date is in the Submission group, with Customer info's Questions due beside it", f.options["keydate"].text() == "Key Date"
+      and "fact:Questions due" in f.options)
+f = pick("fact:Questions due")
+check("Questions due asks under its own option, the date read and editable, the one kind suggested", f.key_edit is not None
+      and f.key_edit.text() == "Mar 1, 2027, 2:00 p.m. ET" and list(f.key_kinds) == ["questions"] and f.key_kinds["questions"].text().endswith("Enter"),
+      (f.key_edit.text() if f.key_edit else None, list(f.key_kinds)))
+QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
 fq = CI.fact(rec(), "Questions due")
-check("Enter takes the suggestion: Questions due is in Customer information, captured from the piece", fq["value"] == "Mar 1, 2027, 2:00 p.m. ET"
+check("Enter takes it: Questions due is in Customer information, captured from the piece", fq["value"] == "Mar 1, 2027, 2:00 p.m. ET"
       and fq["how"] == "captured" and fq["source"].get("sid") == q["id"], fq)
 cal = w.calendar_page.load(datetime.date(2026, 12, 1))
 check("... and on the calendar at once, from the one value", any(k == "questions" and t == "2:00 p.m. ET" for k, t in cal.get(datetime.date(2027, 3, 1), [])),
       cal.get(datetime.date(2027, 3, 1)))
-check("the bar names where it went; the count follows", f.cal_link is not None and "in Customer information" in f.cal_line.text() and f.keyd.isChecked()
-      and w.stepper.chips["subpass"].ct.text() == "1 on the calendar" and "Has finds (1)" in pg.comp_state.text(),
-      (f.cal_line.text() if f.cal_line else None, w.stepper.chips["subpass"].ct.text()))
+check("the option is pressed and the count above the page follows", f.options["fact:Questions due"].isChecked() and not f.options["keydate"].isChecked()
+      and "Key Date" in pg.mark_count.text(), pg.mark_count.text())
 
 pg.select(p["id"]); app.processEvents(); bar()
-key(Qt.Key_Return); f = bar()
-check("Enter on a piece with a date starts Key Date, Proposal due suggested", f.key_edit is not None and f.key_kinds["proposal"].text().endswith("Enter"))
-key(Qt.Key_Return)
+f = pick("fact:Proposal due")
+check("Proposal due is suggested the same way", f.key_edit is not None and f.key_kinds["proposal"].text().endswith("Enter"))
+QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents()
 r = rec()
 check("Proposal due is the effort's due date and Customer information's, one value", r.data.get("due") == "2026-12-15T16:00" and r.data.get("zone") == "MT"
       and CI.fact(r, "Proposal due")["how"] == "captured", (r.data.get("due"), r.data.get("zone")))
 pg.select(p2["id"]); app.processEvents(); bar()
-key(Qt.Key_Return); key(Qt.Key_Return); f = bar()
-check("an amendment's different date asks once: Replace (Enter) or Keep the earlier", f.replace is not None and f.keep is not None and rec().data.get("due") == "2026-12-15T16:00")
-key(Qt.Key_Return)
+pick("fact:Proposal due"); QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
+check("an amendment's different date asks once, under the option: Replace (Enter) or Keep the earlier", f.replace is not None and f.keep is not None
+      and rec().data.get("due") == "2026-12-15T16:00")
+QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents()
 r = rec()
 cal = w.calendar_page.load(datetime.date(2026, 12, 1))
 check("Replace: the newer date, and the calendar says what it replaced", r.data.get("due") == "2026-12-22T16:00"
       and any(k == "due" and "replaces Dec 15, 2026" in t for k, t in cal.get(datetime.date(2026, 12, 22), [])), cal.get(datetime.date(2026, 12, 22)))
 
 pg.select(sv["id"]); app.processEvents(); bar()
-key(Qt.Key_D); f = bar()
-check("D is Key Date in this pass too; Site visit suggested", f.key_edit is not None and f.key_kinds["visit"].text().endswith("Enter"))
-key(Qt.Key_Return)
+f = pick("keydate")
+check("Key Date: the other dates only (answer 4), Site visit suggested, no numbers", f.key_edit is not None and f.key_kinds["visit"].text().endswith("Enter")
+      and "proposal" not in f.key_kinds and "questions" not in f.key_kinds and not any(b.text()[:1].isdigit() for b in f.key_kinds.values()))
+QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents()
 ev = [e for e in rec().data.get("events", []) if e.get("key_sid") == sv["id"]]
 check("a site visit is a calendar entry that keeps the piece", len(ev) == 1 and ev[0]["kind"] == "Meeting" and ev[0]["key_kind"] == "visit", ev)
 
 pg.select(aw["id"]); app.processEvents(); bar()
-key(Qt.Key_4); key(Qt.Key_7); f = bar()
-check("Other (7) asks its name", f.key_name is not None)
-f.key_name.setText("Award"); key(Qt.Key_Return)
+f = pick("keydate"); f.key_kinds["other"].click(); app.processEvents(); f = bar()
+check("Other asks its name", f.key_name is not None)
+f.key_name.setText("Award"); QTest.keyClick(f.key_name, Qt.Key_Return); app.processEvents()
 check("named Other is on the calendar; the name is kept for the effort", any(e.get("title") == "Award" for e in rec().data.get("events", []))
       and KM.own_names(rec()) == ["Award"])
 pg.select(x_["id"]); app.processEvents(); bar()
 x_["text"] = "Debriefings will be offered by July 1, 2027."
-key(Qt.Key_4); key(Qt.Key_7); f = bar()
-names = [f.col.itemAt(i).widget().text() for i in range(f.col.count()) if f.col.itemAt(i).widget() is not None]
+f = pick("keydate"); f.key_kinds["other"].click(); app.processEvents(); f = bar()
+names = [b.text() for b in f.ask_box.findChildren(QAbstractButton)]
 check("a name given to Other is offered again", "Award" in names, names)
-KP.cancel(pg); app.processEvents()
+SM.escape(pg); app.processEvents()
 x_["text"] = "The Government will hold no discussions."
 
 pg.select(nd["id"]); app.processEvents(); bar()
-key(Qt.Key_4); f = bar()
-check("no date in the words: the date is typed on the bar", f.key_edit is not None and f.key_edit.text() == "")
-f.key_edit.setText("Feb 2, 2027"); key(Qt.Key_3)
+f = pick("keydate")
+check("no date in the words: the date is typed under the option", f.key_edit is not None and f.key_edit.text() == "")
+f.key_edit.setText("Feb 2, 2027"); f.key_kinds["answers"].click(); app.processEvents()
 ev = [e for e in rec().data.get("events", []) if e.get("key_sid") == nd["id"]]
-check("3 while it asks: Answers expected, on the typed date", len(ev) == 1 and ev[0]["date"] == "2027-02-02" and ev[0]["title"] == "Answers expected", ev)
+check("Answers expected, on the typed date", len(ev) == 1 and ev[0]["date"] == "2027-02-02" and ev[0]["title"] == "Answers expected", ev)
 
-pg.select(sv["id"]); app.processEvents(); bar()
-key(Qt.Key_X)
-check("Not needed is refused on a key date", CM.state(M, sv, "subm_marks") == KM.KEYDATE)
-key(Qt.Key_4)
-check("4 again takes the mark off, and the entry it made", not [e for e in rec().data.get("events", []) if e.get("key_sid") == sv["id"]] and KM.of_piece(M, sv) is None)
-key(Qt.Key_X)
-check("X: Not needed in this pass only", CM.state(M, sv, "subm_marks") == "x" and CM.state(M, sv) == "")
-import shredtypes as STX
-o_ = rows[9]
-__import__("skqt.shredbar", fromlist=["x"]).capture_types(pg, "keydate", [o_["id"]]); app.processEvents()
-pg.select(o_["id"]); app.processEvents(); f = bar()
-check("an older Key Date mark says so and is given no kind", f.before is not None and "kind not said" in f.before.text() and not f.keyd.isChecked(),
-      STX.types_of(o_))
+pg.select(sv["id"]); app.processEvents(); f = bar()
+check("a marked piece shows Key Date pressed", f.options["keydate"].isChecked())
+pick("keydate")
+check("clicked again, the mark comes off, and the entry it made", not [e for e in rec().data.get("events", []) if e.get("key_sid") == sv["id"]] and KM.of_piece(M, sv) is None)
+for k in (Qt.Key_4, Qt.Key_D, Qt.Key_X):
+    QTest.keyClick(pg.view, k); app.processEvents()
+check("4, D and X mark nothing (answer 1)", KM.of_piece(M, sv) is None and CM.state(M, sv, "subm_marks") == "")
 
 w.go("calendar"); app.processEvents()
 w.calendar_page.pick(datetime.date(2027, 3, 1)); app.processEvents()
 back = getattr(w.calendar_page, "back", [])
 check("the calendar's day has a way back to the words", len(back) == 1 and "Questions due" in back[0].text(), [b.text() for b in back])
 back[0].click(); app.processEvents()
-check("... which opens the pass on the sentence", w.stack.currentWidget() is pg and pg.focus == "subm" and [it["id"] for it in pg.selected()] == [q["id"]])
-
-w.go("delivpass"); app.processEvents()
-pg.select(q["id"]); app.processEvents(); f = bar()
-seen = []
-real = w.status
-w.status = lambda m, *a, **k: seen.append(m)
-key(Qt.Key_D)
-w.status = real
-check("Key date is off the Deliverables bar; D there points to its pass", getattr(f, "keydate", None) is None and any("Submission Formatting Requirements" in m for m in seen), seen)
-w.go("comppass"); app.processEvents()
-pg.select(q["id"]); app.processEvents(); f = bar()
-check("Compliance keeps its own bar", pg.focus == "comp" and len(f.kinds) == 3)
+check("... which opens Shred on the sentence", w.stack.currentWidget() is pg and SM.active(pg) and [it["id"] for it in pg.selected()] == [q["id"]])
 print(f"{sum(checks)}/{len(checks)}")
 if not all(checks):
     sys.exit(1)

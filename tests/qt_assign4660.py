@@ -1,5 +1,6 @@
 """4.66.0 offscreen: Matrix opens on Assign. The pieces kept in Shred beside the outline; Assign to section, Also in
 this section, Take out, Take the suggestions; Place on the customer's page under More. Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Customer's acronyms is a Drafts tab.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -51,8 +52,8 @@ labs = SD.labels(M)
 w.go("assignto"); app.processEvents()
 check("the kept pieces are listed, none assigned", pg.body.isVisibleTo(w) and pg.table.rowCount() == 10 and pg.said.text() == "10 of 10 not assigned.", pg.said.text())
 check("the outline beside them, a row a section", [pg.tree.topLevelItem(i).data(0, 0x0100) for i in range(pg.tree.topLevelItemCount())] == labs)
-check("the bar: one main button and three more; nothing can be assigned until pieces and a section are picked",
-      pg.bar.main is pg.b_assign and len(pg.bar.commands) == 4 and not pg.b_assign.isEnabled() and not pg.b_out.isEnabled())
+check("the bar: one main button and four more (4.112.0: Importance...); nothing can be assigned until pieces and a section are picked",
+      pg.bar.main is pg.b_assign and len(pg.bar.commands) == 5 and not pg.b_assign.isEnabled() and not pg.b_out.isEnabled())
 pg.table.selectRow(0); pg.table.selectionModel().select(pg.table.model().index(1, 0), QItemSelectionModel.Select | QItemSelectionModel.Rows)
 pg.tree.setCurrentItem(pg.tree.topLevelItem(1)); app.processEvents()
 ids = pg.picked()

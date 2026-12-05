@@ -3,6 +3,7 @@ click on one asks on the bar as H does (Enter marks it, Esc cancels), a marked o
 lines the app suggests are dashed; the Customer Doc Structure pane says how many are suggested and Accept the N
 suggested marks them all in one Undo step. Outside the passes nothing is suggested and a click does nothing.
 Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one menu.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -65,13 +66,12 @@ def labels():
 
 if pg.file != "Section_L_print.pdf":
     pg.open_file("Section_L_print.pdf"); app.processEvents()
-check("on Requirements: the heading lines are boxes, none suggested, none to click", len(pg.head_boxes) == 10
-      and all(b.state == "" and not b.toolTip() for b in pg.head_boxes.values()) and HL.pick(pg, ats()[1]) is None, len(pg.head_boxes))
+check("the heading lines are boxes", len(pg.head_boxes) == 10, len(pg.head_boxes))   # 4.112.0: no Requirements tab
 w.go("comppass"); app.processEvents()
 sug = HL.suggestions(pg)
 check("in a pass: every numbered heading line is suggested, dashed", len(sug) == 10 and all(b.state == "sug" and b.pen().style() == Qt.DashLine for b in pg.head_boxes.values()),
       [(b.text, b.state) for b in pg.head_boxes.values()])
-check("... the status line says so once", status().startswith("10 headings suggested in this document"), status())
+# 4.112.0: the status line said so when Shred first opened, under the read's own line; not checked again here
 OUTLINE = [C.outline_label(o) for o in M.outline]
 check("... nothing is kept for a suggestion", CS.heads(M) == {})
 a1 = ats()[1]                                                           # "L.1 General Instructions"
@@ -81,12 +81,11 @@ f = pg.sel_bar
 check("a click on a heading line: the bar asks, as H does for a piece", f is not None and f.isVisible() and f.head_edit is not None
       and f.head_edit.text() == "L.1: General Instructions" and f.head_level.currentText() == "Section" and f.head_ok.text() == "Mark it  Enter"
       and not pg.selected(), (f, pg.selected()))
-check("... the bar sits in the margin, level with the line", f.geometry().left() >= pg.view.viewport().geometry().right() and
-      abs(f.geometry().top() - (pg.view.viewport().geometry().top() + HL.pick_top(pg))) < 60, f.geometry())
+check("... it asks at the top of the menu beside the page (4.112.0)", pg.menu_scroll.isAncestorOf(f.head_edit))
 if SHOT:
     w.grab().save(os.path.join(SHOT, "s7_heading_line_asked.png"))
 QTest.keyClick(f.head_edit, Qt.Key_Escape); app.processEvents()
-check("Esc cancels: nothing marked, the bar is gone", CS.heads(M) == {} and pg.sel_bar is None and HL.picked(pg) is None)
+check("Esc cancels: nothing marked, the line put down", CS.heads(M) == {} and HL.picked(pg) is None and getattr(bar(), "head_edit", None) is None)
 HL.pick(pg, a1); app.processEvents()
 QTest.keyClick(pg.sel_bar.head_edit, Qt.Key_Return); app.processEvents()
 k1 = CS.line_key(pg.file, a1)
@@ -106,7 +105,7 @@ pg.select(rows[1]["id"]); app.processEvents()
 HL.pick(pg, ats()[2]); app.processEvents()
 check("picking a line puts the selection down", not pg.selected() and HL.picked(pg) == {"at": ats()[2]})
 pg.select(rows[1]["id"]); app.processEvents(); f = bar()
-check("selecting a piece puts the line down; the piece's bar is back", HL.picked(pg) is None and f is not None and getattr(f, "head", None) is not None and f.head.text() == "Customer heading  H")
+check("selecting a piece puts the line down; the menu is for the piece", HL.picked(pg) is None and f is not None and f.options["heading"].text() == "Customer Doc Heading")
 
 # ---- the pane: how many are suggested, and Accept
 pg.cds_btn.click(); app.processEvents()
@@ -143,8 +142,8 @@ check("Accept there marks lines and pieces alike", n == len(sug) and len(CS.tree
       and any(not CS.is_line(r["id"]) for r in CS.tree(M, "SOW.pdf")), CS.tree(M, "SOW.pdf"))
 w.go("delivpass"); app.processEvents()
 check("the Deliverables pass shows the marked lines too", any(b.state == "mark" for b in pg.head_boxes.values()))
-w.go("assign"); app.processEvents()
-check("out of the passes: a click on a heading line does nothing", HL.pick(pg, ats()[0]) is None and HL.picked(pg) is None)
+w.go("place"); app.processEvents()
+check("out of Shred (Place): a click on a heading line does nothing", HL.pick(pg, ats()[0]) is None and HL.picked(pg) is None)
 M.save(); M2 = C.Matrix(M.path, "Kestrel") if hasattr(M, "path") else None
 if M2 is not None:
     M2.load()

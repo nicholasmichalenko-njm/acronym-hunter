@@ -3,6 +3,7 @@ fictional effort: Check the drafts reads each volume's newest draft against the 
 volume; a term not in the list goes back to Acros & Abs marked From our drafts: <volume>, once; it shows here until it is
 decided there; Fix in a copy opens the 3.92.0 check on the selected volume; In our drafts on Acros & Abs opens this tab.
 Fictional content only."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Customer's acronyms is a Drafts tab.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -70,7 +71,7 @@ DV.set_folder(w.ws, vols[0], F1); DV.set_folder(w.ws, vols[1], F2)
 
 ap.b_drafts.trigger(); app.processEvents()
 pg = w.draftacr_page
-check("In our drafts on Acronyms opens Drafts > Acronyms", w.stack.currentWidget() is pg and w._tab_keys[:3] == ["draftacr", "drafts", "techedit"],
+check("In our drafts on Acronyms opens Drafts > Acronyms", w.stack.currentWidget() is pg and w._tab_keys[:4] == ["draftacr", "acronyms", "drafts", "techedit"],
       w._tab_keys)
 check("one main button, Check the drafts", pg.bar.main is pg.b_check and pg.table.rowCount() == 2)
 rows = pg.check(); app.processEvents()

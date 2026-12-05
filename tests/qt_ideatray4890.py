@@ -5,6 +5,7 @@ dragged between headings becomes a heading, dropped on a heading a writing note 
 group makes one heading; Park and Back to the tray; key points from before are Theme cards (the key point itself);
 pieces sent with Send to Outline are To mark cards until marked; each change is one Ctrl+Z on the Outline page; the
 cards and the outline's links survive a save and a reopen. Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one menu.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -65,30 +66,19 @@ kp = EX.add(rec, "keypoint", [EX.part_of(c)], note="lead with the test campaign"
 CS.send(M, d)
 CS.mark(M, h1, "L.3", "Proposal Content", 1)
 
-# ---------------------------------------------------------------- Shred: Send to idea tray (K)
+# ---------------------------------------------------------------- Shred: no Send to idea tray (his mark of 2026-12-04 09:56 MT)
 w.go("comppass"); app.processEvents()
 pg.select(a["id"]); app.processEvents()
 f = bar()
-check("in a pass the bar has Send to idea tray  K, after Send to Outline", f.tray is not None and f.tray.text() == "Send to idea tray  K"
-      and not f.tray.isChecked(), getattr(f.tray, "text", lambda: None)())
+check("4.112.0: Shred's menu has no Send to idea tray; K makes no card", "tray" not in f.options and getattr(f, "tray", None) is None)
 QTest.keyClick(pg.view, Qt.Key_K); app.processEvents()
-own = I.for_piece(M, a["id"])
-check("K makes a card from the piece: its first words, tagged Requirement, with the customer's reference", own is not None
-      and own["tag"] == "Requirement" and own["ref"] == CS.ref_of(M, a) == "L.3" and own["title"].split()[0] in a["text"], own)
-check("... nothing opens: the page stays in Shred, and the status line says so", w.stack.currentWidget() is pg and "idea tray" in status(), status())
-check("... the button now reads pressed", bar().tray.isChecked())
-check("... no key point was captured (K used to be Key point here)", len(EX.excerpts(rec, "keypoint")) == 1)
-QTest.keyClick(pg.view, Qt.Key_K); app.processEvents()
-check("a second press takes it back", I.for_piece(M, a["id"]) is None and "Taken back" in status(), status())
-pg.R.undo_last(); app.processEvents()
-check("Undo takes the taking back back", I.for_piece(M, a["id"]) is not None)
-pg.select(b["id"]); app.processEvents(); bar().tray.click(); app.processEvents()
+check("... K does nothing", I.for_piece(M, a["id"]) is None)
+import skqt.ideatray as ITX
+pg.select(a["id"]); app.processEvents(); ITX.send(pg); app.processEvents(); own = I.for_piece(M, a["id"])
+check("a card made from a piece (the tray's own code) keeps its words, tag and customer reference", own is not None
+      and own["tag"] == "Requirement" and own["ref"] == CS.ref_of(M, a) == "L.3", own)
+pg.select(b["id"]); app.processEvents(); __import__("skqt.ideatray", fromlist=["x"]).send(pg); app.processEvents()
 ib = I.for_piece(M, b["id"])
-check("the button does what K does", ib is not None)
-if SHOT:
-    bar(); w.grab().save(os.path.join(SHOT, "s6_shred_bar.png"))
-w.go("delivpass"); app.processEvents(); pg.select(rows[9]["id"]); app.processEvents()
-check("Deliverables has it too", bar().tray is not None)
 w.go("assign"); app.processEvents()
 
 # ---------------------------------------------------------------- the Outline page

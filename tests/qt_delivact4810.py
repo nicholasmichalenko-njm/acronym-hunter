@@ -2,6 +2,7 @@
 document the app suggests on Enter, another from Documents, Add a file now, None yet); each Deliverables row then says
 what has to happen to it and does it: Make a Word file, Redline it, Open the form, Attach a file..., Open in Outline,
 or "File is here". Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one menu.
 import os, shutil, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -73,9 +74,14 @@ w.go("delivpass"); app.processEvents()
 rows = [it for it in pg.R.rows_of(pg.file) if it.get("type") != "Heading"]
 
 
+KIND = {Qt.Key_1: "write", Qt.Key_2: "form", Qt.Key_3: "file", Qt.Key_4: "redline"}
+
+
 def mark(it, key, name):
+    """4.112.0: the menu marks one Deliverable with no kind; a kind already said (Deliverables, or a mark made before) is
+    marked the pass's own way, which is what these checks are about."""
     pg.select(it["id"]); app.processEvents(); bar()
-    QTest.keyClick(pg.view, key); app.processEvents(); f = bar()
+    DP.mark(pg, KIND[key]); app.processEvents(); f = bar()
     f.name_edit.setText(name)
     QTest.keyClick(f.name_edit, Qt.Key_Return); app.processEvents()
     return bar()
@@ -84,15 +90,15 @@ def mark(it, key, name):
 f = mark(rows[3], Qt.Key_4, "SOW")
 check("a new row: the bar asks Its file, with the document the app suggests first (Enter)", f.file_sugg is not None
       and f.file_sugg.text().startswith("SOW") and f.file_sugg.text().endswith("Enter") and f.file_pick.text() == "A file in Documents..."
-      and f.file_add.text() == "Add a file now..." and f.file_none.text() == "None yet" and not f.kinds, f.file_sugg and f.file_sugg.text())
+      and f.file_add.text() == "Add a file now..." and f.file_none.text() == "None yet", f.file_sugg and f.file_sugg.text())
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
 d = by_name("SOW")
 check("Enter attaches the suggestion: the customer's file of a redline, and the document is marked Redlined Deliverable",
-      d["doc_id"] == sow and d["returns"] == "redline" and "redline" in lib().returns_of(lib().doc(sow)) and f.kinds and f.file_sugg is None, d)
+      d["doc_id"] == sow and d["returns"] == "redline" and "redline" in lib().returns_of(lib().doc(sow)) and getattr(f, "file_sugg", None) is None, d)
 f = mark(rows[4], Qt.Key_2, "Pricing Form")
 check("no match in Documents: None yet takes Enter", f.file_sugg is None and f.file_none.text() == "None yet  Enter")
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
-check("... and the row has no file; the bar is back to the four kinds", not DN.has_file(by_name("Pricing Form")) and f.kinds)
+check("... and the row has no file; the menu is back to its options", not DN.has_file(by_name("Pricing Form")) and "deliverable" in f.options)
 f = mark(rows[5], Qt.Key_1, "Technical Volume")
 check("a document we write is asked too, with no suggestion", f.file_sugg is None and f.file_none is not None)
 f.file_none.click(); app.processEvents()
@@ -101,7 +107,7 @@ shutil.copy(os.path.join(A.BASE_DIR, "test_samples", next(n for n in sorted(os.l
 f = mark(rows[7], Qt.Key_3, "Signed Certification")
 check("Add a file now: the deliverable waits for the file by its name", DP.file_take(pg, "add", path=cert, intake=False) == "waiting"
       and by_name("Signed Certification")["file_wanted"] == "Signed Certification.docx")
-check("a name already on the list attaches and is not asked again", (mark(rows[8], Qt.Key_2, "pricing form").file_sugg, pg._deliv_file) == (None, None))
+check("a name already on the list attaches and is not asked again", (getattr(mark(rows[8], Qt.Key_2, "pricing form"), "file_sugg", None), pg._deliv_file) == (None, None))
 w.go("deliverables"); app.processEvents()
 dp = w.deliverables_page; dp.refresh(); app.processEvents()
 cards = {c["name"]: c for c in dp.cards}

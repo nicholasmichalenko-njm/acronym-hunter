@@ -2,6 +2,7 @@
 effort switcher at the top; Dashboard and Documents, Shred, Matrix & Outline, Setup, Drafts, Submit, each with what is
 left; Team and Settings; Ctrl+K. Shred's tabs as a stepper with counts and See it as; Changes and Text check are
 Documents' tabs; the bar at the bottom with the next step; the Dashboard as the map; Team as tiles. Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one menu.
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -59,32 +60,19 @@ check("Text check opens Shred in Fix text (4.2.0)", w.step_btns["assign"].isChec
       and w.assign_page.fix_on)
 # Shred
 w.rail_go("assign"); app.processEvents()
-check("Shred: the stepper, not tabs", w.stepper.isVisibleTo(w) and not w.page_tabs.isVisibleTo(w) and w.page_title.text() == "Shred"
-      and w.page_crumb.text() == "")
-check("... Requirements, Submission Checklist, Evaluation, Acronyms with counts (4.1.0): no tab repeats the step's name",
-      [w.stepper.chips[k].nm.text() for k, _l in NR.CHIPS] == ["Submission Formatting Requirements", "Compliance", "Deliverables", "Requirements", "Submission Checklist", "Evaluation Criteria", "Acronyms"]
-      and w.stepper.chips["assign"].ct.text() == "nothing extracted")
-check("... and no chip carries a number (4.46.0, decision 16: ways to see the shred, not steps)", all(w.stepper.chips[k].no.text() == "" for k, _l in NR.CHIPS))
-check("... See it as: On the page, As a table (4.54.0; 4.3.0: placing, Crosswalk and Coverage are Matrix & Outline's)",
-      [b.text() for b in w.stepper.views.values()] == ["On the page", "As a table"] and w.stepper.views["assign"].isChecked())
-w.stepper.chips["acronyms"].click(); app.processEvents()
-check("a step chip opens its tab: Acronyms is the Acronyms page", w.stack.currentWidget() is w.acronym_page and w.step_btns["assign"].isChecked()
-      and w.page_title.text() == "Shred")
+check("Shred: one page, no tabs and no stepper (4.112.0)", not w.stepper.isVisibleTo(w) and not w.page_tabs.isVisibleTo(w)
+      and w.page_title.text() == "Shred" and w.page_crumb.text() == "")
+check("... the menu on the right", w.assign_page.menu_scroll.isVisibleTo(w))
 w.go("crosswalk"); app.processEvents()
 check("Crosswalk shows beside the page, in Matrix (4.3.0; 4.60.0)", w.stack.currentWidget() is w.assign_page
       and w.assign_page.views.key == "lm" and w.step_btns["matrix"].isChecked() and "crosswalk" not in w._tab_keys)   # 4.69.0: under Matrix > More   # 4.67.0: after Assign, Check, Matrix
-w.stepper.see("shredlist"); app.processEvents()
-check("As a table is a way to see Shred (4.54.0): the menu stays on Shred",
-      w.stack.currentWidget() is w.shredlist_page and w.step_btns["assign"].isChecked()
-      and w.stepper.views["shredlist"].isChecked() and w.page_title.text() == "Shred")
-check("Shred's views are On the page and As a table; Sort and Accuracy are Quick tools' (4.19.0)", list(w.stepper.views) == ["assign", "shredlist"]
-      and __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "tools")
+check("Sort and Accuracy are Quick tools' (4.19.0)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "tools")
 # Matrix & Outline, Drafts, Submit
 w.rail_go("matrix"); app.processEvents()
 check("Matrix: Matrix, Place, Crosswalk, Coverage (4.60.0: Outline is its own entry)", w._tab_keys == ["assignto", "linkcheck", "matrix"] and w.page_title.text() == "Matrix"
       and w.page_crumb.text() == "", (w._tab_keys, w.page_title.text()))
 w.rail_go("drafts"); app.processEvents()
-check("Drafts: Status, Acronyms and Edit (4.4.0; Color Reviews and Wall of Truth set aside)", w._tab_keys == ["draftacr", "drafts", "techedit", "markups"]
+check("Drafts: Acronyms, Customer's acronyms (4.112.0), Status and Edit (4.4.0; Color Reviews and Wall of Truth set aside)", w._tab_keys == ["draftacr", "acronyms", "drafts", "techedit", "markups"]
       and w.page_title.text() == "Drafts" and w.stack.currentWidget() is w.draftacr_page, w._tab_keys)   # 4.65.0: Drafts opens on Acronyms
 # the bar
 w.rail_go("assign"); app.processEvents()

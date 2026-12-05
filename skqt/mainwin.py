@@ -65,7 +65,7 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         "matrix": [("assignto", "Assign"), ("linkcheck", "Check"), ("matrix", "Matrix")], "outline": [("outline", "Outline"), ("structpass", "From the customer's document")],   # 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
         "redline": [("redline", "Prepare"), ("rcheck", "Check"), ("exceptions", "Exceptions")],   # 4.61.0: Redlining is an entry of its own again, with the effort's other work
         "setups": [("setups", "Setup"), ("effortfmt", "Effort Formatting"), ("studio", "Template Studio")],   # 4.29.1: it works on the open effort's volume
-        "drafts": [("draftacr", "Acronyms"), ("acronyms", "Customer's acronyms"), ("drafts", "Status"),   # 4.112.0: off Shred, at his answer ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.65.0: Acronyms first
+        "drafts": [("draftacr", "Acronyms"), ("acronyms", "Customer's acronyms"), ("drafts", "Status"), ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.65.0: Acronyms first; 4.112.0: Customer's acronyms, off Shred at his answer
                    ("truth", "Wall of Truth"), ("markups", "Reviewer markups")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
         "finalcheck": [("finalcheck", "Report"), ("postsub", "After Submission"), ("keywords", "Keywords")],   # 4.91.0: the two older pages are where a report line opens (DETAIL)
         "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
@@ -1056,7 +1056,7 @@ class MainWindow(QMainWindow):
             if ok is not False:
                 __import__("skqt.docfocus", fromlist=["x"]).set_side(self.library_page, "ours")
             return ok
-        if step in GONE:                             # 4.112.0: Evaluation Criteria is on Matrix's M rows; the rules on the report
+        if step in GONE:                             # 4.112.0: Evaluation Criteria is on Matrix > Assign's M rows
             return self.go(GONE[step])
         if step == "acrlist" and getattr(self, "acrlist_folded", False):   # 4.6.0: Acros & Abs > Every term
             ok = self.go("acronyms")

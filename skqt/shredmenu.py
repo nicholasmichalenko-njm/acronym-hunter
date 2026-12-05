@@ -66,6 +66,7 @@ def groups():
 
 
 KIND_OF = {"instruction": "instruction", "evaluation": "evaluation", "requirement": "requirement"}
+DATE_FACT = {"fact:" + lab: k for k, lab in KM.FACT.items()}   # Proposal due and Questions due: Customer info, read as a date (answer 4)
 WHAT = {k: w for _g, _n, opts in groups() for k, w, _t in opts}
 
 
@@ -122,13 +123,16 @@ def install(page):
     h.addWidget(sc)
     pv.insertWidget(i, row, 1)
     sc.setVisible(False)
+    from PySide6.QtGui import QKeySequence
+    esc = QShortcut(QKeySequence("Escape"), sc, context=Qt.WidgetWithChildrenShortcut)   # Esc inside the menu as on the page
+    esc.activated.connect(lambda: escape(page) or __import__("skqt.headlines", fromlist=["x"]).escape(page))
     page.mark_count = D.label("", "muted", wrap=False)          # the count of marks, above the page (answer 7)
     page.top_bar.addWidget(page.mark_count); page.mark_count.setVisible(False)
     page.menu_on = False
     return sc
 
 
-HIDE = ("queue_lbl", "done_btn", "next_btn", "shred_check", "focus_more", "comp_state", "comp_none", "reshred_btn", "cds_btn",
+HIDE = ("queue_lbl", "done_btn", "next_btn", "shred_check", "focus_more", "comp_state", "comp_none", "cds_btn",
         "progress_row", "page_side", "struct_panel", "cds_panel")
 
 
@@ -142,6 +146,10 @@ def on(page):
             x.setVisible(False)
     page.menu_scroll.setVisible(True)
     page.mark_count.setVisible(True)
+    try:                                                  # N to re-shred stays above the page (not one of his marks)
+        __import__("skqt.reshredbar", fromlist=["x"]).refresh(page)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     try:
         page.view.setViewportMargins(0, 0, 0, 0)
     except Exception:  # noqa: BLE001
@@ -238,7 +246,11 @@ def _on(page, key, rows):
     if key == "heading":
         return len(rows) == 1 and CS.is_head(M, rows[0])
     if key == "keydate":
-        return len(rows) == 1 and KM.of_piece(M, rows[0]) is not None
+        d = KM.of_piece(M, rows[0]) if len(rows) == 1 else None
+        return d is not None and d.get("kind") not in KM.FACT
+    if key in DATE_FACT:
+        d = KM.of_piece(M, rows[0]) if len(rows) == 1 else None
+        return d is not None and d.get("kind") == DATE_FACT[key]
     if key == "deliverable":
         return all(DM.of_piece(_rec(page), x) is not None for x in rows)
     return False
@@ -249,7 +261,7 @@ def _enabled(page, key, rows):
         return len(rows) > 1
     if key == "split":
         return len(rows) == 1 and page.split_at is not None
-    if key in ("heading", "keydate"):
+    if key in ("heading", "keydate") or key in DATE_FACT:
         return len(rows) == 1
     return bool(rows)
 
@@ -277,6 +289,8 @@ def refresh(page):
         page.sel_bar = f
         f.options, f.groups = {}, {}
         rows = page.selected() if page.R is not None and page.cx is None else []
+        if rows:
+            __import__("skqt.headlines", fromlist=["x"]).clear(page)     # a piece selected puts a picked heading line down
         c = counts(page)
         page.mark_count.setText(count_line(c))
         _top(page, f, rows)
@@ -292,7 +306,7 @@ def refresh(page):
             if gk in folded:
                 continue
             for key, words, tip in opts:
-                b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in ("heading", "keydate", "deliverable"),
+                b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable"),
                          on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
                 col.addWidget(b); f.options[key] = b
                 _follow(page, f, key, rows)
@@ -363,8 +377,8 @@ def pick(page, key):
         out = CP.kind(page, KIND_OF[key])
     elif key == "heading":
         out = CP.head_off(page) if _on(page, "heading", rows) else CP.head_ask(page)
-    elif key == "keydate":
-        out = __import__("skqt.keypass", fromlist=["x"]).start(page)
+    elif key == "keydate" or key in DATE_FACT:
+        out = __import__("skqt.keypass", fromlist=["x"]).start(page, only=DATE_FACT.get(key, ""))
     elif key == "deliverable":
         cur = DM.kind_of(_rec(page), rows[0]) if _on(page, "deliverable", rows) else ""
         out = __import__("skqt.delivpass", fromlist=["x"]).mark(page, cur or DM.ANY)
@@ -402,7 +416,7 @@ def _clear_asks(page, keep=""):
         page._q_ask = None
     if keep not in ("acronym", "abbrev", "unit"):
         page._acr_ask = None
-    if keep != "keydate":
+    if keep != "keydate" and keep not in DATE_FACT:
         page._key_ask = None
     if keep != "deliverable":
         page._deliv_ask = page._deliv_file = None
@@ -428,8 +442,9 @@ def _asks(page, key, rows):
     if key == "heading":
         a = getattr(page, "_cust_ask", None)
         return bool(a) and len(rows) == 1 and a[0] == rows[0]["id"]
-    if key == "keydate":
-        return __import__("skqt.keypass", fromlist=["x"]).asking(page, rows) is not None
+    if key == "keydate" or key in DATE_FACT:
+        a = __import__("skqt.keypass", fromlist=["x"]).asking(page, rows)
+        return a is not None and (a.get("only") or "") == DATE_FACT.get(key, "")
     if key == "deliverable":
         DP = __import__("skqt.delivpass", fromlist=["x"])
         return bool(DP.asking(page, rows) or DP.file_asking(page, rows))
@@ -453,7 +468,7 @@ def _follow(page, f, key, rows):
     try:
         if key == "heading":
             __import__("skqt.comppass", fromlist=["x"]).fill_bar(page, f, rows)
-        elif key == "keydate":
+        elif key == "keydate" or key in DATE_FACT:
             __import__("skqt.keypass", fromlist=["x"]).buttons(page, f, rows, M, it, True, bc)
         elif key == "deliverable":
             __import__("skqt.delivpass", fromlist=["x"]).buttons(page, f, rows, M, it, len(rows) == 1, bc)

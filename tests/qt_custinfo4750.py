@@ -1,6 +1,7 @@
 """4.75.0: Customer information on the screen, and More in the Compliance pass. Overview > Customer information lists
 the people and the facts; a fact is typed there or taken in Shred (More > Customer info); a filled one asks before it is
 replaced. More holds four captures. Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one menu.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -68,15 +69,13 @@ w.go("comppass"); app.processEvents()
 rows = [it for it in pg.R.rows_of(pg.file) if it.get("type") != "Heading"]
 a = rows[6]
 pg.select(a["id"]); app.processEvents(); SSB.refresh(pg); app.processEvents(); f = pg.sel_bar
-check("the bar has More  M", f.more.text() == "More  M")
-names = [x.text() for x in f.more_menu.actions()]
-check("More holds four, numbered: Customer info, Objective, Hot button, Graphic need", names == ["&1  Customer info", "&2  Objective", "&3  Hot button", "&4  Graphic need"], names)
-sub = [x.text() for x in f.more_menu.custinfo.actions() if x.text()]
-check("Customer info: a contact, then every fact by group", sub[0] == "A contact..." and [x for x in sub if x in CI.LABELS] == list(CI.LABELS)
-      and "Who the customer is" in sub, sub[:4])
+check("Customer info is a group of the menu, every fact a line of its own (Set-aside gone, Customer read as Customer Name)",
+      f.options["contact"].text() == "Customer Contact Info" and [k[5:] for k in f.options if k.startswith("fact:")] == [x for x in CI.LABELS if x != "Set-aside"]
+      and f.options["fact:Customer"].text() == "Customer Name", [k for k in f.options if k.startswith("fact:")][:4])
+check("... Objective, Hot button and Graphic need are For our response", [f.options[k].text() for k in ("objective", "hot", "graphic")] ==
+      ["Customer Objective", "Hot button", "Graphic need"])
 QTest.keyClick(pg.view, Qt.Key_M); app.processEvents()
-check("M opens it beside the piece", getattr(pg, "_more_menu", None) is not None and len(pg._more_menu.actions()) == 4)
-pg._more_menu.close()
+check("M opens nothing (answer 1: no letters)", getattr(pg, "_more_menu", None) is None)
 out = CP.fact(pg, "Submit to")
 rec = RR.Record(w.ws.root)
 check("a fact taken from the piece: the customer's words, with the document and where", out == "set" and CI.fact(rec, "Submit to")["value"] == " ".join(a["text"].split())[:300]

@@ -182,10 +182,10 @@ if len(kids) >= 2:
     byid = {x["id"]: x for x in M.items}; rows = [byid[x["id"]] for x in rows]
 check("the tree takes a drag", pg.struct_tree.dragDropMode() == pg.struct_tree.DragDropMode.InternalMove)
 w.go("assign"); app.processEvents()
-check("on Shred > Requirements: the piece pane, the type chips and no outline pane", pg.focus == "shred" and w.page_title.text() == "Shred" and not pg.struct_panel.isVisibleTo(pg)
-      and pg.page_side.isVisibleTo(pg))
+check("on Shred: the one menu and no outline pane (4.112.0)", pg.focus == "comp" and w.page_title.text() == "Shred" and not pg.struct_panel.isVisibleTo(pg)
+      and pg.menu_scroll.isVisibleTo(pg))
 pg.select(rows[9]["id"]); app.processEvents(); f = bar()
-check("... the bar there has the types, as before", f is not None and hasattr(f, "chips") and "requirement" in f.chips)
+check("... the menu there has the requirement kinds", f is not None and "requirement" in f.options)
 QTest.keyClick(pg.view, Qt.Key_1); app.processEvents()
 check("... and 1 marks nothing there", rows[9]["id"] not in SM.marks(M))
 w.go("place"); app.processEvents()

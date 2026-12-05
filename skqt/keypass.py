@@ -140,11 +140,15 @@ def kinds(page):
     """The kinds Key Date asks. 4.112.0 (his answer 4 of 2026-12-04): in the one menu Key Date is for the other dates;
     Proposal due and Questions due are Customer info's."""
     one = __import__("skqt.shredmenu", fromlist=["x"]).active(page)
+    only = (getattr(page, "_key_ask", None) or {}).get("only")
+    if only:                                                    # Customer info's Proposal due or Questions due, read as a date
+        return tuple(k for k in KM.KINDS if k[0] == only)
     return tuple(k for k in KM.KINDS if not (one and k[0] in KM.FACT))
 
 
-def start(page):
-    """4 or D: on a marked piece the mark comes off; otherwise the bar asks the kind, the app's reading suggested."""
+def start(page, only=""):
+    """4 or D: on a marked piece the mark comes off; otherwise the bar asks the kind, the app's reading suggested.
+    only (4.112.0): Proposal due or Questions due, picked in Customer info: that kind alone, suggested."""
     from . import comppass as CP
     M = CP.M_of(page)
     rows = page.selected() if M is not None and page.cx is None else []
@@ -159,8 +163,9 @@ def start(page):
                 else "The key date is off, and off the calendar.")
         return "off"
     v = KM.read(it.get("text", ""))
-    sugg = (v or {}).get("kind", "")
-    page._key_ask = {"ids": [it["id"]], "v": v, "sugg": sugg if sugg in dict(kinds(page)) else "", "stage": "kind"}
+    sugg = only or (v or {}).get("kind", "")
+    page._key_ask = {"ids": [it["id"]], "v": v, "sugg": "", "stage": "kind", "only": only}
+    page._key_ask["sugg"] = sugg if sugg in dict(kinds(page)) else ""
     if v is None:
         page.host.status("No date was read in these words: type it on the bar.")
     _later(page)
