@@ -1,6 +1,8 @@
 """4.21.0: captured means delivered. Every piece type says where it goes, each use names a page that exists and the code
 that reads it (the proof is still in the file). A required heading's page limit reaches the page budget; Final Check
 reports the required structure. Fictional (Kestrel)."""
+# 4.112.0 (SM1): one check rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the
+# Submission Checklist opens under Submission Check.
 import os, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -37,7 +39,7 @@ check("... a Hot button is read on Evaluation Criteria, not only on All cards", 
 check("only Information and Not applicable go nowhere", sorted(k for k, (_s, u) in CU.TYPES.items() if not u) == ["information", "not_applicable"])
 check("the pane's line: one type", CU.line(["structure"]).startswith("Goes to: Matrix & Outline > Outline"))
 check("... two types, each named", CU.line(["requirement", "date"], {"requirement": "Requirement", "date": "Date"}).startswith("Goes to: Requirement: ")
-      and "; Date: Shred > Submission Checklist" in CU.line(["requirement", "date"], {"requirement": "Requirement", "date": "Date"}))
+      and "; Date: Submission Check > Submission Checklist" in CU.line(["requirement", "date"], {"requirement": "Requirement", "date": "Date"}))
 check("... no type, no line", CU.line([]) == "")
 # a required heading's page limit reaches the page budget
 tmp = tempfile.mkdtemp()
