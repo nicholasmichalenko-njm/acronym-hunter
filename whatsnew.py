@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.116.0": ["Matrix: each section's lead is set here. By requirement, double-click a row's Lead cell; By section, double-click the section's Assigned To cell. Pick from the effort's people; every row in the section shows the lead, and the contributors stay.",
+                "The Outline and Setup show the lead but no longer change it, so there is one place to assign. Authors reads the same name."],
     "4.115.0": ["Matrix is one page with no tabs. A switch over the grid shows it By section (as it will be exported), By requirement (each kept requirement and criterion) or Crosswalk (the L/M crosswalk).",
                 "Above the grid, a line counts what is not assigned, the sections with nothing and what is not yet addressed. Each count is a filter: click it to see only those rows, and Show all to see every row again.",
                 "By requirement, double-click a row's Section cell and pick the section that answers it. Take the suggestions, Also in this section..., Take out and Importance... are on the bar; the main button is Export to Excel."],

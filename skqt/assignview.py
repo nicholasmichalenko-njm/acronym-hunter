@@ -26,7 +26,7 @@ from .commandbar import CommandBar
 
 SHOWS = (("unplaced", "Not assigned"), ("all", "All"), ("section", "In the section picked"), ("open", "Not yet addressed"))
 NONE = "(not assigned)"
-SEC_COL = 2
+SEC_COL, LEAD_COL = 2, 3
 
 
 class SectionCell(QStyledItemDelegate):
@@ -92,21 +92,25 @@ class AssignView(QWidget):
         self.find = QLineEdit(); self.find.setPlaceholderText("Find"); self.find.setClearButtonEnabled(True)
         self.find.textChanged.connect(lambda _t: self.fill())
         row.addWidget(self.find, 1)
-        self.table = QTableWidget(0, 7)
-        self.table.setHorizontalHeaderLabels(["From", "The customer's words", "Section", "Suggested", "Status", "Last changed by", "Importance"])
-        self.table.horizontalHeaderItem(6).setToolTip("An evaluation criterion's importance and the deliverables it judges (Importance...)")
-        self.table.horizontalHeaderItem(5).setToolTip("The newest version of the customer's document that changed these words")
+        self.table = QTableWidget(0, 8)                                     # 4.116.0 (M2): Lead, after Section
+        self.table.setHorizontalHeaderLabels(["From", "The customer's words", "Section", "Lead", "Suggested", "Status", "Last changed by", "Importance"])
+        self.table.horizontalHeaderItem(7).setToolTip("An evaluation criterion's importance and the deliverables it judges (Importance...)")
+        self.table.horizontalHeaderItem(6).setToolTip("The newest version of the customer's document that changed these words")
+        self.table.horizontalHeaderItem(3).setToolTip("Who writes the row's section: one lead per section, set here (double-click)")
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.DoubleClicked | QAbstractItemView.EditKeyPressed | QAbstractItemView.SelectedClicked)
         self.table.setItemDelegateForColumn(SEC_COL, SectionCell(self)); self.table.verticalHeader().setVisible(False)
+        from .leadcell import LeadCell                                      # 4.116.0 (M2): the row's section's lead
+        self.table.setItemDelegateForColumn(LEAD_COL, LeadCell(self.table, host, self._sec_of, self.set_lead))
         self.table.horizontalHeaderItem(SEC_COL).setToolTip("Double-click to assign the row to a section of the outline")
         self.table.setWordWrap(False)
         h = self.table.horizontalHeader(); h.setStretchLastSection(False)
         h.setSectionResizeMode(0, QHeaderView.ResizeToContents); h.setSectionResizeMode(1, QHeaderView.Stretch)
         h.setSectionResizeMode(2, QHeaderView.Interactive); h.setSectionResizeMode(3, QHeaderView.Interactive)
-        self.table.setColumnWidth(2, 170); self.table.setColumnWidth(3, 170)
-        h.setSectionResizeMode(4, QHeaderView.ResizeToContents); h.setSectionResizeMode(5, QHeaderView.ResizeToContents)
-        h.setSectionResizeMode(6, QHeaderView.ResizeToContents)
+        h.setSectionResizeMode(4, QHeaderView.Interactive)
+        self.table.setColumnWidth(2, 170); self.table.setColumnWidth(3, 130); self.table.setColumnWidth(4, 170)
+        for c in (5, 6, 7):
+            h.setSectionResizeMode(c, QHeaderView.ResizeToContents)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)                # 4.68.0: the mark, on the row
         self.table.customContextMenuRequested.connect(lambda pos: self.row_menu().exec(self.table.viewport().mapToGlobal(pos)))
         self.table.itemSelectionChanged.connect(self.enable)
@@ -168,15 +172,19 @@ class AssignView(QWidget):
         last = LC.for_host(self.host)                                     # 4.86.0
         imp = self._importance()                                          # 4.112.0 (SM5)
         self._m_ids = self._ms(M)
+        from .leadcell import lead_of
         for r, d in enumerate(self.data):
             e = last.get(d["id"])
-            for c, text in enumerate((d["ref"], " ".join(d["text"].split()), "; ".join(d["sections"]), d["suggested"], d["mark"], LC.text(e),
+            for c, text in enumerate((d["ref"], " ".join(d["text"].split()), "; ".join(d["sections"]),
+                                      lead_of(M, d["sections"][0]) if d["sections"] else "", d["suggested"], d["mark"], LC.text(e),
                                       imp.get(d["id"], ("", ""))[0] if d["id"] in self._m_ids else "")):
                 it = QTableWidgetItem(text)
-                if c != SEC_COL:
+                if c != SEC_COL and not (c == LEAD_COL and d["sections"]):
                     it.setFlags(it.flags() & ~Qt.ItemIsEditable)
-                it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 5 else
-                                                           imp.get(d["id"], ("", ""))[1] if c == 6 else text))
+                it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 6 else
+                                                           imp.get(d["id"], ("", ""))[1] if c == 7 else
+                                                           (f"Leads {d['sections'][0]}" if text else "Nobody leads it yet: double-click to name the lead")
+                                                           if c == LEAD_COL and d["sections"] else text))
                 t.setItem(r, c, it)
         t.blockSignals(False)
         t.clearSelection()
@@ -233,6 +241,16 @@ class AssignView(QWidget):
             return self._done(n, "Taken out of its sections." if n else "Not in a section.")
         n = AL.assign(self._M(), [iid], label)
         return self._done(n, f"Assigned to {label}." if n else f"Already in {label}.")
+
+    def _sec_of(self, index):
+        r = index.row()
+        return self.data[r]["sections"][0] if 0 <= r < len(self.data) and self.data[r]["sections"] else ""
+
+    def set_lead(self, label, name):
+        """4.116.0 (M2): the lead of label (the row's section), for every row in it."""
+        from .leadcell import set_lead
+        n = int(set_lead(self._M(), label, name))
+        return self._done(n, (f"{label}: led by {name}." if name else f"{label}: no lead.") if n else "No change.")
 
     def ask_section(self, title):
         from PySide6.QtWidgets import QInputDialog

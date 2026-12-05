@@ -110,7 +110,9 @@ class SetupsPage(QWidget):
         wv = QVBoxLayout(self.who); wv.setContentsMargins(0, 0, 0, D.SPACE["s"])
         f = QFormLayout(); f.setSpacing(D.SPACE["s"])
         self.f_lead, self.f_with, self.f_due, self.f_pages = QLineEdit(), QLineEdit(), QLineEdit(), QLineEdit()
-        self.f_lead.setPlaceholderText("A subsection with no lead takes its parent's")
+        self.f_lead.setPlaceholderText("Set on Matrix")
+        self.f_lead.setReadOnly(True)                          # 4.116.0 (M2, his "Agreed" of 2026-12-05): the lead is set on the matrix only
+        self.f_lead.setToolTip("Who leads this section. It is set on Matrix, in the Lead column (one place to assign); shown here")
         self.f_with.setPlaceholderText("Names, with commas")
         self.f_due.setPlaceholderText("2026-11-20, or Pink Team")
         self.f_pages.setPlaceholderText("5, or 2.5")

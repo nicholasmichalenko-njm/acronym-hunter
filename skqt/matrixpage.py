@@ -111,7 +111,10 @@ class MatrixPage(QWidget):
         self.table.setWordWrap(True); self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.table.setEditTriggers(QAbstractItemView.DoubleClicked | QAbstractItemView.EditKeyPressed)   # 4.116.0: the Lead cells only
+        self._shown, self._lead_col = [], -1
+        from .leadcell import LeadCell
+        self.lead_cell = LeadCell(self.table, host, self._lead_label, self.set_lead)
         from .assignview import AssignView                                # 4.115.0: Assign, the By requirement grid
         from .crosswalkpage import CrosswalkPage                          # 4.115.0: the crosswalk, Crosswalk
         self.grid, self.lm = AssignView(host), CrosswalkPage(host)
@@ -361,8 +364,19 @@ class MatrixPage(QWidget):
         pairs = list(zip(items, rows))
         if self.only is not None:                                         # 4.115.0: the sections with nothing, only
             pairs = [(it, r) for it, r in pairs if it.get("map") in self.only]
+        self._shown = [it for it, _r in pairs[:PREVIEW_ROWS]]
+        lead = next((i for k in ("lead", "assigned_to") for i, kk in enumerate(keys) if kk == k), -1)   # 4.116.0 (M2)
+        if self._lead_col >= 0:
+            self.table.setItemDelegateForColumn(self._lead_col, None)
+        self._lead_col = lead if self.d.get("layout") == "outline" else -1
+        if self._lead_col >= 0:
+            self.table.setItemDelegateForColumn(self._lead_col, self.lead_cell)
         for it, r in pairs[:PREVIEW_ROWS]:
             cells = [QStandardItem(str(v)) for v in r]
+            for k, c in enumerate(cells):
+                c.setEditable(k == self._lead_col and it.get("_kind") == "item" and bool(it.get("map")))
+                if c.isEditable():
+                    c.setToolTip("Who writes this section (its lead): double-click to set it. Contributors stay as they are.")
             if it.get("_kind") == "item":                     # 3.35.0: the outline matrix: indented by level
                 lvl = max(1, it.get("_level", 1))
                 for k, c in enumerate(cells):
@@ -390,6 +404,23 @@ class MatrixPage(QWidget):
             how = "Context in its requirement's cell." if self.d.get("context") == "cell" else "Context on its own rows."
         self.info.setText(f"{n} rows" + (f" (the first {PREVIEW_ROWS} shown)" if n > PREVIEW_ROWS else "")
                           + f", {len(heads)} columns. " + how)
+
+    # ------------------------------------------------------------ 4.116.0 (M2): the Lead, set per section
+    def _lead_label(self, index):
+        r = index.row()
+        it = self._shown[r] if 0 <= r < len(self._shown) else {}
+        return it.get("map", "") if it.get("_kind") == "item" else ""
+
+    def set_lead(self, label, name):
+        """The section's lead, set from its row By section. The rows under it show it at once."""
+        from .leadcell import set_lead
+        R = self.host.review
+        if R is None or not set_lead(R.M, label, name):
+            return False
+        self.host.changed()
+        self.preview()
+        self.host.status(f"{label}: led by {name}." if name else f"{label}: no lead.")
+        return True
 
     # ------------------------------------------------------------ 3.35.0 matrix views
     def effort_type(self):

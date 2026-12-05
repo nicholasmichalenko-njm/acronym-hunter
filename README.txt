@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+MATRIX: WHO LEADS EACH SECTION (4.116.0)
+- Each section has one lead, set on Matrix. By requirement, double-click a row's Lead cell; By section, double-click
+  the section's Assigned To (or Section lead) cell. Pick from the effort's people, or + Add a person...
+- Every row in a section shows its lead; a subsection with no lead shows its parent's. The contributors stay as they
+  are. The export carries it.
+- The Outline and Setup show the lead but no longer change it: one place to assign.
+
 MATRIX: ONE PAGE (4.115.0)
 - Matrix has no tabs. A switch over the grid: By section (the matrix as it will be exported), By requirement (each
   kept requirement and criterion) and Crosswalk (the L/M crosswalk).
