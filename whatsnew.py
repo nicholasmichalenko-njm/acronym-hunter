@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.122.0": ["Check the drafts reads more of each volume's figures: text boxes and Word drawings, embedded PowerPoint, Visio, Excel and Word files, and drawings saved as EMF, WMF or SVG. A figure is named by its caption, with its Graphic ID when its alt text has one (SK G012).",
+                "Words in a text box belong to its figure: they no longer count as a use or a first use in the running text, and are no longer counted twice."],
     "4.121.0": ["Acronyms has a new tab, The list: the effort's terms with Found in, which says where each one is found: Customer (the customer's documents), Our text and Our figure, with the volumes. A term our drafts do not use yet is a known meaning, shown in grey. A filter shows only the customer's terms, only those in figures, the meanings that differ, or the known meanings.",
                 "The list's main button is In our drafts. Shred's menu no longer has the acronym marks: the customer's acronyms are read on Acronyms > Head start. Drafts > Status keeps a link under More, Acronyms in the drafts.",
                 "Checking a volume again no longer leaves a term marked for it once the draft stops using it."],
@@ -766,34 +768,7 @@ WHATS_NEW = {
     "3.14.1": ["A leaner program: parts it never used are gone (the OpenSSL library, Qt's software OpenGL, Qt's translations, "
                "SVG and spare Qt plugins, AVIF pictures, a second copy of Tesseract's libraries, and old help pictures). "
                "Nothing you use changes, and every build now refuses to finish if any of them come back."],
-    "3.14.0": ["The classic window is retired: Stationkeeper is the Qt window only. Nothing you use changes; the program is "
-               "smaller, starts with fewer parts, and no longer ships the old tkinter and customtkinter libraries.",
-               "The rules the classic window held (acronym lists, QA/QC, the Trainer's package) now live in their own engine "
-               "files, checked by the regular tests."],
-    "3.13.0": ["Roles: each person's role decides which tools open. Tools for another role stay in the menu, greyed, and say "
-               "who they are for; Settings can hide them. The proposal manager sets roles in People and roles; with none set, "
-               "your own choice in Customize... counts.",
-               "Preview tools: Fix a Copy and Make a .dotx template are off for the team until the proposal manager turns them on "
-               "(Settings > Roles and Preview tools, carried by a team pack).",
-               "The menu is grouped by job, groups fold away, and For this stage lists the tools the effort's stage needs."],
-    "3.12.0": ["Effort Home and Dashboard are one page, the Effort Dashboard: the numbers on top, then your cards. The header "
-               "stays put while you scroll, shows the stage with its gate and open goals, and condenses to one line. Each stage "
-               "has a color that tints the header and the stage track.",
-               "Move stage says what is not done before it moves. Open goals carry into the next stage, marked, and count at its "
-               "gate; only the proposal manager overrides a hard gate. All Efforts shows each effort's gate.",
-               "Win themes and Wall of Truth show under the header on any stage, and hide. Submission requirements is one card "
-               "(how and when, formatting, page limits) with Edit on each. Every overview is kept in All overviews."],
-    "3.11.0": ["Fix a Copy checks Excel workbooks and PowerPoint decks against the profile: fonts and sizes, the header row, "
-               "frozen panes, print setup, number formats, hidden sheets and formula errors; slide size, fonts, small text, "
-               "things off the slide, the marking, empty placeholders and missing titles. These files are read only: "
-               "you fix what Check finds in Excel or PowerPoint.",
-               "Production Standards > Excel and PowerPoint holds the values each profile checks."],
-    "3.10.0": ["Profiles carry Word table styles whole (borders, shading, the header row, banding) and each table type can "
-               "use one: Fix a Copy checks and sets them, Import from a file reads them, Make a .dotx template writes them.",
-               "Profiles keep their cover and back cover pages, learned from a template or a finished volume (pictures "
-               "included). Make a .dotx template puts them in; Check reports a draft whose cover or back cover is built "
-               "differently, and never changes it."],
 }
 
-from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.9.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0: size limit)
+from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
 WHATS_NEW.update(OLDER)

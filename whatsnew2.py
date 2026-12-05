@@ -1,6 +1,33 @@
-"""What changed in the 2.x and 3.0.x to 3.9.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x and 3.0.x to 3.14.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.14.0": ["The classic window is retired: Stationkeeper is the Qt window only. Nothing you use changes; the program is "
+               "smaller, starts with fewer parts, and no longer ships the old tkinter and customtkinter libraries.",
+               "The rules the classic window held (acronym lists, QA/QC, the Trainer's package) now live in their own engine "
+               "files, checked by the regular tests."],
+    "3.13.0": ["Roles: each person's role decides which tools open. Tools for another role stay in the menu, greyed, and say "
+               "who they are for; Settings can hide them. The proposal manager sets roles in People and roles; with none set, "
+               "your own choice in Customize... counts.",
+               "Preview tools: Fix a Copy and Make a .dotx template are off for the team until the proposal manager turns them on "
+               "(Settings > Roles and Preview tools, carried by a team pack).",
+               "The menu is grouped by job, groups fold away, and For this stage lists the tools the effort's stage needs."],
+    "3.12.0": ["Effort Home and Dashboard are one page, the Effort Dashboard: the numbers on top, then your cards. The header "
+               "stays put while you scroll, shows the stage with its gate and open goals, and condenses to one line. Each stage "
+               "has a color that tints the header and the stage track.",
+               "Move stage says what is not done before it moves. Open goals carry into the next stage, marked, and count at its "
+               "gate; only the proposal manager overrides a hard gate. All Efforts shows each effort's gate.",
+               "Win themes and Wall of Truth show under the header on any stage, and hide. Submission requirements is one card "
+               "(how and when, formatting, page limits) with Edit on each. Every overview is kept in All overviews."],
+    "3.11.0": ["Fix a Copy checks Excel workbooks and PowerPoint decks against the profile: fonts and sizes, the header row, "
+               "frozen panes, print setup, number formats, hidden sheets and formula errors; slide size, fonts, small text, "
+               "things off the slide, the marking, empty placeholders and missing titles. These files are read only: "
+               "you fix what Check finds in Excel or PowerPoint.",
+               "Production Standards > Excel and PowerPoint holds the values each profile checks."],
+    "3.10.0": ["Profiles carry Word table styles whole (borders, shading, the header row, banding) and each table type can "
+               "use one: Fix a Copy checks and sets them, Import from a file reads them, Make a .dotx template writes them.",
+               "Profiles keep their cover and back cover pages, learned from a template or a finished volume (pictures "
+               "included). Make a .dotx template puts them in; Check reports a draft whose cover or back cover is built "
+               "differently, and never changes it."],
     "3.9.0": ["Issues and ideas: write down a bug, an improvement or an idea from any page (Issue or idea in the top bar, "
               "or Ctrl+Shift+I). Reports stay on this PC and a guard keeps document words out; Export... saves a text-only zip.",
               "Fix a Copy: Check every draft reads each draft against its own profile (Format Check is now part of Fix a Copy), "
