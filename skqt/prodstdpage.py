@@ -1921,7 +1921,7 @@ class StandardsPage(QWidget):
         if scope in ("effort", "effortvol"):
             said = (self.host.ws.get("prod_std", {}) or {}).get("said") or []
             self.eff_said.setText(("From the RFP: " + "; ".join(said)) if said else
-                                  "Nothing read from the RFP yet. Fill from the RFP's formatting rules reads Shred > Submission Checklist.")
+                                  "Nothing read from the RFP yet. Fill from the RFP's formatting rules reads Submission Check > Submission Checklist.")
         self.binder.load()
         self.fill_row_scope()
         self.load_tables()

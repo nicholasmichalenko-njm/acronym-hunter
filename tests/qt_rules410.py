@@ -3,6 +3,9 @@ Dates is the Dashboard's Submission Rules, moved, with the shred's Rule and Date
 with where it came from and a way back to it on the page; Evaluation (moved from Matrix & Outline) lists every piece the
 shred said is an Evaluation. Acros & Abs holds the Acro List (step 5): The list's More opens it and the lists to submit,
 its Export makes the acro lists. Fictional (an Osprey Section L)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no
+# tabs. The Submission Checklist opens under Submission Check, Evaluation Criteria is set on Matrix > Assign (SM5), and
+# the customer's acronyms are a Drafts tab.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -60,27 +63,29 @@ w.read_page.read([PDF], OUT)
 check("extracted", wait(lambda: w.review is not None and not w.read_page.running()))
 from skqt.mainwin import TABS, HEAD_OF
 from skqt import navrail as NR
-check("Shred's four tabs: Requirements, Submission Checklist, Evaluation, Acronyms",
-      [t for _k, t in TABS["assign"]] == ["Submission Formatting Requirements", "Compliance", "Deliverables", "Requirements", "Submission Checklist", "Evaluation Criteria", "Acronyms"], TABS["assign"])
-check("... the Overview has no Submission Rules; Matrix & Outline no Evaluation", "requirements" not in [k for k, _t in TABS["home"]]
-      and "evalcrit" not in [k for k, _t in TABS["matrix"]] and HEAD_OF["requirements"] == "assign" and HEAD_OF["evalcrit"] == "assign")
+check("Shred has no tabs; the Submission Checklist is Submission Check's, Evaluation Criteria goes to Matrix > Assign",
+      "assign" not in TABS and HEAD_OF["requirements"] == "finalcheck" and "requirements" not in [k for k, _t in TABS["home"]]
+      and "evalcrit" not in [k for k, _t in TABS["matrix"]])
 M = w.review.M
 pg = w.assign_page
 w.go("assign"); app.processEvents()
 by = lambda s: next(it for it in M.items if s in it["text"])
 
 
+from skqt import shredbar as SB
+
+
 def key(s, k):
     pg.select(by(s)["id"]); app.processEvents()
-    QTest.keyClick(pg.view, k); app.processEvents()
+    SB.toggle_piece(pg, k); app.processEvents()           # 4.112.0: no letter keys; the call the menu's types make
     return by(s)
 
 
-key("12-point", Qt.Key_U); key("December 15", Qt.Key_D); key("realism", Qt.Key_E)
+key("12-point", "rule"); key("December 15", "date"); key("realism", "evaluation")
 w.go("requirements"); app.processEvents()
 rp = w.requirements_page
-check("Submission Checklist opens inside Shred, its title Submission Checklist", w.stack.currentWidget() is rp and w.page_title.text() == "Shred"
-      and w.step_btns["assign"].isChecked(), w.page_title.text())
+check("Submission Checklist opens under Submission Check", w.stack.currentWidget() is rp and w.page_title.text() == "Submission Check"
+      and w.step_btns["finalcheck"].isChecked(), w.page_title.text())
 tops = {rp.tree.topLevelItem(i).text(0): rp.tree.topLevelItem(i) for i in range(rp.tree.topLevelItemCount())}
 kids = [g.child(j) for g in tops.values() for j in range(g.childCount())]
 r = next((k for k in kids if "12-point" in k.text(1)), None)
@@ -93,30 +98,24 @@ rp.tree.setCurrentItem(r); app.processEvents()
 btn = [b for b in rp.card.findChildren(QPushButton) if b.text() == "Show it on the page"]
 check("... its card offers Show it on the page", btn and rp.card.title.text() == "Rule", rp.card.title.text())
 btn[0].click(); app.processEvents()
-check("... which opens Shred > Requirements at the piece", w.stack.currentWidget() is pg and by("12-point")["id"] in [it["id"] for it in pg.selected()])
+check("... which opens Shred at the piece", w.stack.currentWidget() is pg and by("12-point")["id"] in [it["id"] for it in pg.selected()])
 w.go("evalcrit"); app.processEvents()
+check("go('evalcrit') opens Matrix > Assign, where importance is set (4.112.0, SM5)", w.stack.currentWidget() is w.pages.get("assignto", None) or w.step_btns["matrix"].isChecked())
 ep = w.evalcrit_page
-rows = [ep.mtab.item(i, 1).text() for i in range(ep.mtab.rowCount())]
-check("Evaluation lists the piece the shred said is an Evaluation", any("realism" in t for t in rows)
-      and w.stepper.isVisibleTo(w), rows)
-check("... and says what the shred said it is", any(ep.mtab.item(i, 2).text() == "Evaluation Criterion" for i in range(ep.mtab.rowCount())))
-check("the stepper counts them", w.stepper.chips["requirements"].ct.text() == "2 from the shred"
-      and w.stepper.chips["evalcrit"].ct.text() == "1 from the shred",
-      (w.stepper.chips["requirements"].ct.text(), w.stepper.chips["evalcrit"].ct.text()))
 # step 5: the Acro List folded into Acros & Abs
 bar = w.acronym_page.bar
 check("Acronyms > The list: More opens the whole acro list and the lists to submit; Export makes the acro lists",
       bar.action("The whole acro list...") is not None and bar.action("Lists to submit, by volume") is not None
       and bar.action("Import a list...") is not None and bar.action("The list: the whole effort...") is not None)
 bar.action("The whole acro list...").trigger(); app.processEvents()
-check("... the whole list opens inside Acronyms", (w.stack.currentWidget() is w.acronym_page and w.acronym_page.tab_stack.currentWidget() is w.acrlist_page) and w.step_btns["assign"].isChecked()
-      and w.stepper.chips["acronyms"].styleSheet().count("2px solid") == 1 and "acrlist" not in w.stepper.chips)
+check("... the whole list opens inside Drafts > Customer's acronyms", (w.stack.currentWidget() is w.acronym_page and w.acronym_page.tab_stack.currentWidget() is w.acrlist_page) and w.step_btns["drafts"].isChecked()
+      and "acronyms" in w._tab_keys and "acrlist" not in w._tab_keys and not w.stepper.isVisibleTo(w), w._tab_keys)
 # 4.29.4 (the capture audit): a Hot button captured in Shred is read on Evaluation Criteria
 import custfocus as CF, effortrec as RRx
 rx = RRx.Record(w.ws.root)
 hid = CF.add_hot(rx, "Schedule certainty matters most", quote="The Government places great weight on schedule.", source={"doc": "Section M", "loc": "page 4"})
-w.go("evalcrit"); app.processEvents(); ep.refresh(); app.processEvents()
-check("Evaluation Criteria lists the hot buttons with where each was said", "Schedule certainty matters most" in ep.hot_list.text()
+ep.refresh(); app.processEvents()
+check("The Evaluation Criteria page (read on the Overview's card) lists the hot buttons with where each was said", "Schedule certainty matters most" in ep.hot_list.text()
       and "Section M page 4" in ep.hot_list.text() and "Remove" in ep.hot_list.text(), ep.hot_list.text())
 check("... Remove takes it off, there and in the effort record", ep.remove_hot(hid) and CF.hot_buttons(RRx.Record(w.ws.root)) == []
       and "None yet" in ep.hot_list.text(), ep.hot_list.text())

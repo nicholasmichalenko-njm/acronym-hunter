@@ -200,8 +200,9 @@ def opened(page):
     seen = getattr(page, "_head_said", None)
     if n and pass_on(page) and seen != page.file:
         page._head_said = page.file
-        page.host.status(f"{n} heading{'s' if n != 1 else ''} suggested in this document (the dashed boxes). Click one and press Enter, "
-                         "or open Customer Doc Structure to accept them all.")
+        menu = __import__("skqt.shredmenu", fromlist=["x"]).active(page)      # 4.112.0: the pane is gone from the one menu
+        page.host.status(f"{n} heading{'s' if n != 1 else ''} suggested in this document (the dashed boxes). Click one and press Enter"
+                         + ("." if menu else ", or open Customer Doc Structure to accept them all."))
     return n
 
 

@@ -46,18 +46,37 @@ pg = w.assign_page
 pg.load_files_keep(); pg.open_file("Section L.pdf"); app.processEvents()
 vol = by("Volume I holds the technical approach")
 pg.select(vol["id"]); app.processEvents()
-check("a piece with no type: no Goes to line", getattr(pg, "goes_label", None) is None)
 from skqt import shredbar as SB
+import captureuse as CU, shredtypes as STZ
+
+
+class _Line:                                    # 4.112.0 (his word of 2026-12-04, "Rewrite them"): the Requirements pane is gone
+    def __init__(self, t):                      # from the screen; its Goes to line is worked out the same way here
+        self._t = t
+
+    def text(self):
+        return self._t
+
+
+def goes():
+    types = STZ.load(w.config_dir)
+    rows = pg.selected()
+    have = [k for k in STZ.KEYS if rows and all(STZ.has(it, k) for it in rows)]
+    say = CU.line(have, {k: (types.get(k) or {}).get("name", k) for k in have})
+    return _Line(say) if say else None
+
+
+check("a piece with no type: no Goes to line", goes() is None)
 SB.toggle_piece(pg, "structure"); app.processEvents()
-check("typed Structure: Goes to Matrix & Outline > Outline", pg.goes_label is not None and pg.goes_label.text().startswith("Goes to: Matrix & Outline > Outline"),
-      pg.goes_label.text() if pg.goes_label else None)
+check("typed Structure: Goes to Matrix & Outline > Outline", goes() is not None and goes().text().startswith("Goes to: Matrix & Outline > Outline"),
+      goes().text() if goes() else None)
 late = by("shall not exceed 25 pages")
 pg.select(late["id"]); app.processEvents()
 SB.toggle_piece(pg, "rule"); app.processEvents()
-check("typed Rule: Submission Checklist, and what makes a rule check other pages", pg.goes_label is not None and "Shred > Submission Checklist" in pg.goes_label.text()
-      and "reader found on its own" in pg.goes_label.text(), pg.goes_label.text() if pg.goes_label else None)
+check("typed Rule: Submission Checklist, and what makes a rule check other pages", goes() is not None and "Submission Check > Submission Checklist" in goes().text()
+      and "reader found on its own" in goes().text(), goes().text() if goes() else None)
 SB.toggle_piece(pg, "requirement"); app.processEvents()
-check("two types: each named", pg.goes_label.text().startswith("Goes to: Requirement: ") and "; Format & Submission: " in pg.goes_label.text(), pg.goes_label.text())
+check("two types: each named", goes().text().startswith("Goes to: Requirement: ") and "; Format & Submission: " in goes().text(), goes().text())
 w.go("requirements"); app.processEvents()
 rp = w.stack.currentWidget()
 found = []

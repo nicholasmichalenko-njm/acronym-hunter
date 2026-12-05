@@ -9,6 +9,7 @@ Last changed by.
   brings up on its own when one is missing, even for a first release) and on Documents' group line.
 - Matrix > Assign: Last changed by, the newest version whose changes touched a piece's words.
 Fictional (Heron)."""
+# 4.112.0 (SM1, SM5): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)".
 import json, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -169,7 +170,7 @@ pg = w.assignto_page
 pg.show_box.setCurrentIndex(1); app.processEvents()
 hdr = [pg.table.horizontalHeaderItem(c).text() for c in range(pg.table.columnCount())]
 row = next((i for i, d in enumerate(pg.data) if d["id"] == vol1["id"]), None)
-check("Matrix > Assign: a Last changed by column", hdr[-1] == "Last changed by", hdr)
+check("Matrix > Assign: a Last changed by column (4.112.0: Importance after it)", hdr[5] == "Last changed by" and hdr[-1] == "Importance", hdr)
 check("... the piece the amendment changed says Amendment 0001, with where and when on hover", row is not None
       and pg.table.item(row, 5).text() == "Amendment 0001" and "of Section L (2026-11-20)" in pg.table.item(row, 5).toolTip(),
       (row, row is not None and pg.table.item(row, 5).text()))

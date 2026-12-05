@@ -3,6 +3,7 @@ sort, the steps with a count each, any order, Steps... on or off); a quick note 
 Ctrl+Shift+N) sent now or kept in Notes to sort and sent later; Meeting notes up front; Evaluation Criteria (a page in
 the Effort space and a card): factors with importance, tied to deliverables; the deliverables list with parts, people
 and compliance; All Efforts shows the request type and the factors. Fictional content."""
+# 4.112.0 (SM1, SM5): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)".
 import datetime, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -86,17 +87,16 @@ hp.refresh(); app.processEvents()
 check("Meeting notes up front: near the top of the dashboard, with the latest meeting", hp.shown.index("meetings") <= 2
       and hp.meetings_now == ["Kickoff"], (hp.shown[:4], getattr(hp, "meetings_now", None)))
 # evaluation criteria
-check("Evaluation is Shred's (4.1.0)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["evalcrit"] == "assign")
 w.go("evalcrit"); app.processEvents()
-ep = w.evalcrit_page
-f1 = ep.add("Technical Approach", "", "Significantly more important")
-f2 = ep.add("Network Operations", f1)
-ep.add("Past Performance", "", "Less important")
-check("add factors and subfactors with their importance", ep.table.rowCount() == 3 and ep.sumlab.text().startswith("2 factor(s), 1 subfactor(s)"))
-ep.tie_dialog(f1, [vol, slides])
-check("tie a factor to the deliverables it judges", F.factor(RR.Record(ws0.root), f1)["deliverables"] == [vol, slides]
-      and "Volume I Technical" in ep.table.item(0, 2).text())
-ep.set_importance("More important", f2)
+check("4.112.0 (SM5): Evaluation Criteria opens Matrix > Assign, where importance is set on the M rows", w.stack.currentWidget() is w.assignto_page)
+_r = RR.Record(ws0.root)
+f1 = F.add_factor(_r, "Technical Approach", "", "Significantly more important")
+f2 = F.add_factor(_r, "Network Operations", f1)
+F.add_factor(_r, "Past Performance", "", "Less important")
+check("add factors and subfactors with their importance", len(F.factors(RR.Record(ws0.root))) == 3)
+F.tie(RR.Record(ws0.root), f1, [vol, slides])
+check("tie a factor to the deliverables it judges", F.factor(RR.Record(ws0.root), f1)["deliverables"] == [vol, slides])
+F.update_factor(RR.Record(ws0.root), f2, importance="More important")
 check("set a factor's importance", F.factor(RR.Record(ws0.root), f2)["importance"] == "More important")
 check("a deliverable knows the factors that judge it", [f["name"] for f in F.factors_for(RR.Record(ws0.root), vol)] == ["Technical Approach"])
 w.go("home"); app.processEvents()

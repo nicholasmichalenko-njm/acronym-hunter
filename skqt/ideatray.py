@@ -203,7 +203,7 @@ class IdeaTray(QFrame):
     def add_factors(self):
         n = self._do("evaluation factors as ideas", lambda M: I.add_factors(M, rec_of(self.host)))
         self.host.status(f"{n} evaluation factor{'s' if n != 1 else ''} added as cards." if n else
-                         "No evaluation factor to add: they are on Shred > Evaluation Criteria, or in the tray already.")
+                         "No evaluation factor to add: they are set on Matrix > Assign, or in the tray already.")
         return n or 0
 
     def add_heads(self):

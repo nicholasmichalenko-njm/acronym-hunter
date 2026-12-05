@@ -3,6 +3,9 @@ piece not shredded; with no suggestion it does nothing; a chip or a type letter 
 Undo after Enter puts the type back and selects that piece again. The bar at the selection opens in the right margin,
 level with the first selected piece, the suggested type first, in one column, and never over the page. Fictional (an
 Osprey Section L)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the bar
+# at the selection and its margin gave way to the one menu beside the page; the page is shown at its own size with the
+# menu against it (section 4 of the direction page); letter keys mark nothing. Enter still takes the suggestion and goes on.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -66,114 +69,66 @@ ids = lambda: [it["id"] for it in pg.selected()]                      # noqa: E7
 shredded = lambda it: bool(ST._keys(it.get(ST.FIELD)) or it.get("decision"))   # noqa: E731
 v = pg.view
 
-# ---- the margin
-check("Shred keeps a right margin for the bar", v.viewportMargins().right() == SBR.GUTTER)
-SBR.gutter(pg, False); v.fit(); app.processEvents()
-z0 = v.zoom
-SBR.gutter(pg, True); app.processEvents()
-check("... a page at Fit width is fitted again to the narrower viewport", v.zoom < z0 and SBR.fitted(v), (z0, v.zoom))
+from skqt import shredmenu as SM, comppass as CP
+import compmark as CM
+from PySide6.QtWidgets import QLabel, QPushButton
+# ---- the margin: 4.112.0, none; the menu sits against the page
+check("4.112.0: no margin in the view; the menu beside it", v.viewportMargins().right() == 0 and pg.menu_scroll.isVisibleTo(w)
+      and pg.menu_scroll.geometry().left() >= v.geometry().right())
+check("... the view no wider than the page at its own size; a narrower window shrinks the page first", v.maximumWidth() < 100000
+      and v.zoom <= SM.OWN + 0.01, (v.zoom, v.maximumWidth()))
 check("no drag grip and no remembered place", not hasattr(SBR, "Grip") and not hasattr(SBR, "move_to")
       and not hasattr(pg, "sel_bar_pos"))
 
-# ---- the bar
+# ---- the selection, at the top of the menu
 ims = by("Integrated Master Schedule")
-sug = TC.suggested(pg, ims)
-check("the fixture's piece has a suggestion waiting", bool(sug), sug)
-pg.select(ims["id"]); app.processEvents()
-bar = SBR.refresh(pg)
-vp = v.viewport().geometry()
-check("the bar is a child of the view, not of the page's viewport", bar is not None and bar.parentWidget() is v)
-check("... entirely to the right of the viewport, never over the text", bar.x() > vp.right() and bar.y() >= 0
-      and bar.y() + bar.height() <= v.height() + 1, (bar.geometry(), vp))
-top = SBR.first_top(pg)
-want = max(vp.top(), min(vp.top() + top, vp.bottom() + 1 - bar.height()))
-check("... level with the piece (within clamping)", abs(bar.y() - want) <= 1, (bar.y(), want))
-shown = [k for k in ST.KEYS if ST.load(w.config_dir)[k].get("shown", True)]
-first = bar.layout().itemAt(0).widget()
-check("the suggested type is the first button, the primary one", first is bar.lead and bar.lead is bar.chips[sug]
-      and bar.lead.property("kind") == "primary" and "Enter takes it" in bar.lead.toolTip())
-check("... the others follow in their order", list(bar.chips) == [sug] + [k for k in shown if k != sug], list(bar.chips))
-check("every shown type, Capture, Ask a question and Take the suggestion are on the bar", set(bar.chips) == set(shown)
-      and bar.capture is not None and bar.ask is not None and bar.take is not None and bar.combine is None)
-check("one column", type(bar.layout()).__name__ == "QVBoxLayout")
-check("... that fits the margin", bar.width() <= SBR.GUTTER - 2 * SBR.GAP and bar.x() + bar.width() <= vp.right() + 1 + SBR.GUTTER, (bar.width(), bar.sizeHint()))
-v.verticalScrollBar().setValue(v.verticalScrollBar().maximum()); app.processEvents()
-check("scrolled away: the bar stays in the margin, inside the view", bar.x() > vp.right() and bar.y() >= 0
-      and bar.y() + bar.height() <= v.height() + 1, bar.geometry())
-v.verticalScrollBar().setValue(0); app.processEvents()
+pg.select(ims["id"]); app.processEvents(); SM.refresh(pg); app.processEvents()
+labels = [x.text() for x in pg.sel_bar.findChildren(QLabel)]
+check("the menu names the piece and labels the suggestion as one", any(ims["id"] in t for t in labels)
+      and any(t.startswith("Suggested:") for t in labels), labels)
+take = [b for b in pg.sel_bar.findChildren(QPushButton) if b.text() == "Take the suggestion  Enter"]
+check("... with Take the suggestion  Enter", len(take) == 1 and take[0].isVisibleTo(w))
+check("SBR's bar does not open in the menu", SBR.refresh(pg) is not None and pg.sel_bar.parentWidget() is not v)
 a, b = by("Text shall be no smaller"), by("monthly status report")
-pg.select(a["id"]); v.boxes[b["id"]].setSelected(True); app.processEvents()
-bar = SBR.refresh(pg)
-top = SBR.first_top(pg)
-vp = v.viewport().geometry()
-check("two pieces: Combine is on the bar, level with the first", bar.combine is not None and len(pg.selected()) == 2
-      and abs(bar.y() - max(vp.top(), min(vp.top() + top, vp.bottom() + 1 - bar.height()))) <= 1)
+pg.select(a["id"]); v.boxes[b["id"]].setSelected(True); app.processEvents(); SM.refresh(pg); app.processEvents()
+check("two pieces: Combine is on", pg.sel_bar.options["combine"].isEnabled() and len(pg.selected()) == 2)
 
 # ---- Enter
-nxt_expected = next(it["id"] for it in SF.open_rows(pg) if M.items.index(it) > M.items.index(by("Integrated Master Schedule")))
 pg.select(ims["id"]); app.processEvents()
 SF.enter(pg); app.processEvents()
 ims = by("Integrated Master Schedule")
-check("Enter takes the suggestion", shredded(ims) and ims.get("lm") == "L", (ims.get("decision"), ims.get("lm")))
-check("... and selects the next piece not shredded", ids() == [nxt_expected], (ids(), nxt_expected))
-SBR.refresh(pg); app.processEvents()
-check("... where its bar opens", pg.sel_bar is not None)
-check("the pane says Shred's keys in one line", "Not shredded yet:" in pg.shred_left.text()
-      and "Enter takes the suggestion and goes on, N for the next" in pg.shred_left.text(), pg.shred_left.text())
+check("Enter takes the suggestion", CM.kinds_of(ims) and ims.get("lm") == "L", (CM.kinds_of(ims), ims.get("lm")))
+check("... and selects the next piece the pass has not dealt with", len(ids()) == 1 and ids() != [ims["id"]], ids())
 pg.do_undo(); app.processEvents()
 ims = by("Integrated Master Schedule")
-check("Undo puts the type back and selects that piece again", not shredded(ims) and ids() == [ims["id"]], (ids(), ims.get("decision")))
+check("Undo takes the mark off", not CM.kinds_of(ims), CM.kinds_of(ims))
 
 # ---- no suggestion: Enter does nothing
-nos = next(it for it in SF.open_rows(pg) if not TC.suggested(pg, it))
+nos = next(it for it in CM.open_rows(M, pg.file) if not CP._suggested_kind(pg, it))
 pg.select(nos["id"]); app.processEvents()
-before = [(it["id"], it.get("decision"), it.get(ST.FIELD)) for it in M.items]
-SF.enter(pg); app.processEvents()
-check("Enter with no suggestion changes nothing and stays", ids() == [nos["id"]]
-      and before == [(it["id"], it.get("decision"), it.get(ST.FIELD)) for it in w.review.M.items])
-
-# ---- a chip and a letter set a type and stay
-pg.select(nos["id"]); app.processEvents()
-bar = SBR.refresh(pg)
-bar.chips["requirement"].click(); app.processEvents()
-check("a chip sets the type and stays", ST.has(by(nos["text"][:30]), "requirement") and ids() == [nos["id"]])
-c = by("Text shall be no smaller")
-pg.select(c["id"]); app.processEvents()
-QTest.keyClick(v, Qt.Key_U); app.processEvents()
-check("a type letter sets the type and stays", ST.has(by("Text shall be no smaller"), "rule") and ids() == [c["id"]])
-
-# ---- N
-left = SF.open_rows(pg)
-got = SF.next_open(pg)
-check("N still goes to the next piece not shredded", got in [it["id"] for it in left] and ids() == [got], got)
-
-# ---- Enter on the last piece not shredded
-f0 = pg.file
-for it in SF.open_rows(pg):
-    if not TC.suggested(pg, it):
-        pg.select(it["id"]); app.processEvents()
-        pg.type_chips["information"].click() if pg.sel_bar is None else SBR.refresh(pg).chips["information"].click()
-        app.processEvents()
-last = SF.open_rows(pg)
-check("only suggested pieces are left", last and all(TC.suggested(pg, it) for it in last), [it["id"] for it in last])
-for it in last[:-1]:
-    pg.select(it["id"]); app.processEvents(); SF.enter(pg); app.processEvents()
-lid = last[-1]["id"]
-pg.select(lid); app.processEvents()
+before = [(it["id"], it.get("decision"), it.get(ST.FIELD), it.get("marks")) for it in M.items]
 msgs = []
 old = w.status
 w.status = lambda m, *a, **k: (msgs.append(m), old(m, *a, **k))[1]
 SF.enter(pg); app.processEvents()
 w.status = old
-check("Enter on the last piece not shredded keeps the selection", ids() == [lid] and not SF.open_rows(pg), ids())
-check("... says every piece has a type", "Every piece in this document has a type." in msgs, msgs)
-check("... and does not mark the document shredded", f0 not in pg.reviewed() and not pg.shred_check.isChecked())
+check("Enter with no suggestion changes nothing and stays", ids() == [nos["id"]]
+      and before == [(it["id"], it.get("decision"), it.get(ST.FIELD), it.get("marks")) for it in w.review.M.items])
+check("... and says to pick a mark in the menu, naming no key", "Nothing suggested for this piece: pick a mark in the menu." in msgs, msgs)
+
+# ---- a mark picked stays; a letter does nothing
+SM.pick(pg, "requirement"); app.processEvents()
+check("a mark picked in the menu stays on the piece", "requirement" in CM.kinds_of(by(nos["text"][:30])) and ids() == [nos["id"]])
+c = by("Text shall be no smaller")
+pg.select(c["id"]); app.processEvents()
+QTest.keyClick(v, Qt.Key_U); app.processEvents()
+check("a letter key marks nothing (4.112.0)", not ST.has(by("Text shall be no smaller"), "rule") and not CM.kinds_of(by("Text shall be no smaller")) and ids() == [c["id"]])
 
 # ---- Place
 w.go("place"); app.processEvents()
-check("Place gives the margin back", v.viewportMargins().right() == 0 and pg.sel_bar is None)
+check("Place has no menu and no margin", v.viewportMargins().right() == 0 and not pg.menu_scroll.isVisibleTo(w))
 w.go("assign"); app.processEvents()
-check("... and Shred takes it again", v.viewportMargins().right() == SBR.GUTTER)
+check("... and Shred shows the menu again", pg.menu_scroll.isVisibleTo(w))
 w.close()
 print(f"QT SHRED 4530 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

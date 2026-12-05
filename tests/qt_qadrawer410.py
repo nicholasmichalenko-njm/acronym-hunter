@@ -1,7 +1,9 @@
-"""4.1.0 offscreen: the Q&A log as a drawer (claude/stationkeeper-shred-plan-4.1.md, step 6). A Q&A button with the count
-of questions not answered sits in the title bar of Shred, Matrix & Outline and Drafts; it opens the log beside the
-page. Asking a question on a piece fills in the citation and opens the drawer on it. go("custqa") opens it; Documents
-has no Customer Q&A tab. Fictional (an Osprey Section L)."""
+"""4.1.0 offscreen: the Q&A log as a drawer (claude/stationkeeper-shred-plan-4.1.md, step 6). 4.112.0 (SM1): the Q&A
+button is gone from every page and the log is a tab of Documents again, Customer Q&A. A question for the customer asked
+in Shred's menu is kept there with its citation, and Shred stays open; go("custqa") opens the tab. Fictional (an Osprey
+Section L)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": his mark of
+# 2026-12-04 09:38 MT, "Remove from this and other pages", took the Q&A button away.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -59,35 +61,25 @@ w.read_page.read([PDF], OUT)
 check("extracted", wait(lambda: w.review is not None and not w.read_page.running()))
 from skqt.mainwin import TABS
 import custqa as Q, effortrec as RR
-check("Documents has no Customer Q&A tab", "custqa" not in [k for k, _t in TABS["library"]])
+from skqt import shredmenu as SM, qadrawer as QAD
+check("Documents has a Customer Q&A tab", "custqa" in [k for k, _t in TABS["library"]])
 w.go("assign"); app.processEvents()
-check("Shred's title bar has Q&A; the drawer is closed", w.qa_btn.isVisibleTo(w) and w.qa_btn.text() == "Q&&A" and not w.qa_drawer.isVisible())
-w.go("home"); app.processEvents()
-check("... the Overview does not", not w.qa_btn.isVisibleTo(w))
-w.go("assign"); app.processEvents()
+check("Shred has no Q&A button", getattr(w, "qa_btn", None) is None and getattr(w, "qa_drawer", None) is None)
 M = w.review.M
 pg = w.assign_page
 it = next(x for x in M.items if "(IMS)" in x["text"])
 pg.select(it["id"]); app.processEvents()
-qid = pg.do_capture("question", answer={"question": "Is a resource-loaded IMS required?", "quote": it["text"],
-                                         "doc": "Section_L.pdf", "category": "Technical"})
+SM.pick(pg, "ask"); app.processEvents()
+qid = SM.ask_take(pg, "customer", "Is a resource-loaded IMS required?"); app.processEvents()
 q = Q.get(RR.Record(w.ws.root), qid)
-check("asking a question on a piece files it with its citation", q and q["sid"] == it["id"] and q["quote"] == it["text"], q)
-check("... and opens the drawer on it, beside the page", w.qa_drawer.isVisible() and w.stack.currentWidget() is pg
-      and [x["id"] for x in w.custqa_page.selected()] == [qid])
-check("... the button counts it", w.qa_btn.text() == "Q&&A (1)" and w.qa_btn.isChecked(), w.qa_btn.text())
-w.go("matrix"); app.processEvents()
-check("Matrix & Outline keeps the drawer open", w.qa_drawer.isVisible() and w.qa_btn.isVisibleTo(w))
-w.go("drafts"); app.processEvents()
-check("Drafts has it too", w.qa_btn.isVisibleTo(w))
-w.go("library"); app.processEvents()
-check("Documents: the drawer closes, no button", not w.qa_drawer.isVisible() and not w.qa_btn.isVisibleTo(w))
+check("a question for the customer asked in the menu is kept with its citation", q and q["sid"] == it["id"] and q["quote"] == it["text"], q)
+check("... Shred stays open, and the status line says where it went", w.stack.currentWidget() is pg
+      and "Documents > Customer Q&A" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
 w.go("custqa"); app.processEvents()
-check("go('custqa') from elsewhere opens Shred with the log", w.qa_drawer.isVisible() and w.stack.currentWidget() is pg)
-w.qa_drawer.close_btn.click(); app.processEvents()
-check("Close closes it", not w.qa_drawer.isVisible() and not w.qa_btn.isChecked())
-w.qa_btn.click(); app.processEvents()
-check("the button opens it again", w.qa_drawer.isVisible() and w.custqa_page.table.rowCount() == 1)
+check("go('custqa') opens Documents > Customer Q&A", w.stack.currentWidget() is w.custqa_page and w.custqa_page.table.rowCount() == 1)
+w.go("home"); app.processEvents()
+check("the older door opens the tab on the question", QAD.open_(w, qid) and w.stack.currentWidget() is w.custqa_page
+      and [x["id"] for x in w.custqa_page.selected()] == [qid])
 w.close()
 print(f"QT QA DRAWER 410 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

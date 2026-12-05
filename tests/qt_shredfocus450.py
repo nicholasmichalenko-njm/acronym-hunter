@@ -3,6 +3,10 @@ the document row with More and the main button Mark this document shredded; the 
 that toggle and combine, the decision following; the suggestion dashed, Enter takes it), Capture and Ask a question; no
 selection bar, topic bar, bottom decide and capture panel, authors or sections. N goes to the next piece not sorted.
 Fictional (an Osprey Section L)."""
+# 4.112.0 (SM1): rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred opens on the
+# one menu (tests/qt_shredmenu41120.py checks its options and counts). What still holds is checked here: one job, no
+# shredded box and no More (his marks 10:22, 09:44), types that combine and come off again, Enter, N. Make it a team
+# rule... has no door in the menu (the pane is gone); its machinery is checked.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -74,66 +78,45 @@ def controls():
     return n + sum(1 for f in pg.findChildren(QLineEdit) if vis(f) and not isinstance(f.parent(), QComboBox))
 
 
-check("Shred is in its focus: one job", pg.focus == "shred" and not vis(pg.decide_area) and not vis(pg.bulk)
+from skqt import shredmenu as SM, shredbar as SB
+import compmark as CM
+check("Shred is one job: the menu, and none of the older bars", SM.active(pg) and not vis(pg.decide_area) and not vis(pg.bulk)
       and not vis(pg.topic_bar) and not vis(pg.sg_btn) and not vis(pg.next_btn))
-check("4.26.0: This document is shredded is a checkbox; More holds Fix text and Fit width only", vis(pg.shred_check) and vis(pg.focus_more)
-      and sorted(pg.more_acts) == ["Fit width", "Fix text"] and not pg.shred_check.isChecked())
+check("4.112.0: no This document is shredded and no More", not vis(pg.shred_check) and not vis(pg.focus_more))
 it = by("Integrated Master Schedule")
 pg.select(it["id"]); app.processEvents()
-n_ctl = controls()
-check("with a piece selected: about 14 controls (38 in 4.4.0)", n_ctl <= 16, n_ctl)
-check("What it is: the eight types as chips", list(pg.type_chips) == list(ST.KEYS), list(getattr(pg, "type_chips", {})))
 check("... no authors, no sections, no decision line on Shred", pg.authors is None and not vis(pg.kind_label))
-sug = getattr(pg, "sug_label", None)
-check("the suggestion shows dashed on its chip and says why", sug is not None and "Enter takes it" in sug.text()
-      and "dashed" in pg.type_chips["instruction"].styleSheet(), sug.text() if sug else None)
-check("4.10.0: Not right sits beside the suggestion", pg.not_right_btn is not None and pg.not_right_btn.isVisibleTo(pg))
 SF.enter(pg); app.processEvents()
 it = by("Integrated Master Schedule")
 check("Enter takes the suggestion", it.get("decision") == "Keep" and it.get("lm") == "L", (it.get("decision"), it.get("lm")))
-check("... 4.53.0: and goes to the next piece not shredded", pg.selected() and pg.selected()[-1]["id"] != it["id"])
-pg.select(it["id"]); app.processEvents()
+check("... and goes to the next piece", pg.selected() and pg.selected()[-1]["id"] != it["id"])
 import suggestrules as SR
-check("4.10.0: a sorted piece offers Make it a team rule...", pg.team_rule_btn is not None and pg.not_right_btn is None)
 pg.make_rule(it, answer=("the Integrated Master Schedule", "L", "team")); app.processEvents()
-check("... which adds the phrase to the team's list", any(r["phrase"] == "the Integrated Master Schedule" and r["cat"] == "L"
+check("Make it a team rule's machinery adds the phrase to the team's list", any(r["phrase"] == "the Integrated Master Schedule" and r["cat"] == "L"
                                                           for r in SR.team_rules(w.config_dir)), SR.team_rules(w.config_dir))
 t = by("Text shall be no smaller")
 pg.select(t["id"]); app.processEvents()
-pg.type_chips["requirement"].click(); app.processEvents()
-t = by("Text shall be no smaller")
-check("a chip puts a type on; the decision follows (a requirement)", t["piece"] == "requirement" and t["decision"] == "Keep")
-pg.type_chips["rule"].click(); app.processEvents()
-t = by("Text shall be no smaller")
-check("a second type joins it: a requirement that is also a rule", t["piece"] == "requirement;rule" and t["decision"] == "Keep"
-      and pg.type_chips["rule"].isChecked() and pg.type_chips["requirement"].isChecked())
-pg.type_chips["requirement"].click(); app.processEvents()
-t = by("Text shall be no smaller")
-check("clicked again it comes off: a rule alone is the customer's", t["piece"] == "rule" and t["decision"] == "Customer")
+T = lambda k: (SB.toggle_piece(pg, k, pg.selected()), app.processEvents(), by("Text shall be no smaller"))[2]   # noqa: E731
+t = T("requirement")
+check("a type goes on; the decision follows (a requirement)", t["piece"] == "requirement" and t["decision"] == "Keep")
+t = T("rule")
+check("a second type joins it: a requirement that is also a rule", t["piece"] == "requirement;rule" and t["decision"] == "Keep")
+t = T("requirement")
+check("put on again it comes off: a rule alone is the customer's", t["piece"] == "rule" and t["decision"] == "Customer")
 pg.do_undo(); app.processEvents()
 t = by("Text shall be no smaller")
 check("Undo puts the type and the decision back in one step", t["piece"] == "requirement;rule" and t["decision"] == "Keep",
       (t["piece"], t["decision"]))
 pg.select(t["id"]); app.processEvents()
-pg.type_chips["not_applicable"].click(); app.processEvents()
-t = by("Text shall be no smaller")
-check("Not applicable clears the others (Ignore)", t["piece"] == "not_applicable" and t["decision"] == "Drop")
-pg.type_chips["not_applicable"].click(); app.processEvents()
-t = by("Text shall be no smaller")
-check("... and off again: not sorted, not decided", t["piece"] == "" and not t.get("decision"))
-import skqt.typechips as TC
-names = TC.fill_capture(pg, pg.capture_menu)
-check("Capture: one menu, without what the types cover", names and not any(n.startswith(x) for n in names
-      for x in ("Submission", "Formatting", "Key date", "Acronym", "Question")), names)
-check("Ask a question beside it", vis(pg.ask_btn) and pg.ask_btn.text() == "Ask a question")
+SM.pick(pg, "instruction"); app.processEvents()
+check("a mark in the menu, picked again, comes off (the toggle of 2026-11-10)", "instruction" in CM.kinds_of(by("Text shall be no smaller")))
+SM.pick(pg, "instruction"); app.processEvents()
+check("... off", "instruction" not in CM.kinds_of(by("Text shall be no smaller")))
 first = by("Proposals shall be submitted")
 pg.select(first["id"]); app.processEvents()
 got = SF.next_open(pg)
-check("N: the next piece not sorted", got and not by("Proposals shall be submitted")["id"] == got
+check("N's machinery: the next piece not sorted", got and not by("Proposals shall be submitted")["id"] == got
       and not M.items[[x["id"] for x in M.items].index(got)].get("decision"), got)
-f0 = pg.file
-SF.shredded(pg); app.processEvents()
-check("Mark this document shredded marks it", f0 in pg.reviewed())
 w.close()
 n = sum(checks)
 print(f"QT SHREDFOCUS 450 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

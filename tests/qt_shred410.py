@@ -2,6 +2,9 @@
 Rule U, Date D, Evaluation E, Deliverable V, Information G, Support C, Not applicable X. Each keeps the piece's type in
 the same Undo step; Rule and Date are the customer's, kept as that type; a Deliverable is a requirement; the type is
 saved in the matrix workbook's Piece column. Fictional (an Osprey Section L)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one
+# menu has no letter keys ("I don't need letters for everything"). The types are put on through the call the keys made;
+# what each type does to a piece is unchanged.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -62,14 +65,17 @@ M = w.review.M
 pg = w.assign_page
 w.go("assign"); app.processEvents()
 by = lambda s: next(it for it in M.items if s in it["text"])
-order = [pg.dec_lay.itemAt(i).widget().text() for i in range(pg.dec_lay.count()) if pg.dec_lay.itemAt(i).widget()]
-check("the bar names the piece types, with their keys", order == ["Requirement  R", "Instruction  L", "Rule  U", "Date  D",
-      "Evaluation  E", "Deliverable  V", "Information  G", "Support  C", "Not applicable  X"], order)
+import skqt.shredbar as SB
+KEY = {Qt.Key_L: "instruction", Qt.Key_U: "rule", Qt.Key_D: "date", Qt.Key_V: "deliverable", Qt.Key_E: "evaluation",
+       Qt.Key_G: "information", Qt.Key_X: "not_applicable", Qt.Key_R: "requirement"}
+pg.select(by("(IMS)")["id"]); app.processEvents()
+QTest.keyClick(pg.view, Qt.Key_L); app.processEvents()
+check("4.112.0: in the one menu a letter key marks nothing", not by("(IMS)").get("piece") and not by("(IMS)").get("decision"), by("(IMS)").get("piece"))
 
 
 def key(s, k):
     pg.select(by(s)["id"]); app.processEvents()
-    QTest.keyClick(pg.view, k); app.processEvents()
+    SB.toggle_piece(pg, KEY[k], pg.selected()); app.processEvents()   # the rows given: the type itself, not a pass's own use of the key
     return by(s)
 
 
@@ -95,7 +101,6 @@ check("Undo puts the type back with the decision, in one step", by("single contr
 it = key("12-point", Qt.Key_R)
 check("a Rule made a Requirement too (4.5.0: types combine): a requirement that is also a rule", it["decision"] == "Keep"
       and it["piece"] == "rule;requirement")
-import skqt.shredbar as SB
 undecided = by("Oral presentations")
 SB.capture_types(pg, "keydate", [undecided["id"]])
 check("a capture that says what a piece is types it (a key date: a Date), when it has no type or decision",

@@ -1,7 +1,9 @@
 """4.30.4: the matrix's own save, two seconds after a change, is written on another thread (it froze the window for the
 length of the save: 12 seconds with 4,200 pieces). It is "not saved yet" until it is on disk; a change made while it is
 written is saved by the next one; Save now and closing wait for it. Margin labels and boxes that read the same are left
-as they are. Fictional effort."""
+as they are. Fictional effort.
+4.112.0 (SM1): the mark is made the way the menu makes it (no type chips on Shred), at Nicholas's word of 2026-12-04, on a
+card, "Rewrite them (Recommended)"."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -48,19 +50,19 @@ w.save_now()
 w.go("assign"); app.processEvents()
 pg, M = w.assign_page, w.review.M
 ids = [it["id"] for it in M.items if it["text"].startswith("The Offeror")]
-pg.select(ids[0]); app.processEvents(); pg.type_chips["requirement"].click(); app.processEvents()
+pg.select(ids[0]); app.processEvents(); __import__("skqt.shredbar", fromlist=["x"]).toggle_piece(pg, "requirement"); app.processEvents()
 check("a decision leaves the matrix not saved yet, and the timer running", M.pending and w.save_timer.isActive())
 m0 = os.path.getmtime(OUT)
 check("4.43.1: on as shipped; with it off the timer's save writes on the window's thread and says so", SHIPPED is True and MS.THREADED is False and MS.soon(w) is None and not M.pending
       and os.path.getmtime(OUT) > m0 and {it["id"]: it["decision"] for it in C.Matrix(OUT).load().items}[ids[0]] == "Keep")
 MS.THREADED = True                                       # the other-thread path stays tested for when it is turned back on
-pg.select(ids[5]); app.processEvents(); pg.type_chips["requirement"].click(); app.processEvents()
+pg.select(ids[5]); app.processEvents(); __import__("skqt.shredbar", fromlist=["x"]).toggle_piece(pg, "requirement"); app.processEvents()
 ids[0] = ids[5]
 m0 = os.path.getmtime(OUT)
 th = MS.soon(w)
 check("the timer's save starts a write on another thread and says so", th is not None and w.statusBar().currentMessage() == MS.SAVING)
 check("... the matrix is still not saved yet while it is written", M.pending)
-pg.select(ids[1]); app.processEvents(); pg.type_chips["requirement"].click(); app.processEvents()      # a change while it is written
+pg.select(ids[1]); app.processEvents(); __import__("skqt.shredbar", fromlist=["x"]).toggle_piece(pg, "requirement"); app.processEvents()      # a change while it is written
 check("the write finishes", wait(lambda: not th.isRunning(), 30)); app.processEvents()
 on_disk = {it["id"]: it["decision"] for it in C.Matrix(OUT).load().items}
 check("the first decision is on disk", os.path.getmtime(OUT) > m0 and on_disk[ids[0]] == "Keep")
@@ -89,7 +91,7 @@ pg.restyle(); app.processEvents()
 check("... and a box that looks the same is not drawn again", calls == [])
 pg.select(ids[0]); app.processEvents()
 check("... one whose look changes is", calls != [] and box.current)
-pg.type_chips["requirement"].click(); app.processEvents()
+__import__("skqt.shredbar", fromlist=["x"]).toggle_piece(pg, "requirement"); app.processEvents()
 check("a decision taken back takes its label out of the margin", len(pg.labels) == len(labs) - 1 and M.items[[i["id"] for i in M.items].index(ids[0])].get("decision") != "Keep", (len(pg.labels), len(labs)))
 pg.do_undo(); app.processEvents()
 check("Undo draws the page again with the label back", len(pg.labels) == len(labs))

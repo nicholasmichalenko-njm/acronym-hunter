@@ -124,7 +124,7 @@ def buttons(page, f, rows, M, it, one, col):
         f.cal_link.setStyleSheet("text-align:left;")
         col.addWidget(f.cal_link)
     elif one and KM.older(M, it):
-        f.before = _fit(QLabel("Marked Key Date before, kind not said. Press 4 to say its kind."))
+        f.before = _fit(QLabel("Marked Key Date before, kind not said. " + ("Pick Key Date to say its kind." if __import__("skqt.shredmenu", fromlist=["x"]).active(page) else "Press 4 to say its kind.")))
         col.addWidget(f.before)
     elif one:
         v = KM.read(it.get("text", ""))
@@ -226,7 +226,7 @@ def take(page, replace=None):
             return None
         a["key"] = a.get("key") or a.get("sugg")
         if not a["key"]:
-            page.host.status("Say its kind: press 1 to 7.")
+            page.host.status("Say its kind: pick one above." if __import__("skqt.shredmenu", fromlist=["x"]).active(page) else "Say its kind: press 1 to 7.")
             return None
         if a["key"] == "other":
             a["stage"] = "name"

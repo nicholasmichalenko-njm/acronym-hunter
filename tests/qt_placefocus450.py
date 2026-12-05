@@ -3,6 +3,8 @@ Place shows no type chips, capture bar or outline editing; its pane says where t
 Another section... and Leave it out..., and how many are not placed; rules, dates and information are not placed;
 Outline has no Not placed yet list. The loose ends: Changed by <version> on the pane; lines set aside as running headers
 in Suspects; a prescribed outline marked as the customer's with its volumes' page limits. Fictional (an Osprey L)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has
+# no type chips; the types are put on through the same call the chips made.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -64,13 +66,14 @@ M = w.review.M
 by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E731
 vis = lambda x: x is not None and x.isVisibleTo(w) and x.isVisible()   # noqa: E731
 pg = w.assign_page
+from skqt import shredbar as SB
 w.go("assign"); app.processEvents()
 pg.select(by("Integrated Master Schedule")["id"]); app.processEvents()
-pg.type_chips["instruction"].click(); app.processEvents()
+SB.toggle_piece(pg, "instruction"); app.processEvents()
 pg.select(by("monthly status report")["id"]); app.processEvents()
-pg.type_chips["deliverable"].click(); app.processEvents()
+SB.toggle_piece(pg, "deliverable"); app.processEvents()
 pg.select(by("12-point")["id"]); app.processEvents()
-pg.type_chips["rule"].click(); app.processEvents()
+SB.toggle_piece(pg, "rule"); app.processEvents()
 w.go("place"); app.processEvents()
 check("Place: its focus, no Shred controls", pg.focus == "place" and not vis(pg.decide_area) and not vis(pg.shred_main)
       and not vis(pg.vol_add_btn) and not any(vis(x) for x in pg.outline_rows))

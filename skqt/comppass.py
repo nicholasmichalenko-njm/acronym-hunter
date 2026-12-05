@@ -574,7 +574,8 @@ def enter(page):
         if want:
             place(page, want); took += 1
     if not took:
-        page.host.status("Nothing suggested for this piece: press 1 to 3, or N for the next piece.")
+        page.host.status("Nothing suggested for this piece: pick a mark in the menu." if SM.active(page)    # 4.112.0: no number keys
+                         else "Nothing suggested for this piece: press 1 to 3, or N for the next piece.")
         return 0
     go_next(page)
     return took
