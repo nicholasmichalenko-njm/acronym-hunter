@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: CHANGES INSIDE FIGURES (4.124.0)
+- Acronyms > Changes says what changed inside a figure since the last check (terms added or gone, a new figure, a
+  figure taken out), and names each figure whose words could not be read: check it by eye.
+- Drafts > Graphics lists each figure inside our volumes' drafts, with its Acronyms mark from the last check: the
+  terms in it, how many are not in the list, or Could not read. Its own sweep mark still works.
+
 ACRONYMS: WHAT CHANGED SINCE THE LAST CHECK (4.123.0)
 - Every Check the drafts is kept with the effort, per volume (the last twelve).
 - Acronyms > Changes compares each volume's newest check with the one before: New, Gone, Meanings differ (spelled
