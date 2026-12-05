@@ -2,6 +2,7 @@
 Accept, Skip here (kept for the next review), Skip in this effort (the rule off), Add to the style sheet (a term, a word);
 Make the edited copy (tracked changes, the draft unchanged); readability by section; the style sheet's terms, rules and
 words, exported for authors; Copy review from Quick tools; Technical Edit in the menu. Fictional content."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Drafts has Customer's acronyms after Acronyms.
 import hashlib, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -35,7 +36,8 @@ before = hashlib.sha256(open(draft, "rb").read()).hexdigest()
 
 from skqt import mainwin as MW
 _write = [k for k, _t in MW.TABS["drafts"]]
-check("Technical Edit is the Drafts step's Edit, after Status and Acronyms (4.4.0)", _write.index("techedit") == _write.index("drafts") + 1 == _write.index("draftacr") + 2)   # 4.65.0: Acronyms, Status, Edit
+check("Technical Edit is the Drafts step's Edit, after Status and Acronyms (4.4.0)", _write.index("techedit") == _write.index("drafts") + 1
+      and _write.index("draftacr") < _write.index("acronyms") < _write.index("drafts"))   # 4.112.0: Customer's acronyms after Acronyms   # 4.65.0: Acronyms, Status, Edit
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 w.rail_go("techedit"); app.processEvents()
 pg = w.techedit_page

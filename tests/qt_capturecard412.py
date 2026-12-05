@@ -4,6 +4,8 @@ piece goes in with Take while the card stays open; Save files one contact and ma
 piece lists it with Open and Take out; Open shows the filed contact to add a second phone and fix a value in place;
 Take out takes what that piece gave; one card at a time (Cancel keeps the open one; Discard drops it); a Key date card
 sets the effort's due date. Fictional (an Osprey Section L)."""
+# 4.112.0 (SM1): rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the piece pane and
+# its capture card are not on Shred's one menu (open item 85); their machinery is checked with the page in its older focus.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -45,6 +47,13 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 
 
+
+def OLD():
+    """4.112.0: Shred opens on the one menu, where these captures are not offered; their machinery is checked on the
+    page put in its older focus."""
+    from skqt import shredmenu as _SM, shredfocus as _SF
+    _SM.off(w.assign_page); w.assign_page.page_side.setVisible(True); _SF.apply(w.assign_page, "shred")
+
 def wait(cond, secs=60):
     t = time.time()
     while not cond() and time.time() - t < secs:
@@ -56,7 +65,7 @@ w.open_effort("Osprey")
 OUT = os.path.join(EDIR, "Osprey_Compliance_Matrix.xlsx")
 w.read_page.read([PDF], OUT)
 check("extracted", wait(lambda: w.review is not None and not w.read_page.running()))
-w.go("assign"); app.processEvents()
+w.go("assign"); OLD(); app.processEvents()
 pg = w.assign_page
 M = w.review.M
 by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E731

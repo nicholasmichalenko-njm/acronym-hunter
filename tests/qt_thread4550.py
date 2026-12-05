@@ -7,6 +7,7 @@ card leaves once a start is chosen, on Outline and on Setup. Place shows none of
 picker and Fit width. The Matrix page opens on the matrix; Design... opens the design with Save as a view... in it.
 Make the setup has no reference-text rows, one line instead; Effort Formatting > More > Reference text in the setup...
 saves the options Make then uses. Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred's row lost More, the shredded box and Fit width (his marks of 09:44 and 10:22).
 import os, sys, tempfile, time, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -172,8 +173,8 @@ for step in ("crosswalk", "prove"):
     w.go(step); pump()
     check(f"... the same on {step}", not pg.done_btn.isVisibleTo(w) and not pg.focus_more.isVisibleTo(w) and pg.fit_btn.isVisibleTo(w))
 w.go("assign"); pump(10)
-check("Shred's own row is unchanged", pg.queue_lbl.isVisibleTo(w) and pg.focus_more.isVisibleTo(w) and pg.shred_check.isVisibleTo(w)
-      and not pg.fit_btn.isVisibleTo(w) and "Fit width" in pg.more_acts)
+check("Shred's own row: 4.112.0, the one menu beside the page and no More, shredded box or Fit width", pg.menu_scroll.isVisibleTo(w)
+      and not pg.focus_more.isVisibleTo(w) and not pg.shred_check.isVisibleTo(w) and not pg.fit_btn.isVisibleTo(w))
 
 # ---- decision 18: the matrix leads
 w.go("matrix"); pump()

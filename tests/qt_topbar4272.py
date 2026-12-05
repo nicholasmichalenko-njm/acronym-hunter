@@ -2,6 +2,7 @@
 button is Quick note and opens the note; Undo is off the bar: Ctrl+Z, a line at the foot that says what it would put
 back, and History for the steps a page can still undo. Quick tools is at the bottom of the menu, out of the effort
 switcher. Unfiled is a list under Quick tools, not an effort to switch to. Fictional (an Osprey Section L)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no type chips; the types go on through the call the chips made.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -62,6 +63,7 @@ from skqt import frame as FR, undoline as UL
 from skqt.mainwin import RAIL, TITLES
 w.go("assign"); app.processEvents()
 pg = w.assign_page
+from skqt import shredbar as SB
 M = w.review.M
 by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E731
 
@@ -73,14 +75,14 @@ check("Undo is off the top bar", not w.undo_btn.isVisibleTo(w))
 check("... with nothing to undo the foot says nothing", not w.undo_line.isVisibleTo(w))
 a = by("Integrated Master Schedule")
 pg.select(a["id"]); app.processEvents()
-pg.type_chips["requirement"].click(); app.processEvents()
+SB.toggle_piece(pg, "requirement"); app.processEvents()
 w.refresh_undo()
 check("after a change the foot says what Undo would put back", w.undo_line.isVisibleTo(w) and "Undo: " in w.undo_line.text()
       and "Requirement" in w.undo_line.text(), w.undo_line.text())
 check("... one step: no History yet", "History" not in w.undo_line.text() and len(UL.steps(w)) == 1, UL.steps(w))
 b = by("Text shall be no smaller")
 pg.select(b["id"]); app.processEvents()
-pg.type_chips["rule"].click(); app.processEvents()
+SB.toggle_piece(pg, "rule"); app.processEvents()
 w.refresh_undo()
 st = UL.steps(w)
 check("a second change: History is offered, newest first", "History" in w.undo_line.text() and len(st) == 2 and "Format & Submission" in st[0] and "Requirement" in st[1], st)
@@ -88,7 +90,7 @@ check("History, pick the second line: both are undone", UL.history(w, pick=2) ==
       and not by("Integrated Master Schedule").get("piece"))
 check("... and the foot is quiet again", not w.undo_line.isVisibleTo(w) and UL.steps(w) == [])
 pg.select(by("Text shall be no smaller")["id"]); app.processEvents()
-pg.type_chips["rule"].click(); app.processEvents()
+SB.toggle_piece(pg, "rule"); app.processEvents()
 w.undo_here(); app.processEvents()
 check("Ctrl+Z still undoes the last change", not by("Text shall be no smaller").get("piece"))
 

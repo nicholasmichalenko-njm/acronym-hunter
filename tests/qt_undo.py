@@ -3,6 +3,8 @@ and says what it puts back: in Review a decision, a section added, renamed, move
 the matrix (Structure, Coverage, Matrix, Response Setup) the matrix's steps; a page with nothing to undo says so. Every
 decided sentence can go in the response structure (the customer's too, written for the writers, not answered); Put all in
 section keeps decisions. The decide panel scrolls on its own, apart from the page."""
+# 4.112.0 (SM1): one check rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the
+# decide panel is looked at on Place, where it shows beside the page.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -164,7 +166,7 @@ check("... and the customer's sentence put in the section, marked not answered",
 w.go("structure"); app.processEvents()
 sn = w.structure_page.tree.findItems(secA, Qt.MatchRecursive | Qt.MatchContains, 0)
 check("Structure shows the pages too", sn and sn[0].text(3) == "5 RFP", sn[0].text(3) if sn else None)
-w.go("assign"); app.processEvents()
+w.go("place"); app.processEvents()   # 4.112.0: the panel beside the page shows on Place (Shred has the one menu)
 # the decide panel scrolls on its own
 w.resize(1280, 640); app.processEvents()
 sa = pg.side_area
