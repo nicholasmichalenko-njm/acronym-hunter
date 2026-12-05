@@ -239,6 +239,16 @@ class FinalCheckPage(QWidget):
                 ctx["qa_report"] = s.qa_check(docx, None, ctx.get("rows") or (), ())
             except Exception:  # noqa: BLE001
                 diag.swallowed()
+        if s is not None and h.ws is not None and not ctx.get("one_file"):   # 4.125.0 (AC5): figures and meanings
+            try:
+                import acrchecks as AK
+                from .acrlayout import list_entries
+                ctx["acr_checks"] = {snap.get("file", ""): dict(snap, volume=v) for v, snap in AK.newest(h.ws).items()}
+                ctx["acr_listed"] = {t: d for t, d in list_entries(s) if t}
+                ctx["acr_customer"] = {t: list(d.get("customer_definitions") or []) for t, d in (s.results or {}).items()
+                                       if d.get("customer_definitions")}
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
         return ctx
 
     def templates(self):
