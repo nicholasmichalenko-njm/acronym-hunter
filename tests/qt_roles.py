@@ -2,6 +2,7 @@
 this stage lists the stage's tools in its color; a person's role comes from People and roles in the effort, else their
 own choice; tools for another role are greyed and say who they are for (or hide, when asked); Preview tools (Fix a
 Copy, Make a template) stay off until the proposal manager turns them on; a team pack carries that choice."""
+# 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab and Shred's acronym marks taken off, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 # 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -100,17 +101,17 @@ check("3.75.0: Fix a Copy is a tab of Check a Draft in the Team group, marked Be
 w.go("acrlist"); app.processEvents()
 # 4.112.0 (SM1): rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the customer's
 # acronyms left Shred for a Drafts tab, Customer's acronyms (his card answer "A Drafts tab (Recommended)").
-check("3.16.0: a tab's page marks its menu item: the Acro List is Acronyms', opened from Head start (4.114.0), and Production opens it",
-      (w.stack.currentWidget() is w.acronym_page and w.acronym_page.tab_stack.currentWidget() is w.acrlist_page) and w.step_btns["acronyms"].isChecked()
+check("3.16.0: a tab's page marks its menu item: the Acro List is Acronyms > The list (4.121.0), and Production opens it",
+      w.stack.currentWidget() is w.acrlist_page and w.step_btns["acronyms"].isChecked()
       and w.page_title.text() == "Acronyms, Abbreviations and Units"
-      and "acrlist" not in w._tab_keys and "acronyms" in w._tab_keys
+      and "acrlist" in w._tab_keys and "acronyms" in w._tab_keys
       and w.page_tabs.tabText(w._tab_keys.index("acronyms")).replace("&&", "&") == "Head start"
       and not w.step_btns["acronyms"].property("offrole") and not w.beta_pill.isVisibleTo(w), (w._tab_keys, w.page_title.text()))
 w.go("draftacr"); app.processEvents()
 w.page_tabs.setCurrentIndex(w._tab_keys.index("acronyms")); app.processEvents()
 check("... clicking the tab opens its page", w.stack.currentWidget() is w.acronym_page and w.step_btns["acronyms"].isChecked())
 w.go("lists"); app.processEvents()
-check("3.37.0: Lists to Submit opens in the Acronym List", (w.stack.currentWidget() is w.acronym_page and w.acronym_page.tab_stack.currentWidget() is w.acrlist_page)
+check("3.37.0: Lists to Submit opens in the Acronym List", w.stack.currentWidget() is w.acrlist_page
       and w.acrlist_page.views.currentWidget() is w.lists_page)
 r = RR.Record(w.ws.root); r.set_team([("A. Lee", "Volume lead"), ("J. Smith", "Proposal manager")]); r.save()
 MO.save(my_name="A. Lee"); w.refresh_access(); app.processEvents()

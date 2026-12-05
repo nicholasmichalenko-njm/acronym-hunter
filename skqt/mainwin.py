@@ -341,7 +341,6 @@ class MainWindow(QMainWindow):
         from .roleview import NoticePage                 # 3.13.0: a tool for another role, or a Preview tool not turned on
         self.notice_page = NoticePage(self); self.stack.addWidget(self.notice_page)
         self.noeffort_page = __import__("skqt.noeffort", fromlist=["x"]).NoEffortPage(self); self.stack.addWidget(self.noeffort_page)   # 4.60.0
-        # 4.121.0 (AC1): the effort's list is Acronyms > The list, no longer folded into Head start (4.6.0's Every term)
         cv.addWidget(self.stack, 1)
         self.next_bar = NextBar(self); cv.addWidget(self.next_bar)       # 3.96.0: every page in a step ends with its next step
         __import__("skqt.qadrawer", fromlist=["x"]).install(self)        # 4.1.0: the Q&A log as a drawer
@@ -1067,11 +1066,6 @@ class MainWindow(QMainWindow):
             return self.go(GONE[step])
         if step in ON_MATRIX:                        # 4.115.0 (M1): the Matrix page, By requirement
             return self.matrix_page.open_on(ON_MATRIX[step])
-        if step == "acrlist" and getattr(self, "acrlist_folded", False):   # 4.6.0: Acros & Abs > Every term
-            ok = self.go("acronyms")
-            if ok is not False:
-                __import__("skqt.acrtabs", fromlist=["x"]).show_every(self.acronym_page)
-            return ok
         if step == "lists":                          # 3.37.0: Lists to Submit lives in the Acronym List
             ok = self.go("acrlist")
             if ok is not False:

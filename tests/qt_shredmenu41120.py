@@ -4,6 +4,7 @@ one page with one menu on the right, grouped by purpose, nothing hidden, no lett
 width with the menu against it; a mark's question opens under the option that asked it; a count of marks above the page;
 the right-click keeps the selection (E7) and repeats Combine and Split; Evaluation Criteria, Acronyms, the Submission
 Checklist and the Q&A button are off Shred; a factor's importance is set on Matrix's M rows. Fictional (Kestrel)."""
+# 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab and Shred's acronym marks taken off, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 # 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import json, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -79,8 +80,8 @@ check("... the count of marks is above the page", pg.mark_count.isVisibleTo(pg) 
 check("no Q&A button on any page (the log is Documents > Customer Q&A)", not hasattr(w, "qa_btn")
       and ("custqa", "Customer Q&A") in MW.TABS["library"])
 f = bar()
-check("nine groups, in the direction's order", list(f.groups) == ["structure", "requirements", "submission", "deliverables", "custinfo",
-                                                                  "response", "acronyms", "questions", "pieces"], list(f.groups))
+check("eight groups, in the direction's order (4.121.0: the acronym marks are off Shred)", list(f.groups) == ["structure", "requirements", "submission", "deliverables", "custinfo",
+                                                                  "response", "questions", "pieces"], list(f.groups))
 words = [b.text() for b in f.options.values()]
 check("every option once, with no letter or number beside it", len(words) == len(set(words)) and
       not any(t.rstrip()[-2:].strip() in ("H", "X", "K", "A", "S", "M", "J") and "  " in t for t in words)
@@ -158,9 +159,8 @@ SM.pick(pg, "fact:Customer"); settle()
 rec = RR.Record(w.ws.root)
 check("Customer Name fills Customer information's one value", bool((CI.fact(rec, "Customer") or {}).get("value")))
 
-SM.pick(pg, "unit"); settle(); f = bar()
-check("Unit of Measurement asks only its meaning; the unit is the words selected", f.acr_short.isReadOnly() and f.acr_long is not None)
-SM.escape(pg); settle()
+f = bar()
+check("4.121.0: no Acronym, Abbreviation or Unit of Measurement option on Shred's menu", not {"acronym", "abbrev", "unit"} & set(f.options), list(f.options))
 
 # ------------------------------------------------------------------ pieces: Combine and Split, the right-click (E7)
 c1, c2 = rs[12], rs[13]

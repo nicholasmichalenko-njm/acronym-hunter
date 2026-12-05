@@ -3,6 +3,7 @@ fictional effort: Check the drafts reads each volume's newest draft against the 
 volume; a term not in the list goes back to Acros & Abs marked From our drafts: <volume>, once; it shows here until it is
 decided there; Fix in a copy opens the 3.92.0 check on the selected volume; In our drafts on Acros & Abs opens this tab.
 Fictional content only."""
+# 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 # 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Customer's acronyms is a Drafts tab.
 # 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile, time
@@ -72,7 +73,8 @@ DV.set_folder(w.ws, vols[0], F1); DV.set_folder(w.ws, vols[1], F2)
 
 ap.b_drafts.trigger(); app.processEvents()
 pg = w.draftacr_page
-check("In our drafts on Acronyms opens Acronyms > Our drafts", w.stack.currentWidget() is pg and w._tab_keys == ["acronyms", "draftacr"],
+check("In our drafts on Acronyms opens Acronyms > Our drafts", w.stack.currentWidget() is pg and w._tab_keys[:2] == ["acronyms", "draftacr"]
+      and w._tab_keys[-1] == "acrlist",
       w._tab_keys)
 check("one main button, Check the drafts", pg.bar.main is pg.b_check and pg.table.rowCount() == 2)
 rows = pg.check(); app.processEvents()

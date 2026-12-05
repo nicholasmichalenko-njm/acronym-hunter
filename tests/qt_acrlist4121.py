@@ -84,7 +84,8 @@ rows = pg.check(); app.processEvents()
 FD.record(w.ws, vols[1], {"use": {}, "figures": {"use": {"KDL": 2}, "where": {"KDL": ["Figure 2-1"]}}})
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
-check("Acronyms: Head start, Our drafts, The list", w._tab_keys == ["acronyms", "draftacr", "acrlist"] and w.stack.currentWidget() is lp,
+check("Acronyms: Head start, Our drafts, then The list last", w._tab_keys[:2] == ["acronyms", "draftacr"] and w._tab_keys[-1] == "acrlist"
+      and w.stack.currentWidget() is lp,
       w._tab_keys)
 check("The list's main button is In our drafts", lp.bar.main is not None and lp.bar.main.text() == "In our drafts",
       lp.bar.main.text() if lp.bar.main else None)

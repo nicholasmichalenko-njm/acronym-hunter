@@ -1,5 +1,6 @@
 """4.65.0 offscreen (Nicholas 2026-11-23): Drafts opens on Acronyms; Status, Edit and the rest are the tabs after it;
 nothing is removed. Fictional (Merlin)."""
+# 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 # 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Customer's acronyms is a Drafts tab.
 # 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile
@@ -35,7 +36,7 @@ w.open_effort("Merlin"); app.processEvents()
 keys = [k for k, _t in MW.TABS["drafts"]]
 check("Status is the first of Drafts' tabs; the acronyms are Acronyms' tabs (4.114.0), every other tab still there", keys[0] == "drafts"
       and sorted(keys) == sorted(["drafts", "techedit", "reviews", "truth", "markups", "graphics"])   # 4.118.0: Graphics (M4), at his card answer of 2026-12-05
-      and [k for k, _t in MW.TABS["acronyms"]] == ["acronyms", "draftacr"], keys)
+      and [k for k, _t in MW.TABS["acronyms"]][:2] == ["acronyms", "draftacr"] and MW.TABS["acronyms"][-1][0] == "acrlist", keys)
 w.step_btns["drafts"].click(); app.processEvents()
 check("the Drafts entry opens Status", w.stack.currentWidget() is w.drafts_page and w.step_btns["drafts"].isChecked()
       and w.page_title.text() == "Drafts" and w._tab_keys[0] == "drafts" and w.page_tabs.currentIndex() == 0, w._tab_keys)

@@ -3,6 +3,7 @@ Make it a deliverable..., asking what happens to it and which deliverable); Acro
 (Head start and Our drafts, the words of claude/stationkeeper-acronyms-direction.md), and Drafts opens on Status;
 Shred's menu shows its groups apart from their options (a band for the group's name, the options set in under it).
 Fictional (Heron)."""
+# 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -78,17 +79,18 @@ check("several selected: Make these 2 deliverables...", "Make these 2 deliverabl
 # 2. Acronyms in the left-hand menu
 items = [t for _g, its in MW.RAIL for _k, t in its]
 check("Acronyms is a left-hand menu item, after Drafts", "Acronyms" in items and items.index("Acronyms") == items.index("Drafts") + 1, items)
-check("its tabs: Head start (the customer's documents) and Our drafts", MW.TABS["acronyms"] == [("acronyms", "Head start"), ("draftacr", "Our drafts")])
+check("its tabs: Head start (the customer's documents), Our drafts, and The list last", MW.TABS["acronyms"][:2] == [("acronyms", "Head start"), ("draftacr", "Our drafts")]
+      and MW.TABS["acronyms"][-1] == ("acrlist", "The list"))
 check("Drafts no longer holds them", not {"acronyms", "draftacr"} & {k for k, _t in MW.TABS["drafts"]}, MW.TABS["drafts"])
 w.step_btns["acronyms"].click(); app.processEvents()
 check("the item opens Head start, lit, titled Acronyms, Abbreviations and Units", w.stack.currentWidget() is w.acronym_page
-      and w.step_btns["acronyms"].isChecked() and w._tab_keys == ["acronyms", "draftacr"]
+      and w.step_btns["acronyms"].isChecked() and w._tab_keys[:2] == ["acronyms", "draftacr"] and w._tab_keys[-1] == "acrlist"
       and w.page_title.text() == "Acronyms, Abbreviations and Units", (w._tab_keys, w.page_title.text()))
 w.page_tabs.setCurrentIndex(1); app.processEvents()
 check("Our drafts opens each volume's draft against the list, the same item lit", w.stack.currentWidget() is w.draftacr_page
       and w.step_btns["acronyms"].isChecked() and not w.step_btns["drafts"].isChecked())
 w.go("acrlist"); app.processEvents()
-check("the whole list opens inside Acronyms", w.stack.currentWidget() is w.acronym_page and w.step_btns["acronyms"].isChecked())
+check("the whole list opens as Acronyms > The list", w.stack.currentWidget() is w.acrlist_page and w.step_btns["acronyms"].isChecked())
 w.step_btns["drafts"].click(); app.processEvents()
 check("Drafts opens on Status", w.stack.currentWidget() is w.drafts_page and w._tab_keys[0] == "drafts", w._tab_keys)
 

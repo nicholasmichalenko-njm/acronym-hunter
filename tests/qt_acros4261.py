@@ -3,6 +3,7 @@ finds side by side combine into one term, said before the button is pressed; Not
 everywhere in this effort (n) second; the choices More held are on the bar; the tabs are On the page, Everything found
 and Effort list; the chips read Undecided and Added to effort list; the page shows beside the list; a letter read apart
 inside a word is joined back; On the page has a document picker that follows Shred. Fictional (the Kestrel program)."""
+# 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import io, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -97,8 +98,8 @@ check("... in typed text, by what lies between", AP.combined([{"term": "U", "spa
       and AP.combined([{"term": "AB", "span": (0, 2)}, {"term": "CD", "span": (3, 5)}]) == "AB CD")
 
 # ---- the tabs and the words
-check("three tabs: On the page, Everything found, Effort list", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
-      == ["On the page", "Everything found", "Effort list"])
+check("two tabs: On the page, Everything found (4.121.0: the effort's list is Acronyms > The list)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
+      == ["On the page", "Everything found"])
 check("the chips read To decide, Added to effort list and Not a term (4.56.0: was Undecided)", ap.count_btns["To decide"].text().startswith("To decide ")
       and ap.count_btns["In the list"].text().startswith("Added to effort list ") and not ap.count_btns["Not a term"].isHidden())
 check("the pages list says to decide (4.56.0: was undecided)", "undecided" not in op.foot.text() and "to decide" in op.foot.text(), op.foot.text())

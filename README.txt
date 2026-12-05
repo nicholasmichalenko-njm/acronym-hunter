@@ -283,6 +283,16 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: THE LIST AND WHERE EACH TERM IS FOUND (4.121.0)
+- Acronyms has three tabs: Head start (the customer's documents), Our drafts (each volume's draft) and The list (the
+  effort's terms). The list's main button is In our drafts.
+- Found in, on The list: Customer (the customer's documents use it), Our text (a volume's text uses it) and Our figure
+  (a figure inside a volume uses it), with the volumes and figures. A term our drafts do not use is a known meaning,
+  shown in grey: it waits on the list and goes in no final table until a draft uses it.
+- A filter on The list shows only the customer's terms, only terms in figures, the meanings that differ from the
+  customer's, or the known meanings.
+- Shred's menu no longer has the acronym marks. Drafts > Status > More > Acronyms in the drafts opens Our drafts.
+
 ACRONYMS: CHECKED AGAINST YOUR DATABASE (4.120.0)
 - Load your acronym database once: Team References > Load a database... A CSV keeps symbols and units (µm, Ω,
   °C, ±); save it from Excel as "CSV UTF-8 (Comma delimited)". Scan again to use it.

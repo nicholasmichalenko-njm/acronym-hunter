@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.121.0": ["Acronyms has a new tab, The list: the effort's terms with Found in, which says where each one is found: Customer (the customer's documents), Our text and Our figure, with the volumes. A term our drafts do not use yet is a known meaning, shown in grey. A filter shows only the customer's terms, only those in figures, the meanings that differ, or the known meanings.",
+                "The list's main button is In our drafts. Shred's menu no longer has the acronym marks: the customer's acronyms are read on Acronyms > Head start. Drafts > Status keeps a link under More, Acronyms in the drafts.",
+                "Checking a volume again no longer leaves a term marked for it once the draft stops using it."],
     "4.120.0": ["Acronyms: the whole list is checked against your acronym database. A line under the filters adds, in one click, the terms your database holds exactly one meaning for (named, and only where the customer does not spell them out).",
                 "The same line counts the terms whose meaning in the list is not the one in your database; click it to see only those, and Show all to see every row again."],
     "4.119.0": ["A large document with pictures is checked much faster: its pictures are read several at a time, and a picture read at an earlier check is not read again.",

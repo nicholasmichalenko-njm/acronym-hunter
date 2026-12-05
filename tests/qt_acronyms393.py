@@ -3,6 +3,7 @@ with every find boxed, a click or a drag selects (the drag box is gone when you 
 (found to decide, partly found, read with doubt, not found before), Enter adds, X says Not a term and takes it off the
 page (Undo puts it back), the type keys, Page done. The list: In our drafts is its main button; Show on the page opens
 the term's page with its finds selected. Fictional content (the Kestrel set); the picture reader is a stand-in."""
+# 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import io, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -65,8 +66,8 @@ for t in ("TT8C", "DC", "DC-RVM"):                                   # the pictu
     if t not in s.results:
         AM.add_manual(s, t, "Acronym", "", document=PKEY, to=("results",))
 ap.fill(); app.processEvents()
-check("4.26.1: three tabs: On the page, Everything found, Effort list", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
-      == ["On the page", "Everything found", "Effort list"]
+check("4.26.1: tabs On the page, Everything found (4.121.0: the effort's list is Acronyms > The list)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
+      == ["On the page", "Everything found"]
       and ap.head_w.isVisible())
 check("it opens on On the page while finds are left to decide", ap.tabs.currentIndex() == 0 and ap.tab_stack.currentWidget() is op)
 check("On the page has one main button, Next page with finds (4.56.0: Page done is gone), and at most five commands",
