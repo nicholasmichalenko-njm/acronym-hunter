@@ -265,8 +265,8 @@ GLOBALSTD = \
   ["Setting this PC up is the mark in the top bar (or Settings > Where the Production Datum comes from): Connect to a folder, or Connect from a file.",
    "An effort takes a value from the Global Standards only when someone on the effort chooses it."])
 
-AUTHORS = ("authors", "Setup", "Authors",
-  "The proposal manager's page: one row per author with what is out, what is back and what is late, late first, and a "
+AUTHORS = ("authors", "Overview", "Authors",
+  "The proposal manager's tab on the Overview (the at-a-glance line opens it): one row per author with what is out, what is back and what is late, late first, and a "
   "line for the whole effort above. An author is anyone who leads or writes a section in Setup, or who owns a data call.",
   "Any day you ask: who owes me what, and who is late?",
   ["Read the line at the top, then the rows: Out is what the author has, Back is what came back, Late is out and past its "

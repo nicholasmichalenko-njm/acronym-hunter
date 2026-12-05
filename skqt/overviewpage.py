@@ -81,6 +81,9 @@ class OverviewPage(QWidget):
         self.door_row = DoorRow(host, "effort"); left.addWidget(self.door_row)   # 4.52.0 (decision 8): the doors, under the next step
         self.num_row = QHBoxLayout(); self.num_row.setSpacing(D.SPACE["m"]); self.num_row.setContentsMargins(0, 0, 0, 0)
         nw = QWidget(); nw.setLayout(self.num_row); left.addWidget(nw)
+        self.authors_line = QPushButton(""); self.authors_line.setObjectName("link"); self.authors_line.setFlat(True)   # 4.117.0 (M3)
+        self.authors_line.setCursor(Qt.PointingHandCursor); self.authors_line.setToolTip("Open Authors: who has what out, back and late")
+        self.authors_line.clicked.connect(lambda: host.go("authors")); left.addWidget(self.authors_line, 0, Qt.AlignLeft)
         self.deliv = D.Card("Deliverables", actions=[D.button("Open the board", None, lambda: host.go("deliverables"), "Every deliverable, its owner and status")])
         self.deliv_box = QVBoxLayout(); self.deliv_box.setSpacing(2); self.deliv.body.addLayout(self.deliv_box)
         left.addWidget(self.deliv, 1)
@@ -242,6 +245,7 @@ class OverviewPage(QWidget):
             self.num_row.addWidget(b, 1); self.num_btns.append(b)
         if not d["numbers"]:
             self.num_row.addWidget(D.label("Nothing is waiting on a count right now.", "muted"), 1)
+        self.show_authors()
         # deliverables
         _clear(self.deliv_box)
         rows = d["deliverables"]
@@ -300,6 +304,19 @@ class OverviewPage(QWidget):
 
     def set_strip(self, key, on):
         return None                                          # the strips are All cards' own; their toggles are hidden here
+
+    def show_authors(self):
+        """4.117.0 (M3): the whole effort's line from Authors ("3 authors: 4 out, 1 back, 1 late (Dana Ruiz)."), which
+        opens the Authors tab. Hidden while the effort has no authors."""
+        try:
+            import authorsout as AO, effortrec as RR
+            h = self.host
+            rs = AO.rows(RR.Record(h.ws.root), getattr(h.review, "M", None) if h.review is not None else None) if h.ws is not None else []
+        except Exception:  # noqa: BLE001
+            diag.swallowed(); rs = []
+        self.authors_line.setText(AO.line(rs) if rs else "")
+        self.authors_line.setVisible(bool(rs))
+        return self.authors_line.text()
 
     def open_next(self):
         d = self.data or {}

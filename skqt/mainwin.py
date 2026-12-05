@@ -47,7 +47,7 @@ def _WAU():
 RAIL = [("Tools", [("tools", "Quick tools")]),
         ("Effort", [("home", "Overview"), ("library", "Documents"), ("graphics", "Graphics"), ("deliverables", "Deliverables"), ("redline", "Redlining"),
                     ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
-                    ("setups", "Setup"), ("authors", "Authors"), ("drafts", "Drafts"), ("acronyms", "Acronyms"),   # 4.99.0 (98): Authors
+                    ("setups", "Setup"), ("drafts", "Drafts"), ("acronyms", "Acronyms"),   # 4.117.0 (M3): Authors is an Overview tab
                     ("finalcheck", "Submission Check")]),   # 4.114.0: Acronyms, a menu item again (his words of 2026-12-05)
         (FORMATTING, [("globalstd", "Global Standards"), ("rules", "Rules"), ("refs", "Team References"), ("templates", "Templates"),
                       ("formatstd", "Page Layout"), ("styles", "Styles"), ("designs", "Quick Parts"), ("audit", "Check a Draft")]),
@@ -55,7 +55,7 @@ RAIL = [("Tools", [("tools", "Quick tools")]),
 STEP_KEYS = tuple(k for k, _t in RAIL[1][1] if k not in ("graphics", "deliverables", "redline", "outline", "authors", "acronyms"))   # the six steps navsteps counts, after Overview
 SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work"), ("tools", "Quick tools")]
 # 3.16.0: one place per job. Pages that belong to a menu item are tabs under its title, never menu items of their own.
-TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings")],   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
+TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings"), ("authors", "Authors")],   # 4.117.0 (M3)   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
         # 4.0.0: Changes (was Review's Compare) and Text check (was Review's Verify) are the documents' own
         "library": [("library", "List"), ("compare", "What changed"),   # 4.25.0: one list (All, Customer, Internal are chips on it)
                     ("custqa", "Customer Q&A"), ("datacalls", "Data calls")],   # 4.112.0: the Q&A log is a tab again (its button is gone)         # 4.1.0: Customer Q&A is a drawer; 4.2.0: Text check is Shred's Fix text

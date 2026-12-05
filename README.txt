@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+AUTHORS: A TAB OF THE OVERVIEW (4.117.0)
+- Authors is no longer a menu entry. It is a tab of the Overview, after Meetings.
+- At its top, a switch: Authors (who has what out, back and late) or Questions (the Question log). The side that is
+  on is filled.
+- The Overview shows the whole effort's line ("3 authors: 4 out, 1 back, 1 late (Dana Ruiz).") once the effort has
+  authors; click it to open the tab.
+
 MATRIX: WHO LEADS EACH SECTION (4.116.0)
 - Each section has one lead, set on Matrix. By requirement, double-click a row's Lead cell; By section, double-click
   the section's Assigned To (or Section lead) cell. Pick from the effort's people, or + Add a person...

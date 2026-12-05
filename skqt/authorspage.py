@@ -15,7 +15,11 @@ data calls, and opens to show what it holds.
 4.102.0 (A4; decision 97, open item 63 k): the page has two tabs, Authors and Question log (questionlog.py: what
 authors asked in their packets, and the answers that ride out with the next one). The window a returned storyboard
 opens in has Ask for it again..., which sets it back so the next packet asks for it. Rules only (No AI); nothing
-leaves the PC."""
+leaves the PC.
+
+4.117.0 (M3 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT): Authors is a tab
+of the Overview, not a menu entry. The two tabs inside it are a switch at its top, Authors | Questions, the side that
+is on shown filled (switch()); the Overview's at-a-glance carries the whole-effort line and opens it."""
 import datetime, os
 
 from PySide6.QtCore import Qt
@@ -68,7 +72,15 @@ class AuthorsPage(QWidget):
         self.rows, self.calls = [], []
         outer = QVBoxLayout(self)
         outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["s"])
+        sw = QHBoxLayout(); sw.setSpacing(D.SPACE["xs"]); self.sw = {}         # 4.117.0 (M3): Authors | Questions, a switch
+        for i, (text, tip) in enumerate((("Authors", "Who has what out, what is back and what is late"),
+                                         ("Questions", "What authors asked in their packets, and your answers. For a question to the customer, use the Q&A log."))):
+            b = D.button(text, None, None, tip); b.setCheckable(True); b.setProperty("sk_switch", True)
+            b.clicked.connect(lambda _c=False, k=i: self.switch(k)); sw.addWidget(b); self.sw[i] = b
+        sw.addStretch(1)
+        self.sw_row = QWidget(); self.sw_row.setLayout(sw); sw.setContentsMargins(0, 0, 0, 0); outer.addWidget(self.sw_row)
         self.tabs = QTabWidget(); outer.addWidget(self.tabs, 1)     # 4.102.0: Authors, Question log
+        self.tabs.tabBar().hide(); self.tabs.currentChanged.connect(lambda i: self.mark_switch(i))
         first = QWidget()
         v = QVBoxLayout(first)
         v.setContentsMargins(0, D.SPACE["s"], 0, 0); v.setSpacing(D.SPACE["s"])
@@ -98,6 +110,17 @@ class AuthorsPage(QWidget):
         self.tabs.setTabToolTip(1, "What authors asked in their packets, and your answers. For a question to the customer, use the Q&A log.")
         self.empty = D.EmptyState(EMPTY[0], EMPTY[1], EMPTY[2], lambda: self.add())
         outer.addWidget(self.empty, 1)
+        self.mark_switch(0)
+
+    def switch(self, i):
+        """4.117.0: Authors (0) or Questions (1)."""
+        self.tabs.setCurrentIndex(i)
+        self.mark_switch(i)
+        return i
+
+    def mark_switch(self, i):
+        for k, b in self.sw.items():
+            b.setChecked(k == i)
 
     # ------------------------------------------------------------ data
     def rec(self):
@@ -130,8 +153,9 @@ class AuthorsPage(QWidget):
         import authorq as AQ
         still = AQ.counts(rec)["Open"] if rec is not None else 0
         self.tabs.setTabText(1, f"Question log ({still})" if still else "Question log")
+        self.sw[1].setText(f"Questions ({still})" if still else "Questions")
         none = not self.rows and not nq
-        self.tabs.setVisible(not none)
+        self.tabs.setVisible(not none); self.sw_row.setVisible(not none)
         if none:
             self.sent.hide()
             self.tabs.setCurrentIndex(0)
