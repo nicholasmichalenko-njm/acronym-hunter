@@ -86,8 +86,10 @@ w.go("authors"); app.processEvents()
 c1 = pg.add({"question": "Past performance on Osprey", "section": TA, "owner": "Dana Ruiz", "due": days(5)})
 c2 = pg.add({"question": "How many risks are open?", "owner": "Sam Whitlow", "due": days(5)})
 pg.table.clearSelection(); app.processEvents()
-check("the page has two tabs, Authors and Question log, and opens on Authors", pg.tabs.count() == 2 and [pg.tabs.tabText(i) for i in (0, 1)] == ["Authors", "Question log"]
-      and pg.tabs.currentIndex() == 0 and pg.tabs.isVisibleTo(w) and w._tab_keys == [], [pg.tabs.tabText(i) for i in range(pg.tabs.count())])
+# 4.117.0 (M3): the page is a tab of the Overview, and Authors | Questions is a switch (rewritten at Nicholas's card answer of 2026-12-05).
+check("the page has a switch, Authors and Questions, and opens on Authors", pg.tabs.count() == 2 and pg.sw[0].text() == "Authors"
+      and pg.sw[1].text().startswith("Questions") and pg.tabs.currentIndex() == 0 and pg.sw[0].isChecked() and pg.sw_row.isVisibleTo(w)
+      and not pg.tabs.tabBar().isVisibleTo(w) and w._tab_keys[-1] == "authors", [pg.sw[i].text() for i in (0, 1)])
 pg.tabs.setCurrentIndex(1); app.processEvents()
 btns = [b.text() for b in pg.qlog.empty.findChildren(QPushButton)]
 check("with no question the log says one sentence and has one button", pg.qlog.empty.isVisibleTo(w) and btns == ["Read answers..."]

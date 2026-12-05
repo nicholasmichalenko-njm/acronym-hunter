@@ -36,7 +36,7 @@ from skqt import modes as _modes
 _modes.save(show_set_aside=False, hide_other_roles=False)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1440, 900); w.show(); app.processEvents()
 check("4.60.0: Quick tools, the effort's pages, Standards and Formatting, Settings", [b.text() for b in w.step_btns.values()] ==
-      ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Acronyms", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"],
+      ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"],
       [b.text() for b in w.step_btns.values()])
 check("4.60.0: no entry is numbered", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("No effort open"))
@@ -70,7 +70,7 @@ check("Crosswalk shows beside the page, in Matrix (4.3.0; 4.60.0)", w.stack.curr
 check("Sort and Accuracy are Quick tools' (4.19.0)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "tools")
 # Matrix & Outline, Drafts, Submit
 w.rail_go("matrix"); app.processEvents()
-check("Matrix: Matrix, Place, Crosswalk, Coverage (4.60.0: Outline is its own entry)", w._tab_keys == ["assignto", "linkcheck", "matrix"] and w.page_title.text() == "Matrix"
+check("Matrix: one page, no tabs (4.115.0, M1: rewritten at his card answer)", w._tab_keys == [] and w.page_title.text() == "Matrix"
       and w.page_crumb.text() == "", (w._tab_keys, w.page_title.text()))
 w.rail_go("drafts"); app.processEvents()
 check("Drafts: Status and Edit (4.4.0; Color Reviews and Wall of Truth set aside); the acronyms are their own item (4.114.0)", w._tab_keys == ["drafts", "techedit", "markups"]

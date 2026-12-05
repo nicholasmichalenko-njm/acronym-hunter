@@ -3,6 +3,7 @@ Standards and Formatting, Settings; the same with and without an effort open. Wi
 sentence and one button. Calendar and Tasks are tabs of Overview; Matrix and Outline are apart; Deliverables holds
 Redlining; Team defaults is on Settings. Quick tools pins Redline a document. A file the watch adds by itself is never
 a version of another document because it is like it, and a redline copy Prepare made is not added. Fictional (Kestrel)."""
+# 4.117.0: Authors leaves the menu for a tab of the Overview (M3), at the same card answer.
 # 4.114.0: the menu's list gains Acronyms after Drafts (and Documents' right-click Make it a deliverable... after Open), at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import json, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +26,7 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-MENU = ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Acronyms", "Submission Check",
+MENU = ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Submission Check",
         "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
@@ -65,7 +66,7 @@ check("... the entry stays lit and the page is named", w.step_btns["assign"].isC
 for k in NE.SAY:
     w.go(k); app.processEvents()
 check("every effort page but Overview says so with nothing open", all(NE.wanted(w, k) for k in NE.SAY) and not NE.wanted(w, "home")
-      and set(NE.SAY) == ({k for k, _t in MW.RAIL[1][1]} - {"home"}) | {"activity"})
+      and set(NE.SAY) == ({k for k, _t in MW.RAIL[1][1]} - {"home"}) | {"activity", "authors"})
 pg.btn.click(); app.processEvents()
 check("the button goes to the efforts", w.stack.currentWidget() is w.efforts_page)
 w.go("globalstd"); app.processEvents()
@@ -76,11 +77,11 @@ check("with an effort open: the same menu, nothing hidden", menu() == MENU and h
 w.go("assign"); app.processEvents()
 check("Shred opens with an effort", w.stack.currentWidget() is not w.noeffort_page)
 w.rail_go("home"); app.processEvents()
-check("Calendar and Tasks are tabs of Overview", w._tab_keys == ["overview", "custinfo", "calendar", "tasks", "meetings"], w._tab_keys)
+check("Calendar and Tasks are tabs of Overview", w._tab_keys == ["overview", "custinfo", "calendar", "tasks", "meetings", "authors"], w._tab_keys)
 w.go("calendar"); app.processEvents()
 check("... and Calendar lights Overview", w.step_btns["home"].isChecked() and w.page_title.text() == "Overview", w.page_title.text())
 w.go("matrix"); app.processEvents()
-check("Matrix: its own tabs, no Outline", w._tab_keys == ["assignto", "linkcheck", "matrix"] and w.page_title.text() == "Matrix", w._tab_keys)   # 4.66.0: Assign first, Place under its More
+check("Matrix: no tabs, no Outline (4.115.0, M1: rewritten at his card answer)", w._tab_keys == [] and w.page_title.text() == "Matrix", w._tab_keys)   # 4.66.0: Assign first, Place under its More
 w.go("outline"); app.processEvents()
 check("Outline is an entry of its own (4.73.0: with the marking as its second tab)", w.step_btns["outline"].isChecked() and w._tab_keys == ["outline", "structpass"] and w.page_title.text() == "Outline", (w._tab_keys, w.page_title.text()))
 w.go("deliverables"); app.processEvents()

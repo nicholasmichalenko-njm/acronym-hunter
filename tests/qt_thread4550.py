@@ -182,8 +182,8 @@ mp = w.matrix_page
 check("the Matrix page opens on the matrix, the design closed", not mp.design_w.isVisibleTo(w) and mp.table.isVisibleTo(w)
       and not mp.b_design.isChecked())
 bar = [b.text() for b in mp.bar.visible_commands()]
-check("the bar: Bring the edited matrix back..., Design..., Export the matrix... (main)", bar == ["Bring the edited matrix back...", "Design...",
-      "Export the matrix..."] and mp.bar.main.text() == "Export the matrix..." and "Save as a view..." not in mp.bar.labels(), bar)
+check("the bar: Bring the edited matrix back..., Design..., Export to Excel... (main)", bar == ["Bring the edited matrix back...", "Design...",
+      "Export to Excel..."] and mp.bar.main.text() == "Export to Excel..." and "Save as a view..." not in mp.bar.labels(), bar)
 check("... Save as a view... is not shown with the design closed", not mp.b_saveview.isVisibleTo(w))
 mp.b_design.click(); pump()
 check("Design... opens the design beside the matrix, Save as a view... in it", mp.design_w.isVisibleTo(w) and mp.table.isVisibleTo(w)

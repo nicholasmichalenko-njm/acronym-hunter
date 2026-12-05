@@ -202,7 +202,7 @@ bar = w.setups_page.bar
 check("Setup's Export has Send author packets... and no Kickoff packets...", bar.action("Send author packets...") is not None
       and bar.action("Kickoff packets...") is None)
 w.structure_page.kickoff(); app.processEvents()
-check("... and it opens Authors", w.stack.currentWidget() is pg and w.page_title.text() == "Authors", w.page_title.text())
+check("... and it opens Authors, a tab of the Overview (4.117.0)", w.stack.currentWidget() is pg and w.page_title.text() == "Overview", w.page_title.text())
 import kickoff
 check("the kickoff packet's own writer is gone", not hasattr(kickoff, "write_all") and not hasattr(kickoff, "write"))
 
