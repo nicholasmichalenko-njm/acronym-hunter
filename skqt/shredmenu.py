@@ -4,7 +4,8 @@ from: it replaces the tab row, each pass's bar, every More and the Requirements 
 Shred is open. Nothing is hidden: every option is a visible line, grouped by purpose (nine groups, To confirm 1). At the
 top: what is selected, its marks so far and the suggestion, labelled Suggested in words; Enter takes it. A mark's
 follow-up question opens under the option that asked it. The page is shown at its own width with the menu against its
-right edge (section 4). No letters on the options (his answer of 2026-12-04: keys get a Settings page later).
+right edge (section 4). No letters on the options (his answer of 2026-12-04: keys get a Settings page later). 4.113.0
+(SM2): a "?" beside every option opens its card (skqt/shredcardview.py, shredcards.py).
 
 The marks are the passes' own (compmark, keydatemark, delivmark, custstruct, custinfo, excerpts): the menu calls them.
 Rules only (No AI); nothing leaves the PC."""
@@ -23,6 +24,7 @@ import delivmark as DM
 import diag
 import keydatemark as KM
 from . import design as D
+from . import shredcardview as CV
 
 WIDTH = 300                      # the menu's width; the page keeps the rest
 OWN = 96 / 72                    # the page at its own size: a point of the PDF at the screen's 96 pixels to the inch
@@ -165,6 +167,7 @@ def off(page):
     if not active(page):
         return False
     page.menu_on = False
+    CV.hide(page)
     page.menu_scroll.setVisible(False)
     page.mark_count.setVisible(False)
     page.view.setMaximumWidth(16777215)
@@ -287,7 +290,8 @@ def refresh(page):
         f = QFrame(); f.setObjectName("shredMenuBody")
         col = f.col = QVBoxLayout(f); col.setContentsMargins(4, 2, 4, 8); col.setSpacing(2)
         page.sel_bar = f
-        f.options, f.groups = {}, {}
+        f.options, f.groups, f.rows, f.marks = {}, {}, {}, {}
+        CV.hide(page)
         rows = page.selected() if page.R is not None and page.cx is None else []
         if rows:
             __import__("skqt.headlines", fromlist=["x"]).clear(page)     # a piece selected puts a picked heading line down
@@ -308,7 +312,11 @@ def refresh(page):
             for key, words, tip in opts:
                 b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable"),
                          on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
-                col.addWidget(b); f.options[key] = b
+                row = QWidget(); rl = QHBoxLayout(row); rl.setContentsMargins(0, 0, 0, 0); rl.setSpacing(4)
+                rl.addWidget(b, 1)
+                m = CV.attach(page, key, row, b)       # SM2: the "?" card (section 2)
+                rl.addWidget(m, 0, Qt.AlignVCenter)
+                col.addWidget(row); f.options[key] = b; f.rows[key] = row; f.marks[key] = m
                 _follow(page, f, key, rows)
         col.addStretch(1)
         page.menu_scroll.setWidget(f)
@@ -428,6 +436,8 @@ def escape(page):
     """Esc while a question is open in the menu: it is put down. Returns True when it did."""
     if not active(page):
         return False
+    if CV.hide(page):                          # SM2: an open "?" card closes first
+        return True
     if any(getattr(page, k, None) for k in ("_q_ask", "_acr_ask", "_key_ask", "_deliv_ask", "_deliv_file", "_cust_ask")):
         _clear_asks(page)
         refresh(page)

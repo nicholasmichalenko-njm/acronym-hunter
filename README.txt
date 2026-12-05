@@ -269,6 +269,10 @@ SHRED: ONE MENU ON THE RIGHT (4.112.0)
   acronyms are Drafts > Customer's acronyms; the Submission Checklist's rules are read in the Submission Check.
 - Gone from Shred: the table view, the Customer Doc Structure tree, Send to Outline, Send to idea tray, For the setup,
   Not needed, Decide later, This document is shredded, Next document, Fix text and Fit width.
+- (4.113.0) Every option has a "?" beside it. Rest the pointer on it for a short card: what the option is for (for
+  the three requirements, who the piece is about), where such words usually are, example words, and where the mark
+  goes. Click the "?" to keep the card open; click again or press Esc to close it. From the keyboard, press ? on an
+  option that has the focus. The card sits over the menu, never over the page.
 
 STYLES: ONE RECORD, THE STYLES TAB (4.110.0)
   - The Styles page works on the Styles tab of the Global Standards workbook. A style saved, renamed, brought in,
