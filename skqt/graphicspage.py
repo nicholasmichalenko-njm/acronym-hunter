@@ -80,8 +80,17 @@ class GraphicsPage(QWidget):
             diag.swallowed()
             pages, scanned = [], []
         needs = GX.items(self.rec())
+        try:                                         # 4.124.0 (AC4): our figures, their Acronyms mark from the volume checks
+            import acrchecks as AK
+            from .acrlayout import list_entries
+            listed = {t for t, _d in list_entries(s)} if s is not None else set()
+            figures = GL.figure_rows(AK.newest(h.ws), listed, GL.words_ok(h.ws), AG.done_set(h.ws))
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            figures = []
         return GL.rows(self.lib(), pages, scanned, AG.done_set(h.ws), GL.words_ok(h.ws), needs,
-                       pictures=getattr(s, "pictures", None) if s is not None else None, ideas=GL.ideas_of(self.rec()))   # 4.118.0
+                       pictures=getattr(s, "pictures", None) if s is not None else None, ideas=GL.ideas_of(self.rec()),   # 4.118.0
+                       figures=figures)
 
     def rec(self):
         import effortrec as RR
@@ -194,6 +203,9 @@ class GraphicsPage(QWidget):
                 return True
             h.go("overview")
             return True
+        if g["kind"] == "figure":                   # 4.124.0: a figure in our drafts: what changed in it, on Acronyms > Changes
+            h.go("acrchanges")
+            return True
         if not g["page"]:
             h.status("The scan found no terms in it, so there is no page to show. Open the file to look at it.")
             return False
@@ -270,7 +282,8 @@ class GraphicsPage(QWidget):
                 a = m.addAction(s, lambda s=s: self.set_status(s)); a.setCheckable(True); a.setChecked(g["status"] == s)
         else:
             m.addAction("Open it in Acronyms", lambda: self.open_row())
-            m.addAction("Show its document", lambda: self.open_file())
+            if g["kind"] != "figure":
+                m.addAction("Show its document", lambda: self.open_file())
             m.addSeparator()
             a = m.addAction("Words read: confirmed", lambda: self.set_words(not g["words_ok"])); a.setCheckable(True); a.setChecked(g["words_ok"])
             a = m.addAction("Acronyms: swept", lambda: self.set_swept(g["acros_state"] != "swept")); a.setCheckable(True)

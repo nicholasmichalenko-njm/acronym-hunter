@@ -1,7 +1,7 @@
 """Acronyms > Changes (4.123.0; AC3 of claude/stationkeeper-acronyms-direction.md): what changed in each volume since the
 last time its draft was checked. Each check of Our drafts > Check the drafts is kept (acrchecks); this tab compares the
 newest check of each volume with the one before: New, Gone, Meanings differ, First use moved, Only in a figure now
-(4.124.0 adds Changed in a figure and Could not read). It counts and lists; nothing is marked done (Question 8). One main
+and, from 4.124.0, Changed in a figure and Could not read (a figure's line opens its row on Drafts > Graphics). It counts and lists; nothing is marked done (Question 8). One main
 button, Go to next change; a double-click opens the term where it is decided (The list, or Our drafts for a term not in
 the list). Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import QAbstractItemView, QComboBox, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
@@ -111,6 +111,12 @@ class AcrChangesPage(QWidget):
         if r is None:
             return None
         listed, _c = self._lists()
+        if r["kind"] in (AK.FIG_CHANGED, AK.UNREAD):              # 4.124.0: a figure's line opens its row on Graphics
+            self.host.go("graphics")
+            gp = getattr(self.host, "graphics_page", None)
+            if gp is not None:
+                gp.search.setText(r["term"]); gp.fill()
+            return "graphics"
         if r["term"] in listed:
             self.host.go("acrlist")
             lp = self.host.acrlist_page

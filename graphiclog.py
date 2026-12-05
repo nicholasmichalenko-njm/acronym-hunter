@@ -76,7 +76,7 @@ def section_line(host, label):
     return f"{n} graphic{'' if n == 1 else 's'} (Drafts > Graphics)" if n else ""
 
 
-def rows(lib, pages=(), scanned=(), done=(), confirmed=(), needs=(), pictures=None, ideas=()):
+def rows(lib, pages=(), scanned=(), done=(), confirmed=(), needs=(), pictures=None, ideas=(), figures=()):
     """Every row of the log. pages: acrpages.pages(results); scanned: the file names of the last scan; done: the Page
     done marks; confirmed: the words-read marks; needs: graphics.items(rec); pictures (4.29.2): the session's
     {file: [[place, words read]]}, every picture the reader saw."""
@@ -147,6 +147,8 @@ def rows(lib, pages=(), scanned=(), done=(), confirmed=(), needs=(), pictures=No
         out.append({"kind": "need", "id": f"idea:{lab}:{i}", "doc": "", "name": idea, "where": lab, "side": "ours", "version": "",
                     "versions": 0, "owner": "", "status": "Idea", "words": "", "words_ok": True, "acros": "", "acros_state": "",
                     "keys": [], "page": "", "file": "", "need": "", "type": "From the author packet", "picture": "", "picture_name": ""})
+    for f in figures or ():                                 # 4.124.0 (AC4): our figures, from each volume's last check
+        out.append(f)
     by_id = {r["id"]: r for r in out}                       # 4.29.2: a need and the picture that answers it name each other
     for r in [x for x in out if x["kind"] == "need" and x.get("picture")]:
         pic = by_id.get(r["picture"])
@@ -156,6 +158,39 @@ def rows(lib, pages=(), scanned=(), done=(), confirmed=(), needs=(), pictures=No
             pic.setdefault("answers_ids", []).append(r["need"])
         else:
             r["picture_gone"] = True
+    return out
+
+
+def figure_rows(newest, listed, confirmed=(), done=()):
+    """4.124.0 (AC4 of claude/stationkeeper-acronyms-direction.md): one row per figure inside our volumes' drafts, from
+    each volume's last Check the drafts (acrchecks.newest), its Acronyms mark filled from that check: the terms in it,
+    how many are not in the list, or Could not read. Kept by the volume, the draft and the figure's name, so a new
+    draft's figure starts unconfirmed. The Graphics page does not run an acronym process of its own."""
+    out, confirmed, done = [], set(confirmed or ()), set(done or ())
+    for vol, snap in sorted((newest or {}).items()):
+        figs, info, unread = snap.get("figures") or {}, snap.get("figure_info") or {}, set(snap.get("unread") or [])
+        for lab in sorted(set(figs) | set(info) | unread, key=str.casefold):
+            key = f"fig:{vol}:{snap.get('file', '')}:{lab}"
+            terms = list(figs.get(lab) or [])
+            how = (info.get(lab) or {}).get("how", "unread" if lab in unread else "exact")
+            left = [t for t in terms if t not in listed]
+            if how == "unread":
+                acros, state = "Could not read: check by eye", "decide"
+            elif not terms:
+                acros, state = "No terms found", "swept"
+            elif left:
+                acros, state = f"{len(left)} not in the list: {', '.join(left)}", "decide"
+            else:
+                acros, state = "In the list: " + ", ".join(terms), "decided"
+            if key in done:
+                acros, state = "Swept", "swept"
+            ok = how == "exact" or key in confirmed
+            out.append({"kind": "figure", "id": "fig:" + key, "doc": "", "name": lab, "where": f"{vol} ({snap.get('file', '')})",
+                        "side": "ours", "version": "", "versions": 0, "owner": "", "status": "",
+                        "words": "Read from the file" if how == "exact" else ("Confirmed" if ok else
+                                 ("Could not read" if how == "unread" else "Read, not confirmed")),
+                        "words_ok": ok, "acros": acros, "acros_state": state, "keys": [key], "page": "", "file": "",
+                        "volume": vol, "terms": terms})
     return out
 
 
