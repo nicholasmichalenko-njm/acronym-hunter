@@ -247,6 +247,29 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
   - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
+SHRED: ONE MENU ON THE RIGHT (4.112.0)
+- Shred is one page. Its tabs are gone: every way to mark the customer's document is in one menu on the right, beside
+  the page, grouped by purpose: Structure (Customer Doc Heading), Requirements (Response Instruction (L), Evaluation
+  Criterion (M), Work Requirement), Submission (Formatting Requirement, How to Submit, Key Date), Deliverables
+  (Deliverable), Customer info (Customer Contact Info, Customer Name and the other facts), For our response (Customer
+  Objective, Hot button, Graphic need), Acronyms, abbreviations and units, Questions (Ask a question) and Pieces
+  (Combine, Split). Every option is a visible line; nothing is under a More. Click a group's name to fold it; it stays
+  folded on this PC.
+- Select a piece: the top of the menu says what it is marked so far and what the app suggests, labelled Suggested.
+  Enter takes the suggestion and goes on; Esc puts a question down. A mark clicked again comes off. A mark that asks
+  something (Key Date's kind, a deliverable's name, a question's words) asks under its own option.
+- Key Date is for the other dates (orals, a site visit, an industry day); Proposal due, Questions due and Issue date
+  come from Customer info. Deliverable is one mark: its kind and its file are set on the Deliverables page. Ask a
+  question asks For the customer (the Q&A log, now Documents > Customer Q&A) or For our team (the Question log on
+  Authors).
+- The page is shown at its own size, with the menu against its right edge. A line above the page counts what is
+  marked in the document. Letters and numbers no longer mark anything; keys will be set on a Settings page later.
+- The right-click keeps the pieces selected (it dropped them before) and repeats Combine and Split.
+- Moved: Evaluation Criteria is set on Matrix > Assign (Importance... on an evaluation criterion's row); the customer's
+  acronyms are Drafts > Customer's acronyms; the Submission Checklist's rules are read in the Submission Check.
+- Gone from Shred: the table view, the Customer Doc Structure tree, Send to Outline, Send to idea tray, For the setup,
+  Not needed, Decide later, This document is shredded, Next document, Fix text and Fit width.
+
 STYLES: ONE RECORD, THE STYLES TAB (4.110.0)
   - The Styles page works on the Styles tab of the Global Standards workbook. A style saved, renamed, brought in,
     restored or removed on the page is written as its row; the workbook is written a moment later.

@@ -391,7 +391,7 @@ def pick(page, key):
         out = page.do_combine()
     elif key == "split":
         out = page.do_split()
-    diag.activity("shred_menu_" + (key.split(":")[0]))
+    diag.activity("shred_menu_pick")
     QTimer.singleShot(0, lambda: refresh(page))
     return out
 
@@ -506,7 +506,7 @@ def ask_take(page, to, text=None):
         out = AQ.from_shred(rec, text, ref, rows[0]["id"] if rows else "", page.file)
         msg = "Kept in the Question log on Authors, for our team."
     page._q_ask = None
-    diag.activity("shred_question_" + to)
+    diag.activity("shred_question_kept")
     page.host.status(msg)
     refresh(page)
     page.view.setFocus()
@@ -546,7 +546,7 @@ def acr_take(page):
         text, src = page.capture_source()
         out = CV.file_acronym(page.host, short, long_, dict(src or {}, text=text))
     page._acr_ask = None
-    diag.activity("shred_menu_" + a["kind"] + "_added")
+    diag.activity("shred_menu_term_added")
     refresh(page)
     page.view.setFocus()
     return out

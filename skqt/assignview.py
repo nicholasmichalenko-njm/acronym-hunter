@@ -140,10 +140,11 @@ class AssignView(QWidget):
         t.setRowCount(len(self.data))
         last = LC.for_host(self.host)                                     # 4.86.0
         imp = self._importance()                                          # 4.112.0 (SM5)
+        self._m_ids = self._ms(M)
         for r, d in enumerate(self.data):
             e = last.get(d["id"])
             for c, text in enumerate((d["ref"], " ".join(d["text"].split()), "; ".join(d["sections"]), d["suggested"], d["mark"], LC.text(e),
-                                      imp.get(d["id"], ("", ""))[0] if d.get("kind") == "Evaluation" else "")):
+                                      imp.get(d["id"], ("", ""))[0] if d["id"] in self._m_ids else "")):
                 it = QTableWidgetItem(text); it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 5 else
                                                            imp.get(d["id"], ("", ""))[1] if c == 6 else text))
                 t.setItem(r, c, it)
@@ -164,7 +165,7 @@ class AssignView(QWidget):
         got, sec = bool(self.picked()), bool(self.section())
         self.b_assign.setEnabled(got and sec); self.b_also.setEnabled(got and sec); self.b_out.setEnabled(got)
         self.b_sug.setEnabled(any(d["suggested"] for d in self.data))
-        self.b_imp.setEnabled(any(d.get("kind") == "Evaluation" for d in self._picked_rows()))
+        self.b_imp.setEnabled(any(d["id"] in getattr(self, "_m_ids", ()) for d in self._picked_rows()))
 
     def pick_section(self, label):
         """4.67.0 (from Check): the section picked in the outline, the list on Not assigned."""
@@ -249,6 +250,13 @@ class AssignView(QWidget):
         import effortrec as R
         return R.Record(self.host.ws.root) if getattr(self.host, "ws", None) is not None else None
 
+    @staticmethod
+    def _ms(M):
+        """The ids of the evaluation criteria: marked Evaluation Criterion (M) in Shred, or read as one."""
+        import compmark as CM
+        import setupdoc as SD
+        return {it["id"] for it in (M.items if M is not None else []) if "evaluation" in CM.kinds_of(it) or SD.kind_of(it) == "Evaluation"}
+
     def _picked_rows(self):
         ids = set(self.picked())
         return [d for d in self.data if d["id"] in ids]
@@ -274,7 +282,8 @@ class AssignView(QWidget):
         import custfocus as F
         import deliverables as DL
         M, rec = self._M(), self._rec()
-        rows = [d for d in self._picked_rows() if d.get("kind") == "Evaluation"]
+        ms = self._ms(M)
+        rows = [d for d in self._picked_rows() if d["id"] in ms]
         if M is None or rec is None or not rows:
             self.host.status("Pick one or more evaluation criteria first.")
             return 0
