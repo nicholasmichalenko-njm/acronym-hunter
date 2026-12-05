@@ -317,8 +317,7 @@ class MainWindow(QMainWindow):
         self.drafts_page = DraftStatusPage(self)       # 3.43.0: read the setup back
         from .draftacrpage import DraftAcrPage
         self.draftacr_page = DraftAcrPage(self)        # 4.4.0: Drafts > Acronyms
-        from .acrchangespage import AcrChangesPage
-        self.acrchanges_page = AcrChangesPage(self)    # 4.123.0 (AC3): Acronyms > Changes, each check against the one before
+        self.acrchanges_page = __import__("skqt.acrchangespage", fromlist=["x"]).AcrChangesPage(self)   # 4.123.0 (AC3): Acronyms > Changes
         from .accuracypage import AccuracyPage
         self.accuracy_page = AccuracyPage(self)        # 3.59.0: the shred measured
         from .finalcheckpage import FinalCheckPage
