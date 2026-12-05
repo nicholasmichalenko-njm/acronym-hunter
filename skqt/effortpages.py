@@ -12,10 +12,8 @@ def install(w):
     w.pages.update({"tasks": w.tasks_page, "calendar": w.calendar_page, "activity": w.activity_page})
     from .backuppage import BackupPage                     # 4.61.0: Effort Backup, at the foot of the menu
     w.backup_page = BackupPage(w); w.pages["backup"] = w.backup_page
-    from .assignview import AssignView                     # 4.66.0: Matrix > Assign
-    w.assignto_page = AssignView(w); w.pages["assignto"] = w.assignto_page
-    from .checkview import CheckView                       # 4.67.0: Matrix > Check
-    w.linkcheck_page = CheckView(w); w.pages["linkcheck"] = w.linkcheck_page
+    w.assignto_page = w.matrix_page.grid                   # 4.115.0 (M1): Assign is the Matrix page's By requirement grid;
+                                                           # Check is its count line (no tabs; checkview.py is gone)
     from .custinfopage import CustInfoPage                 # 4.75.0: Customer information, a tab of the Overview
     w.custinfo_page = CustInfoPage(w); w.pages["custinfo"] = w.custinfo_page
     from .authorspage import AuthorsPage                   # 4.99.0 (98): who has what out, back and late

@@ -283,6 +283,16 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+MATRIX: ONE PAGE (4.115.0)
+- Matrix has no tabs. A switch over the grid: By section (the matrix as it will be exported), By requirement (each
+  kept requirement and criterion) and L to M (the crosswalk).
+- Above the grid, a line counts what is not assigned, the sections with nothing and what is not yet addressed. Click
+  a count to show only those rows; Show all puts it down.
+- By requirement, double-click a row's Section cell and pick a section of the outline (or "(not assigned)"). Take
+  the suggestions takes every suggested section not yet taken. Also in this section... and Take out act on the rows
+  picked, from the bar or a right-click. Importance... is on the same bar.
+- The main button is Export to Excel. Place on the customer's page and Coverage are no longer on this page.
+
 STYLES: ONE RECORD, THE STYLES TAB (4.110.0)
   - The Styles page works on the Styles tab of the Global Standards workbook. A style saved, renamed, brought in,
     restored or removed on the page is written as its row; the workbook is written a moment later.

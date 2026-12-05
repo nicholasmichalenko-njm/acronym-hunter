@@ -34,7 +34,7 @@ CARDS = {
         WHO: "The Government or its evaluators, judging the proposal.",
         WHERE: "Section M, or the evaluation factors for award. It often closes an instruction (L) item.",
         WORDS: "\"will be evaluated on\", \"the Government will assess\", \"is more important than\"",
-        GOES: "The compliance matrix. Its importance is set on Matrix > Assign.",
+        GOES: "The compliance matrix. Its importance is set on Matrix, By requirement.",
     },
     "requirement": {
         WHAT: "Work we must do after award, wherever it is written.",

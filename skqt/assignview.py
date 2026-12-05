@@ -6,11 +6,17 @@ every piece that has a suggested section. Nothing else is decided here: what a p
 from Outline. The same links as Place on the customer's page (More), the matrix and the setup. The logic is
 assignlinks; this is its page.
 
+4.115.0 (M1 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT): no longer a tab.
+It is the Matrix page's By requirement grid. A row's Section cell is where it is assigned (double-click it and pick a
+section of the outline, or (not assigned)); the outline list on the right is gone. What is left to do is the count
+line above the grid (Matrix's own), which sets which rows show here (show_only). Also in this section... asks for the
+section; Take out leaves every section. Place on the customer's page is off its More (Shred shows the customer's page).
+
 4.86.0 (step I4): Last changed by, the newest version of a customer document whose changes touched a piece's words
 (lastchanged.py, read from what What changed keeps); blank when none did. Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLineEdit, QSplitter, QTableWidget,
-                               QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLineEdit, QStyledItemDelegate,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import assignlinks as AL
 import diag
@@ -18,7 +24,34 @@ import lastchanged as LC
 from . import design as D
 from .commandbar import CommandBar
 
-SHOWS = (("unplaced", "Not assigned"), ("all", "All"), ("section", "In the section picked"))
+SHOWS = (("unplaced", "Not assigned"), ("all", "All"), ("section", "In the section picked"), ("open", "Not yet addressed"))
+NONE = "(not assigned)"
+SEC_COL = 2
+
+
+class SectionCell(QStyledItemDelegate):
+    """4.115.0 (M1): the Section cell is a list of the outline's sections; picking one assigns the row there."""
+    def __init__(self, view):
+        super().__init__(view.table)
+        self.view = view
+
+    def createEditor(self, parent, _opt, index):
+        if index.column() != SEC_COL:
+            return None
+        box = QComboBox(parent)
+        box.addItem(NONE, "")
+        for lab in self.view.labels():
+            box.addItem(lab, lab)
+        return box
+
+    def setEditorData(self, box, index):
+        cur = (index.data() or "").split(";")[0].strip()
+        i = box.findData(cur)
+        box.setCurrentIndex(i if i >= 0 else 0)
+        box.showPopup()
+
+    def setModelData(self, box, _model, index):
+        self.view.set_section(index.row(), box.currentData() or "")
 
 
 class AssignView(QWidget):
@@ -27,31 +60,29 @@ class AssignView(QWidget):
         self.setObjectName("page")
         self.host = host
         self.data = []
+        self._sec = ""
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.bar = CommandBar()
-        self.b_assign = self.bar.primary("Assign to section", lambda: self.assign(), "The pieces picked go to the section picked")
-        self.b_sug = self.bar.add("Take the suggestions", lambda: self.take_suggestions(),
+        self.b_sug = self.bar.add("Take the suggestions", lambda: self.take_suggestions(),     # 4.115.0: the Section cell assigns
                                   "Every piece not assigned that has a suggested section goes to it (the pieces picked, when some are)")
-        self.b_also = self.bar.add("Also in this section", lambda: self.also(), "The pieces picked stay where they are and are in the section picked too")
-        self.b_out = self.bar.add("Take out", lambda: self.take_out(), "The pieces picked leave the section picked, or every section when none is picked")
+        self.b_also = self.bar.add("Also in this section...", lambda: self.also(), "The pieces picked stay where they are and are in another section too")
+        self.b_out = self.bar.add("Take out", lambda: self.take_out(), "The pieces picked leave every section they are in")
         self.b_imp = self.bar.add("Importance...", lambda: self.importance(),          # 4.112.0 (SM5, his answer 3)
                                   "For the evaluation criteria picked: how much the customer says each counts, and the deliverables it judges")
         for _mk, _nm in AL.MARKS:                                            # 4.68.0: where the pieces picked stand in the draft
             self.bar.more(f"Mark {_nm}", lambda m=_mk: self.mark(m), "Set by a person; the app never sets it")
-        self.bar.more_sep()
-        self.bar.more("Place on the customer's page...", lambda: self.host.go("place"), "The customer's page with the outline beside it")
         v.addWidget(self.bar)
         self.none = D.EmptyState("Nothing to assign yet", "Assign links each requirement kept in Shred to a section of the outline. Keep some in "
                                  "Shred first.", "Open Shred", lambda: self.host.go("assign"))
         v.addWidget(self.none, 1)
-        self.body = QSplitter(Qt.Horizontal); v.addWidget(self.body, 1)
-        left = QWidget(); lv = QVBoxLayout(left); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["s"])
+        self.body = QWidget(); v.addWidget(self.body, 1)                      # 4.115.0: the grid alone (no outline beside it)
+        left = self.body; lv = QVBoxLayout(left); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["s"])
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); lv.addLayout(row)
         self.show_box = QComboBox()
         for k, n in SHOWS:
             self.show_box.addItem(n, k)
         self.show_box.currentIndexChanged.connect(lambda _i: self.fill())
-        row.addWidget(self.show_box)
+        self.show_box.setVisible(False)                                     # 4.115.0: Matrix's count line sets it (show_only)
         self.kind_box = QComboBox(); self.kind_box.addItem("Requirements and criteria", "")
         for k in AL.KINDS:
             self.kind_box.addItem(AL.NAMES[k] + ("s" if k == "Requirement" else ""), k)
@@ -66,7 +97,9 @@ class AssignView(QWidget):
         self.table.horizontalHeaderItem(6).setToolTip("An evaluation criterion's importance and the deliverables it judges (Importance...)")
         self.table.horizontalHeaderItem(5).setToolTip("The newest version of the customer's document that changed these words")
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QAbstractItemView.DoubleClicked | QAbstractItemView.EditKeyPressed | QAbstractItemView.SelectedClicked)
+        self.table.setItemDelegateForColumn(SEC_COL, SectionCell(self)); self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeaderItem(SEC_COL).setToolTip("Double-click to assign the row to a section of the outline")
         self.table.setWordWrap(False)
         h = self.table.horizontalHeader(); h.setStretchLastSection(False)
         h.setSectionResizeMode(0, QHeaderView.ResizeToContents); h.setSectionResizeMode(1, QHeaderView.Stretch)
@@ -79,15 +112,6 @@ class AssignView(QWidget):
         self.table.itemSelectionChanged.connect(self.enable)
         lv.addWidget(self.table, 1)
         self.said = D.label("", "muted"); lv.addWidget(self.said)
-        self.body.addWidget(left)
-        self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Outline", "Pieces"]); self.tree.setRootIsDecorated(False)
-        self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch); self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
-        self.tree.header().setStretchLastSection(False)
-        self.tree.itemSelectionChanged.connect(self.section_picked)
-        self.tree.itemDoubleClicked.connect(lambda _it, _c: self.assign())
-        self.tree.setToolTip("Pick a section, then Assign to section. Double-click assigns the pieces picked.")
-        self.body.addWidget(self.tree)
-        self.body.setStretchFactor(0, 3); self.body.setStretchFactor(1, 1); self.body.setSizes([880, 360])
 
     # ------------------------------------------------------------------ state
     def _M(self):
@@ -95,8 +119,21 @@ class AssignView(QWidget):
         return r.M if r is not None else None
 
     def section(self):
-        it = self.tree.currentItem()
-        return it.data(0, Qt.UserRole) if it is not None else ""
+        return self._sec
+
+    def labels(self):
+        """The outline's sections, in order."""
+        import compliance as C
+        M = self._M()
+        return [C.outline_label(o) for o in (M.outline if M is not None else [])]
+
+    def show_only(self, show, kind=""):
+        """4.115.0: which rows show (Matrix's count line): 'all', 'unplaced', 'open', or a section's label."""
+        if show not in dict(SHOWS):
+            self._sec = show; show = "section"
+        self.show_box.blockSignals(True); self.show_box.setCurrentIndex(max(0, self.show_box.findData(show))); self.show_box.blockSignals(False)
+        self.kind_box.blockSignals(True); self.kind_box.setCurrentIndex(max(0, self.kind_box.findData(kind))); self.kind_box.blockSignals(False)
+        return self.fill()
 
     def picked(self):
         return [self.data[i.row()]["id"] for i in self.table.selectionModel().selectedRows() if i.row() < len(self.data)]
@@ -109,21 +146,8 @@ class AssignView(QWidget):
         if not has:
             self.data = []
             return 0
-        keep = self.section()
-        per, un, n = AL.counts(M)
-        self.tree.blockSignals(True)
-        self.tree.clear()
-        import compliance as C
-        base = min((o.get("level", 1) for o in M.outline), default=1)
-        for o in M.outline:
-            lab = C.outline_label(o)
-            it = QTreeWidgetItem(["    " * max(0, o.get("level", 1) - base) + lab, str(per.get(lab, "") or "")])
-            it.setData(0, Qt.UserRole, lab); it.setToolTip(0, lab)
-            it.setTextAlignment(1, Qt.AlignRight | Qt.AlignVCenter)
-            self.tree.addTopLevelItem(it)
-            if lab == keep:
-                self.tree.setCurrentItem(it)
-        self.tree.blockSignals(False)
+        _per, un, n = AL.counts(M)
+        self._sec = self._sec if self._sec in self.labels() else ""
         self.total = (un, n)
         return self.fill()
 
@@ -133,8 +157,11 @@ class AssignView(QWidget):
             return 0
         show = self.show_box.currentData()
         sec = self.section()
-        self.data = AL.rows(M, sec if show == "section" else show, self.kind_box.currentData() or "", self.find.text()) \
-            if not (show == "section" and not sec) else []
+        if show == "open":                                                # 4.115.0: assigned, not yet marked Addressed
+            self.data = [r for r in AL.rows(M, "all", self.kind_box.currentData() or "", self.find.text()) if r["sections"] and r["mark"] != AL.DONE]
+        else:
+            self.data = AL.rows(M, sec if show == "section" else show, self.kind_box.currentData() or "", self.find.text()) \
+                if not (show == "section" and not sec) else []
         t = self.table
         t.blockSignals(True)
         t.setRowCount(len(self.data))
@@ -145,39 +172,34 @@ class AssignView(QWidget):
             e = last.get(d["id"])
             for c, text in enumerate((d["ref"], " ".join(d["text"].split()), "; ".join(d["sections"]), d["suggested"], d["mark"], LC.text(e),
                                       imp.get(d["id"], ("", ""))[0] if d["id"] in self._m_ids else "")):
-                it = QTableWidgetItem(text); it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 5 else
+                it = QTableWidgetItem(text)
+                if c != SEC_COL:
+                    it.setFlags(it.flags() & ~Qt.ItemIsEditable)
+                it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 5 else
                                                            imp.get(d["id"], ("", ""))[1] if c == 6 else text))
                 t.setItem(r, c, it)
         t.blockSignals(False)
         t.clearSelection()
         un, n = getattr(self, "total", (0, 0))
-        self.said.setText((f"{un} of {n} not assigned." if un else f"All {n} assigned.") +
-                          ("  Pick a section on the right to see what is in it." if show == "section" and not sec else ""))
+        self.said.setText((f"{un} of {n} not assigned." if un else f"All {n} assigned.") + "  Double-click a Section cell to assign the row.")
         self.enable()
         return len(self.data)
 
-    def section_picked(self):
-        if self.show_box.currentData() == "section":
-            self.fill()
-        self.enable()
-
     def enable(self):
-        got, sec = bool(self.picked()), bool(self.section())
-        self.b_assign.setEnabled(got and sec); self.b_also.setEnabled(got and sec); self.b_out.setEnabled(got)
+        got = bool(self.picked())
+        self.b_also.setEnabled(got); self.b_out.setEnabled(got)
         self.b_sug.setEnabled(any(d["suggested"] for d in self.data))
         self.b_imp.setEnabled(any(d["id"] in getattr(self, "_m_ids", ()) for d in self._picked_rows()))
 
     def pick_section(self, label):
-        """4.67.0 (from Check): the section picked in the outline, the list on Not assigned."""
-        self.show_box.setCurrentIndex(0)
-        for i in range(self.tree.topLevelItemCount()):
-            if self.tree.topLevelItem(i).data(0, Qt.UserRole) == label:
-                self.tree.setCurrentItem(self.tree.topLevelItem(i)); self.tree.scrollToItem(self.tree.topLevelItem(i))
-                return True
+        """The section the next Assign or Also goes to (4.115.0: kept, not shown; the Section cell picks it on screen)."""
+        if label in self.labels():
+            self._sec = label
+            return True
         return False
 
     def pick_piece(self, iid, all_rows=False):
-        """4.67.0 (from Check): the piece picked in the list of Not assigned, and its suggested section in the outline."""
+        """The piece picked in the list of Not assigned (or All), and its suggested section kept for Assign."""
         self.find.setText(""); self.kind_box.setCurrentIndex(0); self.show_box.setCurrentIndex(1 if all_rows else 0)
         self.fill()
         for r, d in enumerate(self.data):
@@ -196,21 +218,45 @@ class AssignView(QWidget):
             self.host.changed()
             diag.activity("qt_assign_view")
         self.refresh()
+        if n and getattr(self, "on_done", None):                          # 4.115.0: Matrix's count line follows
+            self.on_done()
         self.host.status(text)
         return n
 
-    def assign(self):
-        ids, sec = self.picked(), self.section()
+    def set_section(self, row, label):
+        """4.115.0 (M1): the row's Section cell set: the piece goes to label, or leaves every section when label is ''."""
+        if not (0 <= row < len(self.data)):
+            return 0
+        iid = self.data[row]["id"]
+        if not label:
+            n = AL.take_out(self._M(), [iid])
+            return self._done(n, "Taken out of its sections." if n else "Not in a section.")
+        n = AL.assign(self._M(), [iid], label)
+        return self._done(n, f"Assigned to {label}." if n else f"Already in {label}.")
+
+    def ask_section(self, title):
+        from PySide6.QtWidgets import QInputDialog
+        labs = self.labels()
+        if not labs:
+            return ""
+        lab, ok = QInputDialog.getItem(self, title, "Section of the outline:", labs, 0, False)
+        return lab if ok else ""
+
+    def assign(self, sec=None):
+        ids = self.picked()
+        sec = sec or self.section()
         if not ids or not sec:
-            self.host.status("Pick the pieces on the left and a section on the right.")
+            self.host.status("Pick the rows first, then a section in a row's Section cell.")
             return 0
         n = AL.assign(self._M(), ids, sec)
         return self._done(n, f"{n} assigned to {sec}." if n else f"Already in {sec}.")
 
-    def also(self):
-        ids, sec = self.picked(), self.section()
+    def also(self, sec=None):
+        ids = self.picked()
+        if ids and not sec:
+            sec = self.ask_section("Also in this section")
         if not ids or not sec:
-            self.host.status("Pick the pieces on the left and a section on the right.")
+            self.host.status("Pick the rows first.")
             return 0
         n = AL.also(self._M(), ids, sec)
         return self._done(n, f"{n} also in {sec}." if n else f"Already in {sec}.")
@@ -235,6 +281,9 @@ class AssignView(QWidget):
     def row_menu(self):
         from PySide6.QtWidgets import QMenu
         m = QMenu(self)
+        m.addAction("Also in this section...", lambda: self.also())          # 4.115.0: the row's own buttons, again on the row
+        m.addAction("Take out", lambda: self.take_out())
+        m.addSeparator()
         for mk, nm in AL.MARKS:
             m.addAction(f"Mark {nm}", lambda k=mk: self.mark(k))
         return m

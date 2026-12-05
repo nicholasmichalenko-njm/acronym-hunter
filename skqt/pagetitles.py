@@ -79,7 +79,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "outline": ("Outline", "Our response structure: volumes and sections, prescribed by the solicitation or ours"),
           "prove": ("Coverage", "Every piece of every file read and shredded, and the word-for-word text check"),
           "crosswalk": ("L/M Crosswalk", "Each instruction, the factor that scores it, and the work it describes"),
-          "matrix": ("Matrix", "The compliance matrix as the customer will see it"),
+          "matrix": ("Matrix", "The compliance matrix built from Shred: assign each row its section, see what is left, export it"),   # 4.115.0
           "setup": ("Response Setup", "The Word documents your writers start from"),
           "setups": ("Setup", "Build the sections, say who writes each and when, and make each author's starting draft on your template"),
           "postsub": ("After Submission", "What the team does after the proposal goes in: owners, due dates, done")}

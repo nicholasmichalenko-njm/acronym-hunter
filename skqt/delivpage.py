@@ -135,7 +135,7 @@ class DeliverableView(QWidget):
         fs = CF.factors_for(self.rec, d["id"])
         lay.addWidget(D.SectionTitle("Evaluation factors that judge it"))
         lay.addWidget(D.label(", ".join(f"{f['name']} ({f.get('importance', 'Not stated')})" for f in fs) if fs else
-                              "None tied yet (Matrix > Assign > Importance... on an evaluation criterion).", None if fs else "muted"))
+                              "None tied yet (Matrix, By requirement > Importance... on an evaluation criterion).", None if fs else "muted"))
         # the Structure volume
         lay.addWidget(D.SectionTitle("In the response structure"))
         heads = self.page.volume_heads()
