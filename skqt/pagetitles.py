@@ -31,6 +31,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "checks": ("Checks in detail", "The PDF package, leftovers, cross-references and numbering, and what changed between two drafts"),
           "truth": ("Wall of Truth", "The one approved way to state every fact and number, and the drafts checked against it"),
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),
+          "acrchanges": ("Changes since the last check", "Each volume's newest check against the one before: new, gone, meanings that differ, first use moved, only in a figure"),
           "draftacr": ("Acronyms in our drafts", "Each volume's draft against the acronym list: first use, spelled out again, not in the list, the Acronyms table"),
           "storyboards": ("Storyboards", "One sheet per section before the first draft: message, themes, approach, features and proof"),
           "authors": ("Authors", "Each author: what is out, what is back and what is late, late first"),

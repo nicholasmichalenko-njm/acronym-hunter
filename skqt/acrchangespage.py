@@ -1,0 +1,120 @@
+"""Acronyms > Changes (4.123.0; AC3 of claude/stationkeeper-acronyms-direction.md): what changed in each volume since the
+last time its draft was checked. Each check of Our drafts > Check the drafts is kept (acrchecks); this tab compares the
+newest check of each volume with the one before: New, Gone, Meanings differ, First use moved, Only in a figure now
+(4.124.0 adds Changed in a figure and Could not read). It counts and lists; nothing is marked done (Question 8). One main
+button, Go to next change; a double-click opens the term where it is decided (The list, or Our drafts for a term not in
+the list). Rules only (No AI); nothing leaves the PC."""
+from PySide6.QtWidgets import QAbstractItemView, QComboBox, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+
+import acrchecks as AK
+import diag
+from . import design as D
+from .commandbar import CommandBar
+
+COLS = ["Volume", "Change", "Term", "What changed"]
+TONE = {AK.NEW: "accent", AK.GONE: "faint", AK.DIFFER: "warn", AK.MOVED: "warn", AK.ONLY_FIG: "warn",
+        AK.FIG_CHANGED: "accent", AK.UNREAD: "warn"}
+
+
+class AcrChangesPage(QWidget):
+    def __init__(self, host):
+        super().__init__()
+        self.setObjectName("page")
+        self.host = host
+        self.rows = []
+        v = QVBoxLayout(self)
+        v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
+        bar = self.bar = CommandBar()
+        self.b_next = bar.primary("Go to next change", lambda: self.next_change(), "The next line, with where it is decided")
+        bar.add("Open where it is decided", lambda: self.open_current(), "The term on The list, or on Our drafts when it is "
+                                                                          "not in the list yet (a double-click works too)")
+        v.addWidget(bar)
+        self.said = D.label("", "muted"); v.addWidget(self.said)
+        self.f_kind = QComboBox(); self.f_kind.addItem("Every change", "")
+        for k in AK.KINDS:
+            self.f_kind.addItem(k, k)
+        self.f_kind.currentIndexChanged.connect(lambda _i: self.fill())
+        v.addWidget(self.f_kind)
+        t = self.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)
+        t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        t.setSelectionBehavior(QAbstractItemView.SelectRows); t.setSelectionMode(QAbstractItemView.SingleSelection)
+        t.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        t.setColumnWidth(0, 180); t.setColumnWidth(1, 150); t.setColumnWidth(2, 110)
+        t.doubleClicked.connect(lambda _i: self.open_current())
+        v.addWidget(t, 1)
+        self.empty = D.EmptyState("No check kept yet", "Check the drafts on Our drafts. Each check is kept, and the next "
+                                                       "check of a volume is compared with it here.")
+        v.addWidget(self.empty)
+
+    def session(self):
+        return self.host.draftacr_page.session() if getattr(self.host, "draftacr_page", None) is not None else None
+
+    def refresh(self):
+        self.setEnabled(self.host.ws is not None)
+        self.fill()
+
+    def showEvent(self, e):
+        self.refresh()
+        super().showEvent(e)
+
+    def _lists(self):
+        s = self.session()
+        listed, customer = {}, {}
+        if s is not None:
+            from .acrlayout import list_entries
+            listed = {t: d for t, d in list_entries(s) if t}
+            customer = {t: list(d.get("customer_definitions") or []) for t, d in (s.results or {}).items()
+                        if d.get("customer_definitions")}
+        return listed, customer
+
+    def fill(self):
+        ws = self.host.ws
+        listed, customer = self._lists()
+        allrows = AK.compare(ws, listed, customer) if ws is not None else []
+        vols = AK.volumes(ws) if ws is not None else []
+        kind = self.f_kind.currentData() or ""
+        self.rows = [r for r in allrows if not kind or r["kind"] == kind]
+        t = self.table
+        t.setRowCount(len(self.rows))
+        for i, r in enumerate(self.rows):
+            for c, val in enumerate((r["volume"], r["kind"], r["term"], r["said"])):
+                it = QTableWidgetItem(val)
+                if c == 1:
+                    it.setForeground(D.color(TONE.get(r["kind"], "accent")))
+                t.setItem(i, c, it)
+        counts = {}
+        for r in allrows:
+            counts[r["kind"]] = counts.get(r["kind"], 0) + 1
+        once = [v for v in vols if len(AK.history(ws, v)) == 1]
+        self.said.setText((", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: AK.KINDS.index(x[0])))
+                           or ("Nothing changed since the last check." if vols else ""))
+                          + (f" Checked once so far, nothing to compare yet: {', '.join(once)}." if once else ""))
+        self.empty.setVisible(not vols); t.setVisible(bool(vols)); self.f_kind.setVisible(bool(vols))
+        if self.rows and t.currentRow() < 0:
+            t.selectRow(0)
+        return self.rows
+
+    def current(self):
+        i = self.table.currentRow()
+        return self.rows[i] if 0 <= i < len(self.rows) else None
+
+    def next_change(self):
+        if not self.rows:
+            return None
+        i = self.table.currentRow()
+        self.table.selectRow((i + 1) % len(self.rows) if i >= 0 else 0)
+        diag.activity("acronym_change_next")
+        return self.current()
+
+    def open_current(self):
+        r = self.current()
+        if r is None:
+            return None
+        listed, _c = self._lists()
+        if r["term"] in listed:
+            self.host.go("acrlist")
+            lp = self.host.acrlist_page
+            lp.f_search.setText(r["term"]); lp.fill(); lp.select([r["term"]])
+            return "acrlist"
+        self.host.go("draftacr")
+        return "draftacr"

@@ -1,0 +1,154 @@
+"""Each check of a volume's draft kept, and the newest compared with the one before (4.123.0; AC3 of
+claude/stationkeeper-acronyms-direction.md; his words of 2026-12-04 23:53 MT: "robust tooling that notcies the changes
+between drafts including new acros, confliciting defintions, acros that went away since the content changed, changes to
+those in the graphics").
+
+Check the drafts keeps one snapshot per volume per check in acronym_checks.json in the effort's working folder (app
+only; the macros never read it): the draft's name, when, and for each term its uses in the running text, the figures it
+is in, its first use (paragraph and heading), whether it is spelled out there, and every spelled-out form as written;
+the figures and their terms, and the figures that could not be read. The last KEEP checks of each volume are kept.
+
+snapshot(report, file) -> a snapshot; add(ws, volume, snap); history(ws, volume) -> [snapshots, oldest first]
+changes(prev, cur, listed, customer) -> [{"kind", "term", "said"}]     kinds in KINDS order
+compare(ws, listed, customer, volumes=None) -> [{"volume", "kind", "term", "said", "at", "file"}] for every volume
+Nothing is marked done (Question 8): the tab counts and lists. Rules only (No AI); nothing leaves the PC."""
+import datetime, os, re
+
+FILE = "acronym_checks.json"
+FORMAT = 1
+KEEP = 12
+NEW, GONE, DIFFER, MOVED, ONLY_FIG, FIG_CHANGED, UNREAD = ("New", "Gone", "Meanings differ", "First use moved",
+                                                           "Only in a figure now", "Changed in a figure", "Could not read")
+KINDS = (NEW, GONE, DIFFER, MOVED, ONLY_FIG, FIG_CHANGED, UNREAD)
+
+
+def _path(ws):
+    root = getattr(ws, "root", None)
+    return os.path.join(root, FILE) if root else None
+
+
+def _load(ws):
+    import workspace as W
+    p = _path(ws)
+    d = W.read_json(p, {}) if p else {}
+    return d if isinstance(d, dict) and isinstance(d.get("volumes"), dict) else {"format": FORMAT, "volumes": {}}
+
+
+def snapshot(report, file=""):
+    rep = report or {}
+    figs = rep.get("figures") or {}
+    before = {f["term"] for f in rep.get("findings") or [] if f.get("kind") == "before"}
+    where = figs.get("where") or {}
+    terms = {}
+    for t in set(rep.get("use") or {}) | set(figs.get("use") or {}) | {f["term"] for f in rep.get("findings") or []
+                                                                        if f.get("kind") == "unlisted"}:
+        first = (rep.get("first_at") or {}).get(t) or {}
+        terms[t] = {"text": int((rep.get("use") or {}).get(t, 0) or 0) or (1 if first else 0),   # first_at is running text only
+                    "figures": list(where.get(t) or []), "para": first.get("para", 0), "head": first.get("head", ""),
+                    "spelled_first": t not in before, "spelled_as": list((rep.get("spelled_as") or {}).get(t) or [])}
+    for u in figs.get("unlisted") or []:                          # a term not in the list, found in a figure
+        lab = re.sub(r"^In |\s*\(read from the picture\)$", "", str(u.get("where") or ""))
+        e = terms.setdefault(u["term"], {"text": 0, "figures": [], "para": 0, "head": "", "spelled_first": True, "spelled_as": []})
+        if lab and lab not in e["figures"]:
+            e["figures"].append(lab)
+    figures = {}
+    for t, e in terms.items():
+        for lab in e["figures"]:
+            figures.setdefault(lab, []).append(t)
+    return {"at": datetime.datetime.now().isoformat(timespec="seconds"), "file": os.path.basename(file or ""),
+            "terms": terms, "figures": {k: sorted(v) for k, v in figures.items()},
+            "unread": list(figs.get("unread") or [])}
+
+
+def add(ws, volume, snap):
+    import workspace as W
+    p = _path(ws)
+    if not p or snap is None:
+        return False
+    d = _load(ws)
+    d["format"] = FORMAT
+    h = list(d["volumes"].get(volume) or [])
+    h.append(snap)
+    d["volumes"][volume] = h[-KEEP:]
+    W.write_json(p, d)
+    return True
+
+
+def history(ws, volume):
+    return list(_load(ws)["volumes"].get(volume) or [])
+
+
+def volumes(ws):
+    return sorted(_load(ws)["volumes"])
+
+
+def _norm(x):
+    return re.sub(r"[^a-z0-9]+", " ", str(x or "").casefold()).strip()
+
+
+def changes(prev, cur, listed=None, customer=None):
+    """What changed from prev to cur (two snapshots of one volume). listed {term: definition}; customer {term: [meanings]}.
+    Meanings differ is said for the newest check whenever it holds (not only when it is new), as it needs a decision."""
+    listed, customer = listed or {}, customer or {}
+    out = []
+    P, C = (prev or {}).get("terms") or {}, (cur or {}).get("terms") or {}
+
+    def say(kind, term, text):
+        out.append({"kind": kind, "term": term, "said": text})
+
+    if prev is not None:
+        for t in sorted(set(C) - set(P), key=str.casefold):
+            e = C[t]
+            where = ("in the text" if e["text"] else "") + (" and " if e["text"] and e["figures"] else "") + \
+                    (("in " + ", ".join(e["figures"])) if e["figures"] else "")
+            known = "" if t in listed else " Not in the list yet: decide it on Our drafts."
+            say(NEW, t, f"New in this draft, {where}." + known)
+        for t in sorted(set(P) - set(C), key=str.casefold):
+            say(GONE, t, "In the last draft, nowhere in this one. It comes off this volume's list; it stays on the effort's "
+                         "list while another volume or the customer's documents use it.")
+    for t in sorted(C, key=str.casefold):
+        e = C[t]
+        forms = e.get("spelled_as") or []
+        mine = _norm(listed.get(t, ""))
+        why = []
+        if len({_norm(f) for f in forms}) > 1:
+            why.append("spelled out two ways in this draft: " + "; ".join(forms))
+        elif forms and mine and not mine.startswith("multiple") and _norm(forms[0]) != mine:
+            why.append(f"this draft writes {forms[0]}; the list says {listed[t]}")
+        cust = [c for c in customer.get(t) or [] if c]
+        if mine and cust and not mine.startswith("multiple") and all(_norm(c) != mine for c in cust):
+            why.append(f"the customer's documents say {cust[0]}; the list says {listed[t]}")
+        if why:
+            say(DIFFER, t, "Meanings differ: " + "; ".join(why) + ". Pick one, or carry both.")
+    if prev is None:
+        return out
+    for t in sorted(set(C) & set(P), key=str.casefold):
+        a, b = P[t], C[t]
+        if a.get("text") and b.get("text") and a.get("head") and b.get("head") and a["head"] != b["head"]:
+            say(MOVED, t, f"First use moved: now under {b['head']} (was {a['head']})."
+                + ("" if b.get("spelled_first", True) or t not in listed else " Not spelled out at first use."))
+        elif a.get("text") and b.get("text") and a.get("spelled_first", True) and not b.get("spelled_first", True):
+            say(MOVED, t, f"First use moved: the spelled-out use was cut, and the first use under {b.get('head') or 'the draft'} "
+                          "is not spelled out.")
+    for t in sorted(C, key=str.casefold):
+        b, a = C[t], P.get(t)
+        if b.get("figures") and not b.get("text") and (a is None or a.get("text")):
+            say(ONLY_FIG, t, "Only in a figure now (" + ", ".join(b["figures"]) + "): it still needs a row in the list and a "
+                             "spelled-out first use in the text.")
+    return out
+
+
+def compare(ws, listed=None, customer=None, only=None):
+    """Every volume's newest check against the one before. [{"volume", "kind", "term", "said", "at", "file", "first"}];
+    "first" is True for a volume checked only once (nothing to compare yet)."""
+    out = []
+    for v in volumes(ws):
+        if only is not None and v not in only:
+            continue
+        h = history(ws, v)
+        if not h:
+            continue
+        cur, prev = h[-1], (h[-2] if len(h) > 1 else None)
+        for c in changes(prev, cur, listed, customer):
+            out.append(dict(c, volume=v, at=cur.get("at", ""), file=cur.get("file", ""), first=prev is None))
+    return out

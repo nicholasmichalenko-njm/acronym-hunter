@@ -140,7 +140,36 @@ def check(path, entries, reads=None):
         in_tab = {t for t, _d in table_rows}
         tab["listed_not_used"] = sorted(t for t in in_tab if t not in use and t not in seen)
         tab["used_not_listed"] = sorted(t for t in use if t not in in_tab)
-    return {"findings": findings, "table": tab, "use": use}
+    return {"findings": findings, "table": tab, "use": use, **_where_first(paras, texts, use, seen, listed)}
+
+
+def _where_first(paras, texts, use, seen, listed):
+    """4.123.0 (AC3, the Changes tab): each term's first use (its paragraph and the heading it sits under) and every
+    spelled-out form the draft writes before "(TERM)", as written. {"first_at": {term: {"para", "head"}},
+    "spelled_as": {term: [forms]}}."""
+    import app_gui as A
+    heads, head = [], ""
+    for p, tx in zip(paras, texts):
+        st = p.find("w:pPr/w:pStyle", NS)
+        if st is not None and str(st.get(_w("val")) or "").lower().startswith(("heading", "title")) and tx.strip():
+            head = " ".join(tx.split())[:120]
+        heads.append(head)
+    first_at, spelled_as = {}, {}
+    for t in list(use) + [x for x in seen if x not in use]:
+        rx = _term_rx(t)
+        at = next(((i, m.start()) for i, tx in enumerate(texts) for m in [rx.search(tx)] if m), None)
+        if at is not None:
+            first_at[t] = {"para": at[0] + 1, "head": heads[at[0]]}
+        prx = re.compile(r"\(\s*" + re.escape(t) + r"s?\s*\)")
+        forms = []
+        for tx in texts:
+            for m in prx.finditer(tx):
+                lf = " ".join(str(A._long_form_before(t, tx, m.start()) or "").split())
+                if lf and lf.casefold() not in {f.casefold() for f in forms}:
+                    forms.append(lf)
+        if forms:
+            spelled_as[t] = forms
+    return {"first_at": first_at, "spelled_as": spelled_as}
 
 
 # ---------------------------------------------------------------- writing tracked changes

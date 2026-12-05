@@ -25,6 +25,7 @@ FORMATS = {
     "training samples": ("efftrain.add -> training_samples.json in the effort's working folder", "format", 1),   # 3.76.0
     "picture readings": ("picreadings.flush -> picture_readings.json in the effort's working folder", "format", 1),   # 3.80.0
     "picture text": ("pictext.flush -> picture_text.json in the effort's working folder", "format", 1),   # 4.119.0
+    "acronym checks": ("acrchecks.add -> acronym_checks.json in the effort's working folder", "format", 1),   # 4.123.0 (AC3)
     "verify": ("verifystate.Store.save -> verify.json in the effort's working folder", "format", 1),   # 3.84.0
     "verify menu": ("verifyroles.save_team -> verify_menu.json in the config folder", "format", 1),   # 3.84.0
     "scan readings": ("ocrpdf.save_readings -> <page copy>.readings.json beside the copy", "format", 1),   # 3.84.0

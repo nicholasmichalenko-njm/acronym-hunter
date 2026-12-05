@@ -108,6 +108,7 @@ class DraftAcrPage(QWidget):
                 # each term's uses in this volume, text and figures (Where it goes; 4.121.0: Found in on The list, and
                 # the volume's earlier entries go, so a term the draft no longer uses is no longer marked for it)
                 __import__("acrfound").record(s.ws, r["volume"], rep)
+                __import__("acrchecks").add(s.ws, r["volume"], __import__("acrchecks").snapshot(rep, r["file"]))   # 4.123.0 (AC3)
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
         got = sum(1 for r in self.rows if r["report"] is not None)
         figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]

@@ -71,8 +71,8 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and
         # units back"): the customer's documents and our drafts, two tabs of one menu item, in the words of
         # claude/stationkeeper-acronyms-direction.md (its step AC1 adds Changes and The list, and takes Shred's group off)
-        # 4.121.0 (AC1): The list is a tab of its own, with Found in (Customer, Our text, Our figure)
-        "acronyms": [("acronyms", "Head start"), ("draftacr", "Our drafts"), ("acrlist", "The list")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
+        # 4.121.0 (AC1): The list is a tab of its own, with Found in (Customer, Our text, Our figure); 4.123.0 (AC3): Changes
+        "acronyms": [("acronyms", "Head start"), ("draftacr", "Our drafts"), ("acrchanges", "Changes"), ("acrlist", "The list")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
         "finalcheck": [("finalcheck", "Report"), ("postsub", "After Submission"), ("keywords", "Keywords")],   # 4.91.0: the two older pages are where a report line opens (DETAIL)
         "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
         "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
@@ -317,6 +317,8 @@ class MainWindow(QMainWindow):
         self.drafts_page = DraftStatusPage(self)       # 3.43.0: read the setup back
         from .draftacrpage import DraftAcrPage
         self.draftacr_page = DraftAcrPage(self)        # 4.4.0: Drafts > Acronyms
+        from .acrchangespage import AcrChangesPage
+        self.acrchanges_page = AcrChangesPage(self)    # 4.123.0 (AC3): Acronyms > Changes, each check against the one before
         from .accuracypage import AccuracyPage
         self.accuracy_page = AccuracyPage(self)        # 3.59.0: the shred measured
         from .finalcheckpage import FinalCheckPage
@@ -332,7 +334,7 @@ class MainWindow(QMainWindow):
                       "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "globalstd": self.globalstd_page, "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
-                      "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
+                      "drafts": self.drafts_page, "draftacr": self.draftacr_page, "acrchanges": self.acrchanges_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
                       "profiles": self.profiles_page, "templates": self.templates_page,
                       "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}; __import__("skqt.effortpages", fromlist=["x"]).install(self)     # 4.27.1: Tasks, Calendar, Activity
