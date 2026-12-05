@@ -1,5 +1,5 @@
 """4.115.0 offscreen (M1 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT):
-Matrix is one page with no tabs. A switch over the grid (By section, By requirement, L to M); a count line above it
+Matrix is one page with no tabs. A switch over the grid (By section, By requirement, Crosswalk); a count line above it
 whose counts are filters (not assigned, sections with nothing, not yet addressed); a row's Section cell assigns it;
 Take the suggestions; Also in this section... and Take out on the row; Place and Coverage are off the page; the main
 button is Export to Excel. Fictional (Kestrel)."""
@@ -45,7 +45,7 @@ mp = w.matrix_page
 w.step_btns["matrix"].click(); app.processEvents()
 check("the Matrix entry opens the matrix itself, with no tab row", w.stack.currentWidget() is mp and w.page_title.text() == "Matrix"
       and not w._tab_keys, w._tab_keys)
-check("the switch: By section, By requirement, L to M", [b.text() for b in mp.layout_btns.values()] == ["By section", "By requirement", "L to M"])
+check("the switch: By section, By requirement, Crosswalk", [b.text() for b in mp.layout_btns.values()] == ["By section", "By requirement", "Crosswalk"])
 check("the main button is Export to Excel...", mp.bar.main is not None and mp.bar.main.text() == "Export to Excel...")
 check("Place, Coverage and the crosswalk are not under More", all(mp.bar.action(t) is None for t in
       ("Place on the customer's page...", "How much of the customer's files was shredded...", "The L/M crosswalk...")))
@@ -103,7 +103,7 @@ check("sections with nothing: By section, only those sections", mp.layout_btns["
 mp.switch("outline"); app.processEvents()
 check("the switch puts the filter down", mp.only is None and "Show all" not in mp.counts.text())
 mp.switch("lm"); app.processEvents()
-check("L to M: the crosswalk on the page, under the same switch", mp.grids.currentWidget() is mp.lm and mp.layout_btns["lm"].isChecked()
+check("Crosswalk: the crosswalk on the page, under the same switch", mp.grids.currentWidget() is mp.lm and mp.layout_btns["lm"].isChecked()
       and w.stack.currentWidget() is mp and mp.lm.table.rowCount() >= 0)
 w.go("linkcheck"); app.processEvents()
 check("an old way to Check opens Matrix, By requirement, on what is not assigned", w.stack.currentWidget() is mp and mp.grids.currentWidget() is g

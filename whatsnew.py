@@ -2,7 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
-    "4.115.0": ["Matrix is one page with no tabs. A switch over the grid shows it By section (as it will be exported), By requirement (each kept requirement and criterion) or L to M (the crosswalk).",
+    "4.115.0": ["Matrix is one page with no tabs. A switch over the grid shows it By section (as it will be exported), By requirement (each kept requirement and criterion) or Crosswalk (the L/M crosswalk).",
                 "Above the grid, a line counts what is not assigned, the sections with nothing and what is not yet addressed. Each count is a filter: click it to see only those rows, and Show all to see every row again.",
                 "By requirement, double-click a row's Section cell and pick the section that answers it. Take the suggestions, Also in this section..., Take out and Importance... are on the bar; the main button is Export to Excel."],
     "4.114.0": ["Documents: right-click a document and choose Make it a deliverable... (or More > Make the selected a deliverable...). Say what has to happen to it (we fill it in, we hand it in as it is, or we mark it up and return it) and which deliverable it is: the app's suggestion, another of that kind, or a new one. The file stays in Documents; the deliverable points at it.",

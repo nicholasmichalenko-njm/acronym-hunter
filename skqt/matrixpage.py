@@ -7,7 +7,7 @@ folder. The design is kept with the matrix; Save as the team default makes it th
 design beside it, with Save as a view... at its foot. Whether it was open is kept for the session only.
 4.115.0 (M1 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT): Matrix is one page
 with no tabs. A switch over the grid: By section (the matrix as it will be), By requirement (each kept requirement and
-criterion, assigned in its Section cell: Assign, once a tab, folded in) and L to M (the crosswalk, once under More). A
+criterion, assigned in its Section cell: Assign, once a tab, folded in) and Crosswalk (the crosswalk, once under More). A
 count line above the grid is Check folded in: each count is also a filter. The main button is Export to Excel."""
 import datetime, os
 from PySide6.QtCore import Qt, QTimer
@@ -22,9 +22,10 @@ import matrixdesign as MD
 from . import design as D
 
 PREVIEW_ROWS = 400
+BY_REQ = MD.LAYOUTS[1][0]                                             # 4.115.0: the layout of one row per piece
 VIEWS = (("outline", "By section", "One row per item of your outline, Section L and M side by side: the matrix as it will be"),
-         ("sentences", "By requirement", "One row per kept requirement and criterion; double-click its Section cell to assign it"),
-         ("lm", "L to M", "Each Section L instruction beside the Section M factor that scores it and the work it describes"))
+         (BY_REQ, "By requirement", "One row per kept requirement and criterion; double-click its Section cell to assign it"),
+         ("lm", "Crosswalk", "Each Section L instruction beside the Section M factor that scores it and the work it describes"))
 
 
 class MatrixPage(QWidget):
@@ -91,7 +92,7 @@ class MatrixPage(QWidget):
         prev = D.Card("As it will be", actions=())
         sw = QHBoxLayout(); sw.setSpacing(D.SPACE["xs"])                  # 4.69.0: the two layouts, on the page itself
         self.layout_btns = {}
-        self.view = ""                                                    # 4.115.0: "lm" when L to M is showing
+        self.view = ""                                                    # 4.115.0: "lm" when Crosswalk is showing
         self.only = None                                                  # 4.115.0: By section showing only these sections
         for key, text, tip in VIEWS:
             b = D.button(text, None, None, tip); b.setCheckable(True); b.setProperty("sk_switch", True)
@@ -112,7 +113,7 @@ class MatrixPage(QWidget):
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         from .assignview import AssignView                                # 4.115.0: Assign, the By requirement grid
-        from .crosswalkpage import CrosswalkPage                          # 4.115.0: the crosswalk, L to M
+        from .crosswalkpage import CrosswalkPage                          # 4.115.0: the crosswalk, Crosswalk
         self.grid, self.lm = AssignView(host), CrosswalkPage(host)
         self.grid.layout().setContentsMargins(0, 0, 0, 0); self.lm.layout().setContentsMargins(0, 0, 0, 0)
         self.grid.on_done = lambda: (self.show_counts(), self.timer.start())
@@ -157,7 +158,7 @@ class MatrixPage(QWidget):
 
     def show_layout(self, key):
         """By section or By requirement (4.69.0): the same choice as Design > Rows, so the export is laid out as shown.
-        The other layout starts from its own columns, as it always has. 4.115.0: L to M shows the crosswalk; By
+        The other layout starts from its own columns, as it always has. 4.115.0: Crosswalk shows the crosswalk; By
         requirement shows the grid where rows are assigned."""
         if key == "lm":
             self.view = "lm"
@@ -171,6 +172,15 @@ class MatrixPage(QWidget):
                 self.grid.refresh()
         self.mark_layout()
         return "lm" if self.view == "lm" else self.d.get("layout")
+
+    def open_on(self, show):
+        """go("assignto") and go("linkcheck"), once Matrix's tabs: the matrix By requirement, showing show."""
+        ok = self.host.go("matrix")
+        if ok is not False and self.host.review is not None:
+            self.show_layout(BY_REQ)
+            self.grid.show_only(show)
+            self.show_counts()
+        return ok
 
     def switch(self, key):
         """The switch clicked: that view, with every row (a count's filter is put down)."""
@@ -221,14 +231,14 @@ class MatrixPage(QWidget):
             self.preview()
         elif key in ("unplaced", "open"):
             self.only = None
-            self.show_layout("sentences")
+            self.show_layout(BY_REQ)
             self.grid.show_only(key)
         else:
             self.only = None
             self.grid.show_only("all")
             self.preview()
         self.show_counts()
-        diag.activity("matrix_count_filter", key=key)
+        diag.activity("matrix_count_filter")
         return len(self.only) if key == "empty" else len(self.grid.data)
 
     # ------------------------------------------------------------ the design

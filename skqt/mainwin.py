@@ -63,8 +63,7 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         # repeats its step's name: claude/stationkeeper-steps-decisions-2026-11-10.md, 16)
         # 4.1.0: Rules & Dates (was the Dashboard's Submission Rules) and Evaluation (was Matrix & Outline's) are the shred's
         # 4.112.0 (SM1, his words of 2026-12-04): Shred is one page with one menu on the right; no tabs
-        # 4.115.0 (M1, his "Agreed" of 2026-12-05): Matrix is one page with no tabs; Assign and Check are on the grid
-        "outline": [("outline", "Outline"), ("structpass", "From the customer's document")],   # 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
+        "outline": [("outline", "Outline"), ("structpass", "From the customer's document")],   # 4.115.0 (M1): Matrix has no tabs; 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
         "redline": [("redline", "Prepare"), ("rcheck", "Check"), ("exceptions", "Exceptions")],   # 4.61.0: Redlining is an entry of its own again, with the effort's other work
         "setups": [("setups", "Setup"), ("effortfmt", "Effort Formatting"), ("studio", "Template Studio")],   # 4.29.1: it works on the open effort's volume
         "drafts": [("drafts", "Status"), ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.114.0: the acronyms left for their own menu item
@@ -79,8 +78,7 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
 HEAD_OF = {k: h for h, tabs in TABS.items() for k, _t in tabs}
 HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 4.112.0: the passes' keys open the one Shred
 GONE = {"evalcrit": "assignto"}               # 4.112.0 (SM5): Evaluation Criteria is set on Matrix > Assign's M rows
-# 4.115.0 (M1): Assign and Check, once Matrix's tabs, are the Matrix page By requirement (Check: what is not assigned)
-ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced"}
+ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced"}   # 4.115.0 (M1): Assign and Check, once Matrix's tabs: Matrix, By requirement
 DETAIL = {"finalcheck": ("qa", "checks", "requirements")}; HEAD_OF.update({"requirements": "finalcheck", "qa": "finalcheck", "checks": "finalcheck", "docs": "library", "impact": "library", "dashboard": "home", "place": "matrix", "prove": "matrix", "crosswalk": "matrix"})   # pages opened from inside another
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools
 TOOL_PAGES = ("shredacc", "sort")
@@ -1067,12 +1065,7 @@ class MainWindow(QMainWindow):
         if step in GONE:                             # 4.112.0: Evaluation Criteria is on Matrix > Assign's M rows
             return self.go(GONE[step])
         if step in ON_MATRIX:                        # 4.115.0 (M1): the Matrix page, By requirement
-            ok = self.go("matrix")
-            if ok is not False and self.review is not None:
-                self.matrix_page.show_layout("sentences")
-                self.matrix_page.grid.show_only(ON_MATRIX[step])
-                self.matrix_page.show_counts()
-            return ok
+            return self.matrix_page.open_on(ON_MATRIX[step])
         if step == "acrlist" and getattr(self, "acrlist_folded", False):   # 4.6.0: Acros & Abs > Every term
             ok = self.go("acronyms")
             if ok is not False:

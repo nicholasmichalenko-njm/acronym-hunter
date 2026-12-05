@@ -285,7 +285,7 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
 
 MATRIX: ONE PAGE (4.115.0)
 - Matrix has no tabs. A switch over the grid: By section (the matrix as it will be exported), By requirement (each
-  kept requirement and criterion) and L to M (the crosswalk).
+  kept requirement and criterion) and Crosswalk (the L/M crosswalk).
 - Above the grid, a line counts what is not assigned, the sections with nothing and what is not yet addressed. Click
   a count to show only those rows; Show all puts it down.
 - By requirement, double-click a row's Section cell and pick a section of the outline (or "(not assigned)"). Take
