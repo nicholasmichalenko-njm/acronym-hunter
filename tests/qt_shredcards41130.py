@@ -86,7 +86,7 @@ check("Response Instruction (L): what it is for and who it is about, with the di
 check("Work Requirement: work we must do after award; the contractor", SC.card("requirement")[SC.WHAT]
       == "Work we must do after award, wherever it is written." and "contractor" in SC.card("requirement")[SC.WHO])
 check("Evaluation Criterion (M): who judges, and that importance is set on Matrix", "evaluat" in SC.card("evaluation")[SC.WHO].lower()
-      and "Matrix > Assign" in SC.card("evaluation")[SC.GOES])
+      and "Matrix, By requirement" in SC.card("evaluation")[SC.GOES])
 check("Deliverable: the direction's words", SC.card("deliverable")[SC.WHAT] == "Something we hand in: a volume, a form, a file or a redline."
       and "Deliverables page" in SC.card("deliverable")[SC.GOES])
 check("Hot button: decision 206's words", SC.card("hot")[SC.WHAT].startswith("Something the customer cares about most that is not a scored factor")
