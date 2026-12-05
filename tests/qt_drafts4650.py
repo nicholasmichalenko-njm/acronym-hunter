@@ -34,7 +34,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 w.open_effort("Merlin"); app.processEvents()
 keys = [k for k, _t in MW.TABS["drafts"]]
 check("Status is the first of Drafts' tabs; the acronyms are Acronyms' tabs (4.114.0), every other tab still there", keys[0] == "drafts"
-      and sorted(keys) == sorted(["drafts", "techedit", "reviews", "truth", "markups"])
+      and sorted(keys) == sorted(["drafts", "techedit", "reviews", "truth", "markups", "graphics"])   # 4.118.0: Graphics (M4), at his card answer of 2026-12-05
       and [k for k, _t in MW.TABS["acronyms"]] == ["acronyms", "draftacr"], keys)
 w.step_btns["drafts"].click(); app.processEvents()
 check("the Drafts entry opens Status", w.stack.currentWidget() is w.drafts_page and w.step_btns["drafts"].isChecked()
