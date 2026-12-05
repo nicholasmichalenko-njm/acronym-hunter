@@ -283,6 +283,14 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: WHAT CHANGED SINCE THE LAST CHECK (4.123.0)
+- Every Check the drafts is kept with the effort, per volume (the last twelve).
+- Acronyms > Changes compares each volume's newest check with the one before: New, Gone, Meanings differ (spelled
+  out two ways, or not as the list or the customer says), First use moved (another heading, or the spelled-out use
+  cut) and Only in a figure now. Nothing is marked done; the tab counts and lists.
+- Go to next change walks the list. A double-click opens the term on The list, or on Our drafts when it is not in
+  the list yet.
+
 ACRONYMS: MORE OF EACH FIGURE READ (4.122.0)
 - Check the drafts reads text boxes and Word drawings, embedded PowerPoint, Visio, Excel and Word files, and drawings
   saved as EMF, WMF or SVG, as well as pictures, SmartArt and charts.
