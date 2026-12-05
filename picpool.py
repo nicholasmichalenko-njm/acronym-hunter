@@ -70,10 +70,10 @@ def _read_one(image_bytes):
     """One picture, on a worker thread: (text, readings or None, picture key for the preview or '')."""
     import app_gui as A
     import picreadings as PR
-    text, readings = A._ocr_detail(image_bytes)
-    if PR.active():
+    if PR.active():                          # as read_image_bytes: the readings only when kept for the preview
+        text, readings = A._ocr_detail(image_bytes)
         return text, readings, PR.key_of_bytes(image_bytes)
-    return text, None, ""
+    return A._ocr_raw(image_bytes), None, ""
 
 
 class Reader:
