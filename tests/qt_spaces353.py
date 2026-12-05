@@ -1,6 +1,7 @@
 """3.53.0 spaces, offscreen. Acronyms: paste a picture (a screenshot or copied figure saved beside the list and read with
 the files already scanned; picture files copied in File Explorer taken as they are; Ctrl+V in a text box still pastes
 text) and the Found in pictures filter. Fictional content."""
+# 4.114.0: Acronyms is its own menu item, so with nothing open it shows the page that says no effort is open, as every effort item does; rewritten at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -88,7 +89,7 @@ check("a space with nothing to work on, like Formatting Standards, opens as it i
 w.rail_go("acronyms"); app.processEvents()                 # 4.0.0: Acros & Abs, in Shred
 import unfiled as UF
 check("4.51.0: with nothing open, a space that works on an effort goes to its page and opens no Unfiled", w.ws is None
-      and w.stack.currentWidget() is w.acronym_page and w.efforts.get(UF.NAME) is None)
+      and w.stack.currentWidget() is w.noeffort_page and w.efforts.get(UF.NAME) is None)   # 4.114.0: Acronyms is a menu item, which says no effort is open
 w.close_effort(); app.processEvents()
 w.go("tools"); app.processEvents()
 home = w.tools_page
