@@ -273,6 +273,15 @@ SHRED: ONE MENU ON THE RIGHT (4.112.0)
   the three requirements, who the piece is about), where such words usually are, example words, and where the mark
   goes. Click the "?" to keep the card open; click again or press Esc to close it. From the keyboard, press ? on an
   option that has the focus. The card sits over the menu, never over the page.
+- (4.114.0) Each group's name is a band across the menu with a line above it; its options sit in from it, with a
+  line down their left.
+
+ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
+- Acronyms is a menu item again, after Drafts. Head start: the customer's documents, page by page, with the whole
+  list. Our drafts: each volume's draft against the list. Drafts opens on Status.
+- On Documents, right-click a document (or select it and use More) and choose Make it a deliverable... Say what
+  has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
+  the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
 STYLES: ONE RECORD, THE STYLES TAB (4.110.0)
   - The Styles page works on the Styles tab of the Global Standards workbook. A style saved, renamed, brought in,

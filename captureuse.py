@@ -49,7 +49,7 @@ CAPTURES = {
     "contact": ("the Overview's Customer card", [("overview", "skqt/overviewpage.py", "rec.contacts()")]),
     "submit": ("Submission Check > Submission Checklist", [("requirements", "skqt/custdocs.py", "c.reg.rows()")]),
     "format": ("Submission Check > Submission Checklist", [("requirements", "skqt/custdocs.py", "c.reg.rows()")]),
-    "acronym": ("Drafts > Customer's acronyms > Effort list", [("acrlist", "skqt/effortlistpage.py", "self.L.rows")]),
+    "acronym": ("Acronyms > Head start > Effort list", [("acrlist", "skqt/effortlistpage.py", "self.L.rows")]),
     "question": ("Customer Q&A", [("custqa", "skqt/custqapage.py", "Q.items(rec)")]),
     "keydate": ("Calendar", [("calendar", "skqt/calendarpage.py", "st.calendar(")]),
     "objective": ("the Matrix's Customer objective column and each section's kickoff sheet",

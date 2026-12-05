@@ -47,11 +47,12 @@ def _WAU():
 RAIL = [("Tools", [("tools", "Quick tools")]),
         ("Effort", [("home", "Overview"), ("library", "Documents"), ("graphics", "Graphics"), ("deliverables", "Deliverables"), ("redline", "Redlining"),
                     ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
-                    ("setups", "Setup"), ("authors", "Authors"), ("drafts", "Drafts"), ("finalcheck", "Submission Check")]),   # 4.99.0 (98): Authors
+                    ("setups", "Setup"), ("authors", "Authors"), ("drafts", "Drafts"), ("acronyms", "Acronyms"),   # 4.99.0 (98): Authors
+                    ("finalcheck", "Submission Check")]),   # 4.114.0: Acronyms, a menu item again (his words of 2026-12-05)
         (FORMATTING, [("globalstd", "Global Standards"), ("rules", "Rules"), ("refs", "Team References"), ("templates", "Templates"),
                       ("formatstd", "Page Layout"), ("styles", "Styles"), ("designs", "Quick Parts"), ("audit", "Check a Draft")]),
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
-STEP_KEYS = tuple(k for k, _t in RAIL[1][1] if k not in ("graphics", "deliverables", "redline", "outline", "authors"))   # the six steps navsteps counts, after Overview
+STEP_KEYS = tuple(k for k, _t in RAIL[1][1] if k not in ("graphics", "deliverables", "redline", "outline", "authors", "acronyms"))   # the six steps navsteps counts, after Overview
 SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work"), ("tools", "Quick tools")]
 # 3.16.0: one place per job. Pages that belong to a menu item are tabs under its title, never menu items of their own.
 TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings")],   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
@@ -65,8 +66,12 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         "matrix": [("assignto", "Assign"), ("linkcheck", "Check"), ("matrix", "Matrix")], "outline": [("outline", "Outline"), ("structpass", "From the customer's document")],   # 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
         "redline": [("redline", "Prepare"), ("rcheck", "Check"), ("exceptions", "Exceptions")],   # 4.61.0: Redlining is an entry of its own again, with the effort's other work
         "setups": [("setups", "Setup"), ("effortfmt", "Effort Formatting"), ("studio", "Template Studio")],   # 4.29.1: it works on the open effort's volume
-        "drafts": [("draftacr", "Acronyms"), ("acronyms", "Customer's acronyms"), ("drafts", "Status"), ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.65.0: Acronyms first; 4.112.0: Customer's acronyms, off Shred at his answer
-                   ("truth", "Wall of Truth"), ("markups", "Reviewer markups")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
+        "drafts": [("drafts", "Status"), ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.114.0: the acronyms left for their own menu item
+                   ("truth", "Wall of Truth"), ("markups", "Reviewer markups")],
+        # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and
+        # units back"): the customer's documents and our drafts, two tabs of one menu item, in the words of
+        # claude/stationkeeper-acronyms-direction.md (its step AC1 adds Changes and The list, and takes Shred's group off)
+        "acronyms": [("acronyms", "Head start"), ("draftacr", "Our drafts")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
         "finalcheck": [("finalcheck", "Report"), ("postsub", "After Submission"), ("keywords", "Keywords")],   # 4.91.0: the two older pages are where a report line opens (DETAIL)
         "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
         "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
@@ -83,8 +88,8 @@ RAIL_OF = {k: h for k, h in HEAD_OF.items() if h in ENTRIES}
 RAIL_OF.update({k: k for k in ENTRIES})
 RAIL_OF.update({k: "assign" for k in REVIEW_VIEWS})
 RAIL_OF.update({k: "tools" for k in TOOL_PAGES})                 # 4.19.0
-RAIL_OF.update({"storyboards": "setups", "setup": "setups", "structure": "setups", "exportall": "home", "lists": "drafts",
-                "acrlist": "drafts", "verify": "assign", "record": "home", "home": "home", "place": "matrix", "prove": "matrix"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
+RAIL_OF.update({"storyboards": "setups", "setup": "setups", "structure": "setups", "exportall": "home", "lists": "acronyms",
+                "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home", "place": "matrix", "prove": "matrix"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
 RAIL_OF.update({"prodstd": "globalstd", "qpstd": "designs", "layoutstd": "formatstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
 MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "prove", "crosswalk", "matrix", "setup", "setups", "outline"}   # 3.18.2:
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
@@ -419,7 +424,7 @@ class MainWindow(QMainWindow):
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from
         3.53.0 to 4.50.0 it opened Unfiled; Unfiled takes no new work). NO_EFFORT: the pages that need none."""
-        return self.go({"home": "overview", "drafts": "draftacr", "matrix": "assignto"}.get(key, key))      # 4.27.0: the Overview; 4.65.0: Drafts opens on Acronyms
+        return self.go({"home": "overview", "matrix": "assignto"}.get(key, key))      # 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item)
 
     def work_on(self, name):
         """3.53.0: the Working on box: an effort, or Unfiled (made when first used). The page you are on stays."""

@@ -5,7 +5,9 @@ Shred is open. Nothing is hidden: every option is a visible line, grouped by pur
 top: what is selected, its marks so far and the suggestion, labelled Suggested in words; Enter takes it. A mark's
 follow-up question opens under the option that asked it. The page is shown at its own width with the menu against its
 right edge (section 4). No letters on the options (his answer of 2026-12-04: keys get a Settings page later). 4.113.0
-(SM2): a "?" beside every option opens its card (skqt/shredcardview.py, shredcards.py).
+(SM2): a "?" beside every option opens its card (skqt/shredcardview.py, shredcards.py). 4.114.0 (his words of 2026-12-05:
+"there is no visual hierarchy for categories and items within categories"): each group's name is a band of its own with a
+rule above it, and its options sit in from it with a line down their left.
 
 The marks are the passes' own (compmark, keydatemark, delivmark, custstruct, custinfo, excerpts): the menu calls them.
 Rules only (No AI); nothing leaves the PC."""
@@ -270,6 +272,21 @@ def _enabled(page, key, rows):
 
 
 # ------------------------------------------------------------------ building the menu
+INDENT = 12                      # 4.114.0: the options sit in from their group's name, with a line down their left
+
+
+def _group_sheet(t):
+    """A group's name: a band across the menu, bolder and set on its own colour, a rule above it."""
+    return (f"QPushButton#shredGroup {{ text-align:left; font-weight:700; color:{t['text']}; background:{t['surface2']};"
+            f" border:none; border-top:1px solid {t['border_strong']}; border-radius:0; padding:7px 6px; }}"
+            f" QPushButton#shredGroup:hover {{ background:{t['accent_tint']}; }}")
+
+
+def _body_sheet(t):
+    """The options under a group's name: a line down their left, so it is clear which group they belong to."""
+    return f"QFrame#shredGroupBody {{ border:none; border-left:2px solid {t['accent_line']}; margin-left:6px; }}"
+
+
 def _btn(text, tip, fn, checkable=False, on_=False, enabled=True, lead=False):
     b = D.button(text.replace("&", "&&"), "primary" if lead else "ghost", fn, tip)
     b.setStyleSheet("text-align:left;padding-left:10px;")
@@ -299,16 +316,22 @@ def refresh(page):
         page.mark_count.setText(count_line(c))
         _top(page, f, rows)
         folded = _folded(page)
+        f.bodies = {}
         for gk, gname, opts in groups():
             n = sum(c.get(k, 0) for k, _w, _t in opts)
             g = QPushButton(("+  " if gk in folded else "-  ") + gname + (f"  ({n})" if n else ""))
             g.setFlat(True); g.setCursor(Qt.PointingHandCursor)
-            g.setStyleSheet(f"text-align:left;font-weight:600;color:{D.tokens()['text']};padding:6px 4px 2px 4px;")
+            g.setObjectName("shredGroup"); D.themed(g, _group_sheet)    # 4.114.0: a group's name stands apart from its options
             g.setToolTip("Fold or open this group (kept on this PC)")
             g.clicked.connect(lambda _c=False, k=gk: fold(page, k))
+            col.addSpacing(6 if f.groups else 2)
             col.addWidget(g); f.groups[gk] = g
             if gk in folded:
                 continue
+            body = QFrame(); body.setObjectName("shredGroupBody"); D.themed(body, _body_sheet)
+            bl = QVBoxLayout(body); bl.setContentsMargins(INDENT, 2, 0, 2); bl.setSpacing(2)
+            col.addWidget(body); f.bodies[gk] = body
+            keep_col = f.col; f.col = bl                 # the options and their follow-up questions sit inside the group
             for key, words, tip in opts:
                 b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable"),
                          on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
@@ -316,8 +339,9 @@ def refresh(page):
                 rl.addWidget(b, 1)
                 m = CV.attach(page, key, row, b)       # SM2: the "?" card (section 2)
                 rl.addWidget(m, 0, Qt.AlignVCenter)
-                col.addWidget(row); f.options[key] = b; f.rows[key] = row; f.marks[key] = m
+                bl.addWidget(row); f.options[key] = b; f.rows[key] = row; f.marks[key] = m
                 _follow(page, f, key, rows)
+            f.col = keep_col
         col.addStretch(1)
         page.menu_scroll.setWidget(f)
         return f

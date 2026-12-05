@@ -59,7 +59,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "delivpass": ("Deliverables", "What the customer asks us to hand in: mark each and it is on the Deliverables list"),
           "comppass": ("Compliance", "What we must do, write and be judged on: mark each piece and it is a row of the matrix"),
           "evalcrit": ("Evaluation Criteria", "How the customer will judge the proposal: the factors, their importance and the deliverables they judge"),
-          "acronyms": ("Acronyms", "The customer's acronyms, abbreviations, units and symbols, page by page; or check your own drafts"),
+          "acronyms": ("Acronyms, Abbreviations and Units", "Before you write: terms and meanings from the customer's documents, kept ready for when our drafts use them"),   # 4.114.0
           "acrlist": ("Acronym List", "The effort's acronym list: every term with its definition"),
           "qa": ("Acronyms in the volumes", "The volumes you will submit, against the effort list, banned words and page limits"),
           "lists": ("Lists to Submit", "The acronym lists for your volumes, built from what each one uses"),

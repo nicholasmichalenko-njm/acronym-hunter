@@ -373,7 +373,7 @@ TOPICS = [
    "budget. Pages are counted from words: set Pages from words to your team's figure.",
    "Requirements removed or moved: placed requirements whose text is gone from the draft, or under another heading.",
    "Styles brought in: styles the setup's template did not have. Fix a Copy maps them onto the standard's styles.",
-   "Drafts > Acronyms checks each draft against the list; a term not in it goes to Acronyms, From our drafts.",
+   "Acronyms > Our drafts checks each draft against the list; a term not in it goes to Head start, From our drafts.",
    "My Work and Overview's Drafts and data calls card show the newest reads; the gate goal Every section drafted "
    "holds until every section read has words of its author's own."],
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),

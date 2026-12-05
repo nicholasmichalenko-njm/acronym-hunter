@@ -85,6 +85,8 @@ class LibraryPage(QWidget):
         self.bar.more_sep()
         self.bar.more("Add from another copy...", lambda: __import__("skqt.mergedialog", fromlist=["x"]).add_to_effort(self.host, self.host.effort_name),   # 3.70.0
                       "Merge another copy of this effort: its documents, acronyms, volumes and record")
+        self.bar.more("Make the selected a deliverable...", lambda: __import__("skqt.makedeliv", fromlist=["x"]).make(self),   # 4.114.0
+                      "Say what has to happen to the selected document (fill in, hand in, redline) and which deliverable it is")
         self.bar.more("+ Category...", lambda: self.new_category(), "A category of your own (Competitor intel, Pricing...)")
         self.bar.more("Trash...", lambda: __import__("skqt.docmanage", fromlist=["x"]).show_trash(self),   # 4.17.0
                       "What was deleted or replaced here, with Restore")

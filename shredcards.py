@@ -102,7 +102,7 @@ CARDS = {
         WHAT: "A short form made of the first letters of words, with what it stands for.",
         WHERE: "Anywhere; often spelled out in brackets at its first use, or in the customer's own list.",
         WORDS: "\"Statement of Work (SOW)\", \"(PWS)\"",
-        GOES: "The effort's acronym list. The customer's are listed on Drafts > Customer's acronyms.",
+        GOES: "The effort's acronym list. The customer's are listed on Acronyms > Head start.",
     },
     "abbrev": {
         WHAT: "A shortened word or phrase that is not made of first letters, with what it stands for.",
