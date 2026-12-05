@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+GRAPHICS: A TAB OF DRAFTS (4.118.0)
+- Graphics is no longer a menu entry. It is the last tab of Drafts, since our figures are read inside our drafts.
+- It also lists each graphic idea an author wrote in a packet ("A graphic idea"), one per line, under its section.
+- On the Outline, a section's panel counts the graphics wanted there ("2 graphics").
+- Shred's "?" cards: a requirement's card starts with who the piece is about; a customer fact's card names where it
+  usually is only when the hint names a form block or a section.
+
 AUTHORS: A TAB OF THE OVERVIEW (4.117.0)
 - Authors is no longer a menu entry. It is a tab of the Overview, after Meetings.
 - At its top, a switch: Authors (who has what out, back and late) or Questions (the Question log). The side that is

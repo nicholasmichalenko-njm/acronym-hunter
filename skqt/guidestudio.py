@@ -214,9 +214,9 @@ REDLINE = ("redline", "The effort", "Redlining",
    "Exceptions: Read the redline's changes... then Export to Excel or Word."],
   ["Authors redline in Word with Track Changes; there is no editor here."])
 
-GRAPHICS = ("graphics", "Documents", "Graphics",
-  "One row per graphic, the customer's and ours: a picture in Documents, every picture the reader "
-  "saw inside a document (after its next scan), and each graphic need tagged in Shred. Each row says, for its current version, whether its words "
+GRAPHICS = ("graphics", "Drafts", "Graphics",
+  "A tab of Drafts. One row per graphic, the customer's and ours: a picture in Documents, every picture the reader "
+  "saw inside a document (after its next scan), each graphic need tagged in Shred, and each graphic idea an author wrote in a packet. Each row says, for its current version, whether its words "
   "are read and its acronyms are swept.",
   "When you want to know that every graphic was read and swept, and again when a new version of one arrives.",
   ["Words read: Not read; Read, not confirmed; Confirmed. Acronyms: Not scanned; a count to decide; Swept.",

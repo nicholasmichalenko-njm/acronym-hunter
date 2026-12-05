@@ -6,12 +6,14 @@ it; and where the mark goes. The words agreed in 204, 244 and 245 are used where
 session's, written in the same pattern (open item 86). Every example is generic and invented; none is a team's or a
 customer's (the clean-app rule). The card words are for a person reading them: they are not rules and are never used
 to suggest a mark (part 245). Standard library only; nothing leaves the PC."""
+import re
+
 import custinfo as CI
 
 # The lines of a card, in the order they show. A card holds only the lines it has.
 WHAT, WHO, WHERE, WORDS, GOES, HOW = ("What it is for", "Who it is about", "Where it usually is", "Example words",
                                       "Where it goes", "How")
-ORDER = (WHAT, WHO, WHERE, WORDS, HOW, GOES)
+ORDER = (WHO, WHAT, WHERE, WORDS, HOW, GOES)      # 4.118.0 (B28): a card leads with who the piece is about (part 166)
 
 CARDS = {
     # ---- Structure (section 3 of the direction page; S7)
@@ -168,10 +170,13 @@ FACT_WORDS = {
 _EFFORT_DETAIL_WHERE = "The cover page and the first section; the standard forms."     # 245, Effort detail
 
 
+_SAYS_WHERE = re.compile(r"\b(block|Section [A-Z])\b")             # 4.118.0 (B28): a hint that names a form block or a section
+
+
 def fact_card(label):
     hint = (CI.HINT.get(label) or "").strip()
     card = {WHAT: FACT_WHAT.get(label) or f"The {label.lower()} of this solicitation."}
-    card[WHERE] = (hint.rstrip(".") + ".") if hint else _EFFORT_DETAIL_WHERE
+    card[WHERE] = (hint.rstrip(".") + ".") if hint and _SAYS_WHERE.search(hint) else _EFFORT_DETAIL_WHERE
     if label in FACT_WORDS:
         card[WORDS] = FACT_WORDS[label]
     goes = "Customer information, on the Overview."

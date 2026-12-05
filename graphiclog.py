@@ -45,7 +45,38 @@ def _acros(pages, scanned, done, file):
     return ("None found, not marked swept", "none", keys) if scanned else ("Not scanned", "not", keys)
 
 
-def rows(lib, pages=(), scanned=(), done=(), confirmed=(), needs=(), pictures=None):
+def ideas_of(rec):
+    """4.118.0 (M4): the graphic ideas authors wrote in their packets' "A graphic idea" box, one per line, by section:
+    [(section label, idea)]."""
+    out = []
+    for lab, sb in sorted(((rec.data.get("storyboards") or {}) if rec is not None else {}).items()):
+        for line in str((sb or {}).get("graphics") or "").splitlines():
+            if line.strip():
+                out.append((lab, " ".join(line.split())))
+    return out
+
+
+def per_section(rec):
+    """4.118.0 (M4): {section label: graphics wanted there}: the needs tagged in Shred and the authors' ideas."""
+    import graphics as GX
+    out = {}
+    for lab in [g.get("section", "") for g in (GX.items(rec) if rec is not None else [])] + [lab for lab, _i in ideas_of(rec)]:
+        if lab:
+            out[lab] = out.get(lab, 0) + 1
+    return out
+
+
+def section_line(host, label):
+    """The Outline's count for a section ("2 graphics"), or ''."""
+    try:
+        import effortrec as RR
+        n = per_section(RR.Record(host.ws.root)).get(label, 0) if getattr(host, "ws", None) is not None else 0
+    except Exception:  # noqa: BLE001
+        n = 0
+    return f"{n} graphic{'' if n == 1 else 's'} (Drafts > Graphics)" if n else ""
+
+
+def rows(lib, pages=(), scanned=(), done=(), confirmed=(), needs=(), pictures=None, ideas=()):
     """Every row of the log. pages: acrpages.pages(results); scanned: the file names of the last scan; done: the Page
     done marks; confirmed: the words-read marks; needs: graphics.items(rec); pictures (4.29.2): the session's
     {file: [[place, words read]]}, every picture the reader saw."""
@@ -112,6 +143,10 @@ def rows(lib, pages=(), scanned=(), done=(), confirmed=(), needs=(), pictures=No
                     "owner": g.get("owner", ""), "status": g.get("status", "Needed"), "words": "", "words_ok": True,
                     "acros": "", "acros_state": "", "keys": [], "page": "", "file": "", "need": g.get("id", ""),
                     "type": g.get("kind", ""), "picture": g.get("picture", ""), "picture_name": g.get("picture_name", "")})
+    for i, (lab, idea) in enumerate(ideas or ()):           # 4.118.0 (M4): the authors' graphic ideas, as needs of their section
+        out.append({"kind": "need", "id": f"idea:{lab}:{i}", "doc": "", "name": idea, "where": lab, "side": "ours", "version": "",
+                    "versions": 0, "owner": "", "status": "Idea", "words": "", "words_ok": True, "acros": "", "acros_state": "",
+                    "keys": [], "page": "", "file": "", "need": "", "type": "From the author packet", "picture": "", "picture_name": ""})
     by_id = {r["id"]: r for r in out}                       # 4.29.2: a need and the picture that answers it name each other
     for r in [x for x in out if x["kind"] == "need" and x.get("picture")]:
         pic = by_id.get(r["picture"])
@@ -143,7 +178,7 @@ def _pic_name(key, file):
 def todo(r):
     """The row still needs someone: a need not done, words not confirmed, or acros and abs not swept."""
     if r["kind"] == "need":
-        return r["status"] != "Done"
+        return r["status"] not in ("Done", "Idea")
     return not r["words_ok"] or r["acros_state"] != "swept"
 
 
@@ -167,4 +202,4 @@ def counts(rs):
     """(graphics, words still to confirm, still to sweep, needs open)."""
     gs = [r for r in rs if r["kind"] != "need"]
     return (len(gs), sum(1 for r in gs if not r["words_ok"]), sum(1 for r in gs if r["acros_state"] != "swept"),
-            sum(1 for r in rs if r["kind"] == "need" and r["status"] != "Done"))
+            sum(1 for r in rs if r["kind"] == "need" and r["status"] not in ("Done", "Idea")))

@@ -8,7 +8,7 @@ TOPICS = [
   "You are new to Stationkeeper, or want the big picture.",
   ["The menu on the left is the same with or without an effort open. Quick tools is first: any tool on any file, with no "
    "effort needed. Then the effort's pages, in the usual order of the work and with no numbers: Overview, Documents, "
-   "Graphics, Deliverables, Redlining, Shred, Matrix, Outline, Setup, Drafts, Submission Check. Any of them can be used at any point. With "
+   "Deliverables, Redlining, Shred, Matrix, Outline, Setup, Drafts, Acronyms, Submission Check. Any of them can be used at any point. With "
    "no effort open, such a page says what it is for and offers Open or create an effort.",
    "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Team References, Templates, "
    "Page Layout, Styles, Quick Parts and Check a Draft. Settings is last. A page's parts are tabs under its title: "

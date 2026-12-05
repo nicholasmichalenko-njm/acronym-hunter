@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.118.0": ["Graphics is a tab of Drafts now, not a menu entry. It also lists the graphic ideas authors wrote in their packets, each under its section, and the Outline counts a section's graphics.",
+                "Shred's \"?\" cards: a requirement's card starts with who the piece is about, and a customer fact's card names where it usually is only when there is a form block or section to name."],
     "4.117.0": ["Authors is a tab of the Overview now, after Meetings, not a menu entry. A switch at its top shows Authors or Questions (the Question log).",
                 "The Overview shows the whole effort's line, who has what out, back and late, and opens Authors when you click it."],
     "4.116.0": ["Matrix: each section's lead is set here. By requirement, double-click a row's Lead cell; By section, double-click the section's Assigned To cell. Pick from the effort's people; every row in the section shows the lead, and the contributors stay.",

@@ -45,7 +45,7 @@ def _WAU():
 
 # 4.60.0 (Nicholas 2026-11-23, Layout 1; DECISIONS.md): the same menu with or without an effort open; no numbers
 RAIL = [("Tools", [("tools", "Quick tools")]),
-        ("Effort", [("home", "Overview"), ("library", "Documents"), ("graphics", "Graphics"), ("deliverables", "Deliverables"), ("redline", "Redlining"),
+        ("Effort", [("home", "Overview"), ("library", "Documents"), ("deliverables", "Deliverables"), ("redline", "Redlining"),
                     ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
                     ("setups", "Setup"), ("drafts", "Drafts"), ("acronyms", "Acronyms"),   # 4.117.0 (M3): Authors is an Overview tab
                     ("finalcheck", "Submission Check")]),   # 4.114.0: Acronyms, a menu item again (his words of 2026-12-05)
@@ -67,7 +67,7 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         "redline": [("redline", "Prepare"), ("rcheck", "Check"), ("exceptions", "Exceptions")],   # 4.61.0: Redlining is an entry of its own again, with the effort's other work
         "setups": [("setups", "Setup"), ("effortfmt", "Effort Formatting"), ("studio", "Template Studio")],   # 4.29.1: it works on the open effort's volume
         "drafts": [("drafts", "Status"), ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.114.0: the acronyms left for their own menu item
-                   ("truth", "Wall of Truth"), ("markups", "Reviewer markups")],
+                   ("truth", "Wall of Truth"), ("markups", "Reviewer markups"), ("graphics", "Graphics")],   # 4.118.0 (M4): Graphics, off the menu
         # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and
         # units back"): the customer's documents and our drafts, two tabs of one menu item, in the words of
         # claude/stationkeeper-acronyms-direction.md (its step AC1 adds Changes and The list, and takes Shred's group off)

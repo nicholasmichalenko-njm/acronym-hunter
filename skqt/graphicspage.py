@@ -2,7 +2,10 @@
 E). One row per graphic: a picture in Documents, every picture the reader saw inside a document (4.29.2), and each graphic
 need tagged in Shred. Per row, on its current version: are its words read, are its acros and abs swept. The row opens
 the picture in Acros & Abs with the words the reader found. Nothing is kept twice: the rows are read from Documents,
-the scan and the effort record (graphiclog). Rules only (No AI); nothing leaves the PC."""
+the scan and the effort record (graphiclog). Rules only (No AI); nothing leaves the PC.
+4.118.0 (M4 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT): no longer a menu
+entry; it is the Graphics tab of Drafts, since our figures are read inside our drafts. It also lists the graphic ideas
+authors wrote in their packets ("A graphic idea"), each under its section."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
@@ -78,7 +81,7 @@ class GraphicsPage(QWidget):
             pages, scanned = [], []
         needs = GX.items(self.rec())
         return GL.rows(self.lib(), pages, scanned, AG.done_set(h.ws), GL.words_ok(h.ws), needs,
-                       pictures=getattr(s, "pictures", None) if s is not None else None)
+                       pictures=getattr(s, "pictures", None) if s is not None else None, ideas=GL.ideas_of(self.rec()))   # 4.118.0
 
     def rec(self):
         import effortrec as RR
@@ -140,7 +143,7 @@ class GraphicsPage(QWidget):
                 a = sm.addAction(f"{r['name']}   ({r['where']})", lambda r=r: self.link(g["need"], r["id"]))
                 a.setCheckable(True); a.setChecked(g.get("picture") == r["id"])
         else:
-            needs = [x for x in every if x["kind"] == "need"]
+            needs = [x for x in every if x["kind"] == "need" and x.get("need")]
             if not needs:
                 return None
             sm = m.addMenu("Answers the need")
@@ -186,6 +189,9 @@ class GraphicsPage(QWidget):
         if g is None:
             return False
         if g["kind"] == "need":
+            if g["id"].startswith("idea:"):                 # 4.118.0: an author's idea opens its section on the Outline
+                h.go("outline")
+                return True
             h.go("overview")
             return True
         if not g["page"]:
@@ -230,7 +236,7 @@ class GraphicsPage(QWidget):
     def set_status(self, status, g=None):
         import graphics as GX
         g = g or self.current()
-        if g is None or g["kind"] != "need":
+        if g is None or g["kind"] != "need" or not g.get("need"):           # 4.118.0: an author's idea has no status of its own
             return False
         ok = GX.update(self.rec(), g["need"], status=status)
         self.fill()
@@ -257,7 +263,9 @@ class GraphicsPage(QWidget):
         if g is None:
             return None
         m = QMenu(self)
-        if g["kind"] == "need":
+        if g["kind"] == "need" and not g.get("need"):             # 4.118.0: an author's idea, kept on the storyboard
+            m.addAction("Open its section on the Outline", lambda: self.open_row())
+        elif g["kind"] == "need":
             for s in ("Needed", "In work", "Done"):
                 a = m.addAction(s, lambda s=s: self.set_status(s)); a.setCheckable(True); a.setChecked(g["status"] == s)
         else:
@@ -271,7 +279,8 @@ class GraphicsPage(QWidget):
                 m.addSeparator()
                 m.addAction("Find acronyms in it now", lambda: self.scan())
         m.addSeparator()
-        self._link_menu(m, g)
+        if g.get("need") or g["kind"] != "need":
+            self._link_menu(m, g)
         if pos is not None:
             m.exec(self.table.viewport().mapToGlobal(pos))
         return m

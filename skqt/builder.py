@@ -892,6 +892,7 @@ class BuilderPage(QWidget):
         hl = O.heading_level(M, lab)
         self.mv.addWidget(D.label(lab, "title"))
         self.mv.addWidget(D.label(self._tag_tip(o, hl, lab in O.volume_heads(M)) + f"  ·  {SP.PART_NAME[SP.part_of(o)]}", "muted"))
+        self.mv.addWidget(D.label(__import__("graphiclog").section_line(self.host, lab), "muted"))   # 4.118.0 (M4): "2 graphics"
         pages = PB.tag(M, lab)
         row = QHBoxLayout()
         if self.section_card is not None:                    # 3.74.0: lead, contributors, due, pages, PM direction
