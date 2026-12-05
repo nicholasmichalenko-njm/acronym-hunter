@@ -99,7 +99,8 @@ check("Contact, Objective, Graphic need, Unit: decisions 244 and 245's words",
       and "250 nmi" in SC.card("unit")[SC.WORDS])
 check("a Customer info fact says where it usually is from Customer information's own hint", "SF 33 block 3" in SC.card("fact:Solicitation number")[SC.WHERE]
       and "Effort Settings" in SC.card("fact:Solicitation number")[SC.GOES])
-check("lines show in one order, what it is for first", [n for n, _t in SC.lines("instruction")][:2] == [SC.WHAT, SC.WHO])
+# 4.118.0 (B28): the card leads with who it is about, then what it is for (rewritten at Nicholas's card answer of 2026-12-05).
+check("lines show in one order, who first, then what it is for", [n for n, _t in SC.lines("instruction")][:2] == [SC.WHO, SC.WHAT])
 
 # ------------------------------------------------------------------ how it opens and where it sits
 m = f.marks["instruction"]

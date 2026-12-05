@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)
 from skqt import design as D
-from skqt.mainwin import MainWindow, RAIL, STEP_KEYS
+from skqt.mainwin import MainWindow, RAIL, STEP_KEYS, TABS
 
 checks = []
 
@@ -106,9 +106,9 @@ check("the count line's numbers", GL.counts(allr) == (3, 3, 3, 1), GL.counts(all
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Osprey"); app.processEvents()
-check("Graphics is in the menu after Documents, with no step number", ("graphics", "Graphics") in RAIL[1][1]
-      and RAIL[1][1].index(("graphics", "Graphics")) == RAIL[1][1].index(("library", "Documents")) + 1 and "graphics" not in STEP_KEYS
-      and w.step_btns["graphics"].n is None)
+# 4.118.0 (M4): Graphics is the last tab of Drafts, not a menu entry (rewritten at Nicholas's card answer of 2026-12-05).
+check("Graphics is the last tab of Drafts, not in the menu, with no step number", ("graphics", "Graphics") not in RAIL[1][1]
+      and TABS["drafts"][-1] == ("graphics", "Graphics") and "graphics" not in STEP_KEYS and "graphics" not in w.step_btns)
 steps = [k for k in STEP_KEYS]
 check("... the six steps keep their numbers", steps == ["home", "library", "assign", "matrix", "setups", "drafts", "finalcheck"], steps)
 GX.add(RR.Record(w.ws.root), "Transition timeline", kind="Process flow", section="Volume I, 3.2", owner="Dana")

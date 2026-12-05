@@ -27,6 +27,7 @@ from skqt import design as D, doorsview as DVW, helpcenter as HC, programsview a
 from skqt import mainwin as MW
 
 checks = []
+# 4.118.0 (M4): Graphics is a tab of Drafts, not a menu entry (rewritten at Nicholas's card answer of 2026-12-05).
 
 
 def check(name, ok, info=""):
@@ -54,7 +55,7 @@ _status = w.status
 w.status = lambda t, *a, **k: (statuses.append(t), _status(t, *a, **k))
 docx = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")
 pdf = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Program_Manual.pdf")
-STEPS = ("library", "graphics", "assign", "matrix", "setups", "drafts", "finalcheck")
+STEPS = ("library", "assign", "matrix", "setups", "drafts", "finalcheck")
 
 
 def shown(key):
