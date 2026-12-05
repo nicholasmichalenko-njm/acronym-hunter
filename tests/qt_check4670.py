@@ -1,5 +1,7 @@
-"""4.67.0: Matrix > Check. What Assign has left as three lists (requirements not assigned, evaluation criteria not
+"""4.67.0 (4.115.0: the Matrix page's count line): Matrix > Check. What Assign has left as three lists (requirements not assigned, evaluation criteria not
 assigned, sections that hold nothing); a row opens in Assign already picked; Coverage under More. Fictional (Kestrel)."""
+# 4.115.0 (M1): checks rewritten at Nicholas's card answer of 2026-12-05, "Rewrite them (Recommended)": Check is the count
+# line above the matrix; each count is a filter; Mark Addressed is on the row; Coverage is off the page.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -66,61 +68,47 @@ PDFS = [os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", n) for n in ("Secti
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 w.open_effort("Kestrel"); app.processEvents()
-check("Matrix's tabs: Assign, Check, Matrix (4.69.0)", [t for _k, t in MW.TABS["matrix"]] == ["Assign", "Check", "Matrix"])
+check("Matrix has no tabs; Check is not a page (4.115.0)", "matrix" not in MW.TABS and "linkcheck" not in w.pages)
 w.read_page.read(PDFS, os.path.join(ED, "Kestrel_Compliance_Matrix.xlsx"))
 t0 = time.time()
 while not (w.review is not None and w.stack.currentWidget() is w.assign_page) and time.time() - t0 < 120:
     app.processEvents(); time.sleep(0.02)
 M = w.review.M
-pg = w.linkcheck_page
+mp, ap = w.matrix_page, w.assignto_page
 w.go("linkcheck"); app.processEvents()
-check("with nothing kept: one sentence and Open Shred", w.stack.currentWidget() is pg and w.step_btns["matrix"].isChecked() and pg.none.isVisibleTo(w)
-      and not pg.body.isVisibleTo(w) and [b.text() for b in pg.findChildren(QPushButton) if b.isVisibleTo(w)] == ["Open Shred"])
+check("with nothing kept: no count line", w.stack.currentWidget() is mp and w.step_btns["matrix"].isChecked() and not mp.counts.isVisibleTo(w))
 kept = [it for it in M.items if it.get("suggest") != "Drop"][:8]
 for it in kept:
     it["decision"] = "Keep"
 kept[3]["type"] = "Evaluation"
 labs = SD.labels(M)
 AL.assign(M, [kept[0]["id"]], labs[1])
-w.go("linkcheck"); app.processEvents()
-n = {k: pg.lists[k].count() for k in pg.lists}
-check("the lists", pg.body.isVisibleTo(w) and n == {"requirements": 6, "criteria": 1, "empty": 1, "open": 1} and pg.lists["empty"].item(0).text() == labs[2], n)
-check("each card's title has its count", pg.cards["requirements"].title.text() == "Requirements not assigned: 6"
-      and pg.cards["empty"].title.text() == "Sections with nothing assigned: 1", pg.cards["requirements"].title.text())
-check("Open in Assign waits for a row", not pg.b_open.isEnabled())
-pg.lists["requirements"].setCurrentRow(1); app.processEvents()
-pg.lists["empty"].setCurrentRow(0); app.processEvents()
-check("one row is picked across the three lists", not pg.lists["requirements"].selectedItems() and pg.picked() == ("empty", labs[2]) and pg.b_open.isEnabled())
-pg.open_row(); app.processEvents()
-ap = w.assignto_page
-check("a section opens in Assign, picked in the outline, with what is not assigned listed", w.stack.currentWidget() is ap and ap.section() == labs[2]
-      and ap.show_box.currentData() == "unplaced" and ap.table.rowCount() == 7, (ap.section(), ap.table.rowCount()))
-w.go("linkcheck"); app.processEvents()
-pg.lists["criteria"].setCurrentRow(0); app.processEvents()
-pg.open_row(); app.processEvents()
-check("a piece opens in Assign, picked in the list", w.stack.currentWidget() is ap and ap.picked() == [kept[3]["id"]], ap.picked())
+w.go("matrix"); app.processEvents()
+n = mp.show_counts()
+check("the counts: not assigned (requirements and criteria), sections with nothing, not yet addressed",
+      n == {"unplaced": 7, "empty": 1, "open": 1} and "7 not assigned" in mp.counts.text() and "1 section with nothing" in mp.counts.text(), n)
+mp.filter("empty"); app.processEvents()
+check("sections with nothing: that section's row, By section", mp.only == {labs[2]} and mp.grids.currentIndex() == 0)
+mp.filter("unplaced"); app.processEvents()
+check("not assigned: those rows, By requirement", mp.grids.currentWidget() is ap and ap.show_box.currentData() == "unplaced" and ap.table.rowCount() == 7)
+check("... an evaluation criterion among them", kept[3]["id"] in [d["id"] for d in ap.data])
 AL.assign(M, [it["id"] for it in kept], labs[1]); AL.also(M, [kept[0]["id"]], labs[2])
-w.go("linkcheck"); app.processEvents()
-check("4.68.0: all assigned: the fourth list holds them, with the mark and the section", pg.lists["open"].count() == 8 and not pg.done.isVisibleTo(w)
-      and "(Not started; " in pg.lists["open"].item(0).text() and not pg.b_done.isEnabled(), pg.lists["open"].item(0).text())
-pg.lists["open"].setCurrentRow(0); app.processEvents()
-check("Mark Addressed marks the row picked; it leaves the list", pg.b_done.isEnabled() and pg.mark_addressed() == 1 and pg.lists["open"].count() == 7
-      and kept[0]["status"] == "Addressed" and M.pending)
-pg.lists["open"].setCurrentRow(0); app.processEvents()
-pg.open_row(); app.processEvents()
-check("a row of the fourth list opens in Assign with All showing, the piece picked, its mark in the Status column", w.stack.currentWidget() is ap
-      and ap.show_box.currentData() == "all" and ap.picked() == [kept[1]["id"]] and ap.table.horizontalHeaderItem(4).text() == "Status"
-      and ap.table.item(ap.table.currentRow(), 4).text() == "Not started", ap.picked())
-check("Assign marks the rows picked: More and the right-click", ap.mark("Drafted") == 1 and kept[1]["status"] == "Drafted"
-      and [a.text() for a in ap.row_menu().actions()] == ["Mark Not started", "Mark Drafted", "Mark Addressed"]
-      and ap.bar.action("Mark Addressed") is not None)
+mp.show_counts(); mp.filter("open"); app.processEvents()
+check("4.68.0: all assigned: not yet addressed holds them, with the mark and the section", ap.table.rowCount() == 8
+      and ap.table.horizontalHeaderItem(4).text() == "Status" and ap.table.item(0, 4).text() == "Not started", ap.table.rowCount())
+ap.table.selectRow(0); app.processEvents()
+first = ap.data[0]["id"]
+check("Mark Addressed on the row; it leaves the list", ap.mark(AL.DONE) == 1 and ap.table.rowCount() == 7 and SD.by_id(M)[first]["status"] == "Addressed"
+      and M.pending and "7 not yet addressed" in mp.counts.text(), mp.counts.text())
+ap.table.selectRow(0); app.processEvents()
+check("the marks: More and the right-click", ap.mark("Drafted") == 1 and [a.text() for a in ap.row_menu().actions() if a.text()][-3:] ==
+      ["Mark Not started", "Mark Drafted", "Mark Addressed"] and ap.bar.action("Mark Addressed") is not None)
 AL.set_mark(M, [it["id"] for it in kept], "Addressed")
-w.go("linkcheck"); app.processEvents()
-check("nothing left: it says so, and offers the matrix", pg.done.isVisibleTo(w) and not pg.body.isVisibleTo(w) and not pg.bar.isVisibleTo(w)
-      and [b.text() for b in pg.findChildren(QPushButton) if b.isVisibleTo(w)] == ["Open the matrix"])
-check("Coverage is under More, and still opens under Matrix", pg.bar.action("How much of the customer's files was shredded...") is not None)
+n = mp.show_counts()
+check("nothing left: every count is 0, none a link", n == {"unplaced": 0, "empty": 0, "open": 0} and "<a " not in mp.counts.text().replace('<a href="all">Show all</a>', ""))
+check("Coverage is off the page (4.115.0)", mp.bar.action("How much of the customer's files was shredded...") is None)
 w.go("prove"); app.processEvents()
-check("... the Shred page's coverage view", w.stack.currentWidget() is w.assign_page and w.step_btns["matrix"].isChecked())
+check("... go('prove') still opens the Shred page's coverage view", w.stack.currentWidget() is w.assign_page)
 w.close()
 print(f"QT CHECK 4670 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

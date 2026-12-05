@@ -64,9 +64,9 @@ w.read_page.read([PDF], OUT)
 check("extracted", wait(lambda: w.review is not None and not w.read_page.running()))
 from skqt.mainwin import TABS, HEAD_OF
 from skqt import navrail as NR
-check("Shred has no tabs; the Submission Checklist is Submission Check's, Evaluation Criteria goes to Matrix > Assign",
+check("Shred has no tabs; the Submission Checklist is Submission Check's, Evaluation Criteria goes to Matrix",
       "assign" not in TABS and HEAD_OF["requirements"] == "finalcheck" and "requirements" not in [k for k, _t in TABS["home"]]
-      and "evalcrit" not in [k for k, _t in TABS["matrix"]])
+      and "matrix" not in TABS)
 M = w.review.M
 pg = w.assign_page
 w.go("assign"); app.processEvents()

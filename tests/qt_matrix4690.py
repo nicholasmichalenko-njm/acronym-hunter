@@ -38,18 +38,20 @@ while not (w.review is not None and w.stack.currentWidget() is w.assign_page) an
 M = w.review.M
 pg = w.matrix_page
 import matrixdesign as MD
-check("Matrix's tabs: Assign, Check, Matrix", [k for k, _t in MW.TABS["matrix"]] == ["assignto", "linkcheck", "matrix"])
+# 4.115.0 (M1): checks rewritten at Nicholas's card answer of 2026-12-05, "Rewrite them (Recommended)": no tabs; the switch
+# has a third view, Crosswalk, on the page (off More); By requirement shows the grid where rows are assigned.
+check("Matrix has no tabs", "matrix" not in MW.TABS)
 w.go("matrix"); app.processEvents()
-check("the Matrix tab is showing, with three tabs", w.stack.currentWidget() is pg and w._tab_keys == ["assignto", "linkcheck", "matrix"])
-check("the switch: By section and By requirement, on the page with the design closed",
-      [b.text() for b in pg.layout_btns.values()] == ["By section", "By requirement"] and all(b.isVisible() for b in pg.layout_btns.values())
+check("the matrix is showing, with no tabs", w.stack.currentWidget() is pg and w._tab_keys == [])
+check("the switch: By section, By requirement and Crosswalk, on the page with the design closed",
+      [b.text() for b in pg.layout_btns.values()] == ["By section", "By requirement", "Crosswalk"] and all(b.isVisible() for b in pg.layout_btns.values())
       and not pg.design_w.isVisible())
 check("it starts on the layout the design holds", pg.layout_btns[pg.d["layout"]].isChecked() and sum(b.isChecked() for b in pg.layout_btns.values()) == 1)
 start = pg.d["layout"]; other = "sentences" if start == "outline" else "outline"
 pg.layout_btns[other].click(); app.processEvents(); pg.preview()
 check("a click changes the layout, kept with the matrix", pg.d["layout"] == other and MD.of_matrix(M)["layout"] == other and pg.layout_btns[other].isChecked()
       and not pg.layout_btns[start].isChecked())
-check("... the table is that layout's own columns", [pg.model.horizontalHeaderItem(i).text() for i in range(pg.model.columnCount())]
+check("... the export's table is that layout's own columns", [pg.model.horizontalHeaderItem(i).text() for i in range(pg.model.columnCount())]
       == [c["heading"] for c in MD.default(other)["columns"]])
 check("... and Design > Rows says the same", pg.layout_box.currentData() == other)
 n_other = pg.model.rowCount()
@@ -60,12 +62,11 @@ check("changed in Design > Rows, the switch follows", pg.d["layout"] == start an
 check("the two layouts are not the same table", pg.model.columnCount() != len(MD.default(other)["columns"]) or pg.model.rowCount() != n_other
       or [c["key"] for c in MD.default(start)["columns"]] != [c["key"] for c in MD.default(other)["columns"]])
 names = [a.text() for a in pg.bar.more_menu.actions() if a.text()] if hasattr(pg.bar, "more_menu") else []
-check("More has The L/M crosswalk...", "The L/M crosswalk..." in names, names)
-[a for a in pg.bar.more_menu.actions() if a.text() == "The L/M crosswalk..."][0].trigger(); app.processEvents()
+check("More no longer has The L/M crosswalk...", "The L/M crosswalk..." not in names, names)
+pg.layout_btns["lm"].click(); app.processEvents()
 import crosswalk as X
-check("it opens the crosswalk whole: its rows, with Matrix lit and no tab of its own", w.crosswalk_page.isVisibleTo(w.assign_page)
-      and w.crosswalk_page.table.rowCount() == len(X.build(M)) and w.step_btns["matrix"].isChecked() and "crosswalk" not in w._tab_keys, w._tab_keys)
-check("... titled L/M Crosswalk", "Crosswalk" in w.page_title.text(), w.page_title.text())
+check("Crosswalk on the switch shows the crosswalk whole: its rows, with Matrix lit and no tab", pg.grids.currentWidget() is pg.lm
+      and pg.lm.table.rowCount() == len(X.build(M)) and w.step_btns["matrix"].isChecked() and w._tab_keys == [], w._tab_keys)
 w.go("matrix"); app.processEvents()
 check("back on Matrix", w.stack.currentWidget() is pg)
 w.close()
