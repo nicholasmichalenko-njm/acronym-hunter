@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.124.0": ["Acronyms > Changes also says what changed inside a figure (terms added or gone, a new figure, a figure taken out) and names each figure whose words could not be read, to check by eye.",
+                "Drafts > Graphics lists the figures inside our volumes' drafts, each with its Acronyms mark from the last check: the terms in it, how many are not in the list, or Could not read."],
     "4.123.0": ["Acronyms has a Changes tab. Each check of a volume is kept, and the newest is compared with the one before: New, Gone, Meanings differ, First use moved and Only in a figure now, each with its volume. Go to next change walks them; a double-click opens the term where it is decided."],
     "4.122.0": ["Check the drafts reads more of each volume's figures: text boxes and Word drawings, embedded PowerPoint, Visio, Excel and Word files, and drawings saved as EMF, WMF or SVG. A figure is named by its caption, with its Graphic ID when its alt text has one (SK G012).",
                 "Words in a text box belong to its figure: they no longer count as a use or a first use in the running text, and are no longer counted twice."],
