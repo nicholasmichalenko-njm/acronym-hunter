@@ -223,7 +223,8 @@ def row_menu(page, at=None, run=True):
         return m
     d = page.lib.doc(ids[0])
     m.addAction("Open", lambda: open_file(page, d))
-    __import__("skqt.makedeliv", fromlist=["x"]).menu_item(page, m, ids)      # 4.114.0: his words of 2026-12-05
+    from . import makedeliv as MK                                 # 4.114.0: his words of 2026-12-05
+    MK.menu_item(page, m, ids)
     from . import usedfor as UF                                   # 4.25.2: Used for (the marks) and Source
     UF.menu(page, m, d)
     m.addAction("Add a newer version...", lambda: newer_version(page, d))

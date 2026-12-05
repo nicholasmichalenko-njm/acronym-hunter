@@ -3,6 +3,7 @@ calls, Color Reviews, Kickoff packets) leave the menu, the tabs and Quick tools'
 set aside; Final Checks > Leftovers finds the setup's reference text in a file Make the setup wrote; Quick tools' Check for
 leftovers; a file in a OneDrive folder says so when read. Fictional content."""
 # 4.112.0 (SM1, SM5): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)".
+# 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -38,7 +39,7 @@ w.go("drafts"); app.processEvents()
 check("the pages set aside leave the menu", not set(gone) & set(w._tab_keys) and "mywork" not in w.step_btns, w._tab_keys)
 check("... production's pages stay; Draft Status is back (4.0.0); Acronyms beside it (4.4.0); Reviewer markups (4.25.3)", w.step_btns["audit"].isVisible()
       and not {"library", "assign", "matrix", "setups", "drafts", "finalcheck"} & MF.hidden(modes.settings())   # 4.52.0: not set aside; with nothing open the steps wait for an effort
-      and w._tab_keys == ["draftacr", "acronyms", "drafts", "techedit", "markups"], w._tab_keys)   # 4.65.0: Acronyms first; 4.112.0 Customer's acronyms
+      and w._tab_keys == ["drafts", "techedit", "markups"], w._tab_keys)   # 4.114.0: the acronyms are their own menu item
 from skqt import frame as _FR
 check("... My Work is out of the effort switcher", "My Work" not in [a.text() for a in _FR.effort_menu(w).actions()])
 w.go("library"); app.processEvents()

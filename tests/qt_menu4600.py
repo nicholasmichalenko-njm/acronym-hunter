@@ -3,6 +3,7 @@ Standards and Formatting, Settings; the same with and without an effort open. Wi
 sentence and one button. Calendar and Tasks are tabs of Overview; Matrix and Outline are apart; Deliverables holds
 Redlining; Team defaults is on Settings. Quick tools pins Redline a document. A file the watch adds by itself is never
 a version of another document because it is like it, and a redline copy Prepare made is not added. Fictional (Kestrel)."""
+# 4.114.0: the menu's list gains Acronyms after Drafts (and Documents' right-click Make it a deliverable... after Open), at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import json, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -24,7 +25,7 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-MENU = ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Submission Check",
+MENU = ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Acronyms", "Submission Check",
         "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)

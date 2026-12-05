@@ -2,6 +2,7 @@
 the status panel says what has been done to it (text check, shred, changes from its last version, feeds the matrix,
 versions) and its one next thing; the right-click menu holds five things about the file (Open, Set type, Add a newer
 version, Leave out, Show in folder); the rest is under More. Fictional (the rfp_walk set)."""
+# 4.114.0: Documents' right-click menu has Make it a deliverable... after Open, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -65,13 +66,13 @@ rows = {r[0]: r for r in lp.status_now}
 check("4.25.2: a document that is not for the shred says Reference", rows["Purpose"][1] == "Reference", rows["Purpose"])
 m = DS.row_menu(lp, run=False)
 acts = [a.text() for a in m.actions() if a.text()]
-check("the right-click menu: the things about the file, then what left the panel (4.6.0), then Delete... (4.17.0)", acts[:6] == ["Open", "Purpose", "Source",
-      "Add a newer version...", "Replace the file...", "Show in folder"] and [a for a in acts[6:] if a != "Prepare for redline"]
+check("the right-click menu: the things about the file, then what left the panel (4.6.0), then Delete... (4.17.0)", acts[:7] == ["Open", "Make it a deliverable...", "Purpose", "Source",
+      "Add a newer version...", "Replace the file...", "Show in folder"] and [a for a in acts[7:] if a != "Prepare for redline"]
       == ["Initial and type...", "More about this document...", "Details", "Delete..."], acts)   # 4.8.0: Prepare a redline copy for a PDF
-check("4.25.2: Used for holds the four marks; Source holds Customer and Internal", [a.text() for a in m.actions()[1].menu().actions() if a.text()]
+check("4.25.2: Used for holds the four marks; Source holds Customer and Internal", [a.text() for a in m.actions()[2].menu().actions() if a.text()]
       == ["Customer document", "Reference", "Form to fill in", "File to submit", "Redline to return"]
-      and [a.text() for a in m.actions()[2].menu().actions()] == ["Customer", "Internal"]
-      and [a.text() for a in m.actions()[1].menu().actions() if a.isChecked()] == ["Reference"])
+      and [a.text() for a in m.actions()[3].menu().actions()] == ["Customer", "Internal"]
+      and [a.text() for a in m.actions()[2].menu().actions() if a.isChecked()] == ["Reference"])
 check("... Open and Show in folder find the file", os.path.isfile(DS.open_file(lp, lp.lib.doc(dS["id"])))
       and os.path.isdir(DS.show_in_folder(lp, lp.lib.doc(dS["id"]))))
 from skqt import usedfor as UF

@@ -2,6 +2,7 @@
 dark; the meaning colors are distinct; the components build in both themes; the main window shows the navigation
 rail (Compliance steps, the areas still in the classic app shown but not clickable), the page title, search and the
 saved state."""
+# 4.114.0: the menu's list gains Acronyms after Drafts (and Documents' right-click Make it a deliverable... after Open), at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -51,7 +52,7 @@ w = MainWindow(app, os.path.join(tmp, "config"), A.APP_VERSION); w.resize(1400, 
 rail = [b.text() for b in w.findChildren(type(w.step_btns["home"])) if b.objectName() == "rail"]
 steps = [b.text() for k, b in w.step_btns.items()]
 check("the rail: the effort's path, Redlining (4.59.2), then Team and Settings (4.0.0: six steps)", rail[:len(steps)] == steps
-      and steps == ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"], rail)
+      and steps == ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Acronyms", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"], rail)
 w.go("prove"); app.processEvents()
 check("the top bar names the page: Coverage opens under Matrix, off its tabs (4.67.0)", w.page_title.text() == "Coverage"
       and w.stack.currentWidget() is w.assign_page and not w.stepper.isVisibleTo(w)

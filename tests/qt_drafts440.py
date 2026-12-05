@@ -4,6 +4,7 @@ volume's draft is the newest Word file in its folder (Word's ~$ lock files ignor
 shows each volume's file, when it was saved and its counts, each read is kept in the record, and a volume clicked shows
 its sections. A volume with no folder says so. Drafts' tabs are Status, Acronyms and Edit. Fictional content only."""
 # 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Customer's acronyms is a Drafts tab.
+# 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -47,8 +48,8 @@ def wait(cond, secs=60):
     return cond()
 
 
-check("Drafts' tabs: Acronyms, Customer's acronyms, Status, Edit (Color Reviews and Wall of Truth set aside)",
-      [k for k, _t in TABS["drafts"]][:4] == ["draftacr", "acronyms", "drafts", "techedit"], TABS["drafts"])   # 4.65.0: Acronyms first
+check("Drafts' tabs: Status, Edit (Color Reviews and Wall of Truth set aside); Acronyms holds Head start and Our drafts (4.114.0)",
+      [k for k, _t in TABS["drafts"]][:2] == ["drafts", "techedit"] and [k for k, _t in TABS["acronyms"]] == ["acronyms", "draftacr"], TABS["drafts"])   # 4.65.0: Acronyms first
 w.open_effort("Kestrel")
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page)

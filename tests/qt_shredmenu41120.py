@@ -4,6 +4,7 @@ one page with one menu on the right, grouped by purpose, nothing hidden, no lett
 width with the menu against it; a mark's question opens under the option that asked it; a count of marks above the page;
 the right-click keeps the selection (E7) and repeats Combine and Split; Evaluation Criteria, Acronyms, the Submission
 Checklist and the Q&A button are off Shred; a factor's importance is set on Matrix's M rows. Fictional (Kestrel)."""
+# 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import json, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -197,8 +198,8 @@ w.go("requirements"); settle()
 check("the Submission Checklist's rules are read in the Submission Check", w.stack.currentWidget() is w.qa_page or
       w.page_title.text() == "Submission Check", w.page_title.text())
 w.go("acronyms"); settle()
-check("the customer's acronyms are a tab of Drafts, with no scan button", w.page_title.text() == "Drafts"
-      and ("acronyms", "Customer's acronyms") in MW.TABS["drafts"] and not w.acronym_page.b_cust.isVisibleTo(w))
+check("the customer's acronyms are Acronyms > Head start (4.114.0), with no scan button", w.page_title.text() == "Acronyms, Abbreviations and Units"
+      and ("acronyms", "Head start") in MW.TABS["acronyms"] and not w.acronym_page.b_cust.isVisibleTo(w))
 w.go("custqa"); settle()
 check("Documents > Customer Q&A is the Q&A log", w.stack.currentWidget() is w.custqa_page and w.page_title.text() == "Documents")
 

@@ -6,6 +6,7 @@ its Export makes the acro lists. Fictional (an Osprey Section L)."""
 # 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no
 # tabs. The Submission Checklist opens under Submission Check, Evaluation Criteria is set on Matrix > Assign (SM5), and
 # the customer's acronyms are a Drafts tab.
+# 4.114.0: checks rewritten for Acronyms as its own menu item (Head start, Our drafts) and Drafts opening on Status, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -108,7 +109,7 @@ check("Acronyms > The list: More opens the whole acro list and the lists to subm
       bar.action("The whole acro list...") is not None and bar.action("Lists to submit, by volume") is not None
       and bar.action("Import a list...") is not None and bar.action("The list: the whole effort...") is not None)
 bar.action("The whole acro list...").trigger(); app.processEvents()
-check("... the whole list opens inside Drafts > Customer's acronyms", (w.stack.currentWidget() is w.acronym_page and w.acronym_page.tab_stack.currentWidget() is w.acrlist_page) and w.step_btns["drafts"].isChecked()
+check("... the whole list opens inside Acronyms > Head start", (w.stack.currentWidget() is w.acronym_page and w.acronym_page.tab_stack.currentWidget() is w.acrlist_page) and w.step_btns["acronyms"].isChecked()
       and "acronyms" in w._tab_keys and "acrlist" not in w._tab_keys and not w.stepper.isVisibleTo(w), w._tab_keys)
 # 4.29.4 (the capture audit): a Hot button captured in Shred is read on Evaluation Criteria
 import custfocus as CF, effortrec as RRx

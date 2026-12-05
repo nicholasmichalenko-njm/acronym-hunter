@@ -71,6 +71,7 @@ class LibraryPage(QWidget):
         self.b_folder = D.button("Add a folder...", None, lambda: self.add_folder(), "Bring in every document in a folder on this "
                                  "PC and its subfolders (the folder names become tags). Watched folders... is for folders checked "
                                  "for new files.")
+        from . import makedeliv as MKD
         from .commandbar import CommandBar                   # 3.78.0: the Effort Library's one bar (Rule 8)
         self.bar = CommandBar()
         self._b_folder_old = self.b_folder
@@ -85,7 +86,7 @@ class LibraryPage(QWidget):
         self.bar.more_sep()
         self.bar.more("Add from another copy...", lambda: __import__("skqt.mergedialog", fromlist=["x"]).add_to_effort(self.host, self.host.effort_name),   # 3.70.0
                       "Merge another copy of this effort: its documents, acronyms, volumes and record")
-        self.bar.more("Make the selected a deliverable...", lambda: __import__("skqt.makedeliv", fromlist=["x"]).make(self),   # 4.114.0
+        self.bar.more("Make the selected a deliverable...", lambda: MKD.make(self),   # 4.114.0
                       "Say what has to happen to the selected document (fill in, hand in, redline) and which deliverable it is")
         self.bar.more("+ Category...", lambda: self.new_category(), "A category of your own (Competitor intel, Pricing...)")
         self.bar.more("Trash...", lambda: __import__("skqt.docmanage", fromlist=["x"]).show_trash(self),   # 4.17.0

@@ -5,6 +5,7 @@ effort so packages carry them; the CUI or proprietary strip on every page; Custo
 order), kept per person and never in the effort; My work for an author; the calendar template, import with a preview
 (the due date to the minute, stage dates, tasks, reviews and meetings; again updates instead of copying; undo), and
 export to Excel (imports back) and Outlook (.ics, imports back)."""
+# 4.114.0: the menu's list gains Acronyms after Drafts (and Documents' right-click Make it a deliverable... after Open), at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import datetime, json, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -42,7 +43,7 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 # ---- the menu
 texts = [b.text() for b in w.step_btns.values()]
-check("the menu is in Title Case (4.0.0: the six steps; 4.25.5: Graphics; 4.59.2: Redlining)", texts == ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"], texts)   # 4.34.0: its own page
+check("the menu is in Title Case (4.0.0: the six steps; 4.25.5: Graphics; 4.59.2: Redlining)", texts == ["Quick tools", "Overview", "Documents", "Graphics", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Authors", "Drafts", "Acronyms", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"], texts)   # 4.34.0: its own page
 from PySide6.QtWidgets import QLabel
 from PySide6.QtWidgets import QPushButton as _QPB
 check("the menu is the effort's path, then Team and Settings (3.96.0)", list(w.step_btns)[-5:] == ["designs", "audit", "activity", "backup", "settings"])   # 4.61.0: the foot
