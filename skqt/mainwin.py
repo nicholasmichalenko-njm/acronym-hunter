@@ -71,7 +71,8 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and
         # units back"): the customer's documents and our drafts, two tabs of one menu item, in the words of
         # claude/stationkeeper-acronyms-direction.md (its step AC1 adds Changes and The list, and takes Shred's group off)
-        "acronyms": [("acronyms", "Head start"), ("draftacr", "Our drafts")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
+        # 4.121.0 (AC1): The list is a tab of its own, with Found in (Customer, Our text, Our figure)
+        "acronyms": [("acronyms", "Head start"), ("draftacr", "Our drafts"), ("acrlist", "The list")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
         "finalcheck": [("finalcheck", "Report"), ("postsub", "After Submission"), ("keywords", "Keywords")],   # 4.91.0: the two older pages are where a report line opens (DETAIL)
         "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
         "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
@@ -340,7 +341,7 @@ class MainWindow(QMainWindow):
         from .roleview import NoticePage                 # 3.13.0: a tool for another role, or a Preview tool not turned on
         self.notice_page = NoticePage(self); self.stack.addWidget(self.notice_page)
         self.noeffort_page = __import__("skqt.noeffort", fromlist=["x"]).NoEffortPage(self); self.stack.addWidget(self.noeffort_page)   # 4.60.0
-        __import__("skqt.acrtabs", fromlist=["x"]).fold_list(self)       # 4.6.0: the Acro List is Acros & Abs > Every term
+        # 4.121.0 (AC1): the effort's list is Acronyms > The list, no longer folded into Head start (4.6.0's Every term)
         cv.addWidget(self.stack, 1)
         self.next_bar = NextBar(self); cv.addWidget(self.next_bar)       # 3.96.0: every page in a step ends with its next step
         __import__("skqt.qadrawer", fromlist=["x"]).install(self)        # 4.1.0: the Q&A log as a drawer

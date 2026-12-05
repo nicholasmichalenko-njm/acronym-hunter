@@ -59,10 +59,8 @@ def groups():
             ("objective", "Customer Objective", "What the customer wants to achieve"),
             ("hot", "Hot button", "What the customer cares about most"),
             ("graphic", "Graphic need", "A concept that needs a graphic")]),
-        ("acronyms", "Acronyms, abbreviations and units", [
-            ("acronym", "Acronym", "Into the effort's acronym list"),
-            ("abbrev", "Abbreviation", "Into the effort's acronym list"),
-            ("unit", "Unit of Measurement", "Into the Units of Measurement table")]),
+        # 4.121.0 (AC1; his card of 2026-12-04 23:58 MT, "Take them off Shred"): the acronym marks are off Shred's menu;
+        # the customer's documents are read on Acronyms > Head start
         ("questions", "Questions", [("ask", "Ask a question", "For the customer (the Q&A log) or for our team (the Question log)")]),
         ("pieces", "Pieces", [("combine", "Combine the selected pieces", "One piece from the selected ones"),
                               ("split", "Split at the red line", "Two pieces, at the red line")]),

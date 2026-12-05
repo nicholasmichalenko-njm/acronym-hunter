@@ -7,7 +7,8 @@ check with the same reader taken from what was kept (picpool, pictext). Each fig
 3-2") where one sits under or over it, else by its name in Word ("Picture 7").
 
 read(path, say=None) -> [{"label", "text", "how"}]          how: "exact" or "picture"
-terms(figs, listed, reads=None) -> {"use": {term: n}, "unlisted": [{"term", "where"}], "pictures": n, "kept": n}
+terms(figs, listed, reads=None) -> {"use": {term: n}, "unlisted": [{"term", "where"}], "pictures": n, "kept": n,
+                                     "where": {term: [figure names]}}   (4.121.0: where, for Found in)
 add_to(report, path, listed, reads=None, say=None) -> report with "figures" added, and "only_in_figure": the listed
 terms a draft uses only in its figures (each still needs a spelled-out first use in the text)
 First use is judged in running text only, as before (a figure is never a first use). Rules only (No AI); nothing leaves
@@ -95,7 +96,7 @@ def terms(figs, listed, reads=None):
     import acrfix as F
     import app_gui as A
     common = A.common_words()
-    use, unlisted, seen = {}, [], set()
+    use, unlisted, seen, where = {}, [], set(), {}
     rxs = {t: F._term_rx(t) for t in listed}
     pictures = kept = 0
     for f in figs:
@@ -107,6 +108,8 @@ def terms(figs, listed, reads=None):
             n = len(rx.findall(text))
             if n:
                 use[t] = use.get(t, 0) + n
+                if f["label"] and f["label"] not in where.setdefault(t, []):
+                    where[t].append(f["label"])           # 4.121.0: which figures, for Found in on The list
         for m in F._ACR.finditer(text):
             t = m.group(1)
             if reads is not None and t not in listed:
@@ -115,7 +118,7 @@ def terms(figs, listed, reads=None):
                 continue
             seen.add(t)
             unlisted.append({"term": t, "where": f"In {f['label']}" + (" (read from the picture)" if f["how"] == "picture" else "")})
-    return {"use": use, "unlisted": unlisted, "pictures": pictures, "kept": kept}
+    return {"use": use, "unlisted": unlisted, "pictures": pictures, "kept": kept, "where": where}
 
 
 def add_to(report, path, listed, reads=None, say=None):

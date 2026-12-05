@@ -6,6 +6,7 @@ The workbook is the same one the classic window keeps. Rules only (No AI); nothi
 import os
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit,
                                QPushButton, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+import acrfound as FD
 import diag
 import effortfolders as EF
 import effort as E
@@ -56,11 +57,13 @@ class EffortListPage(QWidget):
         from . import effortlistextras as LX
         from . import acrimportview as IV
         self.bar = CommandBar()                                          # 3.76.0: one bar (Rule 8)
-        self.bar.primary("Edit definition...", lambda: self.edit_definition(), "The selected term's definition (double-click works too)")
+        # 4.121.0 (AC1, claude/stationkeeper-acronyms-direction.md): Acronyms > The list; its main button is In our drafts
+        self.bar.primary("In our drafts", lambda: self.host.go("draftacr"), "Each volume's draft checked against this list, "
+                         "text and figures together")
+        self.bar.add("Edit definition...", lambda: self.edit_definition(), "The selected term's definition (double-click works too)")
         self.bar.add("Import a list...", lambda: IV.import_list(self), "Any Excel or CSV list, merged into this one: new terms "
                      "come in, the same meaning fills empty fields, a second meaning is kept for review")
         self.bar.add("Not a term", lambda: self.set_status("Not a term"), "The selected terms are Not a term in this effort")
-        self.bar.add("Scan...", lambda: self.host.go("acronyms"), "Scan the customer's documents or your drafts")
         self.bar.more("Put back in the list", lambda: self.set_status("In the list"))
         self.bar.more("Take out of the list", lambda: self.remove())
         self.bar.more_sep()
@@ -105,7 +108,11 @@ class EffortListPage(QWidget):
         SYM.attach(self.f_search)
         self.f_search.setMinimumWidth(280)
         self.f_search.textChanged.connect(lambda _t: self.fill())
-        f.addWidget(self.f_status); f.addWidget(self.f_kind); f.addWidget(self.f_use); f.addWidget(self.f_search, 1)
+        self.f_found = QComboBox()                                  # 4.121.0 (AC1): by where the term is found
+        self.f_found.addItems(list(FD.FILTERS))
+        self.f_found.setToolTip("Found in: the customer's documents (Head start), our drafts' text, our drafts' figures")
+        self.f_found.currentIndexChanged.connect(lambda _i: self.fill())
+        f.addWidget(self.f_status); f.addWidget(self.f_kind); f.addWidget(self.f_found); f.addWidget(self.f_use); f.addWidget(self.f_search, 1)
         self.table = QTableWidget(0, len(COLS))
         self.table.setHorizontalHeaderLabels(COLS)
         self.table.verticalHeader().setVisible(False)
@@ -170,7 +177,10 @@ class EffortListPage(QWidget):
         keep = set(self.selected())
         unused = self.unused_terms()
         use = self.f_use.currentIndex()
+        found = self.f_found.currentText()
+        self.marks = mk = FD.marks(self.session, [t for t in (L.order if L is not None else []) if t in rows])
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
+                      and FD.keep(found, mk.get(t), self.session, t, rows[t].get("Definition", ""))
                       and (st == "All statuses" or (self.status_of(rows[t]) != "Not a term" if st == ADDED else self.status_of(rows[t]) == st))
                       and (not kind or str(rows[t].get("Type", "") or "").casefold().startswith(kind.casefold()))
                       and (use == 0 or unused is None or ((t in unused) == (use == 2)))
@@ -184,13 +194,21 @@ class EffortListPage(QWidget):
         self.table.setRowCount(len(self.terms))
         for i, t in enumerate(self.terms):
             r = rows[t]
+            m = mk.get(t)
+            grey = FD.known(m) and self.status_of(r) != "Not a term"
             for c, col in enumerate(COLS):
                 val = self.status_of(r) if col == "Status" else str(r.get(col, "") or "")
-                if col == "Found in" and not val and t not in ((self.session.results if self.session else {}) or {}):
-                    val = "not found in this effort's documents yet"
+                files = ""
+                if col == "Found in":                    # 4.121.0 (AC1): Customer, Our text, Our figure; the files say where
+                    files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"
                 it = QTableWidgetItem(W.shown(val) if col == "Status" else val)
+                if col == "Found in":
+                    it.setToolTip((("Files: " + files) if files else val)
+                                  + ("\nA known meaning: not in our drafts yet, so in no final table" if grey else ""))
                 if col == "Status":
                     it.setForeground(D.color(TONE.get(val, "accent")))
+                elif grey:
+                    it.setForeground(D.color("faint"))   # a known meaning, grey until a draft uses it
                 self.table.setItem(i, c, it)
             if t in keep:
                 self.table.selectRow(i)

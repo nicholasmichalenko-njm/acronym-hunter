@@ -105,10 +105,9 @@ class DraftAcrPage(QWidget):
                 continue
             if s is not None:
                 added += DV.send_unlisted(s, r["volume"], rep)
-                use = dict(s.ws.get("acronym_volume_use", {}) or {})        # each term's uses in this volume (Where it goes)
-                for t, n in rep["use"].items():
-                    use.setdefault(t, {})[r["volume"]] = n
-                s.ws.set("acronym_volume_use", use)
+                # each term's uses in this volume, text and figures (Where it goes; 4.121.0: Found in on The list, and
+                # the volume's earlier entries go, so a term the draft no longer uses is no longer marked for it)
+                __import__("acrfound").record(s.ws, r["volume"], rep)
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
         got = sum(1 for r in self.rows if r["report"] is not None)
         figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]
