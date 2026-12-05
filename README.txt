@@ -283,6 +283,16 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: CHECKED AGAINST YOUR DATABASE (4.120.0)
+- Load your acronym database once: Team References > Load a database... A CSV keeps symbols and units (µm, Ω,
+  °C, ±); save it from Excel as "CSV UTF-8 (Comma delimited)". Scan again to use it.
+- Under the filters on the acronym page, a line says "Add N with one meaning in your database" and names them: the
+  terms still to decide that your database holds exactly one meaning for, that the customer does not spell out
+  (the customer's meaning wins) and that nothing else contradicts. One click adds each with that meaning.
+- The same line says "N meaning(s) differ from your database": terms whose meaning in the list (or the customer's
+  one meaning) is not one your database holds. Click it to see only those; each card shows the database's meaning
+  beside ours. Show all puts every row back. Case, hyphens and punctuation are not a difference.
+
 ACRONYMS: A LARGE DOCUMENT IN ONE PASS (4.119.0)
 - The pictures in a document are read several at a time, so a long document full of figures is checked in a
   fraction of the time. Word, PowerPoint, Excel and PDF files all do this.

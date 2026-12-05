@@ -130,7 +130,8 @@ class AcronymPage(QWidget):
         f.addWidget(self.f_search, 1); f.addWidget(self.f_pics); f.addWidget(self.f_excl); f.addWidget(self.f_forms)
         self.showing = D.label("", "muted", wrap=False); f.addWidget(self.showing)
         self.bulk = D.label("", None, wrap=False)                         # 3.88.0: the easy ones in one click, named
-        self.bulk.setTextFormat(Qt.RichText); self.bulk.linkActivated.connect(lambda _h: self.add_one_customer())
+        self.bulk.setTextFormat(Qt.RichText); self.bulk.linkActivated.connect(lambda h: __import__("skqt.acrdbcheck", fromlist=["x"]).act(self, h))
+        self.only = None                                                  # 4.120.0: Show only those that differ from the database
         v.addWidget(self.bulk)
         f.addWidget(D.button("Export the report...", None, lambda: self.export(), "Exactly the rows shown, as a CSV that opens in Excel"))
         tb = FlowLayout(); tb.setSpacing(D.SPACE["s"]); v.addLayout(tb)            # 3.51.0: the classic window's tools
@@ -254,6 +255,8 @@ class AcronymPage(QWidget):
             if q and q not in term.casefold() and q not in d.get("selected_definition", "").casefold():
                 continue
             if self.f_pics.isChecked() and not AX.in_pictures(d):
+                continue
+            if self.only is not None and term not in self.only:
                 continue
             out.append(term)
         return AX.sorted_terms(self, sorted(out, key=lambda t: s.sort_key(t, s.results[t])))
@@ -477,13 +480,11 @@ class AcronymPage(QWidget):
 
     def show_bulk(self):
         terms = self.one_customer()
-        if not terms:
-            self.bulk.setText(""); self.bulk.setVisible(False)
-            return terms
         names = ", ".join(terms[:6]) + (f" and {len(terms) - 6} more" if len(terms) > 6 else "")
-        self.bulk.setText(f"<a href='add'>Add {len(terms)} with one customer definition: {names}</a>"
-                          "  <span style='color:gray'>(spelled out once by the customer, nothing that disagrees)</span>")
-        self.bulk.setVisible(True)
+        got = ([f"<a href='add'>Add {len(terms)} with one customer definition: {names}</a>"
+                "  <span style='color:gray'>(spelled out once by the customer, nothing that disagrees)</span>"] if terms else [])
+        got += __import__("skqt.acrdbcheck", fromlist=["x"]).parts(self)          # 4.120.0: against your database
+        self.bulk.setText("<br>".join(got)); self.bulk.setVisible(bool(got))
         return terms
 
     def add_one_customer(self):

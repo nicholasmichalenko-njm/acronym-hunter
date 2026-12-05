@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.120.0": ["Acronyms: the whole list is checked against your acronym database. A line under the filters adds, in one click, the terms your database holds exactly one meaning for (named, and only where the customer does not spell them out).",
+                "The same line counts the terms whose meaning in the list is not the one in your database; click it to see only those, and Show all to see every row again."],
     "4.119.0": ["A large document with pictures is checked much faster: its pictures are read several at a time, and a picture read at an earlier check is not read again.",
                 "Acronyms > Our drafts: Check the drafts reads each volume's figures in the same check as its text. A term in a figure that is not in the list is below to decide, with the figure it is in, and a term used only in a figure is named so it is still spelled out in the text."],
     "4.118.0": ["Graphics is a tab of Drafts now, not a menu entry. It also lists the graphic ideas authors wrote in their packets, each under its section, and the Outline counts a section's graphics.",

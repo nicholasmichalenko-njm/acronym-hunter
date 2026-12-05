@@ -91,3 +91,71 @@ def plural_base(term, results):
     if len(term) > 2 and term.endswith("s") and term[:-1] in results and term[:-1].isupper():
         return term[:-1]
     return ""
+
+
+# ---- 4.120.0: the whole list against this PC's database (his words, 2026-12-05: "cross ref with a acronym database I
+# have and suggest too"). The customer's meaning still wins: a term the customer spells out is left to one_customer.
+def _key(s):
+    s = _clean(s).casefold().replace("&", " and ")
+    return " ".join(re.sub(r"[^\w\s]", " ", s).split())
+
+
+def _db_meanings(d):
+    """This PC's database meanings of a term ([] when the database does not hold it)."""
+    if not d.get("in_db"):
+        return []
+    out, seen = [], set()
+    for x in d.get("definitions") or []:
+        k = _key(x)
+        if k and not _clean(x).startswith("[") and k not in seen and not k.startswith(("multiple", "rescan")):
+            seen.add(k)
+            out.append(_clean(x))
+    return out
+
+
+def one_database(results, to_decide=None):
+    """Terms one click can add from the database: still to decide, exactly one database meaning, no customer
+    definition (the customer's wins, one_customer), and no list or client definition that says otherwise."""
+    out = []
+    for term, d in sorted(results.items()):
+        ok = to_decide(d) if to_decide else (not d.get("excluded") and not d.get("effort") and not d.get("gone")
+                                             and not d.get("file_error"))
+        if not ok or d.get("customer_definitions") or d.get("custdef_all"):
+            continue
+        db = _db_meanings(d)
+        if len(db) != 1:
+            continue
+        others = {_key(x) for x in (d.get("client_definitions") or []) if _key(x)}
+        if _key(d.get("list_definition")):
+            others.add(_key(d["list_definition"]))
+        if others - {_key(db[0])}:
+            continue
+        out.append(term)
+    return out
+
+
+def database_meaning(d):
+    """The one database meaning one_database adds."""
+    db = _db_meanings(d)
+    return db[0] if len(db) == 1 else ""
+
+
+def differs_from_database(results):
+    """{term: (ours, [database meanings])}: terms whose meaning in the effort's list (or, not yet decided, the customer's
+    one meaning) is none of the database's. Not a term and terms the database does not hold are left out."""
+    out = {}
+    for term, d in sorted(results.items()):
+        if d.get("excluded") or d.get("file_error") or d.get("gone"):
+            continue
+        db = _db_meanings(d)
+        if not db:
+            continue
+        ours = _clean(d.get("list_definition")) or (_clean(d.get("selected_definition")) if d.get("effort") else "")
+        if not ours:
+            cust = {_key(x): _clean(x) for x in (d.get("customer_definitions") or []) if _key(x)}
+            ours = next(iter(cust.values())) if len(cust) == 1 else ""
+        if not ours or ours.startswith("[") or ours == "Keep All Possibilities":
+            continue
+        if _key(ours) not in {_key(x) for x in db}:
+            out[term] = (ours, db)
+    return out
