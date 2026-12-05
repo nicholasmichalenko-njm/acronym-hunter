@@ -1,0 +1,574 @@
+"""Shred with one menu on the right (4.112.0; step SM1 of claude/stationkeeper-shred-one-menu-direction.md). His words of
+2026-12-04 08:29 MT: "Yes, I think the right-hand menu should replace the top nav." The menu is the only place to mark
+from: it replaces the tab row, each pass's bar, every More and the Requirements tab, and is always beside the page while
+Shred is open. Nothing is hidden: every option is a visible line, grouped by purpose (nine groups, To confirm 1). At the
+top: what is selected, its marks so far and the suggestion, labelled Suggested in words; Enter takes it. A mark's
+follow-up question opens under the option that asked it. The page is shown at its own width with the menu against its
+right edge (section 4). No letters on the options (his answer of 2026-12-04: keys get a Settings page later).
+
+The marks are the passes' own (compmark, keydatemark, delivmark, custstruct, custinfo, excerpts): the menu calls them.
+Rules only (No AI); nothing leaves the PC."""
+import json
+import os
+
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QShortcut
+from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QScrollArea, QSizePolicy,
+                               QVBoxLayout, QWidget)
+
+import compmark as CM
+import custinfo as CI
+import custstruct as CS
+import delivmark as DM
+import diag
+import keydatemark as KM
+from . import design as D
+
+WIDTH = 300                      # the menu's width; the page keeps the rest
+OWN = 96 / 72                    # the page at its own size: a point of the PDF at the screen's 96 pixels to the inch
+KEEP_KEYS = ("Return", "Esc", "Ctrl+A")     # the page's keys that stay in the menu's mode (answer 1: Enter and Esc)
+FOLD_FILE = "shred_menu.json"    # the groups folded, on this PC (To confirm 2)
+
+
+def _facts():
+    return [lab for _g, items in CI.GROUPS for lab, _h in items if lab != "Set-aside"]   # Set-aside goes (his 09:59)
+
+
+def groups():
+    """(key, name, [(option key, words, what it is for)]) in the menu's order (To confirm 1)."""
+    return [
+        ("structure", "Structure", [("heading", "Customer Doc Heading", "A section or heading of the customer's document. "
+                                     "Everything under it takes its reference")]),
+        ("requirements", "Requirements", [
+            ("instruction", "Response Instruction (L)", "What the proposal must contain or how it is laid out"),
+            ("evaluation", "Evaluation Criterion (M)", "How the customer will judge the proposal"),
+            ("requirement", "Work Requirement", "Work we must do after award, wherever it is written")]),
+        ("submission", "Submission", [
+            ("format", "Formatting Requirement", "Fonts, margins, page limits: into the Submission Check"),
+            ("submit", "How to Submit", "The portal, copies, file names: into the Submission Check"),
+            ("keydate", "Key Date", "Orals, a site visit, an industry day and the other dates: onto the calendar")]),
+        ("deliverables", "Deliverables", [("deliverable", "Deliverable", "Something we hand in. Its kind and file are set on the "
+                                           "Deliverables page")]),
+        ("custinfo", "Customer info", [("contact", "Customer Contact Info", "A point of contact, into Customer information")]
+         + [("fact:" + lab, "Customer Name" if lab == "Customer" else lab, f"{lab}, into Customer information") for lab in _facts()]),
+        ("response", "For our response", [
+            ("objective", "Customer Objective", "What the customer wants to achieve"),
+            ("hot", "Hot button", "What the customer cares about most"),
+            ("graphic", "Graphic need", "A concept that needs a graphic")]),
+        ("acronyms", "Acronyms, abbreviations and units", [
+            ("acronym", "Acronym", "Into the effort's acronym list"),
+            ("abbrev", "Abbreviation", "Into the effort's acronym list"),
+            ("unit", "Unit of Measurement", "Into the Units of Measurement table")]),
+        ("questions", "Questions", [("ask", "Ask a question", "For the customer (the Q&A log) or for our team (the Question log)")]),
+        ("pieces", "Pieces", [("combine", "Combine the selected pieces", "One piece from the selected ones"),
+                              ("split", "Split at the red line", "Two pieces, at the red line")]),
+    ]
+
+
+KIND_OF = {"instruction": "instruction", "evaluation": "evaluation", "requirement": "requirement"}
+WHAT = {k: w for _g, _n, opts in groups() for k, w, _t in opts}
+
+
+# ------------------------------------------------------------------ state
+def active(page):
+    return bool(getattr(page, "menu_on", False))
+
+
+def _M(page):
+    return page.R.M if getattr(page, "R", None) is not None else None
+
+
+def _rec(page):
+    import effortrec as RR
+    return RR.Record(page.host.ws.root)
+
+
+def _folded(page):
+    try:
+        with open(os.path.join(page.host.config_dir, FOLD_FILE), encoding="utf-8") as fh:
+            return set(json.load(fh).get("folded") or [])
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def fold(page, key):
+    """A group's name clicked: folded or open again, kept on this PC."""
+    f = _folded(page)
+    f.symmetric_difference_update({key})
+    try:
+        with open(os.path.join(page.host.config_dir, FOLD_FILE), "w", encoding="utf-8") as fh:
+            json.dump({"format": 1, "folded": sorted(f)}, fh)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    refresh(page)
+    return key in f
+
+
+# ------------------------------------------------------------------ the layout: page at its own width, the menu beside it
+def install(page):
+    if getattr(page, "menu_scroll", None) is not None:
+        return page.menu_scroll
+    v = page.view
+    pv = v.parentWidget().layout()
+    i = pv.indexOf(v)
+    pv.removeWidget(v)
+    row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(8)
+    page.menu_left = h
+    h.addStretch(1)                                     # a wider window adds room on the left, not between page and menu
+    h.addWidget(v, 100)
+    sc = page.menu_scroll = QScrollArea(); sc.setWidgetResizable(True); sc.setFixedWidth(WIDTH)
+    sc.setObjectName("shredMenu"); sc.setFrameShape(QFrame.NoFrame)
+    sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    h.addWidget(sc)
+    pv.insertWidget(i, row, 1)
+    sc.setVisible(False)
+    page.mark_count = D.label("", "muted", wrap=False)          # the count of marks, above the page (answer 7)
+    page.top_bar.addWidget(page.mark_count); page.mark_count.setVisible(False)
+    page.menu_on = False
+    return sc
+
+
+HIDE = ("queue_lbl", "done_btn", "next_btn", "shred_check", "focus_more", "comp_state", "comp_none", "reshred_btn", "cds_btn",
+        "progress_row", "page_side", "struct_panel", "cds_panel")
+
+
+def on(page):
+    """Shred opened: the menu shows, everything his marks removed is put away, the page at its own width."""
+    install(page)
+    page.menu_on = True
+    for name in HIDE:
+        x = getattr(page, name, None)
+        if x is not None:
+            x.setVisible(False)
+    page.menu_scroll.setVisible(True)
+    page.mark_count.setVisible(True)
+    try:
+        page.view.setViewportMargins(0, 0, 0, 0)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    keys(page, True)
+    width(page)
+    refresh(page)
+    return True
+
+
+def off(page):
+    """Out of Shred (Place, Prove, the crosswalk): the page as it was."""
+    if not active(page):
+        return False
+    page.menu_on = False
+    page.menu_scroll.setVisible(False)
+    page.mark_count.setVisible(False)
+    page.view.setMaximumWidth(16777215)
+    keys(page, False)
+    for k in ("_q_ask", "_acr_ask"):
+        setattr(page, k, None)
+    return True
+
+
+def width(page):
+    """The page at its own width: the view no wider than the page drawn at its own size; narrower, it shrinks first."""
+    v = page.view
+    try:
+        r = v.scene().itemsBoundingRect()
+        if r.width() > 1:
+            sb = v.verticalScrollBar().sizeHint().width()
+            v.setMaximumWidth(int((r.right() + 12) * OWN + 24 + sb + 2 * v.frameWidth()))
+        v.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        QTimer.singleShot(0, lambda: v.fit() if active(page) and page.file else None)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
+def keys(page, on_):
+    """In the menu's mode only Enter, Esc and Ctrl+A stay on the page: no letter or number does an option (answer 1; his
+    answer of 2026-12-04: letters wait for a Settings page of their own)."""
+    from PySide6.QtGui import QKeySequence
+    keep = {QKeySequence(k).toString() for k in KEEP_KEYS} | {"Return", "Esc", "Escape"}
+    for sc in page.view.findChildren(QShortcut):
+        k = sc.key().toString()
+        if k in keep:
+            continue
+        sc.setEnabled(not on_)
+    return True
+
+
+# ------------------------------------------------------------------ the counts
+def counts(page):
+    """{option key: how many pieces of the open document carry it}."""
+    M = _M(page)
+    out = {}
+    if M is None or not page.file:
+        return out
+    rows = [it for it in page.R.rows_of(page.file)]
+    try:
+        rec = _rec(page)
+    except Exception:  # noqa: BLE001
+        rec = None
+    for it in rows:
+        for k in CM.kinds_of(it):
+            out[k] = out.get(k, 0) + 1
+        if CS.is_head(M, it):
+            out["heading"] = out.get("heading", 0) + 1
+        if KM.of_piece(M, it) is not None:
+            out["keydate"] = out.get("keydate", 0) + 1
+        if rec is not None and DM.of_piece(rec, it) is not None:
+            out["deliverable"] = out.get("deliverable", 0) + 1
+    try:
+        lines = sum(1 for k in CS.heads(M) if CS.is_line(k) and k[len(CS.LINE):].split("|")[0] == page.file)
+        out["heading"] = out.get("heading", 0) + lines
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def count_line(c):
+    parts = [f"{n} {WHAT[k]}" for k, n in c.items() if n and k in WHAT]
+    total = sum(n for k, n in c.items() if k in WHAT)
+    return "Marked in this document: " + (", ".join(parts) if parts else "nothing yet") if total or parts else "Marked in this document: nothing yet"
+
+
+# ------------------------------------------------------------------ what each option is now
+def _on(page, key, rows):
+    M = _M(page)
+    if M is None or not rows:
+        return False
+    if key in KIND_OF:
+        return all(KIND_OF[key] in CM.kinds_of(x) for x in rows)
+    if key == "heading":
+        return len(rows) == 1 and CS.is_head(M, rows[0])
+    if key == "keydate":
+        return len(rows) == 1 and KM.of_piece(M, rows[0]) is not None
+    if key == "deliverable":
+        return all(DM.of_piece(_rec(page), x) is not None for x in rows)
+    return False
+
+
+def _enabled(page, key, rows):
+    if key == "combine":
+        return len(rows) > 1
+    if key == "split":
+        return len(rows) == 1 and page.split_at is not None
+    if key in ("heading", "keydate"):
+        return len(rows) == 1
+    return bool(rows)
+
+
+# ------------------------------------------------------------------ building the menu
+def _btn(text, tip, fn, checkable=False, on_=False, enabled=True, lead=False):
+    b = D.button(text.replace("&", "&&"), "primary" if lead else "ghost", fn, tip)
+    b.setStyleSheet("text-align:left;padding-left:10px;")
+    if checkable:
+        b.setCheckable(True); b.setChecked(on_); b.setProperty("sk_switch", True)
+    b.setEnabled(enabled)
+    return b
+
+
+def refresh(page):
+    """Build the menu for what is selected now. Returns the menu's frame (page.sel_bar, the name the older code knows)."""
+    if not active(page):
+        return None
+    try:
+        old = page.menu_scroll.takeWidget()
+        if old is not None:
+            old.deleteLater()
+        f = QFrame(); f.setObjectName("shredMenuBody")
+        col = f.col = QVBoxLayout(f); col.setContentsMargins(4, 2, 4, 8); col.setSpacing(2)
+        page.sel_bar = f
+        f.options, f.groups = {}, {}
+        rows = page.selected() if page.R is not None and page.cx is None else []
+        c = counts(page)
+        page.mark_count.setText(count_line(c))
+        _top(page, f, rows)
+        folded = _folded(page)
+        for gk, gname, opts in groups():
+            n = sum(c.get(k, 0) for k, _w, _t in opts)
+            g = QPushButton(("+  " if gk in folded else "-  ") + gname + (f"  ({n})" if n else ""))
+            g.setFlat(True); g.setCursor(Qt.PointingHandCursor)
+            g.setStyleSheet(f"text-align:left;font-weight:600;color:{D.tokens()['text']};padding:6px 4px 2px 4px;")
+            g.setToolTip("Fold or open this group (kept on this PC)")
+            g.clicked.connect(lambda _c=False, k=gk: fold(page, k))
+            col.addWidget(g); f.groups[gk] = g
+            if gk in folded:
+                continue
+            for key, words, tip in opts:
+                b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in ("heading", "keydate", "deliverable"),
+                         on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
+                col.addWidget(b); f.options[key] = b
+                _follow(page, f, key, rows)
+        col.addStretch(1)
+        page.menu_scroll.setWidget(f)
+        return f
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return None
+
+
+def _top(page, f, rows):
+    """What is selected: its marks so far, its reference, and the suggestion, labelled Suggested in words."""
+    col = f.col
+    f.selected = f.suggested = f.take = f.under = None
+    M = _M(page)
+    HL = __import__("skqt.headlines", fromlist=["x"])
+    if not rows and HL.picked(page) is not None:              # a heading line picked on the page
+        box = QFrame(); box.col = QVBoxLayout(box); box.col.setContentsMargins(0, 0, 0, 6)
+        keep = f.col; f.col = box.col
+        HL.fill_bar(page, f)
+        f.col = keep
+        col.addWidget(box)
+        return
+    if not rows or M is None:
+        f.selected = D.label("Select a piece on the page to mark it.", "muted"); col.addWidget(f.selected)
+        return
+    it = rows[-1]
+    one = len(rows) == 1
+    ref = CS.ref_of(M, it) if one else ""
+    head = f"{it['id']}" + (f"  ·  {ref}" if ref else "") if one else f"{len(rows)} pieces selected"
+    f.selected = QLabel(head); f.selected.setStyleSheet("font-weight:600;"); col.addWidget(f.selected)
+    marks = [w for k, w in WHAT.items() if _on(page, k, rows)]
+    if one and CS.is_head(M, it):
+        marks = [w for w in marks if w != WHAT["heading"]] + ["Customer Doc Heading: " + CS.label(CS.heads(M)[it["id"]])]
+    m = QLabel("Marked: " + (", ".join(marks) if marks else "nothing yet")); m.setWordWrap(True)
+    m.setStyleSheet(f"color:{D.tokens()['muted']};"); col.addWidget(m); f.marked = m
+    CP = __import__("skqt.comppass", fromlist=["x"])
+    sug = CP._suggested_kind(page, it) if one and not CM.kinds_of(it) else ""
+    want = CM.suggested_section(M, it) if one and (CM.kinds_of(it) or sug) and M.outline and not CM.sections_of(M, it) else ""
+    if one and CM.sections_of(M, it):
+        f.under = QLabel("In Matrix under: " + ", ".join(CM.sections_of(M, it))); f.under.setWordWrap(True); col.addWidget(f.under)
+    if sug or want:
+        words = []
+        if sug:
+            words.append(dict(CM.KINDS).get(sug, sug))
+        if want:
+            words.append(f"under {want}, from the heading above")
+        f.suggested = QLabel("Suggested: " + "; ".join(words)); f.suggested.setWordWrap(True)
+        f.suggested.setStyleSheet(f"color:{D.tokens()['accent']};font-style:italic;")
+        f.suggested.setToolTip("The app's suggestion. Nothing is marked until you take it")
+        col.addWidget(f.suggested)
+        f.take = _btn("Take the suggestion  Enter", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
+        col.addWidget(f.take)
+
+
+# ------------------------------------------------------------------ an option picked
+def pick(page, key):
+    """An option of the menu. Returns what it did."""
+    CP = __import__("skqt.comppass", fromlist=["x"])
+    rows = page.selected() if page.R is not None and page.cx is None else []
+    if not rows and key not in ("split",):
+        page.host.status("Select a piece on the page first.")
+        return None
+    _clear_asks(page, keep=key)
+    out = None
+    if key in KIND_OF:
+        out = CP.kind(page, KIND_OF[key])
+    elif key == "heading":
+        out = CP.head_off(page) if _on(page, "heading", rows) else CP.head_ask(page)
+    elif key == "keydate":
+        out = __import__("skqt.keypass", fromlist=["x"]).start(page)
+    elif key == "deliverable":
+        cur = DM.kind_of(_rec(page), rows[0]) if _on(page, "deliverable", rows) else ""
+        out = __import__("skqt.delivpass", fromlist=["x"]).mark(page, cur or DM.ANY)
+    elif key in ("format", "submit"):
+        out = page._do_capture(key)
+        CP.done(page)
+    elif key == "contact":
+        out = CP.capture(page, "contact")
+    elif key.startswith("fact:"):
+        out = CP.fact(page, key[5:])
+        refresh(page)
+    elif key in ("objective", "hot", "graphic"):
+        out = CP.capture(page, key)
+    elif key in ("acronym", "abbrev", "unit"):
+        text, _src = page.capture_source()
+        import captures as CAP
+        a, b = CAP.acronym_guess(text) if key != "unit" else ("", "")
+        page._acr_ask = {"ids": [it["id"] for it in rows], "kind": key, "short": a, "long": b}
+        out = "ask"
+    elif key == "ask":
+        page._q_ask = {"ids": [it["id"] for it in rows], "text": ""}
+        out = "ask"
+    elif key == "combine":
+        out = page.do_combine()
+    elif key == "split":
+        out = page.do_split()
+    diag.activity("shred_menu_" + (key.split(":")[0]))
+    QTimer.singleShot(0, lambda: refresh(page))
+    return out
+
+
+def _clear_asks(page, keep=""):
+    """A new option puts down a question another option left open."""
+    if keep != "ask":
+        page._q_ask = None
+    if keep not in ("acronym", "abbrev", "unit"):
+        page._acr_ask = None
+    if keep != "keydate":
+        page._key_ask = None
+    if keep != "deliverable":
+        page._deliv_ask = page._deliv_file = None
+    if keep != "heading":
+        page._cust_ask = None
+
+
+def escape(page):
+    """Esc while a question is open in the menu: it is put down. Returns True when it did."""
+    if not active(page):
+        return False
+    if any(getattr(page, k, None) for k in ("_q_ask", "_acr_ask", "_key_ask", "_deliv_ask", "_deliv_file", "_cust_ask")):
+        _clear_asks(page)
+        refresh(page)
+        page.view.setFocus()
+        return True
+    return False
+
+
+# ------------------------------------------------------------------ the follow-up, under the option that asked
+def _asks(page, key, rows):
+    ids = [it["id"] for it in rows]
+    if key == "heading":
+        a = getattr(page, "_cust_ask", None)
+        return bool(a) and len(rows) == 1 and a[0] == rows[0]["id"]
+    if key == "keydate":
+        return __import__("skqt.keypass", fromlist=["x"]).asking(page, rows) is not None
+    if key == "deliverable":
+        DP = __import__("skqt.delivpass", fromlist=["x"])
+        return bool(DP.asking(page, rows) or DP.file_asking(page, rows))
+    if key in ("acronym", "abbrev", "unit"):
+        a = getattr(page, "_acr_ask", None)
+        return bool(a) and a["kind"] == key and a["ids"] == ids
+    if key == "ask":
+        a = getattr(page, "_q_ask", None)
+        return bool(a) and a["ids"] == ids
+    return False
+
+
+def _follow(page, f, key, rows):
+    if not rows or not _asks(page, key, rows):
+        return
+    box = QFrame(); box.setObjectName("shredMenuAsk")
+    box.setStyleSheet(f"QFrame#shredMenuAsk{{border-left:3px solid {D.tokens()['accent']};margin-left:6px;}}")
+    bc = QVBoxLayout(box); bc.setContentsMargins(8, 2, 2, 6); bc.setSpacing(3)
+    keep = f.col; f.col = bc
+    M, it = _M(page), rows[-1]
+    try:
+        if key == "heading":
+            __import__("skqt.comppass", fromlist=["x"]).fill_bar(page, f, rows)
+        elif key == "keydate":
+            __import__("skqt.keypass", fromlist=["x"]).buttons(page, f, rows, M, it, True, bc)
+        elif key == "deliverable":
+            __import__("skqt.delivpass", fromlist=["x"]).buttons(page, f, rows, M, it, len(rows) == 1, bc)
+        elif key == "ask":
+            _ask_box(page, f, bc)
+        else:
+            _acr_box(page, f, bc, key)
+    finally:
+        f.col = keep
+    f.col.addWidget(box)
+    f.ask_box = box
+
+
+def _ask_box(page, f, col):
+    a = page._q_ask
+    f.q_edit = QPlainTextEdit(a.get("text", "")); f.q_edit.setPlaceholderText("Your question")
+    f.q_edit.setFixedHeight(72)
+    f.q_edit.textChanged.connect(lambda: a.__setitem__("text", f.q_edit.toPlainText()))
+    col.addWidget(f.q_edit)
+    f.q_cust = _btn("For the customer", "Kept in the Q&A log (Documents > Customer Q&A), for the official Q&A submission",
+                    lambda: ask_take(page, "customer"))
+    f.q_team = _btn("For our team", "Kept in the Question log on Authors, for our response team", lambda: ask_take(page, "team"))
+    col.addWidget(f.q_cust); col.addWidget(f.q_team)
+    col.addWidget(_btn("Cancel  Esc", "", lambda: escape(page)))
+    f.q_edit.setFocus()
+
+
+def ask_take(page, to, text=None):
+    """The question typed in the menu, kept For the customer or For our team (answer 9)."""
+    a = getattr(page, "_q_ask", None)
+    if not a:
+        return None
+    text = " ".join((a.get("text", "") if text is None else text).split())
+    if not text:
+        page.host.status("Type the question first.")
+        return None
+    M = _M(page)
+    rows = [x for x in page.selected() if x["id"] in a["ids"]] or page.selected()
+    quote, src = page.capture_source()
+    ref = CS.ref_of(M, rows[0]) if rows and M is not None else ""
+    rec = _rec(page)
+    if to == "customer":
+        from . import captureview as CV
+        out = CV.file_question(page.host, {"question": text, "quote": quote, "doc": (src or {}).get("doc", "") or page.file,
+                                           "section": ref, "page": str((src or {}).get("page", "")), "category": "Technical", "owner": ""},
+                               dict(src or {}, sid=rows[0]["id"] if rows else ""))
+        msg = "Kept in the Q&A log, for the customer (Documents > Customer Q&A)."
+    else:
+        import authorq as AQ
+        out = AQ.from_shred(rec, text, ref, rows[0]["id"] if rows else "", page.file)
+        msg = "Kept in the Question log on Authors, for our team."
+    page._q_ask = None
+    diag.activity("shred_question_" + to)
+    page.host.status(msg)
+    refresh(page)
+    page.view.setFocus()
+    return out
+
+
+def _acr_box(page, f, col, key):
+    a = page._acr_ask
+    unit = key == "unit"
+    f.acr_short = QLineEdit(a.get("short", "")); f.acr_short.setPlaceholderText("Unit" if unit else WHAT[key])
+    if unit:                                                  # the unit is the words selected; only its meaning is typed
+        f.acr_short.setText(" ".join(page.capture_source()[0].split())[:40]); f.acr_short.setReadOnly(True)
+    f.acr_long = QLineEdit(a.get("long", "")); f.acr_long.setPlaceholderText("What it means" if unit else "What it stands for")
+    f.acr_short.textChanged.connect(lambda t: a.__setitem__("short", t))
+    f.acr_long.textChanged.connect(lambda t: a.__setitem__("long", t))
+    for e in (f.acr_short, f.acr_long):
+        e.returnPressed.connect(lambda: acr_take(page))
+        col.addWidget(e)
+    f.acr_ok = _btn("Add  Enter", "Into the Units of Measurement table" if unit else "Into the effort's acronym list", lambda: acr_take(page), lead=True)
+    col.addWidget(f.acr_ok)
+    col.addWidget(_btn("Cancel  Esc", "", lambda: escape(page)))
+    f.acr_short.setFocus()
+
+
+def acr_take(page):
+    a = getattr(page, "_acr_ask", None)
+    if not a:
+        return None
+    short, long_ = " ".join(a.get("short", "").split()), " ".join(a.get("long", "").split())
+    if a["kind"] == "unit":
+        out = page.do_bin("unit", answer={"bin": "unit", "value": long_, "note": "", "sections": []})
+    elif not short:
+        page.host.status("Type it first.")
+        return None
+    else:
+        from . import captureview as CV
+        text, src = page.capture_source()
+        out = CV.file_acronym(page.host, short, long_, dict(src or {}, text=text))
+    page._acr_ask = None
+    diag.activity("shred_menu_" + a["kind"] + "_added")
+    refresh(page)
+    page.view.setFocus()
+    return out
+
+
+def right_menu(page, m, rows):
+    """The right-click on a piece: Combine and Split, the menu's own buttons repeated (answer 10), and the compliance
+    language the dragged words are (4.18.0), which stays where it was."""
+    for key in ("combine", "split"):
+        a = m.addAction(WHAT[key], lambda k=key: pick(page, k))
+        a.setEnabled(_enabled(page, key, rows))
+    try:
+        iid = rows[-1]["id"] if rows else None
+        if iid:
+            __import__("skqt.complmark", fromlist=["x"]).add_actions(page, m, iid)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return m
+
+
+def enter(page):
+    """Enter while the menu holds a question of its own; None when it holds none."""
+    if getattr(page, "_acr_ask", None):
+        return acr_take(page)
+    return None
