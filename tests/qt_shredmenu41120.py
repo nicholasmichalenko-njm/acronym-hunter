@@ -215,15 +215,16 @@ av = w.assignto_page
 av.show_box.setCurrentIndex(1); av.fill()
 r_ = next(i for i, d in enumerate(av.data) if d["id"] == mrow["id"])
 av.table.selectRow(r_); settle()
-check("Matrix > Assign: Importance... can be pressed for an evaluation criterion, and the column is there",
-      av.b_imp.isEnabled() and av.table.horizontalHeaderItem(6).text() == "Importance")
+# 4.116.0 (M2): the Lead column after Section moves Importance to the eighth column (rewritten at Nicholas's card answer of 2026-12-05).
+check("Matrix, By requirement: Importance... can be pressed for an evaluation criterion, and the column is there",
+      av.b_imp.isEnabled() and av.table.horizontalHeaderItem(7).text() == "Importance")
 n = av.importance(("More important", []))
 rec = RR.Record(w.ws.root)
 fct = F.factor_of_row(rec, mrow["id"])
 check("... the importance is kept on the factor of that row, which the Overview and Deliverables read",
       n == 1 and fct is not None and fct["importance"] == "More important" and fct in F.factors(rec), fct)
 r_ = next(i for i, d in enumerate(av.data) if d["id"] == mrow["id"])
-check("... and the row shows it", av.table.item(r_, 6).text() == "More important")
+check("... and the row shows it", av.table.item(r_, 7).text() == "More important")
 
 print(f"\n{sum(checks)} of {len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
