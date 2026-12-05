@@ -9,7 +9,8 @@ is in, its first use (paragraph and heading), whether it is spelled out there, a
 the figures and their terms, and the figures that could not be read. The last KEEP checks of each volume are kept.
 
 snapshot(report, file) -> a snapshot; add(ws, volume, snap); history(ws, volume) -> [snapshots, oldest first]
-changes(prev, cur, listed, customer) -> [{"kind", "term", "said"}]     kinds in KINDS order
+changes(prev, cur, listed, customer) -> [{"kind", "term", "said"}]     kinds in KINDS order (4.124.0: Changed in a
+figure and Could not read, whose "term" is the figure's name); newest(ws) -> {volume: its newest check}
 compare(ws, listed, customer, volumes=None) -> [{"volume", "kind", "term", "said", "at", "file"}] for every volume
 Nothing is marked done (Question 8): the tab counts and lists. Rules only (No AI); nothing leaves the PC."""
 import datetime, os, re
@@ -57,7 +58,7 @@ def snapshot(report, file=""):
             figures.setdefault(lab, []).append(t)
     return {"at": datetime.datetime.now().isoformat(timespec="seconds"), "file": os.path.basename(file or ""),
             "terms": terms, "figures": {k: sorted(v) for k, v in figures.items()},
-            "unread": list(figs.get("unread") or [])}
+            "unread": list(figs.get("unread") or []), "figure_info": dict(figs.get("info") or {})}   # 4.124.0
 
 
 def add(ws, volume, snap):
@@ -120,6 +121,8 @@ def changes(prev, cur, listed=None, customer=None):
             why.append(f"the customer's documents say {cust[0]}; the list says {listed[t]}")
         if why:
             say(DIFFER, t, "Meanings differ: " + "; ".join(why) + ". Pick one, or carry both.")
+    for lab in (cur or {}).get("unread") or []:                   # 4.124.0 (AC4): said at every check, first too
+        say(UNREAD, lab, f"Could not read the words in {lab}: check it by eye for acronyms.")
     if prev is None:
         return out
     for t in sorted(set(C) & set(P), key=str.casefold):
@@ -130,12 +133,37 @@ def changes(prev, cur, listed=None, customer=None):
         elif a.get("text") and b.get("text") and a.get("spelled_first", True) and not b.get("spelled_first", True):
             say(MOVED, t, f"First use moved: the spelled-out use was cut, and the first use under {b.get('head') or 'the draft'} "
                           "is not spelled out.")
+    _figures(prev, cur, say)                                      # 4.124.0 (AC4)
     for t in sorted(C, key=str.casefold):
         b, a = C[t], P.get(t)
         if b.get("figures") and not b.get("text") and (a is None or a.get("text")):
             say(ONLY_FIG, t, "Only in a figure now (" + ", ".join(b["figures"]) + "): it still needs a row in the list and a "
                              "spelled-out first use in the text.")
     return out
+
+
+def _figures(prev, cur, say):
+    """4.124.0 (AC4): a figure whose terms changed since the last check (a new version of it, or its picture changed), a
+    new figure with terms, a figure gone that had terms. By the figure's name (its caption and Graphic ID)."""
+    pf, cf = (prev or {}).get("figures") or {}, (cur or {}).get("figures") or {}
+    pi, ci = (prev or {}).get("figure_info") or {}, (cur or {}).get("figure_info") or {}
+    before, now = set(pf) | set(pi), set(cf) | set(ci)
+    for lab in sorted(now | before, key=str.casefold):
+        a, b = set(pf.get(lab) or []), set(cf.get(lab) or [])
+        if lab in now and lab in before:
+            if a == b:
+                continue
+            bits = ([f"added {', '.join(sorted(b - a))}"] if b - a else []) + ([f"gone {', '.join(sorted(a - b))}"] if a - b else [])
+            say(FIG_CHANGED, lab, f"Changed in {lab}: " + "; ".join(bits) + ".")
+        elif lab in now and b:
+            say(FIG_CHANGED, lab, f"A new figure, {lab}, uses {', '.join(sorted(b))}.")
+        elif lab in before and a and lab not in now:
+            say(FIG_CHANGED, lab, f"{lab} is no longer in the draft (it used {', '.join(sorted(a))}).")
+
+
+def newest(ws):
+    """4.124.0: {volume: its newest check} (the Graphics register and the Submission Check read it)."""
+    return {v: h[-1] for v in volumes(ws) for h in [history(ws, v)] if h}
 
 
 def compare(ws, listed=None, customer=None, only=None):

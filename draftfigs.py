@@ -10,12 +10,13 @@ read(path, say=None) -> [{"label", "text", "how"}]          how: "exact", "pictu
 4.122.0 (AC2): text boxes and Word drawings, embedded PowerPoint, Visio, Excel and Word files, and vector pictures
 (EMF, WMF, SVG) are read too; a figure is named by its caption, with its Graphic ID ("SK G012" in its alt text).
 terms(figs, listed, reads=None) -> {"use": {term: n}, "unlisted": [{"term", "where"}], "pictures": n, "kept": n,
-                                     "where": {term: [figure names]}, "unread": [figure names]}   (4.121.0: where; 4.122.0: unread)
+                                     "where": {term: [figure names]}, "unread": [figure names],
+                                     "info": {figure name: {"how", "hash"}}}   (4.121.0 where; 4.122.0 unread; 4.124.0 info)
 add_to(report, path, listed, reads=None, say=None) -> report with "figures" added, and "only_in_figure": the listed
 terms a draft uses only in its figures (each still needs a spelled-out first use in the text)
 First use is judged in running text only, as before (a figure is never a first use). Rules only (No AI); nothing leaves
 the PC."""
-import posixpath, re, zipfile
+import hashlib, posixpath, re, zipfile
 
 import diag
 
@@ -196,13 +197,15 @@ def terms(figs, listed, reads=None):
     import acrfix as F
     import app_gui as A
     common = A.common_words()
-    use, unlisted, seen, where, unread = {}, [], set(), {}, []
+    use, unlisted, seen, where, unread, info = {}, [], set(), {}, [], {}
     rxs = {t: F._term_rx(t) for t in listed}
     pictures = kept = 0
     for f in figs:
         if f["how"] == "count":
             pictures, kept = f["n"], f["n"] - f["read"]
             continue
+        if f["label"]:                                         # 4.124.0 (AC4): each figure, for Changed in a figure
+            info[f["label"]] = {"how": f["how"], "hash": hashlib.sha1((f["text"] or "").encode("utf-8")).hexdigest()[:16]}
         if f["how"] == "unread":                               # 4.122.0: said, for Could not read (AC4)
             unread.append(f["label"])
             continue
@@ -222,7 +225,7 @@ def terms(figs, listed, reads=None):
             seen.add(t)
             unlisted.append({"term": t, "where": f"In {f['label']}" + (" (read from the picture)" if f["how"] == "picture" else "")})
     return {"use": use, "unlisted": unlisted, "pictures": pictures, "kept": kept, "where": where,
-            "unread": unread}
+            "unread": unread, "info": info}
 
 
 def add_to(report, path, listed, reads=None, say=None):
