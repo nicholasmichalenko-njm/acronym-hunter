@@ -122,13 +122,18 @@ class Reader:
             A.log_error("OCR failed on one image")
             A.note_skip("OCR engine", f"OCR failed, so text inside images was not read: {type(e).__name__}: {e}. "
                                       "Details are in the logs folder.")
-            text, readings, pkey = "", None, ""
+            A._OCR_CACHE[key] = ""
+            self._counted()
+            return                            # a failed read is not kept: the next check tries the picture again
         A._OCR_CACHE[key] = text
         if readings is not None:
             import picreadings as PR
             A._OCR_READINGS[key] = readings
             PR.put(pkey, readings)
         keep(key, text)
+        self._counted()
+
+    def _counted(self):
         _STATS["read"] += 1
         self.done += 1
         if self.say is not None:

@@ -99,6 +99,15 @@ A.ocr_signature = lambda: "reader-2"
 PT.forget(); A._OCR_CACHE.clear(); PP.reset(); calls.clear()
 A.scan_file(doc2, lambda m: None, 1, 1)
 check("another reader reads every picture again", len(calls) == len(TEXTS), len(calls))
+fail_once = os.path.join(tmp, "Kestrel failed picture.docx"); make_doc(fail_once, ["KFP once"])
+good = A._ocr_detail
+A._ocr_detail = lambda b: (_ for _ in ()).throw(RuntimeError("reader stopped"))
+PT.forget(); A._OCR_CACHE.clear(); PP.reset(); calls.clear()
+A.scan_file(fail_once, lambda m: None, 1, 1)
+A._ocr_detail = good
+PT.forget(); A._OCR_CACHE.clear(); PP.reset(); calls.clear()
+back, _s, _e = A.scan_file(fail_once, lambda m: None, 1, 1)
+check("a picture whose read failed is read again at the next check", len(calls) == 1 and any("KFP" in tx for _l, tx in back), len(calls))
 PR.use(None); PT.forget()
 A._OCR_CACHE.clear(); PP.reset(); calls.clear()
 A.scan_file(doc2, lambda m: None, 1, 1)
