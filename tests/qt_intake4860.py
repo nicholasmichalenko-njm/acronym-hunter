@@ -170,12 +170,13 @@ pg = w.assignto_page
 pg.show_box.setCurrentIndex(1); app.processEvents()
 hdr = [pg.table.horizontalHeaderItem(c).text() for c in range(pg.table.columnCount())]
 row = next((i for i, d in enumerate(pg.data) if d["id"] == vol1["id"]), None)
-check("Matrix > Assign: a Last changed by column (4.112.0: Importance after it)", hdr[5] == "Last changed by" and hdr[-1] == "Importance", hdr)
+# 4.116.0 (M2): the Lead column after Section moves Last changed by to the seventh column (rewritten at Nicholas's card answer of 2026-12-05).
+check("Matrix, By requirement: a Last changed by column (4.112.0: Importance after it)", hdr[6] == "Last changed by" and hdr[-1] == "Importance", hdr)
 check("... the piece the amendment changed says Amendment 0001, with where and when on hover", row is not None
-      and pg.table.item(row, 5).text() == "Amendment 0001" and "of Section L (2026-11-20)" in pg.table.item(row, 5).toolTip(),
-      (row, row is not None and pg.table.item(row, 5).text()))
+      and pg.table.item(row, 6).text() == "Amendment 0001" and "of Section L (2026-11-20)" in pg.table.item(row, 6).toolTip(),
+      (row, row is not None and pg.table.item(row, 6).text()))
 other = next((i for i, d in enumerate(pg.data) if d["id"] != vol1["id"] and "three volumes" in d["text"]), None)
-check("... a piece it did not touch is blank", other is not None and pg.table.item(other, 5).text() == "")
+check("... a piece it did not touch is blank", other is not None and pg.table.item(other, 6).text() == "")
 pg.grab().save(os.path.join(tmp, "assign.png"))
 check("the newest wins", LC.of(type("R", (), {"pairs": {"a": {"labels": ["Final RFP", "Amendment 0001"], "changed": ["x"], "doc": dL["id"], "to": "v?"},
                                                         "b": {"labels": ["Amendment 0001", "Amendment 0002"], "changed": ["x"], "doc": dL["id"], "to": "v?"}},

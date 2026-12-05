@@ -94,8 +94,9 @@ check("not assigned: those rows, By requirement", mp.grids.currentWidget() is ap
 check("... an evaluation criterion among them", kept[3]["id"] in [d["id"] for d in ap.data])
 AL.assign(M, [it["id"] for it in kept], labs[1]); AL.also(M, [kept[0]["id"]], labs[2])
 mp.show_counts(); mp.filter("open"); app.processEvents()
+# 4.116.0 (M2): the Lead column after Section moves Status to the sixth column (rewritten at Nicholas's card answer of 2026-12-05).
 check("4.68.0: all assigned: not yet addressed holds them, with the mark and the section", ap.table.rowCount() == 8
-      and ap.table.horizontalHeaderItem(4).text() == "Status" and ap.table.item(0, 4).text() == "Not started", ap.table.rowCount())
+      and ap.table.horizontalHeaderItem(5).text() == "Status" and ap.table.item(0, 5).text() == "Not started", ap.table.rowCount())
 ap.table.selectRow(0); app.processEvents()
 first = ap.data[0]["id"]
 check("Mark Addressed on the row; it leaves the list", ap.mark(AL.DONE) == 1 and ap.table.rowCount() == 7 and SD.by_id(M)[first]["status"] == "Addressed"
