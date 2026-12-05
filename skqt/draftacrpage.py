@@ -91,8 +91,13 @@ class DraftAcrPage(QWidget):
             return None
         from .acrlayout import list_entries
         import acrpage as P
-        self.rows = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
-                                      __import__("acrkeep").reads(s) if s is not None else None)   # 4.96.0
+        self.b_check.setEnabled(False)
+        try:
+            self.rows = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
+                                          __import__("acrkeep").reads(s) if s is not None else None,   # 4.96.0
+                                          self._say)                     # 4.119.0: the figures in the same check
+        finally:
+            self.b_check.setEnabled(True)
         added = 0
         for r in self.rows:
             rep = r["report"]
@@ -106,8 +111,14 @@ class DraftAcrPage(QWidget):
                 s.ws.set("acronym_volume_use", use)
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
         got = sum(1 for r in self.rows if r["report"] is not None)
-        self.said.setText(f"{got} of {len(self.rows)} volume(s) checked."
-                          + (f" {added} term(s) not in the list are below to decide." if added else ""))
+        figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]
+        pics, kept = sum(f.get("pictures", 0) for f in figs), sum(f.get("kept", 0) for f in figs)
+        only = sorted({t for r in self.rows for t in ((r["report"] or {}).get("only_in_figure") or [])})
+        self.said.setText(f"{got} of {len(self.rows)} volume(s) checked, text and figures."
+                          + (f" {pics} picture(s) in the drafts" + (f", {kept} unchanged since the last check." if kept else ".")
+                             if pics else "")
+                          + (f" {added} term(s) not in the list are below to decide." if added else "")
+                          + (f" Used only in a figure, so still to spell out in the text: {', '.join(only)}." if only else ""))
         try:
             ap = self.host.acronym_page
             ap.fill()
@@ -116,6 +127,13 @@ class DraftAcrPage(QWidget):
         self.fill()
         diag.activity("draft_acronyms_checked", n=got, added=added)
         return self.rows
+
+    def _say(self, text):
+        """4.119.0: what the check is reading, while it reads (a large draft's pictures move the line)."""
+        self.said.setText(str(text))
+        from PySide6.QtCore import QEventLoop
+        from PySide6.QtWidgets import QApplication
+        QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)
 
     def fill(self):
         t = self.table
@@ -142,7 +160,9 @@ class DraftAcrPage(QWidget):
         self.pending_terms = sorted(pend, key=str.lower)
         p.setRowCount(len(self.pending_terms))
         for i, term in enumerate(self.pending_terms):
-            p.setItem(i, 0, QTableWidgetItem(term)); p.setItem(i, 1, QTableWidgetItem(", ".join(pend[term])))
+            figs_of = ((s.results.get(term) or {}).get("from_figures") or {}) if s is not None else {}
+            p.setItem(i, 0, QTableWidgetItem(term))
+            p.setItem(i, 1, QTableWidgetItem(", ".join(f"{v} ({figs_of[v][3:]})" if v in figs_of else v for v in pend[term])))
             means = QLineEdit(); means.setPlaceholderText("What it means (may stay empty)")
             got = ((s.results.get(term) or {}).get("selected_definition") or "") if s is not None else ""
             means.setText("" if got == "Keep All Possibilities" else got)

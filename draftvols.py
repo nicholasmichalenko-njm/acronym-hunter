@@ -110,10 +110,13 @@ def counts(r):
 
 
 # ------------------------------------------------------------------ acronyms in our drafts
-def check_acronyms(ws, M, entries, reads=None):
+def check_acronyms(ws, M, entries, reads=None, say=None):
     """Every volume's newest draft against the effort's list. [{volume, folder, file, saved, report, said}].
-    reads (4.96.0): acrkeep.reads of the effort, so a find kept as its part is a use of the part."""
+    reads (4.96.0): acrkeep.reads of the effort, so a find kept as its part is a use of the part.
+    4.119.0: the figures inside each draft are read in the same check (draftfigs); say(text) is told as they are."""
     import acrfix as F
+    import draftfigs as FG
+    listed = {t for t, _d in entries if t}
     rows = []
     for d in drafts(ws, M):
         r = dict(d, report=None, said="")
@@ -122,6 +125,8 @@ def check_acronyms(ws, M, entries, reads=None):
         else:
             try:
                 r["report"] = F.check(d["file"], entries, reads)
+                r["report"] = FG.add_to(r["report"], d["file"], listed, reads,
+                                        (lambda m, v=d["volume"]: say(f"{v}: {m}")) if say else None)
             except Exception as e:  # noqa: BLE001
                 r["said"] = f"Could not be read as a Word document ({type(e).__name__})"
         rows.append(r)
@@ -132,7 +137,7 @@ def acr_counts(report):
     f = (report or {}).get("findings") or []
     tab = (report or {}).get("table") or {}
     return {"before": sum(1 for x in f if x["kind"] == "before"), "again": sum(1 for x in f if x["kind"] == "again"),
-            "unlisted": sum(1 for x in f if x["kind"] == "unlisted"),
+            "unlisted": sum(1 for x in f if x["kind"] == "unlisted") + len(((report or {}).get("figures") or {}).get("unlisted") or []),
             "table": len(tab.get("listed_not_used") or []) + len(tab.get("used_not_listed") or []) if tab.get("rows") else None}
 
 
@@ -141,7 +146,8 @@ def send_unlisted(s, volume, report):
     A term already among the scan's is marked, not added again. Returns how many were added."""
     import acrmore as AM
     added = 0
-    for f in (report or {}).get("findings") or []:
+    figs = ((report or {}).get("figures") or {}).get("unlisted") or []
+    for f in list((report or {}).get("findings") or []) + [dict(u, kind="unlisted", figure=True) for u in figs]:
         if f["kind"] != "unlisted":
             continue
         t = " ".join(str(f["term"]).split())
@@ -154,6 +160,10 @@ def send_unlisted(s, volume, report):
                 if volume not in vols:
                     vols.append(volume)
                 d["from_drafts"] = vols
+                if f.get("figure"):                       # 4.119.0: found in a figure of the draft, not its text
+                    figs_of = dict(d.get("from_figures") or {})
+                    figs_of[volume] = f["where"]
+                    d["from_figures"] = figs_of
     s.save()
     return added
 

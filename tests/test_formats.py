@@ -77,6 +77,9 @@ check("training samples", json.load(open(ETR.path_of(cfg), encoding="utf-8"))["f
 import picreadings as PRD                                     # 3.80.0: the pictures' readings with the effort
 PRD.use(cfg); PRD.put("k1", [((1, 2, 30, 12), "KTV", 0.91, "read")]); PRD.flush()
 check("picture readings", json.load(open(os.path.join(cfg, PRD.FILE), encoding="utf-8"))["format"] == F.number("picture readings") == PRD.FORMAT)
+import pictext as PTX                                         # 4.119.0: each picture's text, kept between checks
+PTX.put("k1", "sig1", "KTV"); PTX.flush()
+check("picture text", json.load(open(os.path.join(cfg, PTX.FILE), encoding="utf-8"))["format"] == F.number("picture text") == PTX.FORMAT)
 PRD.use(None)
 import verifystate as VS, verifyroles as VRO, ocrpdf as OCP     # 3.84.0: Verify's decisions, its menu, scan readings
 vs = VS.Store(cfg); vs.set_role("Kestrel SOW.pdf", ["1:0"], "h1")
@@ -125,7 +128,7 @@ check("global standards notice", json.load(open(os.path.join(_gx, _GX.NOTICE)))[
 import datumvalues as _DV                                                   # 4.48.0: the values the code carried, kept in the Production Datum
 _dv = os.path.join(tmp, "dv_cfg"); _DV.keep(_dv)
 check("datum values", json.load(open(os.path.join(_dv, _DV.FILE), encoding="utf-8"))["format"] == F.number("datum values") == _DV.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 32, len(F.FORMATS))   # 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+check("every kind is checked here", len(F.FORMATS) == 33, len(F.FORMATS))   # 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

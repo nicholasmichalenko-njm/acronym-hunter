@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.119.0": ["A large document with pictures is checked much faster: its pictures are read several at a time, and a picture read at an earlier check is not read again.",
+                "Acronyms > Our drafts: Check the drafts reads each volume's figures in the same check as its text. A term in a figure that is not in the list is below to decide, with the figure it is in, and a term used only in a figure is named so it is still spelled out in the text."],
     "4.118.0": ["Graphics is a tab of Drafts now, not a menu entry. It also lists the graphic ideas authors wrote in their packets, each under its section, and the Outline counts a section's graphics.",
                 "Shred's \"?\" cards: a requirement's card starts with who the piece is about, and a customer fact's card names where it usually is only when there is a form block or section to name."],
     "4.117.0": ["Authors is a tab of the Overview now, after Meetings, not a menu entry. A switch at its top shows Authors or Questions (the Question log).",

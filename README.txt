@@ -283,6 +283,17 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: A LARGE DOCUMENT IN ONE PASS (4.119.0)
+- The pictures in a document are read several at a time, so a long document full of figures is checked in a
+  fraction of the time. Word, PowerPoint, Excel and PDF files all do this.
+- Each picture's text is kept with the effort. The next check of a draft reads only the pictures that are new or
+  changed; the rest are taken as they were read. A different picture reader (a new trained model, other settings)
+  reads them all again.
+- Acronyms > Our drafts: Check the drafts reads the figures inside each volume's Word file in the same check as its
+  text (the words in SmartArt and charts exactly, pictures by OCR). A term in a figure that is not in the list is
+  listed below to decide, with the figure it is in ("Figure 3-2", read from the caption). A term the draft uses only
+  in a figure is named on the line under the table: it still needs a spelled-out first use in the text.
+
 GRAPHICS: A TAB OF DRAFTS (4.118.0)
 - Graphics is no longer a menu entry. It is the last tab of Drafts, since our figures are read inside our drafts.
 - It also lists each graphic idea an author wrote in a packet ("A graphic idea"), one per line, under its section.

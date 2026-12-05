@@ -807,6 +807,7 @@ def _decode_rgb(image_bytes):
 def _norm_tok(t):
     return re.sub(r"[^0-9a-z&]", "", t.lower())
 
+_doctr_read_lock = threading.Lock()
 _DOCTR_BOXES = threading.local()      # 3.61.0: per thread (a scan and a preview can read at once)
 
 
@@ -822,7 +823,8 @@ def _doctr_extra(image_bytes, tess_lines, clean_shape):
         if rgb is None or min(rgb.shape[:2]) < 8:
             return ""
         check_cancel()
-        lines = get_doctr().read(rgb, extra_passes=bool(int(OCR_CFG.get("doctr_extra_passes", 1))))
+        with _doctr_read_lock:          # 4.119.0: pictures are read several at a time; docTR reads one at a time
+            lines = get_doctr().read(rgb, extra_passes=bool(int(OCR_CFG.get("doctr_extra_passes", 1))))
     except ScanCancelled:
         raise
     except Exception as e:
@@ -951,12 +953,22 @@ def rfp_chunks(filepath, say=None):
         _typed_only.on = False
         _typed_only.pages = False
 
-def read_image_bytes(image_bytes, page=False):
-    if getattr(_typed_only, "on", False) and not (page and getattr(_typed_only, "pages", False)):
-        return ""
+def _reads_pictures(page=False):
+    return not (getattr(_typed_only, "on", False) and not (page and getattr(_typed_only, "pages", False)))
+
+def _count_picture():
     _OCR_CALLS[0] += 1                 # the file has pictures: its saved results depend on the picture reader
     __import__("scansay").picture()    # 4.30.3: each picture read is said, so a long page moves the bar
+
+def read_image_bytes(image_bytes, page=False):
+    if not _reads_pictures(page):
+        return ""
+    _count_picture()
     key = hashlib.sha1(image_bytes).hexdigest()
+    if key not in _OCR_CACHE:          # 4.119.0: read before with this reader (kept with the effort): not read again
+        got = __import__("picpool").kept(key)
+        if got is not None:
+            _OCR_CACHE[key] = got
     if key not in _OCR_CACHE:
         try:
             import picreadings as PR
@@ -971,6 +983,8 @@ def read_image_bytes(image_bytes, page=False):
             log_error("OCR failed on one image")
             note_skip("OCR engine", f"OCR failed, so text inside images was not read: {type(e).__name__}: {e}. Details are in the logs folder.")
             _OCR_CACHE[key] = ""
+            return ""
+        __import__("picpool").keep(key, _OCR_CACHE[key])
     return _OCR_CACHE[key]
 
 # Hardened XML parsing for untrusted Office files: no entity expansion (XXE / "billion laughs"),
@@ -1523,52 +1537,8 @@ def _pdf_page_text(page):
         tp.close()
 
 def extract_pdf(filepath, filename, status_callback, prefix, chunks):
-    """PDF text and pictures with Google PDFium (pypdfium2). The file is only read."""
-    doc = pdfium.PdfDocument(filepath)
-    try:
-        total_pages = len(doc)
-        seen_images = set()
-        for i in range(total_pages):
-            check_cancel()
-            pnum = i + 1
-            status_callback(f"{prefix} - PDF page {pnum}/{total_pages}...")       # 4.30.3: every page, not every fifth
-            try:
-                page = doc[i]
-                try:
-                    digital_text = _pdf_page_text(page)
-                    parts = [digital_text]
-                    if len(digital_text.strip()) < OCR_CFG["scanned_page_max_chars"]:  # scanned page: OCR it whole
-                        __import__("scansay").pictures(1)
-                        pil = page.render(scale=int(OCR_CFG["pdf_scan_dpi"]) / 72.0).to_pil().convert("RGB")
-                        parts.append(read_image_bytes(_pil_png(pil), page=True))
-                    else:  # digital page: OCR each embedded figure once per document
-                        objs = list(page.get_objects(filter=[_pdfium_raw.FPDF_PAGEOBJ_IMAGE], max_depth=5))
-                        __import__("scansay").pictures(len(objs))
-                        for obj in objs:
-                            try:
-                                pil = obj.get_bitmap(render=False).to_pil()
-                                key = hashlib.sha1(pil.tobytes()).hexdigest()
-                                if key in seen_images:
-                                    continue
-                                seen_images.add(key)
-                                if pil.mode not in ("RGB", "L"):
-                                    pil = __import__("imgops").on_white(pil)   # 4.22.0: no background: on white
-                                parts.append(read_image_bytes(_pil_png(pil)))
-                            except ScanCancelled:
-                                raise
-                            except Exception:
-                                diag.swallowed()
-                                pass
-                    chunks.append((f"{filename} (p.{pnum})", "\n".join(parts)))
-                finally:
-                    page.close()
-            except ScanCancelled:
-                raise
-            except Exception as e:
-                log_error("PDF page could not be read", ext=".pdf")
-                note_skip(f"{filename} (p.{pnum})", f"Page could not be read: {type(e).__name__}: {e}")
-    finally:
-        doc.close()
+    """PDF text and pictures with Google PDFium (pypdfium2); in pdfread since 4.119.0."""
+    return __import__("pdfread").extract_pdf(filepath, filename, status_callback, prefix, chunks)
 
 # ==============================================================================
 # 5. LAYER 1: ALL-FORMAT UNPACKER
@@ -1578,6 +1548,7 @@ def extract_chunks_from_file(filepath, status_callback, file_idx, total_files):
         return _extract_chunks(filepath, status_callback, file_idx, total_files)
     finally:
         __import__("scansay").done()               # 4.30.3: no line is said for a picture read after the file is done
+        __import__("pictext").flush()              # 4.119.0: the pictures read, kept with the effort for the next check
 
 def _extract_chunks(filepath, status_callback, file_idx, total_files):
     filename = os.path.basename(filepath)
@@ -1599,12 +1570,9 @@ def _extract_chunks(filepath, status_callback, file_idx, total_files):
             chunks.append((f"{filename} (Image)", read_image_bytes(f.read())))
     elif ext == '.pdf':
         extract_pdf(filepath, filename, status_callback, prefix, chunks)
-    elif ext == '.pptx':
-        extract_pptx(filepath, filename, status_callback, prefix, chunks)
-    elif ext == '.docx':
-        extract_docx(filepath, filename, status_callback, prefix, chunks)
-    elif ext == '.xlsx':
-        extract_xlsx(filepath, filename, status_callback, prefix, chunks)
+    elif ext in (".pptx", ".docx", ".xlsx"):
+        __import__("picpool").prefetch_office(filepath, ext, status_callback, prefix)   # 4.119.0: several at a time
+        {".pptx": extract_pptx, ".docx": extract_docx, ".xlsx": extract_xlsx}[ext](filepath, filename, status_callback, prefix, chunks)
     return chunks
 
 # ==============================================================================
@@ -2461,7 +2429,7 @@ def analyze_batch(filepaths, status_callback, capture=None):
     m = build_matcher()
     findings = {}
     total = len(filepaths)
-    _OCR_CACHE.clear()
+    _OCR_CACHE.clear(); __import__("picpool").reset()
     if capture is not None:
         weak = weak_terms(m); sigs = (engine_signature(weak), text_signature(weak), ocr_signature())
     for idx, filepath in enumerate(filepaths, start=1):
@@ -2503,7 +2471,7 @@ def refresh_batch(filepaths, status_callback, cache):
     file and everything its saved text depends on are unchanged; other files are read again. Updates cache."""
     m = build_matcher()
     findings = {}
-    _OCR_CACHE.clear()
+    _OCR_CACHE.clear(); __import__("picpool").reset()
     weak = weak_terms(m); sigs = (engine_signature(weak), text_signature(weak), ocr_signature())
     total = len(filepaths)
     for idx, filepath in enumerate(filepaths, start=1):
@@ -2539,7 +2507,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.118.0"            # keep in step with version_info.txt
+APP_VERSION = "4.119.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"
@@ -2736,7 +2704,7 @@ def project_findings(project, status_callback, full=False, rescan=True):
     """Scan the project folder, reusing saved results for unchanged files. rescan=False rebuilds from saved results only."""
     m = build_matcher()
     findings, stats = {}, {"files": 0, "scanned": 0, "reused": 0, "removed": 0}
-    _OCR_CACHE.clear()
+    _OCR_CACHE.clear(); __import__("picpool").reset()
     weak = weak_terms(m)
     cache, sig = project.data["files"], (engine_signature(weak), text_signature(weak), ocr_signature())
     files = project.list_files() if rescan else sorted(cache)
@@ -3189,7 +3157,7 @@ def reset_ocr_engine():
         _doctr_engine = None          # docTR reloads too: trained models may have been installed or removed
         DOCTR_DIR = _find_doctr()
         _doctr_failed[0] = False
-    _OCR_CACHE.clear()
+    _OCR_CACHE.clear(); __import__("picpool").reset()
 
 def _csv_bytes_rows(blob):
     os.makedirs(SANDBOX_TEMP, exist_ok=True)
