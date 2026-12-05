@@ -283,6 +283,14 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: A GRAPHIC CHECKED BEFORE IT IS PLACED (4.125.0)
+- Drafts > Graphics: right-click a graphic's file, Check it against the acronym list. It reads the picture (or the
+  words stored in a PowerPoint, Visio, Excel or Word file), and names the terms not in the list and any meaning it
+  spells out that is not the list's. Its Acronyms column says so. Nothing in the file is changed.
+- Submission Check: each volume has a line Figures and meanings, from its last Check the drafts: terms used only in
+  figures (each still needs a spelled-out first use in the text), meanings that differ, figures not read. A volume
+  whose Word file was not checked there needs a person, never a pass.
+
 ACRONYMS: CHANGES INSIDE FIGURES (4.124.0)
 - Acronyms > Changes says what changed inside a figure since the last check (terms added or gone, a new figure, a
   figure taken out), and names each figure whose words could not be read: check it by eye.
