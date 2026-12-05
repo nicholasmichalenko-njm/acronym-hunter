@@ -18,6 +18,12 @@ KEYS = tuple(k for k, _n in KINDS)
 NAME = dict(KINDS)
 LIST_KIND = {"form": "Form", "file": "Attachment", "redline": "Customer file"}      # the Deliverables list's own kinds
 MARKS, NONE = "deliv_marks", "deliv_none"
+ANY = "any"                      # 4.112.0 (SM1, his answer 5): one Deliverable mark in the shred; its kind is set on Deliverables
+
+
+def label(key):
+    """The words for a mark: the kind's name, or Deliverable for the one mark with no kind."""
+    return NAME.get(key, "Deliverable")
 _LEAD = re.compile(r"^\s*(?:\(?[a-z0-9]{1,3}[.)]\s+)?(?:the\s+)?(?:offerors?|contractors?|vendors?|proposers?|respondents?|quoters?)\s+"
                    r"(?:shall|must|will|should|are to|is to)\s+(?:also\s+)?(?:submit|provide|complete(?: and (?:return|submit))?|"
                    r"return|include|furnish|deliver|fill (?:in|out)|sign(?: and return)?|prepare|attach)\s+", re.I)
@@ -97,7 +103,7 @@ def attach(rec, it, did, key="", who=None, ref=""):
     if cur is not None and cur["id"] == did:
         return "same"
     DL.attach_piece(rec, did, piece_of(it, loc=ref), who=who)
-    if key in NAME and not d.get("shred_kind"):
+    if (key in NAME or key == ANY) and not d.get("shred_kind"):
         d["shred_kind"] = key
     if ref and not d.get("cust_ref"):
         d["cust_ref"] = ref
@@ -133,7 +139,7 @@ def touched(d, sid=""):
 
 def mark(rec, it, key, name="", who=None, ref=""):
     """Mark a piece. Returns (deliverable id, "added" or "changed" or "same")."""
-    if key not in NAME:
+    if key not in NAME and key != ANY:
         raise ValueError(key)
     d = of_piece(rec, it)
     if d is not None:
@@ -142,10 +148,10 @@ def mark(rec, it, key, name="", who=None, ref=""):
         d["shred_kind"] = key
         if key in LIST_KIND:
             d["kind"] = LIST_KIND[key]
-        rec.log("deliverable", f"{d['name']}: {NAME[key]}", ref={"deliverable": d["id"]}, who=who)
+        rec.log("deliverable", f"{d['name']}: {label(key)}", ref={"deliverable": d["id"]}, who=who)
         rec.save()
         return d["id"], "changed"
-    name = " ".join((name or suggest_name(it.get("text", "")) or NAME[key]).split())[:120]
+    name = " ".join((name or suggest_name(it.get("text", "")) or label(key)).split())[:120]
     did = DL.add(rec, name, kind=LIST_KIND.get(key, ""), req_key=it.get("id", ""), who=who)
     if did is None:
         return None, "same"

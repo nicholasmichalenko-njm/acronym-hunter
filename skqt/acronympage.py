@@ -171,10 +171,11 @@ class AcronymPage(QWidget):
         split.addWidget(self.card_area)
         split.setSizes([1000, 420])
         v.addWidget(split, 1)
-        self.empty = D.EmptyState("No terms yet", "Scan the customer documents: every acronym, abbreviation, unit "
-                                                  "and symbol they use, in typed text and in pictures.", "Scan the customer documents",
-                                   lambda: self.scan_customer())
+        self.empty = D.EmptyState("No terms yet", "Mark acronyms, abbreviations and units in Shred, from its menu on the right. "
+                                  "The customer's terms found when their documents come in are listed here to decide.", "Open Shred",
+                                   lambda: self.host.go("assign"))     # 4.112.0 (his answer 2): no scan button; Shred marks them
         v.addWidget(self.empty)
+        self.b_cust.hide()
         self.tool = False
         from . import acrlayout as AL                                    # 3.92.0: three panes, counts, keys
         AL.install(self)

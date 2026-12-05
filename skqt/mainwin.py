@@ -57,21 +57,22 @@ SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work"), ("tools", "Quick 
 TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings")],   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
         # 4.0.0: Changes (was Review's Compare) and Text check (was Review's Verify) are the documents' own
         "library": [("library", "List"), ("compare", "What changed"),   # 4.25.0: one list (All, Customer, Internal are chips on it)
-                    ("datacalls", "Data calls")],         # 4.1.0: Customer Q&A is a drawer; 4.2.0: Text check is Shred's Fix text
+                    ("custqa", "Customer Q&A"), ("datacalls", "Data calls")],   # 4.112.0: the Q&A log is a tab again (its button is gone)         # 4.1.0: Customer Q&A is a drawer; 4.2.0: Text check is Shred's Fix text
         # 4.0.0: Shred, a stepper (navrail.Stepper); List, Sort, Our structure, L to M and Coverage are ways to see it (no tab
         # repeats its step's name: claude/stationkeeper-steps-decisions-2026-11-10.md, 16)
         # 4.1.0: Rules & Dates (was the Dashboard's Submission Rules) and Evaluation (was Matrix & Outline's) are the shred's
-        "assign": [("subpass", "Submission Formatting Requirements"), ("comppass", "Compliance"), ("delivpass", "Deliverables"), ("assign", "Requirements"),
-                   ("requirements", "Submission Checklist"), ("evalcrit", "Evaluation Criteria"), ("acronyms", "Acronyms")],   # 4.82.0 (164): the passes in his order             # 4.1.0: the Acro List opens from Acros & Abs (The list > More)
+        # 4.112.0 (SM1, his words of 2026-12-04): Shred is one page with one menu on the right; no tabs
         "matrix": [("assignto", "Assign"), ("linkcheck", "Check"), ("matrix", "Matrix")], "outline": [("outline", "Outline"), ("structpass", "From the customer's document")],   # 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
         "redline": [("redline", "Prepare"), ("rcheck", "Check"), ("exceptions", "Exceptions")],   # 4.61.0: Redlining is an entry of its own again, with the effort's other work
         "setups": [("setups", "Setup"), ("effortfmt", "Effort Formatting"), ("studio", "Template Studio")],   # 4.29.1: it works on the open effort's volume
-        "drafts": [("draftacr", "Acronyms"), ("drafts", "Status"), ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.65.0: Acronyms first
+        "drafts": [("draftacr", "Acronyms"), ("acronyms", "Customer's acronyms"), ("drafts", "Status"),   # 4.112.0: off Shred, at his answer ("techedit", "Edit"), ("reviews", "Color Reviews"),   # 4.65.0: Acronyms first
                    ("truth", "Wall of Truth"), ("markups", "Reviewer markups")],   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
         "finalcheck": [("finalcheck", "Report"), ("postsub", "After Submission"), ("keywords", "Keywords")],   # 4.91.0: the two older pages are where a report line opens (DETAIL)
         "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
         "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
 HEAD_OF = {k: h for h, tabs in TABS.items() for k, _t in tabs}
+HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 4.112.0: the passes' keys open the one Shred
+GONE = {"evalcrit": "assignto", "requirements": "finalcheck"}   # 4.112.0 (SM1, SM5): pages that left Shred, and where they went
 DETAIL = {"finalcheck": ("qa", "checks")}; HEAD_OF.update({"qa": "finalcheck", "checks": "finalcheck", "docs": "library", "impact": "library", "dashboard": "home", "place": "matrix", "prove": "matrix", "crosswalk": "matrix"})   # pages opened from inside another
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools
 TOOL_PAGES = ("shredacc", "sort")
@@ -82,8 +83,8 @@ RAIL_OF = {k: h for k, h in HEAD_OF.items() if h in ENTRIES}
 RAIL_OF.update({k: k for k in ENTRIES})
 RAIL_OF.update({k: "assign" for k in REVIEW_VIEWS})
 RAIL_OF.update({k: "tools" for k in TOOL_PAGES})                 # 4.19.0
-RAIL_OF.update({"storyboards": "setups", "setup": "setups", "structure": "setups", "exportall": "home", "lists": "assign",
-                "acrlist": "assign", "verify": "assign", "record": "home", "home": "home", "place": "matrix", "prove": "matrix"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
+RAIL_OF.update({"storyboards": "setups", "setup": "setups", "structure": "setups", "exportall": "home", "lists": "drafts",
+                "acrlist": "drafts", "verify": "assign", "record": "home", "home": "home", "place": "matrix", "prove": "matrix"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
 RAIL_OF.update({"prodstd": "globalstd", "qpstd": "designs", "layoutstd": "formatstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
 MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "prove", "crosswalk", "matrix", "setup", "setups", "outline"}   # 3.18.2:
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
@@ -1055,8 +1056,8 @@ class MainWindow(QMainWindow):
             if ok is not False:
                 __import__("skqt.docfocus", fromlist=["x"]).set_side(self.library_page, "ours")
             return ok
-        if step == "custqa":                         # 4.1.0: the Q&A log is a drawer beside Shred, Matrix & Outline, Drafts
-            return __import__("skqt.qadrawer", fromlist=["x"]).go(self, RAIL_OF)
+        if step in GONE:                             # 4.112.0: Evaluation Criteria is on Matrix's M rows; the rules on the report
+            return self.go(GONE[step])
         if step == "acrlist" and getattr(self, "acrlist_folded", False):   # 4.6.0: Acros & Abs > Every term
             ok = self.go("acronyms")
             if ok is not False:
@@ -1137,14 +1138,14 @@ class MainWindow(QMainWindow):
         """3.16.0: the tabs of the menu item the page belongs to (none for a page that is its own item). 3.96.0:
         Review's are a stepper with counts, beside the ways to see it."""
         head = HEAD_OF.get(step, step)
-        on_review = RAIL_OF.get(step, head) == "assign" and not (self.ws is None and step == "assign") and not __import__("skqt.programsview", fromlist=["x"]).is_open(self)   # 4.50.0
+        on_review = False                          # 4.112.0 (SM1): Shred has no tab row; its menu is on the right
         self.stepper.setVisible(on_review)
         self.page_tabs.setVisible(not on_review)
         if on_review:
             self.stepper.show_for(step)
             self._tab_keys = []
             self.page_tabs_box.setVisible(True)
-            return [k for k, _t in TABS["assign"]]
+            return []
         tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, TABS.get(head) if step in dict(TABS.get(head, [])) else (TABS[head][:1] + [(step, TITLES[step][0])] + TABS[head][1:]) if step in DETAIL.get(head, ()) else None)   # 4.91.0 DETAIL: a page a report line opens is a tab only while it is open
         if __import__("skqt.noeffort", fromlist=["x"]).wanted(self, step):   # 4.60.0: no parts until an effort is open
             tabs = []

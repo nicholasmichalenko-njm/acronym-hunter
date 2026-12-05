@@ -22,7 +22,8 @@ WIDE = 256                       # the right margin in this pass: the kinds' nam
 DELIV = "deliv"                  # 4.76.0: the Deliverables pass is this page too, with its own buttons
 SUBM = "subm"                    # 4.82.0: the Submission Formatting Requirements pass (K1: Key Date)
 PASSES = (MODE, DELIV, SUBM)
-STEP_OF = {KEY: MODE, "delivpass": DELIV, "subpass": SUBM}
+STEP_OF = {KEY: MODE, "delivpass": MODE, "subpass": MODE, "assign": MODE}   # 4.112.0 (SM1): one page, one menu; the passes'
+# keys open it. DELIV and SUBM are put on only for a moment, while their own marks are made (shredmenu)
 
 
 def on(page):
@@ -95,6 +96,8 @@ def apply(w, step):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     __import__("skqt.custtree", fromlist=["x"]).apply(pg, want, was)       # 4.88.0: the Customer Doc Structure tree
+    SM = __import__("skqt.shredmenu", fromlist=["x"])                       # 4.112.0 (SM1): the one menu on the right
+    SM.on(pg) if want else SM.off(pg)
     try:
         HL = __import__("skqt.headlines", fromlist=["x"])                   # 4.90.0: suggestions show only in a pass
         if not want:
@@ -111,12 +114,13 @@ def fill(page):
     docs = [] if M is None else (__import__("delivmark").docs(M, rec_of(page)) if deliv(page) else
                                  __import__("keydatemark").docs(M) if subm(page) else CM.docs(M))
     cur = next((d for d in docs if d["file"] == page.file), None)
-    page.comp_state.setVisible(on(page))
+    one = __import__("skqt.shredmenu", fromlist=["x"]).active(page)
+    page.comp_state.setVisible(on(page) and not one)
     page.comp_state.setText(f"This document: {cur['state']}" if cur else "")
     page.comp_none.setToolTip("You looked: this document asks for nothing to be handed in. It can be unticked." if deliv(page) else
                               "You looked: this document sets no key date. It can be unticked." if subm(page) else
                               "You looked: this document holds no requirement, instruction or criterion. It can be unticked.")
-    page.comp_none.setVisible(on(page) and cur is not None and not cur["finds"])
+    page.comp_none.setVisible(on(page) and not one and cur is not None and not cur["finds"])
     page.comp_none.blockSignals(True); page.comp_none.setChecked(bool(cur and cur["none"])); page.comp_none.blockSignals(False)
     return cur
 
@@ -539,15 +543,18 @@ def enter(page):
         return head_take(page)
     if not rows and __import__("skqt.headlines", fromlist=["x"]).picked(page):       # 4.90.0: a heading line asked about
         return __import__("skqt.headlines", fromlist=["x"]).take(page)
-    if subm(page):                                                     # 4.82.0: the Key Date question, else a date's piece
+    SM = __import__("skqt.shredmenu", fromlist=["x"])                 # 4.112.0: a question the menu holds of its own
+    if SM.active(page) and SM.enter(page) is not None:
+        return 1
+    if subm(page) or getattr(page, "_key_ask", None):                  # 4.82.0: the Key Date question, else a date's piece
         return __import__("skqt.keypass", fromlist=["x"]).enter(page)
-    if deliv(page) and getattr(page, "_deliv_file", None):             # 4.81.0: Its file: the suggestion, else None yet
+    if getattr(page, "_deliv_file", None):                             # 4.81.0: Its file: the suggestion, else None yet
         DP = __import__("skqt.delivpass", fromlist=["x"])
         fa = DP.file_asking(page, rows)
         if fa:
             return DP.file_take(page, "sugg" if fa.get("sugg") else "none")
         page._deliv_file = None
-    if deliv(page) and getattr(page, "_deliv_ask", None):              # 4.77.0: Enter takes the name, or Attach
+    if getattr(page, "_deliv_ask", None):                              # 4.77.0: Enter takes the name, or Attach
         DP = __import__("skqt.delivpass", fromlist=["x"])
         return DP.take(page, "attach" if page._deliv_ask.get("near") else "")
     if len(rows) != 1 or deliv(page):                    # the Deliverables pass suggests no kind: Enter goes on

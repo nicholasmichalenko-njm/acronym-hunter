@@ -10,7 +10,7 @@ import outline_ops as OO
 import setupdoc as SD
 import shredtypes as ST
 
-KINDS = (("requirement", "Work Requirement (SOW)"), ("instruction", "Response Instruction (L)"),
+KINDS = (("requirement", "Work Requirement"), ("instruction", "Response Instruction (L)"),
          ("evaluation", "Evaluation Criterion (M)"))
 KEYS = tuple(k for k, _n in KINDS)
 NAME = dict(KINDS)

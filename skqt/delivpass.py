@@ -79,7 +79,7 @@ def buttons(page, f, rows, M, it, one, col):
         return "ask"
     a = asking(page, rows)
     if a and a.get("near"):                                    # a near match: asked once
-        lab = QLabel(f"{DM.NAME[a['key']]}. Same as \"{a['near_name']}\" on the Deliverables list?"); lab.setWordWrap(True)
+        lab = QLabel(f"{DM.label(a['key'])}. Same as \"{a['near_name']}\" on the Deliverables list?"); lab.setWordWrap(True)
         col.addWidget(lab)
         f.attach = D.button("Attach to it  Enter", "primary", lambda: take(page, "attach"), "No second row: the piece goes on that deliverable")
         f.add_new = D.button("Add as new", None, lambda: take(page, "new"), "A row of its own, under the name you gave")
@@ -87,7 +87,7 @@ def buttons(page, f, rows, M, it, one, col):
         col.addWidget(D.button("Cancel  Esc", "ghost", lambda: cancel(page)))
         return "ask"
     if a:
-        lab = QLabel(DM.NAME[a["key"]] + (f", {len(rows)} pieces as one deliverable" if len(rows) > 1 else "") + ". Its name:"); lab.setWordWrap(True)
+        lab = QLabel(DM.label(a["key"]) + (f", {len(rows)} pieces as one deliverable" if len(rows) > 1 else "") + ". Its name:"); lab.setWordWrap(True)
         col.addWidget(lab)
         f.name_edit = QLineEdit(a["name"])
         f.name_edit.setToolTip("The name on the Deliverables list, suggested from the customer's words. Change it if it is not what you call it")
@@ -161,13 +161,13 @@ def mark(page, key, remove=None):
         return "off"
     if len(rows) == 1 and DM.of_piece(rec, rows[0]) is not None:
         did, _how = DM.mark(rec, rows[0], key, who=who)
-        _finish(page, f"{DM.NAME[key]}: {DM.DL.get(rec, did)['name']}.", 1)
+        _finish(page, f"{DM.label(key)}: {DM.DL.get(rec, did)['name']}.", 1)
         return "changed"
     for it in rows:
         if DM.of_piece(rec, it) is not None:
             page.host.status("One of these pieces is already on a deliverable. Mark it by itself.")
             return None
-    page._deliv_ask = {"ids": [it["id"] for it in rows], "key": key, "name": DM.suggest_name(rows[0].get("text", "")) or DM.NAME[key]}
+    page._deliv_ask = {"ids": [it["id"] for it in rows], "key": key, "name": DM.suggest_name(rows[0].get("text", "")) or DM.label(key)}
     _later(page)
     return "ask"
 
@@ -217,7 +217,7 @@ def take(page, how=""):
     name = d["name"] if d else a["name"]
     if d is not None and not to and made == "added" and not __import__("delivnext").has_file(d):   # 4.81.0 (176): a new row, then Its file
         ask_file(page, rows, d)
-    _finish(page, (f"Attached to {name} on the Deliverables list." if to else f"{DM.NAME[a['key']]}: {name} is on the Deliverables list."), len(rows))
+    _finish(page, (f"Attached to {name} on the Deliverables list." if to else f"{DM.label(a['key'])}: {name} is on the Deliverables list."), len(rows))
     return "attached" if to else made
 
 

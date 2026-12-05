@@ -422,6 +422,8 @@ class PageView(QGraphicsView):
             return super().mousePressEvent(e)
         it = self.box_at(e.position().toPoint())
         sel = [b for b in self.scene().selectedItems() if isinstance(b, SentenceBox)]
+        if e.button() == Qt.RightButton and isinstance(it, SentenceBox) and it in sel:   # 4.112.0 (E7): a right press on a
+            return e.accept()                                                          # selected piece keeps the selection
         if isinstance(it, SentenceBox) and len(sel) == 1 and sel[0] is it and not (e.modifiers() & (Qt.ControlModifier | Qt.ShiftModifier)):
             wi, k = self.word_at(e.position().toPoint())     # 3.29.0: off a word (a bracket, the full stop): the nearest
             if wi == it.iid and k >= 0:
@@ -876,7 +878,7 @@ class AssignPage(QWidget):
                          if self.cx is None else None),                         # 4.19.0: Structure sets our structure
                         ("Ctrl+A", lambda: self.select_all()), ("H", lambda: __import__("skqt.comppass", fromlist=["x"]).head_ask(self) if getattr(self, "focus", None) in ("comp", "deliv", "subm") else self.toggle_pan()),
                         ("Return", lambda: SF.enter(self)),                 # 4.5.0: Place it on Place
-                        ("Escape", lambda: None if __import__("skqt.headlines", fromlist=["x"]).escape(self) else self.toggle_capture(False) if self.view.capturing else
+                        ("Escape", lambda: None if __import__("skqt.shredmenu", fromlist=["x"]).escape(self) or __import__("skqt.headlines", fromlist=["x"]).escape(self) else self.toggle_capture(False) if self.view.capturing else
                          (self.clear_split() if self.split_at is not None else self.view.scene().clearSelection()))):
             QShortcut(QKeySequence(key), self.view, activated=fn)
         for i in range(9):                                       # 3.21.0: the effort's own bins, in order
@@ -1739,6 +1741,8 @@ class AssignPage(QWidget):
             self.select(iid)
             sel = [iid]
         rows = [x for x in (self.R.item(i) for i in sel) if x]
+        if __import__("skqt.shredmenu", fromlist=["x"]).active(self):    # 4.112.0 (SM1, answer 10): it repeats the menu's
+            return __import__("skqt.shredmenu", fromlist=["x"]).right_menu(self, m, rows)   # buttons, never holds one alone
         for key, text in (("Combine", "Combine the selected pieces  J"), ("Split", "Split at the red line  S"),
                           ("Make", "Make the dragged words a piece  Shift+S")):     # 3.75.0: were buttons
             b = self.keys.get(key)

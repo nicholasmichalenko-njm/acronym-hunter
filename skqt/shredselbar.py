@@ -38,10 +38,17 @@ def fitted(v):
     return r.width() > 1 and any(abs(v.zoom - max(0.3, (x - 24) / (r.right() + 12))) < 0.005 for x in widths)
 
 
+def _menu(page):
+    return __import__("skqt.shredmenu", fromlist=["x"]).active(page)      # 4.112.0 (SM1): the one menu is the bar
+
+
 def gutter(page, on):
     """Keep (on) or give back the right margin the bar opens in. A page that was at Fit width is fitted again to the
-    narrower (or wider) viewport. Returns the margin."""
+    narrower (or wider) viewport. Returns the margin. With the one menu there is no margin: the menu is beside the page."""
     v = page.view
+    if _menu(page):
+        v.setViewportMargins(0, 0, 0, 0)
+        return 0
     want = getattr(page, "gutter_w", GUTTER) if on else 0      # 4.72.0: the Compliance pass's bar is wider
     try:
         if v.viewportMargins().right() == want:
@@ -65,6 +72,8 @@ def later(page):
 
 
 def close(page):
+    if _menu(page):
+        return None
     b, page.sel_bar = getattr(page, "sel_bar", None), None
     if b is not None:
         b.hide(); b.setParent(None); b.deleteLater()
@@ -83,6 +92,8 @@ def wanted(page):
 def refresh(page):
     """Build the bar for what is selected now (or take it away). Returns the bar or None."""
     from . import typechips as TC
+    if _menu(page):
+        return __import__("skqt.shredmenu", fromlist=["x"]).refresh(page)
     try:
         close(page)
         rows = wanted(page)
@@ -194,7 +205,7 @@ def place(page):
     """In the right margin, level with the first selected piece; kept inside the view's height (at the top or bottom
     edge of the margin when the piece is scrolled out of view). Never over the page's text."""
     b = getattr(page, "sel_bar", None)
-    if b is None:
+    if b is None or _menu(page):
         return None
     try:
         top = first_top(page)

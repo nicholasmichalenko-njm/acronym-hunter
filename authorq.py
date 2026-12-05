@@ -81,6 +81,8 @@ def about_text(rec, q):
         return f"Storyboard {a}" + (f", {q['label']}" if q.get("label") else "")
     if a.startswith("DC-"):
         return f"Data call {a}" + (f", {q['label']}" if q.get("label") else "")
+    if q.get("from") == "shred":                         # 4.112.0: asked in Shred, on a piece
+        return "Shred" + (f", {q['label']}" if q.get("label") else "")
     return GENERAL
 
 
@@ -218,6 +220,29 @@ def apply_questions(rec, got, who=None, file=""):
     if out["added"]:
         rec.log("authors", f"Questions from authors read: {len(out['added'])}", who=who, save=True)
     return out
+
+
+def from_shred(rec, text, ref="", sid="", doc="", who=None):
+    """4.112.0 (SM1, his answer 9): a question for our team asked on a piece in Shred's menu. It joins the log as Open,
+    From the person on this PC, about the piece's customer reference. Returns its id ('' with no words)."""
+    text = norm(text)
+    if not text:
+        return ""
+    try:
+        import effort as E
+        author = E.user_name() or ""
+    except Exception:  # noqa: BLE001
+        author = ""
+    qs = _all(rec)
+    if any(isinstance(q, dict) and q.get("sid") == sid and _same(q, author, "", text) for q in qs):
+        return ""
+    n = 1 + max([q.get("n", 0) for q in qs if isinstance(q, dict)] + [0])
+    q = {"id": hashlib.sha256(f"{n}|{author}|shred|{sid}|{text}".encode("utf-8")).hexdigest()[:10], "n": n, "author": author,
+         "about": "", "label": ref, "text": text[:LIMIT], "at": _now(), "file": doc, "status": "Open", "answer": "",
+         "everyone": False, "sent_to": [], "from": "shred", "sid": sid}
+    qs.append(q)
+    rec.log("authors", f"Question for our team, from Shred: Q-{n}", who=who, save=True)
+    return q["id"]
 
 
 # ------------------------------------------------------------------ answering

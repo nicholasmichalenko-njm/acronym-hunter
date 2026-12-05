@@ -34,6 +34,8 @@ class AssignView(QWidget):
                                   "Every piece not assigned that has a suggested section goes to it (the pieces picked, when some are)")
         self.b_also = self.bar.add("Also in this section", lambda: self.also(), "The pieces picked stay where they are and are in the section picked too")
         self.b_out = self.bar.add("Take out", lambda: self.take_out(), "The pieces picked leave the section picked, or every section when none is picked")
+        self.b_imp = self.bar.add("Importance...", lambda: self.importance(),          # 4.112.0 (SM5, his answer 3)
+                                  "For the evaluation criteria picked: how much the customer says each counts, and the deliverables it judges")
         for _mk, _nm in AL.MARKS:                                            # 4.68.0: where the pieces picked stand in the draft
             self.bar.more(f"Mark {_nm}", lambda m=_mk: self.mark(m), "Set by a person; the app never sets it")
         self.bar.more_sep()
@@ -59,8 +61,9 @@ class AssignView(QWidget):
         self.find = QLineEdit(); self.find.setPlaceholderText("Find"); self.find.setClearButtonEnabled(True)
         self.find.textChanged.connect(lambda _t: self.fill())
         row.addWidget(self.find, 1)
-        self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["From", "The customer's words", "Section", "Suggested", "Status", "Last changed by"])
+        self.table = QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["From", "The customer's words", "Section", "Suggested", "Status", "Last changed by", "Importance"])
+        self.table.horizontalHeaderItem(6).setToolTip("An evaluation criterion's importance and the deliverables it judges (Importance...)")
         self.table.horizontalHeaderItem(5).setToolTip("The newest version of the customer's document that changed these words")
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.verticalHeader().setVisible(False)
@@ -70,6 +73,7 @@ class AssignView(QWidget):
         h.setSectionResizeMode(2, QHeaderView.Interactive); h.setSectionResizeMode(3, QHeaderView.Interactive)
         self.table.setColumnWidth(2, 170); self.table.setColumnWidth(3, 170)
         h.setSectionResizeMode(4, QHeaderView.ResizeToContents); h.setSectionResizeMode(5, QHeaderView.ResizeToContents)
+        h.setSectionResizeMode(6, QHeaderView.ResizeToContents)
         self.table.setContextMenuPolicy(Qt.CustomContextMenu)                # 4.68.0: the mark, on the row
         self.table.customContextMenuRequested.connect(lambda pos: self.row_menu().exec(self.table.viewport().mapToGlobal(pos)))
         self.table.itemSelectionChanged.connect(self.enable)
@@ -135,10 +139,13 @@ class AssignView(QWidget):
         t.blockSignals(True)
         t.setRowCount(len(self.data))
         last = LC.for_host(self.host)                                     # 4.86.0
+        imp = self._importance()                                          # 4.112.0 (SM5)
         for r, d in enumerate(self.data):
             e = last.get(d["id"])
-            for c, text in enumerate((d["ref"], " ".join(d["text"].split()), "; ".join(d["sections"]), d["suggested"], d["mark"], LC.text(e))):
-                it = QTableWidgetItem(text); it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 5 else text))
+            for c, text in enumerate((d["ref"], " ".join(d["text"].split()), "; ".join(d["sections"]), d["suggested"], d["mark"], LC.text(e),
+                                      imp.get(d["id"], ("", ""))[0] if d.get("kind") == "Evaluation" else "")):
+                it = QTableWidgetItem(text); it.setToolTip(d["text"] if c == 1 else (LC.tip(e) if c == 5 else
+                                                           imp.get(d["id"], ("", ""))[1] if c == 6 else text))
                 t.setItem(r, c, it)
         t.blockSignals(False)
         t.clearSelection()
@@ -157,6 +164,7 @@ class AssignView(QWidget):
         got, sec = bool(self.picked()), bool(self.section())
         self.b_assign.setEnabled(got and sec); self.b_also.setEnabled(got and sec); self.b_out.setEnabled(got)
         self.b_sug.setEnabled(any(d["suggested"] for d in self.data))
+        self.b_imp.setEnabled(any(d.get("kind") == "Evaluation" for d in self._picked_rows()))
 
     def pick_section(self, label):
         """4.67.0 (from Check): the section picked in the outline, the list on Not assigned."""
@@ -234,3 +242,67 @@ class AssignView(QWidget):
         ids = self.picked() or None
         n = AL.take_suggestions(self._M(), ids)
         return self._done(n, f"{n} placed in the section suggested." if n else "No piece has a suggested section.")
+
+
+    # ------------------------------------------------------------------ 4.112.0 (SM5): importance on the M rows
+    def _rec(self):
+        import effortrec as R
+        return R.Record(self.host.ws.root) if getattr(self.host, "ws", None) is not None else None
+
+    def _picked_rows(self):
+        ids = set(self.picked())
+        return [d for d in self.data if d["id"] in ids]
+
+    def _importance(self):
+        """{row id: (importance, what it judges)} for the rows that have a factor."""
+        import custfocus as F
+        import deliverables as DL
+        rec = self._rec()
+        if rec is None:
+            return {}
+        names = {x["id"]: x["name"] for x in DL.items(rec)}
+        out = {}
+        for f in F.factors(rec):
+            if f.get("sid"):
+                judged = [names[i] for i in (f.get("deliverables") or []) if i in names]
+                out[f["sid"]] = (f.get("importance", "Not stated"), "Judges: " + (", ".join(judged) if judged else "no deliverable tied yet"))
+        return out
+
+    def importance(self, answer=None):
+        """Importance...: the importance and the deliverables judged, for the evaluation criteria picked. answer (tests):
+        (importance, [deliverable ids]). Returns how many rows were set."""
+        import custfocus as F
+        import deliverables as DL
+        M, rec = self._M(), self._rec()
+        rows = [d for d in self._picked_rows() if d.get("kind") == "Evaluation"]
+        if M is None or rec is None or not rows:
+            self.host.status("Pick one or more evaluation criteria first.")
+            return 0
+        items = [x for x in (next((i for i in M.items if i["id"] == d["id"]), None) for d in rows) if x]
+        first = F.factor_of_row(rec, items[0]["id"]) if items else None
+        if answer is None:
+            from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox
+            dlg = QDialog(self); dlg.setWindowTitle("Importance"); v = QVBoxLayout(dlg)
+            v.addWidget(D.label(f"{len(items)} evaluation criteri{'on' if len(items) == 1 else 'a'}", "muted"))
+            box = QComboBox()
+            for x in F.IMPORTANCE:
+                box.addItem(x)
+            box.setCurrentText((first or {}).get("importance") or F.importance_guess(items[0].get("text", "")) or "Not stated")
+            v.addWidget(D.label("How much it counts, in the customer's words", None)); v.addWidget(box)
+            v.addWidget(D.label("The deliverables it judges", None))
+            ticks = []
+            for x in DL.items(rec):
+                cb = QCheckBox(x["name"]); cb.setChecked(x["id"] in ((first or {}).get("deliverables") or [])); cb.did = x["id"]
+                v.addWidget(cb); ticks.append(cb)
+            if not ticks:
+                v.addWidget(D.label("No deliverables yet. Mark them in Shred or add them on Deliverables.", "muted"))
+            bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(dlg.accept); bb.rejected.connect(dlg.reject)
+            v.addWidget(bb)
+            if dlg.exec() != QDialog.Accepted:
+                return 0
+            answer = (box.currentText(), [cb.did for cb in ticks if cb.isChecked()])
+        n = F.set_rows(rec, items, answer[0], answer[1])
+        diag.activity("eval_importance_set", n=n)
+        self.fill()
+        self.host.status(f"{n} evaluation criteri{'on' if n == 1 else 'a'}: {answer[0]}.")
+        return n

@@ -94,9 +94,10 @@ def buttons(page, f, rows, M, it, one, col):
         f.key_edit.returnPressed.connect(lambda: take(page))
         col.addWidget(f.key_edit)
         col.addWidget(QLabel("Its kind:"))
-        for n, (key, name) in enumerate(KM.KINDS, 1):
+        for n, (key, name) in enumerate(kinds(page), 1):
             lead = key == a.get("sugg")
-            b = D.button(f"{n}   {name}" + ("  Enter" if lead else ""), "primary" if lead else None,
+            num = "" if __import__("skqt.shredmenu", fromlist=["x"]).active(page) else f"{n}   "   # 4.112.0: no numbers in the menu
+            b = D.button(f"{num}{name}" + ("  Enter" if lead else ""), "primary" if lead else None,
                          lambda _c=False, k=key: pick(page, k), f"{name} ({n})" + (": the app's reading. Enter takes it" if lead else ""))
             b.setStyleSheet("text-align:left;")
             col.addWidget(b); f.key_kinds[key] = b
@@ -135,6 +136,13 @@ def buttons(page, f, rows, M, it, one, col):
     return f
 
 
+def kinds(page):
+    """The kinds Key Date asks. 4.112.0 (his answer 4 of 2026-12-04): in the one menu Key Date is for the other dates;
+    Proposal due and Questions due are Customer info's."""
+    one = __import__("skqt.shredmenu", fromlist=["x"]).active(page)
+    return tuple(k for k in KM.KINDS if not (one and k[0] in KM.FACT))
+
+
 def start(page):
     """4 or D: on a marked piece the mark comes off; otherwise the bar asks the kind, the app's reading suggested."""
     from . import comppass as CP
@@ -151,7 +159,8 @@ def start(page):
                 else "The key date is off, and off the calendar.")
         return "off"
     v = KM.read(it.get("text", ""))
-    page._key_ask = {"ids": [it["id"]], "v": v, "sugg": (v or {}).get("kind", ""), "stage": "kind"}
+    sugg = (v or {}).get("kind", "")
+    page._key_ask = {"ids": [it["id"]], "v": v, "sugg": sugg if sugg in dict(kinds(page)) else "", "stage": "kind"}
     if v is None:
         page.host.status("No date was read in these words: type it on the bar.")
     _later(page)

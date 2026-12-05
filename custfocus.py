@@ -216,3 +216,35 @@ def m_items(M):
     import shredtypes as ST
     return [it for it in M.items if it.get("header") != "Yes" and it.get("decision") != "Drop"
             and (it.get("type") == "Evaluation" or ST.has(it, "evaluation"))]
+
+
+# ------------------------------------------------------------------ on the M rows (4.112.0, SM5; his answer 3 of 2026-12-04)
+def factor_of_row(rec, iid):
+    """The factor an evaluation criterion's row of the matrix stands for (made from that sentence), or None."""
+    return next((f for f in factors(rec) if iid and f.get("sid") == iid), None)
+
+
+def for_row(rec, it, who=None):
+    """The row's factor, made from the customer's words the first time one is needed. Returns its id."""
+    f = factor_of_row(rec, it.get("id"))
+    if f is not None:
+        return f["id"]
+    g = factor_guess(it.get("text", "")) or {}
+    name = g.get("name") or " ".join((it.get("text") or "").split())[:60] or it.get("id", "")
+    return add_factor(rec, name, "", g.get("importance") or importance_guess(it.get("text", "")) or "Not stated", it.get("text", ""),
+                      {"doc": it.get("file", ""), "loc": it.get("loc", ""), "sid": it.get("id", "")}, who=who)
+
+
+def set_rows(rec, rows, importance=None, deliverable_ids=None, who=None):
+    """Matrix > Assign: the importance and the deliverables judged, set on evaluation criteria's rows. Returns how many."""
+    n = 0
+    for it in rows:
+        fid = for_row(rec, it, who=who)
+        if not fid:
+            continue
+        if importance is not None:
+            update_factor(rec, fid, importance=importance)
+        if deliverable_ids is not None:
+            tie(rec, fid, deliverable_ids)
+        n += 1
+    return n
