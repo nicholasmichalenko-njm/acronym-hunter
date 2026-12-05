@@ -6,9 +6,11 @@ stored in the file exactly (SmartArt, charts) and the pictures by OCR, several a
 check with the same reader taken from what was kept (picpool, pictext). Each figure is named by its caption ("Figure
 3-2") where one sits under or over it, else by its name in Word ("Picture 7").
 
-read(path, say=None) -> [{"label", "text", "how"}]          how: "exact" or "picture"
+read(path, say=None) -> [{"label", "text", "how"}]          how: "exact", "picture" or "unread"
+4.122.0 (AC2): text boxes and Word drawings, embedded PowerPoint, Visio, Excel and Word files, and vector pictures
+(EMF, WMF, SVG) are read too; a figure is named by its caption, with its Graphic ID ("SK G012" in its alt text).
 terms(figs, listed, reads=None) -> {"use": {term: n}, "unlisted": [{"term", "where"}], "pictures": n, "kept": n,
-                                     "where": {term: [figure names]}}   (4.121.0: where, for Found in)
+                                     "where": {term: [figure names]}, "unread": [figure names]}   (4.121.0: where; 4.122.0: unread)
 add_to(report, path, listed, reads=None, say=None) -> report with "figures" added, and "only_in_figure": the listed
 terms a draft uses only in its figures (each still needs a spelled-out first use in the text)
 First use is judged in running text only, as before (a figure is never a first use). Rules only (No AI); nothing leaves
@@ -41,7 +43,60 @@ def _caption_near(p, A):
     return ""
 
 
+_GID = re.compile(r"\bSK\s*(G\d{2,4})\b")
+_O = "urn:schemas-microsoft-com:office:office"
+
+
+def _gid(el, A):
+    """4.122.0: the Graphic ID of the graphics direction (alt text or title "SK G012" on the shape), or ""."""
+    for anc in el.iterancestors():
+        if anc.tag in (A._q("wp", "inline"), A._q("wp", "anchor")):
+            pr = anc.find(A._q("wp", "docPr"))
+            if pr is not None:
+                m = _GID.search(" ".join(pr.get(k) or "" for k in ("descr", "title", "name")))
+                return m.group(1) if m else ""
+    return ""
+
+
+def _name(el, A, k, kind):
+    """A figure's name: its caption ("Figure 3-2"), else its name in Word, else "<kind> k"; with its Graphic ID."""
+    p = next(el.iterancestors(A._q("w", "p")), None)
+    while p is not None and next(p.iterancestors(A._q("w", "txbxContent")), None) is not None:
+        p = next(p.iterancestors(A._q("w", "p")), None)          # a text box's own paragraphs: the one holding the box
+    name = (_caption_near(p, A) if p is not None else "") or A.shape_name(el) or f"{kind} {k}"
+    g = _gid(el, A)
+    return f"{name} ({g})" if g and g not in name else name
+
+
+def _package_text(data, ext):
+    """4.122.0: the words stored in an embedded PowerPoint, Visio, Excel or Word file, exactly. [] when none."""
+    import io
+    import app_gui as A
+    out = []
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names = sorted(z.namelist())
+        if ext == ".pptx":
+            for n in names:
+                if re.match(r"ppt/(slides/slide|diagrams/data)\d+\.xml$", n):
+                    out += A.drawingml_lines(A._xml(z, n))
+        elif ext == ".vsdx":
+            for n in names:
+                if re.match(r"visio/pages/page\d+\.xml$", n):
+                    for el in A._xml(z, n).iter():
+                        if isinstance(el.tag, str) and el.tag.endswith("}Text"):
+                            t = " ".join("".join(el.itertext()).split())
+                            if t:
+                                out.append(t)
+        elif ext == ".xlsx" and "xl/sharedStrings.xml" in names:
+            out += [" ".join("".join(si.itertext()).split()) for si in A._xml(z, "xl/sharedStrings.xml").iter(A._q("ss", "si"))]
+        elif ext == ".docx" and "word/document.xml" in names:
+            out += [A._TC.w_text(p) for p in A._xml(z, "word/document.xml").iter(A._q("w", "p"))]
+    return [x for x in out if x and x.strip()]
+
+
 def read(path, say=None):
+    """[{"label", "text", "how"}]: how "exact" (SmartArt, charts, text boxes and drawings, embedded files, a vector
+    picture's own words), "picture" (read by OCR) or "unread" (a figure whose words could not be read, 4.122.0)."""
     import app_gui as A
     import picpool
     out = []
@@ -63,6 +118,42 @@ def read(path, say=None):
             if lines:
                 out.append({"label": ("Chart " if kind == "chart" else "SmartArt ") + posixpath.basename(target),
                             "text": "\n".join(lines), "how": "exact"})
+        # 4.122.0 (AC2): a text box or a Word drawing's words are a figure's, never running text (acrfix leaves them out)
+        for k, box in enumerate((b for b in body.iter(A._q("w", "txbxContent")) if not A._in_fallback(b)), start=1):
+            if next(box.iterancestors(A._q("w", "txbxContent")), None) is not None:
+                continue                                        # a box inside a box is read with the outer one
+            text = "\n".join(t for t in (A._TC.w_text(p) for p in box.iter(W_P)) if t.strip())
+            if text:
+                out.append({"label": _name(box, A, k, "Text box"), "text": text, "how": "exact"})
+        # 4.122.0 (AC2): an embedded PowerPoint, Visio, Excel or Word file: its stored words; else its picture in Word
+        for k, obj in enumerate((o for o in body.iter(f"{{{_O}}}OLEObject") if not A._in_fallback(o)), start=1):
+            rid = obj.get(A._q("r", "id"))
+            target = rels.get(rid, ("", "", True))[1] if rid in rels and not rels[rid][2] else ""
+            ext = posixpath.splitext(target)[1].lower()
+            label = _name(obj, A, k, {".pptx": "Embedded slides", ".vsdx": "Embedded Visio drawing"}.get(ext, "Embedded object"))
+            lines = []
+            if target in names and ext in (".pptx", ".vsdx", ".xlsx", ".docx"):
+                try:
+                    lines = _package_text(z.read(target), ext)
+                except Exception:                               # noqa: BLE001
+                    diag.swallowed()
+            if not lines:
+                shape = obj.getparent()
+                img = next((i for i in (shape.iter(A._q("v", "imagedata")) if shape is not None else [])), None)
+                irid = img.get(A._q("r", "id")) if img is not None else None
+                itarget = rels[irid][1] if irid in rels and not rels[irid][2] else ""
+                iext = posixpath.splitext(itarget)[1].lower()
+                if itarget in names and iext in A.VECTOR_EXTS:
+                    try:
+                        text, how = A.read_vector(z.read(itarget), iext)
+                    except Exception:                           # noqa: BLE001
+                        diag.swallowed(); text, how = "", ""
+                    if text.strip():
+                        out.append({"label": label, "text": text, "how": "picture" if how == "OCR" else "exact"})
+                        continue
+                out.append({"label": label, "text": "", "how": "unread"})
+                continue
+            out.append({"label": label, "text": "\n".join(lines), "how": "exact"})
         pics, seen, k = [], set(), 0
         for blip in body.iter(A._q("a", "blip")):
             if A._in_fallback(blip):
@@ -71,15 +162,22 @@ def read(path, say=None):
             if not rid or rid not in rels or rels[rid][2]:
                 continue
             target = rels[rid][1]
-            if target not in names or posixpath.splitext(target)[1].lower() not in A.IMAGE_EXTS:
+            ext = posixpath.splitext(target)[1].lower()
+            if target not in names or ext not in A.IMAGE_EXTS | A.VECTOR_EXTS:
                 continue
             k += 1
             if target in seen or z.getinfo(target).file_size > A.MAX_EMBEDDED_IMAGE_BYTES:
                 continue
             seen.add(target)
-            p = next(blip.iterancestors(W_P), None)
-            name = _caption_near(p, A) if p is not None else ""
-            pics.append((name or A.shape_name(blip) or f"Picture {k}", z.read(target)))
+            name = _name(blip, A, k, "Picture")
+            if ext in A.VECTOR_EXTS:                            # 4.122.0: a drawing's own words first, else drawn and read
+                try:
+                    text, how = A.read_vector(z.read(target), ext)
+                except Exception:                               # noqa: BLE001
+                    diag.swallowed(); text, how = "", ""
+                out.append({"label": name, "text": text, "how": ("picture" if how == "OCR" else "exact") if text.strip() or how else "unread"})
+                continue
+            pics.append((name, z.read(target)))
         if pics:
             r = picpool.Reader(say, "Reading the figures")
             try:
@@ -87,7 +185,9 @@ def read(path, say=None):
                 r.finish()
             finally:
                 r.close()
-            out += [{"label": name, "text": A._OCR_CACHE.get(key, ""), "how": "picture"} for name, key in keys]
+            for name, key in keys:
+                text = A._OCR_CACHE.get(key, "")
+                out.append({"label": name, "text": text, "how": "unread" if key in r.failed else "picture"})
             out.append({"label": "", "text": "", "how": "count", "n": len(pics), "read": r.n})
     return out
 
@@ -96,12 +196,15 @@ def terms(figs, listed, reads=None):
     import acrfix as F
     import app_gui as A
     common = A.common_words()
-    use, unlisted, seen, where = {}, [], set(), {}
+    use, unlisted, seen, where, unread = {}, [], set(), {}, []
     rxs = {t: F._term_rx(t) for t in listed}
     pictures = kept = 0
     for f in figs:
         if f["how"] == "count":
             pictures, kept = f["n"], f["n"] - f["read"]
+            continue
+        if f["how"] == "unread":                               # 4.122.0: said, for Could not read (AC4)
+            unread.append(f["label"])
             continue
         text = f["text"] or ""
         for t, rx in rxs.items():
@@ -118,7 +221,8 @@ def terms(figs, listed, reads=None):
                 continue
             seen.add(t)
             unlisted.append({"term": t, "where": f"In {f['label']}" + (" (read from the picture)" if f["how"] == "picture" else "")})
-    return {"use": use, "unlisted": unlisted, "pictures": pictures, "kept": kept, "where": where}
+    return {"use": use, "unlisted": unlisted, "pictures": pictures, "kept": kept, "where": where,
+            "unread": unread}
 
 
 def add_to(report, path, listed, reads=None, say=None):

@@ -33,6 +33,8 @@ def _atoms(p):
     for r in p.iter(_w("r")):
         if any(a.tag == _w("del") for a in r.iterancestors()):
             continue
+        if next(r.iterancestors(_w("p")), None) is not p:
+            continue                       # 4.122.0: a text box's runs belong to its own paragraphs, not the one holding it
         for t in r:
             if t.tag == _w("t"):
                 s = t.text or ""
@@ -72,6 +74,15 @@ def _acr_table(root):
     return [], set()
 
 
+def _in_figure(p):
+    """4.122.0 (AC2): a paragraph inside a text box or Word drawing (read with the figures, draftfigs), or Word's
+    second copy of one kept for older readers (mc:Fallback), is not running text."""
+    for a in p.iterancestors():
+        if a.tag == _w("txbxContent") or a.tag == "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback":
+            return True
+    return False
+
+
 def _term_rx(term):
     return re.compile(r"(?<![A-Za-z0-9&])" + re.escape(term) + r"(?![A-Za-z0-9&])")
 
@@ -88,7 +99,7 @@ def check(path, entries, reads=None):
         root = etree.fromstring(z.read("word/document.xml"))
     paras = _paras(root)
     table_rows, in_table = _acr_table(root)
-    texts = [("" if p in in_table else _text(p)) for p in paras]
+    texts = [("" if p in in_table or _in_figure(p) else _text(p)) for p in paras]   # 4.122.0: a text box is a figure
     listed = {t: (dfn or "") for t, dfn in entries if t}
     findings, use = [], {}
     for term, dfn in sorted(listed.items(), key=lambda x: x[0].casefold()):

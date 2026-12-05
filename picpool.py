@@ -84,6 +84,7 @@ class Reader:
         self.A, self.say, self.label = A, say, label
         self.pool, self.futs, self.got, self.n, self.done = None, {}, set(), 0, 0
         self.most = workers()
+        self.failed = set()                   # 4.122.0: the pictures whose read failed (Could not read, AC4)
 
     def _known(self, key):
         A = self.A
@@ -123,6 +124,7 @@ class Reader:
             A.note_skip("OCR engine", f"OCR failed, so text inside images was not read: {type(e).__name__}: {e}. "
                                       "Details are in the logs folder.")
             A._OCR_CACHE[key] = ""
+            self.failed.add(key)
             self._counted()
             return                            # a failed read is not kept: the next check tries the picture again
         A._OCR_CACHE[key] = text
