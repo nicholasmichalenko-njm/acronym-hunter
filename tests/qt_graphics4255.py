@@ -2,6 +2,7 @@
 graphic: a picture in Documents, a picture inside a document that the scan found terms in, a graphic need. Each row
 says, for its current version, whether its words are read and its acros and abs swept; both marks are kept by the
 file's name, so a new version starts with neither. Fictional (Osprey)."""
+# 4.125.0 (AC5): the right-click check rewritten for Check it against the acronym list, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -121,9 +122,10 @@ check("... with the count line", "2 graphics" in gp.count.text() and "1 graphic 
 gp.select("doc:" + dG["id"])
 g = gp.current()
 m = gp.menu(None)
-check("right-click a graphic: open it, show its document, the two marks, scan it now",
+check("right-click a graphic: open it, show its document, the two marks, scan it now, check it against the list (4.125.0)",
       [a.text() for a in m.actions() if a.text()] == ["Open it in Acronyms", "Show its document", "Words read: confirmed",
-                                                      "Acronyms: swept", "Find acronyms in it now", "Answers the need"], [a.text() for a in m.actions()])
+                                                      "Acronyms: swept", "Find acronyms in it now", "Check it against the acronym list",
+                                                      "Answers the need"], [a.text() for a in m.actions()])
 gp.set_words(True); gp.set_swept(True)
 g = gp.current()
 check("tick both marks: Confirmed and Swept, kept with the effort", g["words"] == "Confirmed" and g["acros"] == "Swept"
