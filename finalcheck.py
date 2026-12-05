@@ -32,7 +32,8 @@ TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in 
 WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
-         "deliverables": "Deliverables", "setups": "Setup"}   # where a line is fixed
+         "deliverables": "Deliverables", "setups": "Setup",
+         "draftacr": "Acronyms > Our drafts", "acrchanges": "Acronyms > Changes"}   # where a line is fixed (4.125.0: the last two)
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),
@@ -342,6 +343,9 @@ def run(volume, ctx=None):
             lines.append(_line("Acronyms", "Terms in the effort list and approved", HUMAN,
                                f"Across the volumes checked: {s_.get('missing', 0)} not in the effort list, {s_.get('not_approved', 0)} with no definition yet.", "qa"))
 
+    if has_docx and not one and ctx.get("acr_checks") is not None:     # 4.125.0 (AC5): from the last Check the drafts
+        lines += acr_figure_lines(docx, ctx)
+
     # 6 leftovers
     if has_docx:
         import leftovers as LO
@@ -532,3 +536,26 @@ def export(path, reports, effort="", when=None):
         ws.column_dimensions[col].width = 36
     wb.save(path)
     return path
+
+
+def acr_figure_lines(docx, ctx):
+    """4.125.0 (AC5 of claude/stationkeeper-acronyms-direction.md): the volume's last Check the drafts (Acronyms > Our
+    drafts): the terms used only in figures (each still needs a spelled-out first use in the text), the meanings that
+    differ, the figures that could not be read. Never a pass without a check of this very file."""
+    import acrchecks as AK
+    snap = (ctx.get("acr_checks") or {}).get(os.path.basename(docx))
+    chk = "Figures and meanings"
+    if not snap:
+        return [_line("Acronyms", chk, HUMAN, "This Word file has not been checked on Acronyms > Our drafts (Check the drafts "
+                      "reads its figures too).", "draftacr")]
+    terms = snap.get("terms") or {}
+    only = sorted((t for t, e in terms.items() if e.get("figures") and not e.get("text")), key=str.casefold)
+    differ = [r["term"] for r in AK.changes(None, snap, ctx.get("acr_listed") or {}, ctx.get("acr_customer") or {}) if r["kind"] == AK.DIFFER]
+    unread = list(snap.get("unread") or [])
+    bits = ([f"{len(only)} term{'s' if len(only) != 1 else ''} only in figures ({', '.join(only[:6])})"] if only else []) + \
+           ([f"{len(differ)} meaning{'s' if len(differ) != 1 else ''} differ ({', '.join(differ[:6])})"] if differ else []) + \
+           ([f"{len(unread)} figure{'s' if len(unread) != 1 else ''} could not be read ({', '.join(unread[:4])})"] if unread else [])
+    when = f" As of the check of {snap.get('at', '')[:16].replace('T', ' ')}; Acronyms > Changes lists each."
+    status = FAIL if only or differ else (HUMAN if unread else PASS)
+    return [_line("Acronyms", chk, status, ("; ".join(bits) + "." if bits else "Every figure read; no term only in a figure; "
+                  "no meaning differs.") + when, "acrchanges")]

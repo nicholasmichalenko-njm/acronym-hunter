@@ -10,6 +10,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
+import os
+
 import diag
 import graphiclog as GL
 from . import design as D
@@ -102,6 +104,14 @@ class GraphicsPage(QWidget):
     def fill(self):
         keep = self.current()["id"] if self.current() else None
         every = self.all_rows()
+        try:                                         # 4.125.0 (AC5): a graphic checked against the list says so
+            import acrgraphic as AGR
+            got = AGR.kept(self.host.ws)
+            for g in every:
+                if g["kind"] == "file" and g["file"] in got and g["acros_state"] != "swept":
+                    g["acros"] = AGR.said(got[g["file"]])
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         self.rows = GL.shown(every, self.flt.currentData() or "", self.search.text())
         t = self.table
         t.setRowCount(len(self.rows))
@@ -270,6 +280,46 @@ class GraphicsPage(QWidget):
         # a scan replaces what the last one found, so this one reads the last scan's files again with the graphic added
         return h.acronym_page.scan(list(dict.fromkeys(last + [p])))
 
+    def check_list(self, g=None):
+        """4.125.0 (AC5): one graphic's file against the effort's acronym list, before it is placed in a volume: the terms
+        not in the list and the meanings it spells out that are not the list's. Kept with the effort; nothing changed."""
+        import acrgraphic as AGR
+        g = g or self.current()
+        h = self.host
+        if g is None or g["kind"] != "file" or not g["file"]:
+            return None
+        p = h.acronym_page.path_of(g["file"])
+        if not p and g.get("doc"):                  # not scanned yet: the file Documents keeps
+            try:
+                lib = self.lib()
+                d = lib.doc(g["doc"]) if lib is not None else None
+                p = lib.path_of(lib.latest(d)) if d else ""
+            except Exception:  # noqa: BLE001
+                diag.swallowed(); p = ""
+        if not p or not os.path.isfile(p):
+            h.status("Its file is not on this PC.")
+            return None
+        s = h.acronym_page.session
+        if s is None and h.ws is not None:
+            h.acronym_page.load(); s = h.acronym_page.session
+        from .acrlayout import list_entries
+        try:
+            r = AGR.check(p, list_entries(s) if s is not None else [], __import__("acrkeep").reads(s) if s is not None else None)
+        except Exception as e:  # noqa: BLE001
+            diag.swallowed()
+            h.status(f"{g['name']} could not be read ({type(e).__name__}).")
+            return None
+        AGR.keep(h.ws, r)
+        diag.activity("graphic_checked_against_list", n=len(r["not_listed"]) + len(r["differ"]))
+        self.fill()
+        from PySide6.QtWidgets import QMessageBox
+        lines = [AGR.said(r) + "."]
+        lines += [f"{t}: it writes {lf}; the list says {mine}." for t, lf, mine in r["differ"]]
+        if r["not_listed"]:
+            lines.append("Not in the list: " + ", ".join(r["not_listed"]) + ". Decide them on Acronyms > Head start, or add them on The list.")
+        QMessageBox.information(self, f"{g['name']} against the acronym list", "\n".join(lines))
+        return r
+
     def menu(self, pos):
         g = self.current()
         if g is None:
@@ -291,6 +341,7 @@ class GraphicsPage(QWidget):
             if g["kind"] == "file":
                 m.addSeparator()
                 m.addAction("Find acronyms in it now", lambda: self.scan())
+                m.addAction("Check it against the acronym list", lambda: self.check_list())   # 4.125.0 (AC5)
         m.addSeparator()
         if g.get("need") or g["kind"] != "need":
             self._link_menu(m, g)
