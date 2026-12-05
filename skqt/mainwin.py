@@ -72,8 +72,8 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
 HEAD_OF = {k: h for h, tabs in TABS.items() for k, _t in tabs}
 HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 4.112.0: the passes' keys open the one Shred
-GONE = {"evalcrit": "assignto", "requirements": "finalcheck"}   # 4.112.0 (SM1, SM5): pages that left Shred, and where they went
-DETAIL = {"finalcheck": ("qa", "checks")}; HEAD_OF.update({"qa": "finalcheck", "checks": "finalcheck", "docs": "library", "impact": "library", "dashboard": "home", "place": "matrix", "prove": "matrix", "crosswalk": "matrix"})   # pages opened from inside another
+GONE = {"evalcrit": "assignto"}               # 4.112.0 (SM5): Evaluation Criteria is set on Matrix > Assign's M rows
+DETAIL = {"finalcheck": ("qa", "checks", "requirements")}; HEAD_OF.update({"requirements": "finalcheck", "qa": "finalcheck", "checks": "finalcheck", "docs": "library", "impact": "library", "dashboard": "home", "place": "matrix", "prove": "matrix", "crosswalk": "matrix"})   # pages opened from inside another
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools
 TOOL_PAGES = ("shredacc", "sort")
 TEAM, TEMPLATES = ("rules", "audit", "refs"), ("styles", "designs", "formatstd", "templates")   # 4.28.0: the standards have their own group

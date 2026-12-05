@@ -446,7 +446,7 @@ class RequirementsPage(QWidget):
         self.hidden = self.cbar.more("Show the ones set aside", lambda _on: self.refresh(), "Rules set aside stay listed, greyed",
                                      checkable=True)
         self.cbar.export("Export...", lambda: self.export(), "The rules, each with its source and history")
-        self.cbar.primary("Add a rule...", lambda: self.add(), "A rule the documents do not state, typed in")
+        # 4.112.0 (SM1; his mark of 2026-12-04 10:27 MT): no Add a rule...; rules are marked in Shred's menu
         top.addWidget(self.cbar)
         split = QSplitter(Qt.Horizontal)
         self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Rule", "Now", "Changed by", "Source", "Used by"])  # 4.6.0: Used by

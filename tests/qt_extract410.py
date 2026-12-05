@@ -3,6 +3,7 @@ no Extract tab; its document list names every customer document that builds the 
 marked so; picking one extracts it at once in the background, with no question, showing its progress on Shred, and
 opens it when done; a second one adds to the matrix; Documents' Shred it does the same; context documents still read
 beside the structure. Fictional (the rfp_walk set)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no tabs.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -55,7 +56,7 @@ def wait(cond, secs=90):
     return cond()
 
 
-check("Shred's tabs: no Extract", "read" not in [k for k, _t in TABS["assign"]] and TABS["assign"][3][0] == "assign", TABS["assign"])
+check("Shred's tabs: no Extract", "assign" not in TABS)
 w.open_effort("Kestrel"); app.processEvents()
 pg = w.assign_page
 check("an effort with nothing extracted opens on Shred", w.stack.currentWidget() is pg)

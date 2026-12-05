@@ -67,7 +67,9 @@ def install(page):
 def apply(w, step):
     """Called at the end of structpass.apply: the pass's mode for its tab, and its row put away for any other."""
     pg = w.assign_page
-    want = step in STEP_OF and pg.cx is None
+    import os
+    want = step in STEP_OF and pg.cx is None and not (step == "assign" and os.environ.get("SK_SHRED_CLASSIC"))   # 4.112.0: the
+    # older tests of the machinery under the screen keep Shred's page as it was (shredfocus does the same)
     was = on(pg)
     try:
         install(pg)

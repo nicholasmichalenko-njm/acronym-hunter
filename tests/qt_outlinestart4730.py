@@ -1,6 +1,7 @@
 """4.73.0: our response structure is decided on the Outline page. With no outline it asks one question with three
 answers: The customer tells us (opens the customer's document beside the outline, to mark), We build it (a reason, and
 a start), Start from a saved outline. The answer can be changed and deletes nothing. Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no tabs.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -89,7 +90,7 @@ op.answer("ours"); app.processEvents()
 check("... a marked heading keeps Required by under We build it", St.get("outline_from") == "ours" and M.outline[0].get("req") == rows[0]["id"])
 w.go("comppass"); app.processEvents()
 check("Shred is about the customer's documents: its passes (4.82.0: Submission Formatting Requirements first), no Response Structure", w.page_title.text() == "Shred" and pg.focus == "comp"
-      and [k for k, _t in MW.TABS["assign"]][:2] == ["subpass", "comppass"] and "structpass" not in dict(MW.TABS["assign"]))
+      and "assign" not in MW.TABS)
 w.close()
 print(f"QT OUTLINE START 4730 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

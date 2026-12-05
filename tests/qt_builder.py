@@ -4,6 +4,7 @@ section, adds below and under, changes levels and moves; Enter, Tab and Shift+Ta
 section; Add elements puts the kit in; library items are placed in a section and reordered; what is not placed yet goes
 into a section; the section's contents (Response Setup) are reordered and taken out; Settings > Response elements keeps
 the team's changes and kits; the setup documents carry it all."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no tabs.
 import os, sys, tempfile, time, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -51,7 +52,7 @@ def wait(cond, secs=60):
 
 
 check("the menu: the Structure Builder is part of Setup (3.74.0); 4.1.0: Shred starts with Requirements, Text check is Documents'",
-      ("setups", "Setup") in dict(RAIL)["Effort"] and "structure" not in dict(dict(RAIL)["Effort"]) and [k for k, _t in TABS["assign"]][:4] == ["subpass", "comppass", "delivpass", "assign"]
+      ("setups", "Setup") in dict(RAIL)["Effort"] and "structure" not in dict(dict(RAIL)["Effort"]) and "assign" not in TABS
       and "verify" not in dict(TABS["library"]))     # 4.2.0: Text check is Shred's Fix text     # 3.84.0: Verify first; 3.90.0: Read and Compare, Coverage a view
 w.open_effort("Kestrel")
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))

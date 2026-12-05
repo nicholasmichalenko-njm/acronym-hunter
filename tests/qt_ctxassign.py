@@ -4,6 +4,7 @@ as context for the target section (the structure counts it, the page tags it), F
 N, Q and T make a note, a question and a task in the effort record quoting it, R makes it a compliance requirement in
 the target section with its document, X takes attachments off; a renamed section keeps its context; Response Setup
 carries the context under its section; Library lists what was taken, exports it and opens one in Assign."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no tabs.
 import os, sys, tempfile, time, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -187,7 +188,7 @@ check("3.16.0: where the shred stands: the matrix's document says how many sente
       and "/" in col[dL["id"]], col)
 check("... a context document needs reviewing too", col[d["id"]] == "In progress" or col[d["id"]].endswith("decided"), col[d["id"]])
 check("... 4.1.0: Requirements is Shred's first tab; the documents are Documents' first tab", w._tab_keys[:1] == ["library"]
-      and [k for k, _t in __import__("skqt.mainwin", fromlist=["x"]).TABS["assign"]][:4] == ["subpass", "comppass", "delivpass", "assign"])   # 4.70.0: Response Structure first
+      and "assign" not in __import__("skqt.mainwin", fromlist=["x"]).TABS)   # 4.70.0: Response Structure first
 lp.select(dL["id"]); lp.show_doc()
 __import__("skqt.docclean", fromlist=["x"]).toggle_details(lp, True); app.processEvents()   # 4.62.0: the panel is closed until Details opens it
 check("... 4.0.0: the status panel leads the side: Continue the shred", lp.rv_box.isVisibleTo(w) and lp.b_read.text() == "Continue the shred"

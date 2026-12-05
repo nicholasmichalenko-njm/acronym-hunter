@@ -4,6 +4,7 @@ page, not pages (go("crosswalk") and go("prove") open them there); an L to M row
 page; a Coverage row opens its file; the lines go to Our structure only; Verify's last page, verified, offers Read for a
 file not read yet; a Verify change after the read says so on Review, and read it again extracts that file again (4.1.0);
 Layout says covers moved to Section designs. Fictional content (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no tabs.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -50,7 +51,7 @@ def wait(cond, secs=60):
     return cond()
 
 
-check("4.1.0: Shred's tabs start Requirements (no Extract); Text check and Changes are Documents'", [k for k, _t in TABS["assign"]][:4] == ["subpass", "comppass", "delivpass", "assign"]
+check("4.1.0: Shred's tabs start Requirements (no Extract); Text check and Changes are Documents'", "assign" not in TABS
       and "compare" in [k for k, _t in TABS["library"]][1:3])   # 4.6.0: Customer, Ours, Changes
 w.open_effort("Kestrel")
 w.go("docs"); app.processEvents()
@@ -63,7 +64,7 @@ vp.open_doc(C1); app.processEvents()
 vp.store().verify(vp.doc, 1); vp.show_page(); app.processEvents()
 check("Text check's last page, checked: the next step is Extract", "Next: extract it for the shred" in vp.line.text(), vp.line.text())
 check("... which extracts it at once and opens Shred (4.1.0)", vp.read_next() == 1 and w.stack.currentWidget() is w.assign_page
-      and "assign" in w.stepper.chips and w.stepper.isVisibleTo(w), (list(w.stepper.chips), w.stack.currentWidget()))
+      and not w.stepper.isVisibleTo(w), (list(w.stepper.chips), w.stack.currentWidget()))   # 4.112.0: no tab row
 check("read", wait(lambda: w.review is not None and not w.read_page.running()))
 pg = w.assign_page
 w.go("assign"); app.processEvents()

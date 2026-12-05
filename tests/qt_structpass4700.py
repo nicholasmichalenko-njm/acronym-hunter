@@ -1,6 +1,7 @@
 """4.70.0 and 4.71.0: the Response Structure pass on the screen. Shred's first tab; the bar beside a piece has Volume and Heading
 1 to 3 (keys 1 to 4), Not needed (X) and Ask a question; a mark fills the outline tree beside the page at once; a near
 match asks once; Enter takes a suggestion and goes on; the other Shred tabs are as they were. Fictional (Kestrel)."""
+# 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": Shred has no tabs.
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -54,7 +55,7 @@ def labels():
 
 
 check("4.73.0: the marking is Outline's second tab; Shred's tabs no longer hold it", [k for k, _t in MW.TABS["outline"]] == ["outline", "structpass"]
-      and "structpass" not in [k for k, _t in MW.TABS["assign"]] and "structpass" not in w.stepper.chips)
+      and "assign" not in MW.TABS and "structpass" not in w.stepper.chips)
 check("on Requirements the pass's pane is not there", not getattr(pg, "struct_panel", None) or not pg.struct_panel.isVisibleTo(pg))
 before_outline = labels()
 w.go("structpass"); app.processEvents()
