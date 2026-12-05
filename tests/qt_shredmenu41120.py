@@ -193,7 +193,7 @@ check("the passes' keys open the one Shred", w.stack.currentWidget() is pg and S
 w.go("place"); settle()
 check("Place has no menu, and the page's keys are back", not SM.active(pg) and not pg.menu_scroll.isVisibleTo(w))
 w.go("evalcrit"); settle()
-check("Evaluation Criteria is Matrix > Assign's now", w.stack.currentWidget() is w.assignto_page)
+check("Evaluation Criteria opens the one Matrix page now", w.stack.currentWidget() is w.matrix_page)
 w.go("requirements"); settle()
 check("the Submission Checklist's rules are read in the Submission Check", w.stack.currentWidget() is w.qa_page or
       w.page_title.text() == "Submission Check", w.page_title.text())
