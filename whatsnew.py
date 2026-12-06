@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.129.0": ["Shred: drag to connect. Select the supporting text and drag the small round handle at its right to the requirement it goes with; a line then joins them while either is selected. Let go anywhere else and nothing changes.",
+                "For a requirement far away or in another document, click the handle (or Pick up and place it, under Goes with), scroll or change document, and click the requirement. Back to where I was returns you; Esc puts it down."],
     "4.128.0": ["Shred: Goes with. Select the text that explains a requirement (the bullets after a lead-in, say) and press Goes with in the menu: it names the requirement above before anything changes, Enter takes it, or pick another. Several pieces go at once; press it again to take a piece off.",
                 "Mark an Evaluation Criterion (M) under an instruction (L) and the menu offers that L: Enter and the criterion goes with it, staying a criterion of its own. In the matrix they sit together, in the same section."],
     "4.127.0": ["Every meaning we know for a term shows as a suggestion. Acronyms > The list: select a term to see, beside the list in grey, each other meaning the customer's documents, a client list or this PC's database gives, with where it comes from and Use this; rest the pointer on a definition to see them too. A term with no definition shows them in its cell, in grey.",

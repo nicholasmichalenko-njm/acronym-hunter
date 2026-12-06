@@ -283,6 +283,17 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+SHRED: DRAG TO CONNECT, OR PICK UP AND PLACE (4.129.0)
+- Select the supporting text on Shred: a small round handle shows at its right. Drag it to the requirement it goes
+  with and let go; the requirements light up while you drag, and a drag near the top or bottom scrolls the page. Let
+  go anywhere else and nothing changes.
+- With a piece selected, a line joins it to its requirement (a requirement selected shows lines to everything that
+  goes with it).
+- For a requirement far away or in another document: click the handle (or Pick up and place it under Goes with). A
+  bar says what you are holding. Scroll or change document, then click the requirement. Back to where I was returns
+  you. Esc puts it down.
+- When the requirement is in another document, the menu names it with Go to it.
+
 SHRED: GOES WITH, A REQUIREMENT AND ITS SUPPORTING TEXT (4.128.0)
 - Mark the requirement first (Response Instruction (L), Evaluation Criterion (M) or Work Requirement). Then select the
   text that explains it, the bullets after a lead-in included (Ctrl+click for several), and press Goes with in the

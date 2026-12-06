@@ -158,6 +158,7 @@ def on(page):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     keys(page, True)
+    __import__("skqt.shredlinks", fromlist=["x"]).install(page)     # 4.129.0 (SM4): the handle, the lines, pick up
     width(page)
     refresh(page)
     return True
@@ -169,6 +170,7 @@ def off(page):
         return False
     page.menu_on = False
     CV.hide(page)
+    __import__("skqt.shredlinks", fromlist=["x"]).off(page)
     page.menu_scroll.setVisible(False)
     page.mark_count.setVisible(False)
     page.view.setMaximumWidth(16777215)
@@ -347,6 +349,7 @@ def refresh(page):
             f.col = keep_col
         col.addStretch(1)
         page.menu_scroll.setWidget(f)
+        __import__("skqt.shredlinks", fromlist=["x"]).draw(page)       # 4.129.0 (SM4): the lines of the piece in hand
         return f
     except Exception:  # noqa: BLE001
         diag.swallowed()
@@ -379,10 +382,18 @@ def _top(page, f, rows):
         marks = [w for w in marks if w != WHAT["heading"]] + ["Customer Doc Heading: " + CS.label(CS.heads(M)[it["id"]])]
     m = QLabel("Marked: " + (", ".join(marks) if marks else "nothing yet")); m.setWordWrap(True)
     m.setStyleSheet(f"color:{D.tokens()['muted']};"); col.addWidget(m); f.marked = m
-    gl = __import__("skqt.shredgoes", fromlist=["x"]).top_line(page, rows)      # 4.128.0 (SM3): its lead, or what goes with it
+    GO = __import__("skqt.shredgoes", fromlist=["x"])
+    gl = GO.top_line(page, rows)                         # 4.128.0 (SM3): its lead, or what goes with it
     f.goes_line = QLabel(gl) if gl else None
+    f.goes_go = None
     if f.goes_line is not None:
         f.goes_line.setWordWrap(True); col.addWidget(f.goes_line)
+        lead = GO.GW.lead_of(M, it) if one else None     # 4.129.0 (SM4): the other end, in this document or another
+        if lead is not None:
+            f.goes_go = _btn("Go to it" + ("" if lead.get("file") == page.file else f" ({lead.get('file', '')})"),
+                             "Opens the requirement it goes with; Back to where I was returns",
+                             lambda _c=False, i=lead["id"]: __import__("skqt.shredlinks", fromlist=["x"]).jump(page, i))
+            col.addWidget(f.goes_go)
     CP = __import__("skqt.comppass", fromlist=["x"])
     sug = CP._suggested_kind(page, it) if one and not CM.kinds_of(it) else ""
     want = CM.suggested_section(M, it) if one and (CM.kinds_of(it) or sug) and M.outline and not CM.sections_of(M, it) else ""
@@ -472,6 +483,8 @@ def escape(page):
     if not active(page):
         return False
     if CV.hide(page):                          # SM2: an open "?" card closes first
+        return True
+    if __import__("skqt.shredlinks", fromlist=["x"]).cancel(page):     # 4.129.0 (SM4): held pieces are put down
         return True
     if any(getattr(page, k, None) for k in ("_q_ask", "_acr_ask", "_key_ask", "_deliv_ask", "_deliv_file", "_cust_ask", "_goes_ask")):
         _clear_asks(page)

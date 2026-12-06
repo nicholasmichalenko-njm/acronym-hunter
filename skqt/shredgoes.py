@@ -85,6 +85,9 @@ def buttons(page, f, col):
             continue
         b = SM._btn(GW.describe(M, x), "The selected pieces go with this requirement instead", lambda _c=False, i=x["id"]: take(page, i))
         col.addWidget(b); f.goes_other.append(b)
+    f.goes_pick = SM._btn("Pick up and place it", "For a requirement not on screen or in another document: click it next",
+                          lambda: __import__("skqt.shredlinks", fromlist=["x"]).pick_up(page, [x for x in (page.R.item(i) for i in a["ids"]) if x]))
+    col.addWidget(f.goes_pick)
     f.goes_cancel = SM._btn("Leave it on its own  Esc" if a.get("m") else "Cancel  Esc", "", lambda: SM.escape(page))
     col.addWidget(f.goes_cancel)
 
