@@ -788,11 +788,11 @@ for _k, _line in CHECKS369:                     # 3.69.0: Production Standards' 
         if _t[0] == _k and isinstance(_t[5], list):
             _t[5].append(_line)
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
-_ORDER = ("path tools shredacc sort acrtool firstuse fulltext home calendar tasks record meetings exportall library read compare datacalls graphics "
-          "deliverables redline rcheck exceptions assign verify requirements evalcrit "
-          "custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors drafts techedit reviews truth acronyms acrlist lists "
+_ORDER = ("path tools shredacc sort acrtool firstuse fulltext audit applyword fixcopy home calendar tasks record meetings exportall library read compare "
+          "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors drafts "
+          "techedit reviews truth acronyms acrlist lists deliverables redline rcheck exceptions "
           "finalcheck qa checks postsub keywords globalstd prodstd rules refs templates profiles formatstd layoutstd styles designs qpstd studio "
-          "audit applyword fixcopy team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.61.0: the foot; 4.114.0: Acronyms after Drafts
+          "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.114.0: Acronyms after Drafts; 4.126.0: the two halves
 _pos, _last = {}, -1.0
 for _n, _t in enumerate(TOPICS):
     _last = float(_ORDER.index(_t[0])) if _t[0] in _ORDER else _last + 0.001

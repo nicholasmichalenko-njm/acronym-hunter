@@ -30,7 +30,7 @@ check("the menu's groups (4.60.0): Tools, Effort, Standards and Formatting, Sett
 check("Templates: the gallery, then Page Layout, Styles, Quick Parts (4.43.0)", dict(MW.RAIL)["Standards and Formatting"][3:7] == [("templates", "Templates"), ("formatstd", "Page Layout"),
                                                                                               ("styles", "Styles"), ("designs", "Quick Parts")])
 check("Template holds Templates, From profiles (4.28.2) and Effort Profiles (4.29.1: Template Studio is Setup's)", [k for k, _t in MW.TABS["templates"]] == ["templates", "tplprofiles", "profiles"])
-check("4.60.0: Rules, Check a Draft and Team References are menu entries", {"rules", "audit", "refs"} <= {k for k, _t in dict(MW.RAIL)["Standards and Formatting"]})
+check("4.60.0: Rules and Team References are menu entries (4.126.0: Check a Draft is a Quick tool)", {"rules", "refs"} <= {k for k, _t in dict(MW.RAIL)["Standards and Formatting"]})
 check("each of the pages says it is in Templates", all(MW.GROUP_OF.get(k) == "Standards and Formatting" for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")),
       {k: MW.GROUP_OF.get(k) for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")})
 check("the titles: Page Layout and Quick Parts", TITLES["formatstd"][0] == "Page Layout" and TITLES["designs"][0] == "Quick Parts")

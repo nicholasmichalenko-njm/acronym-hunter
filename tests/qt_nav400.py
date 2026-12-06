@@ -36,7 +36,7 @@ from skqt import modes as _modes
 _modes.save(show_set_aside=False, hide_other_roles=False)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1440, 900); w.show(); app.processEvents()
 check("4.60.0: Quick tools, the effort's pages, Standards and Formatting, Settings", [b.text() for b in w.step_btns.values()] ==
-      ["Quick tools", "Overview", "Documents", "Deliverables", "Redlining", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Check a Draft", "Effort Activity", "Effort Backup", "Settings"],
+      ["Quick tools", "Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Effort Activity", "Effort Backup", "Settings"],
       [b.text() for b in w.step_btns.values()])
 check("4.60.0: no entry is numbered", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("No effort open"))
@@ -100,7 +100,7 @@ check("a card opens its step", w.step_btns["assign"].isChecked())
 hp.map.go_next(); app.processEvents()
 check("Your next step's button opens it", w.stack.currentWidget() is w.library_page)
 # Team
-check("4.60.0: no Team entry; what it held is in the menu", "team" not in w.step_btns and {"rules", "refs", "audit"} <= set(w.step_btns))
+check("4.60.0: no Team entry; what it held is in the menu", "team" not in w.step_btns and {"rules", "refs"} <= set(w.step_btns))   # 4.126.0: Check a Draft is a Quick tool
 w.rail_go("rules"); app.processEvents()
 check("Rules opens from the menu, under Standards and Formatting", w.stack.currentWidget() is w.pages["rules"] and w.step_btns["rules"].isChecked()
       and w.page_crumb.text() == "Standards and Formatting" and not w.next_bar.isVisibleTo(w), w.page_crumb.text())
