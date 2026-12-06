@@ -21,7 +21,8 @@ _DB = {"key": None, "include": {}}
 
 
 def _norm(x):
-    return re.sub(r"[^a-z0-9]+", " ", str(x or "").casefold()).strip()
+    """Case, spacing and punctuation are not a difference; a letter of any script is (\u00b5V is not V)."""
+    return " ".join(re.sub(r"[\W_]+", " ", str(x or "").casefold()).split())
 
 
 def _database():
