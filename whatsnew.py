@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.125.1": ["Submission Check: two volumes whose drafts have the same file name no longer share one Figures and meanings result; each volume reads its own check, and if they cannot be told apart the line asks a person.",
+                "Drafts > Graphics: a graphic's acronym check shows only on its own row and version. A newer version says Checked an earlier version: check it again."],
     "4.125.0": ["Drafts > Graphics: right-click a graphic's file and choose Check it against the acronym list before it goes into a volume. It names the terms not in the list and any meaning it spells out that is not the list's, and its Acronyms column says so.",
                 "Submission Check: each volume has a line Figures and meanings, from its last Check the drafts: terms used only in figures, meanings that differ, and figures that could not be read."],
     "4.124.0": ["Acronyms > Changes also says what changed inside a figure (terms added or gone, a new figure, a figure taken out) and names each figure whose words could not be read, to check by eye.",

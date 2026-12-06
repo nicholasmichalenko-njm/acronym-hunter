@@ -108,8 +108,9 @@ class GraphicsPage(QWidget):
             import acrgraphic as AGR
             got = AGR.kept(self.host.ws)
             for g in every:
-                if g["kind"] == "file" and g["file"] in got and g["acros_state"] != "swept":
-                    g["acros"] = AGR.said(got[g["file"]])
+                r = AGR.for_row(got, g) if g["kind"] == "file" and g["acros_state"] != "swept" else None
+                if r:                                                # 4.125.1: this row and version only
+                    g["acros"] = "Checked an earlier version: check it again" if r == "earlier" else AGR.said(r)
         except Exception:  # noqa: BLE001
             diag.swallowed()
         self.rows = GL.shown(every, self.flt.currentData() or "", self.search.text())
@@ -309,7 +310,7 @@ class GraphicsPage(QWidget):
             diag.swallowed()
             h.status(f"{g['name']} could not be read ({type(e).__name__}).")
             return None
-        AGR.keep(h.ws, r)
+        AGR.keep(h.ws, r, g["id"], g.get("version"))
         diag.activity("graphic_checked_against_list", n=len(r["not_listed"]) + len(r["differ"]))
         self.fill()
         from PySide6.QtWidgets import QMessageBox

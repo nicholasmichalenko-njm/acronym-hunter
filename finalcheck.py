@@ -344,7 +344,7 @@ def run(volume, ctx=None):
                                f"Across the volumes checked: {s_.get('missing', 0)} not in the effort list, {s_.get('not_approved', 0)} with no definition yet.", "qa"))
 
     if has_docx and not one and ctx.get("acr_checks") is not None:     # 4.125.0 (AC5): from the last Check the drafts
-        lines += acr_figure_lines(docx, ctx)
+        lines += acr_figure_lines(docx, ctx, name)
 
     # 6 leftovers
     if has_docx:
@@ -538,13 +538,16 @@ def export(path, reports, effort="", when=None):
     return path
 
 
-def acr_figure_lines(docx, ctx):
+def acr_figure_lines(docx, ctx, volume=""):
     """4.125.0 (AC5 of claude/stationkeeper-acronyms-direction.md): the volume's last Check the drafts (Acronyms > Our
     drafts): the terms used only in figures (each still needs a spelled-out first use in the text), the meanings that
     differ, the figures that could not be read. Never a pass without a check of this very file."""
     import acrchecks as AK
-    snap = (ctx.get("acr_checks") or {}).get(os.path.basename(docx))
     chk = "Figures and meanings"
+    snap = _volume_check(ctx.get("acr_checks") or {}, docx, volume)
+    if snap == "shared":
+        return [_line("Acronyms", chk, HUMAN, "Two volumes have a Word file of this name; the check of this one could not "
+                      "be told apart. Give the drafts their own names, then Check the drafts again.", "draftacr")]
     if not snap:
         return [_line("Acronyms", chk, HUMAN, "This Word file has not been checked on Acronyms > Our drafts (Check the drafts "
                       "reads its figures too).", "draftacr")]
@@ -559,3 +562,17 @@ def acr_figure_lines(docx, ctx):
     status = FAIL if only or differ else (HUMAN if unread else PASS)
     return [_line("Acronyms", chk, status, ("; ".join(bits) + "." if bits else "Every figure read; no term only in a figure; "
                   "no meaning differs.") + when, "acrchanges")]
+
+
+def _volume_check(checks, docx, volume):
+    """4.125.1: the newest check of this volume's draft. Checks are kept by volume; two volumes whose drafts share a file
+    name never lend each other their check: the volume's own name decides, else the one volume with that file name."""
+    got = checks.get(os.path.basename(docx)) or []
+    if isinstance(got, dict):                       # 4.125.0's form: one check per file name
+        got = [got]
+    mine = [s for s in got if s.get("volume") == volume]
+    if mine:
+        return mine[0]
+    if len(got) == 1:
+        return got[0]
+    return "shared" if got else None
