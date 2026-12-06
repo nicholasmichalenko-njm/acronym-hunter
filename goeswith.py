@@ -49,7 +49,7 @@ def lead_of(M, it):
             if is_lead(by.get(i)):
                 return by[i]
         return None
-    if it.get(FIELD):
+    if it.get(FIELD) and is_lead(it):                # a criterion cleared or set aside goes with nothing (review on PR 4)
         x = by.get(it[FIELD])
         return x if is_lead(x) else None
     return None

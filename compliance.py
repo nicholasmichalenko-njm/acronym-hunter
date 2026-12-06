@@ -847,7 +847,7 @@ def clear_assignment(items, rows):
     """Not used: no decision, no section, no links; Context that pointed at these requirements loses the link."""
     ids = {it["id"] for it in rows}
     for it in rows:
-        it.update(decision="", map="", context_for="", draft="", draft_cf="")
+        it.update(decision="", map="", context_for="", draft="", draft_cf="", goes_with="")
     for x in items:
         links = cf_ids(x.get("context_for", ""))
         if links and ids & set(links):

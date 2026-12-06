@@ -141,6 +141,14 @@ pg.select(m2["id"]); settle(); bar().options["evaluation"].click(); settle()
 QTest.keyClick(v, Qt.Key_Escape); settle()
 check("... Esc leaves the next M a criterion on its own", not item(m2["id"]).get("goes_with") and CM.kinds_of(item(m2["id"])) == ["evaluation"])
 
+c2 = rs[28]                                          # 4.129.0 (review on PR 4): a criterion cleared goes with nothing
+pg.select(c2["id"]); settle(); bar().options["evaluation"].click(); settle(); QTest.keyClick(v, Qt.Key_Return); settle()
+had = item(c2["id"]).get("goes_with") == lead["id"]
+pg.select(c2["id"]); settle(); bar().options["evaluation"].click(); settle(); f = bar()
+check("a criterion that went with an L, cleared: it goes with nothing, in the menu and the workbook",
+      had and not item(c2["id"]).get("goes_with") and GW.lead_of(pg.R.M, item(c2["id"])) is None and f.goes_line is None,
+      (had, item(c2["id"]).get("goes_with")))
+
 M = pg.R.M
 pg.select(lead["id"]); settle()
 CP.place(pg, "1.1 Technical Approach"); settle()
