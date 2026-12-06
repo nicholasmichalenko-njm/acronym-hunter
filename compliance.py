@@ -626,7 +626,8 @@ def merge_reread(old, new):
         if o is not None:
             taken.add(id(o))
         if o:
-            for f in ("id", "decision", "map", "owner", "status", "notes", "response_page", "text", "context_for", "draft", "draft_cf"):
+            for f in ("id", "decision", "map", "owner", "status", "notes", "response_page", "text", "context_for", "draft", "draft_cf",
+                      "goes_with"):
                 it[f] = o.get(f, "")
             it["new"] = ""
         else:
@@ -865,7 +866,7 @@ def ignore_assignment(items, rows):
 def remap_context_for(items, old_id, new_id):
     """A requirement was split or merged: its Context sentences (committed and drafted) follow the new ID."""
     for it in items:
-        for f in ("context_for", "draft_cf"):
+        for f in ("context_for", "draft_cf", "goes_with"):        # 4.128.0: an M's L follows it too
             ids = cf_ids(it.get(f, ""))
             if old_id in ids:
                 it[f] = join_ids(new_id if i == old_id else i for i in ids)
@@ -1148,8 +1149,8 @@ def suggest_map(item, outline, stats=None):
 COLUMNS = ["ID", "Decision", "Suggested", "Learned", "Section", "Section title", "Requirement", "Lead-in", "Actor", "Type", "Strength",
            "Cross-references", "Linked items", "Outline section", "Context for", "Owner", "Status", "Response page", "Notes",
            "Source file", "Location", "Compound", "Change", "Draft", "Draft context for", "Context", "Key", "As read", "Place", "Lead place", "L/M",
-           "Area", "Piece", "Left out", "Heading level", "Heading under", "Compliance language"]
-WIDTHS = [12, 10, 10, 10, 10, 24, 70, 30, 12, 13, 12, 22, 16, 28, 14, 14, 12, 12, 24, 26, 30, 9, 14, 10, 16, 60, 13, 40, 16, 16, 6, 16, 14, 30, 8, 24, 30]
+           "Area", "Piece", "Left out", "Heading level", "Heading under", "Compliance language", "Goes with"]
+WIDTHS = [12, 10, 10, 10, 10, 24, 70, 30, 12, 13, 12, 22, 16, 28, 14, 14, 12, 12, 24, 26, 30, 9, 14, 10, 16, 60, 13, 40, 16, 16, 6, 16, 14, 30, 8, 24, 30, 12]
 FIELD = {"ID": "id", "Decision": "decision", "Suggested": "suggest", "Learned": "learned", "Section": "section", "Section title": "section_title",
          "Requirement": "text", "Lead-in": "lead", "Actor": "actor", "Type": "type", "Strength": "strength",
          "Cross-references": "xrefs", "Linked items": "links", "Outline section": "map", "Context for": "context_for",
@@ -1163,7 +1164,8 @@ FIELD = {"ID": "id", "Decision": "decision", "Suggested": "suggest", "Learned": 
          "Piece": "piece",                                # 4.1.0: what the shred says the piece is (shredtypes)
          "Left out": "left_out",                          # 4.3.0: left out of the matrix on Place, with its reason (leaveout)
          "Heading level": "hlevel", "Heading under": "base",   # 4.17.0: a heading marked in Shred at a level (headinglevels)
-         "Compliance language": "cl"}                      # 4.18.0: words marked on the piece (cwords.mark), as JSON
+         "Compliance language": "cl",                      # 4.18.0: words marked on the piece (cwords.mark), as JSON
+         "Goes with": "goes_with"}                         # 4.128.0 (SM3): the L an M goes with (goeswith)
 
 
 class Locked(Exception):

@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.128.0": ["Shred: Goes with. Select the text that explains a requirement (the bullets after a lead-in, say) and press Goes with in the menu: it names the requirement above before anything changes, Enter takes it, or pick another. Several pieces go at once; press it again to take a piece off.",
+                "Mark an Evaluation Criterion (M) under an instruction (L) and the menu offers that L: Enter and the criterion goes with it, staying a criterion of its own. In the matrix they sit together, in the same section."],
     "4.127.0": ["Every meaning we know for a term shows as a suggestion. Acronyms > The list: select a term to see, beside the list in grey, each other meaning the customer's documents, a client list or this PC's database gives, with where it comes from and Use this; rest the pointer on a definition to see them too. A term with no definition shows them in its cell, in grey.",
                 "A term's card on Head start lists every meaning, not only the first four: the rest are under Show other possibilities, each with where it comes from. Nothing is added to a database on its own."],
     "4.126.0": ["The effort's pages in the menu are in two halves under Overview. The customer's ask: Documents, Shred, Matrix, Outline. Our response: Setup, Drafts, Acronyms, Deliverables, Redlining, Submission Check. Deliverables and Redlining now sit just before Submission Check.",

@@ -620,6 +620,7 @@ def rows(M, design, ctx=None):
             used = {it.get("map", "") for it in keep + loose}
             par = {labels[i] for i, o in enumerate(M.outline) if i + 1 < len(M.outline) and M.outline[i + 1].get("level", 1) > o.get("level", 1)}
             out += [{"_kind": "empty", "map": lab, "id": "", "decision": ""} for lab in labels if lab not in used and lab not in par]
+        out = __import__("goeswith").regroup(out)        # 4.128.0 (SM3): an M follows the L it goes with
         if design.get("context", "cell") == "cell":
             out = _fold(out)
         for n, it in enumerate(out, 1):
@@ -645,6 +646,7 @@ def rows(M, design, ctx=None):
             if it.get("decision") == "Keep":
                 for c in sorted(under.get(it["id"], []), key=lambda x: pos[id(x)]):
                     out.append(dict(c, _kind="ctx", _host=it["id"], map=it.get("map", c.get("map", ""))))
+    out = __import__("goeswith").regroup(out)
     if design.get("context", "cell") == "cell":
         out = _fold(out)
     for n, it in enumerate(out, 1):

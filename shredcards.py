@@ -45,6 +45,15 @@ CARDS = {
         WORDS: "\"The contractor shall provide...\", \"The system shall...\"",
         GOES: "The compliance matrix.",
     },
+    "goes": {      # 4.128.0 (SM3; section 3 of the direction page: lead and supporting text)
+        WHAT: "Supporting text: what explains a requirement, the bullets after a lead-in included. It is not a requirement "
+              "of its own. An Evaluation Criterion (M) that closes an instruction (L) item goes with that L and stays a criterion.",
+        WHERE: "Just under the piece that says shall, must or will: \"The offeror shall address the following:\" and the "
+               "bullets after it.",
+        HOW: "Select the text (Ctrl+click for several pieces), press Goes with, and check the requirement it names; Enter "
+             "takes it, or pick another above. Press it again to take it off.",
+        GOES: "The compliance matrix, in its requirement's cell and section; from there to the outline and the setup.",
+    },
     # ---- Submission (answers 4 and 6)
     "format": {
         WHAT: "A rule for how the proposal looks: fonts, margins, page size, page limits.",

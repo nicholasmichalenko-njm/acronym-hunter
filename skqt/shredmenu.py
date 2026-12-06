@@ -46,7 +46,8 @@ def groups():
         ("requirements", "Requirements", [
             ("instruction", "Response Instruction (L)", "What the proposal must contain or how it is laid out"),
             ("evaluation", "Evaluation Criterion (M)", "How the customer will judge the proposal"),
-            ("requirement", "Work Requirement", "Work we must do after award, wherever it is written")]),
+            ("requirement", "Work Requirement", "Work we must do after award, wherever it is written"),
+            ("goes", "Goes with", "Supporting text: it goes with the requirement above (SM3)")]),
         ("submission", "Submission", [
             ("format", "Formatting Requirement", "Fonts, margins, page limits: into the Submission Check"),
             ("submit", "How to Submit", "The portal, copies, file names: into the Submission Check"),
@@ -172,7 +173,7 @@ def off(page):
     page.mark_count.setVisible(False)
     page.view.setMaximumWidth(16777215)
     keys(page, False)
-    for k in ("_q_ask", "_acr_ask"):
+    for k in ("_q_ask", "_acr_ask", "_goes_ask"):
         setattr(page, k, None)
     return True
 
@@ -225,6 +226,8 @@ def counts(page):
             out["keydate"] = out.get("keydate", 0) + 1
         if rec is not None and DM.of_piece(rec, it) is not None:
             out["deliverable"] = out.get("deliverable", 0) + 1
+        if it.get("decision") == "Context" and it.get("context_for") or it.get("goes_with"):     # 4.128.0 (SM3)
+            out["goes"] = out.get("goes", 0) + 1
     try:
         lines = sum(1 for k in CS.heads(M) if CS.is_line(k) and k[len(CS.LINE):].split("|")[0] == page.file)
         out["heading"] = out.get("heading", 0) + lines
@@ -256,6 +259,8 @@ def _on(page, key, rows):
         return d is not None and d.get("kind") == DATE_FACT[key]
     if key == "deliverable":
         return all(DM.of_piece(_rec(page), x) is not None for x in rows)
+    if key == "goes":
+        return __import__("goeswith").goes(M, rows)
     return False
 
 
@@ -331,7 +336,7 @@ def refresh(page):
             col.addWidget(body); f.bodies[gk] = body
             keep_col = f.col; f.col = bl                 # the options and their follow-up questions sit inside the group
             for key, words, tip in opts:
-                b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable"),
+                b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable", "goes"),
                          on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
                 row = QWidget(); rl = QHBoxLayout(row); rl.setContentsMargins(0, 0, 0, 0); rl.setSpacing(4)
                 rl.addWidget(b, 1)
@@ -374,6 +379,10 @@ def _top(page, f, rows):
         marks = [w for w in marks if w != WHAT["heading"]] + ["Customer Doc Heading: " + CS.label(CS.heads(M)[it["id"]])]
     m = QLabel("Marked: " + (", ".join(marks) if marks else "nothing yet")); m.setWordWrap(True)
     m.setStyleSheet(f"color:{D.tokens()['muted']};"); col.addWidget(m); f.marked = m
+    gl = __import__("skqt.shredgoes", fromlist=["x"]).top_line(page, rows)      # 4.128.0 (SM3): its lead, or what goes with it
+    f.goes_line = QLabel(gl) if gl else None
+    if f.goes_line is not None:
+        f.goes_line.setWordWrap(True); col.addWidget(f.goes_line)
     CP = __import__("skqt.comppass", fromlist=["x"])
     sug = CP._suggested_kind(page, it) if one and not CM.kinds_of(it) else ""
     want = CM.suggested_section(M, it) if one and (CM.kinds_of(it) or sug) and M.outline and not CM.sections_of(M, it) else ""
@@ -431,6 +440,8 @@ def pick(page, key):
     elif key == "ask":
         page._q_ask = {"ids": [it["id"] for it in rows], "text": ""}
         out = "ask"
+    elif key == "goes":
+        out = __import__("skqt.shredgoes", fromlist=["x"]).start(page, rows)
     elif key == "combine":
         out = page.do_combine()
     elif key == "split":
@@ -452,6 +463,8 @@ def _clear_asks(page, keep=""):
         page._deliv_ask = page._deliv_file = None
     if keep != "heading":
         page._cust_ask = None
+    if keep != "goes":
+        page._goes_ask = None
 
 
 def escape(page):
@@ -460,7 +473,7 @@ def escape(page):
         return False
     if CV.hide(page):                          # SM2: an open "?" card closes first
         return True
-    if any(getattr(page, k, None) for k in ("_q_ask", "_acr_ask", "_key_ask", "_deliv_ask", "_deliv_file", "_cust_ask")):
+    if any(getattr(page, k, None) for k in ("_q_ask", "_acr_ask", "_key_ask", "_deliv_ask", "_deliv_file", "_cust_ask", "_goes_ask")):
         _clear_asks(page)
         refresh(page)
         page.view.setFocus()
@@ -486,6 +499,8 @@ def _asks(page, key, rows):
     if key == "ask":
         a = getattr(page, "_q_ask", None)
         return bool(a) and a["ids"] == ids
+    if key == "goes":
+        return __import__("skqt.shredgoes", fromlist=["x"]).asking(page, rows) is not None
     return False
 
 
@@ -506,6 +521,8 @@ def _follow(page, f, key, rows):
             __import__("skqt.delivpass", fromlist=["x"]).buttons(page, f, rows, M, it, len(rows) == 1, bc)
         elif key == "ask":
             _ask_box(page, f, bc)
+        elif key == "goes":
+            __import__("skqt.shredgoes", fromlist=["x"]).buttons(page, f, bc)
         else:
             _acr_box(page, f, bc, key)
     finally:
@@ -618,4 +635,9 @@ def enter(page):
     """Enter while the menu holds a question of its own; None when it holds none."""
     if getattr(page, "_acr_ask", None):
         return acr_take(page)
+    if getattr(page, "_goes_ask", None):                     # 4.128.0 (SM3): Enter takes the lead named
+        G = __import__("skqt.shredgoes", fromlist=["x"])
+        if G.asking(page, page.selected()) is not None:
+            return G.take(page)
+        page._goes_ask = None                                # asked about other pieces: put down
     return None
