@@ -283,6 +283,15 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+SHRED: GOES WITH, A REQUIREMENT AND ITS SUPPORTING TEXT (4.128.0)
+- Mark the requirement first (Response Instruction (L), Evaluation Criterion (M) or Work Requirement). Then select the
+  text that explains it, the bullets after a lead-in included (Ctrl+click for several), and press Goes with in the
+  menu. The menu names the requirement before anything changes; Enter takes it, or pick another one above.
+- Mark an Evaluation Criterion (M) just under an instruction (L) and the menu offers that L. Enter: the criterion goes
+  with it and stays a criterion of its own. Esc leaves it on its own.
+- Press Goes with again to take a piece off. In the matrix, the supporting text sits in its requirement's cell, the
+  criterion right after it, all in the same section.
+
 ACRONYMS: EVERY MEANING WE KNOW, AS SUGGESTIONS (4.127.0)
 - Acronyms > The list: select a term and every other meaning we know for it shows beside the list, in grey, with
   where it comes from (the customer's documents, a client list, this PC's database) and Use this. Rest the pointer on

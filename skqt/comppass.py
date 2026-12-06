@@ -444,6 +444,10 @@ def kind(page, key):
     for it in rows:
         CM.marks(M).pop(it["id"], None)
     out = SB.toggle_piece(page, key, rows)
+    if out and len(rows) == 1 and rows[0].get("decision") == "Keep":     # 4.128.0 (SM3): the last lead marked
+        page.R.last_req = rows[0]["id"]
+        if key == "evaluation" and not rows[0].get("goes_with"):       # decision 172: an M is offered the L above it
+            __import__("skqt.shredgoes", fromlist=["x"]).start(page, rows, m_only=True)
     done(page)
     return out
 
@@ -458,6 +462,7 @@ def place(page, label):
     with page.R.group():
         page.R.snap(f"In Matrix under {label}")
         n = AL.assign(M, [it["id"] for it in rows], label)
+        __import__("goeswith").follow(M, [it["id"] for it in rows], label)      # 4.128.0 (SM3): an M goes with its L
     done(page, f"{rows[0]['id'] if len(rows) == 1 else str(len(rows)) + ' pieces'}: in Matrix under {label}.")
     return n
 
@@ -567,6 +572,8 @@ def enter(page):
         k = _suggested_kind(page, it)
         if k:
             kind(page, k); took += 1
+            if getattr(page, "_goes_ask", None):          # 4.128.0: an M offered its L stays for the next Enter
+                return took
             it = next((x for x in M_of(page).items if x["id"] == it["id"]), it)
     M = M_of(page)
     if CM.kinds_of(it) and it.get("decision") == "Keep" and not CM.sections_of(M, it):
