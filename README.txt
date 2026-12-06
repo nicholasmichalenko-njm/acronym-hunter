@@ -290,6 +290,12 @@ THE EFFORT'S MENU IN TWO HALVES (4.126.0)
 - Check a Draft is no longer under Standards and Formatting. It is in Quick tools, and Drafts has a Check a Draft
   button that opens it with the volumes' drafts added.
 
+ACRONYMS: EACH VOLUME'S OWN CHECK, EACH GRAPHIC'S OWN VERSION (4.125.1)
+- Submission Check: a volume's Figures and meanings line reads that volume's own check, even when two volumes' drafts
+  have the same file name. When they cannot be told apart, the line asks a person.
+- Drafts > Graphics: a graphic's acronym check shows only on its own row and the version checked. A newer version says
+  Checked an earlier version: check it again.
+
 ACRONYMS: A GRAPHIC CHECKED BEFORE IT IS PLACED (4.125.0)
 - Drafts > Graphics: right-click a graphic's file, Check it against the acronym list. It reads the picture (or the
   words stored in a PowerPoint, Visio, Excel or Word file), and names the terms not in the list and any meaning it
