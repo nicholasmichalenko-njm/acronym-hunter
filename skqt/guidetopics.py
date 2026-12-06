@@ -7,12 +7,12 @@ TOPICS = [
   "acronym lists and the submission checks. Everything stays on this PC.",
   "You are new to Stationkeeper, or want the big picture.",
   ["The menu on the left is the same with or without an effort open. Quick tools is first: any tool on any file, with no "
-   "effort needed. Then the effort's pages, in the usual order of the work and with no numbers: Overview, Documents, "
-   "Deliverables, Redlining, Shred, Matrix, Outline, Setup, Drafts, Acronyms, Submission Check. Any of them can be used at any point. With "
-   "no effort open, such a page says what it is for and offers Open or create an effort.",
+   "effort needed. Then the effort's pages, in the usual order of the work and with no numbers: Overview, then The "
+   "customer's ask (Documents, Shred, Matrix, Outline), then Our response (Setup, Drafts, Acronyms, Deliverables, "
+   "Redlining, Submission Check). Any of them can be used at any point. With no effort open, such a page says what it is for and offers Open or create an effort.",
    "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Team References, Templates, "
-   "Page Layout, Styles, Quick Parts and Check a Draft. Settings is last. A page's parts are tabs under its title: "
-   "Calendar and Tasks are tabs of Overview, and Redlining opens from Deliverables.",
+   "Page Layout, Styles and Quick Parts. Settings is last. Check a Draft is a Quick tool and a button on Drafts. A page's "
+   "parts are tabs under its title: Calendar and Tasks are tabs of Overview.",
    "The effort's name at the top opens All Efforts and My Work.",
    "Your role decides which of the team's tools show.",
    "Start an effort on All Efforts, or open one you already have.",

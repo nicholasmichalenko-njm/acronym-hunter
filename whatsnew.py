@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.126.0": ["The effort's pages in the menu are in two halves under Overview. The customer's ask: Documents, Shred, Matrix, Outline. Our response: Setup, Drafts, Acronyms, Deliverables, Redlining, Submission Check. Deliverables and Redlining now sit just before Submission Check.",
+                "Check a Draft has left Standards and Formatting. It is in Quick tools, and Drafts has a Check a Draft button that opens it with the volumes' drafts added."],
     "4.125.0": ["Drafts > Graphics: right-click a graphic's file and choose Check it against the acronym list before it goes into a volume. It names the terms not in the list and any meaning it spells out that is not the list's, and its Acronyms column says so.",
                 "Submission Check: each volume has a line Figures and meanings, from its last Check the drafts: terms used only in figures, meanings that differ, and figures that could not be read."],
     "4.124.0": ["Acronyms > Changes also says what changed inside a figure (terms added or gone, a new figure, a figure taken out) and names each figure whose words could not be read, to check by eye.",

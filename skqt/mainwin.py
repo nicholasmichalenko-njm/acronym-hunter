@@ -45,12 +45,11 @@ def _WAU():
 
 # 4.60.0 (Nicholas 2026-11-23, Layout 1; DECISIONS.md): the same menu with or without an effort open; no numbers
 RAIL = [("Tools", [("tools", "Quick tools")]),
-        ("Effort", [("home", "Overview"), ("library", "Documents"), ("deliverables", "Deliverables"), ("redline", "Redlining"),
-                    ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
-                    ("setups", "Setup"), ("drafts", "Drafts"), ("acronyms", "Acronyms"),   # 4.117.0 (M3): Authors is an Overview tab
-                    ("finalcheck", "Submission Check")]),   # 4.114.0: Acronyms, a menu item again (his words of 2026-12-05)
+        ("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
+                    ("setups", "Setup"), ("drafts", "Drafts"), ("acronyms", "Acronyms"), ("deliverables", "Deliverables"),
+                    ("redline", "Redlining"), ("finalcheck", "Submission Check")]),   # 4.126.0 (S1): two halves, navrail.HALVES
         (FORMATTING, [("globalstd", "Global Standards"), ("rules", "Rules"), ("refs", "Team References"), ("templates", "Templates"),
-                      ("formatstd", "Page Layout"), ("styles", "Styles"), ("designs", "Quick Parts"), ("audit", "Check a Draft")]),
+                      ("formatstd", "Page Layout"), ("styles", "Styles"), ("designs", "Quick Parts")]),   # 4.126.0: Check a Draft, a Quick tool and a button on Drafts
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
 STEP_KEYS = tuple(k for k, _t in RAIL[1][1] if k not in ("graphics", "deliverables", "redline", "outline", "authors", "acronyms"))   # the six steps navsteps counts, after Overview
 SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work"), ("tools", "Quick tools")]
@@ -89,7 +88,7 @@ ENTRIES = tuple(k for _g, items in RAIL for k, _t in items)
 RAIL_OF = {k: h for k, h in HEAD_OF.items() if h in ENTRIES}
 RAIL_OF.update({k: k for k in ENTRIES})
 RAIL_OF.update({k: "assign" for k in REVIEW_VIEWS})
-RAIL_OF.update({k: "tools" for k in TOOL_PAGES})                 # 4.19.0
+RAIL_OF.update({k: "tools" for k in TOOL_PAGES + ("audit", "applyword", "fixcopy")})   # 4.19.0; 4.126.0 (S1): Check a Draft
 RAIL_OF.update({"storyboards": "setups", "setup": "setups", "structure": "setups", "exportall": "home", "lists": "acronyms",
                 "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home", "place": "matrix", "prove": "matrix"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
 RAIL_OF.update({"prodstd": "globalstd", "qpstd": "designs", "layoutstd": "formatstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings

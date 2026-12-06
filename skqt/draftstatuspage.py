@@ -49,6 +49,8 @@ class DraftStatusPage(QWidget):
         self.b_read = bar.primary("Read the drafts", lambda: self.read_all(), "Every volume's newest draft, read by the "
                                   "response structure's headings and the setup's styles. Nothing in a draft is changed.")
         bar.add("Volume folders...", lambda: self.edit_folders(), "Each volume's folder: a SharePoint library synced to this PC")
+        self.b_check = bar.add("Check a Draft", lambda: self.check_drafts(), "The volumes' drafts on Check a Draft: each "   # 4.126.0 (S1)
+                               "against every standard that applies to it. Nothing in a draft is changed.")
         bar.more("Read another file...", lambda: self.read_other(),
                  "A Word file that is not in a volume's folder")
         bar.more("Drift report...", lambda: self.drift(), "Every draft against the dated copies made of it (Apply in Word, "      # 3.82.0
@@ -136,6 +138,12 @@ class DraftStatusPage(QWidget):
             import draftvols as DV
             out += [d["file"] for d in DV.drafts(self.host.ws, self.M()) if d["file"] and d["file"] not in out]
         return out
+
+    def check_drafts(self):
+        """4.126.0 (S1): Check a Draft left Standards and Formatting; from here it opens with the volumes' drafts added."""
+        self.host.go("audit")
+        paths = [p for p in self.drafts() if p and os.path.isfile(p)]
+        return self.host.audit_page.add_files(paths) if paths else 0
 
     def drift(self, run=True):
         """3.82.0: the drift report over every draft in the list (the deliverables' linked files, the Volumes folder's)."""

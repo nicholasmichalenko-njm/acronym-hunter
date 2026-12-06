@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+THE EFFORT'S MENU IN TWO HALVES (4.126.0)
+- Under Overview, the effort's pages are in two halves, each with a label. The customer's ask: Documents, Shred,
+  Matrix, Outline. Our response: Setup, Drafts, Acronyms, Deliverables, Redlining, Submission Check.
+- Deliverables and Redlining sit after Acronyms, just before Submission Check, which reads them.
+- Check a Draft is no longer under Standards and Formatting. It is in Quick tools, and Drafts has a Check a Draft
+  button that opens it with the volumes' drafts added.
+
 ACRONYMS: A GRAPHIC CHECKED BEFORE IT IS PLACED (4.125.0)
 - Drafts > Graphics: right-click a graphic's file, Check it against the acronym list. It reads the picture (or the
   words stored in a PowerPoint, Visio, Excel or Word file), and names the terms not in the list and any meaning it
