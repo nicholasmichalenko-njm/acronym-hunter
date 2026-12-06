@@ -7,6 +7,7 @@ import os
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit,
                                QPushButton, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 import acrfound as FD
+import acrmeanings as MN
 import diag
 import effortfolders as EF
 import effort as E
@@ -132,6 +133,7 @@ class EffortListPage(QWidget):
         self.side_hint = D.label("Select a term: the customer's page where it was found shows here.", "muted")
         self.side_box.addWidget(self.side_hint); self.side_box.addStretch(1)
         self.where_view = None
+        self.others_view = None
         self.split.addWidget(self.table); self.split.addWidget(self.side)
         self.split.setStretchFactor(0, 3); self.split.setStretchFactor(1, 2)
         self.table.itemSelectionChanged.connect(self.show_where)
@@ -196,18 +198,25 @@ class EffortListPage(QWidget):
             r = rows[t]
             m = mk.get(t)
             grey = FD.known(m) and self.status_of(r) != "Not a term"
+            ox = MN.others(self.session, t, r.get("Definition", "")) if self.status_of(r) != "Not a term" else []
             for c, col in enumerate(COLS):
                 val = self.status_of(r) if col == "Status" else str(r.get(col, "") or "")
                 files = ""
                 if col == "Found in":                    # 4.121.0 (AC1): Customer, Our text, Our figure; the files say where
                     files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"
-                it = QTableWidgetItem(W.shown(val) if col == "Status" else val)
+                sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
+                it = QTableWidgetItem(W.shown(val) if col == "Status" else
+                                      ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
+                if col == "Definition" and ox:
+                    it.setToolTip(MN.tip(ox))
+                if sug:
+                    f_ = it.font(); f_.setItalic(True); it.setFont(f_); it.setForeground(D.color("faint"))
                 if col == "Found in":
                     it.setToolTip((("Files: " + files) if files else val)
                                   + ("\nA known meaning: not in our drafts yet, so in no final table" if grey else ""))
                 if col == "Status":
                     it.setForeground(D.color(TONE.get(val, "accent")))
-                elif grey:
+                elif grey and not sug:
                     it.setForeground(D.color("faint"))   # a known meaning, grey until a draft uses it
                 self.table.setItem(i, c, it)
             if t in keep:
@@ -238,6 +247,13 @@ class EffortListPage(QWidget):
             self.where_view.setParent(None); self.where_view.deleteLater(); self.where_view = None
         sel = self.selected()
         s = self.session
+        if self.others_view is not None:                 # 4.127.0: every other meaning we know, as suggestions
+            self.others_view.setParent(None); self.others_view.deleteLater(); self.others_view = None
+        if len(sel) == 1:
+            from . import acrothers as AO
+            self.others_view = AO.panel(self, sel[0])
+            if self.others_view is not None:
+                self.side_box.insertWidget(0, self.others_view)
         d = ((s.results if s is not None else {}) or {}).get(sel[0]) if len(sel) == 1 else None
         locs = (d or {}).get("locations") or []
         ap = getattr(self.host, "acronym_page", None)
@@ -245,7 +261,7 @@ class EffortListPage(QWidget):
             try:
                 from .foundview import FoundView
                 self.where_view = FoundView(sel[0], locs, ap.path_of)
-                self.side_box.insertWidget(0, self.where_view, 1)
+                self.side_box.insertWidget(0 if self.others_view is None else 1, self.where_view, 1)
             except Exception:  # noqa: BLE001
                 diag.swallowed()
                 self.where_view = None

@@ -1,0 +1,75 @@
+"""Every meaning known for a term, shown as suggestions (4.127.0).
+
+His words, 2026-12-06 07:46 MT, confirming that a meaning the team database knows shows grey as a suggestion and is
+never added to the database on its own: "sometimes an acronym can have several meanings so all potential meanings
+should show as suggestions." (claude/stationkeeper-acronyms-direction.md, His to decide 3.)
+
+others(s, term, definition) -> [{"definition", "source", "why"}]: every meaning known for the term other than the one
+    the effort's list holds, in the stated order (the customer's documents, client lists, this PC's database). A term the
+    scan did not see is looked up in this PC's database too. Nothing is taken, written or added to a database here.
+words(source) -> where a suggestion comes from, in plain words
+tip(xs) -> the lines a tooltip shows
+Rules only (No AI); nothing leaves the PC."""
+import os
+import re
+
+import acrsuggest as AS
+
+WORDS = {"List": "the effort's list", "Customer": "the customer's documents", "Client list": "a client list",
+         "This PC": "this PC's database"}
+_DB = {"key": None, "include": {}}
+
+
+def _norm(x):
+    return re.sub(r"[^a-z0-9]+", " ", str(x or "").casefold()).strip()
+
+
+def _database():
+    """This PC's database, read once and again only when its file changes."""
+    import app_gui as A
+    try:
+        key = (A.DB_FILE, os.path.getmtime(A.DB_FILE))
+    except OSError:
+        return {}
+    if _DB["key"] != key:
+        try:
+            _DB["include"] = A.load_database()[0]
+        except Exception:                                       # noqa: BLE001 (open in Excel, or unreadable: no suggestions)
+            _DB["include"] = {}
+        _DB["key"] = key
+    return _DB["include"]
+
+
+def _usable(x):
+    x = " ".join(str(x or "").split())
+    return x and not x.startswith(("(", "[")) and not x.casefold().startswith(("multiple", "rescan"))
+
+
+def others(s, term, definition=""):
+    d = dict(((getattr(s, "results", None) or {}).get(term)) or {})
+    d["list_definition"] = ""                                   # the list's own meaning is the row itself
+    if d.get("excluded"):
+        d["in_db"] = False                                      # an excluded find carries its reason, not a meaning
+    out = [x for x in AS.suggestions(d) if _usable(x["definition"])]
+    if not d.get("in_db"):
+        import app_gui as A
+        info = _database().get(A.fold(term)) or {}
+        have = {_norm(x["definition"]) for x in out}
+        for x in info.get("definitions") or []:
+            if _usable(x) and _norm(x) not in have:
+                have.add(_norm(x))
+                out.append({"definition": " ".join(x.split()), "source": "This PC", "why": "In this PC's database",
+                            "where": ""})
+    mine = _norm(definition)
+    return [x for x in out if _norm(x["definition"]) != mine]
+
+
+def words(source):
+    return WORDS.get(source, source)
+
+
+def tip(xs):
+    if not xs:
+        return ""
+    return ("Other meanings we know, as suggestions (none is taken or added to a database on its own):\n"
+            + "\n".join(f"- {x['definition']} ({words(x['source'])})" for x in xs))

@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: EVERY MEANING WE KNOW, AS SUGGESTIONS (4.127.0)
+- Acronyms > The list: select a term and every other meaning we know for it shows beside the list, in grey, with
+  where it comes from (the customer's documents, a client list, this PC's database) and Use this. Rest the pointer on
+  a definition to see them too. A term with no definition shows them in its cell, in grey.
+- A term's card on Head start lists every meaning, not only the first four. None is taken or added to a database on
+  its own.
+
 THE EFFORT'S MENU IN TWO HALVES (4.126.0)
 - Under Overview, the effort's pages are in two halves, each with a label. The customer's ask: Documents, Shred,
   Matrix, Outline. Our response: Setup, Drafts, Acronyms, Deliverables, Redlining, Submission Check.

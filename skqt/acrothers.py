@@ -1,0 +1,33 @@
+"""Acronyms > The list: every other meaning we know for the selected term, in grey, as suggestions (4.127.0).
+
+His words, 2026-12-06 07:46 MT: "sometimes an acronym can have several meanings so all potential meanings should show as
+suggestions." Each line says where the meaning comes from; Use this makes it the list's definition. Nothing is taken
+or added to a database on its own. Rules only (No AI); nothing leaves the PC."""
+import html
+
+from PySide6.QtCore import Qt
+
+import acrmeanings as MN
+from . import design as D
+
+
+def panel(page, term):
+    """A label for the side of The list, or None when nothing else is known for the term."""
+    s = page.session
+    L = page.L
+    if s is None or L is None or term not in L.rows:
+        return None
+    xs = MN.others(s, term, L.rows[term].get("Definition", ""))
+    if not xs:
+        return None
+    lines = [f"<b>Other meanings we know for {html.escape(term)}</b> "
+             f"<span style='color:gray'>(suggestions: none is taken or added to a database on its own)</span>"]
+    for i, x in enumerate(xs):
+        lines.append(f"<span style='color:gray'>{html.escape(x['definition'])} &nbsp;({html.escape(MN.words(x['source']))})"
+                     f"</span> &nbsp;<a href='{i}'>Use this</a>")
+    lab = D.label("<br>".join(lines), None)
+    lab.setTextFormat(Qt.RichText)
+    lab.setTextInteractionFlags(Qt.TextBrowserInteraction)
+    lab.linkActivated.connect(lambda k: page.edit_definition(text=xs[int(k)]["definition"], term=term))
+    lab.meanings = xs
+    return lab

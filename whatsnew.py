@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.127.0": ["Every meaning we know for a term shows as a suggestion. Acronyms > The list: select a term to see, beside the list in grey, each other meaning the customer's documents, a client list or this PC's database gives, with where it comes from and Use this; rest the pointer on a definition to see them too. A term with no definition shows them in its cell, in grey.",
+                "A term's card on Head start lists every meaning, not only the first four: the rest are under Show other possibilities, each with where it comes from. Nothing is added to a database on its own."],
     "4.126.0": ["The effort's pages in the menu are in two halves under Overview. The customer's ask: Documents, Shred, Matrix, Outline. Our response: Setup, Drafts, Acronyms, Deliverables, Redlining, Submission Check. Deliverables and Redlining now sit just before Submission Check.",
                 "Check a Draft has left Standards and Formatting. It is in Quick tools, and Drafts has a Check a Draft button that opens it with the volumes' drafts added."],
     "4.125.1": ["Submission Check: two volumes whose drafts have the same file name no longer share one Figures and meanings result; each volume reads its own check, and if they cannot be told apart the line asks a person.",

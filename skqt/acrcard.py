@@ -63,7 +63,8 @@ def build(page, t, kind_tone):
         else:
             details_extra.append(w_)
     shown = {x["definition"] for x in page.suggest_rows}       # 4.30.7: a definition already in a suggestion row is not listed again
-    defs = [x for x in d.get("definitions", []) if x and x not in shown]
+    rest = {x["definition"]: x for x in sug[4:]}               # 4.127.0: every known meaning past the first four too
+    defs = list(rest) + [x for x in d.get("definitions", []) if x and x not in shown and x not in rest]
     page.other_btn = None
     if defs:
         inner = QVBoxLayout(); inner.setContentsMargins(0, 0, 0, 0); inner.setSpacing(D.SPACE["xs"])
@@ -71,7 +72,8 @@ def build(page, t, kind_tone):
         for x in defs:
             r = QHBoxLayout(); r.setSpacing(D.SPACE["s"])
             src = AM.sources_of(d, x) if x in cust else []
-            r.addWidget(D.label(x + (f"   (customer document: {', '.join(src[:2])})" if src else "   (customer document)" if x in cust else "")), 1)
+            r.addWidget(D.label(x + (f"   (customer document: {', '.join(src[:2])})" if src else "   (customer document)" if x in cust
+                                     else f"   ({__import__('acrmeanings').words(rest[x]['source'])})" if x in rest else "")), 1)
             r.addWidget(D.button("Use this", "ghost", lambda _=False, x=x: page.choose(t, x)))
             inner.addLayout(r)
         if len(defs) > 1:
