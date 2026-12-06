@@ -243,7 +243,9 @@ class FinalCheckPage(QWidget):
             try:
                 import acrchecks as AK
                 from .acrlayout import list_entries
-                ctx["acr_checks"] = {snap.get("file", ""): dict(snap, volume=v) for v, snap in AK.newest(h.ws).items()}
+                ctx["acr_checks"] = {}                                   # 4.125.1: by file name, each volume's own
+                for v, snap in AK.newest(h.ws).items():
+                    ctx["acr_checks"].setdefault(snap.get("file", ""), []).append(dict(snap, volume=v))
                 ctx["acr_listed"] = {t: d for t, d in list_entries(s) if t}
                 ctx["acr_customer"] = {t: list(d.get("customer_definitions") or []) for t, d in (s.results or {}).items()
                                        if d.get("customer_definitions")}

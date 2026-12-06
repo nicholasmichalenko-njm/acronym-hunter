@@ -5,8 +5,8 @@ meaning is caught before it reaches a volume").
 check(path, entries, reads=None) -> {"file", "at", "how", "terms": {term: n}, "not_listed": [terms],
                                      "differ": [(term, as written, the list's meaning)], "unread": bool}
 A picture is read by OCR (the same reader as the scan); a vector drawing by its own words first; an embedded-style file
-(PowerPoint, Visio, Excel, Word) by the words stored in it. Kept with the effort by the file's name (graphic_checks in
-its settings), so the Graphics register can show it. Reads only; the file is not changed. Rules only (No AI)."""
+(PowerPoint, Visio, Excel, Word) by the words stored in it. Kept with the effort by its Graphics row and version (graphic_checks in
+its settings; 4.125.1), so the Graphics register can show it. Reads only; the file is not changed. Rules only (No AI)."""
 import datetime, os, re
 
 KEY = "graphic_checks"
@@ -72,17 +72,35 @@ def _norm(x):
     return re.sub(r"[^a-z0-9]+", " ", str(x or "").casefold()).strip()
 
 
-def keep(ws, result):
+def keep(ws, result, row="", version=""):
+    """4.125.1: kept by the Graphics row (its document) and the version checked, not by the file's name alone, so a file of
+    the same name elsewhere, or a newer version, never shows this result."""
     if ws is None or not result:
         return False
     d = dict(ws.get(KEY, {}) or {})
-    d[result["file"]] = {k: (list(map(list, v)) if k == "differ" else v) for k, v in result.items()}
+    r = {k: (list(map(list, v)) if k == "differ" else v) for k, v in result.items()}
+    r["version"] = str(version or "")
+    d[row or result["file"]] = r
     ws.set(KEY, d)
     return True
 
 
 def kept(ws):
-    return dict((ws.get(KEY, {}) if ws is not None else {}) or {})
+    """Every kept check, by Graphics row; each is also found by its file's name (the newest of that name), for reading only.
+    The Graphics register matches by row and version (for_row)."""
+    d = dict((ws.get(KEY, {}) if ws is not None else {}) or {})
+    by_name = {}
+    for r in sorted(d.values(), key=lambda r: str(r.get("at", ""))):
+        by_name[r.get("file", "")] = r
+    return {**by_name, **d}
+
+
+def for_row(got, g):
+    """The check kept for this Graphics row: its result, "earlier" when an earlier version was checked, or None."""
+    r = got.get(g.get("id", ""))
+    if not r or r.get("file") != g.get("file"):
+        return None
+    return r if str(r.get("version", "")) == str(g.get("version") or "") else "earlier"
 
 
 def said(r):

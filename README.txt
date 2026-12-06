@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: EACH VOLUME'S OWN CHECK, EACH GRAPHIC'S OWN VERSION (4.125.1)
+- Submission Check: a volume's Figures and meanings line reads that volume's own check, even when two volumes' drafts
+  have the same file name. When they cannot be told apart, the line asks a person.
+- Drafts > Graphics: a graphic's acronym check shows only on its own row and the version checked. A newer version says
+  Checked an earlier version: check it again.
+
 ACRONYMS: A GRAPHIC CHECKED BEFORE IT IS PLACED (4.125.0)
 - Drafts > Graphics: right-click a graphic's file, Check it against the acronym list. It reads the picture (or the
   words stored in a PowerPoint, Visio, Excel or Word file), and names the terms not in the list and any meaning it
