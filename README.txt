@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
+- A file moved into an effort from Quick tools' Acronym Finder as One of our drafts is marked a draft in Documents.
+  Read the drafts and Acronyms > Our drafts read it too, a row of its own named by the file. Other files kept in Our
+  Documents (past proposals, resumes) are not read as drafts.
+
 ACRONYMS: MEANINGS NOT IN MY DATABASE (4.149.0)
 - The list > Show > Meanings not in my database: the terms whose meaning your database does not hold. Select rows and
   press Add to my database. The line that only counted them is gone from Head start and the Acronym Finder.

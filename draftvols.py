@@ -70,6 +70,30 @@ def every(folder):
     return sorted((p for p in got if os.path.isfile(p)), key=os.path.getmtime, reverse=True)
 
 
+def marked(ws):
+    """4.149.1 (his card 2026-12-07, "Yes, only those marked drafts"): the Word files filed in Documents as one of our drafts (Quick tools' Move to an effort..., "One of our
+    drafts"): [path], each document's newest version, those on this PC."""
+    if ws is None:
+        return []
+    try:
+        import docversions as DVS
+        import effortlib as EL
+        import workspace as W
+        lib = DVS.Library(ws.p("documents")).load()
+        root = os.path.abspath(ws.root)
+        if root.endswith(W.DATA_SUFFIX):
+            EL.attach(lib, root[:-len(W.DATA_SUFFIX)] + ".xlsx")
+    except Exception:  # noqa: BLE001  an effort with no Documents yet has no drafts there
+        return []
+    out = []
+    for d in lib.all:
+        v = lib.latest(d) if d.get("draft") else None
+        p = lib.path_of(v) if v is not None else ""
+        if p and p.lower().endswith(".docx") and os.path.isfile(p) and p not in out:
+            out.append(p)
+    return out
+
+
 def drafts(ws, M):
     """[{"volume", "folder", "file", "saved"}], one per volume, in the outline's order. With no response structure
     (4.144.3): one row per Word file in the drafts' folder, named by the file (one row saying why when there is none)."""
@@ -79,11 +103,27 @@ def drafts(ws, M):
         folder = f.get(LOOSE, "")
         for p in every(folder):
             out.append({"volume": os.path.splitext(os.path.basename(p))[0], "folder": folder, "file": p, "saved": saved(p)})
+        _add_marked(ws, out)
         return out or [{"volume": LOOSE, "folder": folder, "file": None, "saved": ""}]
     for v in volumes(M):
         p = newest(f.get(v))
         out.append({"volume": v, "folder": f.get(v, ""), "file": p, "saved": saved(p)})
+    _add_marked(ws, out)
     return out
+
+
+def _add_marked(ws, out):
+    """4.149.1: a file filed in Documents as one of our drafts is a draft too, a row of its own named by the file."""
+    have = {os.path.normcase(r["file"]) for r in out if r["file"]}
+    names = {r["volume"] for r in out}
+    for p in marked(ws):
+        if os.path.normcase(p) in have:
+            continue
+        name = os.path.splitext(os.path.basename(p))[0]
+        while name in names:
+            name += " (Documents)"
+        names.add(name)
+        out.append({"volume": name, "folder": os.path.dirname(p), "file": p, "saved": saved(p)})
 
 
 def _why_not(d):

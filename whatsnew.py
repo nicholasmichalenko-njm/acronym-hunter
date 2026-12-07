@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.149.1": ["A file moved into an effort from the Acronym Finder as One of our drafts is read as a draft: Drafts > Read the drafts and Acronyms > Our drafts read it beside the volumes' drafts (or the Drafts folder when there is no response structure yet), a row of its own named by the file. Other files in Our Documents are not read as drafts."],
     "4.149.0": ["Acronyms: the line \"N meanings differ from your database\" is gone from Head start and the Acronym Finder. The list's Show has Meanings not in my database: the terms whose meaning the database does not hold, with Add to my database for the rows you select (never all at once). In the Finder the same choice is in Show. Add to this PC's database is now Add to my database."],
     "4.148.0": ["Acronyms: Finding rules... is now Skipped and corrected terms..., the last entry of the Show list, in an effort and in the Acronym Finder. It holds the terms skipped always (each with Take off) and Fixes for misread text.... Reading letters joined by a hyphen as one term is on the card of such a find (Read as one term, or Read them apart), and Meaning from context is on the card of a term with several meanings."],
     "4.147.0": ["Acronyms > Head start has no More menu. The bar is Add a term, Scan again, Scan another file..., Paste a picture and Customer acronym lists.... Finding rules... is beside Show. Scan the library..., Why is a term missing? and Open in its own window are gone (the customer's documents are read as they arrive in Documents; Quick tools opens the Acronym Finder). A file with the name of one read before asks whether it is a new version of it, read in its place, or another file."],
@@ -790,9 +791,6 @@ WHATS_NEW = {
     "3.14.2": ["No demo content: the button that made a practice effort is gone, the Guide is text only, and every example "
                "in an empty box is generic (Effort name, Customer, Solicitation number). A practice effort you already "
                "made stays until you archive it."],
-    "3.14.1": ["A leaner program: parts it never used are gone (the OpenSSL library, Qt's software OpenGL, Qt's translations, "
-               "SVG and spare Qt plugins, AVIF pictures, a second copy of Tesseract's libraries, and old help pictures). "
-               "Nothing you use changes, and every build now refuses to finish if any of them come back."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

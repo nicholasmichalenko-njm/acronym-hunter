@@ -122,6 +122,13 @@ def add_documents(dst_info, paths, what="customer", name="", who=None, reader=No
             n["same"] += 1
             files[os.path.basename(e["path"])] = v["file"]
             where[v["file"]] = lib.path_of(v) or ""
+    if what == "ours":                         # 4.149.1 (his card 2026-12-07): one of our drafts is read as a draft (draftvols.marked)
+        ids = [d["id"] for d, _v in made] + [e["dup"][0].get("id") for e in entries if e.get("dup")]
+        for i in ids:
+            d = lib.doc(i) if i else None
+            if d is not None:
+                d["draft"] = True
+        lib.save()
     return n, files, where
 
 
