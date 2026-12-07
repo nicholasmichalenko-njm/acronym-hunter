@@ -96,13 +96,13 @@ check("Ctrl+Z still undoes the last change", not by("Text shall be no smaller").
 
 # ---- Quick tools
 keys = [k for _g, items in RAIL for k, _t in items]
-check("Quick tools is first in the menu (4.60.0)", keys[0] == "tools" and keys[-1] == "settings"
-      and w.step_btns["tools"].text() == "Quick tools" and TITLES["tools"][0] == "Quick tools", keys)
+check("Quick tools is out of the menu; Tools is in the top bar (4.60.0; 4.158.0: retired)", "tools" not in keys and keys[-1] == "settings"
+      and w.tools_btn.text() == "Tools" and w.tools_btn.menu() is not None, keys)
 acts = [x.text() for x in FR.effort_menu(w).actions() if x.text()]
 check("... and out of the effort switcher, which holds no Unfiled to switch to either", "Quick tools" not in acts and not any("Unfiled" in x for x in acts), acts)
-w.rail_go("tools"); app.processEvents()
+w.go("tools"); app.processEvents()
 tl = w.pages["tools"]
-check("the entry opens Quick tools and stays lit", w.stack.currentWidget() is tl and w.step_btns["tools"].isChecked() and w.page_title.text() == "Quick tools")
+check("its page still opens behind the Tools menu", w.stack.currentWidget() is tl)
 rows = [tl.uf_list.item(i).text() for i in range(tl.uf_list.count())]
 check("4.51.0: with nothing in Unfiled, Quick tools hides its block (its buttons wait)", not tl.uf_card.isVisibleTo(tl)
       and rows == ["Nothing in it."] and not tl.uf_make.isEnabled(), rows)

@@ -214,5 +214,5 @@ def export(sess, folder, scope=None, approved_only=False):
     about.column_dimensions["A"].width, about.column_dimensions["B"].width = 16, 70
     xp = os.path.join(folder, f"{stem}_Acronym_List_{stamp}.xlsx")
     wb.save(xp); made.append(xp)
-    diag.activity("effort_lists_exported", files=len(made), rows=len(rows), lists=len(xs))
+    diag.activity("effort_lists_exported", files=len(made), rows=len(rows), sheets=len(xs))
     return made

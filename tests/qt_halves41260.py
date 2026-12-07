@@ -51,8 +51,8 @@ check("the labels are not group headings: Standards and Formatting is still the 
 standards = [k for k, _t in MW.RAIL[1][1]]
 check("Check a Draft is off Standards and Formatting", "audit" not in standards and "audit" not in w.step_btns, standards)
 check("... it is still a Quick tool", any(u[0] == "audit" for u in TH.USES))
-check("... its pages light Quick tools and carry no Standards crumb",
-      all(MW.RAIL_OF[k] == "tools" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword", "fixcopy")))
+check("... its pages light Drafts (4.158.0: Quick tools retired) and carry no Standards crumb",
+      all(MW.RAIL_OF[k] == "drafts" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword", "fixcopy")))
 
 w.open_effort("Kestrel"); app.processEvents()
 check("with an effort open both labels still show", all(not h.isHidden() for h in heads.values()))
@@ -66,7 +66,7 @@ dp.b_check.click(); app.processEvents()
 check("... it opens Check a Draft with the volumes' drafts added (a file not there is left out)",
       w.stack.currentWidget() is w.audit_page and w.audit_page.paths() == [draft] and w.page_title.text() == "Check a Draft",
       w.audit_page.paths())
-check("... the menu lights Quick tools, not a Standards entry", w.step_btns["tools"].isChecked())
+check("... the menu lights Drafts, not a Standards entry (4.158.0)", w.step_btns["drafts"].isChecked())
 
 from skqt import programsview as PV
 saved = PV.is_open

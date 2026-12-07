@@ -71,7 +71,7 @@ op = w.overview_page.program
 check("the panel: Add documents, and the doors a program has (4.52.0)", op.add_btn.text() == "Add documents" and list(op.doors.btns) == ["acronyms", "check"])
 vis = {k for k, b in w.step_btns.items() if not b.isHidden()}
 check("the menu leaves out the steps, the Calendar and Tasks", not (vis & set(PG.OUT)), vis & set(PG.OUT))
-check("and shows Overview, Documents, Formatting, Quick tools, Settings", {"home", "library", "templates", "tools", "settings"} <= vis
+check("and shows Overview, Documents, Formatting, Settings (4.158.0: Quick tools retired)", {"home", "library", "templates", "settings"} <= vis
       and not w.group_heads["Standards and Formatting"].isHidden(), vis)
 check("no heading over the pages (4.60.0); Documents has no number; the switcher says Program", w.group_heads["Effort"] is None
       and w.step_btns["library"].circle.isHidden() and w.rail_effort.stage.text() == "Program" and w.rail_effort.cap.text() == "Program"

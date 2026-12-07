@@ -36,7 +36,7 @@ from skqt import modes as _modes
 _modes.save(show_set_aside=False, hide_other_roles=False)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1440, 900); w.show(); app.processEvents()
 check("4.60.0: Quick tools, the effort's pages, Standards and Formatting, Settings", [b.text() for b in w.step_btns.values()] ==
-      ["Quick tools", "Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Effort Activity", "Effort Backup", "Settings"],
+      ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Effort Activity", "Effort Backup", "Settings"],
       [b.text() for b in w.step_btns.values()])
 check("4.60.0: no entry is numbered", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("No effort open"))
@@ -49,7 +49,7 @@ check("the switcher names the effort", w.rail_effort.name.text().startswith("Kes
 from skqt import frame as FR
 acts = [a.text() for a in FR.effort_menu(w).actions() if a.text()]
 check("the switcher holds the Overview and All Efforts (4.27.2: Quick tools is at the bottom of the menu)", acts[0] == "Overview" and acts[-1] == "All Efforts"
-      and "Quick tools" not in acts and "tools" in w.step_btns, acts)
+      and "Quick tools" not in acts and "tools" not in w.step_btns, acts)   # 4.158.0: Quick tools retired
 # Documents
 w.rail_go("library"); app.processEvents()
 check("Documents: Customer, Ours, Changes (4.2.0: Text check is Shred's Fix text; 4.6.0: Customer and Ours)", w._tab_keys[:2] == ["library", "compare"] and "verify" not in w._tab_keys
@@ -67,7 +67,7 @@ check("... the menu on the right", w.assign_page.menu_scroll.isVisibleTo(w))
 w.go("crosswalk"); app.processEvents()
 check("Crosswalk shows beside the page, in Matrix (4.3.0; 4.60.0)", w.stack.currentWidget() is w.assign_page
       and w.assign_page.views.key == "lm" and w.step_btns["matrix"].isChecked() and "crosswalk" not in w._tab_keys)   # 4.69.0: under Matrix > More   # 4.67.0: after Assign, Check, Matrix
-check("Sort and Accuracy are Quick tools' (4.19.0)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "tools")
+check("Sort and Accuracy light Shred (4.19.0; 4.158.0: rare tools under Tools)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "assign")
 # Matrix & Outline, Drafts, Submit
 w.rail_go("matrix"); app.processEvents()
 check("Matrix: one page, no tabs (4.115.0, M1: rewritten at his card answer)", w._tab_keys == [] and w.page_title.text() == "Matrix"

@@ -43,7 +43,7 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 # ---- the menu
 texts = [b.text() for b in w.step_btns.values()]
-check("the menu is in Title Case (4.0.0: the six steps; 4.25.5: Graphics; 4.59.2: Redlining)", texts == ["Quick tools", "Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Effort Activity", "Effort Backup", "Settings"], texts)   # 4.34.0: its own page; 4.126.0 (S1): two halves, Check a Draft off Standards
+check("the menu is in Title Case (4.0.0: the six steps; 4.25.5: Graphics; 4.59.2: Redlining)", texts == ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Effort Activity", "Effort Backup", "Settings"], texts)   # 4.34.0: its own page; 4.126.0 (S1): two halves, Check a Draft off Standards
 from PySide6.QtWidgets import QLabel
 from PySide6.QtWidgets import QPushButton as _QPB
 check("the menu is the effort's path, then Team and Settings (3.96.0)", list(w.step_btns)[-4:] == ["designs", "activity", "backup", "settings"])   # 4.61.0: the foot; 4.126.0: no Check a Draft

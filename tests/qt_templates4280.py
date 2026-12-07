@@ -26,7 +26,7 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-check("the menu's groups (4.60.0): Tools, Effort, Standards and Formatting, Settings", [g for g, _i in MW.RAIL] == ["Tools", "Effort", "Standards and Formatting", "Settings"])
+check("the menu's groups (4.60.0): Effort, Standards and Formatting, Settings (4.158.0: Tools left)", [g for g, _i in MW.RAIL] == ["Effort", "Standards and Formatting", "Settings"])
 check("Templates: the gallery, then Page Layout, Styles, Quick Parts (4.43.0)", dict(MW.RAIL)["Standards and Formatting"][3:7] == [("templates", "Templates"), ("formatstd", "Page Layout"),
                                                                                               ("styles", "Styles"), ("designs", "Quick Parts")])
 check("Template holds Templates, From profiles (4.28.2) and Effort Profiles (4.29.1: Template Studio is Setup's)", [k for k, _t in MW.TABS["templates"]] == ["templates", "tplprofiles", "profiles"])
