@@ -39,6 +39,8 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
+import branding as _BR, effortrec as _RR
+_BR.set_identity(_RR.Record(w.ws.root), sensitivity="CUI"); w.apply_marking()   # 4.159.0 (D27): samples are kept only for an effort at most CUI
 ap = w.acronym_page
 files = [os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")]
 ap.scan(files)

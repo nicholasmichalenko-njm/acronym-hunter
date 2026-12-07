@@ -136,6 +136,8 @@ L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
 E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel"); w.go("acronyms"); app.processEvents()
+import branding as _BR, effortrec as _RR
+_BR.set_identity(_RR.Record(w.ws.root), sensitivity="CUI"); w.apply_marking()   # 4.159.0 (D27): samples are kept only for an effort at most CUI
 ap = w.acronym_page
 ap.scan([paths["Kestrel_Technical_Volume.docx"]])
 t0 = time.time()

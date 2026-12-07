@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+TRAINING SAMPLES FOLLOW THE EFFORT'S SENSITIVITY (4.159.0)
+- A fix made on the Acronyms page (a misread, Not text, part of a longer term, a missed term) is kept as a training
+  sample with the effort only when the effort's sensitivity is set (Effort Home > Edit details) and at most CUI, and
+  Stationkeeper is not SCIF-ready. Otherwise nothing is kept, as the status line says. The fix itself works as before.
+
 DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
 - A file moved into an effort from Quick tools' Acronym Finder as One of our drafts is marked a draft in Documents.
   Read the drafts and Acronyms > Our drafts read it too, a row of its own named by the file. Other files kept in Our

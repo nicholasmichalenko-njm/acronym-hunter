@@ -1,6 +1,9 @@
 """What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.14.2": ["No demo content: the button that made a practice effort is gone, the Guide is text only, and every example "
+               "in an empty box is generic (Effort name, Customer, Solicitation number). A practice effort you already "
+               "made stays until you archive it."],
     "3.14.1": ["A leaner program: parts it never used are gone (the OpenSSL library, Qt's software OpenGL, Qt's translations, "
                "SVG and spare Qt plugins, AVIF pictures, a second copy of Tesseract's libraries, and old help pictures). "
                "Nothing you use changes, and every build now refuses to finish if any of them come back."],

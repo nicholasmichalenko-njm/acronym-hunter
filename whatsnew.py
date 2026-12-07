@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.159.0": ["A fix made in the moment on the Acronyms page (a misread, a find that is not text, a part of a longer term, a missed term) is kept as a training sample only where the effort may give training data: its sensitivity is set and at most CUI, and Stationkeeper is not SCIF-ready. Before, it was kept for every effort, while the status line said it was not. Set an effort's sensitivity in Effort Home > Edit details."],
     "4.149.1": ["A file moved into an effort from the Acronym Finder as One of our drafts is read as a draft: Drafts > Read the drafts and Acronyms > Our drafts read it beside the volumes' drafts (or the Drafts folder when there is no response structure yet), a row of its own named by the file. Other files in Our Documents are not read as drafts."],
     "4.149.0": ["Acronyms: the line \"N meanings differ from your database\" is gone from Head start and the Acronym Finder. The list's Show has Meanings not in my database: the terms whose meaning the database does not hold, with Add to my database for the rows you select (never all at once). In the Finder the same choice is in Show. Add to this PC's database is now Add to my database."],
     "4.148.0": ["Acronyms: Finding rules... is now Skipped and corrected terms..., the last entry of the Show list, in an effort and in the Acronym Finder. It holds the terms skipped always (each with Take off) and Fixes for misread text.... Reading letters joined by a hyphen as one term is on the card of such a find (Read as one term, or Read them apart), and Meaning from context is on the card of a term with several meanings."],
@@ -788,9 +789,6 @@ WHATS_NEW = {
                "making stops at once, the Office it started is closed, and no half-made copy is kept (it is made again "
                "next time). Any other job still running is asked to stop and finished first, so nothing is cut off "
                "mid-file and Stationkeeper no longer ends with an error when closed during that work."],
-    "3.14.2": ["No demo content: the button that made a practice effort is gone, the Guide is text only, and every example "
-               "in an empty box is generic (Effort name, Customer, Solicitation number). A practice effort you already "
-               "made stays until you archive it."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

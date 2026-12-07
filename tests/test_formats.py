@@ -70,6 +70,8 @@ from skqt import usage as UG                                # 3.74.0: button use
 UG.save(cfg, UG.load(cfg))
 check("button use", json.load(open(os.path.join(cfg, UG.FILE), encoding="utf-8"))["format"] == F.number("button use") == UG.FORMAT)
 import efftrain as ETR                                      # 3.76.0: the effort's training samples
+import secure as _SEC, sensitivity as _SN
+_SEC.EFFORT_LEVEL = _SN.CUI                                  # 4.159.0 (D27): kept only for an effort at most CUI
 class _S: pass
 _s = _S(); _s.ws = type("W", (), {"root": cfg})(); _s.effort = object()
 ETR.add(_s, "misread", "KSF", "KSE", ["Kestrel_Large_Diagram.png"])

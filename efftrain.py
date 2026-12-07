@@ -37,9 +37,12 @@ CROPS = "training_crops"
 
 def add(s, kind, read, right="", places=(), crop=None):
     """One sample for the effort of session s (no effort: nothing is kept). crop (3.80.0): the picture's part as a PIL
-    image, kept as training_crops/<id>.png beside the samples. Returns the sample or None."""
+    image, kept as training_crops/<id>.png beside the samples. Returns the sample or None.
+    4.159.0 (D27): nothing is kept in SCIF-ready, nor for an effort above CUI or with its sensitivity not set
+    (secure.training_ok, the rule the status line states)."""
+    import secure
     root = _root(s)
-    if not root or getattr(s, "effort", None) is None or kind not in KINDS:
+    if not root or getattr(s, "effort", None) is None or kind not in KINDS or not secure.training_ok():
         return None
     where = str((list(places) or [""])[0])
     sid = sample_id(kind, read, right, where)
