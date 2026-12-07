@@ -235,6 +235,8 @@ class TrainingWindow(QMainWindow):
                                        merge_fixes=eng.merge_pack_fixes, merge_ignore=eng.merge_pack_ignore, confirmed_old=old,
                                        samples_keep=os.path.join(getattr(eng, "DATA_DIR", eng.BASE_DIR), "training_data", "from_efforts.json"))
                     r["ocrfix"] += self._misread_fixes(r.get("misreads", []), "sent from an effort")      # TR0 (4.160.0)
+                    r["reading"] += __import__("efftrain").to_lines(r.get("new_samples", []), os.path.join(os.path.dirname(
+                        self._efforts_keep()), "from_efforts_crops"))     # LR1 (4.165.0): lines the reader is taught from
                     done.append(f"{os.path.basename(p)}: {r['reading']} misread lines and regions, {r['ocrfix']} OCR fixes, "
                                 f"{r['compliance']} compliance decisions ({r['learned']} learned), {r['words']} word choices, "
                                 f"{r.get('samples', 0)} fixes from efforts"
@@ -274,16 +276,18 @@ class TrainingWindow(QMainWindow):
         got = ET.learn(roots, have.get("ids", []), crops_to=os.path.join(os.path.dirname(keep), "from_efforts_crops"))
         fixes = self._misread_fixes([(x["read"], x["right"]) for x in got if x.get("kind") == "misread" and x.get("right")
                                      and x.get("read")], "learned from an effort")
+        lines = ET.to_lines(got, os.path.join(os.path.dirname(keep), "from_efforts_crops"))   # LR1 (4.165.0)
         if got:
             os.makedirs(os.path.dirname(keep), exist_ok=True)
             W.write_json(keep, {"format": 1, "ids": list(have.get("ids", [])) + [x["id"] for x in got],
                                 "samples": list(have.get("samples", [])) + got})
-        out = {"new": len(got), "fixes": fixes, "same": sum(len(ET.load(r)) for r in roots) - len(got), "efforts": len(roots)}
+        out = {"new": len(got), "fixes": fixes, "lines": lines, "same": sum(len(ET.load(r)) for r in roots) - len(got), "efforts": len(roots)}
         diag.activity("training_learned_from_effort", n=len(got))
         self.refresh()
         if ask:
             QMessageBox.information(self, "Learn from every effort", f"{out['new']} new fix(es) from {len(roots)} effort(s): "
-                                    f"{out['fixes']} fix(es) for misread text; {out['same']} already learned."
+                                    f"{out['fixes']} fix(es) for misread text; {out['lines']} line(s) to teach the reader; "
+                                    f"{out['same']} already learned."
                                     + (f"\nLeft out (sensitivity not set or above CUI): {', '.join(self.left_out[:6])}"
                                        if getattr(self, "left_out", None) else ""))
         return out

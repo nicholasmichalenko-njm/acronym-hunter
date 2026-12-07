@@ -71,6 +71,16 @@ def not_text(page, term):
     return page.set_status([term], "Not a term")
 
 
+def confirmed(page, term):
+    """LR1 (4.165.0): Add or Use this on a term read from a picture, with a box drawn round it in the preview and the
+    reading left as it was: a confirmed reading (the crop and the text) is kept with the effort's training samples."""
+    d = (page.session.results.get(term) or {}) if page.session is not None else {}
+    read, now, crop = _box(page)
+    if crop is None or not AX.in_pictures(d) or (now and now != term):
+        return None
+    return ET.add(page.session, "confirmed", term, term, d.get("locations", [])[:1], crop=crop)
+
+
 def misread(page, term, right=None):
     read, now, crop = _box(page)
     if right is None and now and now != term and now != (read or ""):

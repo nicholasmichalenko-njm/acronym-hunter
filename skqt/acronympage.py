@@ -514,6 +514,7 @@ class AcronymPage(QWidget):
             self._move_on(after)
             return said
         msg = self.session.add(terms, typed)
+        __import__("skqt.acrpart", fromlist=["x"]).confirmed(self, terms[0]) if len(terms) == 1 else None   # LR1 (4.165.0)
         diag.activity("qt_acronym_added", n=len(terms))
         self.host.toast(msg or "Added to the effort list")
         self.fill()

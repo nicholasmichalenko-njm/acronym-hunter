@@ -379,6 +379,7 @@ def import_pack(path, store_dir, learned_path, merge_fixes=None, merge_ignore=No
         new = efftrain.keep(samples_keep, smp if isinstance(smp, list) else [], crops,
                             os.path.join(os.path.dirname(samples_keep), "from_efforts_crops"))
         got["samples"] = len(new)
+        got["new_samples"] = new                                      # LR1 (4.165.0): they become lines to teach
         got["misreads"] = [(x["read"], x["right"]) for x in new if x.get("kind") == "misread" and x.get("read") and x.get("right")]
     if "reading.zip" in data:
         import corrections

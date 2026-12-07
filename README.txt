@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+A RIGHT READING TEACHES THE READER TOO (4.165.0)
+- When you add a term that was read from a picture and the reading was right, the small picture is kept with the effort
+  as a confirmed reading (only for an effort whose sensitivity is set and at most CUI). A term typed in a document keeps
+  nothing.
+- Stationkeeper Training's Learn from every effort turns the misreads, missed terms and confirmed readings that have
+  their picture into lines the reader is taught from.
+
 TEACH THE READER FROM THE ACRONYMS PAGE (4.164.0)
 - Acronyms > Show > Skipped and corrected terms... has one more line: how many corrections this PC's efforts have saved
   to teach the reader (only efforts whose sensitivity is set and at most CUI).

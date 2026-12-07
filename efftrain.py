@@ -11,7 +11,8 @@ import workspace as W
 
 FILE = "training_samples.json"
 FORMAT = 1
-KINDS = ("misread", "not text", "part", "missed")
+KINDS = ("misread", "not text", "part", "missed", "confirmed")
+TEACH = ("misread", "missed", "confirmed")        # LR1 (4.165.0): the kinds whose picture and right text teach the reader
 
 
 def path_of(root):
@@ -45,6 +46,8 @@ def add(s, kind, read, right="", places=(), crop=None):
     root = _root(s)
     if not root or getattr(s, "effort", None) is None or kind not in KINDS or not secure.training_ok():
         return None
+    if kind == "confirmed" and (crop is None or isinstance(crop, str)):
+        return None                                      # LR1: a confirmed reading teaches only with its picture
     where = str((list(places) or [""])[0])
     sid = sample_id(kind, read, right, where)
     name = ""
@@ -114,6 +117,33 @@ def learn(roots, have=(), crops_to=""):
                         diag.swallowed()
                 out.append(y)
     return out
+
+
+def to_lines(samples, crops_dir, save=None):
+    """LR1 (4.165.0): each learned sample of a kind in TEACH that has its picture and the right text becomes one corrected
+    line the reader is taught from (Stationkeeper Training's labels.txt, corrections.save_sample), so Check, Train and
+    Measure use it; a "confirmed" one teaches what the reader already reads right, so it does not unlearn it.
+    Returns how many lines were added."""
+    if save is None:
+        import corrections
+        save = corrections.save_sample
+    from PIL import Image
+    n = 0
+    for x in samples:
+        name = os.path.basename(str(x.get("crop") or "").replace("\\", "/"))
+        text = " ".join(str(x.get("right") or "").split())
+        p = os.path.join(crops_dir, name) if name and crops_dir else ""
+        if x.get("kind") not in TEACH or not text or not p or not os.path.isfile(p):
+            continue
+        try:
+            with Image.open(p) as im:
+                img = im.convert("RGB")
+            save(img, text, x.get("read", ""), 1.0, "effort " + (x.get("kind") or ""), (0, 0, img.width, img.height))
+            n += 1
+        except (OSError, ValueError, PermissionError):
+            import diag
+            diag.swallowed()
+    return n
 
 
 def for_pack(roots, have=()):

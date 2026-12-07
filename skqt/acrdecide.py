@@ -169,6 +169,8 @@ def press(op, f, kind, reason=None, note=""):
                 s.add([t], sg[0]["definition"] if sg else "")
         diag.activity("acronym_page_added", n=len(terms))
         line = f"{words} added to the effort list."
+        if not right:
+            back_fix = _and(back_fix, confirmed(op))      # LR1 (4.165.0): the reader read it right
     elif kind == "not":
         _not_term(s, terms)
         diag.activity("acronym_page_not_term", n=len(terms))
@@ -189,6 +191,37 @@ def press(op, f, kind, reason=None, note=""):
             back_fix()
         s.save()
     return op.decided("", undo=back, line=(line + extra).strip())
+
+
+def _and(a, b):
+    if a is None or b is None:
+        return a or b
+    return lambda: (b(), a())
+
+
+def confirmed(op):
+    """LR1 (4.165.0, claude/stationkeeper-acronyms-direction.md): Add on a find the reader read from a picture is a
+    confirmed reading: its crop and text are kept with the effort's training samples (kind "confirmed"), so the reader
+    is taught what it reads right as well as what it misreads. A find typed in the document (no reading) keeps nothing.
+    Returns the undo, or None when nothing was kept."""
+    import efftrain as ET
+    from . import acrselbar as SB
+    s = op.session
+    if op.state != "picture":
+        return None
+    root = ET._root(s)
+    have = {r.get("id") for r in ET.load(root)} if root else set()
+    new = []
+    for x in op.selected():
+        if x.get("conf") is None or not x.get("box"):
+            continue
+        got = ET.add(s, "confirmed", x["term"], x["term"], [op.key], crop=SB.crop(op, x["box"]))
+        if got is not None and got["id"] not in have:
+            have.add(got["id"]); new.append(got["id"])
+    if not new:
+        return None
+    diag.activity("acronym_reading_confirmed", n=len(new))
+    return lambda: [ET.remove(s, sid) for sid in new]
 
 
 def here(op, terms):
