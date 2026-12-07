@@ -93,5 +93,9 @@ with zipfile.ZipFile(bad, "w") as o:
 got3 = TP.import_pack(bad, os.path.join(td, "imported"), os.path.join(cfg, "learned.json"), samples_keep=keep)
 check("a crop named outside its folder is not written", not os.path.exists(os.path.join(td, "escape.png")) and got3["samples"] == 1, got3)
 
+k2 = os.path.join(tmp, "k2.json")
+new = ET.keep(k2, [{"id": "bbbbbbbbbbbb", "kind": "missed", "right": "KQ", "crop": "CON.png"}], {"CON.png": b"x"}, os.path.join(tmp, "c2"))
+check("a crop name that is not a sample's own (a device name) is not written", new and new[0]["crop"] == ""
+      and not os.path.exists(os.path.join(tmp, "c2")))
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)

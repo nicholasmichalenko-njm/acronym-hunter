@@ -109,9 +109,16 @@ def set_in_use(config_dir, n):
 
 
 def ready(config_dir, folder):
-    """A newer sound version than this PC took, or None."""
-    man = newest(folder) if folder and os.path.isdir(folder) else None
-    return man if man and man["version"] > in_use(config_dir) else None
+    """A newer sound version than this PC took, or None. Only versions past the one in use are checked (each check reads
+    the whole pack; this runs on the team library's tick)."""
+    if not folder or not os.path.isdir(folder):
+        return None
+    have = in_use(config_dir)
+    for n in sorted((v for v in versions(folder) if v > have), reverse=True):
+        man = read(folder, n)
+        if man:
+            return man
+    return None
 
 
 def take(config_dir, folder, install):

@@ -6,7 +6,7 @@ folder, its package and Add to this effort. No one makes a training pack. The Tr
 reads them; the same sample twice counts once (each has an id from its content).
 The samples hold the text read, the right text, the place it was found and when, and (3.80.0) the picture's part
 as a PNG in training_crops; the crops are customer content and follow the handling of the effort's folder. Rules only (No AI); nothing leaves the PC."""
-import datetime, hashlib, os
+import datetime, hashlib, os, re
 import workspace as W
 
 FILE = "training_samples.json"
@@ -33,6 +33,7 @@ def sample_id(kind, read, right, where):
 
 
 CROPS = "training_crops"
+CROP_NAME = re.compile(r"^[0-9a-f]{12}\.png$")
 
 
 def add(s, kind, read, right="", places=(), crop=None):
@@ -151,7 +152,7 @@ def keep(keep_path, samples, crops=None, crops_dir=""):
         ids.add(x["id"])
         x = dict(x)
         name = str(x.get("crop") or "")
-        if name and (os.path.basename(name) != name or not name.lower().endswith(".png") or name.startswith(".")):
+        if name and not CROP_NAME.match(name):              # only <sample id>.png: no folder, drive or device name
             name = ""
         x["crop"] = name
         if name and crops and name in crops and crops_dir:

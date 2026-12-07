@@ -368,7 +368,7 @@ def import_pack(path, store_dir, learned_path, merge_fixes=None, merge_ignore=No
                 with zipfile.ZipFile(io.BytesIO(data["effort_crops.zip"])) as cz:
                     for info in cz.infolist():
                         n = info.filename
-                        if os.path.basename(n) == n and n.lower().endswith(".png") and info.file_size <= MAX_MEMBER:
+                        if efftrain.CROP_NAME.match(n) and info.file_size <= MAX_MEMBER:
                             crops[n] = cz.read(n)
             except zipfile.BadZipFile:
                 raise PackError("the samples' pictures are not readable")
