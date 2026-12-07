@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: EVERY FIND IS HIGHLIGHTED IN THE PREVIEW (4.138.3)
+- The preview of a Word passage highlights each find the way the scan counts it: a term joined by a hyphen
+  (NASA in NASA-STD-8739.8), a plural (RFPs) and a term with & (TT&C) are highlighted. Before, those showed
+  with nothing highlighted.
+- In a long paragraph the preview shows the part around the find, not only the start.
+
 ACRONYMS: BOXES SIT ON THE FIND (4.138.2)
 - On Head start's page and in the preview beside The list, the box over a find in a picture (a scanned page,
   a diagram) sits on the term's own letters, trimmed to their height, not on its share of the line. When the

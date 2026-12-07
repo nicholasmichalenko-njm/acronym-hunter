@@ -60,8 +60,13 @@ def paragraphs(path):
     return out
 
 
-def _rx(term, fold=False):
-    return re.compile(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", re.I if fold else 0)
+def hits(text, term, fold=False):
+    """(start, end) of each place the term is in the text as the scan counts it (acrpages.spans: a hyphen is a boundary,
+    so NASA is in NASA-STD-8739.8; RFPs holds RFP). 4.138.3: the preview used its own rule (no hyphen, no plural), so a
+    term found only there showed with nothing highlighted. Written exactly as the term first; in any case with fold."""
+    import acrpages as AG
+    got = AG.spans(text or "", term)
+    return got if fold else [(a, b) for a, b in got if text[a:b] == term]
 
 
 def finds(paras, loc, term):
@@ -73,8 +78,7 @@ def finds(paras, loc, term):
     a = int(m.group(1)); b = int(m.group(2) or a)
     span = [i for i in range(max(0, a - 1), min(len(paras), b))]
     for fold in (False, True):
-        rx = _rx(term, fold)
-        got = [i for i in span for _m in rx.finditer(paras[i]["text"])]
+        got = [i for i in span for _h in hits(paras[i]["text"], term, fold)]
         if got:
             return got
     return [next((i for i in span if paras[i]["text"]), span[0])] if span else []
@@ -104,7 +108,7 @@ def place(path, loc, term, nth=0):
     i = got[k]
     p = paras[i]
     out = {"kind": p["kind"], "count": len(got), "k": k, "n": p["n"], "find": p["text"], "before": "", "after": "",
-           "fold": not _rx(term).search(p["text"])}
+           "fold": not hits(p["text"], term)}
     if p["kind"] == "table" and p["tbl"] is not None and p["tr"] is not None:
         tbl, tr = p["tbl"], p["tr"]
         rows = tbl.findall(_w("tr"))
@@ -128,9 +132,21 @@ def place(path, loc, term, nth=0):
 def html_of(pl, term, tokens):
     """The place as HTML for the preview: the term highlighted, the rest muted."""
     import html as H
-    rx = _rx(term, pl.get("fold"))
-    mark = lambda s: rx.sub(lambda m: f"<span style='background:{tokens['warn_soft']};outline:2px solid {tokens['warn']};"   # noqa: E731
-                                      f"font-weight:700'>{m.group(0)}</span>", H.escape(s))
+    on = f"<span style='background:{tokens['warn_soft']};outline:2px solid {tokens['warn']};font-weight:700'>"
+
+    def mark(s, most=None):
+        """The text with each find highlighted (4.138.3: found before the text is escaped, so TT&C is marked too);
+        cut to most characters around the first find."""
+        got = hits(s, term, pl.get("fold"))
+        lead = ""
+        if most and len(s) > most:
+            a0 = max(0, (got[0][0] if got else 0) - most // 3)
+            lead, s, got = ("..." if a0 else ""), s[a0:a0 + most], [(a - a0, b - a0) for a, b in got if a0 <= a and b <= a0 + most]
+        out, k = [lead], 0
+        for a, b in got:
+            out += [H.escape(s[k:a]), on, H.escape(s[a:b]), "</span>"]; k = b
+        return "".join(out + [H.escape(s[k:])])
+
     muted = lambda s: f"<p style='color:{tokens['muted']}'>{H.escape(s[:600])}</p>" if s else ""                  # noqa: E731
     parts = []
     if pl["kind"] == "table" and "row" in pl:
@@ -144,6 +160,6 @@ def html_of(pl, term, tokens):
         parts.append(f"<p style='color:{tokens['muted']}'>Row {pl['row_no']} of {pl['rows']} in the table</p>")
     else:
         parts.append(muted(pl.get("before", "")))
-        parts.append(f"<p>{mark(pl['find'][:1600])}</p>")
+        parts.append(f"<p>{mark(pl['find'], 1600)}</p>")
         parts.append(muted(pl.get("after", "")))
     return "".join(x for x in parts if x)
