@@ -63,11 +63,14 @@ def main(argv=None):
         _U.signal_started(_UPD.app_dir(), A.APP_VERSION)
     except Exception:
         pass
+    if "--learn-efforts" in args0:                       # TR3 (4.164.0): Teach the reader... from Stationkeeper
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(300, lambda: (w.go("samples"), w.learn_effort()))
     upk = next((a for a in args0[1:] if a.lower().endswith(".skupdate") and os.path.isfile(a)), None)
     if upk:                                              # 2.76.0: an update pack double-clicked
         from PySide6.QtCore import QTimer
         from skqt import updates as UP
-        QTimer.singleShot(800, lambda: (w.go("build"), UP.install_update(w, upk)))
+        QTimer.singleShot(800, lambda: (w.go("updates"), UP.install_update(w, upk)))   # TR2: Updates is under More
     return app.exec()
 
 

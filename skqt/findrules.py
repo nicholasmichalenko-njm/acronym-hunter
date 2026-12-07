@@ -61,8 +61,50 @@ def window(page, run=True):
     r2.addWidget(D.button("Fixes for misread text...", None, lambda: AX.ocr_fixes_window(page), "What the reader gets wrong "
                           "in pictures and what it should be, for every later scan on this PC"))
     r2.addStretch(1)
-    r2.addWidget(D.button("Close", "ghost", dlg.accept))
+    teach_line(dlg, v, page)                             # TR3 (4.164.0): what is saved to teach the reader, and the hand-off
+    r3 = QHBoxLayout(); v.addLayout(r3)
+    if dlg.teach_cmd:
+        r3.addWidget(D.button("Teach the reader...", None, lambda: teach(dlg), "Opens Stationkeeper Training on Samples with "
+                              "every effort on this PC already learned"))
+    r3.addStretch(1)
+    r3.addWidget(D.button("Close", "ghost", dlg.accept))
     fill()
     if run:
         dlg.exec()
     return dlg
+
+
+def teach_line(dlg, v, page=None):
+    """TR3: one line, what this PC's efforts saved to teach the reader; dlg.teach_cmd is how to start the trainer, None
+    where it is not installed (then the line says so)."""
+    import os
+    import app_gui
+    import effort as E
+    import trainerlink as TL
+    from trainpack import TrainingGather
+    g = type("Gather", (TrainingGather,), {})()
+    reg = getattr(getattr(page, "host", None), "efforts", None)
+    g.efforts, g.matrix = reg if reg is not None else E.Registry(os.path.join(app_gui.CONFIG_DIR, "efforts.json")), None
+    try:
+        n = TL.saved(g.tp_effort_roots())
+    except Exception:  # noqa: BLE001
+        diag.swallowed(); n = {"corrections": 0, "confirmed": 0, "efforts": 0}
+    dlg.teach_cmd = TL.command(app_gui.BASE_DIR)
+    words = (f"Saved to teach the reader: {n['corrections']} corrections"
+             + (f" and {n['confirmed']} confirmed readings" if n["confirmed"] else "") + f" from {n['efforts']} effort(s) on this PC.")
+    if not dlg.teach_cmd:
+        words += " The reader trainer is not on this PC: Settings > Send training data... sends them to the person who trains it."
+    dlg.teach_text = words
+    v.addWidget(D.label(words, "muted"))
+
+
+def teach(dlg, start=None):
+    """Teach the reader...: Stationkeeper Training opens on Samples with every allowed effort learned."""
+    import trainerlink as TL
+    try:
+        (start or TL.start)(dlg.teach_cmd)
+        diag.activity("trainer_handoff")
+        return True
+    except OSError:
+        diag.swallowed()
+        return False

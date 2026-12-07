@@ -71,6 +71,24 @@ check("... and it sets the rule for the effort", P.hyphen_whole(s) == (not was))
 check("... not on the card of a term with no hyphen", AX.hyphen_row(ap, "KDQ") is None)
 texts = [r.itemAt(1).widget().text() for r in AX.card_extras(ap, "KDQ") if hasattr(r, "itemAt") and r.count() > 1 and r.itemAt(1).widget()]
 check("Meaning from context is on the card of a term with several meanings", "Meaning from context" in texts, texts)
+# TR3 (4.164.0): what is saved to teach the reader, and Teach the reader... only where the trainer is installed
+import efftrain as ET, branding as BR, effortrec as RR, trainerlink as TL, secure, sensitivity as SN
+BR.set_identity(RR.Record(s.ws.root), sensitivity="CUI"); w.apply_marking()
+ET.add(s, "misread", "KSTR", "KSTL", ["Kestrel.pdf (p.1)"])
+dlg = FR.window(ap, run=False)
+check("the line counts the corrections saved in the efforts allowed to give them", "Saved to teach the reader: 1 corrections from 1 effort(s)"
+      in dlg.teach_text, dlg.teach_text)
+started = []
+check("where the trainer is installed (here, from the source), Teach the reader... opens it on Samples, every effort learned",
+      dlg.teach_cmd and "Teach the reader..." in [b.text() for b in dlg.findChildren(type(ap.b_again))]
+      and FR.teach(dlg, start=started.append) and started == [dlg.teach_cmd], dlg.teach_cmd)
+real = TL.command
+TL.command = lambda base: None
+dlg = FR.window(ap, run=False)
+check("where it is not installed, no button, and the line says where the corrections go", dlg.teach_cmd is None
+      and "Teach the reader..." not in [b.text() for b in dlg.findChildren(type(ap.b_again))]
+      and "Send training data..." in dlg.teach_text, dlg.teach_text)
+TL.command = real
 w.close()
 n = sum(checks)
 print(f"QT FINDRULES 41440 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

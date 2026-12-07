@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+TEACH THE READER FROM THE ACRONYMS PAGE (4.164.0)
+- Acronyms > Show > Skipped and corrected terms... has one more line: how many corrections this PC's efforts have saved
+  to teach the reader (only efforts whose sensitivity is set and at most CUI).
+- Where Stationkeeper Training is installed (beside Stationkeeper, or in a folder beside its folder), Teach the reader...
+  opens it on Samples with every effort already learned. Where it is not, there is no button, and the line says that
+  Settings > Send training data... sends the corrections to the person who trains the reader.
+
 READERS FROM THE LINKED FOLDER (4.163.0)
 - When the administrator shares an improved reader (Stationkeeper Training > 4 Keep it? > Share with everyone...), it
   is kept as a numbered version in the Readers folder inside the linked folder (Settings > Global Standards). Each PC
