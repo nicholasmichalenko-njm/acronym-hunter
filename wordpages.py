@@ -6,7 +6,14 @@ effort's page copies folder, the one Assign, Verify, Compare and Redlining use) 
 as the scan counts (wordplace), is found on the copy's pages by its first words, in order, so a place gets its page.
 Where the number printed on the page differs (a "2-6" in the footer), both are said: "page 14 (printed 2-6)". With no
 copy yet, or on a PC without Word: "page not known yet". Kept for the session only; nothing new is saved.
-Files are only read. Rules only (No AI); nothing leaves the PC."""
+Files are only read. Rules only (No AI); nothing leaves the PC.
+
+4.144.1 (his words 2026-12-07: "why does it say page not known yet when I asked to add the page number?"): the copy
+was made only when a find was looked at in the preview, one file at a time, so the acronym report said "page not
+known yet" for every Word place whose file had not been previewed, and outside an effort (Check first use) there was
+no folder for a copy at all. Now make_copies() has Word make every missing copy before the report is written, a place
+with no effort folder uses this PC's own page copies folder (pc_folder), and when Word cannot make a copy the place
+says why (FAILED) instead of "not known yet"."""
 import os
 import re
 
@@ -15,6 +22,7 @@ _NAME = re.compile(r"^(.+?\.[A-Za-z0-9]{2,5})(?=\s+\(|$)")
 _WORD = re.compile(r"\w+")
 _LABEL = re.compile(r"^(?:page\s+)?([A-Z]{0,3}[-–]?\d{1,4}(?:[-–.]\d{1,4})?)(?:\s+of\s+\d+)?$", re.I)
 _CACHE = {}                         # (copy path, mtime) -> {"pages": {paragraph n: page}, "printed": {page: label}}
+FAILED = {}                         # Word file -> why Word could not make its page copy (this session)
 KEY = 6                             # words of a paragraph looked for on the pages
 WINDOW = 20000                      # how far ahead of the last paragraph found a paragraph is looked for
 
@@ -30,6 +38,59 @@ def copy_of(path, folder):
     import office_pdf as OP
     c = OP.copy_path(path, folder)
     return c if os.path.isfile(c) else ""
+
+
+def pc_folder():
+    """4.144.1: where a Word file's page copy is kept when there is no effort (Check first use): this PC's own
+    page copies folder in Stationkeeper Data's config."""
+    import app_gui as A
+    return os.path.join(A.CONFIG_DIR, "page copies")
+
+
+def word_files(locs, path_of):
+    """The Word files (paths on this PC) that the places are in, each once, in order."""
+    import wordplace as WP
+    out = []
+    for loc in locs:
+        if not WP.SPAN.search(loc or ""):
+            continue
+        m = _NAME.match((loc or "").strip())
+        name = m.group(1).strip() if m else (loc or "").split(" (")[0].strip()
+        try:
+            p = path_of(name) or ""
+        except Exception:  # noqa: BLE001  a file not on this PC has no page
+            p = ""
+        if p.lower().endswith((".docx", ".docm")) and os.path.isfile(p) and p not in out:
+            out.append(p)
+    return out
+
+
+def make_copies(paths, folder, maker=None):
+    """4.144.1: Word makes the page copy of each file that has none yet (office_pdf.make_many: one Word for all).
+    maker(paths, folder) -> {path: copy or error} stands in for Word in the checks. Returns how many copies there
+    are; a file Word could not copy is kept in FAILED with the reason, so its places say why."""
+    import office_pdf as OP
+    if not folder or not paths:
+        return 0
+    todo = [p for p in paths if not copy_of(p, folder)]
+    if todo and (maker is not None or OP.available()):
+        try:
+            got = (maker or OP.make_many)(todo, folder)
+        except Exception as ex:  # noqa: BLE001  the places say why
+            got = {p: ex for p in todo}
+        for p in todo:
+            r = got.get(p)
+            if isinstance(r, Exception) or not r:
+                FAILED[p] = str(r or "") or "Word could not save a page copy"
+            else:
+                FAILED.pop(p, None)
+    return sum(1 for p in paths if copy_of(p, folder))
+
+
+def missing(path):
+    """What a Word place without a page copy says: why, when Word could not make the copy; else not known yet."""
+    why = FAILED.get(path)
+    return f"page not known ({why})" if why else NOT_YET
 
 
 def _printed(page, h):
@@ -114,9 +175,9 @@ def page_label(path, loc, folder, term="", nth=0):
     import wordplace as WP
     if not path or not path.lower().endswith((".docx", ".docm")) or not WP.SPAN.search(loc or ""):
         return ""
-    pdf = copy_of(path, folder)
+    pdf = copy_of(path, folder or pc_folder())
     if not pdf:
-        return NOT_YET
+        return missing(path)
     try:
         pl = WP.place(path, loc, term, nth) if term else None
         n = pl["n"] if pl else int(WP.SPAN.search(loc).group(1))
@@ -126,11 +187,12 @@ def page_label(path, loc, folder, term="", nth=0):
     except Exception:  # noqa: BLE001  the place is still shown, without its page
         import diag
         diag.swallowed()
-        return NOT_YET
+        return "page not known (the page copy could not be read)"
 
 
 def with_page(path_of, folder):
-    """A function that says a place with its page, for the exports: "file (para 3-9), page 14"."""
+    """A function that says a place with its page, for the exports: "file (para 3-9), page 14". 4.144.1: make the
+    copies first (make_copies), or every place of a file not yet previewed says "page not known yet"."""
     def place(loc):
         try:
             m = _NAME.match((loc or "").strip())                  # as whereview.parse_loc reads a place's file
