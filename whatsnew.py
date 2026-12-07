@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.138.1": ["Acronyms: on Head start, a click on a box for another term keeps the page where you have it. The card moves to that term at the same zoom and position, with the find you clicked selected. Before, it opened on the term's first find, so the page jumped."],
     "4.138.0": ["Acronyms: a flag in our drafts reaches its section's writer. Each one goes to the Lead of the section it sits under (else a Writer) as Fixes in your section, at the top of their next author packet, once. A flag in their section is a reason to send them a packet.",
                 "The next check of that volume's draft says on Changes whether each flag is Fixed in this draft (the flagged words are gone) or Still there. A flag on a customer document goes in no packet."],
     "4.137.0": ["Acronyms: flag a find that is written wrong. Right-click it in the preview beside The list or on Head start's page and choose Flag this place..., pick what is wrong (Spelled out wrong, Not spelled out at first use, Written another way, Other) and write one line. In Our drafts' findings window it is More > Flag for the author....",

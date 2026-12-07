@@ -9,6 +9,8 @@ goes back to the list's own term. A click on a box that holds no term does what 
 Rules only (No AI); nothing leaves the PC."""
 import re
 
+from PySide6.QtCore import QEvent, QObject, QTimer
+
 import diag
 
 
@@ -77,11 +79,73 @@ def terms(page):
     return [t] if t and page.session is not None and t in page.session.results else []
 
 
+def where(view, pt=None):
+    """4.138.1: the picture view's zoom, the scene point at its top left corner, and the point clicked (scene)."""
+    c = view.mapToScene(0, 0)
+    return (view.transform().m11(), c.x(), c.y(), pt.x() if pt is not None else c.x(), pt.y() if pt is not None else c.y())
+
+
+class _Keep(QObject):
+    """Keeps a picture where it was while the new card settles: each resize of the view in that time (the card filling in
+    under it) puts the top left corner back. The first press, wheel or key of the person ends it; so do 1.5 seconds."""
+    def __init__(self, view, keep):
+        super().__init__(view)
+        self.view, self.keep = view, keep
+        view.viewport().installEventFilter(self)
+        QTimer.singleShot(1500, self.stop)
+
+    def eventFilter(self, obj, e):
+        t = e.type()
+        if t in (QEvent.MouseButtonPress, QEvent.Wheel, QEvent.KeyPress):
+            self.stop()
+        elif t == QEvent.Resize:
+            QTimer.singleShot(0, lambda: _put(self.view, self.keep) if self.keep is not None else None)
+        return False
+
+    def stop(self):
+        if self.keep is not None:
+            self.keep = None
+            try:
+                self.view.viewport().removeEventFilter(self)
+            except RuntimeError:
+                pass
+
+
+def _put(view, keep):
+    try:
+        view.resetTransform(); view.scale(keep[0], keep[0]); view._room()
+        vp = view.viewport()                              # the same top left corner, whatever the view's size
+        view.centerOn(keep[1] + vp.width() / 2 / keep[0], keep[2] + vp.height() / 2 / keep[0])
+    except RuntimeError:                                  # closed meanwhile
+        pass
+
+
+def hold(view, keep):
+    """4.138.1 (Nicholas 2026-12-07: "The preview should remain exactly in the view I have it when I click on an
+    item"): the picture back at the zoom and corner kept by where(), and kept there while the card settles."""
+    _put(view, keep)
+    if getattr(view, "_keep", None) is None or view._keep.keep is None:
+        view._keep = _Keep(view, keep)
+    else:
+        view._keep.keep = keep
+
+
+def nearest(finds, keep):
+    """The find (a box) nearest the point clicked."""
+    return min(range(len(finds)), key=lambda i: abs(finds[i][0] + finds[i][2] - 2 * keep[3]) + abs(finds[i][1] + finds[i][3] - 2 * keep[4]))
+
+
 def hook(page, view, term):
-    """The card's page view: clicks pick; a term picked on the page opens on the place it was picked at."""
-    view.on_pick = lambda reading, loc, at=None: picked(page, term, reading, loc, at)
+    """The card's page view: clicks pick; a term picked on the page opens on the place it was picked at, the picture
+    held at the zoom and position it had (4.138.1: it opened framed on the term's first find, so the page jumped)."""
+    def pick(reading, loc, at=None):
+        pt = getattr(view, "last_click", None)
+        page.keep_view = where(view.view, pt) if getattr(view, "state", "") == "picture" else None
+        return picked(page, term, reading, loc, at)
+    view.on_pick = pick
     at = getattr(page, "open_at", None)
     if at and at[0] == term and at[1] in view.locs:
         page.open_at = None
+        view.keep_view, page.keep_view = getattr(page, "keep_view", None), None
         view.show_place(view.locs.index(at[1]))
     return view

@@ -470,7 +470,7 @@ class FoundView(QWidget):
 
     def clicked(self, pt):
         """3.61.0: a click on a box shows what the scan read there."""
-        b = self.view.box_at(pt)
+        b, self.last_click = self.view.box_at(pt), pt          # 4.138.1: where, for acrpick.hold
         if b is None:
             return None
         line = next((t for bb, t, _c in self.lines if bb == b), None)
@@ -713,6 +713,9 @@ class FoundView(QWidget):
         if self.find_k < 0:
             self.find_k = len(finds) - 1
         self.find_k = max(0, min(self.find_k, len(finds) - 1)) if finds else 0
+        keep, self.keep_view = getattr(self, "keep_view", None), None       # 4.138.1: picked on the page: the view stays
+        if keep and finds:
+            self.find_k = __import__("skqt.acrpick", fromlist=["x"]).nearest(finds, keep)
         boxes = others + [(b, "typed" if b in hits else "find") for b in finds]
         if finds:
             boxes.append((finds[self.find_k], "sel"))
@@ -724,9 +727,10 @@ class FoundView(QWidget):
             self.view.fit()
             self.info.setText(note)
         elif finds:
-            self.view.focus(finds[self.find_k])
             from PySide6.QtCore import QTimer                          # 3.61.0: again once the view has its size
-            QTimer.singleShot(0, lambda b=finds[self.find_k]: self._refocus(b))
+            go = (lambda: __import__("skqt.acrpick", fromlist=["x"]).hold(self.view, keep)) if keep else \
+                (lambda b=finds[self.find_k]: self._refocus(b))
+            go(); QTimer.singleShot(0, go)
             self.info.setText(f"{len(lines)} reading(s) on this picture" if lines else "Typed text on this page")
             self._find_line(finds[self.find_k])
         else:
