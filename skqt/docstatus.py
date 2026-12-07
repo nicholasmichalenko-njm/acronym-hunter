@@ -227,6 +227,7 @@ def row_menu(page, at=None, run=True):
     MK.menu_item(page, m, ids)
     from . import usedfor as UF                                   # 4.25.2: Used for (the marks) and Source
     UF.menu(page, m, d)
+    _draft_item(page, m, d)                                        # 4.149.2: Read as a draft (Our Documents)
     m.addAction("Add a newer version...", lambda: newer_version(page, d))
     from . import docmanage as DM                                 # 4.17.0: the same version, its file replaced
     m.addAction("Replace the file...", lambda: DM.replace_file(page, d))
@@ -243,6 +244,26 @@ def row_menu(page, at=None, run=True):
     if run and at is not None:
         m.exec(at)
     return m
+
+
+def _draft_item(page, m, d):
+    """4.149.2 (Nicholas 2026-12-07, "build both"): on a Word file in Our Documents, Read as a draft, ticked when on:
+    Drafts > Read the drafts and Acronyms > Our drafts read it (draftvols.marked)."""
+    import draftvols as DVL
+    if not DVL.can_mark(page.lib, d):
+        return None
+    a = m.addAction("Read as a draft")
+    a.setCheckable(True); a.setChecked(bool(d.get("draft")))
+    a.toggled.connect(lambda on: _set_draft(page, d, on))
+    return a
+
+
+def _set_draft(page, d, on):
+    import draftvols as DVL
+    DVL.set_draft(page.lib, d, on)
+    page.host.status(f"{d.get('name') or 'The document'}: " + ("read as a draft on Drafts and Acronyms > Our drafts."
+                                                               if on else "no longer read as a draft."))
+    return bool(on)
 
 
 def prepare_redline(page, d):

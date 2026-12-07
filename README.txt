@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+DRAFTS: READ AS A DRAFT, AND THE DRAFTS FOLDER KEPT (4.149.2)
+- Documents: right-click a Word file in Our Documents and tick Read as a draft. Read the drafts and Acronyms > Our
+  drafts read it, a row of its own. Untick it to stop.
+- The Drafts folder you set before building the response structure stays in use after it: Volume folders... still
+  shows it below the volumes, and each Word file in it is read beside the volumes' drafts.
+
 DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
 - A file moved into an effort from Quick tools' Acronym Finder as One of our drafts is marked a draft in Documents.
   Read the drafts and Acronyms > Our drafts read it too, a row of its own named by the file. Other files kept in Our

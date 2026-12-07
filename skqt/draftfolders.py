@@ -16,7 +16,7 @@ class FoldersDialog(QDialog):
         v.addWidget(D.label("The drafts' folder. There is no response structure yet, so there are no volumes: every Word "
                             "file in this folder is read as a draft." if list(volumes) == [DV.LOOSE] else
                             "Each volume's folder: usually its SharePoint library, synced to this PC. Its draft is the "
-                            "newest Word file there.", "muted"))
+                            "newest Word file there. Drafts: any folder whose every Word file is read as a draft too.", "muted"))
         g = QGridLayout(); v.addLayout(g)
         self.edits = {}
         for i, vol in enumerate(volumes):
