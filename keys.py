@@ -27,7 +27,14 @@ FIXED = ((EVERYWHERE, "Ctrl+Z", "Undo the last change on the page"),
          (EVERYWHERE, "Enter, Esc, Tab, the arrows", "As in every Windows program"),
          (EVERYWHERE, "Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A", "Copy, paste, cut, select all"),
          ("Shred", "Ctrl+click", "Select several pieces"),
-         (EVERYWHERE, "Alt+click", "With the Note this box open: point the note at a control"))
+         (EVERYWHERE, "Alt+click", "With the Note this box open: point the note at a control"),
+         ("Shred", "Delete, J, S, Shift+S, A, M, Shift+M, B, F, N, Q, T, O, H, 1 to 9, Alt+1 to Alt+9", "Shred's own keys"))
+# Shred's own keys, made on its page (skqt/assign.py) and not settable here yet (H3): a key set for Shred, or for
+# Everywhere, must not take one of them (review on PR 6). The keys a Piece types row gives are not known here.
+SHRED_OWN = {"delete": "Clear the decision", "j": "Join", "s": "Split", "shift+s": "Extract", "a": "Ask a question",
+             "m": "More", "shift+m": "Mark it M", "b": "More", "f": "For a requirement", "n": "Note", "q": "Question",
+             "t": "Task", "o": "Structure", "h": "Heading", **{str(i): "A topic or a pass step" for i in range(1, 10)},
+             **{f"alt+{i}": "One of the effort's own bins" for i in range(1, 10)}}
 NEVER = {"ctrl+z", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+a", "return", "enter", "esc", "escape", "tab", "backtab",
          "left", "right", "up", "down"}
 _saved = {}            # name: key as the person set it ("" = no key)
@@ -113,6 +120,8 @@ def why_not(name, seq):
         return "Press a key."
     if k in NEVER:
         return f"{seq} stays as Windows has it."
+    if k in SHRED_OWN and (KEYS[name][0] in ("Shred", EVERYWHERE)):
+        return f"{seq} is already Shred's own key ({SHRED_OWN[k]}). Pick another."
     if "ctrl+" not in k and "alt+" not in k and not re.fullmatch(r"(shift\+)?f\d{1,2}", k) and KEYS[name][0] != "Shred":
         return "Here a key needs Ctrl or Alt with it, so typing is never taken. A key alone works only on Shred's page."
     return ""

@@ -77,12 +77,24 @@ kc.select("finder"); says.clear()
 check("Ctrl+Z stays as Windows has it", kc.set_key("Ctrl+Z") == "no" and K.key("finder") == "" and "Windows" in says[-1], says)
 says.clear()
 check("a letter alone is refused off Shred's page", kc.set_key("G") == "no" and "Ctrl or Alt" in says[-1], says)
-check("... but allowed on Shred's page", K.set_key("shred_sort", "S")[0] == "set" and K.key("shred_sort") == "S")
+check("a key Shred already uses is refused there", K.set_key("shred_sort", "S")[0] == "no" and K.key("shred_sort") == "Ctrl+T")
+check("... and for Everywhere too (Alt+1 is a bin on Shred)", K.set_key("guide", "Alt+1")[0] == "no")
+check("... but a free key alone is allowed on Shred's page", K.set_key("shred_sort", "W")[0] == "set" and K.key("shred_sort") == "W")
 check("the same key on two pages that never meet is no clash", K.clash("shred_fit", "Ctrl+Q") is None)
 kc.select("quick_note")
 check("Clear key leaves it with none", kc.clear_key() and K.key("quick_note") == "" and sc_keys("quick_note") == [""])
 check("greyed Windows rows cannot be picked", all(kc.t.item(r, 0).data(K.__dict__.get("NAME_ROLE", 256)) is None
       for r in range(kc.t.rowCount()) if not (kc.t.item(r, 0).flags() & __import__("PySide6.QtCore", fromlist=["x"]).Qt.ItemIsEnabled)))
+
+# ---------------------------------------------------------------- a Shred key acts only while Shred is shown
+from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt as _Qt
+fits = []
+fit_sc = K.make("shred_fit", w.assign_page.view, lambda: fits.append(1))
+w.go("settings"); pump()
+w.activateWindow(); pump(); QTest.keyClick(w, _Qt.Key_0, _Qt.ControlModifier); pump()
+check("Shred's fit key does nothing while another page is shown", fits == [], fits)
+fit_sc.setEnabled(False)
 
 # ---------------------------------------------------------------- back, again from disk
 check("Back to the starting keys", kc.reset() and K.key("guide") == "F1" and K.key("finder") == "Ctrl+K"

@@ -530,6 +530,9 @@ def _answer_own(config_dir, data, lib, it, sn, tab, choice, new_name=None, who=N
                 if any(i["kind"] == "style" and lib.base_of(i).casefold() == nn.casefold() for i in lib.items):
                     return None, "taken"
                 mine, _s = SL.duplicate(lib, it["id"], nn, who=_who(who))
+                k = next((k for k in SL.sets(lib) if str(k.get("name")).casefold() == sn.casefold()), None)
+                if k is not None:                            # the copy is a member of the set its row names
+                    SL.add_to_set(lib, k["id"], [mine["id"]])
                 new = _write_row(c, nn, lib.values(mine) or {}, set_name=sn)
                 st[nn.casefold()] = {"lib": mine["id"], "row": sig(new), "set": sn}
             out = _new_version(lib, it, from_row(lib.values(it) or {}, row["values"], name), who)

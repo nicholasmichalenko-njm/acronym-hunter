@@ -142,9 +142,39 @@ def moved_text(old, new, docs, shredded=None, total=None, copies=0, volumes=0):
     return f"{who}: {what}." if what != "nothing yet" else f"{who}."
 
 
+KEEPS = (".json", ".bak", ".tmp", ".lock", ".log")       # the app's own bookkeeping in a home's data folder
+OWN = ("about this folder.txt",)                         # and the files the app writes there on opening
+
+
 def empty(registry, name):
-    """4.132.0: whether the home holds nothing (no document, no volume, no Word file): only then can it be taken away."""
+    """4.132.0: whether the home holds nothing (no document, no volume, no Word file): only then can it be taken away.
+    Strict (review on PR 6): a store that cannot be read, or any other file in the home's folder (beyond its list and
+    the app's own bookkeeping), counts as holding something."""
     if not is_quick(registry, name):
         return False
     path = _info(registry, name).get("path", "")
-    return not documents(registry, name) and not volumes(registry, name) and not word_files(path)
+    if not path or not os.path.isfile(path):
+        return False
+    try:
+        import docversions as DV
+        import workspace as W
+        data = W.data_dir_for(path)
+        if DV.Library(os.path.join(data, "documents")).load().all:
+            return False
+        if os.path.exists(os.path.join(data, "settings.json")):
+            got = W.read_json(os.path.join(data, "settings.json"), None)
+            if not isinstance(got, dict) or got.get("submission_volumes"):
+                return False
+        if word_files(path):
+            return False
+    except Exception:  # noqa: BLE001
+        return False                                         # not read: not known to be empty
+    root, lst = os.path.dirname(os.path.abspath(path)), os.path.abspath(path)
+    for d, _sub, files in os.walk(root):
+        for f in files:
+            fp = os.path.abspath(os.path.join(d, f))
+            if fp == lst or f.casefold().endswith(".skeffort") or (fp.startswith(os.path.abspath(data) + os.sep)
+                                                                    and (f.casefold().endswith(KEEPS) or f.casefold() in OWN)):
+                continue
+            return False
+    return True

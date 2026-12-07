@@ -72,6 +72,21 @@ check("Shred to setup keeps the file as quick work", wait(lambda: w.effort_name 
 check("open work cannot be taken away", QV.take_away(w, NAME) is False and "is open" in msgs[-1], msgs[-1:])
 check("work that holds a document is not empty", not QH.empty(w.efforts, NAME))
 
+# ---------------------------------------------------------------- strict: anything else, or a store not read, is not empty
+odd = QH.make(w.efforts, A.DATA_DIR, [os.path.join(tmp, "Kestrel_Odd.docx")])
+odd_list = w.efforts.get(odd)["path"]
+w.open_effort(odd); pump(5)
+check("work opened once and left is still empty", w.effort_name == odd and QH.empty(w.efforts, odd), w.effort_name)
+w.open_effort(NAME); pump(5)
+open(os.path.join(os.path.dirname(odd_list), "notes.txt"), "w").write("kept")
+check("work with any other file in its folder is not empty", not QH.empty(w.efforts, odd))
+os.remove(os.path.join(os.path.dirname(odd_list), "notes.txt"))
+check("... and empty again without it", QH.empty(w.efforts, odd))
+import workspace as WS
+os.makedirs(WS.data_dir_for(odd_list), exist_ok=True)
+open(os.path.join(WS.data_dir_for(odd_list), "settings.json"), "w").write("{not json")
+check("work whose saved settings cannot be read is not empty", not QH.empty(w.efforts, odd))
+
 # ---------------------------------------------------------------- the same document again
 toasts.clear()
 n0 = len(DV.Library(w.ws.p("documents")).load().all)

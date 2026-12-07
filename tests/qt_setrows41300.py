@@ -145,6 +145,20 @@ check("Keep mine: the set's own row takes the app's values", float(own("Heron Bo
 join()
 check("... and nothing waits after", mine["id"] not in pg.clash_ids)
 
+data = PRL.load(w.config_dir)
+for x in data["company"]["book_meta"]["Styles"]["_sets"]:
+    if x["name"] == "Heron Body":
+        x["props"]["size"] = 15
+PRL.save(w.config_dir, data)
+SH.save(lib, mine["id"], dict(lib.values(mine) or {}, size=7))
+mine = SH.top(lib, mine["id"])
+join()
+dup, st = SR.answer(w.config_dir, lib, mine["id"], "both", new_name="Heron Body Seven")
+cp = next((i for i in lib.items if i.get("kind") == "style" and lib.base_of(i) == "Heron Body Seven"), None)
+check("Keep both: the copy is in the set its row names", cp is not None and cp["id"] in SL.get_set(lib, pl["id"])["items"]
+      and company()["book_meta"]["Styles"]["Heron Body Seven"].get("set") == "Heron PL", (st, cp and SL.sets_of(lib, cp["id"])))
+join()
+
 # ---------------------------------------------------------------- a Set a person typed stays
 data = PRL.load(w.config_dir)
 data["company"]["book_meta"]["Styles"]["Heron Note"]["set"] = "Heron Letters"
@@ -162,7 +176,7 @@ k["items"] = [i for i in k["items"] if lib.get(i) is None or lib.get(i).get("fam
 lib.save()
 join()
 check("a set's own row the library no longer has is taken off", "Heron PL" not in own("Heron Body"), own("Heron Body"))
-check("... and the line in no set is now the name's row, blank Set", float(company()["style_defs"]["Heron Body"]["size"]) == 8
+check("... and the line in no set is now the name's row, blank Set", float(company()["style_defs"]["Heron Body"]["size"]) == 15   # Keep both above took the row's 15 as the line's new version
       and not company()["book_meta"]["Styles"]["Heron Body"].get("set"), company()["book_meta"]["Styles"]["Heron Body"])
 
 # ---------------------------------------------------------------- two lines each in several sets wait
