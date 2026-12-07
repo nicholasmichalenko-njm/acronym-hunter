@@ -305,7 +305,8 @@ class OnPage(QWidget):
     def paint(self, qimg, lines, typed, note=""):
         self.lines = list(lines)
         here = self.terms_here()                 # 4.56.0: a find taken off this page only is not drawn (as redraw does)
-        finds = [x for x in typed if x.get("term") in here] + AG.line_finds(lines, here)
+        self.gray = __import__("inkbox").gray_of(qimg) if lines else None      # 4.138.2: boxes on the find's own ink
+        finds = [x for x in typed if x.get("term") in here] + AG.line_finds(lines, here, self.gray)
         self.items = AG.resolve(finds, self.session.results)
         self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
         self.view.set_picture(qimg, [])          # a new scene: the boxes drawn before are gone with it
@@ -580,7 +581,7 @@ class OnPage(QWidget):
         if self.state == "picture":
             here = self.terms_here()                       # 4.26.1: a find taken off this page only is not drawn here
             kept = [x for x in _PICS.get(self.key, (None, [], []))[2] if x.get("term") in here]
-            self.items = AG.resolve(kept + AG.line_finds(self.lines, here), self.session.results)
+            self.items = AG.resolve(kept + AG.line_finds(self.lines, here, getattr(self, "gray", None)), self.session.results)
             self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
             self.draw_boxes()
         elif self.state == "text":

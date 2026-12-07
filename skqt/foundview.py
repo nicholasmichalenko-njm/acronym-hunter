@@ -699,13 +699,12 @@ class FoundView(QWidget):
         self.area_lab.setText(""); self.area_read = ""
         ft = _fold(self.term)
         cutoff = A.ocr_cutoff()
-        finds = [b for b in hits]
-        others = []
+        finds, others = [b for b in hits], []
+        gray = __import__("inkbox").gray_of(qimg) if lines and ft else None      # 4.138.2: the box on the find's own ink
         for (x0, y0, x1, y1), text, conf in lines:
             k = _fold(text).find(ft) if ft else -1
             if k >= 0:
-                per = (x1 - x0) / max(1, len(text))
-                finds.append((x0 + k * per, y0, x0 + (k + len(self.term)) * per, y1))
+                finds.append(__import__("inkbox").tighten(gray, (x0, y0, x1, y1), text, k, k + len(self.term)))
             others.append(((x0, y0, x1, y1), "low" if conf < cutoff else "line"))
         finds.sort(key=lambda b: (round(b[1] / 12), b[0]))
         self.finds = finds

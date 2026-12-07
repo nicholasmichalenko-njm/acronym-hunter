@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.138.2": ["Acronyms: the boxes over finds in a picture sit on the find itself. The reader gives one box per line of text, and a term inside a line was boxed by its share of the line's letters, so the box drifted onto the words beside it. Now the box is put on the term's own ink, trimmed to its height; when the ink cannot be matched to what was read, the box is drawn as before."],
     "4.138.1": ["Acronyms: on Head start, a click on a box for another term keeps the page where you have it. The card moves to that term at the same zoom and position, with the find you clicked selected. Before, it opened on the term's first find, so the page jumped."],
     "4.138.0": ["Acronyms: a flag in our drafts reaches its section's writer. Each one goes to the Lead of the section it sits under (else a Writer) as Fixes in your section, at the top of their next author packet, once. A flag in their section is a reason to send them a packet.",
                 "The next check of that volume's draft says on Changes whether each flag is Fixed in this draft (the flagged words are gone) or Still there. A flag on a customer document goes in no packet."],

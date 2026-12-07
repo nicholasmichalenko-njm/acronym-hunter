@@ -6,6 +6,8 @@ in a passage of typed text; which bar a selection gets (decide, part of a longer
 before); the type of a term; Not a term with its way back. Rules only (No AI); nothing leaves the PC."""
 import re
 
+import inkbox as IB
+
 import acrpage as P
 
 DONE_KEY = "acronym_pages_done"
@@ -189,14 +191,14 @@ def text_finds(text, terms):
     return sorted(out)
 
 
-def line_finds(lines, terms):
-    """The finds in a picture's readings: [{term, box, conf, line}] (the box is the term's part of the line)."""
+def line_finds(lines, terms, gray=None):
+    """The finds in a picture's readings: [{term, box, conf, line}] (the box is the term's part of the line; 4.138.2: on
+    the term's own ink when the picture is given as grey levels, inkbox)."""
     out = []
-    for (x0, y0, x1, y1), text, conf in lines:
-        per = (x1 - x0) / max(1, len(text))
+    for box, text, conf in lines:
         for t in terms:                        # every term on its own: two on one spot are resolved after
             for a, b in spans(text, t):
-                out.append({"term": t, "box": (x0 + a * per, y0, x0 + b * per, y1), "conf": float(conf), "line": text})
+                out.append({"term": t, "box": IB.tighten(gray, box, text, a, b), "conf": float(conf), "line": text})
     return out
 
 
