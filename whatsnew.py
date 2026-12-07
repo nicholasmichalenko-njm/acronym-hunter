@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.131.0": ["Styles: Make a Word file with these styles... (a button at the top of the page). It writes a new Word file where you say, with a sample line for each style of the set shown, or every Approved style when no set is picked, each built from its row on the Styles tab. Hand it to a teammate or open the Styles pane in Word to see every value.",
+                "It names any row that holds Other Word settings (those are not put in) and any font this PC does not have (named, never swapped). It never writes over another file."],
     "4.130.0": ["Styles: a style set's own styles are written to the Styles tab with their Set. A style that one set holds alone is written with that set's name in the Set column, and a style with another version for some sets (Create another version) is written as one row for each version, so the Stationkeeper Macros use the right one for the document's style set.",
                 "A Set typed on the Styles tab by hand is left as it is. A name whose versions each sit in several sets still waits, and the count line says how to let it be written: put one of its versions in a single set."],
     "4.129.0": ["Shred: drag to connect. Select the supporting text and drag the small round handle at its right to the requirement it goes with; a line then joins them while either is selected. Let go anywhere else and nothing changes.",

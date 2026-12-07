@@ -283,6 +283,15 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+STYLES: MAKE A WORD FILE WITH THESE STYLES (4.131.0)
+- On Styles, pick a set (or none) and press Make a Word file with these styles... Say where to save it.
+- The file has a line for each style, written in that style (a character style on a few words, a table style on a
+  small table). Each style is built from its row on the Styles tab: for a set, the set's own row, else the name's row;
+  a name only another set holds is left out. With no set picked, every Approved style.
+- Only styles go in: no page setup, numbering, headers or Quick Parts. Make templates... still makes templates.
+- A row that holds Other Word settings is named (those settings are not put in). A font this PC does not have is
+  named, not swapped. The file is never written over another: a free name is used beside it.
+
 STYLES: A STYLE SET'S OWN ROWS ON THE STYLES TAB (4.130.0)
 - The Styles tab tells a row apart by its Name and its Set together. A blank Set means every style set.
 - A style that one style set holds alone (while the library has more than one set) is written with that set's name
