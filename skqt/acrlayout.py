@@ -212,6 +212,20 @@ def pick_suggestion(page, k):
     return rows[k - 1]["definition"]
 
 
+def take(page, t, definition):
+    """4.129.1: Use this on a suggestion adds the term to the effort list with that meaning, and the card moves on.
+    It set a choice before (Classic's Apply Choice) that the card never showed and Add to effort list never read, so
+    nothing seemed to happen (Nicholas 2026-12-06 20:29 MT: "I click on use this or the whole card for the suggestion").
+    A click on the suggestion itself does the same (20:32 MT: "Doing so should also auto advance to the next one"), and
+    the message says plainly which meaning went in, since the card it was on is gone once the page moves on."""
+    msg = page.add([t], definition)
+    d = page.session.results.get(t, {}) if page.session is not None else {}
+    if d.get("effort") == "In the list":
+        nxt = page.current()
+        page.host.toast(f"{t} added to the effort list as: {definition}." + (f" Next: {nxt}." if nxt and nxt != t else ""))
+    return msg
+
+
 def add_current(page):
     t = page.current()
     if t is None:
@@ -295,7 +309,11 @@ def card_more(page, t):
             h = QHBoxLayout(f); h.setContentsMargins(8, 4, 8, 4)
             h.addWidget(D.label(f"<b>{k}</b>", None, wrap=False))
             h.addWidget(D.label(f"<b>{x['definition']}</b><br><span style='color:gray'>{x['source']}: {x['why']}</span>"), 1)
-            h.addWidget(D.button("Use this", "ghost", lambda _=False, x=x: page.choose(t, x["definition"])))    # 4.30.7: listed once
+            h.addWidget(D.button("Use this", "ghost", lambda _=False, x=x: take(page, t, x["definition"]),
+                                 "Add the term to the effort list with this meaning"))    # 4.30.7: listed once
+            f.setCursor(Qt.PointingHandCursor)                # 4.129.1: a click on the suggestion takes it, as Use this
+            f.setToolTip("Click to add the term to the effort list with this meaning")
+            f.mousePressEvent = lambda e, x=x: take(page, t, x["definition"])
             box.addWidget(f)
             page.suggest_widgets.append(f)
         body.insertLayout(1, box)
