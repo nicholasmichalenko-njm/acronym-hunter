@@ -283,6 +283,18 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+STATIONKEEPER TRAINING IN FOUR STEPS (4.162.0)
+- 1 Samples: Learn from every effort on this PC (every effort whose sensitivity is set and at most CUI; no folder to
+  pick), Add colleagues' files... (what Send training data... makes) and Add past compliance matrices....
+- 2 Check: only the lines worth a look (corrected two ways, already read right, a picture too small or blank), each
+  with Keep, Drop or Fix the text.... Every other line is taught unless dropped.
+- 3 Teach: Teach the reader on this PC's processor; or Make a GPU kit package..., then Bring back the kit's result....
+- 4 Keep it?: before and after on lines the reader did not learn from. Keep uses the new reader on this PC; Put back
+  returns to the one before; Share with everyone... saves the Knowledge Pack for the approved folder (an area that got
+  worse is left out on its own). Nothing changes until Keep.
+- More: Box text by hand (the Trainer) and Updates and security. The scorecard's switches and the separate Load,
+  Export and Undo buttons are gone.
+
 STATIONKEEPER TRAINING IS OFF THE RELEASE (4.161.0)
 - A release now has Stationkeeper_US.zip only (with its update pack, checksums and SBOM). Stationkeeper Training
   (the reader trainer) is for the administrator: it is built only when asked (build.ps1 -App training) and kept on

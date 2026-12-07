@@ -133,9 +133,9 @@ w.close()
 # Stationkeeper Training has the same cards on its Build step
 A.TRAINING_APP = True
 from skqt.trainingwin import TrainingWindow
-tw = TrainingWindow(app); tw.show(); tw.go("build"); app.processEvents()
+tw = TrainingWindow(app); tw.show(); tw.go("updates"); app.processEvents()   # TR2 (4.162.0): under More
 tt = " ".join(l.text() for l in tw.findChildren(QLabel))
-check("Stationkeeper Training: Updates and About and security on Build", "Install Stationkeeper once" in tt and "asInvoker" in tt
+check("Stationkeeper Training: Updates and About and security under More", "Install Stationkeeper once" in tt and "asInvoker" in tt
       and UP.program_name() == "StationkeeperTraining")
 tw.close()
 A.TRAINING_APP = False

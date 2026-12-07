@@ -119,7 +119,7 @@ if A.TESS_DIR:
     check("the real reader reads a rendered line", "Telemetry" in got or "budget" in got, got)
 else:
     check("no reader here: the Trainer says so instead of failing", "could not read" in tp.status.text(), tp.status.text())
-check("How training works", "Save as text" in tp.show_help(run=False).findChildren(type(w.result))[0].toPlainText())
+check("How training works", "Save as text" in tp.show_help(run=False).findChildren(__import__("PySide6.QtWidgets", fromlist=["QPlainTextEdit"]).QPlainTextEdit)[0].toPlainText())
 w.close()
 n = sum(checks)
 print(f"QT TRAINER PASS ({n}/{len(checks)})" if n == len(checks) else f"QT TRAINER FAIL ({n}/{len(checks)})")

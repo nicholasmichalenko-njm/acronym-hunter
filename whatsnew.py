@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.162.0": ["Stationkeeper Training has four steps: Samples (Learn from every effort on this PC, with no folder to pick; colleagues' files; past compliance matrices), Check (only the lines worth a look: corrected two ways, already read right, or a picture too small or blank; Keep, Drop or Fix the text), Teach (Teach the reader, or a package for the GPU kit and its result) and Keep it? (before and after; Keep uses the new reader on this PC, Put back returns to the one before, Share with everyone makes the Knowledge Pack). Nothing changes until you keep it. Box text by hand and Updates are under More."],
     "4.161.0": ["Stationkeeper Training is no longer on the release page: the release has Stationkeeper only. Training the reader is for the administrator, who builds the trainer when needed and shares improved readers as before. Nothing changes in Stationkeeper; Send training data... and Install a Knowledge Pack... stay in Settings."],
     "4.160.0": ["Send training data... (Settings > The training team) also carries the fixes made on the Acronyms page of every effort that may give training data (its sensitivity set and at most CUI), with their small pictures. Customer file names and effort names are not in the file. Stationkeeper Training's Import training data... takes them in beside Learn from an effort; the same fix twice counts once."],
     "4.159.0": ["A fix made in the moment on the Acronyms page (a misread, a find that is not text, a part of a longer term, a missed term) is kept as a training sample only where the effort may give training data: its sensitivity is set and at most CUI, and Stationkeeper is not SCIF-ready. Before, it was kept for every effort, while the status line said it was not. Set an effort's sensitivity in Effort Home > Edit details."],
@@ -770,14 +771,6 @@ WHATS_NEW = {
                "and the page budget are on the Effort Dashboard.",
                "Changes is Compare; Prove is Coverage. The matrix can show Evaluated by (Section M) from the crosswalk.",
                "Fix a Copy is last in Production, marked Beta. Post-Submission is its own group: Checklist and Keywords."],
-    "3.15.1": ["Watched folders: a file that leaves a watched folder outside the effort is reported missing; each document "
-               "remembers where its file came from; a file saved again with the same words (SharePoint and OneDrive do this) "
-               "is recognized and never added twice. After adding, the Library shows every new document, selected.",
-               "Read it in Review always works: with no compliance matrix yet, it offers to read the documents that build it, "
-               "then opens yours. A document whose role is Not needed says how to read it.",
-               "Review: pan the page with the Pan tool (H), by holding Space and dragging, or with a middle-button drag.",
-               "Authors: add names right from Review when the effort has none; choose one or more authors for many sentences "
-               "at once; the field says why when a sentence needs a decision first."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

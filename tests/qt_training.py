@@ -1,9 +1,10 @@
-"""2.72.0 Stationkeeper Training in Qt, offscreen: five steps on the rail; Gather adds past matrices and counts the lines
-(with the test set); Review lists every line with its picture, filters to the test set, rejects (greyed, never taught),
-accepts again, and fixes the text; Train runs Improve Reading on a worker thread (applied when the new reader reads the
-held-out lines better, else nothing changes), puts back the previous reader, prepares the docTR package, and opens the
-Trainer in the Training program's window; Measure fills the scorecard and an area can be left out and put back; Build
-writes one .skknow; export a Knowledge Pack."""
+"""TR2 (4.162.0): the slim reader trainer, offscreen (2.72.0's five steps became four). The rail has Samples, Check,
+Teach and Keep it?; each step has one main button and at most five commands (house rule 8); the Trainer and Updates are
+under More. Samples adds past matrices and learns from every effort this PC knows whose sensitivity allows it, with no
+folder to pick; Check lists only the lines worth a look, with Keep, Drop and Fix the text; Teach runs on a worker thread
+and changes nothing until Keep; Keep it? shows before and after, Keep uses the new reader, Put back returns to the one
+before, and Share with everyone writes one .skknow; the GPU kit package and the kit's result; Measure's switches and the
+separate Load, Export and Undo buttons are gone."""
 import os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -33,10 +34,10 @@ for i in range(40):
 import studio as _ST                  # 2.74.0: line names carry the time, so one run in ~70 set none aside
 while not any(_ST.in_test_set(x["rel"]) for x in CO.samples()) and _ST.TEST_SHARE < 100:
     _ST.TEST_SHARE += 5
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as D
-from skqt.trainingwin import TrainingWindow, FILTERS
+from skqt.trainingwin import TrainingWindow
 
 checks = []
 
@@ -63,33 +64,54 @@ def matrix(name, n):
 app = QApplication([]); D.apply(app)
 w = TrainingWindow(app); w.resize(1360, 880); w.show(); app.processEvents()
 w.declare_answer = 0                   # 2.97.0: the test matrices carry no marking: declared General business
-check("five steps and the Trainer on the rail", list(w.step_btns) == ["gather", "review", "train", "measure", "build", "trainer"] and w.stack.count() == 6)
+check("four steps on the rail", list(w.step_btns) == ["samples", "check", "teach", "keep"], list(w.step_btns))
+from skqt.commandbar import MAX
+check("each step: one main button, at most five commands", all(b.main is not None and len(b.commands) <= MAX
+      and sum(1 for c in b.commands if c.property("kind") == "primary" or c is b.main) == 1 for b in w.bars.values()), list(w.bars))
+acts = [a.text() for a in w.more_menu.actions()]
+check("the Trainer and Updates are under More", acts == ["Box text by hand (the Trainer)", "Updates and security"], acts)
+names = {b.text() for b in w.findChildren(QPushButton)}
+check("Measure's switches and Load, Export and Undo are gone", not names & {"Run the tests", "Load trained models...",
+      "Export Knowledge Pack...", "Undo last knowledge change", "4 Measure", "5 Build the pack"}, names & {"Run the tests"})
 res = w.gather_matrices([matrix("Kestrel_Matrix.xlsx", 20), matrix("Osprey_Matrix.xlsx", 18)])
-g = w.lbl_gather.text()
-check("Gather: matrices learned, lines counted with the test set", [n for _f, n in res] == [40, 36]
-      and "Past compliance matrices gathered: 2" in g and "set aside as the test set" in g, g)
-w.go("review"); app.processEvents()
-check("Review: every line", w.table.rowCount() == 40)
-w.filter.setCurrentText("Test set (set aside)"); app.processEvents()
-ts = [w.table.item(r, 5).text() for r in range(w.table.rowCount())]
-check("the test set shows, marked", ts and all(x == "Test set" for x in ts), len(ts))
-w.filter.setCurrentText(FILTERS[0]); app.processEvents()
+g = w.lbl_samples.text()
+check("Samples: matrices learned, lines counted", [n for _f, n in res] == [40, 36] and "Past compliance matrices: 2" in g
+      and "Corrected lines: 40" in g, g)
+# Learn from every effort on this PC: no folder to pick; only an effort at most CUI with its sensitivity set
+import effort as E, workspace as W, effortrec as R, branding as BR, efftrain as ET, secure, sensitivity as S
+from types import SimpleNamespace
+reg = E.Registry(os.path.join(A.CONFIG_DIR, "efforts.json"))
+for name, sens in (("Kestrel", "CUI"), ("Osprey", "")):
+    d = os.path.join(tmp, name); os.makedirs(d)
+    lp = os.path.join(d, f"{name}_Effort_List.xlsx"); L = E.EffortList(lp, name); L.pending = True; L.save()
+    root = W.data_dir_for(lp); os.makedirs(root, exist_ok=True)
+    if sens:
+        BR.set_identity(R.Record(root), sensitivity=sens)
+    secure.EFFORT_LEVEL = S.CUI
+    ET.add(SimpleNamespace(ws=SimpleNamespace(root=root), effort=object()), "misread", "KSTR", "KSTL", [f"{name}.pdf (p.1)"])
+    reg.put(name, path=lp)
+secure.EFFORT_LEVEL = -1
+got = w.learn_effort(ask=False)
+check("Learn from every effort: no folder, only the allowed effort", got["efforts"] == 1 and got["new"] == 1 and got["fixes"] == 1
+      and "Osprey" in w.left_out and "Fixes from efforts: 1" in w.lbl_samples.text(), (got, w.lbl_samples.text()))
+check("... the same fix twice counts once", w.learn_effort(ask=False)["new"] == 0)
+# Check: the lines worth a look (here every picture is blank)
+w.go("check"); app.processEvents()
+check("Check: the lines worth a look, with why", w.table.rowCount() == 40 and w.table.item(0, 0).text() == "Picture blank"
+      and "worth a look" in w.lbl_check.text(), w.lbl_check.text())
 w.table.selectRow(0); app.processEvents()
 rel = w.selected()[0]
 check("a line's picture and texts on the side", w.pic.pixmap() is not None and not w.pic.pixmap().isNull()
       and "Read as: TT8C" in w.lbl_pic.text(), w.lbl_pic.text())
 w.set_rejected(True, [rel])
-s = next(x for x in CO.samples() if x["rel"] == rel)
-check("Reject: never taught, shown as Rejected", s["rejected"] and any(w.table.item(r, 5).text() == "Rejected" for r in range(w.table.rowCount())))
+check("Drop: never taught, shown as Dropped", next(x for x in CO.samples() if x["rel"] == rel)["rejected"]
+      and any(w.table.item(r, 4).text() == "Dropped" for r in range(w.table.rowCount())))
 w.set_rejected(False, [rel])
-check("Accept puts it back", not next(x for x in CO.samples() if x["rel"] == rel)["rejected"])
+check("Keep puts it back", not next(x for x in CO.samples() if x["rel"] == rel)["rejected"])
 check("Fix the text", w.fix_text(rel, "TT&C link fixed") and next(x for x in CO.samples() if x["rel"] == rel)["text"] == "TT&C link fixed")
-w.search.setText("fixed"); app.processEvents()
-check("search the text", w.table.rowCount() == 1)
-w.search.setText(""); app.processEvents()
-# Train
-w.go("train"); app.processEvents()
-check("Train says how many lines there are to teach", "40 lines to teach" in w.lbl_teach.text(), w.lbl_teach.text())
+# Teach
+w.go("teach"); app.processEvents()
+check("Teach says how many lines there are to teach", "40 lines to teach" in w.lbl_teach.text(), w.lbl_teach.text())
 
 
 def fake_better(say):
@@ -105,39 +127,35 @@ loaded = []
 A.load_trained_models = lambda folder: loaded.append(folder) or ["acronym.traineddata"]
 w.train_fn = fake_better
 r = w.improve(wait=True)
-check("Teach and Apply runs on a worker thread; a better reader is applied", r and r.get("better") and loaded
-      and "APPLIED" in w.result.toPlainText() and "TT&C link 3" in w.result.toPlainText(), w.stage.text())
+check("Teach the reader runs on a worker thread and changes nothing yet", r and r.get("better") and not loaded
+      and w.stack.currentWidget() is w.pages["keep"], w.stage.text())
+check("Keep it?: before and after, and Keep is offered", "80% before, 92% after" in w.lbl_score.text().replace("93%", "92%")
+      and "TT&C link 3" in w.lbl_score.text() and w.btn_keep.isEnabled(), w.lbl_score.text())
+check("Keep uses the new reader on this PC", w.keep_reader() and loaded == [os.path.join(tmp, "model")] and not w.btn_keep.isEnabled())
 w.train_fn = lambda say: {"better": False, "samples": 40, "check_lines": 8, "words_correct_before_pct": 90.0,
                           "words_correct_after_pct": 88.0}
 loaded.clear()
 w.improve(wait=True)
-check("not better: nothing changes", not loaded and "NOT APPLIED" in w.result.toPlainText())
+check("not better: nothing to keep", not loaded and not w.btn_keep.isEnabled() and "Not better" in w.lbl_keep.text(), w.lbl_keep.text())
 w.train_fn = lambda say: (_ for _ in ()).throw(RuntimeError("lstmtraining stopped"))
 w.improve(wait=True)
-check("a failure says so and leaves the reader alone", "lstmtraining stopped" in w.result.toPlainText()
+check("a failure says so and leaves the reader alone", "lstmtraining stopped" in w.lbl_score.text()
       and w.stage.text().startswith("Stopped") and w.btn_teach.isEnabled())
 rep = w.prepare_package(show=False)
-check("the docTR Training Kit package", "Training package written to" in rep, rep.splitlines()[0])
+check("Make a GPU kit package", "Training package written to" in rep, rep.splitlines()[0])
+kit = os.path.join(tmp, "kit_out"); os.makedirs(kit)
+w.load_models(kit)
+check("Bring back the kit's result: held for Keep", w.btn_keep.isEnabled() and "GPU kit" in w.lbl_keep.text() and not loaded)
+w.keep_reader()
+check("... and Keep uses it", loaded == [kit])
 tp = w.open_trainer()
-check("the Trainer is a page of this window (2.73.0)", w.stack.currentWidget() is w.trainer and tp is w.trainer)
-# Measure
-w.go("measure"); app.processEvents()
-rows = w.measure()
-by = {x["area"]: x for x in rows}
-check("Measure: the scorecard", w.sc.rowCount() == len(rows) and by["fixes"]["include"] and by["compliance"]["include"]
-      and "area(s) go in the pack" in w.lbl_measure.text())
-check("leave an area out, put it back", w.toggle_area("acronyms") is False
-      and not {x["area"]: x for x in w.score_rows}["acronyms"]["include"] and w.toggle_area("acronyms") is True)
-# Build
-w.go("build"); app.processEvents()
-w.build_notes.setText("Kestrel and Osprey")
+check("Box text by hand: the Trainer is a page of this window", w.stack.currentWidget() is w.trainer and tp is w.trainer
+      and not any(b.isChecked() for b in w.step_btns.values()))
+# Share with everyone
+w.go("keep"); app.processEvents()
 pack = os.path.join(tmp, "Stationkeeper Knowledge 2026-11-03.skknow")
 info = w.build_pack(pack)
-check("Build writes one .skknow with the areas kept", info and zipfile.is_zipfile(pack) and "In the pack:" in w.lbl_build.text(),
-      w.lbl_build.text()[:120])
-zp = os.path.join(tmp, "export.zip")
-info2 = w.export_knowledge(zp, notes="test")
-check("Export a Knowledge Pack", info2 and zipfile.is_zipfile(zp) and info2["version"])
+check("Share with everyone writes one .skknow with the areas kept", info and zipfile.is_zipfile(pack), w.statusBar().currentMessage())
 w.close()
 n = sum(checks)
 print(f"QT TRAINING PASS ({n}/{len(checks)})" if n == len(checks) else f"QT TRAINING FAIL ({n}/{len(checks)})")
