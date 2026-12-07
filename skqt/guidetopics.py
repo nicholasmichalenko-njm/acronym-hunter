@@ -394,7 +394,8 @@ TOPICS = [
   "documents or your own drafts; Acronym List is the effort's list with its definitions, and (3.37.0) Show > "
   "Lists to submit, by volume, builds each volume's list from what it uses.",
   "At the start (scan the customer's documents), throughout (add terms and their definitions), and at the end (the lists you submit).",
-  ["Scan: press Scan the customer documents, or Scan files... or Scan a folder... for your drafts.",
+  ["The bar: Add a term, Scan again, Scan another file... (a file not in Documents, read with the files already read; a file "
+   "with the name of one read before asks if it is a new version), Paste a picture and Customer acronym lists.... No More.",
    "Tabs: On the page, Everything found, Effort list. On the page the card opens in the margin to the right of the page, level with the find. Keys: Enter Add to effort list, X Not a term (the whole effort), N Skip, L Later; each moves to the next find to decide, then the next page with finds. "
    "Not a term on this page only is the smaller choice under them. Later asks why: Come back to it (L or Enter) or For author review (R), with a note if you like; a term marked for later is counted apart (3 for later) and has its own filter in Everything found. Fix a wrong read in Candidate: the four become Fix and add to effort list, Fix and mark Not a term, Fix and skip, Fix and mark Later, and one press keeps the fix with the decision. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
@@ -408,12 +409,9 @@ TOPICS = [
    "The preview boxes what the scan read. Page < and > go through every page or picture of the file. Click a box to see "
    "what it read, or select words in a passage: the card shows them with As the candidate and As the definition. A click on a box that holds another term puts that term on the card. A "
    "reading fixed on a picture is kept for every later scan on this PC. Find < and > step through the finds and come back to the place. Drag to draw a box: Read this area again. Highlight words, or draw a box, then right-click: Add selected as a term; right-click a find and choose Flag this place... to keep a note for the author (The list: the Flagged filter, and Flags (Excel) under Export); right-drag or Space to move.",
-   "Why is a term missing? Type a term you expected: the Exclusion List, Not a term, a plural or form you set, the filters, or "
-   "what the last scan read (with near misses in pictures). Save this scan as the answer key... there makes your decided scan the key of "
-   "your acronym set (a folder outside the repository), scored by each build.",
    "The table: click a heading to sort (again to turn it around); Ctrl+wheel or Ctrl+plus and minus change the text size; "
    "right-click a row for every action; double-click for Details. Select several rows to act on them together.",
-   "Finding rules... (More): Skipped always and Part of a word (Take off brings a term back), hyphen-joined letters, Meaning "
+   "Finding rules... (beside Show): Skipped always and Part of a word (Take off brings a term back), hyphen-joined letters, Meaning "
    "from context, and Fixes for misread text... (a picture's misread word, KSF for KSE, fixed for every later scan).",
    "Acronym List: edit a definition in place. Export the list... for the team. Import a list... reads any Excel or CSV "
    "list and merges it (new terms come in the list; the same meaning fills empty fields; a second meaning is kept under "

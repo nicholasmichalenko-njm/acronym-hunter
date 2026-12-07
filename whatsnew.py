@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.147.0": ["Acronyms > Head start has no More menu. The bar is Add a term, Scan again, Scan another file..., Paste a picture and Customer acronym lists.... Finding rules... is beside Show. Scan the library..., Why is a term missing? and Open in its own window are gone (the customer's documents are read as they arrive in Documents; Quick tools opens the Acronym Finder). A file with the name of one read before asks whether it is a new version of it, read in its place, or another file."],
     "4.146.0": ["Acronym Finder asks what a file is when the job already read some: another file for this job, a new version of one of its files, or the start of a separate job (named by that file). A new version is read in place of the old one and compared with it: a Changes tab beside the list shows what is New, Gone, Only in a figure now or Changed in a figure, and a Gone term has Take off the list on its row. Nothing is taken off by itself."],
     "4.145.0": ["Acronym Finder has no More menu. The top line names the job by the first file it read (Job), and Remove this job... is at the foot of that list. What goes in is on the left: Add files..., Paste a picture, Scan again and Customer acronym lists...; what comes out is on the right: Check first use..., Save to an effort... (was Move to an effort...) and Export the list.... Rename..., New list..., Start a new list and Clear no longer found are gone; Finding rules... is beside Show."],
     "4.144.4": ["Acronyms: Scan another file... adds the file to the ones already read, in an effort and in the Acronym Finder, as Add files... and Paste a picture do. Before, it read only the new file, and the terms of the earlier files dropped out of the window and out of Export the list."],
@@ -419,7 +420,6 @@ WHATS_NEW = {
     "4.28.2": ["A template is its own named thing: Templates > Template. Name it, pick what goes in, make it.",
                "An effort picks a template for each volume: Setup > More > Templates for the volumes...",
                "Team defaults moved from Settings to the Team page."],
-    "4.28.1": ["Styles: every row has a preview box of one size, the style drawn in it at its true size, its size beside it.", "The details lie across the width. A drag carries every selected style to a set."],
     "4.28.0": ["Templates is its own group in the menu: Styles, Quick Parts, Page Layout, Template.",
                "Formatting and Layout are one screen, Page Layout. Parts is named Quick Parts.",
                "Team keeps Rules, Check a Draft and Team References."],

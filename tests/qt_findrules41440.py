@@ -38,9 +38,9 @@ w.open_effort("Kestrel"); w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
 s = ap.session
 check("the effort's acronym session", s is not None)
-more = [a.text() for a in ap.bar.more_menu.actions() if a.text()]
-check("Head start's More has Finding rules..., not the three rules on their own", "Finding rules..." in more and not any(x in more for x in
-      ("Letters joined by a hyphen are one term", "Meaning from context", "Fixes for misread text...")), more)
+more = ap.bar.labels()
+check("Finding rules... is beside Show (QF3 4.147.0: was in More), and the three rules are not on the bar", ap.b_rules.text() == "Finding rules..."
+      and not any(x in more for x in ("Letters joined by a hyphen are one term", "Meaning from context", "Fixes for misread text...")), more)
 SK.add("KDR"); SK.add("ss", "addressed")
 s.results["KDR"] = {"category": "Acronym", "count": 1, "locations": [], "definitions": [""], "status": "NEW CANDIDATE"}
 SK.apply(s.results)

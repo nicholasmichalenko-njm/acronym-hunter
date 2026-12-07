@@ -43,22 +43,18 @@ def install(page):
                                  "A term the scan did not find: select its words on the page, or type it")
     page.b_againbar = bar.add("Scan again", lambda: page.b_again.click(), "Read the same files again: new choices, rules "
                               "and definitions apply")
-    page.b_scanfiles = bar.more("Scan another file...", lambda: page.pick_files(), "A file that is not in Documents: a "
-                                "deliverable handed to you, a draft, pictures, PDFs. Its terms join this effort's review")
-    bar.more(page.b_lib.text(), page.b_lib.click, page.b_lib.toolTip())
-    bar.more(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
+    # QF3 (4.147.0; Nicholas 2026-12-07 07:22 MT: "I also just don't want a 'More' menu"): five on the bar, none in More.
+    # Scan the library..., Why is a term missing? (with the answer key) and Open in its own window are gone from the page
+    page.b_scanfiles = bar.add("Scan another file...", lambda: page.pick_files(), "A file that is not in Documents: a "
+                               "deliverable handed to you, a draft, pictures, PDFs. Read with the files already read")
+    page.b_pastebar = bar.add(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
+    page.b_custbar = bar.add("Customer acronym lists...", lambda: page.client_lists(), "The customer's own acronym lists: "
+                             "their terms are found and their meanings come first")
     for b in (page.b_cust, page.b_files, page.b_lib, page.b_again, page.b_paste, page.b_window):
         b.setVisible(False)
-    keep = ("Customer acronym lists...", "Why is a term missing?")      # 4.144.0 (TP3): the rest is in Finding rules...
-    bar.more_sep()
-    for b in __import__("skqt.acrextras", fromlist=["x"]).top_buttons(page):
-        if b.text() in keep:                               # Add a term is the main button; the answer key is in Why
-            bar.more(b.text(), b.click, b.toolTip())
     from . import findrules as FR
-    bar.more("Finding rules...", lambda: FR.window(page), "Skipped always and Part of a word (take any off), letters "
-             "joined by a hyphen, meaning from context, fixes for misread text")
-    bar.more_sep()
-    bar.more(page.b_window.text(), page.b_window.click, page.b_window.toolTip())
+    page.b_rules = D.button("Finding rules...", "ghost", lambda: FR.window(page), "Skipped always and Part of a word (take "
+                            "any off), letters joined by a hyphen, meaning from context, fixes for misread text")
     # the old rows of buttons and filters: hidden, still there for the tools
     for i in range(v.count()):
         it = v.itemAt(i)
@@ -95,6 +91,7 @@ def install(page):
         page.show_box.addItem(f"Show: {W.shown(name)}", name)
     page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
     page.counts_row.addWidget(page.show_box)
+    page.counts_row.addWidget(page.b_rules)                # QF3: beside Show (was in More)
     page.sort_col, page.sort_desc = 5, False               # 4.140.0 (OL1): the one list opens sorted by Status, To decide first
     page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
     page.counts_row.addWidget(page.f_search)

@@ -139,10 +139,7 @@ class AcronymToolWindow(QMainWindow):
         self.page = AcronymPage(self.host)
         self.page.tool_mode()
         self.page.bar.setVisible(False)                     # QF1: the window's two bars hold every command; no More
-        from . import findrules as FR
-        self.b_rules = D.button("Finding rules...", "ghost", lambda: FR.window(self.page), "Skipped always and Part of a "
-                                "word (take any off), letters joined by a hyphen, meaning from context, fixes for misread text")
-        self.page.counts_row.addWidget(self.b_rules)
+        self.b_rules = self.page.b_rules                    # beside Show, as on the effort's page
         self.tabs = QTabWidget(); self.tabs.setDocumentMode(True)     # QF2: Changes appears beside the list after a new version
         self.tabs.addTab(self.page, "The list"); self.changes_tab = None
         v.addWidget(self.tabs, 1)
