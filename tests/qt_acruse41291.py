@@ -14,6 +14,7 @@ os.environ["AH_OCR_ENGINE"] = "tesseract"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
+import hangguard   # 4.158.0: the PDF library's teardown can crash on exit (0xC0000409) after every check passed
 import effort as E, office_pdf as OP
 OP.available = lambda: False
 from PySide6.QtCore import Qt, QPoint
@@ -106,4 +107,4 @@ check("... which adds the term with that meaning too", s.effort.rows.get(t5, {})
       s.effort.rows.get(t5))
 
 print(f"\n{sum(checks)}/{len(checks)} passed")
-sys.exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)
