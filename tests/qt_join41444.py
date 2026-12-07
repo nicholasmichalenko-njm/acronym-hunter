@@ -64,6 +64,8 @@ check("... no term of the Design Note dropped out of the window", first <= found
 check("... the same terms as both files scanned at once", found(s) == both, (sorted(both ^ found(s))))
 check("... Export the list holds the same terms", {t for t, _m in list_rows(s)} == both_rows, sorted(both_rows ^ {t for t, _m in list_rows(s)}))
 n_paths = len(s.last_scan["paths"])
+from skqt import acrextras as AX
+AX.ask_version = lambda pg, pairs: "same"          # 4.147.0 (QF3): a file read before asks; here, another file
 page.pick_files(); wait(page)
 check("the same file again is read once, not twice", len(page.session.last_scan["paths"]) == n_paths)
 check("joined(): the last scan's files, then the new ones, each once", AL.joined(s, [tech, note]) == s.last_scan["paths"]
