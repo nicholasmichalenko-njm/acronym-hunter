@@ -32,7 +32,10 @@ def put_back(page):
     """Settings: the reader and knowledge before the last change come back."""
     import app_gui
     what = app_gui.restore_last_knowledge_backup()
-    diag.activity("knowledge_undone" if what else "knowledge_undo_nothing")
+    if what:
+        diag.activity("knowledge_undone")
+    else:
+        diag.activity("knowledge_undo_nothing")
     page.host.status(f"Put back the reader from {what}." if what else "There is no earlier reader to put back.")
     return what
 

@@ -398,7 +398,10 @@ class TrainingWindow(QMainWindow):
         rels = rels or self.selected()
         if rels:
             CO.set_rejected(rels, on)
-            diag.activity("corrections_rejected" if on else "corrections_accepted", n=len(rels))
+            if on:
+                diag.activity("corrections_rejected", n=len(rels))
+            else:
+                diag.activity("corrections_accepted", n=len(rels))
             self.refresh()
             self.toast(f"{len(rels)} line(s) " + ("dropped: never taught" if on else "kept: taught"))
         return len(rels)
@@ -504,7 +507,10 @@ class TrainingWindow(QMainWindow):
         else:
             self.candidate = {"folder": os.path.dirname(r.get("model") or "") if r.get("better") else "", "report": r}
             self.stage.setText("Done. See 4 Keep it?")
-            diag.activity("improve_reading_applied" if r.get("better") else "improve_reading_not_applied")
+            if r.get("better"):
+                diag.activity("improve_reading_applied")
+            else:
+                diag.activity("improve_reading_not_applied")
         self.refresh()
         self.go("keep")
 
@@ -597,7 +603,10 @@ class TrainingWindow(QMainWindow):
     def undo_knowledge(self):
         what = eng.restore_last_knowledge_backup()
         msg = f"Put back the reader and knowledge from {what}." if what else "Nothing to put back."
-        diag.activity("knowledge_undone" if what else "knowledge_undo_nothing")
+        if what:
+            diag.activity("knowledge_undone")
+        else:
+            diag.activity("knowledge_undo_nothing")
         self.status(msg)
         self.refresh()
         return what
