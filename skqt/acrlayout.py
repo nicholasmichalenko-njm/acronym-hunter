@@ -404,6 +404,19 @@ def list_entries(s):
             if d.get("effort") == "In the list"]
 
 
+def first_use_terms(s):
+    """4.150.0 (FU0): the listed terms held to first use: Type Acronym only (his words, 2026-12-07: "acronyms only").
+    A term with no type yet counts as an acronym (an unknown find defaults to Acronym)."""
+    import acrpages as AP
+    rows = getattr(getattr(s, "effort", None), "rows", {}) or {}
+    out = set()
+    for t, _d in list_entries(s):
+        kind = AP.type_of(s.results.get(t) or {}) or str((rows.get(t) or {}).get("Type", "") or "")
+        if kind.replace(" (Candidate)", "") in ("", "Acronym"):
+            out.add(t)
+    return out
+
+
 def _real(dfn):
     """A definition, or "" for the scan's placeholders ([Not in Database ...])."""
     dfn = " ".join(str(dfn or "").split())

@@ -94,9 +94,11 @@ def _spelled_rx(term, definition):
     return re.compile(words + r"\s*\(\s*" + re.escape(term) + r"\s*\)", re.I)
 
 
-def check(path, entries, reads=None):
+def check(path, entries, reads=None, acronyms=None):
     """reads (4.96.0, acrkeep.reads): gives the term a word reads as in this effort (OPGA for OPGA-8), or "". Such a
-    word is a use of that term (the term's own search counts it already), so it is not said as unlisted itself."""
+    word is a use of that term (the term's own search counts it already), so it is not said as unlisted itself.
+    acronyms (4.150.0, FU0): the listed terms of Type Acronym. Only they are held to first use; an abbreviation, unit or
+    symbol in the list is counted as used and listed, never said as used before it is spelled out. None = every term."""
     with zipfile.ZipFile(path) as z:
         root = etree.fromstring(z.read("word/document.xml"))
     paras = _paras(root)
@@ -110,7 +112,7 @@ def check(path, entries, reads=None):
         if not hits:
             continue
         use[term] = len(hits)
-        if not dfn.strip():
+        if not dfn.strip() or (acronyms is not None and term not in acronyms):
             continue
         srx = _spelled_rx(term, dfn)
         spelled = [(i, m.start(), m.end()) for i, tx in enumerate(texts) for m in srx.finditer(tx)]

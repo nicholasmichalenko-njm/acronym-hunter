@@ -165,7 +165,7 @@ def counts(r):
 
 
 # ------------------------------------------------------------------ acronyms in our drafts
-def check_acronyms(ws, M, entries, reads=None, say=None):
+def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None):
     """Every volume's newest draft against the effort's list. [{volume, folder, file, saved, report, said}].
     reads (4.96.0): acrkeep.reads of the effort, so a find kept as its part is a use of the part.
     4.119.0: the figures inside each draft are read in the same check (draftfigs); say(text) is told as they are."""
@@ -179,7 +179,7 @@ def check_acronyms(ws, M, entries, reads=None, say=None):
             r["said"] = _why_not(d)
         else:
             try:
-                r["report"] = F.check(d["file"], entries, reads)
+                r["report"] = F.check(d["file"], entries, reads, acronyms)    # 4.150.0 (FU0): acronyms only
                 r["report"] = FG.add_to(r["report"], d["file"], listed, reads,
                                         (lambda m, v=d["volume"]: say(f"{v}: {m}")) if say else None)
             except Exception as e:  # noqa: BLE001

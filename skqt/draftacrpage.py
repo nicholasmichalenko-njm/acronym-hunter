@@ -98,13 +98,14 @@ class DraftAcrPage(QWidget):
             self.said.setText("No drafts to check yet. Put the drafts in a folder and choose it on Drafts > Status > "
                               "Volume folders....")
             return self.rows
-        from .acrlayout import list_entries
+        from .acrlayout import list_entries, first_use_terms
         import acrpage as P
         self.b_check.setEnabled(False)
         try:
             self.rows = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
                                           __import__("acrkeep").reads(s) if s is not None else None,   # 4.96.0
-                                          self._say)                     # 4.119.0: the figures in the same check
+                                          self._say,                     # 4.119.0: the figures in the same check
+                                          first_use_terms(s) if s is not None else None)   # 4.150.0 (FU0)
         finally:
             self.b_check.setEnabled(True)
         added = 0

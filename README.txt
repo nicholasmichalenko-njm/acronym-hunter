@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: FIRST USE IS FOR ACRONYMS ONLY (4.150.0)
+- Our drafts and Fix in a copy hold only terms of Type Acronym (or no type yet) to first use. An abbreviation, unit or
+  symbol in the list is counted as used and listed, never as used before it is spelled out.
+
 DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
 - A file moved into an effort from Quick tools' Acronym Finder as One of our drafts is marked a draft in Documents.
   Read the drafts and Acronyms > Our drafts read it too, a row of its own named by the file. Other files kept in Our

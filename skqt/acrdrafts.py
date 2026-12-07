@@ -71,9 +71,10 @@ class DraftsCheck(QDialog):
 
     def load(self, path):
         s = self.page.session
-        from .acrlayout import list_entries
+        from .acrlayout import list_entries, first_use_terms
         try:
-            self.report = F.check(path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None)   # 4.96.0
+            self.report = F.check(path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
+                                  first_use_terms(s) if s else None)                    # 4.150.0 (FU0): acronyms only
         except Exception:                                      # noqa: BLE001  not a Word file it can read
             diag.swallowed()
             self.host.status("That draft does not read as a Word file.")
