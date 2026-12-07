@@ -9,7 +9,7 @@ nothing and keeps its work under the file's name (quick work); 4.106.0: so does 
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
                                QListWidget, QListWidgetItem, QScrollArea, QVBoxLayout, QWidget)
 
 import diag
@@ -216,6 +216,9 @@ def hand(h, use, paths, choices=None):
     return None
 
 
+EMPTY_RECENT = "No files."
+
+
 class ToolsHome(QWidget):
     def __init__(self, host):
         super().__init__()
@@ -234,13 +237,10 @@ class ToolsHome(QWidget):
                       actions=(D.button("Edit pins...", "ghost", lambda: self.edit_pins()),))
         v.addWidget(pins)
         self.tiles = QWidget(); self.tl = FlowLayout(self.tiles); self.tl.setSpacing(D.SPACE["s"]); pins.add(self.tiles)
-        g = QGridLayout(); g.setSpacing(D.SPACE["m"]); v.addLayout(g)
-        rf = D.Card("Recent files", "Open one again with any tool."); g.addWidget(rf, 0, 0)
+        # 4.144.2 (Nicholas 2026-12-07): Recent files alone, no line under its name; Your efforts is gone (work is moved to an effort from Recent work)
+        rf = D.Card("Recent files"); v.addWidget(rf)
         self.recent = QListWidget(); self.recent.setMinimumHeight(170); rf.add(self.recent)
-        self.recent.itemDoubleClicked.connect(lambda it: self.files_in([it.data(Qt.UserRole)]))
-        ef = D.Card("Your efforts", "Double-click to work on one."); g.addWidget(ef, 0, 1)
-        self.eff = QListWidget(); self.eff.setMinimumHeight(170); ef.add(self.eff)
-        self.eff.itemDoubleClicked.connect(lambda it: self.work_on(it.data(Qt.UserRole)))
+        self.recent.itemDoubleClicked.connect(lambda it: self.reopen(it))
         # 4.93.0: work a Quick tool made with no effort open, kept under its file's name; shown only while there is any
         self.qw_card = D.Card("Recent work", "Kept under its file's name until you move it to an effort. Double-click to open it.")
         self.qw_list = QListWidget(); self.qw_list.setMinimumHeight(70); self.qw_list.setMaximumHeight(130); self.qw_card.add(self.qw_list)
@@ -295,18 +295,8 @@ class ToolsHome(QWidget):
             it.setData(Qt.UserRole, r["path"]); it.setToolTip(r["path"])
             self.recent.addItem(it)
         if not self.recent.count():
-            self.recent.addItem(QListWidgetItem("Files you open from here show here."))
-        self.eff.clear()
-        h = self.host
-        import unfiled as UF
-        import quickhomes as QH
-        names = [n for n in h.efforts.names() if not any((h.efforts.get(n) or {}).get(k) for k in ("archived", "quick")) and n != UF.NAME]
-        cur = h.effort_name
-        for n in sorted(names, key=lambda x: (x != cur, x.casefold())):
-            it = QListWidgetItem(n + ("   (program)" if (h.efforts.get(n) or {}).get("program") else "") + ("   (working on)" if n == cur else ""))   # 4.50.0
-            it.setData(Qt.UserRole, n); self.eff.addItem(it)
-        if not names:
-            self.eff.addItem(QListWidgetItem("No efforts yet. All Efforts starts one."))
+            it = QListWidgetItem(EMPTY_RECENT); it.setFlags(Qt.NoItemFlags)     # 4.144.2: plain words, nothing to pick or open
+            self.recent.addItem(it)
         self.fill_quick()
         self.fill_unfiled()
 
@@ -489,6 +479,11 @@ class ToolsHome(QWidget):
             if not settle(h, home):
                 return NO_HOME
         return hand(h, use, paths, choices)
+
+    def reopen(self, it):
+        """A double-click on a Recent files row: the file again, with any tool. The empty line holds no file and does nothing (4.144.2)."""
+        path = it.data(Qt.UserRole) if it is not None else None
+        return self.files_in([path]) if path else None
 
     def work_on(self, name):
         import unfiled as UF

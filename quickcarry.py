@@ -289,6 +289,9 @@ def carry(registry, target, quick, matrix_path, who=None):
     ids = dict(ids); ids.update(out["pieces"].pop("ids"))
     out["acronyms"] = EM.merge_acronyms(src, dst, target)
     out["review"] += out["acronyms"].pop("review")
+    import acrcarry as AC                               # 4.144.2: the Acronyms page's finds and decisions too, not only the
+    fm, _ids, fp = doc_maps(src["data"], ddata)         # list (a scan's finds were left behind; the Finder's move lays them)
+    out["finds"] = AC.lay_session(src["data"], ddata, fm, fp)
     out["files"] = EM.merge_files(src, dst)
     out["word_files"] = word_files(src["list"], dst["path"], doc_maps(src["data"], ddata)[0])   # 4.106.0: every document's name there
     out["returns"] = lay_returns(src["data"], ddata)

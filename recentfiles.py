@@ -1,4 +1,4 @@
-"""Recent files (3.53.0): the files a person last opened with a tool from Home, newest first, kept on this PC
+"""Recent files (3.53.0): the files a person last opened with a tool from Quick tools or scanned in the Acronym Finder (4.144.2), newest first, kept on this PC
 (<config>\\recent_files.json: [{path, tool, at}], at most 30). Home shows the ones still on the PC. Nothing leaves the PC."""
 import datetime, json, os
 
@@ -37,3 +37,15 @@ def add(config_dir, paths, tool, when=None):
 def shown(config_dir, n=8):
     """The newest n still on this PC."""
     return [r for r in load(config_dir) if os.path.isfile(r["path"])][:n]
+
+
+def finder_scan(host, paths, folder=None):
+    """4.144.2: the files the Acronym Finder window scans are listed too, as a file opened from Quick tools is. Not a
+    folder's files (the list is of files picked), and not an effort's own scans (the Finder's host is its ToolHost)."""
+    if folder or type(host).__name__ != "ToolHost" or not getattr(host, "config_dir", ""):
+        return False
+    try:
+        add(host.config_dir, list(paths), "Acronym Finder")
+        return True
+    except OSError:
+        return False

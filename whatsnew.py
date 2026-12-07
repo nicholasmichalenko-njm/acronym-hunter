@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.144.2": ["Quick tools: Recent files says No files. when it is empty, and a double-click on that line does nothing (it stopped Stationkeeper before). The files the Acronym Finder scans are listed there too. The lines under Recent files and the Your efforts list are gone: work is moved to an effort from Recent work.",
+                "Move to an effort... into an effort that already exists carries the Acronyms page's finds and decisions too, not only the acronym list."],
     "4.144.0": ["Acronyms > More > Finding rules... is one window for what keeps a candidate from coming back and what reads better next time: the Skipped always list with its Part of a word marks (Take off brings a term back), Letters joined by a hyphen are one term, Meaning from context and Fixes for misread text..."],
     "4.143.0": ["Acronyms > The list has one main button, Export the list...: the whole effort, one list per volume, or both, in one window (columns and every effort's list are there too). Import a list... also takes a volume's own Word list. A term's commands are on its row (right-click); More keeps Volumes..., Open in Excel and Activity. The list reads its workbook again when you saved it in Excel; Flags (Excel)... is on Our drafts."],
     "4.142.0": ["Acronyms > Head start is shorter: Add a term and Scan again on the bar; a file from anywhere else is Scan another file... in More; the filters are one Show list beside the search. Exports and Import a list are on The list only; Save as the answer key is in Why is a term missing?."],

@@ -112,8 +112,7 @@ w.go("tools"); pump()
 rows = [tp.qw_list.item(i).text() for i in range(tp.qw_list.count())]
 check("Quick tools lists it under Recent work, with what it holds", not tp.qw_card.isHidden() and len(rows) == 1 and rows[0].startswith(NAME)
       and "1 document" in rows[0] and "(working on)" in rows[0], rows)
-eff = [tp.eff.item(i).text() for i in range(tp.eff.count())]
-check("... and not under Your efforts", not any(NAME in x for x in eff), eff)
+check("... and Quick tools has no Your efforts list (4.144.2)", not hasattr(tp, "eff"))
 
 # ---- Move to an effort...
 dlg = QV.MoveDialog(w, NAME, QH.holds_text(*QV.counts(w)))
