@@ -106,8 +106,7 @@ check("the entry opens Quick tools and stays lit", w.stack.currentWidget() is tl
 rows = [tl.uf_list.item(i).text() for i in range(tl.uf_list.count())]
 check("4.51.0: with nothing in Unfiled, Quick tools hides its block (its buttons wait)", not tl.uf_card.isVisibleTo(tl)
       and rows == ["Nothing in it."] and not tl.uf_make.isEnabled(), rows)
-effs = [tl.eff.item(i).text() for i in range(tl.eff.count())]
-check("Your efforts lists efforts only", any(x.startswith("Osprey") for x in effs) and not any("Unfiled" in x for x in effs), effs)
+check("4.144.2: Quick tools has no Your efforts list", not hasattr(tl, "eff"))
 w.go("efforts"); app.processEvents()
 check("All Efforts has no Unfiled card (4.51.0: and no Start without an effort button at all)", not w.efforts_page.uf_card.isVisibleTo(w) and not hasattr(w.efforts_page, "start_btn"))
 w.close()
