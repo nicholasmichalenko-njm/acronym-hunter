@@ -53,6 +53,10 @@ fv.resize(760, 640); fv.show(); app.processEvents(); fv.wait(); app.processEvent
 check("the preview boxes the scan's own readings (the same reader and passes)", fv.state == "picture"
       and sorted(k for _b, k in fv.view.boxes).count("line") == 3 and "sel" in [k for _b, k in fv.view.boxes], fv.info.text())
 box = fv.finds[0]
+import time as _t                                        # 4.144.0: let the view's deferred refocus and the window's layout settle
+_end = _t.time() + 0.5                                   # (the check read the view mid-layout on his PC, on main too)
+while _t.time() < _end:
+    app.processEvents(); _t.sleep(0.02)
 c = fv.view.mapToScene(fv.view.viewport().rect().center())
 cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
 check("a find at the picture's edge sits in the middle of the view", abs(c.x() - cx) < 30 and abs(c.y() - cy) < 30, (c, cx, cy))
@@ -182,4 +186,4 @@ txt = " ".join(t for _k, t in items)
 check("a day's list for one person", "Draft the management volume" in txt and "Send the kickoff notes" not in txt, items)
 
 print(f"QT FINDINGS 361 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.exit(0 if all(checks) else 1)
+__import__("hangguard").end(0 if all(checks) else 1)   # 4.144.0: Qt's teardown on Windows crashed after every check passed (0xC0000409)
