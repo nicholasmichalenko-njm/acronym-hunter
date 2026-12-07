@@ -14,9 +14,13 @@ the Global Standards workbook (the standard's style_defs). From this release the
 - A Draft row (the Stationkeeper Macros' Capture Styles) shows as Draft with Approve; only Approved rows are used (124).
 
 The tab's key is Name and Set together (U2; Nicholas 2026-12-03 22:20 MT, "Name and Set (Recommended)"). The app reads
-it now: a set's own row (a second row of a name, with its Set) is kept apart and written back as it is (set_rows). The
-app writes no second row of a name until the Stationkeeper Macros read Name and Set: a name that two styles in the
-library hold (two sets each with their own) is listed as waiting, kept in the app only.
+it since 4.110.0: a set's own row (a second row of a name, with its Set) is kept apart (set_rows). Since 4.130.0 (open
+item B25's second half; the Stationkeeper Macros read Name and Set since 1.32.0) the app writes a set's own rows too
+(targets): a style one set holds alone, while the library has more than one style set, is written with that Set; a
+name the library holds in two lines (4.35.1, another version for some sets) is written as a row per line, the line a
+single set holds with its Set, the other with a blank Set (every set). A name with two lines that each sit in several
+sets cannot be told apart by one Set cell, and still waits, kept in the app only. A Set a person typed on the tab is
+left as it is.
 
 Only the Global library is joined to the Global Standards: while an effort is open its own library is not written to
 its workbook (not built). Who made a change is the Windows user name, as the macros stamp it (B16).
@@ -89,6 +93,40 @@ def book_rows(extra, keys):
 def set_rows_of(company):
     """The Styles tab's set rows as the app last read them: [{"name", "set", "status", "props", "meta"}]."""
     return [x for x in (((company.get("book_meta") or {}).get("Styles") or {}).get("_sets") or []) if isinstance(x, dict)]
+
+
+def holders(lib):
+    """{style id: [the names of the style sets that hold that version]} and how many style sets the library has."""
+    import stylelib as SL
+    out, ks = {}, SL.sets(lib)
+    for k in ks:
+        for iid in k.get("items") or []:
+            out.setdefault(iid, []).append(k["name"])
+    return out, len(ks)
+
+
+def targets(lib, its, hold=None, nsets=None):
+    """Where each line of one name goes on the tab (4.130.0, B25): [(item, Set, own)] with own True for a set's own
+    row and False for the name's standard row (its Set blank, or the one set that holds it alone); None when the
+    lines cannot be told apart by one Set cell (two or more lines each in no set or in several): the name waits."""
+    if hold is None:
+        hold, nsets = holders(lib)
+    import stylehistory as SH
+    its = sorted(its, key=lambda x: (SH.line_of(x) != "", SH.line_of(x)))
+    one = {x["id"]: (hold.get(x["id"]) or [])[0] for x in its if len(hold.get(x["id"]) or []) == 1}
+    if len(its) == 1:
+        it = its[0]
+        return [(it, one.get(it["id"], "") if (nsets or 0) > 1 else "", False)]
+    rest = [x for x in its if x["id"] not in one]
+    if len(rest) > 1 or len({v.casefold() for v in one.values()}) < len(one):
+        return None
+    common = rest[0] if rest else its[0]
+    return [(x, one.get(x["id"], ""), x is not common) for x in its]
+
+
+def _key(name, set_name):
+    """The join's record of a set's own row: its name and set, lower case."""
+    return f"{str(name).casefold()} | {str(set_name).casefold()}"
 
 
 # ------------------------------------------------------------------ the two homes
@@ -193,41 +231,28 @@ def plan(lib, company, st=None):
     st = {k: v for k, v in st.items() if not k.startswith("_")}
     fams = families(lib)
     out = {k: [] for k in ("write", "read", "add", "remove", "clash", "waits", "same")}
+    out["set"], out["own"] = {}, {}                          # 4.130.0: {style id: the Set it is written with}; own rows
     matched = set()
+    hold, nsets = holders(lib)
+    kept = set()
     for cf, its in fams.items():
-        if len(its) > 1:
+        tg = targets(lib, its, hold, nsets)
+        if tg is None:
             out["waits"].append(lib.base_of(its[0]))
             matched.add(cf)
             continue
-        it = its[0]
-        row = SK.row_of(lib, it, rows)
-        rec = st.get(cf) or (st.get(str(it.get("tab_name")).casefold()) if it.get("tab_name") else None) or {}
-        matched.add(cf)
-        if row is not None:
-            matched.add(row["name"].casefold())
-        v = lib.values(it) or {}
-        if row is None:
-            if rec.get("row") and rec.get("lib") == it["id"]:
-                continue                                     # the row was taken out of the workbook: it stays out (rule 7)
-            out["write"].append((it, None))
-        elif row["status"] == "Retired":
-            continue
-        elif row["status"] == "Draft" and rec.get("row") == sig(row["values"]):
-            if rec.get("lib") == it["id"]:
-                out["same"].append((it, row))                # the app's own Draft, waiting for Approve
-            else:
-                out["write"].append((it, row))               # still a Draft: the app changed it since
-        elif row["status"] == "Draft":
-            out["clash"].append((it, row))                   # a Draft row of a name the app has: decision 103
-        elif same(v, row["values"]):
-            renamed = row["name"].casefold() != cf
-            out["write" if renamed else "same"].append((it, row))
-        elif rec.get("lib") == it["id"] and rec.get("row") != sig(row["values"]):
-            out["read"].append((it, row))                    # only the workbook changed it
-        elif rec.get("row") == sig(row["values"]) and rec.get("lib") != it["id"]:
-            out["write"].append((it, row))                   # only the app changed it
-        else:
-            out["clash"].append((it, row))                   # both, or never joined: the row stands (U1)
+        for it, want, own in tg:
+            if own:
+                kept.add(_key(cf, want))
+                _plan_own(lib, it, want, rows, st, out)
+                continue
+            out["set"][it["id"]] = want
+            _plan_one(lib, it, cf, want, rows, st, out, matched)
+    for k, rec in st.items():                                # a set's own row the library no longer has
+        if " | " in k and k not in kept and rec.get("lib"):
+            r = rows.sets.get(tuple(k.split(" | ", 1))) if hasattr(rows, "sets") else None
+            if r is not None and rec.get("row") == sig(r["values"]):
+                out["remove"].append((r["name"], r["set"]))
     for cf, row in rows.items():
         if cf in matched:
             continue
@@ -241,6 +266,68 @@ def plan(lib, company, st=None):
     return out
 
 
+def _plan_own(lib, it, want, rows, st, out):
+    """A line one set holds alone, as that set's own row (4.130.0): the same answers as a name's row."""
+    out["own"][it["id"]] = want
+    cf = lib.base_of(it).casefold()
+    row = (getattr(rows, "sets", {}) or {}).get((cf, want.casefold()))
+    rec = st.get(_key(cf, want)) or {}
+    v = lib.values(it) or {}
+    if row is None:
+        if not (rec.get("row") and rec.get("lib") == it["id"]):
+            out["write"].append((it, None))                  # else: taken out of the workbook, it stays out
+    elif row["status"] == "Retired":
+        return
+    elif same(v, row["values"]):
+        out["same"].append((it, row))
+    elif row["status"] == "Draft" and rec.get("row") == sig(row["values"]):
+        out["write"].append((it, row))
+    elif rec.get("lib") == it["id"] and rec.get("row") != sig(row["values"]):
+        out["read"].append((it, row))
+    elif rec.get("row") == sig(row["values"]) and rec.get("lib") != it["id"]:
+        out["write"].append((it, row))
+    else:
+        out["clash"].append((it, row))
+
+
+def _plan_one(lib, it, cf, want, rows, st, out, matched):
+    """A name's standard row (as 4.110.0), with the Set it is written with (4.130.0): a row whose Set is blank or the
+    one the app last wrote takes the new one; a Set a person typed stays."""
+    row = SK.row_of(lib, it, rows)
+    if row is not None and row.get("set") and (row["name"].casefold(), row["set"].casefold()) in getattr(rows, "sets", {}):
+        row = rows.get(row["name"].casefold())           # the name's row, not a set's own
+    rec = st.get(cf) or (st.get(str(it.get("tab_name")).casefold()) if it.get("tab_name") else None) or {}
+    matched.add(cf)
+    if row is not None:
+        matched.add(row["name"].casefold())
+    v = lib.values(it) or {}
+    rset = str((row or {}).get("set") or "")
+    reset = row is not None and rset.casefold() != want.casefold() and (
+        not rset or rset.casefold() == str(rec.get("set") or "").casefold())
+    if row is None:
+        if rec.get("row") and rec.get("lib") == it["id"]:
+            return                                       # the row was taken out of the workbook: it stays out (rule 7)
+        out["write"].append((it, None))
+    elif row["status"] == "Retired":
+        return
+    elif row["status"] == "Draft" and rec.get("row") == sig(row["values"]):
+        if rec.get("lib") == it["id"]:
+            out["same"].append((it, row))                # the app's own Draft, waiting for Approve
+        else:
+            out["write"].append((it, row))               # still a Draft: the app changed it since
+    elif row["status"] == "Draft":
+        out["clash"].append((it, row))                   # a Draft row of a name the app has: decision 103
+    elif same(v, row["values"]):
+        renamed = row["name"].casefold() != cf
+        out["write" if renamed or reset else "same"].append((it, row))
+    elif rec.get("lib") == it["id"] and rec.get("row") != sig(row["values"]):
+        out["read"].append((it, row))                    # only the workbook changed it
+    elif rec.get("row") == sig(row["values"]) and rec.get("lib") != it["id"]:
+        out["write"].append((it, row))                   # only the app changed it
+    else:
+        out["clash"].append((it, row))                   # both, or never joined: the row stands (U1)
+
+
 # ------------------------------------------------------------------ doing it
 def _now():
     import datetime
@@ -251,7 +338,36 @@ def _who(who=None):
     return who or os.environ.get("USERNAME") or getpass.getuser()
 
 
-def _write_row(company, name, values, row=None, approve=False, draft=False):
+def _write_own(company, name, set_name, values, draft=False, approve=False):
+    """A set's own row (4.130.0, B25): the row of name and set_name in the tab's kept-apart rows takes these values;
+    one is added when there is none (a Draft on the first join, as a name's row is). Returns the values written."""
+    import standardsbook as SB
+    meta = company.setdefault("book_meta", {}).setdefault("Styles", {})
+    own = meta.setdefault("_sets", [])
+    key = (str(name).casefold(), str(set_name).casefold())
+    x = next((r for r in own if isinstance(r, dict) and (str(r.get("name")).casefold(), str(r.get("set")).casefold()) == key), None)
+    before = SB._unflat((x or {}).get("props") or {})
+    new = row_values(values, before)
+    if x is None:
+        import uuid
+        x = {"name": name, "set": set_name, "status": "Draft" if draft else "Approved", "props": {},
+             "meta": {"id": uuid.uuid4().hex[:10]}}
+        own.append(x)
+    elif approve:
+        x["status"] = "Approved"
+    x["props"] = SB._clean(SB._flat({k: v for k, v in new.items() if k in KEYS}))
+    x.setdefault("meta", {})["changed"] = f"{_who()} {SB._now()} (app)"
+    return new
+
+
+def _drop_own(company, name, set_name):
+    meta = company.setdefault("book_meta", {}).setdefault("Styles", {})
+    key = (str(name).casefold(), str(set_name).casefold())
+    meta["_sets"] = [r for r in meta.get("_sets") or [] if not (isinstance(r, dict) and
+                     (str(r.get("name")).casefold(), str(r.get("set")).casefold()) == key)]
+
+
+def _write_row(company, name, values, row=None, approve=False, draft=False, set_name=None):
     """The standard's style_defs: the row of name takes these values. A row renamed keeps its ID and cells. draft: the
     row is written as a Draft (kept aside, not used until Approved); approve: a Draft row becomes Approved."""
     defs = company.setdefault("style_defs", {})
@@ -268,6 +384,8 @@ def _write_row(company, name, values, row=None, approve=False, draft=False):
     if not isinstance(meta.get(name), dict):
         meta[name] = {}
     m = meta[name]
+    if set_name is not None:                                 # 4.130.0: the Set the name's row is written with
+        m["set"] = set_name
     if draft or (was_draft and not approve):
         held[name] = new
         m["status"] = "Draft"
@@ -294,16 +412,27 @@ def apply(config_dir, lib, who=None, data=None):
     with lib.transaction():
         for it, row in p["write"]:
             v = lib.values(it) or {}
-            new = _write_row(c, lib.base_of(it), v, row, draft=first and row is None)
+            name = lib.base_of(it)
+            if it["id"] in p["own"]:                         # 4.130.0: a set's own row
+                sn = p["own"][it["id"]]
+                new = _write_own(c, name, sn, v, draft=first and row is None)
+                st[_key(name, sn)] = {"lib": it["id"], "row": sig(new)}
+                changed = True
+                continue
+            want = p["set"].get(it["id"])
+            new = _write_row(c, name, v, row, draft=first and row is None, set_name=want)
             for x in lib.items:                              # the row now has the style's name: no version needs another
                 if x.get("family") == it.get("family"):
                     x.pop("tab_name", None)
-            st[lib.base_of(it).casefold()] = {"lib": it["id"], "row": sig(new)}
+            st[name.casefold()] = {"lib": it["id"], "row": sig(new), "set": want or ""}
             changed = True
         for it, row in p["read"]:
             name = lib.base_of(it)
             nv = _new_version(lib, it, from_row(lib.values(it) or {}, row["values"], name), who)
-            st[name.casefold()] = {"lib": nv["id"], "row": sig(row["values"])}
+            if it["id"] in p["own"]:
+                st[_key(name, p["own"][it["id"]])] = {"lib": nv["id"], "row": sig(row["values"])}
+                continue
+            st[name.casefold()] = {"lib": nv["id"], "row": sig(row["values"]), "set": (st.get(name.casefold()) or {}).get("set", "")}
         for row in p["add"]:
             v = dict(row["values"])
             v["_xml"] = SL._xml_for(row["name"], {}, v)
@@ -311,11 +440,19 @@ def apply(config_dir, lib, who=None, data=None):
             it, _s = lib.add("style", row["name"], v, source=FROM_TAB, summary=TL._summary_style(v), who=_who(who))
             st[row["name"].casefold()] = {"lib": it["id"], "row": sig(row["values"])}
         for name in p["remove"]:
-            c.get("style_defs", {}).pop(name, None)
-            st.pop(name.casefold(), None)
+            if isinstance(name, tuple):                      # a set's own row (4.130.0)
+                _drop_own(c, *name)
+                st.pop(_key(*name), None)
+            else:
+                c.get("style_defs", {}).pop(name, None)
+                st.pop(name.casefold(), None)
             changed = True
         for it, row in p["same"]:
-            st[lib.base_of(it).casefold()] = {"lib": it["id"], "row": sig(row["values"])}
+            if it["id"] in p["own"]:
+                st[_key(lib.base_of(it), p["own"][it["id"]])] = {"lib": it["id"], "row": sig(row["values"])}
+            else:
+                st[lib.base_of(it).casefold()] = {"lib": it["id"], "row": sig(row["values"]),
+                                                  "set": p["set"].get(it["id"], row.get("set") or "")}
     st["_joined"] = st.get("_joined") or _now()
     save(lib, st)
     if changed:
@@ -335,14 +472,22 @@ def answer(config_dir, lib, iid, choice, new_name=None, who=None):
     if it is None or not global_now():
         return None, "missing"
     name = lib.base_of(it)
-    row = SK.row_of(lib, it, SK.tab(company=c))
+    tab = SK.tab(company=c)
+    tg = next(((sn, own) for x, sn, own in targets(lib, families(lib).get(name.casefold()) or [it]) or [] if x["id"] == it["id"]),
+              None)
+    if tg is not None and tg[1]:                             # 4.130.0: the clash is with the set's own row
+        return _answer_own(config_dir, data, lib, it, tg[0], tab, choice, new_name, who)
+    row = SK.row_of(lib, it, tab)
+    if row is not None and row.get("set") and (name.casefold(), row["set"].casefold()) in tab.sets:
+        row = tab.get(name.casefold())
     if row is None:
         return it, "no row"
     st = load(lib)
+    keep_set = (st.get(name.casefold()) or {}).get("set", row.get("set") or "")
     with lib.transaction():
         if choice == "mine":
             new = _write_row(c, name, lib.values(it) or {}, row, approve=True)
-            st[name.casefold()] = {"lib": it["id"], "row": sig(new)}
+            st[name.casefold()] = {"lib": it["id"], "row": sig(new), "set": keep_set}
             out = it
         elif choice in ("theirs", "both"):
             if choice == "both":
@@ -355,7 +500,44 @@ def answer(config_dir, lib, iid, choice, new_name=None, who=None):
                 st[nn.casefold()] = {"lib": mine["id"], "row": sig(new)}
             out = _new_version(lib, it, from_row(lib.values(it) or {}, row["values"], name), who)
             _write_row(c, name, row["values"], row, approve=True)
-            st[name.casefold()] = {"lib": out["id"], "row": sig(row["values"])}
+            st[name.casefold()] = {"lib": out["id"], "row": sig(row["values"]), "set": keep_set}
+        else:
+            return it, "no answer"
+    save(lib, st)
+    PRL.save(config_dir, data)
+    return out, choice
+
+
+def _answer_own(config_dir, data, lib, it, sn, tab, choice, new_name=None, who=None):
+    """The three answers for a set's own row (4.130.0): as for a name's row; keep both makes the app's copy a row of
+    its own with the same Set."""
+    import prodrules as PRL
+    c = data["company"]
+    name = lib.base_of(it)
+    row = tab.sets.get((name.casefold(), sn.casefold()))
+    if row is None:
+        return it, "no row"
+    st = load(lib)
+    with lib.transaction():
+        if choice == "mine":
+            new = _write_own(c, name, sn, lib.values(it) or {}, approve=True)
+            st[_key(name, sn)] = {"lib": it["id"], "row": sig(new)}
+            out = it
+        elif choice in ("theirs", "both"):
+            if choice == "both":
+                import stylelib as SL
+                nn = " ".join(str(new_name or "").split()) or f"{name} 2"
+                if any(i["kind"] == "style" and lib.base_of(i).casefold() == nn.casefold() for i in lib.items):
+                    return None, "taken"
+                mine, _s = SL.duplicate(lib, it["id"], nn, who=_who(who))
+                k = next((k for k in SL.sets(lib) if str(k.get("name")).casefold() == sn.casefold()), None)
+                if k is not None:                            # the copy is a member of the set its row names
+                    SL.add_to_set(lib, k["id"], [mine["id"]])
+                new = _write_row(c, nn, lib.values(mine) or {}, set_name=sn)
+                st[nn.casefold()] = {"lib": mine["id"], "row": sig(new), "set": sn}
+            out = _new_version(lib, it, from_row(lib.values(it) or {}, row["values"], name), who)
+            _write_own(c, name, sn, row["values"], approve=True)
+            st[_key(name, sn)] = {"lib": out["id"], "row": sig(row["values"])}
         else:
             return it, "no answer"
     save(lib, st)
@@ -388,5 +570,6 @@ def waiting_words(names):
     if not names:
         return ""
     return (f"Kept in the app only, waiting: {', '.join(names[:6])}" + (f" and {len(names) - 6} more" if len(names) > 6 else "")
-            + ". Two styles of the library share each name (a set's own). The Styles tab tells them apart by Name and Set; "
-              "they are written once the Stationkeeper Macros read Name and Set too.")
+            + ". Two styles of the library share each name, and each sits in no style set or in several, so one Set cell "
+              "on the Styles tab cannot tell them apart. Put each in the sets it is for (one of them in a single set) and "
+              "it is written as that set's own row.")

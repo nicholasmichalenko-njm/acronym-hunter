@@ -884,7 +884,7 @@ class AssignPage(QWidget):
         for i in range(9):                                       # 3.21.0: the effort's own bins, in order
             QShortcut(QKeySequence(f"Alt+{i + 1}"), self.view, activated=lambda n=i: self.do_custom_bin(n))
             QShortcut(QKeySequence(str(i + 1)), self.view, activated=lambda n=i: self.tag_topic(n) if self.sort_on else __import__("skqt.structpass", fromlist=["x"]).key(self, n))   # 4.70.0: 1 to 4 in the pass
-        QShortcut(QKeySequence("Ctrl+T"), self.view, activated=lambda: self.toggle_sort() if getattr(self, "focus", None) is None else None)   # 4.26.0
+        __import__("keys").make("shred_sort", self.view, lambda: self.toggle_sort() if getattr(self, "focus", None) is None else None)   # 4.26.0; 4.133.0
         self.apply_items()                                       # 3.29.0: decisions and captures from Settings
         SF.install(self)                                         # 4.5.0: Shred and Place, as designed
         self.show_card([])

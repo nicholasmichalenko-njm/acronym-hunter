@@ -49,7 +49,7 @@ def install(page):
         for x in (page.shred_check, page.focus_more):
             x.setVisible(False)
     from PySide6.QtGui import QKeySequence, QShortcut
-    QShortcut(QKeySequence("Ctrl+0"), page.view, activated=lambda: page.view.fit())
+    __import__("keys").make("shred_fit", page.view, lambda: page.view.fit())   # 4.133.0: settable
 
 
 def apply(page, mode):

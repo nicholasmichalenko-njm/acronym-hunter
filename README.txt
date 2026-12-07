@@ -394,6 +394,38 @@ ACRONYMS: WHERE IT GOES IS OFF THE CARD (4.134.0)
 - The card beside The list no longer shows Where it goes (the A to Z rows of the Acronyms table around the term,
   and the line naming the volumes that use it). Found in on The list says which volumes use a term.
 
+KEYBOARD SHORTCUTS (4.133.0)
+- Settings > Keyboard shortcuts lists every key: what it does, where, and its key. Select a row and press Set key...
+  then the key; Clear key; or Back to the starting keys. Keys are kept on this PC only.
+- If the key is already used where this one would also act, it is named first: use it here instead (the other is left
+  with no key) or cancel. Ctrl+Z, Ctrl+C, Ctrl+V, Enter, Esc and the like stay as Windows has them.
+- A key with no Ctrl or Alt works only on Shred's page. Help > Keyboard shortcuts opens the list.
+
+QUICK TOOLS: TAKE AWAY EMPTY WORK; A FILE ALREADY THERE (4.132.0)
+- Quick tools > Recent work: select work that holds nothing yet and press Take away. Work that holds a document, a
+  volume or a Word file is moved to an effort instead, and work that is open cannot be taken away. A copy of its
+  folder is kept in Stationkeeper Data\backups.
+- Shred to setup with a file the effort already has: a line says so, nothing is added again, and Shred opens on it.
+
+STYLES: MAKE A WORD FILE WITH THESE STYLES (4.131.0)
+- On Styles, pick a set (or none) and press Make a Word file with these styles... Say where to save it.
+- The file has a line for each style, written in that style (a character style on a few words, a table style on a
+  small table). Each style is built from its row on the Styles tab: for a set, the set's own row, else the name's row;
+  a name only another set holds is left out. With no set picked, every Approved style.
+- Only styles go in: no page setup, numbering, headers or Quick Parts. Make templates... still makes templates.
+- A row that holds Other Word settings is named (those settings are not put in). A font this PC does not have is
+  named, not swapped. The file is never written over another: a free name is used beside it.
+
+STYLES: A STYLE SET'S OWN ROWS ON THE STYLES TAB (4.130.0)
+- The Styles tab tells a row apart by its Name and its Set together. A blank Set means every style set.
+- A style that one style set holds alone (while the library has more than one set) is written with that set's name
+  in the Set column. A style in several sets, in every set or in none is written with a blank Set.
+- A style with another version for some sets (Create another version) is written as one row per version: the version
+  a single set holds with that set's name, the other with a blank Set. The Stationkeeper Macros use the row of the
+  style set in use (the Templates tab's Style set for the document's template), else the blank one.
+- A Set typed on the tab by hand is left as it is. A row a set no longer holds is taken off when nobody changed it.
+- A name whose versions each sit in several sets cannot be told apart by one Set cell: it waits, kept in the app only,
+  and the count line's tooltip names it. Put one of its versions in a single set and it is written.
 ACRONYMS: TAKE A SUGGESTED MEANING WITH ONE CLICK (4.129.1)
 - On a term's card, click a suggested meaning, or its Use this: the term goes in the effort list with that meaning and
   the card moves on to the next term. A message names the term and the meaning that went in.

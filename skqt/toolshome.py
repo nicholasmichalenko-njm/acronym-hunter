@@ -247,7 +247,10 @@ class ToolsHome(QWidget):
         self.qw_list.itemDoubleClicked.connect(lambda it: self.work_on(it.data(Qt.UserRole)))
         from . import quickview as QV
         self.qw_move = D.button(QV.BUTTON, None, lambda: self.move_quick(), "Move the selected one to an effort: a new one, or one that exists")
-        qr = FlowLayout(None, D.SPACE["s"]); self.qw_card.body.addLayout(qr); qr.addWidget(self.qw_move)
+        self.qw_take = D.button(QV.TAKE_AWAY, None, lambda: self.take_quick(),   # 4.132.0: only work that holds nothing
+                                "Take the selected one off this list. Only work that holds nothing yet, and is not open, can be taken away.")
+        qr = FlowLayout(None, D.SPACE["s"]); self.qw_card.body.addLayout(qr); qr.addWidget(self.qw_move); qr.addWidget(self.qw_take)
+        self.qw_list.currentItemChanged.connect(lambda *_a: self.settle_quick())
         v.addWidget(self.qw_card)
         # 4.27.2 (Nicholas 2026-11-12 21:25, answer 4): Unfiled is a list here, not an effort; 4.51.0: only while it holds work
         import homes as HM
@@ -319,7 +322,25 @@ class ToolsHome(QWidget):
         if got:
             self.qw_list.setCurrentRow(0)
         self.qw_card.setVisible(bool(got))
+        self.settle_quick()
         return got
+
+    def settle_quick(self):
+        """Take away is offered only for a row that holds nothing and is not open (4.132.0)."""
+        import quickhomes as QH
+        it = self.qw_list.currentItem()
+        n = it.data(Qt.UserRole) if it is not None else None
+        self.qw_take.setEnabled(bool(n) and n != self.working_on() and QH.empty(self.host.efforts, n))
+
+    def take_quick(self):
+        from . import quickview as QV
+        it = self.qw_list.currentItem()
+        if it is None or not it.data(Qt.UserRole):
+            return False
+        ok = QV.take_away(self.host, it.data(Qt.UserRole))
+        if ok:
+            self.fill_quick()
+        return ok
 
     def move_quick(self, answer=None):
         """Move to an effort... for the row picked. answer (tests): (name, folder), or {"into": effort}."""

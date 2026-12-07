@@ -298,3 +298,44 @@ def approve(page, name):
     read_tab(page)
     page.fill_sets(); page.fill_rows()
     return True
+
+
+
+# ------------------------------------------------------------------ 4.131.0 (FS5): Make a Word file with these styles
+def make_file(page, path=None):
+    """Make a Word file with these styles...: the set shown, else every Approved style, each built from its row on the
+    Styles tab (stylefile). Asks where to save (path: tests, no dialog). Returns (path written, report) or None."""
+    import prodrules as PRL
+    import stylefile as SF
+    import stylelib as SL
+    from PySide6.QtWidgets import QFileDialog
+    if not __import__("stylerows").global_now():
+        page.host.status("An effort's own styles are not on the Global Standards' Styles tab yet: close the effort's own set first.")
+        return None
+    k = SL.get_set(page.lib, page.sid) if getattr(page, "sid", None) else None
+    set_name = k["name"] if k else ""
+    if path is None:
+        docs = os.path.join(os.path.expanduser("~"), "Documents")
+        start = os.path.join(docs if os.path.isdir(docs) else os.path.expanduser("~"),
+                             f"{set_name or 'Global Standards'} styles.docx")
+        path, _f = QFileDialog.getSaveFileName(page, "Make a Word file with these styles", start, "Word document (*.docx)")
+        if not path:
+            return None
+    try:
+        from .collectview import installed_fonts
+        fonts = installed_fonts()
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        fonts = None
+    try:
+        out, rep = SF.make(path, PRL.load(page.host.config_dir)["company"], set_name, installed_fonts=fonts)
+    except OSError as e:
+        page.host.status(f"The file could not be written there ({e.strerror or type(e).__name__}). Pick another folder.")
+        return None
+    diag.activity("styles_file_made", n=len(rep["styles"]))
+    page.host.toast(f"{os.path.basename(out)} is made: " + SF.words(rep).split(chr(10))[0])
+    page.host.status(f"Made {out}. " + SF.words(rep).replace(chr(10), " "))
+    if rep.get("other") or rep.get("missing_fonts") or rep.get("not_shown"):
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.information(page, "Make a Word file with these styles", f"{out}\n\n" + SF.words(rep))
+    return out, rep

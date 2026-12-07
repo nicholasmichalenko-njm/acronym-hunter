@@ -50,7 +50,22 @@ def tab(config_dir=None, company=None):
     for name, props in (meta.get("_held") or {}).items():
         if str(name).casefold() not in out:
             row(name, _unflat(props), "Draft")
+    out = Tab(out)
+    for x in meta.get("_sets") or []:                        # 4.130.0 (B25): a set's own rows, by Name and Set
+        if isinstance(x, dict) and x.get("name") and x.get("set"):
+            st = str(x.get("status") or "Approved")
+            out.sets[(str(x["name"]).casefold(), str(x["set"]).casefold())] = {
+                "name": str(x["name"]), "status": st if st in STATUSES else "Approved",
+                "values": _unflat(x.get("props") or {}), "set": str(x["set"])}
     return out
+
+
+class Tab(dict):
+    """The tab's rows by name (the standard's row of each name), with .sets: {(name, set), lower case: row} for the
+    rows a style set has of its own (4.130.0, open item B25). Iterating gives the names' rows only, as before."""
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.sets = {}
 
 
 # ------------------------------------------------------------------ comparing a style with its row
@@ -109,6 +124,12 @@ def differs(app_values, tab_values):
 
 def row_of(lib, it, rows):
     """The tab's row for a library style: by its name, else by the name it had on the tab before it was renamed here."""
+    own = getattr(rows, "sets", None)
+    if own:                                                  # 4.130.0: a line a set holds alone has its set's own row
+        for k in SL.sets_of(lib, it["id"]):
+            r = own.get((lib.base_of(it).casefold(), k["name"].casefold()))
+            if r is not None:
+                return r
     r = rows.get(lib.base_of(it).casefold())
     if r is None and it.get("tab_name"):
         r = rows.get(str(it["tab_name"]).casefold())

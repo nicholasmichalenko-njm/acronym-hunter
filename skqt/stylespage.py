@@ -194,6 +194,9 @@ class StylesPage(QWidget):
                                      "every set. Its row on the Styles tab is renamed too.")     # 4.97.0 (decisions 72, 84)
         self.b_bring = self.bar.primary("Bring in styles...", lambda: self.bring_in(),
                                         "Only the styles of a Word file or template: tick the ones you keep (the file is only read)")
+        self.b_file = self.bar.add("Make a Word file with these styles...", lambda: SV.make_file(self),   # 4.131.0 (FS5)
+                                   "A new Word file with a sample line for each style of the set shown (or every Approved style "
+                                   "when no set is picked), each built from its row on the Styles tab. You pick where it is saved.")
         self.bar.more("New set...", lambda: self.new_set())
         self.bar.more("Rename this set...", lambda: self.rename_set())
         self.bar.more("What this set is used for...", lambda: self.used_for(), "The kind of effort it is for: RFP, RFI, program documents")

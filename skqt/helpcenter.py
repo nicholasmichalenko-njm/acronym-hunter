@@ -31,7 +31,7 @@ SHORTCUTS = [("Anywhere", "Ctrl+K", "Find a page, an effort, a piece or a person
 def support_card(host):
     card = D.Card("Help and support", "Get help without sending any document content.",
                   actions=[D.button("Guide", "primary", lambda: __import__("skqt.guide", fromlist=["x"]).open_guide(host, "start")),
-                           D.button("Keyboard shortcuts", None, lambda: show_shortcuts(host)),
+                           D.button("Keyboard shortcuts", None, lambda: __import__("skqt.keyspage", fromlist=["x"]).open_section(host)),   # 4.133.0
                            D.button("Walk notes...", None, lambda: host.open_notes()),
                            D.button("Create a support file...", None, lambda: make_support_file(host))])
     lab = card.add(D.label("The support file holds versions, the content-free logs and the checks, for whoever maintains "

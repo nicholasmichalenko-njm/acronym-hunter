@@ -192,10 +192,12 @@ k = SL.new_set(lib, "Osprey PL")
 other, _n = SH.create_version(lib, two["id"], [k["id"]])
 SL.change_style(lib, other["id"], {"font": "Arial", "size": 9})
 pg.joined_at = None; pg.fill_rows(); app.processEvents()
-check("a name two styles hold (a set's own) waits, kept in the app only", "Osprey Two" in pg.waits
-      and "Osprey Two" in SR.waiting_words(pg.waits), pg.waits)
+# 4.130.0 (open item B25's second half, at his word): the macros read Name and Set since 1.32.0, so a name two styles
+# hold, one of them in a single set, is written as that set's own row instead of waiting.
+check("a name two styles hold, one in a single set, no longer waits (4.130.0)", "Osprey Two" not in pg.waits, pg.waits)
 c = PRL.load(w.config_dir)["company"]
-check("... and no second row of it is written", not any(x["name"] == "Osprey Two" for x in SR.set_rows_of(c)), SR.set_rows_of(c))
+check("... its set's own row is written with the Set (4.130.0)", [x["set"] for x in SR.set_rows_of(c) if x["name"] == "Osprey Two"]
+      == ["Osprey PL"], SR.set_rows_of(c))
 
 # ---------------------------------------------------------------- the macros' person, and an effort's own library
 check("who made a change is the Windows user name, as the macros stamp it",

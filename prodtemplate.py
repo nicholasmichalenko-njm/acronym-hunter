@@ -179,8 +179,9 @@ def _styles():
             + "".join(s) + "</w:styles>")
 
 
-def base_package(std):
-    """A small, valid Word template with the parts the fixes need, as bytes."""
+def base_package(std, document=None):
+    """A small, valid Word template with the parts the fixes need, as bytes. document: the main part's XML in place
+    of the template's own pages (4.131.0: Make a Word file with these styles)."""
     ct = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
           '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
           '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
@@ -221,7 +222,7 @@ def base_package(std):
            '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Stationkeeper</Application></Properties>')
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for name, text in (("[Content_Types].xml", ct), ("_rels/.rels", rels), ("word/document.xml", _document(std)),
+        for name, text in (("[Content_Types].xml", ct), ("_rels/.rels", rels), ("word/document.xml", document if document is not None else _document(std)),
                            ("word/_rels/document.xml.rels", doc_rels), ("word/styles.xml", _styles()), ("word/settings.xml", settings),
                            ("word/numbering.xml", numbering), ("docProps/core.xml", core), ("docProps/app.xml", app)):
             z.writestr(name, text.encode("utf-8"))

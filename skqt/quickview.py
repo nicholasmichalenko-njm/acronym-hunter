@@ -406,3 +406,32 @@ def _retire(folder, keep_zip):
     except Exception:  # noqa: BLE001
         diag.swallowed()
         return False
+
+
+TAKE_AWAY = "Take away"
+
+
+def take_away(h, name):
+    """4.132.0 (open item 52 m): an empty quick home taken off Recent work. Only one that holds nothing and is not open;
+    its folder goes once a copy of it is kept in the app's backups (as a move does). Returns True when it went."""
+    import app_gui
+    if not name or not QH.is_quick(h.efforts, name):
+        return False
+    if h.ws is not None and h.effort_name == name:
+        h.status(f"{name} is open. Open another effort or close it first, then take it away.")
+        return False
+    if not QH.empty(h.efforts, name):
+        h.status(f"{name} holds work: move it to an effort instead. Only work that holds nothing can be taken away.")
+        return False
+    import datetime
+    info = h.efforts.get(name) or {}
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H%M")
+    folder = os.path.dirname(info.get("path", ""))
+    keep = os.path.join(app_gui.DATA_DIR, "backups", f"{QH.FOLDER} {programs_safe(name)} taken away {stamp}.zip")
+    if folder and os.path.isdir(folder) and not _retire(folder, keep):
+        h.status(f"{name} could not be taken away: its folder is in use. Nothing changed.")
+        return False
+    h.efforts.forget(name)
+    diag.activity("quick_home_taken_away")
+    h.toast(f"{name} is taken away. It held nothing.")
+    return True

@@ -16,8 +16,7 @@ LATER = "later"
 
 def install(host):
     """The shortcut on the main window and the Note button in its top bar."""
-    host.note_shortcut = QShortcut(QKeySequence("Ctrl+Shift+N"), host)
-    host.note_shortcut.activated.connect(lambda: open_note(host))
+    host.note_shortcut = __import__("keys").make("quick_note", host, lambda: open_note(host))   # 4.133.0: settable
     return host.note_shortcut
 
 

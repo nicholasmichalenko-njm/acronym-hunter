@@ -1,0 +1,160 @@
+"""Keyboard shortcuts, one list (4.133.0; steps H1 and H2 of claude/stationkeeper-hotkeys-direction.md; open item B26;
+Nicholas 2026-12-04: "a page within settings to set hotkeys but I don't want all these letter things to be holding up
+builds or influencing the design").
+
+Every settable key is made through this list by its name (make), with the key the app has always given it. A person
+changes a key on Settings > Keyboard shortcuts; it is kept on this PC only (keys.json in the config folder, as the time
+zone and the look are) and a key already made takes the new one at once. Nothing gets a letter by default. Keys that
+stay as Windows has them (Enter, Esc, Ctrl+Z, Ctrl+A...) are listed apart and cannot be set (K1). A key with no Ctrl
+or Alt is allowed only on Shred's page, where nothing types (K3). Rules only (No AI); nothing leaves the PC."""
+import json, os, re
+
+FILE = "keys.json"
+EVERYWHERE = "Everywhere"
+# name: (where, what it does, the starting key)
+KEYS = {
+    "search": (EVERYWHERE, "Find a piece by its words or number", "Ctrl+F"),
+    "finder": (EVERYWHERE, "Find a page, an effort, a piece or a person, or start a door, a new effort or a new program", "Ctrl+K"),
+    "guide": (EVERYWHERE, "The Guide, open at the page you are on", "F1"),
+    "quick_note": (EVERYWHERE, "Quick note", "Ctrl+Shift+N"),
+    "note_this": (EVERYWHERE, "Note this: one line about the app, kept on this PC", "Ctrl+Shift+F"),
+    "walk_notes": (EVERYWHERE, "Walk notes: the notes kept with Note this", "Ctrl+Shift+I"),
+    "shred_fit": ("Shred", "Fit the page to the window", "Ctrl+0"),
+    "shred_sort": ("Shred", "Sort the pieces into topics, or stop sorting", "Ctrl+T"),
+}
+# K1: as Windows has them; listed so a person knows them, never set here
+FIXED = ((EVERYWHERE, "Ctrl+Z", "Undo the last change on the page"),
+         (EVERYWHERE, "Enter, Esc, Tab, the arrows", "As in every Windows program"),
+         (EVERYWHERE, "Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A", "Copy, paste, cut, select all"),
+         ("Shred", "Ctrl+click", "Select several pieces"),
+         (EVERYWHERE, "Alt+click", "With the Note this box open: point the note at a control"),
+         ("Shred", "Delete, J, S, Shift+S, A, M, Shift+M, B, F, N, Q, T, O, H, 1 to 9, Alt+1 to Alt+9", "Shred's own keys"))
+# Shred's own keys, made on its page (skqt/assign.py) and not settable here yet (H3): a key set for Shred, or for
+# Everywhere, must not take one of them (review on PR 6). The keys a Piece types row gives are not known here.
+SHRED_OWN = {"delete": "Clear the decision", "j": "Join", "s": "Split", "shift+s": "Extract", "a": "Ask a question",
+             "m": "More", "shift+m": "Mark it M", "b": "More", "f": "For a requirement", "n": "Note", "q": "Question",
+             "t": "Task", "o": "Structure", "h": "Heading", **{str(i): "A topic or a pass step" for i in range(1, 10)},
+             **{f"alt+{i}": "One of the effort's own bins" for i in range(1, 10)}}
+NEVER = {"ctrl+z", "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+a", "return", "enter", "esc", "escape", "tab", "backtab",
+         "left", "right", "up", "down"}
+_saved = {}            # name: key as the person set it ("" = no key)
+_live = {}             # name: [QShortcut], to take a new key at once
+_where = {"dir": None}
+
+
+def _norm(seq):
+    return " ".join(str(seq or "").split()).casefold().replace(" ", "")
+
+
+def load(config_dir):
+    """Read this PC's keys (at start, and in tests). Returns them."""
+    _where["dir"] = config_dir
+    try:
+        with open(os.path.join(config_dir, FILE), encoding="utf-8") as f:
+            got = json.load(f) or {}
+    except (OSError, ValueError):
+        got = {}
+    _saved.clear()
+    _saved.update({k: str(v) for k, v in (got.get("keys") or {}).items() if k in KEYS})
+    return dict(_saved)
+
+
+def _save():
+    if not _where["dir"]:
+        return
+    p = os.path.join(_where["dir"], FILE)
+    with open(p + ".tmp", "w", encoding="utf-8") as f:
+        json.dump({"keys": _saved}, f, indent=1, sort_keys=True)
+    os.replace(p + ".tmp", p)
+
+
+def key(name):
+    """The key a name has now ("" for none)."""
+    return _saved[name] if name in _saved else KEYS[name][2]
+
+
+def rows():
+    """[(name, where, what, key, changed)] for the list, in KEYS' order."""
+    return [(n, w, t, key(n), n in _saved and _saved[n] != d) for n, (w, t, d) in KEYS.items()]
+
+
+def make(name, parent, fn, context=None):
+    """The QShortcut of a name on parent, with its key now; it takes a new key when one is set."""
+    from PySide6.QtGui import QKeySequence, QShortcut
+    sc = QShortcut(QKeySequence(key(name)), parent)
+    if context is not None:
+        sc.setContext(context)
+    sc.activated.connect(fn)
+    _live.setdefault(name, []).append(sc)
+    return sc
+
+
+def _apply(name):
+    from PySide6.QtGui import QKeySequence
+    alive = []
+    for sc in _live.get(name, []):
+        try:
+            sc.setKey(QKeySequence(key(name)))
+            alive.append(sc)
+        except RuntimeError:                         # its page is gone
+            pass
+    _live[name] = alive
+
+
+def clash(name, seq):
+    """The name that has this key where it would also act (the same page, or either is Everywhere), or None."""
+    want = _norm(seq)
+    if not want:
+        return None
+    w = KEYS[name][0]
+    for n, (w2, _t, _d) in KEYS.items():
+        if n != name and _norm(key(n)) == want and (w == w2 or EVERYWHERE in (w, w2)):
+            return n
+    return None
+
+
+def why_not(name, seq):
+    """Why a key cannot be set for this name, or "" when it can."""
+    k = _norm(seq)
+    if not k:
+        return "Press a key."
+    if k in NEVER:
+        return f"{seq} stays as Windows has it."
+    if k in SHRED_OWN and (KEYS[name][0] in ("Shred", EVERYWHERE)):
+        return f"{seq} is already Shred's own key ({SHRED_OWN[k]}). Pick another."
+    if "ctrl+" not in k and "alt+" not in k and not re.fullmatch(r"(shift\+)?f\d{1,2}", k) and KEYS[name][0] != "Shred":
+        return "Here a key needs Ctrl or Alt with it, so typing is never taken. A key alone works only on Shred's page."
+    return ""
+
+
+def set_key(name, seq, move=False):
+    """Give a name a key. Returns ("set", None), ("clash", other name: nothing changed unless move), or ("no", why).
+    move: the other name gives the key up (it is left with none)."""
+    why = why_not(name, seq)
+    if why:
+        return "no", why
+    other = clash(name, seq)
+    if other and not move:
+        return "clash", other
+    if other:
+        _saved[other] = ""
+        _apply(other)
+    _saved[name] = str(seq)
+    _apply(name)
+    _save()
+    return "set", other
+
+
+def clear(name):
+    _saved[name] = ""
+    _apply(name)
+    _save()
+
+
+def reset():
+    """Back to the starting keys."""
+    names = list(_saved)
+    _saved.clear()
+    for n in names:
+        _apply(n)
+    _save()

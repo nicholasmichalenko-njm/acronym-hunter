@@ -349,11 +349,11 @@ class MainWindow(QMainWindow):
         self.toaster = D.Toast(self)
         from .progress import StatusTask
         self.task = StatusTask(self)                # 2.82.0: a running job's bar in the status bar, on every page
-        QShortcut(QKeySequence("Ctrl+F"), self, activated=lambda: (self.search.setFocus(), self.search.selectAll()))
+        K = __import__("keys"); K.load(self.config_dir); K.make("search", self, lambda: (self.search.setFocus(), self.search.selectAll()))   # 4.133.0
         from . import helpcenter as HC               # 2.81.0: find anything, and the shortcuts
-        QShortcut(QKeySequence("Ctrl+K"), self, activated=lambda: HC.open_finder(self))
+        K.make("finder", self, lambda: HC.open_finder(self))
         from . import guide as GD                    # 3.0.2: F1 opens the Guide at the page you are on
-        QShortcut(QKeySequence("F1"), self, activated=lambda: GD.open_guide(self))
+        K.make("guide", self, lambda: GD.open_guide(self))
         QShortcut(QKeySequence("Ctrl+Z"), self, activated=lambda: self.undo_here())    # 3.18.2: one Undo for the window
         __import__("skqt.notethis", fromlist=["x"]).install(self)    # 4.103.0: Note this (Ctrl+Shift+F); Ctrl+Shift+I lists the notes
         self.save_timer = QTimer(self, singleShot=True, interval=2000, timeout=lambda: __import__("skqt.matrixsave", fromlist=["x"]).soon(self))

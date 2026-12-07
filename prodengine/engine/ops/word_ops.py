@@ -475,7 +475,8 @@ def op_styles(pkg, spec):
         props = {k: v for k, v in props.items() if v is not None and v != ""}
         s = find_style(root, name)
         if s is None:
-            s = new_style(root, name, props.get("type", "paragraph"), props.get("based_on", "Normal"))
+            typ = props.get("type", "paragraph")       # 4.131.0: a character or table style is never based on Normal
+            s = new_style(root, name, typ, props.get("based_on", "Normal" if typ == "paragraph" else None))
             created.append(name)
         else:
             need = {k: v for k, v in props.items() if k in STYLE_PROPS and not _same_value(k, effective(root, s, k, theme), v)}

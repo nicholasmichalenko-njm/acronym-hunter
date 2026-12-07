@@ -163,7 +163,7 @@ class SettingsPage(QWidget):
         v.addWidget(self.sec)
         from . import helpcenter as HC                   # 2.81.0
         self.help = HC.support_card(host)
-        v.addWidget(self.help)
+        v.addWidget(self.help); self.keys_card = __import__("skqt.keyspage", fromlist=["x"]).card(host)   # 4.133.0: Keyboard shortcuts
         v.addStretch(1)
         self._sections(outer, sc)
 
@@ -190,7 +190,7 @@ class SettingsPage(QWidget):
         self.host.status(f"Data copied to {new}. Restart Stationkeeper to use it; the old folder can be deleted afterwards.")
         return new
 
-    SECTIONS = (("Appearance", ("look_card", "branding_card")),
+    SECTIONS = (("Appearance", ("look_card", "branding_card")), ("Keyboard shortcuts", ("keys_card",)),
                 ("General", ("tz_card", "mode", "bk", "data")),
                 ("Efforts", ("eff", "folders_card")),
                 ("People", ("authors",)),
