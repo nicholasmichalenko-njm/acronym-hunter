@@ -55,12 +55,14 @@ pg.fill(); app.processEvents()
 txt = pg.bulk.text()
 check("the line names the database's terms and why", "Add 2 with one meaning in your database" in txt and "KGS" in txt
       and "µm" in txt and "does not spell" in txt, txt)
-check("... and how many meanings differ, by name", "2 meaning(s) differ from your database" in txt and "KTV" in txt, txt)
-shown = DBC.act(pg, "differ"); app.processEvents()
-check("a click shows only the terms that differ", sorted(pg.terms) == ["KSF", "KTV"] and shown == ["KSF", "KTV"], pg.terms)
-check("... with Show all to put every row back", "Show all" in pg.bulk.text())
-DBC.act(pg, "all"); app.processEvents()
-check("Show all shows every row again", pg.only is None and len(pg.terms) > 2, pg.terms)
+check("QF5 (4.149.0): the line no longer counts the meanings that differ", "differ from your database" not in txt, txt)
+from skqt import acrlayout as ALY
+i = pg.show_box.findData(ALY.DBDIFF)
+check("... in the Finder it is a Show choice, Meanings not in my database", i >= 0)
+pg.show_box.setCurrentIndex(i); pg.show_box.activated.emit(i); app.processEvents()
+check("picked, it shows only the terms that differ", sorted(pg.terms) == ["KSF", "KTV"] and pg.show_box.currentIndex() == i, pg.terms)
+pg.show_box.setCurrentIndex(0); pg.show_box.activated.emit(0); app.processEvents()
+check("Show: every term shows every row again", pg.only is None and len(pg.terms) > 2, pg.terms)
 added = DBC.act(pg, "adddb"); app.processEvents()
 r = pg.session.results
 check("Add: each goes in the list with the database's meaning", added == ["KGS", "µm"] and r["KGS"].get("effort") == "In the list"

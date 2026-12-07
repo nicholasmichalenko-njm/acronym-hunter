@@ -114,7 +114,7 @@ def row_menu(page, at=None, run=True):
     else:
         m.addAction("Not a term").triggered.connect(lambda: page.set_status(terms, "Not a term"))
     m.addSeparator()
-    m.addAction("Add to this PC's database").triggered.connect(lambda: add_to_db(page, terms))
+    m.addAction("Add to my database").triggered.connect(lambda: add_to_db(page, terms))
     if s.effort is not None and any(t in s.effort.rows for t in terms):
         m.addAction("Remove from the acronym list").triggered.connect(lambda: remove_from_list(page, terms))
     if any((s.results[t].get("context") or {}).get("definition") for t in terms):

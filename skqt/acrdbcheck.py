@@ -41,13 +41,8 @@ def parts(page):
     if terms:
         out.append(f"<a href='adddb'>Add {len(terms)} with one meaning in your database: {_names(terms)}</a>"
                    "  <span style='color:gray'>(the customer does not spell them out, nothing that disagrees)</span>")
-    if getattr(page, "only", None) is not None:
-        out.append(f"<a href='all'>Show all</a>  <span style='color:gray'>(showing {len(page.only)} whose meaning "
-                   "differs from your database)</span>")
-    else:
-        diff = differs(page)
-        if diff:
-            out.append(f"<a href='differ'>{len(diff)} meaning(s) differ from your database: {_names(sorted(diff))}</a>")
+    # QF5 (4.149.0; Nicholas 2026-12-07 07:22 MT: "not a lot of an action item"): the "N meanings differ" line is gone
+    # from Head start and the Finder; The list's Show has Meanings not in my database, with Add to my database on the row
     return out
 
 

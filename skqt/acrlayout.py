@@ -22,7 +22,8 @@ from .splitlines import SplitView
 KEEP_COLS = (0, 5, 6)                       # Term, Status, Definition; the rest stay in Export and Details
 SHOWN_COUNTS = ("To decide", "In the list", "Not a term")   # 4.23.0: what is left and what is done; 4.26.1: and Not a term
 SAYS = {"To decide": "To decide", "In the list": "Added to effort list", "Not a term": "Not a term"}     # 4.26.1: what the chips read (the filters keep their saved words)
-LIST_COLS = (0, 5, 6)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
+LIST_COLS = (0, 5, 6)
+DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): the Finder's Show (The list has the same in an effort)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
 
 
 def install(page):
@@ -168,6 +169,8 @@ def fill_counts(page):
             if name in c:                                  # QF4: the last entry opens a window and has no count
                 box.setItemText(i, f"Show: {W.shown(name)} ({c[name]})")
         box.setCurrentIndex(max(0, box.findData(want)) if want else 0)
+        if getattr(page, "only", None) is not None and box.findData(DBDIFF) >= 0:
+            box.setCurrentIndex(box.findData(DBDIFF))
         box.blockSignals(False)
     from . import acrtabs as TB
     TB.after_fill(page)                                    # 3.93.0: the tabs, and the page drawn again
@@ -207,6 +210,15 @@ def show(page, name):
     """4.142.0 (TP1): the Show list: one kind of term, or every term (None). QF4: its last entry opens Skipped and
     corrected terms, and the list keeps what it showed."""
     from . import findrules as FR
+    if name == DBDIFF:                                     # QF5 (4.149.0): the Finder's Show; Add to my database on the row
+        page.only = set(__import__("skqt.acrdbcheck", fromlist=["x"]).differs(page))
+        page.fill()
+        return sorted(page.only)
+    if getattr(page, "only", None) is not None:
+        page.only = None
+        if name is None:
+            page.fill()
+            return None
     if name == FR.SHOW:
         cur = current_count(page)
         page.show_box.setCurrentIndex(max(0, page.show_box.findData(cur)) if cur else 0)

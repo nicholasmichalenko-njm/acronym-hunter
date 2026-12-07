@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: MEANINGS NOT IN MY DATABASE (4.149.0)
+- The list > Show > Meanings not in my database: the terms whose meaning your database does not hold. Select rows and
+  press Add to my database. The line that only counted them is gone from Head start and the Acronym Finder.
+
 ACRONYMS: SKIPPED AND CORRECTED TERMS (4.148.0)
 - Show > Skipped and corrected terms... (was Finding rules...): terms skipped always, each with Take off, and Fixes
   for misread text.... The hyphen choice is on the card of a hyphenated find; Meaning from context on the card of a

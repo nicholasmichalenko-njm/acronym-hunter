@@ -233,7 +233,7 @@ def more_menu(page, terms, run=True):
     if len(terms) == 1:                                    # 4.30.7: from the card's Sources button
         from . import acrlayout as AL
         m.addAction("Sources and timeline...").triggered.connect(lambda: AL.sources_window(page, terms[0]))
-    m.addAction("Add to this PC's database").triggered.connect(lambda: AX.add_to_db(page, terms))
+    m.addAction("Add to my database").triggered.connect(lambda: AX.add_to_db(page, terms))
     if s.effort is not None and any(t in s.effort.rows for t in terms):
         m.addAction("Remove from the list").triggered.connect(lambda: AX.remove_from_list(page, terms))
     return _show(page, m, run)

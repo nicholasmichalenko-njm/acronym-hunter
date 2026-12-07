@@ -139,6 +139,8 @@ class AcronymToolWindow(QMainWindow):
         self.page = AcronymPage(self.host)
         self.page.tool_mode()
         self.page.bar.setVisible(False)                     # QF1: the window's two bars hold every command; no More
+        from .acrlayout import DBDIFF                       # QF5: in the Finder the database line is a Show choice
+        self.page.show_box.insertItem(self.page.show_box.count() - 1, f"Show: {DBDIFF}", DBDIFF)
         self.tabs = QTabWidget(); self.tabs.setDocumentMode(True)     # QF2: Changes appears beside the list after a new version
         self.tabs.addTab(self.page, "The list"); self.changes_tab = None
         v.addWidget(self.tabs, 1)

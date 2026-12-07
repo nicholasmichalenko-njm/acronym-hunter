@@ -400,7 +400,7 @@ TOPICS = [
    "Not a term on this page only is the smaller choice under them. Later asks why: Come back to it (L or Enter) or For author review (R), with a note if you like; a term marked for later is counted apart (3 for later) and has its own filter in Everything found. Fix a wrong read in Candidate: the four become Fix and add to effort list, Fix and mark Not a term, Fix and skip, Fix and mark Later, and one press keeps the fix with the decision. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
-   "More holds Plural of, A form of, Another way of writing, Part of a longer term, Add to this PC's database and Remove "
+   "More holds Plural of, A form of, Another way of writing, Part of a longer term, Add to my database and Remove "
    "from the list. The Exclusion List (never in any effort on this PC) is in Team References.",
    "Add to the database keeps the term and its meaning in this PC's acronym database, apart from the effort's list "
    "(usually after submission). Add a term... adds one by hand: to this scan, the effort list, the database, or all three.",
@@ -419,7 +419,7 @@ TOPICS = [
    "Other definitions for review). Export... picks the columns, format and volumes; Every "
    "effort... puts every effort's list in one workbook; Import a volume's list... brings a volume's own list in; "
    "Volumes... says which volumes use the selected terms; Activity, New in the last scan, Show in scan, Open in Excel and "
-   "Reload help run the list; Add to this PC's database... keeps chosen terms for every effort.",
+   "Reload help run the list; Add to my database (on the row) keeps chosen terms for every effort. Show > Meanings not in my database lists the terms whose meaning the database does not hold, with Add to my database for the selected rows.",
    "First use in your volumes is checked in Quality > Submission Check (Check first use... on the Acronym List opens it)."],
   ["The customer's own definitions win over the master database.",
    "The list is kept in the effort's Excel workbook, in the effort's folder."]),
