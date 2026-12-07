@@ -80,7 +80,7 @@ def decided(d, later=False):
         return "Added to effort list"
     if d.get("excluded") or d.get("effort") == "Not a term":
         return "Not a term"
-    if d.get("skipped_always"):
+    if d.get("skipped_always") or d.get("part_of_word"):
         return "Skipped always"
     if later:
         return "For later"

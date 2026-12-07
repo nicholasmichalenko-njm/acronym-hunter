@@ -46,7 +46,7 @@ def skip(page, terms, move=True):
 
 def take_off(page, terms):
     s = page.session
-    n = sum(1 for t in terms if SK.remove(t))
+    n = sum(1 for t in terms if SK.remove(t, None))          # 4.141.0: its Part of a word marks too
     if s is not None:
         SK.apply(s.results)
         s.save()
@@ -69,3 +69,28 @@ def from_drafts(win, f):
         win.report["findings"] = [x for x in win.report["findings"] if not (x["kind"] == "unlisted" and x["term"] == t)]
     win.fill()
     return _done(win.page, f"{t}: Skipped always, in every effort on this PC.")
+
+
+def part_of_word(page, term, word=None, run=True):
+    """4.141.0 (WD1): Part of a word... on the card's More: the word the term sat in (guessed from its place, to correct),
+    kept as a rule; the scan never reports the term inside that word again."""
+    import wordparts as WP
+    if word is None:
+        from PySide6.QtWidgets import QInputDialog
+        guess = WP.guess(page, term)
+        if not run:
+            return guess
+        word, ok = QInputDialog.getText(page, "Part of a word", f"{term} was found inside this word (correct it if need be). "
+                                        "The scan will not report it inside that word again:", text=guess)
+        if not ok:
+            return None
+    word = " ".join(str(word or "").split())
+    if not word or word.casefold() == term.casefold():
+        return None
+    s = page.session
+    SK.part_of_word(s.results, term, word)
+    s.save()
+    diag.activity("acronym_part_of_word")
+    _done(page, f"{term} inside {word}: not a term there, in every effort on this PC. Listed under Skipped always.")
+    page.fill()
+    return word

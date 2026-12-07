@@ -43,7 +43,7 @@ def status_ok(d, wanted, kind, mark=None):
         return bool(d.get("gone"))
     if wanted == "Not a term":
         return bool(d.get("excluded")) or d.get("effort") == "Not a term"
-    return bool(d.get("skipped_always")) if wanted == "Skipped always" else True       # 4.139.0 (SK1)
+    return bool(d.get("skipped_always") or d.get("part_of_word")) if wanted == "Skipped always" else True   # 4.139.0 (SK1); 4.141.0
 KIND_TONE = {"choice": "warn", "candidate": "cust", "resolved": "ok", "error": "crit", "excluded": "head", "other": "accent"}
 
 

@@ -133,6 +133,7 @@ import zipfile
 import threading
 import subprocess
 import imgops as IO   # 3.47.0: picture steps in NumPy, Pillow and our own imgcore (OpenCV only in the legacy edition)
+import wordparts as WPT   # 4.141.0 (WD1): letters inside a plain word are not the term
 import pypdfium2 as pdfium        # Google PDFium (BSD-3 / Apache-2.0): PDF text, pictures, page images
 import pypdfium2.raw as _pdfium_raw
 import pdflock as _PL
@@ -1919,7 +1920,7 @@ def build_matcher():
         # Mixed-case acronyms: DoD, DoE, IoT, MoU, PhD, DoDAF
         "mixed_re": re.compile(r'\b([A-Z][a-z]?[A-Z][A-Za-z]{0,2}[A-Z]|[A-Z][a-z][A-Z])\b'),
         "unit_re": re.compile(r'(?<!\w)\d+(?:\.\d+)?\s*([a-zA-Z\u00b0\u03bc\u03a9\u00c5]{1,5}(?:/[a-zA-Z0-9\^]{1,4})?)(?!\w)'),
-        "common_words": common_words(),
+        "common_words": common_words(), "part_rules": WPT.rules(),     # 4.141.0 (WD1): Part of a word marks
         "symbol_defs": {},
         "abbrev_re": re.compile(r'(?<![\w/&])([a-zA-Z]{1,4}/[a-zA-Z]{1,4}|[a-zA-Z]{2,6}\.)(?![\w/&])'),   # 4.30.8: not a piece of a longer joined term
         # 4.23.3: three shapes the scan passed over (the probe in tests/test_acrshapes4233.py)
@@ -2192,8 +2193,8 @@ def match_chunks(findings, chunks, m):
         if m['direct_pattern']:
             for match in m['direct_pattern'].finditer(text):
                 term = match.group(1)
-                if held and in_held(match.span(1)):
-                    continue
+                if held and in_held(match.span(1)) or WPT.inside_word(text, *match.span(1), match.end(), term, m['common_words'], m.get('part_rules')):
+                    continue                        # 4.141.0 (WD1): letters inside a plain word are not the term
                 if term in m['exclude_db'] and term not in m['include_db']:
                     record_excluded(findings, term, loc_label, m['exclude_db'])
                 elif term in m['include_db']:
@@ -2512,7 +2513,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.140.0"            # keep in step with version_info.txt
+APP_VERSION = "4.141.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"

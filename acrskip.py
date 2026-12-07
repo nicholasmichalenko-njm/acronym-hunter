@@ -61,8 +61,9 @@ def add(term, word="", note="", folder=None):
 
 
 def remove(term, word="", folder=None):
+    """A term (or one of its Part of a word marks) off the list; word None: every row of the term."""
     rows = load(folder)
-    kept = [r for r in rows if not (r["term"] == term and r["word"] == word)]
+    kept = [r for r in rows if not (r["term"] == term and (word is None or r["word"] == word))]
     if len(kept) == len(rows):
         return False
     _save(kept, folder)
@@ -73,7 +74,12 @@ def apply(results, folder=None):
     """Mark the scan's terms on the list Skipped always (known, so never To decide); a term taken off is unmarked. A term
     already decided for the effort keeps its decision. Returns how many are marked."""
     on, n = terms(folder), 0
+    parts = {(r["term"], r["word"]) for r in load(folder) if r["word"]}
     for t, d in (results or {}).items():
+        if d.get("part_of_word") and (t, d["part_of_word"]) not in parts:     # 4.141.0 (WD1): a mark taken off
+            d.pop("part_of_word", None)
+            if not d.get("skipped_always"):
+                d.pop("known", None)
         if t in on and not d.get("effort"):
             if not d.get("skipped_always"):
                 d["skip_was"] = {k: d[k] for k in ("known", "status") if k in d}     # what it was, for Take off
@@ -88,4 +94,14 @@ def apply(results, folder=None):
 
 
 def is_skipped(d):
-    return bool((d or {}).get("skipped_always"))
+    return bool((d or {}).get("skipped_always") or (d or {}).get("part_of_word"))
+
+
+def part_of_word(results, term, word, folder=None):
+    """4.141.0 (WD1): Part of a word: the rule kept, and the term left out of To decide until the next scan reads the
+    rule (a find of it elsewhere, as a term of its own, brings it back then)."""
+    add(term, word, folder=folder)
+    d = (results or {}).get(term)
+    if d is not None and not d.get("effort"):
+        d.update(part_of_word=word, known=True)
+    return d

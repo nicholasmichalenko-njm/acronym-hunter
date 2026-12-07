@@ -215,6 +215,7 @@ def more_menu(page, terms, run=True):
             m.addAction(f"Not part of {s.parts[t]['whole']}").triggered.connect(lambda: (AP.clear_part(s, t), page.fill()))
         else:
             m.addAction("Part of a longer term...").triggered.connect(lambda: part_of(page, t))
+        m.addAction("Part of a word...").triggered.connect(lambda: __import__("skqt.skipui", fromlist=["x"]).part_of_word(page, t))   # 4.141.0
         import acrjoined as _J                             # 4.30.8: one answer for a joined term, kept with the effort
         flip = _J.can_flip(s, t)
         if flip == _J.PIECES:

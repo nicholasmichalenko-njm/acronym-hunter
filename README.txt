@@ -283,6 +283,14 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: LETTERS INSIDE A WORD (4.141.0)
+- A database term is not found where its letters are part of a plain word: an ordinal ending after a number
+  (st in 1st, th in 4th), the front of a hyphenated word written in small letters (co in co-located) and a
+  plain word with s (ion in ions). Terms in capitals are found as before (NASA in NASA-STD-8739.8).
+- When it still happens: More > Part of a word... on the term's card. Say the word it sat in (it is guessed
+  for you). The scan then never reports that term inside that word, in every effort on this PC. Each mark is
+  listed under Skipped always; Take off Skipped always removes it.
+
 ACRONYMS: ONE LIST YOU CAN SORT (4.140.0)
 - Head start's Everything found is one list. The chips To decide, Added to effort list and Not a term are gone;
   the Status column says where each term stands: To decide, For later, Added to effort list, Not a term or
