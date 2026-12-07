@@ -2,7 +2,9 @@
 Not text on a find read from a picture also puts that reading on this PC's ignored readings in pictures
 (config/ocr_ignore.csv, the list Stationkeeper Training's Not text writes), so a speck read as "II" is not read again
 in the next effort. Acronyms > Show > Skipped and corrected terms... lists them, each with Take off. Only text read
-from a picture is ever dropped; typed document text never is. Rules only (No AI); nothing leaves the PC."""
+from a picture is ever dropped; typed document text never is. These readings do not change the reader's signature
+(app_gui.ocr_signature), so a Not text never makes the kept picture text of every effort stale: they apply to pictures
+read from then on. Rules only (No AI); nothing leaves the PC."""
 import datetime
 import app_gui as A
 
@@ -36,7 +38,12 @@ def from_find(session, term):
     d = (getattr(session, "results", None) or {}).get(term) or {}
     if AS.suggestions(d):
         return False
-    return add(term)
+    try:
+        return add(term)
+    except OSError:                       # the list is open in Excel: the Not a term still stands
+        import diag
+        diag.swallowed()
+        return False
 
 
 def remove(readings):

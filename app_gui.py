@@ -387,9 +387,15 @@ def write_ocr_ignore_rows(rows):
         w.writerows(rows)
     os.replace(tmp, OCR_IGNORE_FILE)
 
+_OCR_IGNORE_SIG = None    # 4.166.0 (LR3): the readings that change the signature (the Acronyms page's do not)
+
 def refresh_ocr_ignore():
-    global _OCR_IGNORE
+    global _OCR_IGNORE, _OCR_IGNORE_SIG
     _OCR_IGNORE = load_ocr_ignore()
+    try:                  # a Not text from the Acronyms page must not make every effort read every picture again
+        _OCR_IGNORE_SIG = {fold(r[0]).strip() for r in read_ocr_ignore_rows() if not r[1].startswith("Not text, Acronyms page")}
+    except Exception:
+        diag.swallowed(); _OCR_IGNORE_SIG = None
     return _OCR_IGNORE
 
 IMAGE_EXTS = {'.png', '.jpg', '.jpeg', '.tif', '.tiff', '.bmp', '.webp', '.gif'}
@@ -2568,7 +2574,7 @@ def ocr_signature():
         except Exception:
             diag.swallowed()
             dsig = "doctr"
-    return _sha12([OCR_BACKEND, OCR_CFG, models, sorted(_OCR_IGNORE), dsig])
+    return _sha12([OCR_BACKEND, OCR_CFG, models, sorted(_OCR_IGNORE if _OCR_IGNORE_SIG is None else _OCR_IGNORE_SIG), dsig])
 
 def engine_signature(weak=()):
     """Both signatures together (older project files store only this)."""
