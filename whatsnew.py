@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.135.0": ["Acronyms: highlight words in the preview, or draw a box on a picture, then right-click and choose Add selected as a term. The words go in the effort list with this place. The same right-click works on Head start's page.",
+                "The Add as a term... button under the preview is gone; the right-click is the one way in."],
     "4.134.1": ["Acronyms: the preview beside the list shows a find in a Word file where it is. A find in a table shows its whole row, with the table's heading row and the caption or paragraph above the table; running text shows its paragraph with the one before and after.",
                 "It is the place the list names, not the first place in the file with the term. When the term is in that place more than once, Find > goes to the next one there."],
     "4.134.0": ["Acronyms: the card no longer shows Where it goes (the A to Z rows around the term and the line naming the volumes). Found in on The list already says which volumes use a term."],

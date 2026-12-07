@@ -432,16 +432,22 @@ def _seen(f, text):
 
 def add_new(op, f):
     """A term the scan never found: listed with the scan's terms at this page, and in this effort's list."""
+    return add_words(op, f.term.text(), chosen_type(f) or "Acronym", f.dfn.text().strip())
+
+
+def add_words(op, term, kind="Acronym", dfn="", read=None, area=None):
+    """The term with this page as its place (the bar's Add as a term, and 4.135.0's right-click Add selected as a term)."""
     import acrmore as AM
     import efftrain as ET
     s = op.session
-    term = " ".join(f.term.text().split())
+    term = " ".join(str(term or "").split())
     if not term:
         op.page.host.status("Type the term first.")
         return None
+    area = op.new_area if area is None else area
     to = ("results", "list") if s.effort is not None else ("results",)
-    said = AM.add_manual(s, term, chosen_type(f) or "Acronym", f.dfn.text().strip(), document=op.key, to=to)
-    ET.add(s, "missed", op.new_text, term, [op.key], crop=crop(op, op.new_area) if op.new_area else None)
+    said = AM.add_manual(s, term, kind, dfn, document=op.key, to=to)
+    ET.add(s, "missed", op.new_text if read is None else read, term, [op.key], crop=crop(op, area) if area else None)
     diag.activity("acronym_page_new_added")
     return op.decided("", line=f"{term} added to the effort list." if "list" in to else f"{term} added: {said}.", move=False)
 

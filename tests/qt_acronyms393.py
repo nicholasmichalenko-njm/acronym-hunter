@@ -17,7 +17,7 @@ import app_gui as A
 import effort as E, office_pdf as OP
 OP.available = lambda: False
 from PIL import Image
-from PySide6.QtCore import QEvent, QPointF, Qt
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QMouseEvent, QTextCursor
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 QMessageBox.information = staticmethod(lambda *a, **k: None)
@@ -171,6 +171,15 @@ op.bar.dfn.setText("Gateway Entry Point"); SB.key(op, "enter"); app.processEvent
 check("Add as a term: listed at this page, in the effort's list", "GEP" in s.results
       and any(AG.place_of(l) == PKEY for l in s.results["GEP"].get("locations", []))
       and s.results["GEP"].get("effort") == "In the list", s.results.get("GEP"))
+g = LINES[1][0]                                    # 4.135.0 (T1): a box drawn, then a right-click
+drag(QPointF(g[0] - 10, g[1] - 10), QPointF(g[2] + 10, g[3] + 10)); app.processEvents()
+m = op.view.on_menu(None, run=False)
+acts = [a for a in m.actions() if a.text() == "Add selected as a term"]
+check("4.135.0: a right-click after a box is drawn offers Add selected as a term", len(acts) == 1 and acts[0].isEnabled(), [a.text() for a in m.actions()])
+acts[0].trigger() if acts else None; app.processEvents()
+check("... it adds the box's words as a term at this page, in the effort's list", any(AG.place_of(l) == PKEY for l in
+      (s.results.get("MISSION OPERATIONS CENTER (MOC)") or {}).get("locations", []))
+      and s.results["MISSION OPERATIONS CENTER (MOC)"].get("effort") == "In the list", s.results.get("MISSION OPERATIONS CENTER (MOC)"))
 
 # ---- typed text
 doc = next(k for k in keys if "SCOPE OF WORK" in k)
@@ -183,6 +192,14 @@ check("a click on a find selects it", op.sel == [k0] and op.bar is not None)
 c = op.text.textCursor(); c.setPosition(0); c.setPosition(5, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
 op.text_selected(); app.processEvents()
 check("words selected with no find: Not found before", op.bar is not None and op.bar.kind == "new", op.new_text)
+sel_words = " ".join(op.text.textCursor().selectedText().split())
+m = op.text.show_menu(QPoint(4, 4), run=False)
+acts = [a for a in m.actions() if a.text() == "Add selected as a term"]
+check("4.135.0: right-click on highlighted words: Add selected as a term, above Copy", acts and m.actions()[0] is acts[0] and acts[0].isEnabled()
+      and any("Copy" in a.text() for a in m.actions()), [a.text() for a in m.actions()])
+acts[0].trigger() if acts else None; app.processEvents()
+check("... it adds those words as a term at this place, in the effort's list", sel_words and any(AG.place_of(l) == doc for l in
+      (s.results.get(sel_words) or {}).get("locations", [])) and s.results[sel_words].get("effort") == "In the list", (sel_words, s.results.get(sel_words)))
 
 # ---- Next page with finds (4.56.0: Page done is gone)
 op.go(PKEY); op.wait()

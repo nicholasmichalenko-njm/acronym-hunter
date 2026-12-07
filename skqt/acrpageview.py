@@ -92,6 +92,10 @@ class OnPage(QWidget):
         self.text.setStyleSheet("QTextBrowser{background:#FFFFFF;color:#111111}")
         self.text.selectionChanged.connect(lambda: self._sel_timer.start())
         self._sel_timer = QTimer(self, singleShot=True, interval=300, timeout=self.text_selected)
+        from . import addsel as AS                       # 4.135.0 (T1): highlight or draw a box, right-click, Add selected as a term
+        AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), lambda t: self.add_selected(t))
+        AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box))
+        self.drag_box = None
         self.empty = D.label("", "muted"); self.empty.setAlignment(Qt.AlignCenter)
         for w in (self.view, self.text, self.empty):
             self.stack.addWidget(w)
@@ -233,7 +237,7 @@ class OnPage(QWidget):
     def go(self, key):
         """Show a page: its picture (read off the window's thread) or its typed text."""
         self.key, self.items, self.sel, self.lines = key, [], [], []
-        self.new_text, self.new_area = "", None
+        self.new_text, self.new_area, self.drag_box = "", None, None
         self.close_bar()
         for i in range(self.list.count()):
             if self.list.item(i).data(Qt.UserRole) == key:
@@ -397,6 +401,7 @@ class OnPage(QWidget):
 
     def dragged(self, box):
         """A box dragged on the picture: it is gone at once; what it held is selected."""
+        self.drag_box = box                               # 4.135.0: its words, for a right-click
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]
         if idx:
@@ -470,6 +475,19 @@ class OnPage(QWidget):
         self.sel = []
         self.new_text, self.new_area = " ".join(plain[a:b].split()), None
         return self.show_bar()
+
+    def area_words(self):
+        """4.135.0: every reading inside the last box dragged, top to bottom, finds included (a longer term)."""
+        if self.drag_box is None or self.state != "picture":
+            return ""
+        got = sorted((b, t) for b, t, _c in self.lines if AG.inside(b, self.drag_box))
+        return " ".join(t for _b, t in sorted(got, key=lambda r: (round(r[0][1] / 12), r[0][0])))
+
+    def add_selected(self, words, box=None):
+        """4.135.0: the words selected, as a term at this page, in the effort's list (acrselbar.add_words)."""
+        from . import acrselbar as SB
+        pic = self.state == "picture"
+        return SB.add_words(self, words, read=words if pic else "", area=box if pic else None)
 
     def _pos(self, i):
         """Where find i starts in the text as shown (the passage is shown character for character)."""

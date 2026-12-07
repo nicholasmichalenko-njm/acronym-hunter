@@ -1,4 +1,5 @@
 """4.134.1 (F1, claude/stationkeeper-acronyms-direction.md): the preview shows a Word find where it is, offscreen.
+4.135.0 (T1): highlighted words, then a right-click, Add selected as a term.
 
 The scan names a passage ("table, para 5-12") counted with empty paragraphs too; the preview shows the find's own
 paragraph inside it: a table find shows its whole row with the table's heading row and the caption above the table, not
@@ -78,5 +79,23 @@ fv.step(1); app.processEvents()
 check("past the last, the next place", fv.k == 0 and "once more" in fv.text.toPlainText(), fv.k)
 fv.step(-1); app.processEvents()
 check("Find < from there lands on the last find of the place before", fv.k == 1 and fv.find_k == 1, (fv.k, fv.find_k))
+# 4.135.0 (T1): words highlighted in the preview's text, then a right-click
+from PySide6.QtCore import QPoint
+from PySide6.QtGui import QTextCursor
+check("a preview with no way to add shows no Add selected as a term", fv.text.contextMenuPolicy() != __import__("PySide6.QtCore", fromlist=["Qt"]).Qt.CustomContextMenu)
+got = {}
+fv2 = FoundView("KGS", [tab], lambda n: path, on_add_term=lambda t, loc, read, crop: got.update(t=t, loc=loc, read=read, crop=crop))
+fv2.show(); app.processEvents()
+plain = fv2.text.toPlainText(); a = plain.index("KGS router")
+c = fv2.text.textCursor(); c.setPosition(a); c.setPosition(a + len("KGS router"), QTextCursor.KeepAnchor); fv2.text.setTextCursor(c)
+m = fv2.text.show_menu(QPoint(4, 4), run=False)
+acts = [x for x in m.actions() if x.text() == "Add selected as a term"]
+check("right-click on highlighted words: Add selected as a term, first", acts and m.actions()[0] is acts[0] and acts[0].isEnabled(), [x.text() for x in m.actions()])
+acts[0].trigger() if acts else None
+check("... it adds those words with this place and no picture", got.get("t") == "KGS router" and got.get("loc") == tab and got.get("crop") is None, got)
+c.clearSelection(); fv2.text.setTextCursor(c)
+m = fv2.text.show_menu(QPoint(4, 4), run=False)
+check("nothing highlighted: the item is greyed", not m.actions()[0].isEnabled() and "select words first" in m.actions()[0].text(), m.actions()[0].text())
+check("the Add as a term... button is gone", not hasattr(fv2, "b_addterm"))
 print(f"QT FINDPLACE 41341 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

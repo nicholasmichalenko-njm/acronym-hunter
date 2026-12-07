@@ -95,7 +95,8 @@ app.processEvents()
 check("a plain drag draws a box on the picture", fv.view.area is not None, fv.view.area)
 check("... every reading inside it is highlighted with the text read there", fv.reading.text() == "ADC5 trade"
       and len(fv.view._marks) == 1 and fv.area_read == "ADC5 trade", fv.reading.text())
-check("... and Read this area again and Add as a term... show", fv.b_readarea.isVisibleTo(fv) and fv.b_addterm.isVisibleTo(fv))
+check("... and Read this area again shows (4.135.0: Add as a term... is a right-click now)", fv.b_readarea.isVisibleTo(fv)
+      and not hasattr(fv, "b_addterm"))
 crop = fv.area_crop()
 bx = fv.view.area
 check("the box's part of the picture", crop is not None and abs(crop.width - (bx[2] - bx[0])) <= 2 and abs(crop.height - (bx[3] - bx[1])) <= 2,
@@ -111,7 +112,14 @@ QTest.mouseMove(vp, c + QPoint(60, 40))
 QTest.mouseRelease(vp, Qt.RightButton, Qt.NoModifier, c + QPoint(60, 40))
 check("a right-button drag moves the picture, and draws no box", (hb.value(), vb.value()) != before and fv.view.area == bx,
       (before, hb.value(), vb.value()))
-fv.add_term()
+check("... and shows no menu", getattr(fv.view, "last_menu", None) is None)
+shown = []
+fv.view.on_menu = lambda gp, _f=fv.view.on_menu: shown.append(_f(gp, run=False))
+QTest.mousePress(vp, Qt.RightButton, Qt.NoModifier, c); QTest.mouseRelease(vp, Qt.RightButton, Qt.NoModifier, c)
+acts = [a for a in (shown[0].actions() if shown else []) if a.text() == "Add selected as a term"]
+check("4.135.0 (T1): a right-click on the picture with a box drawn offers Add selected as a term", len(acts) == 1 and acts[0].isEnabled(),
+      [a.text() for a in shown[0].actions()] if shown else None)
+acts[0].trigger() if acts else None
 check("Add as a term...: the box's text, with this place and its crop", added.get("t") == "ADCS trade" and added.get("loc") == LOC
       and added.get("read") == "ADC5 trade" and added.get("crop") is not None, added)
 A.scan_readings = readings

@@ -74,6 +74,7 @@ class PicView(QGraphicsView):
 
     on_click = None                      # 3.61.0: called with a scene point when the picture is clicked (not dragged)
     on_area = None                       # 3.80.0: called with (x0, y0, x1, y1) in the picture's pixels when a box is drawn
+    on_menu = None                       # 4.135.0: called with the screen point of a right-click (addsel)
 
     def keyPressEvent(self, e):
         if e.key() == Qt.Key_Space and not e.isAutoRepeat():
@@ -107,6 +108,8 @@ class PicView(QGraphicsView):
     def mouseReleaseEvent(self, e):
         if self._pan is not None:
             self._pan = None; self.viewport().unsetCursor() if not self._space else self.viewport().setCursor(Qt.OpenHandCursor)
+            if e.button() == Qt.RightButton and self.on_menu is not None and (e.position().toPoint() - self._press).manhattanLength() < 5:
+                self.on_menu(e.globalPosition().toPoint())          # 4.135.0: a right-click, not a right-drag (addsel)
             e.accept(); return
         super().mouseReleaseEvent(e)
         p0 = getattr(self, "_press", None)
@@ -430,16 +433,15 @@ class FoundView(QWidget):
         self.area_lab = D.label("", "muted"); ar.addWidget(self.area_lab, 1)
         self.b_readarea = D.button("Read this area again", "ghost", lambda: self.read_area(),
                                    "Read only what is inside the box: a stray mark or a missing letter often comes out right")
-        self.b_addterm = D.button("Add as a term...", "ghost", lambda: self.add_term(),
-                                  "A term the scan missed: the text in the box joins the scan's terms and this effort's list, "
-                                  "with this place")
-        ar.addWidget(self.b_readarea); ar.addWidget(self.b_addterm)
-        for b in (self.b_readarea, self.b_addterm):
-            b.setVisible(False)
+        ar.addWidget(self.b_readarea); self.b_readarea.setVisible(False)
         self.area_read = ""
         self.view.on_click = self.clicked
         self.view.on_area = self.area_drawn
         self.text.selectionChanged.connect(lambda: self._selected_text())
+        if on_add_term is not None:                      # 4.135.0 (T1): right-click, Add selected as a term
+            from . import addsel as AS
+            AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), self.add_term)
+            AS.on_picture(self.view, lambda: self.reading.text() if self.view.area is not None else "", self.add_term)
         self.legend = D.label(LEGEND, "muted"); v.addWidget(self.legend)
         self.show_k()
 
@@ -489,8 +491,7 @@ class FoundView(QWidget):
         self.area_read = text
         self.set_reading(text)
         self.area_lab.setText(f"Box: {len(inside)} reading(s) inside" if inside else "Box: nothing read inside yet; Read this area again")
-        for b in (self.b_readarea, self.b_addterm):
-            b.setVisible(True)
+        self.b_readarea.setVisible(True)
         diag.activity("preview_area_drawn")
         return text
 
@@ -551,11 +552,12 @@ class FoundView(QWidget):
         """A term the scan missed: the box's text (as corrected) with this place."""
         t = " ".join((text if text is not None else self.reading.text()).split())
         if not t:
-            self.info.setText("Draw a box around the term, correct the text, then Add as a term.")
+            self.info.setText("Highlight the words, or draw a box on the picture, then right-click: Add selected as a term.")
             return None
         loc = self.locs[self.k] if self.locs else ""
+        pic = self.state == "picture"                     # 4.135.0: words highlighted in text carry no picture
         if self.on_add_term is not None:
-            self.on_add_term(t, loc, self.area_read, self.area_crop())
+            self.on_add_term(t, loc, self.area_read if pic else "", self.area_crop() if pic else None)
         return t
 
     def set_reading(self, text):
@@ -688,8 +690,7 @@ class FoundView(QWidget):
     # ---- a picture and its finds
     def _paint(self, qimg, lines, hits, note=""):
         import app_gui as A
-        for b in (self.b_readarea, self.b_addterm):          # 3.80.0: a new picture, no box yet
-            b.setVisible(False)
+        self.b_readarea.setVisible(False)                    # 3.80.0: a new picture, no box yet
         self.area_lab.setText(""); self.area_read = ""
         ft = _fold(self.term)
         cutoff = A.ocr_cutoff()

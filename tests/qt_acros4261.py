@@ -206,6 +206,10 @@ lp.select([found]) if found else None
 app.processEvents()
 check("pick a term found in the customer's documents: its page shows beside the list", found is not None and lp.where_view is not None
       and lp.where_view.term == found and not lp.side_hint.isVisibleTo(lp), found)
+if lp.where_view is not None:                          # 4.135.0 (T1): The list's page takes the right-click too
+    m = lp.where_view.text.show_menu(__import__("PySide6.QtCore", fromlist=["QPoint"]).QPoint(2, 2), run=False)
+    check("4.135.0: The list's page offers Add selected as a term on a right-click", m.actions()[0].text().startswith("Add selected as a term"),
+          [a.text() for a in m.actions()])
 lp.table.clearSelection(); app.processEvents()
 check("nothing picked: the hint is back", lp.where_view is None and lp.side_hint.isVisibleTo(lp))
 print(f"QT ACROS 4261 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

@@ -260,7 +260,9 @@ class EffortListPage(QWidget):
         if locs and ap is not None:
             try:
                 from .foundview import FoundView
-                self.where_view = FoundView(sel[0], locs, ap.path_of)
+                from . import acrpart as APT                 # 4.135.0 (T1): right-click, Add selected as a term
+                self.where_view = FoundView(sel[0], locs, ap.path_of,
+                                            on_add_term=lambda text, loc, read, crop: (APT.missed(ap, text, loc, read, crop), self.refresh()))
                 self.side_box.insertWidget(0 if self.others_view is None else 1, self.where_view, 1)
             except Exception:  # noqa: BLE001
                 diag.swallowed()
