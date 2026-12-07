@@ -278,10 +278,11 @@ class AcronymRules:
         return sd
 
     def _source_for(self, d, definition):
+        if d.get("client") and definition in d.get("client_definitions", []):    # 4.151.0 (CL1): first, and by name
+            import acrcustlist as CL
+            return CL.says(CL.names(d, definition))
         if d.get("custdef_source") and definition in d.get("customer_definitions", []):
             return "Customer document"
-        if d.get("client") and definition in d.get("client_definitions", []):
-            return "Client list"
         if d.get("in_db") and definition:
             return "Database"
         if d.get("manual"):
@@ -584,66 +585,9 @@ class AcronymRules:
         return sorted(out, key=lambda r: r["Term"].lower())
 
     def export_effort_lists(self, folder=None, scope=None, approved_only=False):
-        """The effort's acronym list: whole effort, per volume (one per file in Found in), or both. Word + Excel."""
-        import docxw
-        from openpyxl import Workbook
-        from openpyxl.styles import Font
-        L = self.effort
-        if L is None:
-            return None
-        info = self.efforts.get(L.name) or {}
-        scope = scope or info.get("list_format", "whole")
-        if not folder:                           # 3.14.0: the page asks for the folder
-            return None
-        rows = self._list_rows(approved_only)
-        stamp = datetime.date.today().isoformat()
-        stem = _safe(L.name).replace(" ", "_")
-        made = []
-
-        def word(path, title, rs):
-            d = docxw.Doc()
-            d.props = {"StationkeeperEffort": L.name, "Client": L.client, "Solicitation": L.solicitation}
-            d.heading(title, 1)
-            d.table(["Term", "Definition"], [[r["Term"], SAY.exported(r.get("Definition"))] for r in rs], [1800, 7560])
-            d.save(path); made.append(path)
-
-        if scope in ("whole", "both"):
-            word(os.path.join(folder, f"{stem}_Acronym_List_{stamp}.docx"), f"Acronyms and Abbreviations: {L.name}", rows)
-        if scope in ("volume", "both"):
-            vols = sorted({f for r in rows for f in re.split(r"\s*;\s*", r.get("Found in", "")) if f}, key=str.lower)
-            cust = set()
-            cdir = info.get("customer_dir") or ""
-            if cdir and os.path.isdir(cdir):
-                cust = set(os.listdir(cdir))
-            for vname in vols:
-                if vname in cust:
-                    continue                                   # customer documents are sources, not volumes
-                rs = [r for r in rows if vname in re.split(r"\s*;\s*", r.get("Found in", ""))]
-                word(os.path.join(folder, f"{stem}_Acronym_List_{_safe(os.path.splitext(vname)[0])}_{stamp}.docx"),
-                     f"Acronyms and Abbreviations: {os.path.splitext(vname)[0]}", rs)
-        wb = Workbook(); ws = wb.active; ws.title = "Acronym list"
-        cols = ["Term", "Definition", "Type", "Status", "Found in", "First found", "Last found", "Scan status", "Effort", "Client", "Solicitation"]
-        ws.append(cols)
-        for c in ws[1]:
-            c.font = Font(bold=True)
-        for r in rows:
-            ws.append([(SAY.decision(r.get(c, "")) if c == "Status" else SAY.exported(r.get(c)) if c == "Definition" else r.get(c, "")) if c not in ("Effort", "Client", "Solicitation") else
-                       {"Effort": L.name, "Client": L.client, "Solicitation": L.solicitation}[c] for c in cols])
-        for col, w in zip("ABCDEFGHIJK", (14, 44, 14, 12, 50, 12, 12, 30, 22, 18, 18)):
-            ws.column_dimensions[col].width = w
-        about = wb.create_sheet("About this list")          # 4.46.0 (decision 64): a working export names its scan
-        files = sorted({os.path.basename(p) for p in (getattr(self, "last_scan", None) or {}).get("paths", [])}
-                       or {f for r in rows for f in re.split(r"\s*;\s*", r.get("Found in", "")) if f}, key=str.lower)
-        for line in (("Effort", L.name), ("List made", datetime.datetime.now().strftime("%Y-%m-%d %H:%M")),
-                     ("Last scan", max((str(r.get("Last found") or "") for r in rows), default="") or "not recorded"),
-                     ("Working from", DT.line(DT.state(_eng().CONFIG_DIR))),   # 4.47.0: the Datum's number
-                     ("Files scanned", len(files))) + tuple(("", f) for f in files):
-            about.append(list(line))
-        about.column_dimensions["A"].width, about.column_dimensions["B"].width = 16, 70
-        xp = os.path.join(folder, f"{stem}_Acronym_List_{stamp}.xlsx")
-        wb.save(xp); made.append(xp)
-        diag.activity("effort_lists_exported", files=len(made), rows=len(rows))
-        return made
+        """The effort's acronym lists: whole effort, per volume, or both; one Word file per list (4.152.0, LT1: acrtypelists)."""
+        import acrtypelists
+        return acrtypelists.export(self, folder, scope, approved_only)
 
     # ---------------------------------------------------------------- from keywords_ui.py (KeywordsMixin)
     def kw_selected(self):

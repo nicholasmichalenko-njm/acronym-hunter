@@ -305,10 +305,33 @@ def element_extras(config_dir, info=None, root=None):
             rows = getattr(L, "rows", {}) or {}
             out["acronyms"] = sorted(((t, str((r or {}).get("Definition", "") or "")) for t, r in rows.items()
                                       if E.ready(r)), key=lambda x: x[0].casefold())
+            _by_list(out, rows, root, E)                 # 4.152.0 / 4.153.0 (LT2): each list fills its own table
         except Exception:  # noqa: BLE001
             import diag
             diag.swallowed()
     return out
+
+
+def _by_list(out, rows, root, E):
+    """4.153.0 (LT2): the Acronyms table takes the list holding Acronym; Units and symbols takes the list holding Unit.
+    One list for both: everything (the team's Always listed and captured units too) is in the Acronyms table and the
+    Units table is left empty. Each A to Z by acrtypelists.sort_key."""
+    import acrtypelists as AT
+    import workspace as W
+    xs = AT.lists(W.Workspace(root) if root and os.path.isdir(root) else None)
+    acr = next((x for x in xs if "Acronym" in x["types"]), xs[0])
+    uni = next((x for x in xs if "Unit" in x["types"]), acr)
+    ready = [dict(r, Term=t) for t, r in rows.items() if E.ready(r)]
+    key = lambda x: AT.sort_key(x[0], x[1])
+    out["acronyms"] = sorted(((r["Term"], str(r.get("Definition") or "")) for r in ready if AT.type_of(r) in acr["types"]), key=key)
+    have = {t.casefold() for t, _d in out["acronyms"]}
+    if uni is acr:                                     # one list: units and symbols are in the Acronyms table
+        out["acronyms"] = sorted(out["acronyms"] + [(u, m) for u, m, _s in out["units"] if u.casefold() not in have], key=key)
+        out["units"] = []
+        return
+    seen = {u.casefold() for u, _m, _s in out["units"]}
+    out["units"] = out["units"] + sorted(((r["Term"], str(r.get("Definition") or ""), "") for r in ready
+                                          if AT.type_of(r) in uni["types"] and r["Term"].casefold() not in seen), key=key)
 
 
 def place_front(droot, names, front_xml):

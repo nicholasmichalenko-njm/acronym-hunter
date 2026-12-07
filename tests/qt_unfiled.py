@@ -31,11 +31,11 @@ def check(name, ok, info=""):
 cfg = A.CONFIG_DIR
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-check("Home is first in the menu", list(w.step_btns)[:2] == ["tools", "home"] and ("efforts", "All Efforts") in __import__("skqt.mainwin", fromlist=["x"]).SWITCHER)   # 3.53.0: Quick tools first
+check("Home is first in the menu", list(w.step_btns)[:1] == ["home"] and ("efforts", "All Efforts") in __import__("skqt.mainwin", fromlist=["x"]).SWITCHER)   # 3.53.0: Quick tools first
 w.go("efforts"); app.processEvents()
 hp = w.efforts_page
 check("no efforts yet: Add an Effort (4.27.2: starting without one is Quick tools, in the menu)", hp.empty.isVisibleTo(w)
-      and hp.add_btn.text() == "+ Add an Effort" and not hasattr(hp, "start_btn") and not hp.uf_card.isVisibleTo(w) and "tools" in w.step_btns)
+      and hp.add_btn.text() == "+ Add an Effort" and not hasattr(hp, "start_btn") and not hp.uf_card.isVisibleTo(w) and "tools" not in w.step_btns)   # 4.158.0
 base = os.path.join(A.DATA_DIR, "Efforts")
 hp.add_effort({"name": "Heron", "path": os.path.join(base, "Heron", "Heron_Effort_List.xlsx")})
 check("+ Add an Effort makes the effort with its folders and opens it", w.effort_name == "Heron"

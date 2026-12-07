@@ -89,6 +89,7 @@ class LibraryPage(QWidget):
         self.bar.more("Make the selected a deliverable...", lambda: MKD.make(self),   # 4.114.0
                       "Say what has to happen to the selected document (fill in, hand in, redline) and which deliverable it is")
         self.bar.more("+ Category...", lambda: self.new_category(), "A category of your own (Competitor intel, Pricing...)")
+        __import__("skqt.onefile", fromlist=["x"]).install_documents(self)   # 4.158.0 (QT2): a program's two checks
         self.bar.more("Trash...", lambda: __import__("skqt.docmanage", fromlist=["x"]).show_trash(self),   # 4.17.0
                       "What was deleted or replaced here, with Restore")
         top.addWidget(self.bar)
@@ -246,6 +247,7 @@ class LibraryPage(QWidget):
     # ------------------------------------------------------------ fill
     def refresh(self):
         h = self.host
+        __import__("skqt.onefile", fromlist=["x"]).show_documents(self)
         self.setEnabled(h.ws is not None)
         if h.ws is None:
             self.lib = None

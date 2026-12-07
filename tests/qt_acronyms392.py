@@ -40,9 +40,9 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 980); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
-check("QF3 (4.147.0): Head start's bar is Add a term (main), Scan again, Scan another file..., Paste a picture, Customer acronym lists...",
+check("QF3 (4.147.0): Head start's bar is Add a term (main), Scan again, Scan another file..., Paste a picture, Customer's lists...",
       ap.bar.main is ap.b_addterm and [b.text() for b in ap.bar.commands] == ["Add a term", "Scan again", "Scan another file...",
-      "Paste a picture", "Customer acronym lists..."], [b.text() for b in ap.bar.commands])
+      "Paste a picture", "Customer's lists..."], [b.text() for b in ap.bar.commands])
 check("... no More: Scan the library..., Why is a term missing? and Open in its own window are gone; Skipped and corrected terms... is in Show (QF4)",
       not ap.bar.more_menu.actions() and not ap.bar.b_more.isVisibleTo(ap) and ap.bar.action("Scan the library...") is None
       and ap.bar.action("Why is a term missing?") is None and ap.bar.action("Open in its own window") is None

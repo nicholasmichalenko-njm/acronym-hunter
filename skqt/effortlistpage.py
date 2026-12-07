@@ -21,6 +21,7 @@ NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
 NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice
 DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): was the "N meanings differ from your database" line on Head start
+NOTINDB = "Not in my database"              # 4.154.0 (DB1): terms the database does not hold at all
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
 
 
@@ -73,7 +74,7 @@ class EffortListPage(QWidget):
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN, DBDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN, NOTINDB, DBDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
@@ -170,7 +171,7 @@ class EffortListPage(QWidget):
         L = self.L
         rows = L.rows if L is not None else {}
         st, q = W.key(self.f_status.currentText()), self.f_search.text().strip().casefold()
-        self.b_adddb.setVisible(st == DBDIFF)
+        self.b_adddb.setVisible(st in (DBDIFF, NOTINDB))
         kind = self.f_kind.currentData() or ""
         keep = set(self.selected())
         unused = self.unused_terms()
@@ -182,6 +183,8 @@ class EffortListPage(QWidget):
             st, flagged = FLAGGED, {t for t in rows if str(rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)}
         elif st == DBDIFF:                                  # QF5: a meaning the database does not hold; Add to my database on the row
             st, flagged = FLAGGED, set(__import__("acrsuggest").differs_from_database(self.session.results)) if self.session else set()
+        elif st == NOTINDB:                                 # 4.154.0 (DB1): never by itself; Add to my database on the selection
+            st, flagged = FLAGGED, set(MN.not_in_database(self.session, [t for t in rows if self.status_of(rows[t]) != "Not a term"])) if self.session else set()
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
                       and FD.keep(found, mk.get(t), self.session, t, rows[t].get("Definition", ""))
                       and (st == "All statuses" or (t in flagged if st == FLAGGED else self.status_of(rows[t]) != "Not a term" if st == ADDED
@@ -211,6 +214,8 @@ class EffortListPage(QWidget):
                                       ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
                 if col == "Definition" and ox:
                     it.setToolTip(MN.tip(ox))
+                if col == "Definition" and val.strip() and not sug:      # 4.151.0 (CL1): from or against the customer's list
+                    _cust(it, (self.session.results.get(t) or {}) if self.session else {}, val)
                 if sug:
                     f_ = it.font(); f_.setItalic(True); it.setFont(f_); it.setForeground(D.color("faint"))
                 if col == "Found in":
@@ -336,3 +341,17 @@ class EffortListPage(QWidget):
             return None
         self.host.toast(f"Acronym lists exported: {len(made or [])} file(s)")
         return made
+
+
+def _cust(it, d, val):
+    """4.151.0 (CL1): a meaning from the customer's list in the customer's color, named; one that differs is flagged."""
+    import acrcustlist as CL
+    how = CL.against(d, val)
+    if how == "from":
+        it.setForeground(D.color("cust"))
+        it.setToolTip(CL.says(CL.names(d, val)) + ("\n" + it.toolTip() if it.toolTip() else ""))
+    elif how == "differs":
+        it.setForeground(D.color("warn"))
+        theirs = CL.one(d) or "; ".join(x["definition"] for x in CL.choice(d))
+        it.setToolTip(f"{CL.DIFFERS}: it gives {theirs}" + ("\n" + it.toolTip() if it.toolTip() else ""))
+        it.setText(f"{val}   ({CL.DIFFERS})")

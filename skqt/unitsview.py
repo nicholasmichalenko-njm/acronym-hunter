@@ -1,5 +1,6 @@
-"""Settings > Units of measurement (3.31.0): the team's units (unit, what it means, its system, and whether it goes in
-every volume's Units of Measurement table). Units captured in Review join the table of their own effort."""
+"""Units of measurement (3.31.0): the team's units (unit, what it means, its system, and whether it goes in every volume's
+Units of Measurement table). 4.153.0 (LT2): kept in the acronym database as Type Unit (Always listed), opened from Team
+References' database card. Units captured in Shred join their own effort's acronym list and table."""
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLineEdit, QTableWidget,
                                QVBoxLayout)
 import diag
@@ -13,9 +14,10 @@ class UnitsDialog(QDialog):
         self.host = host
         self.setWindowTitle("Units of measurement"); self.resize(820, 520)
         v = QVBoxLayout(self)
-        v.addWidget(D.label("The team's units. Those ticked In every table go in each volume's Units of Measurement table; "
-                            "the units captured in Shred (Unit of measurement, under More...) join their own effort's table.", "muted"))
-        self.t = QTableWidget(0, 4); self.t.setHorizontalHeaderLabels(["Unit", "What it means", "System", "In every table"])
+        v.addWidget(D.label("The team's units, kept in this PC's acronym database as Type Unit. Those ticked Always listed go "
+                            "in each volume's Units of Measurement table; the units captured in Shred (Unit of measurement, under "
+                            "More...) join their own effort's acronym list and table.", "muted"))
+        self.t = QTableWidget(0, 4); self.t.setHorizontalHeaderLabels(["Unit", "What it means", "System", "Always listed"])
         self.t.verticalHeader().setVisible(False)
         for i, w in enumerate((120, 400, 140, 110)):
             self.t.setColumnWidth(i, w)

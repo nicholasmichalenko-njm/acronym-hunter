@@ -35,7 +35,7 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 w.open_effort("Kestrel"); app.processEvents()
 import effortrec as RR, graphics as GX, storyboard as SB, graphiclog as GL, shredcards as SC
-effort = [k for k, _t in MW.RAIL[1][1]]
+effort = [k for k, _t in MW.RAIL[0][1]]
 check("Graphics is not a menu entry", "graphics" not in effort and "graphics" not in w.step_btns, effort)
 check("... it is the last tab of Drafts", [k for k, _t in MW.TABS["drafts"]][-1] == "graphics" and MW.HEAD_OF["graphics"] == "drafts")
 w.read_page.read(PDFS, os.path.join(ED, "Kestrel_Compliance_Matrix.xlsx"))

@@ -32,7 +32,7 @@ E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 
-effort = [k for k, _t in MW.RAIL[1][1]]
+effort = [k for k, _t in MW.RAIL[0][1]]
 check("the Effort group in the direction's order", effort == ["home", "library", "assign", "matrix", "outline", "setups", "drafts",
                                                               "acronyms", "deliverables", "redline", "finalcheck"], effort)
 check("two halves, each above the entry it starts with", NR.HALVES == {"library": "The customer's ask", "setups": "Our response"})
@@ -48,11 +48,11 @@ check("... shown with nothing open (the menu is the same with or without an effo
 check("the labels are not group headings: Standards and Formatting is still the one",
       [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
 
-standards = [k for k, _t in MW.RAIL[2][1]]
+standards = [k for k, _t in MW.RAIL[1][1]]
 check("Check a Draft is off Standards and Formatting", "audit" not in standards and "audit" not in w.step_btns, standards)
 check("... it is still a Quick tool", any(u[0] == "audit" for u in TH.USES))
-check("... its pages light Quick tools and carry no Standards crumb",
-      all(MW.RAIL_OF[k] == "tools" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword", "fixcopy")))
+check("... its pages light Drafts (4.158.0: Quick tools retired) and carry no Standards crumb",
+      all(MW.RAIL_OF[k] == "drafts" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword", "fixcopy")))
 
 w.open_effort("Kestrel"); app.processEvents()
 check("with an effort open both labels still show", all(not h.isHidden() for h in heads.values()))
@@ -66,7 +66,7 @@ dp.b_check.click(); app.processEvents()
 check("... it opens Check a Draft with the volumes' drafts added (a file not there is left out)",
       w.stack.currentWidget() is w.audit_page and w.audit_page.paths() == [draft] and w.page_title.text() == "Check a Draft",
       w.audit_page.paths())
-check("... the menu lights Quick tools, not a Standards entry", w.step_btns["tools"].isChecked())
+check("... the menu lights Drafts, not a Standards entry (4.158.0)", w.step_btns["drafts"].isChecked())
 
 from skqt import programsview as PV
 saved = PV.is_open

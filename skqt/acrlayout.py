@@ -49,7 +49,7 @@ def install(page):
     page.b_scanfiles = bar.add("Scan another file...", lambda: page.pick_files(), "A file that is not in Documents: a "
                                "deliverable handed to you, a draft, pictures, PDFs. Read with the files already read")
     page.b_pastebar = bar.add(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
-    page.b_custbar = bar.add("Customer acronym lists...", lambda: page.client_lists(), "The customer's own acronym lists: "
+    page.b_custbar = bar.add("Customer's lists...", lambda: page.client_lists(), "The customer's own acronym lists: "
                              "their terms are found and their meanings come first")
     for b in (page.b_cust, page.b_files, page.b_lib, page.b_again, page.b_paste, page.b_window):
         b.setVisible(False)
@@ -355,7 +355,11 @@ def card_more(page, t):
             f = QFrame(); f.setObjectName("sugg")
             h = QHBoxLayout(f); h.setContentsMargins(8, 4, 8, 4)
             h.addWidget(D.label(f"<b>{k}</b>", None, wrap=False))
-            h.addWidget(D.label(f"<b>{x['definition']}</b><br><span style='color:gray'>{x['source']}: {x['why']}</span>"), 1)
+            tone = D.tokens()["cust"] if x.get("customer") else "gray"        # 4.151.0 (CL1): the customer's list, its color
+            h.addWidget(D.label(f"<b>{x['definition']}</b><br><span style='color:{tone}'>"
+                                + (x["why"] if x.get("customer") else f"{x['source']}: {x['why']}") + "</span>"), 1)
+            if x.get("customer"):
+                f.setStyleSheet(f"QFrame#sugg {{ border-left: 4px solid {tone}; }}")
             h.addWidget(D.button("Use this", "ghost", lambda _=False, x=x: take(page, t, x["definition"]),
                                  "Add the term to the effort list with this meaning"))    # 4.30.7: listed once
             f.setCursor(Qt.PointingHandCursor)                # 4.129.1: a click on the suggestion takes it, as Use this
@@ -404,6 +408,19 @@ def list_entries(s):
             if d.get("effort") == "In the list"]
 
 
+def first_use_terms(s):
+    """4.150.0 (FU0): the listed terms held to first use: Type Acronym only (his words, 2026-12-07: "acronyms only").
+    A term with no type yet counts as an acronym (an unknown find defaults to Acronym)."""
+    import acrpages as AP
+    rows = getattr(getattr(s, "effort", None), "rows", {}) or {}
+    out = set()
+    for t, _d in list_entries(s):
+        kind = AP.type_of(s.results.get(t) or {}) or str((rows.get(t) or {}).get("Type", "") or "")
+        if kind.replace(" (Candidate)", "") in ("", "Acronym"):
+            out.add(t)
+    return out
+
+
 def _real(dfn):
     """A definition, or "" for the scan's placeholders ([Not in Database ...])."""
     dfn = " ".join(str(dfn or "").split())
@@ -422,7 +439,10 @@ def sources_window(page, t, run=True):
     tab.horizontalHeader().setStretchLastSection(True)
     for i, r in enumerate(rows):
         for c, k in enumerate(("source", "says", "against")):
-            tab.setItem(i, c, QTableWidgetItem(r[k]))
+            it = QTableWidgetItem(r[k] + (": " + ", ".join(r["lists"]) if k == "source" and r.get("lists") else ""))
+            if r.get("lists"):                                   # 4.151.0 (CL1): the customer's list in its color
+                it.setForeground(D.color("cust"))
+            tab.setItem(i, c, it)
     tab.resizeColumnsToContents()
     v.addWidget(tab)
     v.addWidget(D.label("Which one wins: " + ", then ".join(P.SOURCE_ORDER) + ". A source lower down never changes a decision; "

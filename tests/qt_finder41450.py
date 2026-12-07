@@ -1,6 +1,6 @@
 """4.145.0 (QF1; Nicholas 2026-12-07 07:22 MT, "I also just don't want a 'More' menu"): the Acronym Finder's two rows.
 The title row names the job by its first file; what goes in on the left (Add files..., Paste a picture, Scan again,
-Customer acronym lists...), what comes out on the right (Check first use..., Save to an effort..., Export the list...
+Customer's lists...), what comes out on the right (Check first use..., Save to an effort..., Export the list...
 main). No More menu; Rename..., New list..., Start a new list, Clear no longer found, Scan the library..., Why is a term
 missing? and Open in its own window are gone from the window. Fictional content (the Kestrel set)."""
 import os, sys, tempfile, time
@@ -30,7 +30,7 @@ from skqt.commandbar import MAX
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 tw = AcronymToolWindow(cfg); tw.show(); app.processEvents()
 page = tw.page
-check("what goes in, on the left", tw.inbar.labels() == ["Add files...", "Paste a picture", "Scan again", "Customer acronym lists..."],
+check("what goes in, on the left", tw.inbar.labels() == ["Add files...", "Paste a picture", "Scan again", "Customer's lists..."],
       tw.inbar.labels())
 check("what comes out, on the right; Export the list... is the main button", tw.outbar.labels() == ["Check first use...", "Save to an effort...",
       "Export the list..."] and tw.outbar.main is tw.b_export, tw.outbar.labels())

@@ -17,11 +17,21 @@ import re
 
 KEY = "program"
 TYPE = "program"                     # the effort type id that no longer starts an effort
-OUT = ("assign", "matrix", "setups", "authors", "drafts", "acronyms", "finalcheck", "calendar", "tasks")   # menu entries a program never shows (4.114.0: Acronyms, as it was under Drafts)
+# Menu entries a program never shows. 4.114.0 hid Acronyms too, as it was under Drafts; 4.156.0 (P1 of the acronyms
+# direction's last steps, before Quick tools retires) brings it back: a program's documents are its drafts.
+OUT = ("assign", "matrix", "setups", "authors", "drafts", "finalcheck", "calendar", "tasks")
 DOCS = "Program Documents"
 LIST_TAIL = "_Program_List.xlsx"
 KEPT = "kept"
 _BAD = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
+
+
+def holds(ws):
+    """4.156.0: the workspace is a program's (its effort list is <name>_Program_List.xlsx), read from the folder alone,
+    for code that has the workspace and not the registry."""
+    import workspace as W
+    root = os.path.basename(os.path.normpath(str(getattr(ws, "root", "") or "")))
+    return root.endswith(os.path.splitext(LIST_TAIL)[0] + W.DATA_SUFFIX)
 
 
 def _info(registry, name):

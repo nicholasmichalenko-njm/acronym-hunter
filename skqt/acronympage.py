@@ -481,8 +481,8 @@ class AcronymPage(QWidget):
     def show_bulk(self):
         terms = self.one_customer()
         names = ", ".join(terms[:6]) + (f" and {len(terms) - 6} more" if len(terms) > 6 else "")
-        got = ([f"<a href='add'>Add {len(terms)} with one customer definition: {names}</a>"
-                "  <span style='color:gray'>(spelled out once by the customer, nothing that disagrees)</span>"] if terms else [])
+        got = ([f"<a href='add'>Add {len(terms)} with one customer meaning: {names}</a>"     # 4.151.0 (CL1): their list too
+                "  <span style='color:gray'>(one meaning on the customer's list, or spelled out once by the customer; nothing that disagrees)</span>"] if terms else [])
         got += __import__("skqt.acrdbcheck", fromlist=["x"]).parts(self)          # 4.120.0: against your database
         self.bulk.setText("<br>".join(got)); self.bulk.setVisible(bool(got))
         return terms
@@ -493,9 +493,9 @@ class AcronymPage(QWidget):
         terms = self.one_customer()
         for t in terms:
             d = s.results[t]
-            s.add([t], (d.get("customer_definitions") or [""])[0])
+            s.add([t], __import__("acrsuggest").customer_meaning(d))
         diag.activity("acronym_one_customer_added", n=len(terms))
-        self.host.toast(f"{len(terms)} added with their customer definition.")
+        self.host.toast(f"{len(terms)} added with the customer's meaning.")
         self.fill()
         return terms
 
@@ -750,7 +750,7 @@ def _client_lists(self, add_paths=None, paste=None, remove=None, run=True):
         gone = lists.pop(remove)
         save(f"Removed {gone['name']}")
         return gone
-    dlg = QDialog(self); dlg.setWindowTitle("Customer acronym lists"); dlg.setMinimumSize(680, 460)
+    dlg = QDialog(self); dlg.setWindowTitle("Customer's lists"); dlg.setMinimumSize(680, 460)
     v = QVBoxLayout(dlg)
     v.addWidget(D.label("Acronym lists from the customer (an RFP's acronym list, for example). Their terms are found in your documents "
                         "even when the database does not hold them, and the customer's definition comes first. Kept with this effort.", "muted"))

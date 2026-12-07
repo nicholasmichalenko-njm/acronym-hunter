@@ -11,6 +11,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SHRED_CLASSIC"] = "1"           # 4.5.0: tests the machinery under the focused Shred screen
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
+A.DB_FILE = os.path.join(tempfile.mkdtemp(), "acronym_database.csv")     # 4.153.0: units live in the database; never this PC's
 import effort as E, workspace as W, office_pdf as OP, outline_ops as O, responseelements as RE, setupdoc as SD
 import pagebudget as PB, pageplan as PP, units as UN, excerpts as EX, effortrec as RR, setuptemplate as ST
 OP.available = lambda: False
@@ -116,7 +117,8 @@ d = w.settings_page.units(run=False)
 d.add({"unit": "m/s", "meaning": "meters per second", "system": "SI", "always": True})
 d.add({"unit": "ft", "meaning": "feet", "system": "US customary", "always": False})
 d.save()
-check("Settings > Units of measurement: kept", [u["unit"] for u in UN.load(cfg)] == ["m/s", "ft"])
+check("Units of measurement: kept, in the acronym database as Type Unit (4.153.0)", [u["unit"] for u in UN.load(cfg)] == ["m/s", "ft"]
+      and "m/s,meters per second,Unit" in open(A.DB_FILE, encoding="utf-8-sig").read().replace("\r", ""))
 pg = w.assign_page
 w.go("assign"); app.processEvents()
 pg.files.setCurrentText("Section_L_print.pdf"); app.processEvents()

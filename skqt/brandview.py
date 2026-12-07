@@ -675,7 +675,7 @@ class RailEffort(QFrame):
         self.name = QLabel(""); self.name.setObjectName("railEffortName"); self.name.setWordWrap(True)
         self.stage = QLabel(""); self.stage.setObjectName("railEffortStage")
         v.addWidget(self.cap); v.addWidget(self.name); v.addWidget(self.stage, 0, Qt.AlignLeft)
-        self.setToolTip("The open effort and its stage. Click for another effort, All Efforts, My Work or Quick tools.")
+        self.setToolTip("The open effort and its stage. Click for another effort, All Efforts or My Work.")
         self.setVisible(True)                                   # 3.96.0: the effort switcher, always there
 
     def set(self, name, stage="", color=""):

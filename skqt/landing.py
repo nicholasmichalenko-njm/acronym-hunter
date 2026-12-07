@@ -1,7 +1,8 @@
 """The Overview's landing and the doors' row (4.52.0; decisions 7, 80, 8). With nothing open the Overview shows a place to
 drop a document, the three doors as cards of one size (Acronyms, Shred to setup, Check a document) and one quiet row (All
-tools, and All Efforts once an effort or a program exists); nothing else. With something open the doors stay as one
-compact row under the next step (DoorRow): a small place to drop a document, the doors of that kind of home, All tools.
+Efforts once an effort or a program exists; 4.158.0: All tools went with Quick tools); nothing else. With something open
+the doors stay as one compact row under the next step (DoorRow): a small place to drop a document and the doors of that
+kind of home.
 A drop or a door asks which door and where in one step (doorsview). Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -83,9 +84,9 @@ class Landing(QWidget):
             self.flow.addWidget(c)
         v.addWidget(self.cards_w)
         quiet = QHBoxLayout(); quiet.setSpacing(D.SPACE["s"]); v.addLayout(quiet)
-        self.tools_btn = D.button("All tools", "ghost", lambda: host.go("tools"), "Every tool, on any file")
+        # 4.158.0 (QT2): All tools went with Quick tools; the loose-file tools are in the top bar's Tools menu
         self.efforts_btn = D.button("All Efforts", "ghost", lambda: host.go("efforts"), "Every effort and program on this PC")
-        quiet.addWidget(self.tools_btn); quiet.addWidget(self.efforts_btn); quiet.addStretch(1)
+        quiet.addWidget(self.efforts_btn); quiet.addStretch(1)
         v.addStretch(1)
 
     def refresh(self):
@@ -109,8 +110,7 @@ class DoorRow(QFrame):
         self.drop.setToolTip("Drop a file here, or use a door")
         h.addWidget(self.drop)
         self.btn_box = QHBoxLayout(); self.btn_box.setSpacing(D.SPACE["s"]); h.addLayout(self.btn_box)
-        self.tools_btn = D.button("All tools", "ghost", lambda: host.go("tools"), "Every tool, on any file")
-        h.addWidget(self.tools_btn); h.addStretch(1)
+        h.addStretch(1)
         self.btns = {}
         self.set_kind(kind)
 

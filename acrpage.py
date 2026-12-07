@@ -82,17 +82,17 @@ def sources(d, chosen=None, team_db=None, library=None):
     chosen = _clean(chosen if chosen is not None else (d.get("list_definition") or d.get("selected_definition")))
     rows = []
 
-    def add(src, says):
+    def add(src, says, lists=None):
         says = _clean(says)
         if not says:
             return
         against = "In use" if src == SOURCE_ORDER[0] else ("Agrees" if chosen and says.casefold() == chosen.casefold() else
                                                              "Differs" if chosen else "")
-        rows.append({"source": src, "says": says, "against": against})
+        rows.append({"source": src, "says": says, "against": against, **({"lists": lists} if lists else {})})
     if d.get("effort") == "In the list" and chosen:
         add(SOURCE_ORDER[0], chosen)
-    for x in d.get("client_definitions") or []:                  # the customer's acronym list
-        add(SOURCE_ORDER[1], x)
+    for x in d.get("client_definitions") or []:                  # the customer's acronym list (4.151.0: by name)
+        add(SOURCE_ORDER[1], x, __import__("acrcustlist").names(d, x))
     seen = set()
     for h in d.get("custdef_all") or []:
         k = _clean(h.get("definition")).casefold()

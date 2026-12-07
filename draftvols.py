@@ -17,6 +17,8 @@ FROM = "From our drafts"
 # 4.144.3 (Nicholas 2026-12-07: "Drafts are really just the documents we place in there as drafts"): with no response
 # structure there are no volumes, so the effort has one folder for its drafts and every Word file in it is a draft
 LOOSE = "Drafts"
+# 4.156.0 (P1): a program has no volumes and no drafts' folder; its program documents (Documents) are what Our drafts reads
+PROGRAM = "Program documents"
 
 
 def volumes(M):
@@ -70,7 +72,7 @@ def every(folder):
     return sorted((p for p in got if os.path.isfile(p)), key=os.path.getmtime, reverse=True)
 
 
-def marked(ws):
+def marked(ws, every=False):
     """4.149.1 (his card 2026-12-07, "Yes, only those marked drafts"): the Word files filed in Documents as one of our drafts (Quick tools' Move to an effort..., "One of our
     drafts"): [path], each document's newest version, those on this PC."""
     if ws is None:
@@ -87,7 +89,7 @@ def marked(ws):
         return []
     out = []
     for d in lib.all:
-        v = lib.latest(d) if d.get("draft") else None
+        v = lib.latest(d) if (every or d.get("draft")) else None
         p = lib.path_of(v) if v is not None else ""
         if p and p.lower().endswith(".docx") and os.path.isfile(p) and p not in out:
             out.append(p)
@@ -117,6 +119,12 @@ def drafts(ws, M):
     (4.144.3): one row per Word file in the drafts' folder, named by the file (one row saying why when there is none)."""
     f = folders(ws)
     out = []
+    import programs as PG
+    if ws is not None and PG.holds(ws):
+        for p in marked(ws, every=True):
+            out.append({"volume": os.path.splitext(os.path.basename(p))[0], "folder": os.path.dirname(p), "file": p,
+                        "saved": saved(p)})
+        return out or [{"volume": PROGRAM, "folder": "", "file": None, "saved": ""}]
     if M is None or not getattr(M, "outline", None):
         folder = f.get(LOOSE, "")
         for p in every(folder):
@@ -153,6 +161,8 @@ def _add_marked(ws, out):
 
 
 def _why_not(d):
+    if d.get("volume") == PROGRAM and not d.get("folder"):
+        return "No program document yet: Add documents on Documents"
     if not d["folder"]:
         return "No folder yet: Volume folders... (or More > Read another file... for one file)"
     if not os.path.isdir(d["folder"]):
@@ -191,7 +201,7 @@ def counts(r):
 
 
 # ------------------------------------------------------------------ acronyms in our drafts
-def check_acronyms(ws, M, entries, reads=None, say=None):
+def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None):
     """Every volume's newest draft against the effort's list. [{volume, folder, file, saved, report, said}].
     reads (4.96.0): acrkeep.reads of the effort, so a find kept as its part is a use of the part.
     4.119.0: the figures inside each draft are read in the same check (draftfigs); say(text) is told as they are."""
@@ -205,7 +215,7 @@ def check_acronyms(ws, M, entries, reads=None, say=None):
             r["said"] = _why_not(d)
         else:
             try:
-                r["report"] = F.check(d["file"], entries, reads)
+                r["report"] = F.check(d["file"], entries, reads, acronyms)    # 4.150.0 (FU0): acronyms only
                 r["report"] = FG.add_to(r["report"], d["file"], listed, reads,
                                         (lambda m, v=d["volume"]: say(f"{v}: {m}")) if say else None)
             except Exception as e:  # noqa: BLE001

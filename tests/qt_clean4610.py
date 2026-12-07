@@ -39,10 +39,10 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 w.open_effort("Heron"); app.processEvents()
 
-effort = [k for k, _t in MW.RAIL[1][1]]
+effort = [k for k, _t in MW.RAIL[0][1]]
 check("Redlining is in the effort's list, after Deliverables", effort.index("redline") == effort.index("deliverables") + 1, effort)
 check("the last entry reads Submission Check", w.step_btns["finalcheck"].text() == "Submission Check" and TITLES["finalcheck"][0] == "Submission Check")
-foot = [k for k, _t in MW.RAIL[3][1]]
+foot = [k for k, _t in MW.RAIL[2][1]]
 check("the foot of the menu: Effort Activity, Effort Backup, Settings", foot == ["activity", "backup", "settings"], foot)
 
 w.rail_go("home"); app.processEvents()

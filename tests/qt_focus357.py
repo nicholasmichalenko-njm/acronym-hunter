@@ -37,7 +37,7 @@ w.refresh_access(); app.processEvents()
 gone = ["truth", "reviews"]                              # 4.0.0: Drafts' tabs; My Work leaves the effort switcher
 w.go("drafts"); app.processEvents()
 check("the pages set aside leave the menu", not set(gone) & set(w._tab_keys) and "mywork" not in w.step_btns, w._tab_keys)
-check("... production's pages stay; Draft Status is back (4.0.0); Acronyms beside it (4.4.0); Reviewer markups (4.25.3)", w.step_btns["tools"].isVisible()   # 4.126.0: Check a Draft is a Quick tool
+check("... production's pages stay; Draft Status is back (4.0.0); Acronyms beside it (4.4.0); Reviewer markups (4.25.3)", w.tools_btn.isVisible()   # 4.126.0: Check a Draft is a Quick tool; 4.158.0: Tools in the top bar
       and not {"library", "assign", "matrix", "setups", "drafts", "finalcheck"} & MF.hidden(modes.settings())   # 4.52.0: not set aside; with nothing open the steps wait for an effort
       and w._tab_keys == ["drafts", "techedit", "markups", "graphics"], w._tab_keys)   # 4.118.0: Graphics is the last tab (M4), at his card answer of 2026-12-05   # 4.114.0: the acronyms are their own menu item
 from skqt import frame as _FR

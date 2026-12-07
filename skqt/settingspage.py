@@ -120,10 +120,6 @@ class SettingsPage(QWidget):
                               "the library item it uses; and the elements each effort type starts with.",
                               actions=[D.button("Response elements...", "primary", lambda: self.response_elements())])
         v.addWidget(self.re_card)
-        self.un_card = D.Card("Units of measurement", "The team's units, what each means and its system; those ticked go in "   # 3.31.0
-                              "every Units of Measurement table, with the units each effort captures in Shred.",
-                              actions=[D.button("Units...", "primary", lambda: self.units())])
-        v.addWidget(self.un_card)
         self.sg_card = D.Card("Suggestion rules", "Shred's Suggest uses rules you can read, not AI: who acts, the verb and the RFP "
                               "section, then the team's and each effort's own rules, made from corrections (Make a rule... on a "
                               "piece's card). A team pack shares the team's.",                        # 3.18.0
@@ -195,7 +191,7 @@ class SettingsPage(QWidget):
                 ("Efforts", ("eff", "folders_card")),
                 ("People", ("authors",)),
                 ("Document types", ("doctypes_card",)),
-                ("Shred and responses", ("ri_card", "re_card", "un_card", "sg_card")),
+                ("Shred and responses", ("ri_card", "re_card", "sg_card")),
                 ("Team data and training", ("team_card", "gsl_card", "tl_card", "ourdata", "tr")),   # 4.60.0: Team defaults is here again (the Team entry is gone)
                 ("Updates and help", ("up", "sec", "help")))
     MOVED = ()                                   # 4.60.0: Team defaults came back from the Team page
@@ -631,7 +627,7 @@ class SettingsPage(QWidget):
         return d
 
     def units(self, run=True):
-        """3.31.0: Settings > Units of measurement."""
+        """3.31.0: Units of measurement (4.153.0: opened from Team References' acronym database card; kept in the database)."""
         from .unitsview import UnitsDialog
         d = UnitsDialog(self, self.host)
         if run:

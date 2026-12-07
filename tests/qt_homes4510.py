@@ -105,8 +105,8 @@ w.open_effort("Kestrel bid"); pump()
 wb = HA.WhereBox(w.efforts, w.effort_name, [docx])
 labels = [wb.combo.itemText(i) for i in range(wb.combo.count())]
 check("... an open effort too, then the efforts, the programs and the two new ones",
-      labels == ["Kestrel bid (open now)", "Heron", "Osprey (program)", "A new effort", "A new program"], labels)
-wb.combo.setCurrentIndex(labels.index("A new effort"))
+      labels == ["Kestrel bid (open now)", "Heron", "Osprey (program)", "New effort...", "New program document..."], labels)
+wb.combo.setCurrentIndex(labels.index("New effort..."))
 check("a new one shows its name, filled in from the file's name, and Saved in, empty", wb.name.isVisibleTo(wb) and wb.name.text() == "Kestrel Technical Volume"
       and wb.saved.isVisibleTo(wb) and wb.picked() == ("new_effort", "Kestrel Technical Volume", "") and not wb.ok()
       and "Choose where it is saved" in wb.reason.text(), wb.reason.text())
@@ -129,9 +129,9 @@ check("the dialog asks where for a use that works in a home, with programs", not
 in_lib = [d.where.combo.itemText(i) for i in range(d.where.combo.count())]
 d.list.setCurrentRow(keys.index("copyreview"))
 in_cr = [d.where.combo.itemText(i) for i in range(d.where.combo.count())]
-check("... Copy review (only an effort has it) lists no program", "Osprey (program)" in in_lib and "A new program" in in_lib
+check("... Copy review (only an effort has it) lists no program", "Osprey (program)" in in_lib and "New program document..." in in_lib
       and not any("program" in x for x in in_cr) and in_cr[0] == "Heron (open now)", (in_lib, in_cr))
-d.where.combo.setCurrentIndex(in_cr.index("A new effort")); d.where.name.setText("Heron")
+d.where.combo.setCurrentIndex(in_cr.index("New effort...")); d.where.name.setText("Heron")
 check("... OK waits while the new name cannot be used", not d.ok_btn.isEnabled())
 d.where.name.setText("Plover"); d.where.saved.choose(here)
 check("... and is ready with a name that can and a folder", d.ok_btn.isEnabled() and d.home() == ("new_effort", "Plover", here))

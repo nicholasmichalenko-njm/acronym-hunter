@@ -175,6 +175,8 @@ def main(argv=None):
     if not os.environ.get("AH_TEST"):                # 4.51.0: once, after the first effort is open: name what Unfiled holds
         from skqt import unfiledview as _UV          # from before, or leave it where it is (nothing moves by itself)
         _QT.singleShot(0, lambda: _UV.offer_at_start(w))
+        from skqt import quickoffer as _QO          # 4.158.0 (QT2): work kept from Quick tools, offered once
+        _QT.singleShot(0, lambda: _QO.offer_at_start(w))
     from PySide6.QtCore import QTimer
     pkg = next((a for a in args[1:] if a.lower().endswith((".skpkg", ".ahpkg")) and os.path.isfile(a)), None)
     if pkg:                                              # 2.74.0: an effort package double-clicked

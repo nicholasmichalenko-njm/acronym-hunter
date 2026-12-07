@@ -1630,9 +1630,12 @@ def set_client_lists(lists):
             key = fold(term).strip()
             if not key or not defn:
                 continue
-            e = CLIENT_DB.setdefault(key, {"term": key, "definitions": [], "sources": []})
+            e = CLIENT_DB.setdefault(key, {"term": key, "definitions": [], "sources": [], "lists_of": {}})
             if defn.casefold() not in {x.casefold() for x in e["definitions"]}:
                 e["definitions"].append(defn)
+            mine = next((x for x in e["definitions"] if x.casefold() == defn.casefold()), defn)   # 4.151.0 (CL1): which list
+            if lst.get("name") not in e["lists_of"].setdefault(mine, []):
+                e["lists_of"][mine].append(lst.get("name"))
             if lst.get("name") not in e["sources"]:
                 e["sources"].append(lst.get("name"))
     return CLIENT_DB
@@ -1855,6 +1858,7 @@ def apply_client_overlay(findings, m):
         cset = {x.casefold() for x in cdefs}
         dbdefs = [x for x in db_include.get(term, {}).get("definitions", []) if x.casefold() not in cset]
         d.update({"client": True, "client_definitions": cdefs, "db_definitions": dbdefs, "client_sources": c["sources"],
+                  "client_lists_of": dict(c.get("lists_of") or {}),
                   "excluded": False, "in_db": True,
                   "definitions": [CLIENT_TAG + x for x in cdefs] + [DB_TAG + x for x in dbdefs]})
         if d["category"].endswith("(Candidate)"):

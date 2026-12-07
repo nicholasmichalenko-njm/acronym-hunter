@@ -2,7 +2,7 @@
 
 install(page)        sorting by any column, text size (Ctrl+= and Ctrl+-, Ctrl+wheel), a right-click menu of the
                      actions, the Details window on double-click
-top_buttons(page)    Add a term..., Customer acronym lists..., Exclusion List..., Meaning from context
+top_buttons(page)    Add a term..., Customer's lists..., Exclusion List..., Meaning from context
 card_extras(page,t)  the "Found: ... Use" line, the context suggestion with Accept, an equation's symbols
 more_actions(page)   Add to the database, Add to the Exclusion List, Back to Proposed, Remove from the list,
                      Accept context suggestions, Fix a misread..., Remove (a term added by hand); 3.76.0: no Approve, Omit or Exclusion List (Training keeps it)
@@ -157,7 +157,7 @@ def details(page, run=True):
 def top_buttons(page):
     return [D.button("Add a term...", None, lambda: add_term(page), "A term the scan did not find: to the scan's terms, the "
                      "acronym list or this PC's database"),
-            D.button("Customer acronym lists...", None, lambda: page.client_lists(), "The customer's own acronym lists: their "
+            D.button("Customer's lists...", None, lambda: page.client_lists(), "The customer's own acronym lists: their "
                      "meanings come first"),
             D.button("Meaning from context", None, lambda: suggest_context(page), "For each term with several meanings, read the "
                      "words around each use and suggest the meaning that fits (you still decide)"),

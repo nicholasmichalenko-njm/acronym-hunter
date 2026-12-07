@@ -148,10 +148,16 @@ def add_list_to_database(s, terms=None):
         return {"added": 0, "updated": 0, "same": 0}
     rows = s.effort.rows
     pick = terms if terms is not None else [t for t, r in rows.items() if r.get("Status") != "Not a term" and (r.get("Definition") or "").strip()]
-    items = [(t, rows[t].get("Type") or rows[t].get("Category") or "Acronym", rows[t].get("Definition", "")) for t in pick if t in rows]
+    items = [(t, _type(s, t, rows[t]), rows[t].get("Definition", "")) for t in pick if t in rows]   # 4.154.0 (DB1): its Type
     got = acrdb.add_terms(items)
     diag.activity("acronym_list_to_db", added=got["added"])
     return got
+
+
+def _type(s, t, row):
+    """The Type a term carries into the database: the list row's, else the find's, else Acronym; never a candidate."""
+    cat = row.get("Type") or row.get("Category") or ((s.results or {}).get(t) or {}).get("category") or "Acronym"
+    return str(cat).replace(" (Candidate)", "").strip() or "Acronym"
 
 
 def to_exclusion_list(s, terms, reason=""):

@@ -145,7 +145,7 @@ pg.session.results["KSF"] = {"status": "", "count": 1, "locations": [], "definit
                              "customer_definitions": ["Kestrel Support Facility"], "custdef_all": [fake], "custdef_source": fake}
 pg.session.results["L-3"] = {"status": "", "count": 1, "locations": [], "definitions": []}
 pg.fill()
-check("the link names the terms one click adds and why", pg.bulk.isVisibleTo(tw) and "KSF" in pg.bulk.text() and "one customer definition" in pg.bulk.text(),
+check("the link names the terms one click adds and why", pg.bulk.isVisibleTo(tw) and "KSF" in pg.bulk.text() and "one customer meaning" in pg.bulk.text(),
       pg.bulk.text())
 pg.select("KSF"); app.processEvents()
 check("the card: the customer's definition first, with where it was spelled out", pg.suggest_rows

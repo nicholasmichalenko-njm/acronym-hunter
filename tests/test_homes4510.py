@@ -53,7 +53,7 @@ keys = [x["key"] for x in c]
 check("choices with nothing open: efforts A to Z, programs, then the two new ones",
       keys == [("home", "Albatross"), ("home", "heron"), ("home", "Kestrel"), ("home", "Kestrel 2"), ("home", "Osprey"),
                ("new_effort", None), ("new_program", None)], keys)
-check("... labels", [x["label"] for x in c][-3:] == ["Osprey (program)", "A new effort", "A new program"]
+check("... labels", [x["label"] for x in c][-3:] == ["Osprey (program)", "New effort...", "New program document..."]
       and c[0]["label"] == "Albatross" and c[0]["kind"] == "effort" and c[4]["kind"] == "program")
 c = HM.choices(reg, "Kestrel", ["/x/a.docx"])
 check("the open effort is first, '(open now)', and not listed again", c[0] == {"key": ("home", "Kestrel"), "label": "Kestrel (open now)", "kind": "effort"}

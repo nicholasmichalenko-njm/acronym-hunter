@@ -82,10 +82,10 @@ tw.close()
 from skqt import mainwin as MW
 from skqt import toolshome as TH
 heads = [g for g, _i in MW.RAIL]
-check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Tools", "Effort", "Standards and Formatting", "Settings"], heads)
+check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Effort", "Standards and Formatting", "Settings"], heads)
 check("each page in one space only", len([k for _g, it in MW.RAIL for k, _t in it]) == len({k for _g, it in MW.RAIL for k, _t in it}))
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
-check("the tools button at the foot of the menu is gone", not hasattr(w, "tools_btn"))
+check("the tools button at the foot of the menu is gone (4.158.0: Tools is in the top bar)", w.tools_btn.objectName() != "rail" and w.tools_btn.text() == "Tools")
 w.rail_go("formatstd"); app.processEvents()
 check("a space with nothing to work on, like Formatting Standards, opens as it is", w.ws is None and w.stack.currentWidget() is w.formatstd_page)
 w.rail_go("acronyms"); app.processEvents()                 # 4.0.0: Acros & Abs, in Shred

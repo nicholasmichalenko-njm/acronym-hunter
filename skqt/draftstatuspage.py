@@ -52,6 +52,9 @@ class DraftStatusPage(QWidget):
         bar.add("Volume folders...", lambda: self.edit_folders(), "Each volume's folder: a SharePoint library synced to this PC")
         self.b_check = bar.add("Check a Draft", lambda: self.check_drafts(), "The volumes' drafts on Check a Draft: each "   # 4.126.0 (S1)
                                "against every standard that applies to it. Nothing in a draft is changed.")
+        from . import onefile as OF                      # 4.158.0 (QT2): once Quick tools' card
+        self.b_submit = bar.add("Submission Check of a file...", lambda: OF.submission_check(self.host),
+                                "A Word file you will submit, checked before it goes, as a volume of this effort")
         bar.more("Read another file...", lambda: self.read_other(),
                  "A Word file that is not in a volume's folder")
         bar.more("Drift report...", lambda: self.drift(), "Every draft against the dated copies made of it (Apply in Word, "      # 3.82.0

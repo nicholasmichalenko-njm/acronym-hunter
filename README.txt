@@ -326,6 +326,50 @@ TRAINING SAMPLES FOLLOW THE EFFORT'S SENSITIVITY (4.159.0)
   sample with the effort only when the effort's sensitivity is set (Effort Home > Edit details) and at most CUI, and
   Stationkeeper is not SCIF-ready. Otherwise nothing is kept, as the status line says. The fix itself works as before.
 
+QUICK TOOLS RETIRED (4.158.0)
+- Quick tools is gone from the menu. Every job starts in an effort or a program (drop a file on the Overview).
+- Tools, in the top bar: Make a Word file from a PDF..., Full Text..., Reviewer markups, What changed; under a line,
+  Themes and Shred accuracy.
+- Drafts: Check a Draft and Submission Check of a file.... A program's Documents has both under More.
+- Work kept from Quick tools is offered once at start: Save to an effort..., or leave it (it opens from Ctrl+K).
+
+OPENING A FILE: ONE QUESTION (4.157.0)
+- With nothing open, a file you drop or choose asks where it goes: the effort or program open last comes first and
+  is picked, then the others, New effort... and New program document... (named from the file).
+- With an effort or a program open, nothing is asked about where: the file goes to it.
+
+PROGRAMS: ACRONYMS (4.156.0)
+- A program shows Acronyms in its menu again, with Head start, Our drafts, Changes and The list.
+- Our drafts reads the program's documents (every Word file on its Documents, its newest version). A program has no
+  volumes and no drafts' folder.
+
+ACRONYMS: FIRST USE IN READING ORDER, ANSWERS KEPT (4.155.0)
+- Our drafts > First use... (was Fix in a copy...): the findings in reading order; Fix or Leave as it is, kept for the
+  next draft. New: spelled out but never used again. Enter = Fix, L = Leave as it is, N = next.
+- The answers are written to Stationkeeper Data\first_use_fixes.json for the macros. The draft is never changed.
+
+ACRONYMS: NOT IN MY DATABASE (4.154.0)
+- The list > Show > Not in my database: the terms your database does not hold at all. Select rows and press Add to my
+  database; it carries each term's Type. Nothing is added by itself.
+
+UNITS: ONE HOME, THE ACRONYM DATABASE (4.153.0)
+- Units are the database's Type Unit rows (Always listed, System). Settings > Units of measurement moved in by itself;
+  Units... is on Team References' database card. A unit captured in Shred joins the effort's list as Type Unit.
+- Make templates: each list fills its own table; one list puts the units in the Acronyms table.
+
+ACRONYMS: LISTS BY TYPE (4.152.0)
+- The list > More > Lists... (also in Export the list...): one list of all four types, two, four, or your own; each
+  list is exported on its own, A to Z, titled by its name. The workbook has a List column. A symbol sorts by its
+  meaning's first word, a Greek letter by its name.
+
+ACRONYMS: THE CUSTOMER'S LIST FIRST (4.151.0)
+- A meaning from a customer's list comes first on the card, the sources window, The list and the Changes tab, in the
+  customer's color, with Customer's list: and the list's name. Lists that disagree: Needs a choice.
+- The one-click add takes a term with one customer-list meaning. Customer acronym lists... is Customer's lists....
+
+ACRONYMS: FIRST USE IS FOR ACRONYMS ONLY (4.150.0)
+- Our drafts and Fix in a copy hold only terms of Type Acronym (or no type yet) to first use. An abbreviation, unit or
+  symbol in the list is counted as used and listed, never as used before it is spelled out.
 DRAFTS: READ AS A DRAFT, AND THE DRAFTS FOLDER KEPT (4.149.2)
 - Documents: right-click a Word file in Our Documents and tick Read as a draft. Read the drafts and Acronyms > Our
   drafts read it, a row of its own. Untick it to stop.

@@ -245,6 +245,9 @@ class Finder(QDialog):
         return act
 
 
+RETIRED = ("tools",)          # 4.158.0 (QT2): Quick tools retired; its page is the Tools menu's engine only
+
+
 def page_now(h, key):
     """4.52.0 (decision 63): a page is listed only when it can open now: not blocked for this person; with nothing open
     only a page that needs no effort (Calendar and Tasks once an effort exists); with a program open none of an
@@ -252,7 +255,7 @@ def page_now(h, key):
     import programs as PG
     from .mainwin import MainWindow
     from . import programsview as PV
-    if key not in getattr(h, "pages", {}) or h.blocked(key) is not None:
+    if key not in getattr(h, "pages", {}) or h.blocked(key) is not None or key in RETIRED:
         return False
     if h.ws is None:
         return key in MainWindow.NO_EFFORT or key == "overview" or (key in ("calendar", "tasks") and bool(PG.effort_names(h.efforts)))

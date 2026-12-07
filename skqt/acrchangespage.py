@@ -69,10 +69,17 @@ class AcrChangesPage(QWidget):
                         if d.get("customer_definitions")}
         return listed, customer
 
+    def _custlist(self):
+        """4.151.0 (CL1): {term: [(meaning, "Customer's list: name")]} from the customer's own lists."""
+        import acrcustlist as CL
+        s = self.session()
+        return {t: [(m, CL.says(CL.names(d, m))) for m in d.get("client_definitions") or []]
+                for t, d in ((s.results or {}) if s is not None else {}).items() if d.get("client_definitions")}
+
     def fill(self):
         ws = self.host.ws
         listed, customer = self._lists()
-        allrows = (AK.compare(ws, listed, customer) + FL.change_rows(ws)) if ws is not None else []
+        allrows = (AK.compare(ws, listed, customer, custlist=self._custlist()) + FL.change_rows(ws)) if ws is not None else []
         vols = AK.volumes(ws) if ws is not None else []
         kind = self.f_kind.currentData() or ""
         self.rows = [r for r in allrows if not kind or r["kind"] == kind]

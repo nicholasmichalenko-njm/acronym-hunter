@@ -79,7 +79,7 @@ def wait(cond, secs=60):
 
 
 # 4.117.0 (M3): Authors is a tab of the Overview, after Meetings, not a menu entry (rewritten at Nicholas's card answer of 2026-12-05).
-effort = [k for k, _t in MW.RAIL[1][1]]
+effort = [k for k, _t in MW.RAIL[0][1]]
 check("Authors is a tab of the Overview after Meetings, not in the menu", "authors" not in effort
       and [k for k, _t in MW.TABS["home"]][-2:] == ["meetings", "authors"], effort)
 check("... it is not one of the six steps", "authors" not in MW.STEP_KEYS and len(MW.STEP_KEYS) == 7, MW.STEP_KEYS)

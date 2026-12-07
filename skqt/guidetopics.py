@@ -395,7 +395,7 @@ TOPICS = [
   "Lists to submit, by volume, builds each volume's list from what it uses.",
   "At the start (scan the customer's documents), throughout (add terms and their definitions), and at the end (the lists you submit).",
   ["The bar: Add a term, Scan again, Scan another file... (a file not in Documents, read with the files already read; a file "
-   "with the name of one read before asks if it is a new version), Paste a picture and Customer acronym lists.... No More.",
+   "with the name of one read before asks if it is a new version), Paste a picture and Customer's lists.... No More.",
    "Tabs: On the page, Everything found, Effort list. On the page the card opens in the margin to the right of the page, level with the find. Keys: Enter Add to effort list, X Not a term (the whole effort), N Skip, L Later; each moves to the next find to decide, then the next page with finds. "
    "Not a term on this page only is the smaller choice under them. Later asks why: Come back to it (L or Enter) or For author review (R), with a note if you like; a term marked for later is counted apart (3 for later) and has its own filter in Everything found. Fix a wrong read in Candidate: the four become Fix and add to effort list, Fix and mark Not a term, Fix and skip, Fix and mark Later, and one press keeps the fix with the decision. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
@@ -446,7 +446,7 @@ TOPICS = [
    "whether it is spelled out there, and the terms the list does not have yet. Export the report to Excel.",
    "Job: each job is named by the first file it read. Add files... and Paste a picture ask what a file is once the job "
    "read some: another file for this job, a new version of one of its files (compared with it on a Changes tab, where a "
-   "Gone term has Take off the list), or the start of a separate job. Scan again reads the job's files again. Customer acronym lists... holds the customer's own lists. Remove "
+   "Gone term has Take off the list), or the start of a separate job. Scan again reads the job's files again. Customer's lists... holds the customer's own lists. Remove "
    "this job..., at the foot of the Job list, takes the job off this PC; the files it read are never changed.",
    "Symbols: beside the definition box, Greek letters, subscripts, superscripts, math, accents, units and arrows. Right-click "
    "a box, or press Ctrl+Shift+Space, to make the selection subscript, superscript or normal text (H₂O, m²)."],
