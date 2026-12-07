@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (QDialog, QGraphicsPixmapItem, QGraphicsRectItem, 
 
 import diag
 from . import design as D
-from .findtext import typed_html
+from .findtext import page_line, typed_html
 from .whereview import parse_loc
 
 PENS = {"sel": ("#F59E0B", 4), "find": ("#FACC15", 3), "line": ("#22C55E", 1), "low": ("#EF4444", 1), "typed": ("#F97316", 2),
@@ -384,8 +384,9 @@ def prefetch(term, locs, path_of):
 
 
 class FoundView(QWidget):
-    def __init__(self, term, locs, path_of, big=False, on_meaning=None, on_find_text=None, on_add_term=None):
+    def __init__(self, term, locs, path_of, big=False, on_meaning=None, on_find_text=None, on_add_term=None, copies=None):
         super().__init__()
+        self.copies = copies                     # 4.136.0: the effort's page copies folder (a function), for Word pages
         self.term, self.locs, self.path_of, self.big = term, list(locs), path_of, big
         self.on_meaning, self.on_find_text = on_meaning, on_find_text       # 3.61.0
         self.on_add_term = on_add_term                                      # 3.80.0: a term the scan missed
@@ -627,6 +628,7 @@ class FoundView(QWidget):
                 self.state = "text" if sn else "none"
                 self._text(sn or "The term is in a part of the file that cannot be shown; the place is listed below.")
                 self.finds, self.find_k = [None] * got.get("count", 0), got.get("k", 0)     # 4.134.1: each find in the passage
+                page_line(self, path, loc)                                         # 4.136.0 (P1): its page
                 return self._controls()
             label, loader = srcs[idx]
             key = (path, label)
@@ -773,7 +775,7 @@ class FoundView(QWidget):
         d = QDialog(self); d.setWindowTitle(f"Where {self.term} was found"); d.resize(1200, 820)
         lv = QVBoxLayout(d)
         big = FoundView(self.term, self.locs, self.path_of, big=True, on_meaning=self.on_meaning, on_find_text=self.on_find_text,
-                        on_add_term=self.on_add_term)
+                        on_add_term=self.on_add_term, copies=self.copies)
         big.k, big.find_k = self.k, self.find_k
         big.show_k()
         lv.addWidget(big)

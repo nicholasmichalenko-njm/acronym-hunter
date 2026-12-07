@@ -283,6 +283,14 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: THE PAGE A WORD FIND IS ON (4.136.0)
+- A Word file has no page numbers until Word lays it out. The page copy Word makes on this PC (kept in the effort's
+  page copies folder, the one Assign and Verify use) does, so each place in a Word file gets its page from it.
+- The preview's place line says "page 14", or "page 14 (printed 2-6)" when the number printed on the page differs.
+- Before the copy is made the line says "page not known yet". With Word on this PC, looking at the place starts the
+  copy once, in the background (about a minute), and the line is said again when it is ready.
+- The acronym report (Export) gives each place in Locations with its page.
+
 ACRONYMS: ADD SELECTED AS A TERM ON A RIGHT-CLICK (4.135.0)
 - In the preview beside The list, highlight words in the text, or drag a box on a picture, then right-click and choose
   Add selected as a term. The words join the scan's terms and the effort list, with this place. With nothing

@@ -262,7 +262,8 @@ class EffortListPage(QWidget):
                 from .foundview import FoundView
                 from . import acrpart as APT                 # 4.135.0 (T1): right-click, Add selected as a term
                 self.where_view = FoundView(sel[0], locs, ap.path_of,
-                                            on_add_term=lambda text, loc, read, crop: (APT.missed(ap, text, loc, read, crop), self.refresh()))
+                                            on_add_term=lambda text, loc, read, crop: (APT.missed(ap, text, loc, read, crop), self.refresh()),
+                                            copies=lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap))   # 4.136.0 (P1)
                 self.side_box.insertWidget(0 if self.others_view is None else 1, self.where_view, 1)
             except Exception:  # noqa: BLE001
                 diag.swallowed()

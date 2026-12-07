@@ -112,7 +112,8 @@ def build(page, t, kind_tone):
         from . import acrpart as APT
         page.where_view = FoundView(t, locs, page.path_of, on_meaning=lambda x: _meaning(page, x),
                                     on_find_text=lambda x: page.find_text.setText(x),
-                                    on_add_term=lambda text, loc, read, crop: APT.missed(page, text, loc, read, crop))
+                                    on_add_term=lambda text, loc, read, crop: APT.missed(page, text, loc, read, crop),
+                                    copies=lambda: copies_dir(page))                   # 4.136.0 (P1): Word pages
         wv = __import__("skqt.acrpick", fromlist=["x"]).hook(page, page.where_view, t)       # 4.30.4: a term clicked on the page
         # 4.23.1: what is selected on the page goes to a line
         for w_ in (wv.read_lab, wv.reading, wv.b_fixread, wv.b_usemean):      # 4.30.7: the card shows what is selected
@@ -210,3 +211,12 @@ def _copy(text):
     if text:
         QApplication.clipboard().setText(text)
     return text
+
+
+def copies_dir(page):
+    """4.136.0: the effort's page copies folder (Word's PDF copies, shared with Assign and Verify), or ""."""
+    ws = getattr(getattr(page, "host", None), "ws", None)
+    try:
+        return ws.p("page copies") if ws is not None else ""
+    except Exception:  # noqa: BLE001
+        return ""

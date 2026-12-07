@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.136.0": ["Acronyms: a find in a Word file says its page, from the page copy Word makes on this PC (the same copy Assign and Verify use). The preview's place line says \"page 14\", or \"page 14 (printed 2-6)\" when the page shows another number.",
+                "Before the copy is made it says \"page not known yet\"; with Word on this PC the copy is made once in the background when you look at the place. The acronym report's Locations say each place's page too."],
     "4.135.0": ["Acronyms: highlight words in the preview, or draw a box on a picture, then right-click and choose Add selected as a term. The words go in the effort list with this place. The same right-click works on Head start's page.",
                 "The Add as a term... button under the preview is gone; the right-click is the one way in."],
     "4.134.1": ["Acronyms: the preview beside the list shows a find in a Word file where it is. A find in a table shows its whole row, with the table's heading row and the caption or paragraph above the table; running text shows its paragraph with the one before and after.",

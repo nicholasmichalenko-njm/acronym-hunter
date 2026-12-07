@@ -41,3 +41,51 @@ def typed_html(path, loc, term, para=None, nth=0, info=None):
                          seg, flags=re.I)
             return f"<p style='color:{t['muted']}'>{html.escape(str(_lbl))}</p><p>{'...' if a else ''}{seg}{'...' if b < len(text) else ''}</p>"
     return None
+
+
+_ASKED = set()                    # Word files whose page copy was asked for this session
+_ALIVE = []
+
+
+def page_line(fv, path, loc):
+    """4.136.0 (P1): the page of a Word place, added to the preview's place line. With no page copy yet and Word on this
+    PC, the copy is made once in the background (as Verify does) and the line is said again when it is ready."""
+    import wordpages as WPG
+    folder = fv.copies() if getattr(fv, "copies", None) else ""
+    pg = WPG.page_label(path, loc, folder, fv.term, max(0, fv.find_k))
+    if pg == WPG.NOT_YET and folder and path not in _ASKED:
+        import office_pdf as OP
+        if OP.available():
+            _ASKED.add(path)
+            t = _CopyJob(path, folder)
+            t.done.connect(lambda _p, fv=fv: _again(fv))
+            t.finished.connect(lambda t=t: _ALIVE.remove(t) if t in _ALIVE else None)
+            _ALIVE.append(t); t.start()
+            pg = WPG.NOT_YET + " (Word is making the page copy)"
+    if pg:
+        fv.where.setText(fv.where.text() + f"   |   {pg}")
+    return pg
+
+
+def _again(fv):
+    try:
+        fv.show_k()
+    except RuntimeError:                              # the preview was closed meanwhile
+        pass
+
+
+def _CopyJob(path, folder):
+    """Word makes the page copy off the window's thread (office_pdf.make)."""
+    from PySide6.QtCore import QThread, Signal
+
+    class Job(QThread):
+        done = Signal(str)
+
+        def run(self):
+            import office_pdf as OP
+            try:
+                OP.make(path, folder)
+            except Exception:  # noqa: BLE001  the line stays "page not known yet"
+                __import__("diag").swallowed()
+            self.done.emit(path)
+    return Job()

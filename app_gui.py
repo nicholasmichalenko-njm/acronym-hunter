@@ -2512,7 +2512,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.135.0"            # keep in step with version_info.txt
+APP_VERSION = "4.136.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"
@@ -3445,8 +3445,9 @@ def corrections_on():
     import secure
     return bool(APP_CFG["allow_training"]) and (secure.training_ok() if not TRAINING_APP else not secure.ACTIVE)
 
-def write_acronym_report(path, terms, results, known_cell):
-    """The acronym report (CSV, opens in Excel): one row per term shown (2.67.0: shared with the Qt edition)."""
+def write_acronym_report(path, terms, results, known_cell, place=None):
+    """The acronym report (CSV, opens in Excel): one row per term shown (2.67.0: shared with the Qt edition). 4.136.0:
+    place(loc) says a place with its page (wordpages.with_page)."""
     strip = lambda x: x[len(CLIENT_TAG):] if x.startswith(CLIENT_TAG) else x[len(DB_TAG):] if x.startswith(DB_TAG) else x
     import acrsay as SAY                       # 4.46.0: the status and placeholders in the page's words (decision 64)
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -3464,7 +3465,7 @@ def write_acronym_report(path, terms, results, known_cell):
             w.writerow([term, d["category"], d["count"], d.get("change", ""), SAY.shown(status_text(d["status"])), SAY.definition(d["selected_definition"]),
                         "\n".join(defs) if len(defs) > 1 or d.get("client") else "",
                         "\n".join(client), "\n".join(strip(x) for x in dbdefs), "",
-                        "\n".join(d["locations"]), d.get("first_seen", ""), d.get("last_seen", ""),
+                        "\n".join(map(place or str, d["locations"])), d.get("first_seen", ""), d.get("last_seen", ""),
                         known_cell(term, d), ctx_text(d)])
     return len(terms)
 
