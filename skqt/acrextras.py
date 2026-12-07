@@ -330,7 +330,7 @@ def card_extras(page, t):
     if fl:
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         row.addWidget(D.label(f"Found: <b>{fl[0]}</b> ({fl[1]})"), 1)
-        row.addWidget(D.button("Use", "primary", lambda: page.choose(t, fl[0])))
+        row.addWidget(D.button("Use", "primary", lambda: __import__("skqt.acrlayout", fromlist=["x"]).take(page, t, fl[0])))    # 4.129.1
         out.append(row)
     ctx = d.get("context") or {}
     if ctx.get("definition") or ctx.get("mixed"):
