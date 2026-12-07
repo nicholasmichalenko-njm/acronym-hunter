@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: TAKE A SUGGESTED MEANING WITH ONE CLICK (4.129.1)
+- On a term's card, click a suggested meaning, or its Use this: the term goes in the effort list with that meaning and
+  the card moves on to the next term. A message names the term and the meaning that went in.
+- Use this under Show other possibilities, and Use beside Found, do the same. Keys 1 to 4 put a meaning in the
+  Definition box first; Enter adds it.
+
 SHRED: DRAG TO CONNECT, OR PICK UP AND PLACE (4.129.0)
 - Select the supporting text on Shred: a small round handle shows at its right. Drag it to the requirement it goes
   with and let go; the requirements light up while you drag, and a drag near the top or bottom scrolls the page. Let

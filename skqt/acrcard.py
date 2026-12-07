@@ -74,7 +74,8 @@ def build(page, t, kind_tone):
             src = AM.sources_of(d, x) if x in cust else []
             r.addWidget(D.label(x + (f"   (customer document: {', '.join(src[:2])})" if src else "   (customer document)" if x in cust
                                      else f"   ({__import__('acrmeanings').words(rest[x]['source'])})" if x in rest else "")), 1)
-            r.addWidget(D.button("Use this", "ghost", lambda _=False, x=x: page.choose(t, x)))
+            r.addWidget(D.button("Use this", "ghost", lambda _=False, x=x: __import__("skqt.acrlayout", fromlist=["x"]).take(page, t, x),
+                                   "Add the term to the effort list with this meaning"))    # 4.129.1
             inner.addLayout(r)
         if len(defs) > 1:
             inner.addWidget(D.button("Keep all possibilities", "ghost", lambda: page.choose(t, "Keep All Possibilities")), 0, Qt.AlignLeft)
