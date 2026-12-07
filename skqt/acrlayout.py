@@ -49,12 +49,14 @@ def install(page):
     bar.more(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
     for b in (page.b_cust, page.b_files, page.b_lib, page.b_again, page.b_paste, page.b_window):
         b.setVisible(False)
-    keep = ("Customer acronym lists...", "Why is a term missing?", "Meaning from context", "Fixes for misread text...")
+    keep = ("Customer acronym lists...", "Why is a term missing?")      # 4.144.0 (TP3): the rest is in Finding rules...
     bar.more_sep()
     for b in __import__("skqt.acrextras", fromlist=["x"]).top_buttons(page):
         if b.text() in keep:                               # Add a term is the main button; the answer key is in Why
             bar.more(b.text(), b.click, b.toolTip())
-    page.hyphen_act = bar.more("Letters joined by a hyphen are one term", lambda: set_hyphen(page), checkable=True)
+    from . import findrules as FR
+    bar.more("Finding rules...", lambda: FR.window(page), "Skipped always and Part of a word (take any off), letters "
+             "joined by a hyphen, meaning from context, fixes for misread text")
     bar.more_sep()
     bar.more(page.b_window.text(), page.b_window.click, page.b_window.toolTip())
     # the old rows of buttons and filters: hidden, still there for the tools
@@ -438,7 +440,6 @@ def set_hyphen(page, on=None):
         return 0
     on = (not P.hyphen_whole(s)) if on is None else bool(on)
     n = P.set_hyphen_whole(s, on)
-    page.hyphen_act.blockSignals(True); page.hyphen_act.setChecked(on); page.hyphen_act.blockSignals(False)
     page.host.toast((f"Letters joined by a hyphen are one term: {n} piece(s) joined" if on else
                      "Letters joined by a hyphen are read apart again"))
     page.fill()

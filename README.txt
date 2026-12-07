@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: FINDING RULES IN ONE PLACE (4.144.0)
+- More > Finding rules... lists every term skipped always and every Part of a word mark, with Take off.
+- Letters joined by a hyphen are one term, Meaning from context and Fixes for misread text... are in the same window.
+
 ACRONYMS: ONE EXPORT ON THE LIST (4.143.0)
 - Export the list... is The list's main button: the whole effort, one per volume, or both, and only terms with a
   definition if you like. Choose columns and volumes... and Every effort's list... are in the same window.

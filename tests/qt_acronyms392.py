@@ -45,7 +45,7 @@ check("4.142.0 (TP1): Head start's bar is Add a term (main) and Scan again; In o
       and ap.bar.action("In our drafts") is None and ap.bar.action("Export the report...") is None, ap.bar.labels())
 check("... a file from elsewhere is Scan another file... in More; the customer documents are scanned on arrival",
       all(ap.bar.action(x) is not None for x in ("Scan another file...", "Scan the library...", "Customer acronym lists...",
-      "Letters joined by a hyphen are one term")) and ap.bar.action("Scan files...") is None and ap.bar.action("Scan the customer documents") is None
+      "Finding rules...")) and ap.bar.action("Scan files...") is None and ap.bar.action("Scan the customer documents") is None
       and len(ap.bar.more_menu.actions()) <= 12)
 files = [os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")]
 ap.scan(files)

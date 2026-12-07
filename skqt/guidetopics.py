@@ -409,12 +409,12 @@ TOPICS = [
    "what it read, or select words in a passage: the card shows them with As the candidate and As the definition. A click on a box that holds another term puts that term on the card. A "
    "reading fixed on a picture is kept for every later scan on this PC. Find < and > step through the finds and come back to the place. Drag to draw a box: Read this area again. Highlight words, or draw a box, then right-click: Add selected as a term; right-click a find and choose Flag this place... to keep a note for the author (The list: the Flagged filter, and Flags (Excel) under Export); right-drag or Space to move.",
    "Why is a term missing? Type a term you expected: the Exclusion List, Not a term, a plural or form you set, the filters, or "
-   "what the last scan read (with near misses in pictures). Save as the answer key... makes your decided scan the key of "
+   "what the last scan read (with near misses in pictures). Save this scan as the answer key... there makes your decided scan the key of "
    "your acronym set (a folder outside the repository), scored by each build.",
    "The table: click a heading to sort (again to turn it around); Ctrl+wheel or Ctrl+plus and minus change the text size; "
    "right-click a row for every action; double-click for Details. Select several rows to act on them together.",
-   "Fixes for misread text...: when the reader misreads a word in a picture (KSF for KSE), add the fix; it is used every "
-   "time a picture is read on this PC. Undo puts back the last change.",
+   "Finding rules... (More): Skipped always and Part of a word (Take off brings a term back), hyphen-joined letters, Meaning "
+   "from context, and Fixes for misread text... (a picture's misread word, KSF for KSE, fixed for every later scan).",
    "Acronym List: edit a definition in place. Export the list... for the team. Import a list... reads any Excel or CSV "
    "list and merges it (new terms come in the list; the same meaning fills empty fields; a second meaning is kept under "
    "Other definitions for review). Export... picks the columns, format and volumes; Every "
