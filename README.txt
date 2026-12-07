@@ -327,6 +327,11 @@ ACRONYMS: THE CUSTOMER'S LIST FIRST (4.151.0)
 ACRONYMS: FIRST USE IS FOR ACRONYMS ONLY (4.150.0)
 - Our drafts and Fix in a copy hold only terms of Type Acronym (or no type yet) to first use. An abbreviation, unit or
   symbol in the list is counted as used and listed, never as used before it is spelled out.
+DRAFTS: READ AS A DRAFT, AND THE DRAFTS FOLDER KEPT (4.149.2)
+- Documents: right-click a Word file in Our Documents and tick Read as a draft. Read the drafts and Acronyms > Our
+  drafts read it, a row of its own. Untick it to stop.
+- The Drafts folder you set before building the response structure stays in use after it: Volume folders... still
+  shows it below the volumes, and each Word file in it is read beside the volumes' drafts.
 
 DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
 - A file moved into an effort from Quick tools' Acronym Finder as One of our drafts is marked a draft in Documents.
