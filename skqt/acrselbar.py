@@ -144,6 +144,8 @@ def decide_bar(op, host, items):
               "later": lambda: open_later(op, f)}[k]
         f.four[k] = _buttons(v, [(DC.label(k), "primary" if k == "add" else None, fn)])[0]
     f.main, f.b_not, f.b_skip, f.b_later = (f.four[k] for k in DC.ORDER)
+    f.b_always = _buttons(v, [("Skip always", "ghost", lambda: DC.always(op, f))])[0]          # 4.139.0 (SK1)
+    f.b_always.setToolTip(__import__("skqt.skipui", fromlist=["x"]).TIP)
     _later_row(op, f, v)
     if len(terms) > 1:
         f.b_each = _buttons(v, [("Add each as its own term", "ghost", lambda: DC.press(op, f, "add"))])[0]

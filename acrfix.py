@@ -15,6 +15,8 @@ import copy, datetime, io, os, re, zipfile
 
 from lxml import etree
 
+import acrskip
+
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
@@ -124,13 +126,13 @@ def check(path, entries, reads=None):
                 findings.append({"term": term, "definition": dfn, "kind": "again", "first": first, "spelled": extra,
                                  "where": texts[extra[0][0]][max(0, extra[0][1] - 20): extra[0][2] + 20].strip(),
                                  "para": extra[0][0] + 1})
-    seen = {}
+    seen, skipped = {}, acrskip.terms()                # 4.139.0 (SK1): a term Skipped always is not said as unlisted
     for i, tx in enumerate(texts):
         for m in _ACR.finditer(tx):
             t = m.group(1)
             if reads is not None and t not in listed:
                 t = reads(t) or t                      # 4.96.0: OPGA-8 reads as OPGA here
-            if t not in listed and t not in _SKIP and len(t) >= 2:
+            if t not in listed and t not in _SKIP and t not in skipped and len(t) >= 2:
                 seen.setdefault(t, (i, m.start(), m.end()))
     for t, at in sorted(seen.items()):
         findings.append({"term": t, "definition": "", "kind": "unlisted", "first": at, "spelled": [],

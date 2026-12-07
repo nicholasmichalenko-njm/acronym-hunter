@@ -5,6 +5,7 @@ definitions win, rejected terms are hidden), known names, where each term is kno
 master database), and the effort list's Found in. Rules only (No AI); nothing leaves the PC.
 """
 import os
+import acrskip
 import app_gui as A
 import diag
 import effort as E
@@ -368,6 +369,7 @@ class AcronymSession(AcronymRules):
         __import__("acrkeep").apply(self)                       # 4.96.0: a kept part's pattern (OPGA-15 reads as OPGA)
         self.apply_forms()                                      # 3.34.1
         self.apply_omitted()                                    # 3.51.0: Omit holds on every scan
+        acrskip.apply(self.results)                             # 4.139.0 (SK1): Skipped always, on every scan
         import acrparts
         acrparts.apply_parts(self)                              # 3.76.0: part of a longer term, where it sits
         import acrpage

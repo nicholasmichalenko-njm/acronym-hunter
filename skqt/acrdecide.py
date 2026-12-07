@@ -207,3 +207,21 @@ def take_off(op, terms):
     was = LT.unmark(s, terms)
     words = ", ".join(terms[:4])
     return op.decided("", undo=lambda: LT.put_back(s, was), line=f"{words}: the mark for later is taken off.", move=False)
+
+
+def always(op, f):
+    """4.139.0 (SK1): Skip always on the page's card: the terms go on the Skipped always list (every effort on this PC),
+    and the move goes on to the next find; Undo takes them off the list again."""
+    import acrskip as SK
+    s = op.session
+    terms = list(f.terms)
+    added = [t for t in terms if SK.add(t)]
+    SK.apply(s.results); s.save()
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    diag.activity("acronym_page_skipped_always", n=len(terms))
+
+    def back():
+        for t in added:
+            SK.remove(t)
+        SK.apply(s.results); s.save()
+    return op.decided("", undo=back, line=f"{words}: Skipped always. It will not be offered again, in any effort on this PC.")

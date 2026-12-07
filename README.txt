@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: SKIP ALWAYS (4.139.0)
+- Skip always, for a real term the team does not list (the degree sign, Dr. before a name): on Head start's
+  card, on Head start's page beside Skip, and in Our drafts' findings window under More. The term is left out
+  of To decide and is never said as Not in the list in a draft check, in every effort on this PC.
+- Head start's status filter has Skipped always; Take off Skipped always on the card puts a term back to decide.
+- The list is kept on this PC in the Stationkeeper Data folder (acronym_skips.json).
+
 ACRONYMS: EVERY FIND IS HIGHLIGHTED IN THE PREVIEW (4.138.3)
 - The preview of a Word passage highlights each find the way the scan counts it: a term joined by a hyphen
   (NASA in NASA-STD-8739.8), a plural (RFPs) and a term with & (TT&C) are highlighted. Before, those showed

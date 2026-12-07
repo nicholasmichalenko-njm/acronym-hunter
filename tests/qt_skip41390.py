@@ -1,0 +1,135 @@
+"""4.139.0 offscreen: Skip always (SK1). Nicholas 2026-12-06 21:39 MT: "I'd like to be able to add them to a list of regularly
+skipped yet legit candidates so they don't appear again when reviewing drafts for candidates each draft." Fictional
+content (the Kestrel program)."""
+import os, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["AH_TEST"] = "1"
+os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
+tmp = tempfile.mkdtemp()
+os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import app_gui as A
+import effort as E, office_pdf as OP
+OP.available = lambda: False
+from PySide6.QtCore import QCoreApplication, QEvent, QPointF
+from PySide6.QtWidgets import QApplication, QMessageBox
+QMessageBox.information = staticmethod(lambda *a, **k: None)
+from skqt import design as D
+from skqt.mainwin import MainWindow
+from skqt import acrlayout as AL, skipui as SU, acrdecide as DC
+import acrpage as P, acrskip as SK, acrfix as F
+from PySide6.QtWidgets import QPushButton
+
+checks = []
+
+
+def check(name, ok, info=""):
+    checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, info if not ok else "")
+
+
+cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
+A.CHOICES_FILE = os.path.join(tmp, "choices.json")
+d0 = os.path.join(tmp, "Kestrel"); os.makedirs(d0)
+L = E.EffortList(os.path.join(d0, "Kestrel_Effort_List.xlsx"), "Kestrel"); L.pending = True; L.save()
+E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=L.path)
+app = QApplication([]); D.apply(app)
+w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 980); w.show()
+w.open_effort("Kestrel")
+w.go("acronyms"); app.processEvents()
+ap = w.acronym_page
+S = os.path.join(A.BASE_DIR, "test_samples")
+ap.scan([os.path.join(S, "Kestrel_Program_Manual.pdf")])
+while ap.worker is not None and ap.worker.isRunning():
+    app.processEvents()
+app.processEvents()
+s = ap.session
+ap.tabs.setCurrentIndex(1); app.processEvents()
+
+
+def settle():
+    for _ in range(3):
+        app.processEvents(); QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    app.processEvents()
+
+
+def todo():
+    return [t for t in ap.terms if P.passes(s.results[t], "To decide", AL.kind_of(s.results[t]))]
+
+
+AL.pick_count(ap, "To decide"); settle()
+first = todo()
+t0 = first[0]
+ap.select(t0); settle()
+b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Skip always" and not x.isHidden()]
+check("the card has Skip always beside Not a term", len(b) == 1 and b[0].toolTip().startswith("A real term"), [x.text() for x in ap.card_area.findChildren(QPushButton)])
+b[0].click(); settle()
+check("the term is on the list, kept on this PC", t0 in SK.terms() and os.path.isfile(SK.path()))
+check("... it is Skipped always, not To decide, not Not a term", s.results[t0].get("status") == SK.SKIPPED and t0 not in todo()
+      and not s.results[t0].get("excluded") and s.results[t0].get("effort") != "Not a term")
+check("... and the card moved on to another term", ap.current() != t0, ap.current())
+ap.f_status.setCurrentText("Skipped always"); settle()
+check("the Skipped always filter lists it", ap.terms == [t0], ap.terms)
+ap.select(t0); settle()
+b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Take off Skipped always" and not x.isHidden()]
+check("its card offers Take off Skipped always", len(b) == 1)
+ap.f_status.setCurrentIndex(0); settle()
+# a new scan keeps it skipped (every scan reads the list)
+ap.scan([os.path.join(S, "Kestrel_Program_Manual.pdf")])
+while ap.worker is not None and ap.worker.isRunning():
+    app.processEvents()
+settle(); s = ap.session
+check("a new scan keeps it Skipped always", s.results[t0].get("skipped_always") and t0 not in todo())
+SU.take_off(ap, [t0]); settle()
+check("Take off Skipped always: to decide again, as it was", t0 not in SK.terms() and not s.results[t0].get("skipped_always")
+      and s.results[t0].get("status") != SK.SKIPPED and t0 in todo(), s.results[t0].get("status"))
+# a term already decided keeps its decision
+s.results[t0]["effort"] = "In the list"
+SK.add(t0); SK.apply(s.results)
+check("a term already in the effort's list keeps its decision", not s.results[t0].get("skipped_always"))
+SK.remove(t0); s.results[t0].pop("effort", None); SK.apply(s.results)
+# the page's card
+class FakeOp:
+    def __init__(self):
+        self.session, self.said = s, []
+
+    def decided(self, msg, undo=None, line=None, move=True):
+        self.said.append(line); self.undo = undo
+        return line
+
+
+class FakeCard:
+    terms = [first[1]]
+
+
+op = FakeOp()
+line = DC.always(op, FakeCard())
+check("Skip always on the page's card: on the list, and it says so", first[1] in SK.terms() and "Skipped always" in line, line)
+op.undo()
+check("... Undo takes it off again", first[1] not in SK.terms() and not s.results[first[1]].get("skipped_always"))
+# our drafts: a term on the list is not said as Not in the list
+DOC = os.path.join(S, "Kestrel_Technical_Volume.docx")
+rep = F.check(DOC, [])
+un = [f["term"] for f in rep["findings"] if f["kind"] == "unlisted"]
+SK.add(un[0])
+rep2 = F.check(DOC, [])
+check("a draft check does not say a Skipped always term is Not in the list", un[0] not in [f["term"] for f in rep2["findings"] if f["kind"] == "unlisted"]
+      and len([f for f in rep2["findings"] if f["kind"] == "unlisted"]) == len(un) - 1, un[:3])
+import draftvols as DV
+n0 = len(s.results)
+DV.send_unlisted(s, "Volume 2", {"findings": [{"kind": "unlisted", "term": un[0], "where": ""}]})
+check("... nor sent back to decide", un[0] not in s.results or not s.results[un[0]].get("from_drafts"), len(s.results) - n0)
+SK.remove(un[0])
+from skqt.acrdrafts import DraftsCheck
+win = DraftsCheck(ap, DOC); settle()
+win.set_filter("Not in the list"); settle()
+row = next(i for i, f in enumerate(win.rows) if f["kind"] == "unlisted")
+win.list.setCurrentRow(row); settle()
+t1 = win.current()["term"]
+SU.from_drafts(win, win.current()); settle()
+check("Our drafts' findings: More > Skip always takes the finding off and lists the term", t1 in SK.terms()
+      and t1 not in [f["term"] for f in win.report["findings"] if f["kind"] == "unlisted"])
+win.close()
+k = sum(checks)
+print(f"{k}/{len(checks)} passed")
+sys.exit(0 if k == len(checks) else 1)

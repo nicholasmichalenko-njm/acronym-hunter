@@ -21,7 +21,7 @@ from . import acrextras as AX                                       # 3.51.0
 
 COLS = ["Term", "Type", "Count", "Found in", "Change", "Status", "Definition", "Known in", "Acronym list", "Source"]   # 3.51.0: Change, Source
 # 3.34.1: the few status filters a reviewer uses (Type, Found in and the search do the rest)
-STATUS = ("All statuses", "To decide", "In the list", "No definition yet", "Needs a choice", "No longer found", "Not a term")   # 3.76.0
+STATUS = ("All statuses", "To decide", "In the list", "No definition yet", "Needs a choice", "No longer found", "Not a term", "Skipped always")   # 3.76.0; 4.139.0
 
 
 def status_ok(d, wanted, kind, mark=None):
@@ -43,7 +43,7 @@ def status_ok(d, wanted, kind, mark=None):
         return bool(d.get("gone"))
     if wanted == "Not a term":
         return bool(d.get("excluded")) or d.get("effort") == "Not a term"
-    return True
+    return bool(d.get("skipped_always")) if wanted == "Skipped always" else True       # 4.139.0 (SK1)
 KIND_TONE = {"choice": "warn", "candidate": "cust", "resolved": "ok", "error": "crit", "excluded": "head", "other": "accent"}
 
 
@@ -398,8 +398,8 @@ class AcronymPage(QWidget):
                                   "Not a term in this effort: this scan and every later one, new document versions too"))
         # 4.23.1: The picture says something else... is gone: a wrong reading is fixed in Reads as; Part of a longer term
         # and Not text are under More
-        self.more_btn = D.button("More", "ghost", lambda: AP.more_menu(self, terms))
-        r1.addWidget(self.more_btn)
+        r1.addWidget(__import__("skqt.skipui", fromlist=["x"]).button(self, terms))    # 4.139.0 (SK1): Skip always
+        self.more_btn = D.button("More", "ghost", lambda: AP.more_menu(self, terms)); r1.addWidget(self.more_btn)
         r1.addStretch(1)
         self.body.addLayout(r1)
 

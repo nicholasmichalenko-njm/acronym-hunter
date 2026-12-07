@@ -145,12 +145,15 @@ def send_unlisted(s, volume, report):
     """Each term the draft uses that is not in the list goes back to Acros & Abs, marked From our drafts: <volume>.
     A term already among the scan's is marked, not added again. Returns how many were added."""
     import acrmore as AM
-    added = 0
+    import acrskip
+    added, skipped = 0, acrskip.terms()
     figs = ((report or {}).get("figures") or {}).get("unlisted") or []
     for f in list((report or {}).get("findings") or []) + [dict(u, kind="unlisted", figure=True) for u in figs]:
         if f["kind"] != "unlisted":
             continue
         t = " ".join(str(f["term"]).split())
+        if t in skipped:                                  # 4.139.0 (SK1): Skipped always, so not sent back to decide
+            continue
         if t not in s.results:
             AM.add_manual(s, t, "Acronym", "", f"{FROM}: {volume}", ("results",))
             added += 1
