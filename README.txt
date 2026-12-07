@@ -311,6 +311,9 @@ ACRONYM FINDER: ONE JOB, TWO ROWS, NO MORE MENU (4.145.0)
 ACRONYMS: A FILE ADDED LATER JOINS THE OTHERS (4.144.4)
 - Scan another file... reads the new file with the files already read, as Add files... and Paste a picture do. The
   terms of the earlier files stay on the page and in Export the list.
+ACRONYMS: EVERY WORD PLACE SAYS ITS PAGE (4.144.1)
+- The acronym report's Locations give each Word place its page: Word makes the page copy of each Word file first.
+- Check first use's preview says the page too. When Word cannot make a copy, the place says why.
 
 ACRONYMS: FINDING RULES IN ONE PLACE (4.144.0)
 - More > Finding rules... lists every term skipped always and every Part of a word mark, with Take off.

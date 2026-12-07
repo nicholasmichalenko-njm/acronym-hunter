@@ -49,11 +49,13 @@ _ALIVE = []
 
 def page_line(fv, path, loc):
     """4.136.0 (P1): the page of a Word place, added to the preview's place line. With no page copy yet and Word on this
-    PC, the copy is made once in the background (as Verify does) and the line is said again when it is ready."""
+    PC, the copy is made once in the background (as Verify does) and the line is said again when it is ready.
+    4.144.1: with no effort folder the copy goes in this PC's own (wordpages.pc_folder); when Word cannot make it, the
+    line says why (wordpages.FAILED) instead of "not known yet"."""
     import wordpages as WPG
-    folder = fv.copies() if getattr(fv, "copies", None) else ""
+    folder = (fv.copies() if getattr(fv, "copies", None) else "") or WPG.pc_folder()
     pg = WPG.page_label(path, loc, folder, fv.term, max(0, fv.find_k))
-    if pg == WPG.NOT_YET and folder and path not in _ASKED:
+    if pg == WPG.NOT_YET and path not in _ASKED:
         import office_pdf as OP
         if OP.available():
             _ASKED.add(path)
@@ -65,6 +67,20 @@ def page_line(fv, path, loc):
     if pg:
         fv.where.setText(fv.where.text() + f"   |   {pg}")
     return pg
+
+
+def report_place(page, terms, results, path_of, folder):
+    """4.144.1: for the acronym report, Word makes every missing page copy first (off the window's thread, the window
+    covered meanwhile), so each Word place says its page. Returns wordpages.with_page's function."""
+    import wordpages as WPG
+    folder = folder or WPG.pc_folder()
+    files = WPG.word_files([x for t in terms for x in (results.get(t) or {}).get("locations", [])], path_of)
+    if files:
+        from . import offthread as OT
+        OT.run(page.window(), "Finding the pages", f"Word is making the page copy of {len(files)} Word "
+               f"file{'s' if len(files) != 1 else ''}, so each place in the report says its page.",
+               lambda: WPG.make_copies(files, folder, maker=getattr(page, "copy_maker", None)))
+    return WPG.with_page(path_of, folder)
 
 
 def _again(fv):
@@ -83,9 +99,7 @@ def _CopyJob(path, folder):
 
         def run(self):
             import office_pdf as OP
-            try:
-                OP.make(path, folder)
-            except Exception:  # noqa: BLE001  the line stays "page not known yet"
-                __import__("diag").swallowed()
+            import wordpages as WPG
+            WPG.make_copies([path], folder)                 # 4.144.1: a copy Word cannot make is said, with why
             self.done.emit(path)
     return Job()

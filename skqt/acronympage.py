@@ -690,8 +690,8 @@ class AcronymPage(QWidget):
             if not path:
                 return None
         try:
-            from .acrcard import copies_dir                            # 4.136.0 (P1): each Word place with its page
-            n = A.write_acronym_report(path, terms, s.results, s.known_cell, __import__("wordpages").with_page(self.path_of, copies_dir(self)))
+            from .acrcard import copies_dir; from .findtext import report_place      # 4.136.0 (P1), 4.144.1: copies first
+            n = A.write_acronym_report(path, terms, s.results, s.known_cell, report_place(self, terms, s.results, self.path_of, copies_dir(self)))
         except PermissionError:
             self.host.status("That file is open in Excel. Close it, then export again.")
             return None
