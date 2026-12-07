@@ -302,3 +302,28 @@ def _strip_spelled(p, j, a, b, term):
     ts = a + k + m.start()
     te = ts + len(term)
     return [(j, te, "del", b), (j, a, "del", ts)]
+
+
+def heading_at(path, para):
+    """4.138.0 (FL2): the heading a paragraph of a draft sits under (para counted as check counts), or ""."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            root = etree.fromstring(z.read("word/document.xml"))
+    except Exception:  # noqa: BLE001  a flag is kept without its section
+        return ""
+    head = ""
+    for i, p in enumerate(_paras(root), 1):
+        st = p.find("w:pPr/w:pStyle", NS)
+        tx = _text(p)
+        if st is not None and str(st.get(_w("val")) or "").lower().startswith(("heading", "title")) and tx.strip():
+            head = " ".join(tx.split())[:120]
+        if i >= (para or 0):
+            break
+    return head
+
+
+def draft_text(path):
+    """4.138.0 (FL2): the draft's running text, one string (to see whether a flagged passage is still there)."""
+    with zipfile.ZipFile(path) as z:
+        root = etree.fromstring(z.read("word/document.xml"))
+    return "\n".join(_text(p) for p in _paras(root))

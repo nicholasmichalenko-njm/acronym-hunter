@@ -109,6 +109,7 @@ class DraftAcrPage(QWidget):
                 # the volume's earlier entries go, so a term the draft no longer uses is no longer marked for it)
                 __import__("acrfound").record(s.ws, r["volume"], rep)
                 __import__("acrchecks").add(s.ws, r["volume"], __import__("acrchecks").snapshot(rep, r["file"]))   # 4.123.0 (AC3)
+                __import__("acrflags").recheck(s.ws, r["volume"], r["file"])     # 4.138.0 (FL2): Fixed in this draft, or Still there
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
         got = sum(1 for r in self.rows if r["report"] is not None)
         figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]
@@ -213,4 +214,7 @@ class DraftAcrPage(QWidget):
             return None
         self.session()
         from .acrdrafts import open_drafts
-        return open_drafts(ap, path)
+        w = open_drafts(ap, path)
+        if w is not None and r:
+            w.volume = r.get("volume", "")                   # 4.138.0: a flag made there knows its volume
+        return w

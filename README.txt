@@ -283,6 +283,15 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: FLAGS GO TO THE SECTION'S WRITER (4.138.0)
+- A flag made in Our drafts (the findings window's Flag for the author...) knows the heading it sits under. It goes to
+  the writer of that section in the matrix (the Lead, else a Writer) as Fixes in your section, at the top of their
+  next author packet: the term, what is wrong, where, the words around it and the note. Each flag goes once.
+- A flag in an author's section is a reason to send them a packet (Authors > Send author packets...).
+- The next Check the drafts says on Changes, for each flag in that volume: Fixed in this draft when the flagged
+  words are gone, or Still there. The Change filter has both.
+- A flag on a customer document stays on The list and in Flags (Excel); it goes in no packet.
+
 ACRONYMS: FLAG A FIND THAT IS WRITTEN WRONG (4.137.0)
 - Right-click a find in the preview beside The list, or a selected find on Head start's page, and choose Flag this
   place.... Pick what is wrong (Spelled out wrong, Not spelled out at first use, Written another way, Other) and write

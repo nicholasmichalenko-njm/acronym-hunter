@@ -7,13 +7,15 @@ the list). Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import QAbstractItemView, QComboBox, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import acrchecks as AK
+import acrflags as FL
 import diag
 from . import design as D
 from .commandbar import CommandBar
 
 COLS = ["Volume", "Change", "Term", "What changed"]
 TONE = {AK.NEW: "accent", AK.GONE: "faint", AK.DIFFER: "warn", AK.MOVED: "warn", AK.ONLY_FIG: "warn",
-        AK.FIG_CHANGED: "accent", AK.UNREAD: "warn"}
+        AK.FIG_CHANGED: "accent", AK.UNREAD: "warn", FL.FIXED: "ok", FL.STILL: "crit"}
+KINDS = AK.KINDS + (FL.FIXED, FL.STILL)        # 4.138.0 (FL2): a flag sent to its writer, checked again
 
 
 class AcrChangesPage(QWidget):
@@ -31,7 +33,7 @@ class AcrChangesPage(QWidget):
         v.addWidget(bar)
         self.said = D.label("", "muted"); v.addWidget(self.said)
         self.f_kind = QComboBox(); self.f_kind.addItem("Every change", "")
-        for k in AK.KINDS:
+        for k in KINDS:
             self.f_kind.addItem(k, k)
         self.f_kind.currentIndexChanged.connect(lambda _i: self.fill())
         v.addWidget(self.f_kind)
@@ -70,7 +72,7 @@ class AcrChangesPage(QWidget):
     def fill(self):
         ws = self.host.ws
         listed, customer = self._lists()
-        allrows = AK.compare(ws, listed, customer) if ws is not None else []
+        allrows = (AK.compare(ws, listed, customer) + FL.change_rows(ws)) if ws is not None else []
         vols = AK.volumes(ws) if ws is not None else []
         kind = self.f_kind.currentData() or ""
         self.rows = [r for r in allrows if not kind or r["kind"] == kind]
@@ -86,7 +88,7 @@ class AcrChangesPage(QWidget):
         for r in allrows:
             counts[r["kind"]] = counts.get(r["kind"], 0) + 1
         once = [v for v in vols if len(AK.history(ws, v)) == 1]
-        self.said.setText((", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: AK.KINDS.index(x[0])))
+        self.said.setText((", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: KINDS.index(x[0])))
                            or ("Nothing changed since the last check." if vols else ""))
                           + (f" Checked once so far, nothing to compare yet: {', '.join(once)}." if once else ""))
         self.empty.setVisible(not vols); t.setVisible(bool(vols)); self.f_kind.setVisible(bool(vols))

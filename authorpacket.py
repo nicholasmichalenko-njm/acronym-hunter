@@ -188,6 +188,8 @@ def wanted(rec, M, name, roles):
     o = owed(rec, M, name, roles)
     if o["storyboards"] or o["calls"] or AQ.riding(rec, name):   # 4.102.0: an answer to ride out is a reason too
         return True
+    if _fixes(rec, M, name):                                    # 4.138.0 (FL2): a flag in their section is a reason too
+        return True
     if not (roles.get("lead") or roles.get("with")):
         return False
     x = last(rec, name)
@@ -241,6 +243,27 @@ def call_task(d, c):
     AQ.task_box(d, DC.code_of(c))                                # 4.102.0 (97)
 
 
+def _fixes(rec, M, name):
+    """4.138.0 (FL2): the flags in our drafts for this author's sections, not sent yet (acrflags)."""
+    try:
+        import acrflags as FL
+        return FL.for_author(rec, M, name) if rec is not None and M is not None else []
+    except Exception:  # noqa: BLE001  a packet goes without them
+        import diag
+        diag.swallowed()
+        return []
+
+
+def fixes_part(d, fixes):
+    """Fixes in your section, at the top of the packet: each flag's term, what is wrong, where, the words, the note."""
+    d.heading("Fixes in your section", 2)
+    d.para("Places in your draft flagged during the acronym check. Fix each in your section before you send the draft "
+           "back; the next check says whether each is fixed.", color=GRAY)
+    d.table(["Term", "What is wrong", "Where", "The words around it", "Note"],
+            [[f.get("term", ""), f.get("kind", ""), " ".join(x for x in (f.get("section", ""), f.get("page", "")) if x) or f.get("place", ""),
+              (f.get("words", "") or "")[:240], f.get("note", "")] for f in fixes], [1200, 1700, 1900, 3060, 1500])
+
+
 def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_name="", effort_list=None):
     """One author's packet. roles: {"lead": [labels], "with": [labels]}. Returns {"path", "storyboards": [codes],
     "calls": [codes], "sig", "changes": [lines]}."""
@@ -269,6 +292,9 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
            + ". Keep the codes (SB-1, DC-1) as they are: they put each answer back where it belongs. A question goes in a "
            "box named " + AQ.BOX + ": its answer comes at the top of your next file.")
     answered = AQ.answers_part(d, rec, name)                     # 4.102.0 (97): answers ride out at the top
+    fixes = _fixes(rec, M, name)                                 # 4.138.0 (FL2): the flags in their sections, once
+    if fixes:
+        fixes_part(d, fixes)
     if prev:
         d.heading(f"Changed since your last file ({prev.get('at', '')[:10]})", 2)
         for line in ch or ["Nothing changed. This file asks only for what is still owed."]:
@@ -330,7 +356,7 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
              "share it the way you share the proposal.", {"color": GRAY, "size": 16})])
     d.save(path)
     return {"path": path, "storyboards": sb_codes, "calls": [DC.code_of(c) for c in o["calls"]], "sig": sig, "changes": ch,
-            "answers": answered}
+            "answers": answered, "flags": [f["id"] for f in fixes]}
 
 
 def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who=None, from_name="", effort_list=None):
@@ -356,6 +382,8 @@ def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who
                                "sb_sent": {c: AB.marks(rec, AB.label_of(rec, c)) for c in got["storyboards"]},   # 4.101.0
                                "answers": got["answers"]})                                                       # 4.102.0
         AQ.went(rec, n, got["answers"])
+        if got.get("flags"):                                     # 4.138.0: each flag goes once
+            __import__("acrflags").went(rec, got["flags"], n, when.isoformat(timespec="minutes"))
         out.append((n, got["path"]))
     store["sends"] = store["sends"][-400:]
     rec.log("authors", f"Author packets sent: {len(out)}", who=who)

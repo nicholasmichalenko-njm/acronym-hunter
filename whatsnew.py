@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.138.0": ["Acronyms: a flag in our drafts reaches its section's writer. Each one goes to the Lead of the section it sits under (else a Writer) as Fixes in your section, at the top of their next author packet, once. A flag in their section is a reason to send them a packet.",
+                "The next check of that volume's draft says on Changes whether each flag is Fixed in this draft (the flagged words are gone) or Still there. A flag on a customer document goes in no packet."],
     "4.137.0": ["Acronyms: flag a find that is written wrong. Right-click it in the preview beside The list or on Head start's page and choose Flag this place..., pick what is wrong (Spelled out wrong, Not spelled out at first use, Written another way, Other) and write one line. In Our drafts' findings window it is More > Flag for the author....",
                 "A flag stays with its place when the term is decided. The list has a Flagged filter, and Export > Flags (Excel)... lists every flag with its volume, section, page, the words around it and the note."],
     "4.136.0": ["Acronyms: a find in a Word file says its page, from the page copy Word makes on this PC (the same copy Assign and Verify use). The preview's place line says \"page 14\", or \"page 14 (printed 2-6)\" when the page shows another number.",
