@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.141.1": ["Acronyms: the preview and Head start's page box a term only where it stands as a word. On a PDF page or a picture, letters inside a longer word were boxed (ss inside addressed); now a find is boxed only where the scan counts it."],
     "4.141.0": ["Acronyms: letters inside a plain word are no longer found as a term from your database: an ordinal ending after a number (st in 1st, th in 4th), the front of a hyphenated word (co in co-located) and a plain word with s (ion in ions). Terms in capitals are found as before.",
                 "Part of a word... on a term's More menu keeps a rule: the term inside that word is never reported again, in every effort on this PC. The rules are listed under Skipped always; Take off Skipped always removes them."],
     "4.140.0": ["Acronyms: one list on Head start. The To decide, Added to effort list and Not a term chips are gone: Everything found is one list whose Status column says where each term stands (To decide, For later, Added to effort list, Not a term, Skipped always). It opens sorted by Status, To decide first; click a column's heading to sort by it.",

@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: NO BOXES INSIDE OTHER WORDS (4.141.1)
+- On a PDF page or a picture, the preview and Head start's page box a term only where it stands as a word (or
+  as a plural, RFPs). Before, letters inside a longer word were boxed too: ss inside addressed.
+
 ACRONYMS: LETTERS INSIDE A WORD (4.141.0)
 - A database term is not found where its letters are part of a plain word: an ordinal ending after a number
   (st in 1st, th in 4th), the front of a hyphenated word written in small letters (co in co-located) and a

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QDialog, QGraphicsPixmapItem, QGraphicsRectItem, 
                                QStackedWidget, QTextBrowser, QVBoxLayout, QWidget)
 
 import diag
+import acrpages as AG
 from . import design as D
 from .findtext import page_line, typed_html
 from .whereview import parse_loc
@@ -268,19 +269,23 @@ def pdf_hits(path, loc, img_h, term):
         h_pt = page.get_height()
         s = img_h / h_pt
         tp = page.get_textpage()
-        out = []
-        for case, whole in ((True, True), (False, False)):
-            srch = tp.search(term, match_case=case, match_whole_word=whole)
-            occ = srch.get_next()
-            while occ:
-                idx, cnt = occ
+        out, exact = [], []
+        srch = tp.search(term, match_case=False, match_whole_word=False)
+        occ = srch.get_next()
+        while occ:
+            idx, cnt = occ                               # 4.141.1: as the scan counts it (acrpages.spans), never inside a
+            a0 = max(0, idx - 1)                         # word (ss in addressed was boxed); a plural (RFPs) still is
+            win = tp.get_text_range(a0, cnt + 3 + (idx - a0))
+            hit = next(((a, b) for a, b in AG.spans(win, term) if a == idx - a0), None)
+            if hit:
                 for r in range(tp.count_rects(idx, cnt)):
                     l, b, rr, t = tp.get_rect(r)
-                    out.append((l * s, (h_pt - t) * s, rr * s, (h_pt - b) * s))
-                occ = srch.get_next()
-            if out:
-                break
-        return out
+                    box = (l * s, (h_pt - t) * s, rr * s, (h_pt - b) * s)
+                    out.append(box)
+                    if win[hit[0]:hit[1]] == term:
+                        exact.append(box)
+            occ = srch.get_next()
+        return exact or out
     finally:
         doc.close()
 
@@ -702,9 +707,8 @@ class FoundView(QWidget):
         finds, others = [b for b in hits], []
         gray = __import__("inkbox").gray_of(qimg) if lines and ft else None      # 4.138.2: the box on the find's own ink
         for (x0, y0, x1, y1), text, conf in lines:
-            k = _fold(text).find(ft) if ft else -1
-            if k >= 0:
-                finds.append(__import__("inkbox").tighten(gray, (x0, y0, x1, y1), text, k, k + len(self.term)))
+            for k, e in (AG.spans(text, self.term) if ft else []):          # 4.141.1: whole words only (not ss in addressed)
+                finds.append(__import__("inkbox").tighten(gray, (x0, y0, x1, y1), text, k, e))
             others.append(((x0, y0, x1, y1), "low" if conf < cutoff else "line"))
         finds.sort(key=lambda b: (round(b[1] / 12), b[0]))
         self.finds = finds
