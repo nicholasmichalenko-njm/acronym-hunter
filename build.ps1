@@ -1,7 +1,8 @@
 # Builds the app ONCE and makes the package:
 #   Stationkeeper_US_<version>.zip Stationkeeper: scans, saves corrections -> GitHub Release (generic data only)
 #   Stationkeeper_US_Training_<version>.zip  Stationkeeper Training (-App training): imports corrections, trains the reader,
-#                                  exports Knowledge Packs -> GitHub Release (generic data only) (2.15.0)
+#                                  exports Knowledge Packs. 4.161.0 (TR1): built only when the admin asks, kept on his
+#                                  PCs; never on the GitHub release (the reader trainer is admin only)
 #   internal_builds\Stationkeeper_Internal_<pack>.zip     -> approved SharePoint ONLY (when -KnowledgePack is given)
 # Training features can be switched off for a distribution in base\config\app_settings.json (allow_training).
 #
@@ -17,7 +18,7 @@
 #                    Needs vendor\tesseract once: tools\build_tesseract.ps1 (built from source with no network library).
 #   -Edition legacy  RapidOCR + PaddleOCR (Baidu) models on ONNX Runtime, the v1.5.x engine: Stationkeeper_Legacy.zip.
 #   -Classic         US edition without docTR: Tesseract is the only reader (for reviewers who want no neural text finder).
-#                    On request only: routine releases ship Stationkeeper_US.zip and Stationkeeper_US_Training.zip (AcronymHunter_* before 2.44.0) (from 2.15.0).
+#                    On request only: routine releases ship Stationkeeper_US.zip only (4.161.0; with Stationkeeper_US_Training.zip from 2.15.0 to 4.160.0).
 #   -App training    Stationkeeper Training instead of Stationkeeper (same code, its own program and package).
 #   -Scif            2.97.0: the SCIF build, Stationkeeper_US_SCIF.zip. SCIF-ready from its first start: no logs, no
 #                    training data, no bug reports or support files, and it seals its program and data folders so it

@@ -2,7 +2,9 @@
 (osv.dev, Google; covers PyPI advisories, GitHub advisories and more). Run on the build PC, which has internet; the app
 itself never runs this and never connects to anything.
 
-    venv\\Scripts\\python.exe tools\\osv_check.py Stationkeeper_US_3.20.2_SBOM.cdx.json Stationkeeper_US_Training_3.20.2_SBOM.cdx.json
+    venv\\Scripts\\python.exe tools\\osv_check.py Stationkeeper_US_4.161.0_SBOM.cdx.json
+
+(4.161.0: the routine release has Stationkeeper's SBOM only; Stationkeeper Training is built on request, off the release.)
 
 Sends package names and versions only (public facts, the same as the published SBOM). Prints one line per package
 with known advisories and exits 1 when any are found, 0 when none, 2 when OSV could not be reached.

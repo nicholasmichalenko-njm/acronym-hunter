@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+STATIONKEEPER TRAINING IS OFF THE RELEASE (4.161.0)
+- A release now has Stationkeeper_US.zip only (with its update pack, checksums and SBOM). Stationkeeper Training
+  (the reader trainer) is for the administrator: it is built only when asked (build.ps1 -App training) and kept on
+  the administrator's PCs. Colleagues keep Send training data... and Install a Knowledge Pack... in Settings.
+
 SEND TRAINING DATA CARRIES THE EFFORTS' FIXES (4.160.0)
 - Settings > The training team > Send training data... also carries the fixes made on the Acronyms page of every
   effort that may give training data, with their small pictures. Customer file names and effort names are not in the

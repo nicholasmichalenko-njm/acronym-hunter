@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.161.0": ["Stationkeeper Training is no longer on the release page: the release has Stationkeeper only. Training the reader is for the administrator, who builds the trainer when needed and shares improved readers as before. Nothing changes in Stationkeeper; Send training data... and Install a Knowledge Pack... stay in Settings."],
     "4.160.0": ["Send training data... (Settings > The training team) also carries the fixes made on the Acronyms page of every effort that may give training data (its sensitivity set and at most CUI), with their small pictures. Customer file names and effort names are not in the file. Stationkeeper Training's Import training data... takes them in beside Learn from an effort; the same fix twice counts once."],
     "4.159.0": ["A fix made in the moment on the Acronyms page (a misread, a find that is not text, a part of a longer term, a missed term) is kept as a training sample only where the effort may give training data: its sensitivity is set and at most CUI, and Stationkeeper is not SCIF-ready. Before, it was kept for every effort, while the status line said it was not. Set an effort's sensitivity in Effort Home > Edit details."],
     "4.149.1": ["A file moved into an effort from the Acronym Finder as One of our drafts is read as a draft: Drafts > Read the drafts and Acronyms > Our drafts read it beside the volumes' drafts (or the Drafts folder when there is no response structure yet), a row of its own named by the file. Other files in Our Documents are not read as drafts."],
@@ -777,15 +778,6 @@ WHATS_NEW = {
                "Review: pan the page with the Pan tool (H), by holding Space and dragging, or with a middle-button drag.",
                "Authors: add names right from Review when the effort has none; choose one or more authors for many sentences "
                "at once; the field says why when a sentence needs a decision first."],
-    "3.15.0": ["The menu is easier to scan: each tool is in one place (the separate stage group is gone), group names are in "
-               "capitals with a line above, and the page you are on is marked by a bar at its left. A dot in the stage's color "
-               "marks the tools the effort's stage needs, and each group shows how many it holds.",
-               "The open effort and its stage sit at the top of the menu; click it for the Effort Dashboard.",
-               "Customer documents is now Solicitation: the RFP, its changes, the submission rules and our questions to the "
-               "customer, together.",
-               "Every page names its group above its title. Cards have a header row, and the main card on a page is tinted. "
-               "Status (Saved, No matrix, the mode) shows as small pills, not button shapes, and each card has at most one "
-               "filled button."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
