@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+NOT TEXT HOLDS ON EVERY EFFORT (4.166.0)
+- Not text on a term read from a picture (a line, arrow or speck read as letters) keeps that reading from being read
+  again in any later scan on this PC. A term with a known meaning is never dropped this way.
+- Acronyms > Show > Skipped and corrected terms... lists these readings, each with Take off.
+
 A RIGHT READING TEACHES THE READER TOO (4.165.0)
 - When you add a term that was read from a picture and the reading was right, the small picture is kept with the effort
   as a confirmed reading (only for an effort whose sensitivity is set and at most CUI). A term typed in a document keeps

@@ -25,6 +25,7 @@ import acrpages as AG
 import acrmore as AM
 import acrplace as AP
 import efftrain as ET
+import acrsuggest as AS_
 
 checks = []
 
@@ -142,6 +143,17 @@ if typed_page:
 else:
     check("Add on a find typed in a PDF keeps no reading (no typed page)", True)
 
+# LR3 (4.166.0): Not text on a reading puts it on this PC's ignored readings in pictures
+import notext as NT
+A.OCR_IGNORE_FILE = os.path.join(tmp, "ocr_ignore.csv")
+show(PKEY)
+x = next((x for x in op.items if x.get("conf") is not None and not AS_.suggestions(s.results.get(x["term"]) or {})), None)
+if x is not None:
+    SB.not_text(op, x); wait_move()
+    check("Not text on a reading with no known meaning: it is not read again on this PC", x["term"] in [r[0] for r in NT.rows()],
+          NT.rows())
+else:
+    check("Not text on a reading (none without a known meaning to try)", True)
 w.close(); app.processEvents()
 print(f"{sum(checks)}/{len(checks)} passed")
 print(f"QT LR1 41650 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

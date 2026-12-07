@@ -89,6 +89,14 @@ check("where it is not installed, no button, and the line says where the correct
       and "Teach the reader..." not in [b.text() for b in dlg.findChildren(type(ap.b_again))]
       and "Send training data..." in dlg.teach_text, dlg.teach_text)
 TL.command = real
+# LR3 (4.166.0): the readings marked Not text in pictures on this PC, each with Take off
+import notext as NT
+A.OCR_IGNORE_FILE = os.path.join(tmp, "ocr_ignore_lr3.csv")
+NT.add("II")
+dlg = FR.window(ap, run=False)
+check("Skipped and corrected terms lists the readings marked Not text in pictures", dlg.not_text.rowCount() == 1
+      and dlg.not_text.item(0, 0).text() == "II")
+check("... and Take off brings one back", dlg.take_off_not_text([0]) == 1 and dlg.not_text.rowCount() == 0 and not NT.rows())
 w.close()
 n = sum(checks)
 print(f"QT FINDRULES 41440 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

@@ -61,6 +61,7 @@ def window(page, run=True):
     r2.addWidget(D.button("Fixes for misread text...", None, lambda: AX.ocr_fixes_window(page), "What the reader gets wrong "
                           "in pictures and what it should be, for every later scan on this PC"))
     r2.addStretch(1)
+    not_text_list(dlg, v)                                # LR3 (4.166.0): no text here, on every effort on this PC
     teach_line(dlg, v, page)                             # TR3 (4.164.0): what is saved to teach the reader, and the hand-off
     r3 = QHBoxLayout(); v.addLayout(r3)
     if dlg.teach_cmd:
@@ -72,6 +73,34 @@ def window(page, run=True):
     if run:
         dlg.exec()
     return dlg
+
+
+def not_text_list(dlg, v):
+    """LR3: the readings marked Not text in pictures on this PC, each with Take off (dlg.not_text, dlg.take_off_not_text)."""
+    import notext as NT
+    v.addWidget(D.label("Not text in pictures: readings that are lines, arrows or specks, never read again in a picture on "
+                        "this PC.", "muted"))
+    t = dlg.not_text = QTableWidget(0, 2); t.setHorizontalHeaderLabels(("Reading", "Since"))
+    t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
+    t.setSelectionBehavior(QAbstractItemView.SelectRows); t.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+    t.setMaximumHeight(140)
+
+    def fill():
+        rows = NT.rows(); dlg.not_text_rows = rows; t.setRowCount(len(rows))
+        for i, (reading, note) in enumerate(rows):
+            t.setItem(i, 0, QTableWidgetItem(reading)); t.setItem(i, 1, QTableWidgetItem(note))
+
+    def take_off(idx=None):
+        idx = sorted({i.row() for i in t.selectedIndexes()}) if idx is None else idx
+        n = NT.remove([dlg.not_text_rows[i][0] for i in idx if i < len(dlg.not_text_rows)])
+        diag.activity("not_text_taken_off", n=n)
+        fill()
+        return n
+    dlg.take_off_not_text = take_off
+    fill()
+    r = QHBoxLayout(); r.addWidget(t, 1)
+    r.addWidget(D.button("Take off", None, lambda: take_off(), "The selected readings are read again from the next scan"))
+    v.addLayout(r)
 
 
 def teach_line(dlg, v, page=None):
