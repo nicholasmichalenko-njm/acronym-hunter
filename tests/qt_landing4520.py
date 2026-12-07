@@ -114,7 +114,7 @@ check("the door window: the doors that take the file, the open effort first and 
 d.list.setCurrentRow(1)
 labels = [d.where.combo.itemText(i) for i in range(d.where.combo.count())]
 check("... Shred to setup lists no program", d.picked() == "shred" and not any("program" in x for x in labels), labels)
-d.where.combo.setCurrentIndex(labels.index("A new effort")); d.where.name.setText("kestrel BID")
+d.where.combo.setCurrentIndex(labels.index("New effort...")); d.where.name.setText("kestrel BID")
 check("... OK waits while a new name cannot be used", not d.ok_btn.isEnabled())
 d.close()
 d = DVW.DoorDialog(w, w, [pdf], door="shred")

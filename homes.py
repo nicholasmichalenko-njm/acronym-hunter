@@ -15,6 +15,9 @@ SHOWN = "Unfiled, from before"
 OFFER_KEY = "named_offer"
 LATER, NAMED = "later", "named"
 NEW_EFFORT, NEW_PROGRAM, HOME = "new_effort", "new_program", "home"
+# 4.157.0 (QT1, claude/stationkeeper-acronyms-direction.md): the one question's words. With nothing open the home last
+# open comes first; a new one is a one-line choice whose name is filled in from the file.
+NEW_EFFORT_LABEL, NEW_PROGRAM_LABEL = "New effort...", "New program document..."
 MAX_NAME = 60
 
 
@@ -55,23 +58,36 @@ def _live(registry, name):
     return bool(info) and not info.get("archived") and not info.get("unfiled") and not info.get("quick") and name != UF.NAME
 
 
-def choices(registry, open_name, paths=None, programs=True):
-    """The answers to "Where does it go?", in order: the open home (not Unfiled), the other efforts A to Z, the other
-    programs A to Z, a new effort, a new program. With programs=False no program is offered (a use only an effort has)."""
+def last_open(registry):
+    """4.157.0 (QT1): the home open last (the registry's current, kept after it is closed), or '' when it is gone."""
+    n = getattr(registry, "current", "") or ""
+    return n if _live(registry, n) else ""
+
+
+def choices(registry, open_name, paths=None, programs=True, last=None):
+    """The answers to "Where does it go?", in order: the open home (not Unfiled), or with nothing open the home open last
+    (4.157.0, QT1; last=None reads it from the registry), the other efforts A to Z, the other programs A to Z, a new
+    effort, a new program. With programs=False no program is offered (a use only an effort has)."""
     import programs as PG
     out = []
     is_prog = PG.is_program(registry, open_name)
     if open_name and _live(registry, open_name) and (programs or not is_prog):
         out.append({"key": (HOME, open_name), "label": f"{open_name} (open now)", "kind": "program" if is_prog else "effort"})
+    if not open_name:
+        last = last_open(registry) if last is None else (last if _live(registry, last) else "")
+        if last and (programs or not PG.is_program(registry, last)):
+            lp = PG.is_program(registry, last)
+            out.append({"key": (HOME, last), "label": f"{last} (last open)", "kind": "program" if lp else "effort"})
+            open_name = last
     others = [n for n in registry.names() if n != open_name and _live(registry, n)]
     for n in sorted((n for n in others if not PG.is_program(registry, n)), key=str.casefold):
         out.append({"key": (HOME, n), "label": n, "kind": "effort"})
     if programs:
         for n in sorted((n for n in others if PG.is_program(registry, n)), key=str.casefold):
             out.append({"key": (HOME, n), "label": f"{n} (program)", "kind": "program"})
-    out.append({"key": (NEW_EFFORT, None), "label": "A new effort", "kind": "effort"})
+    out.append({"key": (NEW_EFFORT, None), "label": NEW_EFFORT_LABEL, "kind": "effort"})
     if programs:
-        out.append({"key": (NEW_PROGRAM, None), "label": "A new program", "kind": "program"})
+        out.append({"key": (NEW_PROGRAM, None), "label": NEW_PROGRAM_LABEL, "kind": "program"})
     return out
 
 

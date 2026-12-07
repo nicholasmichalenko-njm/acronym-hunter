@@ -1,7 +1,8 @@
 """The doors in the window (4.52.0; decisions 7, 80, 8, 9): Acronyms, Shred to setup and Check a document, from the Overview's
 landing (nothing open), its compact row (something open) and Ctrl+K. A door and where the work goes are asked in one small
 window, every time: the doors that take the files, then the 4.51.0 where-question (the open effort or program first and
-picked). run() opens the home picked (homeask.settle) and hands the files on:
+picked; 4.157.0, QT1: with nothing open the home open last comes first, and with one open nothing is asked about where:
+the work goes to it). run() opens the home picked (homeask.settle) and hands the files on:
 - Acronyms: the Acronyms page scans them in that home (toolshome.hand, the use "acronyms", shared with Quick tools).
 - Shred to setup: Documents adds them as the customer's documents (its own reading, the table to check them and Add);
   once added, the window goes to Shred, where each is extracted for the shred. Efforts only.
@@ -100,6 +101,10 @@ class DoorDialog(QDialog):
             self.list.addItem(it)
         self.where = WhereBox(host.efforts, host.effort_name if host.ws is not None else "", self.paths, host=host)
         v.addWidget(self.where)
+        # 4.157.0 (QT1): with an effort or a program open nothing is asked about where: the file goes to it
+        self.goes = D.label(f"It goes to {host.effort_name}, open now." if host.ws is not None else "", "muted")
+        v.addWidget(self.goes)
+        self.where.setVisible(host.ws is None); self.goes.setVisible(host.ws is not None)
         self.all_btn = D.button("All tools...", "ghost", lambda: self.all_tools(), "Every tool that takes these files, in Quick tools")
         v.addWidget(self.all_btn, 0, Qt.AlignLeft)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)

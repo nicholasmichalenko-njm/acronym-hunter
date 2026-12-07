@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.157.0": ["Opening a file asks one question. With nothing open: which effort or program, the one open last first, then New effort... and New program document.... With one open nothing is asked: the file goes to it."],
     "4.156.0": ["Programs: Acronyms is in a program's menu again. Our drafts reads the program's documents: every Word file on its Documents, each one's newest version."],
     "4.155.0": ["Acronyms > Our drafts: First use... (was Fix in a copy...) shows the selected volume's findings in the order the draft reads, one at a time: used before it is spelled out, spelled out again, and, new, spelled out but never used again (Fix writes it out with no acronym; Leave as it is keeps it). Each answer, Fix or Leave as it is, is kept for the volume, so the next draft asks only what is new, and a Fix given before goes into the new copy again. Keys: Enter = Fix, L = Leave as it is, N = next. The draft is never changed: fixes go into a copy as tracked changes, and the answers are written to the effort's Stationkeeper Data folder for Stationkeeper Macros."],
     "4.154.0": ["Acronyms > The list: Show has Not in my database, the terms in the list your database does not hold at all, the ones found in our drafts that are new to you. Select the ones worth keeping and press Add to my database; the others simply stay out, and nothing goes to the database by itself. Add to my database carries each term's Type, so a unit goes in as a Unit."],
