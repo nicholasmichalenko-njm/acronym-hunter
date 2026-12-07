@@ -7,6 +7,8 @@ check(path, entries) -> {"findings": [...], "table": {...}, "use": {term: count}
                    spelled-out place loses them
          "again"   spelled out again after its first spelled-out use: those places lose the words
          "unlisted" an acronym used in the draft that is not in the list (said, not fixed)
+         "once"    4.155.0: spelled out at its first use and never used again (fixed only when he says: words, no (TERM))
+  each finding has "edits" (4.155.0): its fix as text Word can find again, for the macros' Apply first-use fixes
   table: the volume's Acronyms table (a table whose first row says Acronym): {"rows", "listed_not_used", "used_not_listed"}
 fix(path, out_path, findings, author) -> out_path    a copy with each finding's fix as tracked changes (insertions and
                                                        deletions Word shows with Track Changes; accept or reject there)
@@ -122,6 +124,9 @@ def check(path, entries, reads=None, acronyms=None):
         if not spelled or not inside(first, spelled[0]):
             findings.append({"term": term, "definition": dfn, "kind": "before", "first": first, "spelled": spelled[:1],
                              "where": where, "para": first[0] + 1})
+        if len(hits) == 1 and len(spelled) == 1 and inside(first, spelled[0]):     # 4.155.0 (FU1): shown, fixed only if he says
+            findings.append({"term": term, "definition": dfn, "kind": "once", "first": first, "spelled": spelled[:1],
+                             "where": where, "para": first[0] + 1})
         if len(spelled) > 1 or (spelled and not inside(first, spelled[0]) and len(spelled) > 1):
             extra = spelled[1:]
             if extra:
@@ -144,7 +149,39 @@ def check(path, entries, reads=None, acronyms=None):
         in_tab = {t for t, _d in table_rows}
         tab["listed_not_used"] = sorted(t for t in in_tab if t not in use and t not in seen)
         tab["used_not_listed"] = sorted(t for t in use if t not in in_tab)
+    for f in findings:                                  # 4.155.0 (FU1): what the macro changes, found by its words
+        f["edits"] = edits_of(f, texts)
     return {"findings": findings, "table": tab, "use": use, **_where_first(paras, texts, use, seen, listed)}
+
+
+def _ctx(tx, a, b, room=40):
+    """The words around a to b in a paragraph (at most about 120 characters), and where a falls in them."""
+    s0 = max(0, a - room)
+    return tx[s0:min(len(tx), b + room)], a - s0
+
+
+def edits_of(f, texts):
+    """4.155.0 (FU1): a finding's fix as text edits Word can find again: [{"para", "context", "at", "find", "replace"}].
+    The macro finds context in the paragraph, then find at "at" inside it, and puts replace in its place."""
+    term, dfn, out = f["term"], f["definition"], []
+
+    def one(i, a, b, new):
+        tx = texts[i] if 0 <= i < len(texts) else ""
+        ctx, at = _ctx(tx, a, b)
+        out.append({"para": i + 1, "context": ctx, "at": at, "find": tx[a:b], "replace": new})
+    if f["kind"] == "before":
+        i, a, b = f["first"]
+        one(i, a, b, f"{dfn} ({term})")
+        for j, a2, b2 in f["spelled"]:
+            one(j, a2, b2, term)
+    elif f["kind"] == "again":
+        for j, a2, b2 in f["spelled"]:
+            one(j, a2, b2, term)
+    elif f["kind"] == "once":
+        j, a2, b2 = f["spelled"][0]
+        words = texts[j][a2:b2]
+        one(j, a2, b2, words[:words.rfind("(")].rstrip() if "(" in words else words)
+    return out
 
 
 def _where_first(paras, texts, use, seen, listed):
@@ -278,6 +315,14 @@ def fix(path, out_path, findings, author="Stationkeeper"):
         elif f["kind"] == "again":
             for (j, a, b) in f["spelled"]:
                 edits += _strip_spelled(paras[j], j, a, b, term)
+        elif f["kind"] == "once":                            # 4.155.0 (FU1): written out, the (TERM) taken off
+            for (j, a, b) in f["spelled"][:1]:
+                tx = _text(paras[j])[a:b]
+                k = tx.rfind("(")
+                while k > 0 and tx[k - 1].isspace():
+                    k -= 1
+                if k > 0:
+                    edits.append((j, a + k, "del", b))
     for i, at, kind, payload in sorted(edits, key=lambda x: (x[0], x[1]), reverse=True):
         if kind == "ins":
             insert(paras[i], at, payload, ids, author, when)

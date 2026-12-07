@@ -29,8 +29,8 @@ class DraftAcrPage(QWidget):
         bar = self.bar = CommandBar()
         self.b_check = bar.primary("Check the drafts", lambda: self.check(), "Each volume's newest draft against the "
                                    "effort's acronym list. A term not in the list is decided below.")
-        self.b_fix = bar.add("Fix in a copy...", lambda: self.fix(), "The selected volume's findings, one at a time; "
-                             "fixes go into a copy as tracked changes")
+        self.b_fix = bar.add("First use...", lambda: self.fix(), "The selected volume's findings in reading order: Fix or "
+                             "Leave as it is, kept for the next draft; fixes go into a copy as tracked changes (4.155.0)")
         from . import acrflagui as FU                    # 4.143.0 (TP2): the flags export moved here from The list
         bar.more("Flags (Excel)...", lambda: FU.export(self), "Every place flagged: term, volume, section, page, the "
                  "words around it, the note")
@@ -224,7 +224,5 @@ class DraftAcrPage(QWidget):
             return None
         self.session()
         from .acrdrafts import open_drafts
-        w = open_drafts(ap, path)
-        if w is not None and r:
-            w.volume = r.get("volume", "")                   # 4.138.0: a flag made there knows its volume
+        w = open_drafts(ap, path, (r or {}).get("volume", ""))     # 4.138.0: a flag knows its volume; 4.155.0: answers too
         return w

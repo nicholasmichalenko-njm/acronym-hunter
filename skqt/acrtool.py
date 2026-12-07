@@ -131,7 +131,8 @@ class AcronymToolWindow(QMainWindow):
         row.addStretch(1)
         self.outbar = CommandBar(self); row.addWidget(self.outbar)
         self.b_first = self.outbar.add("Check first use...", lambda: self.first_use(), "Your own Word files, in order: where "
-                                       "each acronym first appears and whether it is spelled out there")
+                                       "each acronym first appears and whether it is spelled out there. In an effort: Acronyms > Our drafts > "
+                                       "First use..., each answer kept for the next draft")
         self.b_move = self.outbar.add(SAVE, lambda: self.move_to_effort(), "This job's documents, every find and every "
                                       "decision into an effort, new or one you have. The scan is not run again")
         self.b_export = self.outbar.primary("Export the list...", lambda: self.export(), "Each term and its meaning: Word "

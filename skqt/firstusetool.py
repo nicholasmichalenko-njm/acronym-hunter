@@ -87,7 +87,8 @@ class FirstUseWindow(QMainWindow):
         head = QHBoxLayout(); v.addLayout(head)
         head.addWidget(D.label("First Use Check", "title"))
         head.addWidget(D.label("Add Word files: where each acronym is first used, and every acronym used before it is defined, never "
-                               "defined, or spelled out more than once.", "muted"), 1)
+                               "defined, or spelled out more than once. In an effort, first use is reviewed on Acronyms > Our "
+                               "drafts > First use..., in reading order, each answer kept for the next draft.", "muted"), 1)
         top = QHBoxLayout(); v.addLayout(top)
         self.files = QListWidget(); self.files.setMaximumHeight(90); self.files.setAcceptDrops(True)
         self.files.setToolTip("The files, in the order they are read")

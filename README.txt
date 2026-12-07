@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: FIRST USE IN READING ORDER, ANSWERS KEPT (4.155.0)
+- Our drafts > First use... (was Fix in a copy...): the findings in reading order; Fix or Leave as it is, kept for the
+  next draft. New: spelled out but never used again. Enter = Fix, L = Leave as it is, N = next.
+- The answers are written to Stationkeeper Data\first_use_fixes.json for the macros. The draft is never changed.
+
 ACRONYMS: NOT IN MY DATABASE (4.154.0)
 - The list > Show > Not in my database: the terms your database does not hold at all. Select rows and press Add to my
   database; it carries each term's Type. Nothing is added by itself.
