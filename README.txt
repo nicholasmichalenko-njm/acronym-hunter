@@ -283,6 +283,14 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: THE PREVIEW SHOWS A FIND WHERE IT IS (4.134.1)
+- The preview beside The list (and in Acronym Finder) shows a find in a Word file at the place the list names. A find
+  in a table shows its whole row, under the table's heading row, with the caption or paragraph above the table. A find
+  in running text shows its paragraph with the one before and the one after; a caption or text box shows with the
+  paragraph before it.
+- When the term is in that place more than once, Find > goes to the next one there before the next place.
+- Nothing has to be scanned again: places found before show the same way.
+
 ACRONYMS: WHERE IT GOES IS OFF THE CARD (4.134.0)
 - The card beside The list no longer shows Where it goes (the A to Z rows of the Acronyms table around the term,
   and the line naming the volumes that use it). Found in on The list says which volumes use a term.

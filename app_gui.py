@@ -1039,6 +1039,11 @@ def word_paragraph_kinds(root):
     """(text, is_heading, kind) per Word paragraph. kind (2.23.0): "text" for running text, "table" inside a table,
     "figure" inside a text box or drawing, "caption" for a caption (Caption style, or "Figure 3." / "Table 2:" at the
     start). First use is judged in running text only."""
+    for _para, text, is_heading, kind in word_paragraph_items(root):
+        yield text, is_heading, kind
+
+def word_paragraph_items(root):
+    """4.134.1: (paragraph element, text, is_heading, kind), counted as the scan counts (wordplace shows a find's own place)."""
     W_P, W_T = _q("w", "p"), _q("w", "t")
     W_TBL, W_TXBX = _q("w", "tbl"), _q("w", "txbxContent")
     for para in root.iter(W_P):
@@ -1057,7 +1062,7 @@ def word_paragraph_kinds(root):
             kind = "caption"
         elif kind == "text" and sval.startswith("toc"):  # 3.51.0: a table of contents entry is never a first use
             kind = "toc"
-        yield text, sval.startswith(("heading", "title")) and kind == "text", kind
+        yield para, text, sval.startswith(("heading", "title")) and kind == "text", kind
 
 def word_paragraphs(root):
     """(text, is_heading) per Word paragraph; text-box paragraphs counted once, deleted text ignored."""
@@ -2507,7 +2512,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.134.0"            # keep in step with version_info.txt
+APP_VERSION = "4.134.1"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"

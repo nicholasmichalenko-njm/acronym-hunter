@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.134.1": ["Acronyms: the preview beside the list shows a find in a Word file where it is. A find in a table shows its whole row, with the table's heading row and the caption or paragraph above the table; running text shows its paragraph with the one before and after.",
+                "It is the place the list names, not the first place in the file with the term. When the term is in that place more than once, Find > goes to the next one there."],
     "4.134.0": ["Acronyms: the card no longer shows Where it goes (the A to Z rows around the term and the line naming the volumes). Found in on The list already says which volumes use a term."],
     "4.129.1": ["Acronyms: a suggested meaning can be taken again. On a term's card, click the suggestion, or its Use this, and the term goes in the effort list with that meaning; the card moves on to the next term, and a message says which meaning went in. Use this under Show other possibilities and Use beside Found do the same. Keys 1 to 4 still put a meaning in the Definition box first, and Enter adds it."],
     "4.129.0": ["Shred: drag to connect. Select the supporting text and drag the small round handle at its right to the requirement it goes with; a line then joins them while either is selected. Let go anywhere else and nothing changes.",

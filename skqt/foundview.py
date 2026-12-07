@@ -14,7 +14,6 @@ Files are only read. Rules and the trained readers only (No AI); nothing leaves 
 import html
 import threading
 import os
-import re
 
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QImage, QPen, QPixmap
@@ -23,7 +22,8 @@ from PySide6.QtWidgets import (QDialog, QGraphicsPixmapItem, QGraphicsRectItem, 
 
 import diag
 from . import design as D
-from .whereview import docx_snippet, parse_loc
+from .findtext import typed_html
+from .whereview import parse_loc
 
 PENS = {"sel": ("#F59E0B", 4), "find": ("#FACC15", 3), "line": ("#22C55E", 1), "low": ("#EF4444", 1), "typed": ("#F97316", 2),
         "pick": ("#3B82F6", 3), "area": ("#3B82F6", 2), "inarea": ("#60A5FA", 2)}
@@ -328,30 +328,6 @@ def sources(path):
     return _SOURCES[path]
 
 
-def typed_html(path, loc, term, para=None):
-    """The passage a typed find is in, every match highlighted; None when the term is not in the file's typed text."""
-    if path.lower().endswith(".docx"):
-        sn = docx_snippet(path, para, term)
-        if sn:
-            return sn
-    import app_gui as A
-    chunks = A.typed_chunks(path)
-    where = loc.split(" (", 1)[1].rstrip(")") if " (" in loc else ""
-    ft = _fold(term)
-    pick = [c for c in chunks if where and where.split(",")[0] in str(c[0])] or list(chunks)
-    for _lbl, text in pick:
-        k = _fold(text).find(ft)
-        if k >= 0:
-            a, b = max(0, k - 400), min(len(text), k + len(term) + 400)
-            t = D.tokens()
-            seg = html.escape(text[a:b])
-            seg = re.sub(re.escape(html.escape(text[k:k + len(term)])),
-                         lambda m: f"<span style='background:{t['warn_soft']};outline:2px solid {t['warn']};font-weight:700'>{m.group(0)}</span>",
-                         seg, flags=re.I)
-            return f"<p style='color:{t['muted']}'>{html.escape(str(_lbl))}</p><p>{'...' if a else ''}{seg}{'...' if b < len(text) else ''}</p>"
-    return None
-
-
 # 4.30.5: off. Drawing the next term's picture ahead ran on another thread while the window drew the current one. Both
 # use the same PDF reader, which must not be used from two threads at once, and the program ended with an access
 # violation when decisions came quickly (Nicholas 2026-11-13 20:05 and 20:41: the crash records name this function and
@@ -644,9 +620,12 @@ class FoundView(QWidget):
             elif idx is not None:
                 self.page_k_base = idx
             if idx is None:
-                sn = typed_html(path, loc, self.term, para)
+                got = {}
+                sn = typed_html(path, loc, self.term, para, self.find_k, got)
                 self.state = "text" if sn else "none"
-                return self._text(sn or "The term is in a part of the file that cannot be shown; the place is listed below.")
+                self._text(sn or "The term is in a part of the file that cannot be shown; the place is listed below.")
+                self.finds, self.find_k = [None] * got.get("count", 0), got.get("k", 0)     # 4.134.1: each find in the passage
+                return self._controls()
             label, loader = srcs[idx]
             key = (path, label)
             if key in _CACHE:
@@ -777,6 +756,8 @@ class FoundView(QWidget):
         """The next (or previous) find; past the last on this picture, the next place."""
         if self.finds and 0 <= self.find_k + d < len(self.finds):
             self.find_k += d
+            if self.state == "text":                      # 4.134.1: the next find in the same Word passage
+                return self.show_k() or True
             boxes = [b for b in self.view.boxes if b[1] != "sel"] + [(self.finds[self.find_k], "sel")]
             self.view.set_picture(self.view.pix.pixmap().toImage(), boxes)
             self.view.focus(self.finds[self.find_k])
