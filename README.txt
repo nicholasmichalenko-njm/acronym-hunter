@@ -315,6 +315,11 @@ STYLES: A STYLE SET'S OWN ROWS ON THE STYLES TAB (4.130.0)
 - A Set typed on the tab by hand is left as it is. A row a set no longer holds is taken off when nobody changed it.
 - A name whose versions each sit in several sets cannot be told apart by one Set cell: it waits, kept in the app only,
   and the count line's tooltip names it. Put one of its versions in a single set and it is written.
+ACRONYMS: TAKE A SUGGESTED MEANING WITH ONE CLICK (4.129.1)
+- On a term's card, click a suggested meaning, or its Use this: the term goes in the effort list with that meaning and
+  the card moves on to the next term. A message names the term and the meaning that went in.
+- Use this under Show other possibilities, and Use beside Found, do the same. Keys 1 to 4 put a meaning in the
+  Definition box first; Enter adds it.
 
 SHRED: DRAG TO CONNECT, OR PICK UP AND PLACE (4.129.0)
 - Select the supporting text on Shred: a small round handle shows at its right. Drag it to the requirement it goes
