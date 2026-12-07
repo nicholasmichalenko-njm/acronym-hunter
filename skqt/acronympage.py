@@ -612,7 +612,7 @@ class AcronymPage(QWidget):
     def scan(self, paths, folder=None):
         if self.session is None or self.worker is not None or not paths:
             return None
-        diag.activity("qt_scan_started", files=len(paths))
+        diag.activity("qt_scan_started", files=len(paths)); __import__("recentfiles").finder_scan(self.host, paths, folder)   # 4.144.2
         self.worker = ScanWorker(self.session, list(paths), folder)
         self.worker.progress.connect(self.on_progress)
         self.scan_prog = SP.Progress(); self.on_progress("")
