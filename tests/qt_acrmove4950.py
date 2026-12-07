@@ -72,10 +72,10 @@ w.toast = lambda m, *a, **k: (toasts.append(m), _toast(m, *a, **k))[1]
 tw = w.open_tool("acronyms"); pump()
 said = []
 tw.host.status = lambda m: said.append(m)
-labels = [b.text() for b in (tw.b_export, tw.b_move, tw.b_first, tw.b_new)]
-check("the Finder has Move to an effort..., and Send the list to an effort is gone", tw.b_move.text() == "Move to an effort..."
+labels = [b.text() for b in (tw.b_export, tw.b_move, tw.b_first)]
+check("the Finder has Save to an effort... (QF1: was Move to an effort...), and Send the list to an effort is gone", tw.b_move.text() == "Save to an effort..."
       and not hasattr(tw, "b_send") and not hasattr(tw, "send_to_effort") and "Send the list to an effort..." not in labels, labels)
-check("the line reads Kept in: with the list's name", tw.kept.text() == "Kept in: First list", tw.kept.text())
+check("the Job list names a job that read nothing as New job", tw.pick.currentText() == "New job", tw.pick.currentText())
 check("nothing to move before a scan", tw.move_to_effort({"into": "Kestrel"}) is None and "scan files first" in said[-1], said[-1:])
 
 # ---- work in the Finder: two in the list, one Not a term, one for author review, the rest to decide
@@ -107,11 +107,11 @@ check("a new effort asks its name and Saved in, empty and never guessed, and Mov
 check("it asks what the document is, in Documents' words, and its name (decision 114)",
       [d.kind.itemText(i) for i in range(d.kind.count())] == ["Customer document", "Reference", "One of our drafts"]
       and d.kind_label.text() == "What it is" and d.doc.isVisibleTo(d) and d.doc.text() == "Kestrel Technical Volume", d.doc.text())
-check("it says what moves", "First list: 1 document, 4 decisions" in d.what.text() and "still to decide" in d.what.text()
+check("it says what goes (QF1: the job by its first file)", "Kestrel_Technical_Volume: 1 document, 4 decisions" in d.what.text() and "still to decide" in d.what.text()
       and "1 for later" in d.what.text() and "the acronym scan is not run again" in d.what.text(), d.what.text())
 d.pick("Kestrel"); pump()
-check("an effort picked: the name and Saved in are not asked, and Move is ready", not d.name.isVisibleTo(d) and not d.saved.isVisibleTo(d)
-      and d.go.isEnabled() and "moves into Kestrel" in d.what.text() and d.answer()["into"] == "Kestrel")
+check("an effort picked: the name and Saved in are not asked, and Save is ready", not d.name.isVisibleTo(d) and not d.saved.isVisibleTo(d)
+      and d.go.isEnabled() and "goes into Kestrel" in d.what.text() and d.answer()["into"] == "Kestrel")
 try:
     d.grab().save(os.path.join(os.environ.get("SK_SHOTS", tmp), "4950_move_window.png"))
     tw.grab().save(os.path.join(os.environ.get("SK_SHOTS", tmp), "4950_finder.png"))
@@ -149,7 +149,7 @@ after = states(es.results)
 check("an undecided find stays to decide (D19): none is put in the list by the move", sorted(after.get("decide", [])) == sorted(before["decide"])
       and not any(t in T.rows for t in before["decide"]), (len(after.get("decide", [])), len(before["decide"])))
 check("the Later mark came with its reason and note", LT.reason_of(es, LATER) == "author" and LT.marks(es)[LATER]["note"] == "ask the lead", LT.marks(es))
-check("the notice says what moved, in one short line", toasts and toasts[-1].startswith("First list moved to Kestrel: 1 document, 4 decisions")
+check("the notice says what moved, in one short line", toasts and toasts[-1].startswith("Kestrel_Technical_Volume saved to Kestrel: 1 document, 4 decisions")
       and len(toasts[-1]) < 110, toasts[-1:])
 check("the status line says what stayed the effort's own", any("had another meaning in Kestrel: its own kept, 1 to review" in m for m in msgs[-4:]), msgs[-4:])
 bk = sorted(os.listdir(w.ws.p("backups")))
@@ -174,7 +174,7 @@ except Exception:  # noqa: BLE001
 tw2 = w.open_tool("acronyms"); pump()
 said2 = []
 tw2.host.status = lambda m: said2.append(m)
-check("the Finder opens again on an empty list", tw2 is not tw and not list_rows(tw2.page.session) and tw2.kept.text() == "Kept in: First list")
+check("the Finder opens again on an empty list", tw2 is not tw and not list_rows(tw2.page.session) and tw2.pick.currentText() == "New job")
 scan(tw2, [DOC])
 s2 = tw2.page.session
 s2.add([IN1], "the first meaning"); s2.flush(); s2.save_now()
@@ -193,7 +193,7 @@ tw3 = w.open_tool("acronyms"); pump()
 said3 = []
 tw3.host.status = lambda m: said3.append(m)
 tw3.make_list("Heron scan"); pump()
-check("a named list says its own name", tw3.kept.text() == "Kept in: Heron scan", tw3.kept.text())
+check("a job that read nothing yet says its own folder name", tw3.pick.currentText() == "Heron scan", tw3.pick.currentText())
 scan(tw3, [DOC])
 s3 = tw3.page.session
 s3.add([IN1], "the first meaning"); s3.flush(); s3.save_now()

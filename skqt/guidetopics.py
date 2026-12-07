@@ -436,19 +436,18 @@ TOPICS = [
   "The acronym scan as a tool in its own window, for quick jobs with no effort: scan any files, check each term's meaning "
   "and where it was found, export the list, check first use in your own Word files.",
   "When you need a list of a document's acronyms and their meanings, or to check a submittal's first uses, fast.",
-  ["Open it from Home (Quick tools: a pin, or drop a file and pick Find acronyms), from Acronyms > Open in its own window, or start the program with "
+  ["Open it from Home (Quick tools: a pin, or drop a file and pick Find acronyms), or start the program with "
    "the acronyms switch (a shortcut to Stationkeeper.exe with /acronyms or the double-hyphen form opens only this window).",
-   "Scan files... or Scan a folder...: every acronym, abbreviation, unit and symbol, in typed text and in pictures, with its "
+   "Add files...: every acronym, abbreviation, unit and symbol, in typed text and in pictures, with its "
    "meaning. Select a term: its card shows where it was found, the picture or page with every reading boxed (yellow is "
    "the term), or the passage with the term highlighted. Find < and > step through every find.",
    "Export the list...: each term and its meaning as a Word table, an Excel sheet or a CSV. Excluded terms, terms marked not "
-   "a term, and plurals and forms tied to their term are left out. Move to an effort...: the documents, every find and every decision of the open list go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
+   "a term, and plurals and forms tied to their term are left out. Save to an effort...: the documents, every find and every decision of the job go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
    "Check first use...: pick your Word files in submission order. For each acronym: where it first appears in running text, "
    "whether it is spelled out there, and the terms the list does not have yet. Export the report to Excel.",
-   "Start a new list clears the window's results and list; the files you scanned are never changed.",
-   "Lists: keep several scans side by side. New list... starts another with its own files, results and choices; pick one in "
-   "List to open it; Rename... names it. Add files... scans the list's files again with more added. Clear no longer found "
-   "takes off the terms the last scan did not find.",
+   "Job: each job is named by the first file it read. Add files... and Paste a picture read more into the job, with the "
+   "files already read; Scan again reads them again. Customer acronym lists... holds the customer's own lists. Remove "
+   "this job..., at the foot of the Job list, takes the job off this PC; the files it read are never changed.",
    "Symbols: beside the definition box, Greek letters, subscripts, superscripts, math, accents, units and arrows. Right-click "
    "a box, or press Ctrl+Shift+Space, to make the selection subscript, superscript or normal text (H₂O, m²)."],
   ["Its list is its own, on this PC, apart from every effort; it reopens with the last scan."]),

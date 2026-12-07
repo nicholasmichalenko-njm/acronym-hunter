@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYM FINDER: ONE JOB, TWO ROWS, NO MORE MENU (4.145.0)
+- The top line names the job by the first file it read. Remove this job... is at the foot of the Job list.
+- Left: Add files..., Paste a picture, Scan again, Customer acronym lists.... Right: Check first use...,
+  Save to an effort... (was Move to an effort...) and Export the list.... Finding rules... is beside Show.
+
 ACRONYMS: A FILE ADDED LATER JOINS THE OTHERS (4.144.4)
 - Scan another file... reads the new file with the files already read, as Add files... and Paste a picture do. The
   terms of the earlier files stay on the page and in Export the list.

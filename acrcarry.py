@@ -285,7 +285,7 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
 
 def moved_text(source, target, out):
     """The notice after a move: what moved, in one short line."""
-    return f"{source} moved to {target}: {holds_text(out['holds'])}."
+    return f"{source} saved to {target}: {holds_text(out['holds'])}."     # QF1 (4.145.0): Save to an effort
 
 
 def more_text(target, out):
