@@ -2,8 +2,8 @@
  "edition": "us",
  "files": {
   "Stationkeeper.exe": {
-   "sha256": "0912253ad3d097f46cfbc58467c8eb6f6957d6f1cc54ceff2f11d2bab8f203be",
-   "size": 15070657
+   "sha256": "fdd7293e6bc48e33f0aaa48e0d91eed46869e61cbede13845a5001663bc0070e",
+   "size": 15071782
   },
   "_internal/PIL/_imaging.cp311-win_amd64.pyd": {
    "sha256": "1ead5ef5fb2b0b40d5a92c4baa5e4e111b187e9f9f4e895a1ab8cea8e12318f2",
@@ -138,11 +138,11 @@
    "size": 54193
   },
   "_internal/base_library.zip": {
-   "sha256": "5d83c0f59416d1c89ee7c9a5fcc0fa0b84bbdf2d7d1959327c43171e7fcacf1c",
+   "sha256": "3adcf6b0ad7170707f1940cbe3d293e4ee2b9a9ce7755ca784bb1d2258fef738",
    "size": 1443565
   },
   "_internal/docs/CHECKSUM.txt": {
-   "sha256": "bbc46b1a3f336e980d1d9c86573d6bc25725105dff286918f368229e18e914a3",
+   "sha256": "047cece0c308bf0a75e15a9fbb836a44672c6307cc61f9c22c00f71d279f420b",
    "size": 93
   },
   "_internal/docs/OVERVIEW.md": {
@@ -150,8 +150,8 @@
    "size": 43755
   },
   "_internal/docs/README.txt": {
-   "sha256": "e45dfb1380a7e8962a503c07ad5a40a15265a1e1f4351ec6a5ea8905a5e3979b",
-   "size": 382223
+   "sha256": "6bc542b0a5027e25dd43e9541352cb7ffd80afed60f33fdea880d00bc3bcdcba",
+   "size": 382650
   },
   "_internal/docs/SECURITY.md": {
    "sha256": "bd6e34d242bdc17bcd946b34a6474eb51d059c6e64302a1f4c6f411d4bebcb17",
