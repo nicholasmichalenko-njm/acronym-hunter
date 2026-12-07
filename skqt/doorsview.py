@@ -105,8 +105,6 @@ class DoorDialog(QDialog):
         self.goes = D.label(f"It goes to {host.effort_name}, open now." if host.ws is not None else "", "muted")
         v.addWidget(self.goes)
         self.where.setVisible(host.ws is None); self.goes.setVisible(host.ws is not None)
-        self.all_btn = D.button("All tools...", "ghost", lambda: self.all_tools(), "Every tool that takes these files, in Quick tools")
-        v.addWidget(self.all_btn, 0, Qt.AlignLeft)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         self.ok_btn = bb.button(QDialogButtonBox.Ok)
         v.addWidget(bb)
@@ -133,13 +131,6 @@ class DoorDialog(QDialog):
     def picked(self):
         it = self.list.currentItem()
         return it.data(Qt.UserRole) if it is not None else None
-
-    def all_tools(self):
-        """Hand the files to Quick tools' own question instead."""
-        self.handed = True
-        self.reject()
-        self.host.go("tools")
-        return self.host.tools_page.files_in(self.paths)
 
 
 def ask(host, paths, door=None, answer=None):

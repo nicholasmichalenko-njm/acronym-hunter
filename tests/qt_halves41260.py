@@ -32,7 +32,7 @@ E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 
-effort = [k for k, _t in MW.RAIL[1][1]]
+effort = [k for k, _t in MW.RAIL[0][1]]
 check("the Effort group in the direction's order", effort == ["home", "library", "assign", "matrix", "outline", "setups", "drafts",
                                                               "acronyms", "deliverables", "redline", "finalcheck"], effort)
 check("two halves, each above the entry it starts with", NR.HALVES == {"library": "The customer's ask", "setups": "Our response"})
@@ -48,7 +48,7 @@ check("... shown with nothing open (the menu is the same with or without an effo
 check("the labels are not group headings: Standards and Formatting is still the one",
       [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
 
-standards = [k for k, _t in MW.RAIL[2][1]]
+standards = [k for k, _t in MW.RAIL[1][1]]
 check("Check a Draft is off Standards and Formatting", "audit" not in standards and "audit" not in w.step_btns, standards)
 check("... it is still a Quick tool", any(u[0] == "audit" for u in TH.USES))
 check("... its pages light Quick tools and carry no Standards crumb",

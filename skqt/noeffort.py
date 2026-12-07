@@ -12,18 +12,18 @@ from . import design as D
 SAY = {"library": "Documents holds an effort's files, each marked with what it is used for.",
        "graphics": "Graphics holds an effort's graphics, the customer's and ours.",
        "deliverables": "Deliverables lists everything an effort hands back to the customer, and whether it is ready.",
-       "assign": "Shred says what every piece of the customer's documents is, for an effort. To shred one file without an "
-                 "effort, use Quick tools.",
+       "assign": "Shred says what every piece of the customer's documents is, for an effort. To shred one file, drop it "
+                 "on the Overview and pick Shred to setup.",
        "matrix": "Matrix shows each requirement of an effort and where our response answers it.",
        "outline": "Outline is the structure of an effort's response.",
        "setups": "Setup makes each author's starting draft for an effort.",
        "authors": "Authors says what each author of an effort has out, what is back and what is late.",
        "drafts": "Drafts reads an effort's drafts back and says where each section stands.",
        "acronyms": "Acronyms keeps an effort's terms: a head start from the customer's documents, then each draft against the list.",   # 4.114.0
-       "redline": "Redlining makes a Word file of a customer's PDF for an effort, to mark up and return. To redline one file "
-                  "without an effort, use Quick tools.",
-       "finalcheck": "Submission Check checks an effort's volumes before they go. To check one file without an effort, use "
-                     "Quick tools.",                         # 4.108.0
+       "redline": "Redlining makes a Word file of a customer's PDF for an effort, to mark up and return. For one file "
+                  "without an effort, use Tools > Make a Word file from a PDF....",
+       "finalcheck": "Submission Check checks an effort's volumes before they go. To check one file, use Submission Check "
+                     "of a file... on Drafts or on a program's Documents.",   # 4.108.0; 4.158.0 (QT2)
        "activity": "Effort Activity lists everything that happened in an effort, by day."}
 BUTTON = "Open or create an effort"
 ON = True        # a test of a page itself, with nothing open, turns this off

@@ -73,13 +73,13 @@ check("... three door cards, in order, of one size", list(ov.landing.cards) == [
       and [c.name.text() for c in ov.landing.cards.values()] == ["Acronyms", "Shred to setup", "Check a document"])
 check("... a place to drop a document and Choose a file...", ov.landing.drop.isVisibleTo(w) and ov.landing.drop.acceptDrops()
       and ov.landing.choose_btn.text() == "Choose a file..." and ov.landing.choose_btn.isVisibleTo(w))
-check("... All tools shows; All Efforts waits until an effort or program exists", ov.landing.tools_btn.isVisibleTo(w)
-      and not ov.landing.efforts_btn.isVisibleTo(w))
+check("... no All tools (4.158.0, Quick tools retired); All Efforts waits until an effort or program exists",
+      not hasattr(ov.landing, "tools_btn") and not ov.landing.efforts_btn.isVisibleTo(w))
 check("... no path, no step, no counts", not ov.next_card.isVisibleTo(w) and not ov.door_row.isVisibleTo(w))
 check("the menu (4.60.0): every step shows with nothing open; Calendar and Tasks are not entries", all(shown(k) for k in STEPS)
       and not {"calendar", "tasks"} & set(w.step_btns))
-check("... it shows Overview, Quick tools, the Standards and Formatting entries and Settings",
-      all(shown(k) for k in ("home", "tools", "templates", "formatstd", "styles", "designs", "globalstd", "rules", "refs", "settings")))   # 4.126.0: Check a Draft is a Quick tool
+check("... it shows Overview, the Standards and Formatting entries and Settings (4.158.0: Quick tools retired)",
+      "tools" not in w.step_btns and all(shown(k) for k in ("home", "templates", "formatstd", "styles", "designs", "globalstd", "rules", "refs", "settings")))   # 4.126.0: Check a Draft is a Quick tool
 check("... there is no EFFORT'S PATH heading", w.group_heads["Effort"] is None)
 chosen = []
 _choose = DVW.choose
@@ -104,7 +104,7 @@ check("the menu shows the steps, as it did before (4.60.0)", all(shown(k) for k 
 w.go("overview"); pump()
 check("the Overview: the next step, and the doors' row with three doors under it", ov.body.isVisibleTo(w) and ov.next_card.isVisibleTo(w)
       and not ov.landing.isVisibleTo(w) and ov.door_row.isVisibleTo(w) and list(ov.door_row.btns) == ["acronyms", "shred", "check"]
-      and ov.door_row.tools_btn.text() == "All tools" and ov.door_row.acceptDrops())
+      and not hasattr(ov.door_row, "tools_btn") and ov.door_row.acceptDrops())
 check("... the row sits directly under the next step", ov.door_row.y() > ov.next_card.y()
       and ov.door_row.y() - (ov.next_card.y() + ov.next_card.height()) < 40, (ov.next_card.geometry(), ov.door_row.geometry()))
 d = DVW.DoorDialog(w, w, [docx])
@@ -118,8 +118,8 @@ d.where.combo.setCurrentIndex(labels.index("New effort...")); d.where.name.setTe
 check("... OK waits while a new name cannot be used", not d.ok_btn.isEnabled())
 d.close()
 d = DVW.DoorDialog(w, w, [pdf], door="shred")
-check("... a PDF: Acronyms and Shred to setup, the door given picked; All tools... is there", d.list.count() == 2 and d.picked() == "shred"
-      and d.all_btn.text() == "All tools...")
+check("... a PDF: Acronyms and Shred to setup, the door given picked; no All tools... (4.158.0)", d.list.count() == 2 and d.picked() == "shred"
+      and not hasattr(d, "all_btn"))
 d.close()
 
 # ---- 3. Shred to setup and Check a document
@@ -214,7 +214,7 @@ dos = [t for t, _a in kinds.get("Do", [])]
 check("Ctrl+K with nothing open: no step page, no piece, no person", not pages & set(STEPS + ("matrix", "outline", "drafts"))
       and "Piece" not in kinds and "Person" not in kinds, sorted(pages))
 check("... only pages that need no effort, Overview, Calendar and Tasks", pages <= (set(MW.MainWindow.NO_EFFORT) | {"overview", "calendar", "tasks"})
-      and {"overview", "calendar", "tasks", "tools"} <= pages, sorted(pages))
+      and {"overview", "calendar", "tasks"} <= pages and "tools" not in pages, sorted(pages))
 check("... the three doors, New effort, New program and Connect", dos[:3] == ["Open a document with Acronyms", "Shred a customer document to setup",
       "Check a document"] and {"New effort", "New program", "Connect"} <= set(dos), dos)
 check("... the efforts and the program to open", {t for t, _a in kinds.get("Effort", [])} >= {"Kestrel bid", "Heron"}

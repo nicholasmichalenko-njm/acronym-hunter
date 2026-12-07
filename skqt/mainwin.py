@@ -44,15 +44,16 @@ def _WAU():
 
 
 # 4.60.0 (Nicholas 2026-11-23, Layout 1; DECISIONS.md): the same menu with or without an effort open; no numbers
-RAIL = [("Tools", [("tools", "Quick tools")]),
-        ("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
+# 4.158.0 (QT2, claude/stationkeeper-acronyms-direction.md; his card of 2026-12-07, "Retire it, after programs get
+# Acronyms"): Quick tools left the menu; the zones are four. Its loose-file tools are in the top bar's Tools menu
+RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
                     ("setups", "Setup"), ("drafts", "Drafts"), ("acronyms", "Acronyms"), ("deliverables", "Deliverables"),
                     ("redline", "Redlining"), ("finalcheck", "Submission Check")]),   # 4.126.0 (S1): two halves, navrail.HALVES
         (FORMATTING, [("globalstd", "Global Standards"), ("rules", "Rules"), ("refs", "Team References"), ("templates", "Templates"),
                       ("formatstd", "Page Layout"), ("styles", "Styles"), ("designs", "Quick Parts")]),   # 4.126.0: Check a Draft, a Quick tool and a button on Drafts
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
-STEP_KEYS = tuple(k for k, _t in RAIL[1][1] if k not in ("graphics", "deliverables", "redline", "outline", "authors", "acronyms"))   # the six steps navsteps counts, after Overview
-SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work"), ("tools", "Quick tools")]
+STEP_KEYS = tuple(k for k, _t in RAIL[0][1] if k not in ("graphics", "deliverables", "redline", "outline", "authors", "acronyms"))   # the six steps navsteps counts, after Overview
+SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work")]
 # 3.16.0: one place per job. Pages that belong to a menu item are tabs under its title, never menu items of their own.
 TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings"), ("authors", "Authors")],   # 4.117.0 (M3)   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
         # 4.0.0: Changes (was Review's Compare) and Text check (was Review's Verify) are the documents' own
@@ -88,7 +89,8 @@ ENTRIES = tuple(k for _g, items in RAIL for k, _t in items)
 RAIL_OF = {k: h for k, h in HEAD_OF.items() if h in ENTRIES}
 RAIL_OF.update({k: k for k in ENTRIES})
 RAIL_OF.update({k: "assign" for k in REVIEW_VIEWS})
-RAIL_OF.update({k: "tools" for k in TOOL_PAGES + ("audit", "applyword", "fixcopy")})   # 4.19.0; 4.126.0 (S1): Check a Draft
+RAIL_OF.update({k: "assign" for k in TOOL_PAGES})                       # 4.158.0 (QT2): Themes and Accuracy are Shred's
+RAIL_OF.update({k: "drafts" for k in ("audit", "applyword", "fixcopy")})   # 4.126.0 (S1): Check a Draft; 4.158.0: a button on Drafts
 RAIL_OF.update({"storyboards": "setups", "setup": "setups", "structure": "setups", "exportall": "home", "lists": "acronyms",
                 "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home", "place": "matrix", "prove": "matrix"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
 RAIL_OF.update({"prodstd": "globalstd", "qpstd": "designs", "layoutstd": "formatstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
@@ -96,7 +98,7 @@ MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "pro
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
 VIEWS = {}                     # 3.90.0 views of Review's maps; 4.3.0: place, crosswalk and prove are the Shred page (placemode)
 BETA = {"fixcopy", "applyword"}                                  # 3.16.0: tools still being proven, marked Beta in the menu and on the page
-STANDARDS = tuple(k for k, _t in RAIL[2][1])
+STANDARDS = tuple(k for k, _t in RAIL[1][1])
 GROUP_OF = {k: (FORMATTING if e in STANDARDS else "") for k, e in RAIL_OF.items()}   # 4.60.0: no step numbers; the group only for the standards
 GROUP_OF.update({"settings": "", "efforts": "", "mywork": "", "tools": "", "team": ""})
 
@@ -192,6 +194,9 @@ class MainWindow(QMainWindow):
         bh.addWidget(self.undo_btn)
         from . import quicknote as QNV                # 3.63.0: a quick note from any page (Ctrl+Shift+N)
         self.note_btn = D.button("Note", "ghost", lambda: QNV.open_note(self), "A quick note from this page (Ctrl+Shift+N)"); bh.addWidget(self.note_btn); QNV.install(self)
+        from . import toolsmenu as TMN                # 4.158.0 (QT2): the loose-file tools, once Quick tools'
+        self.tools_btn = D.button("Tools", "ghost", None, "Make a Word file from a PDF, Full Text, Reviewer markups, What changed")
+        self.tools_btn.setMenu(TMN.build(self)); bh.addWidget(self.tools_btn)
         self.search = QLineEdit(); self.search.setPlaceholderText("Find a piece (words or ID)...")
         self.search.setMinimumWidth(104); self.search.setClearButtonEnabled(True)   # 3.12.0: room for "Effort Dashboard" at 1280; 3.18.2: and Undo; 3.63.0: and Note
         self.search.returnPressed.connect(self.find_go)

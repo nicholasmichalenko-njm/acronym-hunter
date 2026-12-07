@@ -76,7 +76,7 @@ def wait(cond, secs=60):
     return cond()
 
 
-effort = [k for k, _t in MW.RAIL[1][1]]
+effort = [k for k, _t in MW.RAIL[0][1]]
 check("Authors is not a menu entry", "authors" not in effort and "authors" not in w.step_btns, effort)
 check("... it is the Overview's tab after Meetings", [k for k, _t in MW.TABS["home"]][-2:] == ["meetings", "authors"])
 w.open_effort("Kestrel")

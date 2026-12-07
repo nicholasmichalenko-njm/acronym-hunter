@@ -108,7 +108,7 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Osprey"); app.processEvents()
 # 4.118.0 (M4): Graphics is the last tab of Drafts, not a menu entry (rewritten at Nicholas's card answer of 2026-12-05).
-check("Graphics is the last tab of Drafts, not in the menu, with no step number", ("graphics", "Graphics") not in RAIL[1][1]
+check("Graphics is the last tab of Drafts, not in the menu, with no step number", ("graphics", "Graphics") not in RAIL[0][1]
       and TABS["drafts"][-1] == ("graphics", "Graphics") and "graphics" not in STEP_KEYS and "graphics" not in w.step_btns)
 steps = [k for k in STEP_KEYS]
 check("... the six steps keep their numbers", steps == ["home", "library", "assign", "matrix", "setups", "drafts", "finalcheck"], steps)

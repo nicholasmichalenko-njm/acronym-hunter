@@ -67,7 +67,7 @@ check("... the entry stays lit and the page is named", w.step_btns["assign"].isC
 for k in NE.SAY:
     w.go(k); app.processEvents()
 check("every effort page but Overview says so with nothing open", all(NE.wanted(w, k) for k in NE.SAY) and not NE.wanted(w, "home")
-      and set(NE.SAY) == ({k for k, _t in MW.RAIL[1][1]} - {"home"}) | {"activity", "authors", "graphics"})
+      and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home"}) | {"activity", "authors", "graphics"})
 pg.btn.click(); app.processEvents()
 check("the button goes to the efforts", w.stack.currentWidget() is w.efforts_page)
 w.go("globalstd"); app.processEvents()

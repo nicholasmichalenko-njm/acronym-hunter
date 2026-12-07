@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+QUICK TOOLS RETIRED (4.158.0)
+- Quick tools is gone from the menu. Every job starts in an effort or a program (drop a file on the Overview).
+- Tools, in the top bar: Make a Word file from a PDF..., Full Text..., Reviewer markups, What changed; under a line,
+  Themes and Shred accuracy.
+- Drafts: Check a Draft and Submission Check of a file.... A program's Documents has both under More.
+- Work kept from Quick tools is offered once at start: Save to an effort..., or leave it (it opens from Ctrl+K).
+
 OPENING A FILE: ONE QUESTION (4.157.0)
 - With nothing open, a file you drop or choose asks where it goes: the effort or program open last comes first and
   is picked, then the others, New effort... and New program document... (named from the file).
