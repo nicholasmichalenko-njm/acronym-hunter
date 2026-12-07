@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.149.1": ["A file moved into an effort from the Acronym Finder as One of our drafts is read as a draft: Drafts > Read the drafts and Acronyms > Our drafts read it beside the volumes' drafts (or the Drafts folder when there is no response structure yet), a row of its own named by the file. Other files in Our Documents are not read as drafts."],
     "4.144.3": ["Drafts are read without a response structure: Read the drafts (and Acronyms > Our drafts) no longer stop at Build the response structure first. With no structure yet, Volume folders... takes one folder for the drafts and every Word file in it is read by its own headings; a draft whose headings are not the structure's is read the same way and the line says so. With no drafts, the page says plainly that there are none yet and where to put them."],
     "4.144.2": ["Quick tools: Recent files says No files. when it is empty, and a double-click on that line does nothing (it stopped Stationkeeper before). The files the Acronym Finder scans are listed there too. The lines under Recent files and the Your efforts list are gone: work is moved to an effort from Recent work.",
                 "Move to an effort... into an effort that already exists carries the Acronyms page's finds and decisions too, not only the acronym list."],
@@ -791,9 +792,6 @@ WHATS_NEW = {
     "3.14.2": ["No demo content: the button that made a practice effort is gone, the Guide is text only, and every example "
                "in an empty box is generic (Effort name, Customer, Solicitation number). A practice effort you already "
                "made stays until you archive it."],
-    "3.14.1": ["A leaner program: parts it never used are gone (the OpenSSL library, Qt's software OpenGL, Qt's translations, "
-               "SVG and spare Qt plugins, AVIF pictures, a second copy of Tesseract's libraries, and old help pictures). "
-               "Nothing you use changes, and every build now refuses to finish if any of them come back."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

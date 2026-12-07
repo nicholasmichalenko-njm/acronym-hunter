@@ -1,6 +1,9 @@
 """What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.14.1": ["A leaner program: parts it never used are gone (the OpenSSL library, Qt's software OpenGL, Qt's translations, "
+               "SVG and spare Qt plugins, AVIF pictures, a second copy of Tesseract's libraries, and old help pictures). "
+               "Nothing you use changes, and every build now refuses to finish if any of them come back."],
     "4.15.0": ["Redline makes a deck saved as PDF into slides: one Word page a slide, the slide's pictures, charts and shapes behind, each box of text where it sits, editable and checked word for word.", "Tables with no borders and no tags come from the gaps between their columns; a table drawn inside a cell stays inside it."],
     "4.16.0": ["Redline brings the comments reviewers left on the PDF in Acrobat into the Word copy: cross-outs, inserts and replacements as tracked changes, highlights and notes as Word comments on exactly their words, replies and Completed kept.", "Check lists every comment and says which were placed by position; Exceptions makes a row of each."],
     "4.17.0": ["Documents: Replace the file... and Read it again keep the document and its version and read it again into the shred, decisions kept; Delete... and Delete this version... move everything to the effort's Trash, with Undo and Restore.", "Shred > Fix text > Heading: H1 to H9, or Not a heading; the pieces below take its number and title, and unnumbered headings go into the RFP's own outline with their pages."],
