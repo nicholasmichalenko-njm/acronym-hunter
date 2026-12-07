@@ -65,7 +65,7 @@ def flag_place(page, term, loc, path="", folder="", nth=0, kind=None, note=None)
         kind, note = got
     f = FL.add(ws, term, loc, kind, note, words=words, page=pg, para=para)
     if f is not None:
-        diag.activity("acronym_flagged", kind=FL.KINDS.index(f["kind"]))
+        diag.activity("acronym_flagged", n=FL.KINDS.index(f["kind"]))
         page.host.toast(f"{term} flagged here: {f['kind']}.")
     return f
 
@@ -99,7 +99,7 @@ def flag_draft(win, f, kind=None, note=None):
                 volume=getattr(win, "volume", "") or FL.volume_of(ws, win.path) or os.path.splitext(os.path.basename(win.path))[0],
                 section=AFX.heading_at(win.path, f.get("para")))
     if fl is not None:
-        diag.activity("acronym_flagged", kind=FL.KINDS.index(fl["kind"]))
+        diag.activity("acronym_flagged", n=FL.KINDS.index(fl["kind"]))
         page.host.toast(f"{f['term']} flagged for the author: {fl['kind']}.")
     return fl
 
