@@ -65,6 +65,15 @@ def others(s, term, definition=""):
     return [x for x in out if _norm(x["definition"]) != mine]
 
 
+def not_in_database(s, terms):
+    """4.154.0 (DB1, his words 2026-12-07 10:44 MT: "we do often run into items that are not in our list and I need to be
+    able to add them to database if I want"): the terms the database does not hold at all, under any meaning."""
+    import app_gui as A
+    db = _database()
+    res = getattr(s, "results", None) or {}
+    return [t for t in terms if A.fold(t) not in db and not (res.get(t) or {}).get("in_db")]
+
+
 def words(source):
     return WORDS.get(source, source)
 

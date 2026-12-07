@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: NOT IN MY DATABASE (4.154.0)
+- The list > Show > Not in my database: the terms your database does not hold at all. Select rows and press Add to my
+  database; it carries each term's Type. Nothing is added by itself.
+
 UNITS: ONE HOME, THE ACRONYM DATABASE (4.153.0)
 - Units are the database's Type Unit rows (Always listed, System). Settings > Units of measurement moved in by itself;
   Units... is on Team References' database card. A unit captured in Shred joins the effort's list as Type Unit.
