@@ -326,6 +326,12 @@ TRAINING SAMPLES FOLLOW THE EFFORT'S SENSITIVITY (4.159.0)
   sample with the effort only when the effort's sensitivity is set (Effort Home > Edit details) and at most CUI, and
   Stationkeeper is not SCIF-ready. Otherwise nothing is kept, as the status line says. The fix itself works as before.
 
+DRAFTS: READ AS A DRAFT, AND THE DRAFTS FOLDER KEPT (4.149.2)
+- Documents: right-click a Word file in Our Documents and tick Read as a draft. Read the drafts and Acronyms > Our
+  drafts read it, a row of its own. Untick it to stop.
+- The Drafts folder you set before building the response structure stays in use after it: Volume folders... still
+  shows it below the volumes, and each Word file in it is read beside the volumes' drafts.
+
 DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
 - A file moved into an effort from Quick tools' Acronym Finder as One of our drafts is marked a draft in Documents.
   Read the drafts and Acronyms > Our drafts read it too, a row of its own named by the file. Other files kept in Our

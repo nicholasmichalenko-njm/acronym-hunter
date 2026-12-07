@@ -209,7 +209,8 @@ class DraftStatusPage(QWidget):
             return None                     # 4.144.3: with no structure yet, one folder holds the drafts
         if answers is None:
             from . import draftfolders as DF
-            answers = DF.ask(self, DV.volumes(M), DV.folders(ws))
+            vols = DV.volumes(M)                         # 4.149.2: the Drafts folder stays offered beside the volumes
+            answers = DF.ask(self, vols if DV.LOOSE in vols else vols + [DV.LOOSE], DV.folders(ws))
             if answers is None:
                 return None
         for vol, folder in answers.items():

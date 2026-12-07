@@ -94,6 +94,24 @@ def marked(ws):
     return out
 
 
+def can_mark(lib, d):
+    """4.149.2: Read as a draft is offered on a document in Our Documents whose newest file is a Word file."""
+    if lib is None or not d or d.get("category", "customer") != "ours":
+        return False
+    v = lib.latest(d)
+    return bool(v and str(v.get("file") or lib.path_of(v) or "").lower().endswith(".docx"))
+
+
+def set_draft(lib, d, on=True):
+    """4.149.2: the document read as a draft, or no longer (kept with the effort's Documents)."""
+    if on:
+        d["draft"] = True
+    else:
+        d.pop("draft", None)
+    lib.save()
+    return bool(on)
+
+
 def drafts(ws, M):
     """[{"volume", "folder", "file", "saved"}], one per volume, in the outline's order. With no response structure
     (4.144.3): one row per Word file in the drafts' folder, named by the file (one row saying why when there is none)."""
@@ -108,6 +126,14 @@ def drafts(ws, M):
     for v in volumes(M):
         p = newest(f.get(v))
         out.append({"volume": v, "folder": f.get(v, ""), "file": p, "saved": saved(p)})
+    # 4.149.2 (Nicholas 2026-12-07, "build both"): the Drafts folder set before the structure stays in use
+    names = {r["volume"] for r in out}
+    for p in every(f.get(LOOSE, "")):
+        name = os.path.splitext(os.path.basename(p))[0]
+        while name in names:
+            name += " (Drafts folder)"
+        names.add(name)
+        out.append({"volume": name, "folder": f.get(LOOSE, ""), "file": p, "saved": saved(p)})
     _add_marked(ws, out)
     return out
 

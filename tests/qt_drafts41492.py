@@ -1,0 +1,119 @@
+"""4.149.2 (Nicholas 2026-12-07, "build both", open items 111 and 113): the Drafts folder set before the response
+structure stays in use after it is built (each Word file a row beside the volumes'), and a Word file in Our Documents
+has Read as a draft on its right-click menu, ticked when on, that Drafts reads. Offscreen, on an effort read from the
+fictional RFP with a two-volume outline. Fictional content only."""
+import os, sys, tempfile, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["AH_TEST"] = "1"
+os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
+import app_gui as A
+tmp = tempfile.mkdtemp()
+A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
+A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
+import effort as E, workspace as W, office_pdf as OP, docxw, draftvols as DV, acrcarry as AC, docversions as DVS
+OP.available = lambda: False
+from PySide6.QtWidgets import QApplication, QMessageBox
+QMessageBox.information = staticmethod(lambda *a, **k: None)
+from skqt import design as theme
+from skqt.mainwin import MainWindow
+from skqt import docstatus as DS
+import hangguard
+
+checks = []
+
+
+def check(name, ok, info=""):
+    checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, info if not ok else "")
+
+
+cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
+EDIR = os.path.join(tmp, "Kestrel"); os.makedirs(EDIR)
+LIST = os.path.join(EDIR, "Kestrel_Effort_List.xlsx")
+L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
+E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
+ws0 = W.Workspace(W.data_dir_for(LIST), "Kestrel")
+
+
+def draft(path, heads, words=40):
+    doc = docxw.Doc()
+    for h in heads:
+        doc.heading(h, 1); doc.rich([(" ".join(["kestrel"] * words), None)])
+    doc.save(path)
+    return path
+
+
+# the Drafts folder, set while there was no structure
+F = os.path.join(tmp, "drafts"); os.makedirs(F)
+loose = draft(os.path.join(F, "Early thermal.docx"), ["Thermal Approach"])
+DV.set_folder(ws0, DV.LOOSE, F)
+# a Word file in Our Documents that is not marked a draft (filed before 4.149.1, say)
+ref = draft(os.path.join(tmp, "Plan notes.docx"), ["Management Plan"])
+AC.add_documents({"path": LIST}, [ref], what="ours")
+_lib = DVS.Library(ws0.p("documents")).load()
+for _d in _lib.all:
+    DV.set_draft(_lib, _d, False)
+cust = draft(os.path.join(tmp, "Customer memo.docx"), ["Section L"])
+AC.add_documents({"path": LIST}, [cust], what="reference")
+ws0.set("outline_text", "Volume I Technical\n1.1 Technical Approach\n1.2 Risk\nVolume II Management\n2.1 Management Plan")
+PDFS = [os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", n) for n in ("Section_L_print.pdf", "SOW.pdf")]
+app = QApplication([]); theme.apply(app)
+w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
+
+
+def wait(cond, secs=60):
+    t = time.time()
+    while not cond() and time.time() - t < secs:
+        app.processEvents(); time.sleep(0.02)
+    return cond()
+
+
+w.open_effort("Kestrel")
+w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
+wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page)
+M = w.review.M
+check("the effort has a response structure now", M is not None and M.outline and DV.LOOSE not in DV.volumes(M))
+rows = DV.drafts(w.ws, M)
+check("the Drafts folder set before the structure is still read", any(r["file"] == loose for r in rows)
+      and rows[-1]["volume"] == "Early thermal", [(r["volume"], r["file"]) for r in rows])
+got = DV.read_all(M, w.ws)
+lr = next(r for r in got if r["file"] == loose)
+check("... read, by its own headings when the structure's are not in it", lr["rep"] is not None and lr["said"], lr["said"])
+
+w.go("drafts"); app.processEvents()
+pg = w.drafts_page
+seen = {}
+import skqt.draftfolders as DF
+DF.ask = lambda parent, vols, cur: seen.setdefault("v", list(vols)) and None
+pg.edit_folders()
+check("Volume folders still offers the Drafts folder beside the volumes", seen.get("v", [])[-1:] == [DV.LOOSE]
+      and len(seen["v"]) == len(DV.volumes(M)) + 1, seen)
+
+w.go("library"); app.processEvents()
+lp = w.library_page
+lib = lp.lib
+d = next(x for x in lib.all if "Plan notes" in (x.get("name") or "") or any("Plan notes" in (v.get("file") or "") for v in x["versions"]))
+check("a file in Our Documents not marked is not read as a draft", d.get("category") == "ours" and not d.get("draft")
+      and not DV.marked(w.ws))
+c = next(x for x in lib.all if x is not d)
+lp.fill(); app.processEvents(); lp.select(c["id"]); app.processEvents()
+check("a customer's document has no Read as a draft", "Read as a draft" not in [a.text() for a in DS.row_menu(lp, None, run=False).actions()])
+lp.fill(); app.processEvents(); lp.select(d["id"]); app.processEvents()
+m = DS.row_menu(lp, None, run=False)
+acts = {a.text(): a for a in m.actions()}
+check("its right-click menu has Read as a draft, not ticked", "Read as a draft" in acts and acts["Read as a draft"].isCheckable()
+      and not acts["Read as a draft"].isChecked(), list(acts))
+acts["Read as a draft"].setChecked(True); app.processEvents()
+check("ticked, Drafts reads it", d.get("draft") and len(DV.marked(w.ws)) == 1
+      and any(r["file"] == DV.marked(w.ws)[0] for r in DV.drafts(w.ws, M)), DV.marked(w.ws))
+check("... and the mark is kept with the effort", any(x.get("draft") for x in DVS.Library(w.ws.p("documents")).load().all))
+m = DS.row_menu(lp, None, run=False)
+a = next(a for a in m.actions() if a.text() == "Read as a draft")
+check("the menu shows it ticked", a.isChecked())
+a.setChecked(False); app.processEvents()
+check("unticked, it is no longer read", not DV.marked(w.ws))
+w.close()
+n = sum(checks)
+print(f"QT DRAFTS 41492 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
+hangguard.end(0 if n == len(checks) else 1)
