@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+KEYBOARD SHORTCUTS (4.133.0)
+- Settings > Keyboard shortcuts lists every key: what it does, where, and its key. Select a row and press Set key...
+  then the key; Clear key; or Back to the starting keys. Keys are kept on this PC only.
+- If the key is already used where this one would also act, it is named first: use it here instead (the other is left
+  with no key) or cancel. Ctrl+Z, Ctrl+C, Ctrl+V, Enter, Esc and the like stay as Windows has them.
+- A key with no Ctrl or Alt works only on Shred's page. Help > Keyboard shortcuts opens the list.
+
 QUICK TOOLS: TAKE AWAY EMPTY WORK; A FILE ALREADY THERE (4.132.0)
 - Quick tools > Recent work: select work that holds nothing yet and press Take away. Work that holds a document, a
   volume or a Word file is moved to an effort instead, and work that is open cannot be taken away. A copy of its

@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.133.0": ["Settings > Keyboard shortcuts: one list of the keys, what each does and where. Select a row and press Set key... to give it a key, Clear key to take its key away, or Back to the starting keys. Kept on this PC only.",
+                "A key already used where the new one would also act is named first: use it here instead (the other is left with no key) or cancel. Keys that stay as Windows has them (Ctrl+Z, Ctrl+C...) are listed greyed and cannot be set. A key with no Ctrl or Alt works only on Shred's page.",
+                "Help > Keyboard shortcuts opens this list."],
     "4.132.0": ["Quick tools: Recent work has a Take away button. Work kept under a file's name that holds nothing yet, and is not open, can be taken off the list; a copy of its folder is kept in the backups.",
                 "Shred to setup with a file the effort already has now says so, adds nothing again, and opens Shred on it."],
     "4.131.0": ["Styles: Make a Word file with these styles... (a button at the top of the page). It writes a new Word file where you say, with a sample line for each style of the set shown, or every Approved style when no set is picked, each built from its row on the Styles tab. Hand it to a teammate or open the Styles pane in Word to see every value.",

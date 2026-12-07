@@ -71,8 +71,9 @@ def _title(key):
 
 def install(host):
     """The two keys on the main window, and the record of which page the person came from."""
-    host.note_this_key = QShortcut(QKeySequence(KEY), host, activated=lambda: open_box(host))
-    host.notes_key = QShortcut(QKeySequence(LIST_KEY), host, activated=lambda: host.open_notes())
+    K = __import__("keys")                          # 4.133.0: settable on Settings > Keyboard shortcuts
+    host.note_this_key = K.make("note_this", host, lambda: open_box(host))
+    host.notes_key = K.make("walk_notes", host, lambda: host.open_notes())
     host._note_here, host._note_before = ("", time.monotonic()), ("", 0.0)
 
     def moved(_i):
