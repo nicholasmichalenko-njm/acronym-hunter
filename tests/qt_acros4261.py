@@ -106,7 +106,7 @@ check("one list: no chips; its Status column reads To decide, Added to effort li
       all(b_.isHidden() for b_ in ap.count_btns.values()) and words and words <= {"To decide", "Added to effort list", "Not a term", "Skipped always", "For later"}
       and "To decide" in words, words)
 check("... it opens sorted by Status, To decide first", ap.sort_col == 5 and ap.table.item(0, 5).text() == "To decide")
-check("... every filter is in More as Show only", all(n in ap.count_acts for n in ("To decide", "In the list", "Not a term")))
+check("... every filter is in the Show list (4.142.0)", all(ap.show_box.findData(n) > 0 for n in ("To decide", "In the list", "Not a term")))
 check("the pages list says to decide (4.56.0: was undecided)", "undecided" not in op.foot.text() and "to decide" in op.foot.text(), op.foot.text())
 
 # ---- the document picker, and following Shred's document

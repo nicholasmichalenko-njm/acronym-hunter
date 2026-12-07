@@ -106,10 +106,9 @@ check("go('evalcrit') opens Matrix > Assign, where importance is set (4.112.0, S
 ep = w.evalcrit_page
 # step 5: the Acro List folded into Acros & Abs
 bar = w.acronym_page.bar
-check("Acronyms > The list: More opens the whole acro list and the lists to submit; Export makes the acro lists",
-      bar.action("The whole acro list...") is not None and bar.action("Lists to submit, by volume") is not None
-      and bar.action("Import a list...") is not None and bar.action("The list: the whole effort...") is not None)
-bar.action("The whole acro list...").trigger(); app.processEvents()
+check("Acronyms > Head start leaves the list's work to The list (4.142.0, TP1): no exports, no import, no whole list in More",
+      bar.action("The whole acro list...") is None and bar.action("Import a list...") is None and bar.action("The list: the whole effort...") is None)
+w.go("acrlist"); app.processEvents()
 check("... the whole list opens as Acronyms > The list (4.121.0)", w.stack.currentWidget() is w.acrlist_page and w.step_btns["acronyms"].isChecked()
       and "acronyms" in w._tab_keys and "acrlist" in w._tab_keys and not w.stepper.isVisibleTo(w), w._tab_keys)
 # 4.29.4 (the capture audit): a Hot button captured in Shred is read on Evaluation Criteria

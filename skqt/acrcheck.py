@@ -29,6 +29,10 @@ def why_window(page, term=None, run=True):
     r.addWidget(D.button("Check", "primary", ask))
     dlg.q.returnPressed.connect(ask)
     dlg.ask = ask
+    f = QHBoxLayout(); v.addLayout(f); f.addStretch(1)     # 4.142.0 (TP1): the answer key left Head start's More
+    f.addWidget(D.button("Save this scan as the answer key...", "ghost", lambda: save_key(page), "Your decided scan becomes "
+                         "the answer key of your acronym set (a folder outside the repository), scored by each build"))
+    f.addWidget(D.button("Close", "ghost", dlg.accept))
     if dlg.q.text():
         ask()
     if run:

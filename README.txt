@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: A SHORTER HEAD START (4.142.0)
+- The bar holds Add a term and Scan again. The customer documents are scanned as they arrive; a file from anywhere
+  else is Scan another file... in More.
+- The filters are one Show list beside the search, each with its count.
+- Export, Import a list and the whole list are on The list only. Save as the answer key is in Why is a term missing?.
+
 ACRONYMS: THE EXPORTED LIST IS CLEAN (4.141.2)
 - Export on The list writes every term added to the effort list. Where no definition was picked, the Definition
   cell is blank: the choices the page shows (2 meanings: ...) stay on the page, not in the list you send.

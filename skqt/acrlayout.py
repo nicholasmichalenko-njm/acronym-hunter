@@ -36,24 +36,27 @@ def install(page):
     # 4.23.0 (Nicholas 2026-11-12 13:51): Add a term is the main button; Next to decide is gone (both decisions move to
     # the next term by themselves); In our drafts and the report are in More
     # 4.23.2: a file handed over (a deliverable, a draft) is scanned from the bar, not from More
-    page.b_scanfiles = bar.add("Scan files...", lambda: page.pick_files(), "Any files: a deliverable handed to you, a draft, "
-                               "pictures, PDFs. Their terms join this effort's review")
+    # 4.142.0 (TP1; Nicholas 2026-12-06 23:01 MT: "too many options ... Scan files (why?) ... a lot of items in More"):
+    # the bar serves deciding: Add a term (main) and Scan again. The customer documents are scanned as they arrive, so a
+    # file from anywhere else is Scan another file... in More; export lives on The list (one home); the tabs are tabs
     page.b_addterm = bar.primary("Add a term", lambda: __import__("skqt.acrextras", fromlist=["x"]).add_term(page),
                                  "A term the scan did not find: select its words on the page, or type it")
-    page.b_drafts = bar.more("In our drafts", lambda: open_drafts(page), "Each volume's draft against the list: first use, "
-                             "spelled out again, the volume's Acronyms table")
-    bar.more_sep()
+    page.b_againbar = bar.add("Scan again", lambda: page.b_again.click(), "Read the same files again: new choices, rules "
+                              "and definitions apply")
+    page.b_scanfiles = bar.more("Scan another file...", lambda: page.pick_files(), "A file that is not in Documents: a "
+                                "deliverable handed to you, a draft, pictures, PDFs. Its terms join this effort's review")
+    bar.more(page.b_lib.text(), page.b_lib.click, page.b_lib.toolTip())
+    bar.more(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
     for b in (page.b_cust, page.b_files, page.b_lib, page.b_again, page.b_paste, page.b_window):
-        if b is not page.b_files:                          # 4.23.2: Scan files... is on the bar
-            bar.more(b.text(), b.click, b.toolTip())
         b.setVisible(False)
+    keep = ("Customer acronym lists...", "Why is a term missing?", "Meaning from context", "Fixes for misread text...")
     bar.more_sep()
     for b in __import__("skqt.acrextras", fromlist=["x"]).top_buttons(page):
-        if b.text() != "Add a term...":                    # 4.23.0: it is the bar's main button
+        if b.text() in keep:                               # Add a term is the main button; the answer key is in Why
             bar.more(b.text(), b.click, b.toolTip())
     page.hyphen_act = bar.more("Letters joined by a hyphen are one term", lambda: set_hyphen(page), checkable=True)
-    bar.more("Export the report...", lambda: page.export(), "Exactly the rows shown, as a CSV that opens in Excel")
-    _acro_list(page, bar)                                  # 4.1.0: the Acro List folded in: its view, Lists to submit, exports
+    bar.more_sep()
+    bar.more(page.b_window.text(), page.b_window.click, page.b_window.toolTip())
     # the old rows of buttons and filters: hidden, still there for the tools
     for i in range(v.count()):
         it = v.itemAt(i)
@@ -83,12 +86,13 @@ def install(page):
         b = QPushButton(name); b.setCheckable(True); b.setObjectName("chip"); D.themed(b, chip)
         b.clicked.connect(lambda _c=False, n=name: pick_count(page, n))
         page.counts_row.addWidget(b); page.count_btns[name] = b
-    page.count_acts = {}
-    bar.more_sep()
-    for name in P.COUNTS:                                  # 4.140.0 (OL1): every filter is in More, the three chips too
-        act = bar.more(f"Show only: {W.shown(name)}", lambda n=name: pick_count(page, n))
-        act.setCheckable(True)                             # ticked when it is the filter (set in fill_counts)
-        page.count_acts[name] = act
+    from PySide6.QtWidgets import QComboBox                # 4.142.0 (TP1): the filters are one Show list beside the search
+    page.show_box = QComboBox(); page.show_box.setToolTip("Show every term, or only one kind")
+    page.show_box.addItem("Show: every term", None)
+    for name in P.COUNTS:
+        page.show_box.addItem(f"Show: {W.shown(name)}", name)
+    page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
+    page.counts_row.addWidget(page.show_box)
     page.sort_col, page.sort_desc = 5, False               # 4.140.0 (OL1): the one list opens sorted by Status, To decide first
     page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
     page.counts_row.addWidget(page.f_search)
@@ -159,8 +163,14 @@ def fill_counts(page):
     for name, b in page.count_btns.items():
         b.setText(f"{SAYS.get(name, name)} {c[name]}")
         b.setChecked(name == want)
-    for name, act in getattr(page, "count_acts", {}).items():
-        act.setText(f"Show only: {name} ({c[name]})"); act.setChecked(name == want)
+    box = getattr(page, "show_box", None)
+    if box is not None:                                    # 4.142.0 (TP1): each kind with its count; the one shown picked
+        box.blockSignals(True)
+        for i in range(1, box.count()):
+            name = box.itemData(i)
+            box.setItemText(i, f"Show: {W.shown(name)} ({c[name]})")
+        box.setCurrentIndex(max(0, box.findData(want)) if want else 0)
+        box.blockSignals(False)
     from . import acrtabs as TB
     TB.after_fill(page)                                    # 3.93.0: the tabs, and the page drawn again
     return c
@@ -193,6 +203,13 @@ def pick_count(page, name):
     page.f_pics.blockSignals(False); page.f_status.blockSignals(False)
     page.fill()
     return current_count(page)
+
+
+def show(page, name):
+    """4.142.0 (TP1): the Show list: one kind of term, or every term (None)."""
+    if name is None:
+        return pick_count(page, current_count(page)) if current_count(page) else None
+    return pick_count(page, name) if current_count(page) != name else name
 
 
 def next_to_decide(page):
@@ -431,26 +448,3 @@ def set_hyphen(page, on=None):
 def open_drafts(page):
     """4.4.0: In our drafts opens Drafts > Acronyms, every volume's draft against the list."""
     return page.host.go("draftacr")
-
-
-def _acro_list(page, bar):
-    """4.1.0 (claude/stationkeeper-shred-plan-4.1.md, step 5): one home for the acro list. The list's More opens the whole
-    list (every term, imported ones too) and the lists to submit; its Export menu makes the acronym lists."""
-    def on(fn):
-        def run():
-            lp = getattr(page.host, "acrlist_page", None)
-            if lp is None:
-                return None
-            return fn(lp)
-        return run
-    from . import acrimportview as IV
-    bar.more_sep()
-    bar.more("The whole acro list...", on(lambda lp: page.host.go("acrlist")),
-             "Every term in the effort's list, imported ones too: definitions, volumes, notes")
-    bar.more("Lists to submit, by volume", on(lambda lp: page.host.go("lists")),
-             "Only the terms each volume uses, from the latest Submission check")
-    bar.more("Import a list...", on(lambda lp: IV.import_list(lp)), "Any Excel or CSV list, merged into the effort's list")
-    # 4.23.0: one export, the effort's list, whole or by volume ("both" is the two, one after the other; it left the menu)
-    for k, text in (("whole", "The list: the whole effort..."), ("volume", "The list: one per volume...")):
-        bar.export(text, on(lambda lp, k=k: lp.export(scope=k)), "Word and Excel")
-
