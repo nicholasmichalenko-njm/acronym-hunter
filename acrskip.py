@@ -6,7 +6,7 @@ it is recognised, kept, and left out of To decide on Head start and out of the t
 is kept on this PC beside the acronym database (his to decide 5, built as recommended until he answers), so it holds
 for every effort. Take off Skipped always puts a term back. Saved as acronym_skips.json (formats: acronym skips 1).
 
-A skip with a word (4.140.0, WD1: Part of a word) says the term is not to be found inside that word; the scan reads
+A skip with a word (4.141.0, WD1: Part of a word) says the term is not to be found inside that word; the scan reads
 those rules (wordparts). Rules only (No AI); nothing leaves the PC."""
 import datetime, json, os
 

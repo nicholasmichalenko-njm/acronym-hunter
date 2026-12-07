@@ -75,7 +75,7 @@ def install(page):
         b = QPushButton(name); b.setCheckable(True); b.setObjectName("chip"); D.themed(b, chip)
         b.clicked.connect(lambda _c=False, n=name: pick_count(page, n))
         page.counts_row.addWidget(b); page.count_btns[name] = b
-        b.setVisible(name in SHOWN_COUNTS)                 # 4.23.0: the other filters are in More
+        b.setVisible(False)                                # 4.140.0 (OL1): one list, sorted by Status; the filters are in More
     import acrlater as LT                                  # 4.56.0 (UX decisions 107, 108): a filter for each reason on Later
     page.f_status.addItems(list(LT.FILTERS))
     for k, _w, _c in sorted(LT.REASONS, key=lambda r: r[0] != "author"):
@@ -85,11 +85,12 @@ def install(page):
         page.counts_row.addWidget(b); page.count_btns[name] = b
     page.count_acts = {}
     bar.more_sep()
-    for name in P.COUNTS:
-        if name not in SHOWN_COUNTS:
-            act = bar.more(f"Show only: {W.shown(name)}", lambda n=name: pick_count(page, n))
-            act.setCheckable(True)                         # ticked when it is the filter (set in fill_counts)
-            page.count_acts[name] = act
+    for name in P.COUNTS:                                  # 4.140.0 (OL1): every filter is in More, the three chips too
+        act = bar.more(f"Show only: {W.shown(name)}", lambda n=name: pick_count(page, n))
+        act.setCheckable(True)                             # ticked when it is the filter (set in fill_counts)
+        page.count_acts[name] = act
+    page.sort_col, page.sort_desc = 5, False               # 4.140.0 (OL1): the one list opens sorted by Status, To decide first
+    page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
     page.counts_row.addWidget(page.f_search)
     page.f_search.setVisible(True); page.f_search.setMinimumWidth(200)
     page.counts_row.addWidget(page.showing)                # 3.93.0: in The list, with its filters
@@ -152,7 +153,8 @@ def fill_counts(page):
     for name, k in LT.FILTERS.items():
         c[name] = by.get(k, 0)
         if name in page.count_btns:
-            page.count_btns[name].setVisible(bool(c[name]) or current_count(page) == name)
+            page.count_btns[name].setVisible(False)        # 4.140.0 (OL1): For later is a Status in the one list
+    page._counts = c
     want = current_count(page)
     for name, b in page.count_btns.items():
         b.setText(f"{SAYS.get(name, name)} {c[name]}")
@@ -162,6 +164,17 @@ def fill_counts(page):
     from . import acrtabs as TB
     TB.after_fill(page)                                    # 3.93.0: the tabs, and the page drawn again
     return c
+
+
+def showing_line(page):
+    """4.140.0 (OL1): one line over the one list: how many are left to decide, and how many it shows."""
+    s = page.session
+    c = getattr(page, "_counts", None) or P.count_of(s.results, kind_of)
+    left = c.get("To decide", 0)
+    shown = len(page.terms)
+    total = sum(1 for d in s.results.values() if not (d.get("plural_of") or d.get("form_of") or d.get("part_of")))
+    return (f"{left} to decide of {total}" if left else f"Nothing left to decide of {total}") + \
+        ("" if shown >= total else f"; showing {shown}")
 
 
 def current_count(page):

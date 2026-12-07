@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.140.0": ["Acronyms: one list on Head start. The To decide, Added to effort list and Not a term chips are gone: Everything found is one list whose Status column says where each term stands (To decide, For later, Added to effort list, Not a term, Skipped always). It opens sorted by Status, To decide first; click a column's heading to sort by it.",
+                "One line over the list says how many are left to decide. Show only one status is under More."],
     "4.139.0": ["Acronyms: Skip always. A real term the team does not list (the degree sign, Dr. before a name) can be skipped for good: Skip always on Head start's card and on its page, and More > Skip always in Our drafts' findings. It is left out of To decide and out of every draft check, in every effort on this PC.",
                 "The Skipped always filter on Head start lists them; Take off Skipped always on the card puts one back to decide. Skip (N) on the page still passes a find for this pass only."],
     "4.138.3": ["Acronyms: every find in a Word passage is highlighted in the preview. A term joined to others by a hyphen (NASA in NASA-STD-8739.8), a plural (RFPs) or a term with & (TT&C) was found by the scan but shown with nothing highlighted. A find far into a long paragraph is shown too."],

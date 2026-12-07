@@ -80,6 +80,9 @@ def sorted_terms(page, terms):
     key = SORT_KEYS.get(col)
     if col == 3:
         key = lambda t, d: s.found_in(d)              # noqa: E731
+    elif col == 5 and not getattr(page, "tool", False):        # 4.140.0 (OL1): To decide first, then For later, then decided
+        mk = __import__("acrlater").marks(s)
+        key = lambda t, d: SAY.rank(d, t in mk)       # noqa: E731
     elif col == 7:
         key = lambda t, d: s.known_cell(t, d)         # noqa: E731
     return sorted(terms, key=lambda t: (key(t, s.results[t]), t.casefold()), reverse=page.sort_desc)

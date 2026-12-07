@@ -226,7 +226,7 @@ check("Everything found: To decide leaves them out; For later and For author rev
       and ap.count_btns["For author review"].text() == "For author review 1", [b_.text() for b_ in ap.count_btns.values()])
 AL.pick_count(ap, "For later"); app.processEvents()
 check("... For later is its own filter", ap.terms == [t_l], ap.terms)
-check("... its row says for later", any("(for later)" in (ap.table.item(r, 5).text() if ap.table.item(r, 5) else "") for r in range(ap.table.rowCount())))
+check("... its row says For later (4.140.0: the Status column's word)", any((ap.table.item(r, 5).text() if ap.table.item(r, 5) else "") == "For later" for r in range(ap.table.rowCount())))
 AL.pick_count(ap, "For author review"); app.processEvents()
 check("... For author review is its own filter", ap.terms == [t_r], ap.terms)
 AL.pick_count(ap, "To decide"); app.processEvents()

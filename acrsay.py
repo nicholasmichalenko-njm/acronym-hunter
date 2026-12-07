@@ -69,6 +69,29 @@ def decision(effort):
     return DECISIONS.get(effort, effort)
 
 
+DECIDED = ("To decide", "For later", "Added to effort list", "Not a term", "Skipped always")    # 4.140.0 (OL1): the list's order
+
+
+def decided(d, later=False):
+    """4.140.0 (OL1; Nicholas 2026-12-06 21:39 MT: "I just want one list I can sort"): where a term stands, in one word
+    for the Status column of the one list: To decide, For later, Added to effort list, Not a term or Skipped always."""
+    d = d or {}
+    if d.get("effort") == "In the list":
+        return "Added to effort list"
+    if d.get("excluded") or d.get("effort") == "Not a term":
+        return "Not a term"
+    if d.get("skipped_always"):
+        return "Skipped always"
+    if later:
+        return "For later"
+    return "To decide" if not d.get("known") else "Skipped always"
+
+
+def rank(d, later=False):
+    """The one list's order by Status: To decide first."""
+    return DECIDED.index(decided(d, later))
+
+
 def shown(status):
     """A saved status in the page's words; a status the table does not know as it is."""
     s = str(status or "")

@@ -283,6 +283,13 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: ONE LIST YOU CAN SORT (4.140.0)
+- Head start's Everything found is one list. The chips To decide, Added to effort list and Not a term are gone;
+  the Status column says where each term stands: To decide, For later, Added to effort list, Not a term or
+  Skipped always.
+- It opens sorted by Status, To decide first. Click a column's heading to sort by it; again to turn it around.
+- One line over the list says how many are left to decide. More > Show only keeps a single status.
+
 ACRONYMS: SKIP ALWAYS (4.139.0)
 - Skip always, for a real term the team does not list (the degree sign, Dr. before a name): on Head start's
   card, on Head start's page beside Skip, and in Our drafts' findings window under More. The term is left out

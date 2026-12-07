@@ -285,7 +285,7 @@ class AcronymPage(QWidget):
             d = s.results[t]
             kind = "excluded" if d.get("excluded") else A.status_kind(d.get("status", ""))
             from .acrextras import source_text
-            vals = [t, d.get("category", ""), d.get("count", 0), AF.found_in(self, s, t, d), d.get("change", ""), SAY.shown(A.status_text(d.get("status", ""))) + ("  (for later)" if t in mk else ""),
+            vals = [t, d.get("category", ""), d.get("count", 0), AF.found_in(self, s, t, d), d.get("change", ""), SAY.decided(d, t in mk) if not getattr(self, "tool", False) else SAY.shown(A.status_text(d.get("status", ""))) + ("  (for later)" if t in mk else ""),
                     SAY.definition(d.get("selected_definition", "")), s.known_cell(t, d), SAY.decision(d.get("effort", "")), source_text(d)]
             if AF.same(self, i, (vals, kind, d.get("plural_of") or d.get("form_of"), fmap.get(t))):
                 continue
@@ -308,7 +308,7 @@ class AcronymPage(QWidget):
         self.p_active.setText(f"{n['active']} terms"); self.p_choice.setText(f"{n['choice']} need a choice")
         self.p_choice.set_tone("warn" if n["choice"] else "ok")
         self.p_new.setText(f"{n['candidate']} new candidates"); self.p_new.set_tone("cust" if n["candidate"] else "ok")
-        self.showing.setText(f"Showing {len(self.terms)} of {len(s.results)}" if has else "")
+        self.showing.setText(__import__("skqt.acrlayout", fromlist=["x"]).showing_line(self) if has else "")   # 4.140.0 (OL1)
         self.b_again.setEnabled(bool(s and s.last_scan) and self.worker is None)
         if keep in self.terms:
             self.select(keep)
