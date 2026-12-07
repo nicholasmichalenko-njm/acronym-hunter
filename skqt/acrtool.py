@@ -241,6 +241,12 @@ class AcronymToolWindow(QMainWindow):
                 return None
         return FJ.add(self, list(more), answer)
 
+    def version_done(self, _rec=None):
+        """QF2: after a new version was read, compare it with the one before (finderjobs.version). On the window's
+        thread: a slot with no receiver ran on the scan's own thread, where Windows never showed the Changes tab."""
+        rec, self.pending_version = getattr(self, "pending_version", None), None
+        return __import__("skqt.finderjobs", fromlist=["x"]).compared(self, rec) if rec else None
+
     def paste(self, answer=None, image=None, mime=None):
         """Paste a picture (Ctrl+V too): the same question as Add files..."""
         from .acrextras import clipboard_pictures

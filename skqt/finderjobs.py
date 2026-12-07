@@ -94,8 +94,8 @@ def version(tool, old, new):
     w = page.scan(paths)
     if w is None:
         return None
-    rec = {"old": os.path.basename(old), "new": os.path.basename(new), "before": before}
-    w.finished_ok.connect(lambda _r: compared(tool, rec))
+    tool.pending_version = {"old": os.path.basename(old), "new": os.path.basename(new), "before": before}
+    w.finished_ok.connect(tool.version_done)        # a bound method of the window: run on the window's thread, after scan_done
     diag.activity("acronym_tool_new_version")
     return w
 

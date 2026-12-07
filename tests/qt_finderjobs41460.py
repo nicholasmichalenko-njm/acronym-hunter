@@ -44,7 +44,8 @@ def wait(page):
     t0 = time.time()
     while page.worker is not None and time.time() - t0 < 300:
         app.processEvents(); time.sleep(0.05)
-    app.processEvents()
+    for _ in range(20):                              # the comparison runs after scan_done, on the window's thread
+        app.processEvents(); time.sleep(0.02)
 
 
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
