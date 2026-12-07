@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+PROGRAMS: ACRONYMS (4.156.0)
+- A program shows Acronyms in its menu again, with Head start, Our drafts, Changes and The list.
+- Our drafts reads the program's documents (every Word file on its Documents, its newest version). A program has no
+  volumes and no drafts' folder.
+
 ACRONYMS: FIRST USE IN READING ORDER, ANSWERS KEPT (4.155.0)
 - Our drafts > First use... (was Fix in a copy...): the findings in reading order; Fix or Leave as it is, kept for the
   next draft. New: spelled out but never used again. Enter = Fix, L = Leave as it is, N = next.

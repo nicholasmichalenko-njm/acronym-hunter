@@ -18,6 +18,10 @@ from .commandbar import CommandBar
 COLS = ["Volume", "Draft", "Used before it is spelled out", "Spelled out again", "Not in the list", "Acronyms table"]
 
 
+VOL_SUB = "The newest Word file in each volume's folder (Status > Volume folders...). Nothing in a draft is changed."
+PROG_SUB = "The newest version of each Word file on the program's Documents. Nothing in a document is changed."
+
+
 class DraftAcrPage(QWidget):
     def __init__(self, host):
         super().__init__()
@@ -37,8 +41,7 @@ class DraftAcrPage(QWidget):
         # 4.23.2 (Nicholas 2026-11-12 13:51: "Why would I decide them in two places? Why would I have to move to the
         # other one?"): the jump to Acros & Abs is gone; the terms are decided on their rows below
         v.addWidget(bar)
-        self.card = D.Card("Each volume against the list", "The newest Word file in each volume's folder (Status > "
-                           "Volume folders...). Nothing in a draft is changed.")
+        self.card = D.Card("Each volume against the list", VOL_SUB)
         t = self.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)
         t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.setSelectionBehavior(QAbstractItemView.SelectRows); t.setSelectionMode(QAbstractItemView.SingleSelection)
@@ -78,6 +81,10 @@ class DraftAcrPage(QWidget):
         self.setEnabled(self.host.ws is not None)
         if self.host.ws is None:
             return
+        import programs as PG                            # 4.156.0 (P1): a program's drafts are its program documents
+        prog = PG.holds(self.host.ws)
+        self.card.title.setText("Each program document against the list" if prog else "Each volume against the list")
+        self.card.subtitle.setText(PROG_SUB if prog else VOL_SUB)
         if not self.rows:
             self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, self.M())]
         self.fill()
@@ -95,7 +102,9 @@ class DraftAcrPage(QWidget):
         if not any(d["file"] for d in DV.drafts(self.host.ws, M)):
             self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, M)]
             self.fill()
-            self.said.setText("No drafts to check yet. Put the drafts in a folder and choose it on Drafts > Status > "
+            import programs as PG
+            self.said.setText("No program documents to check yet. Add them on Documents." if PG.holds(self.host.ws) else
+                              "No drafts to check yet. Put the drafts in a folder and choose it on Drafts > Status > "
                               "Volume folders....")
             return self.rows
         from .acrlayout import list_entries, first_use_terms
