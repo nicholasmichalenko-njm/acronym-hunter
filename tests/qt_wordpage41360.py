@@ -85,6 +85,7 @@ check("the preview's place line says the page", fv.where.text().endswith("page 2
 fv.step(1); app.processEvents()
 check("... and the next find's page", fv.where.text().endswith("page 3"), fv.where.text())
 fv2 = FoundView("KGS", [loc], lambda n: path); fv2.show(); app.processEvents()
-check("outside an effort (no page copies folder): page not known yet", fv2.where.text().endswith("page not known yet"), fv2.where.text())
+# 4.144.1: outside an effort the copy goes in this PC's folder; with Word on the PC it is being made meanwhile
+check("outside an effort: page not known yet (or Word is making the copy)", fv2.where.text().endswith(("page not known yet", "page not known yet (Word is making the page copy)")), fv2.where.text())
 print(f"QT WORDPAGE 41360 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.exit(0 if all(checks) else 1)
+__import__("hangguard").end(0 if all(checks) else 1)   # 4.144.1: the preview's page copy job (Word, on its own thread) can still run at exit; Qt's teardown then aborts (0xC0000409)

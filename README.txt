@@ -283,6 +283,17 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+DRAFTS: READ WITHOUT A RESPONSE STRUCTURE (4.144.3)
+- Read the drafts, Read another file... and Acronyms > Our drafts no longer ask for the response structure first. With
+  no structure yet, Volume folders... takes one folder for the drafts: every Word file in it is a draft, read by its own
+  headings (each heading's words, Not started or Under way). A draft whose headings are not the structure's is read the
+  same way, and the line says so.
+- With no drafts, the page says there are none yet and where to put them.
+
+ACRONYMS: EVERY WORD PLACE SAYS ITS PAGE (4.144.1)
+- The acronym report's Locations give each Word place its page: Word makes the page copy of each Word file first.
+- Check first use's preview says the page too. When Word cannot make a copy, the place says why.
+
 ACRONYMS: FINDING RULES IN ONE PLACE (4.144.0)
 - More > Finding rules... lists every term skipped always and every Part of a word mark, with Take off.
 - Letters joined by a hyphen are one term, Meaning from context and Fixes for misread text... are in the same window.
@@ -426,13 +437,6 @@ STYLES: A STYLE SET'S OWN ROWS ON THE STYLES TAB (4.130.0)
 - A Set typed on the tab by hand is left as it is. A row a set no longer holds is taken off when nobody changed it.
 - A name whose versions each sit in several sets cannot be told apart by one Set cell: it waits, kept in the app only,
   and the count line's tooltip names it. Put one of its versions in a single set and it is written.
-DRAFTS: READ WITHOUT A RESPONSE STRUCTURE (4.144.3)
-- Read the drafts, Read another file... and Acronyms > Our drafts no longer ask for the response structure first. With
-  no structure yet, Volume folders... takes one folder for the drafts: every Word file in it is a draft, read by its own
-  headings (each heading's words, Not started or Under way). A draft whose headings are not the structure's is read the
-  same way, and the line says so.
-- With no drafts, the page says there are none yet and where to put them.
-
 ACRONYMS: TAKE A SUGGESTED MEANING WITH ONE CLICK (4.129.1)
 - On a term's card, click a suggested meaning, or its Use this: the term goes in the effort list with that meaning and
   the card moves on to the next term. A message names the term and the meaning that went in.
