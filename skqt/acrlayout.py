@@ -295,7 +295,8 @@ def refresh_line(page):
 
 # ------------------------------------------------------------------ the card's new parts
 def card_more(page, t):
-    """After the card is built: the suggestions as rows you can key, a longer term, where it goes, the sources."""
+    """After the card is built: the suggestions as rows you can key, a longer term, the sources. 4.134.0 (W0, his word
+    2026-12-06 21:09 MT): Where it goes is off the card; Found in on The list says which volumes use a term."""
     s = page.session
     d = s.results.get(t, {})
     body = page.body
@@ -330,7 +331,6 @@ def card_more(page, t):
         page.longer_line = lg
     else:
         page.longer_line = None
-    body.insertWidget(body.count() - 1, where_it_goes(page, t))
     sr = QHBoxLayout()
     if getattr(page, "list_only", False) and d.get("locations"):           # 3.93.0: the page is the other tab
         page.b_onpage = D.button("Show on the page", None, lambda: page.show_on_page(t),
@@ -362,44 +362,6 @@ def _real(dfn):
     """A definition, or "" for the scan's placeholders ([Not in Database ...])."""
     dfn = " ".join(str(dfn or "").split())
     return "" if dfn.startswith("[") else dfn
-
-
-def where_it_goes(page, t):
-    """The A to Z rows of the Acronyms table around this term, as the setup writes them, and the volumes that use it."""
-    s = page.session
-    d = s.results.get(t, {})
-    dfn = page.typed.text().strip() if getattr(page, "typed", None) else ""
-    dfn = _real(dfn or (page.suggest_rows[0]["definition"] if getattr(page, "suggest_rows", None) else d.get("selected_definition", "")))
-    card = QFrame(); card.setObjectName("whereGoes")
-    v = QVBoxLayout(card); v.setContentsMargins(0, 6, 0, 0); v.setSpacing(4)
-    v.addWidget(D.SectionTitle("Where it goes"))
-    tab = QTableWidget(0, 2); tab.setHorizontalHeaderLabels(["Acronym", "Definition"]); tab.verticalHeader().setVisible(False)
-    tab.setEditTriggers(QTableWidget.NoEditTriggers); tab.horizontalHeader().setStretchLastSection(True)
-    tab.setStyleSheet("QTableWidget{background:#FFFFFF;color:#111111} QHeaderView::section{background:#1F3864;color:#FFFFFF}")
-    rows = P.table_rows(list_entries(s), t, dfn)
-    for t2, d2, new in rows:
-        i = tab.rowCount(); tab.insertRow(i)
-        for c, val in enumerate((t2, d2)):
-            it = QTableWidgetItem(val)
-            if t2 == t:
-                from PySide6.QtGui import QColor
-                it.setBackground(QColor("#DCF3E4"))
-                f = it.font(); f.setBold(True); it.setFont(f)
-            tab.setItem(i, c, it)
-    tab.setFixedHeight(28 + 26 * max(1, len(rows)))
-    v.addWidget(tab)
-    page.where_rows = rows
-    vols = _volumes(page, t)
-    if vols:                                                  # 4.30.7: said only when the drafts have been checked
-        v.addWidget(D.label(vols, "muted"))
-    return card
-
-
-def _volumes(page, t):
-    """Which volumes use the term (from the last drafts check), as a line."""
-    used = (page.session.ws.get("acronym_volume_use", {}) if page.session and page.session.ws is not None else {}) or {}
-    rows = [f"{v}: {n} use(s)" for v, n in sorted((used.get(t) or {}).items())]
-    return ("Used in our volumes: " + "; ".join(rows)) if rows else ""
 
 
 # ------------------------------------------------------------------ sources and the timeline

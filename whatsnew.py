@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.134.0": ["Acronyms: the card no longer shows Where it goes (the A to Z rows around the term and the line naming the volumes). Found in on The list already says which volumes use a term."],
     "4.129.1": ["Acronyms: a suggested meaning can be taken again. On a term's card, click the suggestion, or its Use this, and the term goes in the effort list with that meaning; the card moves on to the next term, and a message says which meaning went in. Use this under Show other possibilities and Use beside Found do the same. Keys 1 to 4 still put a meaning in the Definition box first, and Enter adds it."],
     "4.129.0": ["Shred: drag to connect. Select the supporting text and drag the small round handle at its right to the requirement it goes with; a line then joins them while either is selected. Let go anywhere else and nothing changes.",
                 "For a requirement far away or in another document, click the handle (or Pick up and place it, under Goes with), scroll or change document, and click the requirement. Back to where I was returns you; Esc puts it down."],

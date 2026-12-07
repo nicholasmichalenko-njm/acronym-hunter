@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: WHERE IT GOES IS OFF THE CARD (4.134.0)
+- The card beside The list no longer shows Where it goes (the A to Z rows of the Acronyms table around the term,
+  and the line naming the volumes that use it). Found in on The list says which volumes use a term.
+
 ACRONYMS: TAKE A SUGGESTED MEANING WITH ONE CLICK (4.129.1)
 - On a term's card, click a suggested meaning, or its Use this: the term goes in the effort list with that meaning and
   the card moves on to the next term. A message names the term and the meaning that went in.
@@ -1277,8 +1281,8 @@ ACRONYMS ON THE PAGE (3.92.0)
   - Keys on the card: 1 to 4 pick a definition, Enter adds the term to the list with it, X says Not a term. A line joins
     the words that spell the term out on the page to the definition picked.
   - The card says when a find sits inside a longer term (DC in DC-RVM, with Use DC-RVM, one term); More > Letters
-    joined by a hyphen are one term does it for the whole effort, on every scan. Where it goes shows the A to Z rows of
-    the Acronyms table with the term's row marked, and the volumes that use it. Sources lists every source of its
+    joined by a hyphen are one term does it for the whole effort, on every scan (Where it goes, the A to Z rows
+    shown here before, left the card in 4.134.0; Found in on The list names the volumes). Sources lists every source of its
     meaning against your decision (yours, the customer's list, the customer's words, the team database) and the
     effort's timeline (each scan and drafts check).
   - In our drafts: a volume's Word draft against the list: used before it is spelled out, spelled out again, not in the

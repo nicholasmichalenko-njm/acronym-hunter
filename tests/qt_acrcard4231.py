@@ -155,8 +155,9 @@ if sug_t:
           and sum(1 for b in on_card(QPushButton) if b.text() == "Use this") == len(tp.suggest_rows[:4]), [x for x in labs if first in x])
 labs = [x.text() for x in on_card(QLabel)]
 btns2 = [b.text() for b in on_card(QPushButton)]
-check("Where it goes has no sentence under its title, and nothing about drafts that were not checked",
-      not any("Each volume's Acronyms table" in x or "Not checked in our drafts" in x for x in labs) and hasattr(tp, "where_rows"))
+check("4.134.0 (W0): Where it goes is off the card, and nothing about drafts that were not checked",
+      not any("Each volume's Acronyms table" in x or "Not checked in our drafts" in x or "Where it goes" in x or x.startswith("Used in our volumes")
+              for x in labs) and not hasattr(tp, "where_rows"))
 check("Sources is not a button on the card; it is under More", "Sources" not in btns2
       and "Sources and timeline..." in [a.text() for a in APT.more_menu(tp, [tp.current()], run=False).actions()])
 # a term clicked on the page is the list's term too

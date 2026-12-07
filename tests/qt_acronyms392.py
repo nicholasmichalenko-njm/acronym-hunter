@@ -92,7 +92,8 @@ AL.not_term_current(ap); app.processEvents()
 check("X says Not a term", s.results[nt].get("effort") == "Not a term" or s.results[nt].get("excluded"), nt)
 # where it goes
 ap.select(cand); app.processEvents()
-check("Where it goes shows the A to Z rows with this term", any(r[0] == cand for r in ap.where_rows), ap.where_rows)
+check("4.134.0 (W0): the card has no Where it goes", not hasattr(ap, "where_rows")
+      and not [w for w in ap.findChildren(__import__("PySide6.QtWidgets", fromlist=["QFrame"]).QFrame) if w.objectName() == "whereGoes"])
 AL.sources_window(ap, cand, run=False)
 check("Sources lists where its meaning comes from", ap.sources_dialog is not None)
 # a longer term and the hyphen rule
