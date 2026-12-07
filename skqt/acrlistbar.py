@@ -1,0 +1,126 @@
+"""Acronyms > The list's commands (4.143.0, TP2; Nicholas 2026-12-06 23:01 MT: "Two buttons for exporting the list ... a
+lot of items in More. Way too many things to pick"). One main button, Export the list..., one window for every kind of
+export; Import a list... (a volume's Word list is a choice in it); what acts on a term is on its row (right-click); More
+keeps Volumes..., Open in Excel and Activity. The workbook is read again when it changed (Reload is gone). Plain Qt; no AI."""
+import os
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QButtonGroup, QDialog, QHBoxLayout, QMenu, QRadioButton, QVBoxLayout
+
+import diag
+from . import design as D
+
+SCOPES = (("whole", "The whole effort: one list"), ("volume", "One list per volume"), ("both", "Both"))
+
+
+def _lx():
+    from . import effortlistextras as LX
+    return LX
+
+
+def install(page):
+    bar = page.bar
+    page.b_export = bar.primary("Export the list...", lambda: export_window(page), "The effort's acronym list in Word and "
+                                "Excel: for the whole effort, one per volume, or both")
+    bar.add("Import a list...", lambda: import_window(page), "A list you have (Excel or CSV), or a volume's own acronym "
+            "list (Word), merged into this one")
+    bar.more("Volumes...", lambda: _lx().assign_volumes(page), "Name volumes and say which use the selected terms")
+    bar.more("Open in Excel", lambda: _lx().open_in_excel(page))
+    bar.more("Activity", lambda: _lx().activity(page), "What was added or changed, by whom and when")
+
+
+ROW = ("Edit definition...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
+       "Add to this PC's database...")
+
+
+def row_actions(page):
+    """The commands on a term's row, in order: (label, what it does)."""
+    LX = _lx()
+    return [("Edit definition...", lambda: page.edit_definition()),
+            ("Not a term", lambda: page.set_status("Not a term")),
+            ("Put back in the list", lambda: page.set_status("In the list")),
+            ("Take out of the list", lambda: page.remove()),
+            ("Show where it was found", lambda: LX.show_in_scan(page)),
+            ("Add to this PC's database...", lambda: LX.to_database(page, terms=page.selected() or None))]
+
+
+def row_menu(page):
+    t = page.table
+    t.setContextMenuPolicy(Qt.CustomContextMenu)
+
+    def pop(pos):
+        if not page.selected():
+            return None
+        m = QMenu(t)
+        for text, fn in row_actions(page):
+            m.addAction(text, fn)
+        m.exec(t.viewport().mapToGlobal(pos))
+        return m
+    t.customContextMenuRequested.connect(pop)
+
+
+def export_window(page, run=True):
+    """Export the list...: which lists, only terms with a definition, then Export. Returns the dialog (tests drive it)."""
+    dlg = QDialog(page); dlg.setWindowTitle("Export the list"); dlg.resize(460, 300)
+    v = QVBoxLayout(dlg)
+    v.addWidget(D.label("Word and Excel. A term with no definition picked has an empty Definition.", "muted"))
+    dlg.group = QButtonGroup(dlg)
+    want = page.scope.currentData() or "whole"
+    for i, (k, text) in enumerate(SCOPES):
+        r = QRadioButton(text); r.setProperty("scope", k); r.setChecked(k == want)
+        dlg.group.addButton(r, i); v.addWidget(r)
+    v.addWidget(page.approved_only)
+    v.addStretch(1)
+    row = QHBoxLayout(); v.addLayout(row)
+    row.addWidget(D.button("Choose columns and volumes...", "ghost", lambda: (dlg.reject(), _lx().export_picker(page))))
+    row.addWidget(D.button("Every effort's list...", "ghost", lambda: (dlg.reject(), _lx().export_all(page)),
+                           "Every effort's acronym list in one workbook"))
+    row.addStretch(1)
+    dlg.scope = lambda: dlg.group.checkedButton().property("scope")
+
+    def go(folder=None):
+        dlg.accept()
+        page.scope.setCurrentIndex(max(0, page.scope.findData(dlg.scope())))
+        return page.export(folder=folder, scope=dlg.scope())
+    dlg.go = go
+    row.addWidget(D.button("Export", "primary", lambda: go()))
+    row.addWidget(D.button("Cancel", "ghost", dlg.reject))
+    if run:
+        dlg.exec()
+    return dlg
+
+
+def import_window(page, run=True):
+    """Import a list...: a list you have (Excel or CSV), or a volume's own list (Word)."""
+    from . import acrimportview as IV
+    dlg = QDialog(page); dlg.setWindowTitle("Import a list"); dlg.resize(440, 160)
+    v = QVBoxLayout(dlg)
+    v.addWidget(D.label("What are you bringing in?", "label"))
+    row = QHBoxLayout(); v.addLayout(row)
+    row.addWidget(D.button("A list (Excel or CSV)...", "primary", lambda: (dlg.accept(), IV.import_list(page))))
+    row.addWidget(D.button("A volume's own list (Word)...", None, lambda: (dlg.accept(), _lx().import_volume(page))))
+    row.addWidget(D.button("Cancel", "ghost", dlg.reject))
+    if run:
+        dlg.exec()
+    return dlg
+
+
+def read_if_changed(page):
+    """The workbook edited in Excel and saved: read again when The list shows (was More > Reload)."""
+    L = page.L
+    if L is None or not os.path.isfile(L.path):
+        return False
+    m = os.path.getmtime(L.path)
+    seen = getattr(page, "_seen_mtime", {}).get(L.path)
+    page._seen_mtime = {L.path: m}
+    if seen is None or m <= seen:
+        return False
+    import effort as E
+    if E.open_in_excel(L.path):
+        return False
+    try:
+        L.load(); page.session.apply_effort()
+    except Exception:
+        diag.swallowed()
+        return False
+    return True

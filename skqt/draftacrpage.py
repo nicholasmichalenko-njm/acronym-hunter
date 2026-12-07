@@ -31,6 +31,9 @@ class DraftAcrPage(QWidget):
                                    "effort's acronym list. A term not in the list is decided below.")
         self.b_fix = bar.add("Fix in a copy...", lambda: self.fix(), "The selected volume's findings, one at a time; "
                              "fixes go into a copy as tracked changes")
+        from . import acrflagui as FU                    # 4.143.0 (TP2): the flags export moved here from The list
+        bar.more("Flags (Excel)...", lambda: FU.export(self), "Every place flagged: term, volume, section, page, the "
+                 "words around it, the note")
         # 4.23.2 (Nicholas 2026-11-12 13:51: "Why would I decide them in two places? Why would I have to move to the
         # other one?"): the jump to Acros & Abs is gone; the terms are decided on their rows below
         v.addWidget(bar)

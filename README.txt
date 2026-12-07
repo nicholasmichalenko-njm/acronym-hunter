@@ -283,6 +283,15 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: ONE EXPORT ON THE LIST (4.143.0)
+- Export the list... is The list's main button: the whole effort, one per volume, or both, and only terms with a
+  definition if you like. Choose columns and volumes... and Every effort's list... are in the same window.
+- Import a list... takes a list in Excel or CSV, or a volume's own acronym list in Word.
+- Right-click a term for Edit definition..., Not a term, Take out of the list, Show where it was found and Add to this
+  PC's database....
+- New in the last scan is in the Show list. Reload is gone: the list reads its workbook again when it changed.
+- Flags (Excel)... is in Our drafts' More.
+
 ACRONYMS: A SHORTER HEAD START (4.142.0)
 - The bar holds Add a term and Scan again. The customer documents are scanned as they arrive; a file from anywhere
   else is Scan another file... in More.

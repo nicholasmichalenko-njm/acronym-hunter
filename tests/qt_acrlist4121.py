@@ -87,7 +87,7 @@ lp = w.acrlist_page
 check("Acronyms: Head start, Our drafts, then The list last", w._tab_keys[:2] == ["acronyms", "draftacr"] and w._tab_keys[-1] == "acrlist"
       and w.stack.currentWidget() is lp,
       w._tab_keys)
-check("The list's main button is In our drafts", lp.bar.main is not None and lp.bar.main.text() == "In our drafts",
+check("The list's main button is Export the list... (4.143.0, TP2; was In our drafts)", lp.bar.main is not None and lp.bar.main.text() == "Export the list...",
       lp.bar.main.text() if lp.bar.main else None)
 lp.fill(); app.processEvents()
 col = FD_COL = lp.table.horizontalHeader().model().headerData(4, __import__("PySide6.QtCore", fromlist=["Qt"]).Qt.Horizontal)

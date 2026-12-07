@@ -19,6 +19,7 @@ COLS = ["Term", "Definition", "Type", "Status", "Found in", "Notes"]
 TONE = {"In the list": "ok", "Not a term": "faint", "No definition yet": "warn"}
 NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
+NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
 
 
@@ -56,39 +57,13 @@ class EffortListPage(QWidget):
                              "volumes use.", "muted")
         self.where.setTextFormat(Qt.RichText); v.addWidget(self.where)                  # 2.86.0
         from .commandbar import CommandBar
-        from . import effortlistextras as LX
-        from . import acrimportview as IV
         self.bar = CommandBar()                                          # 3.76.0: one bar (Rule 8)
-        # 4.121.0 (AC1, claude/stationkeeper-acronyms-direction.md): Acronyms > The list; its main button is In our drafts
-        self.bar.primary("In our drafts", lambda: self.host.go("draftacr"), "Each volume's draft checked against this list, "
-                         "text and figures together")
-        self.bar.add("Edit definition...", lambda: self.edit_definition(), "The selected term's definition (double-click works too)")
-        self.bar.add("Import a list...", lambda: IV.import_list(self), "Any Excel or CSV list, merged into this one: new terms "
-                     "come in, the same meaning fills empty fields, a second meaning is kept for review")
-        self.bar.add("Not a term", lambda: self.set_status("Not a term"), "The selected terms are Not a term in this effort")
-        self.bar.more("Put back in the list", lambda: self.set_status("In the list"))
-        self.bar.more("Take out of the list", lambda: self.remove())
-        self.bar.more_sep()
-        self.bar.more("Check first use...", lambda: self.host.go("qa"), "Submission Check: first use in the running text of your volumes")
-        self.bar.more("Import a volume's list...", lambda: LX.import_volume(self), "A volume's own acronym list (Word) into this list")
-        self.bar.more("Volumes...", lambda: LX.assign_volumes(self), "Name volumes and say which use the selected terms")
-        self.bar.more("Activity", lambda: LX.activity(self), "What was added or changed, by whom and when")
-        self.bar.more("New in the last scan", lambda: LX.new_terms(self))
-        self.bar.more("Show in scan", lambda: LX.show_in_scan(self))
-        self.bar.more("Open in Excel", lambda: LX.open_in_excel(self))
-        self.bar.more("Reload", lambda: LX.reload(self), "Read the workbook again (after editing it in Excel)")
-        self.bar.more("Add to this PC's database...", lambda: LX.to_database(self), "Usually after submission: the terms "
-                      "with a definition, for every effort")
-        self.scope = QComboBox()                                         # kept for export(): set by the Export menu
+        self.scope = QComboBox()                                         # kept for export(): set by Export the list...
         for k, text in (("whole", "The whole effort"), ("volume", "One list per volume"), ("both", "Both")):
             self.scope.addItem(text, k)
         self.approved_only = QCheckBox("Only terms with a definition")
-        for k, text in (("whole", "The whole effort's list..."), ("volume", "One list per volume..."), ("both", "Both...")):
-            self.bar.export(text, lambda _=False, k=k: self.export(scope=k), "Word and Excel")
-        self.bar.export("Choose columns and volumes...", lambda: LX.export_picker(self))
-        self.bar.export("Every effort's list...", lambda: LX.export_all(self), "Every effort's acronym list in one workbook")
-        self.bar.export("Flags (Excel)...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).export(self),   # 4.137.0 (FL1)
-                        "Every place flagged: term, volume, section, page, the words around it, the note")
+        from . import acrlistbar as LB                                   # 4.143.0 (TP2): one export, the rest on the row
+        LB.install(self)
         v.addWidget(self.bar)
         top = FlowLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
         self.pills = {k: D.Pill(f"0 {W.shown(k).lower()}", TONE[k]) for k in E.STATUSES + [NODEF]}
@@ -97,7 +72,7 @@ class EffortListPage(QWidget):
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
@@ -128,6 +103,7 @@ class EffortListPage(QWidget):
             if i != 1:
                 self.table.setColumnWidth(i, wd)
         self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else None)
+        __import__("skqt.acrlistbar", fromlist=["x"]).row_menu(self)          # 4.143.0 (TP2): the row's own commands
         # 4.29.2 (Nicholas 2026-11-13 answer 12): the customer's page where the selected term was found, beside the list
         from PySide6.QtWidgets import QSplitter, QWidget as _W
         from PySide6.QtCore import Qt as _Qt
@@ -170,6 +146,7 @@ class EffortListPage(QWidget):
         if h.ws is not None and self.session is None:
             h.acronym_page.load()
         self.setEnabled(h.ws is not None)
+        __import__("skqt.acrlistbar", fromlist=["x"]).read_if_changed(self)    # 4.143.0 (TP2): Reload is gone
         self.fill()
         if self.views.currentWidget() is self.submit:
             self.submit.refresh()
@@ -185,6 +162,8 @@ class EffortListPage(QWidget):
         found = self.f_found.currentText()
         self.marks = mk = FD.marks(self.session, [t for t in (L.order if L is not None else []) if t in rows])
         flagged = __import__("acrflags").terms(self.host.ws) if st == FLAGGED else set()
+        if st == NEWSCAN:
+            st, flagged = FLAGGED, {t for t in rows if str(rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)}
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
                       and FD.keep(found, mk.get(t), self.session, t, rows[t].get("Definition", ""))
                       and (st == "All statuses" or (t in flagged if st == FLAGGED else self.status_of(rows[t]) != "Not a term" if st == ADDED

@@ -71,9 +71,9 @@ d2.rich([("The ZQX bench and the WVR log are kept weekly.", None)])
 p2 = os.path.join(F2, "Mgmt.docx"); d2.save(p2)
 DV.set_folder(w.ws, vols[0], F1); DV.set_folder(w.ws, vols[1], F2)
 
-ap.b_drafts.trigger(); app.processEvents()
+w.go("draftacr"); app.processEvents()             # 4.142.0 (TP1): In our drafts left Head start; Our drafts is a tab
 pg = w.draftacr_page
-check("In our drafts on Acronyms opens Acronyms > Our drafts", w.stack.currentWidget() is pg and w._tab_keys[:2] == ["acronyms", "draftacr"]
+check("Acronyms > Our drafts opens", w.stack.currentWidget() is pg and w._tab_keys[:2] == ["acronyms", "draftacr"]
       and w._tab_keys[-1] == "acrlist",
       w._tab_keys)
 check("one main button, Check the drafts", pg.bar.main is pg.b_check and pg.table.rowCount() == 2)

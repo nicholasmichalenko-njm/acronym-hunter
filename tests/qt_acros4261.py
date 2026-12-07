@@ -229,8 +229,8 @@ if lp.where_view is not None:                          # 4.135.0 (T1): The list'
     rows_ = list(openpyxl.load_workbook(xl).active.iter_rows(values_only=True))
     check("4.137.0: Flags (Excel): term, kind, note, volume, section, page, the words around it", got == xl and rows_[0][:7] ==
           ("Term", "Kind", "Note", "Volume", "Section", "Page", "The words around it") and rows_[1][0] == found and rows_[1][2].startswith("Kestrel spells"), rows_)
-    check("4.137.0: Flags (Excel)... is in The list's Export menu", any(a.text() == "Flags (Excel)..." for a in lp.bar.export_menu.actions())
-)
+    check("4.143.0 (TP2): Flags (Excel)... is in Our drafts' More, where drafts are checked", w.draftacr_page.bar.action("Flags (Excel)...") is not None
+          and lp.bar.action("Flags (Excel)...") is None)
 lp.table.clearSelection(); app.processEvents()
 check("nothing picked: the hint is back", lp.where_view is None and lp.side_hint.isVisibleTo(lp))
 print(f"QT ACROS 4261 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
