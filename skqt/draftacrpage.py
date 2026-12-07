@@ -89,9 +89,15 @@ class DraftAcrPage(QWidget):
     # ------------------------------------------------------------ the check
     def check(self):
         M, s = self.M(), self.session()
-        if self.host.ws is None or M is None or not M.outline:
-            self.said.setText("Build the response structure first (Matrix & Outline > Outline): the drafts are by volume.")
+        if self.host.ws is None:
             return None
+        # 4.144.3 (Nicholas 2026-12-07): a draft is checked with or without a response structure
+        if not any(d["file"] for d in DV.drafts(self.host.ws, M)):
+            self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, M)]
+            self.fill()
+            self.said.setText("No drafts to check yet. Put the drafts in a folder and choose it on Drafts > Status > "
+                              "Volume folders....")
+            return self.rows
         from .acrlayout import list_entries
         import acrpage as P
         self.b_check.setEnabled(False)

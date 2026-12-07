@@ -112,7 +112,10 @@ other = os.path.join(d, "unrelated.docx")
 import docxw
 dd = docxw.Doc(); dd.rich([("A Kestrel memo with no structure in it.", None)]); dd.save(other)
 r0 = SR.read(M, other)
-check("a document with none of the structure's headings says so", not r0["matched"] and "No heading" in SR.summary_line(r0))
+# 4.144.3: rewritten at Nicholas's word of 2026-12-07 ("If it notices a discrepancy against the response structure, fine, but
+# it shouldn't be stopping me"): the mismatch is said and the document is still read by its own headings
+check("a document with none of the structure's headings says so, and is still read", not r0["matched"] and r0.get("own")
+      and "None of the response structure's headings" in SR.summary_line(r0) and r0["words"] > 0, SR.summary_line(r0))
 
 
 import effortrec as RR

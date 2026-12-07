@@ -311,6 +311,13 @@ ACRONYM FINDER: ONE JOB, TWO ROWS, NO MORE MENU (4.145.0)
 ACRONYMS: A FILE ADDED LATER JOINS THE OTHERS (4.144.4)
 - Scan another file... reads the new file with the files already read, as Add files... and Paste a picture do. The
   terms of the earlier files stay on the page and in Export the list.
+DRAFTS: READ WITHOUT A RESPONSE STRUCTURE (4.144.3)
+- Read the drafts, Read another file... and Acronyms > Our drafts no longer ask for the response structure first. With
+  no structure yet, Volume folders... takes one folder for the drafts: every Word file in it is a draft, read by its own
+  headings (each heading's words, Not started or Under way). A draft whose headings are not the structure's is read the
+  same way, and the line says so.
+- With no drafts, the page says there are none yet and where to put them.
+
 ACRONYMS: EVERY WORD PLACE SAYS ITS PAGE (4.144.1)
 - The acronym report's Locations give each Word place its page: Word makes the page copy of each Word file first.
 - Check first use's preview says the page too. When Word cannot make a copy, the place says why.

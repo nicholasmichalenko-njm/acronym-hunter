@@ -113,7 +113,10 @@ check("Overview shows the drafts and the data calls", "1 near budget" in txt and
       and "1 data call(s)" in txt and "Overdue: DC-1" in txt, txt)
 memo = docxw.Doc(); memo.rich([("A Kestrel memo with no structure in it.", None)]); mp = os.path.join(tmp, "memo.docx"); memo.save(mp)
 pg.pick(mp); pg.read()
-check("a draft with none of the headings says so", "No heading" in pg.sum.text(), pg.sum.text())
+# 4.144.3: rewritten at Nicholas's word of 2026-12-07 ("If it notices a discrepancy against the response structure, fine,
+# but it shouldn't be stopping me"): the mismatch is said and the draft is still read by its own headings
+check("a draft with none of the headings says so, and is still read", "None of the response structure's headings" in pg.sum.text()
+      and pg.rep is not None and pg.rep.get("own"), pg.sum.text())
 
 w.close()
 n = sum(checks)
