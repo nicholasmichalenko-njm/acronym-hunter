@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.160.0": ["Send training data... (Settings > The training team) also carries the fixes made on the Acronyms page of every effort that may give training data (its sensitivity set and at most CUI), with their small pictures. Customer file names and effort names are not in the file. Stationkeeper Training's Import training data... takes them in beside Learn from an effort; the same fix twice counts once."],
     "4.159.0": ["A fix made in the moment on the Acronyms page (a misread, a find that is not text, a part of a longer term, a missed term) is kept as a training sample only where the effort may give training data: its sensitivity is set and at most CUI, and Stationkeeper is not SCIF-ready. Before, it was kept for every effort, while the status line said it was not. Set an effort's sensitivity in Effort Home > Edit details."],
     "4.149.1": ["A file moved into an effort from the Acronym Finder as One of our drafts is read as a draft: Drafts > Read the drafts and Acronyms > Our drafts read it beside the volumes' drafts (or the Drafts folder when there is no response structure yet), a row of its own named by the file. Other files in Our Documents are not read as drafts."],
     "4.149.0": ["Acronyms: the line \"N meanings differ from your database\" is gone from Head start and the Acronym Finder. The list's Show has Meanings not in my database: the terms whose meaning the database does not hold, with Add to my database for the rows you select (never all at once). In the Finder the same choice is in Show. Add to this PC's database is now Add to my database."],
@@ -785,10 +786,6 @@ WHATS_NEW = {
                "Every page names its group above its title. Cards have a header row, and the main card on a page is tinted. "
                "Status (Saved, No matrix, the mode) shows as small pills, not button shapes, and each card has at most one "
                "filled button."],
-    "3.14.3": ["Closing Stationkeeper ends its background work cleanly. A PDF page copy that Word, Excel or PowerPoint is "
-               "making stops at once, the Office it started is closed, and no half-made copy is kept (it is made again "
-               "next time). Any other job still running is asked to stop and finished first, so nothing is cut off "
-               "mid-file and Stationkeeper no longer ends with an error when closed during that work."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

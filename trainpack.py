@@ -20,7 +20,7 @@ import diag
 
 EXT = ".sktrain"
 FORMAT = "StationkeeperTrainingData"
-AREAS = (("reading", "Misread lines and not-text regions (small pictures with the right text)"),
+AREAS = (("reading", "Misread lines, not-text regions and the fixes made on the Acronyms page (small pictures with the right text)"),
          ("ocrfix", "OCR fixes and ignored readings"),
          ("compliance", "Compliance decisions, support links, RFP headers and levels, Format and Customer's marks, "
                         "RFP outline and response structure with placements"),
@@ -31,7 +31,8 @@ WARNING = ("This pack can hold text and small pictures from customer documents. 
            "Remove such content or leave the piece text out.")
 MAX_MEMBER = 200 * 1024 * 1024
 ALLOWED = {"manifest.json", "reading.zip", "ocr_fixes.csv", "ocr_ignore.csv", "compliance_records.jsonl",
-           "compliance_outlines.json", "compliance_learned.json", "words.json", "text_fixes.json"}
+           "compliance_outlines.json", "compliance_learned.json", "words.json", "text_fixes.json",
+           "effort_samples.json", "effort_crops.zip"}                 # TR0 (4.160.0): the efforts' fixes made in the moment
 
 
 def _sha(b):
@@ -150,10 +151,12 @@ def _outline(M, text):
 
 
 def gather(matrices=(), config_dir="", areas=None, everything=False, text=False, ocr_fixes=(), ocr_ignore=(),
-           words=None, sensitivity=None):
+           words=None, sensitivity=None, effort_roots=()):
     """What a pack would hold now: {"counts": {area: n}, "parts": {member: bytes}, "keys": [new record keys]}.
     matrices: loaded compliance.Matrix objects. ocr_fixes: [[misread, correct, note]]; ocr_ignore: [[reading, note]];
-    words: {"cwords_added", "cwords_removed", "choices", "keywords", "banned"}."""
+    words: {"cwords_added", "cwords_removed", "choices", "keywords", "banned"}. effort_roots (TR0, 4.160.0): the working
+    folders of the efforts allowed to give training data; their samples (efftrain) join the reading area, and
+    "effort_crops" lists [(crop file name, path)] for build."""
     areas = set(areas or [a for a, _ in AREAS])
     st = load_state(config_dir)
     sent = set(st["sent"])
@@ -175,6 +178,13 @@ def gather(matrices=(), config_dir="", areas=None, everything=False, text=False,
             counts["reading"] = len(lines) + len(regions)
         except Exception:
             counts["reading"] = 0
+        if effort_roots:
+            import efftrain
+            got = [(x, src) for x, src in efftrain.for_pack(effort_roots) if new("es:" + x["id"])]
+            counts["reading"] += len(got)
+            if got:
+                parts["effort_samples.json"] = json.dumps([x for x, _s in got], ensure_ascii=False).encode("utf-8")
+            crops = [(x["crop"], src) for x, src in got if src]
     if "ocrfix" in areas:
         fx = [r for r in ocr_fixes if r and r[0] and new("fix:" + code(r[0] + "\t" + r[1]))]
         ig = [r for r in ocr_ignore if r and r[0] and new("ign:" + code(r[0]))]
@@ -225,7 +235,10 @@ def gather(matrices=(), config_dir="", areas=None, everything=False, text=False,
         counts["words"] = sum(len(v) for k, v in w.items() if k != "keywords") + sum(len(v) for v in kw.values() if "keywords" in w)
         if w:
             parts["words.json"] = json.dumps(w, ensure_ascii=False).encode("utf-8")
-    return {"counts": counts, "parts": parts, "keys": keys}
+    out = {"counts": counts, "parts": parts, "keys": keys}
+    if "reading" in areas and effort_roots:
+        out["effort_crops"] = crops
+    return out
 
 
 def build(out_path, config_dir, app_version="", acknowledged=False, **kw):
@@ -240,6 +253,15 @@ def build(out_path, config_dir, app_version="", acknowledged=False, **kw):
     g = gather(config_dir=config_dir, **kw)
     areas = set(kw.get("areas") or [a for a, _ in AREAS])
     parts = dict(g["parts"])
+    if g.get("effort_crops"):                           # TR0 (4.160.0): the samples' pictures, one zip inside the pack
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as cz:
+            for name, src in g["effort_crops"]:
+                try:
+                    cz.write(src, name)
+                except OSError:
+                    diag.swallowed()
+        parts["effort_crops.zip"] = buf.getvalue()
     if "reading" in areas and g["counts"]["reading"]:
         import corrections
         with tempfile.TemporaryDirectory() as td:
@@ -326,16 +348,38 @@ def sensitivity_problem(man, confirmed_old=False):
     return ""
 
 
-def import_pack(path, store_dir, learned_path, merge_fixes=None, merge_ignore=None, confirmed_old=False):
+def import_pack(path, store_dir, learned_path, merge_fixes=None, merge_ignore=None, confirmed_old=False, samples_keep=""):
     """Stationkeeper Training: file each area where it belongs. Reading goes into the training set (as a corrections
     pack); OCR fixes and ignores merge add-only; compliance learning merges into the team's learning; the records,
     outlines and words are kept under store_dir for the Training Studio. Returns {area: count, "from", "created"}.
-    2.97.0: a pack above CUI, or of unknown sensitivity, is refused (PackError) before anything is used."""
+    2.97.0: a pack above CUI, or of unknown sensitivity, is refused (PackError) before anything is used.
+    TR0 (4.160.0): with samples_keep (training_data/from_efforts.json), the efforts' samples join those Learn from an
+    effort keeps, the same sample once; "samples" counts the new ones and "misreads" lists their (read, right) letters."""
     man, data = read(path)
     why = sensitivity_problem(man, confirmed_old)
     if why:
         raise PackError(why)
-    got = {"reading": 0, "ocrfix": 0, "compliance": 0, "learned": 0, "words": 0, "skipped": 0}
+    got = {"reading": 0, "ocrfix": 0, "compliance": 0, "learned": 0, "words": 0, "skipped": 0, "samples": 0, "misreads": []}
+    if "effort_samples.json" in data and samples_keep:
+        import efftrain
+        crops = {}
+        if "effort_crops.zip" in data:
+            try:
+                with zipfile.ZipFile(io.BytesIO(data["effort_crops.zip"])) as cz:
+                    for info in cz.infolist():
+                        n = info.filename
+                        if os.path.basename(n) == n and n.lower().endswith(".png") and info.file_size <= MAX_MEMBER:
+                            crops[n] = cz.read(n)
+            except zipfile.BadZipFile:
+                raise PackError("the samples' pictures are not readable")
+        try:
+            smp = json.loads(data["effort_samples.json"].decode("utf-8"))
+        except ValueError:
+            raise PackError("the samples are not readable")
+        new = efftrain.keep(samples_keep, smp if isinstance(smp, list) else [], crops,
+                            os.path.join(os.path.dirname(samples_keep), "from_efforts_crops"))
+        got["samples"] = len(new)
+        got["misreads"] = [(x["read"], x["right"]) for x in new if x.get("kind") == "misread" and x.get("read") and x.get("right")]
     if "reading.zip" in data:
         import corrections
         with tempfile.TemporaryDirectory() as td:
@@ -436,6 +480,20 @@ class TrainingGather:
                 diag.swallowed()
         return out
 
+    def tp_effort_roots(self):
+        """TR0 (4.160.0): the working folder of every effort allowed to give training data (tp_effort_ok), for its
+        fixes made in the moment (efftrain)."""
+        import workspace as W
+        reg = getattr(self, "efforts", None)
+        out = []
+        for n in (reg.names() if reg is not None else []):
+            inf = reg.get(n) or {}
+            if inf.get("path") and self.tp_effort_ok(n, inf["path"]):
+                d = W.data_dir_for(inf["path"])
+                if os.path.isdir(d) and d not in out:
+                    out.append(d)
+        return out
+
     def tp_words(self):
         eng = _tp_eng()
         import cwords, keywords, workspace as W
@@ -471,9 +529,9 @@ class TrainingGather:
     def tp_args(self, areas=None, everything=False, text=False):
         eng = _tp_eng()
         import sensitivity as S
-        m, w = self.tp_matrices(), self.tp_words()
+        m, w, roots = self.tp_matrices(), self.tp_words(), self.tp_effort_roots()
         top = getattr(self, "tp_top", -1)
-        return dict(matrices=m, areas=areas, everything=everything, text=text,
+        return dict(matrices=m, areas=areas, everything=everything, text=text, effort_roots=roots,
                     ocr_fixes=eng.read_ocr_fix_rows(), ocr_ignore=eng.read_ocr_ignore_rows(), words=w,
                     sensitivity=S.name(top) if top >= 0 else "General business")
 

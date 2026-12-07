@@ -159,6 +159,15 @@ got = tw.learn_effort(s.ws.root, ask=False)
 import glob
 check("Learn from an effort copies the crops with the samples", got and got["new"] >= 1
       and glob.glob(os.path.join(A.DATA_DIR if hasattr(A, "DATA_DIR") else A.BASE_DIR, "training_data", "from_efforts_crops", "*.png")), got)
+# TR0 (4.160.0): Send training data... carries the effort's samples; the trainer takes them in once
+import zipfile
+sent = os.path.join(tmp, "from_kestrel.sktrain")
+r = w.settings_page.send_training(sent, ["reading"], False, False, acknowledged=True)
+check("Send training data carries the effort's fixes and their crops", r and r["path"] == sent
+      and {"effort_samples.json", "effort_crops.zip"} <= set(zipfile.ZipFile(sent).namelist()), r and r.get("counts"))
+done, failed = tw.import_packs([sent], ask=False)
+check("... Import training data takes them in, and those Learn from an effort took count once", not failed and done
+      and "0 fixes from efforts" in done[0], (done, failed))
 tw.close()
 w.close()
 PR.use(None)

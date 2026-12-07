@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+SEND TRAINING DATA CARRIES THE EFFORTS' FIXES (4.160.0)
+- Settings > The training team > Send training data... also carries the fixes made on the Acronyms page of every
+  effort that may give training data, with their small pictures. Customer file names and effort names are not in the
+  file. In Stationkeeper Training, Import training data... takes them in beside Learn from an effort; the same fix
+  twice counts once.
+
 TRAINING SAMPLES FOLLOW THE EFFORT'S SENSITIVITY (4.159.0)
 - A fix made on the Acronyms page (a misread, Not text, part of a longer term, a missed term) is kept as a training
   sample with the effort only when the effort's sensitivity is set (Effort Home > Edit details) and at most CUI, and

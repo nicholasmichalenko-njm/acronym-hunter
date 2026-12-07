@@ -1,6 +1,10 @@
 """What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.14.3": ["Closing Stationkeeper ends its background work cleanly. A PDF page copy that Word, Excel or PowerPoint is "
+               "making stops at once, the Office it started is closed, and no half-made copy is kept (it is made again "
+               "next time). Any other job still running is asked to stop and finished first, so nothing is cut off "
+               "mid-file and Stationkeeper no longer ends with an error when closed during that work."],
     "3.14.2": ["No demo content: the button that made a practice effort is gone, the Guide is text only, and every example "
                "in an empty box is generic (Effort name, Customer, Solicitation number). A practice effort you already "
                "made stays until you archive it."],

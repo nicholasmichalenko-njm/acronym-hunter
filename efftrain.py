@@ -113,3 +113,58 @@ def learn(roots, have=(), crops_to=""):
                         diag.swallowed()
                 out.append(y)
     return out
+
+
+def for_pack(roots, have=()):
+    """TR0 (4.160.0): the samples of the effort folders in roots not in have (ids), for Send training data...: the place
+    and the effort's name are coded (customer file names and effort names never leave the PC), the crop is named by its
+    file only. Returns [(sample, crop path or "")]."""
+    seen, out = set(have), []
+    for root in roots:
+        for x in load(root):
+            if x.get("id") and x["id"] not in seen:
+                seen.add(x["id"])
+                src = os.path.join(root, *x["crop"].split("/")) if x.get("crop") else ""
+                src = src if src and os.path.isfile(src) else ""
+                y = {k: x.get(k, "") for k in ("id", "kind", "read", "right", "when")}
+                y.update(where=_code(x.get("where", "")), effort=_code(os.path.basename(os.path.normpath(root))),
+                         crop=os.path.basename(src) if src else "")
+                out.append((y, src))
+    return out
+
+
+def _code(text):
+    return hashlib.sha1(str(text or "").encode("utf-8")).hexdigest()[:10] if text else ""
+
+
+def keep(keep_path, samples, crops=None, crops_dir=""):
+    """Add samples to Stationkeeper Training's kept samples (training_data/from_efforts.json), the same id once. crops:
+    {file name: bytes} written to crops_dir; a name that is not a plain .png file name is not written. Returns the new
+    samples."""
+    import workspace as W
+    have = W.read_json(keep_path, {}) or {}
+    ids = set(have.get("ids", []))
+    new = []
+    for x in samples:
+        if not isinstance(x, dict) or not x.get("id") or x["id"] in ids or x.get("kind") not in KINDS:
+            continue
+        ids.add(x["id"])
+        x = dict(x)
+        name = str(x.get("crop") or "")
+        if name and (os.path.basename(name) != name or not name.lower().endswith(".png") or name.startswith(".")):
+            name = ""
+        x["crop"] = name
+        if name and crops and name in crops and crops_dir:
+            try:
+                os.makedirs(crops_dir, exist_ok=True)
+                with open(os.path.join(crops_dir, name), "wb") as f:
+                    f.write(crops[name])
+            except OSError:
+                import diag
+                diag.swallowed()
+        new.append(x)
+    if new:
+        os.makedirs(os.path.dirname(keep_path), exist_ok=True)
+        W.write_json(keep_path, {"format": 1, "ids": list(have.get("ids", [])) + [x["id"] for x in new],
+                                 "samples": list(have.get("samples", [])) + new})
+    return new

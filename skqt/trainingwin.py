@@ -215,9 +215,12 @@ class TrainingWindow(QMainWindow):
                         raise TP.PackError(why)
                     r = TP.import_pack(p, os.path.join(getattr(eng, "DATA_DIR", eng.BASE_DIR), "training_data", "imported"),
                                        os.path.join(eng.CONFIG_DIR, "compliance_learned.json"),
-                                       merge_fixes=eng.merge_pack_fixes, merge_ignore=eng.merge_pack_ignore, confirmed_old=old)
+                                       merge_fixes=eng.merge_pack_fixes, merge_ignore=eng.merge_pack_ignore, confirmed_old=old,
+                                       samples_keep=os.path.join(getattr(eng, "DATA_DIR", eng.BASE_DIR), "training_data", "from_efforts.json"))
+                    r["ocrfix"] += self._misread_fixes(r.get("misreads", []), "sent from an effort")      # TR0 (4.160.0)
                     done.append(f"{os.path.basename(p)}: {r['reading']} misread lines and regions, {r['ocrfix']} OCR fixes, "
-                                f"{r['compliance']} compliance decisions ({r['learned']} learned), {r['words']} word choices"
+                                f"{r['compliance']} compliance decisions ({r['learned']} learned), {r['words']} word choices, "
+                                f"{r.get('samples', 0)} fixes from efforts"
                                 + (f" ({r['skipped']} already here)" if r["skipped"] else ""))
                     continue
                 if not old_ok(p):                       # a corrections pack never says its sensitivity
@@ -243,7 +246,6 @@ class TrainingWindow(QMainWindow):
         anywhere under the folder picked); misread letters become fixes for misread text on this PC; every sample is
         kept with the rest of the training data for review. Returns {"new", "fixes", "same"}."""
         import efftrain as ET
-        import ocrfixes as OF
         if folder is None:
             folder = QFileDialog.getExistingDirectory(self, "Learn from an effort: its folder")
             if not folder:
@@ -253,14 +255,8 @@ class TrainingWindow(QMainWindow):
         import workspace as W
         have = W.read_json(keep, {}) or {}
         got = ET.learn(roots, have.get("ids", []), crops_to=os.path.join(os.path.dirname(keep), "from_efforts_crops"))
-        fixes = 0
-        for x in got:
-            if x.get("kind") == "misread" and x.get("right") and x.get("read"):
-                try:
-                    OF.add(x["read"], x["right"], note="learned from an effort")
-                    fixes += 1
-                except PermissionError:
-                    diag.swallowed()
+        fixes = self._misread_fixes([(x["read"], x["right"]) for x in got if x.get("kind") == "misread" and x.get("right")
+                                     and x.get("read")], "learned from an effort")
         if got:
             os.makedirs(os.path.dirname(keep), exist_ok=True)
             W.write_json(keep, {"format": 1, "ids": list(have.get("ids", [])) + [x["id"] for x in got],
@@ -272,6 +268,18 @@ class TrainingWindow(QMainWindow):
             QMessageBox.information(self, "Learn from an effort", f"{out['new']} new sample(s) from {len(roots)} effort folder(s): "
                                     f"{out['fixes']} fix(es) for misread text; {out['same']} already learned.")
         return out
+
+    def _misread_fixes(self, pairs, note):
+        """Misread letters from the efforts' samples become fixes for misread text on this PC. Returns how many."""
+        import ocrfixes as OF
+        n = 0
+        for read, right in pairs:
+            try:
+                OF.add(read, right, note=note)
+                n += 1
+            except PermissionError:
+                diag.swallowed()
+        return n
 
     def gather_matrices(self, paths=None):
         if paths is None:
