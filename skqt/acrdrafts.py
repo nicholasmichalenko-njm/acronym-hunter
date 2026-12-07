@@ -36,6 +36,8 @@ class DraftsCheck(QDialog):
         self.bar.add("Pick a draft...", lambda: self.pick())
         self.bar.more("Undo the last fix", lambda: self.undo())
         self.bar.more("Open the copy's folder", lambda: self.open_folder())
+        self.bar.more("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current()),   # 4.137.0
+                      "Keep this finding for the section's writer, with one line on what is wrong")
         top.addWidget(self.bar)
         crow = QHBoxLayout(); v.addLayout(crow)
         self.count_btns = {}

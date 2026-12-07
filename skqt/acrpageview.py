@@ -93,8 +93,9 @@ class OnPage(QWidget):
         self.text.selectionChanged.connect(lambda: self._sel_timer.start())
         self._sel_timer = QTimer(self, singleShot=True, interval=300, timeout=self.text_selected)
         from . import addsel as AS                       # 4.135.0 (T1): highlight or draw a box, right-click, Add selected as a term
-        AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), lambda t: self.add_selected(t))
-        AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box))
+        ex = [("Flag this place...", lambda: self.flag_selected())]           # 4.137.0 (FL1)
+        AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), lambda t: self.add_selected(t), extra=ex)
+        AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box), extra=ex)
         self.drag_box = None
         self.empty = D.label("", "muted"); self.empty.setAlignment(Qt.AlignCenter)
         for w in (self.view, self.text, self.empty):
@@ -488,6 +489,19 @@ class OnPage(QWidget):
         from . import acrselbar as SB
         pic = self.state == "picture"
         return SB.add_words(self, words, read=words if pic else "", area=box if pic else None)
+
+    def flag_selected(self, kind=None, note=None):
+        """4.137.0: a flag on the selected find, at this page (acrflagui)."""
+        sel = [i for i in self.sel if 0 <= i < len(self.items)]
+        if not sel or not self.key:
+            self.page.host.status("Select a find first (click its box), then right-click: Flag this place...")
+            return None
+        x = self.items[sel[0]]
+        nth = sum(1 for y in self.items[:sel[0]] if y["term"] == x["term"] and not y.get("behind"))
+        from . import acrflagui as FU
+        from .acrcard import copies_dir
+        return FU.flag_place(self.page, x["term"], self.key, self.page.path_of(parse_loc(self.key)[0]) or "", copies_dir(self.page),
+                             nth, kind, note)
 
     def _pos(self, i):
         """Where find i starts in the text as shown (the passage is shown character for character)."""

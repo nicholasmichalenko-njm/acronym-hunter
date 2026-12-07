@@ -283,6 +283,15 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: FLAG A FIND THAT IS WRITTEN WRONG (4.137.0)
+- Right-click a find in the preview beside The list, or a selected find on Head start's page, and choose Flag this
+  place.... Pick what is wrong (Spelled out wrong, Not spelled out at first use, Written another way, Other) and write
+  one line for the author.
+- In Our drafts, the findings window of a volume's draft has More > Flag for the author... for the finding shown.
+- A flag is on that one place and stays when the term is decided. It is kept in the effort's folder.
+- The list: the status filter has Flagged. Export > Flags (Excel)... lists every flag: term, kind, note, volume,
+  section, page, the words around it, where it is, and when it was flagged.
+
 ACRONYMS: THE PAGE A WORD FIND IS ON (4.136.0)
 - A Word file has no page numbers until Word lays it out. The page copy Word makes on this PC (kept in the effort's
   page copies folder, the one Assign and Verify use) does, so each place in a Word file gets its page from it.

@@ -407,7 +407,7 @@ TOPICS = [
    "Add to effort list and Not a term each move to the next term to decide. More has Part of a longer term, Plural of, A form of, Another way of writing and Add to the Wall of Truth. On the page, when a find is read right and only part of it is the term (PCU of PCU-28): Keep only PCU (K), or Keep part of it... on the longer find's card; PCU-28 is then not offered again, and the same pattern is asked once.",
    "The preview boxes what the scan read. Page < and > go through every page or picture of the file. Click a box to see "
    "what it read, or select words in a passage: the card shows them with As the candidate and As the definition. A click on a box that holds another term puts that term on the card. A "
-   "reading fixed on a picture is kept for every later scan on this PC. Find < and > step through the finds and come back to the place. Drag to draw a box: Read this area again. Highlight words, or draw a box, then right-click: Add selected as a term; right-drag or Space to move.",
+   "reading fixed on a picture is kept for every later scan on this PC. Find < and > step through the finds and come back to the place. Drag to draw a box: Read this area again. Highlight words, or draw a box, then right-click: Add selected as a term; right-click a find and choose Flag this place... to keep a note for the author (The list: the Flagged filter, and Flags (Excel) under Export); right-drag or Space to move.",
    "Why is a term missing? Type a term you expected: the Exclusion List, Not a term, a plural or form you set, the filters, or "
    "what the last scan read (with near misses in pictures). Save as the answer key... makes your decided scan the key of "
    "your acronym set (a folder outside the repository), scored by each build.",

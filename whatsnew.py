@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.137.0": ["Acronyms: flag a find that is written wrong. Right-click it in the preview beside The list or on Head start's page and choose Flag this place..., pick what is wrong (Spelled out wrong, Not spelled out at first use, Written another way, Other) and write one line. In Our drafts' findings window it is More > Flag for the author....",
+                "A flag stays with its place when the term is decided. The list has a Flagged filter, and Export > Flags (Excel)... lists every flag with its volume, section, page, the words around it and the note."],
     "4.136.0": ["Acronyms: a find in a Word file says its page, from the page copy Word makes on this PC (the same copy Assign and Verify use). The preview's place line says \"page 14\", or \"page 14 (printed 2-6)\" when the page shows another number.",
                 "Before the copy is made it says \"page not known yet\"; with Word on this PC the copy is made once in the background when you look at the place. The acronym report's Locations say each place's page too."],
     "4.135.0": ["Acronyms: highlight words in the preview, or draw a box on a picture, then right-click and choose Add selected as a term. The words go in the effort list with this place. The same right-click works on Head start's page.",

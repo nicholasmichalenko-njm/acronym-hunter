@@ -18,6 +18,7 @@ from .adaptive import FlowLayout
 COLS = ["Term", "Definition", "Type", "Status", "Found in", "Notes"]
 TONE = {"In the list": "ok", "Not a term": "faint", "No definition yet": "warn"}
 NODEF = "No definition yet"
+FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
 
 
@@ -86,6 +87,8 @@ class EffortListPage(QWidget):
             self.bar.export(text, lambda _=False, k=k: self.export(scope=k), "Word and Excel")
         self.bar.export("Choose columns and volumes...", lambda: LX.export_picker(self))
         self.bar.export("Every effort's list...", lambda: LX.export_all(self), "Every effort's acronym list in one workbook")
+        self.bar.export("Flags (Excel)...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).export(self),   # 4.137.0 (FL1)
+                        "Every place flagged: term, volume, section, page, the words around it, the note")
         v.addWidget(self.bar)
         top = FlowLayout(); top.setSpacing(D.SPACE["m"]); v.addLayout(top)
         self.pills = {k: D.Pill(f"0 {W.shown(k).lower()}", TONE[k]) for k in E.STATUSES + [NODEF]}
@@ -94,7 +97,7 @@ class EffortListPage(QWidget):
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
@@ -181,9 +184,11 @@ class EffortListPage(QWidget):
         use = self.f_use.currentIndex()
         found = self.f_found.currentText()
         self.marks = mk = FD.marks(self.session, [t for t in (L.order if L is not None else []) if t in rows])
+        flagged = __import__("acrflags").terms(self.host.ws) if st == FLAGGED else set()
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
                       and FD.keep(found, mk.get(t), self.session, t, rows[t].get("Definition", ""))
-                      and (st == "All statuses" or (self.status_of(rows[t]) != "Not a term" if st == ADDED else self.status_of(rows[t]) == st))
+                      and (st == "All statuses" or (t in flagged if st == FLAGGED else self.status_of(rows[t]) != "Not a term" if st == ADDED
+                                                    else self.status_of(rows[t]) == st))
                       and (not kind or str(rows[t].get("Type", "") or "").casefold().startswith(kind.casefold()))
                       and (use == 0 or unused is None or ((t in unused) == (use == 2)))
                       and (not q or q in t.casefold() or q in rows[t].get("Definition", "").casefold())]
@@ -261,9 +266,11 @@ class EffortListPage(QWidget):
             try:
                 from .foundview import FoundView
                 from . import acrpart as APT                 # 4.135.0 (T1): right-click, Add selected as a term
+                from . import acrflagui as FU                # 4.137.0 (FL1): and Flag this place...
                 self.where_view = FoundView(sel[0], locs, ap.path_of,
                                             on_add_term=lambda text, loc, read, crop: (APT.missed(ap, text, loc, read, crop), self.refresh()),
-                                            copies=lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap))   # 4.136.0 (P1)
+                                            copies=lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap),   # 4.136.0 (P1)
+                                            on_flag=FU.on_view(self, ap.path_of, lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap)))
                 self.side_box.insertWidget(0 if self.others_view is None else 1, self.where_view, 1)
             except Exception:  # noqa: BLE001
                 diag.swallowed()

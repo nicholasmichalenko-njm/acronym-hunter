@@ -201,6 +201,11 @@ acts[0].trigger() if acts else None; app.processEvents()
 check("... it adds those words as a term at this place, in the effort's list", sel_words and any(AG.place_of(l) == doc for l in
       (s.results.get(sel_words) or {}).get("locations", [])) and s.results[sel_words].get("effort") == "In the list", (sel_words, s.results.get(sel_words)))
 
+op.link(f"f:{k0}"); app.processEvents()                 # 4.137.0 (FL1): a flag on the selected find, at this page
+fl = op.flag_selected(kind="Written another way", note="Kestrel writes it two ways in this section")
+check("4.137.0: Flag this place... on Head start's page keeps the flag at this page", fl is not None and fl["place"] == doc
+      and fl["term"] == op.items[k0]["term"] and "Flag this place..." in [a.text() for a in op.text.show_menu(QPoint(2, 2), run=False).actions()], fl)
+
 # ---- Next page with finds (4.56.0: Page done is gone)
 op.go(PKEY); op.wait()
 nxt = op.next_page(); op.wait(); app.processEvents()

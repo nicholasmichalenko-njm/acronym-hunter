@@ -210,6 +210,22 @@ if lp.where_view is not None:                          # 4.135.0 (T1): The list'
     m = lp.where_view.text.show_menu(__import__("PySide6.QtCore", fromlist=["QPoint"]).QPoint(2, 2), run=False)
     check("4.135.0: The list's page offers Add selected as a term on a right-click", m.actions()[0].text().startswith("Add selected as a term"),
           [a.text() for a in m.actions()])
+    import acrflags as AFL                             # 4.137.0 (FL1): Flag this place..., the Flagged filter, Flags (Excel)
+    check("4.137.0: ... and Flag this place...", "Flag this place..." in [a.text() for a in m.actions()], [a.text() for a in m.actions()])
+    fl = lp.where_view.on_flag(lp.where_view, kind="Spelled out wrong", note="Kestrel spells it out as Kestrel Ground Site")
+    check("4.137.0: the flag is kept with its place, kind and note", fl and AFL.of_term(lp.host.ws, found)
+          and AFL.of_term(lp.host.ws, found)[0]["place"] == lp.where_view.locs[lp.where_view.k] and fl["kind"] == "Spelled out wrong", fl)
+    lp.f_status.setCurrentText("Flagged"); app.processEvents()
+    check("4.137.0: the Flagged filter shows the flagged term only", lp.terms == [found], lp.terms)
+    lp.f_status.setCurrentIndex(0); app.processEvents()
+    xl = os.path.join(tmp, "flags.xlsx")
+    got = __import__("skqt.acrflagui", fromlist=["x"]).export(lp, xl)
+    import openpyxl
+    rows_ = list(openpyxl.load_workbook(xl).active.iter_rows(values_only=True))
+    check("4.137.0: Flags (Excel): term, kind, note, volume, section, page, the words around it", got == xl and rows_[0][:7] ==
+          ("Term", "Kind", "Note", "Volume", "Section", "Page", "The words around it") and rows_[1][0] == found and rows_[1][2].startswith("Kestrel spells"), rows_)
+    check("4.137.0: Flags (Excel)... is in The list's Export menu", any(a.text() == "Flags (Excel)..." for a in lp.bar.export_menu.actions())
+)
 lp.table.clearSelection(); app.processEvents()
 check("nothing picked: the hint is back", lp.where_view is None and lp.side_hint.isVisibleTo(lp))
 print(f"QT ACROS 4261 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
