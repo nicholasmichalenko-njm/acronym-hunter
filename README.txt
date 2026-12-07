@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: EVERY WORD PLACE SAYS ITS PAGE (4.144.1)
+- The acronym report's Locations give each Word place its page: Word makes the page copy of each Word file first.
+- Check first use's preview says the page too. When Word cannot make a copy, the place says why.
+
 ACRONYMS: FINDING RULES IN ONE PLACE (4.144.0)
 - More > Finding rules... lists every term skipped always and every Part of a word mark, with Take off.
 - Letters joined by a hyphen are one term, Meaning from context and Fixes for misread text... are in the same window.
