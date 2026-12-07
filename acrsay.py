@@ -117,3 +117,15 @@ def definition(text):
     if s.startswith("[EXCLUDED] "):
         return s[len("[EXCLUDED] "):]
     return s
+
+
+def exported(text):
+    """4.141.2 (Nicholas 2026-12-06 23:01 MT: "if no definition was picked, I don't want there to be any text that says
+    2 meaning: .... 3 meanings:.... Just needs to be blank"): the Definition an exported list carries. A stand-in (none on
+    record, several to choose from, the omit list's mark) is blank; every meaning kept (Keep all) is listed."""
+    s = str(text or "").strip()
+    if not s or s.startswith(("[Not in Database", "MULTIPLE (", "CHOOSE", "Rescan", "(on the omit list)", _NO_DEFINITION)):
+        return ""
+    if _MULTIPLE.match(s):
+        return ""
+    return definition(s).strip()

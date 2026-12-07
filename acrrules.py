@@ -576,9 +576,9 @@ class AcronymRules:
         out = []
         for t in L.order:
             r = L.rows[t]
-            if r["Status"] == "Not a term" or self.results.get(t, {}).get("known"):
-                continue
-            if approved_only and not (r.get("Definition") or "").strip():
+            if r["Status"] == "Not a term" or (r["Status"] != "In the list" and self.results.get(t, {}).get("known")):
+                continue                     # 4.141.2: every term added to the effort list is exported, known or not
+            if approved_only and not SAY.exported(r.get("Definition")):
                 continue
             out.append(r)
         return sorted(out, key=lambda r: r["Term"].lower())
@@ -604,7 +604,7 @@ class AcronymRules:
             d = docxw.Doc()
             d.props = {"StationkeeperEffort": L.name, "Client": L.client, "Solicitation": L.solicitation}
             d.heading(title, 1)
-            d.table(["Term", "Definition"], [[r["Term"], r["Definition"]] for r in rs], [1800, 7560])
+            d.table(["Term", "Definition"], [[r["Term"], SAY.exported(r.get("Definition"))] for r in rs], [1800, 7560])
             d.save(path); made.append(path)
 
         if scope in ("whole", "both"):
@@ -627,7 +627,7 @@ class AcronymRules:
         for c in ws[1]:
             c.font = Font(bold=True)
         for r in rows:
-            ws.append([(SAY.decision(r.get(c, "")) if c == "Status" else r.get(c, "")) if c not in ("Effort", "Client", "Solicitation") else
+            ws.append([(SAY.decision(r.get(c, "")) if c == "Status" else SAY.exported(r.get(c)) if c == "Definition" else r.get(c, "")) if c not in ("Effort", "Client", "Solicitation") else
                        {"Effort": L.name, "Client": L.client, "Solicitation": L.solicitation}[c] for c in cols])
         for col, w in zip("ABCDEFGHIJK", (14, 44, 14, 12, 50, 12, 12, 30, 22, 18, 18)):
             ws.column_dimensions[col].width = w

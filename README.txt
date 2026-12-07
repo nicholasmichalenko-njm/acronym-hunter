@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: THE EXPORTED LIST IS CLEAN (4.141.2)
+- Export on The list writes every term added to the effort list. Where no definition was picked, the Definition
+  cell is blank: the choices the page shows (2 meanings: ...) stay on the page, not in the list you send.
+- Lists to submit leave such a term out until it has a definition.
+
 ACRONYMS: NO BOXES INSIDE OTHER WORDS (4.141.1)
 - On a PDF page or a picture, the preview and Head start's page box a term only where it stands as a word (or
   as a plural, RFPs). Before, letters inside a longer word were boxed too: ss inside addressed.
