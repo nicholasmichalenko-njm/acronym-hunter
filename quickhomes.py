@@ -140,3 +140,11 @@ def moved_text(old, new, docs, shredded=None, total=None, copies=0, volumes=0):
     what = holds_text(docs, shredded, total, copies, volumes)
     who = f"{old} moved to {new}" if old.casefold() != new.casefold() else f"{new} is an effort now"
     return f"{who}: {what}." if what != "nothing yet" else f"{who}."
+
+
+def empty(registry, name):
+    """4.132.0: whether the home holds nothing (no document, no volume, no Word file): only then can it be taken away."""
+    if not is_quick(registry, name):
+        return False
+    path = _info(registry, name).get("path", "")
+    return not documents(registry, name) and not volumes(registry, name) and not word_files(path)

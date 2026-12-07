@@ -67,6 +67,10 @@ def shred(host, name, paths, choices=None):
     stems = {os.path.splitext(os.path.basename(p))[0].casefold() for p in paths}
 
     def then(made):
+        dups = [os.path.basename(e["path"]) for e in (getattr(lp, "_plan", None) or []) if e.get("dup")]
+        if dups and not made:                           # 4.132.0: the same-document notice (open item 52 m)
+            host.toast(f"{name} already has {dups[0]}" + (f" and {len(dups) - 1} more" if len(dups) > 1 else "")
+                       + ": nothing was added again. Shred opens on it.")
         files = [os.path.splitext(os.path.basename(str((v or {}).get("file") or (d or {}).get("name") or "")))[0].casefold()
                  for d, v in (made or [])]
         if host.ws is not None and host.effort_name == name and (not made or any(any(f.startswith(s) for s in stems) for f in files)):

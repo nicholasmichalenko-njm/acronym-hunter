@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+QUICK TOOLS: TAKE AWAY EMPTY WORK; A FILE ALREADY THERE (4.132.0)
+- Quick tools > Recent work: select work that holds nothing yet and press Take away. Work that holds a document, a
+  volume or a Word file is moved to an effort instead, and work that is open cannot be taken away. A copy of its
+  folder is kept in Stationkeeper Data\backups.
+- Shred to setup with a file the effort already has: a line says so, nothing is added again, and Shred opens on it.
+
 STYLES: MAKE A WORD FILE WITH THESE STYLES (4.131.0)
 - On Styles, pick a set (or none) and press Make a Word file with these styles... Say where to save it.
 - The file has a line for each style, written in that style (a character style on a few words, a table style on a
