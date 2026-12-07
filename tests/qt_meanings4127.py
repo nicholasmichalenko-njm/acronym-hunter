@@ -106,7 +106,7 @@ want = ["Kestrel Quad Mast", "Kestrel Quick Mount", "Kestrel Quiet Mode", "Kestr
 check("the card lists all seven meanings, not only the first four", ok and all(x in texts for x in want),
       [x for x in want if x not in texts])
 check("... a meaning past the first four says where it comes from", "Kestrel Quarter Mile   (this PC's database)" in texts
-      or "Kestrel Queue Manager   (a client list)" in texts)
+      or "Kestrel Queue Manager   (Customer's list)" in texts)
 w.close()
 n = sum(checks)
 print(f"QT MEANINGS 4127 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

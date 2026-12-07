@@ -1,6 +1,30 @@
 """What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.15.1": ["Watched folders: a file that leaves a watched folder outside the effort is reported missing; each document "
+               "remembers where its file came from; a file saved again with the same words (SharePoint and OneDrive do this) "
+               "is recognized and never added twice. After adding, the Library shows every new document, selected.",
+               "Read it in Review always works: with no compliance matrix yet, it offers to read the documents that build it, "
+               "then opens yours. A document whose role is Not needed says how to read it.",
+               "Review: pan the page with the Pan tool (H), by holding Space and dragging, or with a middle-button drag.",
+               "Authors: add names right from Review when the effort has none; choose one or more authors for many sentences "
+               "at once; the field says why when a sentence needs a decision first."],
+    "3.15.0": ["The menu is easier to scan: each tool is in one place (the separate stage group is gone), group names are in "
+               "capitals with a line above, and the page you are on is marked by a bar at its left. A dot in the stage's color "
+               "marks the tools the effort's stage needs, and each group shows how many it holds.",
+               "The open effort and its stage sit at the top of the menu; click it for the Effort Dashboard.",
+               "Customer documents is now Solicitation: the RFP, its changes, the submission rules and our questions to the "
+               "customer, together.",
+               "Every page names its group above its title. Cards have a header row, and the main card on a page is tinted. "
+               "Status (Saved, No matrix, the mode) shows as small pills, not button shapes, and each card has at most one "
+               "filled button."],
+    "3.14.3": ["Closing Stationkeeper ends its background work cleanly. A PDF page copy that Word, Excel or PowerPoint is "
+               "making stops at once, the Office it started is closed, and no half-made copy is kept (it is made again "
+               "next time). Any other job still running is asked to stop and finished first, so nothing is cut off "
+               "mid-file and Stationkeeper no longer ends with an error when closed during that work."],
+    "3.14.2": ["No demo content: the button that made a practice effort is gone, the Guide is text only, and every example "
+               "in an empty box is generic (Effort name, Customer, Solicitation number). A practice effort you already "
+               "made stays until you archive it."],
     "4.46.0": ["One word for one thing, from the UX review. Documents > Amendments is now What changed, and every button and sentence that points to it says so. The menu group Templates is now Formatting; its pages keep their names.", "Acronyms: a find's status is said in plain words on Everything found, the card, Details and the acronym lists (New, no definition on record; Choose a definition; In the acronym database; Added to effort list; Ignored). Exports use the same words, and the exported Excel list has a second sheet, About this list, naming the effort, when it was made and the files scanned. Nothing saved in an effort changes.", "Styles and Quick Parts: the button says what comes in (Bring in styles..., Bring in parts...) and shows once: in the empty page, or at the top when the page has content. The chips under Shred's title have no numbers."],
     "4.45.0": ["Templates: point at a part of a sample page in the builder to see which pick made it; a click picks another. Once Word's pages are kept, one button goes between them and the sample pages."],
     "4.44.0": ["Templates: Draw with Word in the builder shows the exported file's own pages, labelled Exact. Word can take a minute or more; the pages are kept until a pick changes."],

@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.151.0": ["The customer's own acronym lists come first. On a term's card, in the sources window, beside The list and on the Changes tab, a meaning from a customer's list is shown before the customer's documents and the database, in the customer's color, with the words Customer's list and the list's name. Two lists that agree show once, naming both; two that disagree say Needs a choice and neither is taken on its own. The one-click add also takes a term with exactly one meaning on the customer's list and nothing that disagrees. On The list, a meaning that came from the customer's list is in their color, and one that differs says so. The button is now Customer's lists...."],
     "4.150.0": ["First use is checked for acronyms only. Acronyms > Our drafts and Fix in a copy no longer say an abbreviation, a unit or a symbol in the list was used before it was spelled out or spelled out again; those terms are still counted as used and as listed. The First Use Check and the Acronym Finder's Check first use... already kept to acronyms."],
     "4.149.1": ["A file moved into an effort from the Acronym Finder as One of our drafts is read as a draft: Drafts > Read the drafts and Acronyms > Our drafts read it beside the volumes' drafts (or the Drafts folder when there is no response structure yet), a row of its own named by the file. Other files in Our Documents are not read as drafts."],
     "4.149.0": ["Acronyms: the line \"N meanings differ from your database\" is gone from Head start and the Acronym Finder. The list's Show has Meanings not in my database: the terms whose meaning the database does not hold, with Add to my database for the rows you select (never all at once). In the Finder the same choice is in Show. Add to this PC's database is now Add to my database."],
@@ -768,30 +769,6 @@ WHATS_NEW = {
                "and the page budget are on the Effort Dashboard.",
                "Changes is Compare; Prove is Coverage. The matrix can show Evaluated by (Section M) from the crosswalk.",
                "Fix a Copy is last in Production, marked Beta. Post-Submission is its own group: Checklist and Keywords."],
-    "3.15.1": ["Watched folders: a file that leaves a watched folder outside the effort is reported missing; each document "
-               "remembers where its file came from; a file saved again with the same words (SharePoint and OneDrive do this) "
-               "is recognized and never added twice. After adding, the Library shows every new document, selected.",
-               "Read it in Review always works: with no compliance matrix yet, it offers to read the documents that build it, "
-               "then opens yours. A document whose role is Not needed says how to read it.",
-               "Review: pan the page with the Pan tool (H), by holding Space and dragging, or with a middle-button drag.",
-               "Authors: add names right from Review when the effort has none; choose one or more authors for many sentences "
-               "at once; the field says why when a sentence needs a decision first."],
-    "3.15.0": ["The menu is easier to scan: each tool is in one place (the separate stage group is gone), group names are in "
-               "capitals with a line above, and the page you are on is marked by a bar at its left. A dot in the stage's color "
-               "marks the tools the effort's stage needs, and each group shows how many it holds.",
-               "The open effort and its stage sit at the top of the menu; click it for the Effort Dashboard.",
-               "Customer documents is now Solicitation: the RFP, its changes, the submission rules and our questions to the "
-               "customer, together.",
-               "Every page names its group above its title. Cards have a header row, and the main card on a page is tinted. "
-               "Status (Saved, No matrix, the mode) shows as small pills, not button shapes, and each card has at most one "
-               "filled button."],
-    "3.14.3": ["Closing Stationkeeper ends its background work cleanly. A PDF page copy that Word, Excel or PowerPoint is "
-               "making stops at once, the Office it started is closed, and no half-made copy is kept (it is made again "
-               "next time). Any other job still running is asked to stop and finished first, so nothing is cut off "
-               "mid-file and Stationkeeper no longer ends with an error when closed during that work."],
-    "3.14.2": ["No demo content: the button that made a practice effort is gone, the Guide is text only, and every example "
-               "in an empty box is generic (Effort name, Customer, Solicitation number). A practice effort you already "
-               "made stays until you archive it."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

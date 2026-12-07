@@ -278,10 +278,11 @@ class AcronymRules:
         return sd
 
     def _source_for(self, d, definition):
+        if d.get("client") and definition in d.get("client_definitions", []):    # 4.151.0 (CL1): first, and by name
+            import acrcustlist as CL
+            return CL.says(CL.names(d, definition))
         if d.get("custdef_source") and definition in d.get("customer_definitions", []):
             return "Customer document"
-        if d.get("client") and definition in d.get("client_definitions", []):
-            return "Client list"
         if d.get("in_db") and definition:
             return "Database"
         if d.get("manual"):

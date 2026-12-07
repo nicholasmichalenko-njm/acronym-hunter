@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: THE CUSTOMER'S LIST FIRST (4.151.0)
+- A meaning from a customer's list comes first on the card, the sources window, The list and the Changes tab, in the
+  customer's color, with Customer's list: and the list's name. Lists that disagree: Needs a choice.
+- The one-click add takes a term with one customer-list meaning. Customer acronym lists... is Customer's lists....
+
 ACRONYMS: FIRST USE IS FOR ACRONYMS ONLY (4.150.0)
 - Our drafts and Fix in a copy hold only terms of Type Acronym (or no type yet) to first use. An abbreviation, unit or
   symbol in the list is counted as used and listed, never as used before it is spelled out.

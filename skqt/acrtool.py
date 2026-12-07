@@ -8,7 +8,7 @@ first appears, and whether it is spelled out there.
 
 The window keeps its own list on this PC (<config>\\acronym_tool), apart from every effort; it reopens with the last
 scan. Open it from Quick tools, or start the program with --acronyms for this window alone. QF1 (4.145.0): each list is
-a job named by its first file; no More menu: Add files..., Paste a picture, Scan again and Customer acronym lists... on
+a job named by its first file; no More menu: Add files..., Paste a picture, Scan again and Customer's lists... on
 the left, Check first use..., Save to an effort... and Export the list... on the right. Rules and the trained readers only (No AI); nothing leaves the PC."""
 import csv
 import os
@@ -126,7 +126,7 @@ class AcronymToolWindow(QMainWindow):
                                       "(Ctrl+V): read into this job, with the files already read")
         self.b_again = self.inbar.add("Scan again", lambda: self.page.scan_again(), "Read this job's files again: new choices, "
                                       "rules and meanings apply")
-        self.b_cust = self.inbar.add("Customer acronym lists...", lambda: self.page.client_lists(), "The customer's own "
+        self.b_cust = self.inbar.add("Customer's lists...", lambda: self.page.client_lists(), "The customer's own "
                                      "acronym lists: their terms are found and their meanings come first")
         row.addStretch(1)
         self.outbar = CommandBar(self); row.addWidget(self.outbar)

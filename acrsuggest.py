@@ -2,18 +2,22 @@
 stated order, each with its source and its reason; the terms one click can add; meanings that need a choice, each with
 its place; table and figure numbers suggested as Not a term; plurals joined to their term.
 
-Definition order (stated on screen): the effort's list, then the customer's documents, then client lists, then this PC's
-database. Suggest, never decide: the bulk add names its terms and its reason.
+Definition order (stated on screen; 4.151.0, CL1, his words 2026-12-07 10:48 MT): the effort's list, then the customer's
+list, then the customer's documents, then this PC's database. Suggest, never decide: the bulk add names its terms and its reason.
 
-suggestions(d) -> [{"definition", "source", "why", "where"}]     source: "List" | "Customer" | "Client list" | "This PC"
-one_customer(results, kind_of=None) -> [terms]: to decide, exactly one customer definition, nothing that disagrees
+suggestions(d) -> [{"definition", "source", "why", "where"}]     source: "List" | "Customer's list" | "Customer" | "This PC"
+    a customer's-list row also has "lists" (the lists' names) and "customer": True (its color on the card)
+one_customer(results, kind_of=None) -> [terms]: to decide, exactly one customer meaning (one customer-list meaning, or
+    one spelled out in the customer's documents with no customer list), nothing that disagrees; customer_meaning(d) is it
 meanings(d) -> [{"definition", "where"}] for a term the customer spells out more than one way
 not_a_term_hint(term) -> reason or "": "Looks like a table or figure number" (L-3, J-1, F-2.1)
 plural_base(term, results) -> the singular term this plural joins (FTEs -> FTE), or ""
 Rules only (No AI); nothing leaves the PC."""
 import re
 
-ORDER = ("List", "Customer", "Client list", "This PC")
+import acrcustlist as CL
+
+ORDER = ("List", CL.SOURCE, "Customer", "This PC")
 _NUMBERED = re.compile(r"^(?:[A-Z]{1,2}-\d+(?:\.\d+)*[a-z]?|[A-Z]\.\d+(?:\.\d+)*|\d+[A-Z]?)$")
 
 
@@ -24,23 +28,26 @@ def _clean(s):
 def suggestions(d):
     out, seen = [], set()
 
-    def add(defn, source, why, where=""):
+    def add(defn, source, why, where="", **more):
         k = _clean(defn).casefold()
         if not k or k in seen or k.startswith(("[", "multiple", "rescan")):
             return
         seen.add(k)
-        out.append({"definition": _clean(defn), "source": source, "why": why, "where": where})
+        out.append({"definition": _clean(defn), "source": source, "why": why, "where": where, **more})
     if _clean(d.get("list_definition")):
         add(d["list_definition"], "List", "In the effort's list")
+    for x in d.get("client_definitions") or []:          # 4.151.0 (CL1): the customer's list before their documents
+        ns = CL.names(d, x)
+        add(x, CL.SOURCE, CL.says(ns), lists=ns, customer=True)
     for h in d.get("custdef_all") or []:
         w = h.get("where", "")
         add(h.get("definition", ""), "Customer", f"Spelled out by the customer, {w}" if w else "Spelled out by the customer", w)
     for x in d.get("customer_definitions") or []:
         add(x, "Customer", "Spelled out by the customer")
-    for x in d.get("client_definitions") or []:
-        add(x, "Client list", "In a client list")
     if d.get("in_db"):
         for x in d.get("definitions") or []:
+            add(x, "This PC", "In this PC's database")
+        for x in d.get("db_definitions") or []:          # 4.151.0: beside a customer's list the scan keeps them here
             add(x, "This PC", "In this PC's database")
     return out
 
@@ -64,16 +71,22 @@ def one_customer(results, to_decide=None):
                                              and not d.get("file_error"))
         if not ok:
             continue
-        cust = {_clean(x).casefold() for x in (d.get("customer_definitions") or []) if _clean(x)}
-        if len(cust) != 1:
-            continue
-        others = {_clean(x).casefold() for x in (d.get("client_definitions") or []) if _clean(x)}
-        if _clean(d.get("list_definition")):
-            others.add(_clean(d["list_definition"]).casefold())
-        if others - cust:
-            continue
-        out.append(term)
+        if customer_meaning(d):
+            out.append(term)
     return out
+
+
+def customer_meaning(d):
+    """The one meaning one_customer adds: the customer's list's single meaning (4.151.0, CL1), or else the one the customer
+    spells out in their documents; "" when there is none or anything (the list, another customer source) disagrees."""
+    lst = {_clean(x).casefold() for x in (d.get("client_definitions") or []) if _clean(x)}
+    doc = {_clean(x).casefold() for x in (d.get("customer_definitions") or []) if _clean(x)}
+    mine = {_clean(d["list_definition"]).casefold()} if _clean(d.get("list_definition")) else set()
+    if len(lst) == 1:
+        return CL.one(d) if not ((mine | doc) - lst) else ""
+    if lst or len(doc) != 1 or (mine - doc):
+        return ""
+    return _clean((d.get("customer_definitions") or [""])[0])
 
 
 def not_a_term_hint(term):

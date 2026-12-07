@@ -5,7 +5,7 @@ never added to the database on its own: "sometimes an acronym can have several m
 should show as suggestions." (claude/stationkeeper-acronyms-direction.md, His to decide 3.)
 
 others(s, term, definition) -> [{"definition", "source", "why"}]: every meaning known for the term other than the one
-    the effort's list holds, in the stated order (the customer's documents, client lists, this PC's database). A term the
+    the effort's list holds, in the stated order (the customer's list, the customer's documents, this PC's database). A term the
     scan did not see is looked up in this PC's database too. Nothing is taken, written or added to a database here.
 words(source) -> where a suggestion comes from, in plain words
 tip(xs) -> the lines a tooltip shows
@@ -15,7 +15,7 @@ import re
 
 import acrsuggest as AS
 
-WORDS = {"List": "the effort's list", "Customer": "the customer's documents", "Client list": "a client list",
+WORDS = {"List": "the effort's list", "Customer": "the customer's documents", "Customer's list": "the customer's list",
          "This PC": "this PC's database"}
 _DB = {"key": None, "include": {}}
 
@@ -73,4 +73,4 @@ def tip(xs):
     if not xs:
         return ""
     return ("Other meanings we know, as suggestions (none is taken or added to a database on its own):\n"
-            + "\n".join(f"- {x['definition']} ({words(x['source'])})" for x in xs))
+            + "\n".join(f"- {x['definition']} ({x['why'] if x.get('customer') else words(x['source'])})" for x in xs))

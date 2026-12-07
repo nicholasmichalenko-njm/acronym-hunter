@@ -48,7 +48,12 @@ def build(page, t, kind_tone):
         hr.addWidget(D.button("Not a term", "ghost", lambda: page.set_status([t], "Not a term")))
         body.addLayout(hr)
     means = AS.meanings(d)
-    if means:
+    lists = __import__("acrcustlist").choice(d)                 # 4.151.0 (CL1): the customer's lists disagree
+    if lists:
+        body.addWidget(D.label("Needs a choice: the customer's lists give more than one meaning ("
+                               + "; ".join(f"{x['definition']}, {' and '.join(x['lists']) or 'a list'}" for x in lists)
+                               + "). Neither is taken on its own; pick the one this effort uses.", "muted"))
+    elif means:
         body.addWidget(D.label("Needs a choice: the customer spells it out more than one way. Pick the one this effort uses; "
                                "the other stays in Other definitions.", "muted"))
     sug = AS.suggestions(d)
@@ -73,7 +78,8 @@ def build(page, t, kind_tone):
             r = QHBoxLayout(); r.setSpacing(D.SPACE["s"])
             src = AM.sources_of(d, x) if x in cust else []
             r.addWidget(D.label(x + (f"   (customer document: {', '.join(src[:2])})" if src else "   (customer document)" if x in cust
-                                     else f"   ({__import__('acrmeanings').words(rest[x]['source'])})" if x in rest else "")), 1)
+                                     else f"   ({rest[x]['why'] if rest[x].get('customer') else __import__('acrmeanings').words(rest[x]['source'])})"
+                                     if x in rest else "")), 1)
             r.addWidget(D.button("Use this", "ghost", lambda _=False, x=x: __import__("skqt.acrlayout", fromlist=["x"]).take(page, t, x),
                                    "Add the term to the effort list with this meaning"))    # 4.129.1
             inner.addLayout(r)

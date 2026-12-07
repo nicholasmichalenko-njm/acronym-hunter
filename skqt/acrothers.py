@@ -22,8 +22,9 @@ def panel(page, term):
         return None
     lines = [f"<b>Other meanings we know for {html.escape(term)}</b> "
              f"<span style='color:gray'>(suggestions: none is taken or added to a database on its own)</span>"]
-    for i, x in enumerate(xs):
-        lines.append(f"<span style='color:gray'>{html.escape(x['definition'])} &nbsp;({html.escape(MN.words(x['source']))})"
+    for i, x in enumerate(xs):                           # 4.151.0 (CL1): the customer's list in its color, by name
+        tone, src = (D.tokens()["cust"], x["why"]) if x.get("customer") else ("gray", MN.words(x["source"]))
+        lines.append(f"<span style='color:{tone}'>{html.escape(x['definition'])} &nbsp;({html.escape(src)})"
                      f"</span> &nbsp;<a href='{i}'>Use this</a>")
     lab = D.label("<br>".join(lines), None)
     lab.setTextFormat(Qt.RichText)

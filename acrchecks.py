@@ -87,10 +87,11 @@ def _norm(x):
     return re.sub(r"[^a-z0-9]+", " ", str(x or "").casefold()).strip()
 
 
-def changes(prev, cur, listed=None, customer=None):
+def changes(prev, cur, listed=None, customer=None, custlist=None):
     """What changed from prev to cur (two snapshots of one volume). listed {term: definition}; customer {term: [meanings]}.
+    custlist (4.151.0, CL1) {term: [(meaning, "Customer's list: name")]}: the customer's lists, said first.
     Meanings differ is said for the newest check whenever it holds (not only when it is new), as it needs a decision."""
-    listed, customer = listed or {}, customer or {}
+    listed, customer, custlist = listed or {}, customer or {}, custlist or {}
     out = []
     P, C = (prev or {}).get("terms") or {}, (cur or {}).get("terms") or {}
 
@@ -103,6 +104,8 @@ def changes(prev, cur, listed=None, customer=None):
             where = ("in the text" if e["text"] else "") + (" and " if e["text"] and e["figures"] else "") + \
                     (("in " + ", ".join(e["figures"])) if e["figures"] else "")
             known = "" if t in listed else " Not in the list yet: decide it on Our drafts."
+            if t not in listed and custlist.get(t):                    # 4.151.0 (CL1): the customer's list first
+                known += " " + "; ".join(f"{says} gives {m}." for m, says in custlist[t][:2])
             say(NEW, t, f"New in this draft, {where}." + known)
         for t in sorted(set(P) - set(C), key=str.casefold):
             say(GONE, t, "In the last draft, nowhere in this one. It comes off this volume's list; it stays on the effort's "
@@ -116,8 +119,11 @@ def changes(prev, cur, listed=None, customer=None):
             why.append("spelled out two ways in this draft: " + "; ".join(forms))
         elif forms and mine and not mine.startswith("multiple") and _norm(forms[0]) != mine:
             why.append(f"this draft writes {forms[0]}; the list says {listed[t]}")
+        cl = [(m, says) for m, says in custlist.get(t) or [] if m]
+        if mine and cl and not mine.startswith("multiple") and all(_norm(m) != mine for m, _s in cl):
+            why.append(f"{cl[0][1]} gives {cl[0][0]}; the list says {listed[t]}")
         cust = [c for c in customer.get(t) or [] if c]
-        if mine and cust and not mine.startswith("multiple") and all(_norm(c) != mine for c in cust):
+        if mine and not cl and cust and not mine.startswith("multiple") and all(_norm(c) != mine for c in cust):
             why.append(f"the customer's documents say {cust[0]}; the list says {listed[t]}")
         if why:
             say(DIFFER, t, "Meanings differ: " + "; ".join(why) + ". Pick one, or carry both.")
@@ -166,7 +172,7 @@ def newest(ws):
     return {v: h[-1] for v in volumes(ws) for h in [history(ws, v)] if h}
 
 
-def compare(ws, listed=None, customer=None, only=None):
+def compare(ws, listed=None, customer=None, only=None, custlist=None):
     """Every volume's newest check against the one before. [{"volume", "kind", "term", "said", "at", "file", "first"}];
     "first" is True for a volume checked only once (nothing to compare yet)."""
     out = []
@@ -177,6 +183,6 @@ def compare(ws, listed=None, customer=None, only=None):
         if not h:
             continue
         cur, prev = h[-1], (h[-2] if len(h) > 1 else None)
-        for c in changes(prev, cur, listed, customer):
+        for c in changes(prev, cur, listed, customer, custlist):
             out.append(dict(c, volume=v, at=cur.get("at", ""), file=cur.get("file", ""), first=prev is None))
     return out

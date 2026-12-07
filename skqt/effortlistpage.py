@@ -211,6 +211,8 @@ class EffortListPage(QWidget):
                                       ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
                 if col == "Definition" and ox:
                     it.setToolTip(MN.tip(ox))
+                if col == "Definition" and val.strip() and not sug:      # 4.151.0 (CL1): from or against the customer's list
+                    _cust(it, (self.session.results.get(t) or {}) if self.session else {}, val)
                 if sug:
                     f_ = it.font(); f_.setItalic(True); it.setFont(f_); it.setForeground(D.color("faint"))
                 if col == "Found in":
@@ -336,3 +338,17 @@ class EffortListPage(QWidget):
             return None
         self.host.toast(f"Acronym lists exported: {len(made or [])} file(s)")
         return made
+
+
+def _cust(it, d, val):
+    """4.151.0 (CL1): a meaning from the customer's list in the customer's color, named; one that differs is flagged."""
+    import acrcustlist as CL
+    how = CL.against(d, val)
+    if how == "from":
+        it.setForeground(D.color("cust"))
+        it.setToolTip(CL.says(CL.names(d, val)) + ("\n" + it.toolTip() if it.toolTip() else ""))
+    elif how == "differs":
+        it.setForeground(D.color("warn"))
+        theirs = CL.one(d) or "; ".join(x["definition"] for x in CL.choice(d))
+        it.setToolTip(f"{CL.DIFFERS}: it gives {theirs}" + ("\n" + it.toolTip() if it.toolTip() else ""))
+        it.setText(f"{val}   ({CL.DIFFERS})")
