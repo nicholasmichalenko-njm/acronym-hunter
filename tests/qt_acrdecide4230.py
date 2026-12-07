@@ -56,8 +56,9 @@ check("In our drafts and the report are in More, not on the face", ap.bar.action
 ex = [a.text() for a in ap.bar.export_menu.actions()]
 check("one export: the list, whole or one per volume", ex == ["The list: the whole effort...", "The list: one per volume..."], ex)
 shown = [n for n, b in ap.count_btns.items() if not b.isHidden()]
-check("the counts row shows To decide (4.56.0: was Undecided), Added to effort list and Not a term (4.26.1)", shown == ["To decide", "In the list", "Not a term"]
-      and ap.count_btns["To decide"].text().startswith("To decide ") and ap.count_btns["In the list"].text().startswith("Added to effort list "), shown)
+# 4.140.0 (OL1, his words 2026-12-06 21:39 MT, "I just want one list I can sort"): rewritten as test code only; no chips
+check("no counts row: one list, the line over it says how many are left to decide", shown == [] and "to decide of" in ap.showing.text().lower()
+      or ap.showing.text().startswith("Nothing left"), (shown, ap.showing.text()))
 more = [a.text() for a in ap.bar.more_menu.actions()]
 check("the other filters are in More, with their counts", all(any(m.startswith(f"Show only: {n} (") for m in more)
       for n in ("Needs a choice", "No definition yet", "On pictures")), more)
