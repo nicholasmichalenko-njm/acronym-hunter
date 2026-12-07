@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: A FILE ADDED LATER JOINS THE OTHERS (4.144.4)
+- Scan another file... reads the new file with the files already read, as Add files... and Paste a picture do. The
+  terms of the earlier files stay on the page and in Export the list.
+
 ACRONYMS: FINDING RULES IN ONE PLACE (4.144.0)
 - More > Finding rules... lists every term skipped always and every Part of a word mark, with Take off.
 - Letters joined by a hyphen are one term, Meaning from context and Fixes for misread text... are in the same window.

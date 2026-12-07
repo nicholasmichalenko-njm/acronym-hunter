@@ -200,9 +200,7 @@ class AcronymToolWindow(QMainWindow):
             more, _ = QFileDialog.getOpenFileNames(self, "Add files to this list", "", f"Documents and pictures ({exts})")
             if not more:
                 return None
-        s = self.page.session
-        last = ((s.last_scan or {}).get("paths") if s is not None else None) or []
-        return self.page.scan(AL.add_files(last, more))
+        return self.page.scan(AL.joined(self.page.session, more))
 
     def clear_gone(self):
         import acrlists as AL

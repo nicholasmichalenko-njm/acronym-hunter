@@ -3,7 +3,7 @@ by side, each with its own files, results, choices and list, kept on this PC und
 
 The first list is the folder itself (what 3.50.0 kept); every other list is <config>\\acronym_tool\\lists\\<name>.
 names(root) / folder(root, name) / create(root, name) / rename(root, old, new) / last(root) / remember(root, name)
-add_files(paths, more) / gone_terms(session) / clear_gone(session). Nothing leaves the PC."""
+add_files(paths, more) / joined(session, more) / gone_terms(session) / clear_gone(session). Nothing leaves the PC."""
 import os
 import re
 
@@ -74,6 +74,12 @@ def add_files(paths, more):
         if k not in seen and os.path.isfile(p):
             seen.add(k); out.append(p)
     return out
+
+
+def joined(session, more):
+    """D29 (4.144.4): every way in joins the files already read (the last scan's files, then the new ones), so a file
+    added later never drops the terms of the files before it."""
+    return add_files(((getattr(session, "last_scan", None) or {}).get("paths")) or [], more)
 
 
 def gone_terms(session):

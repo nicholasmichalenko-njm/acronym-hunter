@@ -479,10 +479,8 @@ def paste_picture(page, image=None, mime=None):
         page.host.status("Nothing to paste: copy a picture or take a screenshot first.")
         return None
     import acrlists as AL
-    s = page.session
-    last = ((s.last_scan or {}).get("paths") if s is not None else None) or []
     diag.activity("acronym_picture_pasted", n=len(got))
-    return page.scan(AL.add_files(last, got))
+    return page.scan(AL.joined(page.session, got))
 
 
 def install_paste(page):
