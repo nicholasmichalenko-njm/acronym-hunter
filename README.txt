@@ -288,6 +288,34 @@ DRAFTS: ONE OF OUR DRAFTS FROM THE ACRONYM FINDER IS READ (4.149.1)
   Read the drafts and Acronyms > Our drafts read it too, a row of its own named by the file. Other files kept in Our
   Documents (past proposals, resumes) are not read as drafts.
 
+ACRONYMS: MEANINGS NOT IN MY DATABASE (4.149.0)
+- The list > Show > Meanings not in my database: the terms whose meaning your database does not hold. Select rows and
+  press Add to my database. The line that only counted them is gone from Head start and the Acronym Finder.
+
+ACRONYMS: SKIPPED AND CORRECTED TERMS (4.148.0)
+- Show > Skipped and corrected terms... (was Finding rules...): terms skipped always, each with Take off, and Fixes
+  for misread text.... The hyphen choice is on the card of a hyphenated find; Meaning from context on the card of a
+  term with several meanings.
+
+ACRONYMS: HEAD START WITH NO MORE MENU (4.147.0)
+- The bar: Add a term, Scan again, Scan another file..., Paste a picture, Customer acronym lists.... Finding rules...
+  is beside Show. Scan the library..., Why is a term missing? and Open in its own window are gone.
+- A file with the name of one read before asks: a new version of it (read in its place), or another file.
+
+ACRONYM FINDER: THE SAME JOB, A NEW VERSION, OR A SEPARATE JOB (4.146.0)
+- Add files... and Paste a picture ask, when the job already read files: another file for this job, a new version of
+  one of its files, or the start of a separate job. A file with the name of one already read is taken as a new version.
+- A new version is compared with the one before on a Changes tab beside the list (New, Gone, Only in a figure now,
+  Changed in a figure). A Gone term has Take off the list on its row.
+
+ACRONYM FINDER: ONE JOB, TWO ROWS, NO MORE MENU (4.145.0)
+- The top line names the job by the first file it read. Remove this job... is at the foot of the Job list.
+- Left: Add files..., Paste a picture, Scan again, Customer acronym lists.... Right: Check first use...,
+  Save to an effort... (was Move to an effort...) and Export the list.... Finding rules... is beside Show.
+
+ACRONYMS: A FILE ADDED LATER JOINS THE OTHERS (4.144.4)
+- Scan another file... reads the new file with the files already read, as Add files... and Paste a picture do. The
+  terms of the earlier files stay on the page and in Export the list.
 DRAFTS: READ WITHOUT A RESPONSE STRUCTURE (4.144.3)
 - Read the drafts, Read another file... and Acronyms > Our drafts no longer ask for the response structure first. With
   no structure yet, Volume folders... takes one folder for the drafts: every Word file in it is a draft, read by its own

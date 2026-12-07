@@ -12,9 +12,11 @@ from PySide6.QtWidgets import QApplication, QComboBox, QDialog, QDialogButtonBox
 import acrcarry as AC
 import diag
 from . import design as D
-from .quickview import BUTTON, NEW, TITLE, programs_safe, targets
+from .quickview import BUTTON, NEW, programs_safe, targets
 
-__all__ = ["BUTTON", "MoveDialog", "ask_move", "main_window", "move"]
+__all__ = ["BUTTON", "SAVE", "MoveDialog", "ask_move", "main_window", "move"]
+SAVE = "Save to an effort..."            # QF1 (4.145.0; Nicholas 2026-12-07: "all I need to do is say Save List to an Effort")
+TITLE = "Save to an effort"
 
 
 def main_window():
@@ -39,7 +41,7 @@ class MoveDialog(QDialog):
         self.setWindowTitle(TITLE); self.setMinimumWidth(540)
         v = QVBoxLayout(self)
         self.what = D.label("", None); self.what.setWordWrap(True); v.addWidget(self.what)
-        self.to_label = D.label("Move to", "label"); v.addWidget(self.to_label)
+        self.to_label = D.label("Save to", "label"); v.addWidget(self.to_label)
         self.to = QComboBox()
         if main is not None:                                # a new effort is made by the main window
             self.to.addItem(NEW, "")
@@ -69,7 +71,7 @@ class MoveDialog(QDialog):
             w.setVisible(one)
         self.reason = D.label("", "warn"); v.addWidget(self.reason)
         bb = QDialogButtonBox()
-        self.go = bb.addButton("Move", QDialogButtonBox.AcceptRole)
+        self.go = bb.addButton("Save", QDialogButtonBox.AcceptRole)
         bb.addButton(QDialogButtonBox.Cancel)
         bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         v.addWidget(bb)
@@ -95,14 +97,14 @@ class MoveDialog(QDialog):
         t = self.target()
         for w in (self.name_label, self.name, self.saved_label, self.saved):
             w.setVisible(self.is_new())
-        lead = f"{self.tool.host.name}: {AC.holds_text(self.h)}. "
-        self.what.setText(lead + (f"All of it moves into {t}, and the acronym scan is not run again. A term {t} has already decided keeps its decision."
-                                  if t else "All of it moves, and the acronym scan is not run again."))
+        lead = f"{self.tool.job()}: {AC.holds_text(self.h)}. "
+        self.what.setText(lead + (f"All of it goes into {t}, and the acronym scan is not run again. A term {t} has already decided keeps its decision."
+                                  if t else "All of it goes into the new effort, and the acronym scan is not run again."))
         self.check()
 
     def why(self):
         if not self.is_new():
-            return "" if self.target() else "Pick an effort to move it to."
+            return "" if self.target() else "Pick an effort to save it to."
         import homes as HM
         from .starteffort import saved_in_problem
         return HM.check_new(self.registry, " ".join(self.name.text().split()), "effort") or saved_in_problem(self.main, self.saved.folder())
@@ -127,14 +129,14 @@ def ask_move(tool, answer=None):
     "what" and "doc_name". Returns the effort's name, or None (the status line says why)."""
     host, page = tool.host, tool.page
     if page.worker is not None:
-        host.status("Wait for the scan to finish, or stop it, then move the list.")
+        host.status("Wait for the scan to finish, or stop it, then save the job.")
         return None
     if page.session is not None:
         page.session.flush()
         page.session.save_now()
     h = AC.holds(host.ws.root, host.effort_path)
     if AC.empty(h):
-        host.status("Nothing to move yet: scan files first.")
+        host.status("Nothing to save yet: scan files first.")
         return None
     main = main_window()
     reg = registry_of(tool, main)
@@ -158,6 +160,7 @@ def move(tool, main, reg, answer):
     import workspace as W
     host, page = tool.host, tool.page
     source, folder, list_path = host.name, host.ws.root, host.effort_path
+    shown = tool.job() if hasattr(tool, "job") else source
     target = answer.get("into") or ""
     if not target:
         if main is None:
@@ -185,7 +188,7 @@ def move(tool, main, reg, answer):
     ddata = W.data_dir_for(info["path"])
     ws = W.Workspace(ddata, target)
     if not ws.acquire_lock():
-        host.status(f"{target} is open in another window, so nothing moved: it is still kept in {source}.")
+        host.status(f"{target} is open in another window, so nothing moved: it is still kept in {shown}.")
         return None
     PR.flush()
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -196,10 +199,10 @@ def move(tool, main, reg, answer):
         out = AC.carry(reg, target, folder, list_path, source, what=answer.get("what") or "customer",
                        name=answer.get("doc_name") or "", who=getattr(main, "my_name", None) or None)
     except (E.ListLocked, PermissionError):
-        out = {"ok": False, "why": f"{target}'s acronym list is open in Excel. Close it and move again: it is still kept in {source}."}
+        out = {"ok": False, "why": f"{target}'s acronym list is open in Excel. Close it and move again: it is still kept in {shown}."}
     except Exception as e:  # noqa: BLE001
         diag.swallowed()
-        out = {"ok": False, "why": f"It could not all be moved ({type(e).__name__}). It is still kept in {source}, and a copy of {target} "
+        out = {"ok": False, "why": f"It could not all be moved ({type(e).__name__}). It is still kept in {shown}, and a copy of {target} "
                                    "from before is in its backups."}
     finally:
         ws.release_lock()
@@ -215,8 +218,10 @@ def move(tool, main, reg, answer):
         host.use(AL.FIRST)
     page.load()
     tool.fill_lists()
+    if hasattr(tool, "tabs"):                               # QF2: the job's Changes tab leaves with it
+        __import__("skqt.finderjobs", fromlist=["x"]).show(tool)
     diag.activity("acronym_tool_moved", n=out["documents"]["documents"] + out["documents"]["same"])
-    short, more = AC.moved_text(source, target, out), AC.more_text(target, out)
+    short, more = AC.moved_text(shown, target, out), AC.more_text(target, out)
     if main is None:
         host.status(f"{short} Open {target} in Stationkeeper to go on." + (f" {more}" if more else ""))
         return target

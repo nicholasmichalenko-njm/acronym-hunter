@@ -30,7 +30,7 @@ def install(page):
 
 
 ROW = ("Edit definition...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
-       "Add to this PC's database...")
+       "Add to my database")             # QF5 (4.149.0): was Add to this PC's database...
 
 
 def row_actions(page):
@@ -41,7 +41,7 @@ def row_actions(page):
             ("Put back in the list", lambda: page.set_status("In the list")),
             ("Take out of the list", lambda: page.remove()),
             ("Show where it was found", lambda: LX.show_in_scan(page)),
-            ("Add to this PC's database...", lambda: LX.to_database(page, terms=page.selected() or None))]
+            ("Add to my database", lambda: LX.to_database(page, terms=page.selected() or None))]
 
 
 def row_menu(page):

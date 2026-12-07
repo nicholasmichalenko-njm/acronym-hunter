@@ -565,7 +565,7 @@ class AcronymPage(QWidget):
             if not getattr(self, "tool", False) and self.host.ws is not None:     # 3.78.0: the bridge to the Effort Library
                 from . import acrbridge as AB
                 AB.add_first(self, paths)
-            self.scan(paths)
+            AX.read_more(self, paths)            # D29 (4.144.4): joins, never replaces; QF3: a file read before asks
 
     def pick_folder(self):
         folder = QFileDialog.getExistingDirectory(self, "Scan a folder")

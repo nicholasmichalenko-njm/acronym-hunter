@@ -152,7 +152,7 @@ check("the card: the customer's definition first, with where it was spelled out"
       and pg.suggest_rows[0]["source"] == "Customer" and "RFP p. 41" in pg.suggest_rows[0]["why"], getattr(pg, "suggest_rows", None))
 check("Add them: each with its customer definition", "KSF" in pg.add_one_customer()
       and pg.session.results["KSF"].get("effort") == "In the list")
-check("Start a new list clears it", tw.new_list() and not tw.page.session.results)
+check("Remove this job (the first job) clears it (QF1: was Start a new list)", tw.remove_job(sure=True) and not tw.page.session.results)
 from skqt.acronympage import AcronymPage
 check("Acronyms (in an effort) has Open in its own window", w.acronym_page.b_window.text() == "Open in its own window")
 # ---- First Use Check: one document on its own

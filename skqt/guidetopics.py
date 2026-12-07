@@ -394,12 +394,13 @@ TOPICS = [
   "documents or your own drafts; Acronym List is the effort's list with its definitions, and (3.37.0) Show > "
   "Lists to submit, by volume, builds each volume's list from what it uses.",
   "At the start (scan the customer's documents), throughout (add terms and their definitions), and at the end (the lists you submit).",
-  ["Scan: press Scan the customer documents, or Scan files... or Scan a folder... for your drafts.",
+  ["The bar: Add a term, Scan again, Scan another file... (a file not in Documents, read with the files already read; a file "
+   "with the name of one read before asks if it is a new version), Paste a picture and Customer acronym lists.... No More.",
    "Tabs: On the page, Everything found, Effort list. On the page the card opens in the margin to the right of the page, level with the find. Keys: Enter Add to effort list, X Not a term (the whole effort), N Skip, L Later; each moves to the next find to decide, then the next page with finds. "
    "Not a term on this page only is the smaller choice under them. Later asks why: Come back to it (L or Enter) or For author review (R), with a note if you like; a term marked for later is counted apart (3 for later) and has its own filter in Everything found. Fix a wrong read in Candidate: the four become Fix and add to effort list, Fix and mark Not a term, Fix and skip, Fix and mark Later, and one press keeps the fix with the decision. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
-   "More holds Plural of, A form of, Another way of writing, Part of a longer term, Add to this PC's database and Remove "
+   "More holds Plural of, A form of, Another way of writing, Part of a longer term, Add to my database and Remove "
    "from the list. The Exclusion List (never in any effort on this PC) is in Team References.",
    "Add to the database keeps the term and its meaning in this PC's acronym database, apart from the effort's list "
    "(usually after submission). Add a term... adds one by hand: to this scan, the effort list, the database, or all three.",
@@ -408,19 +409,17 @@ TOPICS = [
    "The preview boxes what the scan read. Page < and > go through every page or picture of the file. Click a box to see "
    "what it read, or select words in a passage: the card shows them with As the candidate and As the definition. A click on a box that holds another term puts that term on the card. A "
    "reading fixed on a picture is kept for every later scan on this PC. Find < and > step through the finds and come back to the place. Drag to draw a box: Read this area again. Highlight words, or draw a box, then right-click: Add selected as a term; right-click a find and choose Flag this place... to keep a note for the author (The list: the Flagged filter, and Flags (Excel) under Export); right-drag or Space to move.",
-   "Why is a term missing? Type a term you expected: the Exclusion List, Not a term, a plural or form you set, the filters, or "
-   "what the last scan read (with near misses in pictures). Save this scan as the answer key... there makes your decided scan the key of "
-   "your acronym set (a folder outside the repository), scored by each build.",
    "The table: click a heading to sort (again to turn it around); Ctrl+wheel or Ctrl+plus and minus change the text size; "
    "right-click a row for every action; double-click for Details. Select several rows to act on them together.",
-   "Finding rules... (More): Skipped always and Part of a word (Take off brings a term back), hyphen-joined letters, Meaning "
-   "from context, and Fixes for misread text... (a picture's misread word, KSF for KSE, fixed for every later scan).",
+   "Show > Skipped and corrected terms...: Skipped always and Part of a word (Take off brings a term back), and Fixes for "
+   "misread text... (a picture's misread word, KSF for KSE, fixed for every later scan). The card of a find with letters "
+   "joined by a hyphen has Read as one term (or Read them apart) for the effort; a term with several meanings has Meaning from context.",
    "Acronym List: edit a definition in place. Export the list... for the team. Import a list... reads any Excel or CSV "
    "list and merges it (new terms come in the list; the same meaning fills empty fields; a second meaning is kept under "
    "Other definitions for review). Export... picks the columns, format and volumes; Every "
    "effort... puts every effort's list in one workbook; Import a volume's list... brings a volume's own list in; "
    "Volumes... says which volumes use the selected terms; Activity, New in the last scan, Show in scan, Open in Excel and "
-   "Reload help run the list; Add to this PC's database... keeps chosen terms for every effort.",
+   "Reload help run the list; Add to my database (on the row) keeps chosen terms for every effort. Show > Meanings not in my database lists the terms whose meaning the database does not hold, with Add to my database for the selected rows.",
    "First use in your volumes is checked in Quality > Submission Check (Check first use... on the Acronym List opens it)."],
   ["The customer's own definitions win over the master database.",
    "The list is kept in the effort's Excel workbook, in the effort's folder."]),
@@ -436,19 +435,19 @@ TOPICS = [
   "The acronym scan as a tool in its own window, for quick jobs with no effort: scan any files, check each term's meaning "
   "and where it was found, export the list, check first use in your own Word files.",
   "When you need a list of a document's acronyms and their meanings, or to check a submittal's first uses, fast.",
-  ["Open it from Home (Quick tools: a pin, or drop a file and pick Find acronyms), from Acronyms > Open in its own window, or start the program with "
+  ["Open it from Home (Quick tools: a pin, or drop a file and pick Find acronyms), or start the program with "
    "the acronyms switch (a shortcut to Stationkeeper.exe with /acronyms or the double-hyphen form opens only this window).",
-   "Scan files... or Scan a folder...: every acronym, abbreviation, unit and symbol, in typed text and in pictures, with its "
+   "Add files...: every acronym, abbreviation, unit and symbol, in typed text and in pictures, with its "
    "meaning. Select a term: its card shows where it was found, the picture or page with every reading boxed (yellow is "
    "the term), or the passage with the term highlighted. Find < and > step through every find.",
    "Export the list...: each term and its meaning as a Word table, an Excel sheet or a CSV. Excluded terms, terms marked not "
-   "a term, and plurals and forms tied to their term are left out. Move to an effort...: the documents, every find and every decision of the open list go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
+   "a term, and plurals and forms tied to their term are left out. Save to an effort...: the documents, every find and every decision of the job go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
    "Check first use...: pick your Word files in submission order. For each acronym: where it first appears in running text, "
    "whether it is spelled out there, and the terms the list does not have yet. Export the report to Excel.",
-   "Start a new list clears the window's results and list; the files you scanned are never changed.",
-   "Lists: keep several scans side by side. New list... starts another with its own files, results and choices; pick one in "
-   "List to open it; Rename... names it. Add files... scans the list's files again with more added. Clear no longer found "
-   "takes off the terms the last scan did not find.",
+   "Job: each job is named by the first file it read. Add files... and Paste a picture ask what a file is once the job "
+   "read some: another file for this job, a new version of one of its files (compared with it on a Changes tab, where a "
+   "Gone term has Take off the list), or the start of a separate job. Scan again reads the job's files again. Customer acronym lists... holds the customer's own lists. Remove "
+   "this job..., at the foot of the Job list, takes the job off this PC; the files it read are never changed.",
    "Symbols: beside the definition box, Greek letters, subscripts, superscripts, math, accents, units and arrows. Right-click "
    "a box, or press Ctrl+Shift+Space, to make the selection subscript, superscript or normal text (H₂O, m²)."],
   ["Its list is its own, on this PC, apart from every effort; it reopens with the last scan."]),

@@ -114,7 +114,7 @@ def row_menu(page, at=None, run=True):
     else:
         m.addAction("Not a term").triggered.connect(lambda: page.set_status(terms, "Not a term"))
     m.addSeparator()
-    m.addAction("Add to this PC's database").triggered.connect(lambda: add_to_db(page, terms))
+    m.addAction("Add to my database").triggered.connect(lambda: add_to_db(page, terms))
     if s.effort is not None and any(t in s.effort.rows for t in terms):
         m.addAction("Remove from the acronym list").triggered.connect(lambda: remove_from_list(page, terms))
     if any((s.results[t].get("context") or {}).get("definition") for t in terms):
@@ -342,6 +342,15 @@ def card_extras(page, t):
         if ctx.get("definition"):
             row.addWidget(D.button("Accept", None, lambda: accept_context(page, [t])))
         out.append(row)
+    hy = hyphen_row(page, t)                             # QF4 (4.148.0): the reading choice on the find it applies to
+    if hy is not None:
+        out.append(hy)
+    if len([x for x in d.get("definitions") or [] if x]) > 1 and not ctx:   # QF4: on the card of a term with several meanings
+        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+        row.addWidget(D.label("Several meanings: the words around each use may tell which one.", "muted"), 1)
+        row.addWidget(D.button("Meaning from context", None, lambda: suggest_context(page), "Read the words around each use "
+                               "and suggest the meaning that fits (you still decide)"))
+        out.append(row)
     eq = AM.equation_symbols(s, t)
     if eq:
         lw = QListWidget(); lw.setMaximumHeight(110)
@@ -349,6 +358,24 @@ def card_extras(page, t):
         out.append(D.SectionTitle(f"In the same equation ({sum(1 for _s, m in eq if not m)} never defined)"))
         out.append(lw)
     return out
+
+
+def hyphen_row(page, t):
+    """QF4 (4.148.0): on the card of a find with letters joined by a hyphen (C-band, DC-RVM) or a piece of one, the choice
+    to read such letters as one term in this effort, or apart again. None for any other find."""
+    import acrpage as P
+    s = page.session
+    wholes = sorted(w for w in s.results if P._HYPHEN.match(w) and (w == t or t in w.split("-")))
+    if not wholes:
+        return None
+    on = P.hyphen_whole(s)
+    row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+    row.addWidget(D.label(f"Letters joined by a hyphen are one term in this effort ({wholes[0]})." if on else
+                          f"Read {wholes[0]} as one term in this effort?", "muted"), 1)
+    from .acrlayout import set_hyphen
+    row.addWidget(D.button("Read them apart" if on else "Read as one term", None, lambda: set_hyphen(page, not on),
+                           "Every find in this effort with letters joined by a hyphen, as one term or apart"))
+    return row
 
 
 def confirm(page, text):
@@ -478,11 +505,43 @@ def paste_picture(page, image=None, mime=None):
     if not got:
         page.host.status("Nothing to paste: copy a picture or take a screenshot first.")
         return None
-    import acrlists as AL
-    s = page.session
-    last = ((s.last_scan or {}).get("paths") if s is not None else None) or []
+    if getattr(page, "finder_add", None) is not None:      # QF2 (4.146.0): the Finder asks what the picture is
+        return page.finder_add(got)
     diag.activity("acronym_picture_pasted", n=len(got))
-    return page.scan(AL.add_files(last, got))
+    return read_more(page, got)
+
+
+def ask_version(page, pairs):
+    """QF3 (4.147.0): a file with the name of one read before: a new version of it (read in its place), or another file
+    (read with the others). Returns "version", "same", or None (cancelled)."""
+    from PySide6.QtWidgets import QMessageBox
+    names = ", ".join(sorted({os.path.basename(n) for n, _o in pairs}))
+    box = QMessageBox(page); box.setWindowTitle("A file read before")
+    box.setText(f"{names} has the name of a file this effort read before. Is it a new version of that file?")
+    ver = box.addButton("A new version: read in its place", QMessageBox.AcceptRole)
+    same = box.addButton("Another file: read with the others", QMessageBox.ActionRole)
+    box.addButton(QMessageBox.Cancel)
+    box.exec()
+    return "version" if box.clickedButton() is ver else "same" if box.clickedButton() is same else None
+
+
+def read_more(page, more, answer=None):
+    """Scan another file... and Paste a picture on the page: read with the files already read (D29), and a file with the
+    name of one read before asks first whether it is a new version of it (QF3). answer (tests): "version" or "same"."""
+    import acrlists as AL
+    import acrversions as AV
+    s = page.session
+    have = [p for p in ((getattr(s, "last_scan", None) or {}).get("paths") or [])]
+    pairs = [(n, o) for n in more for o in [AV.same_name(have, n)] if o]
+    if pairs and answer is None:
+        answer = ask_version(page, pairs)
+        if answer is None:
+            return None
+    if pairs and answer == "version":
+        olds = {os.path.normcase(o): n for n, o in pairs}
+        have = [olds.get(os.path.normcase(p), p) for p in have]
+        return page.scan(AL.add_files(have, more))
+    return page.scan(AL.joined(s, more))
 
 
 def install_paste(page):

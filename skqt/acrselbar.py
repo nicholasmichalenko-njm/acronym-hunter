@@ -329,7 +329,7 @@ def partial_bar(op, host, items):
         f.b_only.setToolTip(f"{lg['whole']} is read right and only {t} is the term. {lg['whole']} stays found as written, "
                             f"counts for {t}, and is not offered again in this effort")
         f.keys["K"] = f.b_only.click
-    v.addWidget(D.label("Letters joined by a hyphen can be one term for the whole effort: More > Finding rules...", "muted"))
+    v.addWidget(D.label("Letters joined by a hyphen can be one term for the whole effort: Read as one term, on the card of such a find", "muted"))
     f.keys["enter"] = f.main.click
     f.keys["X"] = f.b_not.click
     f.keys["N"] = f.b_skip.click

@@ -22,7 +22,8 @@ from .splitlines import SplitView
 KEEP_COLS = (0, 5, 6)                       # Term, Status, Definition; the rest stay in Export and Details
 SHOWN_COUNTS = ("To decide", "In the list", "Not a term")   # 4.23.0: what is left and what is done; 4.26.1: and Not a term
 SAYS = {"To decide": "To decide", "In the list": "Added to effort list", "Not a term": "Not a term"}     # 4.26.1: what the chips read (the filters keep their saved words)
-LIST_COLS = (0, 5, 6)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
+LIST_COLS = (0, 5, 6)
+DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): the Finder's Show (The list has the same in an effort)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
 
 
 def install(page):
@@ -43,22 +44,15 @@ def install(page):
                                  "A term the scan did not find: select its words on the page, or type it")
     page.b_againbar = bar.add("Scan again", lambda: page.b_again.click(), "Read the same files again: new choices, rules "
                               "and definitions apply")
-    page.b_scanfiles = bar.more("Scan another file...", lambda: page.pick_files(), "A file that is not in Documents: a "
-                                "deliverable handed to you, a draft, pictures, PDFs. Its terms join this effort's review")
-    bar.more(page.b_lib.text(), page.b_lib.click, page.b_lib.toolTip())
-    bar.more(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
+    # QF3 (4.147.0; Nicholas 2026-12-07 07:22 MT: "I also just don't want a 'More' menu"): five on the bar, none in More.
+    # Scan the library..., Why is a term missing? (with the answer key) and Open in its own window are gone from the page
+    page.b_scanfiles = bar.add("Scan another file...", lambda: page.pick_files(), "A file that is not in Documents: a "
+                               "deliverable handed to you, a draft, pictures, PDFs. Read with the files already read")
+    page.b_pastebar = bar.add(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
+    page.b_custbar = bar.add("Customer acronym lists...", lambda: page.client_lists(), "The customer's own acronym lists: "
+                             "their terms are found and their meanings come first")
     for b in (page.b_cust, page.b_files, page.b_lib, page.b_again, page.b_paste, page.b_window):
         b.setVisible(False)
-    keep = ("Customer acronym lists...", "Why is a term missing?")      # 4.144.0 (TP3): the rest is in Finding rules...
-    bar.more_sep()
-    for b in __import__("skqt.acrextras", fromlist=["x"]).top_buttons(page):
-        if b.text() in keep:                               # Add a term is the main button; the answer key is in Why
-            bar.more(b.text(), b.click, b.toolTip())
-    from . import findrules as FR
-    bar.more("Finding rules...", lambda: FR.window(page), "Skipped always and Part of a word (take any off), letters "
-             "joined by a hyphen, meaning from context, fixes for misread text")
-    bar.more_sep()
-    bar.more(page.b_window.text(), page.b_window.click, page.b_window.toolTip())
     # the old rows of buttons and filters: hidden, still there for the tools
     for i in range(v.count()):
         it = v.itemAt(i)
@@ -94,6 +88,8 @@ def install(page):
     for name in P.COUNTS:
         page.show_box.addItem(f"Show: {W.shown(name)}", name)
     page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
+    from . import findrules as FR                          # QF4 (4.148.0): opened from Show, not from a bar
+    page.show_box.addItem(f"Show: {FR.SHOW}", FR.SHOW)
     page.counts_row.addWidget(page.show_box)
     page.sort_col, page.sort_desc = 5, False               # 4.140.0 (OL1): the one list opens sorted by Status, To decide first
     page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
@@ -170,8 +166,11 @@ def fill_counts(page):
         box.blockSignals(True)
         for i in range(1, box.count()):
             name = box.itemData(i)
-            box.setItemText(i, f"Show: {W.shown(name)} ({c[name]})")
+            if name in c:                                  # QF4: the last entry opens a window and has no count
+                box.setItemText(i, f"Show: {W.shown(name)} ({c[name]})")
         box.setCurrentIndex(max(0, box.findData(want)) if want else 0)
+        if getattr(page, "only", None) is not None and box.findData(DBDIFF) >= 0:
+            box.setCurrentIndex(box.findData(DBDIFF))
         box.blockSignals(False)
     from . import acrtabs as TB
     TB.after_fill(page)                                    # 3.93.0: the tabs, and the page drawn again
@@ -208,7 +207,22 @@ def pick_count(page, name):
 
 
 def show(page, name):
-    """4.142.0 (TP1): the Show list: one kind of term, or every term (None)."""
+    """4.142.0 (TP1): the Show list: one kind of term, or every term (None). QF4: its last entry opens Skipped and
+    corrected terms, and the list keeps what it showed."""
+    from . import findrules as FR
+    if name == DBDIFF:                                     # QF5 (4.149.0): the Finder's Show; Add to my database on the row
+        page.only = set(__import__("skqt.acrdbcheck", fromlist=["x"]).differs(page))
+        page.fill()
+        return sorted(page.only)
+    if getattr(page, "only", None) is not None:
+        page.only = None
+        if name is None:
+            page.fill()
+            return None
+    if name == FR.SHOW:
+        cur = current_count(page)
+        page.show_box.setCurrentIndex(max(0, page.show_box.findData(cur)) if cur else 0)
+        return FR.window(page, run=not getattr(page, "no_dialogs", False))
     if name is None:
         return pick_count(page, current_count(page)) if current_count(page) else None
     return pick_count(page, name) if current_count(page) != name else name

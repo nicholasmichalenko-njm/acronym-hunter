@@ -253,8 +253,25 @@ def let_go(w):
     """4.12.0: drop a worker thread safely. Its last signal (done, finished_ok...) reaches the window while its run() is
     still returning; dropping the only reference then destroys a QThread that still runs, and Windows ends the app
     with an access violation (rare, under load: the Acronym Finder test crash, 4.10.0 and 4.11.0). The worker is kept
-    until its thread has finished. Returns None, so: self.worker = let_go(self.worker)."""
+    until its thread has finished. Returns None, so: self.worker = let_go(self.worker).
+    4.149.0: finished workers are let go on the window's thread (a timer made there). A lambda on finished (no
+    receiver) ran on the worker's own thread on Windows and dropped the last reference there: the QThread was destroyed
+    from inside itself, and the next scan's new thread crashed (qt_acr351, about 1 run in 5 on his PC)."""
+    _sweep()
     if w is not None and w.isRunning():
         _KEEP.append(w)
-        w.finished.connect(lambda w=w: _KEEP.remove(w) if w in _KEEP else None)
+        global _TIMER
+        if _TIMER is None:
+            from PySide6.QtCore import QTimer
+            _TIMER = QTimer(); _TIMER.setInterval(200); _TIMER.timeout.connect(_sweep)    # made here: runs on this thread
+        _TIMER.start()
     return None
+
+
+_TIMER = None
+
+
+def _sweep():
+    _KEEP[:] = [k for k in _KEEP if k.isRunning()]
+    if not _KEEP and _TIMER is not None:
+        _TIMER.stop()

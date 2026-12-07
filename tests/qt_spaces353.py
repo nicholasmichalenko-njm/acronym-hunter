@@ -31,6 +31,8 @@ from skqt.acrtool import AcronymToolWindow
 from skqt import acrextras as AX
 tw = AcronymToolWindow(cfg); tw.show(); app.processEvents()
 page = tw.page
+check("QF2 (4.146.0): in the Finder a paste asks what the picture is", callable(getattr(page, "finder_add", None)))
+page.finder_add = None                          # the page's own paste below, as on an effort's Acronyms page
 s = page.session
 tech = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")
 s.last_scan = {"paths": [tech], "folder": None, "cache": {}}
@@ -38,7 +40,7 @@ asked = []
 page.scan = lambda paths, folder=None: asked.append(list(paths)) or "scanned"
 
 img = QImage(320, 120, QImage.Format_RGB32); img.fill(QColor("white"))
-check("Paste a picture is on the page (3.92.0: under More; Ctrl+V too)", page.bar.action("Paste a picture") is not None and page.b_paste.text() == "Paste a picture")
+check("Paste a picture is on the bar (QF3 4.147.0: was in More; Ctrl+V too)", page.b_pastebar.text() == "Paste a picture" and page.b_paste.text() == "Paste a picture")
 got = AX.paste_picture(page, image=img)
 pasted = asked[-1][-1] if asked else ""
 check("a pasted picture is saved beside the list as a PNG", os.path.isfile(pasted) and pasted.endswith(".png")

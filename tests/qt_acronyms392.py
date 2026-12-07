@@ -40,13 +40,13 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 980); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
-check("4.142.0 (TP1): Head start's bar is Add a term (main) and Scan again; In our drafts and the report are gone",
-      ap.bar.main is ap.b_addterm and [b.text() for b in ap.bar.commands] == ["Add a term", "Scan again"]
-      and ap.bar.action("In our drafts") is None and ap.bar.action("Export the report...") is None, ap.bar.labels())
-check("... a file from elsewhere is Scan another file... in More; the customer documents are scanned on arrival",
-      all(ap.bar.action(x) is not None for x in ("Scan another file...", "Scan the library...", "Customer acronym lists...",
-      "Finding rules...")) and ap.bar.action("Scan files...") is None and ap.bar.action("Scan the customer documents") is None
-      and len(ap.bar.more_menu.actions()) <= 12)
+check("QF3 (4.147.0): Head start's bar is Add a term (main), Scan again, Scan another file..., Paste a picture, Customer acronym lists...",
+      ap.bar.main is ap.b_addterm and [b.text() for b in ap.bar.commands] == ["Add a term", "Scan again", "Scan another file...",
+      "Paste a picture", "Customer acronym lists..."], [b.text() for b in ap.bar.commands])
+check("... no More: Scan the library..., Why is a term missing? and Open in its own window are gone; Skipped and corrected terms... is in Show (QF4)",
+      not ap.bar.more_menu.actions() and not ap.bar.b_more.isVisibleTo(ap) and ap.bar.action("Scan the library...") is None
+      and ap.bar.action("Why is a term missing?") is None and ap.bar.action("Open in its own window") is None
+      and ap.show_box.itemData(ap.show_box.count() - 1) == "Skipped and corrected terms...")
 files = [os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")]
 ap.scan(files)
 t0 = time.time()

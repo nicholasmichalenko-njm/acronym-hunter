@@ -43,40 +43,36 @@ root = os.path.join(cfg, "acronym_tool")
 check("a clean name: no folder characters, no ends", AL.clean(' Kestrel: draft / 2 ') == "Kestrel draft 2" and AL.clean("  ") == "")
 tw = AcronymToolWindow(cfg); tw.show(); app.processEvents()
 page = tw.page
-check("the window opens on the first list", tw.host.name == AL.FIRST and tw.pick.currentText() == AL.FIRST and not tw.b_rename.isEnabled())
-page.scan([tech]); wait(page)
+check("the window opens on the first job, a new job (QF1: Rename... is gone)", tw.host.name == AL.FIRST and tw.pick.currentText() == "New job"
+      and not hasattr(tw, "b_rename") and not hasattr(tw, "rename_list"))
+page.scan([tech]); wait(page); tw.fill_lists()
 n_first = len(page.session.results)
-check("the first list scans as before", n_first > 0)
+check("the first job scans as before, and is named by its first file", n_first > 0 and tw.pick.currentText() == "Kestrel_Technical_Volume",
+      tw.pick.currentText())
 made = tw.make_list("Kestrel drafts")
-check("New list: its own folder, opened, empty", made == "Kestrel drafts" and tw.host.name == made and os.path.isdir(os.path.join(root, "lists", made))
-      and not page.session.results and tw.pick.count() == 2)
+check("another job: its own folder, opened, empty", made == "Kestrel drafts" and tw.host.name == made and os.path.isdir(os.path.join(root, "lists", made))
+      and not page.session.results and tw.pick.findData(made) >= 0 and tw.pick.findData(AL.FIRST) >= 0)
 check("... a name already used is refused", tw.make_list("kestrel DRAFTS") == "")
 if others:
     page.scan([others[0]]); wait(page)
 second = set(page.session.results)
 tw.open_list(AL.FIRST)
-check("open the first list again: its own results came back", len(page.session.results) == n_first)
+check("open the first job again: its own results came back", len(page.session.results) == n_first)
 tw.open_list(made)
-check("... and the other list's", set(page.session.results) == second)
+check("... and the other job's", set(page.session.results) == second)
 tw.close()
 tw = AcronymToolWindow(cfg); page = tw.page
-check("the list open last reopens with the window", tw.host.name == made and set(page.session.results) == second)
-check("Rename: the folder and the remembered list follow", tw.rename_list("Kestrel submittal") == "Kestrel submittal"
-      and AL.last(root) == "Kestrel submittal" and tw.pick.currentText() == "Kestrel submittal")
+check("the job open last reopens with the window", tw.host.name == made and set(page.session.results) == second)
 before = set(page.session.last_scan.get("paths", [])) if page.session.last_scan else set()
-tw.add_files([tech]); wait(page)
+tw.add_files([tech], "same"); wait(page)
 after = set(page.session.last_scan.get("paths", []))
-check("Add files: the list's files again, with the new one", before <= after and tech in after, (before, after))
-s = page.session
-if s.effort is not None:
-    pick = sorted(t for t in s.results if not t.startswith("[") and not s.results[t].get("excluded"))[0]
-    s.add([pick])
-    s.effort.rows[pick]["Scan status"] = "No longer found in Gone.docx"
-    s.results.pop(pick, None)
-    check("the terms no longer found", AL.gone_terms(s) == [pick], AL.gone_terms(s))
-    check("Clear no longer found takes them off the list", tw.clear_gone() == [pick] and pick not in s.effort.rows)
-else:
-    check("the window keeps an acronym list", False)
+check("Add files: the job's files again, with the new one", before <= after and tech in after, (before, after))
+check("QF1: no Clear no longer found", not hasattr(tw, "clear_gone") and not hasattr(tw, "b_gone"))
+check("Remove this job...: the last entry of the Job list", tw.pick.itemText(tw.pick.count() - 1) == tw.REMOVE)
+check("... a named job's folder goes, and the first job opens", tw.remove_job(sure=True) and not os.path.isdir(os.path.join(root, "lists", made))
+      and tw.host.name == AL.FIRST and tw.pick.findData(made) < 0)
+check("... asked first: no answer, nothing removed", tw.remove_job(sure=False) is False and page.session.results)
+
 
 # ---- another way of writing a term
 s = page.session

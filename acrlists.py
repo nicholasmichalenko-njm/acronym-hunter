@@ -3,7 +3,7 @@ by side, each with its own files, results, choices and list, kept on this PC und
 
 The first list is the folder itself (what 3.50.0 kept); every other list is <config>\\acronym_tool\\lists\\<name>.
 names(root) / folder(root, name) / create(root, name) / rename(root, old, new) / last(root) / remember(root, name)
-add_files(paths, more) / gone_terms(session) / clear_gone(session). Nothing leaves the PC."""
+add_files(paths, more) / joined(session, more) / gone_terms(session) / clear_gone(session). Nothing leaves the PC."""
 import os
 import re
 
@@ -74,6 +74,38 @@ def add_files(paths, more):
         if k not in seen and os.path.isfile(p):
             seen.add(k); out.append(p)
     return out
+
+
+def joined(session, more):
+    """D29 (4.144.4): every way in joins the files already read (the last scan's files, then the new ones), so a file
+    added later never drops the terms of the files before it."""
+    return add_files(((getattr(session, "last_scan", None) or {}).get("paths")) or [], more)
+
+
+def job_label(root, name):
+    """QF1 (4.145.0): a Finder list is one job, named by the first file it read (as Quick tools keeps work under the
+    file's own name), so there is nothing to rename. A job that has read nothing yet is a new job."""
+    import json
+    try:
+        with open(os.path.join(folder(root, name), "session.json"), encoding="utf-8") as f:
+            paths = ((json.load(f) or {}).get("last_scan") or {}).get("paths") or []
+    except (OSError, ValueError, AttributeError):
+        paths = []
+    if paths:
+        return os.path.splitext(os.path.basename(paths[0]))[0]
+    return "New job" if name == FIRST else name
+
+
+def remove(root, name):
+    """QF1: Remove this job: a named job's folder goes; the first job's folder is the Finder's own, so it is emptied by
+    the window instead. Returns True when a folder went."""
+    import shutil
+    if not name or name == FIRST or name not in names(root):
+        return False
+    shutil.rmtree(folder(root, name), ignore_errors=True)
+    if last(root) == name:
+        remember(root, FIRST)
+    return True
 
 
 def gone_terms(session):

@@ -38,9 +38,13 @@ w.open_effort("Kestrel"); w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
 s = ap.session
 check("the effort's acronym session", s is not None)
-more = [a.text() for a in ap.bar.more_menu.actions() if a.text()]
-check("Head start's More has Finding rules..., not the three rules on their own", "Finding rules..." in more and not any(x in more for x in
-      ("Letters joined by a hyphen are one term", "Meaning from context", "Fixes for misread text...")), more)
+more = ap.bar.labels()
+check("QF4 (4.148.0): Skipped and corrected terms... is the last entry of Show, and no rule is on the bar",
+      ap.show_box.itemData(ap.show_box.count() - 1) == FR.SHOW == "Skipped and corrected terms..."
+      and not any(x in more for x in ("Letters joined by a hyphen are one term", "Meaning from context", "Fixes for misread text...")), more)
+ap.no_dialogs = True
+ap.show_box.setCurrentIndex(ap.show_box.count() - 1); ap.show_box.activated.emit(ap.show_box.count() - 1); app.processEvents()
+check("... picking it opens the window and Show goes back to what it showed", ap.show_box.currentIndex() != ap.show_box.count() - 1)
 SK.add("KDR"); SK.add("ss", "addressed")
 s.results["KDR"] = {"category": "Acronym", "count": 1, "locations": [], "definitions": [""], "status": "NEW CANDIDATE"}
 SK.apply(s.results)
@@ -51,11 +55,22 @@ check("the window lists each Skipped always row and each Part of a word mark wit
 n = dlg.take_off([0])
 check("Take off: the term comes back to decide, its row gone", n == 1 and not s.results["KDR"].get("skipped_always")
       and "KDR" not in SK.terms() and dlg.table.rowCount() == 1)
-was = P.hyphen_whole(s)
-dlg.hyphen.setChecked(not was); app.processEvents()
-check("Letters joined by a hyphen are one term is a tick in the window, and it sets the rule", P.hyphen_whole(s) == (not was))
 labels = [b.text() for b in dlg.findChildren(type(ap.b_again))]
-check("Meaning from context and Fixes for misread text... are in the window", "Meaning from context" in labels and "Fixes for misread text..." in labels, labels)
+check("the window is Skipped and corrected terms: Fixes for misread text... is there; no hyphen tick, no Meaning from context",
+      dlg.windowTitle() == "Skipped and corrected terms" and "Fixes for misread text..." in labels and "Meaning from context" not in labels
+      and not hasattr(dlg, "hyphen"), labels)
+from skqt import acrextras as AX
+s.results["C-BAND"] = {"category": "Acronym", "count": 1, "locations": [], "definitions": ["", ""], "status": "NEW CANDIDATE"}
+s.results["KDQ"] = {"category": "Acronym", "count": 1, "locations": [], "definitions": ["Kestrel data queue", "Key data quality"], "status": "NEW CANDIDATE"}
+was = P.hyphen_whole(s)
+row = AX.hyphen_row(ap, "C-BAND")
+btn = row.itemAt(1).widget()
+check("the hyphen choice is on the card of a hyphenated find", btn.text() == ("Read them apart" if was else "Read as one term"), btn.text())
+btn.click(); app.processEvents()
+check("... and it sets the rule for the effort", P.hyphen_whole(s) == (not was))
+check("... not on the card of a term with no hyphen", AX.hyphen_row(ap, "KDQ") is None)
+texts = [r.itemAt(1).widget().text() for r in AX.card_extras(ap, "KDQ") if hasattr(r, "itemAt") and r.count() > 1 and r.itemAt(1).widget()]
+check("Meaning from context is on the card of a term with several meanings", "Meaning from context" in texts, texts)
 w.close()
 n = sum(checks)
 print(f"QT FINDRULES 41440 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

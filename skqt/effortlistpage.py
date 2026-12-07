@@ -20,6 +20,7 @@ TONE = {"In the list": "ok", "Not a term": "faint", "No definition yet": "warn"}
 NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
 NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice
+DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): was the "N meanings differ from your database" line on Head start
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
 
 
@@ -72,7 +73,7 @@ class EffortListPage(QWidget):
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN, DBDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
@@ -92,6 +93,10 @@ class EffortListPage(QWidget):
         self.f_found.setToolTip("Found in: the customer's documents (Head start), our drafts' text, our drafts' figures")
         self.f_found.currentIndexChanged.connect(lambda _i: self.fill())
         f.addWidget(self.f_status); f.addWidget(self.f_kind); f.addWidget(self.f_found); f.addWidget(self.f_use); f.addWidget(self.f_search, 1)
+        self.b_adddb = D.button("Add to my database", None, lambda: self.add_to_db(), "The selected terms, with the meaning "
+                                "in this list, into this PC's database (one by one: a customer's meaning is often right for "
+                                "that customer only)")
+        f.addWidget(self.b_adddb); self.b_adddb.setVisible(False)       # QF5: only while Show is Meanings not in my database
         self.table = QTableWidget(0, len(COLS))
         self.table.setHorizontalHeaderLabels(COLS)
         self.table.verticalHeader().setVisible(False)
@@ -151,10 +156,21 @@ class EffortListPage(QWidget):
         if self.views.currentWidget() is self.submit:
             self.submit.refresh()
 
+    def add_to_db(self):
+        """QF5 (4.149.0): Add to my database for the selected rows; never all at once."""
+        terms = self.selected()
+        if not terms:
+            self.host.status("Select the terms to add to your database first.")
+            return None
+        got = __import__("skqt.effortlistextras", fromlist=["x"]).to_database(self, terms=terms)
+        self.fill()
+        return got
+
     def fill(self):
         L = self.L
         rows = L.rows if L is not None else {}
         st, q = W.key(self.f_status.currentText()), self.f_search.text().strip().casefold()
+        self.b_adddb.setVisible(st == DBDIFF)
         kind = self.f_kind.currentData() or ""
         keep = set(self.selected())
         unused = self.unused_terms()
@@ -164,6 +180,8 @@ class EffortListPage(QWidget):
         flagged = __import__("acrflags").terms(self.host.ws) if st == FLAGGED else set()
         if st == NEWSCAN:
             st, flagged = FLAGGED, {t for t in rows if str(rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)}
+        elif st == DBDIFF:                                  # QF5: a meaning the database does not hold; Add to my database on the row
+            st, flagged = FLAGGED, set(__import__("acrsuggest").differs_from_database(self.session.results)) if self.session else set()
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
                       and FD.keep(found, mk.get(t), self.session, t, rows[t].get("Definition", ""))
                       and (st == "All statuses" or (t in flagged if st == FLAGGED else self.status_of(rows[t]) != "Not a term" if st == ADDED
