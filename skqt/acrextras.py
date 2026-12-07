@@ -344,7 +344,10 @@ def not_term_row(page, t, done=None):
             return
         if yes and page.session.effort is not None:
             page.session.set_status([t], "Not a term")
-        diag.activity("not_term_everywhere" if yes else "not_term_everywhere_no")
+        if yes:
+            diag.activity("not_term_everywhere")
+        else:
+            diag.activity("not_term_everywhere_no")
         text = (f"{t} is on the Exclusion List: it is left out of every effort on this PC." if yes
                 else f"{t} will not be asked about again.")
         if done is not None:
