@@ -78,7 +78,9 @@ t0 = with_sugg[0]
 ap.select(t0); app.processEvents()
 want = ap.suggest_rows[-1]["definition"]
 f = frames()[len(ap.suggest_rows) - 1]
-QTest.mouseClick(f, Qt.LeftButton, Qt.NoModifier, QPoint(4, 4)); app.processEvents()
+from PySide6.QtWidgets import QLabel
+lab = [x for x in f.findChildren(QLabel) if want in x.text()][0]          # on the meaning's words, as he clicks
+QTest.mouseClick(lab, Qt.LeftButton, Qt.NoModifier, lab.rect().center()); app.processEvents()
 check("a click on a suggestion adds the term with that meaning", s.effort.rows.get(t0, {}).get("Definition") == want
       and s.effort.rows[t0].get("Status") == "In the list", s.effort.rows.get(t0))
 check("... the card moves on to the next term", ap.current() not in (None, t0), ap.current())
