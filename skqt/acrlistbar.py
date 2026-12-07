@@ -18,12 +18,19 @@ def _lx():
     return LX
 
 
+def _lv():
+    from . import acrlistsview as LV
+    return LV
+
+
 def install(page):
     bar = page.bar
     page.b_export = bar.primary("Export the list...", lambda: export_window(page), "The effort's acronym list in Word and "
                                 "Excel: for the whole effort, one per volume, or both")
     bar.add("Import a list...", lambda: import_window(page), "A list you have (Excel or CSV), or a volume's own acronym "
             "list (Word), merged into this one")
+    bar.more("Lists...", lambda: _lv().window(page), "How the terms are sent out: one list of all four types, or any "
+             "split (4.152.0)")
     bar.more("Volumes...", lambda: _lx().assign_volumes(page), "Name volumes and say which use the selected terms")
     bar.more("Open in Excel", lambda: _lx().open_in_excel(page))
     bar.more("Activity", lambda: _lx().activity(page), "What was added or changed, by whom and when")
@@ -64,6 +71,10 @@ def export_window(page, run=True):
     dlg = QDialog(page); dlg.setWindowTitle("Export the list"); dlg.resize(460, 300)
     v = QVBoxLayout(dlg)
     v.addWidget(D.label("Word and Excel. A term with no definition picked has an empty Definition.", "muted"))
+    lr = QHBoxLayout(); v.addLayout(lr)                       # 4.152.0 (LT1): which lists, each A to Z
+    dlg.lists = D.label(_lv().summary(page.host.ws if getattr(page, "host", None) else None), None); lr.addWidget(dlg.lists, 1)
+    lr.addWidget(D.button("Lists...", "ghost", lambda: (_lv().window(page),
+                                                        dlg.lists.setText(_lv().summary(page.host.ws)))))
     dlg.group = QButtonGroup(dlg)
     want = page.scope.currentData() or "whole"
     for i, (k, text) in enumerate(SCOPES):
