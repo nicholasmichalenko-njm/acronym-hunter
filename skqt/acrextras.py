@@ -324,6 +324,39 @@ def fix_misread(page, term, right=None):
 
 
 # ------------------------------------------------------------------ on the card
+def not_term_row(page, t, done=None):
+    """LR4 (4.167.0): "Not a term in N efforts. Leave it out of every effort?" with Yes (the Exclusion List, this PC) and
+    No (never asked again), on the card of a term to decide that was called Not a term in three efforts on this PC.
+    Returns the row or None. done(text, yes) is called after an answer (default: the host's toast and the page's fill)."""
+    import notterms as NTM
+    d = (page.session.results.get(t) or {}) if page.session is not None else {}
+    n = NTM.offer(t) if d and not d.get("excluded") else 0
+    if not n:
+        return None
+    row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+    row.addWidget(D.label(f"Not a term in {n} efforts. Leave it out of every effort?", "muted"), 1)
+
+    def say(yes):
+        try:
+            NTM.answer(t, yes, (d.get("category") or "Acronym"))
+        except PermissionError:
+            page.host.status(A.DB_LOCKED_MSG)
+            return
+        if yes and page.session.effort is not None:
+            page.session.set_status([t], "Not a term")
+        diag.activity("not_term_everywhere", yes=bool(yes))
+        text = (f"{t} is on the Exclusion List: it is left out of every effort on this PC." if yes
+                else f"{t} will not be asked about again.")
+        if done is not None:
+            done(text, yes)
+        else:
+            page.host.toast(text); page.fill()
+    row.not_term_ask = say
+    row.addWidget(D.button("Yes, leave it out", None, lambda: say(True), "Puts it on the Exclusion List on this PC"))
+    row.addWidget(D.button("No", "ghost", lambda: say(False), "Keeps deciding it in each effort; not asked again"))
+    return row
+
+
 def card_extras(page, t):
     """Widgets for the top of a term's card: the ready line, the context suggestion, an equation's symbols."""
     s = page.session
@@ -342,6 +375,9 @@ def card_extras(page, t):
         if ctx.get("definition"):
             row.addWidget(D.button("Accept", None, lambda: accept_context(page, [t])))
         out.append(row)
+    ask = not_term_row(page, t)                          # LR4 (4.167.0): Not a term in three efforts, asked once
+    if ask is not None:
+        out.append(ask)
     hy = hyphen_row(page, t)                             # QF4 (4.148.0): the reading choice on the find it applies to
     if hy is not None:
         out.append(hy)

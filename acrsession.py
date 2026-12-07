@@ -663,6 +663,8 @@ class AcronymSession(AcronymRules):
             self.add_to_effort(missing)
         n = self.effort.set_status(terms, status, approver=(approver or "").strip() or None)
         diag.activity("qt_effort_status_set", n=n)
+        import notterms                                  # LR4 (4.167.0): Not a term, learned across efforts
+        notterms.note(terms, self.effort.name, on=(status == "Not a term"))
         self._save_effort_list()
         self.apply_effort()
         self.save()
@@ -676,6 +678,7 @@ class AcronymSession(AcronymRules):
         terms = [t for t in terms if t in self.effort.rows]
         n = self.effort.set_status(terms, status, approver=(approver or "").strip() or None)
         diag.activity("qt_effort_status_set", n=n)
+        __import__("notterms").note(terms, self.effort.name, on=(status == "Not a term"))   # LR4 (4.167.0)
         self._save_effort_list()
         self.apply_effort()
         self.save()
@@ -688,6 +691,8 @@ class AcronymSession(AcronymRules):
 
     def list_remove(self, terms):
         self.remove_from_effort(list(terms))
+        if self.effort is not None:
+            __import__("notterms").note(list(terms), self.effort.name, on=False)       # LR4 (4.167.0)
         self.save()
         return len(terms)
 

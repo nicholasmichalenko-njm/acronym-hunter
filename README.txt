@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+NOT A TERM IN THREE EFFORTS (4.167.0)
+- A term called Not a term in three efforts on this PC is asked about once on its card: "Not a term in 3 efforts.
+  Leave it out of every effort?" Yes puts it on the Exclusion List; No keeps deciding it in each effort and is not
+  asked again.
+
 NOT TEXT HOLDS ON EVERY EFFORT (4.166.0)
 - Not text on a term read from a picture (a line, arrow or speck read as letters) keeps that reading from being read
   again in any later scan on this PC. A term with a known meaning is never dropped this way.

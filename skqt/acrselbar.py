@@ -110,6 +110,10 @@ def decide_bar(op, host, items):
         fa = KB.found_as_line(s, terms[0], op.key)
         if fa:
             v.addWidget(D.label(html.escape(fa), "muted"))
+        from . import acrextras as AX                      # LR4 (4.167.0): Not a term in three efforts, asked once
+        f.ask = AX.not_term_row(op.page, terms[0], done=lambda text, yes: op.decided("", line=text, move=yes))
+        if f.ask is not None:
+            v.addLayout(f.ask)
         d = s.results.get(terms[0]) or {}
         f.sugs = AS.suggestions(d)[:2]
         f.sug_btns = []

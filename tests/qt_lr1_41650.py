@@ -26,6 +26,7 @@ import acrmore as AM
 import acrplace as AP
 import efftrain as ET
 import acrsuggest as AS_
+import acrpages as AG
 
 checks = []
 
@@ -154,6 +155,36 @@ if x is not None:
           NT.rows())
 else:
     check("Not text on a reading (none without a known meaning to try)", True)
+# LR4 (4.167.0): Not a term in three efforts is asked once on the card
+import notterms as NTM, acrdb
+A.DB_FILE = os.path.join(tmp, "acronym_database.csv")
+show(PKEY)
+open_ = [i for i in range(len(op.items)) if MV._open_here(op, i)]
+if open_:
+    t4 = op.items[open_[0]]["term"]
+    NTM.note([t4], "Osprey"); NTM.note([t4], "Heron")
+    pick([open_[0]])
+    check("two other efforts: the card does not ask", getattr(op.bar, "ask", None) is None)
+    SB.key(op, "X"); wait_move()
+    check("Not a term here notes this effort too", NTM.load().get(t4, {}).get("efforts") == ["Osprey", "Heron", "Kestrel"],
+          NTM.load().get(t4))
+    op.undo_last(); wait_move()
+    check("... and Undo takes it back", "Kestrel" not in NTM.load().get(t4, {}).get("efforts", []), NTM.load().get(t4))
+    NTM.note([t4], "Plover")
+    show(PKEY)
+    i4 = [i for i, x in enumerate(op.items) if x["term"] == t4 and MV._open_here(op, i)]
+    pick(i4[:1])
+    ask = getattr(op.bar, "ask", None)
+    check("three efforts: the card asks once, with the count", ask is not None
+          and "Not a term in 3 efforts. Leave it out of every effort?" in [ask.itemAt(k).widget().text() for k in range(ask.count())
+                                                                            if ask.itemAt(k).widget() is not None])
+    if ask is not None:
+        ask.not_term_ask(True); wait_move()
+    check("Yes puts it on the Exclusion List, and it is Not a term here", acrdb.on_exclusion_list(t4)
+          and AG.state_of(s.results.get(t4) or {}) == "not" and NTM.offer(t4) == 0, op.undo_lab.text())
+else:
+    check("Not a term in three efforts (no find left to try)", True)
+
 w.close(); app.processEvents()
 print(f"{sum(checks)}/{len(checks)} passed")
 print(f"QT LR1 41650 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

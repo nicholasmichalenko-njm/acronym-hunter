@@ -28,6 +28,7 @@ FORMATS = {
     "acronym checks": ("acrchecks.add -> acronym_checks.json in the effort's working folder", "format", 1),   # 4.123.0 (AC3)
     "acronym flags": ("acrflags.add -> acronym_flags.json in the effort's working folder", "format", 1),   # 4.137.0 (FL1)
     "acronym skips": ("acrskip.add -> acronym_skips.json in the Stationkeeper Data folder (this PC)", "format", 1),   # 4.139.0 (SK1)
+    "acronym not terms": ("notterms.note -> acronym_not_terms.json in the Stationkeeper Data folder (this PC)", "format", 1),   # 4.167.0 (LR4)
     "verify": ("verifystate.Store.save -> verify.json in the effort's working folder", "format", 1),   # 3.84.0
     "verify menu": ("verifyroles.save_team -> verify_menu.json in the config folder", "format", 1),   # 3.84.0
     "scan readings": ("ocrpdf.save_readings -> <page copy>.readings.json beside the copy", "format", 1),   # 3.84.0
