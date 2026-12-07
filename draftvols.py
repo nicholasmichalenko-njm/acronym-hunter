@@ -14,12 +14,16 @@ import os
 
 KEY = "draft_folders"
 FROM = "From our drafts"
+# 4.144.3 (Nicholas 2026-12-07: "Drafts are really just the documents we place in there as drafts"): with no response
+# structure there are no volumes, so the effort has one folder for its drafts and every Word file in it is a draft
+LOOSE = "Drafts"
 
 
 def volumes(M):
-    """The volumes' names, as Setup groups the outline (one name when the response is one volume)."""
-    if M is None or not M.outline:
-        return []
+    """The volumes' names, as Setup groups the outline (one name when the response is one volume). With no response
+    structure yet: [LOOSE], the one folder whose Word files are all drafts (4.144.3)."""
+    if M is None or not getattr(M, "outline", None):
+        return [LOOSE]
     import setupdoc as SD
     return [n for n, _e in SD.volume_groups(M)]
 
@@ -58,10 +62,24 @@ def saved(path):
     return datetime.datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d %H:%M")
 
 
+def every(folder):
+    """4.144.3: every .docx in the folder, newest first (Word's ~$ lock files left out)."""
+    if not folder or not os.path.isdir(folder):
+        return []
+    got = [os.path.join(folder, n) for n in os.listdir(folder) if n.lower().endswith(".docx") and not n.startswith("~$")]
+    return sorted((p for p in got if os.path.isfile(p)), key=os.path.getmtime, reverse=True)
+
+
 def drafts(ws, M):
-    """[{"volume", "folder", "file", "saved"}], one per volume, in the outline's order."""
+    """[{"volume", "folder", "file", "saved"}], one per volume, in the outline's order. With no response structure
+    (4.144.3): one row per Word file in the drafts' folder, named by the file (one row saying why when there is none)."""
     f = folders(ws)
     out = []
+    if M is None or not getattr(M, "outline", None):
+        folder = f.get(LOOSE, "")
+        for p in every(folder):
+            out.append({"volume": os.path.splitext(os.path.basename(p))[0], "folder": folder, "file": p, "saved": saved(p)})
+        return out or [{"volume": LOOSE, "folder": folder, "file": None, "saved": ""}]
     for v in volumes(M):
         p = newest(f.get(v))
         out.append({"volume": v, "folder": f.get(v, ""), "file": p, "saved": saved(p)})
@@ -70,7 +88,7 @@ def drafts(ws, M):
 
 def _why_not(d):
     if not d["folder"]:
-        return "No folder yet: More > Volume folders..."
+        return "No folder yet: Volume folders... (or More > Read another file... for one file)"
     if not os.path.isdir(d["folder"]):
         return "The folder is not on this PC (is the library still synced?)"
     return "No Word file in the folder yet"
@@ -91,12 +109,9 @@ def read_all(M, ws, rec=None, std=None, wpp=None):
                 r["said"] = f"Could not be read as a Word document ({type(e).__name__})"
             else:
                 r["rep"] = rep
-                if rep["matched"]:
-                    if rec is not None:
-                        SR.keep(rec, rep)
-                    r["said"] = SR.summary_line(rep)
-                else:
-                    r["said"] = "None of this volume's headings were found in the draft"
+                if rep["matched"] and rec is not None:
+                    SR.keep(rec, rep)
+                r["said"] = SR.summary_line(rep)     # 4.144.3: a mismatch with the structure is said, never a stop
         rows.append(r)
     return rows
 

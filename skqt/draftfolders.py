@@ -12,7 +12,10 @@ class FoldersDialog(QDialog):
         self.setWindowTitle("Volume folders")
         self.resize(760, 120 + 40 * len(volumes))
         v = QVBoxLayout(self)
-        v.addWidget(D.label("Each volume's folder: usually its SharePoint library, synced to this PC. Its draft is the "
+        import draftvols as DV
+        v.addWidget(D.label("The drafts' folder. There is no response structure yet, so there are no volumes: every Word "
+                            "file in this folder is read as a draft." if list(volumes) == [DV.LOOSE] else
+                            "Each volume's folder: usually its SharePoint library, synced to this PC. Its draft is the "
                             "newest Word file there.", "muted"))
         g = QGridLayout(); v.addLayout(g)
         self.edits = {}

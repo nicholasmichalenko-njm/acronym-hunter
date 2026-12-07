@@ -47,7 +47,8 @@ class DraftStatusPage(QWidget):
         from .commandbar import CommandBar
         bar = self.bar = CommandBar()
         self.b_read = bar.primary("Read the drafts", lambda: self.read_all(), "Every volume's newest draft, read by the "
-                                  "response structure's headings and the setup's styles. Nothing in a draft is changed.")
+                                  "response structure's headings (by its own headings when there is no structure yet) and "
+                                  "the setup's styles. Nothing in a draft is changed.")
         bar.add("Volume folders...", lambda: self.edit_folders(), "Each volume's folder: a SharePoint library synced to this PC")
         self.b_check = bar.add("Check a Draft", lambda: self.check_drafts(), "The volumes' drafts on Check a Draft: each "   # 4.126.0 (S1)
                                "against every standard that applies to it. Nothing in a draft is changed.")
@@ -182,11 +183,8 @@ class DraftStatusPage(QWidget):
 
     # ------------------------------------------------------------ read
     def read(self, path=None):
-        M = self.M()
+        M = self.M()                       # 4.144.3: no structure is no stop; the draft is read by its own headings
         path = path or self.draft.currentData()
-        if M is None or not M.outline:
-            self.sum.setText("Build the response structure first: the draft is read by its headings.")
-            return None
         if not path or not os.path.isfile(path):
             self.sum.setText("Choose a draft: a volume's Word file from the Volumes folder, or Other file...")
             return None
@@ -207,9 +205,8 @@ class DraftStatusPage(QWidget):
         """One row per volume, each with its folder. answers ({volume: folder}, tests) skips the dialog."""
         import draftvols as DV
         ws, M = self.host.ws, self.M()
-        if ws is None or M is None or not M.outline:
-            self.host.status("Build the response structure first (Matrix & Outline > Outline): the folders are by volume.")
-            return None
+        if ws is None:
+            return None                     # 4.144.3: with no structure yet, one folder holds the drafts
         if answers is None:
             from . import draftfolders as DF
             answers = DF.ask(self, DV.volumes(M), DV.folders(ws))
@@ -223,13 +220,21 @@ class DraftStatusPage(QWidget):
     def read_all(self):
         import draftvols as DV
         M = self.M()
-        if M is None or not M.outline:
-            self.sum.setText("Build the response structure first: the drafts are read by its headings.")
+        if self.host.ws is None:
             return None
+        # 4.144.3 (Nicholas 2026-12-07): never stopped for a missing response structure; read by the draft's own headings
         self.vols = DV.read_all(M, self.host.ws, self.rec(), std=self.std(), wpp=self.wpp.value())
         self.fill_volumes(read=True)
-        got = [r for r in self.vols if r["rep"] is not None and r["rep"]["matched"]]
-        self.sum.setText(f"{len(got)} of {len(self.vols)} volume(s) read." + ("" if got else " Set each volume's folder: Volume folders..."))
+        got = [r for r in self.vols if r["rep"] is not None]
+        if not any(r["file"] for r in self.vols):
+            self.sum.setText("No drafts to read yet. Put the drafts in a folder and choose it with Volume folders..., "
+                             "or read one file with More > Read another file....")
+        else:
+            own = [r for r in got if r["rep"].get("own")]
+            self.sum.setText(f"{len(got)} of {len(self.vols)} draft(s) read."
+                             + ((" Read by their own headings: there is no response structure yet." if M is None or not M.outline
+                                 else f" {len(own)} read by their own headings: the response structure's headings are not in them.")
+                                if own else ""))
         if got:
             i = self.vols.index(got[0])
             self.v_table.setCurrentCell(i, 0)

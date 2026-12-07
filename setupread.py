@@ -110,7 +110,11 @@ def status_of(words, budget, wpp=WORDS_PER_PAGE):
 
 
 def read(M, path, std=None, template=None, wpp=WORDS_PER_PAGE):
-    """The report for one filled setup document. M: the compliance matrix (its response structure and placements)."""
+    """The report for one filled setup document. M: the compliance matrix (its response structure and placements).
+    4.144.3 (Nicholas 2026-12-07): a draft is read even with no response structure, or when none of its headings are the
+    structure's: then by the draft's own headings (read_own), and the report says why ("own": True, "note")."""
+    if M is None or not getattr(M, "outline", None):
+        return read_own(path, std, template, wpp, NO_STRUCTURE)
     import compliance as C
     import pagebudget as PB
     import setupdoc as SD
@@ -175,6 +179,8 @@ def read(M, path, std=None, template=None, wpp=WORDS_PER_PAGE):
                                for i in moved]})
     brought = sorted(({"style": s, "count": c, "first": first or "(before the first heading)"} for s, (c, first) in styles_at.items()),
                      key=lambda r: (-r["count"], r["style"].lower()))
+    if not scope:                                  # 4.144.3: the mismatch is said, the draft is still read
+        return read_own(path, std, template, wpp, NOT_MATCHED, M)
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in STATUSES}
     return {"file": path, "when": datetime.datetime.now().isoformat(timespec="minutes"), "wpp": wpp, "saved_pages": saved_pages,
             "sections": rows, "styles": brought, "counts": counts, "matched": bool(scope),
@@ -182,7 +188,62 @@ def read(M, path, std=None, template=None, wpp=WORDS_PER_PAGE):
             "words": sum(r["words"] for r in rows), "template": template or ""}
 
 
+NO_STRUCTURE = "No response structure yet, so the draft is read by its own headings."
+NOT_MATCHED = "None of the response structure's headings are in this draft, so it is read by its own headings."
+
+
+def read_own(path, std=None, template=None, wpp=WORDS_PER_PAGE, note=NO_STRUCTURE, M=None):
+    """4.144.3: a draft read by its own headings (no response structure needed): each heading's words, Not started or
+    Under way (no page budget without the structure), and the styles brought in. "matched" stays False: the structure's
+    headings were not used, so the read is not kept as the sections' status."""
+    wpp = float(wpp or WORDS_PER_PAGE)
+    paras, saved_pages = paragraphs(path)
+    try:
+        sk = setup_styles(M, std)
+    except Exception:  # noqa: BLE001  the setup's styles are a nicety here; Word's own and the standard's still count
+        sk = set()
+    base = baseline(std, template, M)
+    order, words, styles_at = [], {}, {}
+    cur = ""
+    for par in paras:
+        for s in par["styles_used"]:
+            if s and s not in base and s not in sk:
+                styles_at.setdefault(s, [0, cur])
+                styles_at[s][0] += 1
+        text = " ".join(par["text"].split())
+        if not text:
+            continue
+        if _is_heading(par) and len(text) < 200:
+            cur = text
+            if cur not in words:
+                order.append(cur)
+                words[cur] = 0
+            continue
+        if not cur and "" not in words:
+            order.insert(0, "")
+            words[""] = 0
+        words[cur] = words.get(cur, 0) + len(re.findall(r"[A-Za-z0-9][\w'’-]*", par["text"]))
+    rows = [{"section": lab or "(before the first heading)", "found": True, "words": words[lab],
+             "pages": round(words[lab] / wpp, 1), "budget": None, "status": status_of(words[lab], None, wpp),
+             "removed": [], "moved": []} for lab in order]
+    brought = sorted(({"style": s, "count": c, "first": first or "(before the first heading)"} for s, (c, first) in styles_at.items()),
+                     key=lambda r: (-r["count"], r["style"].lower()))
+    counts = {s: sum(1 for r in rows if r["status"] == s) for s in STATUSES}
+    return {"file": path, "when": datetime.datetime.now().isoformat(timespec="minutes"), "wpp": wpp, "saved_pages": saved_pages,
+            "sections": rows, "styles": brought, "counts": counts, "matched": False, "own": True, "note": note,
+            "removed": 0, "moved": 0, "words": sum(r["words"] for r in rows), "template": template or ""}
+
+
 def summary_line(rep):
+    if rep.get("own"):
+        c = rep["counts"]
+        bits = [f"{rep.get('note') or NO_STRUCTURE} {len(rep['sections'])} heading(s)"
+                + (": " + ", ".join(f"{c[s]} {s.lower()}" for s in STATUSES if c.get(s)) if rep["sections"] else "")]
+        if rep["styles"]:
+            bits.append(f"{len(rep['styles'])} style(s) brought in")
+        if rep.get("saved_pages"):
+            bits.append(f"{rep['saved_pages']} pages when Word last saved it")
+        return "; ".join(bits) + "."
     if not rep.get("matched"):
         return "No heading of the response structure was found in this document."
     c = rep["counts"]
