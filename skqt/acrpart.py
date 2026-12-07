@@ -69,7 +69,8 @@ def not_text(page, term):
     _r, _t, crop = _box(page)
     ET.add(s, "not text", term, "", (s.results.get(term) or {}).get("locations", [])[:1], crop=crop)
     if AX.in_pictures(s.results.get(term) or {}):
-        __import__("notext").from_find(s, term)                  # LR3 (4.166.0): not read again in any later scan on this PC
+        import notext
+        notext.from_find(s, term)                  # LR3 (4.166.0): not read again in any later scan on this PC
     return page.set_status([term], "Not a term")
 
 

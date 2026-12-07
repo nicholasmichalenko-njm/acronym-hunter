@@ -399,7 +399,8 @@ def not_text(op, x):
     import efftrain as ET
     ET.add(op.session, "not text", x["term"], "", [op.key], crop=crop(op, x["box"]))
     if x.get("conf") is not None:                          # LR3 (4.166.0): a reading, not typed text
-        __import__("notext").from_find(op.session, x["term"])
+        import notext
+        notext.from_find(op.session, x["term"])
     return not_term(op, [x["term"]], everywhere=False)
 
 
