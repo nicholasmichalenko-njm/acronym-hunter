@@ -21,6 +21,7 @@ def install(w):
         w.team_timer.start()
         QTimer.singleShot(4000, lambda: tick(w))
         QTimer.singleShot(1500, lambda: __import__("skqt.globalview", fromlist=["x"]).at_open(w))   # 4.31.0: a newer version
+        QTimer.singleShot(2500, lambda: __import__("skqt.readerview", fromlist=["x"]).check(w))     # TR4: a shared reader
 
 
 def tick(w, ask=True):
@@ -53,6 +54,9 @@ def tick(w, ask=True):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     more = __import__("skqt.globalview", fromlist=["x"]).watch(w)      # 4.31.0: a newer Global Standards version is ready
+    if more:
+        said.append(more)
+    more = __import__("skqt.readerview", fromlist=["x"]).check(w)      # TR4 (4.163.0): a reader shared in the linked folder
     if more:
         said.append(more)
     if said:

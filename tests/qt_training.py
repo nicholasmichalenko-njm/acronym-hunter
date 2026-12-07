@@ -19,6 +19,7 @@ import compliance as CM
 from PIL import Image
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "config"); os.makedirs(A.CONFIG_DIR)
+A.DATA_DIR = os.path.join(tmp, "data")                    # TR2: the fixes kept from efforts start empty each run
 A.CHOICES_FILE = os.path.join(tmp, "config", "choices.json"); A.SETTINGS_FILE = os.path.join(tmp, "settings.json")
 A.KNOWLEDGE_INFO_FILE = os.path.join(A.CONFIG_DIR, "knowledge_installed.json")
 A.KNOWLEDGE_BACKUP_DIR = os.path.join(A.CONFIG_DIR, "knowledge_backups")
@@ -156,6 +157,26 @@ w.go("keep"); app.processEvents()
 pack = os.path.join(tmp, "Stationkeeper Knowledge 2026-11-03.skknow")
 info = w.build_pack(pack)
 check("Share with everyone writes one .skknow with the areas kept", info and zipfile.is_zipfile(pack), w.statusBar().currentMessage())
+# TR4 (4.163.0): with a linked folder it can write to, Share with everyone puts the reader there as the next version
+import readerfolder as RF
+linked = os.path.join(tmp, "Linked"); os.makedirs(linked)
+info = w.build_pack(linked=linked)
+check("... into the linked folder as reader version 1, which this PC already has", info and info.get("shared") == 1
+      and RF.read(RF.where(linked), 1) and RF.in_use(A.CONFIG_DIR) == 1 and "version 1" in w.statusBar().currentMessage(),
+      w.statusBar().currentMessage())
+# a colleague's Stationkeeper takes it by itself and says so
+from types import SimpleNamespace
+from skqt import readerview as RV
+import globalfolder as GF
+said, took = [], []
+real_install = A.install_knowledge_pack
+A.install_knowledge_pack = lambda p: took.append(p)
+GF.folder = lambda settings=None: linked
+other = SimpleNamespace(config_dir=os.path.join(tmp, "colleague"), status=said.append)
+check("a colleague's PC takes the shared reader and says so in the status line", RV.check(other) and took == [RF.pack_path(RF.where(linked), 1)]
+      and "now in use" in said[-1] and "Put back the reader" in said[-1], said)
+check("... once", RV.check(other) == "" and len(took) == 1)
+A.install_knowledge_pack = real_install
 w.close()
 n = sum(checks)
 print(f"QT TRAINING PASS ({n}/{len(checks)})" if n == len(checks) else f"QT TRAINING FAIL ({n}/{len(checks)})")

@@ -617,12 +617,33 @@ class TrainingWindow(QMainWindow):
         diag.activity("studio_measured", rows=len(self.score_rows))
         return self.score_rows
 
-    def build_pack(self, path=None):
-        """Share with everyone: one Knowledge Pack (.skknow) of what this PC keeps, for the approved folder."""
+    def build_pack(self, path=None, linked=None):
+        """Share with everyone: one Knowledge Pack (.skknow) of what this PC keeps. TR4 (4.163.0): with a linked folder
+        this PC can write to, it goes there as the next reader version (readerfolder), and every PC takes it by itself;
+        otherwise (or with path, tests) it is saved as a file for Install a Knowledge Pack.... linked (tests): the
+        linked folder; None reads Settings."""
+        import globalfolder as GF
+        import readerfolder as RF
         self.measure()
         if not any(r["include"] for r in self.score_rows):
             QMessageBox.information(self, "Share with everyone", "Nothing to share: every area is empty or got worse.")
             return None
+        linked = GF.folder() if linked is None else linked
+        if path is None and linked and GF.can_update(linked):
+            import tempfile
+            with tempfile.TemporaryDirectory() as td:
+                info = self.build_pack(os.path.join(td, RF.PACK))
+                try:
+                    man = RF.share(RF.where(linked), os.path.join(td, RF.PACK), note=info.get("notes", "") if info else "")
+                except OSError as e:
+                    QMessageBox.warning(self, "Not shared", f"The linked folder could not be written ({e}). Nothing was shared.")
+                    return None
+            RF.set_in_use(eng.CONFIG_DIR, man["version"])
+            diag.activity("reader_shared", n=man["version"])
+            self.status(f"Shared as reader version {man['version']} in the linked folder. Every PC takes it when Stationkeeper "
+                        "opens, or within two minutes.")
+            self.toast(f"Reader version {man['version']} shared")
+            return dict(info or {}, shared=man["version"])
         if path is None:
             path, _ = QFileDialog.getSaveFileName(self, "Save the Knowledge Pack (approved SharePoint folder)",
                                                   ST.default_name(datetime.date.today()), f"Knowledge Pack (*{ST.EXT})")

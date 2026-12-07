@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.163.0": ["An improved reader reaches every PC by itself: when the administrator shares one, Stationkeeper takes it from the linked folder (Settings > Global Standards) when it opens, or within two minutes, and says so in the status line. A copy that has not finished syncing is skipped. Settings > The training team > Put back the reader returns to the one before. Install a Knowledge Pack... stays for a PC with no linked folder."],
     "4.162.0": ["Stationkeeper Training has four steps: Samples (Learn from every effort on this PC, with no folder to pick; colleagues' files; past compliance matrices), Check (only the lines worth a look: corrected two ways, already read right, or a picture too small or blank; Keep, Drop or Fix the text), Teach (Teach the reader, or a package for the GPU kit and its result) and Keep it? (before and after; Keep uses the new reader on this PC, Put back returns to the one before, Share with everyone makes the Knowledge Pack). Nothing changes until you keep it. Box text by hand and Updates are under More."],
     "4.161.0": ["Stationkeeper Training is no longer on the release page: the release has Stationkeeper only. Training the reader is for the administrator, who builds the trainer when needed and shares improved readers as before. Nothing changes in Stationkeeper; Send training data... and Install a Knowledge Pack... stay in Settings."],
     "4.160.0": ["Send training data... (Settings > The training team) also carries the fixes made on the Acronyms page of every effort that may give training data (its sensitivity set and at most CUI), with their small pictures. Customer file names and effort names are not in the file. Stationkeeper Training's Import training data... takes them in beside Learn from an effort; the same fix twice counts once."],
@@ -761,16 +762,6 @@ WHATS_NEW = {
                "and Audit check every figure; a picture is never changed.",
                "Production > Audit: check Word, Excel and PowerPoint files against every standard that applies to them, "
                "read only, and export every finding."],
-    "3.16.0": ["One place per job. The Library is where reading starts: a Review column says where each document stands (Not "
-               "read yet, Needs reviewing, Reviewed) in color, the first button moves it on, and new files in the watched "
-               "folders show at the top with Add and Ignore.",
-               "A menu item with several pages shows them as tabs under its title: Review (Review, Structure, Coverage), "
-               "Matrix (Matrix, L/M Crosswalk), Library (Documents, Read into Review), Effort Dashboard (Dashboard, "
-               "Submission Rules) and Acronyms (Scan, Acronym List, Lists to Submit).",
-               "Reading never stops for the structure: build it beside the page in Review, or Start from... Volumes, people "
-               "and the page budget are on the Effort Dashboard.",
-               "Changes is Compare; Prove is Coverage. The matrix can show Evaluated by (Section M) from the crosswalk.",
-               "Fix a Copy is last in Production, marked Beta. Post-Submission is its own group: Checklist and Keywords."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

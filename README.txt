@@ -283,6 +283,14 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+READERS FROM THE LINKED FOLDER (4.163.0)
+- When the administrator shares an improved reader (Stationkeeper Training > 4 Keep it? > Share with everyone...), it
+  is kept as a numbered version in the Readers folder inside the linked folder (Settings > Global Standards). Each PC
+  takes the newest complete one by itself when Stationkeeper opens, or within two minutes, and says so in the status
+  line. A copy that has not finished syncing is skipped. Only someone who can write to the folder can share a reader.
+- Settings > The training team > Put back the reader returns to the reader before. The same version is not taken again.
+- With no linked folder, Share with everyone saves the Knowledge Pack as a file, and Install a Knowledge Pack... takes it.
+
 STATIONKEEPER TRAINING IN FOUR STEPS (4.162.0)
 - 1 Samples: Learn from every effort on this PC (every effort whose sensitivity is set and at most CUI; no folder to
   pick), Add colleagues' files... (what Send training data... makes) and Add past compliance matrices....

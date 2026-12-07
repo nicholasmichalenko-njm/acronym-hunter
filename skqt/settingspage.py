@@ -144,9 +144,9 @@ class SettingsPage(QWidget):
         self.data_text = self.data.add(D.label("", "muted")); self.data_text.setWordWrap(True)
         v.addWidget(self.data)
         self.tr = D.Card("The training team", "What this PC taught goes to the training team in one file; what they release "
-                                              "comes back to everyone as a Knowledge Pack. Through the approved SharePoint folder only.",
+                                              "comes to this PC by itself from the linked folder (or as a Knowledge Pack). Approved SharePoint folder only.",
                          actions=[D.button("Send training data...", None, lambda: self.send_training()),
-                                  D.button("Install a Knowledge Pack...", None, lambda: self.install_pack())])
+                                  D.button("Install a Knowledge Pack...", None, lambda: self.install_pack()), __import__("skqt.readerview", fromlist=["x"]).put_back_button(self)])
         self.tr_text = self.tr.add(D.label("", "muted"))
         import secure                                    # 2.97.0: SCIF-ready sends no training data
         if secure.ACTIVE:
