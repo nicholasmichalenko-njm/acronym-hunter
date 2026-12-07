@@ -65,7 +65,7 @@ CAPTURES = {
     "hot": ("The Overview's Evaluation criteria card, under Hot buttons", [("evalcrit", "skqt/evalpage.py", "F.hot_buttons(r)")]),
     "other": ("Submission Check > Submission Checklist", [("requirements", "skqt/rulesdates.py", "Other submission detail")]),
     "written": ("Submission Check > the report > The RFP's written rules", [("checks", "skqt/checkspage.py", "The RFP's written rules")]),
-    "unit": ("Settings > Units of measurement", [("settings", "skqt/unitsview.py", "import units")]),
+    "unit": ("Acronyms > The list, as Type Unit, and the Units of Measurement table", [("acrlist", "units.py", "to_effort_list")]),   # 4.153.0
 }
 
 

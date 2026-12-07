@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+UNITS: ONE HOME, THE ACRONYM DATABASE (4.153.0)
+- Units are the database's Type Unit rows (Always listed, System). Settings > Units of measurement moved in by itself;
+  Units... is on Team References' database card. A unit captured in Shred joins the effort's list as Type Unit.
+- Make templates: each list fills its own table; one list puts the units in the Acronyms table.
+
 ACRONYMS: LISTS BY TYPE (4.152.0)
 - The list > More > Lists... (also in Export the list...): one list of all four types, two, four, or your own; each
   list is exported on its own, A to Z, titled by its name. The workbook has a List column. A symbol sorts by its

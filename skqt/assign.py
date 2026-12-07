@@ -2279,6 +2279,8 @@ class AssignPage(QWidget):
                 xids.append(xid)
         if xids:
             diag.activity("excerpt_binned", n=len(xids))
+            if b == "unit":                                   # 4.153.0 (LT2): a unit joins the effort's list as Type Unit
+                __import__("units").to_effort_list(self.host, rec, xids[0])
             if len(xids) > 1:
                 self.host.status(f"{len(xids)} objectives, one for each item, each with its lead-in")
             else:

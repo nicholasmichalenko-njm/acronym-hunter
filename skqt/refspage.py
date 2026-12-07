@@ -111,7 +111,8 @@ class TeamReferencesPage(QWidget):
              "Submission Check (Technical Edit from 3.54.0)", [("Open...", lambda: self.open_banned())]),
             ("database", "This PC's acronym database", "Every term and meaning known on this PC: the provided database and the "
              "terms you added (usually after submission).", "Acronyms, Acronym Finder, First Use Check",
-             [("Load a database...", lambda: h.settings_page.load_master()), ("Open in Excel", lambda: self.open_db())]),
+             [("Load a database...", lambda: h.settings_page.load_master()), ("Open in Excel", lambda: self.open_db()),
+              ("Units...", lambda: h.settings_page.units())]),           # 4.153.0 (LT2): units are in the database
             ("exclusion", "Exclusion List", "Terms left out of every effort's acronym list (place names, words that only look "
              "like acronyms).", "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion())]),
             ("ocrfix", "Fixes for misread text", "When the reader misreads a word in a picture, the fix used every time a "
