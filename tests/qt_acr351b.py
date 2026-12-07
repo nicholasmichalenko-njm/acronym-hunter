@@ -64,7 +64,7 @@ tw.close()
 tw = AcronymToolWindow(cfg); page = tw.page
 check("the job open last reopens with the window", tw.host.name == made and set(page.session.results) == second)
 before = set(page.session.last_scan.get("paths", [])) if page.session.last_scan else set()
-tw.add_files([tech]); wait(page)
+tw.add_files([tech], "same"); wait(page)
 after = set(page.session.last_scan.get("paths", []))
 check("Add files: the job's files again, with the new one", before <= after and tech in after, (before, after))
 check("QF1: no Clear no longer found", not hasattr(tw, "clear_gone") and not hasattr(tw, "b_gone"))

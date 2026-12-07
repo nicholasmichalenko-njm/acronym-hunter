@@ -122,7 +122,7 @@ class AcronymToolWindow(QMainWindow):
         row = QHBoxLayout(); v.addLayout(row)
         self.inbar = CommandBar(self); row.addWidget(self.inbar)
         self.b_add = self.inbar.add("Add files...", lambda: self.add_files(), "Read more files into this job, with the files already read")
-        self.b_paste = self.inbar.add("Paste a picture", lambda: self.page.b_paste.click(), "A screenshot or a copied figure "
+        self.b_paste = self.inbar.add("Paste a picture", lambda: self.paste(), "A screenshot or a copied figure "
                                       "(Ctrl+V): read into this job, with the files already read")
         self.b_again = self.inbar.add("Scan again", lambda: self.page.scan_again(), "Read this job's files again: new choices, "
                                       "rules and meanings apply")
@@ -143,10 +143,15 @@ class AcronymToolWindow(QMainWindow):
         self.b_rules = D.button("Finding rules...", "ghost", lambda: FR.window(self.page), "Skipped always and Part of a "
                                 "word (take any off), letters joined by a hyphen, meaning from context, fixes for misread text")
         self.page.counts_row.addWidget(self.b_rules)
-        v.addWidget(self.page, 1)
+        self.tabs = QTabWidget(); self.tabs.setDocumentMode(True)     # QF2: Changes appears beside the list after a new version
+        self.tabs.addTab(self.page, "The list"); self.changes_tab = None
+        v.addWidget(self.tabs, 1)
+        self.page.finder_add = lambda got: self.add_files(got)      # Ctrl+V asks the same question
         self.setCentralWidget(root)
         self.page.load()
         self.fill_lists()
+        from . import finderjobs as FJ
+        FJ.show(self)
         diag.activity("acronym_tool_opened")
 
     # ---- jobs (3.51.0 named lists; QF1 4.145.0: each named by its first file)
@@ -186,6 +191,7 @@ class AcronymToolWindow(QMainWindow):
         self.host.use(name)
         self.page.load()
         self.fill_lists()
+        __import__("skqt.finderjobs", fromlist=["x"]).show(self)
         self.host.status(f"Opened {self.job()}.")
         return True
 
@@ -221,19 +227,31 @@ class AcronymToolWindow(QMainWindow):
             self.host.use(AL.last(self.host.root))
             self.page.load()
         self.fill_lists()
+        __import__("skqt.finderjobs", fromlist=["x"]).show(self)
         self.host.status(f"{job} removed.")
         diag.activity("acronym_tool_job_removed")
         return True
 
-    def add_files(self, more=None):
-        import acrlists as AL
+    def add_files(self, more=None, answer=None):
+        """Read more files into this job; when it already read some, QF2's one question first (answer: tests)."""
         import app_gui as A
+        from . import finderjobs as FJ
         if more is None:
             exts = " ".join("*" + e for e in sorted(A.SUPPORTED_EXTS))
-            more, _ = QFileDialog.getOpenFileNames(self, "Add files to this list", "", f"Documents and pictures ({exts})")
+            more, _ = QFileDialog.getOpenFileNames(self, "Add files to this job", "", f"Documents and pictures ({exts})")
             if not more:
                 return None
-        return self.page.scan(AL.joined(self.page.session, more))
+        return FJ.add(self, list(more), answer)
+
+    def paste(self, answer=None, image=None, mime=None):
+        """Paste a picture (Ctrl+V too): the same question as Add files..."""
+        from .acrextras import clipboard_pictures
+        got = clipboard_pictures(self.page, mime=mime, image=image)
+        if not got:
+            self.host.status("Nothing to paste: copy a picture or take a screenshot first.")
+            return None
+        diag.activity("acronym_picture_pasted", n=len(got))
+        return self.add_files(got, answer)
 
     def closeEvent(self, e):
         if self in _OPEN:
@@ -268,6 +286,7 @@ class AcronymToolWindow(QMainWindow):
         return ask_move(self, answer)
 
     def clear_job(self):
+        __import__("acrversions").clear(self.host.ws.root)
         s = self.page.session
         if s is None:
             return False

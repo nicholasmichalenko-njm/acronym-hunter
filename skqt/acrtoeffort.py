@@ -218,6 +218,8 @@ def move(tool, main, reg, answer):
         host.use(AL.FIRST)
     page.load()
     tool.fill_lists()
+    if hasattr(tool, "tabs"):                               # QF2: the job's Changes tab leaves with it
+        __import__("skqt.finderjobs", fromlist=["x"]).show(tool)
     diag.activity("acronym_tool_moved", n=out["documents"]["documents"] + out["documents"]["same"])
     short, more = AC.moved_text(shown, target, out), AC.more_text(target, out)
     if main is None:

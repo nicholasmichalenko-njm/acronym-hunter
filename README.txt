@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYM FINDER: THE SAME JOB, A NEW VERSION, OR A SEPARATE JOB (4.146.0)
+- Add files... and Paste a picture ask, when the job already read files: another file for this job, a new version of
+  one of its files, or the start of a separate job. A file with the name of one already read is taken as a new version.
+- A new version is compared with the one before on a Changes tab beside the list (New, Gone, Only in a figure now,
+  Changed in a figure). A Gone term has Take off the list on its row.
+
 ACRONYM FINDER: ONE JOB, TWO ROWS, NO MORE MENU (4.145.0)
 - The top line names the job by the first file it read. Remove this job... is at the foot of the Job list.
 - Left: Add files..., Paste a picture, Scan again, Customer acronym lists.... Right: Check first use...,

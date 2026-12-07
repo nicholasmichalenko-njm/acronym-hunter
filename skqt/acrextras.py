@@ -478,6 +478,8 @@ def paste_picture(page, image=None, mime=None):
     if not got:
         page.host.status("Nothing to paste: copy a picture or take a screenshot first.")
         return None
+    if getattr(page, "finder_add", None) is not None:      # QF2 (4.146.0): the Finder asks what the picture is
+        return page.finder_add(got)
     import acrlists as AL
     diag.activity("acronym_picture_pasted", n=len(got))
     return page.scan(AL.joined(page.session, got))

@@ -445,8 +445,9 @@ TOPICS = [
    "a term, and plurals and forms tied to their term are left out. Save to an effort...: the documents, every find and every decision of the job go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
    "Check first use...: pick your Word files in submission order. For each acronym: where it first appears in running text, "
    "whether it is spelled out there, and the terms the list does not have yet. Export the report to Excel.",
-   "Job: each job is named by the first file it read. Add files... and Paste a picture read more into the job, with the "
-   "files already read; Scan again reads them again. Customer acronym lists... holds the customer's own lists. Remove "
+   "Job: each job is named by the first file it read. Add files... and Paste a picture ask what a file is once the job "
+   "read some: another file for this job, a new version of one of its files (compared with it on a Changes tab, where a "
+   "Gone term has Take off the list), or the start of a separate job. Scan again reads the job's files again. Customer acronym lists... holds the customer's own lists. Remove "
    "this job..., at the foot of the Job list, takes the job off this PC; the files it read are never changed.",
    "Symbols: beside the definition box, Greek letters, subscripts, superscripts, math, accents, units and arrows. Right-click "
    "a box, or press Ctrl+Shift+Space, to make the selection subscript, superscript or normal text (H₂O, m²)."],

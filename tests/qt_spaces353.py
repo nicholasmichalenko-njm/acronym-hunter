@@ -31,6 +31,8 @@ from skqt.acrtool import AcronymToolWindow
 from skqt import acrextras as AX
 tw = AcronymToolWindow(cfg); tw.show(); app.processEvents()
 page = tw.page
+check("QF2 (4.146.0): in the Finder a paste asks what the picture is", callable(getattr(page, "finder_add", None)))
+page.finder_add = None                          # the page's own paste below, as on an effort's Acronyms page
 s = page.session
 tech = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")
 s.last_scan = {"paths": [tech], "folder": None, "cache": {}}

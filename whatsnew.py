@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.146.0": ["Acronym Finder asks what a file is when the job already read some: another file for this job, a new version of one of its files, or the start of a separate job (named by that file). A new version is read in place of the old one and compared with it: a Changes tab beside the list shows what is New, Gone, Only in a figure now or Changed in a figure, and a Gone term has Take off the list on its row. Nothing is taken off by itself."],
     "4.145.0": ["Acronym Finder has no More menu. The top line names the job by the first file it read (Job), and Remove this job... is at the foot of that list. What goes in is on the left: Add files..., Paste a picture, Scan again and Customer acronym lists...; what comes out is on the right: Check first use..., Save to an effort... (was Move to an effort...) and Export the list.... Rename..., New list..., Start a new list and Clear no longer found are gone; Finding rules... is beside Show."],
     "4.144.4": ["Acronyms: Scan another file... adds the file to the ones already read, in an effort and in the Acronym Finder, as Add files... and Paste a picture do. Before, it read only the new file, and the terms of the earlier files dropped out of the window and out of Export the list."],
     "4.144.0": ["Acronyms > More > Finding rules... is one window for what keeps a candidate from coming back and what reads better next time: the Skipped always list with its Part of a word marks (Take off brings a term back), Letters joined by a hyphen are one term, Meaning from context and Fixes for misread text..."],
@@ -422,7 +423,6 @@ WHATS_NEW = {
     "4.28.0": ["Templates is its own group in the menu: Styles, Quick Parts, Page Layout, Template.",
                "Formatting and Layout are one screen, Page Layout. Parts is named Quick Parts.",
                "Team keeps Rules, Check a Draft and Team References."],
-    "4.27.3": ["Light and dark change every page at once. The menu is one navy in both.", "Settings > People: each person's role on the open effort is on their row of the author list."],
     "4.27.2": ["The top bar's button is Quick note. Undo left the bar: Ctrl+Z, a line at the foot, and History.",
                "Quick tools is at the bottom of the menu.",
                "Unfiled is a list on Quick tools, not an effort to switch to."],
