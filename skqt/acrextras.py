@@ -342,6 +342,15 @@ def card_extras(page, t):
         if ctx.get("definition"):
             row.addWidget(D.button("Accept", None, lambda: accept_context(page, [t])))
         out.append(row)
+    hy = hyphen_row(page, t)                             # QF4 (4.148.0): the reading choice on the find it applies to
+    if hy is not None:
+        out.append(hy)
+    if len([x for x in d.get("definitions") or [] if x]) > 1 and not ctx:   # QF4: on the card of a term with several meanings
+        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+        row.addWidget(D.label("Several meanings: the words around each use may tell which one.", "muted"), 1)
+        row.addWidget(D.button("Meaning from context", None, lambda: suggest_context(page), "Read the words around each use "
+                               "and suggest the meaning that fits (you still decide)"))
+        out.append(row)
     eq = AM.equation_symbols(s, t)
     if eq:
         lw = QListWidget(); lw.setMaximumHeight(110)
@@ -349,6 +358,24 @@ def card_extras(page, t):
         out.append(D.SectionTitle(f"In the same equation ({sum(1 for _s, m in eq if not m)} never defined)"))
         out.append(lw)
     return out
+
+
+def hyphen_row(page, t):
+    """QF4 (4.148.0): on the card of a find with letters joined by a hyphen (C-band, DC-RVM) or a piece of one, the choice
+    to read such letters as one term in this effort, or apart again. None for any other find."""
+    import acrpage as P
+    s = page.session
+    wholes = sorted(w for w in s.results if P._HYPHEN.match(w) and (w == t or t in w.split("-")))
+    if not wholes:
+        return None
+    on = P.hyphen_whole(s)
+    row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+    row.addWidget(D.label(f"Letters joined by a hyphen are one term in this effort ({wholes[0]})." if on else
+                          f"Read {wholes[0]} as one term in this effort?", "muted"), 1)
+    from .acrlayout import set_hyphen
+    row.addWidget(D.button("Read them apart" if on else "Read as one term", None, lambda: set_hyphen(page, not on),
+                           "Every find in this effort with letters joined by a hyphen, as one term or apart"))
+    return row
 
 
 def confirm(page, text):

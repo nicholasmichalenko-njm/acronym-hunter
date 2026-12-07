@@ -411,8 +411,9 @@ TOPICS = [
    "reading fixed on a picture is kept for every later scan on this PC. Find < and > step through the finds and come back to the place. Drag to draw a box: Read this area again. Highlight words, or draw a box, then right-click: Add selected as a term; right-click a find and choose Flag this place... to keep a note for the author (The list: the Flagged filter, and Flags (Excel) under Export); right-drag or Space to move.",
    "The table: click a heading to sort (again to turn it around); Ctrl+wheel or Ctrl+plus and minus change the text size; "
    "right-click a row for every action; double-click for Details. Select several rows to act on them together.",
-   "Finding rules... (beside Show): Skipped always and Part of a word (Take off brings a term back), hyphen-joined letters, Meaning "
-   "from context, and Fixes for misread text... (a picture's misread word, KSF for KSE, fixed for every later scan).",
+   "Show > Skipped and corrected terms...: Skipped always and Part of a word (Take off brings a term back), and Fixes for "
+   "misread text... (a picture's misread word, KSF for KSE, fixed for every later scan). The card of a find with letters "
+   "joined by a hyphen has Read as one term (or Read them apart) for the effort; a term with several meanings has Meaning from context.",
    "Acronym List: edit a definition in place. Export the list... for the team. Import a list... reads any Excel or CSV "
    "list and merges it (new terms come in the list; the same meaning fills empty fields; a second meaning is kept under "
    "Other definitions for review). Export... picks the columns, format and volumes; Every "

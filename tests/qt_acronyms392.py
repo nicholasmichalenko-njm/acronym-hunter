@@ -43,10 +43,10 @@ ap = w.acronym_page
 check("QF3 (4.147.0): Head start's bar is Add a term (main), Scan again, Scan another file..., Paste a picture, Customer acronym lists...",
       ap.bar.main is ap.b_addterm and [b.text() for b in ap.bar.commands] == ["Add a term", "Scan again", "Scan another file...",
       "Paste a picture", "Customer acronym lists..."], [b.text() for b in ap.bar.commands])
-check("... no More: Scan the library..., Why is a term missing? and Open in its own window are gone; Finding rules... is beside Show",
+check("... no More: Scan the library..., Why is a term missing? and Open in its own window are gone; Skipped and corrected terms... is in Show (QF4)",
       not ap.bar.more_menu.actions() and not ap.bar.b_more.isVisibleTo(ap) and ap.bar.action("Scan the library...") is None
       and ap.bar.action("Why is a term missing?") is None and ap.bar.action("Open in its own window") is None
-      and ap.b_rules.text() == "Finding rules..." and ap.counts_row.indexOf(ap.b_rules) == ap.counts_row.indexOf(ap.show_box) + 1)
+      and ap.show_box.itemData(ap.show_box.count() - 1) == "Skipped and corrected terms...")
 files = [os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")]
 ap.scan(files)
 t0 = time.time()

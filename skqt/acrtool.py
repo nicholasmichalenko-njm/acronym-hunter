@@ -139,7 +139,6 @@ class AcronymToolWindow(QMainWindow):
         self.page = AcronymPage(self.host)
         self.page.tool_mode()
         self.page.bar.setVisible(False)                     # QF1: the window's two bars hold every command; no More
-        self.b_rules = self.page.b_rules                    # beside Show, as on the effort's page
         self.tabs = QTabWidget(); self.tabs.setDocumentMode(True)     # QF2: Changes appears beside the list after a new version
         self.tabs.addTab(self.page, "The list"); self.changes_tab = None
         v.addWidget(self.tabs, 1)

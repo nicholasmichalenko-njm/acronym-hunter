@@ -50,7 +50,8 @@ while page.worker is not None and time.time() - t0 < 300:
 tw.fill_lists()
 check("... named by the first file it read", tw.pick.currentText() == "Kestrel_Design_Note" and AL.job_label(tw.host.root, AL.FIRST)
       == "Kestrel_Design_Note" and "Kestrel_Design_Note" in tw.windowTitle(), tw.pick.currentText())
-check("Finding rules... is a link beside Show, once there is a list", tw.b_rules.isVisible() and tw.b_rules.text() == "Finding rules...")
+check("Skipped and corrected terms... is the last entry of Show (QF4 4.148.0: was the Finding rules... link)",
+      page.show_box.itemText(page.show_box.count() - 1) == "Show: Skipped and corrected terms...")
 said = []
 tw.host.status = lambda m: said.append(m)
 tw.b_again.click()

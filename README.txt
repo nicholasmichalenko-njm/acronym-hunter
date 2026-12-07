@@ -283,6 +283,11 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS: SKIPPED AND CORRECTED TERMS (4.148.0)
+- Show > Skipped and corrected terms... (was Finding rules...): terms skipped always, each with Take off, and Fixes
+  for misread text.... The hyphen choice is on the card of a hyphenated find; Meaning from context on the card of a
+  term with several meanings.
+
 ACRONYMS: HEAD START WITH NO MORE MENU (4.147.0)
 - The bar: Add a term, Scan again, Scan another file..., Paste a picture, Customer acronym lists.... Finding rules...
   is beside Show. Scan the library..., Why is a term missing? and Open in its own window are gone.

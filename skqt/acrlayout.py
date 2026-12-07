@@ -52,9 +52,6 @@ def install(page):
                              "their terms are found and their meanings come first")
     for b in (page.b_cust, page.b_files, page.b_lib, page.b_again, page.b_paste, page.b_window):
         b.setVisible(False)
-    from . import findrules as FR
-    page.b_rules = D.button("Finding rules...", "ghost", lambda: FR.window(page), "Skipped always and Part of a word (take "
-                            "any off), letters joined by a hyphen, meaning from context, fixes for misread text")
     # the old rows of buttons and filters: hidden, still there for the tools
     for i in range(v.count()):
         it = v.itemAt(i)
@@ -90,8 +87,9 @@ def install(page):
     for name in P.COUNTS:
         page.show_box.addItem(f"Show: {W.shown(name)}", name)
     page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
+    from . import findrules as FR                          # QF4 (4.148.0): opened from Show, not from a bar
+    page.show_box.addItem(f"Show: {FR.SHOW}", FR.SHOW)
     page.counts_row.addWidget(page.show_box)
-    page.counts_row.addWidget(page.b_rules)                # QF3: beside Show (was in More)
     page.sort_col, page.sort_desc = 5, False               # 4.140.0 (OL1): the one list opens sorted by Status, To decide first
     page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
     page.counts_row.addWidget(page.f_search)
@@ -167,7 +165,8 @@ def fill_counts(page):
         box.blockSignals(True)
         for i in range(1, box.count()):
             name = box.itemData(i)
-            box.setItemText(i, f"Show: {W.shown(name)} ({c[name]})")
+            if name in c:                                  # QF4: the last entry opens a window and has no count
+                box.setItemText(i, f"Show: {W.shown(name)} ({c[name]})")
         box.setCurrentIndex(max(0, box.findData(want)) if want else 0)
         box.blockSignals(False)
     from . import acrtabs as TB
@@ -205,7 +204,13 @@ def pick_count(page, name):
 
 
 def show(page, name):
-    """4.142.0 (TP1): the Show list: one kind of term, or every term (None)."""
+    """4.142.0 (TP1): the Show list: one kind of term, or every term (None). QF4: its last entry opens Skipped and
+    corrected terms, and the list keeps what it showed."""
+    from . import findrules as FR
+    if name == FR.SHOW:
+        cur = current_count(page)
+        page.show_box.setCurrentIndex(max(0, page.show_box.findData(cur)) if cur else 0)
+        return FR.window(page, run=not getattr(page, "no_dialogs", False))
     if name is None:
         return pick_count(page, current_count(page)) if current_count(page) else None
     return pick_count(page, name) if current_count(page) != name else name
