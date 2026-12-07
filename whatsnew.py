@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.130.0": ["Styles: a style set's own styles are written to the Styles tab with their Set. A style that one set holds alone is written with that set's name in the Set column, and a style with another version for some sets (Create another version) is written as one row for each version, so the Stationkeeper Macros use the right one for the document's style set.",
+                "A Set typed on the Styles tab by hand is left as it is. A name whose versions each sit in several sets still waits, and the count line says how to let it be written: put one of its versions in a single set."],
     "4.129.0": ["Shred: drag to connect. Select the supporting text and drag the small round handle at its right to the requirement it goes with; a line then joins them while either is selected. Let go anywhere else and nothing changes.",
                 "For a requirement far away or in another document, click the handle (or Pick up and place it, under Goes with), scroll or change document, and click the requirement. Back to where I was returns you; Esc puts it down."],
     "4.128.0": ["Shred: Goes with. Select the text that explains a requirement (the bullets after a lead-in, say) and press Goes with in the menu: it names the requirement above before anything changes, Enter takes it, or pick another. Several pieces go at once; press it again to take a piece off.",

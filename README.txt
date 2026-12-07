@@ -283,6 +283,17 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+STYLES: A STYLE SET'S OWN ROWS ON THE STYLES TAB (4.130.0)
+- The Styles tab tells a row apart by its Name and its Set together. A blank Set means every style set.
+- A style that one style set holds alone (while the library has more than one set) is written with that set's name
+  in the Set column. A style in several sets, in every set or in none is written with a blank Set.
+- A style with another version for some sets (Create another version) is written as one row per version: the version
+  a single set holds with that set's name, the other with a blank Set. The Stationkeeper Macros use the row of the
+  style set in use (the Templates tab's Style set for the document's template), else the blank one.
+- A Set typed on the tab by hand is left as it is. A row a set no longer holds is taken off when nobody changed it.
+- A name whose versions each sit in several sets cannot be told apart by one Set cell: it waits, kept in the app only,
+  and the count line's tooltip names it. Put one of its versions in a single set and it is written.
+
 SHRED: DRAG TO CONNECT, OR PICK UP AND PLACE (4.129.0)
 - Select the supporting text on Shred: a small round handle shows at its right. Drag it to the requirement it goes
   with and let go; the requirements light up while you drag, and a drag near the top or bottom scrolls the page. Let
