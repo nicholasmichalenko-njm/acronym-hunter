@@ -12,6 +12,7 @@ says(names) -> "Customer's list: A and B"          the words beside the color, s
 choice(d) -> [{"definition", "lists"}]             two or more meanings across the customer's lists: Needs a choice
 one(d) -> meaning or ""                            exactly one customer-list meaning (any number of lists agreeing)
 against(d, definition) -> "from" | "differs" | ""  a list row's meaning: from the customer's list, or differs from it
+differs(results, rows) -> [terms]                  decided terms whose meaning differs from the customer's lists (SF3)
 Rules only (No AI); nothing leaves the PC."""
 import re
 
@@ -65,3 +66,15 @@ def against(d, definition):
     if not ms or not " ".join(str(definition or "").split()):
         return ""
     return "from" if _key(definition) in {_key(m) for m in ms} else "differs"
+
+
+def differs(results, rows):
+    """4.167.4 (SF3): the decided terms whose meaning in the effort's list is none the customer's lists give, A to Z.
+    Not a term is left out; nothing is changed on its own (The list's Use this picks the customer's meaning)."""
+    out = []
+    for t, r in (rows or {}).items():
+        if str(r.get("Status", "")) == "Not a term":
+            continue
+        if against((results or {}).get(t) or {}, r.get("Definition", "")) == "differs":
+            out.append(t)
+    return sorted(out, key=str.casefold)

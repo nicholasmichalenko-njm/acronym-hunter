@@ -110,6 +110,9 @@ def decide_bar(op, host, items):
         fa = KB.found_as_line(s, terms[0], op.key)
         if fa:
             v.addWidget(D.label(html.escape(fa), "muted"))
+        if __import__("draftvols").plain_word(terms[0]):     # SF9 (4.167.4; his words 2026-12-08: "some text is just all
+            f.caps_word = D.label(CAPS_WORD, None)            # capital letters. I need to be able to identify these")
+            f.caps_word.setStyleSheet(f"color:{D.tokens()['warn']}"); v.addWidget(f.caps_word)
         from . import acrextras as AX                      # LR4 (4.167.0): Not a term in three efforts, asked once
         f.ask = AX.not_term_row(op.page, terms[0], done=lambda text, yes: op.decided("", line=text, move=yes))
         if f.ask is not None:
@@ -158,6 +161,11 @@ def decide_bar(op, host, items):
         _say_combine(f)
     f.b_here = _buttons(v, [(DC.HERE, "ghost", lambda: DC.here(op, f.terms))])[0]
     f.b_here.setStyleSheet(f"font-size:{D.TYPE['small']}pt")                    # the smaller second choice
+    f.b_nottext = None                         # SF4 (4.167.4; his words 2026-12-08: "How do I tell the app that a found term
+    if len(items) == 1 and items[0].get("conf") is not None:   # is not a term and its just a part of a graphic with no text?")
+        f.b_nottext = _buttons(v, [(NOT_TEXT, "ghost", lambda: not_text(op, items[0]))])[0]
+        f.b_nottext.setToolTip("A reading of lines, arrows or marks in a picture: not a term here, and never read again "
+                               "in a picture on this PC (Show, Skipped and corrected terms... takes it off)")
     f.b_everywhere = None                      # 4.56.0: X is the whole effort; the second button of 4.26.1 is gone
     row2 = []
     if any(t in mk for t in terms):
@@ -165,7 +173,8 @@ def decide_bar(op, host, items):
     if len(terms) == 1:                        # 4.26.1: what More held, on the card
         t = terms[0]
         from . import acrpart as APT
-        row2 += [("Plural of...", "ghost", lambda: (op.page.plural(t), op.decided())),
+        g = s.singular_guess(t)                # SF15 (4.167.4): PSRs. is the plural of PSR, in one click, the full stop dropped
+        row2 += [(plural_label(t, g), "ghost", lambda: (op.page.plural(t, g or None), op.decided())),
                  ("A form of...", "ghost", lambda: (op.page.form(t), op.decided())),
                  ("Part of a longer term...", "ghost", lambda: (APT.part_of(op.page, t), op.decided()))]
         import acrkeep as KP                               # 4.96.0: the read is right and only a part of it is the term
@@ -375,7 +384,7 @@ def doubt_bar(op, host, items):
     f.says = QLineEdit(x["term"]); r.addWidget(f.says, 1); v.addLayout(r)
     f.main, f.b_again, f.b_nottext = _buttons(v, [("Fix the reading  Enter", "primary", lambda: fix_reading(op, f)),
                                                   ("Read again", None, lambda: read_again(op, f, x["box"])),
-                                                  ("Not text", None, lambda: not_text(op, x))])
+                                                  (NOT_TEXT, None, lambda: not_text(op, x))])
     f.b_skip = _buttons(v, [("Skip  N", None, lambda: skip_card(op))])[0]
     v.addWidget(_link("It reads right: decide it", lambda: keep_part(op)))
     f.keys["enter"] = f.main.click
@@ -399,6 +408,18 @@ def fix_reading(op, f):
     from . import acrdecide as DC
     said, back = DC.fix(op, term, right, f.item["box"])
     return op.decided("", undo=back, line=f"{term} reads as {right}; {right} is a find to decide." + said, move=False)
+
+
+def plural_label(term, singular):
+    """SF15 (4.167.4; his words 2026-12-08: "PSRs ... its an acronym not an abbrevaition. How do i select to say its a plural
+    of PSR and I need to omit the period"): the card names the singular, and says when the full stop goes."""
+    if not singular:
+        return "Plural of..."
+    return f"Plural of {singular}" + (" (drops the full stop)" if str(term).endswith(".") else "")
+
+
+NOT_TEXT = "Not text: only lines or marks in the picture"
+CAPS_WORD = "An ordinary word written in capitals, not an acronym? Not a term (X)."
 
 
 def not_text(op, x):
@@ -432,13 +453,35 @@ def new_bar(op, host):
         spec.append(("Read this area again", None, lambda: read_again(op, f, op.new_area)))
     got = _buttons(v, spec)
     f.main = got[0]
+    f.b_again = got[1] if len(got) > 1 else None
     f.keys["enter"] = f.main.click
     return f
 
 
-def _seen(f, text):
-    f.seen.setText(f"<span style='color:gray'>The reader sees here now</span>&nbsp;&nbsp;<span style='font-family:Consolas,"
-                   f"monospace'>{html.escape(text) if text else '(nothing read)'}</span>")
+def _seen(f, text, again=False):
+    f.seen.setText(f"<span style='color:gray'>{'Read again' if again else 'The reader sees here now'}</span>&nbsp;&nbsp;"
+                   f"<span style='font-family:Consolas,monospace'>{html.escape(text) if text else '(nothing read in this box)'}</span>"
+                   + ("" if text else "<br><span style='color:gray'>" + ("Still nothing: the letters may be too small or faint. "
+                                                                         "Type the term below." if again else
+                                                                         "Read this area again, or type the term below.") + "</span>"))
+
+
+def _reading(f, on):
+    """SF10: Read this area again says it is reading, and waits for the reading."""
+    b = getattr(f, "b_again", None)
+    if b is not None:
+        if on:
+            b.label_was = b.text()
+        b.setEnabled(not on); b.setText("Reading this box..." if on else getattr(b, "label_was", b.text()))
+    if on and getattr(f, "seen", None) is not None:
+        f.seen.setText("<span style='color:gray'>Reading this box again...</span>")
+
+
+def _said(f, text):
+    if getattr(f, "seen", None) is not None:
+        f.seen.setText(f"<span style='color:gray'>{html.escape(text)}</span>")
+    elif getattr(f, "b_again", None) is not None:
+        f.b_again.setToolTip(text)
 
 
 def add_new(op, f):
@@ -460,7 +503,14 @@ def add_words(op, term, kind="Acronym", dfn="", read=None, area=None):
     said = AM.add_manual(s, term, kind, dfn, document=op.key, to=to)
     ET.add(s, "missed", op.new_text if read is None else read, term, [op.key], crop=crop(op, area) if area else None)
     diag.activity("acronym_page_new_added")
-    return op.decided("", line=f"{term} added to the effort list." if "list" in to else f"{term} added: {said}.", move=False)
+    import acrparts as APS                               # SF2 (4.167.4): a find inside it (OC in OC-N) is part of it here
+    inner = [p for p in getattr(op, "part_terms", []) or [] if p != term and p.casefold() in term.casefold()
+             and APS.set_part(s, p, term, places=[l for l in (s.results.get(p) or {}).get("locations", [])
+                                                     if AG.place_of(l) == op.key])]
+    op.part_terms = []
+    tail = "".join(f" {p} is part of {term} here." for p in inner)
+    return op.decided("", line=(f"{term} added to the effort list." if "list" in to else f"{term} added: {said}.") + tail,
+                      move=False)
 
 
 # ------------------------------------------------------------------ the picture's parts
@@ -480,9 +530,11 @@ def crop(op, box):
 def read_again(op, f, box, wait=False):
     """Reads only that part of the page again (off the window's thread); what it reads now goes in the bar."""
     c = crop(op, box)
-    if c is None:
+    if c is None or min(c.size) < 6:
+        op.page.host.status("Drag a box around the letters, a little larger than them, then Read this area again.")
         return None
-    from .progress import JobWorker
+    _reading(f, True)                              # SF10 (4.167.4; his words 2026-12-08: "read this area again doesnt
+    from .progress import JobWorker                # appear to work"): it says it is reading, and what it read, or nothing
     from . import foundview as FV
 
     def job(_p, _s, c=c):
@@ -497,14 +549,18 @@ def read_again(op, f, box, wait=False):
 
     def done(res):
         try:
+            _reading(f, False)
             if not isinstance(res, str):
+                _said(f, "This box could not be read again. Type the term instead.")
                 return
             if f.kind == "doubt":
                 f.says.setText(AG.guess_term(res) or res)
+                _said(f, f"Read again: {res}" if res else "Read again: still nothing read. Type what it says.")
             else:
                 op.new_text = res
-                _seen(f, res)
-                f.term.setText(AG.guess_term(res))
+                _seen(f, res, again=True)
+                if res:
+                    f.term.setText(AG.guess_term(res))
         except RuntimeError:                     # the bar was closed meanwhile
             pass
     w.done.connect(done)

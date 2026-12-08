@@ -48,6 +48,7 @@ class OnPage(QWidget):
         self.key = None
         self.items, self.sel = [], []           # the finds on the page shown; the ones selected (their indexes)
         self.new_text, self.new_area = "", None  # words in a dragged box the scan never found
+        self.part_terms = []                     # SF2 (4.167.4): finds inside a longer term selected
         self.new_boxes = []
         self.lines = []
         self.show_not = False
@@ -76,16 +77,15 @@ class OnPage(QWidget):
         self.foot = D.label("", "muted"); left.addWidget(self.foot)
         h.addLayout(left)
         mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
-        top = QHBoxLayout(); top.setSpacing(D.SPACE["m"])
+        from .adaptive import FlowLayout                 # SF12 (4.167.4): the key wraps, so the page fits a narrow window
+        top = FlowLayout(); top.setSpacing(D.SPACE["s"])
         for name, col, fill in (("to decide", AG.COLORS["decide"], "rgba(252,231,161,160)"), ("added to effort list", AG.COLORS["list"], "transparent"),
                                 ("read with doubt", AG.COLORS["doubt"], "transparent"), ("for later", AG.COLORS["later"], "transparent"),
                                 ("selected", AG.COLORS["sel"], "rgba(46,123,224,60)")):
             sw = QFrame(); sw.setFixedSize(12, 12); sw.setStyleSheet(f"QFrame{{border:2px solid {col};background:{fill}}}")
             top.addWidget(sw); top.addWidget(D.label(name, "muted", wrap=False))
-            top.addSpacing(6)
-        top.addStretch(1)
-        self.where = D.label("", "muted", wrap=False); top.addWidget(self.where)
         mid.addLayout(top)
+        self.where = D.label("", "muted"); mid.addWidget(self.where)    # SF12: its own line, wrapped
         self.stack = QStackedWidget()
         self.view = FV.PicView(); self.view.on_click = self.clicked; self.view.on_area = self.dragged
         self.text = PageText(); self.text.setOpenLinks(False); self.text.anchorClicked.connect(lambda u: self.link(u.toString()))
@@ -97,14 +97,14 @@ class OnPage(QWidget):
         AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), lambda t: self.add_selected(t), extra=ex)
         AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box), extra=ex)
         self.drag_box = None
-        self.empty = D.label("", "muted"); self.empty.setAlignment(Qt.AlignCenter)
+        self.empty = D.label("", "muted"); self.empty.setAlignment(Qt.AlignCenter); self.empty.setWordWrap(True)
         for w in (self.view, self.text, self.empty):
             self.stack.addWidget(w)
         mid.addWidget(self.stack, 1)
         hint = QHBoxLayout()
         self.hint = D.label("Click a box to select it; Ctrl or Shift adds; drag on the page to select every find inside. Drag "
                             "around words that were not found to add them.", "muted")
-        self.undo_lab = D.label("", None, wrap=False); self.undo_lab.setTextFormat(Qt.RichText)
+        self.undo_lab = D.label("", None); self.undo_lab.setTextFormat(Qt.RichText)   # SF12: wraps
         self.undo_lab.linkActivated.connect(lambda _h: self.undo_last())
         self.left_lab = D.label("", "muted", wrap=False)
         hint.addWidget(self.hint, 1); hint.addWidget(self.undo_lab); hint.addWidget(self.left_lab)
@@ -238,7 +238,7 @@ class OnPage(QWidget):
     def go(self, key):
         """Show a page: its picture (read off the window's thread) or its typed text."""
         self.key, self.items, self.sel, self.lines = key, [], [], []
-        self.new_text, self.new_area, self.drag_box = "", None, None
+        self.new_text, self.new_area, self.drag_box, self.part_terms = "", None, None, []
         self.close_bar()
         for i in range(self.list.count()):
             if self.list.item(i).data(Qt.UserRole) == key:
@@ -388,6 +388,11 @@ class OnPage(QWidget):
             pen = QPen(QColor(AG.COLORS["new"])); pen.setWidthF(2); pen.setCosmetic(True); it.setPen(pen)
             it.setBrush(QBrush(QColor(46, 123, 224, 40))); it.setZValue(4)
             sc.addItem(it); self._drawn.append(it)
+        if self.drag_box is not None:                    # SF7 (4.167.4): the box dragged stays drawn while its card is open
+            b = self.drag_box
+            it = QGraphicsRectItem(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1]))
+            pen = QPen(QColor(AG.COLORS["new"])); pen.setWidthF(2); pen.setCosmetic(True); pen.setStyle(Qt.DashLine)
+            it.setPen(pen); it.setZValue(5); sc.addItem(it); self._drawn.append(it)
 
     def visible(self, i):
         x = self.items[i]
@@ -396,9 +401,13 @@ class OnPage(QWidget):
     def clicked(self, pt):
         hit = [i for i, x in enumerate(self.items) if self.visible(i)
                and x["box"][0] - 3 <= pt.x() <= x["box"][2] + 3 and x["box"][1] - 3 <= pt.y() <= x["box"][3] + 3]
+        self.drag_box = None
         if not hit:
             return self.select([])
-        i = min(hit, key=lambda k: (self.items[k]["box"][2] - self.items[k]["box"][0]))
+        hit.sort(key=lambda k: (self.items[k]["box"][2] - self.items[k]["box"][0]))
+        i = hit[0]                                       # SF7 (4.167.4): finds that overlap, a click again takes the next
+        if not _mods() and len(hit) > 1 and len(self.sel) == 1 and self.sel[0] in hit:
+            i = hit[(hit.index(self.sel[0]) + 1) % len(hit)]
         return self.select(sorted(set(self.sel) ^ {i}) if _mods() else [i])
 
     def dragged(self, box):
@@ -406,12 +415,20 @@ class OnPage(QWidget):
         self.drag_box = box                               # 4.135.0: its words, for a right-click
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]
+        words = self.area_words()
+        if idx and not _mods() and longer_than_finds(words, [g["term"] for g in got]):
+            self.sel = []                                # SF7 (4.167.4): OC-N dragged around a find of OC: OC-N is the term
+            self.new_text, self.new_area, self.part_terms = words, box, sorted({g["term"] for g in got})
+            self.new_boxes = [b for b, _t, _c in self.lines if AG.inside(b, box)]
+            self.draw_boxes()
+            return self.show_bar()
         if idx:
             return self.select(sorted(set(self.sel) | set(idx)) if _mods() else idx)
         self.sel = []
         self.new_text, self.new_area = rest, box
         seen = {g["line"] for g in got}
         self.new_boxes = [b for b, t, _c in self.lines if AG.inside(b, box) and t not in seen]
+        self.draw_boxes()
         diag.activity("acronym_page_new_area")
         return self.show_bar()
 
@@ -472,6 +489,11 @@ class OnPage(QWidget):
         a, b = cur.selectionStart(), cur.selectionEnd()
         plain = self.text.toPlainText()
         idx = [i for i, x in enumerate(self.items) if self.visible(i) and self._pos(i) is not None and a <= self._pos(i) < b]
+        if idx and longer_than_finds(" ".join(plain[a:b].split()), [self.items[i]["term"] for i in idx]):
+            self.sel = []                                 # SF2 (4.167.4): OC-N selected around a find of OC: OC-N is the term
+            self.new_text, self.new_area = " ".join(plain[a:b].split()), None
+            self.part_terms = sorted({self.items[i]["term"] for i in idx})
+            return self.show_bar()
         if idx:
             return self.select(idx)
         self.sel = []
@@ -512,7 +534,7 @@ class OnPage(QWidget):
     # ------------------------------------------------------------ the selection and its bar
     def select(self, idx):
         self.sel = [i for i in idx if 0 <= i < len(self.items)]
-        self.new_text, self.new_area = "", None
+        self.new_text, self.new_area, self.part_terms = "", None, []
         if self.state == "picture":
             self.draw_boxes()
         elif self.state == "text":
@@ -628,6 +650,14 @@ class OnPage(QWidget):
             name = {Qt.Key_Return: "enter", Qt.Key_Enter: "enter", Qt.Key_Escape: "Escape"}.get(seq, seq)
             sc.activated.connect(lambda n=name: None if (self.bar is None or (n not in ("enter", "Escape") and _typing())) else SB.key(self, n))
             self.keys.append(sc)
+
+
+def longer_than_finds(sel, terms):
+    """SF2 (4.167.4; his sign-off, "THe finder found OC but it was part of OC-N. I cant seem to select the full OC-N"):
+    the words selected are one longer term (no space) that holds each find inside it, not the finds alone."""
+    whole = AG.guess_term(sel)
+    return bool(whole) and " " not in sel and len(whole) <= 40 and all(
+        t != whole and t.casefold() in whole.casefold() for t in terms)
 
 
 def read_page(path, loader, key, terms):

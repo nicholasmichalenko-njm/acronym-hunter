@@ -141,7 +141,7 @@ check("... the Candidate box holds the term as read; the Definition box is there
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in DC.ORDER]
 check("the Candidate differs: the four read Fix and..., keys the same", fixed == ["Fix and add to effort list  Enter", "Fix and mark Not a term  X",
-                                                                               "Fix and skip  N", "Fix and mark Later  L"], fixed)
+                                                                               "Fix only: decide it after  N", "Fix and mark Later  L"], fixed)
 check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in DC.ORDER) <= MG.room() + 2,
       (max(b.four[k].sizeHint().width() for k in DC.ORDER), MG.room()))
 check("... no separate Fix button; this page only waits while a fix is typed", not any(x.startswith("Fix the") or x == "Fix" for x in labels(b))

@@ -11,7 +11,7 @@ import diag
 # kind: (the words, the words once the Candidate differs, the key)
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
          "not": ("Not a term", "Fix and mark Not a term", "X"),
-         "skip": ("Skip", "Fix and skip", "N"),
+         "skip": ("Skip", "Fix only: decide it after", "N"),     # SF8 (4.167.4): fix, not on the list
          "later": ("Later", "Fix and mark Later", "L")}
 ORDER = ("add", "not", "skip", "later")
 HERE = "Not a term on this page only"

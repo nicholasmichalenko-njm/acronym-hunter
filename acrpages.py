@@ -21,6 +21,21 @@ def _fold(t):
     return A.fold(str(t or "")).casefold()
 
 
+def A_fold(t):
+    """Folded (accents, ligatures) but not case: SoH and SOH stay apart."""
+    import app_gui as A
+    return A.fold(str(t or ""))
+
+
+def twins(terms):
+    """SF1 (4.167.4): the terms that share their letters with another term, differing only in case (SoH, SOH). Each is
+    marked only where written its own way; a term with no twin is found whatever its case (a picture reading)."""
+    seen = {}
+    for t in terms:
+        seen.setdefault(_fold(t), set()).add(t)
+    return {t for g in seen.values() if len(g) > 1 for t in g}
+
+
 # ------------------------------------------------------------------ a term's state
 def state_of(d):
     """decide, list (in the effort's list or known), not (Not a term) or tied (a plural, a form, part of a longer term)."""
@@ -106,10 +121,14 @@ def set_done(ws, key, on=True):
 
 
 # ------------------------------------------------------------------ where a term sits
-def spans(text, term):
-    """(start, end) of each place the term is written in the text as a whole word (not inside a longer word)."""
+def spans(text, term, exact=False):
+    """(start, end) of each place the term is written in the text as a whole word (not inside a longer word). exact
+    (SF1, 4.167.4): only where it is written in the same case (a term with a twin that differs only in case)."""
     if not term or not text:
         return []
+    if exact:
+        return [(a, b) for a, b in spans(text, term) if text[a:b] == term or (b - a == len(term) and
+                                                                             A_fold(text[a:b]) == A_fold(term))]
     ft, fx = _fold(term), _fold(text)
     out, k = [], fx.find(ft)
     while k >= 0:
@@ -176,15 +195,17 @@ def resolve(finds, results):
 
 def all_spans(text, terms):
     """Every place of every term in a passage, overlapping ones too: [{term, span, conf, line}] in reading order."""
-    out = [{"term": t, "span": (a, b), "conf": None, "line": text[a:b]} for t in terms for a, b in spans(text, t)]
+    tw = twins(terms)
+    out = [{"term": t, "span": (a, b), "conf": None, "line": text[a:b]} for t in terms for a, b in spans(text, t, t in tw)]
     return sorted(out, key=lambda x: (x["span"][0], -x["span"][1]))
 
 
 def text_finds(text, terms):
     """The finds in a passage, longest term first, never overlapping: [(start, end, term)] in reading order."""
     taken, out = [], []
+    tw = twins(terms)
     for t in sorted(terms, key=lambda x: (-len(x), x)):
-        for a, b in spans(text, t):
+        for a, b in spans(text, t, t in tw):
             if any(a < y and x < b for x, y in taken):
                 continue
             taken.append((a, b)); out.append((a, b, t))
@@ -195,9 +216,10 @@ def line_finds(lines, terms, gray=None):
     """The finds in a picture's readings: [{term, box, conf, line}] (the box is the term's part of the line; 4.138.2: on
     the term's own ink when the picture is given as grey levels, inkbox)."""
     out = []
+    tw = twins(terms)
     for box, text, conf in lines:
         for t in terms:                        # every term on its own: two on one spot are resolved after
-            for a, b in spans(text, t):
+            for a, b in spans(text, t, t in tw):
                 out.append({"term": t, "box": IB.tighten(gray, box, text, a, b), "conf": float(conf), "line": text})
     return out
 

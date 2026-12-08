@@ -36,7 +36,7 @@ def install(page):
     bar.more("Activity", lambda: _lx().activity(page), "What was added or changed, by whom and when")
 
 
-ROW = ("Edit definition...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
+ROW = ("Edit definition...", "Fix the term (read wrong)...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
        "Add to my database")             # QF5 (4.149.0): was Add to this PC's database...
 
 
@@ -44,6 +44,7 @@ def row_actions(page):
     """The commands on a term's row, in order: (label, what it does)."""
     LX = _lx()
     return [("Edit definition...", lambda: page.edit_definition()),
+            ("Fix the term (read wrong)...", lambda: page.fix_term()),           # SF11 (4.167.4); double-click the term too
             ("Not a term", lambda: page.set_status("Not a term")),
             ("Put back in the list", lambda: page.set_status("In the list")),
             ("Take out of the list", lambda: page.remove()),

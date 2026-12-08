@@ -167,6 +167,8 @@ check("a drag around words never found: Not found before, as the reader sees the
 check("... the words are selected, the drag box is gone", op.new_boxes == [g] and op.view._area_item is None)
 SB.read_again(op, op.bar, op.new_area, wait=True)
 check("Read this area again: what it reads now", op.bar.term.text() == "GEP")
+check("SF10 (4.167.4): it says it read again, and the button is back", "Read again" in op.bar.seen.text()
+      and op.bar.b_again.isEnabled() and op.bar.b_again.text() == "Read this area again", op.bar.seen.text())
 op.bar.dfn.setText("Gateway Entry Point"); SB.key(op, "enter"); app.processEvents()
 check("Add as a term: listed at this page, in the effort's list", "GEP" in s.results
       and any(AG.place_of(l) == PKEY for l in s.results["GEP"].get("locations", []))

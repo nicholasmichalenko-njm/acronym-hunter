@@ -283,6 +283,26 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+ACRONYMS, AFTER YOUR HANDS-ON CHECK (4.167.4)
+- A term written two ways (SOH and SoH) is marked only where it is written its way; a click on SoH picks SoH.
+- Select more than a find in the text (OC-N where OC was found) to offer the whole as the term; adding it makes the
+  find part of it there.
+- A customer's list or a database added after you have started applies at once (the effort's files are read again).
+  A term already decided keeps your meaning. The list, Show: Meanings that differ from the customer's list, then Use
+  this beside the row to take the customer's meaning.
+- A find read from a picture that is only lines or marks: Not text: only lines or marks in the picture, on its card.
+- Keep part of it: a number is a piece to pick (T2 of T2MDS), or type the part as written in the find. It is on every find with two letters or more (keep IT of ITs).
+- On a picture: the box dragged stays drawn; where finds overlap, click again on the spot for the next one; a box
+  around a reading longer than its find offers the whole reading.
+- Fix only: decide it after (was Fix and skip): the corrected term waits to decide, not on the list.
+- Read this area again says it is reading, then what it read, or that nothing was read.
+- An ordinary word written in capitals says so on its card. Show: Ordinary words in capitals lists them.
+- The list: double-click a term (or right-click, Fix the term (read wrong)...) to fix a misread; the right term takes
+  the row with its meaning.
+- The Acronyms page fits a narrower window and never scrolls sideways. Right-click a column heading to hide or show
+  columns (Show the usual columns puts them back). Drag the card by its top strip to move it; Pin to the right.
+- A plural found with the full stop that ends its sentence (PSRs.) is offered on its card as Plural of PSR, in one click.
+
 CHANGES, AFTER THE SECOND WALK-THROUGH (4.167.3)
 - With Compare with set to the first draft or an earlier check, the line says which one, and a term gone says
   where it was. Each earlier check is listed by its number and its time to the second.

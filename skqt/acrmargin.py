@@ -5,7 +5,7 @@ The pattern is Shred's margin (shredselbar: gutter, place). A card taller than t
 Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFontMetrics
-from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 import diag
 from . import design as D
@@ -14,8 +14,87 @@ CARD_W = 320                     # the card's width: one number, so a look can c
 GAP = 8                          # between the page and the card, and the card and the view's edge
 
 
+PIN = "Pin to the right"
+MOVE = "Drag here to move the card"
+
+
 def margin():
     return CARD_W + 2 * GAP
+
+
+# SF13 (4.167.4; his words 2026-12-08: "Id also like to be able to move the pop up decision window around where I want and
+# be able to pin it to the right side of the screen"): the card's top strip moves it; where it is put, it stays (this PC);
+# Pin to the right puts it back in the right margin, level with the find.
+def free_at():
+    """Where the card was put ((x, y) in the page view), or None when it is pinned to the right."""
+    try:
+        import app_gui as A
+        got = (A.load_settings() or {}).get("acr_card_at")
+        return (int(got[0]), int(got[1])) if isinstance(got, list) and len(got) == 2 else None
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return None
+
+
+def set_free(at):
+    try:
+        import app_gui as A
+        st = A.load_settings() or {}
+        st["acr_card_at"] = [int(at[0]), int(at[1])] if at else None
+        A.save_settings(st)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
+def pin(op):
+    """Back to the right margin."""
+    set_free(None)
+    gutter(op, True)
+    place(op)
+    diag.activity("acronym_card_pinned")
+    return place(op)
+
+
+class Grip(QLabel):
+    """The card's top strip: press and drag to move the card over the page."""
+
+    def __init__(self, op, card):
+        super().__init__(MOVE)
+        self.op, self.card, self.start = op, card, None
+        self.setCursor(Qt.SizeAllCursor); self.setToolTip("Drag to put the card where you want it; Pin to the right puts it back")
+
+    def mousePressEvent(self, e):
+        self.start = e.globalPosition().toPoint() - self.card.pos()
+
+    def mouseMoveEvent(self, e):
+        if self.start is not None:
+            p = e.globalPosition().toPoint() - self.start
+            move_to(self.op, (p.x(), p.y()), save=False)
+
+    def mouseReleaseEvent(self, e):
+        if self.start is not None:
+            self.start = None
+            move_to(self.op, (self.card.x(), self.card.y()))
+
+
+def move_to(op, at, save=True):
+    """The card put at (x, y) in the page view (kept inside it). Returns where it is."""
+    b = getattr(op, "bar", None)
+    if b is None:
+        return None
+    if save:
+        set_free(at)
+        gutter(op, True)
+        diag.activity("acronym_card_moved")
+    h_ = b.parentWidget()
+    x = max(0, min(int(at[0]), h_.width() - b.width()))
+    y = max(0, min(int(at[1]), h_.height() - b.height()))
+    b.move(x, y); b.raise_()
+    if save and free_at() is not None:
+        set_free((x, y))
+    if getattr(b, "pin_btn", None) is not None:
+        b.pin_btn.setEnabled(free_at() is not None or not save)
+    return (x, y)
 
 
 def views(op):
@@ -25,7 +104,7 @@ def views(op):
 def gutter(op, on):
     """Keep (on) or give back the right margin on both of the page's views (the picture and the typed text). A picture
     that was framed to the view is framed again for the narrower (or wider) view. Returns the margin."""
-    want = margin() if on else 0
+    want = margin() if on and free_at() is None else 0     # SF13: a card put over the page leaves no margin
     changed = False
     for v in views(op):
         try:
@@ -61,6 +140,12 @@ def frame(op):
     f.setGraphicsEffect(sh)
     f.setFixedWidth(CARD_W)
     outer = QVBoxLayout(f); outer.setContentsMargins(1, 1, 1, 1); outer.setSpacing(0)
+    top = QHBoxLayout(); top.setContentsMargins(10, 4, 6, 0)         # SF13: move it, or pin it to the right
+    f.grip = Grip(op, f); f.grip.setStyleSheet(f"color:{t['muted']};font-size:9pt")
+    f.pin_btn = QPushButton(PIN); f.pin_btn.setFlat(True); f.pin_btn.setStyleSheet(f"color:{t['accent']};font-size:9pt")
+    f.pin_btn.clicked.connect(lambda: pin(op)); f.pin_btn.setEnabled(free_at() is not None)
+    top.addWidget(f.grip, 1); top.addWidget(f.pin_btn)
+    outer.addLayout(top)
     sa = QScrollArea(f); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame)
     sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     sa.setStyleSheet("QScrollArea{background:transparent}")
@@ -115,9 +200,13 @@ def place(op):
         top = first_top(op)
         if top is None:
             top = vp.top()
-        inner_h = b.inner.sizeHint().height() + 4
+        inner_h = b.inner.sizeHint().height() + 4 + (b.grip.sizeHint().height() + 4 if getattr(b, "grip", None) else 0)
         h = max(60, min(inner_h, h_.height() - 2 * GAP))
         b.setFixedHeight(h)
+        at = free_at()
+        if at is not None:                               # SF13: where it was put, kept inside the view
+            move_to(op, at, save=False)
+            return b.geometry()
         x = vp.right() + 1 + GAP
         y = max(vp.top(), min(top, h_.height() - GAP - h))
         b.move(int(x), int(max(0, y)))

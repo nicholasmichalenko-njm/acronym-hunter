@@ -89,6 +89,7 @@ def install(page):
         page.show_box.addItem(f"Show: {W.shown(name)}", name)
     page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
     from . import findrules as FR                          # QF4 (4.148.0): opened from Show, not from a bar
+    page.show_box.addItem(f"Show: {CAPS}", CAPS)          # SF9 (4.167.4): ordinary words in capitals, to mark at once
     page.show_box.addItem(f"Show: {FR.SHOW}", FR.SHOW)
     page.counts_row.addWidget(page.show_box)
     page.sort_col, page.sort_desc = 5, False               # 4.140.0 (OL1): the one list opens sorted by Status, To decide first
@@ -110,11 +111,11 @@ def install(page):
         split.setSizes([300, 1200])
         lv.addWidget(split, 1)
         page.list_only = False                             # 4.26.1 (Nicholas's recording 05:00): the page shows beside the
-        split.setSizes([460, 1040])                        # list in Everything found too (3.93.0 hid it there)
+        split.setSizes([760, 740])                         # list in Everything found too (3.93.0 hid it there)
         page.split = split
     page.table.setMinimumWidth(240)
-    for c in range(page.table.columnCount()):
-        page.table.setColumnHidden(c, c not in LIST_COLS)    # 3.93.0: room for the type and where it is from
+    from . import colpick as CP                            # SF12 (4.167.4): right-click a heading to hide or show columns
+    CP.install(page.table, "headstart", LIST_COLS)         # 3.93.0: Term, Status, Definition open; no sideways scroll
     page.card_area.verticalScrollBar().valueChanged.connect(lambda _v: refresh_line(page))
     # keys on the card
     page.keys = []
@@ -177,6 +178,19 @@ def fill_counts(page):
     return c
 
 
+CAPS = "Ordinary words in capitals"
+
+
+def caps_words(page):
+    """SF9 (4.167.4; his words 2026-12-08: "some text is just all capital letters. I need to be able to identify these"):
+    the terms still to decide that are an ordinary word written in capitals (DESIGN, WARNING, OVERVIEW)."""
+    import acrpages as AG, draftvols as DV
+    s = page.session
+    if s is None:
+        return []
+    return [t for t, d in s.results.items() if DV.plain_word(t) and AG.state_of(d) == "decide"]
+
+
 def showing_line(page):
     """4.140.0 (OL1): one line over the one list: how many are left to decide, and how many it shows."""
     s = page.session
@@ -210,6 +224,10 @@ def show(page, name):
     """4.142.0 (TP1): the Show list: one kind of term, or every term (None). QF4: its last entry opens Skipped and
     corrected terms, and the list keeps what it showed."""
     from . import findrules as FR
+    if name == CAPS:                                       # SF9: still to decide, an ordinary word in capitals
+        page.only = set(caps_words(page))
+        page.fill()
+        return sorted(page.only)
     if name == DBDIFF:                                     # QF5 (4.149.0): the Finder's Show; Add to my database on the row
         page.only = set(__import__("skqt.acrdbcheck", fromlist=["x"]).differs(page))
         page.fill()

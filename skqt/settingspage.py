@@ -581,7 +581,7 @@ class SettingsPage(QWidget):
             return None
         diag.activity("master_loaded", rows=info["rows"], added=info["added"], removed=info["removed"])
         self.refresh()
-        self.host.toast(f"Master database version {info['version']}: {info['added']} new, {info['removed']} removed. Scan again to use it.")
+        __import__("skqt.acrlate", fromlist=["x"]).apply(self.host.acronym_page, f"Database version {info['version']}: {info['added']} new, {info['removed']} removed")   # SF3
         return info
 
     # ------------------------------------------------------------ backups

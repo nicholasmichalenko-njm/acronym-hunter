@@ -35,12 +35,14 @@ def check(name, ok, info=""):
 
 # ---- 0. the rules, with no window
 check("a find as its pieces: letters, marks and numbers, each its own", [p[0] for p in KP.pieces("QVRA-8")] == ["QVRA", "-", "8"]
-      and [p[0] for p in KP.pieces("FY27")] == ["FY", "27"] and [p[3] for p in KP.pieces("QVRA-8")] == [True, False, False])
-check("... a find with a part to keep, and one without", KP.can_keep("QVRA-8") and KP.can_keep("FY27") and not KP.can_keep("QVRA")
-      and not KP.can_keep("TT&C"))
+      and [p[0] for p in KP.pieces("FY27")] == ["FY", "27"] and [p[3] for p in KP.pieces("QVRA-8")] == [True, False, True])   # SF5: a number can be picked
+check("... a find with a part to keep, and one without", KP.can_keep("QVRA-8") and KP.can_keep("FY27") and KP.can_keep("ITs")
+      and not KP.can_keep("Q") and not KP.can_keep("12"))       # SF6 (4.167.4): one piece too, the part typed
 check("... the letters in front are picked first", KP.part_of("QVRA-8", KP.lead("QVRA-8")) == "QVRA"
       and KP.part_of("MRTV-STD-7000", KP.lead("MRTV-STD-7000")) == "MRTV-STD" and KP.part_of("QVRA-8", []) == ""
-      and KP.part_of("FY27", [0, 1]) == "FY")
+      and KP.part_of("FY27", [0]) == "FY" and KP.part_of("FY27", [1]) == "")
+check("SF5: T2 of T2MDS by its pieces, or typed", KP.part_of("T2MDS", [0, 1]) == "T2" and KP.typed_part("T2MDS", "T2") == "T2"
+      and KP.typed_part("ITs", "IT") == "IT" and KP.typed_part("T2MDS", "T3") == "" and KP.typed_part("T2MDS", "2") == "" and KP.typed_part("T2MDS", "T2MDS") == "")
 check("... the pattern is the part, a hyphen and a number, nothing wider", KP.patterned("QVRA-8", "QVRA") and KP.patterned("QVRA-120", "QVRA")
       and not KP.patterned("QVRA-8A", "QVRA") and not KP.patterned("FY27", "FY") and not KP.patterned("XQVRA-8", "QVRA"))
 
@@ -87,7 +89,7 @@ w.status = lambda text, *a, **k: said.append(str(text))
 
 
 def labels(bar):
-    return [b.text() for b in bar.findChildren(QPushButton) if not b.isHidden()] if bar is not None else []
+    return [b.text() for b in bar.findChildren(QPushButton) if not b.isHidden() and b.text() != "Pin to the right"] if bar is not None else []
 
 
 def show(part):
@@ -185,10 +187,10 @@ check("... Keep only there asks nothing and ties ZTLM-9 alone", s.forms.get("ZTL
 # ---- 5. Keep part of it..., on the card of a longer find
 b = pick("FY27")
 check("the card of FY27 has Keep part of it...", b is not None and b.kind == "decide" and KB.PART in labels(b), labels(b))
-check("... a term with no part to keep does not", KB.PART not in labels(pick("DELIVERY") or op.bar) if pick("DELIVERY") is not None else True)
+check("SF6: a find of one piece has it too (the part typed)", KB.PART in labels(pick("DELIVERY") or op.bar) if pick("DELIVERY") is not None else True)
 b = pick("FY27")
 next(x for x in b.findChildren(QPushButton) if x.text() == KB.PART).click(); app.processEvents()
-check("it shows the find as its pieces, the letters in front picked, and Enter keeps them", sorted(b.piece_btns) == [0] and b.piece_btns[0].text() == "FY"
+check("it shows the find as its pieces, the letters in front picked, and Enter keeps them", sorted(b.piece_btns) == [0, 1] and b.piece_btns[0].text() == "FY" and not b.piece_btns[1].isChecked()
       and b.piece_btns[0].isChecked() and b.keep_main.text() == "Keep FY  Enter" and b.keep_main.isEnabled(), b.keep_main.text())
 b.piece_btns[0].click(); app.processEvents()
 check("... with nothing picked there is nothing to keep", not b.keep_main.isEnabled() and "Pick the part" in b.keep_says.text())
@@ -201,6 +203,16 @@ check("... FY is a find to decide on the spot where FY27 is written, and its car
       and b.terms == ["FY"] and any("Found here as FY27." in x.text() for x in b.findChildren(type(D.label("")))), (b.terms if b else None))
 op.undo_last(); app.processEvents()
 check("... Undo: FY27 is its own find again and FY is gone with it", "FY27" not in s.forms and state("FY27") == "decide" and "FY" not in s.results, s.forms)
+b = pick("FY27")                                   # SF5 (4.167.4): a number can be picked, and the part can be typed
+next(x for x in b.findChildren(QPushButton) if x.text() == KB.PART).click(); app.processEvents()
+b.piece_btns[1].click(); app.processEvents()
+check("SF5: the number is a piece to pick (FY and 27 make the whole: nothing to keep)", not b.keep_main.isEnabled())
+b.keep_typed.setText("FY2"); app.processEvents()
+check("SF5: a typed part is kept as typed", b.keep_main.text() == "Keep FY2  Enter" and b.keep_main.isEnabled(), b.keep_main.text())
+b.keep_typed.setText("FX"); app.processEvents()
+check("SF5: a typed part not in the find is refused, and says why", not b.keep_main.isEnabled() and "not a part of FY27" in b.keep_says.text(),
+      b.keep_says.text())
+KB.close(op, b); app.processEvents()
 
 # ---- 6. our drafts: the find as written is a use of the part
 draft = make("Kestrel_Volume_I.docx", [("1. APPROACH", "We install the QVRA-8 first. The Quarter Vane Relay Assembly (QVRA) is tested, then the QVRA-15 and the MRTV-2.")])

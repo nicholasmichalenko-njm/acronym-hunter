@@ -94,6 +94,10 @@ def open_pieces(op, f, find):
         b.clicked.connect(lambda _c=False: _say_part(f, find))
         row.addWidget(b); f.piece_btns[i] = b
     col.addLayout(row)
+    from PySide6.QtWidgets import QLineEdit                  # SF5 (4.167.4; his words 2026-12-08: "doesnt let me text
+    f.keep_typed = QLineEdit(); f.keep_typed.setPlaceholderText("Or type the part, as written in it")   # what to keep")
+    f.keep_typed.textChanged.connect(lambda _t: _say_part(f, find))
+    col.addWidget(f.keep_typed)
     f.keep_main = D.button("", "primary", lambda: _keep_picked(op, f, find))
     col.addWidget(f.keep_main)
     f.keep_says = D.label("", "muted"); col.addWidget(f.keep_says)
@@ -105,6 +109,9 @@ def open_pieces(op, f, find):
 
 
 def picked(f, find):
+    typed = getattr(f, "keep_typed", None)
+    if typed is not None and typed.text().strip():
+        return KP.typed_part(find, typed.text())
     return KP.part_of(find, [i for i, b in getattr(f, "piece_btns", {}).items() if b.isChecked()])
 
 
@@ -113,7 +120,9 @@ def _say_part(f, find):
     f.keep_main.setText(f"Keep {part}  Enter" if part else "Keep  Enter")
     f.keep_main.setEnabled(bool(part))
     f.keep_says.setText(f"{part} is the term. {find} stays found as written, counts for {part}, and is not offered again "
-                        "in this effort." if part else f"Pick the part of {find} that is the term.")
+                        "in this effort." if part else (f"{f.keep_typed.text().strip()} is not a part of {find} as written: type it as it is in {find}."
+                                if getattr(f, "keep_typed", None) is not None and f.keep_typed.text().strip()
+                                else f"Pick the part of {find} that is the term."))
     return part
 
 

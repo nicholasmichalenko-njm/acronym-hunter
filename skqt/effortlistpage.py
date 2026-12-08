@@ -21,6 +21,7 @@ NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
 NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice
 DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): was the "N meanings differ from your database" line on Head start
+CUSTDIFF = "Meanings that differ from the customer's list"   # 4.167.4 (SF3): decided before the list was added
 NOTINDB = "Not in my database"              # 4.154.0 (DB1): terms the database does not hold at all
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
 
@@ -74,7 +75,7 @@ class EffortListPage(QWidget):
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN, NOTINDB, DBDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
@@ -108,7 +109,8 @@ class EffortListPage(QWidget):
         for i, wd in enumerate((110, 0, 110, 110, 260, 160)):
             if i != 1:
                 self.table.setColumnWidth(i, wd)
-        self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else None)
+        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist", range(len(COLS)))   # SF12: hide or show
+        self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else self.fix_term() if c == 0 else None)
         __import__("skqt.acrlistbar", fromlist=["x"]).row_menu(self)          # 4.143.0 (TP2): the row's own commands
         # 4.29.2 (Nicholas 2026-11-13 answer 12): the customer's page where the selected term was found, beside the list
         from PySide6.QtWidgets import QSplitter, QWidget as _W
@@ -183,6 +185,8 @@ class EffortListPage(QWidget):
             st, flagged = FLAGGED, {t for t in rows if str(rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)}
         elif st == DBDIFF:                                  # QF5: a meaning the database does not hold; Add to my database on the row
             st, flagged = FLAGGED, set(__import__("acrsuggest").differs_from_database(self.session.results)) if self.session else set()
+        elif st == CUSTDIFF:                                # SF3: Use this beside the row takes the customer's meaning
+            st, flagged = FLAGGED, set(__import__("acrcustlist").differs(self.session.results, rows)) if self.session else set()
         elif st == NOTINDB:                                 # 4.154.0 (DB1): never by itself; Add to my database on the selection
             st, flagged = FLAGGED, set(MN.not_in_database(self.session, [t for t in rows if self.status_of(rows[t]) != "Not a term"])) if self.session else set()
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
@@ -315,6 +319,28 @@ class EffortListPage(QWidget):
         diag.activity("qt_effort_definition_set")
         self.fill()
         return ok
+
+    def fix_term(self, right=None, term=None):
+        """SF11 (4.167.4; his words 2026-12-08: "I need to be able to fix the acronym in the list by double click to fix the
+        read and therefore the acronym in the list"): the term as it is really written takes the row, with its meaning;
+        what was read is Not a term (part of it, where it sits inside); a read from a picture is fixed on this PC."""
+        term = term or (self.selected() or [None])[0]
+        if term is None or self.L is None or term not in self.L.rows:
+            return None
+        if right is None:
+            from . import symbols as SYM
+            right, ok = SYM.ask_text(self, "Fix the term", f"{term} was read wrong. How is it really written?", term)
+            if not ok:
+                return None
+        right = " ".join(str(right or "").split())
+        if not right or right == term:
+            return None
+        dfn = self.L.rows[term].get("Definition", "") or ""
+        from . import acrpart as APT
+        said = APT.read_as(self, term, right, "" if dfn.startswith("[") else dfn)
+        diag.activity("acronym_list_term_fixed")
+        self.fill(); self.select([right])
+        return said
 
     def remove(self, terms=None):
         terms = terms or self.selected()

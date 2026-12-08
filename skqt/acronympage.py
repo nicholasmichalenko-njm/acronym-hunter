@@ -130,7 +130,7 @@ class AcronymPage(QWidget):
         f.addWidget(self.f_search, 1); f.addWidget(self.f_pics); f.addWidget(self.f_excl); f.addWidget(self.f_forms)
         self.showing = D.label("", "muted", wrap=False); f.addWidget(self.showing)
         self.bulk = D.label("", None, wrap=False)                         # 3.88.0: the easy ones in one click, named
-        self.bulk.setTextFormat(Qt.RichText); self.bulk.linkActivated.connect(lambda h: __import__("skqt.acrdbcheck", fromlist=["x"]).act(self, h))
+        self.bulk.setTextFormat(Qt.RichText); self.bulk.setWordWrap(True); self.bulk.linkActivated.connect(lambda h: __import__("skqt.acrdbcheck", fromlist=["x"]).act(self, h))
         self.only = None                                                  # 4.120.0: Show only those that differ from the database
         v.addWidget(self.bulk)
         f.addWidget(D.button("Export the report...", None, lambda: self.export(), "Exactly the rows shown, as a CSV that opens in Excel"))
@@ -158,14 +158,14 @@ class AcronymPage(QWidget):
         self.table.setSortingEnabled(False)
         hh = self.table.horizontalHeader()
         hh.setSectionResizeMode(6, QHeaderView.Stretch)
-        for i, w in enumerate((100, 120, 54, 70, 70, 150, 0, 110, 90, 170)):
+        for i, w in enumerate((100, 120, 54, 70, 70, 96, 0, 110, 90, 170)):
             if i != 6:
                 self.table.setColumnWidth(i, w)
         self.table.itemSelectionChanged.connect(self.show_detail)
         AX.install(self)                                                 # 3.51.0: sort, text size, right-click, Details
         AX.install_paste(self)                                           # 3.53.0: Ctrl+V pastes a picture
         split.addWidget(self.table)
-        self.card_area = QScrollArea(); self.card_area.setWidgetResizable(True); self.card_area.setMinimumWidth(380)
+        self.card_area = QScrollArea(); self.card_area.setWidgetResizable(True); self.card_area.setMinimumWidth(300)
         self.card = D.Card("Term")
         self.card_area.setWidget(self.card)
         self.body = QVBoxLayout(); self.body.setSpacing(D.SPACE["s"]); self.card.body.addLayout(self.body)
@@ -666,7 +666,7 @@ class AcronymPage(QWidget):
         msg = f"Scan done: {n['active']} terms, {n['choice']} need a choice, {n['candidate']} new candidates"
         if rec:
             msg += f". Acronym list: {rec['found']} found again, {rec['new']} new, {rec['gone']} no longer found"
-        self.host.toast(msg)
+        self.host.toast(msg + __import__("skqt.acrlate", fromlist=["x"]).after_scan(self))      # SF3
         return rec
 
     def scan_failed(self, why):
@@ -718,7 +718,7 @@ def _client_lists(self, add_paths=None, paste=None, remove=None, run=True):
         s.set_client_lists(lists)
         s.ws.set("client_lists", lists)
         diag.activity("client_lists_changed", n=len(lists))
-        self.host.toast(note + (". Scan again to apply them." if s.results else ""))
+        __import__("skqt.acrlate", fromlist=["x"]).apply(self, note)      # 4.167.4 (SF3): applies at once
 
     def add_files(paths):
         got = []

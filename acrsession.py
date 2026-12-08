@@ -476,9 +476,10 @@ class AcronymSession(AcronymRules):
 
     @staticmethod
     def singular_guess(term):
-        """CDRLs -> CDRL, SOWs -> SOW, ICD's -> ICD; '' when it does not look like a plural."""
+        """CDRLs -> CDRL, SOWs -> SOW, ICD's -> ICD; '' when it does not look like a plural. SF15 (4.167.4): a plural
+        found with the full stop that ends its sentence (PSRs.) -> PSR."""
         import re
-        m = re.match(r"^([A-Z][A-Z0-9&/.-]+?)(?:'s|s|es)$", term or "")
+        m = re.match(r"^([A-Z][A-Z0-9&/.-]+?)(?:'s|s|es)\.?$", term or "")
         return m.group(1) if m and len(m.group(1)) >= 2 else ""
 
     def set_plural(self, term, singular):

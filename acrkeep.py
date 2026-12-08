@@ -21,14 +21,17 @@ _PIECE = re.compile(r"[A-Za-z&]+|\d+|[^A-Za-z0-9&]+")
 
 def pieces(term):
     """The find as its pieces, in order: [(text, start, end, True when it can be kept)]. Letters, numbers and the marks
-    between them are pieces of their own (OPGA | - | 8; FY | 27); a piece with a letter can be kept."""
-    return [(m.group(0), m.start(), m.end(), any(c.isalpha() for c in m.group(0))) for m in _PIECE.finditer(term or "")]
+    between them are pieces of their own (OPGA | - | 8; FY | 27); a piece with a letter or a number can be picked
+    (SF5, 4.167.4; his words 2026-12-08: "T2MDS ... I need to be able to keep only T2"); the part kept holds a letter."""
+    return [(m.group(0), m.start(), m.end(), any(c.isalnum() or c == "&" for c in m.group(0))) for m in _PIECE.finditer(term or "")]
 
 
 def can_keep(term):
-    """True when the find has a part that could be kept: two pieces or more that are not marks, one with a letter."""
-    ps = [p for p in pieces(term) if p[0][0].isalnum() or p[0][0] == "&"]
-    return len(ps) >= 2 and any(p[3] for p in ps)
+    """True when the find has a part that could be kept: two letters or numbers or more, one a letter. SF6 (4.167.4;
+    his words 2026-12-08: "IT / was read as ITs ... I want to correct it and keep only IT"): a find of one piece too,
+    the part typed."""
+    t = str(term or "")
+    return sum(c.isalnum() for c in t) >= 2 and any(c.isalpha() for c in t)
 
 
 def lead(term):
@@ -50,7 +53,13 @@ def part_of(term, picked):
     if not idx:
         return ""
     part = term[ps[idx[0]][1]:ps[idx[-1]][2]]
-    return "" if part == term else part
+    return "" if part == term or not any(c.isalpha() for c in part) else part
+
+
+def typed_part(term, text):
+    """SF5 (4.167.4): a part typed in, as written in the find ("" when it is not in it, is all of it, or has no letter)."""
+    text = "".join(str(text or "").split())
+    return text if text and text != term and text in (term or "") and any(c.isalpha() for c in text) else ""
 
 
 def _rules(s):

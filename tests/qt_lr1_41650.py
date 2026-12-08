@@ -125,6 +125,9 @@ check("... and a confirmed reading is kept with its picture", len(smp) == before
 op.undo_last(); wait_move()
 check("Undo takes back the term and the confirmed reading", T not in s.effort.rows and kinds().count("confirmed") == before,
       kinds())
+pick(idx[:1])                                    # SF4 (4.167.4): "How do I tell the app ... just a part of a graphic with no text?"
+check("SF4: a picture find's card says Not text plainly", op.bar is not None and getattr(op.bar, "b_nottext", None) is not None
+      and op.bar.b_nottext.text() == SB.NOT_TEXT and op.bar.b_nottext.isVisibleTo(op.bar), getattr(op.bar, "kind", None))
 
 keys = [op.list.item(i).data(0x0100) for i in range(op.list.count()) if op.list.item(i).data(0x0100)]
 typed_page = None
@@ -137,7 +140,9 @@ if typed_page:
         x.get("conf") is None and MV._open_here(op, j) for j, x in enumerate(op.items)) else None
     if i is not None:
         n = kinds().count("confirmed")
-        pick([i]); SB.key(op, "enter"); wait_move()
+        pick([i])
+        check("SF4: a typed find's card has no Not text", op.bar is not None and getattr(op.bar, "b_nottext", 0) is None)
+        SB.key(op, "enter"); wait_move()
         check("Add on a find typed in a PDF keeps no reading", kinds().count("confirmed") == n, kinds())
     else:
         check("Add on a find typed in a PDF keeps no reading (none left open to try)", True)
@@ -200,6 +205,46 @@ if open_:
           and AG.state_of(s.results.get(t4) or {}) == "not" and NTM.offer(t4) == 0, op.undo_lab.text())
 else:
     check("Not a term in three efforts (no find left to try)", True)
+
+# SF7 (4.167.4; his words 2026-12-08: "there is no box that surrounds the selected ... I need to be able to be granualr in my
+# selection of unfound items and found items, including those that overlap")
+from PySide6.QtCore import QPointF
+show(PKEY)
+pi = [i for i, x in enumerate(op.items) if x.get("conf") is not None and op.visible(i)]
+if pi:
+    x = op.items[pi[0]]
+    bx = x["box"]
+    big = (bx[0] - 2, bx[1] - 2, bx[2] + 40, bx[3] + 2)
+    op.dragged((bx[0] - 6, bx[1] - 6, bx[2] + 6, bx[3] + 6)); app.processEvents()
+    dashed = [it for it in op._drawn if it.zValue() == 5]
+    check("SF7: the box dragged stays drawn around what it selected", op.sel == [pi[0]] and len(dashed) == 1, (op.sel, len(dashed)))
+    op.items.append(dict(x, box=big)); pi.append(len(op.items) - 1)   # an overlapping find, larger: a click again takes it
+    c = QPointF((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2)
+    op.select([]); app.processEvents()
+    op.clicked(c); app.processEvents()
+    first = list(op.sel)
+    op.clicked(c); app.processEvents()
+    check("SF7: finds that overlap: a click takes the smaller, a click again the next", first == [pi[0]] and op.sel == [pi[1]], (first, op.sel))
+    check("... and a click clears the dragged box", not [it for it in op._drawn if it.zValue() == 5])
+    show(PKEY)
+    pi = [i for i, x_ in enumerate(op.items) if x_.get("conf") is not None and op.visible(i)]
+    x = op.items[pi[0]]; bx = x["box"]
+    area = (bx[0] - 6, bx[1] - 6, bx[2] + 6, bx[3] + 6)
+    op.lines = [(b, t_, c_) for b, t_, c_ in op.lines if not AG.inside(b, area)] + [(bx, x["term"] + "-9", 0.99)]
+    x["line"] = x["term"] + "-9"
+    op.dragged(area); app.processEvents()
+    check("SF7: a box around a reading longer than its find offers the whole reading", not op.sel and op.bar is not None
+          and op.bar.kind == "new" and op.bar.term.text() == x["term"] + "-9" and op.part_terms == [x["term"]],
+          (op.sel, getattr(op.bar, "kind", None), getattr(getattr(op.bar, "term", None), "text", lambda: None)()))
+    check("SF14: the card for a dragged reading says what it is: Acronym, Abbreviation, Unit, Symbol",
+          sorted(getattr(op.bar, "type_btns", {})) == sorted(["Acronym", "Abbreviation", "Unit", "Symbol"]))
+    op.lines = [(b, t_, c_) for b, t_, c_ in op.lines if not AG.inside(b, (5, 5, 60, 30))] + [((10, 10, 50, 25), "ZQX", 0.99)]
+    op.dragged((5, 5, 60, 30)); app.processEvents()
+    check("SF14: a box around text with no find offers it with It is: Acronym, Abbreviation, Unit, Symbol", op.bar is not None
+          and op.bar.kind == "new" and op.bar.term.text() == "ZQX" and sorted(op.bar.type_btns) == sorted(["Acronym", "Abbreviation", "Unit", "Symbol"]),
+          (getattr(op.bar, "kind", None), getattr(getattr(op.bar, "term", None), "text", lambda: None)()))
+else:
+    check("SF7 (no picture find to try)", True)
 
 w.close(); app.processEvents()
 print(f"{sum(checks)}/{len(checks)} passed")
