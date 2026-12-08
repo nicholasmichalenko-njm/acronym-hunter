@@ -128,6 +128,8 @@ check("WF3: a third check of the same draft, against the one before: nothing new
 cp.f_base.setCurrentIndex(cp.f_base.findData(AK.FIRST)); app.processEvents()
 got = {(r["kind"], r["term"]) for r in cp.rows}
 check("WF3: against the first draft, what changed since then", (AK.NEW, "ZNT") in got and (AK.GONE, "QRV") in got, sorted(got))
+check("WF8: the line and a Gone row name the first draft", cp.said.text().startswith("Against the first draft:")
+      and all(r["said"].startswith("In the first draft,") for r in cp.rows if r["kind"] == AK.GONE), (cp.said.text(), cp.rows))
 check("WF3: each kept check can be picked", cp.f_base.count() >= 3 and all(cp.f_base.itemText(i).startswith("Compare with")
       for i in range(cp.f_base.count())), [cp.f_base.itemText(i) for i in range(cp.f_base.count())])
 cp.f_base.setCurrentIndex(0); app.processEvents()

@@ -101,7 +101,9 @@ class AcrChangesPage(QWidget):
         for r in allrows:
             counts[r["kind"]] = counts.get(r["kind"], 0) + 1
         once = [v for v in vols if len(AK.history(ws, v)) == 1]
-        self.said.setText((", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: KINDS.index(x[0])))
+        against = ("" if base == AK.BEFORE else "Against the first draft: " if base == AK.FIRST else
+                   f"Against the check of {str(base)[:19].replace('T', ' ')}: ")        # WF8 (4.167.3): says which check
+        self.said.setText(against + (", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: KINDS.index(x[0])))
                            or (("Nothing changed since the last check." if base == AK.BEFORE else
                                "Nothing changed since the check compared with.") if vols else ""))
                           + (f" Checked once so far, nothing to compare yet: {', '.join(once)}." if once else ""))

@@ -87,7 +87,7 @@ def _norm(x):
     return re.sub(r"[^a-z0-9]+", " ", str(x or "").casefold()).strip()
 
 
-def changes(prev, cur, listed=None, customer=None, custlist=None):
+def changes(prev, cur, listed=None, customer=None, custlist=None, was="the last draft"):
     """What changed from prev to cur (two snapshots of one volume). listed {term: definition}; customer {term: [meanings]}.
     custlist (4.151.0, CL1) {term: [(meaning, "Customer's list: name")]}: the customer's lists, said first.
     Meanings differ is said for the newest check whenever it holds (not only when it is new), as it needs a decision."""
@@ -108,7 +108,7 @@ def changes(prev, cur, listed=None, customer=None, custlist=None):
                 known += " " + "; ".join(f"{says} gives {m}." for m, says in custlist[t][:2])
             say(NEW, t, f"New in this draft, {where}." + known)
         for t in sorted(set(P) - set(C), key=str.casefold):
-            say(GONE, t, "In the last draft, nowhere in this one. It comes off this volume's list; it stays on the effort's "
+            say(GONE, t, f"In {was}, nowhere in this one. It comes off this volume's list; it stays on the effort's "
                          "list while another volume or the customer's documents use it.")
     for t in sorted(C, key=str.casefold):
         e = C[t]
@@ -175,11 +175,30 @@ def newest(ws):
 BEFORE, FIRST = "before", "first"
 
 
+def _when(c):
+    return str(c.get("at", ""))[:19].replace("T", " ")
+
+
 def kept(ws):
-    """WF3 (4.167.2): every kept check, newest first, as (at, "at: volume (file)") for Compare with."""
-    got = [(c.get("at", ""), f"{str(c.get('at', ''))[:16].replace('T', ' ')}: {v} ({os.path.basename(c.get('file', '') or '')})")
-           for v in volumes(ws) for c in history(ws, v)[:-1] if c.get("at")]
+    """WF3 (4.167.2): every kept check, newest first, as (at, "check n of N, at: volume (file)") for Compare with.
+    WF8 (4.167.3): numbered and to the second, so checks made in the same minute read differently."""
+    got = []
+    for v in volumes(ws):
+        h = history(ws, v)
+        got += [(c.get("at", ""), f"check {i} of {len(h)}, {_when(c)}: {v} ({os.path.basename(c.get('file', '') or '')})")
+                for i, c in enumerate(h[:-1], 1) if c.get("at")]
     return sorted(set(got), reverse=True)
+
+
+def base_name(h, base=BEFORE):
+    """WF8 (4.167.3): the words for the check the newest is compared with: "the draft before", "the first draft", or
+    "check n of N (time)"."""
+    prev = base_of(h, base)
+    if prev is None or base == BEFORE or prev is h[-2] and base != FIRST:
+        return "the draft before"
+    if prev is h[0] and base == FIRST:
+        return "the first draft"
+    return f"check {h.index(prev) + 1} of {len(h)} ({_when(prev)})"
 
 
 def base_of(h, base=BEFORE):
@@ -207,6 +226,7 @@ def compare(ws, listed=None, customer=None, only=None, custlist=None, base=BEFOR
         if not h:
             continue
         cur, prev = h[-1], base_of(h, base)
-        for c in changes(prev, cur, listed, customer, custlist):
+        was = {"the draft before": "the last draft"}.get(base_name(h, base), base_name(h, base))   # WF8 (4.167.3)
+        for c in changes(prev, cur, listed, customer, custlist, was=was):
             out.append(dict(c, volume=v, at=cur.get("at", ""), file=cur.get("file", ""), first=prev is None))
     return out

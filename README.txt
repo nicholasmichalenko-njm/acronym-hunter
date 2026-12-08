@@ -283,6 +283,10 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+CHANGES, AFTER THE SECOND WALK-THROUGH (4.167.3)
+- With Compare with set to the first draft or an earlier check, the line says which one, and a term gone says
+  where it was. Each earlier check is listed by its number and its time to the second.
+
 OUR DRAFTS AND CHANGES, AFTER THE FIRST WALK-THROUGH (4.167.2)
 - Our drafts no longer offers ordinary words written in capitals (a heading's DESIGN, KEY or SCOPE) as terms to decide.
   Its line counts the terms listed below it. A term a volume's draft no longer uses leaves the list for that volume.
