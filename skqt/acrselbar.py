@@ -119,9 +119,11 @@ def decide_bar(op, host, items):
         f.sug_btns = []
         for k, x in enumerate(f.sugs, 1):
             b = QPushButton(); b.setFlat(True); b.setCheckable(True)
-            b.setText(MG.wrap(f"{k}   {x['definition']}    ({x['source']})", b))       # 4.56.0: definitions wrap
-            b.setToolTip(f"{x['definition']} ({x['source']})")
-            b.setStyleSheet("text-align:left;padding:4px 6px"); b.setChecked(k == 1)
+            src = x["why"] if x.get("customer") else x["source"]      # WF6 (4.167.1): "Customer's list: name", in its color
+            b.setText(MG.wrap(f"{k}   {x['definition']}    ({src})", b))       # 4.56.0: definitions wrap
+            b.setToolTip(f"{x['definition']} ({src})")
+            b.setStyleSheet("text-align:left;padding:4px 6px" + (f";color:{D.tokens()['cust']}" if x.get("customer") else ""))
+            b.setChecked(k == 1)
             b.clicked.connect(lambda _c=False, k=k: _pick(f, k))
             v.addWidget(b); f.sug_btns.append(b)
             f.keys[str(k)] = (lambda k=k: _pick(f, k))

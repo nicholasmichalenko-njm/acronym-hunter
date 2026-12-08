@@ -155,6 +155,22 @@ if x is not None:
           NT.rows())
 else:
     check("Not text on a reading (none without a known meaning to try)", True)
+# WF6 (4.167.1): the on-page card names the customer's list, in the customer's color
+show(PKEY)
+oi = [i for i in range(len(op.items)) if MV._open_here(op, i)]
+if oi:
+    tc = op.items[oi[0]]["term"]
+    s.results[tc].update(client_definitions=["Kestrel Ground Element"], client_sources=["Kestrel Acronym List.xlsx"])
+    pick(oi[:1])
+    btns = getattr(op.bar, "sug_btns", [])
+    check("the card names the customer's list a meaning comes from, in the customer's color", btns
+          and "Customer's list: Kestrel Acronym List.xlsx" in " ".join(btns[0].text().split()) and D.tokens()["cust"] in btns[0].styleSheet(),
+          [b.text() for b in btns])
+    s.results[tc].pop("client_definitions"); s.results[tc].pop("client_sources")
+    op.close_bar(); app.processEvents()
+else:
+    check("the card names the customer's list (no find left to try)", True)
+
 # LR4 (4.167.0): Not a term in three efforts is asked once on the card
 import notterms as NTM, acrdb
 A.DB_FILE = os.path.join(tmp, "acronym_database.csv")
