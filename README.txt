@@ -283,6 +283,12 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+WHICH MEANING WINS (4.167.5)
+- When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
+  wins lists each one: your meaning, theirs and where it is from. Keep mine or Use theirs on each row (or for all),
+  then Apply. It opens by itself after a late list or database; also The list, More, Which meaning wins....
+  A Keep mine is remembered until a new meaning arrives.
+
 ACRONYMS, AFTER YOUR HANDS-ON CHECK (4.167.4)
 - A term written two ways (SOH and SoH) is marked only where it is written its way; a click on SoH picks SoH.
 - Select more than a find in the text (OC-N where OC was found) to offer the whole as the term; adding it makes the

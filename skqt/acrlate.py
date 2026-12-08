@@ -50,4 +50,9 @@ def after_scan(page):
     if m:
         out.append(f"{m} decided term{'' if m == 1 else 's'} {'has' if m == 1 else 'have'} a meaning not in your database "
                    f"(The list, Show: {DBDIFF})")
-    return (". " + "; ".join(out)) if out else ""
+    if out:                                        # SF17 (4.167.5): the choice itself opens, term by term
+        from PySide6.QtCore import QTimer
+        from . import meanwins as MW
+        QTimer.singleShot(0, lambda: MW.open_window(page))
+        return ". " + "; ".join(out) + ". Which meaning wins is open to choose"
+    return ""

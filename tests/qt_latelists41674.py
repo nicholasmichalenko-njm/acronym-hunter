@@ -78,6 +78,29 @@ check("SF3: the decided term that differs is named", CL.differs(s.results, s.eff
 check("SF3: the scan's toast counts it and says where to decide", any("1 decided term differs from the customer's list" in x
                                                                        and LP.CUSTDIFF in x for x in said), said)
 
+# SF17 (4.167.5): which meaning wins, term by term, opens by itself after the late list
+from skqt import meanwins as MW
+for _ in range(5):
+    app.processEvents()
+mw = getattr(ap, "meanwins", None)
+check("SF17: Which meaning wins opens by itself, with KMOC: yours and the customer's", mw is not None and mw.isVisible()
+      and [r["term"] for r in mw.items] == ["KMOC"] and mw.items[0]["mine"] == "Kestrel Mission Ops Cell"
+      and mw.items[0]["theirs"][0]["definition"] == "Kestrel Mission Operations Center", getattr(mw, "items", None))
+check("SF17: ... and the toast says so", any("Which meaning wins is open" in x for x in said), said)
+check("SF17: Keep mine is the choice on every row until changed", mw.choices() == {"KMOC": None})
+mw.apply(); app.processEvents()
+check("SF17: Keep mine keeps your meaning and is not asked again", (s.effort.rows.get("KMOC") or {}).get("Definition")
+      == "Kestrel Mission Ops Cell" and MW.rows(s) == [], MW.rows(s))
+s.add(["KLEOP"], "Kestrel Launch Ops")
+w2 = MW.open_window(ap, run=False)
+check("SF17: a new difference is asked (KLEOP)", w2 is not None and [r["term"] for r in w2.items] == ["KLEOP"])
+w2.all(1)
+check("SF17: Use all theirs picks theirs on every row", w2.choices() == {"KLEOP": "Kestrel Launch and Early Orbit Phase"})
+w2.apply(); app.processEvents()
+check("SF17: Use theirs puts their meaning in your list", (s.effort.rows.get("KLEOP") or {}).get("Definition")
+      == "Kestrel Launch and Early Orbit Phase")
+check("SF17: nothing left to choose", MW.open_window(ap, run=False) is None)
+
 # The list: Show the ones that differ, then Use this beside the row
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page

@@ -44,7 +44,7 @@ bar = lp.bar
 check("one main button, Export the list...; the bar holds it and Import a list...", bar.main is lp.b_export
       and [b.text() for b in bar.commands] == ["Export the list...", "Import a list..."], [b.text() for b in bar.commands])
 more = [a.text() for a in bar.more_menu.actions() if a.text()]
-check("More holds Lists... (4.152.0), Volumes..., Open in Excel and Activity", more == ["Lists...", "Volumes...", "Open in Excel", "Activity"], more)
+check("More holds Lists... (4.152.0), Volumes..., Open in Excel, Activity and Which meaning wins... (4.167.5)", more == ["Lists...", "Volumes...", "Open in Excel", "Activity", "Which meaning wins..."], more)
 check("no Export menu: every export is in the one window", not [a.text() for a in bar.export_menu.actions()])
 check("gone: In our drafts, Reload, Check first use, Flags (Excel)", all(bar.action(x) is None for x in
       ("In our drafts", "Reload", "Check first use...", "Flags (Excel)...", "New in the last scan")))

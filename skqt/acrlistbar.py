@@ -34,6 +34,8 @@ def install(page):
     bar.more("Volumes...", lambda: _lx().assign_volumes(page), "Name volumes and say which use the selected terms")
     bar.more("Open in Excel", lambda: _lx().open_in_excel(page))
     bar.more("Activity", lambda: _lx().activity(page), "What was added or changed, by whom and when")
+    bar.more("Which meaning wins...", lambda: __import__("skqt.meanwins", fromlist=["x"]).open_window(page),
+             "Where your meaning differs from the customer's lists or your database: keep yours or use theirs (4.167.5)")
 
 
 ROW = ("Edit definition...", "Fix the term (read wrong)...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
