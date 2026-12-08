@@ -50,7 +50,7 @@ pg = w.assign_page
 
 
 def settle():
-    for _ in range(4):
+    for _ in range(10):
         app.processEvents(); time.sleep(0.03)
 
 
