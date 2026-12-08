@@ -117,12 +117,15 @@ class DraftAcrPage(QWidget):
                                           first_use_terms(s) if s is not None else None)   # 4.150.0 (FU0)
         finally:
             self.b_check.setEnabled(True)
-        added = 0
+        added, held = 0, {}
+        import draftcarry as DC                          # SF16 (4.167.4): every earlier decision holds in the next draft
+        of = DC.how(s) if s is not None else None
         for r in self.rows:
             rep = r["report"]
             if rep is None:
                 continue
             if s is not None:
+                held.update(DC.apply(s, rep, of))
                 added += DV.send_unlisted(s, r["volume"], rep)
                 # each term's uses in this volume, text and figures (Where it goes; 4.121.0: Found in on The list, and
                 # the volume's earlier entries go, so a term the draft no longer uses is no longer marked for it)
@@ -139,6 +142,7 @@ class DraftAcrPage(QWidget):
                           + (f" {pics} picture(s) in the drafts" + (f", {kept} unchanged since the last check." if kept else ".")
                              if pics else "")
                           + (f" {n_pend} term(s) not in the list are below to decide." if n_pend else "")
+                          + DC.said(held)
                           + (f" Used only in a figure, so still to spell out in the text: {', '.join(only)}." if only else ""))
         try:
             ap = self.host.acronym_page

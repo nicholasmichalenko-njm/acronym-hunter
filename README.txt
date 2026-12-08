@@ -302,6 +302,8 @@ ACRONYMS, AFTER YOUR HANDS-ON CHECK (4.167.4)
 - The Acronyms page fits a narrower window and never scrolls sideways. Right-click a column heading to hide or show
   columns (Show the usual columns puts them back). Drag the card by its top strip to move it; Pin to the right.
 - A plural found with the full stop that ends its sentence (PSRs.) is offered on its card as Plural of PSR, in one click.
+- Check the drafts keeps every earlier decision (Not a term, plurals, forms, parts, fixed picture readings, Not text):
+  nothing is offered to decide again, and the check names the decisions that held.
 
 CHANGES, AFTER THE SECOND WALK-THROUGH (4.167.3)
 - With Compare with set to the first draft or an earlier check, the line says which one, and a term gone says
