@@ -100,7 +100,7 @@ def decide(s, choices):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     s.save()
-    diag.activity("meaning_wins_decided", used=used, kept=kept)
+    diag.activity("meaning_wins_decided", n=used + kept)
     return used, kept
 
 
