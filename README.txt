@@ -287,7 +287,9 @@ WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
   wins lists each one: your meaning, theirs and where it is from. Keep mine, Use theirs or Keep both on each row
   (or for all), then Apply. Keep both: one row, both meanings ("Program Manager; Project Management"); Check the
-  drafts takes either as the spelled-out first use. On The list, Keep both is beside Use this too. It opens by itself after a late list or database; also The list, More, Which meaning wins....
+  drafts takes either as the spelled-out first use. On The list, Keep both is beside Use this too.
+- More than two meanings: Choose... on a row of Which meaning wins, or Meanings... on a row of The list. Tick any
+  of the term's meanings, the customer's, your database's, or type a new one; the ticked ones go on the row in order. It opens by itself after a late list or database; also The list, More, Which meaning wins....
   A Keep mine is remembered until a new meaning arrives.
 
 ACRONYMS, AFTER YOUR HANDS-ON CHECK (4.167.4)

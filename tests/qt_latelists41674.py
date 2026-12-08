@@ -160,6 +160,39 @@ check("SF11: the fixed term takes the row, with its meaning", (rows.get("KMOCC")
 check("SF11: what was read is no longer in the list as a term", str((rows.get("KMOC") or {}).get("Status", "Not a term")) == "Not a term"
       or s.results.get("KMOC", {}).get("part_of") == "KMOCC", (rows.get("KMOC"), s.results.get("KMOC", {}).get("part_of")))
 
+# Meanings (4.167.5; his words: "it could be more than two ... select from already decided upon ones or pick an unused one
+# from the database or define it new")
+from skqt import meanpick as MP, acrlistbar as LB2
+s.add(["KQVX"], "Kestrel Quality Vault")
+w.go("acrlist"); app.processEvents(); lp.refresh(); lp.f_status.setCurrentIndex(0); app.processEvents()
+check("Meanings... is on The list's row", "Meanings..." in [x for x, _f in LB2.row_actions(lp)])
+mp = MP.open_window(lp, "KQVX", run=False)
+opts = [(c.meaning, c.isChecked()) for c in mp.boxes]
+check("Meanings: yours ticked, the database's offered", opts[0] == ("Kestrel Quality Vault", True)
+      and ("Kestrel Quality Verification Exchange", False) in opts, opts)
+[c for c in mp.boxes if c.meaning == "Kestrel Quality Verification Exchange"][0].setChecked(True)
+mp.new.setText("Kestrel Quick View Exchange"); mp.add_new()
+got = mp.apply(); app.processEvents()
+check("Meanings: three on one row, in order", (s.effort.rows.get("KQVX") or {}).get("Definition")
+      == "Kestrel Quality Vault; Kestrel Quality Verification Exchange; Kestrel Quick View Exchange", got)
+mp2 = MP.open_window(lp, "KQVX", run=False)
+check("Meanings: opened again, all three are ticked", [c.meaning for c in mp2.boxes if c.isChecked()]
+      == ["Kestrel Quality Vault", "Kestrel Quality Verification Exchange", "Kestrel Quick View Exchange"])
+[c for c in mp2.boxes if c.meaning == "Kestrel Quality Vault"][0].setChecked(False); mp2.apply(); app.processEvents()
+check("Meanings: untick one to drop it", (s.effort.rows.get("KQVX") or {}).get("Definition")
+      == "Kestrel Quality Verification Exchange; Kestrel Quick View Exchange")
+# Choose... in Which meaning wins
+s.add(["KMOC"], "Kestrel Mission Ops Cell"); s.ws.set(MW.KEPT, {})
+w4 = MW.open_window(ap, run=False)
+pw = w4.choose("KMOC", run=False)
+check("Which meaning wins: Choose... opens Meanings with yours and theirs ticked", [c.meaning for c in pw.boxes if c.isChecked()]
+      == ["Kestrel Mission Ops Cell", "Kestrel Mission Operations Center"], [(c.meaning, c.isChecked()) for c in pw.boxes])
+pw.new.setText("Kestrel Mission Office"); pw.apply()
+check("... chosen, the row says so", w4.choices().get("KMOC") == ("set", "Kestrel Mission Ops Cell; Kestrel Mission Operations Center; Kestrel Mission Office"),
+      w4.choices())
+w4.apply(); app.processEvents()
+check("... Apply puts all three on the row", (s.effort.rows.get("KMOC") or {}).get("Definition")
+      == "Kestrel Mission Ops Cell; Kestrel Mission Operations Center; Kestrel Mission Office")
 w.close()
 print(f"\n{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)

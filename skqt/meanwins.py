@@ -80,7 +80,11 @@ def decide(s, choices):
     for t, pick in choices.items():
         if t not in by:
             continue
-        if isinstance(pick, tuple):                    # Keep both (4.167.5; his words: "Efforts will sometimes have
+        if isinstance(pick, tuple) and pick[0] == "set":   # Choose meanings...: any number, chosen in Meanings
+            if s.list_definition(t, pick[1]):
+                used += 1
+            kept_now.pop(t, None)
+        elif isinstance(pick, tuple):                    # Keep both (4.167.5; his words: "Efforts will sometimes have
             if s.list_definition(t, f"{by[t]['mine']}; {pick[1]}"):   # multiple definitions for the same acronym")
                 used += 1
             kept_now.pop(t, None)
@@ -134,6 +138,10 @@ class Window(QDialog):
             mine.setChecked(True)
             g.addButton(mine, 0); g.addButton(theirs, 1); g.addButton(both, 2)
             h.addWidget(mine); h.addWidget(theirs); h.addWidget(both)
+            ch = QRadioButton("Choose...")                    # 4.167.5: more than two, a database one, or a new one
+            ch.setToolTip("Tick any number of meanings: yours, the customer's, your database's, or a new one")
+            g.addButton(ch, 3); h.addWidget(ch)
+            ch.clicked.connect(lambda _c=False, r=r: self.choose(r["term"]))
             t.setCellWidget(i, 3, box)
             t.setRowHeight(i, 36)
             self.combos[r["term"]], self.groups[r["term"]] = c, g
@@ -147,6 +155,23 @@ class Window(QDialog):
         b.addWidget(self.b_apply)
         v.addLayout(b)
 
+    def choose(self, term, run=True):
+        from . import meanpick as MP
+        r = next(x for x in self.items if x["term"] == term)
+        self.chosen = getattr(self, "chosen", {})
+
+        def done(text):
+            self.chosen[term] = text
+            self.groups[term].button(3).setText(f"Chosen: {text}" if len(text) < 40 else "Chosen")
+            self.groups[term].button(3).setChecked(True)
+        w = MP.Window(self.page, term, r["mine"], parent=self, on_done=done)
+        for c in w.boxes:                                # theirs, ticked too, so a third is one tick away
+            if any(c.meaning == x["definition"] for x in r["theirs"]):
+                c.setChecked(True)
+        if run:
+            w.open()
+        return w
+
     def all(self, which):
         for g in self.groups.values():
             g.button(which).setChecked(True)
@@ -154,6 +179,8 @@ class Window(QDialog):
     def choices(self):
         def one(t, g):
             k = g.checkedId()
+            if k == 3 and getattr(self, "chosen", {}).get(t):
+                return ("set", self.chosen[t])
             return self.combos[t].currentData() if k == 1 else (("both", self.combos[t].currentData()) if k == 2 else None)
         return {t: one(t, g) for t, g in self.groups.items()}
 
