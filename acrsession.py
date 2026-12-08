@@ -370,6 +370,7 @@ class AcronymSession(AcronymRules):
         self.apply_forms()                                      # 3.34.1
         self.apply_omitted()                                    # 3.51.0: Omit holds on every scan
         acrskip.apply(self.results)                             # 4.139.0 (SK1): Skipped always, on every scan
+        __import__("notext").apply(self.results)               # WF4 (4.167.1): Not text in pictures, on every scan
         import acrparts
         acrparts.apply_parts(self)                              # 3.76.0: part of a longer term, where it sits
         import acrpage

@@ -35,6 +35,18 @@ NT.add("~|~")
 check("a Not text from the Acronyms page does not make kept picture text stale (the signature holds)", A.ocr_signature() == sig)
 A.write_ocr_ignore_rows(NT.rows() + [["=-=", "Not text, Trainer"]]); A.refresh_ocr_ignore()
 check("... a Trainer's Not text still does", A.ocr_signature() != sig)
+# WF4 (4.167.1): the term is left out of a later scan where it is found only in pictures
+NT.add("KESTREL")
+res = {"KESTREL": {"locations": ["Kestrel_System_Diagram.png (Image)"], "status": "NEW CANDIDATE"},
+       "GEP": {"locations": ["Kestrel_System_Diagram.png (Image)"]},
+       "KESTREL-2": {"locations": []}}
+both = {"KESTREL": {"locations": ["Kestrel_System_Diagram.png (Image)", "Kestrel_Technical_Volume.docx (para 1-3)"]}}
+check("a later scan leaves a Not text term out where it is only in pictures", NT.apply(res) == 1 and res["KESTREL"]["excluded"]
+      and res["KESTREL"]["status"] == NT.STATUS and not res["GEP"].get("excluded"), res)
+check("... not where it is also typed in a document", NT.apply(both) == 0 and not both["KESTREL"].get("excluded"))
+NT.remove(["KESTREL"])
+NT.apply(res)
+check("taken off the list, it comes back as it was", res["KESTREL"]["excluded"] is False and res["KESTREL"]["status"] == "NEW CANDIDATE", res)
 print(f"{sum(checks)}/{len(checks)} passed")
 print(f"TEST NOTEXT {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

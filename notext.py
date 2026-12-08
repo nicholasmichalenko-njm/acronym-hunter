@@ -46,6 +46,32 @@ def from_find(session, term):
         return False
 
 
+STATUS = "Not text in pictures (this PC)"
+
+
+def apply(results):
+    """WF4 (4.167.1; walk 1, item 11): a term marked Not text from the Acronyms page is left out of a later scan where
+    every place it was found is a picture and the effort has not decided it, even where the reader read it inside a
+    longer line or from readings kept from before (the list itself drops only a whole line read as exactly that).
+    A term taken off the list comes back. Returns how many were left out."""
+    try:
+        on = {A.fold(r[0]).strip() for r in rows() if r[1].startswith(NOTE)}
+    except OSError:
+        return 0
+    n = 0
+    for t, d in (results or {}).items():
+        mine = d.get("status") == STATUS
+        locs = [l for l in d.get("locations") or [] if l]
+        hit = A.fold(t).strip() in on and locs and all(A.loc_kind(l) == "figure" for l in locs) and not d.get("effort")
+        if hit and not mine and not d.get("excluded"):
+            d.update(excluded=True, status=STATUS, not_text_was=d.get("status", ""))
+            n += 1
+        elif mine and not hit:
+            d["excluded"] = False
+            d["status"] = d.pop("not_text_was", "")
+    return n
+
+
 def remove(readings):
     """Take off: those readings are read again in pictures from the next scan. Returns how many came off."""
     keys = {A.fold(str(r)).strip() for r in readings}
