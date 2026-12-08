@@ -29,6 +29,8 @@ def check(name, ok, info=""):
 
 
 today = datetime.date.today()
+# 4.167.2: a new data folder is seeded with the PC's own settings (datahome.ensure), so a layout saved there showed here
+A.SETTINGS_FILE = os.path.join(tmp, "test_settings.json")
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 EDIR = os.path.join(tmp, "Kestrel"); os.makedirs(EDIR)
 LIST = os.path.join(EDIR, "Kestrel_Effort_List.xlsx")

@@ -29,6 +29,9 @@ def check(name, ok, info=""):
 
 
 tmp = tempfile.mkdtemp()
+# 4.167.2: its own settings file. This test saves a custom Overview layout (customize, below); in the shared settings it
+# stayed for every later run, so qt_home363 and this test then read it and failed on his PC.
+A.SETTINGS_FILE = os.path.join(tmp, "settings.json")
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 EDIR = os.path.join(tmp, "Kestrel"); os.makedirs(EDIR)
 LIST = os.path.join(EDIR, "Kestrel_Effort_List.xlsx")
