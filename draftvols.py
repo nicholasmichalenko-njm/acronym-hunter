@@ -72,7 +72,7 @@ def every(folder):
     return sorted((p for p in got if os.path.isfile(p)), key=os.path.getmtime, reverse=True)
 
 
-def marked(ws, every=False):
+def marked(ws, every=False, names=None):
     """4.149.1 (his card 2026-12-07, "Yes, only those marked drafts"): the Word files filed in Documents as one of our drafts (Quick tools' Move to an effort..., "One of our
     drafts"): [path], each document's newest version, those on this PC."""
     if ws is None:
@@ -93,6 +93,8 @@ def marked(ws, every=False):
         p = lib.path_of(v) if v is not None else ""
         if p and p.lower().endswith(".docx") and os.path.isfile(p) and p not in out:
             out.append(p)
+            if names is not None:                         # WF3 (4.167.2): the document's own name, the same for each rev
+                names[p] = d.get("name") or ""
     return out
 
 
@@ -121,9 +123,14 @@ def drafts(ws, M):
     out = []
     import programs as PG
     if ws is not None and PG.holds(ws):
-        for p in marked(ws, every=True):
-            out.append({"volume": os.path.splitext(os.path.basename(p))[0], "folder": os.path.dirname(p), "file": p,
-                        "saved": saved(p)})
+        names = {}
+        got = {}
+        for p in marked(ws, every=True, names=names):     # WF3 (4.167.2): a program's revs of one document are one line
+            name = names.get(p) or os.path.splitext(os.path.basename(p))[0]
+            if name not in got or os.path.getmtime(p) >= os.path.getmtime(got[name]):   # the newest rev under that name
+                got[name] = p
+        for name, p in got.items():
+            out.append({"volume": name, "folder": os.path.dirname(p), "file": p, "saved": saved(p)})
         return out or [{"volume": PROGRAM, "folder": "", "file": None, "saved": ""}]
     if M is None or not getattr(M, "outline", None):
         folder = f.get(LOOSE, "")
@@ -232,6 +239,18 @@ def acr_counts(report):
             "table": len(tab.get("listed_not_used") or []) + len(tab.get("used_not_listed") or []) if tab.get("rows") else None}
 
 
+def plain_word(t):
+    """WF5 (4.167.2; walk 1, item 4): an ordinary English word written in capitals (a heading's DESIGN, KEY, OF, SCOPE,
+    THERMAL, WORK) is not sent back from a draft as a term to decide, as the scan of the customer's documents already
+    leaves such words out (app_gui.mark_heading_words). A word on this PC's database or the effort's list is not
+    unlisted, so it never reaches here."""
+    import app_gui as A
+    if not (t.isalpha() and t.isupper() and len(t) >= 2):
+        return False
+    low = t.lower()
+    return low in A.common_words() or low in A._STRUCTURE_WORDS or (len(low) >= 7 and low.endswith(A._ENGLISH_ENDINGS))
+
+
 def send_unlisted(s, volume, report):
     """Each term the draft uses that is not in the list goes back to Acros & Abs, marked From our drafts: <volume>.
     A term already among the scan's is marked, not added again. Returns how many were added."""
@@ -239,11 +258,20 @@ def send_unlisted(s, volume, report):
     import acrskip
     added, skipped = 0, acrskip.terms()
     figs = ((report or {}).get("figures") or {}).get("unlisted") or []
-    for f in list((report or {}).get("findings") or []) + [dict(u, kind="unlisted", figure=True) for u in figs]:
-        if f["kind"] != "unlisted":
-            continue
+    rows = [f for f in list((report or {}).get("findings") or []) + [dict(u, kind="unlisted", figure=True) for u in figs]
+            if f["kind"] == "unlisted"]
+    now = {" ".join(str(f["term"]).split()) for f in rows}
+    for t, d in list(s.results.items()):                  # WF3 (4.167.2): a term gone from this draft leaves To decide
+        if volume in (d.get("from_drafts") or []) and t not in now and not d.get("effort"):
+            for x in (d, s.manual_items.get(t)):
+                if x is not None:
+                    x["from_drafts"] = [v for v in x.get("from_drafts") or [] if v != volume]
+                    (x.get("from_figures") or {}).pop(volume, None)
+    for f in rows:
         t = " ".join(str(f["term"]).split())
         if t in skipped:                                  # 4.139.0 (SK1): Skipped always, so not sent back to decide
+            continue
+        if plain_word(t):                                 # WF5 (4.167.2): DESIGN, KEY, OF, SCOPE: words, not terms
             continue
         if t not in s.results:
             AM.add_manual(s, t, "Acronym", "", f"{FROM}: {volume}", ("results",))

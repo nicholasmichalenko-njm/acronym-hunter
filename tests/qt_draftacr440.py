@@ -90,12 +90,13 @@ check("... shown here until it is decided", DV.pending(s) == {"WVR": [vols[1]], 
       and pg.p_card.isVisibleTo(w))
 check("... said in a sentence", "2 term(s) not in the list are below to decide" in pg.said.text(), pg.said.text())
 pg.check()
-check("checking again adds nothing twice", len([t for t in s.results if t == "ZQX"]) == 1 and "below to decide" not in pg.said.text(), pg.said.text())
+check("checking again adds nothing twice; the count says what is listed (WF5)", len([t for t in s.results if t == "ZQX"]) == 1
+      and "2 term(s) not in the list are below to decide" in pg.said.text(), pg.said.text())
 # 4.23.2: decided here, on the term's row (no jump to Acros & Abs)
 from PySide6.QtWidgets import QPushButton
 check("4.23.2: no Decide them in Acronyms; each term has its meaning line and two buttons", pg.bar.action("Decide them in Acronyms") is None
       and pg.pending_terms == ["WVR", "ZQX"] and [b.text() for b in pg.pending_list.cellWidget(0, 3).findChildren(QPushButton)]
-      == ["Add to effort list", "Ignore in this effort"])
+      == ["Add to effort list", "Not a term", "Skip always"])
 pg.pending_list.cellWidget(0, 2).setText("Wide View Radiometer")
 pg.pending_list.cellWidget(0, 3).findChildren(QPushButton)[0].click(); app.processEvents()
 check("Add to effort list on the row: in the list with the meaning typed", s.effort.rows["WVR"]["Status"] == "In the list"

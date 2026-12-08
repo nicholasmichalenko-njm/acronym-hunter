@@ -133,7 +133,7 @@ def check(path, entries, reads=None, acronyms=None):
                 findings.append({"term": term, "definition": dfn, "kind": "again", "first": first, "spelled": extra,
                                  "where": texts[extra[0][0]][max(0, extra[0][1] - 20): extra[0][2] + 20].strip(),
                                  "para": extra[0][0] + 1})
-    seen, skipped = {}, acrskip.terms()                # 4.139.0 (SK1): a term Skipped always is not said as unlisted
+    seen, unl, skipped = {}, {}, acrskip.terms()       # 4.139.0 (SK1): a term Skipped always is not said as unlisted
     for i, tx in enumerate(texts):
         for m in _ACR.finditer(tx):
             t = m.group(1)
@@ -141,6 +141,7 @@ def check(path, entries, reads=None, acronyms=None):
                 t = reads(t) or t                      # 4.96.0: OPGA-8 reads as OPGA here
             if t not in listed and t not in _SKIP and t not in skipped and len(t) >= 2:
                 seen.setdefault(t, (i, m.start(), m.end()))
+                unl[t] = unl.get(t, 0) + 1             # WF5 (4.167.2): its uses, so Found in reads the draft once listed
     for t, at in sorted(seen.items()):
         findings.append({"term": t, "definition": "", "kind": "unlisted", "first": at, "spelled": [],
                          "where": texts[at[0]][max(0, at[1] - 40): at[2] + 40].strip(), "para": at[0] + 1})
@@ -151,7 +152,7 @@ def check(path, entries, reads=None, acronyms=None):
         tab["used_not_listed"] = sorted(t for t in use if t not in in_tab)
     for f in findings:                                  # 4.155.0 (FU1): what the macro changes, found by its words
         f["edits"] = edits_of(f, texts)
-    return {"findings": findings, "table": tab, "use": use, **_where_first(paras, texts, use, seen, listed)}
+    return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, **_where_first(paras, texts, use, seen, listed)}
 
 
 def _ctx(tx, a, b, room=40):

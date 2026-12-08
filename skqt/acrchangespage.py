@@ -4,7 +4,7 @@ newest check of each volume with the one before: New, Gone, Meanings differ, Fir
 and, from 4.124.0, Changed in a figure and Could not read (a figure's line opens its row on Drafts > Graphics). It counts and lists; nothing is marked done (Question 8). One main
 button, Go to next change; a double-click opens the term where it is decided (The list, or Our drafts for a term not in
 the list). Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtWidgets import QAbstractItemView, QComboBox, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import acrchecks as AK
 import acrflags as FL
@@ -36,7 +36,11 @@ class AcrChangesPage(QWidget):
         for k in KINDS:
             self.f_kind.addItem(k, k)
         self.f_kind.currentIndexChanged.connect(lambda _i: self.fill())
-        v.addWidget(self.f_kind)
+        self.f_base = QComboBox()                           # WF3 (4.167.2): his words, "see what has changed ... from draft to draft"
+        self.f_base.setToolTip("Compare each volume's newest check with this one")
+        self.f_base.currentIndexChanged.connect(lambda _i: self.fill())
+        row = QHBoxLayout(); row.addWidget(self.f_kind); row.addWidget(self.f_base); row.addStretch(1)
+        v.addLayout(row)
         t = self.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)
         t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.setSelectionBehavior(QAbstractItemView.SelectRows); t.setSelectionMode(QAbstractItemView.SingleSelection)
@@ -79,7 +83,9 @@ class AcrChangesPage(QWidget):
     def fill(self):
         ws = self.host.ws
         listed, customer = self._lists()
-        allrows = (AK.compare(ws, listed, customer, custlist=self._custlist()) + FL.change_rows(ws)) if ws is not None else []
+        base = self._bases(ws)
+        allrows = ((AK.compare(ws, listed, customer, custlist=self._custlist(), base=base)
+                    + (FL.change_rows(ws) if base == AK.BEFORE else [])) if ws is not None else [])
         vols = AK.volumes(ws) if ws is not None else []
         kind = self.f_kind.currentData() or ""
         self.rows = [r for r in allrows if not kind or r["kind"] == kind]
@@ -96,12 +102,27 @@ class AcrChangesPage(QWidget):
             counts[r["kind"]] = counts.get(r["kind"], 0) + 1
         once = [v for v in vols if len(AK.history(ws, v)) == 1]
         self.said.setText((", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: KINDS.index(x[0])))
-                           or ("Nothing changed since the last check." if vols else ""))
+                           or (("Nothing changed since the last check." if base == AK.BEFORE else
+                               "Nothing changed since the check compared with.") if vols else ""))
                           + (f" Checked once so far, nothing to compare yet: {', '.join(once)}." if once else ""))
         self.empty.setVisible(not vols); t.setVisible(bool(vols)); self.f_kind.setVisible(bool(vols))
+        self.f_base.setVisible(bool(vols))
         if self.rows and t.currentRow() < 0:
             t.selectRow(0)
         return self.rows
+
+    def _bases(self, ws):
+        """Compare with: the draft before (default), the first draft, or any kept check. Returns the one picked."""
+        f, had = self.f_base, self.f_base.currentData() or AK.BEFORE
+        items = [("Compare with the draft before", AK.BEFORE), ("Compare with the first draft", AK.FIRST)]
+        items += [(f"Compare with {say}", at) for at, say in (AK.kept(ws) if ws is not None else [])]
+        if [f.itemData(i) for i in range(f.count())] != [d for _s, d in items]:
+            f.blockSignals(True); f.clear()
+            for say, d in items:
+                f.addItem(say, d)
+            i = f.findData(had); f.setCurrentIndex(i if i >= 0 else 0)
+            f.blockSignals(False)
+        return f.currentData() or AK.BEFORE
 
     def current(self):
         i = self.table.currentRow()

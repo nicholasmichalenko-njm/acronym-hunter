@@ -33,6 +33,10 @@ def record(ws, volume, report):
                 del store[t]
     for t, n in (report.get("use") or {}).items():
         text.setdefault(t, {})[volume] = n
+    for t, n in (report.get("unlisted_use") or {}).items():   # WF5 (4.167.2): a term added from Our drafts reads the draft
+        text.setdefault(t, {}).setdefault(volume, n)
+    for u in ((report.get("figures") or {}).get("unlisted") or []):
+        figs.setdefault(u["term"], {}).setdefault(volume, [str(u["where"]).removeprefix("In ")] if u.get("where") else ["1 figure use(s)"])
     where = ((report.get("figures") or {}).get("where") or {})
     for t, n in ((report.get("figures") or {}).get("use") or {}).items():
         figs.setdefault(t, {})[volume] = list(where.get(t) or []) or [f"{n} figure use(s)"]

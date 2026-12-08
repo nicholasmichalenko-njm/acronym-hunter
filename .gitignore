@@ -28,6 +28,7 @@ _gt_*.txt
 # Working knowledge: real terms, OCR fixes, ignore list, trained models, backups. NEVER committed.
 # Only base\ (generic starter data) is committed and packaged for GitHub.
 /acronym_database.csv
+/acronym_not_terms.json
 /config/
 *Knowledge*.zip
 # Built packages: published as GitHub Release files, never committed

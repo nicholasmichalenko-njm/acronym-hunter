@@ -71,6 +71,19 @@ res = pg.check(); pump()
 check("Check the drafts reads it against the program's list", res and res[0]["report"] is not None and not res[0]["said"],
       res and res[0].get("said"))
 check("... and it is a row on the page", pg.table.rowCount() >= 1 and pg.table.item(0, 0).text() == "Kestrel Fleet Manual")
+# WF3 (4.167.2): the next rev of the same document is one line of checks, so Changes compares the revs
+import acrchecks as AK
+d = docxw.Doc(); d.heading("Fleet Overview", 1)
+d.rich([("Each Kestrel Range Instrument (KRI) is checked. The KMX log is kept.", None)])
+r2 = os.path.join(tmp, "rev2"); os.makedirs(r2); p2 = os.path.join(r2, "Kestrel Fleet Manual.docx"); d.save(p2)
+AC.add_documents({"path": w.efforts.get("Kestrel Fleet")["path"]}, [p2], what="reference")
+rows = DV.drafts(w.ws, None)
+check("WF3: a new rev of the document keeps the document's name", [r["volume"] for r in rows] == ["Kestrel Fleet Manual"]
+      and os.path.basename(rows[0]["file"]) != "Kestrel Fleet Manual.docx", rows)
+pg.rows = []; pg.check(); pump()
+got = {(c["kind"], c["term"]) for c in AK.compare(w.ws)}
+check("WF3: ... so its checks are one line, and the revs compare", len(AK.history(w.ws, "Kestrel Fleet Manual")) == 2
+      and (AK.NEW, "KMX") in got, (AK.volumes(w.ws), sorted(got)))
 w.efforts_page.open("Heron"); pump()
 w.go("draftacr"); pump()
 check("back in an effort the card speaks of volumes again", pg.card.title.text() == "Each volume against the list")

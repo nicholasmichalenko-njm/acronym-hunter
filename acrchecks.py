@@ -172,9 +172,33 @@ def newest(ws):
     return {v: h[-1] for v in volumes(ws) for h in [history(ws, v)] if h}
 
 
-def compare(ws, listed=None, customer=None, only=None, custlist=None):
+BEFORE, FIRST = "before", "first"
+
+
+def kept(ws):
+    """WF3 (4.167.2): every kept check, newest first, as (at, "at: volume (file)") for Compare with."""
+    got = [(c.get("at", ""), f"{str(c.get('at', ''))[:16].replace('T', ' ')}: {v} ({os.path.basename(c.get('file', '') or '')})")
+           for v in volumes(ws) for c in history(ws, v)[:-1] if c.get("at")]
+    return sorted(set(got), reverse=True)
+
+
+def base_of(h, base=BEFORE):
+    """The check the newest is compared with: the one before (default), the first, or the last kept at or before a
+    time (a kept check picked in Compare with; a volume first checked after it is compared with its first check)."""
+    if len(h) < 2:
+        return None
+    if base == FIRST:
+        return h[0]
+    if base and base != BEFORE:
+        older = [c for c in h[:-1] if str(c.get("at", "")) <= str(base)]
+        return older[-1] if older else h[0]
+    return h[-2]
+
+
+def compare(ws, listed=None, customer=None, only=None, custlist=None, base=BEFORE):
     """Every volume's newest check against the one before. [{"volume", "kind", "term", "said", "at", "file", "first"}];
-    "first" is True for a volume checked only once (nothing to compare yet)."""
+    "first" is True for a volume checked only once (nothing to compare yet). base (WF3, 4.167.2): BEFORE, FIRST or the
+    time of a kept check (base_of)."""
     out = []
     for v in volumes(ws):
         if only is not None and v not in only:
@@ -182,7 +206,7 @@ def compare(ws, listed=None, customer=None, only=None, custlist=None):
         h = history(ws, v)
         if not h:
             continue
-        cur, prev = h[-1], (h[-2] if len(h) > 1 else None)
+        cur, prev = h[-1], base_of(h, base)
         for c in changes(prev, cur, listed, customer, custlist):
             out.append(dict(c, volume=v, at=cur.get("at", ""), file=cur.get("file", ""), first=prev is None))
     return out

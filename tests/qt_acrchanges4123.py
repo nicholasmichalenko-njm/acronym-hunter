@@ -121,6 +121,16 @@ check("a term in the list opens on The list", cp.open_current() == "acrlist" and
 w.go("acrchanges"); app.processEvents()
 cp.table.selectRow(next(i for i, r in enumerate(cp.rows) if r["term"] == "ZNT"))
 check("a term not in the list opens on Our drafts, where it is decided", cp.open_current() == "draftacr" and w.stack.currentWidget() is pg)
+# WF3 (4.167.2): Compare with the draft before (default), the first draft, or any kept check
+w.go("draftacr"); app.processEvents(); pg.check(); w.go("acrchanges"); app.processEvents()
+check("WF3: a third check of the same draft, against the one before: nothing new", not any(r["kind"] in (AK.NEW, AK.GONE) for r in cp.rows)
+      and cp.f_base.isVisibleTo(w) and cp.f_base.currentData() == AK.BEFORE, cp.rows)
+cp.f_base.setCurrentIndex(cp.f_base.findData(AK.FIRST)); app.processEvents()
+got = {(r["kind"], r["term"]) for r in cp.rows}
+check("WF3: against the first draft, what changed since then", (AK.NEW, "ZNT") in got and (AK.GONE, "QRV") in got, sorted(got))
+check("WF3: each kept check can be picked", cp.f_base.count() >= 3 and all(cp.f_base.itemText(i).startswith("Compare with")
+      for i in range(cp.f_base.count())), [cp.f_base.itemText(i) for i in range(cp.f_base.count())])
+cp.f_base.setCurrentIndex(0); app.processEvents()
 w.close()
 n = sum(checks)
 print(f"QT ACRCHANGES 4123 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

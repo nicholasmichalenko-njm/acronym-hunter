@@ -283,6 +283,14 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+OUR DRAFTS AND CHANGES, AFTER THE FIRST WALK-THROUGH (4.167.2)
+- Our drafts no longer offers ordinary words written in capitals (a heading's DESIGN, KEY or SCOPE) as terms to decide.
+  Its line counts the terms listed below it. A term a volume's draft no longer uses leaves the list for that volume.
+- Each term to decide has the card's choices: Add to effort list, Not a term, and Skip always.
+- A term added from Our drafts shows on The list as found in that draft.
+- Changes: Compare with the draft before, the first draft, or any kept check.
+- A program's revs of one document are one line on Our drafts, so Changes compares each rev with the one before.
+
 NOT A TERM IN THREE EFFORTS (4.167.0)
 - A term called Not a term in three efforts on this PC is asked about once on its card: "Not a term in 3 efforts.
   Leave it out of every effort?" Yes puts it on the Exclusion List; No keeps deciding it in each effort and is not

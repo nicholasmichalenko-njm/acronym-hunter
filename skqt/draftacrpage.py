@@ -51,7 +51,7 @@ class DraftAcrPage(QWidget):
         self.said = self.card.add(D.label("Not checked yet.", "muted"))
         v.addWidget(self.card)
         self.p_card = D.Card("From our drafts, still to decide", "Terms our drafts use that are not in the list. Type what "
-                             "each means (it may stay empty), then Add to effort list, or Ignore in this effort.")
+                             "each means (it may stay empty), then Add to effort list, Not a term, or Skip always.")
         p = self.pending_list = QTableWidget(0, 4); p.setHorizontalHeaderLabels(["Term", "In", "Means", ""])
         p.verticalHeader().setVisible(False); p.setSelectionMode(QAbstractItemView.NoSelection); p.setMinimumHeight(140)
         p.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -131,13 +131,14 @@ class DraftAcrPage(QWidget):
                 __import__("acrflags").recheck(s.ws, r["volume"], r["file"])     # 4.138.0 (FL2): Fixed in this draft, or Still there
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
         got = sum(1 for r in self.rows if r["report"] is not None)
+        n_pend = len(DV.pending(s)) if s is not None else 0   # WF5 (4.167.2): the count says what is listed below
         figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]
         pics, kept = sum(f.get("pictures", 0) for f in figs), sum(f.get("kept", 0) for f in figs)
         only = sorted({t for r in self.rows for t in ((r["report"] or {}).get("only_in_figure") or [])})
         self.said.setText(f"{got} of {len(self.rows)} volume(s) checked, text and figures."
                           + (f" {pics} picture(s) in the drafts" + (f", {kept} unchanged since the last check." if kept else ".")
                              if pics else "")
-                          + (f" {added} term(s) not in the list are below to decide." if added else "")
+                          + (f" {n_pend} term(s) not in the list are below to decide." if n_pend else "")
                           + (f" Used only in a figure, so still to spell out in the text: {', '.join(only)}." if only else ""))
         try:
             ap = self.host.acronym_page
@@ -185,12 +186,14 @@ class DraftAcrPage(QWidget):
             p.setItem(i, 1, QTableWidgetItem(", ".join(f"{v} ({figs_of[v][3:]})" if v in figs_of else v for v in pend[term])))
             means = QLineEdit(); means.setPlaceholderText("What it means (may stay empty)")
             got = ((s.results.get(term) or {}).get("selected_definition") or "") if s is not None else ""
-            means.setText("" if got == "Keep All Possibilities" else got)
+            means.setText("" if got == "Keep All Possibilities" or got.startswith("[") or got.endswith("]") else got)   # WF5
             means.returnPressed.connect(lambda t=term: self.decide(t, True))
             p.setCellWidget(i, 2, means)
             box = QWidget(); h = QHBoxLayout(box); h.setContentsMargins(4, 0, 4, 0); h.setSpacing(D.SPACE["s"])
             h.addWidget(D.button("Add to effort list", "primary", lambda _c=False, t=term: self.decide(t, True)))
-            h.addWidget(D.button("Ignore in this effort", "danger", lambda _c=False, t=term: self.decide(t, False)))
+            h.addWidget(D.button("Not a term", "ghost", lambda _c=False, t=term: self.decide(t, False)))   # WF5: the card's words
+            h.addWidget(D.button("Skip always", "ghost", lambda _c=False, t=term: self.decide(t, "always"),
+                                 "Never offer it again, in any effort on this PC"))
             p.setCellWidget(i, 3, box)
             p.setRowHeight(i, 38)
         self.p_card.setVisible(bool(pend))
@@ -202,7 +205,12 @@ class DraftAcrPage(QWidget):
         s = self.session()
         if s is None or term not in s.results:
             return False
-        if add:
+        if add == "always":                               # WF5 (4.167.2): the same decisions as the card
+            import acrskip as SK
+            SK.add(term)
+            SK.apply(s.results); s.save()
+            self.host.toast(f"{term}: Skipped always. It will not be offered again, in any effort on this PC.")
+        elif add:
             if definition is None and term in self.pending_terms:
                 w = self.pending_list.cellWidget(self.pending_terms.index(term), 2)
                 definition = w.text().strip() if w is not None else ""
