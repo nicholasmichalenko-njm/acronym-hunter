@@ -344,6 +344,8 @@ def not_term_row(page, t, done=None):
             return
         if yes and page.session.effort is not None:
             page.session.set_status([t], "Not a term")
+        elif yes:
+            page.session.exclude([t], True)                  # WF7 (4.167.1): no effort open: out of these results too
         if yes:
             diag.activity("not_term_everywhere")
         else:

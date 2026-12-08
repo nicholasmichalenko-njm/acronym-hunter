@@ -192,6 +192,19 @@ def library_dir(lib, category, folder=""):
     return os.path.join(lib.data_dir, "library", category, *parts)
 
 
+def free_name(dest, sha):
+    """A name for a file that differs from the one at dest: dest with the minute stamp, and a counter after it while that
+    name holds a different file (WF1, 4.167.1: two versions added in the same minute had one name, so the second was
+    never copied and was recorded against the first one's file). A name holding the same file is used as it is."""
+    base, ext = os.path.splitext(dest)
+    stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M')
+    cand, n = f"{base}_{stamp}{ext}", 1
+    while os.path.exists(cand) and DV.sha256(cand) != sha:
+        n += 1
+        cand = f"{base}_{stamp}_{n}{ext}"
+    return cand
+
+
 def apply(lib, entries, customer_dir="", log=None, progress=None):
     """Add the planned files: copy each into the customer documents folder (2.83.0: other categories into the effort's
     library folder), then record it. log(kind, text, ref): the effort's timeline. Returns [(doc, version)]."""
@@ -228,8 +241,7 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
         if cd and os.path.isdir(cd) and not inside:        # 2.94.0: a file already in the folder (or a subfolder) stays put
             dest = os.path.join(cd, os.path.basename(src))
             if os.path.exists(dest) and DV.sha256(dest) != e["sha"]:
-                base, ext = os.path.splitext(dest)
-                dest = f"{base}_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}{ext}"
+                dest = free_name(dest, e["sha"])
             try:
                 if not os.path.exists(dest):
                     shutil.copy2(src, dest)
