@@ -61,8 +61,9 @@ def others(s, term, definition=""):
                 have.add(_norm(x))
                 out.append({"definition": " ".join(x.split()), "source": "This PC", "why": "In this PC's database",
                             "where": ""})
-    mine = _norm(definition)
-    return [x for x in out if _norm(x["definition"]) != mine]
+    import re
+    mine = {_norm(m) for m in re.split(r"\s*;\s*", str(definition or ""))}     # 4.167.5: a row kept with both meanings
+    return [x for x in out if _norm(x["definition"]) not in mine]
 
 
 def not_in_database(s, terms):

@@ -285,8 +285,9 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
-  wins lists each one: your meaning, theirs and where it is from. Keep mine or Use theirs on each row (or for all),
-  then Apply. It opens by itself after a late list or database; also The list, More, Which meaning wins....
+  wins lists each one: your meaning, theirs and where it is from. Keep mine, Use theirs or Keep both on each row
+  (or for all), then Apply. Keep both: one row, both meanings ("Program Manager; Project Management"); Check the
+  drafts takes either as the spelled-out first use. On The list, Keep both is beside Use this too. It opens by itself after a late list or database; also The list, More, Which meaning wins....
   A Keep mine is remembered until a new meaning arrives.
 
 ACRONYMS, AFTER YOUR HANDS-ON CHECK (4.167.4)

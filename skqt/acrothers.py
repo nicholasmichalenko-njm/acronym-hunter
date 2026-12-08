@@ -11,6 +11,17 @@ import acrmeanings as MN
 from . import design as D
 
 
+def pick(mine, xs, k):
+    """Use this (k a number) is that meaning; Keep both ("both" and a number; 4.167.5, his words 2026-12-08: "Efforts will
+    sometimes have multiple definitions for the same acronym") adds it to the row's meaning: "ours; theirs"."""
+    k = str(k)
+    if k.startswith("both"):
+        mine = " ".join(str(mine or "").split())
+        x = xs[int(k[4:])]["definition"]
+        return f"{mine}; {x}" if mine and not mine.startswith("[") else x
+    return xs[int(k)]["definition"]
+
+
 def panel(page, term):
     """A label for the side of The list, or None when nothing else is known for the term."""
     s = page.session
@@ -25,10 +36,10 @@ def panel(page, term):
     for i, x in enumerate(xs):                           # 4.151.0 (CL1): the customer's list in its color, by name
         tone, src = (D.tokens()["cust"], x["why"]) if x.get("customer") else ("gray", MN.words(x["source"]))
         lines.append(f"<span style='color:{tone}'>{html.escape(x['definition'])} &nbsp;({html.escape(src)})"
-                     f"</span> &nbsp;<a href='{i}'>Use this</a>")
+                     f"</span> &nbsp;<a href='{i}'>Use this</a> &nbsp;<a href='both{i}'>Keep both</a>")
     lab = D.label("<br>".join(lines), None)
     lab.setTextFormat(Qt.RichText)
     lab.setTextInteractionFlags(Qt.TextBrowserInteraction)
-    lab.linkActivated.connect(lambda k: page.edit_definition(text=xs[int(k)]["definition"], term=term))
+    lab.linkActivated.connect(lambda k: page.edit_definition(text=pick(L.rows[term].get("Definition", ""), xs, k), term=term))
     lab.meanings = xs
     return lab

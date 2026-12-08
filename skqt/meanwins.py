@@ -4,7 +4,7 @@ His words, 2026-12-08 (sign-off of acronyms), on a database or a customer's list
 decide what meanings they carry", and his "Yes" to making the choice explicit. 4.167.4 applied a late list at once and
 listed the decided terms whose meaning differs; choosing still meant opening each term. Now one window lists every
 decided term whose meaning in the effort's list is none the customer's lists or this PC's database give: the term,
-your meaning, theirs (a choice when there are several, each named by where it is from), and Keep mine or Use theirs on
+your meaning, theirs (a choice when there are several, each named by where it is from), and Keep mine, Use theirs or Keep both (one row, both meanings, "a; b") on
 the row; Keep all mine and Use all theirs for the lot; Apply. A Keep mine is remembered with the meaning it was kept
 against, so the same difference is not asked again; a new meaning from a list is.
 
@@ -52,7 +52,8 @@ def rows(s):
         if not mine or mine.startswith("["):
             continue
         d = res.get(t) or {}
-        theirs, seen = [], {_key(mine)}
+        import acrfix as F
+        theirs, seen = [], {_key(m) for m in F.meanings(mine)}     # a term kept with both meanings holds each
         if CL.against(d, mine) == "differs":
             for m in CL._meanings(d):
                 if _key(m) not in seen:
@@ -70,7 +71,7 @@ def rows(s):
 
 
 def decide(s, choices):
-    """choices: {term: None (keep mine) or the meaning to use}. Uses the chosen meanings; remembers each Keep mine with
+    """choices: {term: None (keep mine), the meaning to use, or ("both", the meaning to add)}. Uses the chosen meanings; remembers each Keep mine with
     the meanings it was kept against. Returns (used, kept)."""
     if s is None:
         return 0, 0
@@ -79,7 +80,11 @@ def decide(s, choices):
     for t, pick in choices.items():
         if t not in by:
             continue
-        if pick:
+        if isinstance(pick, tuple):                    # Keep both (4.167.5; his words: "Efforts will sometimes have
+            if s.list_definition(t, f"{by[t]['mine']}; {pick[1]}"):   # multiple definitions for the same acronym")
+                used += 1
+            kept_now.pop(t, None)
+        elif pick:
             if s.list_definition(t, pick):
                 used += 1
             kept_now.pop(t, None)
@@ -105,6 +110,7 @@ class Window(QDialog):
         self.items = rows(self.s)
         v.addWidget(D.label(f"{len(self.items)} term(s) in your list have a meaning the customer's lists or your database "
                             "do not give. Choose which wins for each; nothing changes until Apply.", "muted"))
+        self.resize(980, 480)
         t = self.table = QTableWidget(len(self.items), 4)
         t.setHorizontalHeaderLabels(["Term", "Your meaning", "Their meaning", "Which wins"])
         t.verticalHeader().setVisible(False)
@@ -122,10 +128,12 @@ class Window(QDialog):
             t.setCellWidget(i, 2, c)
             box = QWidget(); h = QHBoxLayout(box); h.setContentsMargins(4, 0, 4, 0)
             g = QButtonGroup(box)
-            mine, theirs = QRadioButton("Keep mine"), QRadioButton("Use theirs")
+            mine, theirs, both = QRadioButton("Keep mine"), QRadioButton("Use theirs"), QRadioButton("Keep both")
+            both.setToolTip("Both meanings on the term's row (Program Manager; Project Management); Check the drafts "
+                            "takes either as the spelled-out first use")
             mine.setChecked(True)
-            g.addButton(mine, 0); g.addButton(theirs, 1)
-            h.addWidget(mine); h.addWidget(theirs)
+            g.addButton(mine, 0); g.addButton(theirs, 1); g.addButton(both, 2)
+            h.addWidget(mine); h.addWidget(theirs); h.addWidget(both)
             t.setCellWidget(i, 3, box)
             t.setRowHeight(i, 36)
             self.combos[r["term"]], self.groups[r["term"]] = c, g
@@ -144,12 +152,15 @@ class Window(QDialog):
             g.button(which).setChecked(True)
 
     def choices(self):
-        return {t: (self.combos[t].currentData() if g.checkedId() == 1 else None) for t, g in self.groups.items()}
+        def one(t, g):
+            k = g.checkedId()
+            return self.combos[t].currentData() if k == 1 else (("both", self.combos[t].currentData()) if k == 2 else None)
+        return {t: one(t, g) for t, g in self.groups.items()}
 
     def apply(self):
         used, kept = decide(self.s, self.choices())
         try:
-            self.page.host.toast(f"Which meaning wins: {used} now use their meaning, {kept} keep yours.")
+            self.page.host.toast(f"Which meaning wins: {used} changed (their meaning, or both), {kept} keep yours.")
             for p in (getattr(self.page.host, "acronym_page", None), getattr(self.page.host, "acrlist_page", None)):
                 if p is not None and hasattr(p, "fill"):
                     p.fill()

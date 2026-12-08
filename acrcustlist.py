@@ -65,7 +65,8 @@ def against(d, definition):
     ms = _meanings(d)
     if not ms or not " ".join(str(definition or "").split()):
         return ""
-    return "from" if _key(definition) in {_key(m) for m in ms} else "differs"
+    mine = {_key(x) for x in re.split(r"\s*;\s*", str(definition)) if _key(x)}   # 4.167.5: a term kept with both meanings
+    return "from" if mine & {_key(m) for m in ms} else "differs"
 
 
 def differs(results, rows):

@@ -71,7 +71,7 @@ def _uses(term, text):
 
 def _spelled(term, definition, text):
     """Where the text spells it out: "Definition (TERM)" or "TERM (Definition)". Returns [(start, end)]."""
-    d = re.escape(definition).replace(r"\ ", r"\s+")
+    d = "(?:" + "|".join(re.escape(m).replace(r"\ ", r"\s+") for m in __import__("acrfix").meanings(definition)) + ")"   # 4.167.5
     pat = rf"{d}\s*\(\s*{re.escape(term)}s?\s*\)|{re.escape(term)}s?\s*\(\s*{d}\s*\)"
     return [(m.start(), m.end()) for m in re.finditer(pat, text, re.I)]
 

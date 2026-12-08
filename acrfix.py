@@ -91,9 +91,14 @@ def _term_rx(term):
     return re.compile(r"(?<![A-Za-z0-9&])" + re.escape(term) + r"(?![A-Za-z0-9&])")
 
 
+def meanings(definition):
+    """4.167.5 (Keep both): a term kept with two meanings holds them as "Program Manager; Project Management"."""
+    return [m for m in (" ".join(x.split()) for x in re.split(r"\s*;\s*", str(definition or ""))) if m] or [""]
+
+
 def _spelled_rx(term, definition):
-    words = r"\s+".join(re.escape(w) for w in definition.split())
-    return re.compile(words + r"\s*\(\s*" + re.escape(term) + r"\s*\)", re.I)
+    alts = [r"\s+".join(re.escape(w) for w in m.split()) for m in meanings(definition)]
+    return re.compile("(?:" + "|".join(alts) + r")\s*\(\s*" + re.escape(term) + r"\s*\)", re.I)
 
 
 def check(path, entries, reads=None, acronyms=None):
@@ -164,7 +169,7 @@ def _ctx(tx, a, b, room=40):
 def edits_of(f, texts):
     """4.155.0 (FU1): a finding's fix as text edits Word can find again: [{"para", "context", "at", "find", "replace"}].
     The macro finds context in the paragraph, then find at "at" inside it, and puts replace in its place."""
-    term, dfn, out = f["term"], f["definition"], []
+    term, dfn, out = f["term"], meanings(f["definition"])[0], []
 
     def one(i, a, b, new):
         tx = texts[i] if 0 <= i < len(texts) else ""
@@ -306,7 +311,7 @@ def fix(path, out_path, findings, author="Stationkeeper"):
     when = datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")
     edits = []                                                   # (para, at, kind, payload), done right to left
     for f in findings:
-        term, dfn = f["term"], f["definition"]
+        term, dfn = f["term"], meanings(f["definition"])[0]      # 4.167.5: two meanings: the first is spelled out
         if f["kind"] == "before":
             i, s, e = f["first"]
             edits.append((i, e, "ins", ")"))

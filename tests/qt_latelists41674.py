@@ -100,6 +100,23 @@ w2.apply(); app.processEvents()
 check("SF17: Use theirs puts their meaning in your list", (s.effort.rows.get("KLEOP") or {}).get("Definition")
       == "Kestrel Launch and Early Orbit Phase")
 check("SF17: nothing left to choose", MW.open_window(ap, run=False) is None)
+# Keep both (his words 2026-12-08: "Efforts will sometimes have multiple definitions for the same acronym")
+s.add(["KLEOP"], "Kestrel Launch Ops")
+w3 = MW.open_window(ap, run=False)
+w3.groups["KLEOP"].button(2).setChecked(True)
+check("SF17: Keep both is on the row", w3.choices() == {"KLEOP": ("both", "Kestrel Launch and Early Orbit Phase")}, w3.choices())
+w3.apply(); app.processEvents()
+check("SF17: Keep both puts both meanings on the row", (s.effort.rows.get("KLEOP") or {}).get("Definition")
+      == "Kestrel Launch Ops; Kestrel Launch and Early Orbit Phase", (s.effort.rows.get("KLEOP") or {}).get("Definition"))
+check("SF17: ... and it no longer differs, nor is asked again", "KLEOP" not in CL.differs(s.results, s.effort.rows) and MW.rows(s) == [])
+from skqt import acrothers as AO
+check("SF17: on The list, Keep both beside a meaning adds it to the row's", AO.pick("Program Manager", [{"definition": "Project Management"}], "both0")
+      == "Program Manager; Project Management" and AO.pick("x", [{"definition": "Project Management"}], "0") == "Project Management")
+import acrfix as FX
+rx = FX._spelled_rx("KLEOP", "Kestrel Launch Ops; Kestrel Launch and Early Orbit Phase")
+check("SF17: Check the drafts takes either meaning as the spelled-out first use",
+      rx.search("the Kestrel Launch Ops (KLEOP) team") and rx.search("Kestrel Launch and Early Orbit Phase (KLEOP)")
+      and FX.meanings("Kestrel Launch Ops; Kestrel Launch and Early Orbit Phase")[0] == "Kestrel Launch Ops")
 
 # The list: Show the ones that differ, then Use this beside the row
 w.go("acrlist"); app.processEvents()
