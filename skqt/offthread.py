@@ -12,7 +12,9 @@ the linking of a large matrix's pieces after documents or a new version are adde
 text_check(), the check after a read that nothing was missed. 4.102.2: a note still showing at the foot of the
 window is put away before the cover goes up (_hide_note). 4.102.4 (open item B23): load_matrix(), the compliance
 matrix read from its workbook when an effort opens; run() under a cover that is already up keeps that cover.
+4.168.4: garbage collection leaves the app's long-lived objects alone while a worker runs (run).
 Rules only (No AI); nothing leaves the PC."""
+import gc
 import os
 
 from PySide6.QtCore import QEvent, QEventLoop, QObject, QThread
@@ -117,10 +119,16 @@ def run(host, title, detail, fn, safe=SAFE):
         ov.bar.setRange(0, 0)                             # how long is not known: a bar that moves, not a share done
         app.installEventFilter(hold)
         _hide_note(host)
+        gc.freeze()                                       # 4.168.4: the objects the app already holds are set aside from
+        # garbage collection while the worker runs. A big save makes so many objects that Python starts a full
+        # collection, which walked everything the app holds with the window's thread stopped: half a second on the
+        # build PC when an effort closed, longer with each release as the app grew (qt_saveoff41027: 0.46 s on
+        # 2026-12-07, 0.61 s on 2026-12-09). Set aside, a collection walks only what the work itself made.
         worker.start()
         loop.exec()
         worker.wait()
     finally:
+        gc.unfreeze()
         _draw_again(still)
         app.removeEventFilter(hold)
         ov.bar.setRange(0, PR.SCALE)
