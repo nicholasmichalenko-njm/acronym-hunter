@@ -38,7 +38,7 @@ def install(page):
              "Where your meaning differs from the customer's lists or your database: keep yours or use theirs (4.167.5)")
 
 
-ROW = ("Edit definition...", "Meanings...", "Fix the term (read wrong)...", "Change type...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
+ROW = ("Edit definition...", "Meanings...", "Fix the term (read wrong)...", "Change type...", "Not a term", "Put back in the list", "Take out of the list",
        "Add to my database", "Author review", "Clear Author review")   # QF5 (4.149.0): was Add to this PC's database...; 4.168.3 (AR1)
 
 
@@ -52,7 +52,6 @@ def row_actions(page):
             ("Not a term", lambda: page.set_status("Not a term")),
             ("Put back in the list", lambda: page.set_status("In the list")),
             ("Take out of the list", lambda: page.remove()),
-            ("Show where it was found", lambda: LX.show_in_scan(page)),
             ("Add to my database", lambda: LX.to_database(page, terms=page.selected() or None)),
             ("Author review", lambda: review(page, True)),               # 4.168.3 (AR1): the mark on the term, and off
             ("Clear Author review", lambda: review(page, False))]

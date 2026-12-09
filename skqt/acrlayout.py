@@ -98,6 +98,7 @@ def install(page):
     page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
     page.counts_row.addWidget(page.f_search)
     page.f_search.setVisible(True); page.f_search.setMinimumWidth(200)
+    __import__("skqt.acrseekui", fromlist=["x"]).install(page, page.counts_row)      # 4.168.3 (SR1): Search the documents
     page.counts_row.addWidget(page.showing)                # 3.93.0: in The list, with its filters
     lv.addLayout(page.counts_row)
     lv.addWidget(page.bulk)

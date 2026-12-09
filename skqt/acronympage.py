@@ -240,11 +240,11 @@ class AcronymPage(QWidget):
         if s is None:
             return []
         ftype, fstat, ffound = self.f_type.currentText(), __import__("skqt.acrwords", fromlist=["x"]).key(self.f_status.currentText()), self.f_found.currentText()
-        q, out, mk = self.f_search.text().strip().casefold(), [], LT.marks(s)
+        q, out, mk = " ".join(self.f_search.text().split()), [], LT.marks(s)      # 4.168.3 (SR1): the term exactly as typed
         for term, d in s.results.items():
             if d.get("excluded") and not (self.f_excl.isChecked() or fstat == "Not a term"):
                 continue
-            if (d.get("plural_of") or d.get("form_of") or d.get("part_of")) and not (self.f_forms.isChecked() or (q and q == term.casefold())):
+            if (d.get("plural_of") or d.get("form_of") or d.get("part_of")) and not (self.f_forms.isChecked() or (q and q == term)):
                 continue                                     # 3.34.1: a plural or form is decided: tied to its term, out of the list
             if ftype != A.ALL_TYPES and A.base_type(d["category"]) != ftype:
                 continue
@@ -252,7 +252,7 @@ class AcronymPage(QWidget):
                 continue
             if ffound != A.FOUND_FILTERS[0] and s.found_in(d) != ffound.split()[0]:
                 continue
-            if q and q not in term.casefold() and q not in d.get("selected_definition", "").casefold():
+            if q and not __import__("acrseek").match(q, term, d.get("selected_definition", "")):
                 continue
             if self.f_pics.isChecked() and not AX.in_pictures(d):
                 continue

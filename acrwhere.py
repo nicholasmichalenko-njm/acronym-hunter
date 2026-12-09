@@ -8,6 +8,7 @@ parts(loc, page_of=None) -> {"file", "section", "page", "in"}   page_of(loc) giv
 line(loc, page_of=None) -> "file, 3.1.4 Ground Segment, p. 17" (", in a picture" or ", in a table" where it is)
 step(k, n, loc, page_of=None, one_file=False) -> "3 of 12: file, section, p. 17"
 ordered(locs) -> each place once, file by file in reading order; lines(locs, page_of) -> their lines
+in_order(locs) -> the same order, the places kept as written
 Rules only (No AI); the files are not opened here."""
 import re
 
@@ -41,7 +42,7 @@ def parts(loc, page_of=None):
         if m:
             page = f"{m.group(1).lower()} {m.group(2)}"
         elif page_of is not None:
-            n = _NUM.search(str(page_of(loc) or ""))
+            n = re.search(r"page (\d+)", str(page_of(loc) or ""))
             page = f"p. {n.group(1)}" if n else ""
     return {"file": _file(loc), "section": sec.group(1) if sec else "", "page": page,
             "in": {"figure": "in a picture", "table": "in a table"}.get(kind, "")}
@@ -67,6 +68,11 @@ def _key(loc):
 
 def ordered(locs):
     return sorted(dict.fromkeys(_clean(x) for x in locs if x), key=_key)
+
+
+def in_order(locs):
+    """The places as they are written (the preview opens them so), sorted file by file in reading order."""
+    return sorted((x for x in locs if x), key=lambda x: _key(_clean(x)))
 
 
 def lines(locs, page_of=None):

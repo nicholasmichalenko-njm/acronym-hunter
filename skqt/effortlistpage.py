@@ -295,6 +295,7 @@ class EffortListPage(QWidget):
                                             on_add_term=lambda text, loc, read, crop: (APT.missed(ap, text, loc, read, crop), self.refresh()),
                                             copies=lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap),   # 4.136.0 (P1)
                                             on_flag=FU.on_view(self, ap.path_of, lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap)))
+                __import__("skqt.acruses", fromlist=["x"]).install(self.where_view, ap.path_of)      # 4.168.3 (NU1)
                 self.side_box.insertWidget(0 if self.others_view is None else 1, self.where_view, 1)
             except Exception:  # noqa: BLE001
                 diag.swallowed()
