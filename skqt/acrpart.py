@@ -220,10 +220,7 @@ def more_menu(page, terms, run=True):
         else:
             g = s.singular_guess(t)
             m.addAction(f"Plural of {g}" if g else "Plural of...").triggered.connect(lambda: page.plural(t, g or None))
-            fg = s.form_guess(t)
-            m.addAction(f"A form of {fg}" if fg else "A form of...").triggered.connect(lambda: page.form(t, fg or None))
-            if s.effort is not None:
-                m.addAction("Another way of writing...").triggered.connect(lambda: AX.make_alt(page, t))
+            m.addAction("A form of...").triggered.connect(lambda: page.form(t))     # 4.168.3 (NT6): one action, it asks which kind
         if t in (getattr(s, "parts", None) or {}):
             m.addAction(f"Not part of {s.parts[t]['whole']}").triggered.connect(lambda: (AP.clear_part(s, t), page.fill()))
         else:

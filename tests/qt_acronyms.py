@@ -129,7 +129,7 @@ s.results["FY27"] = {"category": "Acronym", "count": 2, "locations": ["Kestrel_T
 s.results.pop("FY", None)
 ap.fill(); ap.select("FY27"); app.processEvents()
 acts = [a.text() for a in APT.more_menu(ap, ["FY27"], run=False).actions()]
-check("the card's More offers A form of FY", "A form of FY" in acts, acts)
+check("the card's More offers A form of... (4.168.3, NT6: one action that asks which kind)", "A form of..." in acts, acts)
 ap.form("FY27", "FY")
 check("FY becomes a term (found only inside FY27), FY27 tied to it and out of the list, FY shown",
       s.results["FY"].get("from_forms") and s.results["FY"]["locations"] == ["Kestrel_Technical_Volume.docx (para 3)"]

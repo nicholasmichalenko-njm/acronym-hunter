@@ -436,21 +436,10 @@ class AcronymPage(QWidget):
             self.select(singular.strip())                      # 3.34.1: the plural leaves the list; its term is shown
         return ok
 
-    def form(self, term, base=None):
-        """3.34.1: the term is written as another term plus a number or code (FY27 as FY)."""
-        if base is None:
-            from PySide6.QtWidgets import QInputDialog
-            base, ok = QInputDialog.getText(self, "A form of...", f"{term} is written as this term plus a number or code:",
-                                            text=self.session.form_guess(term))
-            if not ok:
-                return False
-        ok = self.session.set_form(term, base)
-        if ok:
-            diag.activity("acronym_form_set")
-            self.host.toast(f"{term}: a form of {base.strip()}. Define {base.strip()} once; {term} stays found and tied to it.")
-            self.fill()
-            self.select(base.strip())
-        return ok
+    def form(self, term, base=None, kind=None):
+        """4.168.3 (NT6): A form of...: asks which kind (acrformof); with a base and no kind, the term plus a number or code."""
+        from . import acrformof as FO
+        return FO.ask(self, term, kind or (FO.PLUS if base else None), base)
 
     def not_form(self, term):
         ok = self.session.clear_form(term)

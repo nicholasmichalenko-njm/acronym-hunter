@@ -99,8 +99,9 @@ check("an omitted term becomes Not a term in the effort's list", n == 1 and E.Ef
 # More menu
 m = APT.more_menu(ap, [a], run=False)
 acts = [x.text() for x in m.actions() if x.text()]
-check("More: Plural of, A form of, Another way of writing, Part of a longer term", any(x.startswith("Plural of") for x in acts)
-      and any(x.startswith("A form of") for x in acts) and "Another way of writing..." in acts and "Part of a longer term..." in acts, acts)
+check("More: Plural of, one A form of... (4.168.3, NT6: it asks which kind; no Another way of writing), Part of a longer term",
+      any(x.startswith("Plural of") for x in acts) and acts.count("A form of...") == 1 and "Another way of writing..." not in acts
+      and "Part of a longer term..." in acts, acts)
 pm = APT.picture_menu(ap, a, run=False)
 check("The picture says something else: Part of a longer term, Misread letters, Not text",
       [x.text() for x in pm.actions()] == ["Part of a longer term...", "Misread letters...", "Not text"])
