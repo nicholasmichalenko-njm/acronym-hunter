@@ -9,7 +9,7 @@ first appears, and whether it is spelled out there.
 The window keeps its own list on this PC (<config>\\acronym_tool), apart from every effort; it reopens with the last
 scan. Open it from Quick tools, or start the program with --acronyms for this window alone. QF1 (4.145.0): each list is
 a job named by its first file; no More menu: Add files..., Paste a picture, Scan again and Customer's lists... on
-the left, Check first use..., Save to an effort... and Export the list... on the right. Rules and the trained readers only (No AI); nothing leaves the PC."""
+the left, Check first use... and Export the list... on the right; Add to an effort is on the tab row (EF1, skqt/efforttag.py). Rules and the trained readers only (No AI); nothing leaves the PC."""
 import csv
 import os
 
@@ -118,7 +118,6 @@ class AcronymToolWindow(QMainWindow):
         top.addWidget(self.pick)
         top.addStretch(1)
         from .commandbar import CommandBar
-        from .acrtoeffort import SAVE
         row = QHBoxLayout(); v.addLayout(row)
         self.inbar = CommandBar(self); row.addWidget(self.inbar)
         self.b_add = self.inbar.add("Add files...", lambda: self.add_files(), "Read more files into this job, with the files already read")
@@ -133,8 +132,6 @@ class AcronymToolWindow(QMainWindow):
         self.b_first = self.outbar.add("Check first use...", lambda: self.first_use(), "Your own Word files, in order: where "
                                        "each acronym first appears and whether it is spelled out there. In an effort: Acronyms > Our drafts > "
                                        "First use..., each answer kept for the next draft")
-        self.b_move = self.outbar.add(SAVE, lambda: self.move_to_effort(), "This job's documents, every find and every "
-                                      "decision into an effort, new or one you have. The scan is not run again")
         self.b_export = self.outbar.primary("Export the list...", lambda: self.export(), "Each term and its meaning: Word "
                                             "(a two-column table), Excel or CSV")
         self.page = AcronymPage(self.host)
@@ -144,6 +141,7 @@ class AcronymToolWindow(QMainWindow):
         self.page.show_box.insertItem(self.page.show_box.count() - 1, f"Show: {DBDIFF}", DBDIFF)
         self.tabs = QTabWidget(); self.tabs.setDocumentMode(True)     # QF2: Changes appears beside the list after a new version
         self.tabs.addTab(self.page, "The list"); self.changes_tab = None
+        __import__("skqt.efforttag", fromlist=["x"]).install(self)      # 4.168.2 (EF1): Not in an effort, Add to an effort
         v.addWidget(self.tabs, 1)
         self.page.finder_add = lambda got: self.add_files(got)      # Ctrl+V asks the same question
         self.setCentralWidget(root)
@@ -285,7 +283,7 @@ class AcronymToolWindow(QMainWindow):
         return path
 
     def move_to_effort(self, answer=None):
-        """QF1: Save to an effort... (4.95.0 (UX decision 114): the documents, the finds and the decisions of this list into an effort, whose
+        """QF1: Save to an effort, now Add to an effort on the tab row (EF1) (4.95.0 (UX decision 114): the documents, the finds and the decisions of this list into an effort, whose
         Acronyms page then opens on them. answer (tests): see acrtoeffort.ask_move. Returns the effort's name, or None."""
         from .acrtoeffort import ask_move
         return ask_move(self, answer)

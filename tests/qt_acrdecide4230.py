@@ -92,7 +92,7 @@ if len(many) == 2:
 tw = w.open_tool("acronyms"); app.processEvents()
 said = []
 tw.host.status = lambda m: said.append(m)
-check("the Finder has Save to an effort... (QF1 4.145.0: was Move to an effort...)", tw.b_move.text() == "Save to an effort...")
+check("the Finder has Add to an effort on its tab row (EF1 4.168.2: was the button Save to an effort...)", tw.effort_tag.add.text() == "Add to an effort" and not hasattr(tw, "b_move"))
 check("... and nothing to move before a scan", tw.move_to_effort({"into": "Osprey"}) is None and "scan files first" in said[-1], said[-1:])
 tw.page.scan([os.path.join(S, "Kestrel_Technical_Volume.docx")])
 while tw.page.worker is not None and tw.page.worker.isRunning():

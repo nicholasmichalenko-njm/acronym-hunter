@@ -40,6 +40,8 @@ def _chunks(path):
         import app_gui as A
         for k in [k for k in _KEPT if k[0] == path]:
             del _KEPT[k]
+        if len(_KEPT) > 60:                                     # many files over a long day: start again
+            _KEPT.clear()
         try:
             _KEPT[key] = [(label, _one(text)) for label, text in A.typed_chunks(path)]
         except Exception:                                       # noqa: BLE001 (a file that cannot be read holds no place)

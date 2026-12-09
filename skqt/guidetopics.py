@@ -441,7 +441,7 @@ TOPICS = [
    "meaning. Select a term: its card shows where it was found, the picture or page with every reading boxed (yellow is "
    "the term), or the passage with the term highlighted. Find < and > step through every find.",
    "Export the list...: each term and its meaning as a Word table, an Excel sheet or a CSV. Excluded terms, terms marked not "
-   "a term, and plurals and forms tied to their term are left out. Save to an effort...: the documents, every find and every decision of the job go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
+   "a term, and plurals and forms tied to their term are left out. Add to an effort (at the far right of the tab row, beside Not in an effort): pick an effort or New effort...; the documents, every find and every decision of the job go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
    "Check first use...: pick your Word files in submission order. For each acronym: where it first appears in running text, "
    "whether it is spelled out there, and the terms the list does not have yet. Export the report to Excel.",
    "Job: each job is named by the first file it read. Add files... and Paste a picture ask what a file is once the job "

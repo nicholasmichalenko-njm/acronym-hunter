@@ -323,7 +323,9 @@ ACRONYMS, 4.168.2
 - List's preview: Previous use and Next use step through a term's uses and say which and where (file, section, page).
 - A picture with see-through parts is shown on a contrasting background; the button on it gives white, black or squares.
 - First use is judged in the text only; a text box or picture is never a first use.
-- Acronym Finder, Save to an effort... as One of our drafts: the job is that draft's first check in the effort.
+- Acronym Finder: the tab row says Not in an effort, with Add to an effort at its far right (the efforts on this PC,
+  New effort...); it replaces the button Save to an effort.... Added as One of our drafts, the job is that draft's first
+  check in the effort, so the next draft is compared with it. Inside an effort the row reads In: the effort's name.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning

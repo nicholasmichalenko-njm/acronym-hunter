@@ -1177,6 +1177,7 @@ class MainWindow(QMainWindow):
         finally:
             self._tab_sync = False
         self.page_tabs_box.setVisible(bool(tabs))
+        __import__("skqt.efforttag", fromlist=["x"]).inside(self, head)      # 4.168.2 (EF1): In: the effort's name
         return self._tab_keys
 
     def _tab_picked(self, i):

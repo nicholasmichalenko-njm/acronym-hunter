@@ -17,6 +17,7 @@ os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import hangguard
 import app_gui as A
 import acrcarry as AC, acrlater as LT, acrlists as AL, acrpages as AG, customdict as CD, docversions as DV, effort as E, workspace as W
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
@@ -72,9 +73,14 @@ w.toast = lambda m, *a, **k: (toasts.append(m), _toast(m, *a, **k))[1]
 tw = w.open_tool("acronyms"); pump()
 said = []
 tw.host.status = lambda m: said.append(m)
-labels = [b.text() for b in (tw.b_export, tw.b_move, tw.b_first)]
-check("the Finder has Save to an effort... (QF1: was Move to an effort...), and Send the list to an effort is gone", tw.b_move.text() == "Save to an effort..."
-      and not hasattr(tw, "b_send") and not hasattr(tw, "send_to_effort") and "Send the list to an effort..." not in labels, labels)
+from skqt import efforttag as ET
+labels = [b.text() for b in (tw.b_export, tw.b_first)]
+tag = tw.effort_tag
+check("EF1: the Finder's tab row says Not in an effort, with Add to an effort at its far right", tag.said.text() == "Not in an effort"
+      and tag.add.text() == "Add to an effort" and tw.tabs.cornerWidget(Qt.TopRightCorner) is tag, (tag.said.text(), tag.add.text()))
+check("EF1: Add to an effort lists the efforts on this PC, then New effort...", ET.names(tw)[-1] == "New effort..." and "Kestrel" in ET.names(tw), ET.names(tw))
+check("EF1: the button Save to an effort... is gone (Send the list to an effort went before it)", not hasattr(tw, "b_move")
+      and "Save to an effort..." not in labels and not hasattr(tw, "b_send") and not hasattr(tw, "send_to_effort") and "Send the list to an effort..." not in labels, labels)
 check("the Job list names a job that read nothing as New job", tw.pick.currentText() == "New job", tw.pick.currentText())
 check("nothing to move before a scan", tw.move_to_effort({"into": "Kestrel"}) is None and "scan files first" in said[-1], said[-1:])
 
@@ -121,11 +127,17 @@ d.reject()
 
 # ---- the move, into an effort that exists
 finder_root = tw.host.ws.root
-got = tw.move_to_effort({"into": "Kestrel", "what": "customer", "doc_name": "Kestrel Technical Volume"}); pump(8)
+asked = []
+ET.pick(tw, "Kestrel", run=False, seen=asked)
+check("EF1: picking an effort opens the same question with that effort chosen", asked and asked[0].target() == "Kestrel" and not asked[0].is_new(), asked)
+ET.pick(tw, "New effort...", run=False, seen=asked)
+check("EF1: New effort... opens it on a new effort", len(asked) == 2 and asked[1].is_new())
+got = ET.pick(tw, "Kestrel", answer={"what": "customer", "doc_name": "Kestrel Technical Volume"}); pump(8)
 check("the move returns the effort and the main window opens it on Acronyms", got == "Kestrel" and w.effort_name == "Kestrel"
       and w.stack.currentWidget() is w.acronym_page, (got, w.effort_name, msgs[-3:], said[-3:]))
 ap = w.acronym_page
 es = ap.session
+check("EF1: inside the effort, the tab row reads In: Kestrel", w.effort_tag.text() == "In: Kestrel" and not w.effort_tag.isHidden(), w.effort_tag.text())
 lib = DV.Library(w.ws.p("documents")).load()
 check("the document is in the effort's Documents, under its name, as a Customer document", len(lib.all) == 1
       and lib.all[0]["name"] == "Kestrel Technical Volume" and lib.all[0].get("category") == "customer" and lib.role_of(lib.all[0]) == "matrix",

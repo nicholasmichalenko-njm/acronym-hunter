@@ -32,8 +32,8 @@ tw = AcronymToolWindow(cfg); tw.show(); app.processEvents()
 page = tw.page
 check("what goes in, on the left", tw.inbar.labels() == ["Add files...", "Paste a picture", "Scan again", "Customer's lists..."],
       tw.inbar.labels())
-check("what comes out, on the right; Export the list... is the main button", tw.outbar.labels() == ["Check first use...", "Save to an effort...",
-      "Export the list..."] and tw.outbar.main is tw.b_export, tw.outbar.labels())
+check("what comes out, on the right; Export the list... is the main button", tw.outbar.labels() == ["Check first use...",
+      "Export the list..."] and tw.effort_tag.add.text() == "Add to an effort" and tw.outbar.main is tw.b_export, tw.outbar.labels())
 check(f"each bar holds at most {MAX}, and neither has More", len(tw.inbar.visible_commands()) <= MAX and len(tw.outbar.visible_commands()) <= MAX
       and not tw.inbar.b_more.isVisible() and not tw.outbar.b_more.isVisible())
 check("the page's own bar (Add a term, Scan again, More) is not shown in the window", not page.bar.isVisible())

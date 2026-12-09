@@ -124,9 +124,10 @@ class MoveDialog(QDialog):
         return a
 
 
-def ask_move(tool, answer=None):
+def ask_move(tool, answer=None, preset=None, run=True, seen=None):
     """Ask where the Finder's list moves, then move it. answer (tests): {"into": effort} or {"name", "folder"}, with
-    "what" and "doc_name". Returns the effort's name, or None (the status line says why)."""
+    "what" and "doc_name". preset (EF1, 4.168.2): the effort the question opens on ("" is a new one). Returns the
+    effort's name, or None (the status line says why)."""
     host, page = tool.host, tool.page
     if page.worker is not None:
         host.status("Wait for the scan to finish, or stop it, then save the job.")
@@ -145,7 +146,11 @@ def ask_move(tool, answer=None):
         return None
     if answer is None:
         d = MoveDialog(tool, main, reg, h)
-        if d.exec() != QDialog.Accepted:
+        if preset is not None:
+            d.pick(preset)
+        if seen is not None:
+            seen.append(d)
+        if not run or d.exec() != QDialog.Accepted:
             return None
         answer = d.answer()
     return move(tool, main, reg, answer)
