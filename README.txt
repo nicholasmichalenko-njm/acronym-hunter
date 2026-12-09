@@ -312,21 +312,21 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
 ACRONYMS, 4.168.2
 - A letter after a label word (Appendix F, Sections L and M) is not a find in that place.
 - Leave out always keeps a term and the term with a final period as one; A form of... asks which kind (the same term
-  written differently, or the term plus a number or code) and works on a left-out term. Decide: Show: Left out always.
-- List, Show: No definition yet: the meanings stand above the preview; click or press 1 to 5; 0 is No meaning yet;
+  written differently, or the term plus a number or code) and works on a left-out term. Head start: Show: Left out always.
+- The list, Show: No definition yet: the meanings stand above the preview; click or press 1 to 5; 0 is No meaning yet;
   Fill the ones with one meaning writes every term that has exactly one, with Undo.
 - A tag before each term says its type (AC, AB, UN, SY); it is hollow until the term has a definition.
-- List: Change type... on the row or a double-click on the Type (your database's rows for the term follow). Author
+- The list: Change type... on the row or a double-click on the Type (your database's rows for the term follow). Author
   review on the row marks a term; its author gets it in the next packet under Terms to confirm.
-- Decide's search box matches the term exactly as typed; Search the documents opens every place the files read hold
+- Head start's search box matches the term exactly as typed; Search the documents opens every place the files read hold
   exactly what is typed (typed text; words inside pictures are not searched).
-- List's preview: Previous use and Next use step through a term's uses and say which and where (file, section, page).
+- The list's preview: Previous use and Next use step through a term's uses and say which and where (file, section, page).
 - A picture with see-through parts is shown on a contrasting background; the button on it gives white, black or squares.
 - First use is judged in the text only; a text box or picture is never a first use.
 - Acronym Finder: the tab row says Not in an effort, with Add to an effort at its far right (the efforts on this PC,
   New effort...); it replaces the button Save to an effort.... Added as One of our drafts, the job is that draft's first
   check in the effort, so the next draft is compared with it. Inside an effort the row reads In: the effort's name.
-- 4.168.3: on Decide's page each boxed find carries its type tag at the box's top left corner, hollow until defined.
+- 4.168.3: on Head start's page each boxed find carries its type tag at the box's top left corner, hollow until defined.
   Team References, This PC's acronym database: Save a copy as... writes the whole database, with the terms added in
   the app, to a CSV (UTF-8, read by Excel as it is). This PC's database itself is not changed.
 
