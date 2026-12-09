@@ -6,9 +6,9 @@ AC, AB, UN or SY before the term, the full word as its hover text; a term with n
 the tag is filled; without one it is an outline. The difference is a shape, never a color alone, and status colors stay
 as they are. The term's cell keeps the term as its text (search, copy and the tests read it); the tag is drawn by the
 column's delegate from two values kept on the cell (TAG, FILLED). Plain Qt; no AI."""
-from PySide6.QtCore import QRect, Qt
+from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem
+from PySide6.QtWidgets import QApplication, QGraphicsItem, QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
 from . import design as D
 
@@ -61,11 +61,12 @@ def width(font):
     return QFontMetrics(_font(font)).horizontalAdvance("AB") + 10 + GAP
 
 
-def paint(p, rect, text, filled):
-    """One tag in rect: filled, or an outline. The same on a selected row (the selection is a light tint)."""
+def paint(p, rect, text, filled, dark=None):
+    """One tag in rect: filled, or an outline. The same on a selected row (the selection is a light tint). dark=False
+    draws it in the light colors whatever the theme (on a page, which is white)."""
     if not text:
         return
-    a, b = colors(filled)
+    a, b = colors(filled, dark)
     p.save()
     p.setRenderHint(QPainter.Antialiasing, True)
     f = _font(p.font()); p.setFont(f)
@@ -145,3 +146,45 @@ def of_find(session):
         dfn = str(row.get("Definition") or d.get("selected_definition") or "").strip()
         return d.get("category", ""), bool(dfn) and not dfn.startswith(("[", "MULTIPLE"))
     return look
+
+
+class BoxTag(QGraphicsItem):
+    """4.168.3 (VS1 on the preview; card T20: "in the list and on the preview box"): the same tag at the top left corner
+    of a find's box on a page or picture, just above it. It keeps its size at every zoom and takes no click, so the
+    box under it is picked as before. On a white plate, so it reads on any page."""
+
+    def __init__(self, term, text, filled, x, y):
+        super().__init__()
+        self.term, self.text, self.filled = term, text, bool(filled)
+        self.setFlag(QGraphicsItem.ItemIgnoresTransformations, True)
+        self.setAcceptedMouseButtons(Qt.NoButton)
+        self.setPos(x, y)
+        self.setZValue(7)
+        self.setToolTip(tip(WORDS.get(text, ""), filled))
+        fm = QFontMetrics(_font(QApplication.font()))
+        self._w, self._h = fm.horizontalAdvance("AB") + 8, fm.height()
+
+    def boundingRect(self):
+        return QRectF(0, -self._h - 1, self._w, self._h)
+
+    def paint(self, p, _option, _widget=None):
+        r = self.boundingRect()
+        p.fillRect(r, QColor(D.LIGHT["surface"]))            # a page is white in either theme
+        f = QApplication.font(); f.setPointSizeF(max(6.0, f.pointSizeF() * 0.85)) if f.pointSizeF() > 0 else None
+        p.setFont(f)
+        paint(p, r.toRect(), self.text, self.filled, dark=False)
+
+
+def box_tags(scene, old, boxes, look):
+    """The tags of a page's boxes, drawn again: old ones leave the scene; boxes is [(box, term)]; look as of_find."""
+    for it in old or []:
+        if it.scene() is scene:
+            scene.removeItem(it)
+    out = []
+    for (x0, y0, _x1, _y1), term in boxes:
+        got = look(term)
+        text = tag_of(got[0]) if got else ""
+        if text and term not in {t.term for t in out if abs(t.pos().x() - (x0 - 3)) < 1 and abs(t.pos().y() - (y0 - 3)) < 1}:
+            it = BoxTag(term, text, got[1], x0 - 3, y0 - 3)
+            scene.addItem(it); out.append(it)
+    return out

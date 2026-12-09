@@ -112,6 +112,7 @@ class TeamReferencesPage(QWidget):
             ("database", "This PC's acronym database", "Every term and meaning known on this PC: the provided database and the "
              "terms you added (usually after submission).", "Acronyms, Acronym Finder, First Use Check",
              [("Load a database...", lambda: h.settings_page.load_master()), ("Open in Excel", lambda: self.open_db()),
+              ("Save a copy as...", lambda: self.save_db_as()),         # 4.168.3: his database with what he added, as a file
               ("Units...", lambda: h.settings_page.units())]),           # 4.153.0 (LT2): units are in the database
             ("exclusion", "Exclusion List", "Terms left out of every effort's acronym list (place names, words that only look "
              "like acronyms).", "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion())]),
@@ -153,6 +154,27 @@ class TeamReferencesPage(QWidget):
         if sys.platform.startswith("win") and os.path.isfile(A.DB_FILE):
             os.startfile(A.DB_FILE)                       # noqa: S606  this PC's own database
         return A.DB_FILE
+
+    def save_db_as(self, path=None):
+        """4.168.3: this PC's database, with every term added here, saved as a CSV where he says. Returns the file."""
+        import acrdb
+        import os
+        if path is None:
+            from PySide6.QtWidgets import QFileDialog
+            path, _ = QFileDialog.getSaveFileName(self, "Save a copy of this PC's acronym database", "Acronym database.csv", "CSV (*.csv)")
+            if not path:
+                return None
+        try:
+            got = acrdb.save_as(path)
+        except ValueError:
+            self.host.status("That file is this PC's own database. Pick another name or folder for the copy.")
+            return None
+        except OSError:
+            self.host.status(f"{os.path.basename(path)} could not be written: it is open in another program, or the folder cannot be written to.")
+            return None
+        n = got["rows"]
+        self.host.status(f"{n} term{'' if n == 1 else 's'} saved to {os.path.basename(got['path'])}, in {os.path.dirname(got['path'])}.")
+        return got["path"]
 
     def open_exclusion(self, run=True):
         from . import acrextras as AX

@@ -113,3 +113,23 @@ def exclusion_remove(terms):
             keep.append(r)
     A.write_db_rows(keep)
     return n
+
+
+def save_as(path):
+    """4.168.3 (his word 2026-12-09 14:09 MT, taking the offer of 11:49 MT): a copy of this PC's database where he says,
+    as the CSV the app keeps (UTF-8 with the mark Excel reads it by, so symbols and units hold). The database itself is
+    only read. -> {"path", "rows"}; ValueError when path is the database itself; PermissionError when it is open."""
+    import os
+    import shutil
+    import app_gui as A
+    if not os.path.splitext(path)[1]:
+        path += ".csv"
+    if os.path.exists(A.DB_FILE) and os.path.exists(path) and os.path.samefile(path, A.DB_FILE):
+        raise ValueError("own")
+    if not os.path.exists(A.DB_FILE):
+        A.write_db_rows([])
+    tmp = path + ".tmp"
+    shutil.copyfile(A.DB_FILE, tmp)
+    os.replace(tmp, path)
+    return {"path": path, "rows": len(A.read_db_rows())}
+

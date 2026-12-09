@@ -73,6 +73,26 @@ with open(mine, "a", encoding="utf-8-sig", newline="") as f:
 info2 = w.settings_page.load_master(mine)
 check("loading his file again adds its new row", info2 and info2["added"] == 1 and ("KTV", "Kestrel Test Vehicle") in db(), info2)
 check("... and keeps the term he added by hand", ("KQZ", "Kestrel Quartz Zone °C") in db())
+# ---- 4.168.3: Save a copy as... (his word 2026-12-09 14:09 MT: "I will take those two optional extras")
+import acrdb
+rp = w.refs_page
+acts = dict([x for x in rp.catalog() if x[0] == "database"][0][4])
+check("Team References: the database has Save a copy as...", "Save a copy as..." in acts, list(acts))
+out = os.path.join(tmp, "out", "My database copy")
+os.makedirs(os.path.dirname(out))
+said = []
+w.status = lambda m, *a, **k: said.append(m)
+got = rp.save_db_as(out)
+copy = out + ".csv"
+check("it writes a CSV where he says, named .csv", got == copy and os.path.isfile(copy), got)
+rows = {(r["Term"], r["Definition"]) for r in csv.DictReader(open(copy, encoding="utf-8-sig"))}
+check("... holding every term of this PC's database, the ones added by hand too, symbols kept", rows == db()
+      and ("KQZ", "Kestrel Quartz Zone °C") in rows and ("µV", "microvolt") in rows, rows ^ db())
+check("... starting with the mark Excel reads Unicode by", open(copy, "rb").read(3) == b"\xef\xbb\xbf")
+check("... and the line says how many terms and where", said and "4 terms" in said[-1] and "My database copy.csv" in said[-1], said[-1:])
+check("this PC's database and his loaded file are as they were", ("KQZ", "Kestrel Quartz Zone °C") in db() and os.path.isfile(A.DB_FILE))
+check("the copy loads back as a database", acrdb.save_as(os.path.join(tmp, "out", "again.csv"))["rows"] == 4)
+check("saving over this PC's own database is refused", rp.save_db_as(A.DB_FILE) is None and "own database" in said[-1], said[-1:])
 n = sum(checks)
 print(f"QT DBADD 41683 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 hangguard.end(0 if n == len(checks) else 1)

@@ -334,7 +334,7 @@ class OnPage(QWidget):
         self.items = AG.resolve(finds, self.session.results)
         self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
         self.view.set_picture(qimg, [])          # a new scene: the boxes drawn before are gone with it
-        self._drawn = []
+        self._drawn = []; self._tags = []
         self.stack.setCurrentWidget(self.view)
         self.state = "picture"
         self.frame()
@@ -422,6 +422,9 @@ class OnPage(QWidget):
             pen = QPen(QColor(AG.COLORS["new"])); pen.setWidthF(2); pen.setCosmetic(True); it.setPen(pen)
             it.setBrush(QBrush(QColor(46, 123, 224, 40))); it.setZValue(4)
             sc.addItem(it); self._drawn.append(it)
+        TG = __import__("skqt.acrtag", fromlist=["x"])      # 4.168.3 (VS1): the type tag on each find's box
+        self._tags = TG.box_tags(sc, getattr(self, "_tags", None), [(x["box"], x["term"]) for x in self.items if not x.get("behind")
+                                 and (self.show_not or self.kind(x) != "not")], TG.of_find(lambda: self.session))
         if self.drag_box is not None:                    # SF7 (4.167.4): the box dragged stays drawn while its card is open
             b = self.drag_box
             it = QGraphicsRectItem(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1]))

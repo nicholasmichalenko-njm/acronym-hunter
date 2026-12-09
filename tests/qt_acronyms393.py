@@ -82,6 +82,19 @@ pdf6 = next(k for k in keys if k.endswith("(p.6)"))
 op.go(pdf6); op.wait(); app.processEvents()
 terms6 = [x["term"] for x in op.items]
 check("a PDF page shows as the page, every find boxed", op.state == "picture" and "EPS" in terms6 and len(op._drawn) >= 2, terms6)
+from skqt import acrtag as TG                 # 4.168.3 (VS1 on the preview's boxes; his word 2026-12-09 14:09 MT)
+tags6 = {t.term: t for t in op._tags}
+check("VS1: each boxed find on the page carries its type tag", set(tags6) == {x["term"] for x in op.items if TG.tag_of(s.results[x["term"]].get("category")) and (op.show_not or op.kind(x) != "not")}
+      and tags6["EPS"].text == TG.tag_of(s.results["EPS"].get("category")) and tags6["EPS"].scene() is op.view.scene_, (sorted(tags6), terms6))
+check("... hollow while the term has no definition, at the box's top left corner", not tags6["EPS"].filled
+      and abs(tags6["EPS"].pos().x() - (next(x for x in op.items if x["term"] == "EPS")["box"][0] - 3)) < 0.01, (tags6["EPS"].filled, tags6["EPS"].pos()))
+check("... the tag holds its size when the page is zoomed, and takes no click from the box under it",
+      bool(tags6["EPS"].flags() & tags6["EPS"].GraphicsItemFlag.ItemIgnoresTransformations) and tags6["EPS"].acceptedMouseButtons() == Qt.NoButton)
+check("... and the boxes are counted as before (the tags are kept apart)", not any(isinstance(it, TG.BoxTag) for it in op._drawn))
+was6 = s.results["EPS"].get("selected_definition", "")
+s.results["EPS"]["selected_definition"] = "Electrical Power Subsystem"; op.draw_boxes()
+check("... filled once it has one", {t.term: t for t in op._tags}["EPS"].filled and len(op._tags) == len(tags6))
+s.results["EPS"]["selected_definition"] = was6; op.draw_boxes()
 
 
 def center(x):

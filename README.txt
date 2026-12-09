@@ -326,6 +326,9 @@ ACRONYMS, 4.168.2
 - Acronym Finder: the tab row says Not in an effort, with Add to an effort at its far right (the efforts on this PC,
   New effort...); it replaces the button Save to an effort.... Added as One of our drafts, the job is that draft's first
   check in the effort, so the next draft is compared with it. Inside an effort the row reads In: the effort's name.
+- 4.168.3: on Decide's page each boxed find carries its type tag at the box's top left corner, hollow until defined.
+  Team References, This PC's acronym database: Save a copy as... writes the whole database, with the terms added in
+  the app, to a CSV (UTF-8, read by Excel as it is). This PC's database itself is not changed.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
