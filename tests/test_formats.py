@@ -89,7 +89,7 @@ check("acronym checks", json.load(open(os.path.join(cfg, ACK.FILE), encoding="ut
 import acrflags as AFL                                        # 4.137.0: a flag on one place (FL1)
 AFL.add(type("WS", (), {"root": cfg})(), "KTV", "Tech.docx (para 3-9)", "Other", "a note")
 check("acronym flags", json.load(open(os.path.join(cfg, AFL.FILE), encoding="utf-8"))["format"] == F.number("acronym flags") == AFL.FORMAT)
-import acrskip as ASK                                         # 4.139.0: Skipped always (SK1)
+import acrskip as ASK                                         # 4.139.0: Left out always (SK1)
 ASK.add("Dr.", folder=cfg)
 check("acronym skips", json.load(open(ASK.path(cfg), encoding="utf-8"))["format"] == F.number("acronym skips") == ASK.FORMAT)
 import notterms as NTM                                        # 4.167.0: Not a term across efforts (LR4)

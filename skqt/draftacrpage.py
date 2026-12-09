@@ -51,7 +51,7 @@ class DraftAcrPage(QWidget):
         self.said = self.card.add(D.label("Not checked yet.", "muted"))
         v.addWidget(self.card)
         self.p_card = D.Card("From our drafts, still to decide", "Terms our drafts use that are not in the list. Type what "
-                             "each means (it may stay empty), then Add to effort list, Not a term, or Skip always.")
+                             "each means (it may stay empty), then Add to effort list, Not a term, or Leave out always.")
         p = self.pending_list = QTableWidget(0, 4); p.setHorizontalHeaderLabels(["Term", "In", "Means", ""])
         p.verticalHeader().setVisible(False); p.setSelectionMode(QAbstractItemView.NoSelection); p.setMinimumHeight(140)
         p.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -196,7 +196,7 @@ class DraftAcrPage(QWidget):
             box = QWidget(); h = QHBoxLayout(box); h.setContentsMargins(4, 0, 4, 0); h.setSpacing(D.SPACE["s"])
             h.addWidget(D.button("Add to effort list", "primary", lambda _c=False, t=term: self.decide(t, True)))
             h.addWidget(D.button("Not a term", "ghost", lambda _c=False, t=term: self.decide(t, False)))   # WF5: the card's words
-            h.addWidget(D.button("Skip always", "ghost", lambda _c=False, t=term: self.decide(t, "always"),
+            h.addWidget(D.button("Leave out always", "ghost", lambda _c=False, t=term: self.decide(t, "always"),
                                  "Never offer it again, in any effort on this PC"))
             p.setCellWidget(i, 3, box)
             p.setRowHeight(i, 38)
@@ -213,7 +213,7 @@ class DraftAcrPage(QWidget):
             import acrskip as SK
             SK.add(term)
             SK.apply(s.results); s.save()
-            self.host.toast(f"{term}: Skipped always. It will not be offered again, in any effort on this PC.")
+            self.host.toast(f"{term}: Left out always. It will not be offered again, in any effort on this PC.")
         elif add:
             if definition is None and term in self.pending_terms:
                 w = self.pending_list.cellWidget(self.pending_terms.index(term), 2)

@@ -1,10 +1,11 @@
-"""Skipped always (4.139.0, SK1; Nicholas 2026-12-06 21:39 MT: "I'd like to be able to add them to a list of regularly
+"""Left out always (4.139.0, SK1, as Skipped always; renamed 4.168.2, LO1, card T17: "Rename Skip always to Leave out
+always"; Nicholas 2026-12-06 21:39 MT: "I'd like to be able to add them to a list of regularly
 skipped yet legit candidates so they don't appear again when reviewing drafts for candidates each draft").
 
 A term on this list is a real term the team does not list (the degree sign, Dr. before a name). It is not Not a term:
 it is recognised, kept, and left out of To decide on Head start and out of the terms a draft check sends back. The list
 is kept on this PC beside the acronym database (his to decide 5, built as recommended until he answers), so it holds
-for every effort. Take off Skipped always puts a term back. Saved as acronym_skips.json (formats: acronym skips 2).
+for every effort. Take off Left out always puts a term back. Saved as acronym_skips.json (formats: acronym skips 2).
 
 4.168.2 (LO2; Nicholas 2026-12-09 11:05 MT: "Inc and Inc. are the same and I want to be able to say that both are right
 and both are to be omitted"): a term and the term with a final period are one entry, and an entry has its forms,
@@ -16,7 +17,7 @@ import datetime, json, os
 
 FILE = "acronym_skips.json"
 FORMAT = 2                 # 4.168.2 (LO2): each entry has its forms; a format 1 file is read (load), Inc and Inc. as one
-SKIPPED = "Skipped always"
+SKIPPED = "Left out always"
 
 
 def path(folder=None):
@@ -146,7 +147,7 @@ def remove(term, word="", folder=None):
 
 
 def apply(results, folder=None):
-    """Mark the scan's terms on the list Skipped always (known, so never To decide); a term taken off is unmarked. A term
+    """Mark the scan's terms on the list Left out always (known, so never To decide); a term taken off is unmarked. A term
     already decided for the effort keeps its decision. Returns how many are marked."""
     on, n = terms(folder), 0
     parts = {(r["term"], r["word"]) for r in load(folder) if r["word"]}

@@ -5,7 +5,7 @@ to have to go through, obviously, each one and assign again ... If it comes acro
 that I made a change. I want to make sure that the draft review process is very reliable."
 
 Check the drafts already left out what is in the effort's list, a find kept as its part (acrkeep.reads) and a term
-Skipped always. It still said as "not in the list" a term he had called Not a term, a plural, a form, part of a longer
+Left out always. It still said as "not in the list" a term he had called Not a term, a plural, a form, part of a longer
 term, a picture reading he fixed and a picture reading that is not text. Those no longer count as not in the list and
 are not sent back to decide: each is named with the decision that held, so the check says what it applied.
 
@@ -46,7 +46,7 @@ def how(s):
         if AG.state_of(d) == "not":
             return "Not a term"
         if term in skipped:
-            return "Skipped always"
+            return "Left out always"
         key = A.fold(term).strip()
         if picture and key in fixes:
             return f"Read as {fixes[key]}"

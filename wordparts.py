@@ -9,8 +9,8 @@ A term from the database is matched where no letter is before it and no letter o
   - the front of a hyphenated plain word, a term not in capitals: co in co-located, re in re-entry, non in non-compliant;
   - a plain word with s: a term not in capitals whose plural is an ordinary word (ion in ions).
 Over time: Part of a word on a term's card keeps the term and the word it sat in (acrskip, with the word); the scan then
-never reports that term inside that word. Each mark is a rule on the list, shown under Skipped always with its word, and
-Take off Skipped always removes it. Rules only (No AI); nothing leaves the PC."""
+never reports that term inside that word. Each mark is a rule on the list, shown under Left out always with its word, and
+Take off Left out always removes it. Rules only (No AI); nothing leaves the PC."""
 import re
 
 ORDINALS = {"st", "nd", "rd", "th"}

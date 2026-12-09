@@ -44,7 +44,7 @@ class DraftsCheck(QDialog):
         self.bar.more("Open the copy's folder", lambda: self.open_folder())
         self.bar.more("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current()),   # 4.137.0
                       "Keep this finding for the section's writer, with one line on what is wrong")
-        self.bar.more("Skip always", lambda: SU.from_drafts(self, self.current()),   # 4.139.0 (SK1)
+        self.bar.more("Leave out always", lambda: SU.from_drafts(self, self.current()),   # 4.139.0 (SK1)
                       "A real term the team does not list: never said as Not in the list again, in any effort on this PC")
         top.addWidget(self.bar)
         crow = QHBoxLayout(); v.addLayout(crow)

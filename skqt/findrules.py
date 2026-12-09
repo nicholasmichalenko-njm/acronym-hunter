@@ -3,7 +3,7 @@
 multiple drafts"). One window for what keeps a candidate from coming back and what reads better next time: the Skipped
 always list with its Part of a word marks (each can be taken off), Letters joined by a hyphen are one term, Meaning from
 context and Fixes for misread text. QF4 (Nicholas 2026-12-07 07:22 MT: "If this is about skipped items ... It should just be
-like 'Skipped Items'"): named for what it holds, Skipped always and Fixes for misread text, each with Take off; no rule
+like 'Skipped Items'"): named for what it holds, Left out always and Fixes for misread text, each with Take off; no rule
 switches (each rule is made by a decision on a card and undone here). The hyphen choice and Meaning from context moved to
 the card of a find they apply to (acrextras.card_extras). Rules and lists only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QHeaderView, QTableWidget,
@@ -23,7 +23,7 @@ def window(page, run=True):
     s = page.session
     dlg = QDialog(page); dlg.setWindowTitle(TITLE); dlg.resize(640, 520)
     v = QVBoxLayout(dlg)
-    v.addWidget(D.label("Skipped always", "label"))
+    v.addWidget(D.label("Left out always", "label"))
     v.addWidget(D.label("Real terms you leave off the list, on every effort on this PC, and terms that are only letters "
                         "inside a word. None of them comes back to decide, in the customer's documents or in a draft.", "muted"))
     t = dlg.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)

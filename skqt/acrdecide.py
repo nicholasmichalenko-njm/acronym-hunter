@@ -243,7 +243,7 @@ def take_off(op, terms):
 
 
 def always(op, f):
-    """4.139.0 (SK1): Skip always on the page's card: the terms go on the Skipped always list (every effort on this PC),
+    """4.139.0 (SK1): Leave out always on the page's card: the terms go on the Left out always list (every effort on this PC),
     and the move goes on to the next find; Undo takes them off the list again."""
     import acrskip as SK
     s = op.session
@@ -257,4 +257,4 @@ def always(op, f):
         for t in added:
             SK.remove(t)
         SK.apply(s.results); s.save()
-    return op.decided("", undo=back, line=f"{words}: Skipped always. It will not be offered again, in any effort on this PC.")
+    return op.decided("", undo=back, line=f"{words}: Left out always. It will not be offered again, in any effort on this PC.")

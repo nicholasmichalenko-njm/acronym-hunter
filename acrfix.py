@@ -138,7 +138,7 @@ def check(path, entries, reads=None, acronyms=None):
                 findings.append({"term": term, "definition": dfn, "kind": "again", "first": first, "spelled": extra,
                                  "where": texts[extra[0][0]][max(0, extra[0][1] - 20): extra[0][2] + 20].strip(),
                                  "para": extra[0][0] + 1})
-    seen, unl, skipped = {}, {}, acrskip.terms()       # 4.139.0 (SK1): a term Skipped always is not said as unlisted
+    seen, unl, skipped = {}, {}, acrskip.terms()       # 4.139.0 (SK1): a term Left out always is not said as unlisted
     for i, tx in enumerate(texts):
         for m in _ACR.finditer(tx):
             t = m.group(1)

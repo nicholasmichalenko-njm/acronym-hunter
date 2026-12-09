@@ -1,5 +1,5 @@
 """4.144.0 (TP3 of claude/stationkeeper-acronyms-direction.md), offscreen: Acronyms > More > Finding rules... is one window
-for what keeps a candidate from coming back: the Skipped always list with its Part of a word marks (Take off brings a term
+for what keeps a candidate from coming back: the Left out always list with its Part of a word marks (Take off brings a term
 back to decide), Letters joined by a hyphen are one term, Meaning from context and Fixes for misread text. Head start's More
 no longer lists those three on their own. Fictional content only."""
 import os, sys, tempfile
@@ -48,10 +48,10 @@ check("... picking it opens the window and Show goes back to what it showed", ap
 SK.add("KDR"); SK.add("ss", "addressed")
 s.results["KDR"] = {"category": "Acronym", "count": 1, "locations": [], "definitions": [""], "status": "NEW CANDIDATE"}
 SK.apply(s.results)
-check("a Skipped always term is out of To decide", s.results["KDR"].get("skipped_always"))
+check("a Left out always term is out of To decide", s.results["KDR"].get("skipped_always"))
 dlg = FR.window(ap, run=False)
 got = [(dlg.table.item(i, 0).text(), dlg.table.item(i, 1).text()) for i in range(dlg.table.rowCount())]
-check("the window lists each Skipped always row and each Part of a word mark with its word", got == [("KDR (KDR.)", "(wherever it is)"), ("ss", "addressed")], got)   # 4.168.2 (LO2): an entry with its other writing
+check("the window lists each Left out always row and each Part of a word mark with its word", got == [("KDR (KDR.)", "(wherever it is)"), ("ss", "addressed")], got)   # 4.168.2 (LO2): an entry with its other writing
 n = dlg.take_off([0])
 check("Take off: the term comes back to decide, its row gone", n == 1 and not s.results["KDR"].get("skipped_always")
       and "KDR" not in SK.terms() and dlg.table.rowCount() == 1)

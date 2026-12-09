@@ -1,21 +1,21 @@
-"""Skip always on Acronyms (4.139.0, SK1): the button on Head start's card and on its page's bar, More > Skip always in
-Our drafts' findings, and Take off Skipped always. The list and its rules are acrskip. Rules only (No AI); nothing leaves
+"""Leave out always on Acronyms (4.139.0, SK1, as Skip always; the name is LO1's, 4.168.2): the button on Head start's card and on its page's bar, More > Leave out always in
+Our drafts' findings, and Take off Left out always. The list and its rules are acrskip. Rules only (No AI); nothing leaves
 the PC."""
 import acrskip as SK
 import diag
 from . import design as D
 
-TIP = ("A real term the team does not list (the degree sign, Dr. before a name): it is left out of To decide here and in "
-       "every draft check, in every effort on this PC. The Skipped always filter lists them")
+TIP = ("Never on any effort's list. A real term the team does not list (e.g., Inc., the degree sign): it is left out of To "
+       "decide here and in every draft check, in every effort on this PC. Show: Left out always lists them")
 
 
 def button(page, terms):
-    """Skip always, or Take off Skipped always when every term is on the list."""
+    """Leave out always, or Take off Left out always when every term is on the list."""
     s = page.session
     on = bool(terms) and s is not None and all(SK.is_skipped(s.results.get(t)) for t in terms)
     if on:
-        return D.button("Take off Skipped always", None, lambda: take_off(page, terms), "Back to deciding it")
-    return D.button("Skip always", None, lambda: skip(page, terms), TIP)
+        return D.button("Take off Left out always", None, lambda: take_off(page, terms), "Back to deciding it")
+    return D.button("Leave out always", None, lambda: skip(page, terms), TIP)
 
 
 def _done(page, text):
@@ -37,7 +37,7 @@ def skip(page, terms, move=True):
     SK.apply(s.results)
     s.save()
     diag.activity("acronym_skipped_always", n=len(terms))
-    _done(page, f"{', '.join(terms[:3])}{' and more' if len(terms) > 3 else ''}: Skipped always, in every effort on this PC.")
+    _done(page, f"{', '.join(terms[:3])}{' and more' if len(terms) > 3 else ''}: Left out always, in every effort on this PC.")
     page.fill()
     if after is not None and hasattr(page, "_move_on"):
         page._move_on(after)
@@ -50,13 +50,13 @@ def take_off(page, terms):
     if s is not None:
         SK.apply(s.results)
         s.save()
-    _done(page, f"{n} taken off Skipped always: to decide again.")
+    _done(page, f"{n} taken off Left out always: to decide again.")
     page.fill()
     return n
 
 
 def from_drafts(win, f):
-    """Our drafts' findings window: a Not in the list finding's term Skipped always; its findings leave the list."""
+    """Our drafts' findings window: a Not in the list finding's term Left out always; its findings leave the list."""
     if f is None or f.get("kind") != "unlisted":
         win.host.status("Select a Not in the list finding first.")
         return None
@@ -68,7 +68,7 @@ def from_drafts(win, f):
     if win.report is not None:
         win.report["findings"] = [x for x in win.report["findings"] if not (x["kind"] == "unlisted" and x["term"] == t)]
     win.fill()
-    return _done(win.page, f"{t}: Skipped always, in every effort on this PC.")
+    return _done(win.page, f"{t}: Left out always, in every effort on this PC.")
 
 
 def part_of_word(page, term, word=None, run=True):
@@ -91,6 +91,6 @@ def part_of_word(page, term, word=None, run=True):
     SK.part_of_word(s.results, term, word)
     s.save()
     diag.activity("acronym_part_of_word")
-    _done(page, f"{term} inside {word}: not a term there, in every effort on this PC. Listed under Skipped always.")
+    _done(page, f"{term} inside {word}: not a term there, in every effort on this PC. Listed under Left out always.")
     page.fill()
     return word

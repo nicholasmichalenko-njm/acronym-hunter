@@ -1,4 +1,4 @@
-"""4.139.0 offscreen: Skip always (SK1). Nicholas 2026-12-06 21:39 MT: "I'd like to be able to add them to a list of regularly
+"""4.139.0 offscreen: Leave out always (SK1). Nicholas 2026-12-06 21:39 MT: "I'd like to be able to add them to a list of regularly
 skipped yet legit candidates so they don't appear again when reviewing drafts for candidates each draft." Fictional
 content (the Kestrel program)."""
 import os, sys, tempfile
@@ -61,27 +61,27 @@ AL.pick_count(ap, "To decide"); settle()
 first = todo()
 t0 = first[0]
 ap.select(t0); settle()
-b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Skip always" and not x.isHidden()]
-check("the card has Skip always beside Not a term", len(b) == 1 and b[0].toolTip().startswith("A real term"), [x.text() for x in ap.card_area.findChildren(QPushButton)])
+b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Leave out always" and not x.isHidden()]
+check("the card has Leave out always beside Not a term", len(b) == 1 and b[0].toolTip().startswith("Never on any effort's list"), [x.text() for x in ap.card_area.findChildren(QPushButton)])
 b[0].click(); settle()
 check("the term is on the list, kept on this PC", t0 in SK.terms() and os.path.isfile(SK.path()))
-check("... it is Skipped always, not To decide, not Not a term", s.results[t0].get("status") == SK.SKIPPED and t0 not in todo()
+check("... it is Left out always, not To decide, not Not a term", s.results[t0].get("status") == SK.SKIPPED and t0 not in todo()
       and not s.results[t0].get("excluded") and s.results[t0].get("effort") != "Not a term")
 check("... and the card moved on to another term", ap.current() != t0, ap.current())
-ap.f_status.setCurrentText("Skipped always"); settle()
-check("the Skipped always filter lists it", ap.terms == [t0], ap.terms)
+ap.f_status.setCurrentText("Left out always"); settle()
+check("the Left out always filter lists it", ap.terms == [t0], ap.terms)
 ap.select(t0); settle()
-b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Take off Skipped always" and not x.isHidden()]
-check("its card offers Take off Skipped always", len(b) == 1)
+b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Take off Left out always" and not x.isHidden()]
+check("its card offers Take off Left out always", len(b) == 1)
 ap.f_status.setCurrentIndex(0); settle()
 # a new scan keeps it skipped (every scan reads the list)
 ap.scan([os.path.join(S, "Kestrel_Program_Manual.pdf")])
 while ap.worker is not None and ap.worker.isRunning():
     app.processEvents()
 settle(); s = ap.session
-check("a new scan keeps it Skipped always", s.results[t0].get("skipped_always") and t0 not in todo())
+check("a new scan keeps it Left out always", s.results[t0].get("skipped_always") and t0 not in todo())
 SU.take_off(ap, [t0]); settle()
-check("Take off Skipped always: to decide again, as it was", t0 not in SK.terms() and not s.results[t0].get("skipped_always")
+check("Take off Left out always: to decide again, as it was", t0 not in SK.terms() and not s.results[t0].get("skipped_always")
       and s.results[t0].get("status") != SK.SKIPPED and t0 in todo(), s.results[t0].get("status"))
 # a term already decided keeps its decision
 s.results[t0]["effort"] = "In the list"
@@ -104,7 +104,7 @@ class FakeCard:
 
 op = FakeOp()
 line = DC.always(op, FakeCard())
-check("Skip always on the page's card: on the list, and it says so", first[1] in SK.terms() and "Skipped always" in line, line)
+check("Leave out always on the page's card: on the list, and it says so", first[1] in SK.terms() and "Left out always" in line, line)
 op.undo()
 check("... Undo takes it off again", first[1] not in SK.terms() and not s.results[first[1]].get("skipped_always"))
 # our drafts: a term on the list is not said as Not in the list
@@ -113,7 +113,7 @@ rep = F.check(DOC, [])
 un = [f["term"] for f in rep["findings"] if f["kind"] == "unlisted"]
 SK.add(un[0])
 rep2 = F.check(DOC, [])
-check("a draft check does not say a Skipped always term is Not in the list", un[0] not in [f["term"] for f in rep2["findings"] if f["kind"] == "unlisted"]
+check("a draft check does not say a Left out always term is Not in the list", un[0] not in [f["term"] for f in rep2["findings"] if f["kind"] == "unlisted"]
       and len([f for f in rep2["findings"] if f["kind"] == "unlisted"]) == len(un) - 1, un[:3])
 import draftvols as DV
 n0 = len(s.results)
@@ -127,7 +127,7 @@ row = next(i for i, f in enumerate(win.rows) if f["kind"] == "unlisted")
 win.list.setCurrentRow(row); settle()
 t1 = win.current()["term"]
 SU.from_drafts(win, win.current()); settle()
-check("Our drafts' findings: More > Skip always takes the finding off and lists the term", t1 in SK.terms()
+check("Our drafts' findings: More > Leave out always takes the finding off and lists the term", t1 in SK.terms()
       and t1 not in [f["term"] for f in win.report["findings"] if f["kind"] == "unlisted"])
 win.close()
 k = sum(checks)

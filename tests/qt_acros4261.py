@@ -103,7 +103,7 @@ check("two tabs: On the page, Everything found (4.121.0: the effort's list is Ac
 # 4.140.0 (OL1, his words 2026-12-06 21:39 MT, "I just want one list I can sort"): rewritten as test code only, the chips are gone
 words = {ap.table.item(r, 5).text() for r in range(ap.table.rowCount()) if ap.table.item(r, 5)}
 check("one list: no chips; its Status column reads To decide, Added to effort list or Not a term (4.56.0: was Undecided)",
-      all(b_.isHidden() for b_ in ap.count_btns.values()) and words and words <= {"To decide", "Added to effort list", "Not a term", "Skipped always", "For later"}
+      all(b_.isHidden() for b_ in ap.count_btns.values()) and words and words <= {"To decide", "Added to effort list", "Not a term", "Left out always", "For later"}
       and "To decide" in words, words)
 check("... it opens sorted by Status, To decide first", ap.sort_col == 5 and ap.table.item(0, 5).text() == "To decide")
 check("... every filter is in the Show list (4.142.0)", all(ap.show_box.findData(n) > 0 for n in ("To decide", "In the list", "Not a term")))

@@ -269,7 +269,7 @@ def send_unlisted(s, volume, report):
                     (x.get("from_figures") or {}).pop(volume, None)
     for f in rows:
         t = " ".join(str(f["term"]).split())
-        if t in skipped:                                  # 4.139.0 (SK1): Skipped always, so not sent back to decide
+        if t in skipped:                                  # 4.139.0 (SK1): Left out always, so not sent back to decide
             continue
         if plain_word(t):                                 # WF5 (4.167.2): DESIGN, KEY, OF, SCOPE: words, not terms
             continue

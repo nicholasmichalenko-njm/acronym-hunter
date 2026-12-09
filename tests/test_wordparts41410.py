@@ -56,9 +56,9 @@ res = {"KGS": {"locations": []}}
 SK.part_of_word(res, "KGS", "KGS/LT")
 check("Part of a word on the card: left out of To decide until the next scan", res["KGS"].get("known") and SK.is_skipped(res["KGS"]))
 import acrsay as SAY
-check("... its Status reads Skipped always", SAY.decided(res["KGS"]) == "Skipped always")
+check("... its Status reads Left out always", SAY.decided(res["KGS"]) == "Left out always")
 SK.remove("KGS", None); SK.apply(res)
-check("Take off Skipped always removes its marks too", not res["KGS"].get("part_of_word") and not res["KGS"].get("known") and not WP.rules())
+check("Take off Left out always removes its marks too", not res["KGS"].get("part_of_word") and not res["KGS"].get("known") and not WP.rules())
 k = sum(checks)
 print(f"{k}/{len(checks)} passed")
 sys.exit(0 if k == len(checks) else 1)
