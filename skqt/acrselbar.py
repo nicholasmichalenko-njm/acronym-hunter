@@ -88,107 +88,9 @@ def key(op, name):
 
 # ------------------------------------------------------------------ found, to decide
 def decide_bar(op, host, items):
-    import acrsuggest as AS
-    from . import acrdecide as DC
-    from . import acrmargin as MG
-    s = op.session
-    terms = list(dict.fromkeys(x["term"] for x in items))
-    f, v = _frame(op); f.kind = "decide"
-    f.terms = terms
-    mk = LT.marks(s)
-    if len(terms) > 1:
-        head = f"<b>{len(terms)} selected: {html.escape(', '.join(terms[:5]))}" + ("...</b>" if len(terms) > 5 else "</b>")
-    else:
-        m = mk.get(terms[0])
-        state = (f"for later: {LT.label(m.get('reason'))[0].lower()}" + (f" ({m['note']})" if m.get("note") else "")
-                 if m else _state_words(s.results.get(terms[0]) or {}))
-        head = f"<b>{html.escape(terms[0])}</b>  <span style='color:gray'>{html.escape(state)}</span>"
-    v.addWidget(D.label(head))
-    f.sugs, f.pick, f.cand = [], 1, None
-    if len(terms) == 1:
-        from . import acrkeepbar as KB                     # 4.96.0: a term kept from longer finds says how it is written here
-        fa = KB.found_as_line(s, terms[0], op.key)
-        if fa:
-            v.addWidget(D.label(html.escape(fa), "muted"))
-        if __import__("draftvols").plain_word(terms[0]):     # SF9 (4.167.4; his words 2026-12-08: "some text is just all
-            f.caps_word = D.label(CAPS_WORD, None)            # capital letters. I need to be able to identify these")
-            f.caps_word.setStyleSheet(f"color:{D.tokens()['warn']}"); v.addWidget(f.caps_word)
-        from . import acrextras as AX                      # LR4 (4.167.0): Not a term in three efforts, asked once
-        f.ask = AX.not_term_row(op.page, terms[0], done=lambda text, yes: op.decided("", line=text, move=yes))
-        if f.ask is not None:
-            v.addLayout(f.ask)
-        d = s.results.get(terms[0]) or {}
-        f.sugs = AS.suggestions(d)[:2]
-        f.sug_btns = []
-        for k, x in enumerate(f.sugs, 1):
-            b = QPushButton(); b.setFlat(True); b.setCheckable(True)
-            src = x["why"] if x.get("customer") else x["source"]      # WF6 (4.167.1): "Customer's list: name", in its color
-            b.setText(MG.wrap(f"{k}   {x['definition']}    ({src})", b))       # 4.56.0: definitions wrap
-            b.setToolTip(f"{x['definition']} ({src})")
-            b.setStyleSheet("text-align:left;padding:4px 6px" + (f";color:{D.tokens()['cust']}" if x.get("customer") else ""))
-            b.setChecked(k == 1)
-            b.clicked.connect(lambda _c=False, k=k: _pick(f, k))
-            v.addWidget(b); f.sug_btns.append(b)
-            f.keys[str(k)] = (lambda k=k: _pick(f, k))
-    else:
-        import acrplace as AP
-        f.whole = QLineEdit(AP.combined(items)); f.whole.setPlaceholderText("The one term these spell")
-        v.addWidget(D.label("Combine into", "muted", wrap=False)); v.addWidget(f.whole)
-        f.typed = QLineEdit(); f.typed.setPlaceholderText("Its definition (type it, or leave it empty for now)")
-        v.addWidget(f.typed)
-        f.says = D.label("", "muted"); v.addWidget(f.says)
-        f.whole.textChanged.connect(lambda _t: _say_combine(f))
-    types = {AG.type_of(s.results.get(t) or {}) for t in terms}
-    _chips(f, v, types.pop() if len(types) == 1 else None)
-    if len(terms) == 1:                        # 4.56.0: Candidate and Definition, the same two boxes as the list's card
-        from . import acrcard as AC
-        form, f.cand, f.typed = AC.boxes(terms[0], "Or type a definition" if f.sugs else "No definition found: type one")
-        v.addLayout(form)
-        f.typed.textEdited.connect(lambda _t: _pick(f, 0))
-        f.cand.textChanged.connect(lambda _t: DC.relabel(f))
-    f.four = {}
-    for k in DC.ORDER:
-        fn = {"add": (lambda: combine(op, f)) if len(terms) > 1 else (lambda: DC.press(op, f, "add")),
-              "not": lambda: DC.press(op, f, "not"), "skip": lambda: DC.press(op, f, "skip"),
-              "later": lambda: open_later(op, f)}[k]
-        f.four[k] = _buttons(v, [(DC.label(k), "primary" if k == "add" else None, fn)])[0]
-    f.main, f.b_not, f.b_skip, f.b_later = (f.four[k] for k in DC.ORDER)
-    f.b_always = _buttons(v, [("Skip always", "ghost", lambda: DC.always(op, f))])[0]          # 4.139.0 (SK1)
-    f.b_always.setToolTip(__import__("skqt.skipui", fromlist=["x"]).TIP)
-    _later_row(op, f, v)
-    if len(terms) > 1:
-        f.b_each = _buttons(v, [("Add each as its own term", "ghost", lambda: DC.press(op, f, "add"))])[0]
-        _say_combine(f)
-    f.b_here = _buttons(v, [(DC.HERE, "ghost", lambda: DC.here(op, f.terms))])[0]
-    f.b_here.setStyleSheet(f"font-size:{D.TYPE['small']}pt")                    # the smaller second choice
-    f.b_nottext = None                         # SF4 (4.167.4; his words 2026-12-08: "How do I tell the app that a found term
-    if len(items) == 1 and items[0].get("conf") is not None:   # is not a term and its just a part of a graphic with no text?")
-        f.b_nottext = _buttons(v, [(NOT_TEXT, "ghost", lambda: not_text(op, items[0]))])[0]
-        f.b_nottext.setToolTip("A reading of lines, arrows or marks in a picture: not a term here, and never read again "
-                               "in a picture on this PC (Show, Skipped and corrected terms... takes it off)")
-    f.b_everywhere = None                      # 4.56.0: X is the whole effort; the second button of 4.26.1 is gone
-    row2 = []
-    if any(t in mk for t in terms):
-        row2.append((DC.TAKE_OFF, "ghost", lambda: DC.take_off(op, [t for t in f.terms if t in LT.marks(s)])))
-    if len(terms) == 1:                        # 4.26.1: what More held, on the card
-        t = terms[0]
-        from . import acrpart as APT
-        g = s.singular_guess(t)                # SF15 (4.167.4): PSRs. is the plural of PSR, in one click, the full stop dropped
-        row2 += [(plural_label(t, g), "ghost", lambda: (op.page.plural(t, g or None), op.decided())),
-                 ("A form of...", "ghost", lambda: (op.page.form(t), op.decided())),
-                 ("Part of a longer term...", "ghost", lambda: (APT.part_of(op.page, t), op.decided()))]
-        import acrkeep as KP                               # 4.96.0: the read is right and only a part of it is the term
-        if KP.can_keep(t) and AG.state_of(s.results.get(t) or {}) == "decide":
-            row2.append((KB.PART, "ghost", lambda: KB.open_pieces(op, f, t)))
-    f.choices = _buttons(v, row2) if row2 else []
-    f.b_take_off = f.choices[0] if row2 and row2[0][0] == DC.TAKE_OFF else None
-    f.b_more = None
-    DC.relabel(f)
-    f.keys["enter"] = f.main.click
-    f.keys["X"] = f.b_not.click
-    f.keys["N"] = f.b_skip.click
-    f.keys["L"] = f.b_later.click
-    return f
+    """CD1 (4.168.0): the card is version A, his pick (skqt/decidecard.py)."""
+    from . import decidecard as DD
+    return DD.build(op, host, items)
 
 
 def _later_row(op, f, v):
@@ -213,6 +115,8 @@ def open_later(op, f):
     """The first L: the reasons open on the card; the keys take a reason, Esc closes them."""
     from . import acrmargin as MG
     first, second = (r[0] for r in LT.REASONS)
+    if getattr(f, "middle", None) is not None:          # CD1 (4.168.0): in place of the card's middle
+        f.middle.setVisible(False)
     f.later_w.setVisible(True)
     f.saved_keys = dict(f.keys)
     f.keys = {"enter": f.later_btns[first].click, "L": f.later_btns[first].click, "R": f.later_btns[second].click,
@@ -224,6 +128,8 @@ def open_later(op, f):
 def close_later(op, f):
     from . import acrmargin as MG
     f.later_w.setVisible(False)
+    if getattr(f, "middle", None) is not None:
+        f.middle.setVisible(True)
     f.keys = getattr(f, "saved_keys", f.keys)
     MG.place(op)
     return False
@@ -283,6 +189,10 @@ def _state_words(d):
 
 
 def _pick(f, k):
+    if hasattr(f, "picked"):                             # CD1 (4.168.0): the meanings of version A
+        from . import decidecard as DD
+        f.pick = k
+        return DD.pick(f, k)
     f.pick = k
     for i, b in enumerate(getattr(f, "sug_btns", []), 1):
         b.setChecked(i == k)
@@ -292,6 +202,9 @@ def _pick(f, k):
 
 
 def definition_of(f):
+    if hasattr(f, "picked"):                             # CD1: the ones picked and the one typed, joined by "; "
+        from . import decidecard as DD
+        return DD.picked_text(f)
     typed = f.typed.text().strip() if getattr(f, "typed", None) is not None else ""
     if typed:
         return typed
@@ -339,6 +252,7 @@ def partial_bar(op, host, items):
                        ("Not a term  X", None, lambda: not_term(op, [t])),
                        ("Skip  N", None, lambda: skip_card(op))])
     f.main, f.b_keep, f.b_not, f.b_skip = got[0], got[1], got[-2], got[-1]
+    _into_row(v, [f.b_not, f.b_skip])                       # CD1 (4.168.0): the small ones in one row
     f.b_only = got[2] if only else None
     if only:
         f.b_only.setToolTip(f"{lg['whole']} is read right and only {t} is the term. {lg['whole']} stays found as written, "
@@ -382,15 +296,34 @@ def doubt_bar(op, host, items):
                         "sure</span>"))
     r = QHBoxLayout(); r.addWidget(D.label("It says", "muted", wrap=False))
     f.says = QLineEdit(x["term"]); r.addWidget(f.says, 1); v.addLayout(r)
-    f.main, f.b_again, f.b_nottext = _buttons(v, [("Fix the reading  Enter", "primary", lambda: fix_reading(op, f)),
-                                                  ("Read again", None, lambda: read_again(op, f, x["box"])),
-                                                  (NOT_TEXT, None, lambda: not_text(op, x))])
-    f.b_skip = _buttons(v, [("Skip  N", None, lambda: skip_card(op))])[0]
+    f.main = _buttons(v, [("Fix the reading  Enter", "primary", lambda: fix_reading(op, f))])[0]
+    f.b_again, f.b_nottext, f.b_skip = _row(v, [("Read again", lambda: read_again(op, f, x["box"])),       # CD1 (4.168.0):
+                                                ("Not text", lambda: not_text(op, x)), ("Skip  N", lambda: skip_card(op))])   # one row
+    f.b_nottext.setToolTip(NOT_TEXT)
     v.addWidget(_link("It reads right: decide it", lambda: keep_part(op)))
     f.keys["enter"] = f.main.click
     f.keys["X"] = f.b_nottext.click
     f.keys["N"] = f.b_skip.click
     return f
+
+
+def _row(v, spec):
+    """CD1 (4.168.0): buttons side by side in one row under the big one."""
+    from PySide6.QtWidgets import QSizePolicy
+    r = QHBoxLayout(); r.setSpacing(6); out = []
+    for text, fn in spec:
+        b = D.button(text, None, fn); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.setMinimumWidth(40)
+        r.addWidget(b); out.append(b)
+    v.addLayout(r)
+    return out
+
+
+def _into_row(v, btns):
+    from PySide6.QtWidgets import QSizePolicy
+    r = QHBoxLayout(); r.setSpacing(6)
+    for b in btns:
+        v.removeWidget(b); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); r.addWidget(b)
+    v.addLayout(r)
 
 
 def _link(text, fn):

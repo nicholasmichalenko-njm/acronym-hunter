@@ -283,6 +283,17 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
   the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
+THE CARD FOR A FIND TO DECIDE (4.168.0)
+- The term, with Fix the reading (F) beside it, then a line saying where the find is.
+- The meanings: the ones in your list, then the ones not used yet, with where each is from, and a box to type a new
+  one (T). A click uses that meaning alone; + Also keeps it beside the ones picked; Add says how many go in. 1 to 5
+  pick a meaning; M shows every meaning, with a Find box.
+- It is on one line; Add (Enter); Not a term (X), Skip (N), Later (L) in one row.
+- Change the term: Keep part (K) first, Plural of, A form of, Part of a longer term, Not text (pictures). More: Skip
+  always, Not a term on this page only, Take the mark off.
+- Keep part, Later, Fix the reading, every meaning and More open in place of the card's middle; Back (Esc) returns.
+  The card does not scroll; in a short window the meanings not picked fold first.
+
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
   wins lists each one: your meaning, theirs and where it is from. Keep mine, Use theirs or Keep both on each row

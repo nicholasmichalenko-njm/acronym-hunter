@@ -18,7 +18,7 @@ import acrpages as AG
 import diag
 from . import design as D
 
-PART = "Keep part of it..."
+PART = "Keep part  K"      # CD1 (4.168.0): first under Change the term
 
 
 def only_label(part):
@@ -40,6 +40,8 @@ def _panel(op, f, keys):
     f.keep_w = QWidget()
     col = QVBoxLayout(f.keep_w); col.setContentsMargins(0, 6, 0, 0); col.setSpacing(4)
     f.inner.layout().addWidget(f.keep_w)
+    if getattr(f, "middle", None) is not None:          # CD1 (4.168.0): in place of the card's middle
+        f.middle.setVisible(False)
     f.keep_saved = dict(f.keys)
     f.keys = dict(keys, Escape=lambda: close(op, f))
     return col
@@ -64,6 +66,8 @@ def close(op, f, place=True):
         return False
     f.keep_w = None
     w.setVisible(False); w.setParent(None); w.deleteLater()
+    if getattr(f, "middle", None) is not None:
+        f.middle.setVisible(True)
     f.keys = getattr(f, "keep_saved", f.keys)
     if place:
         from . import acrmargin as MG

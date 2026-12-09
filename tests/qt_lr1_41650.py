@@ -127,7 +127,7 @@ check("Undo takes back the term and the confirmed reading", T not in s.effort.ro
       kinds())
 pick(idx[:1])                                    # SF4 (4.167.4): "How do I tell the app ... just a part of a graphic with no text?"
 check("SF4: a picture find's card says Not text plainly", op.bar is not None and getattr(op.bar, "b_nottext", None) is not None
-      and op.bar.b_nottext.text() == SB.NOT_TEXT and op.bar.b_nottext.isVisibleTo(op.bar), getattr(op.bar, "kind", None))
+      and op.bar.b_nottext.text() == "Not text" and SB.NOT_TEXT in op.bar.b_nottext.toolTip() and op.bar.b_nottext.isVisibleTo(op.bar), getattr(op.bar, "kind", None))
 
 keys = [op.list.item(i).data(0x0100) for i in range(op.list.count()) if op.list.item(i).data(0x0100)]
 typed_page = None
@@ -169,7 +169,7 @@ if oi:
     pick(oi[:1])
     btns = getattr(op.bar, "sug_btns", [])
     check("the card names the customer's list a meaning comes from, in the customer's color", btns
-          and "Customer's list: Kestrel Acronym List.xlsx" in " ".join(btns[0].text().split()) and D.tokens()["cust"] in btns[0].styleSheet(),
+          and "Customer's list: Kestrel Acronym List.xlsx" in " ".join(btns[0].text().split()) and D.tokens()["cust"] in btns[0].text(),
           [b.text() for b in btns])
     s.results[tc].pop("client_definitions"); s.results[tc].pop("client_sources")
     op.close_bar(); app.processEvents()

@@ -1,0 +1,523 @@
+"""The card for a find to decide, version A (CD1, 4.168.0; claude/stationkeeper-acronyms-direction.md, "The decision card,
+redrawn"). His words, 2026-12-08 15:55 MT: "I found myself frequently using keep part of a selection and found the list
+beneath the main options in the selection menu to be too hard to get to. Can the menu itself be designed better with
+hierarchy of options and in a way that prevents the need to scroll to see more actions?" His pick: "I like A"; on several
+meanings: "The plus sign and also. I also need a little hover message that says what the button does."
+
+Top to bottom: the top strip (drag, Pin to the right); the term with Fix the reading (F); one state line; the capitals
+warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
+used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
+switch on one line; Add to effort list (Enter) as the one big button; Not a term (X), Skip (N), Later (L) in one row;
+Change the term with More at its right: Keep part (K), Plural of..., A form of..., Part of a longer term..., Not text.
+More holds Skip always, Not a term on this page only, Take the mark off. Keep part, Later, Fix the reading, every meaning
+(M) and More open in place of the card's middle with Back (Esc), so the card does not scroll. Rules only (No AI); nothing
+leaves the PC."""
+import html
+import re
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QRadioButton, QSizePolicy,
+                               QVBoxLayout, QWidget)
+
+import acrlater as LT
+import acrpages as AG
+import diag
+from . import design as D
+
+ALSO = "+ Also"
+ALSO_TIP = "Keep this meaning too"
+FIX = "Fix the reading  F"
+CHANGE = "Change the term"
+MORE = "More"
+DECIDED = "Decided in this effort"
+UNUSED = "Not used yet"
+NEW = "Type a new meaning"
+INLINE = 3                      # meanings shown on the card itself; the rest are one press away (M)
+
+
+# ------------------------------------------------------------------ the meanings
+def meanings(s, t):
+    """[{definition, src, decided, customer}]: the term's meanings in the effort's list first, then every other one known
+    (the customer's lists and documents, this PC's database), best first."""
+    import acrfix as F
+    import acrmeanings as MN
+    row = (s.effort.rows.get(t) or {}) if getattr(s, "effort", None) is not None else {}
+    mine = (row.get("Definition") or "").strip()
+    out, seen = [], set()
+    for m in F.meanings(mine):
+        if m and not m.startswith("[") and m.casefold() not in seen:
+            seen.add(m.casefold())
+            out.append({"definition": m, "src": "In your list", "decided": True, "customer": False})
+    try:
+        others = MN.others(s, t, mine)
+    except Exception:  # noqa: BLE001  a meaning the database cannot give is no reason to lose the card
+        diag.swallowed()
+        others = []
+    for x in others:
+        m = " ".join(str(x.get("definition", "")).split())
+        if m and m.casefold() not in seen:
+            seen.add(m.casefold())
+            out.append({"definition": m, "decided": False, "customer": bool(x.get("customer")),
+                        "src": x.get("why") if x.get("customer") else MN.words(x.get("source", ""))})
+    return out
+
+
+def picked_text(f):
+    """The meaning the card adds: the ones picked, in order, then the one typed; several are joined by "; " (4.167.5)."""
+    got = list(getattr(f, "picked", []))
+    typed = " ".join(f.typed.text().split()) if getattr(f, "typed", None) is not None else ""
+    if typed and typed.casefold() not in {m.casefold() for m in got}:
+        got.append(typed)
+    return "; ".join(got)
+
+
+def count(f):
+    return len([m for m in picked_text(f).split("; ") if m])
+
+
+def pick(f, k):
+    """k (1 to 5): that meaning alone, as a click on it; 0: none (a meaning typed instead)."""
+    xs = getattr(f, "all_means", [])
+    if k and 0 < k <= len(xs):
+        return choose(f, xs[k - 1]["definition"])
+    f.picked = []
+    refresh(f)
+    return 0
+
+
+def choose(f, m):
+    """A click on a meaning: it alone, and the box for a new one empties."""
+    f.picked = [m]
+    if getattr(f, "typed", None) is not None:
+        f.typed.clear()
+    refresh(f)
+    return m
+
+
+def also(f, m):
+    """+ Also: this meaning beside the ones picked."""
+    if m not in f.picked:
+        f.picked.append(m)
+    refresh(f)
+    diag.activity("acronym_meaning_also")
+    return list(f.picked)
+
+
+def refresh(f):
+    for r in list(getattr(f, "mean_rows", [])):
+        try:
+            r.show_on(r.meaning in f.picked)
+        except RuntimeError:                               # a panel closed under it
+            f.mean_rows.remove(r)
+    relabel(f)
+
+
+def relabel(f):
+    """The four follow the Candidate box (acrdecide); Add says how many meanings go in when there are several."""
+    from . import acrdecide as DC
+    fixed = DC.relabel(f)
+    n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
+    text = f"Add with {n} meanings  Enter" if n > 1 and not fixed else DC.label("add", fixed)
+    for b in (getattr(f, "main", None), getattr(f, "all_add", None)):
+        if b is not None:
+            try:
+                b.setText(text if b is f.main else (f"Add with {n} meanings  Enter" if n > 1 else "Add with 1 meaning  Enter"
+                                                    if n == 1 else "Add with no meaning yet  Enter"))
+            except RuntimeError:
+                pass
+    return fixed
+
+
+class Row(QFrame):
+    """One meaning: a round mark, the meaning and where it is from, its key, and + Also while it is not picked."""
+
+    def __init__(self, f, x, k):
+        super().__init__()
+        self.f, self.meaning = f, x["definition"]
+        t = D.tokens()
+        self.setObjectName("meanRow"); self.setCursor(Qt.PointingHandCursor)
+        h = QHBoxLayout(self); h.setContentsMargins(6, 4, 6, 4); h.setSpacing(6)
+        self.mark = QRadioButton(); self.mark.setAutoExclusive(False); self.mark.setFocusPolicy(Qt.NoFocus)
+        self.mark.clicked.connect(lambda _c=False: choose(f, self.meaning))
+        h.addWidget(self.mark, 0, Qt.AlignTop)
+        tone = t["cust"] if x.get("customer") else t["muted"]
+        self.text = QLabel(f"{html.escape(self.meaning, False)}<br><span style='color:{tone};font-size:8pt'>"
+                           f"{html.escape(x['src'], False)}</span>")
+        self.text.setTextFormat(Qt.RichText); self.text.setWordWrap(True)
+        self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        h.addWidget(self.text, 1)
+        self.also = QPushButton(ALSO); self.also.setToolTip(ALSO_TIP); self.also.setCursor(Qt.PointingHandCursor)
+        self.also.setStyleSheet(f"QPushButton{{border:1px solid {t['border_strong']};border-radius:9px;padding:1px 7px;"
+                                f"color:{t['accent']};background:{t['surface']};font-size:8pt}}")
+        self.also.clicked.connect(lambda: also(f, self.meaning))
+        h.addWidget(self.also, 0, Qt.AlignTop)
+        self.key = D.label(str(k) if k <= 5 else "", "muted", wrap=False)
+        h.addWidget(self.key, 0, Qt.AlignTop)
+        self.setToolTip(f"{self.meaning} ({x['src']}). A click uses this meaning alone")
+        f.mean_rows.append(self)
+        self.show_on(self.meaning in f.picked)
+
+    def show_on(self, on):
+        t = D.tokens()
+        self.mark.setChecked(bool(on))
+        self.also.setVisible(not on)
+        self.setStyleSheet(f"QFrame#meanRow{{background:{t['accent_soft'] if on else t['surface']};border:0}}")
+
+    def mousePressEvent(self, e):
+        choose(self.f, self.meaning)
+
+
+def _group(col, words):
+    g = D.label(words, "muted", wrap=False)
+    g.setStyleSheet(f"font-size:8pt;padding:2px 6px;background:{D.tokens()['surface2']}")
+    col.addWidget(g)
+    return g
+
+
+def _list(f, col, xs, start=1, limit=None):
+    """The meanings under their two headings; returns the rows made."""
+    shown = xs if limit is None else xs[:limit]
+    made, last = [], None
+    for k, x in enumerate(shown, start):
+        grp = DECIDED if x["decided"] else UNUSED
+        if grp != last:
+            _group(col, grp); last = grp
+        r = Row(f, x, k); col.addWidget(r); made.append(r)
+    return made
+
+
+def _box():
+    w = QFrame(); w.setObjectName("meanBox")
+    w.setStyleSheet(f"QFrame#meanBox{{border:1px solid {D.tokens()['border']};border-radius:6px}}")
+    col = QVBoxLayout(w); col.setContentsMargins(0, 0, 0, 0); col.setSpacing(0)
+    return w, col
+
+
+def _typed_row(f, col):
+    from . import symbols as SYM
+    r = QHBoxLayout(); r.setContentsMargins(6, 4, 6, 4); r.setSpacing(4)
+    f.typed = QLineEdit(); f.typed.setPlaceholderText(NEW if f.all_means else "No meaning found: type one")
+    f.typed.setToolTip("Right-click for subscript, superscript and symbols. With a meaning picked, + Also keeps both")
+    f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed)); r.addWidget(D.label("T", "muted", wrap=False))
+    col.addLayout(r)
+
+
+# ------------------------------------------------------------------ the card
+def build(op, host, items):
+    from . import acrdecide as DC
+    from . import acrselbar as SB
+    s = op.session
+    terms = list(dict.fromkeys(x["term"] for x in items))
+    f, v = SB._frame(op); f.kind = "decide"
+    f.terms, f.items = terms, items
+    f.sugs, f.picked, f.all_means, f.mean_rows, f.cand = [], [], [], [], None
+    f.panels = []
+    mk = LT.marks(s)
+    one = len(terms) == 1
+    _head(op, f, v, terms, mk)
+    f.middle = QWidget(); m = QVBoxLayout(f.middle); m.setContentsMargins(0, 0, 0, 0); m.setSpacing(6)
+    v.addWidget(f.middle)
+    if one:
+        f.all_means = meanings(s, terms[0])
+        f.sugs = f.all_means[:INLINE]
+        dec = [x["definition"] for x in f.all_means if x["decided"]]
+        f.picked = dec or ([f.all_means[0]["definition"]] if f.all_means else [])
+        box, col = _box()
+        f.inline_rows = _list(f, col, f.all_means, limit=INLINE)
+        f.sug_btns = [r.text for r in f.inline_rows]      # the meanings' words, where each is from, in its color
+        rest = len(f.all_means) - INLINE
+        if rest > 0:
+            where = " in your database" if all(not x["customer"] and not x["decided"] for x in f.all_means[INLINE:]) else ""
+            f.b_all = D.button(f"{rest} more{where}  M", "ghost", lambda: open_all(op, f))
+            f.b_all.setToolTip("Every meaning: decided first, then the ones not used yet, with where each is from")
+            col.addWidget(f.b_all)
+        _typed_row(f, col)
+        m.addWidget(box)
+    else:
+        import acrplace as AP
+        f.whole = QLineEdit(AP.combined(items)); f.whole.setPlaceholderText("The one term these spell")
+        m.addWidget(D.label("Combine into", "muted", wrap=False)); m.addWidget(f.whole)
+        f.typed = QLineEdit(); f.typed.setPlaceholderText("Its definition (type it, or leave it empty for now)")
+        m.addWidget(f.typed)
+        f.says = D.label("", "muted"); m.addWidget(f.says)
+        f.whole.textChanged.connect(lambda _t: SB._say_combine(f))
+    types = {AG.type_of(s.results.get(t) or {}) for t in terms}
+    _switch(f, m, types.pop() if len(types) == 1 else None)
+    f.four = {}
+    fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
+           "not": lambda: DC.press(op, f, "not"), "skip": lambda: DC.press(op, f, "skip"),
+           "later": lambda: SB.open_later(op, f)}
+    f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
+    row = QHBoxLayout(); row.setSpacing(6)
+    for k in DC.ORDER[1:]:
+        b = D.button(DC.label(k), None, fns[k]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        b.setMinimumWidth(40); row.addWidget(b); f.four[k] = b
+    m.addLayout(row)
+    f.main, f.b_not, f.b_skip, f.b_later = (f.four[k] for k in DC.ORDER)
+    if not one:
+        f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
+        SB._say_combine(f)
+    _change(op, f, m, terms, items, mk)
+    SB._later_row(op, f, v)
+    _more_panel(op, f, v, terms, mk)
+    if one:
+        _fix_panel(op, f, v, terms[0])
+    relabel(f)
+    f.keys["enter"] = f.main.click
+    f.keys["X"] = f.b_not.click
+    f.keys["N"] = f.b_skip.click
+    f.keys["L"] = f.b_later.click
+    if one:
+        for k in range(1, 6):
+            f.keys[str(k)] = (lambda k=k: pick(f, k))
+        f.keys["T"] = lambda: (f.typed.setFocus(), f.typed.selectAll())
+        f.keys["M"] = lambda: open_all(op, f)
+        f.keys["F"] = lambda: open_fix(op, f)
+    f.fold = lambda: fold(f)
+    return f
+
+
+def _head(op, f, v, terms, mk):
+    from . import acrselbar as SB
+    s = op.session
+    if len(terms) > 1:
+        v.addWidget(D.label(f"<b>{len(terms)} selected: {html.escape(', '.join(terms[:5]))}"
+                            + ("...</b>" if len(terms) > 5 else "</b>")))
+        return
+    t = terms[0]
+    h = QHBoxLayout(); h.setSpacing(6)
+    title = D.label(f"<b>{html.escape(t)}</b>", None, wrap=True); title.setStyleSheet("font-size:14pt")
+    h.addWidget(title, 1)
+    f.b_fix = D.button(FIX, "ghost", lambda: open_fix(op, f), "The term was read wrong: type what it should read")
+    h.addWidget(f.b_fix, 0, Qt.AlignTop)
+    v.addLayout(h)
+    v.addWidget(D.label(html.escape(state_line(op, t, mk)), "muted"))
+    from . import acrkeepbar as KB                         # 4.96.0: a term kept from longer finds says how it is written here
+    fa = KB.found_as_line(s, t, op.key)
+    if fa:
+        v.addWidget(D.label(html.escape(fa), "muted"))
+    if __import__("draftvols").plain_word(t):             # SF9 (4.167.4)
+        f.caps_word = D.label(SB.CAPS_WORD, None)
+        f.caps_word.setStyleSheet(f"color:{D.tokens()['warn']}"); v.addWidget(f.caps_word)
+    from . import acrextras as AX                          # LR4 (4.167.0): Not a term in three efforts, asked once
+    f.ask = AX.not_term_row(op.page, t, done=lambda text, yes: op.decided("", line=text, move=yes))
+    if f.ask is not None:
+        v.addLayout(f.ask)
+
+
+def state_line(op, t, mk):
+    """One line: "To decide. Picture, page 4." (where the find is: a picture or the text, and the page or paragraph)."""
+    from . import acrselbar as SB
+    m = mk.get(t)
+    st = (f"For later: {LT.label(m.get('reason'))[0].lower()}" + (f" ({m['note']})" if m.get("note") else "")
+          if m else SB._state_words(op.session.results.get(t) or {}))
+    st = st[:1].upper() + st[1:]
+    where = "Picture" if getattr(op, "state", "") == "picture" else "Text"
+    got = re.search(r"\(([^()]*)\)\s*$", str(getattr(op, "key", "") or ""))
+    return f"{st}. {where}" + (f", {got.group(1)}." if got else ".")
+
+
+def _switch(f, col, now):
+    """It is: Acronym, Abbreviation, Unit, Symbol on one line (keys A, B, U, S)."""
+    t = D.tokens()
+    style = (f"QPushButton{{border:1px solid {t['border_strong']};border-radius:0;padding:4px 2px;background:{t['surface']};"
+             f"color:{t['text']};font-size:8pt}}QPushButton:checked{{background:{t['accent_soft']};color:{t['accent']};"
+             f"font-weight:600}}")
+    r = QHBoxLayout(); r.setSpacing(0)
+    g = QButtonGroup(f); g.setExclusive(True)
+    f.type_btns = {}
+    for name, k in AG.TYPES:
+        b = QPushButton(name); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
+        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()} (key {k})")
+        b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.setMinimumWidth(30)
+        g.addButton(b); r.addWidget(b); f.type_btns[name] = b
+        f.keys[k] = b.click
+    col.addLayout(r)
+
+
+def _rule(col, words, right=None):
+    r = QHBoxLayout(); r.setSpacing(6)
+    r.addWidget(D.label(f"<b>{words}</b>", "muted", wrap=False))
+    line = QFrame(); line.setFrameShape(QFrame.HLine); line.setStyleSheet(f"color:{D.tokens()['border']}")
+    r.addWidget(line, 1)
+    if right is not None:
+        r.addWidget(right)
+    col.addLayout(r)
+
+
+def _change(op, f, m, terms, items, mk):
+    """Change the term, with More at its right; then Keep part (first), Plural of, A form of, Part of a longer term, Not text."""
+    from .adaptive import FlowLayout
+    from . import acrselbar as SB
+    s = op.session
+    f.b_more = D.button(MORE, "ghost", lambda: open_more(op, f), "Skip always, Not a term on this page only, Take the mark off")
+    _rule(m, CHANGE if len(terms) == 1 else "Rare ones", f.b_more)
+    f.choices, f.b_keep, f.b_nottext, f.b_everywhere = [], None, None, None
+    if len(terms) != 1:
+        return
+    t = terms[0]
+    flow = FlowLayout(); flow.setSpacing(6)
+    import acrkeep as KP
+    from . import acrkeepbar as KB
+    from . import acrpart as APT
+    if KP.can_keep(t) and AG.state_of(s.results.get(t) or {}) == "decide":
+        f.b_keep = D.button(KB.PART, None, lambda: KB.open_pieces(op, f, t),
+                            "Only a part of what was read is the term: pick its letters and numbers, or type it")
+        f.b_keep.setStyleSheet(f"border:2px solid {D.tokens()['accent']};color:{D.tokens()['accent']};font-weight:600")
+        flow.addWidget(f.b_keep); f.choices.append(f.b_keep)
+        f.keys["K"] = f.b_keep.click
+    g = s.singular_guess(t)                                # SF15 (4.167.4)
+    for text, fn in ((SB.plural_label(t, g), lambda: (op.page.plural(t, g or None), op.decided())),
+                     ("A form of...", lambda: (op.page.form(t), op.decided())),
+                     ("Part of a longer term...", lambda: (APT.part_of(op.page, t), op.decided()))):
+        b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b)
+    if len(items) == 1 and items[0].get("conf") is not None:       # SF4 (4.167.4): picture finds only
+        f.b_nottext = D.button("Not text", None, lambda: SB.not_text(op, items[0]),
+                               SB.NOT_TEXT + ": not a term here, and never read again in a picture on this PC")
+        flow.addWidget(f.b_nottext); f.choices.append(f.b_nottext)
+    m.addLayout(flow)
+
+
+# ------------------------------------------------------------------ in place of the middle
+def _panel(f, v):
+    w = QWidget(); col = QVBoxLayout(w); col.setContentsMargins(0, 0, 0, 0); col.setSpacing(6)
+    w.setVisible(False); v.addWidget(w); f.panels.append(w)
+    return w, col
+
+
+def show(op, f, w, keys):
+    """w in place of the card's middle; the card's keys are w's until Back (Esc)."""
+    from . import acrmargin as MG
+    f.middle.setVisible(False)
+    for p in f.panels:
+        if p is not w:
+            p.setVisible(False)
+    w.setVisible(True)
+    if not hasattr(f, "panel_saved") or f.panel_saved is None:
+        f.panel_saved = dict(f.keys)
+    f.keys = dict(keys, Escape=lambda: back(op, f))
+    f.open_panel = w
+    MG.place(op)
+    return w
+
+
+def back(op, f, place=True):
+    """Back (Esc): the middle again, the card's own keys; the meanings picked stay picked."""
+    w = getattr(f, "open_panel", None)
+    if w is None:
+        return False
+    w.setVisible(False); f.open_panel = None
+    f.middle.setVisible(True)
+    f.keys = f.panel_saved or f.keys; f.panel_saved = None
+    refresh(f)
+    if place:
+        from . import acrmargin as MG
+        MG.place(op)
+    return True
+
+
+def _back_btn(op, f, col, words="Back  Esc"):
+    b = D.button(words, "ghost", lambda: back(op, f), "Back to the card; nothing is changed")
+    col.addWidget(b, 0, Qt.AlignLeft)
+    return b
+
+
+def _more_panel(op, f, v, terms, mk):
+    from . import acrdecide as DC
+    w, col = _panel(f, v)
+    f.more_w = w
+    col.addWidget(D.label("The rare ones:", "muted"))
+    f.b_always = D.button("Skip always", None, lambda: DC.always(op, f))           # 4.139.0 (SK1)
+    f.b_always.setToolTip(__import__("skqt.skipui", fromlist=["x"]).TIP)
+    f.b_here = D.button(DC.HERE, None, lambda: DC.here(op, f.terms))
+    f.b_here.setStyleSheet(f"font-size:{D.TYPE['small']}pt")
+    col.addWidget(f.b_always); col.addWidget(f.b_here)
+    f.b_take_off = None
+    if any(t in mk for t in terms):
+        f.b_take_off = D.button(DC.TAKE_OFF, None, lambda: DC.take_off(op, [t for t in f.terms if t in LT.marks(op.session)]))
+        col.addWidget(f.b_take_off)
+    _back_btn(op, f, col)
+
+
+def open_more(op, f):
+    show(op, f, f.more_w, {})
+    diag.activity("acronym_card_more")
+    return f.more_w
+
+
+def _fix_panel(op, f, v, t):
+    from . import acrdecide as DC
+    w, col = _panel(f, v)
+    f.fix_w = w
+    col.addWidget(D.label("<b>It should read</b>", "muted"))
+    f.cand = QLineEdit(t); f.cand.setToolTip("The term as it will go in the list")
+    f.cand.textChanged.connect(lambda _t: relabel(f))
+    col.addWidget(f.cand)
+    col.addWidget(D.label("The corrected read is kept, and the decision is made on the corrected term.", "muted"))
+    f.fix_add = D.button("Fix and add to effort list  Enter", "primary", lambda: DC.press(op, f, "add"))
+    col.addWidget(f.fix_add)
+    r = QHBoxLayout(); r.setSpacing(6)
+    f.fix_btns = {}
+    for k, words in (("not", "Not a term"), ("skip", "Fix only"), ("later", "Later")):
+        b = D.button(words, None, lambda _c=False, k=k: DC.press(op, f, k))
+        b.setToolTip(DC.label(k, True).split("  ")[0]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+        r.addWidget(b); f.fix_btns[k] = b
+    col.addLayout(r)
+    b = D.button("Back  Esc", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
+    col.addWidget(b, 0, Qt.AlignLeft)
+
+
+def open_fix(op, f):
+    if getattr(f, "fix_w", None) is None:
+        return None
+    show(op, f, f.fix_w, {"enter": f.fix_add.click, "X": f.fix_btns["not"].click, "N": f.fix_btns["skip"].click,
+                          "L": f.fix_btns["later"].click})
+    f.keys["Escape"] = lambda: (f.cand.setText(f.terms[0]), back(op, f))
+    f.cand.setFocus(); f.cand.selectAll()
+    diag.activity("acronym_card_fix_opened")
+    return f.fix_w
+
+
+def open_all(op, f):
+    """Every meaning (M), in place of the middle: decided first, then the unused ones with where each is from, a Find box,
+    Type a new meaning, Add, and Back with the picks kept."""
+    old = getattr(f, "all_w", None)
+    if old is not None:
+        f.panels.remove(old); old.setParent(None); old.deleteLater()
+    v = f.inner.layout()
+    w, col = _panel(f, v)
+    f.all_w = w
+    find = QLineEdit(); find.setPlaceholderText("Find a meaning"); col.addWidget(find)
+    box, inner = _box()
+    rows = _list(f, inner, f.all_means)
+    typed = QLineEdit(f.typed.text()); typed.setPlaceholderText(NEW)
+    typed.textEdited.connect(lambda txt: (f.typed.setText(txt), setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    tr = QHBoxLayout(); tr.setContentsMargins(6, 4, 6, 4); tr.addWidget(typed, 1); inner.addLayout(tr)
+    col.addWidget(box)
+
+    def filt(q):
+        q = q.strip().casefold()
+        for r in rows:
+            r.setVisible(not q or q in r.meaning.casefold())
+    find.textChanged.connect(filt)
+    from . import acrdecide as DC
+    f.all_add = D.button("", "primary", lambda: DC.press(op, f, "add")); col.addWidget(f.all_add)
+    _back_btn(op, f, col, "Back to the card  Esc")
+    keys = {"enter": f.all_add.click}
+    for k in range(1, 10):
+        keys[str(k)] = (lambda k=k: pick(f, k))
+    show(op, f, w, keys)
+    refresh(f)
+    diag.activity("acronym_card_all_meanings", n=len(f.all_means))
+    return w
+
+
+def fold(f):
+    """A short view: the meaning rows not picked fold away first (M still lists them); the buttons never do."""
+    hid = 0
+    for r in reversed(getattr(f, "inline_rows", [])[1:]):
+        if r.meaning not in f.picked and not r.isHidden():
+            r.setVisible(False); hid += 1
+            break
+    return hid

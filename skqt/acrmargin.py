@@ -201,6 +201,9 @@ def place(op):
         if top is None:
             top = vp.top()
         inner_h = b.inner.sizeHint().height() + 4 + (b.grip.sizeHint().height() + 4 if getattr(b, "grip", None) else 0)
+        while inner_h > h_.height() - 2 * GAP and getattr(b, "fold", None) is not None and b.fold():   # CD1: meanings fold first
+            b.inner.adjustSize()
+            inner_h = b.inner.sizeHint().height() + 4 + (b.grip.sizeHint().height() + 4 if getattr(b, "grip", None) else 0)
         h = max(60, min(inner_h, h_.height() - 2 * GAP))
         b.setFixedHeight(h)
         at = free_at()

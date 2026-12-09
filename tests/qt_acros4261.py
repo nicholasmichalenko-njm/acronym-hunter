@@ -136,7 +136,7 @@ t1 = op.selected()[0]["term"]
 labs = labels(op.bar)
 check("one find: Add to effort list, Not a term, Not a term on this page only, and what More held on the card", any(x.startswith("Add to effort list") for x in labs)
       and "Not a term  X" in labs and "Not a term on this page only" in labs and all(x in labs for x in ("Plural of...", "A form of...", "Part of a longer term..."))
-      and "More" not in labs, labs)
+      and "More" in labs, labs)          # CD1 (4.168.0): More holds the rare ones again
 check("... 4.56.0: no third button for the whole effort (X is the whole effort)", op.bar.b_everywhere is None)
 
 # ---- Not a term here
