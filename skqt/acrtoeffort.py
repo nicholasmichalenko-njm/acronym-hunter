@@ -151,6 +151,19 @@ def ask_move(tool, answer=None):
     return move(tool, main, reg, answer)
 
 
+def _first_checks(session):
+    """4.168.2 (DM1; Nicholas 2026-12-09 13:21 MT: "I need to be able to track a new draft against what I did"): the
+    job's Word files, each with its finds as a draft check, named as Check the drafts names a draft (by the file)."""
+    import acrversions as AV
+    out = {}
+    for name in sorted(getattr(session, "scanned_paths", None) or {}):
+        if name.lower().endswith((".docx", ".docm")):
+            snap = AV.snapshot(session, name)
+            if snap.get("terms"):
+                out[os.path.splitext(name)[0]] = snap
+    return out
+
+
 def move(tool, main, reg, answer):
     """The Finder's open list laid into an effort (answer["into"]) or a new one (answer["name"], answer["folder"])."""
     import acrlists as AL
@@ -180,6 +193,7 @@ def move(tool, main, reg, answer):
     if target not in targets(reg):
         host.status("That effort is not on this PC.")
         return None
+    kept = []
     was_open = main is not None and main.ws is not None and main.effort_name == target
     if was_open:                                            # the effort's files change: it is closed first, as any move does
         main.save_now()
@@ -191,6 +205,7 @@ def move(tool, main, reg, answer):
         host.status(f"{target} is open in another window, so nothing moved: it is still kept in {shown}.")
         return None
     PR.flush()
+    firsts = _first_checks(page.session) if (answer.get("what") or "customer") == "ours" else {}
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     backups = os.path.join(ddata, "backups")
     try:
@@ -198,6 +213,9 @@ def move(tool, main, reg, answer):
         QC.keep_copy(info, mpath, os.path.join(backups, f"{programs_safe(target)} before an Acronym Finder list moved in {stamp}.zip"))
         out = AC.carry(reg, target, folder, list_path, source, what=answer.get("what") or "customer",
                        name=answer.get("doc_name") or "", who=getattr(main, "my_name", None) or None)
+        if out.get("ok"):                                   # 4.168.2 (DM1): the next draft's check is compared with this one
+            import acrchecks as AK
+            kept = [v for v, snap in firsts.items() if not AK.history(ws, v) and AK.add(ws, v, snap)]
     except (E.ListLocked, PermissionError):
         out = {"ok": False, "why": f"{target}'s acronym list is open in Excel. Close it and move again: it is still kept in {shown}."}
     except Exception as e:  # noqa: BLE001
@@ -222,6 +240,9 @@ def move(tool, main, reg, answer):
         __import__("skqt.finderjobs", fromlist=["x"]).show(tool)
     diag.activity("acronym_tool_moved", n=out["documents"]["documents"] + out["documents"]["same"])
     short, more = AC.moved_text(shown, target, out), AC.more_text(target, out)
+    if kept:
+        more = (more + " " if more else "") + (f"{kept[0]} is kept as that draft's first check" if len(kept) == 1 else
+                                               f"{len(kept)} drafts are each kept as a first check") + ": the next draft you check is compared with it (Changes)."
     if main is None:
         host.status(f"{short} Open {target} in Stationkeeper to go on." + (f" {more}" if more else ""))
         return target

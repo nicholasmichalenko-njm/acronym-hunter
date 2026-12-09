@@ -15,6 +15,8 @@ WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
          "later": ("Author review", "Fix and mark for author review", "R")}    # SF18 (4.168.1; his words 2026-12-09:
                                                                          # "I don't need Later Come back to it")
 ORDER = ("add", "not", "skip", "later")
+REVIEW_TIP = ("With a meaning picked or typed: adds it with the meaning picked and marks it Author review, for its author to "
+              "confirm. With none (0): marks the find for author review and leaves it to decide")
 HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
@@ -140,7 +142,7 @@ def press(op, f, kind, reason=None, note=""):
     s = op.session
     terms = list(f.terms)
     right = candidate(f)
-    extra, back_fix = "", None
+    extra, back_fix, reviewed = "", None, False
     if right:
         x = op.selected()[0] if op.selected() else {}
         extra, back_fix = fix(op, terms[0], right, x.get("box"))
@@ -176,6 +178,19 @@ def press(op, f, kind, reason=None, note=""):
         _not_term(s, terms)
         diag.activity("acronym_page_not_term", n=len(terms))
         line = f"{words} marked Not a term in this effort. It will not be offered here again."
+    elif kind == "later" and reason == "author" and len(terms) == 1 and hasattr(f, "picked") and SB.definition_of(f):
+        typ = SB.chosen_type(f)                           # 4.168.3 (AR1; his words 2026-12-09 11:19 MT: "set a definition for
+        if typ:                                           # an item and tag it as author review"): added with the meaning
+            AG.set_type(s, terms, typ)                    # picked, and marked for its author to confirm
+        dfn = SB.definition_of(f)
+        s.add(terms, dfn)
+        import acrreview as AR
+        ws = op.page.host.ws
+        AR.mark(ws, terms[0], dfn, (s.results.get(terms[0]) or {}).get("locations") or [])
+        LT.unmark(s, terms)
+        reviewed = True
+        diag.activity("acronym_page_author_review", n=1)
+        line = f"{words} added to the effort list as {dfn[:60]}, marked Author review."
     else:
         reason = reason or LT.DEFAULT
         LT.mark(s, terms, reason, note)
@@ -185,8 +200,10 @@ def press(op, f, kind, reason=None, note=""):
         LT.unmark(s, terms)
 
     def back():
-        if not said and kind in ("add", "not"):
+        if not said and (kind in ("add", "not") or reviewed):
             AG.undo_not_term(s, was)
+        if reviewed:
+            __import__("acrreview").clear(op.page.host.ws, terms[0])
         LT.put_back(s, was_mark)
         if back_fix is not None:
             back_fix()

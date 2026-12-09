@@ -120,11 +120,11 @@ check("... + Also on each meaning not picked, its hover text short", not b.inlin
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
 order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R", "Keep part  K",
-         "Skip always", "Not a term on this page only"]
+         "Leave out always", "Not a term on this page only"]
 check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
       and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() > b.main.y(), labs)
-check("SF18: no More menu; every action is on the card", "More" not in labs and "Skip always" in labs and "Not a term on this page only" in labs)
+check("SF18: no More menu; every action is on the card", "More" not in labs and "Leave out always" in labs and "Not a term on this page only" in labs)
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 690 and b.height() <= op.text.height()
       and b.inner.sizeHint().height() <= b.height() + 2, (b.height(), b.inner.sizeHint().height(), op.text.height()))
@@ -186,7 +186,7 @@ check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b
       and b.four["add"].text() == "Add to effort list  Enter")
 check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it  L" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
-      ("Keep part  K", "Plural of...", "A form of...", "Part of a longer term...", "Skip always", "Not a term on this page only",
+      ("Keep part  K", "Plural of...", "A form of...", "Part of a longer term...", "Leave out always", "Not a term on this page only",
        "Author review  R", "Fix and add to effort list  Enter")))
 
 # ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now

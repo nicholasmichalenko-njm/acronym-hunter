@@ -211,6 +211,18 @@ check("One of our drafts goes to Our Documents as a Reference", len(lib3.all) ==
       and lib3.role_of(lib3.all[0]) == "reference", [(x["name"], x.get("category")) for x in lib3.all])
 check("the named list is gone from the Finder, with a copy kept", not os.path.isdir(named_root) and "Heron scan" not in AL.names(os.path.join(cfg, "acronym_tool"))
       and any(b.startswith("Acronym Finder list before it moved into Heron") for b in os.listdir(w.ws.p("backups"))))
+# 4.168.2 (DM1; Nicholas 2026-12-09 13:21 MT: "I need to be able to track a new draft against what I did"): saved as one
+# of our drafts, the job's finds are that draft's first check, so the next draft's check is compared with it
+import acrchecks as AK
+stem = os.path.splitext(os.path.basename(DOC))[0]
+h3 = AK.history(w.ws, stem)
+check("DM1: a job saved as one of our drafts is that draft's first check in the effort", len(h3) == 1 and IN1 in (h3[0].get("terms") or {})
+      and h3[0].get("file") == os.path.basename(DOC), (stem, [sorted((x.get("terms") or {}))[:4] for x in h3]))
+check("... a job saved as a customer document keeps no draft check", AK._load(__import__("workspace").Workspace(
+      __import__("workspace").data_dir_for(w.efforts.get("Kestrel")["path"]), "Kestrel")).get("volumes") == {})
+import skqt.acrtoeffort as _TE
+check("... the draft is named as Check the drafts names it, and only Word files are drafts",
+      list(_TE._first_checks(type("S", (), {"scanned_paths": {"a.pdf": "a.pdf"}, "results": {}})())) == [])
 
 # ---- the rules alone
 check("a place follows its file's new name", AC._rename("a.pdf (p. 2)", {"a.pdf": "a_2026.pdf"}) == "a_2026.pdf (p. 2)" and AC._rename("b.pdf (p. 1)", {"a.pdf": "c.pdf"}) == "b.pdf (p. 1)")

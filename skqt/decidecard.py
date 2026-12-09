@@ -8,7 +8,7 @@ Top to bottom: the top strip (drag, Pin to the right); the term with Fix the rea
 warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
 switch on one line; Add to effort list (Enter) as the one big button; Not a term (X), Skip (N), Later (L) in one row;
-Change the term: Keep part (K), Plural of..., A form of..., Part of a longer term..., Not text; then, smaller, Skip always,
+Change the term: Keep part (K), Plural of..., A form of..., Part of a longer term..., Not text; then, smaller, Leave out always,
 Not a term on this page only, Take the mark off (SF18, 4.168.1: no More menu). Keep part, Later, Fix the reading and every
 meaning (M) open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
 leaves the PC."""
@@ -56,8 +56,8 @@ def meanings(s, t):
         m = " ".join(str(x.get("definition", "")).split())
         if m and m.casefold() not in seen:
             seen.add(m.casefold())
-            out.append({"definition": m, "decided": False, "customer": bool(x.get("customer")),
-                        "src": x.get("why") if x.get("customer") else MN.words(x.get("source", ""))})
+            out.append({"definition": m, "decided": False, "customer": bool(x.get("customer")), "source": x.get("source", ""),
+                        "src": MN.said(x)[:1].upper() + MN.said(x)[1:] if x.get("text") else MN.said(x)})   # 4.168.3 (TX1): its place
     return out
 
 
@@ -108,7 +108,64 @@ def refresh(f):
             r.show_on(r.meaning in f.picked)
         except RuntimeError:                               # a panel closed under it
             f.mean_rows.remove(r)
+    if getattr(f, "none_row", None) is not None:           # 4.168.2 (NM1)
+        f.none_row.show_on(not picked_text(f))
     relabel(f)
+
+
+def none(f):
+    """4.168.2 (NM1; his answer T15, 2026-12-09: "A No meaning yet choice in the list"): no meaning picked, none typed."""
+    f.picked = []
+    if getattr(f, "typed", None) is not None:
+        f.typed.clear()
+    refresh(f)
+    return 0
+
+
+def edit(op, f, row, new=None):
+    """4.168.3 (EM1, ME1): Edit beside a meaning. One in the effort's list is corrected there (a misspelling); one from my
+    database is corrected in the database (acrmeanedit). The card is drawn again. Returns True when something changed."""
+    from . import acrmeanedit as ME
+    s, t, old = op.session, f.terms[0], row.meaning
+    if not row.x.get("decided"):
+        got = ME.correct(_ListSide(op), t, old, new)
+        ok = got in ("changed", "merged")
+    else:
+        if new is None:
+            from . import symbols as SYM
+            new, yes = SYM.ask_text(op, "Correct a meaning", f"{t} in this effort's list. Correct the meaning:", old)
+            if not yes:
+                return False
+        new = " ".join(str(new).split())
+        import acrfix as F
+        parts = [new if m == old else m for m in F.meanings((s.effort.rows.get(t) or {}).get("Definition") or "")]
+        ok = bool(new) and new != old and bool(s.list_definition(t, "; ".join(dict.fromkeys(p for p in parts if p))))
+    if ok:
+        diag.activity("acronym_card_meaning_edited", n=1)
+        op.select(list(op.sel)) if hasattr(op, "sel") else None
+    return ok
+
+
+class _ListSide:
+    """What acrmeanedit.correct asks of the page it is called from, given by the card's page."""
+
+    def __init__(self, op):
+        self.session, self.host, self._op = op.session, op.page.host, op
+
+    def selected(self):
+        return []
+
+    def fill(self):
+        self._op.page.fill()
+
+    def select(self, _terms):
+        return None
+
+    def show_where(self):
+        return None
+
+    def __getattr__(self, name):                           # the dialog's parent
+        return getattr(self._op, name)
 
 
 def relabel(f):
@@ -117,6 +174,8 @@ def relabel(f):
     fixed = DC.relabel(f)
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings  Enter" if n > 1 and not fixed else DC.label("add", fixed)
+    if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and not picked_text(f):
+        text = "Add with no meaning yet  Enter"            # 4.168.2 (NM1)
     for b in (getattr(f, "main", None), getattr(f, "all_add", None)):
         if b is not None:
             try:
@@ -132,7 +191,7 @@ class Row(QFrame):
 
     def __init__(self, f, x, k):
         super().__init__()
-        self.f, self.meaning = f, x["definition"]
+        self.f, self.meaning, self.x, self.edit = f, x["definition"], x, None
         t = D.tokens()
         self.setObjectName("meanRow"); self.setCursor(Qt.PointingHandCursor)
         h = QHBoxLayout(self); h.setContentsMargins(6, 4, 6, 4); h.setSpacing(6)
@@ -150,6 +209,13 @@ class Row(QFrame):
                                 f"color:{t['accent']};background:{t['surface']};font-size:8pt}}")
         self.also.clicked.connect(lambda: also(f, self.meaning))
         h.addWidget(self.also, 0, Qt.AlignTop)
+        if getattr(f, "op", None) is not None and (x.get("decided") or (x.get("source") == "This PC" and not x.get("customer"))):
+            self.edit = QPushButton("Edit"); self.edit.setCursor(Qt.PointingHandCursor); self.edit.setFlat(True)   # 4.168.3 (EM1, ME1)
+            self.edit.setStyleSheet(f"QPushButton{{border:0;color:{t['accent']};font-size:8pt;padding:1px 4px}}")
+            self.edit.setToolTip("Correct this meaning in this effort's list (a misspelling)" if x.get("decided")
+                                 else "Correct this meaning in my database (capitals, a misspelling)")
+            self.edit.clicked.connect(lambda: edit(f.op, f, self))
+            h.addWidget(self.edit, 0, Qt.AlignTop)
         self.key = D.label(str(k) if k <= 5 else "", "muted", wrap=False)
         h.addWidget(self.key, 0, Qt.AlignTop)
         self.setToolTip(f"{self.meaning} ({x['src']}). A click uses this meaning alone")
@@ -164,6 +230,30 @@ class Row(QFrame):
 
     def mousePressEvent(self, e):
         choose(self.f, self.meaning)
+
+
+class NoneRow(QFrame):
+    """4.168.2 (NM1): No meaning yet, key 0: the term is added with no definition."""
+
+    def __init__(self, f):
+        super().__init__()
+        self.f = f
+        self.setObjectName("meanRow"); self.setCursor(Qt.PointingHandCursor)
+        h = QHBoxLayout(self); h.setContentsMargins(6, 4, 6, 4); h.setSpacing(6)
+        self.mark = QRadioButton(); self.mark.setAutoExclusive(False); self.mark.setFocusPolicy(Qt.NoFocus)
+        self.mark.clicked.connect(lambda _c=False: none(f))
+        h.addWidget(self.mark)
+        self.text = QLabel("No meaning yet"); h.addWidget(self.text, 1)
+        self.key = D.label("0", "muted", wrap=False); h.addWidget(self.key)
+        self.setToolTip("Adds the term with no definition for now (the list shows it under No definition yet)")
+
+    def show_on(self, on):
+        t = D.tokens()
+        self.mark.setChecked(bool(on))
+        self.setStyleSheet(f"QFrame#meanRow{{background:{t['accent_soft'] if on else t['surface']};border:0}}")
+
+    def mousePressEvent(self, e):
+        none(self.f)
 
 
 def _group(col, words):
@@ -211,7 +301,7 @@ def build(op, host, items):
     f, v = SB._frame(op); f.kind = "decide"
     f.terms, f.items = terms, items
     f.sugs, f.picked, f.all_means, f.mean_rows, f.cand = [], [], [], [], None
-    f.panels = []
+    f.panels, f.op, f.none_row = [], op, None
     mk = LT.marks(s)
     one = len(terms) == 1
     _head(op, f, v, terms, mk)
@@ -231,6 +321,7 @@ def build(op, host, items):
             f.b_all = D.button(f"{rest} more{where}  M", "ghost", lambda: open_all(op, f))
             f.b_all.setToolTip("Every meaning: decided first, then the ones not used yet, with where each is from")
             col.addWidget(f.b_all)
+        f.none_row = NoneRow(f); col.addWidget(f.none_row)
         _typed_row(f, col)
         m.addWidget(box)
     else:
@@ -254,6 +345,7 @@ def build(op, host, items):
         b.setMinimumWidth(40); row.addWidget(b); f.four[k] = b
     m.addLayout(row)
     f.main, f.b_not, f.b_skip, f.b_later = (f.four[k] for k in DC.ORDER)
+    f.b_later.setToolTip(DC.REVIEW_TIP if one else "")
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
         SB._say_combine(f)
@@ -261,7 +353,7 @@ def build(op, host, items):
     SB._later_row(op, f, v)
     if one:
         _fix_panel(op, f, v, terms[0])
-    relabel(f)
+    refresh(f)
     f.keys["enter"] = f.main.click
     f.keys["X"] = f.b_not.click
     f.keys["N"] = f.b_skip.click
@@ -269,6 +361,7 @@ def build(op, host, items):
     if one:
         for k in range(1, 6):
             f.keys[str(k)] = (lambda k=k: pick(f, k))
+        f.keys["0"] = lambda: none(f)
         f.keys["T"] = lambda: (f.typed.setFocus(), f.typed.selectAll())
         f.keys["M"] = lambda: open_all(op, f)
         f.keys["F"] = lambda: open_fix(op, f)
@@ -380,12 +473,12 @@ def _change(op, f, m, terms, items, mk):
 
 
 def _rare(op, f, m, terms, mk):
-    """Skip always, Not a term on this page only, Take the mark off: on the card itself, smaller (SF18: no More menu)."""
+    """Leave out always, Not a term on this page only, Take the mark off: on the card itself, smaller (SF18: no More menu)."""
     from .adaptive import FlowLayout
     from . import acrdecide as DC
     flow = FlowLayout(); flow.setSpacing(6)
     small = f"font-size:{D.TYPE['small']}pt"
-    f.b_always = D.button("Skip always", "ghost", lambda: DC.always(op, f))           # 4.139.0 (SK1)
+    f.b_always = D.button("Leave out always", "ghost", lambda: DC.always(op, f))           # 4.139.0 (SK1)
     f.b_always.setToolTip(__import__("skqt.skipui", fromlist=["x"]).TIP)
     f.b_here = D.button(DC.HERE, "ghost", lambda: DC.here(op, f.terms))
     f.b_take_off = None
