@@ -113,6 +113,16 @@ w.go("acronyms"); ap.fill(); app.processEvents()
 check("... filled for a term with a definition, hollow for one with none", dg.tag(ap.table.model().index(row_of("KGS"), 0)) == ("AC", True)
       and dg.tag(ap.table.model().index(row_of("KDEV"), 0)) == ("AC", False),
       (dg.tag(ap.table.model().index(row_of("KGS"), 0)), dg.tag(ap.table.model().index(row_of("KDEV"), 0))))
+# ---- 4.168.4: Head start's list reads the term, how often, and its decided definition (his words, 14:49 MT)
+from skqt import acrlayout as AL
+shown_cols = [ap.table.horizontalHeaderItem(c).text() for c in range(ap.table.columnCount()) if not ap.table.isColumnHidden(c)]
+check("Head start's list opens on Term, Count and Definition", AL.LIST_COLS == (0, 2, 6) and shown_cols == ["Term", "Count", "Definition"], shown_cols)
+check("a decided term shows the definition it was added with", ap.table.item(row_of("KGS"), 6).text() == "Kestrel Ground Station", ap.table.item(row_of("KGS"), 6).text())
+import acrsay as SAYX
+check("a term not decided yet shows none, even with a meaning known", SAYX.decided_definition(s, "KZZ", {"effort": "", "selected_definition": "A meaning only known"}) == ""
+      and SAYX.decided_definition(s, "KZZ", {"effort": "Not a term", "selected_definition": "x"}) == "")
+check("a term in the list with no definition says so", ap.table.item(row_of("KDEV"), 6).text() == "No definition on record", ap.table.item(row_of("KDEV"), 6).text())
+check("the count says how often it is found", ap.table.item(row_of("KGS"), 2).text() == str(s.results["KGS"]["count"]))
 n = sum(checks)
 print(f"QT USES 41683 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 hangguard.end(0 if n == len(checks) else 1)

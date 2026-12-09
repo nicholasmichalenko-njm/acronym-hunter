@@ -129,3 +129,15 @@ def exported(text):
     if _MULTIPLE.match(s):
         return ""
     return definition(s).strip()
+
+
+def decided_definition(session, term, d):
+    """4.168.4 (his words 2026-12-09 14:49 MT: "In head start, the term and it's decided definition should be in that
+    list"): the definition the effort's list holds for a term in it; nothing for a term not decided yet, so a meaning
+    only known or suggested is never read as decided."""
+    if d.get("effort") != "In the list":
+        return ""
+    L = getattr(session, "effort", None)
+    row = (L.rows.get(term) if L is not None else None) or {}
+    return definition(row.get("Definition") or d.get("selected_definition", "")) if (row.get("Definition") or d.get("selected_definition")) else ""
+

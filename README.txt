@@ -329,6 +329,8 @@ ACRONYMS, 4.168.2
 - 4.168.3: on Head start's page each boxed find carries its type tag at the box's top left corner, hollow until defined.
   Team References, This PC's acronym database: Save a copy as... writes the whole database, with the terms added in
   the app, to a CSV (UTF-8, read by Excel as it is). This PC's database itself is not changed.
+- 4.168.4: Head start's list opens on Term, Count and Definition. The definition is the one the term was decided
+  with; a term not decided yet shows none. Right-click a heading for the other columns.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
