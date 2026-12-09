@@ -119,11 +119,12 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Later  L", "More", "Keep part  K"]
-check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with More, Keep part first",
+order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Later  L", "Keep part  K",
+         "Skip always", "Not a term on this page only"]
+check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
       and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() > b.main.y(), labs)
-check("... the rare ones are under More, not on the card", "Skip always" not in labs and "Not a term on this page only" not in labs)
+check("SF18: no More menu; every action is on the card", "More" not in labs and "Skip always" in labs and "Not a term on this page only" in labs)
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 690 and b.height() <= op.text.height()
       and b.inner.sizeHint().height() <= b.height() + 2, (b.height(), b.inner.sizeHint().height(), op.text.height()))
@@ -186,14 +187,33 @@ check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b
 SB.key(op, "L"); app.processEvents()
 check("L: Later's reasons in place of the middle", b.later_w.isVisibleTo(b) and not b.middle.isVisibleTo(b))
 SB.key(op, "Escape"); app.processEvents()
-b.b_more.click(); app.processEvents()
-check("More: Skip always and Not a term on this page only, with Back", "Skip always" in labels(b)
-      and "Not a term on this page only" in labels(b) and not b.middle.isVisibleTo(b))
-SB.key(op, "Escape"); app.processEvents()
-check("... Esc: the card again", b.middle.isVisibleTo(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
       ("Keep part  K", "Plural of...", "A form of...", "Part of a longer term...", "Skip always", "Not a term on this page only",
        "Come back to it  L", "For author review  R", "Fix and add to effort list  Enter")))
 
+# ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now
+# it requires scrolling already and clicking keep part shrinks the window ... pinning to the right means that it should stay
+# exactly where it is"; "the keep.button doesn't appear to be responding to clicks")
+from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt as _Qt
+b = pick("HZ27"); app.processEvents()
+check("SF18: the card opens showing all it holds, no scrolling", b.scroll.verticalScrollBar().maximum() == 0,
+      b.scroll.verticalScrollBar().maximum())
+h0, y0 = b.height(), b.y()
+QTest.mouseClick(b.b_keep, _Qt.LeftButton); app.processEvents()
+check("SF18: a click on Keep part opens it; the card does not shrink and its Keep button is in view", getattr(b, "keep_w", None) is not None
+      and b.height() >= h0 and b.scroll.verticalScrollBar().maximum() == 0 and b.keep_main.isVisibleTo(b), (b.height(), h0))
+op.text.verticalScrollBar().setValue(op.text.verticalScrollBar().value() + 60); app.processEvents(); MG.place(op)
+check("SF18: pinned, it stays exactly where it is when the page scrolls", b.y() == y0 and MG.free_at() is None, (b.y(), y0))
+QTest.mouseClick(b.keep_main, _Qt.LeftButton); app.processEvents()
+check("SF18: a click on the Keep button keeps the part", "HZ is kept from HZ27" in op.undo_lab.text(), op.undo_lab.text())
+b = op.bar
+check("SF18: the card's lower left corner resizes it", b is not None and b.sizer.text() == "Drag to resize")
+MG.resize_to(op, (420, 600)); app.processEvents()
+check("... wider and taller, the margin following it, kept on this PC", b.width() == 420 and b.height() >= min(600, op.text.height() - 2 * MG.GAP)
+      and op.text.viewportMargins().right() == 420 + 2 * MG.GAP and MG.size_saved() == (420, 600), (b.width(), b.height(), MG.size_saved()))
+b2 = pick("ZQPM"); app.processEvents()
+check("... the next card opens at that size", b2.width() == 420, b2.width())
+MG.set_size(None); MG.gutter(op, True)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

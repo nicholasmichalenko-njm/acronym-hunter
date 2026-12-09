@@ -388,7 +388,19 @@ def new_bar(op, host):
     f.main = got[0]
     f.b_again = got[1] if len(got) > 1 else None
     f.keys["enter"] = f.main.click
-    return f
+    if f.b_again is not None and not (op.new_text or "").strip():      # SF18 (4.168.1; his words 2026-12-09: "Why does the
+        from PySide6.QtCore import QTimer                              # reader not see anything in a box I made"): the scan's
+        QTimer.singleShot(0, lambda: _auto_read(op, f))                # readings count only when a whole line sits in the box,
+    return f                                                           # so a box with none of its own is read at once
+
+
+def _auto_read(op, f):
+    try:
+        if op.bar is f and op.new_area is not None:
+            return read_again(op, f, op.new_area)
+    except RuntimeError:                                   # the card was closed meanwhile
+        pass
+    return None
 
 
 def _seen(f, text, again=False):
@@ -434,6 +446,8 @@ def add_words(op, term, kind="Acronym", dfn="", read=None, area=None):
     area = op.new_area if area is None else area
     to = ("results", "list") if s.effort is not None else ("results",)
     said = AM.add_manual(s, term, kind, dfn, document=op.key, to=to)
+    if area and op.state == "picture":                   # SF18 (4.168.1): the box stays drawn on the page as this term
+        AG.add_drawn(s.ws, op.key, term, area)
     ET.add(s, "missed", op.new_text if read is None else read, term, [op.key], crop=crop(op, area) if area else None)
     diag.activity("acronym_page_new_added")
     import acrparts as APS                               # SF2 (4.167.4): a find inside it (OC in OC-N) is part of it here

@@ -173,6 +173,24 @@ op.bar.dfn.setText("Gateway Entry Point"); SB.key(op, "enter"); app.processEvent
 check("Add as a term: listed at this page, in the effort's list", "GEP" in s.results
       and any(AG.place_of(l) == PKEY for l in s.results["GEP"].get("locations", []))
       and s.results["GEP"].get("effort") == "In the list", s.results.get("GEP"))
+# SF18 (4.168.1; his words 2026-12-09: "Why does the reader not see anything in a box I made" and "adding items I found
+# don't update with a box to show what I selected"): a box with no reading of its own is read at once; what is added stays boxed
+import time as _t
+W_, H_ = op.view.pix.pixmap().width(), op.view.pix.pixmap().height()
+ebox = (W_ - 120.0, H_ - 60.0, W_ - 20.0, H_ - 20.0)            # a corner the scan read nothing in
+op.dragged(ebox); app.processEvents()
+t0 = _t.time()
+while op.bar is not None and not op.bar.b_again.isEnabled() and _t.time() - t0 < 60:
+    app.processEvents(); _t.sleep(0.05)
+app.processEvents()
+check("SF18: a box with nothing read in it is read again at once", op.bar is not None and op.bar.kind == "new"
+      and "Read again" in op.bar.seen.text(), op.bar.seen.text() if op.bar else None)
+op.bar.term.setText("ZQX9"); op.bar.dfn.setText("Fictional corner mark"); SB.key(op, "enter"); app.processEvents()
+op.redraw(); app.processEvents()
+check("SF18: the term added from that box is boxed on the page where it was drawn", any(x["term"] == "ZQX9"
+      and tuple(x["box"]) == ebox for x in op.items), [x["term"] for x in op.items])
+op.go(PKEY); app.processEvents()
+check("... and still boxed when the page is shown again", any(x["term"] == "ZQX9" for x in op.items))
 g = LINES[1][0]                                    # 4.135.0 (T1): a box drawn, then a right-click
 drag(QPointF(g[0] - 10, g[1] - 10), QPointF(g[2] + 10, g[3] + 10)); app.processEvents()
 m = op.view.on_menu(None, run=False)
@@ -224,8 +242,8 @@ ap.show_on_page(ap.current()); app.processEvents(); op.wait(); app.processEvents
 check("... it opens the term's page with its finds selected", ap.tabs.currentIndex() == 0
       and op.selected() and all(x["term"] == "EPS" for x in op.selected()), (op.key, op.sel))
 labs = [b.text() for b in op.bar.findChildren(QPushButton)] if op.bar is not None else []
-check("4.26.1: the bar holds Plural of, A form of, Part of a longer term; CD1 (4.168.0): More holds only the rare ones",
-      all(x in labs for x in ("Plural of...", "A form of...", "Part of a longer term...")) and "More" in labs
+check("4.26.1: the bar holds Plural of, A form of, Part of a longer term; SF18 (4.168.1): no More menu",
+      all(x in labs for x in ("Plural of...", "A form of...", "Part of a longer term...")) and "More" not in labs
       and not hasattr(SB, "more"), labs)
 check("... its buttons read Add to effort list and Not a term (4.56.0: no Ignore)", any(x.startswith("Add to effort list") for x in labs)
       and any(x.startswith("Not a term  X") for x in labs) and not any("Ignore" in x for x in labs), labs)

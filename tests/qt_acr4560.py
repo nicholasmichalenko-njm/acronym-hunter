@@ -127,12 +127,10 @@ check("a picture page: the card is a child of the view (not of its viewport) and
 check("... it lies wholly to the right of the page, inside the view", b.geometry().left() > vp.right() and b.geometry().right() <= op.view.width(),
       (b.geometry(), vp))
 top = vp.top() + op.sel_rect().top()
-check("... level with the find (or held inside the view's height)", abs(b.geometry().top() - top) <= 1
-      or b.geometry().top() in (vp.top(), op.view.height() - MG.GAP - b.height()), (b.geometry().top(), top))
+check("... SF18 (4.168.1): pinned, it sits at the top of the margin", b.geometry().top() == vp.top(), (b.geometry().top(), vp.top()))
+y0 = b.geometry().top()
 op.view.verticalScrollBar().setValue(op.view.verticalScrollBar().value() + 40); app.processEvents()
-top2 = vp.top() + op.sel_rect().top()
-check("... and follows the page when it scrolls", abs(b.geometry().top() - top2) <= 1 or b.geometry().top() in (vp.top(), op.view.height() - MG.GAP - b.height())
-      , (b.geometry().top(), top2))
+check("... and stays exactly there when the page scrolls", b.geometry().top() == y0, (b.geometry().top(), y0))
 order = labels(b)
 check("CD1 (4.168.0): Add first, then Not a term, Skip, Later in one row, then Not a term on this page only (under More)",
       [x for x in order if x.split("  ")[0] in ("Add to effort list", "Not a term", "Skip", "Later") and x.endswith(("Enter", "X", "N", "L"))][:4]

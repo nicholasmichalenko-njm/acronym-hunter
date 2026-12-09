@@ -289,10 +289,14 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   one (T). A click uses that meaning alone; + Also keeps it beside the ones picked; Add says how many go in. 1 to 5
   pick a meaning; M shows every meaning, with a Find box.
 - It is on one line; Add (Enter); Not a term (X), Skip (N), Later (L) in one row.
-- Change the term: Keep part (K) first, Plural of, A form of, Part of a longer term, Not text (pictures). More: Skip
-  always, Not a term on this page only, Take the mark off.
-- Keep part, Later, Fix the reading, every meaning and More open in place of the card's middle; Back (Esc) returns.
+- Change the term: Keep part (K) first, Plural of, A form of, Part of a longer term, Not text (pictures); then Skip
+  always, Not a term on this page only, Take the mark off (4.168.1; was under More).
+- Keep part, Later, Fix the reading, and every meaning open in place of the card's middle; Back (Esc) returns.
   The card does not scroll; in a short window the meanings not picked fold first.
+- 4.168.1: the card opens tall enough for everything on it and never shrinks while it is open. Drag its lower left
+  corner to resize it (kept on this PC). Pinned to the right, it stays at the top of the margin while you scroll.
+  No More menu: Skip always, Not a term on this page only and Take the mark off are on the card. A box drawn where
+  the scan read nothing is read again at once, and a term added from a drawn box stays boxed on the page.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning

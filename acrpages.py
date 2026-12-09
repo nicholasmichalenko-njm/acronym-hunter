@@ -230,6 +230,38 @@ def inside(box, area):
     return x0 <= cx <= x1 and y0 <= cy <= y1
 
 
+DRAWN = "acr_drawn_boxes"        # SF18 (4.168.1): page key -> [[term, box]] for terms added from a box the reader did not read
+
+
+def drawn(ws, key):
+    """[{term, box}] added from a box on this page, kept with the effort."""
+    try:
+        got = (ws.get(DRAWN) or {}) if ws is not None else {}
+    except Exception:  # noqa: BLE001
+        return []
+    return [{"term": t, "box": tuple(b), "conf": None, "line": t, "drawn": True} for t, b in got.get(key, [])]
+
+
+def add_drawn(ws, key, term, box):
+    if ws is None or not box:
+        return
+    got = dict(ws.get(DRAWN) or {})
+    row = [term, [float(c) for c in box]]
+    if row not in got.get(key, []):
+        got[key] = list(got.get(key, [])) + [row]
+        ws.set(DRAWN, got)
+
+
+def with_drawn(finds, ws, key, here):
+    """The finds, and a box for each term added from a box on this page that no reading of the page found there
+    (his words 2026-12-09: "adding items I found don't update with a box to show what I selected")."""
+    out = list(finds)
+    for d in drawn(ws, key):
+        if d["term"] in here and not any(f.get("term") == d["term"] and inside(f["box"], d["box"]) for f in finds):
+            out.append(d)
+    return out
+
+
 def area_pick(finds, lines, area):
     """What a box dragged on a picture holds: the finds inside, and the readings inside with no find (the words the
     scan never found), as the reader read them, top to bottom."""
