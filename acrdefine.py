@@ -15,6 +15,8 @@ Rules only (No AI); nothing leaves the PC."""
 import effort as E
 import acrmeanings as MN
 
+TEXT_FILLS = True      # Fill also takes a meaning the text spells out (False: suggestions only)
+
 
 def todo(s):
     L = getattr(s, "effort", None)
@@ -29,11 +31,22 @@ def known(s, term):
 
 
 def one(s, term):
-    """The one meaning a term can be filled with, or ""."""
+    """The one meaning a term can be filled with, or "". The customer's list wins. 4.168.3 (TX1): a meaning the text
+    spells out is taken when it is the only one known, or when it picks one of the database's several; the text and
+    the database saying different things is a choice."""
     xs = known(s, term)
     cust = [x for x in xs if x.get("customer")]
-    pick = cust if cust else xs
-    return pick[0]["definition"] if len(pick) == 1 else ""
+    if cust:
+        return cust[0]["definition"] if len(cust) == 1 else ""
+    if not TEXT_FILLS:
+        xs = [x for x in xs if x["source"] != "Text"]
+        return xs[0]["definition"] if len(xs) == 1 else ""
+    if len(xs) == 1:
+        return xs[0]["definition"]
+    said = [x for x in xs if x.get("text")]
+    if len(said) == 1 and all(x["source"] == "This PC" for x in xs):
+        return said[0]["definition"]
+    return ""
 
 
 def single(s):

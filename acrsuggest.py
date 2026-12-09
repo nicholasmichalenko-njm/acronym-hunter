@@ -5,7 +5,7 @@ its place; table and figure numbers suggested as Not a term; plurals joined to t
 Definition order (stated on screen; 4.151.0, CL1, his words 2026-12-07 10:48 MT): the effort's list, then the customer's
 list, then the customer's documents, then this PC's database. Suggest, never decide: the bulk add names its terms and its reason.
 
-suggestions(d) -> [{"definition", "source", "why", "where"}]     source: "List" | "Customer's list" | "Customer" | "This PC"
+suggestions(d) -> [{"definition", "source", "why", "where"}]     source: "List" | "Customer's list" | "Customer" | "Text" | "This PC"
     a customer's-list row also has "lists" (the lists' names) and "customer": True (its color on the card)
 one_customer(results, kind_of=None) -> [terms]: to decide, exactly one customer meaning (one customer-list meaning, or
     one spelled out in the customer's documents with no customer list), nothing that disagrees; customer_meaning(d) is it
@@ -17,7 +17,7 @@ import re
 
 import acrcustlist as CL
 
-ORDER = ("List", CL.SOURCE, "Customer", "This PC")
+ORDER = ("List", CL.SOURCE, "Customer", "Text", "This PC")
 _NUMBERED = re.compile(r"^(?:[A-Z]{1,2}-\d+(?:\.\d+)*[a-z]?|[A-Z]\.\d+(?:\.\d+)*|\d+[A-Z]?)$")
 
 
@@ -44,11 +44,17 @@ def suggestions(d):
         add(h.get("definition", ""), "Customer", f"Spelled out by the customer, {w}" if w else "Spelled out by the customer", w)
     for x in d.get("customer_definitions") or []:
         add(x, "Customer", "Spelled out by the customer")
-    if d.get("in_db"):
-        for x in d.get("definitions") or []:
-            add(x, "This PC", "In this PC's database")
-        for x in d.get("db_definitions") or []:          # 4.151.0: beside a customer's list the scan keeps them here
-            add(x, "This PC", "In this PC's database")
+    db = (list(d.get("definitions") or []) + list(d.get("db_definitions") or [])) if d.get("in_db") else []
+    import acrtextdef as TX                              # 4.168.3 (TX1): what the text itself spells out, with its place
+    for h in d.get("text_defs") or []:
+        w = h.get("where", "")
+        same = [x for x in db if _clean(x).casefold() == _clean(h.get("definition")).casefold()]
+        if same:                                         # the database's own wording, first of the database's
+            add(same[0], "This PC", "In this PC's database, and from the text" + (f", {TX.place(w)}" if w else ""), text=w)
+        else:
+            add(h.get("definition", ""), TX.SOURCE, TX.why(w), w, text=w)
+    for x in db:                                         # 4.151.0: beside a customer's list the scan keeps db_definitions
+        add(x, "This PC", "In this PC's database")
     return out
 
 

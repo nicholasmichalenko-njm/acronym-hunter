@@ -35,7 +35,7 @@ def panel(page, term):
     lines = [f"<b>Other meanings we know for {html.escape(term)}</b> "
              f"<span style='color:gray'>(suggestions: none is taken or added to a database on its own)</span>"]
     for i, x in enumerate(xs):                           # 4.151.0 (CL1): the customer's list in its color, by name
-        tone, src = (D.tokens()["cust"], x["why"]) if x.get("customer") else ("gray", MN.words(x["source"]))
+        tone, src = (D.tokens()["cust"], x["why"]) if x.get("customer") else ("gray", MN.said(x))
         lines.append(f"<span style='color:{tone}'>{html.escape(x['definition'])} &nbsp;({html.escape(src)})"
                      f"</span> &nbsp;<a href='{i}'>Use this</a> &nbsp;<a href='both{i}'>Keep both</a>"
                      + (f" &nbsp;<a href='edit{i}'>Edit</a>" if ME.editable(x) else ""))   # 4.168.3 (ME1): correct it in my database

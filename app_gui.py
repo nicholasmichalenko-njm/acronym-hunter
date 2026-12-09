@@ -2354,6 +2354,7 @@ def match_chunks(findings, chunks, m):
             record_candidate(findings, acand, "Abbreviation (Candidate)", loc_label)
         _HITS = None
         note_first_use(findings, hits, loc_label, text)
+        __import__("acrtextdef").note(findings, loc_label, text)      # 4.168.3 (TX1)
 
 
 CANCEL = threading.Event()   # set by the Cancel Scan button

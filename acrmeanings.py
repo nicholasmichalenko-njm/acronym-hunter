@@ -7,7 +7,7 @@ should show as suggestions." (claude/stationkeeper-acronyms-direction.md, His to
 others(s, term, definition) -> [{"definition", "source", "why"}]: every meaning known for the term other than the one
     the effort's list holds, in the stated order (the customer's list, the customer's documents, this PC's database). A term the
     scan did not see is looked up in this PC's database too. Nothing is taken, written or added to a database here.
-words(source) -> where a suggestion comes from, in plain words
+words(source) -> where a suggestion comes from, in plain words; said(x) -> the same for one suggestion, with its place
 tip(xs) -> the lines a tooltip shows
 Rules only (No AI); nothing leaves the PC."""
 import os
@@ -16,7 +16,7 @@ import re
 import acrsuggest as AS
 
 WORDS = {"List": "the effort's list", "Customer": "the customer's documents", "Customer's list": "the customer's list",
-         "This PC": "this PC's database"}
+         "This PC": "this PC's database", "Text": "the text"}
 _DB = {"key": None, "include": {}}
 
 
@@ -55,9 +55,15 @@ def others(s, term, definition=""):
     if not d.get("in_db"):
         import app_gui as A
         info = _database().get(A.fold(term)) or {}
-        have = {_norm(x["definition"]) for x in out}
+        have = {_norm(x["definition"]) for x in out if x["source"] != "Text"}
         for x in info.get("definitions") or []:
-            if _usable(x) and _norm(x) not in have:
+            said = [o for o in out if o["source"] == "Text" and _norm(o["definition"]) == _norm(x)] if _usable(x) else []
+            if said:                                            # 4.168.3 (TX1): the text spells out the database's meaning
+                import acrtextdef as TX
+                said[0].update(definition=" ".join(x.split()), source="This PC", where="",
+                               why="In this PC's database, and from the text, " + TX.place(said[0].get("text")))
+                have.add(_norm(x))
+            elif _usable(x) and _norm(x) not in have:
                 have.add(_norm(x))
                 out.append({"definition": " ".join(x.split()), "source": "This PC", "why": "In this PC's database",
                             "where": ""})
@@ -79,8 +85,13 @@ def words(source):
     return WORDS.get(source, source)
 
 
+def said(x):
+    """Where one suggestion comes from, as shown beside it (4.168.3, TX1: the text's own, with its place)."""
+    return x["why"] if x.get("customer") or x.get("text") else words(x["source"])
+
+
 def tip(xs):
     if not xs:
         return ""
     return ("Other meanings we know, as suggestions (none is taken or added to a database on its own):\n"
-            + "\n".join(f"- {x['definition']} ({x['why'] if x.get('customer') else words(x['source'])})" for x in xs))
+            + "\n".join(f"- {x['definition']} ({said(x)})" for x in xs))

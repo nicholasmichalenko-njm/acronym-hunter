@@ -62,6 +62,14 @@ def line(page, said=None):
     return text
 
 
+def _text(x):
+    """4.168.3 (TX1): a meaning the text spells out says so on its button, with the place."""
+    if not x.get("text"):
+        return ""
+    import acrtextdef as TX
+    return f"  ({'from' if x['source'] == TX.SOURCE else 'also in'} the text, {TX.place(x['text'])})"
+
+
 def panel(page, term):
     """The term's meanings above the preview: one button each, numbered, then Type a new meaning... and No meaning yet."""
     s = page.session
@@ -70,8 +78,9 @@ def panel(page, term):
     xs = w.meanings = DF.known(s, term)[:MOST]
     v.addWidget(D.label(f"Define {term}" + (": click a meaning, or press its number" if xs else ": no meaning is known for it"), "label"))
     for i, x in enumerate(xs, 1):
-        b = D.button(f"{i}  {x['definition']}", None, lambda _c=False, i=i: take(page, i),
-                     x["why"] if x.get("customer") else "From " + MN.words(x["source"]))
+        b = D.button(f"{i}  {x['definition']}" + _text(x), None, lambda _c=False, i=i: take(page, i),
+                     x["why"] if x.get("customer") else "From " + MN.words(x["source"])
+                     + (f", and from the text: {x['text']}" if x.get("text") and x["source"] != "Text" else f": {x['text']}" if x.get("text") else ""))
         if x.get("customer"):                           # 4.151.0 (CL1): the customer's list in its color, and by name
             b.setStyleSheet(f"color: {D.tokens()['cust']}; text-align: left;")
         else:
