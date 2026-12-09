@@ -37,8 +37,9 @@ check("a misspelling corrected; the term's other meaning is untouched", acrdb.ed
 check("a unit's row keeps its type and its symbol", acrdb.edit_meaning("µV", "Microvolt", "microvolt") == "changed"
       and [(r[1], r[2]) for r in A.read_db_rows() if A.fold(r[0]) == A.fold("µV")] == [("Unit", "microvolt")], rows())
 check("the same wording again: nothing to do", acrdb.edit_meaning("KGS", "Kestrel Ground Station", "Kestrel Ground Station") == "same")
+before = rows()                                   # every row, whatever this PC's database began with
 check("a meaning the database does not hold: nothing is written", acrdb.edit_meaning("KGS", "Kestrel Gate Shed", "x") == "missing"
-      and acrdb.edit_meaning("KQZ", "a", "b") == "missing" and len(rows()) == 5)
+      and acrdb.edit_meaning("KQZ", "a", "b") == "missing" and rows() == before and len(rows(None)) >= 5, rows())
 check("an empty correction is refused", acrdb.edit_meaning("KGS", "Kestrel Ground Station", "  ") == "missing" and rows("KGS")[0][2] == "Kestrel Ground Station")
 check("corrected into the term's other meaning: one row is left", acrdb.edit_meaning("KTV", "Kestrel Television", "Kestrel Test Vehicle") == "merged"
       and rows("KTV") == [("KTV", "Acronym", "Kestrel Test Vehicle", "Include")], rows("KTV"))
