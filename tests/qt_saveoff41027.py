@@ -54,12 +54,13 @@ w.read_page.read([SECL], MX)
 check("a matrix is open", wait(lambda: w.review is not None and not w.read_page.running()))
 M = w.review.M
 
-seen = {"threads": [], "late": [], "cover": [], "drawn": []}
+seen = {"threads": [], "late": [], "cover": [], "drawn": [], "frozen": []}
 real = C.Matrix.save
 
 
 def watched(self):
     seen["threads"].append(threading.current_thread())
+    seen["frozen"].append(__import__("gc").get_freeze_count())
     time.sleep(0.6)                                       # long enough to tell a window that is held from one that is not
     return real(self)
 
@@ -116,6 +117,8 @@ C.assign_ids(M.items)
 saved()
 check("a large matrix: written once, off the window's thread", len(seen["threads"]) == 1 and seen["threads"][0] is not MAIN, seen["threads"])
 check("... the window answered throughout", held() < 0.45, round(held(), 2))
+check("4.168.4: while it is written, the app's long-lived objects are set aside from garbage collection (a full collection held the window for half a second)",
+      seen["frozen"] and seen["frozen"][0] > 10000 and __import__("gc").get_freeze_count() == 0, (seen["frozen"], __import__("gc").get_freeze_count()))
 covers = [c for c in seen["cover"] if c]
 check("... under a cover that says the matrix is being saved", any("Saving the matrix" in c[0] and "pieces" in c[1] for c in covers), covers[:2])
 check("... which is gone when it is saved", getattr(w, "overlay", None) is not None and not w.overlay.isVisible())
