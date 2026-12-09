@@ -4,7 +4,11 @@ skipped yet legit candidates so they don't appear again when reviewing drafts fo
 A term on this list is a real term the team does not list (the degree sign, Dr. before a name). It is not Not a term:
 it is recognised, kept, and left out of To decide on Head start and out of the terms a draft check sends back. The list
 is kept on this PC beside the acronym database (his to decide 5, built as recommended until he answers), so it holds
-for every effort. Take off Skipped always puts a term back. Saved as acronym_skips.json (formats: acronym skips 1).
+for every effort. Take off Skipped always puts a term back. Saved as acronym_skips.json (formats: acronym skips 2).
+
+4.168.2 (LO2; Nicholas 2026-12-09 11:05 MT: "Inc and Inc. are the same and I want to be able to say that both are right
+and both are to be omitted"): a term and the term with a final period are one entry, and an entry has its forms,
+joined by hand with A form of....
 
 A skip with a word (4.141.0, WD1: Part of a word) says the term is not to be found inside that word; the scan reads
 those rules (wordparts). Rules only (No AI); nothing leaves the PC."""

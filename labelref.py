@@ -9,7 +9,7 @@ import re
 
 RULE = ("A letter, or a letter and a number, right after a label word (Appendix F, Section L, Table C, Figure A-1, "
         "Attachment J-2) is not a find in that place. The same letter anywhere else is still found.")
-_TOKEN = r"[A-Z](?:[-.]?\d+(?:[-.]\d+)*)?(?![A-Za-z0-9])"
+_TOKEN = r"[A-Z](?:[-.]?\d+(?:[-.]\d+)*)?(?![A-Za-z0-9&]|[-/.][A-Za-z])"
 _MORE = re.compile(r"\s*(?:,\s*(?:and\s+|or\s+)?|\s(?:and|or|through|to)\s+|&\s*)(" + _TOKEN + ")")
 MORE_WORDS = {"revision", "amendment", "addendum", "modification", "sheet", "drawing"}   # Revision B: labels the reader's lists lacked
 _RE = None

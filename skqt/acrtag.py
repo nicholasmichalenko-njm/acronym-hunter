@@ -8,7 +8,7 @@ as they are. The term's cell keeps the term as its text (search, copy and the te
 column's delegate from two values kept on the cell (TAG, FILLED). Plain Qt; no AI."""
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import QStyle, QStyledItemDelegate
+from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
 from . import design as D
 
@@ -100,6 +100,7 @@ class TagDelegate(QStyledItemDelegate):
         tag = index.data(TAG)
         if tag is None:
             return super().paint(painter, option, index)
+        option = QStyleOptionViewItem(option)        # a copy: the view's own option is left as it was
         w = width(option.font)
         self.initStyleOption(option, index)
         style = option.widget.style() if option.widget is not None else None
