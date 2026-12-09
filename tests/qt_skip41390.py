@@ -130,6 +130,18 @@ SU.from_drafts(win, win.current()); settle()
 check("Our drafts' findings: More > Leave out always takes the finding off and lists the term", t1 in SK.terms()
       and t1 not in [f["term"] for f in win.report["findings"] if f["kind"] == "unlisted"])
 win.close()
+# 4.168.2 (LO2; his answer T18, 2026-12-09: "No new tab, a Show choice and a list"): Show: Left out always on Decide
+from skqt import acrlayout as AL
+ap.session.apply_effort() if hasattr(ap.session, "apply_effort") else None
+i = ap.show_box.findData(AL.LEFT)
+check("LO2: Decide's Show list has Left out always", i >= 0 and ap.show_box.itemText(i) == "Show: Left out always", [ap.show_box.itemText(k) for k in range(ap.show_box.count())])
+tk = next(t for t, d in sorted(ap.session.results.items()) if not d.get("effort") and not d.get("excluded") and not str(t).startswith("["))
+SK.add(tk)
+left = AL.show(ap, AL.LEFT); settle()
+check("... it lists the terms left out always, and only them", left and set(left) == {t for t, d in ap.session.results.items() if d.get("skipped_always")}
+      and set(ap.terms) == set(left), (left, ap.terms))
+AL.show(ap, None); settle()
+check("... Show: every term brings the rest back", len(ap.terms) > len(left), (len(ap.terms), len(left)))
 k = sum(checks)
 print(f"{k}/{len(checks)} passed")
 sys.exit(0 if k == len(checks) else 1)

@@ -92,8 +92,11 @@ def install(page):
     page.show_box.activated.connect(lambda i: show(page, page.show_box.itemData(i)))
     from . import findrules as FR                          # QF4 (4.148.0): opened from Show, not from a bar
     page.show_box.addItem(f"Show: {CAPS}", CAPS)          # SF9 (4.167.4): ordinary words in capitals, to mark at once
+    page.show_box.addItem(f"Show: {LEFT}", LEFT)          # 4.168.2 (LO2): the terms left out always, in place
     page.show_box.addItem(f"Show: {FR.SHOW}", FR.SHOW)
     page.counts_row.addWidget(page.show_box)
+    from . import acrtag as TG                             # 4.168.3 (VS1): the type tag before each term, hollow until defined
+    page.table.setItemDelegateForColumn(0, TG.TermTags(TG.of_find(lambda: page.session), page.table))
     page.sort_col, page.sort_desc = 5, False               # 4.140.0 (OL1): the one list opens sorted by Status, To decide first
     page.table.horizontalHeader().setSortIndicator(5, Qt.AscendingOrder)
     page.counts_row.addWidget(page.f_search)
@@ -186,6 +189,7 @@ def fill_counts(page):
 
 
 CAPS = "Ordinary words in capitals"
+LEFT = "Left out always"
 
 
 def caps_words(page):
@@ -231,6 +235,12 @@ def show(page, name):
     """4.142.0 (TP1): the Show list: one kind of term, or every term (None). QF4: its last entry opens Skipped and
     corrected terms, and the list keeps what it showed."""
     from . import findrules as FR
+    if name == LEFT:                                       # 4.168.2 (LO2; his answer T18): no new tab, a Show choice
+        res = page.session.results if page.session is not None else {}
+        __import__("acrskip").apply(res)                   # one left out from another page since the last scan
+        page.only = {t for t, d in res.items() if d.get("skipped_always")}
+        page.fill()
+        return sorted(page.only)
     if name == CAPS:                                       # SF9: still to decide, an ordinary word in capitals
         page.only = set(caps_words(page))
         page.fill()

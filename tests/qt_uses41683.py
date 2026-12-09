@@ -104,6 +104,15 @@ check("... Next use twice: the other file", fv.where.text() == "3 of 3: Kestrel_
 fv.step(-1); app.processEvents()
 check("... Previous use goes back", fv.where.text() == "2 of 3: Kestrel_A.docx, 2. Ground", fv.where.text())
 check("Show where it was found is off the row's menu (the preview says it)", "Show where it was found" not in [x for x, _f in LB.row_actions(lp)])
+# ---- VS1 on Decide: the type tag before each term in Everything found, hollow until defined
+dg = ap.table.itemDelegateForColumn(0)
+check("VS1: Decide's list draws the type tag before the term", isinstance(dg, TG.TermTags))
+s.list_definition("KGS", "Kestrel Ground Station")
+row_of = lambda t: next(i for i in range(ap.table.rowCount()) if ap.table.item(i, 0).text() == t)
+w.go("acronyms"); ap.fill(); app.processEvents()
+check("... filled for a term with a definition, hollow for one with none", dg.tag(ap.table.model().index(row_of("KGS"), 0)) == ("AC", True)
+      and dg.tag(ap.table.model().index(row_of("KDEV"), 0)) == ("AC", False),
+      (dg.tag(ap.table.model().index(row_of("KGS"), 0)), dg.tag(ap.table.model().index(row_of("KDEV"), 0))))
 n = sum(checks)
 print(f"QT USES 41683 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 hangguard.end(0 if n == len(checks) else 1)

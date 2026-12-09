@@ -96,8 +96,12 @@ class TagDelegate(QStyledItemDelegate):
     """Draws the cell as it is, moved right by the tag's width, with the tag before it. A cell with no tag keeps the
     room, so the terms stay in one line down the column."""
 
+    def tag(self, index):
+        """(the tag or None for a cell with none, filled)."""
+        return index.data(TAG), bool(index.data(FILLED))
+
     def paint(self, painter, option, index):
-        tag = index.data(TAG)
+        tag, filled = self.tag(index)
         if tag is None:
             return super().paint(painter, option, index)
         option = QStyleOptionViewItem(option)        # a copy: the view's own option is left as it was
@@ -107,7 +111,7 @@ class TagDelegate(QStyledItemDelegate):
         if style is not None:                        # the row's ground first, across the whole cell
             style.drawPrimitive(QStyle.PE_PanelItemViewItem, option, painter, option.widget)
         if tag:
-            paint(painter, option.rect.adjusted(4, 0, 0, 0), tag, bool(index.data(FILLED)))
+            paint(painter, option.rect.adjusted(4, 0, 0, 0), tag, filled)
         option.rect = option.rect.adjusted(w + 4, 0, 0, 0)
         super().paint(painter, option, index)
 
@@ -115,3 +119,29 @@ class TagDelegate(QStyledItemDelegate):
         s = super().sizeHint(option, index)
         s.setWidth(s.width() + width(option.font) + 4)
         return s
+
+
+class TermTags(TagDelegate):
+    """The same tag on a table whose cells hold only the term (Decide's list): look(term) -> (type, defined), or None
+    for a row that is not a term."""
+
+    def __init__(self, look, parent=None):
+        super().__init__(parent)
+        self.look = look
+
+    def tag(self, index):
+        got = self.look(str(index.data(Qt.DisplayRole) or ""))
+        return (None, False) if got is None else (tag_of(got[0]), bool(got[1]))
+
+
+def of_find(session):
+    """look for a scan's finds: the type the find has, and filled once it has a definition (the list's, or one picked)."""
+    def look(term):
+        d = (getattr(session(), "results", None) or {}).get(term) if session() is not None else None
+        if d is None:
+            return None
+        L = getattr(session(), "effort", None)
+        row = (L.rows.get(term) if L is not None else None) or {}
+        dfn = str(row.get("Definition") or d.get("selected_definition") or "").strip()
+        return d.get("category", ""), bool(dfn) and not dfn.startswith(("[", "MULTIPLE"))
+    return look
