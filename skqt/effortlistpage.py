@@ -123,6 +123,8 @@ class EffortListPage(QWidget):
         self.others_view = None
         self.split.addWidget(self.table); self.split.addWidget(self.side)
         self.split.setStretchFactor(0, 3); self.split.setStretchFactor(1, 2)
+        from . import acrdefineui as DU                              # 4.168.3 (DF1): the define pass, its line above the list
+        DU.install(self, v)
         self.table.itemSelectionChanged.connect(self.show_where)
         v.addWidget(self.split, 1)
         self.empty = D.EmptyState("The acronym list is empty", "Add terms from the Scan tab: each one keeps its definition, "
@@ -235,6 +237,7 @@ class EffortListPage(QWidget):
         for k, p in self.pills.items():
             n = sum(1 for r in rows.values() if (self.status_of(r) == k or (k == E.IN and r["Status"] == E.IN)))
             p.setText(f"{n} {W.shown(k).lower()}")
+        __import__("skqt.acrdefineui", fromlist=["x"]).line(self)       # 4.168.3 (DF1)
 
     @staticmethod
     def status_of(r):
@@ -261,8 +264,8 @@ class EffortListPage(QWidget):
         if self.others_view is not None:                 # 4.127.0: every other meaning we know, as suggestions
             self.others_view.setParent(None); self.others_view.deleteLater(); self.others_view = None
         if len(sel) == 1:
-            from . import acrothers as AO
-            self.others_view = AO.panel(self, sel[0])
+            from . import acrothers as AO, acrdefineui as DU     # 4.168.3 (DF1): in the define pass, the meanings to pick
+            self.others_view = (DU.panel if DU.on(self) else AO.panel)(self, sel[0])
             if self.others_view is not None:
                 self.side_box.insertWidget(0, self.others_view)
         d = ((s.results if s is not None else {}) or {}).get(sel[0]) if len(sel) == 1 else None
