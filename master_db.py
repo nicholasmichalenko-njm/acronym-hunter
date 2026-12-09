@@ -133,6 +133,11 @@ def merge_master(new_rows):
     for r in cur:
         extra = r[4] if len(r) > 4 and isinstance(r[4], dict) else {}
         k = _key(r)
+        fixed = [x for x in str(extra.get("Corrected from") or "").split(" | ") if x]   # 4.168.3 (ME1): a meaning he corrected
+        if fixed:                                    # stays as he wrote it, and the wording it had does not come back
+            have.update(_key([r[0], r[1], x, r[3]]) for x in fixed)
+            out.append(r); have.add(k)
+            continue
         if extra.get(ORIGIN_COL) == ORIGIN_MASTER and k not in want:
             removed += 1
             continue

@@ -26,6 +26,43 @@ def add_terms(items):
     return out
 
 
+FROM_COL = "Corrected from"        # 4.168.3 (ME1): the wording a corrected row had, so loading his file again keeps the fix
+
+
+def edit_meaning(term, old, new):
+    """4.168.3 (ME1): one meaning of a term corrected in place (capitals, a misspelling). The row keeps its type, action
+    and other columns and notes the wording it had. Returns "changed", "merged" (the correction is the term's other
+    row: one is left), "same" (nothing to do) or "missing" (no such row, or nothing to write)."""
+    new = " ".join(str(new or "").split())
+    rows = A.read_db_rows()
+    ft, od, nd = A.fold(term), A.norm_def(old), A.norm_def(new)
+    mine = [r for r in rows if A.fold(r[0]) == ft and A.norm_def(r[2]) == od and A._action_kind(r[3]) != "exclude"]
+    if not mine or not new:
+        return "missing"
+    r = mine[0]
+    if r[2] == new:
+        return "same"
+    twin = [x for x in rows if x is not r and A.fold(x[0]) == ft and A.norm_def(x[2]) == nd and A._action_kind(x[3]) != "exclude"]
+    if len(r) < 5 or not isinstance(r[4], dict):
+        r[:] = list(r[:4]) + [{}]
+    if od != nd:
+        had = [x for x in str(r[4].get(FROM_COL) or "").split(" | ") if x]
+        r[4][FROM_COL] = " | ".join(had + [old] if old not in had else had)
+    if twin:
+        keep = twin[0]
+        if od != nd:
+            if len(keep) < 5 or not isinstance(keep[4], dict):
+                keep[:] = list(keep[:4]) + [{}]
+            was = [x for x in str(keep[4].get(FROM_COL) or "").split(" | ") if x]
+            keep[4][FROM_COL] = " | ".join(was + [x for x in r[4][FROM_COL].split(" | ") if x not in was])
+        rows.remove(r)
+        A.write_db_rows(rows)
+        return "merged"
+    r[2] = new
+    A.write_db_rows(rows)
+    return "changed"
+
+
 def exclusion_list():
     """[(term, category, reason)] on the Exclusion List, sorted."""
     rows = [(r[0], r[1], r[2]) for r in A.read_db_rows() if A._action_kind(r[3]) == "exclude"]

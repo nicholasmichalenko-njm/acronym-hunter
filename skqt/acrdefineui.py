@@ -12,6 +12,7 @@ import acrdefine as DF
 import acrmeanings as MN
 import diag
 from . import design as D
+from . import acrmeanedit as ME
 
 FILL = "Fill the ones with one meaning"
 NONE = "No meaning yet"
@@ -75,7 +76,14 @@ def panel(page, term):
             b.setStyleSheet(f"color: {D.tokens()['cust']}; text-align: left;")
         else:
             b.setStyleSheet("text-align: left;")
-        v.addWidget(b)
+        if ME.editable(x):                              # 4.168.3 (ME1): correct it in my database, here
+            row = QHBoxLayout(); row.setSpacing(D.SPACE["xs"])
+            row.addWidget(b, 1)
+            row.addWidget(D.button("Edit", "ghost", lambda _c=False, o=x["definition"]: ME.correct(page, term, o),
+                                   "Correct this meaning in my database (capitals, a misspelling)"))
+            v.addLayout(row)
+        else:
+            v.addWidget(b)
     w.review = QCheckBox("Author review")               # 4.168.3 (AR1): the definition is saved and the term marked
     w.review.setToolTip("Ticked: the term is defined and marked for its author to confirm (the list, Show: Author review, "
                         "and the writer's next packet)")

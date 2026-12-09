@@ -9,6 +9,7 @@ from PySide6.QtCore import Qt
 
 import acrmeanings as MN
 from . import design as D
+from . import acrmeanedit as ME
 
 
 def pick(mine, xs, k):
@@ -36,10 +37,12 @@ def panel(page, term):
     for i, x in enumerate(xs):                           # 4.151.0 (CL1): the customer's list in its color, by name
         tone, src = (D.tokens()["cust"], x["why"]) if x.get("customer") else ("gray", MN.words(x["source"]))
         lines.append(f"<span style='color:{tone}'>{html.escape(x['definition'])} &nbsp;({html.escape(src)})"
-                     f"</span> &nbsp;<a href='{i}'>Use this</a> &nbsp;<a href='both{i}'>Keep both</a>")
+                     f"</span> &nbsp;<a href='{i}'>Use this</a> &nbsp;<a href='both{i}'>Keep both</a>"
+                     + (f" &nbsp;<a href='edit{i}'>Edit</a>" if ME.editable(x) else ""))   # 4.168.3 (ME1): correct it in my database
     lab = D.label("<br>".join(lines), None)
     lab.setTextFormat(Qt.RichText)
     lab.setTextInteractionFlags(Qt.TextBrowserInteraction)
-    lab.linkActivated.connect(lambda k: page.edit_definition(text=pick(L.rows[term].get("Definition", ""), xs, k), term=term))
+    lab.linkActivated.connect(lambda k: ME.correct(page, term, xs[int(k[4:])]["definition"]) if str(k).startswith("edit")
+                              else page.edit_definition(text=pick(L.rows[term].get("Definition", ""), xs, k), term=term))
     lab.meanings = xs
     return lab
