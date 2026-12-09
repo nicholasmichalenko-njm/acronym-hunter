@@ -274,6 +274,7 @@ class EffortListPage(QWidget):
                 from . import acrpart as APT                 # 4.135.0 (T1): right-click, Add selected as a term
                 from . import acrflagui as FU                # 4.137.0 (FL1): and Flag this place...
                 self.where_view = FoundView(sel[0], locs, ap.path_of,
+                                            on_meaning=lambda x, t=sel[0]: self.meaning_from_page(t, x),   # SF18 (4.168.1)
                                             on_add_term=lambda text, loc, read, crop: (APT.missed(ap, text, loc, read, crop), self.refresh()),
                                             copies=lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap),   # 4.136.0 (P1)
                                             on_flag=FU.on_view(self, ap.path_of, lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap)))
@@ -305,6 +306,13 @@ class EffortListPage(QWidget):
         self.host.toast(f"{n} set to {status.lower()}" + ("" if not self.L.pending else ". NOT SAVED yet: close the list in Excel."))
         self.fill()
         return n
+
+    def meaning_from_page(self, term, words):
+        """SF18 (4.168.1; his words 2026-12-09: "the user as the meaning doesn't work"): the words selected on the page,
+        in the definition box to check, then on the term's row."""
+        from . import symbols as SYM
+        text, ok = SYM.ask_text(self, "Definition", f"Definition of {term}:", words)
+        return self.edit_definition(text, term) if ok and text.strip() else False
 
     def edit_definition(self, text=None, term=None):
         term = term or (self.selected() or [None])[0]

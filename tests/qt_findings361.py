@@ -108,10 +108,18 @@ ap.details_btn.click(); app.processEvents()
 check("Show details opens them", ap.details_btn.text() == "Hide details" and ap.places.isVisibleTo(ap.card))
 if ap.where_view is not None:
     ap.where_view.wait()
-    ap.where_view.reading.setText("Statement of Work")
-    ap.where_view.text.setTextCursor(ap.where_view.text.textCursor())
-    ap.where_view.b_usemean.click(); app.processEvents()
-    check("Use as the meaning fills the definition box", ap.typed.text() == "Statement of Work")
+    wv_ = ap.where_view
+    if wv_.state == "text":                        # SF18 (4.168.1): in a passage, the words selected (It read is for pictures)
+        from PySide6.QtGui import QTextCursor
+        c_ = wv_.text.textCursor(); c_.setPosition(0); c_.setPosition(12, QTextCursor.KeepAnchor); wv_.text.setTextCursor(c_)
+        app.processEvents()
+        want = " ".join(c_.selectedText().split())
+        check("SF18: selected words stay out of It read, and It read is hidden for a passage", wv_.reading.isHidden()
+              and wv_.reading.text() != want)
+    else:
+        wv_.reading.setText("Statement of Work"); want = "Statement of Work"
+    wv_.b_usemean.click(); app.processEvents()
+    check("Use as the meaning fills the definition box", ap.typed.text() == want, (ap.typed.text(), want))
 
 # ---- Why is a term missing?
 import acrwhy as WH

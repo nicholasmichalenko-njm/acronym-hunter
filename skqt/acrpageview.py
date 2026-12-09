@@ -23,8 +23,9 @@ from . import foundview as FV
 from .whereview import parse_loc
 
 _PICS = {}                                   # page key -> (QImage, lines, typed finds, note); the session's pages
-FILL = {"decide": (252, 231, 161), "list": None, "doubt": None, "sel": (46, 123, 224), "not": None}
-TEXT_BG = {"decide": "#FCE7A1", "list": "#D9F2E1", "doubt": "#F9D3BF", "sel": "#BFD7F7", "not": "#E5E7EB", "later": "#E9DDFB"}
+FILL = {"decide": (252, 231, 161), "list": None, "doubt": None, "sel": (46, 123, 224), "not": None, "skipped": None}
+MEANING = "Use as the meaning"   # SF18 (4.168.1): words selected near the find go into the open card's meaning box
+TEXT_BG = {"decide": "#FCE7A1", "list": "#D9F2E1", "doubt": "#F9D3BF", "sel": "#F9A8D4", "not": "#E5E7EB", "later": "#E9DDFB", "skipped": "#E2E8F0"}
 
 
 def _mods():
@@ -81,6 +82,7 @@ class OnPage(QWidget):
         top = FlowLayout(); top.setSpacing(D.SPACE["s"])
         for name, col, fill in (("to decide", AG.COLORS["decide"], "rgba(252,231,161,160)"), ("added to effort list", AG.COLORS["list"], "transparent"),
                                 ("read with doubt", AG.COLORS["doubt"], "transparent"), ("for later", AG.COLORS["later"], "transparent"),
+                                ("skipped here", AG.COLORS["skipped"], "transparent"),
                                 ("selected", AG.COLORS["sel"], "rgba(46,123,224,60)")):
             sw = QFrame(); sw.setFixedSize(12, 12); sw.setStyleSheet(f"QFrame{{border:2px solid {col};background:{fill}}}")
             top.addWidget(sw); top.addWidget(D.label(name, "muted", wrap=False))
@@ -94,8 +96,11 @@ class OnPage(QWidget):
         self._sel_timer = QTimer(self, singleShot=True, interval=300, timeout=self.text_selected)
         from . import addsel as AS                       # 4.135.0 (T1): highlight or draw a box, right-click, Add selected as a term
         ex = [("Flag this place...", lambda: self.flag_selected())]           # 4.137.0 (FL1)
-        AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), lambda t: self.add_selected(t), extra=ex)
-        AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box), extra=ex)
+        AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), lambda t: self.add_selected(t),
+                   extra=[(MEANING, lambda: self.use_as_meaning(self.text.textCursor().selectedText()))] + ex)
+        AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box),
+                      extra=[(MEANING, lambda: self.use_as_meaning(self.area_words())),
+                             ("Copy", lambda: QApplication.clipboard().setText(" ".join(self.area_words().split())))] + ex)
         self.drag_box = None
         self.empty = D.label("", "muted"); self.empty.setAlignment(Qt.AlignCenter); self.empty.setWordWrap(True)
         for w in (self.view, self.text, self.empty):
@@ -127,7 +132,8 @@ class OnPage(QWidget):
         s = self.session
         if s is None:
             return []
-        return LT.adjust_pages(s, AG.pages(s.results))      # 4.56.0: no Page done marks (kept, not read); Later counted apart
+        import acrskiphere as SH                        # SF18 (4.168.1): a find skipped here is decided, counted apart
+        return LT.adjust_pages(s, SH.adjust_pages(s, AG.pages(s.results)))      # 4.56.0: no Page done marks (kept, not read); Later counted apart
 
     def shown_pages(self):
         """The pages of the document picked (every document: all of them)."""
@@ -231,9 +237,15 @@ class OnPage(QWidget):
                    if AG.state_of(s.results.get(t) or {}) == "decide" and t not in mk)
 
     def _picked(self, item):
+        """SF18 (4.168.1; his words 2026-12-09: "Some items I'm clicking on in the left list that are yellow ... sometimes I
+        can't find the highlighted yellow item that I need to make a decison on"): a page picked opens with its first find
+        to decide selected and in view; a find the page could not box is named on the page's line."""
         key = item.data(Qt.UserRole) if item is not None else None
-        if key and key != self.key:
-            self.go(key)
+        if not key:
+            return None
+        if key != self.key:
+            return MV.go_then(self, key, stay=True)
+        return MV._first(self, False, stay=True)
 
     def go(self, key):
         """Show a page: its picture (read off the window's thread) or its typed text."""
@@ -350,6 +362,8 @@ class OnPage(QWidget):
         st = AG.state_of(d)
         if st == "tied":
             st = "list"
+        if st == "decide" and __import__("acrskiphere").has(self.session, self.key, x["term"]):    # SF18: skipped here
+            return "skipped"
         if st == "decide" and x["term"] in LT.marks(self.session):           # 4.56.0: marked Later
             return "later"
         if st == "decide" and x.get("conf") is not None and x["conf"] < A.ocr_cutoff():
@@ -369,7 +383,15 @@ class OnPage(QWidget):
             col = AG.COLORS["sel"] if i in self.sel else AG.COLORS.get(st, "#9CA3AF")
             x0, y0, x1, y1 = x["box"]
             it = QGraphicsRectItem(QRectF(x0 - 3, y0 - 3, (x1 - x0) + 6, (y1 - y0) + 6))
-            pen = QPen(QColor(col)); pen.setWidthF(3 if i in self.sel else 2); pen.setCosmetic(True)
+            qc = QColor(col)
+            if self.sel and i not in self.sel and st != "decide":
+                qc.setAlpha(90)                  # SF18: with a find selected, the decided ones fade back
+            pen = QPen(qc); pen.setWidthF(3 if i in self.sel else 2); pen.setCosmetic(True)
+            if i in self.sel:                    # SF18 (4.168.1; his words 2026-12-09: "The boxes for item being deducted
+                for grow, c_, w_ in ((14, "#FFFFFF", 7), (14, "#D6008F", 4)):     # upon needs to be way more prominent"):
+                    ring = QGraphicsRectItem(QRectF(x0 - grow, y0 - grow, (x1 - x0) + 2 * grow, (y1 - y0) + 2 * grow))
+                    rp = QPen(QColor(c_)); rp.setWidthF(w_); rp.setCosmetic(True); ring.setPen(rp)   # a thick magenta
+                    ring.setZValue(6); sc.addItem(ring); self._drawn.append(ring)                   # ring on white, on top
             if x.get("behind"):                  # the whole term behind a part still to decide: dashed
                 pen = QPen(QColor(AG.COLORS["sel"] if any(self.items[j].get("whole") is not None and AG._within(self.items[j], x)
                                                           for j in self.sel) else AG.COLORS["decide"]))
@@ -417,6 +439,9 @@ class OnPage(QWidget):
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]
         words = self.area_words()
+        if not idx and self.keeps_card():                # SF18 (4.168.1): words to copy; the card stays on its find
+            self.draw_boxes()
+            return self.bar
         if idx and not _mods() and longer_than_finds(words, [g["term"] for g in got]):
             self.sel = []                                # SF7 (4.167.4): OC-N dragged around a find of OC: OC-N is the term
             self.new_text, self.new_area, self.part_terms = words, box, sorted({g["term"] for g in got})
@@ -463,7 +488,8 @@ class OnPage(QWidget):
             if st == "not" and not self.show_not:
                 out.append(word)
             else:
-                out.append(f"<a href='f:{i}' style='color:#111111;text-decoration:none;background-color:{TEXT_BG[st]};"
+                big = "font-size:17px;text-decoration:underline;color:#9D0065;" if st == "sel" else "color:#111111;text-decoration:none;"
+                out.append(f"<a href='f:{i}' style='{big}background-color:{TEXT_BG[st]};"       # SF18: the find selected stands out
                            f"font-weight:600'>{word}</a>")
             if x.get("whole") is not None and st != "not":    # the rest of the longer term, dashed
                 end = x["whole"]["span"][1]
@@ -490,6 +516,8 @@ class OnPage(QWidget):
         a, b = cur.selectionStart(), cur.selectionEnd()
         plain = self.text.toPlainText()
         idx = [i for i, x in enumerate(self.items) if self.visible(i) and self._pos(i) is not None and a <= self._pos(i) < b]
+        if not idx and self.keeps_card():                # SF18 (4.168.1): words to copy; the card stays on its find
+            return None
         if idx and longer_than_finds(" ".join(plain[a:b].split()), [self.items[i]["term"] for i in idx]):
             self.sel = []                                 # SF2 (4.167.4): OC-N selected around a find of OC: OC-N is the term
             self.new_text, self.new_area = " ".join(plain[a:b].split()), None
@@ -541,6 +569,57 @@ class OnPage(QWidget):
         elif self.state == "text":
             self.draw_text()
         return self.show_bar() if self.sel else self.close_bar()
+
+    def keeps_card(self):
+        """SF18 (4.168.1; his words 2026-12-09: "When I have a found item selected, I often need to select text in the
+        preview window near it to copy it and paste it into the definition. But right now selecting the text changes the
+        focus of the action menu for making decisions."): with a find's card open, words with no find in them are only
+        selected (Copy, or right-click Use as the meaning); the card stays. Esc closes the card first to add them."""
+        return bool(self.sel) and self.bar is not None
+
+    def use_as_meaning(self, text):
+        t = " ".join(str(text or "").replace("\u2029", " ").split())
+        b = self.bar
+        box = getattr(b, "typed", None) or getattr(b, "dfn", None) if b is not None else None
+        if not t or box is None:
+            self.page.host.status("Select the words of the meaning with a find's card open, then Use as the meaning.")
+            return None
+        box.setText(t); box.setFocus()
+        if getattr(b, "typed", None) is box:
+            b.picked = []
+            __import__("skqt.decidecard", fromlist=["x"]).refresh(b)
+        diag.activity("acronym_meaning_from_page")
+        return t
+
+    def into_view(self, i):
+        """SF18 (4.168.1; his words 2026-12-09: "I want the preview window to jump to the next item to make a decision on"):
+        the find in the middle of the view, its zoom kept (a picture), or its line a third of the way down (text)."""
+        try:
+            x = self.items[i]
+            if self.state == "picture" and self.view.pix is not None:
+                b = x["box"]
+                self.view.centerOn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+                self.place_bar()
+            elif self.state == "text":
+                doc, want = self.text.document(), f"f:{i}"
+                blk = doc.begin()
+                while blk.isValid():
+                    it = blk.begin()
+                    while not it.atEnd():
+                        fr = it.fragment()
+                        if fr.isValid() and fr.charFormat().anchorHref() == want:
+                            from PySide6.QtGui import QTextCursor
+                            c = QTextCursor(doc); c.setPosition(fr.position())
+                            r = self.text.cursorRect(c)
+                            sb = self.text.verticalScrollBar()
+                            sb.setValue(sb.value() + r.top() - self.text.viewport().height() // 3)
+                            self.place_bar()
+                            return True
+                        it += 1
+                    blk = blk.next()
+        except (RuntimeError, IndexError, KeyError):
+            return False
+        return True
 
     def selected(self):
         return [self.items[i] for i in self.sel]

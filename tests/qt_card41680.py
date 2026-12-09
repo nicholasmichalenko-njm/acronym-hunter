@@ -215,5 +215,42 @@ check("... wider and taller, the margin following it, kept on this PC", b.width(
 b2 = pick("ZQPM"); app.processEvents()
 check("... the next card opens at that size", b2.width() == 420, b2.width())
 MG.set_size(None); MG.gutter(op, True)
+# ---- SF18 (4.168.1), the rest of his 2026-12-09 findings
+from PySide6.QtWidgets import QScrollArea
+from skqt import acrmove as MV
+import acrskiphere as SH
+sa = next((x for x in w.findChildren(QScrollArea) if getattr(x, "page", None) is ap), None)
+check("SF18: the Acronyms page never scrolls as a whole (only the text under review scrolls)", ap.fixed_page and sa is not None
+      and sa.verticalScrollBarPolicy() == _Qt.ScrollBarAlwaysOff)
+seen = []
+real = op.into_view
+op.into_view = lambda i: (seen.append(i), real(i))[1]
+key = show("SCOPE")
+item = next(op.list.item(i) for i in range(op.list.count()) if op.list.item(i).data(0x0100) == key)
+op.select([]); op._picked(item); app.processEvents()
+check("SF18: a page picked in the left list opens with its first find to decide selected, in view", bool(op.sel) and bool(seen)
+      and seen[-1] == op.sel[0], (op.sel, seen))
+first = op.sel[0]; t_sk = op.items[first]["term"]
+MV.skip(op); app.processEvents()
+check("SF18: Skip is a decision about that find: kept with the effort, drawn as skipped here, the next one served and in view",
+      SH.has(s, key, t_sk) and op.kind(op.items[first]) == "skipped" and bool(op.sel) and op.sel[0] != first and seen[-1] == op.sel[0]
+      and "skipped on this page" in op.undo_lab.text(), (op.kind(op.items[first]), op.sel, op.undo_lab.text()))
+check("... counted apart from To decide on the page list", any(p.get("skipped") for p in op.pages() if p["key"] == key))
+op.undo_last(); app.processEvents()
+check("... and Undo takes it back", not SH.has(s, key, t_sk) and op.kind(op.items[first]) != "skipped")
+op.into_view = real
+op.select([first]); app.processEvents()
+check("SF18: the find selected stands out in the text (larger, underlined, its own color)", "#9d0065" in op.text.toHtml().lower())
+from skqt import symbols as SYM
+lp = w.acrlist_page
+real_ask = SYM.ask_text
+SYM.ask_text = lambda parent, title, label, text="": (text, True)
+if s.effort is not None and "ZQPM" not in s.effort.rows:
+    s.add(["ZQPM"], "")
+lp.meaning_from_page("ZQPM", "Kestrel Quarter Plan Monitor")
+SYM.ask_text = real_ask
+check("SF18: on The list, Use as the meaning puts the words on the term's row", s.effort.rows["ZQPM"].get("Definition") == "Kestrel Quarter Plan Monitor",
+      s.effort.rows["ZQPM"].get("Definition"))
+
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

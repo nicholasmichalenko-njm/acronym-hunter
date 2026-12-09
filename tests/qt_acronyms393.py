@@ -157,10 +157,13 @@ check("DC inside DC-RVM: DC is boxed, DC-RVM dashed behind it", op.items[i].get(
       and any(x.get("behind") and x["term"] == "DC-RVM" for x in op.items))
 op.select([i]); app.processEvents()
 check("its bar: part of a longer term", op.bar.kind == "partial" and op.bar.whole == "DC-RVM")
+check("SF18 (4.168.1): the find being decided has a thick magenta ring on white, on top of every other box",
+      sum(1 for it in op._drawn if it.pen().color().name().lower() == "#d6008f" and it.zValue() == 6) == 1)
 SB.key(op, "enter"); app.processEvents()
 check("Use DC-RVM ties DC to it; DC-RVM takes the spot", s.results["DC"].get("part_of") == "DC-RVM"
       and any(x["term"] == "DC-RVM" and not x.get("behind") for x in op.items), s.results["DC"])
 g = LINES[2][0]
+op.select([]); app.processEvents()                    # SF18 (4.168.1): with a card open, a box of words only keeps the card
 drag(QPointF(g[0] - 10, g[1] - 10), QPointF(g[2] + 10, g[3] + 10))
 check("a drag around words never found: Not found before, as the reader sees them now", op.bar is not None
       and op.bar.kind == "new" and "GEP / SITE B" in op.bar.seen.text() and op.bar.term.text() == "GEP", op.new_text)
@@ -209,6 +212,15 @@ check("a passage of typed text shows with every find as a link", op.state == "te
 k0 = next(i for i in range(len(op.items)) if op.visible(i))
 op.link(f"f:{k0}"); app.processEvents()
 check("a click on a find selects it", op.sel == [k0] and op.bar is not None)
+c = op.text.textCursor(); c.setPosition(0); c.setPosition(5, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
+op.text_selected(); app.processEvents()
+check("SF18 (4.168.1): with a find's card open, words selected to copy keep the card on its find", op.sel == [k0]
+      and op.bar is not None and op.bar.kind == "decide", (op.sel, op.bar.kind if op.bar else None))
+op.text.setTextCursor(c)
+op.use_as_meaning(op.text.textCursor().selectedText()); app.processEvents()
+check("... and right-click, Use as the meaning puts them in its meaning box", op.bar.typed.text() == " ".join(c.selectedText().split()),
+      op.bar.typed.text())
+op.select([]); app.processEvents()
 c = op.text.textCursor(); c.setPosition(0); c.setPosition(5, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
 op.text_selected(); app.processEvents()
 check("words selected with no find: Not found before", op.bar is not None and op.bar.kind == "new", op.new_text)

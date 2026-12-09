@@ -17,6 +17,7 @@ import diag
 
 ONLY_LATER = "Only finds marked for later are left."
 NOTHING = "Nothing to decide, as of the last scan."
+SKIPPED_LEFT = "Nothing else to decide. {n} skipped on their pages (gray): click one to decide it."
 
 
 def _say(op, text):
@@ -60,7 +61,7 @@ def _open_here(op, i, later=False):
     d = s.results.get(x["term"]) or {}
     if AG.state_of(d) != "decide":
         return False
-    if (op.key, x["term"]) in skipped(op):
+    if (op.key, x["term"]) in skipped(op) or __import__("acrskiphere").has(s, op.key, x["term"]):
         return False
     return (x["term"] in LT.marks(s)) == later
 
@@ -107,6 +108,7 @@ def next_page(op, later=False):
 
 def serve(op, i):
     op.select([i])
+    op.into_view(i)                                  # SF18 (4.168.1): the view goes to it
     return i
 
 
@@ -195,7 +197,8 @@ def _end(op):
     nxt = next_page(op, later=True)
     if nxt:
         return go_then(op, nxt, later=True)
-    return _say(op, NOTHING)
+    n_sk = sum(p.get("skipped", 0) for p in _pages(op))          # SF18 (4.168.1): Skip is a decision, kept apart
+    return _say(op, SKIPPED_LEFT.format(n=n_sk) if n_sk else NOTHING)
 
 
 def handled(op):
@@ -226,18 +229,16 @@ def decided(op, msg="", undo=None, move=True, line=None):
 
 
 def skip(op):
-    """Skip (N): nothing changes; the find is passed for this pass and the next one is served."""
-    after = handled(op)
-    for x in op.selected():
-        skipped(op).add((op.key, x["term"]))
-    diag.activity("acronym_page_skipped")
-    op.close_bar()
-    op.sel = []
-    if op.state == "picture":
-        op.draw_boxes()
-    if after is not None:
-        move_on(op, after)
-    return after
+    """Skip (N), SF18 (4.168.1): a decision about this find, that term on this page, kept with the effort (acrskiphere):
+    drawn gray, counted apart, not served again; Undo takes it back. The term stays to decide on its other pages."""
+    import acrskiphere as SH
+    s, key = op.session, op.key
+    terms = list(dict.fromkeys(x["term"] for x in op.selected() if x.get("term")))
+    added = SH.add(s, key, terms)
+    diag.activity("acronym_page_skipped", n=len(terms))
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    return op.decided("", undo=lambda: SH.remove(s, key, added),
+                      line=f"{words} skipped on this page. It stays to decide where else it is found.")
 
 
 def undo_last(op):

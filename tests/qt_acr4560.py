@@ -194,8 +194,10 @@ check("... its line, and the move on", op.undo_lab.text().startswith(f"{t_h} mar
 # ---- Skip
 t_n = op.selected()[0]["term"]; before = dict(s.results[t_n])
 SB.key(op, "N"); wait_move()
-check("Skip changes nothing and moves on", s.results[t_n].get("effort") == before.get("effort") and op.selected()
-      and op.selected()[0]["term"] != t_n and (key_h, t_n) in MV.skipped(op) or (op.key, t_n) in MV.skipped(op))
+import acrskiphere as SH
+check("SF18 (4.168.1): Skip is a decision about this find: kept, the term not decided, the move on", s.results[t_n].get("effort") == before.get("effort")
+      and op.selected() and op.selected()[0]["term"] != t_n and any(t == t_n for _k, t in SH.pairs(s))
+      and "skipped on this page" in op.undo_lab.text(), op.undo_lab.text())
 
 # ---- Later
 t_l = op.selected()[0]["term"]
@@ -360,6 +362,7 @@ check("the last find on a page: the next page with finds shows, its first find t
 
 # ---- skip does not loop; only Later left; nothing left
 LT.unmark(s, list(LT.marks(s)))
+s.ws.set(SH.KEY, {})                                  # SF18: the finds skipped above are to decide again
 pages_all = op.shown_pages()
 open_terms = sorted({t for p in pages_all for t, st in p["terms"].items() if st == "decide"})
 last_t = open_terms[0]
@@ -378,9 +381,12 @@ show(AG.place_of(s.results[last_t]["locations"][0]))
 pick([i for i, x in enumerate(op.items) if x["term"] == last_t and op.visible(i) and not x.get("behind")][:1])
 for _k in range(40):                                  # the same term on other pages is another find: each is passed once
     SB.key(op, "N"); wait_move()
-    if op.said.startswith("You have been through every find.") or op.bar is None:
+    if op.said.startswith("Nothing else to decide.") or "could not be boxed" in op.said or op.bar is None:
         break
-check("Skip on the last find left: no loop; the pass ends and says so", op.said.startswith("You have been through every find.") and not MV.skipped(op), op.said)
+check("Skip on the last find left: no loop; it says what is left (skipped ones gray, or finds no page boxes)",
+      (op.said.startswith("Nothing else to decide.") and "skipped on their pages" in op.said or "could not be boxed" in op.said)
+      and not MV.skipped(op), op.said)
+s.ws.set(SH.KEY, {})
 LT.mark(s, [last_t], "author"); op.fill(); app.processEvents()
 MV.move_on(op, (0, 0, 0)); wait_move()
 check("only Later finds left: the first of them is selected and the line says so", op.said == MV.ONLY_LATER and op.selected()

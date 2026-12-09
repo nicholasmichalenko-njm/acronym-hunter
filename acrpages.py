@@ -12,7 +12,7 @@ import acrpage as P
 
 DONE_KEY = "acronym_pages_done"
 TYPES = (("Acronym", "A"), ("Abbreviation", "B"), ("Unit", "U"), ("Symbol", "S"))
-COLORS = {"decide": "#E0A800", "list": "#16A34A", "doubt": "#C2410C", "sel": "#2E7BE0", "new": "#2E7BE0", "later": "#7C3AED"}
+COLORS = {"decide": "#E0A800", "list": "#16A34A", "doubt": "#C2410C", "sel": "#2E7BE0", "new": "#2E7BE0", "later": "#7C3AED", "skipped": "#94A3B8"}
 _PAGE = re.compile(r"\(p\.(\d+)")
 
 

@@ -297,6 +297,10 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   corner to resize it (kept on this PC). Pinned to the right, it stays at the top of the margin while you scroll.
   No More menu: Skip always, Not a term on this page only and Take the mark off are on the card. A box drawn where
   the scan read nothing is read again at once, and a term added from a drawn box stays boxed on the page.
+  After a decision the page moves to the next find; a page picked on the left opens at its first find. The find being
+  decided has a thick magenta ring. Skip (N) decides that one find: gray, skipped here, with Undo. Words selected
+  near a find keep its card (right-click: Use as the meaning). The page never scrolls as a whole. On The list, a draft
+  of ours filed in Documents is not Customer in Found in, and Use as the meaning fills the term's definition.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
