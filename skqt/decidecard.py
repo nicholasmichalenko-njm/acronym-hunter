@@ -174,7 +174,7 @@ def relabel(f):
     fixed = DC.relabel(f)
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings  Enter" if n > 1 and not fixed else DC.label("add", fixed)
-    if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and not picked_text(f):
+    if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken
         text = "Add with no meaning yet  Enter"            # 4.168.2 (NM1)
     for b in (getattr(f, "main", None), getattr(f, "all_add", None)):
         if b is not None:
