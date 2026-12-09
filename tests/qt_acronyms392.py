@@ -59,7 +59,8 @@ check("the counts on the page (4.56.0: the chip reads To decide)", ap.count_btns
       [b.text() for b in ap.count_btns.values()])
 ap.count_btns["To decide"].click(); app.processEvents()
 check("a count clicked filters the list", ap.f_status.currentText() == "To decide" and ap.count_btns["To decide"].isChecked())
-check("SF18 (4.168.1): the list shows just the term (the candidate), with the page beside it", [c_ for c_ in range(ap.table.columnCount()) if not ap.table.isColumnHidden(c_)] == [0])
+check("4.168.4 (his words 14:49 MT, after SF18's just the candidate): the list shows the term, its count and its decided definition, with the page beside it",
+      [c_ for c_ in range(ap.table.columnCount()) if not ap.table.isColumnHidden(c_)] == [0, 2, 6])
 from skqt import acrlayout as _AL
 _AL.next_to_decide(ap); app.processEvents()
 t = ap.current()
