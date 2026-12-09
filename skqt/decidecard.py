@@ -246,7 +246,7 @@ def build(op, host, items):
     f.four = {}
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
            "not": lambda: DC.press(op, f, "not"), "skip": lambda: DC.press(op, f, "skip"),
-           "later": lambda: SB.open_later(op, f)}
+           "later": lambda: DC.press(op, f, "later", "author")}      # SF18 (4.168.1): one press, For author review
     f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
     row = QHBoxLayout(); row.setSpacing(6)
     for k in DC.ORDER[1:]:
@@ -265,7 +265,7 @@ def build(op, host, items):
     f.keys["enter"] = f.main.click
     f.keys["X"] = f.b_not.click
     f.keys["N"] = f.b_skip.click
-    f.keys["L"] = f.b_later.click
+    f.keys["R"] = f.b_later.click
     if one:
         for k in range(1, 6):
             f.keys[str(k)] = (lambda k=k: pick(f, k))
@@ -455,8 +455,8 @@ def _fix_panel(op, f, v, t):
     col.addWidget(f.fix_add)
     r = QHBoxLayout(); r.setSpacing(6)
     f.fix_btns = {}
-    for k, words in (("not", "Not a term"), ("skip", "Fix only"), ("later", "Later")):
-        b = D.button(words, None, lambda _c=False, k=k: DC.press(op, f, k))
+    for k, words in (("not", "Not a term"), ("skip", "Fix only"), ("later", "Author review")):
+        b = D.button(words, None, lambda _c=False, k=k: DC.press(op, f, k, "author" if k == "later" else None))
         b.setToolTip(DC.label(k, True).split("  ")[0]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         r.addWidget(b); f.fix_btns[k] = b
     col.addLayout(r)
@@ -468,7 +468,7 @@ def open_fix(op, f):
     if getattr(f, "fix_w", None) is None:
         return None
     show(op, f, f.fix_w, {"enter": f.fix_add.click, "X": f.fix_btns["not"].click, "N": f.fix_btns["skip"].click,
-                          "L": f.fix_btns["later"].click})
+                          "R": f.fix_btns["later"].click})
     f.keys["Escape"] = lambda: (f.cand.setText(f.terms[0]), back(op, f))
     f.cand.setFocus(); f.cand.selectAll()
     diag.activity("acronym_card_fix_opened")

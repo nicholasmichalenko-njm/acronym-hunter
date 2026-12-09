@@ -119,7 +119,7 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Later  L", "Keep part  K",
+order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R", "Keep part  K",
          "Skip always", "Not a term on this page only"]
 check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
@@ -184,12 +184,10 @@ check("... a fix typed: the decisions read Fix and...", b.four["add"].text() == 
 SB.key(op, "Escape"); app.processEvents()
 check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b) and b.cand.text() == "HZ27"
       and b.four["add"].text() == "Add to effort list  Enter")
-SB.key(op, "L"); app.processEvents()
-check("L: Later's reasons in place of the middle", b.later_w.isVisibleTo(b) and not b.middle.isVisibleTo(b))
-SB.key(op, "Escape"); app.processEvents()
+check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it  L" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
       ("Keep part  K", "Plural of...", "A form of...", "Part of a longer term...", "Skip always", "Not a term on this page only",
-       "Come back to it  L", "For author review  R", "Fix and add to effort list  Enter")))
+       "Author review  R", "Fix and add to effort list  Enter")))
 
 # ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now
 # it requires scrolling already and clicking keep part shrinks the window ... pinning to the right means that it should stay
@@ -251,6 +249,11 @@ lp.meaning_from_page("ZQPM", "Kestrel Quarter Plan Monitor")
 SYM.ask_text = real_ask
 check("SF18: on The list, Use as the meaning puts the words on the term's row", s.effort.rows["ZQPM"].get("Definition") == "Kestrel Quarter Plan Monitor",
       s.effort.rows["ZQPM"].get("Definition"))
+
+from PySide6.QtCore import QPoint as _QP
+pick("ZQPM"); app.processEvents()
+QTest.mouseClick(op.text.viewport(), _Qt.LeftButton, pos=_QP(op.text.viewport().width() - 5, op.text.viewport().height() - 5)); app.processEvents()
+check("SF18: a plain click on the page, off any find, closes the card", op.bar is None and not op.sel, (op.sel,))
 
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

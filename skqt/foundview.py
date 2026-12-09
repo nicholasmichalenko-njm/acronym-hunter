@@ -237,8 +237,10 @@ class PicView(QGraphicsView):
         d = e.angleDelta()
         if abs(d.x()) > abs(d.y()):                  # 3.71.0: a mouse's side wheel moves the picture left and right
             sb = self.horizontalScrollBar(); sb.setValue(sb.value() - d.x())
-        elif d.y():                                  # up and down zoom; no movement, no zoom
-            self.zoom(1.25 if d.y() > 0 else 0.8)
+        elif d.y():                                  # up and down zoom; SF18 (4.168.1): the point under the pointer stays put
+            at = e.position().toPoint(); sp = self.mapToScene(at)
+            self.zoom(1.25 if d.y() > 0 else 0.8); off = self.mapFromScene(sp) - at
+            h, v = self.horizontalScrollBar(), self.verticalScrollBar(); h.setValue(h.value() + off.x()); v.setValue(v.value() + off.y())
         e.accept()                                   # 3.71.0: the panel around the preview never scrolls from here
 
     def mouseDoubleClickEvent(self, e):                # 4.59.3: it sat on the text preview below, which has no zoom
@@ -691,8 +693,7 @@ class FoundView(QWidget):
         """SF18 (4.168.1): It read and Fix the reading on a picture only; selected words go to Use as the meaning."""
         for x in (self.read_lab, self.reading, self.b_fixread):
             x.setVisible(pic)
-        self.sel_words = "" if not pic else getattr(self, "sel_words", "")
-        self.b_usemean.setEnabled(pic)
+        self.sel_words = "" if not pic else getattr(self, "sel_words", ""); self.b_usemean.setEnabled(pic)
 
     def _text(self, html_text):
         self._reading_row(False)

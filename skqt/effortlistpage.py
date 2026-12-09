@@ -28,7 +28,7 @@ ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds wh
 
 class EffortListPage(QWidget):
     def __init__(self, host):
-        super().__init__()
+        super().__init__(); self.fixed_page = True    # SF18 (4.168.1): "This double scroll bar thing is in the list page too"
         self.setObjectName("page")
         self.host = host
         self.terms = []

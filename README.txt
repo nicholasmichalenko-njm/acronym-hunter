@@ -301,6 +301,9 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   decided has a thick magenta ring. Skip (N) decides that one find: gray, skipped here, with Undo. Words selected
   near a find keep its card (right-click: Use as the meaning). The page never scrolls as a whole. On The list, a draft
   of ours filed in Documents is not Customer in Found in, and Use as the meaning fills the term's definition.
+  A plain click off any find closes the card. Words added as a term show green at once. Later is one press: Author
+  review (R). Everything found lists just the term (right-click a heading for more). Wheel zoom keeps the point under
+  the pointer.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning

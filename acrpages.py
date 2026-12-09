@@ -130,16 +130,20 @@ def spans(text, term, exact=False):
         return [(a, b) for a, b in spans(text, term) if text[a:b] == term or (b - a == len(term) and
                                                                              A_fold(text[a:b]) == A_fold(term))]
     ft, fx = _fold(term), _fold(text)
-    out, k = [], fx.find(ft)
-    while k >= 0:
-        a, b = k, k + len(ft)
+    if " " in ft.strip():                      # SF18 (4.168.1): words added from a selection match across line breaks
+        cands = [(m.start(), m.end()) for m in re.finditer(r"\s+".join(re.escape(w) for w in ft.split()), fx)]
+    else:
+        cands, k = [], fx.find(ft)
+        while k >= 0:
+            cands.append((k, k + len(ft))); k = fx.find(ft, k + 1)
+    out = []
+    for a, b in cands:
         left = fx[a - 1] if a > 0 else " "
         right = fx[b] if b < len(fx) else " "
         if not (left.isalnum() or left == "&") and not (right.isalnum() or right == "&"):
             out.append((a, b))                 # a hyphen is a boundary: DC and RVM are found inside DC-RVM
         elif not (left.isalnum() or left == "&") and len(fx) == len(text) and _plural_at(text, b):
             out.append((a, b))                 # 4.23.1: RFPs marks RFP (the scan counts the plural as the term)
-        k = fx.find(ft, k + 1)
     return out
 
 

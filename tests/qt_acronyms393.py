@@ -232,6 +232,13 @@ check("4.135.0: right-click on highlighted words: Add selected as a term, above 
 acts[0].trigger() if acts else None; app.processEvents()
 check("... it adds those words as a term at this place, in the effort's list", sel_words and any(AG.place_of(l) == doc for l in
       (s.results.get(sel_words) or {}).get("locations", [])) and s.results[sel_words].get("effort") == "In the list", (sel_words, s.results.get(sel_words)))
+op.select([]); app.processEvents()
+pt_ = op.text.toPlainText(); a_ = pt_.find("OF WORK"); b_ = pt_.find("volume") + len("volume")
+c = op.text.textCursor(); c.setPosition(a_); c.setPosition(b_, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
+words_ = " ".join(c.selectedText().split())
+op.add_selected(words_); app.processEvents()
+check("SF18 (4.168.1): words added across a line break show green on the page at once", " " in words_ and any(x["term"] == words_
+      and op.kind(x) == "list" for x in op.items), (words_, [(x["term"], op.kind(x)) for x in op.items if x["term"] == words_]))
 
 op.link(f"f:{k0}"); app.processEvents()                 # 4.137.0 (FL1): a flag on the selected find, at this page
 fl = op.flag_selected(kind="Written another way", note="Kestrel writes it two ways in this section")

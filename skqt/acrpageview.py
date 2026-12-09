@@ -34,9 +34,19 @@ def _mods():
 
 class PageText(QTextBrowser):
     """Typed text with every find as a link (a passage of a Word, PowerPoint or Excel file)."""
+    on_blank = None
+
     def wheelEvent(self, e):
         super().wheelEvent(e)
         e.accept()
+
+    def mouseReleaseEvent(self, e):
+        """SF18 (4.168.1; his words 2026-12-09: "Clicking on the page or graphic without selecting a.candidate, selecting
+        text or dragging a box around something should make the selection menunpop up disappear")."""
+        super().mouseReleaseEvent(e)
+        if (e.button() == Qt.LeftButton and not self.textCursor().hasSelection() and not self.anchorAt(e.position().toPoint())
+                and self.on_blank is not None):
+            self.on_blank()
 
 
 EVERY_DOC = "Every document"
@@ -91,6 +101,7 @@ class OnPage(QWidget):
         self.stack = QStackedWidget()
         self.view = FV.PicView(); self.view.on_click = self.clicked; self.view.on_area = self.dragged
         self.text = PageText(); self.text.setOpenLinks(False); self.text.anchorClicked.connect(lambda u: self.link(u.toString()))
+        self.text.on_blank = lambda: self.select([]) if self.bar is not None else None
         self.text.setStyleSheet("QTextBrowser{background:#FFFFFF;color:#111111}")
         self.text.selectionChanged.connect(lambda: self._sel_timer.start())
         self._sel_timer = QTimer(self, singleShot=True, interval=300, timeout=self.text_selected)
