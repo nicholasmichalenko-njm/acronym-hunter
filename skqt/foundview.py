@@ -52,7 +52,7 @@ class PicView(QGraphicsView):
         self.area = None
         self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
         self.setRenderHints(self.renderHints())
-        self.setBackgroundBrush(QBrush(QColor("#3A3F47")))
+        __import__("skqt.picback", fromlist=["x"]).attach(self)      # 4.168.3 (PB1): the background, by the picture
         self.pix = None
         self.boxes = []
 
@@ -255,8 +255,8 @@ class PreviewText(QTextBrowser):
 
 
 def _qimage(pil):
-    pil = pil.convert("RGB")
-    return QImage(pil.tobytes("raw", "RGB"), pil.width, pil.height, pil.width * 3, QImage.Format_RGB888).copy()
+    a = pil.mode in ("RGBA", "LA", "PA") or "transparency" in pil.info; pil = pil.convert("RGBA" if a else "RGB")   # PB1: see-through parts kept
+    return QImage(pil.tobytes("raw", pil.mode), pil.width, pil.height, pil.width * len(pil.mode), QImage.Format_RGBA8888 if a else QImage.Format_RGB888).copy()
 
 
 def pdf_hits(path, loc, img_h, term):
