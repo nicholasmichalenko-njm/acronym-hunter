@@ -8,9 +8,9 @@ Top to bottom: the top strip (drag, Pin to the right); the term with Fix the rea
 warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
 switch on one line; Add to effort list (Enter) as the one big button; Not a term (X), Skip (N), Later (L) in one row;
-Change the term with More at its right: Keep part (K), Plural of..., A form of..., Part of a longer term..., Not text.
-More holds Skip always, Not a term on this page only, Take the mark off. Keep part, Later, Fix the reading, every meaning
-(M) and More open in place of the card's middle with Back (Esc), so the card does not scroll. Rules only (No AI); nothing
+Change the term: Keep part (K), Plural of..., A form of..., Part of a longer term..., Not text; then, smaller, Skip always,
+Not a term on this page only, Take the mark off (SF18, 4.168.1: no More menu). Keep part, Later, Fix the reading and every
+meaning (M) open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
 leaves the PC."""
 import html
 import re
@@ -28,7 +28,6 @@ ALSO = "+ Also"
 ALSO_TIP = "Keep this meaning too"
 FIX = "Fix the reading  F"
 CHANGE = "Change the term"
-MORE = "More"
 DECIDED = "Decided in this effort"
 UNUSED = "Not used yet"
 NEW = "Type a new meaning"
@@ -247,7 +246,7 @@ def build(op, host, items):
     f.four = {}
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
            "not": lambda: DC.press(op, f, "not"), "skip": lambda: DC.press(op, f, "skip"),
-           "later": lambda: SB.open_later(op, f)}
+           "later": lambda: DC.press(op, f, "later", "author")}      # SF18 (4.168.1): one press, For author review
     f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
     row = QHBoxLayout(); row.setSpacing(6)
     for k in DC.ORDER[1:]:
@@ -260,14 +259,13 @@ def build(op, host, items):
         SB._say_combine(f)
     _change(op, f, m, terms, items, mk)
     SB._later_row(op, f, v)
-    _more_panel(op, f, v, terms, mk)
     if one:
         _fix_panel(op, f, v, terms[0])
     relabel(f)
     f.keys["enter"] = f.main.click
     f.keys["X"] = f.b_not.click
     f.keys["N"] = f.b_skip.click
-    f.keys["L"] = f.b_later.click
+    f.keys["R"] = f.b_later.click
     if one:
         for k in range(1, 6):
             f.keys[str(k)] = (lambda k=k: pick(f, k))
@@ -347,15 +345,16 @@ def _rule(col, words, right=None):
 
 
 def _change(op, f, m, terms, items, mk):
-    """Change the term, with More at its right; then Keep part (first), Plural of, A form of, Part of a longer term, Not text."""
+    """Change the term; then Keep part (first), Plural of, A form of, Part of a longer term, Not text."""
     from .adaptive import FlowLayout
     from . import acrselbar as SB
     s = op.session
-    f.b_more = D.button(MORE, "ghost", lambda: open_more(op, f), "Skip always, Not a term on this page only, Take the mark off")
-    _rule(m, CHANGE if len(terms) == 1 else "Rare ones", f.b_more)
-    f.choices, f.b_keep, f.b_nottext, f.b_everywhere = [], None, None, None
+    f.b_more = None                    # SF18 (4.168.1; his words 2026-12-09: "I don't want a More menu. All.potential actions
+    f.choices, f.b_keep, f.b_nottext, f.b_everywhere = [], None, None, None   # should be listed and available")
     if len(terms) != 1:
+        _rare(op, f, m, terms, mk)
         return
+    _rule(m, CHANGE)
     t = terms[0]
     flow = FlowLayout(); flow.setSpacing(6)
     import acrkeep as KP
@@ -376,6 +375,26 @@ def _change(op, f, m, terms, items, mk):
         f.b_nottext = D.button("Not text", None, lambda: SB.not_text(op, items[0]),
                                SB.NOT_TEXT + ": not a term here, and never read again in a picture on this PC")
         flow.addWidget(f.b_nottext); f.choices.append(f.b_nottext)
+    m.addLayout(flow)
+    _rare(op, f, m, terms, mk)
+
+
+def _rare(op, f, m, terms, mk):
+    """Skip always, Not a term on this page only, Take the mark off: on the card itself, smaller (SF18: no More menu)."""
+    from .adaptive import FlowLayout
+    from . import acrdecide as DC
+    flow = FlowLayout(); flow.setSpacing(6)
+    small = f"font-size:{D.TYPE['small']}pt"
+    f.b_always = D.button("Skip always", "ghost", lambda: DC.always(op, f))           # 4.139.0 (SK1)
+    f.b_always.setToolTip(__import__("skqt.skipui", fromlist=["x"]).TIP)
+    f.b_here = D.button(DC.HERE, "ghost", lambda: DC.here(op, f.terms))
+    f.b_take_off = None
+    btns = [f.b_always, f.b_here]
+    if any(t in mk for t in terms):
+        f.b_take_off = D.button(DC.TAKE_OFF, "ghost", lambda: DC.take_off(op, [t for t in f.terms if t in LT.marks(op.session)]))
+        btns.append(f.b_take_off)
+    for b in btns:
+        b.setStyleSheet(small); flow.addWidget(b)
     m.addLayout(flow)
 
 
@@ -423,29 +442,6 @@ def _back_btn(op, f, col, words="Back  Esc"):
     return b
 
 
-def _more_panel(op, f, v, terms, mk):
-    from . import acrdecide as DC
-    w, col = _panel(f, v)
-    f.more_w = w
-    col.addWidget(D.label("The rare ones:", "muted"))
-    f.b_always = D.button("Skip always", None, lambda: DC.always(op, f))           # 4.139.0 (SK1)
-    f.b_always.setToolTip(__import__("skqt.skipui", fromlist=["x"]).TIP)
-    f.b_here = D.button(DC.HERE, None, lambda: DC.here(op, f.terms))
-    f.b_here.setStyleSheet(f"font-size:{D.TYPE['small']}pt")
-    col.addWidget(f.b_always); col.addWidget(f.b_here)
-    f.b_take_off = None
-    if any(t in mk for t in terms):
-        f.b_take_off = D.button(DC.TAKE_OFF, None, lambda: DC.take_off(op, [t for t in f.terms if t in LT.marks(op.session)]))
-        col.addWidget(f.b_take_off)
-    _back_btn(op, f, col)
-
-
-def open_more(op, f):
-    show(op, f, f.more_w, {})
-    diag.activity("acronym_card_more")
-    return f.more_w
-
-
 def _fix_panel(op, f, v, t):
     from . import acrdecide as DC
     w, col = _panel(f, v)
@@ -459,8 +455,8 @@ def _fix_panel(op, f, v, t):
     col.addWidget(f.fix_add)
     r = QHBoxLayout(); r.setSpacing(6)
     f.fix_btns = {}
-    for k, words in (("not", "Not a term"), ("skip", "Fix only"), ("later", "Later")):
-        b = D.button(words, None, lambda _c=False, k=k: DC.press(op, f, k))
+    for k, words in (("not", "Not a term"), ("skip", "Fix only"), ("later", "Author review")):
+        b = D.button(words, None, lambda _c=False, k=k: DC.press(op, f, k, "author" if k == "later" else None))
         b.setToolTip(DC.label(k, True).split("  ")[0]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         r.addWidget(b); f.fix_btns[k] = b
     col.addLayout(r)
@@ -472,7 +468,7 @@ def open_fix(op, f):
     if getattr(f, "fix_w", None) is None:
         return None
     show(op, f, f.fix_w, {"enter": f.fix_add.click, "X": f.fix_btns["not"].click, "N": f.fix_btns["skip"].click,
-                          "L": f.fix_btns["later"].click})
+                          "R": f.fix_btns["later"].click})
     f.keys["Escape"] = lambda: (f.cand.setText(f.terms[0]), back(op, f))
     f.cand.setFocus(); f.cand.selectAll()
     diag.activity("acronym_card_fix_opened")

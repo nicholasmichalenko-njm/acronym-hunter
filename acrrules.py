@@ -645,7 +645,7 @@ class AcronymRules:
             import effortfolders as EF
             cf = EF.folder(epath, "customer", make=False) if epath else ""
             if cf and os.path.isdir(cf):
-                extra += [os.path.join(cf, f) for f in sorted(os.listdir(cf))]
+                extra += [(os.path.join(cf, f), "customer") for f in sorted(os.listdir(cf))]
         except Exception:
             diag.swallowed()
         try:
@@ -653,17 +653,20 @@ class AcronymRules:
             if ws is not None:
                 import docversions as DV
                 lib = DV.Library(ws.p("documents")).load()
-                for d in lib.docs:
+                for d in lib.all:
+                    # SF18 (4.168.1; his words 2026-12-09: "the found in column in the list view currently shows Customer
+                    # next to each. But it's actually from draft 1 of our response"): a document filed as ours is ours
+                    kind = "ours" if d.get("category") == "ours" or d.get("draft") else "customer"
                     for v in lib.versions(d) if hasattr(lib, "versions") else [lib.latest(d)]:
                         if v:
-                            extra.append(lib.path_of(v))
+                            extra.append((lib.path_of(v), kind))
         except Exception:
             diag.swallowed()
-        for p in extra:
+        for p, kind in extra:
             if p and os.path.isfile(p) and p.lower().endswith((".docx", ".pdf", ".pptx", ".xlsx")) and \
                     os.path.normcase(os.path.abspath(p)) not in seen:
-                out.append((p, "customer")); seen.add(os.path.normcase(os.path.abspath(p)))
-        cust_names = {os.path.basename(p) for p, _k in out}
+                out.append((p, kind)); seen.add(os.path.normcase(os.path.abspath(p)))
+        cust_names = {os.path.basename(p) for p, k in out if k == "customer"}
         ours = []
         for v in (self.volumes() if hasattr(self, "volumes") else []):
             ours += [self.path_for(f) for f in v.get("files", [])]

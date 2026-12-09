@@ -157,10 +157,13 @@ check("DC inside DC-RVM: DC is boxed, DC-RVM dashed behind it", op.items[i].get(
       and any(x.get("behind") and x["term"] == "DC-RVM" for x in op.items))
 op.select([i]); app.processEvents()
 check("its bar: part of a longer term", op.bar.kind == "partial" and op.bar.whole == "DC-RVM")
+check("SF18 (4.168.1): the find being decided has a thick magenta ring on white, on top of every other box",
+      sum(1 for it in op._drawn if it.pen().color().name().lower() == "#d6008f" and it.zValue() == 6) == 1)
 SB.key(op, "enter"); app.processEvents()
 check("Use DC-RVM ties DC to it; DC-RVM takes the spot", s.results["DC"].get("part_of") == "DC-RVM"
       and any(x["term"] == "DC-RVM" and not x.get("behind") for x in op.items), s.results["DC"])
 g = LINES[2][0]
+op.select([]); app.processEvents()                    # SF18 (4.168.1): with a card open, a box of words only keeps the card
 drag(QPointF(g[0] - 10, g[1] - 10), QPointF(g[2] + 10, g[3] + 10))
 check("a drag around words never found: Not found before, as the reader sees them now", op.bar is not None
       and op.bar.kind == "new" and "GEP / SITE B" in op.bar.seen.text() and op.bar.term.text() == "GEP", op.new_text)
@@ -173,6 +176,24 @@ op.bar.dfn.setText("Gateway Entry Point"); SB.key(op, "enter"); app.processEvent
 check("Add as a term: listed at this page, in the effort's list", "GEP" in s.results
       and any(AG.place_of(l) == PKEY for l in s.results["GEP"].get("locations", []))
       and s.results["GEP"].get("effort") == "In the list", s.results.get("GEP"))
+# SF18 (4.168.1; his words 2026-12-09: "Why does the reader not see anything in a box I made" and "adding items I found
+# don't update with a box to show what I selected"): a box with no reading of its own is read at once; what is added stays boxed
+import time as _t
+W_, H_ = op.view.pix.pixmap().width(), op.view.pix.pixmap().height()
+ebox = (W_ - 120.0, H_ - 60.0, W_ - 20.0, H_ - 20.0)            # a corner the scan read nothing in
+op.dragged(ebox); app.processEvents()
+t0 = _t.time()
+while op.bar is not None and not op.bar.b_again.isEnabled() and _t.time() - t0 < 60:
+    app.processEvents(); _t.sleep(0.05)
+app.processEvents()
+check("SF18: a box with nothing read in it is read again at once", op.bar is not None and op.bar.kind == "new"
+      and "Read again" in op.bar.seen.text(), op.bar.seen.text() if op.bar else None)
+op.bar.term.setText("ZQX9"); op.bar.dfn.setText("Fictional corner mark"); SB.key(op, "enter"); app.processEvents()
+op.redraw(); app.processEvents()
+check("SF18: the term added from that box is boxed on the page where it was drawn", any(x["term"] == "ZQX9"
+      and tuple(x["box"]) == ebox for x in op.items), [x["term"] for x in op.items])
+op.go(PKEY); app.processEvents()
+check("... and still boxed when the page is shown again", any(x["term"] == "ZQX9" for x in op.items))
 g = LINES[1][0]                                    # 4.135.0 (T1): a box drawn, then a right-click
 drag(QPointF(g[0] - 10, g[1] - 10), QPointF(g[2] + 10, g[3] + 10)); app.processEvents()
 m = op.view.on_menu(None, run=False)
@@ -193,6 +214,15 @@ op.link(f"f:{k0}"); app.processEvents()
 check("a click on a find selects it", op.sel == [k0] and op.bar is not None)
 c = op.text.textCursor(); c.setPosition(0); c.setPosition(5, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
 op.text_selected(); app.processEvents()
+check("SF18 (4.168.1): with a find's card open, words selected to copy keep the card on its find", op.sel == [k0]
+      and op.bar is not None and op.bar.kind == "decide", (op.sel, op.bar.kind if op.bar else None))
+op.text.setTextCursor(c)
+op.use_as_meaning(op.text.textCursor().selectedText()); app.processEvents()
+check("... and right-click, Use as the meaning puts them in its meaning box", op.bar.typed.text() == " ".join(c.selectedText().split()),
+      op.bar.typed.text())
+op.select([]); app.processEvents()
+c = op.text.textCursor(); c.setPosition(0); c.setPosition(5, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
+op.text_selected(); app.processEvents()
 check("words selected with no find: Not found before", op.bar is not None and op.bar.kind == "new", op.new_text)
 sel_words = " ".join(op.text.textCursor().selectedText().split())
 m = op.text.show_menu(QPoint(4, 4), run=False)
@@ -202,6 +232,13 @@ check("4.135.0: right-click on highlighted words: Add selected as a term, above 
 acts[0].trigger() if acts else None; app.processEvents()
 check("... it adds those words as a term at this place, in the effort's list", sel_words and any(AG.place_of(l) == doc for l in
       (s.results.get(sel_words) or {}).get("locations", [])) and s.results[sel_words].get("effort") == "In the list", (sel_words, s.results.get(sel_words)))
+op.select([]); app.processEvents()
+pt_ = op.text.toPlainText(); a_ = pt_.find("OF WORK"); b_ = pt_.find("volume") + len("volume")
+c = op.text.textCursor(); c.setPosition(a_); c.setPosition(b_, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
+words_ = " ".join(c.selectedText().split())
+op.add_selected(words_); app.processEvents()
+check("SF18 (4.168.1): words added across a line break show green on the page at once", " " in words_ and any(x["term"] == words_
+      and op.kind(x) == "list" for x in op.items), (words_, [(x["term"], op.kind(x)) for x in op.items if x["term"] == words_]))
 
 op.link(f"f:{k0}"); app.processEvents()                 # 4.137.0 (FL1): a flag on the selected find, at this page
 fl = op.flag_selected(kind="Written another way", note="Kestrel writes it two ways in this section")
@@ -224,8 +261,8 @@ ap.show_on_page(ap.current()); app.processEvents(); op.wait(); app.processEvents
 check("... it opens the term's page with its finds selected", ap.tabs.currentIndex() == 0
       and op.selected() and all(x["term"] == "EPS" for x in op.selected()), (op.key, op.sel))
 labs = [b.text() for b in op.bar.findChildren(QPushButton)] if op.bar is not None else []
-check("4.26.1: the bar holds Plural of, A form of, Part of a longer term; CD1 (4.168.0): More holds only the rare ones",
-      all(x in labs for x in ("Plural of...", "A form of...", "Part of a longer term...")) and "More" in labs
+check("4.26.1: the bar holds Plural of, A form of, Part of a longer term; SF18 (4.168.1): no More menu",
+      all(x in labs for x in ("Plural of...", "A form of...", "Part of a longer term...")) and "More" not in labs
       and not hasattr(SB, "more"), labs)
 check("... its buttons read Add to effort list and Not a term (4.56.0: no Ignore)", any(x.startswith("Add to effort list") for x in labs)
       and any(x.startswith("Not a term  X") for x in labs) and not any("Ignore" in x for x in labs), labs)

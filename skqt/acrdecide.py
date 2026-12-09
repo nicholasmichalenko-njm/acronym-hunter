@@ -12,7 +12,8 @@ import diag
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
          "not": ("Not a term", "Fix and mark Not a term", "X"),
          "skip": ("Skip", "Fix only: decide it after", "N"),     # SF8 (4.167.4): fix, not on the list
-         "later": ("Later", "Fix and mark Later", "L")}
+         "later": ("Author review", "Fix and mark for author review", "R")}    # SF18 (4.168.1; his words 2026-12-09:
+                                                                         # "I don't need Later Come back to it")
 ORDER = ("add", "not", "skip", "later")
 HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"

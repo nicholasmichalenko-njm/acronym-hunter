@@ -69,7 +69,7 @@ class ScanWorker(QThread):
 
 class AcronymPage(QWidget):
     def __init__(self, host):
-        super().__init__()
+        super().__init__(); self.fixed_page = True       # SF18 (4.168.1): "The app itself should.not need to be scrolled" (adaptive.PageStack)
         self.setObjectName("page")
         self.host = host
         self.session = None

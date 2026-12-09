@@ -22,7 +22,9 @@ from .splitlines import SplitView
 KEEP_COLS = (0, 5, 6)                       # Term, Status, Definition; the rest stay in Export and Details
 SHOWN_COUNTS = ("To decide", "In the list", "Not a term")   # 4.23.0: what is left and what is done; 4.26.1: and Not a term
 SAYS = {"To decide": "To decide", "In the list": "Added to effort list", "Not a term": "Not a term"}     # 4.26.1: what the chips read (the filters keep their saved words)
-LIST_COLS = (0, 5, 6)
+LIST_COLS = (0,)                   # SF18 (4.168.1; his words 2026-12-09: "Those listed items should be just the candidate
+                                   # since clicking on it takes the user to the place where it is used"); right-click a heading
+                                   # for Status and Definition
 DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): the Finder's Show (The list has the same in an effort)                       # 4.26.1: Term, Status, Definition, with the page beside them (was five columns, no page)
 
 
@@ -115,7 +117,11 @@ def install(page):
         page.split = split
     page.table.setMinimumWidth(240)
     from . import colpick as CP                            # SF12 (4.167.4): right-click a heading to hide or show columns
-    CP.install(page.table, "headstart", LIST_COLS)         # 3.93.0: Term, Status, Definition open; no sideways scroll
+    CP.install(page.table, "headstart_terms", LIST_COLS)   # SF18 (4.168.1): the candidate only (a new name: it opens so)
+    page.table.horizontalHeader().setStretchLastSection(True)
+    page.table.setWordWrap(True)
+    if getattr(page, "split", None) is not None:           # SF18 ("needs to be able to expand so we can see the whole thing"):
+        page.split.setHandleWidth(8); page.split.setChildrenCollapsible(False)    # drag the bar between them to widen
     page.card_area.verticalScrollBar().valueChanged.connect(lambda _v: refresh_line(page))
     # keys on the card
     page.keys = []

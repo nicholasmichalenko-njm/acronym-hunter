@@ -119,11 +119,12 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Later  L", "More", "Keep part  K"]
-check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with More, Keep part first",
+order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R", "Keep part  K",
+         "Skip always", "Not a term on this page only"]
+check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
       and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() > b.main.y(), labs)
-check("... the rare ones are under More, not on the card", "Skip always" not in labs and "Not a term on this page only" not in labs)
+check("SF18: no More menu; every action is on the card", "More" not in labs and "Skip always" in labs and "Not a term on this page only" in labs)
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 690 and b.height() <= op.text.height()
       and b.inner.sizeHint().height() <= b.height() + 2, (b.height(), b.inner.sizeHint().height(), op.text.height()))
@@ -183,17 +184,76 @@ check("... a fix typed: the decisions read Fix and...", b.four["add"].text() == 
 SB.key(op, "Escape"); app.processEvents()
 check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b) and b.cand.text() == "HZ27"
       and b.four["add"].text() == "Add to effort list  Enter")
-SB.key(op, "L"); app.processEvents()
-check("L: Later's reasons in place of the middle", b.later_w.isVisibleTo(b) and not b.middle.isVisibleTo(b))
-SB.key(op, "Escape"); app.processEvents()
-b.b_more.click(); app.processEvents()
-check("More: Skip always and Not a term on this page only, with Back", "Skip always" in labels(b)
-      and "Not a term on this page only" in labels(b) and not b.middle.isVisibleTo(b))
-SB.key(op, "Escape"); app.processEvents()
-check("... Esc: the card again", b.middle.isVisibleTo(b))
+check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it  L" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
       ("Keep part  K", "Plural of...", "A form of...", "Part of a longer term...", "Skip always", "Not a term on this page only",
-       "Come back to it  L", "For author review  R", "Fix and add to effort list  Enter")))
+       "Author review  R", "Fix and add to effort list  Enter")))
+
+# ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now
+# it requires scrolling already and clicking keep part shrinks the window ... pinning to the right means that it should stay
+# exactly where it is"; "the keep.button doesn't appear to be responding to clicks")
+from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt as _Qt
+b = pick("HZ27"); app.processEvents()
+check("SF18: the card opens showing all it holds, no scrolling", b.scroll.verticalScrollBar().maximum() == 0,
+      b.scroll.verticalScrollBar().maximum())
+h0, y0 = b.height(), b.y()
+QTest.mouseClick(b.b_keep, _Qt.LeftButton); app.processEvents()
+check("SF18: a click on Keep part opens it; the card does not shrink and its Keep button is in view", getattr(b, "keep_w", None) is not None
+      and b.height() >= h0 and b.scroll.verticalScrollBar().maximum() == 0 and b.keep_main.isVisibleTo(b), (b.height(), h0))
+op.text.verticalScrollBar().setValue(op.text.verticalScrollBar().value() + 60); app.processEvents(); MG.place(op)
+check("SF18: pinned, it stays exactly where it is when the page scrolls", b.y() == y0 and MG.free_at() is None, (b.y(), y0))
+QTest.mouseClick(b.keep_main, _Qt.LeftButton); app.processEvents()
+check("SF18: a click on the Keep button keeps the part", "HZ is kept from HZ27" in op.undo_lab.text(), op.undo_lab.text())
+b = op.bar
+check("SF18: the card's lower left corner resizes it", b is not None and b.sizer.text() == "Drag to resize")
+MG.resize_to(op, (420, 600)); app.processEvents()
+check("... wider and taller, the margin following it, kept on this PC", b.width() == 420 and b.height() >= min(600, op.text.height() - 2 * MG.GAP)
+      and op.text.viewportMargins().right() == 420 + 2 * MG.GAP and MG.size_saved() == (420, 600), (b.width(), b.height(), MG.size_saved()))
+b2 = pick("ZQPM"); app.processEvents()
+check("... the next card opens at that size", b2.width() == 420, b2.width())
+MG.set_size(None); MG.gutter(op, True)
+# ---- SF18 (4.168.1), the rest of his 2026-12-09 findings
+from PySide6.QtWidgets import QScrollArea
+from skqt import acrmove as MV
+import acrskiphere as SH
+sa = next((x for x in w.findChildren(QScrollArea) if getattr(x, "page", None) is ap), None)
+check("SF18: the Acronyms page never scrolls as a whole (only the text under review scrolls)", ap.fixed_page and sa is not None
+      and sa.verticalScrollBarPolicy() == _Qt.ScrollBarAlwaysOff)
+seen = []
+real = op.into_view
+op.into_view = lambda i: (seen.append(i), real(i))[1]
+key = show("SCOPE")
+item = next(op.list.item(i) for i in range(op.list.count()) if op.list.item(i).data(0x0100) == key)
+op.select([]); op._picked(item); app.processEvents()
+check("SF18: a page picked in the left list opens with its first find to decide selected, in view", bool(op.sel) and bool(seen)
+      and seen[-1] == op.sel[0], (op.sel, seen))
+first = op.sel[0]; t_sk = op.items[first]["term"]
+MV.skip(op); app.processEvents()
+check("SF18: Skip is a decision about that find: kept with the effort, drawn as skipped here, the next one served and in view",
+      SH.has(s, key, t_sk) and op.kind(op.items[first]) == "skipped" and bool(op.sel) and op.sel[0] != first and seen[-1] == op.sel[0]
+      and "skipped on this page" in op.undo_lab.text(), (op.kind(op.items[first]), op.sel, op.undo_lab.text()))
+check("... counted apart from To decide on the page list", any(p.get("skipped") for p in op.pages() if p["key"] == key))
+op.undo_last(); app.processEvents()
+check("... and Undo takes it back", not SH.has(s, key, t_sk) and op.kind(op.items[first]) != "skipped")
+op.into_view = real
+op.select([first]); app.processEvents()
+check("SF18: the find selected stands out in the text (larger, underlined, its own color)", "#9d0065" in op.text.toHtml().lower())
+from skqt import symbols as SYM
+lp = w.acrlist_page
+real_ask = SYM.ask_text
+SYM.ask_text = lambda parent, title, label, text="": (text, True)
+if s.effort is not None and "ZQPM" not in s.effort.rows:
+    s.add(["ZQPM"], "")
+lp.meaning_from_page("ZQPM", "Kestrel Quarter Plan Monitor")
+SYM.ask_text = real_ask
+check("SF18: on The list, Use as the meaning puts the words on the term's row", s.effort.rows["ZQPM"].get("Definition") == "Kestrel Quarter Plan Monitor",
+      s.effort.rows["ZQPM"].get("Definition"))
+
+from PySide6.QtCore import QPoint as _QP
+pick("ZQPM"); app.processEvents()
+QTest.mouseClick(op.text.viewport(), _Qt.LeftButton, pos=_QP(op.text.viewport().width() - 5, op.text.viewport().height() - 5)); app.processEvents()
+check("SF18: a plain click on the page, off any find, closes the card", op.bar is None and not op.sel, (op.sel,))
 
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

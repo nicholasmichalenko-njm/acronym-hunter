@@ -12,7 +12,7 @@ import acrpage as P
 
 DONE_KEY = "acronym_pages_done"
 TYPES = (("Acronym", "A"), ("Abbreviation", "B"), ("Unit", "U"), ("Symbol", "S"))
-COLORS = {"decide": "#E0A800", "list": "#16A34A", "doubt": "#C2410C", "sel": "#2E7BE0", "new": "#2E7BE0", "later": "#7C3AED"}
+COLORS = {"decide": "#E0A800", "list": "#16A34A", "doubt": "#C2410C", "sel": "#2E7BE0", "new": "#2E7BE0", "later": "#7C3AED", "skipped": "#94A3B8"}
 _PAGE = re.compile(r"\(p\.(\d+)")
 
 
@@ -130,16 +130,20 @@ def spans(text, term, exact=False):
         return [(a, b) for a, b in spans(text, term) if text[a:b] == term or (b - a == len(term) and
                                                                              A_fold(text[a:b]) == A_fold(term))]
     ft, fx = _fold(term), _fold(text)
-    out, k = [], fx.find(ft)
-    while k >= 0:
-        a, b = k, k + len(ft)
+    if " " in ft.strip():                      # SF18 (4.168.1): words added from a selection match across line breaks
+        cands = [(m.start(), m.end()) for m in re.finditer(r"\s+".join(re.escape(w) for w in ft.split()), fx)]
+    else:
+        cands, k = [], fx.find(ft)
+        while k >= 0:
+            cands.append((k, k + len(ft))); k = fx.find(ft, k + 1)
+    out = []
+    for a, b in cands:
         left = fx[a - 1] if a > 0 else " "
         right = fx[b] if b < len(fx) else " "
         if not (left.isalnum() or left == "&") and not (right.isalnum() or right == "&"):
             out.append((a, b))                 # a hyphen is a boundary: DC and RVM are found inside DC-RVM
         elif not (left.isalnum() or left == "&") and len(fx) == len(text) and _plural_at(text, b):
             out.append((a, b))                 # 4.23.1: RFPs marks RFP (the scan counts the plural as the term)
-        k = fx.find(ft, k + 1)
     return out
 
 
@@ -228,6 +232,38 @@ def inside(box, area):
     x0, y0, x1, y1 = area
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     return x0 <= cx <= x1 and y0 <= cy <= y1
+
+
+DRAWN = "acr_drawn_boxes"        # SF18 (4.168.1): page key -> [[term, box]] for terms added from a box the reader did not read
+
+
+def drawn(ws, key):
+    """[{term, box}] added from a box on this page, kept with the effort."""
+    try:
+        got = (ws.get(DRAWN) or {}) if ws is not None else {}
+    except Exception:  # noqa: BLE001
+        return []
+    return [{"term": t, "box": tuple(b), "conf": None, "line": t, "drawn": True} for t, b in got.get(key, [])]
+
+
+def add_drawn(ws, key, term, box):
+    if ws is None or not box:
+        return
+    got = dict(ws.get(DRAWN) or {})
+    row = [term, [float(c) for c in box]]
+    if row not in got.get(key, []):
+        got[key] = list(got.get(key, [])) + [row]
+        ws.set(DRAWN, got)
+
+
+def with_drawn(finds, ws, key, here):
+    """The finds, and a box for each term added from a box on this page that no reading of the page found there
+    (his words 2026-12-09: "adding items I found don't update with a box to show what I selected")."""
+    out = list(finds)
+    for d in drawn(ws, key):
+        if d["term"] in here and not any(f.get("term") == d["term"] and inside(f["box"], d["box"]) for f in finds):
+            out.append(d)
+    return out
 
 
 def area_pick(finds, lines, area):

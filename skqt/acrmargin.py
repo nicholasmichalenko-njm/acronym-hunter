@@ -19,12 +19,101 @@ MOVE = "Drag here to move the card"
 
 
 def margin():
-    return CARD_W + 2 * GAP
+    return width() + 2 * GAP
+
+
+# SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now it
+# requires scrolling already and clicking keep part shrinks the window to the point that it is unusable. The baseline window
+# size needs to fit all the content in that menu and pinning to the right means that it should stay exactly where it is and
+# not allow.any scrolling regardless of where I'm looking at the images I'm reviewing"): the card opens tall enough for all
+# it holds (its height for its width, not its size hint), never shrinks while it is open, can be resized from its lower
+# left corner (kept on this PC), and pinned to the right it stays at the top of the margin, whatever is scrolled.
+MIN_W, MAX_W = 300, 640
+
+
+def size_saved():
+    """(width, height) the card was resized to on this PC, or None."""
+    try:
+        import app_gui as A
+        got = (A.load_settings() or {}).get("acr_card_size")
+        return (int(got[0]), int(got[1])) if isinstance(got, list) and len(got) == 2 else None
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return None
+
+
+def set_size(wh):
+    try:
+        import app_gui as A
+        st = A.load_settings() or {}
+        st["acr_card_size"] = [int(wh[0]), int(wh[1])] if wh else None
+        A.save_settings(st)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
+def width():
+    got = size_saved()
+    return max(MIN_W, min(MAX_W, got[0])) if got else CARD_W
+
+
+def needed(b):
+    """The height the card needs to show all it holds at its width, with no scrolling."""
+    lay = b.inner.layout()
+    w = b.width() - 2
+    body = lay.totalHeightForWidth(w) if lay.hasHeightForWidth() else b.inner.sizeHint().height()
+    body = max(body, b.inner.sizeHint().height())
+    top = b.grip.sizeHint().height() + 4 if getattr(b, "grip", None) else 0
+    foot = b.sizer.sizeHint().height() if getattr(b, "sizer", None) else 0
+    return body + top + foot + 6
+
+
+class Sizer(QLabel):
+    """The card's lower left corner: drag to make it wider (to the left) and taller; the size is kept on this PC."""
+
+    def __init__(self, op, card):
+        super().__init__("Drag to resize")
+        self.op, self.card, self.start = op, card, None
+        self.setCursor(Qt.SizeBDiagCursor); self.setToolTip("Drag this corner to make the card wider or taller")
+        self.setStyleSheet(f"color:{D.tokens()['muted']};font-size:8pt;padding:0 0 2px 10px")
+
+    def mousePressEvent(self, e):
+        self.start = (e.globalPosition().toPoint(), self.card.geometry())
+
+    def mouseMoveEvent(self, e):
+        if self.start is None:
+            return
+        p0, g = self.start
+        d = e.globalPosition().toPoint() - p0
+        w = max(MIN_W, min(MAX_W, g.width() - d.x()))
+        h_ = self.card.parentWidget()
+        h = max(160, min(h_.height() - 2 * GAP, g.height() + d.y()))
+        self.card.setFixedWidth(w); self.card.setFixedHeight(h)
+        self.card.move(g.right() + 1 - w, g.top())
+
+    def mouseReleaseEvent(self, e):
+        if self.start is None:
+            return
+        self.start = None
+        resize_to(self.op, (self.card.width(), self.card.height()))
+
+
+def resize_to(op, wh):
+    """The card at this size from now on (this PC); pinned, the margin follows its width."""
+    b = getattr(op, "bar", None)
+    set_size(wh)
+    if b is not None:
+        b.setFixedWidth(width()); b.base_h = 0
+        if free_at() is not None:
+            set_free((b.x(), b.y()))
+    diag.activity("acronym_card_resized")
+    gutter(op, True)
+    return place(op)
 
 
 # SF13 (4.167.4; his words 2026-12-08: "Id also like to be able to move the pop up decision window around where I want and
 # be able to pin it to the right side of the screen"): the card's top strip moves it; where it is put, it stays (this PC);
-# Pin to the right puts it back in the right margin, level with the find.
+# Pin to the right puts it back in the right margin, at the top of the view (SF18).
 def free_at():
     """Where the card was put ((x, y) in the page view), or None when it is pinned to the right."""
     try:
@@ -138,7 +227,7 @@ def frame(op):
                     f"QFrame#selBar QLabel{{color:{t['text']};background:transparent;border:0}}")
     sh = QGraphicsDropShadowEffect(f); sh.setBlurRadius(18); sh.setOffset(0, 4); sh.setColor(QColor(0, 0, 0, 80))
     f.setGraphicsEffect(sh)
-    f.setFixedWidth(CARD_W)
+    f.setFixedWidth(width())
     outer = QVBoxLayout(f); outer.setContentsMargins(1, 1, 1, 1); outer.setSpacing(0)
     top = QHBoxLayout(); top.setContentsMargins(10, 4, 6, 0)         # SF13: move it, or pin it to the right
     f.grip = Grip(op, f); f.grip.setStyleSheet(f"color:{t['muted']};font-size:9pt")
@@ -154,6 +243,9 @@ def frame(op):
     sa.setWidget(inner)
     outer.addWidget(sa)
     f.scroll, f.inner = sa, inner
+    f.sizer = Sizer(op, f)                                            # SF18: resize from the lower left corner
+    outer.addWidget(f.sizer, 0, Qt.AlignLeft)
+    f.base_h = 0
     f.keys = {}
     f.kind = None
     return f, v
@@ -190,28 +282,36 @@ def first_top(op):
 
 
 def place(op):
-    """In the right margin, level with the first selected find; kept inside the view's height. Returns the geometry."""
+    """In the right margin at the top of the view (SF18; before, level with the find); tall enough for all it holds. Returns the geometry."""
     b = getattr(op, "bar", None)
     if b is None:
         return None
     try:
         h_ = b.parentWidget()
         vp = h_.viewport().geometry()
-        top = first_top(op)
-        if top is None:
-            top = vp.top()
-        inner_h = b.inner.sizeHint().height() + 4 + (b.grip.sizeHint().height() + 4 if getattr(b, "grip", None) else 0)
-        while inner_h > h_.height() - 2 * GAP and getattr(b, "fold", None) is not None and b.fold():   # CD1: meanings fold first
+        room_h = h_.height() - 2 * GAP
+        inner_h = needed(b)
+        while inner_h > room_h and getattr(b, "fold", None) is not None and b.fold():   # CD1: meanings fold first
             b.inner.adjustSize()
-            inner_h = b.inner.sizeHint().height() + 4 + (b.grip.sizeHint().height() + 4 if getattr(b, "grip", None) else 0)
-        h = max(60, min(inner_h, h_.height() - 2 * GAP))
+            inner_h = needed(b)
+        saved = size_saved()
+        b.base_h = max(getattr(b, "base_h", 0) or 0, inner_h)       # SF18: never shrinks while it is open (Keep part)
+        h = max(60, min(max(b.base_h, saved[1] if saved else 0), room_h))
         b.setFixedHeight(h)
+        b.layout().activate()                            # the scroll area's own width and frame, measured once laid out
+        vw = b.scroll.viewport()
+        lay = b.inner.layout()
+        over = (lay.totalHeightForWidth(vw.width()) if lay.hasHeightForWidth() else b.inner.sizeHint().height()) - vw.height()
+        if over > 0 and h < room_h:
+            h = min(room_h, h + over)
+            b.base_h = max(b.base_h, h)
+            b.setFixedHeight(h)
         at = free_at()
         if at is not None:                               # SF13: where it was put, kept inside the view
             move_to(op, at, save=False)
             return b.geometry()
         x = vp.right() + 1 + GAP
-        y = max(vp.top(), min(top, h_.height() - GAP - h))
+        y = vp.top()                                     # SF18: pinned, it stays at the top of the margin
         b.move(int(x), int(max(0, y)))
         b.raise_()
         return b.geometry()

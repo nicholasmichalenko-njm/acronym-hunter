@@ -237,8 +237,10 @@ class PicView(QGraphicsView):
         d = e.angleDelta()
         if abs(d.x()) > abs(d.y()):                  # 3.71.0: a mouse's side wheel moves the picture left and right
             sb = self.horizontalScrollBar(); sb.setValue(sb.value() - d.x())
-        elif d.y():                                  # up and down zoom; no movement, no zoom
-            self.zoom(1.25 if d.y() > 0 else 0.8)
+        elif d.y():                                  # up and down zoom; SF18 (4.168.1): the point under the pointer stays put
+            at = e.position().toPoint(); sp = self.mapToScene(at)
+            self.zoom(1.25 if d.y() > 0 else 0.8); off = self.mapFromScene(sp) - at
+            h, v = self.horizontalScrollBar(), self.verticalScrollBar(); h.setValue(h.value() + off.x()); v.setValue(v.value() + off.y())
         e.accept()                                   # 3.71.0: the panel around the preview never scrolls from here
 
     def mouseDoubleClickEvent(self, e):                # 4.59.3: it sat on the text preview below, which has no zoom
@@ -576,10 +578,8 @@ class FoundView(QWidget):
             self.on_find_text(text)
 
     def _selected_text(self):
-        t = " ".join(self.text.textCursor().selectedText().replace("\u2029", " ").split())
-        if t:
-            self.read_orig = ""
-            self.reading.setText(t)
+        self.sel_words = " ".join(self.text.textCursor().selectedText().replace("\u2029", " ").split())
+        self.b_usemean.setEnabled(bool(self.sel_words) or self.state != "text")
 
     def fix_reading(self):
         new = " ".join(self.reading.text().split())
@@ -594,9 +594,8 @@ class FoundView(QWidget):
         return new
 
     def use_meaning(self):
-        t = " ".join(self.reading.text().split())
-        if t and self.on_meaning is not None:
-            self.on_meaning(t)
+        t = " ".join((getattr(self, "sel_words", "") if self.state == "text" else self.reading.text()).split())
+        self.on_meaning(t) if t and self.on_meaning is not None else None
         return t
 
     def go(self, d, find=0):
@@ -690,7 +689,14 @@ class FoundView(QWidget):
             QApplication.processEvents(); time.sleep(0.02)
         return self.state
 
+    def _reading_row(self, pic):
+        """SF18 (4.168.1): It read and Fix the reading on a picture only; selected words go to Use as the meaning."""
+        for x in (self.read_lab, self.reading, self.b_fixread):
+            x.setVisible(pic)
+        self.sel_words = "" if not pic else getattr(self, "sel_words", ""); self.b_usemean.setEnabled(pic)
+
     def _text(self, html_text):
+        self._reading_row(False)
         self.stack.setCurrentWidget(self.text)
         self.text.setHtml(html_text or "")
         self.info.setText("")
@@ -722,7 +728,7 @@ class FoundView(QWidget):
         boxes = others + [(b, "typed" if b in hits else "find") for b in finds]
         if finds:
             boxes.append((finds[self.find_k], "sel"))
-        self.stack.setCurrentWidget(self.view)
+        self.stack.setCurrentWidget(self.view); self._reading_row(True)
         self.view.set_picture(qimg, boxes)
         self.legend.setVisible(True)
         self.state = "picture"

@@ -127,29 +127,27 @@ check("a picture page: the card is a child of the view (not of its viewport) and
 check("... it lies wholly to the right of the page, inside the view", b.geometry().left() > vp.right() and b.geometry().right() <= op.view.width(),
       (b.geometry(), vp))
 top = vp.top() + op.sel_rect().top()
-check("... level with the find (or held inside the view's height)", abs(b.geometry().top() - top) <= 1
-      or b.geometry().top() in (vp.top(), op.view.height() - MG.GAP - b.height()), (b.geometry().top(), top))
+check("... SF18 (4.168.1): pinned, it sits at the top of the margin", b.geometry().top() == vp.top(), (b.geometry().top(), vp.top()))
+y0 = b.geometry().top()
 op.view.verticalScrollBar().setValue(op.view.verticalScrollBar().value() + 40); app.processEvents()
-top2 = vp.top() + op.sel_rect().top()
-check("... and follows the page when it scrolls", abs(b.geometry().top() - top2) <= 1 or b.geometry().top() in (vp.top(), op.view.height() - MG.GAP - b.height())
-      , (b.geometry().top(), top2))
+check("... and stays exactly there when the page scrolls", b.geometry().top() == y0, (b.geometry().top(), y0))
 order = labels(b)
-check("CD1 (4.168.0): Add first, then Not a term, Skip, Later in one row, then Not a term on this page only (under More)",
-      [x for x in order if x.split("  ")[0] in ("Add to effort list", "Not a term", "Skip", "Later") and x.endswith(("Enter", "X", "N", "L"))][:4]
-      == ["Add to effort list  Enter", "Not a term  X", "Skip  N", "Later  L"]
+check("CD1 (4.168.0): Add first, then Not a term, Skip, Author review in one row (SF18), then Not a term on this page only",
+      [x for x in order if x.split("  ")[0] in ("Add to effort list", "Not a term", "Skip", "Author review") and x.endswith(("Enter", "X", "N", "R"))][:4]
+      == ["Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R"]
       and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() and b.four["not"].y() > b.main.y()
-      and order.index("Later  L") < order.index("Not a term on this page only") and (b.b_here.ensurePolished(), b.main.ensurePolished()) and QFontInfo(b.b_here.font()).pointSizeF() < QFontInfo(b.main.font()).pointSizeF(), order)
+      and order.index("Author review  R") < order.index("Not a term on this page only") and (b.b_here.ensurePolished(), b.main.ensurePolished()) and QFontInfo(b.b_here.font()).pointSizeF() < QFontInfo(b.main.font()).pointSizeF(), order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in DC.ORDER]
 check("the Candidate differs: the four read Fix and..., keys the same", fixed == ["Fix and add to effort list  Enter", "Fix and mark Not a term  X",
-                                                                               "Fix only: decide it after  N", "Fix and mark Later  L"], fixed)
+                                                                               "Fix only: decide it after  N", "Fix and mark for author review  R"], fixed)
 check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in DC.ORDER) <= MG.room() + 2,
       (max(b.four[k].sizeHint().width() for k in DC.ORDER), MG.room()))
 check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Fix the reading  F" in labels(b)
       and not b.b_here.isEnabled())
 b.cand.setText(b.terms[0]); app.processEvents()
-check("... the same as the read again: the words go back", [b.four[k].text() for k in DC.ORDER] == ["Add to effort list  Enter", "Not a term  X", "Skip  N", "Later  L"]
+check("... the same as the read again: the words go back", [b.four[k].text() for k in DC.ORDER] == ["Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R"]
       and b.b_here.isEnabled())
 show(text_page)
 k0 = first_open()
@@ -196,29 +194,21 @@ check("... its line, and the move on", op.undo_lab.text().startswith(f"{t_h} mar
 # ---- Skip
 t_n = op.selected()[0]["term"]; before = dict(s.results[t_n])
 SB.key(op, "N"); wait_move()
-check("Skip changes nothing and moves on", s.results[t_n].get("effort") == before.get("effort") and op.selected()
-      and op.selected()[0]["term"] != t_n and (key_h, t_n) in MV.skipped(op) or (op.key, t_n) in MV.skipped(op))
+import acrskiphere as SH
+check("SF18 (4.168.1): Skip is a decision about this find: kept, the term not decided, the move on", s.results[t_n].get("effort") == before.get("effort")
+      and op.selected() and op.selected()[0]["term"] != t_n and any(t == t_n for _k, t in SH.pairs(s))
+      and "skipped on this page" in op.undo_lab.text(), op.undo_lab.text())
 
-# ---- Later
+# ---- Later: SF18 (4.168.1; his words 2026-12-09: "I don't need Later Come back to it"): Author review (R), one press
 t_l = op.selected()[0]["term"]
-SB.key(op, "L"); app.processEvents()
-check("the first L opens the two reasons and a note on the card", op.bar.later_w.isVisible() and op.bar.later_btns["come"].text() == "Come back to it  L"
-      and op.bar.later_btns["author"].text() == "For author review  R")
-SB.key(op, "Escape"); app.processEvents()
-check("Esc closes them without marking", not op.bar.later_w.isVisible() and t_l not in LT.marks(s))
-SB.key(op, "L"); SB.key(op, "L"); wait_move()
-check("L then L: marked for later, Come back to it, and the move on", LT.reason_of(s, t_l) == "come" and op.selected()
-      and op.selected()[0]["term"] != t_l, LT.marks(s).get(t_l))
-check("... its line", op.undo_lab.text().startswith(f"{t_l} marked for later: come back to it."), op.undo_lab.text())
-t_r = op.selected()[0]["term"]
-SB.key(op, "L"); op.bar.note.setText("ask the thermal lead"); SB.key(op, "R"); wait_move()
-check("L then R: For author review, with the note and when", LT.reason_of(s, t_r) == "author" and LT.marks(s)[t_r]["note"] == "ask the thermal lead"
-      and LT.marks(s)[t_r]["when"], LT.marks(s).get(t_r))
+LT.mark(s, [t_l], "come"); op.fill(); app.processEvents()       # an earlier Come back to it mark still counts as it did
+MV.move_on(op, MV.handled(op) or (0, 0, 0)); wait_move(); t_r = op.selected()[0]["term"]
+SB.key(op, "R"); wait_move()
+check("R: For author review in one press, and the move on", LT.reason_of(s, t_r) == "author" and op.selected()
+      and op.selected()[0]["term"] != t_r, LT.marks(s).get(t_r))
 check("... its line", op.undo_lab.text().startswith(f"{t_r} marked for later: for author review."), op.undo_lab.text())
 op.undo_last(); wait_move()
 check("Undo takes the mark back off and selects that find", t_r not in LT.marks(s) and op.selected() and op.selected()[0]["term"] == t_r)
-SB.key(op, "L"); SB.key(op, "enter"); wait_move()
-check("Enter with the reasons open takes Come back to it", LT.reason_of(s, t_r) == "come", LT.marks(s).get(t_r))
 LT.mark(s, [t_r], "author", "ask the thermal lead")
 op.fill(); app.processEvents()
 pgs = op.pages()
@@ -226,6 +216,7 @@ check("a term marked Later is not to decide; the line counts it by reason", "for
       and "for later" in op.progress_lab.text() and op.progress_lab.text().split(",")[0].endswith("to decide"), op.progress_lab.text())
 check("... the page list too", all(t_l not in [t for t, st in p["terms"].items() if st == "decide"] or p["later"] for p in pgs))
 ap.tabs.setCurrentIndex(1); app.processEvents()
+ap.fill(); app.processEvents()
 check("Everything found: To decide leaves them out; For later and For author review count them", ap.count_btns["For later"].text() == "For later 1"
       and ap.count_btns["For author review"].text() == "For author review 1", [b_.text() for b_ in ap.count_btns.values()])
 AL.pick_count(ap, "For later"); app.processEvents()
@@ -322,9 +313,10 @@ SB.keep_part(op); app.processEvents(); op.bar.cand.setText("TQ8X"); SB.key(op, "
 check("Fix and skip: the correction is saved and nothing is decided; the corrected term stands to decide", AG.state_of(s.results.get("TQ8X", {})) == "decide"
       and "TQ8X" not in s.effort.rows and "TQ8X" in open(A.OCR_FIXES_FILE, encoding="utf-8").read() and "stands as a find to decide" in op.undo_lab.text())
 op.undo_last(); wait_move()
-SB.keep_part(op); app.processEvents(); op.bar.cand.setText("TQ8W"); SB.key(op, "L"); SB.key(op, "enter"); wait_move()
-check("Fix and mark Later: the correction saved, the corrected term marked for later", LT.reason_of(s, "TQ8W") == "come"
-      and "TQ8W" in open(A.OCR_FIXES_FILE, encoding="utf-8").read() and op.undo_lab.text().startswith("TQ8W marked for later: come back to it."))
+SB.keep_part(op); app.processEvents(); op.bar.cand.setText("TQ8W"); SB.key(op, "R"); wait_move()
+check("Fix and mark for author review: the correction saved, the corrected term marked", LT.reason_of(s, "TQ8W") == "author"
+      and "TQ8W" in open(A.OCR_FIXES_FILE, encoding="utf-8").read() and op.undo_lab.text().startswith("TQ8W marked for later: for author review."),
+      op.undo_lab.text())
 op.undo_last(); wait_move()
 SB.keep_part(op); app.processEvents(); op.bar.cand.setText(t_add); SB.key(op, "enter"); wait_move()
 check("the corrected term is already in the list: said so, the fix saved, the find counts for it", op.undo_lab.text().startswith(f"{t_add} is already in the effort list.")
@@ -362,6 +354,7 @@ check("the last find on a page: the next page with finds shows, its first find t
 
 # ---- skip does not loop; only Later left; nothing left
 LT.unmark(s, list(LT.marks(s)))
+s.ws.set(SH.KEY, {})                                  # SF18: the finds skipped above are to decide again
 pages_all = op.shown_pages()
 open_terms = sorted({t for p in pages_all for t, st in p["terms"].items() if st == "decide"})
 last_t = open_terms[0]
@@ -380,9 +373,12 @@ show(AG.place_of(s.results[last_t]["locations"][0]))
 pick([i for i, x in enumerate(op.items) if x["term"] == last_t and op.visible(i) and not x.get("behind")][:1])
 for _k in range(40):                                  # the same term on other pages is another find: each is passed once
     SB.key(op, "N"); wait_move()
-    if op.said.startswith("You have been through every find.") or op.bar is None:
+    if op.said.startswith("Nothing else to decide.") or "could not be boxed" in op.said or op.bar is None:
         break
-check("Skip on the last find left: no loop; the pass ends and says so", op.said.startswith("You have been through every find.") and not MV.skipped(op), op.said)
+check("Skip on the last find left: no loop; it says what is left (skipped ones gray, or finds no page boxes)",
+      (op.said.startswith("Nothing else to decide.") and "skipped on their pages" in op.said or "could not be boxed" in op.said)
+      and not MV.skipped(op), op.said)
+s.ws.set(SH.KEY, {})
 LT.mark(s, [last_t], "author"); op.fill(); app.processEvents()
 MV.move_on(op, (0, 0, 0)); wait_move()
 check("only Later finds left: the first of them is selected and the line says so", op.said == MV.ONLY_LATER and op.selected()

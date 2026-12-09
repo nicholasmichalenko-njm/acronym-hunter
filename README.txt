@@ -289,10 +289,21 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   one (T). A click uses that meaning alone; + Also keeps it beside the ones picked; Add says how many go in. 1 to 5
   pick a meaning; M shows every meaning, with a Find box.
 - It is on one line; Add (Enter); Not a term (X), Skip (N), Later (L) in one row.
-- Change the term: Keep part (K) first, Plural of, A form of, Part of a longer term, Not text (pictures). More: Skip
-  always, Not a term on this page only, Take the mark off.
-- Keep part, Later, Fix the reading, every meaning and More open in place of the card's middle; Back (Esc) returns.
+- Change the term: Keep part (K) first, Plural of, A form of, Part of a longer term, Not text (pictures); then Skip
+  always, Not a term on this page only, Take the mark off (4.168.1; was under More).
+- Keep part, Later, Fix the reading, and every meaning open in place of the card's middle; Back (Esc) returns.
   The card does not scroll; in a short window the meanings not picked fold first.
+- 4.168.1: the card opens tall enough for everything on it and never shrinks while it is open. Drag its lower left
+  corner to resize it (kept on this PC). Pinned to the right, it stays at the top of the margin while you scroll.
+  No More menu: Skip always, Not a term on this page only and Take the mark off are on the card. A box drawn where
+  the scan read nothing is read again at once, and a term added from a drawn box stays boxed on the page.
+  After a decision the page moves to the next find; a page picked on the left opens at its first find. The find being
+  decided has a thick magenta ring. Skip (N) decides that one find: gray, skipped here, with Undo. Words selected
+  near a find keep its card (right-click: Use as the meaning). The page never scrolls as a whole. On The list, a draft
+  of ours filed in Documents is not Customer in Found in, and Use as the meaning fills the term's definition.
+  A plain click off any find closes the card. Words added as a term show green at once. Later is one press: Author
+  review (R). Everything found lists just the term (right-click a heading for more). Wheel zoom keeps the point under
+  the pointer.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning
