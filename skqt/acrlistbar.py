@@ -39,7 +39,7 @@ def install(page):
 
 
 ROW = ("Edit definition...", "Meanings...", "Fix the term (read wrong)...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
-       "Add to my database")             # QF5 (4.149.0): was Add to this PC's database...
+       "Add to my database", "Author review", "Clear Author review")   # QF5 (4.149.0): was Add to this PC's database...; 4.168.3 (AR1)
 
 
 def row_actions(page):
@@ -52,7 +52,30 @@ def row_actions(page):
             ("Put back in the list", lambda: page.set_status("In the list")),
             ("Take out of the list", lambda: page.remove()),
             ("Show where it was found", lambda: LX.show_in_scan(page)),
-            ("Add to my database", lambda: LX.to_database(page, terms=page.selected() or None))]
+            ("Add to my database", lambda: LX.to_database(page, terms=page.selected() or None)),
+            ("Author review", lambda: review(page, True)),               # 4.168.3 (AR1): the mark on the term, and off
+            ("Clear Author review", lambda: review(page, False))]
+
+
+def review(page, on, terms=None):
+    """4.168.3 (AR1): the selected terms marked Author review (with the list's definition and the sections of our drafts
+    they are found in), or the mark cleared. Returns how many changed."""
+    import acrreview as AR
+    ws, s, L = page.host.ws, page.session, page.L
+    terms = terms or page.selected()
+    if ws is None or L is None or not terms:
+        return 0
+    n = 0
+    for t in terms:
+        if on:
+            places = ((s.results if s is not None else {}).get(t) or {}).get("locations") or []
+            n += 1 if AR.mark(ws, t, (L.rows.get(t) or {}).get("Definition", ""), places) else 0
+        else:
+            n += AR.clear(ws, t)
+    diag.activity("acronym_author_review", n=n)
+    page.host.toast(f"{n} marked Author review: in the list, and in the writer's next packet." if on else f"{n} cleared.")
+    page.fill()
+    return n
 
 
 def row_menu(page):

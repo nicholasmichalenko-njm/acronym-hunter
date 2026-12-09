@@ -23,6 +23,7 @@ NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a 
 DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): was the "N meanings differ from your database" line on Head start
 CUSTDIFF = "Meanings that differ from the customer's list"   # 4.167.4 (SF3): decided before the list was added
 NOTINDB = "Not in my database"              # 4.154.0 (DB1): terms the database does not hold at all
+REVIEW = "Author review"                 # 4.168.3 (AR1): terms marked for the author to confirm
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
 
 
@@ -75,7 +76,7 @@ class EffortListPage(QWidget):
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
@@ -106,10 +107,12 @@ class EffortListPage(QWidget):
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setAlternatingRowColors(True)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
-        for i, wd in enumerate((110, 0, 110, 110, 260, 160)):
+        for i, wd in enumerate((140, 0, 110, 110, 260, 160)):     # 4.168.3 (VS1): the term has its tag before it
             if i != 1:
                 self.table.setColumnWidth(i, wd)
         __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist", range(len(COLS)))   # SF12: hide or show
+        from . import acrtag as TG                                    # 4.168.3 (VS1): the type tag before the term
+        self.table.setItemDelegateForColumn(0, TG.TagDelegate(self.table))
         self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else self.fix_term() if c == 0 else None)
         __import__("skqt.acrlistbar", fromlist=["x"]).row_menu(self)          # 4.143.0 (TP2): the row's own commands
         # 4.29.2 (Nicholas 2026-11-13 answer 12): the customer's page where the selected term was found, beside the list
@@ -183,7 +186,12 @@ class EffortListPage(QWidget):
         found = self.f_found.currentText()
         self.marks = mk = FD.marks(self.session, [t for t in (L.order if L is not None else []) if t in rows])
         flagged = __import__("acrflags").terms(self.host.ws) if st == FLAGGED else set()
-        if st == NEWSCAN:
+        import acrreview as AR
+        from . import acrtag as TG
+        rev = AR.marked(self.host.ws)                       # 4.168.3 (AR1): the terms marked Author review
+        if st == REVIEW:
+            st, flagged = FLAGGED, set(rev)
+        elif st == NEWSCAN:
             st, flagged = FLAGGED, {t for t in rows if str(rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)}
         elif st == DBDIFF:                                  # QF5: a meaning the database does not hold; Add to my database on the row
             st, flagged = FLAGGED, set(__import__("acrsuggest").differs_from_database(self.session.results)) if self.session else set()
@@ -216,13 +224,18 @@ class EffortListPage(QWidget):
                 if col == "Found in":                    # 4.121.0 (AC1): Customer, Our text, Our figure; the files say where
                     files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"
                 sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
-                it = QTableWidgetItem(W.shown(val) if col == "Status" else
+                none = col == "Definition" and not val.strip() and not sug and self.status_of(r) == NODEF   # 4.168.3 (VS1)
+                if col == "Notes" and t in rev:             # 4.168.3 (AR1): the mark on the row
+                    val = REVIEW + ("; " + val if val else "")
+                it = QTableWidgetItem(W.shown(val) if col == "Status" else NODEF if none else
                                       ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
+                if col == "Term":
+                    TG.mark(it, r.get("Type", ""), bool((r.get("Definition") or "").strip()))
                 if col == "Definition" and ox:
                     it.setToolTip(MN.tip(ox))
                 if col == "Definition" and val.strip() and not sug:      # 4.151.0 (CL1): from or against the customer's list
                     _cust(it, (self.session.results.get(t) or {}) if self.session else {}, val)
-                if sug:
+                if sug or none:
                     f_ = it.font(); f_.setItalic(True); it.setFont(f_); it.setForeground(D.color("faint"))
                 if col == "Found in":
                     it.setToolTip((("Files: " + files) if files else val)

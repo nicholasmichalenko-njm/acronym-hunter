@@ -7,7 +7,7 @@ work while the list has the focus, so typing in Search is never taken. The rules
 the PC."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QVBoxLayout, QWidget
 import acrdefine as DF
 import acrmeanings as MN
 import diag
@@ -76,6 +76,10 @@ def panel(page, term):
         else:
             b.setStyleSheet("text-align: left;")
         v.addWidget(b)
+    w.review = QCheckBox("Author review")               # 4.168.3 (AR1): the definition is saved and the term marked
+    w.review.setToolTip("Ticked: the term is defined and marked for its author to confirm (the list, Show: Author review, "
+                        "and the writer's next packet)")
+    v.addWidget(w.review)
     v.addWidget(D.button(NEW, "ghost", lambda: typed(page, term), "A meaning that is not listed here"))
     v.addWidget(D.button(f"0  {NONE}", "ghost", lambda: take(page, 0), "Leaves it with no definition for now and moves to the next term"))
     return w
@@ -108,14 +112,26 @@ def take(page, k):
         if k > len(xs) or not page.session.list_definition(term, xs[k - 1]["definition"]):
             return False
         diag.activity("acronym_define_pass", n=1)
+        if _ticked(page):
+            from . import acrlistbar as LB
+            LB.review(page, True, [term])
     _next(page, term, was)
     return True
 
 
+def _ticked(page):
+    v = getattr(page, "others_view", None)
+    return bool(v is not None and getattr(v, "review", None) is not None and v.review.isChecked())
+
+
 def typed(page, term):
     was = page.terms.index(term) if term in page.terms else 0
+    tick = _ticked(page)
     if not page.edit_definition(term=term):
         return False
+    if tick:
+        from . import acrlistbar as LB
+        LB.review(page, True, [term])
     _next(page, term, was)
     return True
 

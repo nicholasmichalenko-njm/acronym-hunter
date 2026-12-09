@@ -36,7 +36,7 @@ def window(page, run=True):
         dlg.rows = rows
         t.setRowCount(len(rows))
         for i, r in enumerate(rows):
-            for c, val in enumerate((r["term"], r["word"] or "(wherever it is)", r["added"])):
+            for c, val in enumerate((r["term"] if r["word"] else SK.display(r), r["word"] or "(wherever it is)", r["added"])):   # 4.168.2 (LO2): Inc (Inc.)
                 t.setItem(i, c, QTableWidgetItem(val))
         return rows
 
@@ -54,6 +54,8 @@ def window(page, run=True):
     r = QHBoxLayout(); v.addLayout(r)
     r.addWidget(D.button("Take off", None, lambda: take_off(), "The selected rows come back as candidates at the next scan"))
     r.addStretch(1)
+    v.addWidget(D.label("Labels", "label"))                # 4.168.2 (LB1): the rule, said where the rules are listed
+    v.addWidget(D.label(__import__("labelref").RULE, "muted"))
     v.addWidget(D.label("Corrected", "label"))
     v.addWidget(D.label("Words the reader misreads in pictures, and what they should be, for every later scan on this PC.", "muted"))
     from . import acrextras as AX

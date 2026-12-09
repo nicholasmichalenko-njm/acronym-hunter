@@ -190,6 +190,8 @@ def wanted(rec, M, name, roles):
         return True
     if _fixes(rec, M, name):                                    # 4.138.0 (FL2): a flag in their section is a reason too
         return True
+    if _confirm(rec, M, name):                                  # 4.168.3 (AR1): so is a term to confirm
+        return True
     if not (roles.get("lead") or roles.get("with")):
         return False
     x = last(rec, name)
@@ -254,6 +256,28 @@ def _fixes(rec, M, name):
         return []
 
 
+def _confirm(rec, M, name, effort_list=None):
+    """4.168.3 (AR1): the terms marked Author review in this author's sections, not sent yet (acrreview)."""
+    try:
+        import acrreview as AR
+        rows = getattr(effort_list, "rows", None) or {}
+        defs = {t: (r.get("Definition") or "") for t, r in rows.items()} if rows else None
+        return AR.for_author(rec, M, name, defs) if rec is not None and M is not None else []
+    except Exception:  # noqa: BLE001  a packet goes without them
+        import diag
+        diag.swallowed()
+        return []
+
+
+def confirm_part(d, terms):
+    """Terms to confirm, at the top of the packet: each term marked Author review with the definition the list holds."""
+    import acrreview as AR
+    d.heading("Terms to confirm", 2)
+    d.para("Terms in your section whose definition needs your eye. Say whether each is right, or give the right one, "
+           "when you send the file back.", color=GRAY)
+    d.table(["Term", "Definition in the list"], [[t["term"], t["definition"] or AR.NONE] for t in terms], [2200, 7160])
+
+
 def fixes_part(d, fixes):
     """Fixes in your section, at the top of the packet: each flag's term, what is wrong, where, the words, the note."""
     d.heading("Fixes in your section", 2)
@@ -295,6 +319,9 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
     fixes = _fixes(rec, M, name)                                 # 4.138.0 (FL2): the flags in their sections, once
     if fixes:
         fixes_part(d, fixes)
+    confirm = _confirm(rec, M, name, effort_list)                # 4.168.3 (AR1): the terms marked Author review, once
+    if confirm:
+        confirm_part(d, confirm)
     if prev:
         d.heading(f"Changed since your last file ({prev.get('at', '')[:10]})", 2)
         for line in ch or ["Nothing changed. This file asks only for what is still owed."]:
@@ -356,7 +383,7 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
              "share it the way you share the proposal.", {"color": GRAY, "size": 16})])
     d.save(path)
     return {"path": path, "storyboards": sb_codes, "calls": [DC.code_of(c) for c in o["calls"]], "sig": sig, "changes": ch,
-            "answers": answered, "flags": [f["id"] for f in fixes]}
+            "answers": answered, "flags": [f["id"] for f in fixes], "confirm": [t["id"] for t in confirm]}
 
 
 def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who=None, from_name="", effort_list=None):
@@ -384,6 +411,8 @@ def send_all(folder, rec, M, effort="", marking=None, names=None, when=None, who
         AQ.went(rec, n, got["answers"])
         if got.get("flags"):                                     # 4.138.0: each flag goes once
             __import__("acrflags").went(rec, got["flags"], n, when.isoformat(timespec="minutes"))
+        if got.get("confirm"):                                   # 4.168.3 (AR1): each term to confirm goes once to each writer
+            __import__("acrreview").went(rec, got["confirm"], n)
         out.append((n, got["path"]))
     store["sends"] = store["sends"][-400:]
     rec.log("authors", f"Author packets sent: {len(out)}", who=who)

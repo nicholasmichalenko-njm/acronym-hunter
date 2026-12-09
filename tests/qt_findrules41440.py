@@ -51,7 +51,7 @@ SK.apply(s.results)
 check("a Skipped always term is out of To decide", s.results["KDR"].get("skipped_always"))
 dlg = FR.window(ap, run=False)
 got = [(dlg.table.item(i, 0).text(), dlg.table.item(i, 1).text()) for i in range(dlg.table.rowCount())]
-check("the window lists each Skipped always row and each Part of a word mark with its word", got == [("KDR", "(wherever it is)"), ("ss", "addressed")], got)
+check("the window lists each Skipped always row and each Part of a word mark with its word", got == [("KDR (KDR.)", "(wherever it is)"), ("ss", "addressed")], got)   # 4.168.2 (LO2): an entry with its other writing
 n = dlg.take_off([0])
 check("Take off: the term comes back to decide, its row gone", n == 1 and not s.results["KDR"].get("skipped_always")
       and "KDR" not in SK.terms() and dlg.table.rowCount() == 1)
