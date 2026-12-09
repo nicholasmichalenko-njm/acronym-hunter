@@ -57,6 +57,8 @@ check("... a letter and number: Figure A-1, Attachment J-2, Section L.4.2", sp("
       sp("Figure A-1, Attachment J-2 and Section L.4.2"))
 check("... a list: Sections L, M and C", sp("Sections L, M and C apply") == ["L", "M", "C"], sp("Sections L, M and C apply"))
 check("... capitals too: APPENDIX F", sp("APPENDIX F") == ["F"], sp("APPENDIX F"))
+check("... Revision B, Amendment A, Addendum C (label words the reader's lists did not have)", sp("Revision B. Amendment A and Addendum C") == ["B", "A", "C"],
+      sp("Revision B. Amendment A and Addendum C"))
 check("a term of two letters or more is not a label letter: Table KGS, Section LM", sp("Table KGS and Section LM") == [], sp("Table KGS and Section LM"))
 check("a letter after a full stop is not one: in the table. A plan", sp("in the table. A plan") == [], sp("in the table. A plan"))
 check("a letter after a word that is no label is not one: at 72 F, about F", sp("at 72 F, about F") == [])

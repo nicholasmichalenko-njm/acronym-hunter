@@ -29,3 +29,4 @@ SECTION,Document Formatting Word,Noise,Exclude
 II,Roman Numeral,Noise,Exclude
 III,Roman Numeral,Noise,Exclude
 IV,Roman Numeral,Noise,Exclude
+B,bel,Unit,Include

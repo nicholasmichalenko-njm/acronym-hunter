@@ -58,3 +58,5 @@ Kestrel_Visio_Block.emf,COPV,found,EMF text record
 Kestrel_Visio_Block.emf,kWh,found,"EMF text record, unit"
 Kestrel_Design_Note.docx,MEOP,found,EMF embedded in Word
 Kestrel_SVG_Icon_Deck.pptx,TVAC,found,SVG companion of a PowerPoint picture
+Kestrel_Technical_Volume.docx,B,absent,"LB1 (4.168.2): Phase B is a label, not the unit"
+Kestrel_Program_Manual.pdf,B,absent,"LB1 (4.168.2): Revision B is a label, not the unit"
