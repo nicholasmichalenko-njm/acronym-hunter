@@ -91,16 +91,17 @@ check("... the button is on the line, not on the bar (the bar stays at five)", l
 check("... the first term with none is selected", lp.selected() == ["KDR"], lp.selected())
 lp.select(["KTV"]); app.processEvents()
 pan = lp.others_view
-labs = [b.text() for b in pan.findChildren(QPushButton)]
+picks = lambda v: [b for b in v.findChildren(QPushButton) if b.text() != "Edit"]      # ME1: Edit stands beside a database meaning
+labs = [b.text() for b in picks(pan)]
 check("KTV's meanings are above the preview, numbered, then Type a new meaning and No meaning yet (0)",
       labs[:2] == ["1  Kestrel Test Vehicle", "2  Kestrel Television"] and labs[-2:] == ["Type a new meaning...", "0  No meaning yet"], labs)
-check("... each says where it comes from", all("database" in x.toolTip() for x in pan.findChildren(QPushButton)[:2]))
+check("... each says where it comes from", all("database" in x.toolTip() for x in picks(pan)[:2]))
 DU.take(lp, 2); app.processEvents()
 check("2 writes the second meaning", rows()["KTV"]["Definition"] == "Kestrel Television", rows()["KTV"])
 check("... KTV leaves the pass and the next term with none is selected", "KTV" not in lp.terms and len(lp.selected()) == 1, (lp.terms, lp.selected()))
 lp.select(["KSE"]); app.processEvents()
-labs = [b.text() for b in lp.others_view.findChildren(QPushButton)]
-check("the customer's list comes first, by name", labs[0] == "1  Kestrel Space Element" and "RFP acronym list" in lp.others_view.findChildren(QPushButton)[0].toolTip(), labs)
+labs = [b.text() for b in picks(lp.others_view)]
+check("the customer's list comes first, by name", labs[0] == "1  Kestrel Space Element" and "RFP acronym list" in picks(lp.others_view)[0].toolTip(), labs)
 lp.select(["KQZ"]); app.processEvents()
 labs = [b.text() for b in lp.others_view.findChildren(QPushButton)]
 check("a term with no known meaning still has Type a new meaning and No meaning yet", labs == ["Type a new meaning...", "0  No meaning yet"], labs)

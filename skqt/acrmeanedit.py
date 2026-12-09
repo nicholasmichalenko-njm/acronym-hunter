@@ -12,7 +12,7 @@ import app_gui as A
 import acrdb
 import diag
 
-LIST_TOO = True             # the open effort's list follows the correction (his to change: a decision card, 2026-12-09)
+LIST_TOO = True             # his pick, card of 2026-12-09 12:00 MT: "Database and this effort's list"
 
 
 def editable(x):
