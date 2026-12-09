@@ -1999,7 +1999,7 @@ def loc_kind(label):
     SmartArt, text boxes), "caption", "header" (headers and footers) or "notes" (comments, speaker notes). First use is
     judged in running text only; the others are reported apart."""
     if _OCR_LOC.search(label) or EQ.PIC_LABEL in label or re.search(
-            r"\((?:Vector text|Image)\)|, SVG |, text box, | chart\)| SmartArt\)|\(Body", label):
+            r"\((?:Vector text|Image)\)|, SVG |[(,] ?text box, | chart\)| SmartArt\)|\(Body", label):
         return "figure"
     if re.search(r"\((?:Header|Footer)\b", label):
         return "header"

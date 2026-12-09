@@ -42,6 +42,8 @@ def apply(results, overrides, path_of):
         if not d:
             continue
         for fname, loc in (per_file or {}).items():
+            if A.loc_kind(loc) == "figure":                 # 4.168.2 (FT1): first use is in the text, never a picture or text box
+                continue
             path = path_of(fname)
             text = _text_at(path, loc, cache) if path else None
             if text is None:
