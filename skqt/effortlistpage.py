@@ -113,7 +113,8 @@ class EffortListPage(QWidget):
         __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist", range(len(COLS)))   # SF12: hide or show
         from . import acrtag as TG                                    # 4.168.3 (VS1): the type tag before the term
         self.table.setItemDelegateForColumn(0, TG.TagDelegate(self.table))
-        self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else self.fix_term() if c == 0 else None)
+        self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else self.fix_term() if c == 0
+                                             else __import__("skqt.acrtypeui", fromlist=["x"]).on_double(self, r, c))   # 4.168.3 (TY1)
         __import__("skqt.acrlistbar", fromlist=["x"]).row_menu(self)          # 4.143.0 (TP2): the row's own commands
         # 4.29.2 (Nicholas 2026-11-13 answer 12): the customer's page where the selected term was found, beside the list
         from PySide6.QtWidgets import QSplitter, QWidget as _W

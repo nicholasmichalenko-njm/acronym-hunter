@@ -3,8 +3,8 @@
 His words, 2026-12-09 12:01 MT: "Is there a way to suggest a definition based on context of the document. For example,
 I am defining a lot of acronyms that are defined in the document somewhere, oftentimes near the acronym itself."
 
-As a passage is read, a term written with its meaning beside it, "Kestrel Ground Station (KGS)" or "KGS (Kestrel
-Ground Station)", or on a line of an acronym table, keeps that meaning and its place with the find (d["text_defs"]).
+As a passage is read, a term written with its meaning beside it, "Ground Support Equipment (GSE)" or "GSE (Ground
+Support Equipment)", or on a line of an acronym table, keeps that meaning and its place with the find (d["text_defs"]).
 The same rules read the customer's documents (custdefs, Schwartz and Hearst 2003): the words must fit the term's
 letters. It is shown as a suggestion (acrsuggest), never taken on its own.
 

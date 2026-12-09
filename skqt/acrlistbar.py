@@ -38,7 +38,7 @@ def install(page):
              "Where your meaning differs from the customer's lists or your database: keep yours or use theirs (4.167.5)")
 
 
-ROW = ("Edit definition...", "Meanings...", "Fix the term (read wrong)...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
+ROW = ("Edit definition...", "Meanings...", "Fix the term (read wrong)...", "Change type...", "Not a term", "Put back in the list", "Take out of the list", "Show where it was found",
        "Add to my database", "Author review", "Clear Author review")   # QF5 (4.149.0): was Add to this PC's database...; 4.168.3 (AR1)
 
 
@@ -48,6 +48,7 @@ def row_actions(page):
     return [("Edit definition...", lambda: page.edit_definition()),
             ("Meanings...", lambda: __import__("skqt.meanpick", fromlist=["x"]).open_window(page)),   # 4.167.5: any number
             ("Fix the term (read wrong)...", lambda: page.fix_term()),           # SF11 (4.167.4); double-click the term too
+            ("Change type...", lambda: __import__("skqt.acrtypeui", fromlist=["x"]).ask(page)),   # 4.168.3 (TY1); or double-click the Type
             ("Not a term", lambda: page.set_status("Not a term")),
             ("Put back in the list", lambda: page.set_status("In the list")),
             ("Take out of the list", lambda: page.remove()),
