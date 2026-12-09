@@ -2197,6 +2197,7 @@ def match_chunks(findings, chunks, m):
         _HITS = hits = []
         J = __import__("acrjoined")
         held = J.hold(text, loc_label, m, in_caps_run)      # 4.30.8: joined runs, settled when every file is matched
+        held = held + __import__("labelref").spans(text)      # 4.168.2 (LB1): Appendix F: the F is a label there, not a find
         in_held = lambda span: any(a < span[1] and span[0] < b for a, b in held)
 
         # Gate 1 & 2: Unified Database (Exclusions & Inclusions)

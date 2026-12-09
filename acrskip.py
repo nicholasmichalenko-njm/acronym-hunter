@@ -11,7 +11,7 @@ those rules (wordparts). Rules only (No AI); nothing leaves the PC."""
 import datetime, json, os
 
 FILE = "acronym_skips.json"
-FORMAT = 1
+FORMAT = 2                 # 4.168.2 (LO2): each entry has its forms; a format 1 file is read (load), Inc and Inc. as one
 SKIPPED = "Skipped always"
 
 
@@ -22,14 +22,37 @@ def path(folder=None):
     return os.path.join(folder, FILE)
 
 
+def twin(term):
+    """The same term with or without its final period (Inc and Inc., e.g. and e.g): left out as one (LO2)."""
+    return term[:-1] if term.endswith(".") else term + "."
+
+
+def writings(row):
+    """Every writing an entry leaves out: the term, its forms, and each with or without a final period."""
+    out = []
+    for t in [row["term"]] + list(row.get("forms") or []):
+        out += [t, twin(t)]
+    return out
+
+
 def load(folder=None):
-    """Every skip: [{term, word, added, note}] (word is "" for a term skipped wherever it is)."""
+    """Every entry: [{term, word, added, note, forms}] (word is "" for a term left out wherever it is). A format 1
+    file had no forms and kept Inc and Inc. apart: they are read as one entry, the first kept."""
     try:
         with open(path(folder), encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError):
         return []
-    return [dict({"term": "", "word": "", "added": "", "note": ""}, **r) for r in data.get("skips") or [] if r.get("term")]
+    rows = []
+    for r in data.get("skips") or []:
+        if not r.get("term"):
+            continue
+        r = dict({"term": "", "word": "", "added": "", "note": "", "forms": []}, **r)
+        r["forms"] = [x for x in (r["forms"] if isinstance(r["forms"], list) else []) if x]
+        if not r["word"] and any(not o["word"] and r["term"] in writings(o) for o in rows):
+            continue
+        rows.append(r)
+    return rows
 
 
 def _save(rows, folder=None):
@@ -43,8 +66,24 @@ def _save(rows, folder=None):
 
 
 def terms(folder=None):
-    """The terms skipped wherever they are."""
-    return {r["term"] for r in load(folder) if not r["word"]}
+    """Every writing left out wherever it is."""
+    return {t for r in load(folder) if not r["word"] for t in writings(r)}
+
+
+def _entry(rows, term):
+    return next((r for r in rows if not r["word"] and term in writings(r)), None)
+
+
+def entry_of(term, folder=None):
+    """The entry a writing belongs to ("" when it is not left out)."""
+    r = _entry(load(folder), term)
+    return r["term"] if r else ""
+
+
+def display(row):
+    """An entry as Finding rules lists it: Inc (Inc., Incorporated)."""
+    rest = [twin(row["term"])] + list(row.get("forms") or [])
+    return f"{row['term']} ({', '.join(rest)})"
 
 
 def add(term, word="", note="", folder=None):
@@ -53,17 +92,49 @@ def add(term, word="", note="", folder=None):
     if not term:
         return False
     rows = load(folder)
-    if any(r["term"] == term and r["word"] == word for r in rows):
+    if any(r["term"] == term and r["word"] == word for r in rows) or (not word and _entry(rows, term)):
         return False
-    rows.append({"term": term, "word": word, "added": datetime.date.today().isoformat(), "note": note})
+    rows.append({"term": term, "word": word, "added": datetime.date.today().isoformat(), "note": note, "forms": []})
+    _save(rows, folder)
+    return True
+
+
+def add_form(term, form, folder=None):
+    """A form of a left-out term joins its entry (A form of..., on a left-out term). An entry the form had goes, its
+    own forms with it into this one. True when it was joined."""
+    form = " ".join(str(form or "").split())
+    rows = load(folder)
+    r = _entry(rows, term)
+    if r is None or not form or form in writings(r):
+        return False
+    had = _entry(rows, form)
+    if had is not None:
+        rows.remove(had)
+        r["forms"] += [x for x in [had["term"]] + had["forms"] if x not in writings(r)]
+    else:
+        r["forms"].append(form)
+    _save(rows, folder)
+    return True
+
+
+def remove_form(term, form, folder=None):
+    """One form off its entry; the term stays left out."""
+    rows = load(folder)
+    r = _entry(rows, term)
+    keep = [x for x in (r["forms"] if r else []) if form not in (x, twin(x))]
+    if r is None or len(keep) == len(r["forms"]):
+        return False
+    r["forms"] = keep
     _save(rows, folder)
     return True
 
 
 def remove(term, word="", folder=None):
-    """A term (or one of its Part of a word marks) off the list; word None: every row of the term."""
+    """A term (by any of its writings: the whole entry) or one of its Part of a word marks off the list; word None:
+    every row of the term."""
     rows = load(folder)
-    kept = [r for r in rows if not (r["term"] == term and (word is None or r["word"] == word))]
+    whole = _entry(rows, term) if not word else None
+    kept = [r for r in rows if r is not whole and not (r["term"] == term and r["word"] and (word is None or r["word"] == word))]
     if len(kept) == len(rows):
         return False
     _save(kept, folder)
