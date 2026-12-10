@@ -146,7 +146,7 @@ def shown_term(sess, row):
     import alt_forms as AF
     term = row.get("Term", "")
     plus = sorted((t for t, base in (getattr(sess, "forms", None) or {}).items() if base == term), key=str.lower)
-    return AF.join_term(term, AF.parse_alts(row.get(AF.ALT_COL, "")) + [t for t in plus if t])
+    return AF.join_term(term, list(dict.fromkeys(AF.parse_alts(row.get(AF.ALT_COL, "")) + [t for t in plus if t])))   # one kept in both: once
 
 
 def _safe(s):

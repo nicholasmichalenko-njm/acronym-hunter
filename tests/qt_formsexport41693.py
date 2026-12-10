@@ -81,7 +81,8 @@ pk = [r[0] for r in openpyxl.load_workbook(px).active.iter_rows(values_only=True
 check("Choose columns and volumes...: the same Term cells", "KGS (KgS, Kgs)" in pk and "FY (FY27)" in pk, pk)
 check("the rule alone: forms after other writings, no repeats, none for a term without any",
       TL.shown_term(s, {"Term": "KGS", "Alt forms": "KgS | Kgs"}) == "KGS (KgS, Kgs)" and TL.shown_term(s, {"Term": "KTV", "Alt forms": ""}) == "KTV"
-      and TL.shown_term(None, {"Term": "KGS", "Alt forms": "KgS"}) == "KGS (KgS)")
+      and TL.shown_term(None, {"Term": "KGS", "Alt forms": "KgS"}) == "KGS (KgS)"
+      and TL.shown_term(s, {"Term": "FY", "Alt forms": "FY27"}) == "FY (FY27)")
 s.clear_form("FY27"); made = w.acrlist_page.export(folder=out, scope="whole") or []
 word = [[c.text for c in r.cells] for p in made if p.endswith(".docx") for t in DX.Document(p).tables for r in t.rows]
 check("a form taken back is gone from the next export", ["FY", "Fiscal Year"] in word, word)
