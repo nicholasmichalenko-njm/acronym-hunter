@@ -34,7 +34,7 @@ def _volumes(L):
     return out
 
 
-def rows_for(L, columns, statuses=None, volumes=None):
+def rows_for(L, columns, statuses=None, volumes=None, sess=None):
     """[[values]] of the list for the columns chosen, the statuses and the volumes (a term used in any of them)."""
     out = []
     for t in L.order:
@@ -45,7 +45,8 @@ def rows_for(L, columns, statuses=None, volumes=None):
             used = {v.strip() for v in str(r.get("Used in volumes") or "").split(";")}
             if not used & set(volumes):
                 continue
-        out.append([str(r.get(c, "") if c != "Term" else t) for c in columns])
+        name = t if "Alt forms" in columns else __import__("acrtypelists").shown_term(sess, dict(r, Term=t))   # 4.169.3
+        out.append([str(r.get(c, "") if c != "Term" else name) for c in columns])
     return out
 
 
@@ -113,7 +114,7 @@ def export_picker(page, path=None, columns=None, statuses=None, volumes=None, ru
         if not path:
             return None
     try:
-        n = write(rows_for(L, columns or ["Term", "Definition"], statuses, volumes), columns or ["Term", "Definition"], path)
+        n = write(rows_for(L, columns or ["Term", "Definition"], statuses, volumes, getattr(page, "session", None)), columns or ["Term", "Definition"], path)
     except PermissionError:
         page.host.status("That file is open. Close it, then export again.")
         return None

@@ -138,6 +138,17 @@ def names_of(row, xs):
     return "; ".join(x["name"] for x in _clean(xs) if type_of(row) in x["types"])
 
 
+def shown_term(sess, row):
+    """4.169.3 (his words 2026-12-10 13:05 MT: "I want that version to appear alongside the item it is a version of in
+    the exported word and excel in parentheses and if there are multiple, separated by commas"): the Term cell of an
+    exported list, the term with every form of it: its other writings (Alt forms), then the terms that are it plus a
+    number or code (the session's forms). KGS (KgS, Kgs); FY (FY27). A term with none is written alone."""
+    import alt_forms as AF
+    term = row.get("Term", "")
+    plus = sorted((t for t, base in (getattr(sess, "forms", None) or {}).items() if base == term), key=str.lower)
+    return AF.join_term(term, AF.parse_alts(row.get(AF.ALT_COL, "")) + [t for t in plus if t])
+
+
 def _safe(s):
     return re.sub(r"[^\w\- ]+", "", str(s or "")).strip() or "list"
 
@@ -167,7 +178,7 @@ def export(sess, folder, scope=None, approved_only=False):
         d = docxw.Doc()
         d.props = {"StationkeeperEffort": L.name, "Client": L.client, "Solicitation": L.solicitation}
         d.heading(title, 1)
-        d.table(["Term", "Definition"], [[r["Term"], SAY.exported(r.get("Definition"))] for r in rs], [1800, 7560])
+        d.table(["Term", "Definition"], [[shown_term(sess, r), SAY.exported(r.get("Definition"))] for r in rs], [1800, 7560])
         d.save(path); made.append(path)
 
     def each(where, label, rs):
@@ -198,7 +209,7 @@ def export(sess, folder, scope=None, approved_only=False):
     fixed = {"Effort": L.name, "Client": L.client, "Solicitation": L.solicitation}
     for r in rows:
         ws.append([fixed[c] if c in fixed else names_of(r, xs) if c == "List" else SAY.decision(r.get(c, "")) if c == "Status"
-                   else SAY.exported(r.get(c)) if c == "Definition" else r.get(c, "") for c in cols])
+                   else SAY.exported(r.get(c)) if c == "Definition" else shown_term(sess, r) if c == "Term" else r.get(c, "") for c in cols])
     for col, w in zip("ABCDEFGHIJKL", (14, 44, 14, 30, 12, 50, 12, 12, 30, 22, 18, 18)):
         ws.column_dimensions[col].width = w
     about = wb.create_sheet("About this list")          # 4.46.0 (decision 64): a working export names its scan
