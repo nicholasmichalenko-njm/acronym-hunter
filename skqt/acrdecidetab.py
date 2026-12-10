@@ -1,0 +1,206 @@
+"""Acronyms > Decide (4.169.0; NT1, NT1a and NT2 of claude/stationkeeper-acronyms-direction.md, "The Acronyms tabs,
+rethought by the steps of the job").
+
+His words, 2026-12-09 10:15 MT: "I don't think head start, our drafts, changes and the list are the right menu items."
+His picks on the cards: T1 "The steps of the job", T7 "One Showing chooser", T8 "One Read again button", T23 "A sharp
+split, two tabs" (Decide opens on only what is left to decide, and a decided term leaves it).
+
+Decide is Head start and Our drafts as one tab: every find, from the customer's documents and from our drafts. One bar
+with no More: Next to decide (main), Read again, Add a file..., Paste a picture, Add a term. Showing narrows the finds
+to the customer's documents, our drafts or one file. Show opens on To decide. Read again reads the customer's documents
+again and each volume's newest draft, keeps each draft's reading for Changes, then shows what is left to decide.
+
+install(page) -> the bar, Showing and the opening Show, on the effort's page (the Acronym Finder keeps its own)
+passes(page, term, d) / pages(page, pgs) -> what Showing lets through, in the list and on the page
+read_again(page) -> "scan" while the customer's documents are read (the drafts follow), or the drafts' rows
+Plain Qt; rules only (No AI); nothing leaves the PC."""
+from PySide6.QtCore import QObject, Slot
+from PySide6.QtWidgets import QCheckBox, QComboBox
+
+import diag
+from . import design as D
+from .commandbar import CommandBar
+
+EVERY, CUST, OURS = "Showing: everything", "Showing: the customer's documents", "Showing: our drafts"
+VIEWS = ("On the page", "As a list")
+
+
+def _from_drafts(name):
+    import draftvols as DV
+    return str(name or "").startswith(DV.FROM)
+
+
+def _names(d):
+    """The documents a find is in, by the names its places carry."""
+    import acrpages as AG
+    from .whereview import parse_loc
+    return {parse_loc(AG.place_of(loc))[0] for loc in d.get("locations") or []}
+
+
+def choice(page):
+    box = getattr(page, "showing_box", None)
+    return box.currentData() if box is not None else None
+
+
+def passes(page, term, d):
+    """Whether Showing lets this find into the list."""
+    want = choice(page)
+    if not want:
+        return True
+    if want == OURS:
+        return bool(d.get("from_drafts")) or any(_from_drafts(n) for n in _names(d))
+    names = _names(d)
+    if want == CUST:
+        return any(not _from_drafts(n) for n in names)
+    return want in names
+
+
+def pages(page, pgs):
+    """The pages Showing lets through (On the page)."""
+    want = choice(page)
+    if not want:
+        return pgs
+    if want == OURS:
+        return [p for p in pgs if _from_drafts(p["name"])]
+    if want == CUST:
+        return [p for p in pgs if not _from_drafts(p["name"])]
+    return [p for p in pgs if p["name"] == want]
+
+
+def fill_showing(page):
+    """Everything, the customer's documents (not for a program), our drafts, then each file by name."""
+    import acrpages as AG
+    import programs as PG
+    box = page.showing_box
+    s = page.session
+    names = list(dict.fromkeys(p["name"] for p in (AG.pages(s.results) if s is not None else [])))
+    prog = getattr(page.host, "ws", None) is not None and PG.holds(page.host.ws)
+    want = [(EVERY, "")] + ([] if prog else [(CUST, CUST)]) + [(OURS, OURS)] + [(f"Showing: {n}", n) for n in names if not _from_drafts(n)]
+    if [(box.itemText(i), box.itemData(i)) for i in range(box.count())] == want:
+        return want
+    keep = box.currentData()
+    box.blockSignals(True)
+    box.clear()
+    for text, data in want:
+        box.addItem(text, data)
+    box.setCurrentIndex(max(0, box.findData(keep or "")))
+    box.blockSignals(False)
+    return want
+
+
+def _picked(page):
+    from . import acrmove as MV
+    MV.clear_pass(page.onpage)
+    page.onpage.fill(keep=False)
+    page.fill()
+    diag.activity("acronym_showing")
+
+
+def next_to_decide(page):
+    """The main button: the next find still to decide, on the page or in the list, whichever is open."""
+    if page.tabs.currentIndex() == 0:
+        return page.onpage.next_page()
+    from . import acrlayout as AL
+    return AL.next_to_decide(page)
+
+
+class _After(QObject):
+    """What follows the customer's documents in Read again. A bound method of a QObject, so it runs on the window's
+    thread (a bare function connected to a worker's signal runs on the worker's on Windows)."""
+
+    def __init__(self, page):
+        super().__init__(page)
+        self.page = page
+
+    @Slot(object)
+    def scanned(self, _rec):
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0, self.drafts)
+
+    def drafts(self):
+        return read_drafts(self.page)
+
+
+def read_drafts(page):
+    """Each volume's newest draft against the list; the reading is kept for Changes. Then what is left to decide."""
+    fp = getattr(page.host, "draftacr_page", None)
+    rows = fp.check() if fp is not None else None
+    show_left(page)
+    return rows
+
+
+def show_left(page):
+    from . import acrlayout as AL
+    if AL.current_count(page) != "To decide":
+        AL.pick_count(page, "To decide")
+    else:
+        page.fill()
+    fill_showing(page)
+    return AL.current_count(page)
+
+
+def read_again(page):
+    """NT2 (T8): one Read again. The customer's documents read last time, again (new rules, lists and meanings apply),
+    then the drafts."""
+    s = page.session
+    if s is None or page.worker is not None:
+        return None
+    diag.activity("acronym_read_again")
+    if (s.last_scan or {}).get("paths") or (s.last_scan or {}).get("folder"):
+        w = page.scan_again()
+        if w is not None:
+            w.finished_ok.connect(page._after_read.scanned)
+            return "scan"
+    return read_drafts(page)
+
+
+def install(page):
+    """The effort's Decide tab, over the page acrlayout built (its widgets keep their names for the tools and tests)."""
+    from . import acrextras as AX
+    bar = CommandBar(page)
+    page._after_read = _After(page)
+    page.b_next = bar.primary("Next to decide", lambda: next_to_decide(page), "The next find still to decide")
+    page.b_read = bar.add("Read again", lambda: read_again(page), "Reads the customer's documents again and each volume's "
+                          "newest draft. What you decided is kept; what is new is here to decide")
+    page.b_addfile = bar.add("Add a file...", lambda: page.pick_files(), "A file that is not in Documents: a deliverable "
+                             "handed to you, a draft, pictures, PDFs. Read with the files already read")
+    page.b_pastepic = bar.add(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
+    page.b_addone = bar.add("Add a term", lambda: AX.add_term(page), "A term the reader did not find: select its words on "
+                            "the page, or type it")
+    page.decide_bar = bar
+    head = page.head_w.layout()
+    page.bars.setVisible(False)                            # the two older bars: their buttons stay for the tools
+    page.showing_box = QComboBox(); page.showing_box.setMinimumWidth(230)
+    page.showing_box.setToolTip("Every find, or only those in the customer's documents, in our drafts, or in one file")
+    page.showing_box.addItem(EVERY, "")
+    page.showing_box.currentIndexChanged.connect(lambda _i: _picked(page))
+    head.insertWidget(1, page.showing_box)
+    head.addWidget(bar)
+    for i, name in enumerate(VIEWS):
+        page.tabs.setTabText(i, name)
+    page.onpage.doc_pick.setVisible(False)                 # Showing does its job, for the page and the list alike
+    page.show_not_box = QCheckBox("Show Not a term")       # was in On the page's More
+    page.show_not_box.setToolTip("Also box the finds you called Not a term, in gray")
+    page.show_not_box.toggled.connect(lambda on: page.onpage.set_show_not(on))
+    page.onpage.legend_row.addWidget(page.show_not_box)
+    from . import acrwords as W
+    page.f_status.blockSignals(True)
+    page.f_status.setCurrentText(W.shown("To decide"))    # NT1a (T23): Decide opens on what is left to decide
+    page.f_status.blockSignals(False)
+    page.empty.hide()
+    page.empty = D.EmptyState("Nothing to decide yet", "Read again reads the customer's documents and each volume's "
+                              "newest draft. Every acronym, abbreviation, unit and symbol found comes here to decide.",
+                              "Read again", lambda: first_read(page))
+    page.layout().addWidget(page.empty)
+    return bar
+
+
+def first_read(page):
+    """The empty page's one way in: the customer's documents when there are some, and the drafts."""
+    s = page.session
+    if s is not None and not (s.last_scan or {}).get("paths") and page.customer_paths():
+        w = page.scan_customer()
+        if w is not None:
+            w.finished_ok.connect(page._after_read.scanned)
+            return "scan"
+    return read_again(page)

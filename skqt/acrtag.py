@@ -2,25 +2,27 @@
 items identified as acronyms abbs and units and those with or without a definition"; cards T20 "A small letter tag" and
 T21 "Hollow until defined").
 
-AC, AB, UN or SY before the term, the full word as its hover text; a term with no type yet has no tag. With a definition
+Acro, Abb, Unit or Sym before the term (AC, AB, UN, SY until 4.169.0), the full word as its hover text; a term with no type yet has no tag. With a definition
 the tag is filled; without one it is an outline. The difference is a shape, never a color alone, and status colors stay
 as they are. The term's cell keeps the term as its text (search, copy and the tests read it); the tag is drawn by the
 column's delegate from two values kept on the cell (TAG, FILLED). Plain Qt; no AI."""
 from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import QApplication, QGraphicsItem, QStyle, QStyledItemDelegate, QStyleOptionViewItem
+from PySide6.QtWidgets import QApplication, QGraphicsItem, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QWidget
 
 from . import design as D
 
-TAGS = {"acronym": "AC", "abbreviation": "AB", "unit": "UN", "symbol": "SY"}
-WORDS = {"AC": "Acronym", "AB": "Abbreviation", "UN": "Unit", "SY": "Symbol"}
+# 4.169.0 (his words 2026-12-09 17:18 MT: "The little labels like AC are good but they should be Acro, Abb, Unit, Sym")
+TAGS = {"acronym": "Acro", "abbreviation": "Abb", "unit": "Unit", "symbol": "Sym"}
+WORDS = {"Acro": "Acronym", "Abb": "Abbreviation", "Unit": "Unit", "Sym": "Symbol"}
+WIDEST = "Acro"                      # every tag takes the room of the widest, so the terms stay in one line
 TAG, FILLED = Qt.UserRole + 41, Qt.UserRole + 42
 NODEF = "no definition yet"
 GAP = 6
 
 
 def tag_of(kind):
-    """Acronym, Acronym (Candidate), unit -> AC, AC, UN; anything else has no tag."""
+    """Acronym, Acronym (Candidate), unit -> Acro, Acro, Unit; anything else has no tag."""
     w = str(kind or "").strip().split(" ")[0].casefold()
     return TAGS.get(w, "")
 
@@ -58,7 +60,7 @@ def _font(font):
 
 def width(font):
     """The room a tag takes before the term, its gap included (it follows the font, so 150% scaling keeps it whole)."""
-    return QFontMetrics(_font(font)).horizontalAdvance("AB") + 10 + GAP
+    return QFontMetrics(_font(font)).horizontalAdvance(WIDEST) + 10 + GAP
 
 
 def paint(p, rect, text, filled, dark=None):
@@ -71,7 +73,7 @@ def paint(p, rect, text, filled, dark=None):
     p.setRenderHint(QPainter.Antialiasing, True)
     f = _font(p.font()); p.setFont(f)
     fm = QFontMetrics(f)
-    w, h = fm.horizontalAdvance("AB") + 10, min(rect.height() - 2, fm.height() + 2)
+    w, h = fm.horizontalAdvance(WIDEST) + 10, min(rect.height() - 2, fm.height() + 2)
     r = QRect(rect.left(), rect.top() + (rect.height() - h) // 2, w, h)
     edge = QColor(b if filled else a)
     p.setPen(QPen(edge, 1.4))
@@ -162,7 +164,7 @@ class BoxTag(QGraphicsItem):
         self.setZValue(7)
         self.setToolTip(tip(WORDS.get(text, ""), filled))
         fm = QFontMetrics(_font(QApplication.font()))
-        self._w, self._h = fm.horizontalAdvance("AB") + 8, fm.height()
+        self._w, self._h = fm.horizontalAdvance(WIDEST) + 8, fm.height()
 
     def boundingRect(self):
         return QRectF(0, -self._h - 1, self._w, self._h)
@@ -187,4 +189,35 @@ def box_tags(scene, old, boxes, look):
         if text and term not in {t.term for t in out if abs(t.pos().x() - (x0 - 3)) < 1 and abs(t.pos().y() - (y0 - 3)) < 1}:
             it = BoxTag(term, text, got[1], x0 - 3, y0 - 3)
             scene.addItem(it); out.append(it)
+    return out
+
+
+class Swatch(QWidget):
+    """One tag drawn by itself, for the legend: exactly what the list and the page draw."""
+
+    def __init__(self, text, filled):
+        super().__init__()
+        self.text, self.filled = text, bool(filled)
+        fm = QFontMetrics(_font(self.font()))
+        self.setFixedSize(fm.horizontalAdvance(WIDEST) + 10, fm.height() + 4)
+
+    def paintEvent(self, _e):
+        p = QPainter(self)
+        paint(p, self.rect(), self.text, self.filled)
+        p.end()
+
+
+LEGEND = [(t, True, WORDS[t]) for t in TAGS.values()] + [("Abb", True, "filled: it has a definition"),
+                                                         ("Abb", False, "outline: no definition yet")]
+
+
+def legend(row):
+    """4.169.0 (his words 17:18 MT: "there needs to be an accurate legend for what they mean and the what the colors
+    filled in and not mean up across the top"): each tag with its word, then filled and outline, added to a row.
+    Returns the widgets (tag, words, tag, words...)."""
+    out = []
+    for text, filled, words in LEGEND:
+        sw = Swatch(text, filled); lab = D.label(words, "muted", wrap=False)
+        row.addWidget(sw); row.addWidget(lab)
+        out += [sw, lab]
     return out

@@ -49,7 +49,7 @@ CAPTURES = {
     "contact": ("the Overview's Customer card", [("overview", "skqt/overviewpage.py", "rec.contacts()")]),
     "submit": ("Submission Check > Submission Checklist", [("requirements", "skqt/custdocs.py", "c.reg.rows()")]),
     "format": ("Submission Check > Submission Checklist", [("requirements", "skqt/custdocs.py", "c.reg.rows()")]),
-    "acronym": ("Acronyms > Head start > Effort list", [("acrlist", "skqt/effortlistpage.py", "self.L.rows")]),
+    "acronym": ("Acronyms > List", [("acrlist", "skqt/effortlistpage.py", "self.L.rows")]),
     "question": ("Customer Q&A", [("custqa", "skqt/custqapage.py", "Q.items(rec)")]),
     "keydate": ("Calendar", [("calendar", "skqt/calendarpage.py", "st.calendar(")]),
     "objective": ("the Matrix's Customer objective column and each section's kickoff sheet",
@@ -65,7 +65,7 @@ CAPTURES = {
     "hot": ("The Overview's Evaluation criteria card, under Hot buttons", [("evalcrit", "skqt/evalpage.py", "F.hot_buttons(r)")]),
     "other": ("Submission Check > Submission Checklist", [("requirements", "skqt/rulesdates.py", "Other submission detail")]),
     "written": ("Submission Check > the report > The RFP's written rules", [("checks", "skqt/checkspage.py", "The RFP's written rules")]),
-    "unit": ("Acronyms > The list, as Type Unit, and the Units of Measurement table", [("acrlist", "units.py", "to_effort_list")]),   # 4.153.0
+    "unit": ("Acronyms > List, as Type Unit, and the Units of Measurement table", [("acrlist", "units.py", "to_effort_list")]),   # 4.153.0
 }
 
 

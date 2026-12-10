@@ -317,7 +317,7 @@ class GraphicsPage(QWidget):
         lines = [AGR.said(r) + "."]
         lines += [f"{t}: it writes {lf}; the list says {mine}." for t, lf, mine in r["differ"]]
         if r["not_listed"]:
-            lines.append("Not in the list: " + ", ".join(r["not_listed"]) + ". Decide them on Acronyms > Head start, or add them on The list.")
+            lines.append("Not in the list: " + ", ".join(r["not_listed"]) + ". Decide them on Acronyms > Decide.")
         QMessageBox.information(self, f"{g['name']} against the acronym list", "\n".join(lines))
         return r
 

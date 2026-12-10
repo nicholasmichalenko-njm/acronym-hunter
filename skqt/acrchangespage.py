@@ -28,7 +28,7 @@ class AcrChangesPage(QWidget):
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         bar = self.bar = CommandBar()
         self.b_next = bar.primary("Go to next change", lambda: self.next_change(), "The next line, with where it is decided")
-        bar.add("Open where it is decided", lambda: self.open_current(), "The term on The list, or on Our drafts when it is "
+        bar.add("Open where it is decided", lambda: self.open_current(), "The term on List, or on Decide when it is "
                                                                           "not in the list yet (a double-click works too)")
         v.addWidget(bar)
         self.said = D.label("", "muted"); v.addWidget(self.said)
@@ -48,7 +48,7 @@ class AcrChangesPage(QWidget):
         t.setColumnWidth(0, 180); t.setColumnWidth(1, 150); t.setColumnWidth(2, 110)
         t.doubleClicked.connect(lambda _i: self.open_current())
         v.addWidget(t, 1)
-        self.empty = D.EmptyState("No check kept yet", "Check the drafts on Our drafts. Each check is kept, and the next "
+        self.empty = D.EmptyState("No check kept yet", "Read again on Decide reads the drafts. Each reading is kept, and the next "
                                                        "check of a volume is compared with it here.")
         v.addWidget(self.empty)
 
@@ -154,5 +154,5 @@ class AcrChangesPage(QWidget):
             lp = self.host.acrlist_page
             lp.f_search.setText(r["term"]); lp.fill(); lp.select([r["term"]])
             return "acrlist"
-        self.host.go("draftacr")
-        return "draftacr"
+        self.host.go("acronyms")                          # 4.169.0 (NT4): a term not in the list is decided on Decide
+        return "acronyms"

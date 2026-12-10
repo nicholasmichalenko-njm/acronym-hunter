@@ -60,7 +60,7 @@ class DraftStatusPage(QWidget):
         bar.more("Drift report...", lambda: self.drift(), "Every draft against the dated copies made of it (Apply in Word, "      # 3.82.0
                  "Fix a Copy): each change taken up, still to take, or in a passage that changed")
         bar.more("Acronyms in the drafts", lambda: self.host.go("draftacr"),        # 4.121.0 (AC1): Drafts keeps a link
-                 "Acronyms > Our drafts: each volume's draft against the effort's acronym list")
+                 "Acronyms > First use: each volume's draft against the effort's acronym list")
         bar.export("The volume's status to Excel...", lambda: self.export())
         v.addWidget(bar)
         self.draft = QComboBox(); self.draft.setVisible(False)          # the files read one at a time (Other file, drift)

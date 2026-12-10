@@ -87,6 +87,11 @@ def _in_figure(p):
     return False
 
 
+def _in_table(p):
+    """4.169.0: a paragraph inside any table (first use is judged in the paragraphs outside them)."""
+    return any(a.tag == _w("tbl") for a in p.iterancestors())
+
+
 def _term_rx(term):
     return re.compile(r"(?<![A-Za-z0-9&])" + re.escape(term) + r"(?![A-Za-z0-9&])")
 
@@ -111,6 +116,9 @@ def check(path, entries, reads=None, acronyms=None):
     paras = _paras(root)
     table_rows, in_table = _acr_table(root)
     texts = [("" if p in in_table or _in_figure(p) else _text(p)) for p in paras]   # 4.122.0: a text box is a figure
+    # 4.169.0 (his answer 2026-12-09: "Tables do NOT count for first use: body text only"): first use, spelled out
+    # again and never used again are judged in the paragraphs; a use in a table is still a use
+    body = [("" if tx and _in_table(p) else tx) for p, tx in zip(paras, texts)]
     listed = {t: (dfn or "") for t, dfn in entries if t}
     findings, use = [], {}
     for term, dfn in sorted(listed.items(), key=lambda x: x[0].casefold()):
@@ -122,8 +130,11 @@ def check(path, entries, reads=None, acronyms=None):
         if not dfn.strip() or (acronyms is not None and term not in acronyms):
             continue
         srx = _spelled_rx(term, dfn)
-        spelled = [(i, m.start(), m.end()) for i, tx in enumerate(texts) for m in srx.finditer(tx)]
-        first = hits[0]
+        spelled = [(i, m.start(), m.end()) for i, tx in enumerate(body) for m in srx.finditer(tx)]
+        in_body = [h for h in hits if body[h[0]]]
+        if not in_body:                                    # used only in tables: nothing to hold to first use
+            continue
+        first = in_body[0]
         inside = lambda h, s: h[0] == s[0] and s[1] <= h[1] and h[2] <= s[2]
         where = texts[first[0]][max(0, first[1] - 50): first[2] + 50].strip()
         if not spelled or not inside(first, spelled[0]):
@@ -157,7 +168,7 @@ def check(path, entries, reads=None, acronyms=None):
         tab["used_not_listed"] = sorted(t for t in use if t not in in_tab)
     for f in findings:                                  # 4.155.0 (FU1): what the macro changes, found by its words
         f["edits"] = edits_of(f, texts)
-    return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, **_where_first(paras, texts, use, seen, listed)}
+    return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, **_where_first(paras, texts, use, seen, listed, body)}
 
 
 def _ctx(tx, a, b, room=40):
@@ -190,7 +201,7 @@ def edits_of(f, texts):
     return out
 
 
-def _where_first(paras, texts, use, seen, listed):
+def _where_first(paras, texts, use, seen, listed, body=None):
     """4.123.0 (AC3, the Changes tab): each term's first use (its paragraph and the heading it sits under) and every
     spelled-out form the draft writes before "(TERM)", as written. {"first_at": {term: {"para", "head"}},
     "spelled_as": {term: [forms]}}."""
@@ -204,7 +215,7 @@ def _where_first(paras, texts, use, seen, listed):
     first_at, spelled_as = {}, {}
     for t in list(use) + [x for x in seen if x not in use]:
         rx = _term_rx(t)
-        at = next(((i, m.start()) for i, tx in enumerate(texts) for m in [rx.search(tx)] if m), None)
+        at = next(((i, m.start()) for src in (body or texts, texts) for i, tx in enumerate(src) for m in [rx.search(tx)] if m), None)   # 4.169.0: a paragraph before a table
         if at is not None:
             first_at[t] = {"para": at[0] + 1, "head": heads[at[0]]}
         prx = re.compile(r"\(\s*" + re.escape(t) + r"s?\s*\)")

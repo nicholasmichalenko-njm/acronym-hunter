@@ -31,8 +31,8 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "checks": ("Checks in detail", "The PDF package, leftovers, cross-references and numbering, and what changed between two drafts"),
           "truth": ("Wall of Truth", "The one approved way to state every fact and number, and the drafts checked against it"),
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),
-          "acrchanges": ("Changes since the last check", "Each volume's newest check against the one before, or the one picked in Compare with: new, gone, meanings that differ, first use moved, only in a figure"),
-          "draftacr": ("Acronyms in our drafts", "Each volume's draft against the acronym list: first use, spelled out again, not in the list, the Acronyms table"),
+          "acrchanges": ("Acronyms, Abbreviations and Units", "What changed between two drafts: new, gone, meanings that differ, first use moved, only in a figure"),
+          "draftacr": ("Acronyms, Abbreviations and Units", "Each acronym's first use in our drafts' text, and the fixes saved for Word"),
           "storyboards": ("Storyboards", "One sheet per section before the first draft: message, themes, approach, features and proof"),
           "authors": ("Authors", "Each author: what is out, what is back and what is late, late first"),
           "mywork": ("My Work", "One person's work in every effort, soonest first"),
@@ -60,8 +60,8 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "delivpass": ("Deliverables", "What the customer asks us to hand in: mark each and it is on the Deliverables list"),
           "comppass": ("Compliance", "What we must do, write and be judged on: mark each piece and it is a row of the matrix"),
           "evalcrit": ("Evaluation Criteria", "How the customer will judge the proposal: the factors, their importance and the deliverables they judge"),
-          "acronyms": ("Acronyms, Abbreviations and Units", "Before you write: terms and meanings from the customer's documents, kept ready for when our drafts use them"),   # 4.114.0
-          "acrlist": ("Acronym List", "The effort's acronym list: every term with its definition"),
+          "acronyms": ("Acronyms, Abbreviations and Units", "Finds still to decide"),   # 4.114.0
+          "acrlist": ("Acronyms, Abbreviations and Units", "The terms in this effort's list"),
           "qa": ("Acronyms in the volumes", "The volumes you will submit, against the effort list, banned words and page limits"),
           "lists": ("Lists to Submit", "The acronym lists for your volumes, built from what each one uses"),
           "keywords": ("Keywords", "After submission: the effort's keywords, suggestions with reasons, and the SharePoint export"),

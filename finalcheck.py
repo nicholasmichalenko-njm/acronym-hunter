@@ -33,7 +33,7 @@ WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
          "deliverables": "Deliverables", "setups": "Setup",
-         "draftacr": "Acronyms > Our drafts", "acrchanges": "Acronyms > Changes"}   # where a line is fixed (4.125.0: the last two)
+         "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrchanges": "Acronyms > Changes"}   # where a line is fixed (4.125.0: the last two)
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),
@@ -547,10 +547,10 @@ def acr_figure_lines(docx, ctx, volume=""):
     snap = _volume_check(ctx.get("acr_checks") or {}, docx, volume)
     if snap == "shared":
         return [_line("Acronyms", chk, HUMAN, "Two volumes have a Word file of this name; the check of this one could not "
-                      "be told apart. Give the drafts their own names, then Check the drafts again.", "draftacr")]
+                      "be told apart. Give the drafts their own names, then Read again on Acronyms > Decide.", "draftacr")]
     if not snap:
-        return [_line("Acronyms", chk, HUMAN, "This Word file has not been checked on Acronyms > Our drafts (Check the drafts "
-                      "reads its figures too).", "draftacr")]
+        return [_line("Acronyms", chk, HUMAN, "This Word file has not been read on Acronyms > Decide (Read again "
+                      "reads its figures too).", "acronyms")]
     terms = snap.get("terms") or {}
     only = sorted((t for t, e in terms.items() if e.get("figures") and not e.get("text")), key=str.casefold)
     differ = [r["term"] for r in AK.changes(None, snap, ctx.get("acr_listed") or {}, ctx.get("acr_customer") or {}) if r["kind"] == AK.DIFFER]

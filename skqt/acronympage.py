@@ -241,6 +241,7 @@ class AcronymPage(QWidget):
             return []
         ftype, fstat, ffound = self.f_type.currentText(), __import__("skqt.acrwords", fromlist=["x"]).key(self.f_status.currentText()), self.f_found.currentText()
         q, out, mk = " ".join(self.f_search.text().split()), [], LT.marks(s)      # 4.168.3 (SR1): the term exactly as typed
+        from . import acrdecidetab as DT
         for term, d in s.results.items():
             if d.get("excluded") and not (self.f_excl.isChecked() or fstat == "Not a term"):
                 continue
@@ -257,6 +258,8 @@ class AcronymPage(QWidget):
             if self.f_pics.isChecked() and not AX.in_pictures(d):
                 continue
             if self.only is not None and term not in self.only:
+                continue
+            if not DT.passes(self, term, d):                 # 4.169.0 (NT1): Showing
                 continue
             out.append(term)
         return AX.sorted_terms(self, sorted(out, key=lambda t: s.sort_key(t, s.results[t])))

@@ -89,14 +89,15 @@ class OnPage(QWidget):
         h.addLayout(left)
         mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
         from .adaptive import FlowLayout                 # SF12 (4.167.4): the key wraps, so the page fits a narrow window
-        top = FlowLayout(); top.setSpacing(D.SPACE["s"])
+        top = self.legend_row = FlowLayout(); top.setSpacing(D.SPACE["s"])
         for name, col, fill in (("to decide", AG.COLORS["decide"], "rgba(252,231,161,160)"), ("added to effort list", AG.COLORS["list"], "transparent"),
-                                ("read with doubt", AG.COLORS["doubt"], "transparent"), ("for later", AG.COLORS["later"], "transparent"),
+                                ("read with doubt", AG.COLORS["doubt"], "transparent"), ("for author review", AG.COLORS["later"], "transparent"),
                                 ("skipped here", AG.COLORS["skipped"], "transparent"),
                                 ("selected", AG.COLORS["sel"], "rgba(46,123,224,60)")):
             sw = QFrame(); sw.setFixedSize(12, 12); sw.setStyleSheet(f"QFrame{{border:2px solid {col};background:{fill}}}")
             top.addWidget(sw); top.addWidget(D.label(name, "muted", wrap=False))
         mid.addLayout(top)
+        tags = FlowLayout(); tags.setSpacing(D.SPACE["s"]); __import__("skqt.acrtag", fromlist=["x"]).legend(tags); mid.addLayout(tags)   # 4.169.0: what the tags and their fill mean
         self.where = D.label("", "muted"); mid.addWidget(self.where)    # SF12: its own line, wrapped
         self.stack = QStackedWidget()
         self.view = FV.PicView(); self.view.on_click = self.clicked; self.view.on_area = self.dragged
@@ -149,7 +150,8 @@ class OnPage(QWidget):
     def shown_pages(self):
         """The pages of the document picked (every document: all of them)."""
         only = self.doc_pick.currentData()
-        return [p for p in self.pages() if not only or p["name"] == only]
+        from . import acrdecidetab as DT                # 4.169.0 (NT1): Showing narrows the pages too
+        return DT.pages(self.page, [p for p in self.pages() if not only or p["name"] == only])
 
     def docs(self, pgs=None):
         """The documents that have pages with finds, in the pages' order."""
@@ -160,8 +162,8 @@ class OnPage(QWidget):
         changes. A pick made here stays until then. Returns the name followed, or None."""
         ap = getattr(self.page.host, "assign_page", None)
         name = getattr(ap, "file", None) if ap is not None else None
-        if not name or name == self._followed or name not in self.docs():
-            return None
+        if not name or name == self._followed or name not in self.docs() or getattr(self.page, "showing_box", None) is not None:
+            return None                                 # 4.169.0 (T7): Decide opens on everything; Showing narrows it
         self._followed = name
         self._fill_docs()
         i = self.doc_pick.findData(name)
@@ -181,7 +183,7 @@ class OnPage(QWidget):
             self.doc_pick.addItem(n, n)
         self.doc_pick.setCurrentIndex(max(0, self.doc_pick.findData(keep or "")))
         self._filling = False
-        self.doc_pick.setVisible(len(names) > 1)
+        self.doc_pick.setVisible(len(names) > 1 and getattr(self.page, "showing_box", None) is None)
 
     def fill(self, keep=True):
         """The page list again (after any decision); the page shown stays."""
@@ -190,6 +192,7 @@ class OnPage(QWidget):
         only = self.doc_pick.currentData()
         if only:
             pgs = [p for p in pgs if p["name"] == only]
+        pgs = __import__("skqt.acrdecidetab", fromlist=["x"]).pages(self.page, pgs)
         cur = self.key if keep else None
         self.list.blockSignals(True)
         self.list.clear()
