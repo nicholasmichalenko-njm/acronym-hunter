@@ -1074,6 +1074,18 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+DOCUMENTS: FOLDERS (4.171.0)
+  - At the left of the list are the folders: the effort's folder as it is on disk, the team's numbered folders
+    included. Click one to see its documents. Each says how many it holds. Find looks in every folder.
+  - New folder makes a real folder inside the one that is open. Move to..., or a drag onto a folder, moves the
+    selected documents and their files. Moving never changes what a document is.
+  - Right-click a folder (or F2, Delete): New folder inside..., Rename..., Move to..., Delete (an empty folder only),
+    Show in File Explorer. The folders Stationkeeper saves into keep their names (Settings > Folders and file names).
+  - The last two entries: Made by the app (setups, exports, redline copies, the effort's workbooks) and Trash.
+  - A new effort also gets Drafts, To redline, Forms and files to submit and Reference.
+  - An older effort's files kept in the app's working folder move into its folders once, by themselves; the list of
+    every move is written to the effort's folder.
+
 DOCUMENTS: THE PAGE'S SHAPE (4.170.0)
   - Documents has no tabs and no More menu. One row: Add documents..., New folder, Move to..., Show and Find.
     Show lists Everything, From the customer and Internal (they were three buttons), the purposes and your folders.
@@ -1081,8 +1093,8 @@ DOCUMENTS: THE PAGE'S SHAPE (4.170.0)
   - A document with older versions has an arrow before its name. Click it, or press Right, and the older versions
     show under it, indented and grey, newest first. A draft's versions start open.
   - An older version's row says Compare with and the version after it. Click it and What changed opens on those two.
-  - New folder asks where the folder goes. Move to... moves the selected documents to the folder you pick.
-  - Under the list: how many documents, Open the effort's folder, and Trash.
+  - New folder and Move to... are on the row (4.171.0: see Folders, above).
+  - Under the list: how many documents, Open the effort's folder, and Trash (4.171.0: Trash is also the last folder).
   - Customer Q&A and Data calls are the last two tabs of Overview.
   - Add a folder... and Watched folders... left the page. Drop a folder on the page to add what is in it.
 

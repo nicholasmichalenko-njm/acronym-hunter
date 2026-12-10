@@ -38,6 +38,7 @@ def apply(page, any_docs):
         under.setText(lbl.text())
         under.setMinimumHeight(under.heightForWidth(560) + 4)
         under.setVisible(not any_docs and bool(lbl.text())); lbl.setVisible(False)   # 4.170.0: no sentence over the list
+    __import__("skqt.doctree", fromlist=["x"]).settle(page)      # 4.171.0 (DH2): the folders, and the list in view
     return any_docs
 
 

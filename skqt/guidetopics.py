@@ -163,10 +163,10 @@ TOPICS = [
  ("library", "Documents", "Documents",
   "Every document of the effort: customer files and every version of them, categories, folders, tags and roles.",
   "Documents arrive: the RFP, amendments, Q&A rounds, forms, task orders.",
-  ["One list holds every document. Show says which: Everything, From the customer, Internal, a purpose or a folder. Find looks in names, tags and the text of every document.",
+  ["The folders at the left are the effort's folder as it is on disk. Click one to see its documents; Find looks in every folder. Show says which: Everything, From the customer, Internal or a purpose. Made by the app and Trash are the last two.",
    "Press Add documents..., or drop files or a folder on the page. Stationkeeper suggests the type, its initial (RFP, Amd1, TO1) and whether it is a new version of a document you have.",
    "A double-click, or Enter, opens a document in its own program. A document with older versions has an arrow: they sit under it, newest first, and each has Compare with the version after it. A draft's older versions start open.",
-   "New folder asks where the folder goes. Move to... moves the selected documents, and their files, to a folder.",
+   "New folder makes a folder inside the one that is open. Move to..., or a drag onto a folder, moves the selected documents and their files. Right-click a folder to rename, move or delete it.",
    "A file you put into the effort's folder is added by itself, for reference, where it sits. A file in the customer's "
    "folder or a folder you watch shows at the top of Documents: Add to Documents... or Ignore.",
    "Purpose says what a document is for: right-click it > Purpose, and tick Customer document, Reference, Form to fill "
@@ -174,7 +174,7 @@ TOPICS = [
    "here or in Add documents; a document marked Redline to return is listed in Redlining, which its deliverable also opens.",
    "The same document, edited: adding it again offers Replace the file. The document and its version stay, it is read "
    "again and its pieces keep their types. Right-click a document for Replace the file..., Read it again and "
-   "Delete..., which moves it to the effort's Deleted folder (Trash, under the list, puts it back or empties it).",
+   "Delete..., which moves it to the effort's Deleted folder (Trash, the last folder, puts it back or empties it).",
    "For an amendment that says what to change, press Apply its instructions... to make the Conformed version."],
   ["Initial and type... and Rename... fix a document's details. The customer's files are never changed.",
    "A document marked above CUI is refused on a regular install. Follow your site's spill procedure."]),

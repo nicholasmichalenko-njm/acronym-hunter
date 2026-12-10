@@ -238,26 +238,24 @@ m = DH.version_menu(pg, row_of(dL["id"]) + 2, run=False)
 check("right-click an older version: Open, Compare with, Delete this version...", [a.text() for a in m.actions() if a.text()]
       == ["Open", "Compare with Amd1", "Delete this version..."], [a.text() for a in m.actions()])
 
-# ------------------------------------------------------------------ New folder: where it says, never in Graphics by surprise
-places = DH.places(pg)
-check("New folder lists where it can go, and starts in Our Documents with nothing picked", ("ours", "") in [p for p, _n in places]
-      and DH.default_place(pg, for_new=True) == ("ours", ""), (places, DH.default_place(pg, for_new=True)))
+# ------------------------------------------------------------------ New folder and Move to... (4.171.0, DH2: the folders are real)
+import docfolders as F
+from skqt import doctree as DT
 lib = pg.lib
-sub = DH.new_folder(pg, name="Pricing", place=("ours", ""))
-check("... the folder is made there on disk", sub == "Pricing" and os.path.isdir(os.path.join(lib.library_root, "Our Documents", "Pricing"))
+sub = DH.new_folder(pg, name="Pricing", place="Library/Our Documents")
+check("New folder makes the folder where it is asked, on disk, never in Graphics by surprise", sub == "Library/Our Documents/Pricing"
+      and os.path.isdir(os.path.join(lib.library_root, "Our Documents", "Pricing"))
       and not os.path.isdir(os.path.join(lib.library_root, "Graphics", "Pricing")), sub)
-check("... and is a place to move to", ("ours", "Pricing") in [p for p, _n in DH.places(pg)])
-pg.select(dN["id"])
-check("with a document picked, New folder starts in that document's folder", DH.default_place(pg, for_new=True) == ("ours", ""))
+check("... and is a place to move to", sub in DT.choices(pg), DT.choices(pg))
 
 # ------------------------------------------------------------------ Move to...: several rows together
-n = DH.move_to(pg, place=("ours", "Pricing"), ids=[dN["id"], dV["id"]]); app.processEvents()
+n = DH.move_to(pg, place=sub, ids=[dN["id"], dV["id"]]); app.processEvents()
 lib = pg.lib
-check("Move to... moves the selected documents together", n == 2 and lib.doc(dN["id"]).get("folder") == "Pricing"
-      and lib.doc(dV["id"]).get("folder") == "Pricing", (n, lib.doc(dN["id"]).get("folder")))
+check("Move to... moves the selected documents together", n == 2 and F.place_of(lib, lib.doc(dN["id"])) == sub
+      and F.place_of(lib, lib.doc(dV["id"])) == sub, (n, F.place_of(lib, lib.doc(dN["id"]))))
 check("... and their files on disk", all(os.path.dirname(lib.path_of(v)).endswith(os.path.join("Our Documents", "Pricing"))
                                          for v in lib.doc(dV["id"])["versions"]), [lib.path_of(v) for v in lib.doc(dV["id"])["versions"]])
-check("Move to... with nothing selected says so and moves nothing", (pg.table.clearSelection(), DH.move_to(pg, place=("ours", "")))[1] == 0)
+check("Move to... with nothing selected says so and moves nothing", (pg.table.clearSelection(), DH.move_to(pg, place=""))[1] == 0)
 
 # ------------------------------------------------------------------ a program: its two checks are buttons, an effort has neither
 check("an effort's Documents does not show Check a Draft or Submission Check", not pg.b_check.isVisibleTo(w) and not pg.b_submit.isVisibleTo(w))

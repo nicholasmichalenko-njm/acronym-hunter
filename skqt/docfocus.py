@@ -71,7 +71,6 @@ def install(page, side="all"):
     page.bar.main.setText("Add documents...")
     page.bar.main.setToolTip("Pick documents or drop them on the page: each one is extracted as it arrives")
     # the tree becomes the two tabs; a type filter beside Find instead of the role filter
-    page.tree.parentWidget().setVisible(False)
     page.role_f.setVisible(False)
     from . import design as D0
     from . import dochub as DH                       # 4.170.0 (DH1): All, Customer and Internal are in Show
@@ -181,9 +180,6 @@ def fill_types(page):
     page.type_f.insertSeparator(page.type_f.count())
     for k, n in USES:                                   # by what a document is used for, then by folder
         page.type_f.addItem(n, k)
-    page.type_f.insertSeparator(page.type_f.count())
-    for f in sorted({top_folder(page, d) for d in page.lib.all}, key=str.lower):
-        page.type_f.addItem(f, f)
     page.type_f.setCurrentIndex(max(0, page.type_f.findData(keep or "")))
     page.type_f.blockSignals(False)
 
@@ -206,14 +202,13 @@ def shown(page, docs):
     docs = [d for d in docs if in_side(page, d)]
     k = (page.type_f.currentData() if getattr(page, "type_f", None) is not None else "") or ""
     if k.startswith("side:"):
-        return docs
+        return __import__("skqt.doctree", fromlist=["x"]).shown(page, docs)
     if k == "use:shred":
         docs = [d for d in docs if page.lib.role_of(d) == "matrix"]
     elif k == "use:returned":
         docs = [d for d in docs if page.lib.returns_of(d)]
-    elif k:
-        docs = [d for d in docs if top_folder(page, d) == k]
-    return docs
+    from . import doctree as DT                         # 4.171.0 (DH2): the folder is picked in the tree
+    return DT.shown(page, docs)
 
 
 # ------------------------------------------------------------------ a status, only when the document needs you

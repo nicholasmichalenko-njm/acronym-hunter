@@ -254,6 +254,7 @@ class LibraryPage(QWidget):
             self.tree.clear(); self.table.setRowCount(0)
             return
         self.lib = DV.Library(h.ws.p("documents")).load()
+        __import__("skqt.doctree", fromlist=["x"]).move_kept(self)   # 4.171.0: an older effort's kept files, once
         self.fill_tree()
         __import__("skqt.docfocus", fromlist=["x"]).fill_types(self)
         self.fill()
@@ -264,11 +265,12 @@ class LibraryPage(QWidget):
 
     def fill_tree(self):
         lib = self.lib
-        self.tree.clear()
+        old = not hasattr(self, "place_key")        # 4.171.0 (DH2): else the effort's folders, as on disk (skqt/doctree)
+        self.tree.clear() if old else __import__("skqt.doctree", fromlist=["x"]).fill(self)
         counts = lib.counts_by_category()
         allit = QTreeWidgetItem(["All documents", str(len(lib.all))]); allit.setData(0, Qt.UserRole, ("all", ""))
-        self.tree.addTopLevelItem(allit)
-        for k, n in lib.categories():
+        self.tree.addTopLevelItem(allit) if old else None
+        for k, n in (lib.categories() if old else []):
             top = QTreeWidgetItem([n, str(counts.get(k, 0))]); top.setData(0, Qt.UserRole, (k, ""))
             top.setIcon(0, D.dot_icon(D.color(CAT_TONE.get(k, "text"))))      # 3.15.0: a dot marks the category
             f = top.font(0); f.setWeight(QFont.DemiBold); top.setFont(0, f)
@@ -283,7 +285,7 @@ class LibraryPage(QWidget):
                 it.setData(0, Qt.UserRole, (k, path))
                 (parent or top).addChild(it)
                 nodes[path] = it
-        self.tree.expandToDepth(0)
+        self.tree.expandToDepth(0) if old else None
         und, miss = lib.undecided(), self.missing()
         n_docs = len([d for d in lib.all if __import__("skqt.docfocus", fromlist=["x"]).in_side(self, d)]) \
             if getattr(self, "focus", False) else len(lib.all)                 # 4.6.0: this tab's documents

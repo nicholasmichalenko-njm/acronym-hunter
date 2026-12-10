@@ -16,7 +16,7 @@ nothing leaves the PC."""
 import os
 
 from PySide6.QtCore import QEvent, QObject, QSize, Qt
-from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QSizePolicy
+from PySide6.QtWidgets import QComboBox, QSizePolicy
 
 import diag
 
@@ -36,7 +36,7 @@ def install(page):
     bar.more_menu.clear(); bar.b_more.setVisible(False)
     page.a_check = page.a_submit = None                          # they were More's; the buttons below take their place
     bar.row.insertWidget(0, bar.main); bar._n += 1               # the main button first, as the page is drawn
-    page.b_newfolder = bar.add("New folder", lambda: new_folder(page), "A folder in the effort's folders. You say where.")
+    page.b_newfolder = bar.add("New folder", lambda: new_folder(page), "A folder inside the folder that is open")
     page.b_move = bar.add("Move to...", lambda: move_to(page), "Move the selected documents, and their files, to another folder")
     page.b_check = bar.add(OF.CHECK, lambda: OF.check_draft(page.host, OF.selected_docs(page, (".docx", ".xlsx", ".pptx")) or None),
                            "The selected program documents against the standards. Changes nothing.")
@@ -68,6 +68,8 @@ def install(page):
     t.cellClicked.connect(lambda r, c: _clicked(page, r, c))
     page._hub_keys = _Keys(page)
     t.installEventFilter(page._hub_keys); t.viewport().installEventFilter(page._hub_keys)
+    from . import doctree as DT                                  # 4.171.0 (DH2): the folders at the left
+    DT.install(page)
 
 
 def show_changed(page):
@@ -103,9 +105,10 @@ def fill_foot(page, shown):
 
 
 def foot_go(page, href, run=True):
-    if href == "trash":
-        from . import docmanage as DM
-        return DM.show_trash(page, run)
+    if href == "trash":                              # 4.171.0 (DH2): Trash is a folder at the foot of the tree
+        from . import doctree as DT
+        DT.pick(page, DT.TRASH)
+        return page.trash_panel
     if run:
         page.host.open_effort_folder()
     return "folder"
@@ -343,114 +346,12 @@ def version_menu(page, r, at=None, run=True):
 
 
 # ---------------------------------------------------------------------------------------------- folders
-def places(page, for_new=False):
-    """[((category, folder), "Our Documents > Pricing")]: every folder a document can be in. for_new: where a folder
-    can be made (the customer's documents keep their one folder)."""
-    import effortlib as EL
-    lib = page.lib
-    out = []
-    if lib is None:
-        return out
-    for k, _n in lib.categories():
-        if k == "customer":
-            if not for_new:
-                out.append(((k, ""), EL.CUSTOMER))
-            continue
-        top = EL.top(lib, k)
-        out.append(((k, ""), top))
-        for f in sorted(set(lib.folders(k)) | set(EL.disk_folders(lib, k)), key=str.lower):
-            out.append(((k, f), top + " > " + f.replace("/", " > ")))
-    return out
-
-
-def default_place(page, for_new=False):
-    """Where the selected document is; Our Documents when nothing is selected (or it is the customer's, for a new folder)."""
-    d = page.lib.doc(page.current_id()) if page.lib is not None and page.current_id() else None
-    got = (d.get("category", "customer"), d.get("folder", "") or "") if d else ("ours", "")
-    return ("ours", "") if for_new and got[0] == "customer" else got
-
-
-class PlaceDialog(QDialog):
-    """New folder (a name and where) or Move to... (where)."""
-    def __init__(self, page, title, where, choices, first, name=False):
-        super().__init__(page)
-        self.setWindowTitle(title)
-        form = QFormLayout(self)
-        self.name = QLineEdit() if name else None
-        if name:
-            form.addRow("Name", self.name)
-        self.place = QComboBox()
-        for p, n in choices:
-            self.place.addItem(n, p)
-        self.place.setCurrentIndex(max(0, next((i for i, (p, _n) in enumerate(choices) if tuple(p) == tuple(first)), 0)))
-        form.addRow(where, self.place)
-        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        bb.button(QDialogButtonBox.Ok).setText(title.rstrip("."))
-        bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
-        form.addRow(bb)
-        (self.name or self.place).setFocus()
-
-    def values(self):
-        return (self.name.text() if self.name else ""), tuple(self.place.currentData())
-
-
-def _refill(page):
-    from . import docfocus as DF
-    page.fill_tree(); DF.fill_types(page); page.fill()
-
-
 def new_folder(page, name=None, place=None):
-    """A real folder where the person says. Returns its folder text ('Team/Pricing'), or ''."""
-    import effortlib as EL
-    lib = page.lib
-    if lib is None:
-        return ""
-    if name is None or place is None:
-        dlg = PlaceDialog(page, "New folder", "Inside", places(page, True), default_place(page, True), name=True)
-        if dlg.exec() != QDialog.Accepted:
-            return ""
-        name, place = dlg.values()
-    cat, parent = place
-    sub = EL.new_folder(lib, cat, parent, name)
-    if not sub:
-        page.host.status("Give the folder a name.")
-        return ""
-    diag.activity("library_folder_made")
-    _refill(page)
-    page.host.toast(f"Folder made: {EL.top(lib, cat)} > " + sub.replace("/", " > "))
-    return sub
+    """4.171.0 (DH2): the folders are skqt/doctree's."""
+    from . import doctree as DT
+    return DT.new_folder(page, name, place)
 
 
 def move_to(page, place=None, ids=None):
-    """The selected documents, and their files on disk, move to a folder. Returns how many moved."""
-    import effortlib as EL
-    lib = page.lib
-    ids = [i for i in (ids if ids is not None else page.selected_ids()) if i] if lib is not None else []
-    if not ids:
-        page.host.status("Select the documents to move first.")
-        return 0
-    if place is None:
-        dlg = PlaceDialog(page, "Move to...", f"Move {len(ids)} document" + ("" if len(ids) == 1 else "s") + " to",
-                          places(page), default_place(page))
-        if dlg.exec() != QDialog.Accepted:
-            return 0
-        place = dlg.values()[1]
-    cat, folder = place
-    n, stuck = 0, 0
-    for i in ids:
-        d = lib.doc(i)
-        if d is None or (d.get("category", "customer"), d.get("folder", "") or "") == (cat, folder):
-            continue
-        try:
-            EL.move_doc(lib, i, cat, folder)
-            n += 1
-        except OSError:
-            diag.swallowed(); stuck += 1
-    if n:
-        diag.activity("library_moved", n=n)
-        _refill(page)
-        name = dict((tuple(p), nm) for p, nm in places(page)).get((cat, folder), folder)
-        page.host.toast(f"{n} document" + ("" if n == 1 else "s") + f" moved to {name}")
-    if stuck:
-        page.host.status(f"{stuck} could not be moved (open in another program?). Close the file, then try again.")
-    return n
+    from . import doctree as DT
+    return DT.move_to(page, place, ids)
