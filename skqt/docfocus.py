@@ -40,8 +40,11 @@ def in_side(page, d):
 def set_side(page, side):
     """Pick a chip: all, customer or ours (shown as Internal)."""
     page.doc_side = side if side in dict(SIDES) else "all"
-    for k, b in getattr(page, "side_btns", {}).items():
-        b.blockSignals(True); b.setChecked(k == page.doc_side); b.blockSignals(False)
+    f = getattr(page, "type_f", None)                # 4.170.0 (DH1): Show says which side
+    if f is not None and f.count():
+        f.blockSignals(True)
+        f.setCurrentIndex(max(0, f.findData("" if page.doc_side == "all" else "side:" + page.doc_side)))
+        f.blockSignals(False)
     if getattr(page, "focus", False) and page.lib is not None:
         fill_types(page)
         page.refresh() if hasattr(page, "refresh") else page.fill()
@@ -67,27 +70,14 @@ def install(page, side="all"):
             a.setVisible(False)
     page.bar.main.setText("Add documents...")
     page.bar.main.setToolTip("Pick documents or drop them on the page: each one is extracted as it arrives")
-    page.bar.more_sep()
-    page.bar.more("Add a folder...", lambda: page.add_folder(), "Bring in every document in a folder and its subfolders "
-                  "(the folder names become tags)")
-    page.bar.more("Watched folders...", lambda: page.host.watch_folders(),
-                  "The folders checked for new, changed and missing files (Customer Documents always)")
-    page.bar.more("New folder...", lambda: page.new_folder(), "A folder in the Library's folders on disk")
     # the tree becomes the two tabs; a type filter beside Find instead of the role filter
     page.tree.parentWidget().setVisible(False)
     page.role_f.setVisible(False)
     from . import design as D0
+    from . import dochub as DH                       # 4.170.0 (DH1): All, Customer and Internal are in Show
     page.side_btns = {}
-    for i, (k, n) in enumerate(SIDES):
-        b = D0.button(n, None, None, {"all": "Every document", "customer": "What the customer issued",
-                                      "ours": "Our own documents: past proposals, resumes, graphics, notes"}[k])
-        b.setCheckable(True); b.setChecked(k == page.doc_side)
-        b.clicked.connect(lambda _c=False, k=k: set_side(page, k))
-        _bar_of(page).insertWidget(i, b)
-        page.side_btns[k] = b
     page.type_f = QComboBox()
-    page.type_f.currentIndexChanged.connect(lambda _i: page.fill())
-    _bar_of(page).addWidget(page.type_f)
+    page.type_f.currentIndexChanged.connect(lambda _i: DH.show_changed(page))
     page.search.setPlaceholderText("Find: names, tags and the text of every document")
     # 4.25.1 (Nicholas 16:49): the effort's folder, front and center: where it is, and that a file dropped in is added
     from PySide6.QtWidgets import QHBoxLayout
@@ -107,7 +97,7 @@ def install(page, side="all"):
     hh.setStretchLastSection(False)
     for c in range(len(COLUMNS)):
         hh.setSectionResizeMode(c, QHeaderView.Stretch if c == 0 else QHeaderView.Interactive)
-    for c, w in enumerate((260, 120, 90, 180, 220, 190)):
+    for c, w in enumerate((260, 110, 84, 170, 180, 180)):   # 4.170.0: the name has more room
         if c:
             t.setColumnWidth(c, w)
     # the panel: Versions once, one next thing; the rest on the right-click
@@ -123,6 +113,7 @@ def install(page, side="all"):
     lay.insertWidget(i, new)
     page.empty.hide(); page.empty.setParent(None)
     page.empty = new
+    DH.install(page)                                 # 4.170.0 (DH1): one row, no More, the line under the list
 
 
 def _bar_of(page):
@@ -181,14 +172,17 @@ def fill_types(page):
     if not page.focus or page.lib is None:
         return
     effort_line(page)
-    keep = page.type_f.currentData()
+    keep = page.type_f.currentData() if page.doc_side == "all" else "side:" + page.doc_side
     page.type_f.blockSignals(True)
     page.type_f.clear()
-    page.type_f.addItem("Every folder", "")
+    from .dochub import SIDE_SHOWS                      # 4.170.0 (DH1): Everything, From the customer, Internal
+    for k, n in SIDE_SHOWS:
+        page.type_f.addItem(n, k)
+    page.type_f.insertSeparator(page.type_f.count())
     for k, n in USES:                                   # by what a document is used for, then by folder
         page.type_f.addItem(n, k)
     page.type_f.insertSeparator(page.type_f.count())
-    for f in sorted({top_folder(page, d) for d in page.lib.all if in_side(page, d)}, key=str.lower):
+    for f in sorted({top_folder(page, d) for d in page.lib.all}, key=str.lower):
         page.type_f.addItem(f, f)
     page.type_f.setCurrentIndex(max(0, page.type_f.findData(keep or "")))
     page.type_f.blockSignals(False)
@@ -204,14 +198,15 @@ def effort_line(page):
     import html
     page.folder_lbl.setText(f"Effort folder: <a href='open'>{html.escape(root)}</a>. A file you put in it is added here by "
                             "itself; what you delete here goes to its Deleted folder." if root else "")
-    page.folder_lbl.setVisible(bool(root))
     return root
 
 
 def shown(page, docs):
     """The documents of this tab (and of the type picked)."""
     docs = [d for d in docs if in_side(page, d)]
-    k = page.type_f.currentData() if getattr(page, "type_f", None) is not None else ""
+    k = (page.type_f.currentData() if getattr(page, "type_f", None) is not None else "") or ""
+    if k.startswith("side:"):
+        return docs
     if k == "use:shred":
         docs = [d for d in docs if page.lib.role_of(d) == "matrix"]
     elif k == "use:returned":

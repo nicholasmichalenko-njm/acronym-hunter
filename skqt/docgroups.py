@@ -27,6 +27,7 @@ import docpackages as DP
 
 def rows(page, docs):
     """[("group", key, name, n) | ("doc", d) | ("version", d, v)] in the order shown."""
+    from . import dochub as DH
     lib = page.lib
     out = []
     grouping = DP.has_groups(lib) and not page.search.text().strip()
@@ -37,7 +38,7 @@ def rows(page, docs):
         for d in mine:
             out.append(("doc", d))
             vs = d.get("versions") or []
-            for v in reversed(vs[:-1]):
+            for v in reversed(vs[:-1]) if DH.is_open(page, d) else ():   # 4.170.0 (DH1): behind the row's arrow
                 out.append(("version", d, v))
     return out
 
@@ -45,6 +46,7 @@ def rows(page, docs):
 def fill(page, docs, item):
     from . import design as D
     from . import docfocus as DF
+    from . import dochub as DH
     t = page.table
     rs = rows(page, docs)
     t.clearSpans()
@@ -74,16 +76,10 @@ def fill(page, docs, item):
             t.setSpan(r, 0, 1, ncol)
         elif row[0] == "doc":
             DF.fill_row(page, r, row[1], None, None, item)
+            DH.mark_row(page, r, row[1])                  # 4.170.0 (DH1): the arrow for its older versions
         else:
-            d, v = row[1], row[2]
-            when = v.get("arrived_on") or (v.get("added") or "")[:10]
-            it = item("        earlier: " + (v.get("label") or v.get("file", "")), d["id"], v.get("file", ""))
-            it.setForeground(D.color("muted"))
-            t.setItem(r, 0, it)
-            for c in range(1, ncol):
-                ci = item((v.get("label") or "") + (f"  ·  {when}" if when else "") if c == 3 else "")
-                ci.setForeground(D.color("muted"))
-                t.setItem(r, c, ci)
+            DH.version_row(page, r, row[1], row[2], item, ncol)   # indented, grey, Compare with the one after it
+    DH.fill_foot(page, sum(1 for row in rs if row[0] == "doc"))
     return len(rs)
 
 

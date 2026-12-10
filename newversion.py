@@ -82,5 +82,5 @@ def extract(host, doc_id):
     if w is None:
         rp._merge = None
         return None
-    host.status(f"Extracting {label}: the same text keeps its pieces; changes wait in Documents > What changed.")
+    host.status(f"Extracting {label}: the same text keeps its pieces; changes wait in What changed (Documents: Compare with, on the earlier version's row).")
     return w

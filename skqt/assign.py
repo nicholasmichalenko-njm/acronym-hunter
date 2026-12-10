@@ -1143,7 +1143,7 @@ class AssignPage(QWidget):
         self.build_boxes()
         self.note.setText("Click a piece; Ctrl+click adds one (even far apart); drag a box around several. Space and drag, or a middle-button drag, moves the page. Ctrl+wheel zooms.")
         if f in (__import__("setupdoc").setup_of(self.M).get("superseded") or []):    # 4.17.0: say which version this is
-            self.note.setText("An older version: only its pieces that changed are here, waiting in Documents > What changed. "
+            self.note.setText("An older version: only its pieces that changed are here, waiting in What changed (Documents: Compare with, on the earlier version's row). "
                               "Shred the latest version, the other file in the list.")
         self.mark_changes()                         # 2.98.0: what this version changed, outlined on the page
         QTimer.singleShot(0, self.view.fit)

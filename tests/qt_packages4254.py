@@ -75,8 +75,14 @@ check("an amendment arrives: the list is in groups, As issued, the amendment, In
 check("... each group's line counts its documents", rows[0].endswith("3 documents") and any(x.startswith("Amendment 1") and x.endswith("1 document") for x in rows), rows)
 check("... the amendment is in its own package", DP.of(lib, lib.doc(dA["id"])) == dA["id"])
 iL = next(r for r in range(t.rowCount()) if t.item(r, 0).data(Qt.UserRole) == dL["id"])
-check("a document with two versions shows the earlier one on a line under it",
-      t.item(iL + 1, 0).text().strip().startswith("earlier:") and t.item(iL + 1, 0).data(Qt.UserRole) == dL["id"], rows)
+from skqt import dochub as DH                       # 4.170.0 (DH1): behind the row's arrow, closed until asked for
+check("a document with two versions keeps the earlier one behind its arrow", t.item(iL, 0).data(DH.ARROW) == "closed"
+      and t.item(iL + 1, 0).data(DH.VERSION) is None, rows)
+DH.toggle(pg, dL["id"]); app.processEvents()
+iL = next(r for r in range(t.rowCount()) if t.item(r, 0).data(Qt.UserRole) == dL["id"])
+check("... opened, the earlier one is on a line under it",
+      t.item(iL + 1, 0).text().startswith("        ") and t.item(iL + 1, 0).data(DH.VERSION) == lib.doc(dL["id"])["versions"][0]["id"]
+      and t.item(iL + 1, 0).data(Qt.UserRole) == dL["id"], col0())
 t.selectRow(iL + 1); app.processEvents()
 check("... a click on that line selects the document", pg.current_id() == dL["id"] and pg.selected_ids() == [dL["id"]])
 t.selectRow(0)

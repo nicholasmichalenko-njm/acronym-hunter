@@ -43,7 +43,8 @@ check("... production's pages stay; Draft Status is back (4.0.0); Acronyms besid
 from skqt import frame as _FR
 check("... My Work is out of the effort switcher", "My Work" not in [a.text() for a in _FR.effort_menu(w).actions()])
 w.go("library"); app.processEvents()
-check("Data calls leaves Documents' tabs (4.112.0: Customer Q&A is a tab again)", w._tab_keys == ["library", "compare", "custqa"], w._tab_keys)   # 4.6.0: Customer and Ours
+w.go("overview"); app.processEvents()
+check("Data calls is not among the Overview's tabs (4.170.0, DH1: Customer Q&A and Data calls are the Overview's)", "custqa" in w._tab_keys and "datacalls" not in w._tab_keys, w._tab_keys)   # 4.6.0: Customer and Ours
 w.go("datacalls"); app.processEvents()
 check("... but still opens when asked for (its work is kept)", "datacalls" in w._tab_keys and w.stack.currentWidget() is w.pages["datacalls"])
 import unfiled as UF
@@ -57,8 +58,8 @@ w.refresh_access(); w.go("structure"); app.processEvents()
 w.go("drafts"); app.processEvents()
 check("Show the pages set aside brings them back (3.89.0: not Storyboards, turned off)", set(gone) <= set(w._tab_keys)
       and "storyboards" not in w.step_btns and w.setups_page.a_kickoff.isVisible())
-w.go("library"); app.processEvents()
-check("... and the Data calls tab", w._tab_keys == ["library", "compare", "custqa", "datacalls"], w._tab_keys)
+w.go("overview"); app.processEvents()
+check("... and the Data calls tab", w._tab_keys[-1] == "datacalls" and "custqa" in w._tab_keys, w._tab_keys)
 modes.save(show_set_aside=False); w.refresh_access()
 check("the list keeps a date and a reason for each", all(len(v) == 2 and v[1] for v in MF.SET_ASIDE.values()))
 

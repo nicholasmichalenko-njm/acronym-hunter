@@ -208,6 +208,7 @@ def go_next(page, d, key):
 def row_menu(page, at=None, run=True):
     """Open, Set type, Add a newer version, Leave out (or Put back), Show in folder. Returns the menu."""
     from PySide6.QtWidgets import QMenu
+    from . import dochub as DH
     if at is not None:                                            # 4.87.0: a group line has a menu of its own
         from PySide6.QtCore import Qt
         vp = page.table.viewport()
@@ -217,6 +218,8 @@ def row_menu(page, at=None, run=True):
         if key is not None:
             from . import reissue
             return reissue.group_menu(page, key, at, run)
+        if it is not None and it.data(DH.VERSION):                # 4.170.0 (DH1): an older version's own menu
+            return DH.version_menu(page, row, at, run)
     ids = page.selected_ids()
     m = QMenu(page)
     if not ids or page.lib is None:
@@ -228,6 +231,10 @@ def row_menu(page, at=None, run=True):
     from . import usedfor as UF                                   # 4.25.2: Used for (the marks) and Source
     UF.menu(page, m, d)
     _draft_item(page, m, d)                                        # 4.149.2: Read as a draft (Our Documents)
+    if getattr(page, "focus", False):                             # 4.170.0 (DH1): the right-click repeats the row
+        m.addAction("Rename...", lambda: page.rename())
+        m.addAction("Move to...", lambda: DH.move_to(page))
+        DH.menu_items(page, m, d)
     m.addAction("Add a newer version...", lambda: newer_version(page, d))
     from . import docmanage as DM                                 # 4.17.0: the same version, its file replaced
     m.addAction("Replace the file...", lambda: DM.replace_file(page, d))

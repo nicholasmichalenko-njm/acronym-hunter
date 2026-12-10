@@ -81,7 +81,7 @@ def wait(cond, secs=60):
 # 4.117.0 (M3): Authors is a tab of the Overview, after Meetings, not a menu entry (rewritten at Nicholas's card answer of 2026-12-05).
 effort = [k for k, _t in MW.RAIL[0][1]]
 check("Authors is a tab of the Overview after Meetings, not in the menu", "authors" not in effort
-      and [k for k, _t in MW.TABS["home"]][-2:] == ["meetings", "authors"], effort)
+      and [k for k, _t in MW.TABS["home"]][-4:] == ["meetings", "authors", "custqa", "datacalls"], effort)   # 4.170.0 (DH1): Customer Q&A and Data calls are the Overview's
 check("... it is not one of the six steps", "authors" not in MW.STEP_KEYS and len(MW.STEP_KEYS) == 7, MW.STEP_KEYS)
 check("... it is not set aside, and Data calls still is", "authors" not in MF.hidden(modes.settings()) and "datacalls" in MF.hidden(modes.settings()))
 check("... a program never shows it (decision 81)", "authors" in PG.OUT)
@@ -96,7 +96,7 @@ M = w.review.M
 pg = w.authors_page
 w.go("authors"); app.processEvents()
 check("the tab opens the page under Overview, with Overview lit", w.stack.currentWidget() is pg and w.page_title.text() == "Overview"
-      and w._tab_keys[-1] == "authors" and w.step_btns["home"].isChecked(), (w.page_title.text(), w._tab_keys))
+      and w._tab_keys[-2:] == ["authors", "custqa"] and w.step_btns["home"].isChecked(), (w.page_title.text(), w._tab_keys))
 btns = [b.text() for b in pg.empty.findChildren(QPushButton)]
 check("with no author: one sentence and one button", pg.empty.isVisibleTo(w) and btns == ["Add a data call..."] and not pg.bar.isVisibleTo(w)
       and not pg.table.isVisibleTo(w) and not pg.items.isVisibleTo(w), btns)

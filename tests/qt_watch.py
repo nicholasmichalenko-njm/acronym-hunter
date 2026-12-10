@@ -191,7 +191,7 @@ check("Stop watching", fd.remove() and fd.t.rowCount() == 1 and fd.last.text().s
 fd.deleteLater()
 # 4.23.3: the roles pill is off Documents
 lp_ = w.library_page; lp_.refresh()
-check("4.23.3: Documents shows no 'role(s) to confirm' pill", lp_.p_und.isHidden() and not lp_.p_docs.isHidden())
+check("4.23.3: Documents shows no 'role(s) to confirm' pill", lp_.p_und.isHidden() and lp_.p_docs.isHidden() and "document" in lp_.foot.text())   # 4.170.0 (DH1): the count is under the list
 # background check
 w.watch_found = None
 th = w.watch_start(force=True)

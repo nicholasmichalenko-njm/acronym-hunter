@@ -90,18 +90,18 @@ from skqt import changecards as CC, docfocus as DF
 # Documents: Customer and Ours
 w.rail_go("library"); app.processEvents()
 lp, op = w.library_page, w.ours_page
-check("4.25.0: Documents' tabs: List, Changes, Data calls; All, Customer and Internal are chips on the list",
-      [t for _k, t in __import__("skqt.mainwin", fromlist=["x"]).TABS["library"]] == ["List", "What changed", "Customer Q&A", "Data calls"]
-      and [b.text() for b in lp.side_btns.values()] == ["All", "Customer", "Internal"]
-      and [lp.type_f.itemText(i) for i in range(3)] == ["Every folder", "Customer document", "Returned to the customer"]
-      and lp.side_btns["all"].isChecked() and op is lp)
-check("Customer's header: Find, More, Add documents... (the main button)", lp.bar.main.text() == "Add documents..."
-      and not lp.b_folder.isVisibleTo(w) and "Add a folder..." in lp.bar.labels() and "Watched folders..." in lp.bar.labels()
-      and not lp.tree.isVisibleTo(w), lp.bar.labels())
+check("4.170.0 (DH1): Documents has no tabs; Everything, From the customer and Internal are in Show",
+      "library" not in __import__("skqt.mainwin", fromlist=["x"]).TABS and not lp.side_btns
+      and [lp.type_f.itemText(i) for i in range(3)] == ["Everything", "From the customer", "Internal"]
+      and "Customer document" in [lp.type_f.itemText(i) for i in range(lp.type_f.count())]
+      and lp.type_f.currentIndex() == 0 and op is lp)
+check("the row: Add documents... (the main button), New folder, Move to...; no More (4.170.0)", lp.bar.main.text() == "Add documents..."
+      and not lp.b_folder.isVisibleTo(w) and "Add a folder..." not in lp.bar.labels() and "Watched folders..." not in lp.bar.labels()
+      and not lp.bar.more_menu.actions() and not lp.tree.isVisibleTo(w), lp.bar.labels())
 __import__("skqt.navrail", fromlist=["x"]).refresh_steps(w, force=True); w.show_tabs("library")
-ti = w._tab_keys.index("compare")
-check("Changes' tab says how many changes are left to decide", w.page_tabs.tabText(ti).startswith("What changed (")
-      and w.page_tabs.tabText(ti).endswith(")"), w.page_tabs.tabText(ti))
+check("4.170.0 (DH1): no What changed tab; the document's row says there are changes to review", w._tab_keys == []
+      and any(lp.table.item(r, lp.table.columnCount() - 1).text().startswith("Changes to review") for r in range(lp.table.rowCount())),
+      [lp.table.item(r, lp.table.columnCount() - 1).text() for r in range(lp.table.rowCount())])
 hdr = [lp.table.horizontalHeaderItem(c).text() for c in range(lp.table.columnCount())]
 check("4.25.0: the columns: Document, Type, Source, Version, Status", hdr == DF.COLUMNS == ["Document", "Type", "Source", "Version", "Purpose", "Status"], hdr)
 names = {lp.table.item(r, 0).text(): r for r in range(lp.table.rowCount())}
@@ -119,8 +119,8 @@ check("the panel: what has been done, no Versions row, the versions listed once,
 n_all = lp.table.rowCount()
 w.go("ours"); app.processEvents()
 check("4.25.0: Internal (the old Ours) is a chip of the same list: none of the customer's documents, one way in", lp.doc_side == "ours"
-      and lp.side_btns["ours"].isChecked() and lp.table.rowCount() == 0 and lp.empty.isVisibleTo(w)
-      and w._tab_keys[:2] == ["library", "compare"], lp.table.rowCount())
+      and lp.type_f.currentText() == "Internal" and lp.table.rowCount() == 0 and lp.empty.isVisibleTo(w)
+      and w._tab_keys == [], lp.table.rowCount())
 DF.set_side(lp, "customer"); app.processEvents()
 check("... Customer shows the customer's; All shows every document", lp.table.rowCount() == n_all and DF.set_side(lp, "all") == "all"
       and lp.table.rowCount() == n_all)

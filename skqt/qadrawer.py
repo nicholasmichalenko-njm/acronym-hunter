@@ -16,7 +16,7 @@ def label(n):
 
 
 def install(w):
-    """Nothing to wrap: the Q&A page stays in the page stack, as Documents > Customer Q&A."""
+    """Nothing to wrap: the Q&A page stays in the page stack, as Overview > Customer Q&A (4.170.0)."""
     return None
 
 
@@ -38,7 +38,7 @@ def on_page(w, step, rail_of):
 
 
 def open_(w, qid=None):
-    """Documents > Customer Q&A, on the question when one is given."""
+    """Overview > Customer Q&A, on the question when one is given."""
     if w.ws is None:
         return False
     w.go("custqa")

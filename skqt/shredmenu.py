@@ -550,7 +550,7 @@ def _ask_box(page, f, col):
     f.q_edit.setFixedHeight(72)
     f.q_edit.textChanged.connect(lambda: a.__setitem__("text", f.q_edit.toPlainText()))
     col.addWidget(f.q_edit)
-    f.q_cust = _btn("For the customer", "Kept in the Q&A log (Documents > Customer Q&A), for the official Q&A submission",
+    f.q_cust = _btn("For the customer", "Kept in the Q&A log (Overview > Customer Q&A), for the official Q&A submission",
                     lambda: ask_take(page, "customer"))
     f.q_team = _btn("For our team", "Kept in the Question log on Authors, for our response team", lambda: ask_take(page, "team"))
     col.addWidget(f.q_cust); col.addWidget(f.q_team)
@@ -577,7 +577,7 @@ def ask_take(page, to, text=None):
         out = CV.file_question(page.host, {"question": text, "quote": quote, "doc": (src or {}).get("doc", "") or page.file,
                                            "section": ref, "page": str((src or {}).get("page", "")), "category": "Technical", "owner": ""},
                                dict(src or {}, sid=rows[0]["id"] if rows else ""))
-        msg = "Kept in the Q&A log, for the customer (Documents > Customer Q&A)."
+        msg = "Kept in the Q&A log, for the customer (Overview > Customer Q&A)."
     else:
         import authorq as AQ
         out = AQ.from_shred(rec, text, ref, rows[0]["id"] if rows else "", page.file)

@@ -52,7 +52,7 @@ def wait(cond, secs=60):
 
 
 check("4.1.0: Shred's tabs start Requirements (no Extract); Text check and Changes are Documents'", "assign" not in TABS
-      and "compare" in [k for k, _t in TABS["library"]][1:3])   # 4.6.0: Customer, Ours, Changes
+      and "library" not in TABS and __import__("skqt.mainwin", fromlist=["x"]).HEAD_OF["compare"] == "library")   # 4.170.0 (DH1): What changed opens from a version's row   # 4.6.0: Customer, Ours, Changes
 w.open_effort("Kestrel")
 w.go("docs"); app.processEvents()
 w.docs_page.add([P1], choices=[{}])

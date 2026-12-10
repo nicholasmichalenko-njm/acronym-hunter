@@ -63,11 +63,11 @@ OF.check_draft(w, [p]); pump()
 check("Check a Draft opens with the file", w.stack.currentWidget() is w.audit_page)
 lp = w.library_page
 w.go("library"); pump()
-check("an effort's Documents does not show the two (they are Drafts')", not lp.a_check.isVisible() and not lp.a_submit.isVisible())
+check("an effort's Documents does not show the two (they are Drafts')", not lp.b_check.isVisibleTo(w) and not lp.b_submit.isVisibleTo(w))
 PV.new_program(w, "Osprey Fleet"); pump()
 w.go("library"); pump()
 check("a program's Documents shows Check a Draft... and Submission Check of a file... under More",
-      lp.a_check.isVisible() and lp.a_submit.isVisible() and lp.a_check.text() == OF.CHECK and lp.a_submit.text() == OF.SUBMIT)
+      not lp.b_check.isHidden() and not lp.b_submit.isHidden() and lp.b_check.text() == OF.CHECK and lp.b_submit.text() == OF.SUBMIT)   # 4.170.0 (DH1): buttons on the row; Documents has no More
 # work kept from Quick tools before: offered once
 w.close_effort(); pump()
 got = QV.start(w, [p]); pump()

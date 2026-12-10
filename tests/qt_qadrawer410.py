@@ -62,7 +62,7 @@ check("extracted", wait(lambda: w.review is not None and not w.read_page.running
 from skqt.mainwin import TABS
 import custqa as Q, effortrec as RR
 from skqt import shredmenu as SM, qadrawer as QAD
-check("Documents has a Customer Q&A tab", "custqa" in [k for k, _t in TABS["library"]])
+check("Customer Q&A is a tab of the Overview (4.170.0, DH1)", "custqa" in [k for k, _t in TABS["home"]] and "library" not in TABS)
 w.go("assign"); app.processEvents()
 check("Shred has no Q&A button", getattr(w, "qa_btn", None) is None and getattr(w, "qa_drawer", None) is None)
 M = w.review.M
@@ -74,9 +74,9 @@ qid = SM.ask_take(pg, "customer", "Is a resource-loaded IMS required?"); app.pro
 q = Q.get(RR.Record(w.ws.root), qid)
 check("a question for the customer asked in the menu is kept with its citation", q and q["sid"] == it["id"] and q["quote"] == it["text"], q)
 check("... Shred stays open, and the status line says where it went", w.stack.currentWidget() is pg
-      and "Documents > Customer Q&A" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
+      and "Overview > Customer Q&A" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
 w.go("custqa"); app.processEvents()
-check("go('custqa') opens Documents > Customer Q&A", w.stack.currentWidget() is w.custqa_page and w.custqa_page.table.rowCount() == 1)
+check("go('custqa') opens Overview > Customer Q&A", w.stack.currentWidget() is w.custqa_page and w.custqa_page.table.rowCount() == 1)
 w.go("home"); app.processEvents()
 check("the older door opens the tab on the question", QAD.open_(w, qid) and w.stack.currentWidget() is w.custqa_page
       and [x["id"] for x in w.custqa_page.selected()] == [qid])

@@ -61,7 +61,8 @@ def install_documents(page):
 def show_documents(page):
     from . import programsview as PV
     on = PV.is_open(page.host)
-    for a in (getattr(page, "a_check", None), getattr(page, "a_submit", None)):
+    for a in (getattr(page, "a_check", None), getattr(page, "a_submit", None), getattr(page, "b_check", None),
+              getattr(page, "b_submit", None)):              # 4.170.0 (DH1): buttons on the row; Documents has no More
         if a is not None:
             a.setVisible(on)
     return on

@@ -77,8 +77,8 @@ gone = [n for n in ("next_btn", "focus_more", "shred_check", "comp_state", "comp
         if getattr(pg, n, None) is not None and getattr(pg, n).isVisibleTo(pg)]
 check("above the page: no Next document, no More, no shredded tick, no state line, no Customer Doc Structure", not gone, gone)
 check("... the count of marks is above the page", pg.mark_count.isVisibleTo(pg) and pg.mark_count.text().startswith("Marked in this document"))
-check("no Q&A button on any page (the log is Documents > Customer Q&A)", not hasattr(w, "qa_btn")
-      and ("custqa", "Customer Q&A") in MW.TABS["library"])
+check("no Q&A button on any page (the log is Overview > Customer Q&A; 4.170.0, DH1)", not hasattr(w, "qa_btn")
+      and ("custqa", "Customer Q&A") in MW.TABS["home"])
 f = bar()
 check("eight groups, in the direction's order (4.121.0: the acronym marks are off Shred)", list(f.groups) == ["structure", "requirements", "submission", "deliverables", "custinfo",
                                                                   "response", "questions", "pieces"], list(f.groups))
@@ -201,7 +201,7 @@ w.go("acronyms"); settle()
 check("the customer's acronyms are Acronyms > Head start (4.114.0), with no scan button", w.page_title.text() == "Acronyms, Abbreviations and Units"
       and ("acronyms", "Decide") in MW.TABS["acronyms"] and not w.acronym_page.b_cust.isVisibleTo(w))
 w.go("custqa"); settle()
-check("Documents > Customer Q&A is the Q&A log", w.stack.currentWidget() is w.custqa_page and w.page_title.text() == "Documents")
+check("Overview > Customer Q&A is the Q&A log", w.stack.currentWidget() is w.custqa_page and w.page_title.text() == "Overview")
 
 # ------------------------------------------------------------------ SM5: importance on the M rows
 M = pg.R.M

@@ -260,7 +260,7 @@ SHRED: ONE MENU ON THE RIGHT (4.112.0)
   something (Key Date's kind, a deliverable's name, a question's words) asks under its own option.
 - Key Date is for the other dates (orals, a site visit, an industry day); Proposal due, Questions due and Issue date
   come from Customer info. Deliverable is one mark: its kind and its file are set on the Deliverables page. Ask a
-  question asks For the customer (the Q&A log, now Documents > Customer Q&A) or For our team (the Question log on
+  question asks For the customer (the Q&A log, now Overview > Customer Q&A) or For our team (the Question log on
   Authors).
 - The page is shown at its own size, with the menu against its right edge. A line above the page counts what is
   marked in the document. Letters and numbers no longer mark anything; keys will be set on a Settings page later.
@@ -1207,7 +1207,7 @@ DOCUMENTS: REPLACE A FILE, DELETE INTO THE TRASH; HEADINGS WITH LEVELS (4.17.0)
     "The same document, edited: replace the file" (chosen for you), not a new version.
   - Delete... (a document) and Delete this version... (a version's right-click) ask first, naming the versions, files
     and shred pieces that go with it, with Cancel the default. Everything moves to the effort's Trash; Undo (Ctrl+Z on
-    Documents) puts the last one back. Documents > More > Trash... lists what was deleted or replaced, with Restore and
+    Documents) puts the last one back. Trash, under the list on Documents, lists what was deleted or replaced, with Restore and
     Empty the Trash... (which asks, and is the only thing that removes files for good).
   - Shred > Fix text > Heading: H1 to H9, or Not a heading. A heading gives every piece
     below it, up to the next heading, its number and title (the matrix's Section and Section title). A heading with no
@@ -3174,7 +3174,7 @@ MORE OF THE REVIEW IN ASSIGN (2.99.0)
     opens the sentence, and in the effort record with the other tasks and questions.
 
 CUSTOMER Q&A, KEY DATES AND WHAT CHANGED (2.98.0)
-  - Customer Q&A (Documents > Customer Q&A): the formal list of questions you submit to the customer. Each quotes the
+  - Customer Q&A (Overview > Customer Q&A): the formal list of questions you submit to the customer. Each quotes the
     customer's exact wording and where it is (document, section, page, paragraph), then your question, its category,
     owner and status: Draft, Approved, Submitted, Answered. The answer, when it comes back, is kept with the document it
     came in (Amendment 2, Q&A Round 1).

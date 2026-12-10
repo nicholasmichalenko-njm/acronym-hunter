@@ -52,10 +52,10 @@ check("the switcher holds the Overview and All Efforts (4.27.2: Quick tools is a
       and "Quick tools" not in acts and "tools" not in w.step_btns, acts)   # 4.158.0: Quick tools retired
 # Documents
 w.rail_go("library"); app.processEvents()
-check("Documents: Customer, Ours, Changes (4.2.0: Text check is Shred's Fix text; 4.6.0: Customer and Ours)", w._tab_keys[:2] == ["library", "compare"] and "verify" not in w._tab_keys
+check("Documents: Customer, Ours, Changes (4.2.0: Text check is Shred's Fix text; 4.6.0: Customer and Ours)", w._tab_keys == [] and "verify" not in w._tab_keys
       and w.page_title.text() == "Documents" and w.page_crumb.text() == "", (w._tab_keys, w.page_title.text()))
 w.go("compare"); app.processEvents()
-check("Changes lights Documents", w.step_btns["library"].isChecked() and w.page_title.text() == "Documents")
+check("Changes lights Documents (4.170.0, DH1: a page of its own under it, no tab)", w.step_btns["library"].isChecked() and w.page_title.text() == "What changed" and w._tab_keys == [])
 w.go("verify"); app.processEvents()
 check("Text check opens Shred in Fix text (4.2.0)", w.step_btns["assign"].isChecked() and w.stack.currentWidget() is w.assign_page
       and w.assign_page.fix_on)

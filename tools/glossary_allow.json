@@ -531,14 +531,6 @@
    }
   ]
  },
- "skqt/docfocus.py": {
-  "library": [
-   {
-    "s": "A folder in the Library's folders on disk",
-    "why": "Library = folders on disk (brief's own keep example)"
-   }
-  ]
- },
  "skqt/effortlistextras.py": {
   "acronyms-page": [
    {

@@ -131,7 +131,7 @@ CARDS = {
     "ask": {
         WHAT: "A question this piece raises, typed in the menu.",
         WHERE: "Anywhere the customer's words are unclear, or something is missing or contradicts another document.",
-        GOES: "For the customer: the Q&A log (Documents > Customer Q&A), for the official Q&A submission. For our team: "
+        GOES: "For the customer: the Q&A log (Overview > Customer Q&A), for the official Q&A submission. For our team: "
               "the Question log on Authors.",
     },
     # ---- Pieces (answer 10)

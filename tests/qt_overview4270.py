@@ -68,7 +68,7 @@ rec.save_contact({"name": "Pat Ray", "title": "Contracting Officer", "org": "OSC
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 check("the Overview's tabs: Overview first, then All cards, Calendar, Tasks (4.60.0), Effort Record, Meetings, Authors",
-      [k for k, _t in TABS["home"]] == ["overview", "custinfo", "calendar", "tasks", "meetings", "authors"])   # 4.117.0: Authors (M3), rewritten at Nicholas's card answer of 2026-12-05   # 4.75.0: Customer information; 4.61.0: no All cards, no At a glance
+      [k for k, _t in TABS["home"]] == ["overview", "custinfo", "calendar", "tasks", "meetings", "authors", "custqa", "datacalls"])   # 4.117.0: Authors (M3), rewritten at Nicholas's card answer of 2026-12-05   # 4.75.0: Customer information; 4.61.0: no All cards, no At a glance
 w.open_effort("Osprey"); app.processEvents()
 w.rail_go("home"); app.processEvents()
 op = w.overview_page

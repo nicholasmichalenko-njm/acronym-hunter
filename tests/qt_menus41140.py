@@ -52,8 +52,7 @@ lp.selected_ids = lambda: [dpf["id"]]
 m = DS.row_menu(lp, run=False)
 words = [a.text() for a in m.actions() if a.text()]
 check("the right-click menu says Make it a deliverable..., right after Open", words[:2] == ["Open", "Make it a deliverable..."], words)
-check("the Documents bar's More has it too", "Make the selected a deliverable..." in [a.text() for a in lp.bar.more_menu.actions()]
-)
+check("Documents has no More to repeat it in (4.170.0, DH1)", not lp.bar.more_menu.actions() and not lp.bar.b_more.isVisibleTo(w))
 dlg = MK.ask(lp, dpf, run=False)
 kinds = [dlg.kind.itemData(i) for i in range(dlg.kind.count())]
 check("the window asks what happens to it: fill in, hand in, redline", kinds == ["fill", "submit", "redline"], kinds)

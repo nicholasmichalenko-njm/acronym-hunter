@@ -66,8 +66,8 @@ rows = {r[0]: r for r in lp.status_now}
 check("4.25.2: a document that is not for the shred says Reference", rows["Purpose"][1] == "Reference", rows["Purpose"])
 m = DS.row_menu(lp, run=False)
 acts = [a.text() for a in m.actions() if a.text()]
-check("the right-click menu: the things about the file, then what left the panel (4.6.0), then Delete... (4.17.0)", acts[:7] == ["Open", "Make it a deliverable...", "Purpose", "Source",
-      "Add a newer version...", "Replace the file...", "Show in folder"] and [a for a in acts[7:] if a != "Prepare for redline"]
+check("the right-click menu: the things about the file, then what left the panel (4.6.0), then Delete... (4.17.0)", acts[:9] == ["Open", "Make it a deliverable...", "Purpose", "Source",
+      "Rename...", "Move to...", "Add a newer version...", "Replace the file...", "Show in folder"] and [a for a in acts[9:] if a != "Prepare for redline"]   # 4.170.0 (DH1): Rename and Move to on the row's menu
       == ["Initial and type...", "More about this document...", "Details", "Delete..."], acts)   # 4.8.0: Prepare a redline copy for a PDF
 check("4.25.2: Used for holds the four marks; Source holds Customer and Internal", [a.text() for a in m.actions()[2].menu().actions() if a.text()]
       == ["Customer document", "Reference", "Form to fill in", "File to submit", "Redline to return"]

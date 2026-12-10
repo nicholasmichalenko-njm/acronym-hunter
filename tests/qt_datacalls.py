@@ -59,7 +59,7 @@ a = next(it for it in M.items if it["text"].startswith("The Offeror shall descri
 Rv.req([a], TA); SD.set_lm(M, [a], "L")
 
 # ---------------------------------------------------------------- data calls
-check("Data calls is a tab beside Customer Q&A", ("datacalls", "Data calls") in TABS["library"])
+check("Data calls is a tab of the Overview, as Customer Q&A is (4.170.0, DH1)", ("datacalls", "Data calls") in TABS["home"] and ("custqa", "Customer Q&A") in TABS["home"])
 w.go("datacalls"); app.processEvents()
 pg = w.datacalls_page
 check("the page opens, empty", w.stack.currentWidget() is pg and pg.empty.isVisible() and "No data calls" in pg.summary.text())

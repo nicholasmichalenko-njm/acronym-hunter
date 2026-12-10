@@ -15,14 +15,14 @@ def _find_row(page):
     out += list(getattr(page, "side_btns", {}).values())
     if getattr(page, "type_f", None) is not None:
         out.append(page.type_f)
-    return out
+    return out + [w for w in (getattr(page, "show_lbl", None), getattr(page, "foot", None)) if w is not None]   # 4.170.0
 
 
 def apply(page, any_docs):
     """Called at the end of LibraryPage.fill. any_docs: the effort has at least one document."""
     if not getattr(page, "focus", True):             # the classic layout (SK_DOCS_CLASSIC) is left as it was
         return None
-    for w in [page.bar, page.p_docs] + _find_row(page):
+    for w in [page.bar] + _find_row(page):               # 4.170.0 (DH1): the count is in the line under the list
         w.setVisible(any_docs)
     page.side_area.setVisible(any_docs and bool(getattr(page, "details_open", False)))
     lbl = getattr(page, "folder_lbl", None)          # the effort's folder: above the list, or under the button when empty
@@ -37,7 +37,7 @@ def apply(page, any_docs):
             page.empty.layout().addWidget(under, 0, Qt.AlignCenter)
         under.setText(lbl.text())
         under.setMinimumHeight(under.heightForWidth(560) + 4)
-        under.setVisible(not any_docs and bool(lbl.text())); lbl.setVisible(any_docs and bool(lbl.text()))
+        under.setVisible(not any_docs and bool(lbl.text())); lbl.setVisible(False)   # 4.170.0: no sentence over the list
     return any_docs
 
 

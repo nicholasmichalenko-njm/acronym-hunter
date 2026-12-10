@@ -45,7 +45,7 @@ from skqt import comppass as CP, shredselbar as SSB
 pg = w.assign_page
 cp = w.custinfo_page
 check("Overview's tabs: Overview, Customer information, Calendar, Tasks, Meetings", [t for _k, t in MW.TABS["home"]] ==
-      ["Overview", "Customer information", "Calendar", "Tasks", "Meetings", "Authors"])   # 4.117.0: Authors is a tab of the Overview (M3), rewritten at Nicholas's card answer of 2026-12-05
+      ["Overview", "Customer information", "Calendar", "Tasks", "Meetings", "Authors", "Customer Q&A", "Data calls"])   # 4.117.0: Authors is a tab of the Overview (M3), rewritten at Nicholas's card answer of 2026-12-05
 w.go("custinfo"); app.processEvents()
 check("the tab opens the page under the Overview", w.stack.currentWidget() is cp and w.step_btns["home"].isChecked() and w.page_title.text() == "Overview",
       w.page_title.text())

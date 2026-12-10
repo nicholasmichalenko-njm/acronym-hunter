@@ -163,9 +163,10 @@ TOPICS = [
  ("library", "Documents", "Documents",
   "Every document of the effort: customer files and every version of them, categories, folders, tags and roles.",
   "Documents arrive: the RFP, amendments, Q&A rounds, forms, task orders.",
-  ["One list holds every document. All, Customer and Internal above it show every one, the customer's, or your own.",
-   "Press Add documents... (Add a folder... is under More). Stationkeeper suggests the type, its "
-   "initial (RFP, Amd1, TO1) and whether it is a new version of a document you have.",
+  ["One list holds every document. Show says which: Everything, From the customer, Internal, a purpose or a folder. Find looks in names, tags and the text of every document.",
+   "Press Add documents..., or drop files or a folder on the page. Stationkeeper suggests the type, its initial (RFP, Amd1, TO1) and whether it is a new version of a document you have.",
+   "A double-click, or Enter, opens a document in its own program. A document with older versions has an arrow: they sit under it, newest first, and each has Compare with the version after it. A draft's older versions start open.",
+   "New folder asks where the folder goes. Move to... moves the selected documents, and their files, to a folder.",
    "A file you put into the effort's folder is added by itself, for reference, where it sits. A file in the customer's "
    "folder or a folder you watch shows at the top of Documents: Add to Documents... or Ignore.",
    "Purpose says what a document is for: right-click it > Purpose, and tick Customer document, Reference, Form to fill "
@@ -173,7 +174,7 @@ TOPICS = [
    "here or in Add documents; a document marked Redline to return is listed in Redlining, which its deliverable also opens.",
    "The same document, edited: adding it again offers Replace the file. The document and its version stay, it is read "
    "again and its pieces keep their types. Right-click a document for Replace the file..., Read it again and "
-   "Delete..., which moves it to the effort's Deleted folder (More > Trash... puts it back or empties it).",
+   "Delete..., which moves it to the effort's Deleted folder (Trash, under the list, puts it back or empties it).",
    "For an amendment that says what to change, press Apply its instructions... to make the Conformed version."],
   ["Initial and type... and Rename... fix a document's details. The customer's files are never changed.",
    "A document marked above CUI is refused on a regular install. Follow your site's spill procedure."]),
@@ -185,9 +186,8 @@ TOPICS = [
    "A document not extracted yet: select it and press Extract it. Open it in Shred when it is done."],
   ["Scanned pages and pictures are read by the OCR reader (AI and ML), on this PC.",
    "Every extraction runs the text check: Matrix & Outline > Coverage shows it file by file."]),
- ("custqa", "Shred", "The Q&A log",
-  "The formal questions you submit to the customer: their exact words and where they are, your question, its status "
-  "and the answer. 4.1.0: a drawer, opened from the Q&A button on Shred, Matrix & Outline and Drafts.",
+ ("custqa", "Overview", "The Q&A log",
+  "The formal questions you submit to the customer: their exact words and where they are, your question, its status and the answer. It is the Customer Q&A tab of the Overview.",
   "Before the questions-due date, and when the answers come back.",
   ["In Shred, select a piece (or drag across words) and use Capture > Question. It quotes the customer and the "
    "place for you.",
@@ -195,7 +195,7 @@ TOPICS = [
    "Export to Word or Excel, or fill the customer's own Q&A form. Exporting can mark the questions Submitted.",
    "When answers arrive, add each answer and the document it came in."],
   ["Every exported question names the customer file it is about. Owner, status and notes never go out."]),
- ("datacalls", "Documents", "Data calls",
+ ("datacalls", "Overview", "Data calls",
   "What the team needs from its own experts, asked so it gets answered: what is needed, the section or requirement it "
   "serves, how much (word-count guidance), an example of a good answer, the owner and the due date.",
   "When a section needs facts, numbers or a story only an expert has: past performance, staffing, technical detail.",
@@ -313,7 +313,7 @@ TOPICS = [
   "and No impact, Re-shred or Ask a question on the card. Any two files (under More): our drafts or any files, with the "
   "redline in Word.",
   "An amendment or new version arrives; or you need to know what changed between two drafts.",
-  ["Pick the new version on the left. Decide each card; Next change goes to the next one to decide, Open in Word as "
+  ["It opens from Documents: Compare with, on an older version's row. Versions picks another pair. Decide each card; Next change goes to the next one to decide, Open in Word as "
    "tracked changes shows both versions in Word. Export: Redline (Word)..., Change list (Excel)..., Author briefs....",
    "Any two files: Choose... the earlier and the later file (Word, PDF, PowerPoint or Excel), then Compare. Only changes "
    "hides the sentences that stayed the same. Redline (Word)... exports the changes marked; Tracked changes (Word)... "

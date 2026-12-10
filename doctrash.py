@@ -28,7 +28,7 @@ def folder(ws):
 
 NOTE = "About this folder.txt"
 NOTE_TEXT = ("What you deleted or replaced in Stationkeeper's Documents is kept here, one folder per delete.\r\n\r\n"
-             "Documents > More > Trash... puts an entry back, or empties the Trash. Stationkeeper does not read this\r\n"
+             "Documents: Trash, under the list, puts an entry back, or empties the Trash. Stationkeeper does not read this\r\n"
              "folder as documents. Do not delete from here by hand: Restore would have nothing to bring back.\r\n")
 
 

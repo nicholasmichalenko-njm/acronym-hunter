@@ -71,7 +71,7 @@ from skqt import fixtext as FX
 import verifystate as VS
 M = w.review.M
 pg = w.assign_page
-check("Documents has no Text check tab", "verify" not in [k for k, _t in TABS["library"]], TABS["library"])
+check("Documents has no Text check tab", "library" not in TABS and "verify" not in TABS["home"])   # 4.170.0 (DH1): Documents has no tabs
 w.go("verify"); app.processEvents()
 check("go('verify') opens Shred in Fix text", w.stack.currentWidget() is pg and pg.fix_on and pg.fix_strip.isVisibleTo(w))
 pg.open_file("Section_L.pdf"); app.processEvents()

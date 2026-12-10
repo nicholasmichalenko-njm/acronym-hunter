@@ -60,7 +60,7 @@ def question(info, vid=None):
     if info["pieces"]:
         bits.append(f"{info['pieces']} piece(s) of the shred" + (f", {info['decided']} with a decision" if info["decided"] else ""))
     goes = ("; ".join(bits) + " go with it.") if bits else ""
-    return (f"Delete {what}? {goes} They move to the effort's Trash (Documents > More > Trash...), where Restore puts them "
+    return (f"Delete {what}? {goes} They move to the effort's Trash (Documents: Trash, under the list), where Restore puts them "
             "back. Nothing is lost until the Trash is emptied.").replace("  ", " ")
 
 

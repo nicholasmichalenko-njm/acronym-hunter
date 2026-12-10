@@ -78,7 +78,7 @@ def wait(cond, secs=60):
 
 effort = [k for k, _t in MW.RAIL[0][1]]
 check("Authors is not a menu entry", "authors" not in effort and "authors" not in w.step_btns, effort)
-check("... it is the Overview's tab after Meetings", [k for k, _t in MW.TABS["home"]][-2:] == ["meetings", "authors"])
+check("... it is the Overview's tab after Meetings", [k for k, _t in MW.TABS["home"]][-4:] == ["meetings", "authors", "custqa", "datacalls"])   # 4.170.0 (DH1): Customer Q&A and Data calls are the Overview's
 w.open_effort("Kestrel")
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 check("Kestrel has its matrix", wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page))
