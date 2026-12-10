@@ -1,7 +1,7 @@
-"""Acronyms > List's commands (4.143.0, TP2; 4.169.0, NT5a: Export the list..., Add a term, Open in Excel, no More; Nicholas 2026-12-06 23:01 MT: "Two buttons for exporting the list ... a
-lot of items in More. Way too many things to pick"). One main button, Export the list..., one window for every kind of
-export; Import a list... (a volume's Word list is a choice in it); what acts on a term is on its row (right-click); More
-keeps Volumes..., Open in Excel and Activity. The workbook is read again when it changed (Reload is gone). Plain Qt; no AI."""
+"""Acronyms > List's commands (4.143.0, TP2; Nicholas 2026-12-06 23:01 MT: "Two buttons for exporting the list ... a
+lot of items in More. Way too many things to pick"). 4.169.0 (NT5a): three buttons and no More. Export the list... (main)
+is one window for every kind of export, with Lists..., Volumes... and Flags (Excel)... inside it; Add a term; Open in
+Excel. What acts on a term is on its row (right-click). The workbook is read again when it changed. Plain Qt; no AI."""
 import os
 
 from PySide6.QtCore import Qt

@@ -247,5 +247,5 @@ check("... and above List", len([x for x in lp.findChildren(TG.Swatch) if x.isVi
 check("a tag is wide enough for its word at this size", TG.width(app.font()) >= __import__("PySide6.QtGui", fromlist=["x"]).QFontMetrics(TG._font(app.font())).horizontalAdvance("Acro"))
 
 print(f"QT ACRTABS41690 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush()
-os._exit(0 if all(checks) else 1)
+import hangguard
+hangguard.end(0 if all(checks) else 1)
