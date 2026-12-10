@@ -1074,6 +1074,18 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+DOCUMENTS: THE PAGE'S SHAPE (4.170.0)
+  - Documents has no tabs and no More menu. One row: Add documents..., New folder, Move to..., Show and Find.
+    Show lists Everything, From the customer and Internal (they were three buttons), the purposes and your folders.
+  - Double-click a document, or press Enter on it, to open it in its own program.
+  - A document with older versions has an arrow before its name. Click it, or press Right, and the older versions
+    show under it, indented and grey, newest first. A draft's versions start open.
+  - An older version's row says Compare with and the version after it. Click it and What changed opens on those two.
+  - New folder asks where the folder goes. Move to... moves the selected documents to the folder you pick.
+  - Under the list: how many documents, Open the effort's folder, and Trash.
+  - Customer Q&A and Data calls are the last two tabs of Overview.
+  - Add a folder... and Watched folders... left the page. Drop a folder on the page to add what is in it.
+
 DOCUMENTS: ONE LIST (4.25.0)
   - Documents is one list. Three chips above it, All, Customer and Internal, show every document, the customer's, or
     your own (Internal is the new word for Ours). The Customer and Ours tabs are gone; the first tab is List.
