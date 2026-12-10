@@ -176,6 +176,14 @@ d0 = lib.all[0]
 check("a draft is named by its first Word version even when that file is not on this PC",
       DR._first_name(lib, {"versions": [{"path": os.path.join(tmp, "gone", "First Name.docx")}, {"path": v2}]}, v2) == "First Name"
       and DR._first_name(lib, d0, v2) == STEM, DR._first_name(lib, d0, v2))
+same = os.path.join(tmp, "two"); os.makedirs(same)
+for sub_ in ("a", "b"):
+    os.makedirs(os.path.join(same, sub_)); dd = docx.Document(); dd.add_paragraph(f"Kestrel note {sub_} names the Ground Test Article (GTA)."); dd.save(os.path.join(same, sub_, "Same Name.docx"))
+    dx, _v = lib.add(os.path.join(same, sub_, "Same Name.docx"), [], doc_name=f"Same {sub_}", category="ours"); DR.set_draft(lib, dx, True)
+lib.save()
+check("two drafts each with a file of one name: a check named for neither takes no file on a guess; a name only one holds is found",
+      DR.version_file(w.ws, "Named for neither", "Same Name.docx") == "" and os.path.basename(DR.version_file(w.ws, "Named for neither", "Kestrel_Management_Volume.docx")) == "Kestrel_Management_Volume.docx",
+      DR.version_file(w.ws, "Named for neither", "Same Name.docx"))
 
 # ---- the rules alone
 real = {"at": "2026-01-01T00:00:00", "file": "a.docx", "terms": {"X": {"text": 2, "figures": [], "para": 4, "head": "1", "spelled_first": True, "spelled_as": ["x"]}}}

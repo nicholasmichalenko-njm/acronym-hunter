@@ -130,20 +130,20 @@ def marked(ws, every=False, names=None, firsts=None):
 
 
 def version_file(ws, volume, file_name):
-    """4.169.2: the Word file named file_name among the versions of the draft named volume (any marked draft when the
-    name fits none), for a check made again from the file it was first made from. "" when it is not on this PC."""
+    """4.169.2: the Word file named file_name among the versions of the draft named volume (the one marked draft that
+    holds a file of that name, when the name fits none), for a check made again from the file it was first made from. "" when it is not on this PC."""
     lib = _library(ws)
     if lib is None or not file_name:
         return ""
-    want, found = os.path.normcase(file_name), ""
+    want, found = os.path.normcase(file_name), []
     for d in lib.all:
         files = _word_files(lib, d)
         got = [p for p in files if os.path.normcase(os.path.basename(p)) == want]
-        if got and files and os.path.splitext(os.path.basename(files[0]))[0] == volume:
+        if got and _first_name(lib, d, files[0]) == volume:
             return got[0]
-        if got and d.get("draft") and not found:
-            found = got[0]
-    return found
+        if got and d.get("draft"):
+            found.append(got[0])
+    return found[0] if len(found) == 1 else ""            # two drafts with a file of that name: neither is taken on a guess
 
 
 def can_mark(lib, d):
