@@ -4,49 +4,38 @@ tracked, Fix in the copy (Enter) or Leave it (X), and the volume's Acronyms tabl
 draft as tracked changes (written again from the draft each time, so Undo is exact); the draft is never changed.
 acrfix holds the rules. 4.155.0 (FU1): the findings in reading order; each answer (Fix, or Leave as it is) is kept for the
 volume (firstusefix), so the next draft asks only what is new, and written for the macros' Apply first-use fixes.
-Keys: Enter = Fix and go on, L = Leave as it is, N = next. Rules only (No AI); nothing leaves the PC."""
+Keys: Enter = Fix and go on, L = Leave as it is, N = next.
+4.169.0 (NT4; his pick T3, "Its own tab"): the review is the body of Acronyms > First use, not a window. Its commands
+are on that tab's one bar (Fix, Leave as it is, Fix all of this kind, Next first use; Save fixes for Word is the main
+button); Undo the last fix and Open the copy's folder are on its last line; Flag for the author... is on a finding's
+right-click. A term not in the list is decided on Decide, and the volume's Acronyms table is checked on List.
+Rules only (No AI); nothing leaves the PC."""
 import html, os
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem, QPushButton, QTextBrowser, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QListWidget, QListWidgetItem, QMenu, QPushButton, QTextBrowser, QVBoxLayout, QWidget
 
 import acrfix as F
 import firstusefix as FX
 import acrpage as P
 import diag
-from . import design as D, skipui as SU
-from .commandbar import CommandBar
+from . import design as D
 
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Never used again",
         "unlisted": "Not in the list"}
-COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Never used again", "Not in the list")
+COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Never used again")   # 4.169.0: Not in the list is on Decide
+UNDO, FOLDER = "Undo the last fix", "Open the copy's folder"
 
 
-class DraftsCheck(QDialog):
+class DraftsCheck(QWidget):
     def __init__(self, page, path=None, volume=""):
         super().__init__(page)
         self.page, self.host = page, page.host
         self.volume, self.kept = volume, 0                   # 4.155.0 (FU1): answers are kept per volume
-        self.setWindowTitle("Acronyms: first use" + (f" in {volume}" if volume else ""))
-        self.resize(1300, 820)
         self.path, self.report, self.taken, self.left, self.filter = None, None, [], [], "To fix"
-        v = QVBoxLayout(self)
-        top = QHBoxLayout(); v.addLayout(top)
-        self.where = D.label("Pick a volume's draft to check it against the acronym list.", "muted"); top.addWidget(self.where, 1)
-        self.bar = CommandBar(self)
-        self.b_fix = self.bar.primary("Fix", lambda: self.take(), "This finding's fix, as tracked changes in the copy; kept "
-                                      "for the next draft and for the macros' Apply first-use fixes (Enter)")
-        self.bar.add("Leave as it is", lambda: self.leave(), "Kept for the next draft: it is not asked again (L)")
-        self.bar.add("Fix all of this kind", lambda: self.take_all())
-        self.bar.add("Pick a draft...", lambda: self.pick())
-        self.bar.more("Undo the last fix", lambda: self.undo())
-        self.bar.more("Open the copy's folder", lambda: self.open_folder())
-        self.bar.more("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current()),   # 4.137.0
-                      "Keep this finding for the section's writer, with one line on what is wrong")
-        self.bar.more("Leave out always", lambda: SU.from_drafts(self, self.current()),   # 4.139.0 (SK1)
-                      "A real term the team does not list: never said as Not in the list again, in any effort on this PC")
-        top.addWidget(self.bar)
+        v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
+        self.where = D.label("Pick a volume above: its draft is read against the acronym list.", "muted"); v.addWidget(self.where)
         crow = QHBoxLayout(); v.addLayout(crow)
         self.count_btns = {}
         for name in COUNTS:
@@ -56,22 +45,31 @@ class DraftsCheck(QDialog):
         crow.addStretch(1)
         body = QHBoxLayout(); v.addLayout(body, 1)
         self.list = QListWidget(); self.list.setMinimumWidth(320); self.list.currentRowChanged.connect(lambda _r: self.show_card())
+        self.list.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.list.customContextMenuRequested.connect(lambda pos: self.row_menu().exec(self.list.viewport().mapToGlobal(pos)))
         body.addWidget(self.list, 1)
         self.card = QTextBrowser(); self.card.setOpenLinks(False)
         body.addWidget(self.card, 2)
-        self.table_line = D.label("", "muted"); v.addWidget(self.table_line)
-        self.copy_line = D.label("", "muted"); v.addWidget(self.copy_line)
+        self.copy_line = D.label("", "muted"); self.copy_line.setTextFormat(Qt.RichText); v.addWidget(self.copy_line)
+        self.copy_line.linkActivated.connect(lambda h: self.undo() if h == "undo" else self.open_folder())
         for seq, fn in ((Qt.Key_Return, self.take), (Qt.Key_Enter, self.take), ("X", self.leave), ("L", self.leave),
                         ("N", self.next_one)):
-            sc = QShortcut(QKeySequence(seq), self); sc.activated.connect(fn)
+            sc = QShortcut(QKeySequence(seq), self); sc.setContext(Qt.WidgetWithChildrenShortcut); sc.activated.connect(fn)
         if path:
             self.load(path)
 
-    # ------------------------------------------------------------ the draft
-    def pick(self):
-        path, _ = QFileDialog.getOpenFileName(self, "A volume's draft", "", "Word (*.docx)")
-        return self.load(path) if path else None
+    def row_actions(self):
+        """What a finding's right-click offers: (words, what it does)."""
+        return [("Fix", self.take), ("Leave as it is", self.leave),
+                ("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current()))]
 
+    def row_menu(self):
+        m = QMenu(self.list)
+        for text, fn in self.row_actions():
+            m.addAction(text, fn)
+        return m
+
+    # ------------------------------------------------------------ the draft
     def copy_path(self):
         stem, _ext = os.path.splitext(self.path)
         return f"{stem} (fixes).docx"
@@ -99,10 +97,6 @@ class DraftsCheck(QDialog):
         diag.activity("acronym_drafts_checked", items=len(self.report["findings"]))
         self.where.setText(f"{os.path.basename(path)}: checked against the list. Fixes go into "
                            f"{os.path.basename(self.copy_path())} as tracked changes; the draft is not changed.")
-        tab = self.report["table"]
-        self.table_line.setText("This volume's Acronyms table: " + (
-            f"listed, not used: {', '.join(tab['listed_not_used']) or 'none'}; used, not listed: {', '.join(tab['used_not_listed']) or 'none'}."
-            if tab["rows"] else "none found (a table whose first row says Acronym)."))
         self.fill()
         return self.report
 
@@ -157,7 +151,7 @@ class DraftsCheck(QDialog):
     def shown(self):
         out = []
         for f in self.open_findings():
-            if self.filter == "To fix" and f["kind"] == "unlisted":
+            if f["kind"] == "unlisted":                        # 4.169.0 (NT4): decided on Decide
                 continue
             if self.filter not in ("To fix",) and KIND[f["kind"]] != self.filter:
                 continue
@@ -186,7 +180,8 @@ class DraftsCheck(QDialog):
         self.show_card()
         self.copy_line.setText(f"The copy so far: {len(self.taken)} fix(es), {len(self.left)} left as is."
                                + (f" {self.kept} answered on an earlier draft." if self.kept else "")
-                               + (f" {os.path.basename(self.copy_path())}" if self.taken else ""))
+                               + (f" {html.escape(os.path.basename(self.copy_path()))} &nbsp; <a href='undo'>{UNDO}</a> &nbsp; "
+                                  f"<a href='folder'>{FOLDER}</a>" if self.taken else ""))
 
     def current(self):
         i = self.list.currentRow()
@@ -269,12 +264,3 @@ class DraftsCheck(QDialog):
         self.write()
         self.fill()
         return f
-
-
-def open_drafts(page, path=None, volume=""):
-    dlg = DraftsCheck(page, path, volume)
-    page.drafts_window = dlg
-    dlg.show()
-    if path is None:
-        dlg.pick()
-    return dlg

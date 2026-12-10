@@ -1,4 +1,4 @@
-"""Acronyms > The list's commands (4.143.0, TP2; Nicholas 2026-12-06 23:01 MT: "Two buttons for exporting the list ... a
+"""Acronyms > List's commands (4.143.0, TP2; 4.169.0, NT5a: Export the list..., Add a term, Open in Excel, no More; Nicholas 2026-12-06 23:01 MT: "Two buttons for exporting the list ... a
 lot of items in More. Way too many things to pick"). One main button, Export the list..., one window for every kind of
 export; Import a list... (a volume's Word list is a choice in it); what acts on a term is on its row (right-click); More
 keeps Volumes..., Open in Excel and Activity. The workbook is read again when it changed (Reload is gone). Plain Qt; no AI."""
@@ -27,15 +27,21 @@ def install(page):
     bar = page.bar
     page.b_export = bar.primary("Export the list...", lambda: export_window(page), "The effort's acronym list in Word and "
                                 "Excel: for the whole effort, one per volume, or both")
-    bar.add("Import a list...", lambda: import_window(page), "A list you have (Excel or CSV), or a volume's own acronym "
-            "list (Word), merged into this one")
-    bar.more("Lists...", lambda: _lv().window(page), "How the terms are sent out: one list of all four types, or any "
-             "split (4.152.0)")
-    bar.more("Volumes...", lambda: _lx().assign_volumes(page), "Name volumes and say which use the selected terms")
-    bar.more("Open in Excel", lambda: _lx().open_in_excel(page))
-    bar.more("Activity", lambda: _lx().activity(page), "What was added or changed, by whom and when")
-    bar.more("Which meaning wins...", lambda: __import__("skqt.meanwins", fromlist=["x"]).open_window(page),
-             "Where your meaning differs from the customer's lists or your database: keep yours or use theirs (4.167.5)")
+    # 4.169.0 (NT5a; his picks T24 "Remove it" and T25 "Export, Add a term, Open in Excel", 2026-12-09 13:43 MT): three
+    # buttons and no More. Import a list... is gone (a list he is handed is a Customer's list or a database load on the
+    # line across the top). Lists..., Volumes... and Flags (Excel)... are inside Export the list...; Which meaning
+    # wins... is in Skipped and corrected terms (Decide's Show); Activity is Effort Activity in the menu
+    page.b_addterm = bar.add("Add a term", lambda: add_term(page), "A term no document gave you: type it, with its type and "
+                             "meaning. It goes on this effort's list")
+    page.b_excel = bar.add("Open in Excel", lambda: _lx().open_in_excel(page), "The effort's list workbook")
+
+
+def add_term(page, **kw):
+    """Add a term, from List: the same window as Decide's, onto the effort's list."""
+    ap = page.host.acronym_page
+    got = __import__("skqt.acrextras", fromlist=["x"]).add_term(ap, **kw)
+    page.fill()
+    return got
 
 
 ROW = ("Edit definition...", "Meanings...", "Fix the term (read wrong)...", "Change type...", "Not a term", "Put back in the list", "Take out of the list",
@@ -110,6 +116,12 @@ def export_window(page, run=True):
     v.addWidget(page.approved_only)
     v.addStretch(1)
     row = QHBoxLayout(); v.addLayout(row)
+    more = QHBoxLayout(); v.insertLayout(v.count() - 1, more)     # 4.169.0 (NT5a): what was in More, where it is used
+    more.addWidget(D.button("Volumes...", "ghost", lambda: _lx().assign_volumes(page), "Name volumes and say which use the "
+                            "selected terms (for One list per volume)"))
+    more.addWidget(D.button("Flags (Excel)...", "ghost", lambda: (dlg.reject(), __import__("skqt.acrflagui", fromlist=["x"]).export(page)),
+                            "Every place flagged: term, volume, section, page, the words around it, the note"))
+    more.addStretch(1)
     row.addWidget(D.button("Choose columns and volumes...", "ghost", lambda: (dlg.reject(), _lx().export_picker(page))))
     row.addWidget(D.button("Every effort's list...", "ghost", lambda: (dlg.reject(), _lx().export_all(page)),
                            "Every effort's acronym list in one workbook"))
@@ -122,21 +134,6 @@ def export_window(page, run=True):
         return page.export(folder=folder, scope=dlg.scope())
     dlg.go = go
     row.addWidget(D.button("Export", "primary", lambda: go()))
-    row.addWidget(D.button("Cancel", "ghost", dlg.reject))
-    if run:
-        dlg.exec()
-    return dlg
-
-
-def import_window(page, run=True):
-    """Import a list...: a list you have (Excel or CSV), or a volume's own list (Word)."""
-    from . import acrimportview as IV
-    dlg = QDialog(page); dlg.setWindowTitle("Import a list"); dlg.resize(440, 160)
-    v = QVBoxLayout(dlg)
-    v.addWidget(D.label("What are you bringing in?", "label"))
-    row = QHBoxLayout(); v.addLayout(row)
-    row.addWidget(D.button("A list (Excel or CSV)...", "primary", lambda: (dlg.accept(), IV.import_list(page))))
-    row.addWidget(D.button("A volume's own list (Word)...", None, lambda: (dlg.accept(), _lx().import_volume(page))))
     row.addWidget(D.button("Cancel", "ghost", dlg.reject))
     if run:
         dlg.exec()

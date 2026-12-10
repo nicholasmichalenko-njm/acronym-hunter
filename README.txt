@@ -331,6 +331,11 @@ ACRONYMS, 4.168.2
   the app, to a CSV (UTF-8, read by Excel as it is). This PC's database itself is not changed.
 - 4.168.4: Head start's list opens on Term, Count and Definition. The definition is the one the term was decided
   with; a term not decided yet shows none. Right-click a heading for the other columns.
+- 4.169.0: the Acronyms tabs are Decide, List, Changes and First use. Decide holds every find still to decide, from
+  the customer's documents and our drafts, with Showing (which files) and one Read again. List holds the effort's
+  terms: Export the list..., Add a term, Open in Excel. First use has Save fixes for Word; a table is never a first
+  use. Customer's lists and My database are on a line across the top, each with Add a file. The type tags read Acro,
+  Abb, Unit and Sym, with a legend.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning

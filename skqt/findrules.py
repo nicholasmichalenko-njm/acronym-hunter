@@ -69,6 +69,9 @@ def window(page, run=True):
     if dlg.teach_cmd:
         r3.addWidget(D.button("Teach the reader...", None, lambda: teach(dlg), "Opens Stationkeeper Training on Samples with "
                               "every effort on this PC already learned"))
+    if not getattr(page, "tool", False):                 # 4.169.0 (NT5a; T25): was in The list's More
+        r3.addWidget(D.button("Which meaning wins...", None, lambda: __import__("skqt.meanwins", fromlist=["x"]).open_window(page),
+                              "Where your meaning differs from the customer's lists or your database: keep yours or use theirs"))
     r3.addStretch(1)
     r3.addWidget(D.button("Close", "ghost", dlg.accept))
     fill()

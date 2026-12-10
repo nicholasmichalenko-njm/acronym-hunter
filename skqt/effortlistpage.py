@@ -12,6 +12,7 @@ import diag
 import effortfolders as EF
 import effort as E
 from . import acrwords as W
+from . import acrlistmarks as LM
 from . import design as D
 from .adaptive import FlowLayout
 
@@ -59,7 +60,7 @@ class EffortListPage(QWidget):
         self.where = D.label("<b>THROUGHOUT</b> &nbsp;The effort's acronym list: acronyms, abbreviations, units and symbols with "
                              "the definitions writers work from. Lists to submit, by volume, holds only the terms your "
                              "volumes use.", "muted")
-        self.where.setTextFormat(Qt.RichText); v.addWidget(self.where)                  # 2.86.0
+        self.where.setTextFormat(Qt.RichText); v.addWidget(self.where); self.where.setVisible(False)   # 2.86.0; 4.169.0: the line under the title says it
         from .commandbar import CommandBar
         self.bar = CommandBar()                                          # 3.76.0: one bar (Rule 8)
         self.scope = QComboBox()                                         # kept for export(): set by Export the list...
@@ -74,9 +75,10 @@ class EffortListPage(QWidget):
         for p in self.pills.values():
             top.addWidget(p)
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
+        __import__("skqt.acrtag", fromlist=["x"]).legend(top)       # 4.169.0: what the tags and their fill mean
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF, LM.TABLEDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
@@ -131,8 +133,8 @@ class EffortListPage(QWidget):
         DU.install(self, v)
         self.table.itemSelectionChanged.connect(self.show_where)
         v.addWidget(self.split, 1)
-        self.empty = D.EmptyState("The acronym list is empty", "Add terms from the Scan tab: each one keeps its definition, "
-                                                              "and where it was found here and in the effort's workbook. Import a list... brings in one you have.")
+        self.empty = D.EmptyState("The acronym list is empty", "A term comes here when you add it on Decide, or with Add a term. "
+                                                              "Each one keeps its definition and where it was found.")
         v.addWidget(self.empty)
 
     @property
@@ -190,7 +192,11 @@ class EffortListPage(QWidget):
         import acrreview as AR
         from . import acrtag as TG
         rev = AR.marked(self.host.ws)                       # 4.168.3 (AR1): the terms marked Author review
-        if st == REVIEW:
+        since = LM.since(self.host.ws)                      # 4.169.0 (NT5; T4): New or Removed since the last draft
+        tabd = LM.table_diffs(self) if st == LM.TABLEDIFF else {}   # T9: each volume's own Acronyms table
+        if st == LM.TABLEDIFF:
+            st, flagged = FLAGGED, set(tabd)
+        elif st == REVIEW:
             st, flagged = FLAGGED, set(rev)
         elif st == NEWSCAN:
             st, flagged = FLAGGED, {t for t in rows if str(rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)}
@@ -226,8 +232,8 @@ class EffortListPage(QWidget):
                     files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"
                 sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
                 none = col == "Definition" and not val.strip() and not sug and self.status_of(r) == NODEF   # 4.168.3 (VS1)
-                if col == "Notes" and t in rev:             # 4.168.3 (AR1): the mark on the row
-                    val = REVIEW + ("; " + val if val else "")
+                if col == "Notes":                          # 4.168.3 (AR1): the mark on the row; 4.169.0: the drafts' marks
+                    val = "; ".join(x for x in (REVIEW if t in rev else "", since.get(t, ""), tabd.get(t, ""), val) if x)
                 it = QTableWidgetItem(W.shown(val) if col == "Status" else NODEF if none else
                                       ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
                 if col == "Term":

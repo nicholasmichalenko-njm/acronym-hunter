@@ -373,7 +373,7 @@ TOPICS = [
    "budget. Pages are counted from words: set Pages from words to your team's figure.",
    "Requirements removed or moved: placed requirements whose text is gone from the draft, or under another heading.",
    "Styles brought in: styles the setup's template did not have. Fix a Copy maps them onto the standard's styles.",
-   "Acronyms > Our drafts checks each draft against the list; a term not in it goes to Head start, From our drafts.",
+   "Acronyms > Decide > Read again reads each draft against the list; a term not in it is there to decide, From our drafts.",
    "My Work and Overview's Drafts and data calls card show the newest reads; the gate goal Every section drafted "
    "holds until every section read has words of its author's own."],
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),
@@ -389,14 +389,15 @@ TOPICS = [
    "Export the wall... makes the page to post in the war room and hand to writers; Export... gives the editors the findings."],
   ["The drafts are the Word files in the effort's Volumes folder (and the deliverables' files).",
    "A date in amber in Confirmed means nobody has checked that truth for 30 days: press Confirm when it is still right."]),
- ("acronyms", "Acronyms", "Head start",
-  "One place for acronyms, abbreviations, units and symbols, in three tabs: Scan finds them in the customer's "
-  "documents or your own drafts; Acronym List is the effort's list with its definitions, and (3.37.0) Show > "
-  "Lists to submit, by volume, builds each volume's list from what it uses.",
-  "At the start (scan the customer's documents), throughout (add terms and their definitions), and at the end (the lists you submit).",
-  ["The bar: Add a term, Scan again, Scan another file... (a file not in Documents, read with the files already read; a file "
-   "with the name of one read before asks if it is a new version), Paste a picture and Customer's lists.... No More.",
-   "Tabs: On the page, Everything found, Effort list. On the page the card opens in the margin to the right of the page, level with the find. Keys: Enter Add to effort list, X Not a term (the whole effort), N Skip, L Later; each moves to the next find to decide, then the next page with finds. "
+ ("acronyms", "Acronyms", "Decide, List, Changes, First use",
+  "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",
+  "At the start (the customer's documents), throughout (each new draft: Read again, decide what is new), and at the end (first use, and the lists you submit).",
+  ["The line across the top of every tab: Customer's lists (this effort) and My database (this PC), each with Add a file. My database fills the same database Team References shows.",
+   "Decide's bar: Next to decide, Read again (the customer's documents and each volume's newest draft), Add a file... (a file not in Documents, read with the files already read; a file with the name of one read before asks if it is a new version), Paste a picture and Add a term. No More. Showing narrows the finds to the customer's documents, our drafts or one file. Show opens on To decide: a find leaves the list when it is decided, and Show brings the decided ones back.",
+   "List's bar: Export the list... (Lists..., Volumes... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
+   "First use: pick a volume; its findings are in reading order. Fix or Leave as it is; Save fixes for Word writes them for the Word macro Apply first-use fixes. First use is judged in paragraphs only: never a picture, a text box or a table.",
+   "The small tag before a term says its type: Acro, Abb, Unit or Sym. Filled, the term has a definition; an outline, it has none yet. The legend is above the page and above each list.",
+   "Decide has two views: On the page and As a list. On the page the card opens in the margin to the right of the page, level with the find. Keys: Enter Add to effort list, X Not a term (the whole effort), N Skip, L Later; each moves to the next find to decide, then the next page with finds. "
    "Not a term on this page only is the smaller choice under them. Later asks why: Come back to it (L or Enter) or For author review (R), with a note if you like; a term marked for later is counted apart (3 for later) and has its own filter in Everything found. Fix a wrong read in Candidate: the four become Fix and add to effort list, Fix and mark Not a term, Fix only: decide it after (the corrected term waits to decide, not on the list), Fix and mark Later, and one press keeps the fix with the decision. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",

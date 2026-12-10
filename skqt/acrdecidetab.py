@@ -183,6 +183,10 @@ def install(page):
     page.show_not_box.setToolTip("Also box the finds you called Not a term, in gray")
     page.show_not_box.toggled.connect(lambda on: page.onpage.set_show_not(on))
     page.onpage.legend_row.addWidget(page.show_not_box)
+    from .adaptive import FlowLayout
+    from . import acrtag as TG
+    page.tag_legend = FlowLayout(); page.tag_legend.setSpacing(D.SPACE["s"]); TG.legend(page.tag_legend)
+    page.list_w.layout().insertLayout(1, page.tag_legend)   # the same legend over the list as over the page
     from . import acrwords as W
     page.f_status.blockSignals(True)
     page.f_status.setCurrentText(W.shown("To decide"))    # NT1a (T23): Decide opens on what is left to decide
