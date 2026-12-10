@@ -1,5 +1,5 @@
-"""Leave out always on Acronyms (4.139.0, SK1, as Skip always; the name is LO1's, 4.168.2): the button on Head start's card and on its page's bar, More > Leave out always in
-Our drafts' findings, and Take off Left out always. The list and its rules are acrskip. Rules only (No AI); nothing leaves
+"""Leave out always on Acronyms (4.139.0, SK1, as Skip always; the name is LO1's, 4.168.2): the button on Decide's card and on its page's bar,
+and Take off Left out always. The list and its rules are acrskip. Rules only (No AI); nothing leaves
 the PC."""
 import acrskip as SK
 import diag
@@ -53,22 +53,6 @@ def take_off(page, terms):
     _done(page, f"{n} taken off Left out always: to decide again.")
     page.fill()
     return n
-
-
-def from_drafts(win, f):
-    """Our drafts' findings window: a Not in the list finding's term Left out always; its findings leave the list."""
-    if f is None or f.get("kind") != "unlisted":
-        win.host.status("Select a Not in the list finding first.")
-        return None
-    t = f["term"]
-    SK.add(t)
-    s = win.page.session
-    if s is not None:
-        SK.apply(s.results); s.save()
-    if win.report is not None:
-        win.report["findings"] = [x for x in win.report["findings"] if not (x["kind"] == "unlisted" and x["term"] == t)]
-    win.fill()
-    return _done(win.page, f"{t}: Left out always, in every effort on this PC.")
 
 
 def part_of_word(page, term, word=None, run=True):

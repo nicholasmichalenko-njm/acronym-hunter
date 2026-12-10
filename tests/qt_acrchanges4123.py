@@ -80,7 +80,7 @@ check("each check is kept with the effort, per volume", len(h) == 1 and os.path.
       and h[0]["file"] == "Tech.docx" and h[0]["terms"]["KPO"]["text"] == 2, h)
 w.go("acrchanges"); app.processEvents()
 cp = w.acrchanges_page
-check("Acronyms: Head start, Our drafts, Changes, The list", w._tab_keys == ["acronyms", "draftacr", "acrchanges", "acrlist"]
+check("4.169.0 (NT1): Acronyms: Decide, List, Changes, First use", w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"]
       and w.stack.currentWidget() is cp, w._tab_keys)
 check("one main button, Go to next change", cp.bar.main is cp.b_next)
 check("a volume checked once: nothing to compare yet, said", cp.rows == [] and "nothing to compare yet" in cp.said.text(), cp.said.text())
@@ -120,7 +120,7 @@ check("a term in the list opens on The list", cp.open_current() == "acrlist" and
       and w.acrlist_page.selected() == ["KGS"], w.acrlist_page.selected())
 w.go("acrchanges"); app.processEvents()
 cp.table.selectRow(next(i for i, r in enumerate(cp.rows) if r["term"] == "ZNT"))
-check("a term not in the list opens on Our drafts, where it is decided", cp.open_current() == "draftacr" and w.stack.currentWidget() is pg)
+check("4.169.0: a term not in the list opens on Decide, where it is decided", cp.open_current() == "acronyms" and w.stack.currentWidget() is w.acronym_page)
 # WF3 (4.167.2): Compare with the draft before (default), the first draft, or any kept check
 w.go("draftacr"); app.processEvents(); pg.check(); w.go("acrchanges"); app.processEvents()
 check("WF3: a third check of the same draft, against the one before: nothing new", not any(r["kind"] in (AK.NEW, AK.GONE) for r in cp.rows)

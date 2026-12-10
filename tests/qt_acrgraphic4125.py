@@ -80,8 +80,8 @@ snap2 = AK.snapshot({"use": {"KDL": 1, "KGS": 1}, "first_at": {}, "figures": {"u
 ln = FC.acr_figure_lines(docx, dict(ctx, acr_checks={"Tech.docx": snap2}))[0]
 check("... every figure read, nothing only in a figure, no meaning differs: a pass", ln["status"] == FC.PASS, ln)
 ln = FC.acr_figure_lines(docx, dict(ctx, acr_checks={}))[0]
-check("... never a pass without a check of this file", ln["status"] == FC.HUMAN and ln["open"] == "draftacr", ln)
-check("... each line says where it is fixed", FC.OPENS.get("acrchanges") == "Acronyms > Changes" and FC.OPENS.get("draftacr") == "Acronyms > Our drafts")
+check("... never a pass without a check of this file", ln["status"] == FC.HUMAN and ln["open"] == "acronyms", ln)   # 4.169.0: Read again is on Decide
+check("... each line says where it is fixed", FC.OPENS.get("acrchanges") == "Acronyms > Changes" and FC.OPENS.get("draftacr") == "Acronyms > First use" and FC.OPENS.get("acronyms") == "Acronyms > Decide")
 w.close()
 n = sum(checks)
 print(f"QT ACRGRAPHIC 4125 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

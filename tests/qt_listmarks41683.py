@@ -35,8 +35,8 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, info if not ok else "")
 
 
-check("the tags: AC, AB, UN, SY, by the type's first word", [TG.tag_of(x) for x in ("Acronym", "Abbreviation", "Unit", "Symbol", "Acronym (Candidate)", "unit")]
-      == ["AC", "AB", "UN", "SY", "AC", "UN"])
+check("4.169.0 (his words, 2026-12-09 17:18 MT): the tags read Acro, Abb, Unit, Sym, by the type's first word", [TG.tag_of(x) for x in ("Acronym", "Abbreviation", "Unit", "Symbol", "Acronym (Candidate)", "unit")]
+      == ["Acro", "Abb", "Unit", "Sym", "Acro", "Unit"])
 check("... no type yet, no tag", TG.tag_of("") == "" and TG.tag_of("Designator") == "" and TG.tag_of(None) == "")
 check("... the hover text is the full word and says whether it is defined", TG.tip("Unit", True) == "Unit" and TG.tip("Unit", False) == "Unit, no definition yet"
       and TG.tip("", False) == "No definition yet" and TG.tip("", True) == "")
@@ -71,7 +71,7 @@ def ink(filled, theme_bg):
 f_n, f_im = ink(True, D.tokens()["surface"] if "surface" in D.tokens() else "#ffffff")
 h_n, h_im = ink(False, D.tokens()["surface"] if "surface" in D.tokens() else "#ffffff")
 check("a filled tag and an outlined tag are both drawn, and differ in shape, not only in color", f_n > h_n * 1.3 > 0, (f_n, h_n))
-check("the tag's width leaves room for the term", 0 < TG.width(app.font()) <= 40, TG.width(app.font()))
+check("the tag's width leaves room for the term", 0 < TG.width(app.font()) <= 56, TG.width(app.font()))
 for light in (True, False):
     t = D.tokens()
     fg, bg = TG.colors(True, dark=not light)
@@ -98,10 +98,10 @@ w.go("acrlist"); app.processEvents()
 lp.f_status.setCurrentText("All statuses"); app.processEvents()
 cell = lambda t, c: lp.table.item(lp.terms.index(t), c)
 check("the term's cell still reads the term alone", cell("KGS", 0).text() == "KGS")
-check("a defined acronym: tag AC, filled", cell("KGS", 0).data(TG.TAG) == "AC" and cell("KGS", 0).data(TG.FILLED) is True
+check("a defined acronym: tag Acro, filled", cell("KGS", 0).data(TG.TAG) == "Acro" and cell("KGS", 0).data(TG.FILLED) is True
       and cell("KGS", 0).toolTip().startswith("Acronym"), (cell("KGS", 0).data(TG.TAG), cell("KGS", 0).data(TG.FILLED)))
-check("a unit: tag UN", cell("VDC", 0).data(TG.TAG) == "UN" and cell("VDC", 0).data(TG.FILLED) is True)
-check("an acronym with no definition: the same tag, outlined", cell("KTV", 0).data(TG.TAG) == "AC" and cell("KTV", 0).data(TG.FILLED) is False
+check("a unit: tag Unit", cell("VDC", 0).data(TG.TAG) == "Unit" and cell("VDC", 0).data(TG.FILLED) is True)
+check("an acronym with no definition: the same tag, outlined", cell("KTV", 0).data(TG.TAG) == "Acro" and cell("KTV", 0).data(TG.FILLED) is False
       and "no definition yet" in cell("KTV", 0).toolTip(), cell("KTV", 0).toolTip())
 check("a term with no type yet has no tag", cell("KQZ", 0).data(TG.TAG) in ("", None), cell("KQZ", 0).data(TG.TAG))
 check("the term column draws the tag", isinstance(lp.table.itemDelegateForColumn(0), TG.TagDelegate))

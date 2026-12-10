@@ -126,7 +126,8 @@ check("... then It is on one line, Add, Not a term / Skip / Later in one row, Ch
       and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() > b.main.y(), labs)
 check("SF18: no More menu; every action is on the card", "More" not in labs and "Leave out always" in labs and "Not a term on this page only" in labs)
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
-check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 690 and b.height() <= op.text.height()
+# 4.169.0: the two legend lines above the page (what the colours and the type tags mean) take about 45 px of its height
+check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 640 and b.height() <= op.text.height()
       and b.inner.sizeHint().height() <= b.height() + 2, (b.height(), b.inner.sizeHint().height(), op.text.height()))
 
 w.resize(1600, 700); app.processEvents(); MG.place(op); app.processEvents()

@@ -98,8 +98,8 @@ check("... in typed text, by what lies between", AP.combined([{"term": "U", "spa
       and AP.combined([{"term": "AB", "span": (0, 2)}, {"term": "CD", "span": (3, 5)}]) == "AB CD")
 
 # ---- the tabs and the words
-check("two tabs: On the page, Everything found (4.121.0: the effort's list is Acronyms > The list)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
-      == ["On the page", "Everything found"])
+check("4.169.0 (NT1): two views, On the page and As a list (4.121.0: the effort's list is Acronyms > List)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
+      == ["On the page", "As a list"])
 # 4.140.0 (OL1, his words 2026-12-06 21:39 MT, "I just want one list I can sort"): rewritten as test code only, the chips are gone
 words = {ap.table.item(r, 5).text() for r in range(ap.table.rowCount()) if ap.table.item(r, 5)}
 check("one list: no chips; its Status column reads To decide, Added to effort list or Not a term (4.56.0: was Undecided)",
@@ -122,9 +122,15 @@ nx = op.next_page()
 check("... Next page with finds stays in that document", nx is None or nx.startswith(names[1]), nx)
 w.assign_page.file = names[0]
 got = op.follow(); app.processEvents()
-check("it follows the document open in Shred when that document changes", got == names[0] and op.doc_pick.currentData() == names[0])
-op.doc_pick.setCurrentIndex(op.doc_pick.findData(names[1])); app.processEvents()
-check("... and a pick made after that stays until Shred's document changes again", op.follow() is None and op.doc_pick.currentData() == names[1])
+from skqt import acrdecidetab as DT
+DT.fill_showing(ap)
+check("4.169.0 (T7): Decide opens on everything and does not follow Shred's document; Showing lists each file", got is None
+      and op.doc_pick.currentData() == names[1] and not op.doc_pick.isVisibleTo(w)
+      and all(ap.showing_box.findData(n) > 0 for n in names if not n.startswith("From our drafts")), got)
+op.doc_pick.setCurrentIndex(0); app.processEvents()
+ap.showing_box.setCurrentIndex(ap.showing_box.findData(names[1])); app.processEvents()
+check("... Showing one file lists only its pages", {p["name"] for p in op.shown_pages()} == {names[1]}, [p["name"] for p in op.shown_pages()])
+ap.showing_box.setCurrentIndex(0); app.processEvents()
 op.doc_pick.setCurrentIndex(0); app.processEvents()
 
 # ---- the bar: one find
@@ -229,8 +235,11 @@ if lp.where_view is not None:                          # 4.135.0 (T1): The list'
     rows_ = list(openpyxl.load_workbook(xl).active.iter_rows(values_only=True))
     check("4.137.0: Flags (Excel): term, kind, note, volume, section, page, the words around it", got == xl and rows_[0][:7] ==
           ("Term", "Kind", "Note", "Volume", "Section", "Page", "The words around it") and rows_[1][0] == found and rows_[1][2].startswith("Kestrel spells"), rows_)
-    check("4.143.0 (TP2): Flags (Excel)... is in Our drafts' More, where drafts are checked", w.draftacr_page.bar.action("Flags (Excel)...") is not None
-          and lp.bar.action("Flags (Excel)...") is None)
+    from PySide6.QtWidgets import QPushButton as _QPB
+    _dlg = __import__("skqt.acrlistbar", fromlist=["x"]).export_window(lp, run=False)
+    check("4.169.0 (NT5a): Flags (Excel)... is inside Export the list..., not in a More", "Flags (Excel)..." in [b_.text() for b_ in _dlg.findChildren(_QPB)]
+          and lp.bar.action("Flags (Excel)...") is None and w.draftacr_page.bar.action("Flags (Excel)...") is None)
+    _dlg.reject()
 lp.table.clearSelection(); app.processEvents()
 check("nothing picked: the hint is back", lp.where_view is None and lp.side_hint.isVisibleTo(lp))
 print(f"QT ACROS 4261 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

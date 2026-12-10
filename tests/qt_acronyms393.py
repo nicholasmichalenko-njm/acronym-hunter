@@ -66,8 +66,8 @@ for t in ("TT8C", "DC", "DC-RVM"):                                   # the pictu
     if t not in s.results:
         AM.add_manual(s, t, "Acronym", "", document=PKEY, to=("results",))
 ap.fill(); app.processEvents()
-check("4.26.1: tabs On the page, Everything found (4.121.0: the effort's list is Acronyms > The list)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
-      == ["On the page", "Everything found"]
+check("4.169.0 (NT1): Decide's two views, On the page and As a list (4.121.0: the effort's list is Acronyms > List)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
+      == ["On the page", "As a list"]
       and ap.head_w.isVisible())
 check("it opens on On the page while finds are left to decide", ap.tabs.currentIndex() == 0 and ap.tab_stack.currentWidget() is op)
 check("On the page has one main button, Next page with finds (4.56.0: Page done is gone), and at most five commands",

@@ -84,7 +84,7 @@ rows = pg.check(); app.processEvents()
 FD.record(w.ws, vols[1], {"use": {}, "figures": {"use": {"KDL": 2}, "where": {"KDL": ["Figure 2-1"]}}})
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
-check("Acronyms: Head start, Our drafts, then The list last", w._tab_keys[:2] == ["acronyms", "draftacr"] and w._tab_keys[-1] == "acrlist"
+check("4.169.0 (NT1): Acronyms: Decide, List, Changes, First use", w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"]
       and w.stack.currentWidget() is lp,
       w._tab_keys)
 check("The list's main button is Export the list... (4.143.0, TP2; was In our drafts)", lp.bar.main is not None and lp.bar.main.text() == "Export the list...",

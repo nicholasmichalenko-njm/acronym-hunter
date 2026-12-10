@@ -95,7 +95,7 @@ check("Acronyms > Our drafts checks the drafts with no structure", res is not No
       and sorted(os.path.basename(r["file"]) for r in res) == ["Plan.docx", "Thermal approach.docx"], ap.said.text())
 pg.edit_folders({DV.LOOSE: ""}); ap.rows = []
 ap.check(); app.processEvents()
-check("... and with no drafts says so plainly", ap.said.text().startswith("No drafts to check yet"), ap.said.text())
+check("... and with no drafts says so plainly", ap.said.text().startswith("No drafts to read yet"), ap.said.text())
 w.close()
 n = sum(checks)
 print(f"QT DRAFTS 41443 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

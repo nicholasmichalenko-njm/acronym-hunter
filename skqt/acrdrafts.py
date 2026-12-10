@@ -88,7 +88,7 @@ class DraftsCheck(QWidget):
         self.report["findings"] = FX.ordered(self.report["findings"])            # 4.155.0 (FU1): in reading order
         self._kept(s)
         name = os.path.splitext(os.path.basename(path))[0]
-        if s is not None and s.ws is not None:                 # each term's uses in this volume, for Where it goes
+        if s is not None and s.ws is not None and not self.volume:   # a volume's uses are kept by Read again (acrfound)
             use = dict(s.ws.get("acronym_volume_use", {}) or {})
             for t, n in self.report["use"].items():
                 use.setdefault(t, {})[name] = n
@@ -264,3 +264,10 @@ class DraftsCheck(QWidget):
         self.write()
         self.fill()
         return f
+
+
+def open_drafts(page, path=None, volume=""):
+    """The review by itself, on one draft (the tests, and a file that is in no volume's folder)."""
+    w = DraftsCheck(page, path, volume)
+    page.drafts_window = w
+    return w

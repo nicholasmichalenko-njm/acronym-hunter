@@ -109,9 +109,9 @@ dg = ap.table.itemDelegateForColumn(0)
 check("VS1: Decide's list draws the type tag before the term", isinstance(dg, TG.TermTags))
 s.list_definition("KGS", "Kestrel Ground Station")
 row_of = lambda t: next(i for i in range(ap.table.rowCount()) if ap.table.item(i, 0).text() == t)
-w.go("acronyms"); ap.fill(); app.processEvents()
-check("... filled for a term with a definition, hollow for one with none", dg.tag(ap.table.model().index(row_of("KGS"), 0)) == ("AC", True)
-      and dg.tag(ap.table.model().index(row_of("KDEV"), 0)) == ("AC", False),
+w.go("acronyms"); ap.f_status.setCurrentIndex(0); ap.fill(); app.processEvents()   # 4.169.0 (NT1a): Decide opens on To decide; every status here
+check("... filled for a term with a definition, hollow for one with none", dg.tag(ap.table.model().index(row_of("KGS"), 0)) == ("Acro", True)
+      and dg.tag(ap.table.model().index(row_of("KDEV"), 0)) == ("Acro", False),
       (dg.tag(ap.table.model().index(row_of("KGS"), 0)), dg.tag(ap.table.model().index(row_of("KDEV"), 0))))
 # ---- 4.168.4: Head start's list reads the term, how often, and its decided definition (his words, 14:49 MT)
 from skqt import acrlayout as AL

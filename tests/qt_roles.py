@@ -105,7 +105,7 @@ check("3.16.0: a tab's page marks its menu item: the Acro List is Acronyms > The
       w.stack.currentWidget() is w.acrlist_page and w.step_btns["acronyms"].isChecked()
       and w.page_title.text() == "Acronyms, Abbreviations and Units"
       and "acrlist" in w._tab_keys and "acronyms" in w._tab_keys
-      and w.page_tabs.tabText(w._tab_keys.index("acronyms")).replace("&&", "&") == "Head start"
+      and w.page_tabs.tabText(w._tab_keys.index("acronyms")).replace("&&", "&") == "Decide"
       and not w.step_btns["acronyms"].property("offrole") and not w.beta_pill.isVisibleTo(w), (w._tab_keys, w.page_title.text()))
 w.go("draftacr"); app.processEvents()
 w.page_tabs.setCurrentIndex(w._tab_keys.index("acronyms")); app.processEvents()

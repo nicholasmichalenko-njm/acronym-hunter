@@ -79,15 +79,15 @@ check("several selected: Make these 2 deliverables...", "Make these 2 deliverabl
 # 2. Acronyms in the left-hand menu
 items = [t for _g, its in MW.RAIL for _k, t in its]
 check("Acronyms is a left-hand menu item, after Drafts", "Acronyms" in items and items.index("Acronyms") == items.index("Drafts") + 1, items)
-check("its tabs: Head start (the customer's documents), Our drafts, and The list last", MW.TABS["acronyms"][:2] == [("acronyms", "Head start"), ("draftacr", "Our drafts")]
-      and MW.TABS["acronyms"][-1] == ("acrlist", "The list"))
+check("4.169.0 (NT1): its tabs: Decide, List, Changes, First use", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "List"),
+      ("acrchanges", "Changes"), ("draftacr", "First use")])
 check("Drafts no longer holds them", not {"acronyms", "draftacr"} & {k for k, _t in MW.TABS["drafts"]}, MW.TABS["drafts"])
 w.step_btns["acronyms"].click(); app.processEvents()
-check("the item opens Head start, lit, titled Acronyms, Abbreviations and Units", w.stack.currentWidget() is w.acronym_page
-      and w.step_btns["acronyms"].isChecked() and w._tab_keys[:2] == ["acronyms", "draftacr"] and w._tab_keys[-1] == "acrlist"
+check("the item opens Decide, lit, titled Acronyms, Abbreviations and Units", w.stack.currentWidget() is w.acronym_page
+      and w.step_btns["acronyms"].isChecked() and w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"]
       and w.page_title.text() == "Acronyms, Abbreviations and Units", (w._tab_keys, w.page_title.text()))
-w.page_tabs.setCurrentIndex(1); app.processEvents()
-check("Our drafts opens each volume's draft against the list, the same item lit", w.stack.currentWidget() is w.draftacr_page
+w.page_tabs.setCurrentIndex(3); app.processEvents()
+check("First use opens each volume's draft, the same item lit", w.stack.currentWidget() is w.draftacr_page
       and w.step_btns["acronyms"].isChecked() and not w.step_btns["drafts"].isChecked())
 w.go("acrlist"); app.processEvents()
 check("the whole list opens as Acronyms > The list", w.stack.currentWidget() is w.acrlist_page and w.step_btns["acronyms"].isChecked())

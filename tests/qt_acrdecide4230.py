@@ -50,7 +50,7 @@ ap.tabs.setCurrentIndex(1); app.processEvents()
 # ---- the bar and the face
 labels = ap.bar.labels()
 check("the bar's main button is Add a term, once", ap.bar.main is ap.b_addterm and labels.count("Add a term") == 1 and "Add a term..." not in labels, labels)
-check("Next to decide is off the bar", "Next to decide" not in labels and not hasattr(ap, "b_next"))
+check("4.169.0 (NT1): Next to decide is the main button of Decide's one bar", ap.decide_bar.main is ap.b_next and ap.b_next.text() == "Next to decide")
 # 4.142.0 (TP1, his words 2026-12-06 23:01 MT, "too many options"): rewritten as test code only
 check("In our drafts, the report and the export are off Head start (a tab, The list's one export)", ap.bar.action("In our drafts") is None
       and ap.bar.action("Export the report...") is None and not [a.text() for a in ap.bar.export_menu.actions()])

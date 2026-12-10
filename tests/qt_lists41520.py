@@ -44,8 +44,9 @@ AM.add_manual(s, "dBW", "Unit", "decibel watts", "", ("results", "list"))
 lp = w.acrlist_page
 w.go("acrlist"); app.processEvents()
 app.processEvents()
-more = [a.text() for a in lp.bar.more_menu.actions()] if hasattr(lp.bar, "more_menu") else []
-check("The list's More has Lists...", "Lists..." in more, more)
+from PySide6.QtWidgets import QPushButton as _QPB
+more = [b.text() for b in __import__("skqt.acrlistbar", fromlist=["x"]).export_window(lp, run=False).findChildren(_QPB)]
+check("4.169.0 (NT5a): Lists... is inside Export the list... (List has no More)", "Lists..." in more and not lp.bar.more_menu.actions(), more)
 dlg = LV.window(lp, run=False)
 check("the window starts from one list of all four", dlg.read() == [{"name": AL.ALL_FOUR, "types": list(AL.TYPES)}], dlg.read())
 dlg.use("two"); app.processEvents()

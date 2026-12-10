@@ -57,7 +57,7 @@ check("the scan is noted on the effort's timeline", P.timeline(s.ws) and P.timel
 c = P.count_of(s.results, lambda d: "excluded" if d.get("excluded") else A.status_kind(d.get("status", "")))
 check("the counts on the page (4.56.0: the chip reads To decide)", ap.count_btns["To decide"].text() == f"To decide {c['To decide']}" and c["To decide"] > 0,
       [b.text() for b in ap.count_btns.values()])
-ap.count_btns["To decide"].click(); app.processEvents()
+check("4.169.0 (NT1a): Decide opens on To decide", ap.f_status.currentText() == "To decide")
 check("a count clicked filters the list", ap.f_status.currentText() == "To decide" and ap.count_btns["To decide"].isChecked())
 check("4.168.4 (his words 14:49 MT, after SF18's just the candidate): the list shows the term, its count and its decided definition, with the page beside it",
       [c_ for c_ in range(ap.table.columnCount()) if not ap.table.isColumnHidden(c_)] == [0, 2, 6])
@@ -127,7 +127,7 @@ check("the volume's uses are kept for Where it goes", (s.ws.get("acronym_volume_
 fl = __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(dw, f0, kind="Not spelled out at first use", note="spell it out in 2.1")
 check("4.137.0: Flag for the author... keeps the draft's finding with its paragraph and words", fl is not None
       and fl["place"].startswith("Kestrel_VolII_draft_v4.docx (para ") and fl["term"] == cand and fl["words"]
-      and "Flag for the author..." in [a.text() for a in dw.bar.more_menu.actions()], fl)
+      and "Flag for the author..." in [t for t, _f in dw.row_actions()], fl)   # 4.169.0 (NT4): a finding's right-click
 dw.undo(); app.processEvents()
 check("Undo takes the fix back out of the copy", not dw.taken and not os.path.exists(dw.copy_path()))
 dw.close()

@@ -63,7 +63,8 @@ kinds = [(f["term"], f["kind"]) for f in dw.rows]
 check("the findings in reading order: KSE used before it is spelled out (para 1), TLE never used again (para 2), MOC "
       "spelled out again (para 3)", kinds == [("KSE", "before"), ("TLE", "once"), ("MOC", "again")], kinds)
 check("a unit is never a first-use finding", not any(t == "dBW" for t, _k in kinds))
-check("the bar: Fix and Leave as it is", dw.bar.main.text() == "Fix" and "Leave as it is" in [b.text() for b in dw.bar.commands])
+check("4.169.0 (NT4): a finding's commands, Fix and Leave as it is (the bar is the First use tab's)", [t for t, _f in dw.row_actions()][:2] == ["Fix", "Leave as it is"]
+      and not hasattr(dw, "bar"), [t for t, _f in dw.row_actions()])
 dw.list.setCurrentRow(0); dw.take(); app.processEvents()           # KSE: Fix (Enter)
 dw.list.setCurrentRow(0); dw.leave(); app.processEvents()          # TLE: Leave as it is (L)
 check("each answer moves on: one left", [f["term"] for f in dw.rows] == ["MOC"], [f["term"] for f in dw.rows])

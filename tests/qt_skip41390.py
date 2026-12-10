@@ -122,14 +122,9 @@ check("... nor sent back to decide", un[0] not in s.results or not s.results[un[
 SK.remove(un[0])
 from skqt.acrdrafts import DraftsCheck
 win = DraftsCheck(ap, DOC); settle()
-win.set_filter("Not in the list"); settle()
-row = next(i for i, f in enumerate(win.rows) if f["kind"] == "unlisted")
-win.list.setCurrentRow(row); settle()
-t1 = win.current()["term"]
-SU.from_drafts(win, win.current()); settle()
-check("Our drafts' findings: More > Leave out always takes the finding off and lists the term", t1 in SK.terms()
-      and t1 not in [f["term"] for f in win.report["findings"] if f["kind"] == "unlisted"])
-win.close()
+check("4.169.0 (NT4): First use lists no Not in the list finding (such a term is decided on Decide, where Leave out always is)",
+      win.report is not None and not any(f["kind"] == "unlisted" for f in win.rows) and "Not in the list" not in win.count_btns
+      and not hasattr(SU, "from_drafts"), [f["kind"] for f in win.rows])
 # 4.168.2 (LO2; his answer T18, 2026-12-09: "No new tab, a Show choice and a list"): Show: Left out always on Decide
 from skqt import acrlayout as AL
 ap.session.apply_effort() if hasattr(ap.session, "apply_effort") else None

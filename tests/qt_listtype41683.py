@@ -83,7 +83,7 @@ check("a double-click on the Type opens the same choice", TU.on_double(lp, lp.te
       and TU.on_double(lp, lp.terms.index("Kgvt"), 3, run=False) is None)
 n = TU.change(lp, "Abbreviation"); app.processEvents()
 check("Abbreviation: the row is an abbreviation", n == 1 and rows()["Kgvt"]["Type"] == "Abbreviation" and cell("Kgvt", 2).text() == "Abbreviation", rows()["Kgvt"])
-check("... its tag is AB", cell("Kgvt", 0).data(TG.TAG) == "AB", cell("Kgvt", 0).data(TG.TAG))
+check("... its tag is Abb", cell("Kgvt", 0).data(TG.TAG) == "Abb", cell("Kgvt", 0).data(TG.TAG))
 check("... its definition and status are untouched", rows()["Kgvt"]["Definition"] == "Kestrel Government" and rows()["Kgvt"]["Status"] == E.IN, rows()["Kgvt"])
 check("... the find is an abbreviation too (Decide shows the same)", A.base_type(s.results["Kgvt"]["category"]) == "Abbreviation", s.results["Kgvt"]["category"])
 check("... this PC's database: every meaning of Kgvt is an abbreviation, nothing else changed",

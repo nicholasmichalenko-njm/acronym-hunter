@@ -142,8 +142,8 @@ tw.close()
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
 lp.refresh(); app.processEvents()
-check("the list page: one bar of at most five, Import a list... in it", len(lp.bar.visible_commands()) <= 5
-      and "Import a list..." in lp.bar.labels(), lp.bar.labels())
+check("the list page: one bar of at most five; 4.169.0 (NT5a, his pick T24): Import a list... is not on it", len(lp.bar.visible_commands()) <= 5
+      and "Import a list..." not in lp.bar.labels(), lp.bar.labels())
 check("... no Approve, Needs author or Proposed", not {"Approve...", "Needs author", "Proposed", "For approval..."} & set(labels(lp)))
 src = os.path.join(tmp, "Their list.csv")
 with open(src, "w", newline="", encoding="utf-8") as f:

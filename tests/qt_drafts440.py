@@ -50,8 +50,7 @@ def wait(cond, secs=60):
 
 
 check("Drafts' tabs: Status, Edit (Color Reviews and Wall of Truth set aside); Acronyms holds Head start and Our drafts (4.114.0)",
-      [k for k, _t in TABS["drafts"]][:2] == ["drafts", "techedit"] and [k for k, _t in TABS["acronyms"]][:2] == ["acronyms", "draftacr"]
-      and TABS["acronyms"][-1] == ("acrlist", "The list"), TABS["drafts"])   # 4.65.0: Acronyms first
+      [k for k, _t in TABS["drafts"]][:2] == ["drafts", "techedit"] and [k for k, _t in TABS["acronyms"]] == ["acronyms", "acrlist", "acrchanges", "draftacr"], TABS["drafts"])   # 4.169.0: Decide, List, Changes, First use   # 4.65.0: Acronyms first
 w.open_effort("Kestrel")
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page)

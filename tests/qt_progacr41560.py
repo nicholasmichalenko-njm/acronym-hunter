@@ -51,14 +51,14 @@ check("its menu shows Acronyms, and still not Drafts or the steps", "acronyms" i
 w.go("draftacr"); pump()
 pg = w.draftacr_page if hasattr(w, "draftacr_page") else w.stack.currentWidget()
 check("Our drafts opens with the page tabs", w.page_tabs_box.isVisibleTo(w) and not PV.hidden_page(w, "draftacr"))
-check("its card speaks of program documents", pg.card.title.text() == "Each program document against the list"
+check("its card speaks of program documents", pg.card.title.text() == "Each program document"
       and "program's Documents" in pg.card.subtitle.text(), pg.card.title.text())
 rows = DV.drafts(w.ws, None)
 check("with no documents: one row that says to add them", [r["volume"] for r in rows] == [DV.PROGRAM]
       and DV._why_not(rows[0]) == "No program document yet: Add documents on Documents", rows)
 pg.check(); pump()
 check("Check the drafts says there is nothing yet, in a program's words",
-      pg.said.text() == "No program documents to check yet. Add them on Documents.", pg.said.text())
+      pg.said.text() == "No program documents to read yet. Add them on Documents.", pg.said.text())
 d = docxw.Doc(); d.heading("Fleet Overview", 1)
 d.rich([("The KRI records each pass. Each Kestrel Range Instrument (KRI) is checked before the survey.", None)])
 p = os.path.join(tmp, "Kestrel Fleet Manual.docx"); d.save(p)
@@ -86,7 +86,7 @@ check("WF3: ... so its checks are one line, and the revs compare", len(AK.histor
       and (AK.NEW, "KMX") in got, (AK.volumes(w.ws), sorted(got)))
 w.efforts_page.open("Heron"); pump()
 w.go("draftacr"); pump()
-check("back in an effort the card speaks of volumes again", pg.card.title.text() == "Each volume against the list")
+check("back in an effort the card speaks of volumes again", pg.card.title.text() == "Each volume's draft")
 n = sum(checks)
 print(f"QT PROGACR 41560 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

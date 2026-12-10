@@ -41,10 +41,10 @@ w.open_effort("Kestrel")
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
 bar = lp.bar
-check("one main button, Export the list...; the bar holds it and Import a list...", bar.main is lp.b_export
-      and [b.text() for b in bar.commands] == ["Export the list...", "Import a list..."], [b.text() for b in bar.commands])
+check("4.169.0 (NT5a, his pick T25): one main button, Export the list...; the bar is it, Add a term and Open in Excel", bar.main is lp.b_export
+      and [b.text() for b in bar.commands] == ["Export the list...", "Add a term", "Open in Excel"], [b.text() for b in bar.commands])
 more = [a.text() for a in bar.more_menu.actions() if a.text()]
-check("More holds Lists... (4.152.0), Volumes..., Open in Excel, Activity and Which meaning wins... (4.167.5)", more == ["Lists...", "Volumes...", "Open in Excel", "Activity", "Which meaning wins..."], more)
+check("... no More: Import a list and Activity are gone, Lists... and Volumes... are in Export the list..., Which meaning wins... in Finding rules", more == [], more)
 check("no Export menu: every export is in the one window", not [a.text() for a in bar.export_menu.actions()])
 check("gone: In our drafts, Reload, Check first use, Flags (Excel)", all(bar.action(x) is None for x in
       ("In our drafts", "Reload", "Check first use...", "Flags (Excel)...", "New in the last scan")))
@@ -61,10 +61,10 @@ import openpyxl
 xl = [m for m in made if m.endswith(".xlsx")]
 rows = {r[0]: r[1] for r in openpyxl.load_workbook(xl[0])["Acronym list"].iter_rows(min_row=2, values_only=True)} if xl else {}
 check("... no meaning picked is blank (4.141.2)", rows.get("KMT") in (None, "") and rows.get("KGS") == "Kestrel Ground Station", rows)
-imp = LB.import_window(lp, run=False)
-texts = [b.text() for b in imp.findChildren(type(lp.b_export))] if hasattr(lp.b_export, "text") else []
-check("Import a list...: a list (Excel or CSV) or a volume's own list (Word)", any("Excel or CSV" in t for t in texts)
-      and any("volume's own list" in t for t in texts), texts)
+from PySide6.QtWidgets import QPushButton as _QPB
+texts = [b.text() for b in LB.export_window(lp, run=False).findChildren(_QPB)]
+check("4.169.0 (his pick T24, \"Remove it\"): no Import a list window; Export the list... holds Lists..., Volumes... and Flags (Excel)...",
+      not hasattr(LB, "import_window") and all(x in texts for x in ("Lists...", "Volumes...", "Flags (Excel)...")), texts)
 check("New in the last scan is a Show choice", lp.f_status.findText("New in the last scan") >= 0)
 L2 = lp.L
 time.sleep(1.1)

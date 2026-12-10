@@ -199,7 +199,7 @@ check("the Submission Checklist's rules are read in the Submission Check", w.sta
       w.page_title.text() == "Submission Check", w.page_title.text())
 w.go("acronyms"); settle()
 check("the customer's acronyms are Acronyms > Head start (4.114.0), with no scan button", w.page_title.text() == "Acronyms, Abbreviations and Units"
-      and ("acronyms", "Head start") in MW.TABS["acronyms"] and not w.acronym_page.b_cust.isVisibleTo(w))
+      and ("acronyms", "Decide") in MW.TABS["acronyms"] and not w.acronym_page.b_cust.isVisibleTo(w))
 w.go("custqa"); settle()
 check("Documents > Customer Q&A is the Q&A log", w.stack.currentWidget() is w.custqa_page and w.page_title.text() == "Documents")
 

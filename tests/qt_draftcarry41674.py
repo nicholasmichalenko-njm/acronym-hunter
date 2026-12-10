@@ -90,7 +90,7 @@ check("first draft: only the new term is not in the list", unl == ["NWTX"], unl)
 check("... and only it is below to decide", sorted(DV.pending(s)) == ["NWTX"], sorted(DV.pending(s)))
 check("... the check says which earlier decisions held", "held for 3 term(s)" in pg.said.text() and "ZQX (Not a term)" in pg.said.text()
       and "QQS (Plural of QQ)" in pg.said.text() and "TLMX-8" not in unl, pg.said.text())
-pg.decide("NWTX", False); app.processEvents()
+s.set_status(["NWTX"], "Not a term"); app.processEvents()   # 4.169.0: decided on Decide
 
 time.sleep(1.1)
 d2 = docxw.Doc(); d2.heading(vols[0], 1); d2.heading("1.1 Technical Approach", 2); d2.rich([(TEXT + " The ZQX bench again.", None)])
