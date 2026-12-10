@@ -386,6 +386,7 @@ check("4.169.2 (his words 2026-12-10: \"selects an item to review even though th
       op.said == "Nothing else to decide. Marked: 1 for author review. Click one on its page to open it."
       and not op.selected() and op.bar is None, (op.said, [x["term"] for x in op.selected()]))
 LT.unmark(s, [last_t]); op.fill(); app.processEvents()
+show(AG.place_of(s.results[last_t]["locations"][0]))      # 4.169.2: the move no longer goes to the marked find's page
 pick([i for i, x in enumerate(op.items) if x["term"] == last_t and op.visible(i) and not x.get("behind")][:1])
 SB.key(op, "enter"); wait_move()
 check("nothing left: the page stays and says Nothing to decide, as of the last scan", op.said == MV.NOTHING
