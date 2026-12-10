@@ -30,6 +30,8 @@ class AcrChangesPage(QWidget):
         self.b_next = bar.primary("Go to next change", lambda: self.next_change(), "The next line, with where it is decided")
         bar.add("Open where it is decided", lambda: self.open_current(), "The term on List, or on Decide when it is "
                                                                           "not in the list yet (a double-click works too)")
+        from . import acrnewdraft as ND                     # 4.169.2: the next draft, filed, read and compared in one step
+        self.b_new = bar.add(ND.BUTTON, lambda: ND.ask(self.host), ND.TIP)
         v.addWidget(bar)
         self.said = D.label("", "muted"); v.addWidget(self.said)
         self.f_kind = QComboBox(); self.f_kind.addItem("Every change", "")
@@ -48,8 +50,9 @@ class AcrChangesPage(QWidget):
         t.setColumnWidth(0, 180); t.setColumnWidth(1, 150); t.setColumnWidth(2, 110)
         t.doubleClicked.connect(lambda _i: self.open_current())
         v.addWidget(t, 1)
-        self.empty = D.EmptyState("No check kept yet", "Read again on Decide reads the drafts. Each reading is kept, and the next "
-                                                       "check of a volume is compared with it here.")
+        self.empty = D.EmptyState("No check kept yet", "Each reading of a draft is kept, and the next reading of that draft is "
+                                                       "compared with it here: what is New, Gone or different.",
+                                  ND.BUTTON, lambda: ND.ask(self.host))
         v.addWidget(self.empty)
 
     def session(self):

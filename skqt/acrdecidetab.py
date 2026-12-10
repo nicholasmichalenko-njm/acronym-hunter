@@ -73,6 +73,8 @@ def fill_showing(page):
     import programs as PG
     box = page.showing_box
     s = page.session
+    if not page.read_said.text() or page.read_said.text().startswith("Read again reads"):
+        say_reads(page)
     names = list(dict.fromkeys(p["name"] for p in (AG.pages(s.results) if s is not None else [])))
     prog = getattr(page.host, "ws", None) is not None and PG.holds(page.host.ws)
     want = [(EVERY, "")] + ([] if prog else [(CUST, CUST)]) + [(OURS, OURS)] + [(f"Showing: {n}", n) for n in names if not _from_drafts(n)]
@@ -121,11 +123,56 @@ class _After(QObject):
         return read_drafts(self.page)
 
 
+def what_reads(page):
+    """4.169.2 (his words, 2026-12-10: "read again doesn't clearly say what it is reading"): what Read again reads,
+    by name: (the customer's files read last time, [(draft, its file)])."""
+    import os
+    import draftvols as DV
+    s, fp = page.session, getattr(page.host, "draftacr_page", None)
+    cust = [os.path.basename(p) for p in ((getattr(s, "last_scan", None) or {}).get("paths") or [])]
+    try:
+        drafts = [(d["volume"], os.path.basename(d["file"])) for d in DV.drafts(page.host.ws, fp.M()) if d["file"]] if fp is not None else []
+    except Exception:  # noqa: BLE001
+        diag.swallowed(); drafts = []
+    return cust, drafts
+
+
+def _some(names, most=2):
+    return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
+
+
+def reads_line(page, lead="Read again reads"):
+    """The line beside the bar, and every file by name in its tip."""
+    cust, drafts = what_reads(page)
+    dfiles = [f for _v, f in drafts]
+    parts = ([f"{len(cust)} file(s) read before ({_some(cust)})"] if cust else []) + \
+            ([f"{len(drafts)} draft(s) ({_some(dfiles)})"] if drafts else ["no draft yet"])
+    line = f"{lead}: " + "; ".join(parts) + "."
+    tip = "\n".join(["Read before:"] + [f"  {n}" for n in cust] + ["Drafts:"] + [f"  {v}: {f}" for v, f in drafts]) if cust or drafts else ""
+    return line, tip
+
+
+def say_reads(page, lead="Read again reads"):
+    if page.worker is not None or getattr(page.host, "ws", None) is None:
+        return None
+    line, tip = reads_line(page, lead)
+    page.read_said.setText(line); page.read_said.setToolTip(tip)
+    return line
+
+
 def read_drafts(page):
     """Each volume's newest draft against the list; the reading is kept for Changes. Then what is left to decide."""
+    import datetime
     fp = getattr(page.host, "draftacr_page", None)
-    rows = fp.check() if fp is not None else None
+    if fp is not None:
+        fp.echo = lambda text: page.read_said.setText(f"Reading {text}")     # 4.169.2: the file being read, by name
+    try:
+        rows = fp.check() if fp is not None else None
+    finally:
+        if fp is not None:
+            fp.echo = None
     show_left(page)
+    say_reads(page, f"Read at {datetime.datetime.now().strftime('%H:%M')}")
     return rows
 
 
@@ -179,6 +226,8 @@ def install(page):
     page.decide_row = QWidget()                            # Showing and the bar: beside the views' tabs, the bar under
     row = FlowLayout(page.decide_row); row.setContentsMargins(0, 0, 0, 0); row.setSpacing(D.SPACE["m"])   # Showing when narrow
     row.addWidget(page.showing_box); row.addWidget(bar)
+    page.read_said = D.label("", "muted", wrap=False)      # 4.169.2: what Read again reads, and the file being read
+    row.addWidget(page.read_said)
     head.insertWidget(1, page.decide_row, 8)
     for i, name in enumerate(VIEWS):
         page.tabs.setTabText(i, name)

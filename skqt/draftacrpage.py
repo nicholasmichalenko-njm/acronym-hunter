@@ -59,8 +59,10 @@ class DraftAcrPage(QWidget):
         self.said = self.card.add(D.label("Not read yet.", "muted"))
         v.addWidget(self.card)
         v.addWidget(rv, 1)
-        self.empty = D.EmptyState("No drafts to read yet", "Give each volume its folder of drafts. The newest Word file in "
-                                  "each is read here for first use.", "Open Drafts", lambda: self.host.go("drafts"))
+        from . import acrnewdraft as ND                  # 4.169.2: the way in reads a draft (Open Drafts only went to Drafts)
+        self.empty = D.EmptyState("No drafts to read yet", "A draft is a Word file filed in Documents as one of our drafts, or "
+                                  "the newest Word file in a volume's folder (Drafts > Status > Volume folders...).",
+                                  ND.BUTTON, lambda: ND.ask(self.host))
         v.addWidget(self.empty)
 
     # ------------------------------------------------------------ state
@@ -113,16 +115,17 @@ class DraftAcrPage(QWidget):
             return self.rows
         from .acrlayout import list_entries, first_use_terms
         import acrpage as P
+        import draftcarry as DC                          # SF16 (4.167.4): every earlier decision holds in the next draft
+        of = DC.how(s) if s is not None else None
         try:
             self.rows = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
                                           __import__("acrkeep").reads(s) if s is not None else None,   # 4.96.0
                                           self._say,                     # 4.119.0: the figures in the same check
-                                          first_use_terms(s) if s is not None else None)   # 4.150.0 (FU0)
+                                          first_use_terms(s) if s is not None else None,   # 4.150.0 (FU0)
+                                          (lambda rep: (DC.apply(s, rep, of), rep)[1]) if s is not None else None)   # 4.169.2
         finally:
             self.review.path = None                       # the draft shown is read again below
         added, held = 0, {}
-        import draftcarry as DC                          # SF16 (4.167.4): every earlier decision holds in the next draft
-        of = DC.how(s) if s is not None else None
         for r in self.rows:
             rep = r["report"]
             if rep is None:
@@ -160,6 +163,8 @@ class DraftAcrPage(QWidget):
     def _say(self, text):
         """4.119.0: what the check is reading, while it reads (a large draft's pictures move the line)."""
         self.said.setText(str(text))
+        if getattr(self, "echo", None):                   # 4.169.2: Decide says the file being read too
+            self.echo(str(text))
         from PySide6.QtCore import QEventLoop
         from PySide6.QtWidgets import QApplication
         QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)

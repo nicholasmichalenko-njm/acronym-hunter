@@ -61,7 +61,7 @@ check("... no document is named before a file is read", not tag.doc.isVisibleTo(
 tw.add_files([tech]); wait(tw.page)
 check("one file read: the row names it, with its ending", tag.doc.text() == "Document: Kestrel_Technical_Volume.docx" and seen(tag.doc),
       (tag.doc.text(), tag.doc.geometry()))
-check("... and so does Job at the top and the window's title, without opening the job again",
+check("... and so do Job at the top and the window's title, as soon as the scan ends",
       tw.pick.currentText() == "Kestrel_Technical_Volume" and "Kestrel_Technical_Volume" in tw.windowTitle(), (tw.pick.currentText(), tw.windowTitle()))
 check("... the row still shows and the effort control can still be seen", tw.tabs.tabBar().isVisibleTo(tw) and seen(tag.add), tag.geometry())
 check("... the name stands left of Not in an effort, which stands left of Add to an effort",

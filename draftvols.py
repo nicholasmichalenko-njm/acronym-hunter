@@ -72,11 +72,10 @@ def every(folder):
     return sorted((p for p in got if os.path.isfile(p)), key=os.path.getmtime, reverse=True)
 
 
-def marked(ws, every=False, names=None):
-    """4.149.1 (his card 2026-12-07, "Yes, only those marked drafts"): the Word files filed in Documents as one of our drafts (Quick tools' Move to an effort..., "One of our
-    drafts"): [path], each document's newest version, those on this PC."""
+def _library(ws):
+    """The effort's Documents, or None (an effort with no Documents yet has no drafts there)."""
     if ws is None:
-        return []
+        return None
     try:
         import docversions as DVS
         import effortlib as EL
@@ -85,7 +84,27 @@ def marked(ws, every=False, names=None):
         root = os.path.abspath(ws.root)
         if root.endswith(W.DATA_SUFFIX):
             EL.attach(lib, root[:-len(W.DATA_SUFFIX)] + ".xlsx")
-    except Exception:  # noqa: BLE001  an effort with no Documents yet has no drafts there
+        return lib
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _word_files(lib, d):
+    """A document's Word versions on this PC, oldest first: [path]."""
+    out = []
+    for v in d.get("versions") or []:
+        p = lib.path_of(v) or ""
+        if p.lower().endswith(".docx") and os.path.isfile(p):
+            out.append(p)
+    return out
+
+
+def marked(ws, every=False, names=None, firsts=None):
+    """4.149.1 (his card 2026-12-07, "Yes, only those marked drafts"): the Word files filed in Documents as one of our drafts (Quick tools' Move to an effort..., "One of our
+    drafts"): [path], each document's newest version, those on this PC. firsts (4.169.2): {path: the name of the
+    document's first Word file, without its ending}, the name its draft keeps whatever later versions are called."""
+    lib = _library(ws)
+    if lib is None:
         return []
     out = []
     for d in lib.all:
@@ -95,7 +114,26 @@ def marked(ws, every=False, names=None):
             out.append(p)
             if names is not None:                         # WF3 (4.167.2): the document's own name, the same for each rev
                 names[p] = d.get("name") or ""
+            if firsts is not None:
+                firsts[p] = os.path.splitext(os.path.basename((_word_files(lib, d) or [p])[0]))[0]
     return out
+
+
+def version_file(ws, volume, file_name):
+    """4.169.2: the Word file named file_name among the versions of the draft named volume (any marked draft when the
+    name fits none), for a check made again from the file it was first made from. "" when it is not on this PC."""
+    lib = _library(ws)
+    if lib is None or not file_name:
+        return ""
+    want, found = os.path.normcase(file_name), ""
+    for d in lib.all:
+        files = _word_files(lib, d)
+        got = [p for p in files if os.path.normcase(os.path.basename(p)) == want]
+        if got and files and os.path.splitext(os.path.basename(files[0]))[0] == volume:
+            return got[0]
+        if got and d.get("draft") and not found:
+            found = got[0]
+    return found
 
 
 def can_mark(lib, d):
@@ -154,13 +192,16 @@ def drafts(ws, M):
 
 
 def _add_marked(ws, out):
-    """4.149.1: a file filed in Documents as one of our drafts is a draft too, a row of its own named by the file."""
+    """4.149.1: a file filed in Documents as one of our drafts is a draft too, a row of its own named by the file.
+    4.169.2: by the document's first Word file, so a new version with another file name is the same draft and its
+    check is compared with the one before (acrchecks keeps a history per name)."""
     have = {os.path.normcase(r["file"]) for r in out if r["file"]}
     names = {r["volume"] for r in out}
-    for p in marked(ws):
+    firsts = {}
+    for p in marked(ws, firsts=firsts):
         if os.path.normcase(p) in have:
             continue
-        name = os.path.splitext(os.path.basename(p))[0]
+        name = firsts.get(p) or os.path.splitext(os.path.basename(p))[0]      # 4.169.2: the document's first Word file names it
         while name in names:
             name += " (Documents)"
         names.add(name)
@@ -208,7 +249,7 @@ def counts(r):
 
 
 # ------------------------------------------------------------------ acronyms in our drafts
-def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None):
+def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None, settle=None):
     """Every volume's newest draft against the effort's list. [{volume, folder, file, saved, report, said}].
     reads (4.96.0): acrkeep.reads of the effort, so a find kept as its part is a use of the part.
     4.119.0: the figures inside each draft are read in the same check (draftfigs); say(text) is told as they are."""
@@ -216,15 +257,25 @@ def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None):
     import draftfigs as FG
     listed = {t for t, _d in entries if t}
     rows = []
-    for d in drafts(ws, M):
+    rows_in = drafts(ws, M)
+
+    def one(path, volume=""):
+        if say and volume:                                                    # 4.169.2: the file being read, by name
+            say(f"{volume}: {os.path.basename(path)}")
+        rep = F.check(path, entries, reads, acronyms)                         # 4.150.0 (FU0): acronyms only
+        return FG.add_to(rep, path, listed, reads, (lambda m, v=volume: say(f"{v}: {m}")) if say and volume else None)
+
+    # 4.169.2: a first check the Acronym Finder made is read again as a draft's check before the new one is compared with it
+    # (settle(report): the earlier decisions applied, as the page applies them to each report before it keeps the check)
+    __import__("acrfirstcheck").repair(ws, [d["volume"] for d in rows_in if d["file"]],
+                                       lambda p: (settle(one(p)) if settle else one(p)))
+    for d in rows_in:
         r = dict(d, report=None, said="")
         if not d["file"]:
             r["said"] = _why_not(d)
         else:
             try:
-                r["report"] = F.check(d["file"], entries, reads, acronyms)    # 4.150.0 (FU0): acronyms only
-                r["report"] = FG.add_to(r["report"], d["file"], listed, reads,
-                                        (lambda m, v=d["volume"]: say(f"{v}: {m}")) if say else None)
+                r["report"] = one(d["file"], d["volume"])
             except Exception as e:  # noqa: BLE001
                 r["said"] = f"Could not be read as a Word document ({type(e).__name__})"
         rows.append(r)

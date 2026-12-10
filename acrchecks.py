@@ -75,6 +75,20 @@ def add(ws, volume, snap):
     return True
 
 
+def replace(ws, volume, i, snap):
+    """4.169.2: the check at place i of a volume's history, made again (acrfirstcheck). False when there is none."""
+    import workspace as W
+    p = _path(ws)
+    d = _load(ws)
+    h = list(d["volumes"].get(volume) or [])
+    if not p or snap is None or not (0 <= i < len(h)):
+        return False
+    h[i] = snap
+    d["volumes"][volume] = h
+    W.write_json(p, d)
+    return True
+
+
 def history(ws, volume):
     return list(_load(ws)["volumes"].get(volume) or [])
 

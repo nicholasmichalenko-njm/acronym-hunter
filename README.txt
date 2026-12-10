@@ -338,6 +338,11 @@ ACRONYMS, 4.168.2
   Abb, Unit and Sym, with a legend.
 - 4.169.1: the Acronym Finder's tab row always shows. At its far right: Document: the file's name, Not in an effort
   and Add to an effort (it was hidden until a Changes tab existed).
+- 4.169.2: a draft filed in Documents keeps one history of checks whatever its later versions are called, so Changes
+  compares a new version with the one before. The first check saved from the Acronym Finder is counted like every
+  later check (the same file read twice shows no change).
+  Changes has Check a new draft...: the Word file is filed in Documents as one of our drafts, read and compared.
+  Beside Decide's bar a line names what Read again reads and the draft being read.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning

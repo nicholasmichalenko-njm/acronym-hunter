@@ -165,6 +165,7 @@ def _first_checks(session):
         if name.lower().endswith((".docx", ".docm")):
             snap = AV.snapshot(session, name)
             if snap.get("terms"):
+                snap["by"] = "finder"                       # 4.169.2: read again as a draft's check when the drafts are read (acrfirstcheck)
                 out[os.path.splitext(name)[0]] = snap
     return out
 
