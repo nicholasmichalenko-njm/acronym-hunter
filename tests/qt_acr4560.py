@@ -381,8 +381,10 @@ check("Skip on the last find left: no loop; it says what is left (skipped ones g
 s.ws.set(SH.KEY, {})
 LT.mark(s, [last_t], "author"); op.fill(); app.processEvents()
 MV.move_on(op, (0, 0, 0)); wait_move()
-check("only Later finds left: the first of them is selected and the line says so", op.said == MV.ONLY_LATER and op.selected()
-      and op.selected()[0]["term"] == last_t, op.said)
+check("4.169.2 (his words 2026-12-10: \"selects an item to review even though the list says nothing needs a decision\"): "
+      "only marked finds left: none is selected, no card opens, the line counts them",
+      op.said == "Nothing else to decide. Marked: 1 for author review. Click one on its page to open it."
+      and not op.selected() and op.bar is None, (op.said, [x["term"] for x in op.selected()]))
 LT.unmark(s, [last_t]); op.fill(); app.processEvents()
 pick([i for i, x in enumerate(op.items) if x["term"] == last_t and op.visible(i) and not x.get("behind")][:1])
 SB.key(op, "enter"); wait_move()

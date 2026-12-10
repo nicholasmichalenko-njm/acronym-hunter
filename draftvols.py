@@ -267,8 +267,8 @@ def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None, settle=N
 
     # 4.169.2: a first check the Acronym Finder made is read again as a draft's check before the new one is compared with it
     # (settle(report): the earlier decisions applied, as the page applies them to each report before it keeps the check)
-    __import__("acrfirstcheck").repair(ws, [d["volume"] for d in rows_in if d["file"]],
-                                       lambda p: (settle(one(p)) if settle else one(p)))
+    import acrfirstcheck as FC
+    FC.repair(ws, [d["volume"] for d in rows_in if d["file"]], lambda p: (settle(one(p)) if settle else one(p)))
     for d in rows_in:
         r = dict(d, report=None, said="")
         if not d["file"]:

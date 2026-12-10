@@ -2,7 +2,8 @@
 Skip (N), Later (L) or Not a term on this page only, the next find to decide after the one just handled is selected, in
 the page's reading order, and its card opens. A find whose term is decided, marked Later or skipped in this pass is
 stepped past. None left on the page: the next page with finds to decide, its first find once the page has loaded.
-Only Later finds left: the first of them. Nothing left: the page stays and says so.
+Only marked finds left (4.169.2; his words 2026-12-10: "selects an item to review even though the list says nothing
+needs a decision"): none is opened; the line counts them. Nothing left: the page stays and says so.
 
 Skip is for this pass only: the skipped finds are kept in memory until the scan or the document picked changes, or
 until nothing else is left ("You have been through every find. N still to decide.").
@@ -16,6 +17,7 @@ import acrpages as AG
 import diag
 
 ONLY_LATER = "Only finds marked for later are left."
+MARKED_LEFT = "Nothing else to decide. Marked: {words}. Click one on its page to open it."
 NOTHING = "Nothing to decide, as of the last scan."
 SKIPPED_LEFT = "Nothing else to decide. {n} skipped on their pages (gray): click one to decide it."
 
@@ -190,13 +192,9 @@ def _end(op):
         if left:
             return _say(op, f"{left} still to decide could not be boxed on a page. They are in Everything found." if nobox
                         else f"You have been through every find. {left} still to decide.")
-    i = next_here(op, None, later=True)
-    if i is not None:
-        serve(op, i)
-        return _say(op, ONLY_LATER)
-    nxt = next_page(op, later=True)
-    if nxt:
-        return go_then(op, nxt, later=True)
+    marked = LT.counts(op.session)                    # 4.169.2: a find he marked (for author review) is one he has
+    if any(marked.values()):                          # dealt with; it is counted here and never opened for him
+        return _say(op, MARKED_LEFT.format(words=LT.words(0, marked).split(", ", 1)[1]))
     n_sk = sum(p.get("skipped", 0) for p in _pages(op))          # SF18 (4.168.1): Skip is a decision, kept apart
     return _say(op, SKIPPED_LEFT.format(n=n_sk) if n_sk else NOTHING)
 

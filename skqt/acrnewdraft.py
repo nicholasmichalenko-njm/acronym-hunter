@@ -133,5 +133,5 @@ def ask(host, path=None, answer=None, seen=None):
     host.go("acrchanges")
     host.toast(f"{os.path.basename(path)} " + ("is already in Documents" if how == "same" else f"filed in Documents as {name}")
                + " and read. Changes compares it with the draft before.")
-    diag.activity("acronym_new_draft", how=how)
+    diag.activity("acronym_new_draft")
     return name

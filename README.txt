@@ -343,6 +343,7 @@ ACRONYMS, 4.168.2
   later check (the same file read twice shows no change).
   Changes has Check a new draft...: the Word file is filed in Documents as one of our drafts, read and compared.
   Beside Decide's bar a line names what Read again reads and the draft being read.
+  A find marked for author review is not opened by itself when nothing else is left to decide; the line counts them.
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning

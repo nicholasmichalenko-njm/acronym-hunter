@@ -227,8 +227,8 @@ check("Save fixes for Word writes first_use_fixes.json with the fix", bool(path)
 
 # ---- the changes tab opens a term not in the list on Decide
 w.go("acrchanges"); pump()
-check("Changes: Go to next change (main), Open where it is decided", cp.bar.main.text() == "Go to next change"
-      and [b.text() for b in cp.bar.commands if b is not cp.bar.main] == ["Open where it is decided"] and not cp.bar.more_menu.actions())
+check("Changes: Go to next change (main), Open where it is decided, Check a new draft... (4.169.2)", cp.bar.main.text() == "Go to next change"
+      and [b.text() for b in cp.bar.commands if b is not cp.bar.main] == ["Open where it is decided", "Check a new draft..."] and not cp.bar.more_menu.actions())
 
 # ---- the tags and their legend (his words, 17:18 MT)
 check("the tags read Acro, Abb, Unit, Sym", [TG.tag_of(k) for k in ("Acronym", "Abbreviation", "Unit", "Symbol", "Acronym (Candidate)", "")]
