@@ -96,8 +96,8 @@ class OnPage(QWidget):
                                 ("selected", AG.COLORS["sel"], "rgba(46,123,224,60)")):
             sw = QFrame(); sw.setFixedSize(12, 12); sw.setStyleSheet(f"QFrame{{border:2px solid {col};background:{fill}}}")
             top.addWidget(sw); top.addWidget(D.label(name, "muted", wrap=False))
+        __import__("skqt.acrtag", fromlist=["x"]).legend(top)   # 4.169.0: what the tags and their fill mean, on the colours' line (it wraps when narrow)
         mid.addLayout(top)
-        tags = FlowLayout(); tags.setSpacing(D.SPACE["s"]); __import__("skqt.acrtag", fromlist=["x"]).legend(tags); mid.addLayout(tags)   # 4.169.0: what the tags and their fill mean
         self.where = D.label("", "muted"); mid.addWidget(self.where)    # SF12: its own line, wrapped
         self.stack = QStackedWidget()
         self.view = FV.PicView(); self.view.on_click = self.clicked; self.view.on_area = self.dragged

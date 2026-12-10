@@ -174,8 +174,12 @@ def install(page):
     page.showing_box.setToolTip("Every find, or only those in the customer's documents, in our drafts, or in one file")
     page.showing_box.addItem(EVERY, "")
     page.showing_box.currentIndexChanged.connect(lambda _i: _picked(page))
-    head.insertWidget(1, page.showing_box)
-    head.addWidget(bar)
+    from .adaptive import FlowLayout
+    from PySide6.QtWidgets import QWidget
+    page.decide_row = QWidget()                            # Showing and the bar: beside the views' tabs, the bar under
+    row = FlowLayout(page.decide_row); row.setContentsMargins(0, 0, 0, 0); row.setSpacing(D.SPACE["m"])   # Showing when narrow
+    row.addWidget(page.showing_box); row.addWidget(bar)
+    head.insertWidget(1, page.decide_row, 8)
     for i, name in enumerate(VIEWS):
         page.tabs.setTabText(i, name)
     page.onpage.doc_pick.setVisible(False)                 # Showing does its job, for the page and the list alike
@@ -183,7 +187,6 @@ def install(page):
     page.show_not_box.setToolTip("Also box the finds you called Not a term, in gray")
     page.show_not_box.toggled.connect(lambda on: page.onpage.set_show_not(on))
     page.onpage.legend_row.addWidget(page.show_not_box)
-    from .adaptive import FlowLayout
     from . import acrtag as TG
     page.tag_legend = FlowLayout(); page.tag_legend.setSpacing(D.SPACE["s"]); TG.legend(page.tag_legend)
     page.list_w.layout().insertLayout(1, page.tag_legend)   # the same legend over the list as over the page

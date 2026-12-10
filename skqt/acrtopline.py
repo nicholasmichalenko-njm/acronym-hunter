@@ -9,7 +9,7 @@ Customer's lists: N (this effort), with Add a file, saved with the effort (the s
 for). My database: N terms (this PC), with Add a file, which runs the loader Team References runs and fills the same
 file. Each says in brackets where it applies. A program has no customer, so it shows only My database.
 
-show(main, head) -> the line, shown above the tab row while an Acronyms tab is open
+show(main, head) -> the line, shown on the tab row, right of the tabs, while an Acronyms tab is open
 counts(main) -> (customer's lists or None for a program, database terms)
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout
@@ -75,8 +75,8 @@ def open_lists(main):
 
 
 def _build(main):
-    box = QFrame(); box.setObjectName("pagetabsbox")
-    h = QHBoxLayout(box); h.setContentsMargins(D.SPACE["xl"], 4, D.SPACE["xl"], 0); h.setSpacing(D.SPACE["s"])
+    box = QFrame()
+    h = QHBoxLayout(box); h.setContentsMargins(0, 0, D.SPACE["l"], 0); h.setSpacing(D.SPACE["s"])
     box.cust = D.button(CUST, "ghost", lambda: open_lists(main), "The customer's own acronym lists for this effort: their "
                         "terms are found and their meanings come first. Opens the lists")
     box.cust_add = D.button("Add a file", None, lambda: add_customer(main), "A list the customer gave you (Excel, CSV, "
@@ -89,9 +89,10 @@ def _build(main):
     h.addSpacing(D.SPACE["xl"])
     for w in (box.db, box.db_add):
         h.addWidget(w)
-    h.addStretch(1)
-    lay = main.page_tabs_box.parentWidget().layout()
-    lay.insertWidget(lay.indexOf(main.page_tabs_box), box)
+    # on the tab row itself, right of the tabs: a row of its own took 30 px from every tab, and the card on Decide's
+    # page then folded its meanings at a usual window height (found by the PC build, 2026-12-09)
+    lay = main.page_tabs_box.layout()
+    lay.insertWidget(lay.indexOf(main.page_tabs) + 2, box)
     return box
 
 

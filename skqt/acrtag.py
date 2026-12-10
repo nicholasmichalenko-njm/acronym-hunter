@@ -8,7 +8,7 @@ as they are. The term's cell keeps the term as its text (search, copy and the te
 column's delegate from two values kept on the cell (TAG, FILLED). Plain Qt; no AI."""
 from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
-from PySide6.QtWidgets import QApplication, QGraphicsItem, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QWidget
+from PySide6.QtWidgets import QApplication, QGraphicsItem, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QHBoxLayout, QWidget
 
 from . import design as D
 
@@ -218,6 +218,8 @@ def legend(row):
     out = []
     for text, filled, words in LEGEND:
         sw = Swatch(text, filled); lab = D.label(words, "muted", wrap=False)
-        row.addWidget(sw); row.addWidget(lab)
+        pair = QWidget(); h = QHBoxLayout(pair); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(4)   # a tag never parts from its word when the line wraps
+        h.addWidget(sw); h.addWidget(lab)
+        row.addWidget(pair)
         out += [sw, lab]
     return out
