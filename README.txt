@@ -338,6 +338,8 @@ ACRONYMS, 4.168.2
   Abb, Unit and Sym, with a legend.
 - 4.169.1: the Acronym Finder's tab row always shows. At its far right: Document: the file's name, Not in an effort
   and Add to an effort (it was hidden until a Changes tab existed).
+- 4.169.3: the exported Word and Excel acronym lists write a term with its forms in parentheses, commas between:
+  KGS (KgS, Kgs); FY (FY27). Before, a form set with A form of... was kept but the exported files wrote the term alone.
 - 4.169.2: a draft filed in Documents keeps one history of checks whatever its later versions are called, so Changes
   compares a new version with the one before. The first check saved from the Acronym Finder is counted like every
   later check (the same file read twice shows no change).
