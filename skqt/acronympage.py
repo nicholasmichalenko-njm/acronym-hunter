@@ -659,6 +659,7 @@ class AcronymPage(QWidget):
         if rec:
             msg += f". Acronym list: {rec['found']} found again, {rec['new']} new, {rec['gone']} no longer found"
         self.host.toast(msg + __import__("skqt.acrlate", fromlist=["x"]).after_scan(self))      # SF3
+        getattr(self, "after_scan", lambda: None)()                      # 4.169.1: the Finder names the job's file
         return rec
 
     def scan_failed(self, why):

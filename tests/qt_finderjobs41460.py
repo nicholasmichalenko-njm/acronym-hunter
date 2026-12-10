@@ -56,7 +56,7 @@ real = FJ.Question.exec
 FJ.Question.exec = lambda self: (asked.append(self), 0)[1]          # a question shown is counted, then cancelled
 tw.add_files([tech]); wait(page)
 check("the first file of a job asks nothing", not asked and page.session.last_scan["paths"] == [tech])
-check("no Changes tab before a new version", tw.changes_tab is None and not tw.tabs.tabBar().isVisible())
+check("no Changes tab before a new version; the row shows all the same (4.169.1: it holds Add to an effort)", tw.changes_tab is None and tw.tabs.count() == 1 and tw.tabs.tabBar().isVisible())
 tw.add_files([note])
 check("a second file asks what it is; cancelled, nothing is read", len(asked) == 1 and page.worker is None
       and page.session.last_scan["paths"] == [tech])

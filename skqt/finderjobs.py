@@ -123,7 +123,8 @@ def show(tool):
     if rec is not None:
         tool.changes_tab = ChangesTab(tool, rec)
         tabs.addTab(tool.changes_tab, f"Changes ({len(rec['changes'])})")
-    tabs.tabBar().setVisible(tabs.count() > 1)
+    tabs.tabBar().setVisible(True)      # 4.169.1: always, since the row holds the document's name and Add to an effort (efforttag)
+    tool.effort_tag.refresh() if getattr(tool, "effort_tag", None) is not None else None
     return tool.changes_tab
 
 

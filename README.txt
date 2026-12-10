@@ -336,6 +336,8 @@ ACRONYMS, 4.168.2
   terms: Export the list..., Add a term, Open in Excel. First use has Save fixes for Word; a table is never a first
   use. Customer's lists and My database are on a line across the top, each with Add a file. The type tags read Acro,
   Abb, Unit and Sym, with a legend.
+- 4.169.1: the Acronym Finder's tab row always shows. At its far right: Document: the file's name, Not in an effort
+  and Add to an effort (it was hidden until a Changes tab existed).
 
 WHICH MEANING WINS (4.167.5)
 - When a customer's list or your database gives a different meaning for a term you already decided, Which meaning

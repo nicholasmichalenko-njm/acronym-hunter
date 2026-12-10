@@ -6,6 +6,11 @@ add my acronyms work to an effort".
 install(tool) -> the Acronym Finder's tab row, far right: Not in an effort, and Add to an effort, which lists the
     efforts on this PC and New effort.... A pick opens the question Save to an effort... asked, with that effort
     chosen, and runs the same carry (acrtoeffort.ask_move): the documents, the finds and the decisions.
+    4.169.1 (his words, 2026-12-10 09:37 MT: "there is no place that indicates the doc I am reviewing or any obvious
+    place that allows me to save it to the effort"): the row is always shown (finderjobs.show hid it with one tab, so
+    this had no height), and it names the job's file first: Document: its name.
+doc_line(tool) -> "Document: name", "Documents: first and N more", or "" before a file is read; short(name) -> a long
+    name cut in the middle with its ending kept
 names(tool) -> what Add to an effort lists; pick(tool, name) -> the effort's name, or None
 inside(main, head) -> the effort's own Acronyms tab row reads In: the effort's name
 Plain Qt; rules only (No AI); nothing leaves the PC."""
@@ -18,6 +23,28 @@ from . import acrtoeffort as TE
 NONE = "Not in an effort"
 ADD = "Add to an effort"
 NEW = "New effort..."
+MAX = 48            # a file name longer than this is cut in the middle on the row; the tip holds all of it
+
+
+def short(name):
+    if len(name) <= MAX:
+        return name
+    tail = (MAX - 3) // 2
+    return name[:MAX - 3 - tail] + "..." + name[-tail:]
+
+
+def files(tool):
+    """The file names this job read, in the order read."""
+    import os
+    s = getattr(tool.page, "session", None)
+    return [os.path.basename(p) for p in ((getattr(s, "last_scan", None) or {}).get("paths") or [])]
+
+
+def doc_line(tool):
+    got = files(tool)
+    if not got:
+        return ""
+    return f"Document: {short(got[0])}" if len(got) == 1 else f"Documents: {short(got[0])} and {len(got) - 1} more"
 
 
 def names(tool):
@@ -40,6 +67,8 @@ class Tag(QWidget):
         super().__init__(tool)
         self.tool = tool
         h = QHBoxLayout(self); h.setContentsMargins(0, 0, 0, 2); h.setSpacing(D.SPACE["s"])
+        self.doc = D.label("", None, wrap=False); h.addWidget(self.doc)
+        h.addSpacing(D.SPACE["m"])
         self.said = D.label(NONE, "muted", wrap=False); h.addWidget(self.said)
         self.add = QToolButton(); self.add.setText(ADD); self.add.setCursor(Qt.PointingHandCursor)
         self.add.setPopupMode(QToolButton.InstantPopup)
@@ -48,6 +77,15 @@ class Tag(QWidget):
         self.menu = QMenu(self.add); self.add.setMenu(self.menu)
         self.menu.aboutToShow.connect(self.fill)
         h.addWidget(self.add)
+        self.refresh()
+
+    def refresh(self):
+        """The job's file by name; nothing before a file is read."""
+        line = doc_line(self.tool) if hasattr(self.tool, "page") else ""
+        self.doc.setText(line); self.doc.setVisible(bool(line))
+        self.doc.setToolTip("This job read: " + ", ".join(files(self.tool)) if line else "")
+        self.adjustSize()
+        return line
 
     def fill(self):
         self.menu.clear()

@@ -144,6 +144,7 @@ class AcronymToolWindow(QMainWindow):
         __import__("skqt.efforttag", fromlist=["x"]).install(self)      # 4.168.2 (EF1): Not in an effort, Add to an effort
         v.addWidget(self.tabs, 1)
         self.page.finder_add = lambda got: self.add_files(got)      # Ctrl+V asks the same question
+        self.page.after_scan = self.fill_lists                      # 4.169.1: Job and the tab row name the file once it is read
         self.setCentralWidget(root)
         self.page.load()
         self.fill_lists()
@@ -165,6 +166,7 @@ class AcronymToolWindow(QMainWindow):
         self.pick.setCurrentIndex(max(0, self.pick.findData(self.host.name)))
         self.pick.blockSignals(False)
         self.setWindowTitle(f"Acronym Finder: {self.job()} - Stationkeeper")
+        self.effort_tag.refresh()                          # 4.169.1: the tab row names the job's file
 
     def job(self):
         import acrlists as AL
