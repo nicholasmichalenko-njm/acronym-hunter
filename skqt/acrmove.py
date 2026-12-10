@@ -194,7 +194,9 @@ def _end(op):
                         else f"You have been through every find. {left} still to decide.")
     marked = LT.counts(op.session)                    # 4.169.2: a find he marked (for author review) is one he has
     if any(marked.values()):                          # dealt with; it is counted here and never opened for him
-        return _say(op, MARKED_LEFT.format(words=LT.words(0, marked).split(", ", 1)[1]))
+        n_sk = sum(p.get("skipped", 0) for p in _pages(op))
+        return _say(op, MARKED_LEFT.format(words=LT.words(0, marked).split(", ", 1)[1])
+                    + (f" {n_sk} skipped on their pages (gray)." if n_sk else ""))
     n_sk = sum(p.get("skipped", 0) for p in _pages(op))          # SF18 (4.168.1): Skip is a decision, kept apart
     return _say(op, SKIPPED_LEFT.format(n=n_sk) if n_sk else NOTHING)
 

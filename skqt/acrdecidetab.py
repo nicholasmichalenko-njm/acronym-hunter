@@ -171,6 +171,8 @@ def read_drafts(page):
     finally:
         if fp is not None:
             fp.echo = None
+        if page.read_said.text().startswith("Reading "):    # a reading that failed leaves no file named as being read
+            page.read_said.setText("")
     show_left(page)
     say_reads(page, f"Read at {datetime.datetime.now().strftime('%H:%M')}")
     return rows

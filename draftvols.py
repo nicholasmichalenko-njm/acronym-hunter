@@ -99,6 +99,16 @@ def _word_files(lib, d):
     return out
 
 
+def _first_name(lib, d, fallback):
+    """The name a document's draft keeps: its first Word version's file name without the ending, whether or not that
+    file is on this PC (a first file kept on another PC must not rename the draft and start its checks over)."""
+    for v in d.get("versions") or []:
+        p = lib.path_of(v) or v.get("file") or v.get("name") or ""
+        if str(p).lower().endswith(".docx"):
+            return os.path.splitext(os.path.basename(p))[0]
+    return os.path.splitext(os.path.basename(fallback))[0]
+
+
 def marked(ws, every=False, names=None, firsts=None):
     """4.149.1 (his card 2026-12-07, "Yes, only those marked drafts"): the Word files filed in Documents as one of our drafts (Quick tools' Move to an effort..., "One of our
     drafts"): [path], each document's newest version, those on this PC. firsts (4.169.2): {path: the name of the
@@ -115,7 +125,7 @@ def marked(ws, every=False, names=None, firsts=None):
             if names is not None:                         # WF3 (4.167.2): the document's own name, the same for each rev
                 names[p] = d.get("name") or ""
             if firsts is not None:
-                firsts[p] = os.path.splitext(os.path.basename((_word_files(lib, d) or [p])[0]))[0]
+                firsts[p] = _first_name(lib, d, p)
     return out
 
 

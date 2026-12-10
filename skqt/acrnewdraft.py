@@ -51,6 +51,8 @@ def file_draft(lib, path, doc_id="", entry=None):
         return None
     if e.get("dup"):                                        # Documents holds this very file already
         d = lib.doc(e["dup"][0].get("id")) or e["dup"][0]
+        if d.get("category", "customer") != "ours" and not d.get("draft"):
+            return d, "other"                               # the customer's file, or a reference: never made a draft
         d["draft"] = True
         lib.save()
         return d, "same"
@@ -123,13 +125,22 @@ def ask(host, path=None, answer=None, seen=None):
         return None
     doc, how = got
     name = doc.get("name") or os.path.basename(path)
+    if how == "other":
+        host.status(f"{os.path.basename(path)} is already in Documents as {name}, which is not one of our drafts. "
+                    "Nothing was changed.")
+        return None
     try:
         host.library_page.refresh()
     except Exception:  # noqa: BLE001
         diag.swallowed()
     from . import acrdecidetab as DT
     host.go("acronyms")
-    DT.read_drafts(host.acronym_page)
+    try:
+        DT.read_drafts(host.acronym_page)
+    except Exception as e:  # noqa: BLE001  filed, not read: say so, the file stays in Documents
+        diag.swallowed()
+        host.status(f"{name} is filed in Documents, but it could not be read ({type(e).__name__}). Press Read again on Decide.")
+        return name
     host.go("acrchanges")
     host.toast(f"{os.path.basename(path)} " + ("is already in Documents" if how == "same" else f"filed in Documents as {name}")
                + " and read. Changes compares it with the draft before.")

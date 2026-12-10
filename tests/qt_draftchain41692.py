@@ -164,6 +164,19 @@ dn, _v = lib.add(other, [], doc_name="Management Volume", category="ours"); DR.s
 check("another document marked a draft is a row of its own, named by its file", rows() == [STEM_ROW, ("Kestrel_Management_Volume", "Kestrel_Management_Volume.docx")], rows())
 check("... and with two drafts the question picks none for a file that matches neither by itself", ND.likely(lib, {"choice": "new"}) == "")
 
+# ---- from the review of pull request 17
+cust = os.path.join(tmp, "Kestrel_Customer_Note.docx"); dd = docx.Document(); dd.add_paragraph("The Kestrel customer note names the Orbital Test Range (OTR)."); dd.save(cust)
+lib = DV.Library(w.ws.p("documents")).load()
+dc, _v = lib.add(cust, [], doc_name="Customer Note", category="customer"); lib.save()
+got = ND.ask(w, cust, answer=""); pump()
+lib = DV.Library(w.ws.p("documents")).load()
+check("a file Documents already holds as the customer's is not made one of our drafts, and the line says so",
+      got is None and not (lib.doc(dc["id"]) or {}).get("draft") and "not one of our drafts" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
+d0 = lib.all[0]
+check("a draft is named by its first Word version even when that file is not on this PC",
+      DR._first_name(lib, {"versions": [{"path": os.path.join(tmp, "gone", "First Name.docx")}, {"path": v2}]}, v2) == "First Name"
+      and DR._first_name(lib, d0, v2) == STEM, DR._first_name(lib, d0, v2))
+
 # ---- the rules alone
 real = {"at": "2026-01-01T00:00:00", "file": "a.docx", "terms": {"X": {"text": 2, "figures": [], "para": 4, "head": "1", "spelled_first": True, "spelled_as": ["x"]}}}
 old = {"at": "2026-01-01T00:00:00", "file": "a.docx", "terms": {"X": {"text": 2, "figures": [], "para": 0, "head": "", "spelled_first": True, "spelled_as": []}},
