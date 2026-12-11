@@ -924,7 +924,8 @@ class LibraryPage(QWidget):
         choices = getattr(self, "_choices", None)
         if choices is None:
             self.panel.done("Read", f"{len(plan)} file(s) read. Check them in the table.")
-            dlg = IntakeDialog(self, plan, self.lib, self.effort_rec())
+            dlg = (__import__("skqt.adddocs", fromlist=["x"]).window(self, plan) if getattr(self, "focus", False)   # 4.173.0 (DH4)
+                   else IntakeDialog(self, plan, self.lib, self.effort_rec()))
             if dlg.exec() != QDialog.Accepted:
                 self.lock(False)
                 self.panel.stopped("Nothing added", "You closed the table without adding.", "")
@@ -984,6 +985,7 @@ class LibraryPage(QWidget):
         self.refresh()
         if getattr(self, "focus", False):                 # 4.172.0 (DH3): a new document takes its folder's type
             self.landed = __import__("skqt.typetags", fromlist=["x"]).landed(self, made, self.__dict__.pop("_land_auto", False))
+            __import__("skqt.adddocs", fromlist=["x"]).finish(self, getattr(self, "_plan", None), made)   # 4.173.0 (DH4)
         if made:
             self.show_added([d["id"] for d, _v in made])
             plan = getattr(self, "_plan", None) or []

@@ -164,7 +164,7 @@ TOPICS = [
   "Every document of the effort: customer files and every version of them, categories, folders, tags and roles.",
   "Documents arrive: the RFP, amendments, Q&A rounds, forms, task orders.",
   ["The folders at the left are the effort's folder as it is on disk. Click one to see its documents; Find looks in every folder. Show says which: Everything, From the customer, Internal or a purpose. Made by the app and Trash are the last two.",
-   "Press Add documents..., or drop files or a folder on the page. Stationkeeper suggests the type, its initial (RFP, Amd1, TO1) and whether it is a new version of a document you have.",
+   "Press Add documents..., or drop files on the page or on a folder. The top line sets Put in (the folder) and Type for every file; the folder fills in the type. Each row says New document or a new version of one you have; click a row's Type or Folder to pick another for that file only.",
    "A double-click, or Enter, opens a document in its own program. A document with older versions has an arrow: they sit under it, newest first, and each has Compare with the version after it. A draft's older versions start open.",
    "New folder makes a folder inside the one that is open. Move to..., or a drag onto a folder, moves the selected documents and their files. Right-click a folder to rename, move or delete it.",
    "A file you put into the effort's folder is added by itself, for reference, where it sits. A file in the customer's "

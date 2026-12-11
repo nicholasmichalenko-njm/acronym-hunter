@@ -386,6 +386,17 @@ def drop_on(page, it):
     return move_to(page, place)
 
 
+def files_on(page, it, paths):
+    """Files from outside were let go on a folder: Add documents opens with Put in set to it (All folders, Made by the
+    app and Trash: as a drop on the page)."""
+    place = place_of_key(it.data(0, KEY)) if it is not None else None
+    page._put_in = place if place is not None and place != F.ELSEWHERE else None
+    w = page.add_dropped(paths)
+    if w is None:                                         # nothing was read: the folder is not kept for the next add
+        page._put_in = None
+    return w
+
+
 class _TreeEvents(QObject):
     """A drag from the list onto a folder; F2 renames the folder and Delete removes it when it is empty."""
     def __init__(self, page):
@@ -402,12 +413,16 @@ class _TreeEvents(QObject):
         page = self.page
         t = page.tree
         if e.type() in (QEvent.DragEnter, QEvent.DragMove) and obj is t.viewport():
-            e.acceptProposedAction() if e.source() is page.table else e.ignore()   # files from outside go to the page
+            e.acceptProposedAction() if e.source() is page.table or e.mimeData().hasUrls() else e.ignore()
             return True
         if e.type() == QEvent.Drop and obj is t.viewport():
+            it = t.itemAt(e.position().toPoint())
             if e.source() is page.table:
                 e.acceptProposedAction()
-                drop_on(page, t.itemAt(e.position().toPoint()))
+                drop_on(page, it)
+            elif e.mimeData().hasUrls():                 # 4.173.0 (DH4): files from outside, dropped on a folder
+                e.acceptProposedAction()
+                files_on(page, it, [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()])
             return True
         if e.type() == QEvent.KeyPress and obj is t:
             place = place_of_key((t.currentItem().data(0, KEY) if t.currentItem() else "") or "")

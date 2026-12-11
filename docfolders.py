@@ -165,9 +165,9 @@ def _keep_words(lib, d, place):
         d["folder"] = place[len(top):].strip("/")
 
 
-def move(lib, doc_id, place):
-    """The document's files move into the folder. A file kept outside the effort's folder is copied in, and the copy
-    is the document's file from then on. Returns [(from, to)]."""
+def move(lib, doc_id, place, only=None):
+    """The document's files move into the folder (only: just these versions' files, 4.173.0). A file kept outside the
+    effort's folder is copied in, and the copy is the document's file from then on. Returns [(from, to)]."""
     import effortlib as EL
     d = lib.doc(doc_id)
     dest_dir = path(lib, place)
@@ -176,7 +176,7 @@ def move(lib, doc_id, place):
     moves = []
     for v in d.get("versions", []):
         src = lib.path_of(v)
-        if not src or not os.path.isfile(src) or _norm(os.path.dirname(src)) == _norm(dest_dir):
+        if not src or not os.path.isfile(src) or _norm(os.path.dirname(src)) == _norm(dest_dir) or (only is not None and v["id"] not in only):
             continue
         os.makedirs(dest_dir, exist_ok=True)
         dest = _unique(os.path.join(dest_dir, os.path.basename(src)))

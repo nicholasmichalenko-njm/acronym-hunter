@@ -1074,6 +1074,19 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+DOCUMENTS: ADD DOCUMENTS (4.173.0)
+  - Add documents..., a drop on the page, or a drop on a folder opens one window. The top line sets Put in (the
+    folder) and Type for every file; the folder fills in the type. It starts at the folder that is open, or the one
+    the files were dropped on.
+  - Part of and Arrived as are on the top line only while a file is a Customer document.
+  - Each row says New document or a new version of one already here, then its Type and Folder in words. Click either
+    to pick another for that file only; Same as the top line turns it back.
+  - A row asks only what its type needs: Initial and Kind (a new Customer document), the deliverable (To redline,
+    Form to fill in, File to submit), Draft of (a new Draft: the whole response, a volume, or New volume...),
+    Compare with (a new version of a customer document).
+  - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
+  - A file already in the effort's folder stays where it is. A new version starts beside its document.
+
 DOCUMENTS: TYPES (4.172.0)
   - Every document's row shows its type as a tag with its word: Customer document, Draft, To redline, Form to fill
     in, File to submit, Effort outline, Effort template or Reference. Click the tag to change it; a document may
