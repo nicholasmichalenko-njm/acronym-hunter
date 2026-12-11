@@ -411,6 +411,18 @@ check("what could not be kept is said once", r1 and r1["state"] == "unread" and 
 r3 = EB.tick(ws5, LST5, NAME)
 check("... and is read at the next tick that can keep it", rec_of(ws5).data.get("opportunity") == "OPP-77", r3)
 
+# Excel has the workbook open: the writer stops before it does the work of writing, and leaves no file behind
+import effortbookfile as EF
+_locked = EF._locked; EF._locked = lambda p: True
+_p5 = EB.book_path(LST5, NAME)
+try:
+    EF.write(_p5, EB.state_of(rec_of(ws5)), NAME); _raised = False
+except PermissionError:
+    _raised = True
+EF._locked = _locked
+check("a workbook open in Excel stops the writer at once, with no temporary file", _raised and not os.path.exists(_p5 + ".tmp.xlsx"))
+check("... and one that is not open is not taken for locked", EF._locked(_p5) is False)
+
 # ------------------------------------------------------------------ the pieces
 st = EB.state_of(rec_of(ws))
 check("state_of: facts by name and the calendar's entries", st["facts"]["Proposal due date"] == "2026-12-22" and st["facts"]["Proposal due time"] == "12:00"

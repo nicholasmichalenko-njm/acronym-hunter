@@ -426,6 +426,17 @@ def _formats(ws, first_col, last_col):
                 c.data_type = "s"                        # words, never a formula
 
 
+def _locked(path):
+    """True when another program (Excel) holds the workbook open for writing."""
+    try:
+        with open(path, "r+b"):
+            return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
 def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", replace=os.replace):
     """Write the app's state into the workbook at path (to a temporary file, then in place). state: {"facts": {fact:
     value}, "order": [fact], "events": [entry]}. typed: the facts waiting for the proposal manager, whose Value cells
@@ -436,6 +447,8 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
     import diag
     wb = None
     if os.path.isfile(path):
+        if _locked(path):                                # Excel has it open: say so before the work of writing it
+            raise PermissionError(path)
         try:
             wb = openpyxl.load_workbook(path)
         except Exception:  # noqa: BLE001  the caller reads first and never writes over one it could not read
