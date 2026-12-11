@@ -50,6 +50,8 @@ def tick(w, ask=True):
                 said.append("This effort's formatting workbook is open in Excel: your changes are written when it closes.")
             for pr in (r or {}).get("problems", []) if isinstance(r, dict) else []:
                 said.append("This effort's formatting workbook: " + pr)
+            if isinstance(r, dict):                     # 4.175.0: the cells that reading could not use
+                said += __import__("bookguard").said(r.get("refused"), "This effort's formatting workbook")
             said += T.take_said()                       # 4.56.2: a workbook read first, rows changed in both places
     except Exception:  # noqa: BLE001
         diag.swallowed()

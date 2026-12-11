@@ -88,6 +88,8 @@ def choices(sheet, column):
     if column in SWITCHES:
         return ("TRUE", "FALSE")
     c = column.casefold()
+    if (sheet, c) == ("Phrases", "level"):                 # 4.175.0: the macros' New Workbook has offered these since 1.31.0
+        return ("Banned", "Avoid")
     if c == "status":
         return ("Approved", "Draft", "Retired")
     if c == "alignment":
@@ -310,18 +312,11 @@ def group_of(sheet, column, key=None):
     return SB.group_of(key) if key else "Other"
 
 
-def dress(ws, sheet, head, start):
-    """Drop-downs on every choice and switch column, and the agreed columns grouped so they fold."""
+def dress(ws, sheet, head, start, refs=None):
+    """Drop-downs on every choice and switch column and limits on every number column, each refusing what the tools
+    cannot use (4.175.0, bookguard), and the agreed columns grouped so they fold."""
     from openpyxl.utils import get_column_letter
-    from openpyxl.worksheet.datavalidation import DataValidation
-    for i, h in enumerate(head, 1):
-        ch = choices(sheet, str(h))
-        if not ch:
-            continue
-        dv = DataValidation(type="list", formula1='"' + ",".join(ch) + '"', allow_blank=True)
-        dv.error, dv.errorTitle, dv.showErrorMessage = "Pick one from the list, or leave it blank.", sheet, False
-        ws.add_data_validation(dv)
-        dv.add(f"{get_column_letter(i)}2:{get_column_letter(i)}5000")
+    __import__("bookguard").dress(ws, sheet, head, refs)
     runs, cur = [], None
     for i, h in enumerate(head[start - 1:], start):
         g = GROUP_OF.get(sheet, {}).get(h) if sheet in GROUP_OF else ("Values" if h in FULL.get(sheet, ()) else None)

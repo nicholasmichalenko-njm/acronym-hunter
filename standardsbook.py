@@ -362,12 +362,14 @@ def keep_before(path, keep_dir):
     return dst
 
 
-def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, keep_dir=None, kind=None, owner=None):
+def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, keep_dir=None, kind=None, owner=None,
+          refused=None):
     """Write the workbook (to a .tmp, then in place). kind, owner (4.59.0): what its Read me tab says it is and whose
     (Global Standards by default; Effort Standards for an effort's). keep_dir (4.58.0): the config folder, where a workbook written in
     an older format is copied once before the plain shape is written over it. own_cols: {sheet: [column names people added]}, kept. volumes
     (an effort's workbook): [(volume name, its own layer)], written as rows with a Volume column. Raises
-    PermissionError when Excel has it open; the caller waits and says so."""
+    PermissionError when Excel has it open; the caller waits and says so. refused (4.175.0): the cells the last reading
+    could not use (bookguard.check); each is written back as it was typed unless the app has a value for it now."""
     import openpyxl
     from openpyxl.styles import Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -404,6 +406,10 @@ def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, 
             known += [k for k, _n, _t in LS.PROPS if k not in known]
         keyof[sheet] = {BW.plain_name(sheet, _label(k)): k for k in known if k not in ("roles", "override", "rules")}
     BW.convert(labelled, {sh: _meta(company, sh) for sh, _p, _s, _k in SHEETS}, lab, effort=volumes is not None)
+    import bookguard as BG                                      # 4.175.0: only what the tools understand
+    dressing, heads = [], {}
+    for sheet, _p, _s, _k in SHEETS:
+        BG.put_back(sheet, labelled[sheet], refused)
     for sheet, _p, _s, _k in SHEETS:
         ws = make(sheet)
         own = list((own_cols or {}).get(sheet) or [])
@@ -412,7 +418,7 @@ def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, 
         for r in labelled[sheet]:
             ws.append([to_cell(r.get(h)) for h in header])
         _dress(ws, header, head, fill, get_column_letter)
-        BW.dress(ws, sheet, header, len(org) + 1)
+        dressing.append((ws, sheet, header, len(org) + 1)); heads[sheet] = header
         if sheet != "Fonts allowed":                             # Fonts allowed is read by its own names (bookshape)
             for h in header:
                 k = keyof[sheet].get(h)
@@ -432,9 +438,11 @@ def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, 
     header = ["ID", "Name", "Category", "Status", "Changed"] + [lab for lab, _k in FIELD_COLS] + \
         ["Menu group", "Show in menu", "Notes", "Tags", OTHER] + own
     ws.append(header)
+    BG.put_back(FIELDS, sheets[FIELDS], refused)
     for r in sheets[FIELDS]:
         ws.append([to_cell(r.get(h)) for h in header])
     _dress(ws, header, head, fill, get_column_letter)
+    dressing.append((ws, FIELDS, header, len(header) + 1)); heads[FIELDS] = header
     if volumes is None:                                         # 4.10.0: the theme's colors and fonts (the team's book)
         import themebook as TB
         ws = make(TB.SHEET)
@@ -448,13 +456,18 @@ def write(path, company, recipes=None, own_cols=None, lists=None, volumes=None, 
         own = [h for h in (own_cols or {}).get(sheet) or [] if h not in cols]
         cols = list(cols) + (["Status"] if sheet == "Phrases" and "Status" not in cols else [])   # 4.58.0: always
         ws.append(list(cols) + own)
-        for r in rows:
-            ws.append([to_cell(_list_cell(sheet, c, r)) for c in cols] + [to_cell((r.get("_own") or {}).get(h)) for h in own])
+        cells = [dict({c: _list_cell(sheet, c, r) for c in cols}, **{h: (r.get("_own") or {}).get(h) for h in own}) for r in rows]
+        BG.put_back(sheet, cells, refused)
+        for r in cells:
+            ws.append([to_cell(r.get(c)) for c in list(cols) + own])
         _dress(ws, list(cols) + own, head, fill, get_column_letter, freeze="B2")
-        BW.dress(ws, sheet, list(cols) + own, len(cols) + len(own) + 1)
+        dressing.append((ws, sheet, list(cols) + own, len(cols) + len(own) + 1)); heads[sheet] = list(cols) + own
     import bookreadme as BR                                     # 4.59.0: the Read me tab says what it is; About goes
     BR.write(wb, kind or (BR.EFFORT if volumes is not None else BR.GLOBAL), owner or "", FORMAT,
              ("Stationkeeper " + str(getattr(diag, "VERSION", "") or "")).strip())
+    refs = BG.write_tab(make(BG.TAB), heads)                    # the words the drop-downs read, on one tab
+    for ws, sheet, header, start in dressing:
+        BW.dress(ws, sheet, header, start, refs)
     ws = make(COLUMNS)
     for row in colsheet:
         ws.append(list(row))
@@ -510,7 +523,7 @@ def read(path):
     """{"sheets": {sheet: [row dict]}, "headers": {sheet: [header]}, "problems": [text]}. A sheet that cannot be read
     is reported; nothing is half-read (the caller keeps its last good reading)."""
     import openpyxl
-    out = {"sheets": {}, "headers": {}, "problems": []}
+    out = {"sheets": {}, "headers": {}, "problems": [], "rownos": {}, "refused": []}
     try:
         wb = openpyxl.load_workbook(path, read_only=True, data_only=False)
     except Exception as e:  # noqa: BLE001
@@ -523,12 +536,13 @@ def read(path):
                 continue
             header = [str(h).strip() if h is not None else "" for h in rows[0]]
             out["headers"][ws.title] = header
-            got = []
-            for vals in rows[1:]:
+            got, nos = [], []
+            for n, vals in enumerate(rows[1:], 2):
                 if vals is None or all(v is None or (isinstance(v, str) and not v.strip()) for v in vals):
                     continue
                 got.append({h: v for h, v in zip(header, vals) if h})
-            out["sheets"][ws.title] = got
+                nos.append(n)
+            out["sheets"][ws.title], out["rownos"][ws.title] = got, nos
     finally:
         wb.close()
     import bookshape as BS                                      # 4.57.0: the plain column names, read as today's
@@ -538,6 +552,8 @@ def read(path):
     if n is not None and n > FORMAT:
         out["problems"].append(BS.FORMAT_NEWER)
         return out
+    import bookguard as BG                                      # 4.175.0: a cell the tools cannot use is listed and
+    out["refused"] = BG.check(out)                              # read as blank; the workbook itself is not touched
     return BS.old_shape(out)
 
 

@@ -137,8 +137,10 @@ dv = {str(r) for d in wb["Styles"].data_validations.dataValidation for r in d.sq
 col = lambda ws, n: openpyxl.utils.get_column_letter(head(ws).index(n) + 1)   # noqa: E731
 check("drop-downs on Alignment, Line rule, Status and a switch", all(f"{col(wb['Styles'], n)}2:{col(wb['Styles'], n)}5000" in dv
                                                                     for n in ("Alignment", "Line rule", "Status", "Bold")), sorted(dv)[:6])
-lists = {d.formula1 for d in wb["Table types"].data_validations.dataValidation}
-check("Table types' Alignment has no Justified (the macros' list)", '"Left,Centered,Right"' in lists, lists)
+# 4.175.0 (RA1): a choice column's words are on the Allowed values tab, and its drop-down reads them from there
+words = lambda f: ",".join(str(x.value) for row in wb["Allowed values"][f.split("!")[-1].replace("$", "")] for x in row)   # noqa: E731
+lists = {words(d.formula1) for d in wb["Table types"].data_validations.dataValidation if "!" in (d.formula1 or "")}
+check("Table types' Alignment has no Justified (the macros' list)", "Left,Centered,Right" in lists, lists)
 check("the agreed columns fold", any(d.outlineLevel for d in wb["Styles"].column_dimensions.values()))
 cs = [(r[0].value, r[1].value, r[2].value) for r in wb["Columns"].iter_rows(min_row=2)]
 check("the Columns sheet lists the plain names", ("Heading numbering", "Number format", "fmt") in cs

@@ -116,7 +116,9 @@ check("a stop cleared from the base: Clear and its position", rows["Heron Cleare
 check("a leader the agreed words do not name keeps the bracket form both tools read (nothing lost)",
       json.loads(rows["Heron Heavy"]["Tab stops"]) == [[468.0, "right", "heavy"]], rows["Heron Heavy"]["Tab stops"])
 check("every agreed column still there, in the agreed order", [x for x in h if x in BW.FULL["Styles"]] == list(BW.FULL["Styles"]))
-dv = {d.formula1: str(d.sqref) for d in ws.data_validations.dataValidation}
+# 4.175.0 (RA1): a choice column's words are on the Allowed values tab, and its drop-down reads them from there
+words = lambda f: '"' + ",".join(str(x.value) for row in wb["Allowed values"][f.split("!")[-1].replace("$", "")] for x in row) + '"'   # noqa: E731
+dv = {(words(d.formula1) if "!" in (d.formula1 or "") else d.formula1): str(d.sqref) for d in ws.data_validations.dataValidation}
 col = lambda n: openpyxl.utils.get_column_letter(h.index(n) + 1)       # noqa: E731
 for n, words in (("Type", "Paragraph,Character,Table,List"), ("Superscript or subscript", "Superscript,Subscript"),
                  ("Theme font", "Body,Headings")):

@@ -125,6 +125,11 @@ def _moved(p, stamp, sha):
     return now is not None and now != stamp and _sha(p) != sha
 
 
+def refused(config_dir, ws=None):
+    """4.175.0: the cells the last readings could not use: (the Global Standards workbook's, the open effort's)."""
+    return list(state(config_dir).get("refused") or []), list(((ws.get("effort_book") or {}) if ws is not None else {}).get("refused") or [])
+
+
 def take_said():
     """The lines the last writes left for the person (a workbook read first, rows changed in both places)."""
     out = list(_said)
@@ -169,7 +174,8 @@ def _merge_book(config_dir, p, st, settings=None):
     data = PRL.load(config_dir)
     recipes = FR.load(config_dir)
     SB.stamp_since(data["company"], st.get("rows") or {})
-    mine = _mine(lambda t: SB.write(t, data["company"], recipes, st.get("own_cols") or {}, LB.load_all(config_dir)))
+    mine = _mine(lambda t: SB.write(t, data["company"], recipes, st.get("own_cols") or {}, LB.load_all(config_dir),
+                                    refused=st.get("refused")))
     merged, rep = BM.merge(_base(config_dir, p), mine, theirs, readonly=LB.READ_ONLY)
     res = SB.apply(data["company"], recipes, merged, removed_answer=(st.get("answers") or {}).get("removed"))
     global _reading
@@ -182,8 +188,10 @@ def _merge_book(config_dir, p, st, settings=None):
     finally:
         _reading = False
     st["own_cols"] = res["own_cols"]
+    st["refused"] = theirs.get("refused") or []             # 4.175.0: the cells this reading could not use
     _save_state(config_dir, st)
     _said.extend(BM.said("The Global Standards workbook", rep))
+    _said.extend(__import__("bookguard").said(st["refused"], "The Global Standards workbook"))
     diag.activity("team_book_merged", rows=rep["taken"], warnings=len(rep["both"]))
     return "merged"
 
@@ -216,7 +224,8 @@ def write_book(config_dir, settings=None):
     try:
         import listsbook as LB                              # 4.7.1: the small lists as sheets
         SB.write(p, data["company"], FR.load(config_dir), st.get("own_cols") or {}, LB.load_all(config_dir),
-                 keep_dir=config_dir, kind="Global Standards")   # 4.58.0: a copy first; 4.59.0: its Read me
+                 keep_dir=config_dir, kind="Global Standards",   # 4.58.0: a copy first; 4.59.0: its Read me
+                 refused=st.get("refused"))                      # 4.175.0: a cell not used keeps what was typed
     except PermissionError:
         st["dirty"], st["waiting"] = True, time.strftime("%Y-%m-%d %H:%M")
         _save_state(config_dir, st)
@@ -244,7 +253,7 @@ def read_book(config_dir, settings=None, removed_answer=None, force=False):
     import prodrules as PRL
     import standardsbook as SB
     p = book_path(config_dir, settings)
-    out = {"read": False, "changed": [], "problems": [], "question": [], "conflicts": SB.conflict_copies(p)}
+    out = {"read": False, "changed": [], "problems": [], "question": [], "conflicts": SB.conflict_copies(p), "refused": []}
     st = state(config_dir)
     now = _stamp(p)
     if now is None or (not force and now == st.get("book")):
@@ -280,7 +289,8 @@ def read_book(config_dir, settings=None, removed_answer=None, force=False):
     finally:
         _reading = False
     st.update(book=now, sha=sha, problems=[], own_cols=res["own_cols"], read=time.strftime("%Y-%m-%d %H:%M"),
-              rows=SB.row_hashes(res["company"]))
+              rows=SB.row_hashes(res["company"]), refused=book.get("refused") or [])   # 4.175.0
+    out["refused"] = st["refused"]
     if res["removed_cols"] and not answer:
         st["question"] = res["removed_cols"]
         out["question"] = res["removed_cols"]
@@ -555,6 +565,7 @@ def tick(config_dir, settings=None):
                 said.append(f"Read from the Global Standards workbook: {len(res['changed'])} change(s).")
             for pr in res.get("problems") or []:
                 said.append(pr)
+            said += __import__("bookguard").said(res.get("refused"), "The Global Standards workbook")   # 4.175.0
             if res.get("conflicts"):
                 said.append("A copy of the workbook from another PC is in the team library: " + ", ".join(res["conflicts"])
                             + ". It was not read; keep the one you want.")
@@ -638,7 +649,7 @@ def _effort_write(ws, p, config_dir=None, kind=None, owner=None):
     vols = sorted(((names.get(t, t), EFM.layer(ws, t)) for t in ov), key=lambda x: x[0].casefold())
     return SB.write(p, lay, None, (ws.get("effort_book") or {}).get("own_cols") or {}, volumes=vols,
                     keep_dir=_effort_cfg(config_dir),      # 4.58.0: a copy first, before the plain names
-                    kind=kind, owner=owner)
+                    kind=kind, owner=owner, refused=(ws.get("effort_book") or {}).get("refused"))   # 4.175.0
 
 
 def write_effort_book(ws, effort_path, effort_name, config_dir=None):
@@ -669,8 +680,10 @@ def write_effort_book(ws, effort_path, effort_name, config_dir=None):
         _changed, _problems, own = _apply_effort(ws, merged, config_dir)
         eb = dict(ws.get("effort_book") or {})
         eb["own_cols"] = own
+        eb["refused"] = theirs.get("refused") or []         # 4.175.0
         ws.set("effort_book", eb)
         _said.extend(BM.said("This effort's formatting workbook", rep))
+        _said.extend(__import__("bookguard").said(eb["refused"], "This effort's formatting workbook"))
         diag.activity("effort_book_merged", rows=rep["taken"], warnings=len(rep["both"]))
         if _stamp(p) != seen:
             return "waiting"
@@ -737,10 +750,10 @@ def read_effort_book(ws, effort_path, effort_name, force=False, config_dir=None)
         ws.set("effort_book", eb)
         return {"changed": [], "problems": book["problems"] or [why]}
     changed, problems, own = _apply_effort(ws, book, config_dir)
-    eb.update(stamp=now, sha=sha, own_cols=own)
+    eb.update(stamp=now, sha=sha, own_cols=own, refused=book.get("refused") or [])   # 4.175.0
     ws.set("effort_book", eb)
     __import__("bookmerge").keep_base(_effort_cfg(config_dir), p)   # 4.56.2: what the next merge compares with
-    return {"changed": changed, "problems": problems}
+    return {"changed": changed, "problems": problems, "refused": eb["refused"]}
 
 
 def effort_tick(ws, effort_path, effort_name):
