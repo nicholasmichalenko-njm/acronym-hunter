@@ -235,6 +235,8 @@ CALENDAR = ("calendar", "The effort", "Calendar",
   ["Click a day for its list. Today brings the month and the list back to today. Add a date... adds a due date, a "
    "meeting, a review or a milestone on the day picked.",
    "Set the due date by clicking it at the top of the Overview. A task's date is set on Tasks.",
+   "Open in Excel opens the effort's own workbook on its Calendar tab: a row typed there (Date and What are enough) is "
+   "on this page a few seconds after you save. A due date or a stage typed in Excel waits for the proposal manager.",
    "With no effort open the page lists every effort's dates, each naming its effort; Open on a row (or a double-click) "
    "opens that effort on its Calendar. With one open, Other efforts lists the rest under it. A program has no calendar."],
   ["The Overview's All cards tab keeps the calendar card with the calendar file (.ics)."])
