@@ -149,6 +149,23 @@ for ver in sets:                                            # 4.7.0: the Company
         got = SB.apply(PRL2.load(os.path.join(GOLD, ver, "config"))["company"], FR.load(os.path.join(GOLD, ver, "config")), bk)
         check(f"{ver}: the Company Standards workbook reads back with no problems and no change", not bk["problems"]
               and not got["problems"] and not [c for c in got["changed"] if c[0] != "Settings"], (bk["problems"], got["changed"][:4]))
+for ver in sets:                                            # 4.178.0 (DC2): acronym checks kept one per check are
+    ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))     # read as one reading per draft
+    g = ex.get("acronym_checks")
+    if g:
+        import acrchecks as AK
+        dw = os.path.join(tmp, ver, g["folder"])
+        ws = W.Workspace(dw, ex["effort"])
+        h = AK.history(ws, g["volume"])
+        check(f"{ver}: the draft's {g['checks']} checks are one reading for each of its versions, in order",
+              [c.get("version") for c in h] == g["versions"], [(c.get("version"), c.get("at")) for c in h])
+        check(f"{ver}: a version checked more than once keeps its newest reading", h and sorted(h[0]["terms"]) == g["first_terms"]
+              and sorted(h[-1]["terms"]) == g["newest_terms"], [sorted(c["terms"]) for c in h])
+        o = AK.history(ws, g["other_volume"])
+        check(f"{ver}: a check whose file is not on Documents is kept as it was", len(o) == 1 and not o[0].get("version") and o[0]["terms"], o)
+        got = {(r["kind"], r["term"]) for r in AK.compare(ws, only=[g["volume"]])}
+        check(f"{ver}: the newest draft is compared with the draft before", (AK.NEW, "KQD") in got and (AK.GONE, "KSF") in got, got)
+        check(f"{ver}: the file is kept in the new shape, once", json.load(open(os.path.join(dw, AK.FILE), encoding="utf-8"))["format"] == AK.FORMAT == 2)
 for ver in sets:
     a = os.path.join(GOLD, ver)
     check(f"{ver}: the golden files were not changed by the test", json.load(open(os.path.join(a, "expect.json"), encoding="utf-8"))["version"] == ver)

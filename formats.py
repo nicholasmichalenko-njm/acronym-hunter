@@ -25,7 +25,7 @@ FORMATS = {
     "training samples": ("efftrain.add -> training_samples.json in the effort's working folder", "format", 1),   # 3.76.0
     "picture readings": ("picreadings.flush -> picture_readings.json in the effort's working folder", "format", 1),   # 3.80.0
     "picture text": ("pictext.flush -> picture_text.json in the effort's working folder", "format", 1),   # 4.119.0
-    "acronym checks": ("acrchecks.add -> acronym_checks.json in the effort's working folder", "format", 1),   # 4.123.0 (AC3)
+    "acronym checks": ("acrchecks.add -> acronym_checks.json in the effort's working folder", "format", 2),   # 4.123.0 (AC3); 2 in 4.178.0 (DC2): one reading per version of a draft on Documents (doc, version); a format 1 file is tied to its versions when first read (acrreadings.upgrade)
     "acronym flags": ("acrflags.add -> acronym_flags.json in the effort's working folder", "format", 1),   # 4.137.0 (FL1)
     "acronym skips": ("acrskip.add -> acronym_skips.json in the Stationkeeper Data folder (this PC)", "format", 2),   # 4.139.0 (SK1); 2 in 4.168.2 (LO2): each entry has its forms, and a term and the term with a final period are one entry (a format 1 file is read by acrskip.load)
     "acronym not terms": ("notterms.note -> acronym_not_terms.json in the Stationkeeper Data folder (this PC)", "format", 1),   # 4.167.0 (LR4)

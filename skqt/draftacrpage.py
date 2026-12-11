@@ -170,11 +170,13 @@ class DraftAcrPage(QWidget):
                 # each term's uses in this volume, text and figures (Where it goes; 4.121.0: Found in on The list, and
                 # the volume's earlier entries go, so a term the draft no longer uses is no longer marked for it)
                 __import__("acrfound").record(s.ws, r["volume"], rep)
-                __import__("acrchecks").add(s.ws, r["volume"], __import__("acrchecks").snapshot(rep, r["file"]))   # 4.123.0 (AC3)
+                j = jobs.get(r["volume"])
+                j = j if j is not None and j["file"] == r["file"] else None
+                import acrchecks as AK                            # 4.123.0 (AC3); 4.178.0 (DC2): one reading per draft
+                AK.add(s.ws, r["volume"], AK.snapshot(rep, r["file"]), **({"doc": j["doc"], "version": j["version"]} if j else {}))
                 __import__("acrflags").recheck(s.ws, r["volume"], r["file"])     # 4.138.0 (FL2): Fixed in this draft, or Still there
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
-                j = jobs.get(r["volume"])
-                if j is not None and j["file"] == r["file"]:      # 4.176.0 (DC1): this version of the draft is read
+                if j is not None:                                  # 4.176.0 (DC1): this version of the draft is read
                     DRD.mark(s.ws, j)
         if s is not None and getattr(s, "effort", None) is not None:      # 4.174.0 (DH5): a term's volumes come from the drafts
             import draftoffer as DO

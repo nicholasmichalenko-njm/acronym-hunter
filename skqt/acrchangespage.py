@@ -1,5 +1,6 @@
 """Acronyms > Changes (4.123.0; AC3 of claude/stationkeeper-acronyms-direction.md): what changed in each volume since the
-last time its draft was checked. Each reading of a draft is kept (acrchecks; 4.176.0, DC1: a draft is read when it is
+last time its draft was checked. One reading of each draft is kept (acrchecks; 4.178.0, DC2: Compare with lists the
+drafts by name; 4.176.0, DC1: a draft is read when it is
 filed on Documents, skqt/draftreader.py, and Check a new draft... is gone); this tab compares the
 newest check of each volume with the one before: New, Gone, Meanings differ, First use moved, Only in a figure now
 and, from 4.124.0, Changed in a figure and Could not read (a figure's line opens its row on Drafts > Graphics). It counts and lists; nothing is marked done (Question 8). One main
@@ -41,7 +42,7 @@ class AcrChangesPage(QWidget):
             self.f_kind.addItem(k, k)
         self.f_kind.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_base = QComboBox()                           # WF3 (4.167.2): his words, "see what has changed ... from draft to draft"
-        self.f_base.setToolTip("Compare each volume's newest check with this one")
+        self.f_base.setToolTip("Compare each volume's newest draft with this one")
         self.f_base.currentIndexChanged.connect(lambda _i: self.fill())
         row = QHBoxLayout(); row.addWidget(self.f_kind); row.addWidget(self.f_base); row.addStretch(1)
         v.addLayout(row)
@@ -108,7 +109,7 @@ class AcrChangesPage(QWidget):
             counts[r["kind"]] = counts.get(r["kind"], 0) + 1
         once = [v for v in vols if len(AK.history(ws, v)) == 1]
         against = ("" if base == AK.BEFORE else "Against the first draft: " if base == AK.FIRST else
-                   f"Against the check of {str(base)[:19].replace('T', ' ')}: ")        # WF8 (4.167.3): says which check
+                   "Against " + self._base_words() + ": ")        # WF8 (4.167.3): says which; 4.178.0 (DC2): the draft, by name
         self.said.setText(against + (", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: KINDS.index(x[0])))
                            or (("Nothing changed since the last check." if base == AK.BEFORE else
                                "Nothing changed since the check compared with.") if vols else ""))
@@ -120,7 +121,8 @@ class AcrChangesPage(QWidget):
         return self.rows
 
     def _bases(self, ws):
-        """Compare with: the draft before (default), the first draft, or any kept check. Returns the one picked."""
+        """Compare with: the draft before (default), the first draft, or any kept reading (4.178.0, DC2: a draft by its
+        name on Documents, "Draft 2 of Technical Volume"). Returns the one picked."""
         f, had = self.f_base, self.f_base.currentData() or AK.BEFORE
         items = [("Compare with the draft before", AK.BEFORE), ("Compare with the first draft", AK.FIRST)]
         items += [(f"Compare with {say}", at) for at, say in (AK.kept(ws) if ws is not None else [])]
@@ -131,6 +133,10 @@ class AcrChangesPage(QWidget):
             i = f.findData(had); f.setCurrentIndex(i if i >= 0 else 0)
             f.blockSignals(False)
         return f.currentData() or AK.BEFORE
+
+    def _base_words(self):
+        say = self.f_base.currentText().replace("Compare with ", "", 1)
+        return "an" + say[2:] if say.startswith("An ") else say
 
     def current(self):
         i = self.table.currentRow()

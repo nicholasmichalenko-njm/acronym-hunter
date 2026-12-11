@@ -129,8 +129,10 @@ w.go("acrchanges"); app.processEvents()
 cp.table.selectRow(next(i for i, r in enumerate(cp.rows) if r["term"] == "ZNT"))
 check("4.169.0: a term not in the list opens on Decide, where it is decided", cp.open_current() == "acronyms" and w.stack.currentWidget() is w.acronym_page)
 # WF3 (4.167.2): Compare with the draft before (default), the first draft, or any kept check
+n_before_reread = len(AK.history(w.ws, cp.rows[0]["volume"]))
 w.go("draftacr"); app.processEvents(); file_drafts(); pg.check(); w.go("acrchanges"); app.processEvents()
-check("WF3: a third check of the same draft, against the one before: nothing new", not any(r["kind"] in (AK.NEW, AK.GONE) for r in cp.rows)
+check("WF3, 4.178.0 (DC2): the same draft read again replaces its reading, still compared with the draft before",
+      len(AK.history(w.ws, cp.rows[0]["volume"])) == n_before_reread and (AK.NEW, "ZNT") in {(r["kind"], r["term"]) for r in cp.rows}
       and cp.f_base.isVisibleTo(w) and cp.f_base.currentData() == AK.BEFORE, cp.rows)
 cp.f_base.setCurrentIndex(cp.f_base.findData(AK.FIRST)); app.processEvents()
 got = {(r["kind"], r["term"]) for r in cp.rows}

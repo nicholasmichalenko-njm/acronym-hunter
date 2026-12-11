@@ -75,13 +75,14 @@ n_finder = len(h[0]["terms"])
 # ---- fault 2: the same file read as a draft shows nothing changed
 ch = read_again()
 h = AK.history(w.ws, STEM)
-check("the drafts read once: the Finder's check was read again as a draft's check, from its own file",
-      len(h) == 2 and not FC.finder_made(h[0]) and h[0]["file"] == "Kestrel_Technical_Volume.docx" and any(e["para"] for e in h[0]["terms"].values()),
-      (len(h), h[0].get("by")))
-check("... it keeps its own time, before the reading that followed", h[0]["at"] <= h[1]["at"], (h[0]["at"], h[1]["at"]))
-check("... so the same file read twice shows no change (4.169.1 said about thirty were Gone)", ch == [] and set(h[0]["terms"]) == set(h[1]["terms"]),
+check("the drafts read once: the Finder's check gives way to the draft's own reading, from its own file (4.178.0, DC2: one reading per draft)",
+      len(h) == 1 and not FC.finder_made(h[0]) and h[0]["file"] == "Kestrel_Technical_Volume.docx" and any(e["para"] for e in h[0]["terms"].values())
+      and h[0].get("version"), (len(h), h[0].get("by"), h[0].get("version")))
+check("... so the same file read twice shows no change (4.169.1 said about thirty were Gone)", [c for c in ch if c[1] in ("New", "Gone")] == [],
       (ch[:6], n_finder, len(h[0]["terms"])))
-check("... and Changes says so", "Nothing changed" in w.acrchanges_page.said.text(), w.acrchanges_page.said.text())
+read_again()
+check("... and read a third time it is still one reading", len(AK.history(w.ws, STEM)) == 1)
+check("... and Changes says there is nothing to compare yet", "nothing to compare yet" in w.acrchanges_page.said.text(), w.acrchanges_page.said.text())
 
 # ---- fault 1: draft 2, a new version with another file name
 import docx
@@ -99,7 +100,7 @@ check("a new version with another file name: still the one draft, named as befor
 ch = read_again()
 kinds = {(k, t) for v, k, t in ch if v == STEM}
 h = AK.history(w.ws, STEM)
-check("... its check joins the document's history", len(h) == 3 and h[-1]["file"] == "Kestrel_Technical_Volume_v2 final.docx"
+check("... its reading joins the document's history", len(h) == 2 and h[-1]["file"] == "Kestrel_Technical_Volume_v2 final.docx"
       and sorted(AK._load(w.ws)["volumes"]) == [STEM], (len(h), sorted(AK._load(w.ws)["volumes"])))
 check("... and Changes compares it with the draft before: ZQXR New, SRR Gone", ("New", "ZQXR") in kinds and ("Gone", "SRR") in kinds, sorted(kinds)[:12])
 check("... with nothing else Gone", [t for k, t in kinds if k == "Gone"] == ["SRR"], sorted(kinds)[:12])
@@ -135,7 +136,7 @@ check("the next draft filed: a new version of the draft, in Our Documents", got 
       and len(lib.all[0]["versions"]) == 3 and lib.all[0].get("draft") and lib.all[0].get("category") == "ours", [(x["name"], len(x["versions"])) for x in lib.all])
 ch = read_again()
 h = AK.history(w.ws, STEM)
-check("... read, its check kept", len(h) == 4 and h[-1]["file"] == "Tech Vol draft 3.docx", (len(h), h[-1]["file"]))
+check("... read, its reading kept, one for each of the three drafts", len(h) == 3 and h[-1]["file"] == "Tech Vol draft 3.docx", (len(h), h[-1]["file"]))
 cp = w.acrchanges_page
 cp.f_base.setCurrentIndex(cp.f_base.findData(AK.BEFORE)); pump()
 kinds = {(r["kind"], r["term"]) for r in cp.rows}

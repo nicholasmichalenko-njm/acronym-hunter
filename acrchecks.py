@@ -3,8 +3,10 @@ claude/stationkeeper-acronyms-direction.md; his words of 2026-12-04 23:53 MT: "r
 between drafts including new acros, confliciting defintions, acros that went away since the content changed, changes to
 those in the graphics").
 
-Check the drafts keeps one snapshot per volume per check in acronym_checks.json in the effort's working folder (app
-only; the macros never read it): the draft's name, when, and for each term its uses in the running text, the figures it
+Check the drafts keeps one snapshot per volume per reading in acronym_checks.json in the effort's working folder (app
+only; the macros never read it). 4.178.0 (DC2; his card P2, 2026-12-11: "Drafts, one reading per draft"): format 2, a
+reading carries the "doc" and "version" of the draft on Documents it read, reading a version again replaces its reading,
+and a file of format 1 (one per check) is tied to its versions when first read (acrreadings.upgrade). A snapshot holds the draft's name, when, and for each term its uses in the running text, the figures it
 is in, its first use (paragraph and heading), whether it is spelled out there, and every spelled-out form as written;
 the figures and their terms, and the figures that could not be read. The last KEEP checks of each volume are kept.
 
@@ -16,7 +18,7 @@ Nothing is marked done (Question 8): the tab counts and lists. Rules only (No AI
 import datetime, os, re
 
 FILE = "acronym_checks.json"
-FORMAT = 1
+FORMAT = 2
 KEEP = 12
 NEW, GONE, DIFFER, MOVED, ONLY_FIG, FIG_CHANGED, UNREAD = ("New", "Gone", "Meanings differ", "First use moved",
                                                            "Only in a figure now", "Changed in a figure", "Could not read")
@@ -32,7 +34,20 @@ def _load(ws):
     import workspace as W
     p = _path(ws)
     d = W.read_json(p, {}) if p else {}
-    return d if isinstance(d, dict) and isinstance(d.get("volumes"), dict) else {"format": FORMAT, "volumes": {}}
+    if not (isinstance(d, dict) and isinstance(d.get("volumes"), dict)):
+        return {"format": FORMAT, "volumes": {}}
+    if d.get("format", 1) == 1 and d["volumes"]:           # 4.178.0 (DC2): kept one per check; tied to the drafts, once
+        import acrreadings as AR
+        try:
+            up = AR.upgrade(ws, d)
+        except Exception:  # noqa: BLE001  the checks stay as they are and are read as they are
+            import diag
+            diag.swallowed()
+            up = None
+        if up is not None:
+            d = up
+            W.write_json(p, d)
+    return d
 
 
 def snapshot(report, file=""):
@@ -61,7 +76,10 @@ def snapshot(report, file=""):
             "unread": list(figs.get("unread") or []), "figure_info": dict(figs.get("info") or {})}   # 4.124.0
 
 
-def add(ws, volume, snap):
+def add(ws, volume, snap, doc="", version=""):
+    """A reading kept. With the draft's document and version (4.178.0, DC2) it takes the place of that version's
+    reading, or of the last reading when that one read the same file before its version was known (a first check the
+    Acronym Finder brought); else it is added after the others."""
     import workspace as W
     p = _path(ws)
     if not p or snap is None:
@@ -69,7 +87,16 @@ def add(ws, volume, snap):
     d = _load(ws)
     d["format"] = FORMAT
     h = list(d["volumes"].get(volume) or [])
-    h.append(snap)
+    at = None
+    if version:
+        snap = dict(snap, doc=doc, version=version)
+        at = next((i for i, c in enumerate(h) if c.get("version") == version), None)
+        if at is None and h and not h[-1].get("version") and h[-1].get("file") == snap.get("file"):
+            at = len(h) - 1
+    if at is None:
+        h.append(snap)
+    else:
+        h[at] = snap
     d["volumes"][volume] = h[-KEEP:]
     W.write_json(p, d)
     return True
@@ -83,7 +110,7 @@ def replace(ws, volume, i, snap):
     h = list(d["volumes"].get(volume) or [])
     if not p or snap is None or not (0 <= i < len(h)):
         return False
-    h[i] = snap
+    h[i] = dict(snap, **{k: h[i][k] for k in ("doc", "version") if h[i].get(k)})      # 4.178.0: it stays that draft's reading
     d["volumes"][volume] = h
     W.write_json(p, d)
     return True
@@ -194,25 +221,29 @@ def _when(c):
 
 
 def kept(ws):
-    """WF3 (4.167.2): every kept check, newest first, as (at, "check n of N, at: volume (file)") for Compare with.
-    WF8 (4.167.3): numbered and to the second, so checks made in the same minute read differently."""
-    got = []
+    """Every reading the newest can be compared with, as (at, words) for Compare with. 4.178.0 (DC2): a draft's reading
+    is named as Documents names the draft ("Draft 2 of Technical Volume"), newest first; a reading tied to no draft on
+    Documents comes after them as "An earlier reading, <time to the second>: volume (file)"."""
+    import acrreadings as AR
+    nums = AR.numbers(ws)
+    drafts, earlier = [], []
     for v in volumes(ws):
-        h = history(ws, v)
-        got += [(c.get("at", ""), f"check {i} of {len(h)}, {_when(c)}: {v} ({os.path.basename(c.get('file', '') or '')})")
-                for i, c in enumerate(h[:-1], 1) if c.get("at")]
-    return sorted(set(got), reverse=True)
+        for c in history(ws, v)[:-1]:
+            if c.get("at"):
+                (drafts if AR.draft(c, nums) else earlier).append((c["at"], AR.label(c, v, nums)))
+    return sorted(set(drafts), reverse=True) + sorted(set(earlier), reverse=True)
 
 
-def base_name(h, base=BEFORE):
-    """WF8 (4.167.3): the words for the check the newest is compared with: "the draft before", "the first draft", or
-    "check n of N (time)"."""
+def base_name(h, base=BEFORE, ws=None, volume=""):
+    """The words for the reading the newest is compared with: "the draft before", "the first draft", "Draft 2", or
+    "the reading of <time>" for one tied to no draft on Documents."""
+    import acrreadings as AR
     prev = base_of(h, base)
     if prev is None or base == BEFORE or prev is h[-2] and base != FIRST:
         return "the draft before"
     if prev is h[0] and base == FIRST:
         return "the first draft"
-    return f"check {h.index(prev) + 1} of {len(h)} ({_when(prev)})"
+    return AR.draft(prev, AR.numbers(ws) if ws is not None else {}) or f"the reading of {_when(prev)}"
 
 
 def base_of(h, base=BEFORE):
@@ -223,6 +254,9 @@ def base_of(h, base=BEFORE):
     if base == FIRST:
         return h[0]
     if base and base != BEFORE:
+        same = [c for c in h[:-1] if str(c.get("at", "")) == str(base)]      # 4.178.0: the very reading picked
+        if same:
+            return same[-1]
         older = [c for c in h[:-1] if str(c.get("at", "")) <= str(base)]
         return older[-1] if older else h[0]
     return h[-2]
@@ -240,7 +274,8 @@ def compare(ws, listed=None, customer=None, only=None, custlist=None, base=BEFOR
         if not h:
             continue
         cur, prev = h[-1], base_of(h, base)
-        was = {"the draft before": "the last draft"}.get(base_name(h, base), base_name(h, base))   # WF8 (4.167.3)
+        name = base_name(h, base, ws, v)
+        was = {"the draft before": "the last draft"}.get(name, name)   # WF8 (4.167.3)
         for c in changes(prev, cur, listed, customer, custlist, was=was):
             out.append(dict(c, volume=v, at=cur.get("at", ""), file=cur.get("file", ""), first=prev is None))
     return out

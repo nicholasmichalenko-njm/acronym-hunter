@@ -137,6 +137,15 @@ def version_file(ws, volume, file_name):
     if lib is None or not file_name:
         return ""
     want, found = os.path.normcase(file_name), []
+    try:                                                  # 4.178.0 (D33 b): the draft Drafts names by this volume comes first,
+        import acrreadings as AR                          # so two drafts whose files share a name each keep their own
+        mine = (AR._docs(ws) or {}).get(volume)
+    except Exception:  # noqa: BLE001
+        mine = None
+    if mine is not None:
+        got = [p for p in _word_files(lib, mine) if os.path.normcase(os.path.basename(p)) == want]
+        if got:
+            return got[0]
     for d in lib.all:
         files = _word_files(lib, d)
         got = [p for p in files if os.path.normcase(os.path.basename(p)) == want]

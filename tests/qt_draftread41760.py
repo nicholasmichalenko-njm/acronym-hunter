@@ -313,6 +313,26 @@ check("... the read that failed is forgotten once its file is no longer the draf
 check("filed from Changes: read, and Changes shows it without Read again", n == 1 and ok and ("New", "NVHB") in kinds and ("Gone", "MUGX") in kinds
       and not cp.offer.isVisibleTo(w), (n, ok, [x["file"] for x in hist()], AK.volumes(w.ws), sorted(kinds)[:8], rd.failed))
 
+# ---- 4.178.0 (DC2): one reading per draft
+n_h, last = len(hist()), hist()[-1]
+check("each reading names the draft's document and version", all(c.get("doc") == d1["id"] and c.get("version") for c in hist())
+      and len({c["version"] for c in hist()}) == n_h, [(c.get("doc"), c.get("version")) for c in hist()])
+w.go("acronyms"); pump()
+w.draftacr_page.check(); pump()
+h = hist()
+check("Read again replaces the draft's reading: no check is added", len(h) == n_h and h[-1]["version"] == last["version"]
+      and h[-1]["at"] >= last["at"], (len(h), n_h))
+w.go("acrchanges"); pump()
+kinds2 = {(r["kind"], r["term"]) for r in cp.rows}
+check("... and Changes still compares it with the draft before", ("New", "NVHB") in kinds2 and ("Gone", "MUGX") in kinds2, sorted(kinds2)[:8])
+items = [cp.f_base.itemText(i) for i in range(cp.f_base.count())]
+check("Compare with lists the drafts as Documents names them, newest first", cp.f_base.isVisibleTo(w)
+      and items[2] == "Compare with Draft 7 of Technical Volume" and "Compare with Draft 1 of Technical Volume" in items
+      and not any("check " in s for s in items), items)
+cp.f_base.setCurrentIndex(items.index("Compare with Draft 1 of Technical Volume")); pump()
+check("... and the line above the table says which draft", cp.said.text().startswith("Against Draft 1 of Technical Volume: "), cp.said.text())
+cp.f_base.setCurrentIndex(0); pump()
+
 DR.read_one = _one
 w.close(); pump()
 check("the window closes with no read left running", not rd.busy())

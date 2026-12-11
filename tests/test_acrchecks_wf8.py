@@ -30,12 +30,12 @@ check("the draft before: the last draft", all(s.startswith("In the last draft,")
       gone(AK.BEFORE))
 check("the first draft: named so", gone(AK.FIRST) and all(s.startswith("In the first draft,") for s in gone(AK.FIRST)), gone(AK.FIRST))
 k = gone("2026-12-08T09:20:31")
-check("a kept check: named by its number and time", k and all(s.startswith("In check 2 of 4 (2026-12-08 09:20:31),") for s in k), k)
+check("a kept reading tied to no draft: named by its time", k and all(s.startswith("In the reading of 2026-12-08 09:20:31,") for s in k), k)
 labels = [say for _at, say in AK.kept(object())]
 check("kept checks read differently within one minute", len(labels) == 3 and len(set(labels)) == 3, labels)
-check("kept checks numbered, to the second", labels and labels[0].startswith("check 3 of 4, 2026-12-08 09:20:37"), labels)
+check("kept readings tied to no draft: an earlier reading, to the second (4.178.0)", labels and labels[0].startswith("An earlier reading, 2026-12-08 09:20:37"), labels)
 check("which check a base is", AK.base_name(H, AK.FIRST) == "the first draft" and AK.base_name(H, AK.BEFORE) == "the draft before"
-      and AK.base_name(H, "2026-12-08T09:20:31") == "check 2 of 4 (2026-12-08 09:20:31)",
+      and AK.base_name(H, "2026-12-08T09:20:31") == "the reading of 2026-12-08 09:20:31",
       (AK.base_name(H, AK.FIRST), AK.base_name(H, "2026-12-08T09:20:31")))
 n = sum(checks)
 print(f"TEST ACRCHECKS WF8 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
