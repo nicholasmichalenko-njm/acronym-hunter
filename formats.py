@@ -53,6 +53,8 @@ FORMATS = {
     "effort standards": ("effortset.start -> effort_standards\\set.json in the effort's working folder", "format", 1),   # 4.32.0: the effort's own set
     "datum values": ("datumvalues.keep -> datum_values.json in the config folder", "format", 1),   # 4.48.0: the values the code carried, kept in the Production Datum
     "global standards notice": ("globalfile.take -> global_notice.json in the config folder", "format", 1),   # 4.33.0: what a version changed on this PC
+    "effort record workbook": ("effortbookfile.write -> <effort> Effort Record.xlsx beside the effort's list; the Read me tab", "Format", 1),   # 4.177.0 (ER1): the Effort and Calendar tabs
+    "effort record base": ("effortbook._keep_base -> effort_record_base.json in the effort's working folder", "format", 1),   # 4.177.0 (ER1): the effort as the app and the workbook last agreed
     "re-shred queue": ("reshred.Queue.save -> changes/reshred.json in the effort's working folder", "format", 1),   # 4.1.0
 }
 

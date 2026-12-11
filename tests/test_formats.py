@@ -57,6 +57,14 @@ _wb = openpyxl.load_workbook(L.path, read_only=True)
 hdr = [c.value for c in _wb["Effort List"][1]]
 _wb.close()
 check("... and the next save has no approval columns", "Approver" not in hdr and "SS Approver" not in hdr, hdr)
+import effortbook as EBK, workspace as _W                   # 4.177.0 (ER1): the effort's own workbook and what it last agreed
+_ews = _W.Workspace(os.path.join(tmp, "eff_ws"), "Kestrel"); os.makedirs(_ews.root, exist_ok=True)
+EBK.tick(_ews, L.path, "Kestrel")
+_wb = openpyxl.load_workbook(EBK.book_path(L.path, "Kestrel"), read_only=True)
+ab = {r[0]: r[1] for r in _wb["Read me"].iter_rows(values_only=True) if r}
+_wb.close()
+check("effort record workbook", ab.get("Format") == F.number("effort record workbook") == EBK.FORMAT, ab)
+check("effort record base", json.load(open(_ews.p(EBK.BASE), encoding="utf-8"))["format"] == F.number("effort record base"))
 import effortrelink as ER                                  # 3.68.0: the marker in an effort's folder
 mk = ER.write_marker(L.path, "Kestrel")
 check("effort marker", json.load(open(mk, encoding="utf-8"))["format"] == F.number("effort marker"))

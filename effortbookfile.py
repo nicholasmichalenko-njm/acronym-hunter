@@ -1,0 +1,544 @@
+"""4.177.0 (ER1): the effort's own workbook as a file, <effort> Effort Record.xlsx, beside the effort's list
+(claude/stationkeeper-the-record-and-the-app-direction.md, "The effort workbook"; Nicholas's answers of 2026-12-11:
+"One effort workbook of its own", "Held for the proposal manager", "Two steps, calendar first").
+
+The tabs the app reads and writes:
+- Effort: one fact a row. Fact, Value (what people type), In effect (what the app uses; the app fills it), About.
+  The due date, its time and zone, the current stage, each stage's planned dates and the proposal manager are held:
+  a Value that differs from In effect waits for the proposal manager (effortbook). A row whose Fact the app does not
+  know is the person's own: kept, never used.
+- Calendar: a hidden ID, then the calendar file's ten columns (effortcal.COLUMNS). The due dates, reviews, meetings,
+  orals and milestones. The proposal's due date and the stages' dates are facts on the Effort tab; tasks stay in the
+  app until the Tasks tab (ER2).
+- Read me (what the workbook is and whose, its format) and Allowed values (the words and forms each column accepts).
+A column or a tab of the person's own is kept. A cell the app cannot use is refused in Excel when typed, listed when
+read (the same shape bookguard lists) and never changed: the next write leaves its row as it was typed.
+
+scan() reads an open workbook; read() opens the file and scans it; write() writes the app's state into it.
+openpyxl only. Rules only (No AI); nothing leaves the PC; no Qt."""
+import datetime, os, uuid
+
+import effortcal as EC
+
+FORMAT = 1                                           # formats.py "effort record workbook"
+KIND = "Effort Record"
+NAME = "{} Effort Record.xlsx"
+README, EFFORT, CALENDAR, ALLOWED = "Read me", "Effort", "Calendar", "Allowed values"
+KIND_LINE, OWNER_LINE, MADE_BY, FORMAT_LINE = "This workbook is", "It belongs to", "Made by", "Format"
+OTHER_KINDS = ("global standards", "effort standards", "program standards")
+EFFORT_COLS = ("Fact", "Value", "In effect", "About")
+CAL_COLS = ("ID",) + tuple(EC.COLUMNS)
+CAL_KINDS = tuple(EC.EVENT_KINDS)                    # Due, Questions due, Review, Meeting, Orals, Milestone, Other
+LAST = 5000                                          # the row Excel's rules reach, as in the standards workbooks
+
+DUE_DATE, DUE_TIME, ZONE = "Proposal due date", "Proposal due time", "Time zone"
+STAGE, PM, OPP = "Current stage", "Proposal manager", "Opportunity number"
+CUSTOMER, SOLICITATION = "Customer", "Solicitation number"
+PLAN_START, PLAN_END = ": planned start", ": planned end"
+SHOWN = (CUSTOMER, SOLICITATION)                     # kept in the effort's list; shown here, not read from here
+
+TEXT = (
+    "Stationkeeper reads and writes this workbook. You can fill it in with Excel while the app is open.",
+    "Effort tab: one fact a row. Type in Value. In effect is what the app is using; the app fills it.",
+    "The due date, its time and time zone, the current stage, a stage's planned dates and the proposal manager wait "
+    "for the proposal manager when they are typed here. Until they are accepted, In effect keeps the earlier value.",
+    "Calendar tab: one row a date. Add, change and remove rows freely; the app reads them at once.",
+    "Free to change: the file's name; any row; the order of tabs and columns; colours and widths. You can add tabs, "
+    "columns and facts of your own; they are kept and the app does not use them.",
+    "Please do not change: the name of a tab; the first row of a tab (the column names); the hidden ID column.",
+    "Close the workbook when you are done. While it is open in Excel the app cannot save to it; it keeps its change "
+    "and saves it when the file is free.",
+)
+DAY = "a day such as 12/15/2026"
+TIME = "a time such as 2:00 PM or 14:00"
+ABOUT = {
+    DUE_DATE: "The day the proposal is due. Held for the proposal manager.",
+    DUE_TIME: "The time it is due, such as 2:00 PM. Held for the proposal manager.",
+    ZONE: "The time zone of the due time: ET, CT, MT, AZ, PT, AK, HI, UTC or UTC+01:00. Held for the proposal manager.",
+    STAGE: "The stage the effort is in. Held for the proposal manager.",
+    PM: "Who accepts a changed due date or stage. Held for the proposal manager.",
+    OPP: "Your own number for the opportunity.",
+    CUSTOMER: "From the effort's list. Shown here; change it there.",
+    SOLICITATION: "From the effort's list. Shown here; change it there.",
+}
+PLAN_ABOUT = "A planned date of this stage. Held for the proposal manager."
+
+
+def book_path(effort_path, effort_name):
+    """The effort's workbook: beside the effort's list."""
+    return os.path.join(os.path.dirname(os.path.abspath(effort_path)), NAME.format(effort_name))
+
+
+# ------------------------------------------------------------------ the facts
+def kind(fact, stages=()):
+    """What a fact's Value holds: "date", "time", "zone", "stage", "text" or "shown"; None for a fact of the person's own."""
+    if fact == DUE_DATE:
+        return "date"
+    if fact == DUE_TIME:
+        return "time"
+    if fact == ZONE:
+        return "zone"
+    if fact == STAGE:
+        return "stage"
+    if fact in (PM, OPP):
+        return "text"
+    if fact in SHOWN:
+        return "shown"
+    for tail in (PLAN_START, PLAN_END):
+        if fact.endswith(tail) and fact[:-len(tail)] in stages:
+            return "date"
+    return None
+
+
+def held(fact):
+    """A fact that waits for the proposal manager when it is typed in Excel."""
+    return fact in (DUE_DATE, DUE_TIME, ZONE, STAGE, PM) or fact.endswith(PLAN_START) or fact.endswith(PLAN_END)
+
+
+def accepts(fact, stages=()):
+    """What a fact's Value accepts, in words ("" for anything)."""
+    k = kind(fact, stages)
+    if k == "date":
+        return DAY
+    if k == "time":
+        return TIME
+    if k == "stage":
+        return _list(stages)
+    return ""
+
+
+def _list(words):
+    words = [str(w) for w in words]
+    if not words:
+        return ""
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " or " + words[-1]
+
+
+def _blank(v):
+    return v is None or (isinstance(v, str) and not v.strip())
+
+
+def _typed(v):
+    if isinstance(v, datetime.datetime) and v.time() == datetime.time(0, 0):
+        v = v.date()
+    return " ".join(str(v).split())
+
+
+def parse(k, v, stages=()):
+    """A cell as the app holds it (text): (value, True), or (None, False) when it cannot be used. A blank cell is ""."""
+    if k == "date":
+        if _blank(v):
+            return "", True
+        d = EC.parse_date(v)
+        return (d.isoformat(), True) if d else (None, False)
+    if k == "time":
+        t = EC.parse_time(v)
+        return (t, True) if t is not None else (None, False)
+    if k == "zone":
+        return EC._zone(v), True
+    if k == "stage":
+        if _blank(v):
+            return None, True                            # no stage named: nothing is said
+        low = " ".join(str(v).split()).casefold()
+        s = next((s for s in stages if s.casefold() == low), None)
+        return (s, True) if s else (None, False)
+    return EC._norm(v, 200), True
+
+
+def cell(k, value):
+    """The app's value as an Excel cell: a real date, a real time, or words."""
+    if not value:
+        return None
+    if k == "date":
+        try:
+            return datetime.date.fromisoformat(value)
+        except ValueError:
+            return value
+    if k == "time":
+        try:
+            return datetime.time(int(value[:2]), int(value[3:5]))
+        except ValueError:
+            return value
+    return value
+
+
+# ------------------------------------------------------------------ reading
+def _sheet(wb, name):
+    return next((wb[s] for s in wb.sheetnames if s.strip().casefold() == name.casefold()), None)
+
+
+def _rows(ws):
+    return [list(r) for r in ws.iter_rows(values_only=True)] if ws is not None else []
+
+
+def _head(row):
+    return [" ".join(str(h).split()) if h is not None else "" for h in row]
+
+
+def _readme(rows):
+    out = {}
+    for r in rows:
+        if r and isinstance(r[0], str):
+            out[" ".join(r[0].replace(":", " ").split()).casefold()] = r[1] if len(r) > 1 else None
+    return out
+
+
+def scan(wb, stages=()):
+    """An open workbook as the app reads it:
+    {"kind", "format", "saved_by", "has_effort", "has_calendar", "has_allowed", "facts": {fact: {"value", "effect",
+    "raw", "row", "own"}}, "own_facts": [row by column], "effort_own": [columns], "rows": [{"row", "id", "raw",
+    "event" (None for a row the app cannot use)}], "cal_own": [columns], "kept_ids": {ids of rows it cannot use},
+    "refused": [cell, as bookguard lists one]}."""
+    out = {"kind": "", "format": None, "saved_by": "", "facts": {}, "own_facts": [], "effort_own": [], "rows": [],
+           "cal_own": [], "kept_ids": set(), "refused": [], "has_allowed": _sheet(wb, ALLOWED) is not None}
+    try:
+        out["saved_by"] = " ".join(str(wb.properties.lastModifiedBy or "").split())
+    except Exception:  # noqa: BLE001
+        pass
+    rm = _readme(_rows(_sheet(wb, README)))
+    out["kind"] = " ".join(str(rm.get(KIND_LINE.casefold()) or "").split())
+    out["format"] = rm.get(FORMAT_LINE.casefold())
+    _scan_effort(_sheet(wb, EFFORT), out, stages)
+    _scan_calendar(_sheet(wb, CALENDAR), out)
+    return out
+
+
+def _scan_effort(ws, out, stages):
+    rows = _rows(ws)
+    out["has_effort"] = bool(rows)
+    if not rows:
+        return
+    head = _head(rows[0])
+    low = [h.casefold() for h in head]
+    at = {c: low.index(c.casefold()) if c.casefold() in low else None for c in EFFORT_COLS}
+    if at["Fact"] is None:
+        out["has_effort"] = False
+        return
+    own = [h for h in head if h and h.casefold() not in [c.casefold() for c in EFFORT_COLS]]
+    out["effort_own"] = own
+
+    def get(r, i):
+        return r[i] if i is not None and i < len(r) else None
+
+    for n, r in enumerate(rows[1:], 2):
+        fact = " ".join(str(get(r, at["Fact"]) or "").split())
+        if not fact:
+            continue
+        extra = {h: get(r, head.index(h)) for h in own}
+        k = kind(fact, stages)
+        if k is None or fact in out["facts"]:            # a fact of the person's own (or one named twice): kept as it is
+            out["own_facts"].append(dict({"Fact": fact, "Value": get(r, at["Value"]), "In effect": get(r, at["In effect"]),
+                                          "About": get(r, at["About"])}, **extra))
+            continue
+        raw = get(r, at["Value"])
+        value, ok = parse(k, raw, stages)
+        if k == "shown":
+            value, ok = EC._norm(raw, 200), True
+        effect = None
+        if at["In effect"] is not None:
+            effect, eok = parse(k, get(r, at["In effect"]), stages)
+            effect = effect if eok else None
+        out["facts"][fact] = {"value": value, "effect": effect, "raw": raw, "row": n, "own": extra, "ok": ok}
+        if not ok:
+            out["refused"].append({"tab": EFFORT, "row": n, "column": "Value", "typed": _typed(raw), "raw": _typed(raw),
+                                   "allowed": accepts(fact, stages), "name": fact})
+
+
+def _scan_calendar(ws, out):
+    rows = _rows(ws)
+    start = next((i for i, r in enumerate(rows[:6]) if {"date", "kind", "what"} & {h.casefold() for h in _head(r)}
+                  and len([h for h in _head(r) if h]) >= 2), None)
+    out["has_calendar"] = start is not None
+    if start is None:
+        return
+    head = _head(rows[start])
+    names = []
+    for h in head:
+        low = h.casefold()
+        names.append("ID" if low == "id" else EC._HEAD.get(low, h))
+    seen = set()
+    for i, h in enumerate(names):                        # a column named twice: the first one counts
+        if h in seen and h in CAL_COLS:
+            names[i] = ""
+        seen.add(h)
+    out["cal_own"] = [h for h in names if h and h not in CAL_COLS]
+    kinds = _list(CAL_KINDS) + ". The proposal's due date and the stages' dates are on the Effort tab; Tasks stay in the app"
+    for n, r in enumerate(rows[start + 1:], start + 2):
+        raw = {h: v for h, v in zip(names, r) if h}
+        if all(_blank(v) for h, v in raw.items() if h != "ID"):
+            continue
+        rid = " ".join(str(raw.get("ID") or "").split())
+        bad = []
+        k = EC.kind_of(raw.get("Kind"), raw.get("What"))
+        if k not in CAL_KINDS:
+            if _blank(raw.get("Kind")):
+                k = "Other"
+            else:
+                bad.append(("Kind", raw.get("Kind"), kinds))
+        d = EC.parse_date(raw.get("Date"))
+        if d is None:
+            bad.append(("Date", raw.get("Date"), DAY))
+        st, en = EC.parse_time(raw.get("Start time")), EC.parse_time(raw.get("End time"))
+        if st is None:
+            bad.append(("Start time", raw.get("Start time"), TIME))
+        if en is None:
+            bad.append(("End time", raw.get("End time"), TIME))
+        ev = None
+        if bad:
+            name = EC._norm(raw.get("What"), 80)
+            for col, v, allowed in bad:
+                out["refused"].append({"tab": CALENDAR, "row": n, "column": col, "typed": "" if _blank(v) else _typed(v),
+                                       "raw": "" if _blank(v) else _typed(v), "allowed": allowed, "name": name})
+            if rid:
+                out["kept_ids"].add(rid)
+        else:
+            ev = {"id": rid, "kind": k, "date": d.isoformat(), "start": st, "end": en, "zone": EC._zone(raw.get("Time zone")),
+                  "title": EC._norm(raw.get("What"), 200) or k, "owner": EC._norm(raw.get("Owner"), 80),
+                  "stage": EC._norm(raw.get("Stage"), 80), "location": EC._norm(raw.get("Location"), 200),
+                  "details": EC._norm(raw.get("Details"), 2000)}
+        out["rows"].append({"row": n, "id": rid, "raw": raw, "event": ev})
+
+
+def read(path, stages=()):
+    """The workbook at path as scan() gives it, with "problems": [text] (a workbook that cannot be opened, or one that
+    says it is a standards workbook; nothing of such a one is used)."""
+    import openpyxl
+    try:
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    except Exception as e:  # noqa: BLE001
+        return {"problems": [f"The workbook could not be opened ({type(e).__name__})."], "refused": [], "facts": {}, "rows": []}
+    try:
+        out = scan(wb, stages)
+    except Exception as e:  # noqa: BLE001
+        return {"problems": [f"The workbook could not be read ({type(e).__name__})."], "refused": [], "facts": {}, "rows": []}
+    finally:
+        wb.close()
+    out["problems"] = []
+    if out["kind"].casefold() in OTHER_KINDS:
+        out["problems"].append(f"Its Read me tab says it is {out['kind']}, not the effort's record.")
+    try:
+        if out["format"] is not None and int(out["format"]) > FORMAT:
+            out["problems"].append("It was written by a newer Stationkeeper. Update this PC to read it.")
+    except (TypeError, ValueError):
+        pass
+    return out
+
+
+# ------------------------------------------------------------------ writing
+def _fresh(wb, name, index=None):
+    """The app's own tab, written new in the place it had."""
+    old = _sheet(wb, name)
+    if old is not None:
+        i = wb.sheetnames.index(old.title)
+        wb.remove(old)
+        return wb.create_sheet(name, i)
+    return wb.create_sheet(name) if index is None else wb.create_sheet(name, index)
+
+
+def _write_readme(wb, owner, made_by):
+    from openpyxl.styles import Font
+    ws = _sheet(wb, README)
+    if ws is None:
+        ws = wb.create_sheet(README, 0)
+        ws["A1"], ws["B1"] = KIND_LINE, KIND
+        ws["A2"], ws["B2"] = OWNER_LINE, owner or ""
+        ws["B2"].number_format = "@"
+        ws["A1"].font = ws["A2"].font = Font(bold=True)
+        for i, line in enumerate(TEXT):
+            ws.cell(4 + i, 1).value = line
+        ws.column_dimensions["A"].width, ws.column_dimensions["B"].width = 18, 40
+    found = {}
+    for row in ws.iter_rows():
+        n = " ".join(str(row[0].value or "").replace(":", " ").split()).casefold() if row else ""
+        if n in (MADE_BY.casefold(), FORMAT_LINE.casefold(), KIND_LINE.casefold()):
+            found[n] = row[0].row
+    if KIND_LINE.casefold() not in found:                # a Read me of the person's own: it says what it is, below
+        r = ws.max_row + 2
+        ws.cell(r, 1).value, ws.cell(r, 2).value = KIND_LINE, KIND
+    nxt = ws.max_row + (2 if MADE_BY.casefold() not in found and FORMAT_LINE.casefold() not in found else 1)
+    for words, value in ((MADE_BY, made_by), (FORMAT_LINE, FORMAT)):
+        r = found.get(words.casefold())
+        if r is None:
+            r, nxt = nxt, nxt + 1
+        ws.cell(r, 1).value, ws.cell(r, 2).value = words, value
+    return ws
+
+
+def _rule(ws, where, kind_, title, says, src=None):
+    from openpyxl.worksheet.datavalidation import DataValidation
+    if kind_ == "list":
+        dv = DataValidation(type="list", formula1=src, allow_blank=True)
+    elif kind_ == "date":
+        dv = DataValidation(type="date", operator="between", formula1="36526", formula2="73050", allow_blank=True)
+    else:
+        dv = DataValidation(type="time", operator="between", formula1="0", formula2="0.999988426", allow_blank=True)
+    dv.errorStyle, dv.showErrorMessage = "stop", True
+    dv.errorTitle, dv.error = str(title)[:32], (f"{title} accepts {says}. Or leave the cell blank.")[:255]
+    ws.add_data_validation(dv)
+    dv.add(where)
+
+
+def _dress(ws, header, wrap=()):
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+    for c in ws[1]:
+        c.font = Font(bold=True)
+        c.fill = PatternFill("solid", fgColor="DCE6F1")
+    for i, h in enumerate(header, 1):
+        ws.column_dimensions[get_column_letter(i)].width = 60 if h in wrap else max(12, min(40, len(str(h)) + 6))
+    for h in wrap:
+        if h in header:
+            for c in ws[get_column_letter(header.index(h) + 1)][1:]:
+                c.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.freeze_panes = "A2"
+
+
+def _formats(ws, first_col, last_col):
+    for row in ws.iter_rows(min_row=2, min_col=first_col, max_col=last_col):
+        for c in row:
+            if isinstance(c.value, datetime.datetime):
+                continue
+            if isinstance(c.value, datetime.date):
+                c.number_format = "m/d/yyyy"
+            elif isinstance(c.value, datetime.time):
+                c.number_format = "h:mm AM/PM"
+            elif isinstance(c.value, str) and c.value.startswith("="):
+                c.data_type = "s"                        # words, never a formula
+
+
+def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", replace=os.replace):
+    """Write the app's state into the workbook at path (to a temporary file, then in place). state: {"facts": {fact:
+    value}, "order": [fact], "events": [entry]}. typed: the facts waiting for the proposal manager, whose Value cells
+    stay as they were typed. A tab, a column and a fact of the person's own are kept; a row the app could not use is
+    left as it was typed. Raises PermissionError when Excel has the workbook open. Returns the ids now in the workbook."""
+    import openpyxl
+    from openpyxl.utils import get_column_letter, quote_sheetname
+    import diag
+    wb = None
+    if os.path.isfile(path):
+        try:
+            wb = openpyxl.load_workbook(path)
+        except Exception:  # noqa: BLE001  the caller reads first and never writes over one it could not read
+            diag.swallowed()
+            raise
+    if wb is None:
+        wb = openpyxl.Workbook()
+        wb.remove(wb.active)
+    old = scan(wb, stages)
+    _write_readme(wb, owner, made_by)
+
+    # ---- Effort
+    ws = _fresh(wb, EFFORT)
+    header = list(EFFORT_COLS) + list(old["effort_own"])
+    ws.append(header)
+    stage_rows = []
+    for fact in state["order"]:
+        k = kind(fact, stages)
+        truth = state["facts"].get(fact, "")
+        o = old["facts"].get(fact)
+        if k == "shown":
+            value = effect = truth or None
+        else:
+            effect = cell(k, truth)
+            value = o["raw"] if o is not None and (fact in typed or not o["ok"]) else effect
+        about = ABOUT.get(fact, PLAN_ABOUT)
+        ws.append([fact, value, effect, about] + [(o or {}).get("own", {}).get(h) for h in old["effort_own"]])
+        n = ws.max_row
+        if k == "date":
+            _rule(ws, f"B{n}", "date", fact, DAY)
+        elif k == "time":
+            _rule(ws, f"B{n}", "time", fact, TIME)
+        elif k == "stage":
+            stage_rows.append(n)
+    for r in old["own_facts"]:
+        ws.append([r.get(h) for h in header])
+    _dress(ws, header, wrap=("About",))
+    _formats(ws, 2, 3)
+
+    # ---- Calendar
+    ws_c = _fresh(wb, CALENDAR)
+    header = list(CAL_COLS) + list(old["cal_own"])
+    ws_c.append(header)
+    by_id, loose = {}, []
+    for r in old["rows"]:
+        if r["event"] is None:
+            continue
+        if r["id"] and r["id"] not in by_id:
+            by_id[r["id"]] = r
+        else:
+            loose.append(r)
+    ids = []
+    for e in sorted(state["events"], key=lambda e: (e["date"], e.get("start") or "99", e.get("title") or "")):
+        if e["id"] in old["kept_ids"]:
+            continue                                     # its row could not be used: left as typed, below
+        o = by_id.get(e["id"])
+        if o is None:
+            o = next((r for r in loose if EC._ekey(r["event"]["kind"], r["event"]["date"], r["event"]["title"])
+                      == EC._ekey(e["kind"], e["date"], e["title"])), None)
+            if o is not None:
+                loose.remove(o)
+        ws_c.append([e["id"], cell("date", e["date"]), cell("time", e.get("start")), cell("time", e.get("end")),
+                     e.get("zone") or None, e["kind"], e.get("title") or None, e.get("owner") or None, e.get("stage") or None,
+                     e.get("location") or None, e.get("details") or None]
+                    + [(o or {"raw": {}})["raw"].get(h) for h in old["cal_own"]])
+        ids.append(e["id"])
+    for r in old["rows"]:
+        if r["event"] is None:
+            ws_c.append([r["raw"].get(h) for h in header])
+    _dress(ws_c, header, wrap=("Details",))
+    _formats(ws_c, 2, 4)
+    ws_c.column_dimensions["A"].hidden = True
+
+    # ---- Allowed values: the words and forms, on one tab the drop-downs read
+    ws_a = _fresh(wb, ALLOWED)
+    kinds_says = _list(CAL_KINDS)
+    table = [(CALENDAR, "Date", DAY), (CALENDAR, "Start time", TIME), (CALENDAR, "End time", TIME),
+             (CALENDAR, "Kind", kinds_says) + CAL_KINDS,
+             (EFFORT, DUE_DATE, DAY), (EFFORT, DUE_TIME, TIME), (EFFORT, STAGE, _list(stages)) + tuple(stages),
+             (EFFORT, "A stage's planned start or end", DAY)]
+    width = max(len(r) for r in table)
+    ws_a.append(["Tab", "Column", "What it accepts"] + [f"Word {i}" for i in range(1, width - 2)])
+    refs = {}
+    for n, r in enumerate(table, 2):
+        ws_a.append(list(r))
+        if len(r) > 3:
+            refs[(r[0], r[1])] = f"{quote_sheetname(ALLOWED)}!$D${n}:${get_column_letter(len(r))}${n}"
+    ws_a.append([])
+    ws_a.append(["The app writes this tab each time it saves the workbook; the drop-downs on the other tabs read it. "
+                 "A change made here is written over."])
+    _dress(ws_a, ["Tab", "Column", "What it accepts"])
+    ws_a.column_dimensions["B"].width, ws_a.column_dimensions["C"].width = 34, 44
+    _rule(ws_c, f"B2:B{LAST}", "date", "Date", DAY)
+    _rule(ws_c, f"C2:C{LAST}", "time", "Start time", TIME)
+    _rule(ws_c, f"D2:D{LAST}", "time", "End time", TIME)
+    _rule(ws_c, f"F2:F{LAST}", "list", "Kind", kinds_says + ". The proposal's due date is on the Effort tab",
+          refs[(CALENDAR, "Kind")])
+    if stages:
+        for n in stage_rows:
+            _rule(ws, f"B{n}", "list", STAGE, _list(stages), refs[(EFFORT, STAGE)])
+
+    order = [s for s in (README, EFFORT, CALENDAR) if _sheet(wb, s) is not None]
+    if not os.path.isfile(path):                         # a new workbook: Read me, Effort, Calendar, Allowed values
+        wb._sheets = [_sheet(wb, s) for s in order] + [s for s in wb._sheets if s.title not in order]
+    wb.active = 0
+    try:
+        wb.properties.lastModifiedBy = made_by
+    except Exception:  # noqa: BLE001
+        pass
+    tmp = path + ".tmp.xlsx"
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    wb.save(tmp)
+    wb.close()
+    try:
+        replace(tmp, path)
+    except PermissionError:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+    return ids
+
+
+def new_id():
+    return uuid.uuid4().hex[:10]
