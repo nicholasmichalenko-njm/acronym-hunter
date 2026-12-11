@@ -104,6 +104,10 @@ class TeamReferencesPage(QWidget):
         self.dict_card = DictionariesCard(host)          # the same card Settings shows, here as well
         v.addWidget(self.dict_card)
 
+    def std_actions(self):
+        """4.175.0: the banned phrases are rows of the workbook's Phrases tab; each list here has its own way to add."""
+        return {"tabs": ("Phrases",)}
+
     def catalog(self):
         h = self.host
         return (

@@ -188,12 +188,9 @@ class StylesPage(QWidget):
         SE.add_kind_filter(self, top)
         SV.add_filter(self, top)                              # 4.97.0: Kept anywhere, On the Styles tab, In the app only, different
         self.bar = CommandBar(self)
-        self.b_new = self.bar.add("New style", lambda: self.new_style(), "A simple style made here: font, size, color, bold, italic, "
-                                  "underline, hidden")
         self.b_rename = self.bar.add("Rename...", lambda: self.rename(), "The selected style under a new name: every version of it, in "
                                      "every set. Its row on the Styles tab is renamed too.")     # 4.97.0 (decisions 72, 84)
-        self.b_bring = self.bar.primary("Bring in styles...", lambda: self.bring_in(),
-                                        "Only the styles of a Word file or template: tick the ones you keep (the file is only read)")
+        # 4.175.0 (RA1): Add..., Bring in from a Word file... and Open in Excel are the bar's at the top of the page (stdbar)
         self.b_file = self.bar.add("Make a Word file with these styles...", lambda: SV.make_file(self),   # 4.131.0 (FS5)
                                    "A new Word file with a sample line for each style of the set shown (or every Approved style "
                                    "when no set is picked), each built from its row on the Styles tab. You pick where it is saved.")
@@ -204,9 +201,6 @@ class StylesPage(QWidget):
         self.bar.more("Restore every style as of...", lambda: __import__("skqt.styleversions", fromlist=["x"]).restore_all(self),
                       "Every style back to how it was at a time you pick, each as a new latest version. It can be undone.")   # 4.35.0
         self.bar.more("Undo the restore", lambda: __import__("skqt.styleversions", fromlist=["x"]).undo_restore(self))
-        self.bar.more_sep()                                   # 4.7.0: the values as a workbook, edited in Excel or here
-        self.bar.more("Open the Global Standards workbook", lambda: __import__("skqt.teamlibview", fromlist=["x"])._open(
-            __import__("teamlib").book_path(self.host.config_dir)), "Global Standards.xlsx in the team library, in Excel")
         top.addWidget(self.bar)
         v.addLayout(top)
         self.stock_line = D.label("", "muted"); self.stock_line.setObjectName("stockLine"); v.addWidget(self.stock_line)   # 4.97.0
@@ -237,8 +231,8 @@ class StylesPage(QWidget):
         self.rows.itemDoubleClicked.connect(lambda li: self.review(li.data(Qt.UserRole)))    # 4.30.1: review or change it here
         mid.addWidget(self.rows, 1)
         self.empty = D.EmptyState("No styles yet", "Bring in the styles of a Word file or template you already use: each one is "
-                                  "kept with Word's own definition, and you choose which come in.", "Bring in styles...",
-                                  lambda: self.bring_in())
+                                  "kept with Word's own definition, and you choose which come in. Or make one here with Add....",
+                                  "Bring in from a Word file...", lambda: self.bring_in())
         mid.addWidget(self.empty)
         body.addLayout(mid, 1)
         v.addLayout(body, 1)
@@ -290,7 +284,7 @@ class StylesPage(QWidget):
         only = SV.add_tab_only(self)                       # 4.97.0: the tab's rows the app does not have, greyed
         SV.fill_line(self)
         has = any(i["kind"] == "style" for i in self.lib.items) or bool(only)
-        self.rows.setVisible(has); self.empty.setVisible(not has); self.b_bring.setVisible(has)   # 4.46.0 (decision 72): one Bring in at a time
+        self.rows.setVisible(has); self.empty.setVisible(not has)
         self.b_rename.setVisible(any(i["kind"] == "style" for i in self.lib.items))     # 4.97.0: nothing to rename, no button
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         self.count.setText((f"{k['name']}: {len(rows)} style(s)" if k else f"{len(rows)} style(s) · {len(SL.sets(self.lib))} set(s)")
@@ -498,6 +492,26 @@ class StylesPage(QWidget):
         return True
 
     # ------------------------------------------------------------ styles
+    def std_actions(self):
+        """4.175.0: what the bar at the top of a standards page does here (skqt/stdbar.py)."""
+        return {"add": self.add, "bring": self.bring_in, "tabs": ("Styles",),
+                "add_tip": "A new style made here, or a copy of the selected style under a new name"}
+
+    def add(self, name=None):
+        """Add...: a new style, or with one style selected a copy of it under a new name, to change."""
+        ids = self.selected_ids()
+        it = self.lib.get(ids[0]) if len(ids) == 1 else None
+        if it is None:
+            return self.new_style(name)
+        v = dict(self.lib.values(it) or {})
+        if name is None:
+            dlg = StyleForm(self, f"{self.lib.base_of(it)} copy", v)
+            if dlg.exec() != QDialog.Accepted:
+                return None
+            name, typ, look, marks = dlg.result_values()
+            return self.new_style(name, typ, look, marks)
+        return self.new_style(name, v.get("type") or "paragraph", {k: x for k, x in v.items() if k not in ("type", "_marks")}, v.get("_marks", ""))
+
     def new_style(self, name=None, typ="paragraph", look=None, marks=""):
         if name is None:
             dlg = StyleForm(self)

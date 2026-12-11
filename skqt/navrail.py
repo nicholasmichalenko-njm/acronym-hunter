@@ -14,9 +14,10 @@ from . import design as D
 
 RAIL_HEAD = "Effort"           # 4.50.0: the first group, under THE EFFORT'S PATH (THE PROGRAM while a program is open)
 FORMATTING = "Standards and Formatting"      # 4.46.0 (decision 71): the menu group that holds Templates, Page Layout, Styles, Quick Parts
-# 4.126.0 (S1; his card of 2026-12-05 17:37 MT, "Two halves plus small moves"; claude/stationkeeper-effort-menu-direction.md,
-# section 5): the Effort group in two halves under Overview, each a plain label above the entry it starts with
-HALVES = {"library": "The customer's ask", "setups": "Our response"}
+# 4.175.0 (RA1; his words of 2026-12-10 16:07 MT, claude/stationkeeper-the-record-and-the-app-direction.md, 5a): the two
+# labels of 4.126.0 (The customer's ask, Our response) are gone. Documents sits under Overview; a thin line with no
+# words parts the two from the tools below
+LINE_AFTER = "library"
 
 # the Shred step's ways to see it: (page, label, the Shred page's own view or None). 4.0.0: the Matrix is Matrix & Outline's
 VIEWS = (("assign", "On the page", None), ("shredlist", "As a table", None))   # 4.54.0 (decision 62): one Shred, two views   # 4.3.0: placing, L to M and
@@ -121,20 +122,12 @@ def _rule(rv):
     return rule
 
 
-def _half(rv, text):
-    """4.126.0: a half of the Effort group's label, quieter than a group's heading."""
-    lab = QLabel(text); lab.setObjectName("railHalfHead")
-    lab.setStyleSheet(f"QLabel#railHalfHead{{color:{D.tokens()['rail_group']};font-size:11px;font-weight:600;padding:8px 10px 1px 10px;background:transparent;}}")
-    rv.addWidget(lab)
-    return lab
-
-
 def build(w, rv, rail, beta):
     """The menu's entries into the rail's layout; w.step_btns maps each entry to its button. 4.60.0: Quick tools, a
     line, the effort switcher and the effort's pages (no numbers, no heading), a line, Standards and Formatting under
     its heading, then Settings at the bottom."""
     w.steps_now = []
-    w.group_heads, w.group_items, w.half_heads = {}, {}, {}
+    w.group_heads, w.group_items, w.menu_line = {}, {}, None
     for group, items in rail:
         th = None
         if group == RAIL_HEAD:
@@ -149,14 +142,14 @@ def build(w, rv, rail, beta):
         w.group_heads[group] = th
         w.group_items[group] = []
         for key, text in items:
-            if group == RAIL_HEAD and key in HALVES:
-                w.half_heads[key] = _half(rv, HALVES[key])
             b = StepButton(key, text, None)
             if key in beta:
                 b.setToolTip("Beta: still being proven on real documents")
             b.clicked.connect(lambda _=False, k=key: w.rail_go(k))
             w.steps.addButton(b); w.step_btns[key] = b
             rv.addWidget(b); w.group_items[group].append(b)
+            if group == RAIL_HEAD and key == LINE_AFTER:
+                w.menu_line = _rule(rv)
     hint = QLabel("Ctrl+K  Go to any page or tool"); hint.setObjectName("railHint")
     hint.setStyleSheet("QLabel#railHint{color:#8EA2BD;font-size:11px;padding:4px 10px;background:transparent;}")
     rv.addWidget(hint)
@@ -224,13 +217,11 @@ def refresh_access(w, rail_of, members):
         b.setVisible((ok or not hide) and key not in aside)
     if head is not None:                                            # 4.52.0: it sits above Overview; shown with any entry but it
         head.setVisible(any(not b.isHidden() for b in w.group_items.get(RAIL_HEAD, []) if b.key != "home"))
-    half = None                                                     # 4.126.0: a half's label goes when none of its entries show
-    shown = {}
-    for b in w.group_items.get(RAIL_HEAD, []):
-        half = b.key if b.key in HALVES else half
-        shown[half] = shown.get(half, False) or not b.isHidden()
-    for key, lab in getattr(w, "half_heads", {}).items():
-        lab.setVisible(shown.get(key, False))
+    line = getattr(w, "menu_line", None)                            # 4.175.0: the line under Documents goes with either side of it
+    if line is not None:
+        items = w.group_items.get(RAIL_HEAD, [])
+        at = next((i for i, b in enumerate(items) if b.key == LINE_AFTER), -1)
+        line.setVisible(at >= 0 and not items[at].isHidden() and any(not b.isHidden() for b in items[at + 1:]))
     th = getattr(w, "group_heads", {}).get(FORMATTING)               # 4.28.0: its heading goes when none of its entries show
     if th is not None:
         th.setVisible(any(not b.isHidden() for b in w.group_items[FORMATTING]))

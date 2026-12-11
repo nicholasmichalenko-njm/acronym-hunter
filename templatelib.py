@@ -300,6 +300,10 @@ class Library:
             return item, "variant"
         return self._new(kind, name, values, tags, source, summary, who)
 
+    def add_copy(self, kind, name, values, tags=None, summary="", who=None):
+        """4.175.0: a new item that holds values another item may already hold (Add... on a standards page: a copy to change)."""
+        return self._new(kind, name, values, tags, "", summary, who)[0]
+
     def _new(self, kind, name, values, tags=None, source="", summary="", who=None, family=None, label="", note=""):
         ver = 1 + max([int(i.get("version") or 0) for i in self.items if family and i.get("family") == family] or [0])
         shown = name if ver == 1 else f"{name} v{ver}"

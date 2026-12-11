@@ -39,7 +39,7 @@ FORMATSTD = \
    "Effort types...: the effort types an item is for (Every effort type, or some). The Effort type box shows the items for one "
    "effort type. Status: Draft (just imported), Approved (ready to build with), Retired (kept, not offered).",
    "The first time this page opens, your standards become library items: the Global Standards's (every effort type), each "
-   "profile's and each effort type's changes as new versions labelled with their names. Nothing is deleted; Production Standards "
+   "profile's and each effort type's changes as new versions labelled with their names. Nothing is deleted; Formatting "
    "still makes the templates until Effort Profiles arrive. More > Bring in my standards again adds what changed since.",
    "Put in a standard... carries the selected items into the Global Standards, a profile or an effort type."],
   ["Measuring a Quick Part's pages in Word is a button (Template library > Quick Parts > Measure pages), never automatic.",
@@ -76,7 +76,7 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
                "margin on Shred, so the bar never covers the text; the marks of what is decided sit in the left margin. "
                "N goes to the next piece not shredded."),
     ("rules", "Fix a Copy's checks: graphics, Excel and PowerPoint, and the words Fix a Copy reports and fixes (they were in "
-              "Production Standards)."),
+              "Formatting)."),
     ("formatstd", "Allowed styles...: the styles a finished document may use and the styles the rules read."),
     ("profiles", "Content map, fields and font rules...: every font rule, the content map and the fields, for the picked "
                  "profile in its effort type."),
@@ -253,14 +253,15 @@ GLOBALSTD = \
   "The foundation every effort starts from: formatting, styles, Quick Parts, page layout, templates and rules. One set, "
   "with a version number that shows in the window's title.",
   "When the team's standards change. Not for one effort's formatting: an open effort has its own standards.",
-  ["The page opens whether or not an effort is open and always changes the Global Standards. The effort stays open and "
-   "keeps its own standards.",
-   "The buttons under Change the Global Standards open each part as it is. A change is saved as you make it.",
+  ["Global Standards has no page of its own (4.175.0). Every page under Standards and Formatting has a switch at its top: "
+   "Global Standards, or This effort. It names the workbook a change goes to. With an effort open it starts on This effort.",
+   "The switch stays where you put it while you move between the standards pages, and goes back to This effort when you leave them.",
+   "Add..., Bring in from a Word file... and Open in Excel sit under the switch, the same on every standards page.",
    "On a PC that can write to the team's shared folder, a save reaches everyone the next time they open Stationkeeper. "
    "There is no button to press.",
-   "The count (8 of 9 people are on version 15) opens the list of who is on which version, people behind first. Each PC "
+   "The line beside the switch (Global Standards, version 15. 8 of 9 people are on it.) opens the list of who is on which version, people behind first. Each PC "
    "leaves its own line when it opens Stationkeeper.",
-   "When someone else has changed the standards while this PC holds a change of its own, the page says a newer version "
+   "When someone else has changed the standards while this PC holds a change of its own, that list says a newer version "
    "is ready and what Use it now would replace. Nothing moves until you press it."],
   ["Setting this PC up is the mark in the top bar (or Settings > Where the Production Datum comes from): Connect to a folder, or Connect from a file.",
    "An effort takes a value from the Global Standards only when someone on the effort chooses it."])

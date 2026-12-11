@@ -142,6 +142,15 @@ class RulesPage(QWidget):
             diag.activity("rule_turned_off")
         self.fill_summary()
 
+    def std_actions(self):
+        """4.175.0: Add... in the bar at the top of the page (skqt/stdbar.py) goes to the line a rule of your own is typed on."""
+        return {"add": self.add_here, "add_tip": "A rule of your own, typed in one sentence"}
+
+    def add_here(self):
+        self.new_text.setFocus()
+        self.host.status("Type the rule in one sentence on the line under the list, then Add the rule.")
+        return self.new_text
+
     def add_own(self):
         rid = RB.add(self.host.config_dir, self.new_text.text(), group=self.new_group.currentData() or "Approach")
         if rid is None:

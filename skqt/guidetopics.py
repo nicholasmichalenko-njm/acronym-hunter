@@ -127,11 +127,11 @@ TOPICS = [
    "Set a value, or press Use it beside what the RFP says. A value that breaks the RFP's rule shows in red.",
    "Make it a standard writes this effort's value into the Global Standards, a volume profile or the effort type; Undo the "
    "last Make it a standard puts it back.",
-   "Every setting... opens Production Standards on this effort (an amber band says so); Back to Effort Formatting returns.",
+   "Every setting... opens Formatting on this effort (an amber band says so); Back to Effort Formatting returns.",
    "Footer, the team's line (Rule 7) sets the line under the marking in every Rule 7 footer of this effort. Field, beside "
    "each header and footer box, puts a field (page number, A number, volume values, your fields) where the cursor is."],
   ["Library parts this effort uses lists each part's source: the Global Standards version, a version this effort chose, or its own copy.",
-   "Production Standards itself edits only the Global Standards."]),
+   "Formatting itself edits only the Global Standards."]),
  ("record", "Overview", "Effort Settings",
   "The few facts that define the effort: what it is, who works on it, its stages, and where its files and rules come from.",
   "You set up the effort, change its type, team or stages, hand it to someone, or report status.",
@@ -602,7 +602,7 @@ TOPICS = [
   ["Show: Our documents, or Reading the customer's documents.",
    "Each rule says how it is kept: checked by the app, checked with Word on this PC, or a checklist item for people.",
    "Untick On for every effort to turn a rule off everywhere. An effort departs from a rule on Effort Formatting only.",
-   "Change it opens the page that holds the rule's values (Production Standards, Effort Formatting, the Acronym List).",
+   "Change it opens the page that holds the rule's values (Formatting, Effort Formatting, the Acronym List).",
    "Add the rule adds one of your own (a checklist item). Phrase rules: a piece holding the phrase gets that suggestion.",
    "Field recipes: your field codes, written and changed here (name, where used, the code one field per line, the text "
    "between, the bookmark it needs and what it spans, the style it reads). The starters are yours to change or remove. "
@@ -615,7 +615,7 @@ TOPICS = [
   "fonts, tables, captions, the TOC, cross-references, pages, headers and footers, lists, terms, sheets, slides and "
   "graphics. Read only: nothing is changed and no copy is made, so it is safe on a file others have open on SharePoint.",
   "Before each color review and before production, on every volume; and any time someone asks whether a file meets the standard.",
-  ["Add the Volumes folder (or Add files...). Each file uses its volume in Production Standards, as Fix a Copy would.",
+  ["Add the Volumes folder (or Add files...). Each file uses its volume in Formatting, as Fix a Copy would.",
    "Press Audit. The results show what each area found, per file.",
    "Click a file to see its findings; pick an area to narrow them.",
    "Export findings... makes a workbook of every finding, for the editors."],
@@ -624,7 +624,7 @@ TOPICS = [
   "Beta: still being proven on real documents, so check every copy it makes. Fixes a draft's formatting to the production standard in a dated copy. Your file is never changed: it is read once, "
   "and a file someone has open is not copied at all.",
   "Before each color review and for final production, on each volume.",
-  ["The effort's type (set when you start it, or in Production Standards) decides which volumes its drafts use.",
+  ["The effort's type (set when you start it, or in Formatting) decides which volumes its drafts use.",
    "Check the output folder (Change... sets it; the default is Production Copies in the Stationkeeper data folder). "
    "Each effort's copies go in a folder with the effort's name inside it. Copies never go beside the original.",
    "Check every draft reads every listed draft against its own volume and lists what each breaks, by area (what "
@@ -706,13 +706,13 @@ TOPICS = [
    "then saves it as a text file to give whoever maintains Stationkeeper."],
   ["SCIF-ready keeps no logs, no training data and no bug reports, and cannot be switched back.",
    "Your data folder can move: Move the data folder..."]),
- ("prodstd", "Advanced", "Production Standards",
+ ("prodstd", "Advanced", "Formatting",
   "Every rule Fix a Copy uses and every template is made from, in layers: the Global Standards, effort types, volumes, and this effort.",
   "Once to set the team's rules; for each volume; at the start of each effort to bring in the RFP's.",
   ["Editing (3.25.0): two boxes, Effort type and Volume. Any and Any is the Global Standards; a volume alone is that volume "
    "everywhere; an effort type alone is every volume in it; both is that volume in that effort type. This effort only "
    "edits the open effort's values. A value set at that layer shows in bold with what it was; Reset takes it back. "
-   "3.36.0: Production Standards edits the Global Standards only (a blue band says so); one effort's formatting is in "
+   "3.36.0: Formatting edits the Global Standards only (a blue band says so); one effort's formatting is in "
    "Effort > Effort Formatting, and its Every setting opens this editor on that effort (an amber band).",
    "Document sections (Document parts before 3.45.0): Cover, Front matter, Response, Appendices and Back cover. Each section "
    "shows what applies to it: where it starts and how its pages are numbered, its header and footer, its page, TOC or captions, "
@@ -783,7 +783,7 @@ TOPICS = [
 from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS      # 3.66.0: kept apart so this file stays under 800 lines
 TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS]     # 3.84.0: Verify; 3.96.0: Team, the path
 TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "fixcopy") + 1, APPLYWORD)   # 3.67.0
-for _k, _line in CHECKS369:                     # 3.69.0: Production Standards' sections in their new homes
+for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections in their new homes
     for _t in TOPICS:
         if _t[0] == _k and isinstance(_t[5], list):
             _t[5].append(_line)

@@ -48,9 +48,6 @@ class PartsPage(QWidget):
         self.find.setMinimumWidth(220); self.find.textChanged.connect(lambda _t: self.fill_rows())
         top.addWidget(self.find)
         self.bar = CommandBar(self)
-        self.bar.primary("Bring in parts...", lambda: self.bring_in(),
-                         "The pages of a Word file (one per Word section: a cover, a CUI page, a title page...) and its Quick "
-                         "Parts gallery; tick the ones you keep (the file is only read)")
         self.bar.more("New part set...", lambda: self.new_set())
         self.bar.more("Rename this set...", lambda: self.rename_set())
         self.bar.more("This set goes with a style set...", lambda: partuses.tie(self), "The style set its Quick Parts are written in")
@@ -79,7 +76,8 @@ class PartsPage(QWidget):
         mid.addWidget(self.rows, 1)
         self.empty = D.EmptyState("No parts yet", "Bring in a Word file that holds your covers, CUI page, title page or front "
                                   "matter, or a template with your Quick Parts: each page is kept whole, exactly as built in Word, "
-                                  "and you choose which come in.", "Bring in parts...", lambda: self.bring_in())
+                                  "and you choose which come in. Or build one in a new Word file with Add....",
+                                  "Bring in from a Word file...", lambda: self.bring_in())
         mid.addWidget(self.empty)
         body.addLayout(mid, 3)
         side = QWidget(); sv = QVBoxLayout(side); sv.setContentsMargins(0, 0, 0, 0); sv.setSpacing(D.SPACE["s"])
@@ -176,7 +174,7 @@ class PartsPage(QWidget):
         if late:
             self.fit_line.setText(late); self.fit_line.setStyleSheet(""); self.fit_box.setVisible(True)
         has = any(PT.count(self.cfg(), k, self.lib) for k, _t, _s in PT.KINDS)
-        self.rows.setVisible(has); self.empty.setVisible(not has); self.side.setVisible(has); self.bar.main.setVisible(has)   # 4.46.0 (decision 72)
+        self.rows.setVisible(has); self.empty.setVisible(not has); self.side.setVisible(has)
         k = SL.get_set(self.lib, self.sid) if self.sid else None
         word = _count_words(len(rows), self.kind)
         ns = len(SL.sets(self.lib, "part"))
@@ -541,3 +539,9 @@ class PartsPage(QWidget):
     def bring_in(self, path=None, run=True):
         from .partimport import bring_in
         return bring_in(self, path, run)
+
+    def std_actions(self):
+        """4.175.0: what the bar at the top of a standards page does here (skqt/stdbar.py)."""
+        from . import partadd
+        return {"add": lambda: partadd.start(self), "bring": self.bring_in,
+                "add_tip": "A blank Word file opens. Build the part in it, save it and close it: what it holds is offered to keep"}

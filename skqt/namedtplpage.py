@@ -85,7 +85,6 @@ class NamedTemplatesPage(QWidget):
         self.bar = CommandBar(self)
         self.b_arch = self.bar.add("Archived", lambda: self.show_archived(not self.archived), "The archived templates: right-click one to restore it")
         self.b_arch.setCheckable(True)
-        self.b_new = self.bar.primary("New template...", lambda: self.new(), "Pick what goes into a new template")
         self.bar.more("Page layouts and numbering...", lambda: self.layouts())    # 4.42.0: the named ones a template picks
         self.bar.more("Open the folder", lambda: self.open_folder())
         v.addWidget(self.bar)
@@ -96,7 +95,7 @@ class NamedTemplatesPage(QWidget):
         v.addWidget(self.area, 1)
         self.empty = D.EmptyState("No templates yet", "A template is a name and a pick: a page setup, numbering, style sets, Quick Parts "
                                   "and the pages a document starts with. Build it once; an effort then picks it for a volume in Setup.",
-                                  "New template...", lambda: self.new())
+                                  "Add...", lambda: self.new())
         v.addWidget(self.empty)
 
     def can_change(self):
@@ -114,6 +113,10 @@ class NamedTemplatesPage(QWidget):
         return os.path.join(PCY.output_folder(app_gui.load_settings() or {}, app_gui.DATA_DIR), "Templates")
 
     # ------------------------------------------------------------ filling
+    def std_actions(self):
+        """4.175.0: Add... in the bar at the top of the page (skqt/stdbar.py) is New template, for the roles that build one."""
+        return {"add": self.new, "add_tip": "Pick what goes into a new template"} if self.can_change() else {}
+
     def refresh(self):
         self.fill()
 
@@ -142,7 +145,6 @@ class NamedTemplatesPage(QWidget):
         self.area.setVisible(bool(self.rows)); self.empty.setVisible(not self.rows and not self.archived)
         self.b_arch.setText(f"Archived ({n_arch})"); self.b_arch.setChecked(self.archived); self.b_arch.setVisible(n_arch > 0)
         can = self.can_change()
-        self.b_new.setVisible(can)
         for c in self.cards.values():
             c.b_dup.setVisible(can)
         self.sum.setText(("The archived templates. Right-click one to restore it." if self.archived else

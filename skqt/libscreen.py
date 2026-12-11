@@ -45,7 +45,8 @@ class LibraryScreen(QWidget):
         more = QToolButton(); more.setText("More"); more.setPopupMode(QToolButton.InstantPopup)
         self.more_menu = QMenu(more); more.setMenu(self.more_menu)
         self.more_menu.aboutToShow.connect(self.fill_more)
-        top = D.Card("Library", "Import a template or Word document and each item lands in its category. Select an item to see "
+        self.import_btn.setVisible(False)                # 4.175.0 (RA1): Bring in from a Word file... is in the bar at the top (stdbar)
+        top = D.Card("Library", "Bring in a template or Word document and each item lands in its category. Select an item to see "
                      "and edit every value it holds.", actions=(self.import_btn, more), key=True)
         fr = QHBoxLayout(); fr.setSpacing(D.SPACE["s"])
         fr.addWidget(D.label("Effort type", "label", wrap=False))
@@ -439,6 +440,15 @@ class LibraryScreen(QWidget):
                 pass
         self.fill_cats()
         return n
+
+    # ------------------------------------------------------------------ 4.175.0: the bar at the top of a standards page
+    def std_actions(self):
+        return {"add": self.add_item, "bring": self.import_file,
+                "add_tip": "A copy of the selected item to change; with none selected, one that starts from the Global Standards' values"}
+
+    def add_item(self, name=None):
+        from . import libadd
+        return libadd.add(self, name)
 
     # ------------------------------------------------------------------ import, undo, convert
     def import_file(self, path=None, run=True):

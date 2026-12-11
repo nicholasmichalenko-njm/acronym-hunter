@@ -1,0 +1,91 @@
+"""4.175.0 offscreen (RA1 of claude/stationkeeper-the-record-and-the-app-direction.md, section 5a; Nicholas's words of
+2026-12-10 16:07 MT: Documents "underneath Overview and separate", no "the customers ask" and "our response" text, no
+Global Standards item "if managing those is doable from the styles quickparts, page layout, etc."; his card answer of
+16:45 MT, "Its own menu entry, Formatting"). The Effort group has no labels: Overview, Documents, a thin line, then the
+tools. Standards and Formatting reads Styles, Formatting, Page Layout, Quick Parts, Templates, Rules, Team References.
+Global Standards is no entry: its old key opens Styles with the Global Standards in view. Fictional (Kestrel)."""
+import os, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["AH_TEST"] = "1"
+os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
+import app_gui as A
+import effort as E
+import effortset as ES
+from PySide6.QtWidgets import QApplication, QLabel, QMessageBox
+QMessageBox.information = staticmethod(lambda *a, **k: None)
+from skqt import design as theme, navrail as NR
+import skqt.mainwin as MW
+from skqt.mainwin import MainWindow
+
+checks = []
+
+
+def check(name, ok, info=""):
+    checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
+
+
+tmp = tempfile.mkdtemp()
+cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
+ED = os.path.join(tmp, "Kestrel"); os.makedirs(ED)
+LIST = os.path.join(ED, "Kestrel_Effort_List.xlsx"); L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
+E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
+app = QApplication([]); theme.apply(app)
+w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
+
+effort = [t for _k, t in MW.RAIL[0][1]]
+check("the Effort group: Overview, Documents, then the tools", effort == ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts",
+                                                                      "Acronyms", "Deliverables", "Redlining", "Submission Check"], effort)
+lay = w.step_btns["home"].parentWidget().layout()
+pos = {lay.itemAt(i).widget(): i for i in range(lay.count()) if lay.itemAt(i).widget() is not None}
+said = [x.text() for x in pos if isinstance(x, QLabel)]
+check("no label says The customer's ask or Our response", not any(t in ("The customer's ask", "Our response") for t in said)
+      and not hasattr(NR, "HALVES"), said)
+line = getattr(w, "menu_line", None)
+check("a thin line with no words sits just under Documents, above Shred",
+      line is not None and not isinstance(line, QLabel) and line.height() <= 2
+      and pos[w.step_btns["library"]] + 1 == pos[line] == pos[w.step_btns["assign"]] - 1)
+check("... Overview and Documents are above it, next to each other", pos[w.step_btns["home"]] + 1 == pos[w.step_btns["library"]])
+check("... it shows with nothing open", not line.isHidden())
+
+std = list(MW.RAIL[1][1])
+check("Standards and Formatting in the direction's order",
+      std == [("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"),
+              ("templates", "Templates"), ("rules", "Rules"), ("refs", "Team References")], std)
+check("Global Standards is no entry in the menu", "globalstd" not in w.step_btns
+      and all(t != "Global Standards" for _g, items in MW.RAIL for _k, t in items))
+check("Settings is as it was", [t for _k, t in MW.RAIL[2][1]] == ["Effort Activity", "Effort Backup", "Settings"])
+check("the one group heading is Standards and Formatting",
+      [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
+
+w.go("prodstd"); app.processEvents()
+check("Formatting is a page of its own, by that name", w.page_title.text() == "Formatting" and w.step_btns["prodstd"].isChecked()
+      and w.page_crumb.text() == "Standards and Formatting", (w.page_title.text(), w.page_crumb.text()))
+check("... with nothing open it opens (no effort is needed)", w.stack.currentWidget() is w.prodstd_page)
+
+w.open_effort("Kestrel"); app.processEvents()
+w.go("home"); app.processEvents()
+check("with an effort open the standards are the effort's own until asked", not ES.viewing_global())
+ok = w.go("globalstd"); app.processEvents()
+check("the old Global Standards key opens Styles with the Global Standards in view",
+      ok is not False and w.stack.currentWidget() is w.styles_page and ES.viewing_global() and w.step_btns["styles"].isChecked())
+w.go("formatstd"); app.processEvents()
+check("... they stay in view on the next standards page", ES.viewing_global() and w.stack.currentWidget() is w.formatstd_page)
+w.go("home"); app.processEvents()
+check("... and leave view on any other page", not ES.viewing_global())
+check("the line under Documents still shows with an effort open", not line.isHidden())
+
+from skqt import programsview as PV
+saved = PV.is_open
+PV.is_open = lambda _w: True                      # a program open: Documents and the effort's steps go, and so does the line
+w.refresh_access(); app.processEvents()
+after = [b for b in w.group_items[NR.RAIL_HEAD] if pos[b] > pos[line]]
+check("the line goes when Documents or everything under it is hidden",
+      line.isHidden() == (w.step_btns["library"].isHidden() or all(b.isHidden() for b in after)))
+PV.is_open = saved
+w.refresh_access(); app.processEvents()
+check("... and is back with the effort", not line.isHidden())
+w.close()
+print(f"QT MENU 41750 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
+sys.exit(0 if all(checks) else 1)

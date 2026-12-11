@@ -13,19 +13,13 @@ STANDARDS = {"prodstd", "styles", "qpstd", "designs", "layoutstd", "formatstd", 
 
 
 def sub(host, step, line):
-    """The line under the page title: on a standards page, which set a change goes to. 4.34.0: the Global Standards
-    page puts the Global Standards in view; they stay in view on the standards' editors it opens and leave view on any
-    other page, when what was saved is shared."""
+    """The line under the page title. 4.175.0 (RA1): which set a change goes to is said by the bar at the top of every
+    standards page (skqt/stdbar.py), with the switch; leaving those pages puts This effort back in view and shares what
+    was saved in the Global Standards (stdbar.entering, before the next page reads)."""
     name = getattr(host, "effort_name", "")
-    if step == "globalstd":
-        ES.view_global(True)
+    if step in STANDARDS or step == "refs":
         return line
-    if step in STANDARDS:
-        if ES.viewing_global() or not (name and ES.active()):
-            return f"Global Standards. A change here is saved for everyone.  \u00b7  {line}"
-        return f"Effort Standards: {name}. A change here is this effort's own.  \u00b7  {line}"
-    if ES.view_global(False):
-        __import__("skqt.globalview", fromlist=["x"]).share_now(host)
+    __import__("skqt.stdbar", fromlist=["x"]).entering(host, step)
     return line + (f"  \u00b7  {name}" if name else "")
 
 

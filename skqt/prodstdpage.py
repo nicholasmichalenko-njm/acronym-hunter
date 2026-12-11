@@ -411,7 +411,7 @@ class StandardsPage(QWidget):
         self.dirty = False
         self.binder = Binder(self)
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
-        top = D.Card("Production Standards", "Every rule Fix a Copy uses, in layers: the Global Standards, then a "
+        top = D.Card("Formatting", "Every rule Fix a Copy uses, in layers: the Global Standards, then a "
                      "volume (one kind of document you deliver), then an effort type (the rules of a kind of effort, "
                      "for every volume in it, and its changes for one volume), then this effort. A value set at the layer you "
                      "edit shows in bold, and Reset takes it back to the layer below.",
@@ -420,9 +420,6 @@ class StandardsPage(QWidget):
                               D.button("Effort types...", "ghost", lambda: self.manage_effort_types(), "Rename, order or take "
                                        "out effort types (3.18.2)"),
                               D.button("+ Volume...", None, lambda: self.add_type(), "A volume: the full set of formatting values for one kind of document you deliver"),
-                              D.button("Import from a file...", None, lambda: self.import_file(), "Read a template or Word "  # 3.25.0
-                                       "document and take what it carries, item by item: into what you are editing, into the "
-                                       "library, or both. Each section has its own Import for just its items"),
                               D.button("Template library...", None, lambda: self.library(), "Everything collected: styles, pages, "
                                        "headers and footers, numbering, tables, covers, Quick Parts and fonts"),
                               D.button("Make templates...", None, lambda: self.make_templates(), "Read each template in full, then make the "
@@ -1778,9 +1775,19 @@ class StandardsPage(QWidget):
         self.vol_pick.setCurrentIndex(max(0, self.vol_pick.findData(cur)))
         self.vol_pick.blockSignals(False)
 
+    def std_hidden(self):
+        """4.175.0: on one effort's formatting (from Effort Formatting) the amber band says where a change goes; no switch."""
+        return self.mode == "effort"
+
+    def std_actions(self):
+        return {"bring": self.import_file, "tabs": ("Fonts allowed", "Table looks", "Table types", "Heading numbering",
+                                                    "List numbering", "Page setups", "Captions")}
+
     def show_band(self):
-        """3.36.0: a blue band for the Global Standards, an amber one for one effort's formatting."""
+        """3.36.0: an amber band for one effort's formatting. 4.175.0 (RA1): the standards themselves need none; the
+        switch at the top of the page says which set a change goes to."""
         t = D.tokens()
+        self.band.setVisible(self.mode == "effort")
         if self.mode == "effort":
             self.band.setText(f"<div style='background:{t['warn_soft']};color:{t['text']};padding:6px 10px;border-radius:6px'>"
                               f"<b>Formatting for {self.host.effort_name} only.</b> Every change here is this effort's; the "

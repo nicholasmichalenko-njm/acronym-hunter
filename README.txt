@@ -1074,6 +1074,32 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+THE MENU, ONE BAR ON EVERY STANDARDS PAGE, AND WORKBOOKS THAT REFUSE WHAT THE TOOLS CANNOT USE (4.175.0)
+  - The menu: Overview, Documents, a thin line, then Shred, Matrix, Outline, Setup, Drafts, Acronyms, Deliverables,
+    Redlining, Submission Check. The labels The customer's ask and Our response are gone.
+  - Standards and Formatting: Styles, Formatting, Page Layout, Quick Parts, Templates, Rules, Team References.
+    Formatting is the page that was Production Standards. Global Standards is not a menu entry any more.
+  - Every standards page has one bar at its top. The switch, Global Standards or This effort, names the workbook a
+    change goes to. With an effort open a page starts on This effort; with none only Global Standards shows. The
+    switch stays where you put it while you move between standards pages, and goes back to This effort when you leave
+    them. A change saved in the Global Standards is still shared at once.
+  - The line beside the switch (Global Standards, version 14. 3 of 4 people are on it.) opens who has which version,
+    and Use it now when a newer one is ready. Connecting the shared folder stays in Settings.
+  - Add..., Bring in from a Word file... and Open in Excel are the same on every standards page, each shown where
+    the page does it. Add... makes a new one, or a copy of the one selected to change. On Page Layout a new one with
+    nothing selected starts from the Global Standards' values and is a Draft. On Quick Parts, Add... opens a blank
+    Word file: build the part, save it and close it, and what it holds is offered to keep. Open in Excel is on the
+    pages whose rows are in the workbook today: Styles, Formatting and Team References.
+  - The Global Standards workbook and an effort's workbook: a cell with a list, a TRUE or FALSE, or a number with a
+    limit refuses anything else as it is typed, and the message says what the cell accepts. A new tab, Allowed
+    values, lists every choice and limit by tab and column. A number cell also takes a name from the Settings tab
+    (=table_size).
+  - A value that got in another way (a paste, another program) is never changed by the app. The app says how many
+    cells it could not use when it reads the workbook, and the standards page lists each one: tab, row, column, what
+    was typed, what the cell accepts. A number or TRUE or FALSE it cannot use is read as blank until it is corrected.
+  - Columns you add to a tab are kept as you wrote them and counted on the page (3 columns of your own). No sheet
+    is locked.
+
 DRAFTS COME FROM DOCUMENTS (4.174.0)
   - A draft is a Word file on Documents with the type Draft: one document per volume, its versions Draft 1, Draft 2...
     Read the drafts, Check a Draft and Acronyms read the newest one.

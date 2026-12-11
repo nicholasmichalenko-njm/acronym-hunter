@@ -756,44 +756,6 @@ def apply(company, recipes, book, user=None, removed_answer=None):
     return res
 
 
-def stamp_app_changes(old_company, new_company, user=None):
-    """Mark the rows the app changed (Changed: who, when, in the app) in new_company's book_meta. Returns the names."""
-    who = user or getpass.getuser()
-    meta_all = new_company.setdefault("book_meta", {})
-    out = []
-    for sheet, _p, _s, _k in SHEETS:
-        a, b = dict(rows_of(old_company, sheet)), dict(rows_of(new_company, sheet))
-        meta = meta_all.setdefault(sheet, {})
-        for name, props in b.items():
-            if _clean(a.get(name)) != _clean(props):
-                meta.setdefault(name, {})["changed"] = f"{who} {_now()} (app)"
-                out.append((sheet, name))
-    return out
-
-
-def row_hashes(company):
-    """{"sheet/name": fingerprint} of every row's values, to tell which rows the app changed since the last write."""
-    import hashlib
-    out = {}
-    for sheet, _p, _s, _k in SHEETS:
-        for name, props in rows_of(company, sheet):
-            out[f"{sheet}/{name}"] = hashlib.sha256(json.dumps(_clean(props), sort_keys=True, default=str).encode()).hexdigest()[:12]
-    return out
-
-
-def stamp_since(company, last_hashes, user=None):
-    """Changed (who, when, in the app) on every row whose values differ from last_hashes. Returns the row keys."""
-    who = user or getpass.getuser()
-    meta_all = company.setdefault("book_meta", {})
-    out = []
-    for key, h in row_hashes(company).items():
-        if last_hashes and last_hashes.get(key) != h:
-            sheet, name = key.split("/", 1)
-            meta_all.setdefault(sheet, {}).setdefault(name, {})["changed"] = f"{who} {_now()} (app)"
-            out.append(key)
-    return out
-
-
 def remember_cols(company):
     """After a write: the property columns each sheet now has, so a column people take out is noticed."""
     meta_all = company.setdefault("book_meta", {})
@@ -812,3 +774,6 @@ def conflict_copies(path):
     except OSError:
         diag.swallowed()
         return []
+
+
+from bookstamp import row_hashes, stamp_app_changes, stamp_since   # noqa: E402,F401  4.175.0: moved out, still offered here
