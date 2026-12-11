@@ -125,7 +125,7 @@ check("My work is for the named person", me == "A. Lee")
 hp.customize({"role": "Proposal Manager", "order": BR.preset("Proposal Manager")["order"], "hidden": BR.preset("Proposal Manager")["hidden"]})
 check("back to a role's layout", not hp.lay["custom"] and hp.shown[0] == "health")
 # ---- the calendar file
-tpl = hp.calfiles.template(os.path.join(tmp, "tpl.xlsx"))
+tpl = EC.write_xlsx(os.path.join(tmp, "tpl.xlsx"), [], "Kestrel", template=True)   # 4.177.0: Template... gave way to Open in Excel
 check("the calendar template: the columns and a guide", EC.read_rows(tpl) == [] and len(EC.COLUMNS) == 10)
 import openpyxl
 wb = openpyxl.load_workbook(tpl); ws = wb["Calendar"]

@@ -150,7 +150,7 @@ check("global standards notice", json.load(open(os.path.join(_gx, _GX.NOTICE)))[
 import datumvalues as _DV                                                   # 4.48.0: the values the code carried, kept in the Production Datum
 _dv = os.path.join(tmp, "dv_cfg"); _DV.keep(_dv)
 check("datum values", json.load(open(os.path.join(_dv, _DV.FILE), encoding="utf-8"))["format"] == F.number("datum values") == _DV.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 37, len(F.FORMATS))   # 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+check("every kind is checked here", len(F.FORMATS) == 39, len(F.FORMATS))   # 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

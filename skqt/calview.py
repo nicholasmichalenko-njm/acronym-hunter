@@ -1,5 +1,7 @@
-"""The effort calendar as a file, in Qt (2.88.0): Template..., Import... (a preview of what every row does, then Apply),
-Undo import, and Export... (Excel in the template's columns, or an .ics file for Outlook). The rules are effortcal's.
+"""The effort calendar as a file, in Qt (2.88.0): Import... (a preview of what every row does, then Apply),
+Undo import, and Export... (Excel in the calendar file's columns, or an .ics file for Outlook). The rules are effortcal's.
+4.177.0 (ER1): Open in Excel, the effort's own workbook, is in the place Template... had; its Calendar tab is the
+calendar people fill in, read by itself (effortbookview).
 Rules only (No AI); nothing leaves the PC."""
 import datetime, os
 from PySide6.QtCore import Qt
@@ -58,35 +60,33 @@ class CalendarFiles:
                 D.button("+ Event...", None, lambda: entry_dialog(self.page, "Meeting"), "A review, a meeting, orals: when, where, who")]
 
     def file_row(self):
-        """2.92.0: Import, Export, Template and Undo import, in a row that wraps under the calendar."""
+        """2.92.0: Import, Export and Undo import, in a row that wraps under the calendar. 4.177.0: Open in Excel (the
+        effort's own workbook) in the place Template... had, and the line for what waits in that workbook."""
         from .adaptive import FlowLayout
+        from .effortbookview import BookLine, EXCEL
         row = FlowLayout(None, D.SPACE["s"])
         self.undo_btn = D.button("Undo import", "ghost", lambda: self.undo(), "Put the calendar back as it was before the last import")
-        for b in (D.button("Import...", None, lambda: self.import_file(), "A calendar file (the template, a CSV or an Outlook .ics): "
+        for b in (D.button("Import...", None, lambda: self.import_file(), "A calendar file (Excel, a CSV or an Outlook .ics): "
                            "its due date, stage dates, tasks, due dates, reviews and meetings"),
                   D.button("Export...", None, lambda: self.export_menu(), "The whole calendar with its details: Excel or Outlook (.ics)"),
-                  D.button("Template...", "ghost", lambda: self.template(), "An Excel calendar for people to fill in"), self.undo_btn):
+                  D.button(EXCEL, "ghost", lambda: self.open_excel(), "The effort's own workbook. Add dates on its Calendar tab; "
+                           "the app reads them within a few seconds of the save"), self.undo_btn):
             row.addWidget(b)
+        self.book_line = BookLine(self.host)
+        row.addWidget(self.book_line)
         return row
 
     def refresh(self):
         h = self.host
         self.undo_btn.setVisible(h.ws is not None and EC.can_undo(h.ws.root))
+        self.book_line.fill()
 
     def _rec(self):
         return R.Record(self.host.ws.root)
 
-    def template(self, path=None):
-        h = self.host
-        if path is None:
-            path, _ = QFileDialog.getSaveFileName(self.page, "Calendar template", h.out_path("calendar_template"),
-                                                  "Excel (*.xlsx)")
-        if not path:
-            return ""
-        EC.write_xlsx(path, [], h.effort_name, template=True)
-        diag.activity("qt_calendar_template")
-        h.toast("Calendar template saved")
-        return path
+    def open_excel(self):
+        from .effortbookview import open_book
+        return open_book(self.host, "Calendar")
 
     def import_file(self, path=None, apply=None):
         """apply (tests): True to apply without the preview, False to look only."""
@@ -133,7 +133,7 @@ class CalendarFiles:
 
     def export_menu(self):
         m = QMenu(self.page)
-        m.addAction("Excel (the template's columns)...", lambda: self.export("xlsx"))
+        m.addAction("Excel (the calendar file's columns)...", lambda: self.export("xlsx"))
         m.addAction("Outlook calendar (.ics)...", lambda: self.export("ics"))
         m.exec(self.page.cursor().pos())
 
