@@ -154,7 +154,7 @@ def summary(std, part, counts_on=None):
     """One line for the structure and the setup documents."""
     r = rules(std, part)
     if not r["found"]:
-        txt = "not in the page scheme of Production Standards"
+        txt = "not in the page scheme of Formatting"
     else:
         txt = (r["numbers"] if r["numbers"] == "no page numbers" else f"page numbers {r['numbers']}") \
             + f"; header: {r['header']}; {r['marking']}" + (f"; starts with {r['starts']}" if r["starts"] else "")

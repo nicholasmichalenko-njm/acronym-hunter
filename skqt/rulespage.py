@@ -31,9 +31,9 @@ def _where_text(where):
     if page == "prodstd":
         try:
             import skqt.prodstdpage as PS
-            return "Production Standards > " + dict(PS.SECTIONS).get(sec, "")
+            return "Formatting > " + dict(PS.SECTIONS).get(sec, "")
         except Exception:  # noqa: BLE001
-            return "Production Standards"
+            return "Formatting"
     if page in ("formatstd", "layoutstd") and sec:                # 3.69.0: the library and its category
         import libcats as LC
         lib = "formatting" if page == "formatstd" else "layout"
@@ -49,7 +49,7 @@ class RulesPage(QWidget):
         self._loading = False
         outer = QVBoxLayout(self); outer.setContentsMargins(0, 0, 0, 0); outer.setSpacing(D.SPACE["m"])
         top = D.Card("Rules", "Every rule the app follows and checks, in one list. A rule's values live where they always "
-                     "have (Production Standards, Effort Formatting, the Acronym List); each rule links there.")
+                     "have (Formatting, Effort Formatting, the Acronym List); each rule links there.")
         self.summary = QLabel(""); self.summary.setTextFormat(Qt.RichText); self.summary.setWordWrap(True); top.add(self.summary)
         sw = QHBoxLayout(); sw.setSpacing(D.SPACE["s"])
         sw.addWidget(D.label("Show", "label", wrap=False))
@@ -144,11 +144,11 @@ class RulesPage(QWidget):
 
     def std_actions(self):
         """4.175.0: Add... in the bar at the top of the page (skqt/stdbar.py) goes to the line a rule of your own is typed on."""
-        return {"add": self.add_here, "add_tip": "A rule of your own, typed in one sentence"}
+        return {"add": self.add_here, "add_tip": "A rule of your own, typed on one line"}
 
     def add_here(self):
         self.new_text.setFocus()
-        self.host.status("Type the rule in one sentence on the line under the list, then Add the rule.")
+        self.host.status("Type the rule on the line under the list, then Add the rule.")
         return self.new_text
 
     def add_own(self):

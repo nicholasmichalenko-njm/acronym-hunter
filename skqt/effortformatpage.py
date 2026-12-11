@@ -47,7 +47,7 @@ class EffortFormatPage(QWidget):
         top = D.Card("Effort Formatting", "This effort's formatting. It starts from this effort's standards (Production "
                      "Standards) and keeps its own changes here, for every volume or for one.",
                      actions=[D.button("Every setting...", "primary", lambda: self.every_setting(),
-                                       "The full Production Standards editor on this effort's formatting: every value, table and part")])
+                                       "The full Formatting editor on this effort's formatting: every value, table and part")])
         self.band = QLabel(""); self.band.setTextFormat(Qt.RichText); self.band.setWordWrap(True); top.add(self.band)
         r1 = QHBoxLayout(); r1.setSpacing(D.SPACE["s"])
         # 4.79.0 (E2, UX decision 70): the effort's type and response type are set on Effort Settings. The two boxes are

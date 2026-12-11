@@ -28,7 +28,7 @@ def check(name, ok, info=""):
 
 
 MENU = ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check",
-        "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
+        "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Kestrel"); CD = os.path.join(ED, "Customer documents"); os.makedirs(CD)
@@ -70,8 +70,8 @@ check("every effort page but Overview says so with nothing open", all(NE.wanted(
       and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home"}) | {"activity", "authors", "graphics"})
 pg.btn.click(); app.processEvents()
 check("the button goes to the efforts", w.stack.currentWidget() is w.efforts_page)
-w.go("globalstd"); app.processEvents()
-check("a standards page needs no effort", w.stack.currentWidget() is w.globalstd_page)
+w.go("styles"); app.processEvents()
+check("a standards page needs no effort (4.175.0: Global Standards is no entry; Styles is the first)", w.stack.currentWidget() is w.styles_page)
 
 w.open_effort("Kestrel"); app.processEvents()
 check("with an effort open: the same menu, nothing hidden", menu() == MENU and hidden() == [], hidden())

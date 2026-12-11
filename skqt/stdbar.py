@@ -62,7 +62,7 @@ class StdBar(QFrame):
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["s"], D.SPACE["xl"], D.SPACE["s"]); v.setSpacing(D.SPACE["s"])
         top = QHBoxLayout(); top.setSpacing(0); v.addLayout(top)
         self.b_global = QPushButton(GLOBAL); self.b_effort = QPushButton(EFFORT)
-        for b, side in ((self.b_global, "global"), (self.b_effort, "effort")):
+        for b, side in ((self.b_global, "shared"), (self.b_effort, "effort")):
             b.setObjectName("stdSide"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _c=False, s=side: self.pick(s)); top.addWidget(b)
         self.b_global.setToolTip("Change the Global Standards: the foundation every effort starts from. A save is shared at once.")
@@ -90,9 +90,9 @@ class StdBar(QFrame):
 
     # ------------------------------------------------------------------ what is in view
     def side(self):
-        """"global" or "effort": the set a change on this page goes to."""
+        """"shared" (the Global Standards) or "effort": the set a change on this page goes to."""
         if self.step in SHARED_ONLY or ES.viewing_global() or not _effort_open(self.host):
-            return "global"
+            return "shared"
         return "effort"
 
     def book(self, side=None):
@@ -106,7 +106,7 @@ class StdBar(QFrame):
 
     def where_words(self):
         name = os.path.basename(self.book())
-        if self.side() == "global":
+        if self.side() == "shared":
             return f"A change here goes to {name} and is shared with everyone at once."
         return f"A change here goes to {name}: {self.host.effort_name}'s own standards."
 
@@ -143,14 +143,14 @@ class StdBar(QFrame):
         """The cells of the workbook in view that the last reading could not use; with a tab named by the page, that tab's."""
         import teamlib as T
         g, e = T.refused(self.host.config_dir, self.host.ws)
-        rows = g if self.side() == "global" else e
+        rows = g if self.side() == "shared" else e
         tabs = self.actions.get("tabs")
         return [r for r in rows if not tabs or r.get("tab") in tabs], rows
 
     def own_columns(self):
         import bookguard as BG
         import teamlib as T
-        if self.side() == "global":
+        if self.side() == "shared":
             own = T.state(self.host.config_dir).get("own_cols") or {}
         else:
             own = ((self.host.ws.get("effort_book") or {}) if self.host.ws is not None else {}).get("own_cols") or {}
@@ -178,7 +178,7 @@ class StdBar(QFrame):
         side = self.side()
         self.b_effort.setText("This program" if _program(self.host) else EFFORT)
         self.b_effort.setVisible(can_effort)
-        self.b_global.setChecked(side == "global"); self.b_effort.setChecked(side == "effort")
+        self.b_global.setChecked(side == "shared"); self.b_effort.setChecked(side == "effort")
         self.where.setText(self.where_words())
         self.b_version.setText(self.version_words())
         self.b_add.setVisible(callable(self.actions.get("add")))
@@ -201,13 +201,16 @@ class StdBar(QFrame):
         """Global Standards or This effort. Returns the side now in view."""
         was = self.side()
         if side == "effort" and not (_effort_open(self.host) and self.step not in SHARED_ONLY):
-            side = "global"
-        if side == "global":
+            side = "shared"
+        if side == "shared":
             ES.view_global(True)
         elif ES.view_global(False):
             __import__("skqt.globalview", fromlist=["x"]).share_now(self.host)     # what was saved there reaches everyone
         if self.side() != was:
-            diag.activity("standards_side_global" if side == "global" else "standards_side_effort")
+            if side == "shared":
+                diag.activity("standards_side_shared")
+            else:
+                diag.activity("standards_side_effort")
             fn = getattr(self.page, "refresh", None)
             if callable(fn):
                 fn()
@@ -219,7 +222,10 @@ class StdBar(QFrame):
         fn = self.actions.get(what)
         if not callable(fn):
             return None
-        diag.activity("standards_add" if what == "add" else "standards_bring_in")
+        if what == "add":
+            diag.activity("standards_add")
+        else:
+            diag.activity("standards_bring_in")
         got = fn()
         self.fill()
         return got

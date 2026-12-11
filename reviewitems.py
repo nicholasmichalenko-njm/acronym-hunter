@@ -27,7 +27,7 @@ DECISIONS = (("C", "Requirement", "Requirement", "R", "#0D9488"),
 # key, name, shortcut, color, place (bar or more), what it does (shown in Settings)
 CAPTURES = (("contact", "Contact", "", "#DB2777", "bar", "A point of contact, into Customer information"),
             ("submit", "Submission", "", "#DB2777", "bar", "A submission instruction, into Submission Checklist"),
-            ("format", "Formatting", "", "#DB2777", "bar", "A measured formatting rule, into Submission Checklist and Production Standards"),
+            ("format", "Formatting", "", "#DB2777", "bar", "A measured formatting rule, into Submission Checklist and Formatting"),
             ("acronym", "Acronym", "", "#DB2777", "bar", "An acronym and what it stands for, into the effort list"),
             ("question", "Question", "", "#DB2777", "bar", "A question for the customer, into Customer Q&A"),
             ("keydate", "Key date", "", "#DB2777", "bar", "A date onto the effort calendar"),

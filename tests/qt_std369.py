@@ -29,7 +29,8 @@ def check(name, ok, info=""):
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-check("Production Standards is off the menu", all(k != "prodstd" for _g, it in RAIL for k, _t in it) and "Advanced" not in [g for g, _i in RAIL])
+check("4.175.0 (RA1; his card of 2026-12-10, \"Its own menu entry, Formatting\"): the page is an entry again, named Formatting; no Advanced group",
+      [t for _g, it in RAIL for k, t in it if k == "prodstd"] == ["Formatting"] and "Advanced" not in [g for g, _i in RAIL])
 w.go("settings"); app.processEvents()
 from PySide6.QtWidgets import QPushButton
 check("3.77.0: no door from Settings any more", not any("Production Standards" in b.text() for b in w.settings_page.findChildren(QPushButton)))

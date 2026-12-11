@@ -71,17 +71,17 @@ calls = []
 real = w.styles_page.refresh
 w.styles_page.refresh = lambda: (calls.append(ES.viewing_global()), real())[1]
 bar.b_global.click(); app.processEvents()
-check("Global Standards on the switch puts them in view and the page reads again", ES.viewing_global() and bar.side() == "global"
+check("Global Standards on the switch puts them in view and the page reads again", ES.viewing_global() and bar.side() == "shared"
       and bar.b_global.isChecked() and not bar.b_effort.isChecked() and calls == [True], calls)
 check("... the bar names the Global Standards workbook", "Global Standards.xlsx" in bar.where.text(), bar.where.text())
 w.go("formatstd"); app.processEvents()
 check("the side stays while moving between standards pages", ES.viewing_global() and bar.step == "formatstd" and bar.b_global.isChecked())
 w.go("refs"); app.processEvents()
-check("Team References is the team's one set: no This effort there", vis(bar) and not vis(bar.b_effort) and bar.side() == "global")
+check("Team References is the team's one set: no This effort there", vis(bar) and not vis(bar.b_effort) and bar.side() == "shared")
 w.go("rules"); app.processEvents()
 bar.b_effort.click(); app.processEvents()
 check("This effort on the switch puts the effort's own back", not ES.viewing_global() and bar.side() == "effort" and bar.b_effort.isChecked())
-bar.pick("global"); app.processEvents()
+bar.pick("shared"); app.processEvents()
 w.go("home"); app.processEvents()
 check("leaving the standards pages puts This effort back in view", not ES.viewing_global() and not vis(bar))
 w.go("styles"); app.processEvents()
@@ -92,7 +92,7 @@ w.styles_page.refresh = real
 F = os.path.join(tmp, "Shared", "Global Standards"); os.makedirs(F)
 GV.link(w.settings_page, F)
 w.go("styles"); app.processEvents()
-bar.pick("global"); app.processEvents()
+bar.pick("shared"); app.processEvents()
 GV.share_now(w)
 n0 = GS.state(cfg)["version"]
 with ES.as_global():
@@ -111,7 +111,7 @@ check("the line opens who has it: the list, no buttons to other pages, Use it no
 check("... the shared folder's setup stays in Settings", hasattr(w.settings_page, "gsl_card") and not hasattr(d.page, "gs_link"))
 
 # ------------------------------------------------------------------ Add... on each page
-bar.pick("global"); app.processEvents()
+bar.pick("shared"); app.processEvents()
 sp = w.styles_page
 sp.refresh(); sp.select(it["id"]); app.processEvents()
 cp = sp.add("Kestrel Callout Blue")
@@ -158,7 +158,7 @@ check("... closed with nothing saved: the file is taken away and nothing is adde
 
 # ------------------------------------------------------------------ Open in Excel, the cells not used, the person's own columns
 w.go("styles"); app.processEvents()
-bar.pick("global"); app.processEvents()
+bar.pick("shared"); app.processEvents()
 book = bar.open_excel()
 check("Open in Excel opens the Global Standards workbook (written first when it is not there yet)", book == T.book_path(cfg)
       and os.path.isfile(book) and os.path.basename(book) == "Global Standards.xlsx", book)

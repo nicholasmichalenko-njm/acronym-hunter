@@ -75,7 +75,8 @@ other = os.path.join(tmp, "SharePoint", "Proposal Team Library"); os.makedirs(ot
 TV.change(sp, other); TV.tick(w)
 check("Change... points it at another folder: the workbook is written there", os.path.isfile(os.path.join(other, T.BOOK)))
 w.go("styles"); app.processEvents()
-check("Styles' More opens the Global Standards workbook", "Open the Global Standards workbook" in w.styles_page.bar.labels())
+check("4.175.0 (RA1): Open in Excel at the top of Styles opens the Global Standards workbook (was Styles' More)",
+      w.std_bar.b_excel.isVisibleTo(w) and w.std_bar.pick("shared") == "shared" and w.std_bar.open_excel() == T.book_path(cfg) and "Open the Global Standards workbook" not in w.styles_page.bar.labels())
 w.close()
 print(f"QT TEAMLIB 470 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

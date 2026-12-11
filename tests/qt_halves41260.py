@@ -1,4 +1,4 @@
-"""4.126.0 offscreen (S1 of claude/stationkeeper-effort-menu-direction.md, section 5; Nicholas's card of 2026-12-05
+"""4.126.0 offscreen, reworded for 4.175.0 (RA1 took the two labels away at his words of 2026-12-10) (S1 of claude/stationkeeper-effort-menu-direction.md, section 5; Nicholas's card of 2026-12-05
 17:37 MT, "Two halves plus small moves"): the Effort group has two labels under Overview, The customer's ask (Documents,
 Shred, Matrix, Outline) and Our response (Setup, Drafts, Acronyms, Deliverables, Redlining, Submission Check);
 Deliverables and Redlining sit after Acronyms; Check a Draft is off Standards and Formatting, stays in Quick tools and
@@ -35,17 +35,11 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 effort = [k for k, _t in MW.RAIL[0][1]]
 check("the Effort group in the direction's order", effort == ["home", "library", "assign", "matrix", "outline", "setups", "drafts",
                                                               "acronyms", "deliverables", "redline", "finalcheck"], effort)
-check("two halves, each above the entry it starts with", NR.HALVES == {"library": "The customer's ask", "setups": "Our response"})
-heads = w.half_heads
-check("... both labels are in the menu, in plain words", sorted(h.text() for h in heads.values()) == ["Our response", "The customer's ask"])
-lay = w.step_btns["home"].parentWidget().layout()
-pos = {lay.itemAt(i).widget(): i for i in range(lay.count()) if lay.itemAt(i).widget() is not None}
-check("... Overview above both; each label just above its first entry",
-      pos[w.step_btns["home"]] < pos[heads["library"]] == pos[w.step_btns["library"]] - 1
-      and pos[w.step_btns["outline"]] < pos[heads["setups"]] == pos[w.step_btns["setups"]] - 1)
-check("... shown with nothing open (the menu is the same with or without an effort)",
-      all(not h.isHidden() for h in heads.values()))
-check("the labels are not group headings: Standards and Formatting is still the one",
+# 4.175.0 (RA1; his words of 2026-12-10 16:07 MT): the two labels are gone; Documents sits under Overview with a thin
+# line below it (tests/qt_menu41750.py holds the new menu). What is left here: the order, and Check a Draft's home
+check("4.175.0: no halves and no labels; a thin line under Documents", not hasattr(NR, "HALVES") and not hasattr(w, "half_heads")
+      and w.menu_line is not None and not w.menu_line.isHidden())
+check("the one group heading is Standards and Formatting",
       [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
 
 standards = [k for k, _t in MW.RAIL[1][1]]
@@ -55,7 +49,7 @@ check("... its pages light Drafts (4.158.0: Quick tools retired) and carry no St
       all(MW.RAIL_OF[k] == "drafts" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword", "fixcopy")))
 
 w.open_effort("Kestrel"); app.processEvents()
-check("with an effort open both labels still show", all(not h.isHidden() for h in heads.values()))
+check("with an effort open the line still shows", not w.menu_line.isHidden())
 w.go("drafts"); app.processEvents()
 dp = w.drafts_page
 check("Drafts has a Check a Draft button in its bar", dp.b_check.isVisibleTo(dp) and dp.b_check.text() == "Check a Draft"
@@ -68,15 +62,6 @@ check("... it opens Check a Draft with the volumes' drafts added (a file not the
       w.audit_page.paths())
 check("... the menu lights Drafts, not a Standards entry (4.158.0)", w.step_btns["drafts"].isChecked())
 
-from skqt import programsview as PV
-saved = PV.is_open
-PV.is_open = lambda _w: True                      # a program open: the effort's steps go, and so do the halves' labels
-w.refresh_access(); app.processEvents()
-gone = set(PV.PG.OUT)
-want = {k: any(e not in gone for e in part) for k, part in (("library", effort[1:5]), ("setups", effort[5:]))}
-check("a half's label goes when none of its entries show", all(heads[k].isHidden() == (not v) for k, v in want.items()), want)
-PV.is_open = saved
-w.refresh_access(); app.processEvents()
 w.close()
 print(f"QT HALVES 41260 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

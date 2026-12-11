@@ -36,7 +36,7 @@ from skqt import modes as _modes
 _modes.save(show_set_aside=False, hide_other_roles=False)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1440, 900); w.show(); app.processEvents()
 check("4.60.0: Quick tools, the effort's pages, Standards and Formatting, Settings", [b.text() for b in w.step_btns.values()] ==
-      ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Global Standards", "Rules", "Team References", "Templates", "Page Layout", "Styles", "Quick Parts", "Effort Activity", "Effort Backup", "Settings"],
+      ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"],
       [b.text() for b in w.step_btns.values()])
 check("4.60.0: no entry is numbered", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("No effort open"))

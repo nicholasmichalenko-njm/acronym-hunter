@@ -44,7 +44,7 @@ w.rail_go("templates"); app.processEvents()
 pg = w.named_page
 check("the Template entry opens the templates you name, with no effort open", w.stack.currentWidget() is pg and w.ws is None)
 check("empty: one way in", pg.empty.isVisibleTo(w) and not pg.area.isVisibleTo(w) and pg.cards == {})
-check("one main button; five commands or fewer", pg.bar.main is pg.b_new and len(pg.bar.commands) <= 5)
+check("4.175.0 (RA1): Add... at the top of the page is its way to a new template; five commands or fewer", w.std_bar.actions.get("add") == pg.new and len(pg.bar.commands) <= 5)
 w.go("tplprofiles"); app.processEvents()
 check("From profiles is the list the Effort Profiles make", w.stack.currentWidget() is w.templates_page)
 w.go("templates"); app.processEvents()

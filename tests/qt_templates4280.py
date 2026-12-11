@@ -27,8 +27,8 @@ def check(name, ok, info=""):
 
 
 check("the menu's groups (4.60.0): Effort, Standards and Formatting, Settings (4.158.0: Tools left)", [g for g, _i in MW.RAIL] == ["Effort", "Standards and Formatting", "Settings"])
-check("Templates: the gallery, then Page Layout, Styles, Quick Parts (4.43.0)", dict(MW.RAIL)["Standards and Formatting"][3:7] == [("templates", "Templates"), ("formatstd", "Page Layout"),
-                                                                                              ("styles", "Styles"), ("designs", "Quick Parts")])
+check("4.175.0 (RA1): Styles, Formatting, Page Layout, Quick Parts, then Templates", dict(MW.RAIL)["Standards and Formatting"][:5] == [
+    ("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"), ("templates", "Templates")])
 check("Template holds Templates, From profiles (4.28.2) and Effort Profiles (4.29.1: Template Studio is Setup's)", [k for k, _t in MW.TABS["templates"]] == ["templates", "tplprofiles", "profiles"])
 check("4.60.0: Rules and Team References are menu entries (4.126.0: Check a Draft is a Quick tool)", {"rules", "refs"} <= {k for k, _t in dict(MW.RAIL)["Standards and Formatting"]})
 check("each of the pages says it is in Templates", all(MW.GROUP_OF.get(k) == "Standards and Formatting" for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")),

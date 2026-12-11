@@ -19,7 +19,7 @@ import datetime, getpass, re, uuid
 # key, name, what it feeds (shown to people), page-mark tag
 BUILTIN = (("submit", "Submission", "Submission Rules and the dashboard dates"),
            ("other", "Other submission detail", "Submission Rules (listed, no rule needed)"),
-           ("format", "Formatting", "Production Standards (measured) or a check (written)"),
+           ("format", "Formatting", "Formatting (measured) or a check (written)"),
            ("objective", "Customer objectives", "a matrix column, the setup, the Wall of Truth and the dashboard"),
            ("keypoint", "Key points", "the setup, win themes, the Wall of Truth and author briefs"),
            ("contact", "Contact", "Customer information"),

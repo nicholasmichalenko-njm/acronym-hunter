@@ -79,7 +79,7 @@ check("... no path, no step, no counts", not ov.next_card.isVisibleTo(w) and not
 check("the menu (4.60.0): every step shows with nothing open; Calendar and Tasks are not entries", all(shown(k) for k in STEPS)
       and not {"calendar", "tasks"} & set(w.step_btns))
 check("... it shows Overview, the Standards and Formatting entries and Settings (4.158.0: Quick tools retired)",
-      "tools" not in w.step_btns and all(shown(k) for k in ("home", "templates", "formatstd", "styles", "designs", "globalstd", "rules", "refs", "settings")))   # 4.126.0: Check a Draft is a Quick tool
+      "tools" not in w.step_btns and all(shown(k) for k in ("home", "templates", "formatstd", "styles", "designs", "prodstd", "rules", "refs", "settings")))   # 4.126.0: Check a Draft is a Quick tool
 check("... there is no EFFORT'S PATH heading", w.group_heads["Effort"] is None)
 chosen = []
 _choose = DVW.choose

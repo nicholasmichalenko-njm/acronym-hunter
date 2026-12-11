@@ -26,7 +26,7 @@ class AuditPage(QWidget):
         self._work, self._result, self._progress = None, None, ""
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        top = D.Card("Files to audit", "Each file is checked against its volume in Production Standards: every rule that "
+        top = D.Card("Files to audit", "Each file is checked against its volume in Formatting: every rule that "
                      "applies to it. Read only: nothing is changed and no copy is made. Fix a Copy makes a dated copy with "
                      "fixes.", key=True,
                      actions=[D.button("Add the Volumes folder", None, lambda: self.add_volumes(), "Every Word, Excel and PowerPoint file in the effort's Volumes folder"),

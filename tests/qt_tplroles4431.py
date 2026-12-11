@@ -36,12 +36,12 @@ role = ["Proposal Manager"]
 w.profile = lambda: (role[0], "own")
 lay = PGL.new(cfg, "layout", "Letter, 0.75 in", PRL.load(cfg)["company"])
 b = pg.new(); b.name.setText("Page-limited RFP, Volume I"); b.set_pick("layout", lay["id"]); tid = b.save()
-check("a proposal manager builds one", tid is not None and pg.b_new.isVisibleTo(w) and not pg.cards[tid].b_dup.isHidden())
+check("a proposal manager builds one", tid is not None and callable(pg.std_actions().get("add")) and not pg.cards[tid].b_dup.isHidden())
 pg._allowed = lambda: True
 
 role[0] = "Author"
 pg.fill(); app.processEvents()
-check("an author sees the gallery, with no New template... and no Duplicate", len(pg.cards) == 1 and pg.b_new.isHidden() and pg.cards[tid].b_dup.isHidden()
+check("an author sees the gallery, with no Add... (4.175.0; was New template...) and no Duplicate", len(pg.cards) == 1 and not pg.std_actions() and (w.std_bar.show_for("templates"), w.std_bar.b_add.isHidden())[1] and pg.cards[tid].b_dup.isHidden()
       and not pg.cards[tid].b_export.isHidden() and "Proposal managers and production leads build and change templates" in pg.sum.text(), pg.sum.text())
 check("... a right-click holds Look inside, Export and Open in Word only", [a.text() for a in pg.row_menu(run=False).actions() if a.text()] == ["Look inside", "Export", "Open in Word"])
 check("New template... is refused, in words", pg.new() is None and "Proposal managers and production leads" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
@@ -62,7 +62,7 @@ d.close()
 
 role[0] = "Production"
 pg.fill(); app.processEvents()
-check("a production lead builds and changes again", pg.b_new.isVisibleTo(w) and pg.duplicate(tid) is not None and len(pg.cards) == 2)
+check("a production lead builds and changes again", callable(pg.std_actions().get("add")) and pg.duplicate(tid) is not None and len(pg.cards) == 2)
 dup = [t for t in NT.every(cfg) if t["id"] != tid][0]
 check("... and archives and restores", pg.archive(dup["id"], ask=False) and len(pg.cards) == 1 and pg.archive(dup["id"], on=False) and len(pg.cards) == 2)
 role[0] = "Author"

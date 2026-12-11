@@ -72,7 +72,7 @@ class WhatGoesIn(QWidget):
         self.lib.fresh()
         self.note.setText("Nothing is changed here: to change a style or a part, open its library. This template takes the "
                           "change the next time it is made." if editable else
-                          "Each profile's own choice, as set in Production Standards. Open the profile there to change it.")
+                          "Each profile's own choice, as set in Formatting. Open the profile there to change it.")
         for w in (self.b_add, self.b_up, self.b_down, self.b_out, self.setup, self.parts, self.b_page, self.b_pup, self.b_pdown,
                   self.b_pout, self.starts) + tuple(self.kinds.values()):
             w.setEnabled(editable)

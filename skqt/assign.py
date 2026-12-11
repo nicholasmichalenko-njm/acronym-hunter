@@ -4055,7 +4055,7 @@ class AssignPage(QWidget):
                     cb.addItems(SP.FRONT_PRESETS)
                 cb.setCurrentText("" if part != "front" else SP.FRONT_PRESETS[1])
                 f.addRow("Title", cb)
-                f.addRow(D.label("Unnumbered; it follows the front matter rules of Production Standards." if part == "front"
+                f.addRow(D.label("Unnumbered; it follows the front matter rules of Formatting." if part == "front"
                                  else "Lettered by its place: Appendix A, B ...", "muted"))
                 bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject)
                 f.addRow(bb)
@@ -4113,7 +4113,7 @@ class AssignPage(QWidget):
         v.addWidget(D.label(f"The rules each part follows{' in ' + vol if vol else ''}, from the page scheme in Production "
                             "Standards (the volume's profile and the effort type). Tick the parts the RFP counts toward "
                             "the page limit.", "muted"))
-        t = QTableWidget(len(SP.PARTS), 3); t.setHorizontalHeaderLabels(["Part", "Rules (Production Standards)", "Counts toward the limit"])
+        t = QTableWidget(len(SP.PARTS), 3); t.setHorizontalHeaderLabels(["Part", "Rules (Formatting)", "Counts toward the limit"])
         t.verticalHeader().setVisible(False); t.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         t.setColumnWidth(0, 130); t.setColumnWidth(2, 170)
         boxes = {}

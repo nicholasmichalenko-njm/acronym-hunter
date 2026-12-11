@@ -43,9 +43,9 @@ check("Settings has the heading Where the Production Datum comes from, with the 
       sp.gsl_card.title.text() == "Where the Production Datum comes from" and sp.gs_link.text() == "Connect to a folder..."
       and sp.gs_install.text() == "Connect from a file..." and sp.gs_save.text() == "Save a file to send...")
 check("not connected: it says so in one sentence", "No Production Datum is installed" in sp.gsl_folder.text() and vis(sp.gs_install), sp.gsl_folder.text())
-w.go("globalstd"); app.processEvents()
-gp = w.globalstd_page
-check("the Global Standards page says the same sentence with one way to Settings, and nothing else to set up",
+w.go("styles"); app.processEvents()
+gp = w.std_bar.open_version(run=False).page                 # 4.175.0 (RA1): no page of its own; the version line opens the card
+check("the version line's window says the same sentence with one way to Settings, and nothing else to set up",
       "No Production Datum is installed" in gp.gs_folder.text() and vis(gp.gs_setup) and not hasattr(gp, "gs_link") and not hasattr(gp, "gs_install"), gp.gs_folder.text())
 gp.gs_setup.click(); app.processEvents()
 check("... and that button opens Settings", w.stack.currentWidget() is sp)

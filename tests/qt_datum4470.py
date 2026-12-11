@@ -37,7 +37,7 @@ vis = lambda b: b.isVisibleTo(w)
 mk = w.datum_mark
 check("nothing installed: the mark says so, in the top bar", mk._plain == "No Production Datum installed" and vis(mk), mk._plain)
 seen = []
-for page in ("settings", "efforts", "tools", "globalstd"):
+for page in ("settings", "efforts", "tools", "home"):          # 4.175.0 (RA1): Global Standards is no page of its own
     w.go(page); app.processEvents(); seen.append(vis(mk))
 check("... on every page, and nothing dismisses it", all(seen) and not hasattr(mk, "close_btn"), seen)
 p = DM.open_panel(w); app.processEvents()

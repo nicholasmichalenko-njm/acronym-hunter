@@ -533,7 +533,7 @@ class BuilderPage(QWidget):
         self.plan_btn.setVisible(ex is not None)
         self.preview_note.setText("Word's own pages, laid out from a dated copy of the volume's template and setup. A change to "
                                   "the structure goes back to the plan." if ex is not None else
-                                  "Drawn by Stationkeeper from the structure, the page allocation and Production Standards: close to "
+                                  "Drawn by Stationkeeper from the structure, the page allocation and Formatting: close to "
                                   "Word's layout. Exact preview in Word gives Word's own pages.")
         if ex is not None:
             self.preview.set_pages(ex["pages"], self.sel or "")
@@ -1026,7 +1026,7 @@ class BuilderPage(QWidget):
                 self.lib_list.addItem(it)
         if not self.lib_list.count():
             self.lib_list.addItem(QListWidgetItem("The library is empty: collect Quick Parts, covers and table looks in "
-                                                  "Production Standards > Import from a file."))
+                                                  "Formatting > Bring in from a Word file...."))
 
     def place_selected(self, item=None, where="before"):
         it = self.lib_list.currentItem()
