@@ -383,7 +383,8 @@ def _head(op, f, v, terms, mk):
     f.b_fix = D.button(FIX, "ghost", lambda: open_fix(op, f), "The term was read wrong: type what it should read")
     h.addWidget(f.b_fix, 0, Qt.AlignTop)
     v.addLayout(h)
-    v.addWidget(D.label(html.escape(state_line(op, t, mk)), "muted"))
+    sl = D.label(state_line(op, t, mk), "muted"); sl.setTextFormat(Qt.PlainText)     # 4.180.0: a section's name in quotes reads as written
+    v.addWidget(sl)
     from . import acrkeepbar as KB                         # 4.96.0: a term kept from longer finds says how it is written here
     fa = KB.found_as_line(s, t, op.key)
     if fa:

@@ -171,7 +171,7 @@ def changes(prev, cur, listed=None, customer=None, custlist=None, was="the last 
             e = C[t]
             where = ("in the text" if e["text"] else "") + (" and " if e["text"] and e["figures"] else "") + \
                     (("in " + ", ".join(e["figures"])) if e["figures"] else "")
-            known = "" if t in listed else " Not in the list yet: decide it on Our drafts."
+            known = "" if t in listed else " Not in the list yet."
             if t not in listed and custlist.get(t):                    # 4.151.0 (CL1): the customer's list first
                 known += " " + "; ".join(f"{says} gives {m}." for m, says in custlist[t][:2])
             say(NEW, t, f"New in this draft, {where}." + known)

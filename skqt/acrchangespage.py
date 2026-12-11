@@ -8,18 +8,25 @@ each with its count, each folding. The bar is Go to next change (main) and Read 
 draft says it is the first, with Open on Decide. One reading of each draft is kept (acrchecks; a draft is read when it
 is filed on Documents, skqt/draftreader.py). It counts and lists; nothing is marked done (Question 8). A double-click
 opens the term where it is decided (List, or Decide for a term not in the list; a figure's line opens its row on
-Drafts > Graphics). Rules only (No AI); nothing leaves the PC."""
+Drafts > Graphics).
+
+4.180.0 (step DC4; his card P4, 11:15 MT: "On Changes, where it is shown"): picking a line shows the term's place in
+the draft beside the list, a New line with its decision card (skqt/acrchangeplace.py); a line says what was decided and
+offers its actions on the line itself, by right-click and by the Menu key (acrchangeact.py, skqt/acrchangerow.py).
+Rules only (No AI); nothing leaves the PC."""
 import html
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QHeaderView, QLabel, QTreeWidget,
-                               QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QHeaderView, QLabel, QSplitter,
+                               QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 import acrbydraft as BD
+import acrchangeact as CA
 import acrchecks as AK
 import acrflags as FL
 import diag
 from . import design as D
+from . import acrchangerow as CR
 from .commandbar import CommandBar
 
 COLS = ["Term", "What changed"]
@@ -69,12 +76,23 @@ class AcrChangesPage(QWidget):
         self.said = D.label("", "muted"); v.addWidget(self.said)
         t = self.tree = QTreeWidget(); t.setColumnCount(len(COLS)); t.setHeaderLabels(COLS)
         t.setEditTriggers(QAbstractItemView.NoEditTriggers); t.setSelectionMode(QAbstractItemView.SingleSelection)
-        t.setRootIsDecorated(True); t.setUniformRowHeights(True); t.setAccessibleName("Changes in the draft picked")
-        t.header().setSectionResizeMode(1, QHeaderView.Stretch); t.setColumnWidth(0, 220)
-        t.itemActivated.connect(lambda _it, _c: self.open_current())      # a double-click, or Enter on the line
+        t.setRootIsDecorated(True); t.setAccessibleName("Changes in the draft picked")
+        t.header().setSectionResizeMode(1, QHeaderView.Stretch); t.setColumnWidth(0, 190)
+        t.itemDoubleClicked.connect(lambda _it, _c: self.open_current())   # where the term is kept (List, Decide, Graphics)
+        CR.keys(self)                                       # Enter: the card when one is open, else as a double-click
         t.itemCollapsed.connect(lambda it: self.folded.add(it.data(0, ROW)))
         t.itemExpanded.connect(lambda it: self.folded.discard(it.data(0, ROW)))
-        v.addWidget(t, 1)
+        t.currentItemChanged.connect(lambda _a, _b: self._picked())
+        t.setContextMenuPolicy(Qt.CustomContextMenu)        # the line's actions again, for the keyboard (the Menu key)
+        t.customContextMenuRequested.connect(lambda pt: CR.menu(self, pt))
+        self.place = None                                   # DC4: the place in the draft and the card, beside the list
+        self.side = QWidget(); sl = QVBoxLayout(self.side); sl.setContentsMargins(0, 0, 0, 0)
+        self.split = QSplitter(Qt.Horizontal); self.split.addWidget(t); self.split.addWidget(self.side)
+        self.split.setChildrenCollapsible(False); self.split.setStretchFactor(0, 2); self.split.setStretchFactor(1, 3)
+        self.side.setVisible(False)
+        t.setMinimumWidth(420); self.side.setMinimumWidth(480)
+        self.split.setSizes([520, 760])
+        v.addWidget(self.split, 1)
         self.first = QFrame()                               # P5: a volume's first draft is worked on Decide
         fv = QVBoxLayout(self.first); fv.setContentsMargins(0, D.SPACE["l"], 0, 0); fv.setSpacing(D.SPACE["s"])
         self.first_say = D.label("", None); fv.addWidget(self.first_say)
@@ -157,6 +175,8 @@ class AcrChangesPage(QWidget):
         prs = BD.pairs(ws, vol, nums) if vol else []
         base = self._set(self.f_base, prs) or AK.BEFORE
         self.rows = BD.rows(ws, vol, base, listed, customer, custlist) if vol and prs else []
+        if self.rows or (vol and prs and CA.acts(ws, vol)):                       # DC4: what each line says and offers
+            self.rows = CA.dress(ws, self.session(), vol, self.rows, listed, customer, custlist)
         self._counts = BD.counts(ws, listed, customer, custlist)
         self._tree()
         self._also(vol, vols)
@@ -165,15 +185,18 @@ class AcrChangesPage(QWidget):
             self.first_say.setText(self._first_words(vol, nums))
         both = prs[self.f_base.currentIndex()][0] if prs and self.f_base.currentIndex() >= 0 else ""
         two = both.replace(" with ", " and ", 1)
-        self.said.setText("" if self.rows or not both else "Nothing changed between "
-                          + ("the" + two[3:] if two.startswith("The ") else two) + ".")
-        self.said.setVisible(bool(self.said.text()))
+        self._none = ("" if self.rows or not both else "Nothing changed between "
+                      + ("the" + two[3:] if two.startswith("The ") else two) + ".")
+        self.say_line()
         self.empty.setVisible(not vols)
         for x in (self.l_draft, self.f_draft):
             x.setVisible(bool(vols))
         for x in (self.l_base, self.f_base):
             x.setVisible(bool(prs))
-        self.tree.setVisible(bool(prs)); self.first.setVisible(one)
+        self.split.setVisible(bool(prs)); self.first.setVisible(one)
+        CR.ready(self) if self.rows else None
+        if self.current() is None or not self.current().get("place"):
+            CR.put_away(self)                               # another draft, or a line with no place: no stale place
         self.b_again.setEnabled(bool(vol)); self.b_next.setEnabled(bool(self.rows))
         from . import acrtabcount as TC
         TC.refresh(self.host, {"acrchanges": sum(self._counts.values())})
@@ -190,10 +213,11 @@ class AcrChangesPage(QWidget):
             f = top.font(0); f.setBold(True); top.setFont(0, f)
             t.addTopLevelItem(top)
             for r in rws:
-                it = QTreeWidgetItem([r["term"], r["said"]])
-                it.setData(0, ROW, len(order)); it.setToolTip(1, r["said"])
+                it = QTreeWidgetItem([r["term"], r.get("shown") or r["said"]])
+                it.setData(0, ROW, len(order)); it.setToolTip(1, r.get("shown") or r["said"])
                 it.setForeground(0, D.color(TONE.get(r["kind"], "accent")))
                 top.addChild(it)
+                CR.dress(self, it, len(order), r)           # DC4: its actions on the line, its meanings under it
                 if cur is not None and (cur["kind"], cur["term"]) == (r["kind"], r["term"]):
                     pick = it
                 order.append(r)
@@ -201,7 +225,9 @@ class AcrChangesPage(QWidget):
         self.rows = order                                  # in the order shown
         t.blockSignals(False)
         if pick is not None:
+            self._quiet = True                              # the line stays picked; its place and card stay as they are
             t.setCurrentItem(pick)
+            self._quiet = False
 
     def _also(self, vol, vols):
         self._links = {}
@@ -252,7 +278,10 @@ class AcrChangesPage(QWidget):
         if it is None:
             return None
         it.parent().setExpanded(True)
+        same = self.tree.currentItem() is it
         self.tree.setCurrentItem(it); self.tree.scrollToItem(it)
+        if same:
+            self._picked()                                  # picked again: its place and card open again
         return self.rows[i]
 
     def next_change(self):
@@ -262,6 +291,41 @@ class AcrChangesPage(QWidget):
         i = self.rows.index(cur) if cur is not None else -1
         diag.activity("acronym_change_next")
         return self.select((i + 1) % len(self.rows))
+
+    def say_line(self):
+        """Above the list: that nothing changed, or the picked line's sentence in full (the list cuts a long one)."""
+        r = self.current() if self.rows else None
+        self.said.setText(getattr(self, "_none", "") or (f"{r['term']}: {r.get('shown') or r['said']}" if r is not None else ""))
+        self.said.setVisible(bool(self.said.text()))
+
+    def _picked(self):
+        self.say_line()
+        return CR.picked(self)
+
+    def enter_line(self):
+        return CR.enter(self)
+
+    def actions(self, r):
+        """[(what it says, what it does)] for a line: the actions it offers itself (acrchangerow)."""
+        return CR.actions(self, r)
+
+    def act(self, label):
+        return CR.act(self, label)
+
+    def row_links(self, i):
+        return CR.links_of(self, i)
+
+    def meaning_links(self, i):
+        return CR.meaning_links(self, i)
+
+    def meanings_of(self, i):
+        return CR.meanings_of(self, i)
+
+    def use_meaning(self, i, meaning):
+        return CR.use_meaning(self, self.rows[i], meaning)
+
+    def menu_labels(self):
+        return [a for a, _f in CR.menu_items(self)]
 
     def read_again(self):
         """Read this draft again: the draft picked, read as Read again reads, its reading kept in place of the old one."""

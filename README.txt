@@ -1074,6 +1074,24 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+DECIDING A CHANGE ON CHANGES (4.180.0)
+  - Acronyms > Changes: pick a line and its place in the draft shows beside the list, with the draft's name
+    (Draft 3 of Technical Volume) and the section. The picked line is said in full above the list.
+  - A New term opens its decision card there, the same card and keys as Decide (Enter adds it with its meaning,
+    X Not a term, N Skip, L Later). The line then says what was decided (Added to the list with its meaning, Not a
+    term, Left out always), and the next New line is picked. Deciding here or on Decide settles it in both. Undo is
+    on the line under the place.
+  - Gone: when another draft or the customer's documents still use the term, the line says where. When no draft
+    uses it any more, the line offers Take out of the list and Keep. Show where it was opens the draft before at
+    the place (no card: that draft is not the one being decided).
+  - Meaning differs: each meaning found sits under the line with where it is from. Use this one sets the list's
+    definition, and the line says what the list now says.
+  - First use moved: Open on First use.
+  - A line's actions sit on a line of their own right under it, and on its right-click (or the Menu key) with
+    Open on List, Open on Decide or Open on Graphics.
+  - Nothing is ticked or marked done. A line shows its decision; the counts on the headings stay the counts of what
+    changed.
+
 CHANGES, ONE DRAFT AT A TIME (4.179.0)
   - Acronyms > Changes shows one draft at a time. Draft picks a volume's draft; the page opens on the draft read
     last. Compare lists that draft with each draft before it: Draft 3 with Draft 2, then Draft 3 with Draft 1.
