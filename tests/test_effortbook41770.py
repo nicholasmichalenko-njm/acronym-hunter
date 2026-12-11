@@ -398,6 +398,19 @@ check("... its due date waits", rec_of(ws3).data["due"] == "" and [x["fact"] for
 check("... and the app adds its tabs and columns without losing the rows", {"Read me", "Allowed values"} <= set(openpyxl.load_workbook(EB.book_path(LST3, NAME)).sheetnames)
       and [x["What"] for x in cal(EB.book_path(LST3, NAME))] == ["Red team"])
 
+# what the workbook holds cannot be kept (a gate, a locked record): said once for that saving, not at every tick
+ws5, LST5, _n = effort("kept")
+tick(ws5, LST5, NAME)
+edit(EB.book_path(LST5, NAME), set_fact("Opportunity number", "OPP-77"))
+_apply = EB.apply
+def _boom(*a, **k): raise RuntimeError("held")
+EB.apply = _boom
+r1 = EB.tick(ws5, LST5, NAME); r2 = EB.tick(ws5, LST5, NAME)
+EB.apply = _apply
+check("what could not be kept is said once", r1 and r1["state"] == "unread" and len(r1["said"]) == 1 and r2["said"] == [], (r1, r2))
+r3 = EB.tick(ws5, LST5, NAME)
+check("... and is read at the next tick that can keep it", rec_of(ws5).data.get("opportunity") == "OPP-77", r3)
+
 # ------------------------------------------------------------------ the pieces
 st = EB.state_of(rec_of(ws))
 check("state_of: facts by name and the calendar's entries", st["facts"]["Proposal due date"] == "2026-12-22" and st["facts"]["Proposal due time"] == "12:00"

@@ -399,8 +399,11 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
                         reason="Moved in the effort's workbook, on another PC")
     except Exception:  # noqa: BLE001  the record is as it was; the workbook is not written over
         diag.swallowed()
-        return {"state": "unread", "said": [f"{WHAT} was read, and what it holds could not be kept. Nothing was changed."],
-                "changed": [], "waiting": waiting(ws), "refused": refused(ws)}
+        if st.get("unkept") != now:                      # said once for each saving of the workbook, not at every tick
+            said.append(f"{WHAT} was read, and what it holds could not be kept. Nothing was changed.")
+            st["unkept"] = now
+            ws.set(KEY, st)
+        return {"state": "unread", "said": said, "changed": [], "waiting": waiting(ws), "refused": refused(ws)}
     was = {(w["fact"], w["typed"]): w for w in st.get("waiting") or []}
     stamp = datetime.datetime.now().isoformat(timespec="minutes")
     for w in wait:
