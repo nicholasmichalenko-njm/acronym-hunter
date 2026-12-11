@@ -1,5 +1,5 @@
 """4.177.0 (ER1, claude/stationkeeper-the-record-and-the-app-direction.md, "The effort workbook"): an effort's own
-workbook, <effort> Effort Record.xlsx, with the tabs Effort (one fact a row) and Calendar. The app reads it when it
+workbook, <effort>_Effort_Record.xlsx, with the tabs Effort (one fact a row) and Calendar. The app reads it when it
 changed and writes its own changes, merging row by row; a due date, a stage or the proposal manager typed in Excel
 waits for the proposal manager; a cell the app cannot use is listed and never changed. Fictional data only."""
 import datetime, json, os, sys, tempfile
@@ -80,7 +80,7 @@ rec.data["opportunity"] = "OPP-0042"; rec.save()
 kick = EC.add_entry(rec, kind="Meeting", date="2026-11-02", start="09:00", end="10:00", zone="MT", title="Kickoff",
                     owner="Pat Lee", location="Room 4", details="Bring the outline")
 BOOK = EB.book_path(LST, NAME)
-check("the workbook is the effort's own file, named Effort Record", os.path.basename(BOOK) == "Kestrel Effort Record.xlsx", BOOK)
+check("the workbook is the effort's own file, named Effort Record", os.path.basename(BOOK) == "Kestrel_Effort_Record.xlsx", BOOK)
 check("... beside the effort's list", os.path.dirname(BOOK) == os.path.dirname(LST))
 r = tick(ws, LST, NAME)
 check("the first tick writes it", r.get("state") == "written" and os.path.isfile(BOOK), r)

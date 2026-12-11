@@ -1,4 +1,4 @@
-"""4.177.0 (ER1): the effort's own workbook as a file, <effort> Effort Record.xlsx, beside the effort's list
+"""4.177.0 (ER1): the effort's own workbook as a file, <effort>_Effort_Record.xlsx, beside the effort's list
 (claude/stationkeeper-the-record-and-the-app-direction.md, "The effort workbook"; Nicholas's answers of 2026-12-11:
 "One effort workbook of its own", "Held for the proposal manager", "Two steps, calendar first").
 
@@ -22,7 +22,7 @@ import effortcal as EC
 
 FORMAT = 1                                           # formats.py "effort record workbook"
 KIND = "Effort Record"
-NAME = "{} Effort Record.xlsx"
+NAME = "{}_Effort_Record.xlsx"                     # effort-first, as the effort's list and matrix are named
 README, EFFORT, CALENDAR, ALLOWED = "Read me", "Effort", "Calendar", "Allowed values"
 KIND_LINE, OWNER_LINE, MADE_BY, FORMAT_LINE = "This workbook is", "It belongs to", "Made by", "Format"
 OTHER_KINDS = tuple(k.casefold() for k in __import__("bookreadme").KINDS)   # a standards workbook is never taken as this one

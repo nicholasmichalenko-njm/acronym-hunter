@@ -71,7 +71,7 @@ def effort_record(d):
     state = {"facts": facts, "order": list(facts),
              "events": [{"id": "a1", "kind": "Meeting", "date": "2026-11-02", "start": "09:00", "end": "", "zone": "MT",
                          "title": "Kickoff", "owner": "", "stage": "", "location": "", "details": ""}]}
-    book = os.path.join(d, "Heron Effort Record.xlsx")
+    book = os.path.join(d, "Heron_Effort_Record.xlsx")
     F.write(book, state, "Heron", stages)
     ws = openpyxl.load_workbook(book)[F.EFFORT]
     at = {r[0].value: f"B{r[0].row}" for r in ws.iter_rows(min_row=2) if r[0].value}
