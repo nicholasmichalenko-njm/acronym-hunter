@@ -373,7 +373,7 @@ TOPICS = [
    "budget. Pages are counted from words: set Pages from words to your team's figure.",
    "Requirements removed or moved: placed requirements whose text is gone from the draft, or under another heading.",
    "Styles brought in: styles the setup's template did not have. Fix a Copy maps them onto the standard's styles.",
-   "Acronyms > Decide > Read again reads each draft against the list; a term not in it is there to decide, From our drafts.",
+   "A draft filed on Documents is read against the list by itself, in the background; a line under the Acronyms tabs says what changed. Acronyms > Decide > Read again reads every draft again; a term not in the list is there to decide, From our drafts.",
    "My Work and Overview's Drafts and data calls card show the newest reads; the gate goal Every section drafted "
    "holds until every section read has words of its author's own."],
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),
@@ -391,7 +391,7 @@ TOPICS = [
    "A date in amber in Confirmed means nobody has checked that truth for 30 days: press Confirm when it is still right."]),
  ("acronyms", "Acronyms", "Decide, List, Changes, First use",
   "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",
-  "At the start (the customer's documents), throughout (each new draft: Read again, decide what is new), and at the end (first use, and the lists you submit).",
+  "At the start (the customer's documents), throughout (each new draft: file it on Documents, decide what is new), and at the end (first use, and the lists you submit).",
   ["The line across the top of every tab: Customer's lists (this effort) and My database (this PC), each with Add a file. My database fills the same database Team References shows.",
    "Decide's bar: Next to decide, Read again (the customer's documents and each volume's newest draft), Add a file... (a file not in Documents, read with the files already read; a file with the name of one read before asks if it is a new version), Paste a picture and Add a term. No More. Showing narrows the finds to the customer's documents, our drafts or one file. Show opens on To decide: a find leaves the list when it is decided, and Show brings the decided ones back.",
    "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",

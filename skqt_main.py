@@ -172,6 +172,8 @@ def main(argv=None):
     else:
         w.go("overview")                             # 4.52.0 (decision 7): the landing: drop a document, the three doors
         _QT.singleShot(800, then)
+    from skqt import draftreader as _DRD              # 4.176.0 (DC1): a draft filed on Documents is read in the background
+    _DRD.install(w)
     if not os.environ.get("AH_TEST"):                # 4.51.0: once, after the first effort is open: name what Unfiled holds
         from skqt import unfiledview as _UV          # from before, or leave it where it is (nothing moves by itself)
         _QT.singleShot(0, lambda: _UV.offer_at_start(w))

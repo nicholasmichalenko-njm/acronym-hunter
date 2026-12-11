@@ -10,7 +10,8 @@ offers(ws, M, lib=None) -> [{"volume", "path", "doc"}]   doc: the draft it would
 file_next(ws, offer, lib=None) -> (document, "added" | "same" | "other") or None
 file_all(ws, M) -> how many were filed
 words(offers) -> the line a page shows, or ""
-plan_one / likely / file_draft: the filing itself (also Check a new draft..., skqt/acrnewdraft.py)
+plan_one / likely / file_draft: the filing itself (4.176.0: Check a new draft... is gone; a filed draft is read by
+    skqt/draftreader.py)
 sync_volumes(L, ws, read): each listed term's Used in volumes, from the drafts that use it (the Volumes window is gone)
 Rules only (No AI); nothing leaves the PC."""
 import os

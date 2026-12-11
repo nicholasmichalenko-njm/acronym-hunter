@@ -1,6 +1,6 @@
 """The line that offers a volume folder's Word file to Documents (4.174.0, DH5; his card D2, 2026-12-10: "Offered, one
-click to file it"). Shown on Documents, Drafts > Status and Acronyms > First use while a file is offered, hidden
-otherwise. File as the next draft keeps a copy on Documents as the newest version of that volume's draft.
+click to file it"). Shown on Documents, Drafts > Status, Acronyms > First use and (4.176.0) Acronyms > Changes while a
+file is offered, hidden otherwise. 4.176.0 (DC1): a draft filed is read at once in the background (skqt/draftreader.py). File as the next draft keeps a copy on Documents as the newest version of that volume's draft.
 
 Line(host, after=None): refresh() -> how many are offered; file() -> how many were filed (after() is then called)
 Plain Qt; rules only (No AI); nothing leaves the PC."""
@@ -60,8 +60,11 @@ class Line(QFrame):
                 self.host.library_page.refresh()
             except Exception:  # noqa: BLE001
                 diag.swallowed()
-            self.host.toast(f"{n} draft{'' if n == 1 else 's'} filed on Documents. Read the drafts to check "
-                            f"{'it' if n == 1 else 'them'}.")
+            from . import draftreader as DRD             # 4.176.0 (DC1; his card P1): filing reads it
+            reading = DRD.notice(self.host, now=True)
+            self.host.toast(f"{n} draft{'' if n == 1 else 's'} filed on Documents. "
+                            + (f"{'It is' if n == 1 else 'They are'} being read; Acronyms shows what changed." if reading else
+                               f"Read the drafts to check {'it' if n == 1 else 'them'}."))
             diag.activity("draft_filed", n=n)
         self.refresh()
         if self.after is not None:

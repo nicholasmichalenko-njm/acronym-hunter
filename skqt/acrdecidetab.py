@@ -137,6 +137,22 @@ def what_reads(page):
     return cust, drafts
 
 
+def draft_words(page):
+    """4.176.0 (DC1): each draft as Documents names it, with when it was read: ["Draft 3 of Technical Volume, read today
+    11:02"]. A program's documents, and a draft with no file here, are not named this way ([] then)."""
+    import draftread as DRD
+    fp = getattr(page.host, "draftacr_page", None)
+    try:
+        out = []
+        for j in DRD.jobs(page.host.ws, fp.M()) if fp is not None else []:
+            m = DRD.read_of(page.host.ws, j["doc"])
+            out.append(DRD.name(j) + (f", read {DRD.when(m.get('at'))}" if m.get("version") == j["version"] else ", not read yet"))
+        return out
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return []
+
+
 def _some(names, most=2):
     return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
 
@@ -144,9 +160,11 @@ def _some(names, most=2):
 def reads_line(page, lead="Read again reads"):
     """The line beside the bar, and every file by name in its tip."""
     cust, drafts = what_reads(page)
-    dfiles = [f for _v, f in drafts]
+    named = draft_words(page)                             # 4.176.0 (DC1): the drafts in Documents' words
+    dfiles = named if len(named) == len(drafts) else [f for _v, f in drafts]
     parts = ([f"{len(cust)} file(s) read before ({_some(cust)})"] if cust else []) + \
-            ([f"{len(drafts)} draft(s) ({_some(dfiles)})"] if drafts else ["no draft yet"])
+            (["; ".join(dfiles[:2]) + (f" and {len(dfiles) - 2} more" if len(dfiles) > 2 else "")] if drafts and dfiles is named
+             else [f"{len(drafts)} draft(s) ({_some(dfiles)})"] if drafts else ["no draft yet"])
     line = f"{lead}: " + "; ".join(parts) + "."
     tip = "\n".join(["Read before:"] + [f"  {n}" for n in cust] + ["Drafts:"] + [f"  {v}: {f}" for v, f in drafts]) if cust or drafts else ""
     return line, tip

@@ -343,7 +343,7 @@ ACRONYMS, 4.168.2
 - 4.169.2: a draft filed in Documents keeps one history of checks whatever its later versions are called, so Changes
   compares a new version with the one before. The first check saved from the Acronym Finder is counted like every
   later check (the same file read twice shows no change).
-  Changes has Check a new draft...: the Word file is filed in Documents as one of our drafts, read and compared.
+  A draft is filed on Documents and read there by itself (4.176.0); Check a new draft... is gone.
   Beside Decide's bar a line names what Read again reads and the draft being read.
   A find marked for author review is not opened by itself when nothing else is left to decide; the line counts them.
 
@@ -1073,6 +1073,19 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     and only More > Trash... > Empty removes anything from it. What an earlier version kept in its own data is still
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
+
+FILING A DRAFT READS IT (4.176.0)
+  - A draft has one way in: Documents. File as the next draft, Add documents with the type Draft, a new version
+    added to a draft, a file dropped on a folder that gives the type Draft, or the type Draft ticked on a Word file
+    of your own. Each is read for acronyms at once, in the background (text and figures); you can keep working.
+  - Under the Acronyms tab row a line says "Reading Draft 3 of Technical Volume..." and then what changed since the
+    draft before, with Open Changes. A short message says the same. No page opens by itself.
+  - A draft that cannot be read is said on that line with Read it again. Its file stays on Documents.
+  - Several drafts filed together are read one after another, a line for each. A customer's document or a reference
+    is not read by itself: Decide's Add a file... and Read again read those, as before.
+  - Check a new draft... is gone from Changes and from the empty pages, which now say File a draft on Documents with
+    Open Documents. The offer line (File as the next draft) shows on Changes too.
+  - Decide's line beside Read again names each draft as Documents does: Draft 3 of Technical Volume, read today 11:02.
 
 THE MENU, ONE BAR ON EVERY STANDARDS PAGE, AND WORKBOOKS THAT REFUSE WHAT THE TOOLS CANNOT USE (4.175.0)
   - The menu: Overview, Documents, a thin line, then Shred, Matrix, Outline, Setup, Drafts, Acronyms, Deliverables,
