@@ -1074,6 +1074,24 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+THE EFFORT'S OWN WORKBOOK (4.177.0)
+  - Beside the effort's list the app keeps <effort>_Effort_Record.xlsx: the tabs Read me, Effort, Calendar and
+    Allowed values. Effort holds one fact a row (the due date, its time and zone, the current stage, each stage's
+    planned dates, the proposal manager, the opportunity number). Calendar holds a row for each date on the
+    effort's calendar.
+  - The app reads the workbook when the effort opens and every few seconds after, and writes it when you change the
+    effort in the app. A change made in both places is merged row by row; a row changed in both keeps the
+    workbook's values and the app says so. While Excel has the workbook open the app waits to write and says so once.
+  - To add from Excel: Calendar > Open in Excel (beside Add a date...). Each tab is a table: type a row under the
+    last one. Date and What are enough for a date; the app fills in its ID and sorts the rows. A fact of your own at
+    the bottom of Effort, a column of your own and a tab of your own are kept.
+  - A due date, its time or zone, the current stage, a stage's planned date or the proposal manager typed in Excel
+    waits for the proposal manager: a line on Calendar says how many changes are waiting; Accept takes one, Keep
+    what is in effect puts the cell back. The In effect column, which the app fills, says what holds meanwhile.
+  - A cell the app cannot use is refused by Excel with a message. One that gets in anyway (pasted, typed past row
+    5000) is left as typed and listed in the app, with its tab, row and what the column accepts.
+  - Template... is gone from the calendar card (Open in Excel takes its place). Import... and Export... are as before.
+
 FILING A DRAFT READS IT (4.176.0)
   - A draft has one way in: Documents. File as the next draft, Add documents with the type Draft, a new version
     added to a draft, a file dropped on a folder that gives the type Draft, or the type Draft ticked on a Word file
@@ -3575,7 +3593,7 @@ BRANDED EFFORT HOME AND THE CALENDAR AS A FILE (2.88.0)
     sections sit side by side. I am: your name, for My work and the tasks filter.
   - My work (for an author): the compliance requirements you answer, the ones a customer version changed that wait for
     you to confirm (first), your open tasks and the questions assigned to you. Open takes you to the requirement.
-  - Calendar > Template...: an Excel workbook with Date, Start time, End time, Time zone, Kind, What, Owner, Stage,
+  - (4.177.0: Template... is gone; Calendar > Open in Excel opens the effort's own workbook.) Calendar > Template...: an Excel workbook with Date, Start time, End time, Time zone, Kind, What, Owner, Stage,
     Location and Details, a Kind drop-down and a sheet that explains each column.
   - Calendar > Import... (.xlsx, .csv or an Outlook .ics): a preview lists every row and what it will do, and nothing
     changes until Apply. Proposal due sets the effort's due date and time to the minute, with its time zone. Stage

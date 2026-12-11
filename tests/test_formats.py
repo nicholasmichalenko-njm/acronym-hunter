@@ -57,6 +57,14 @@ _wb = openpyxl.load_workbook(L.path, read_only=True)
 hdr = [c.value for c in _wb["Effort List"][1]]
 _wb.close()
 check("... and the next save has no approval columns", "Approver" not in hdr and "SS Approver" not in hdr, hdr)
+import effortbook as EBK, workspace as _W                   # 4.177.0 (ER1): the effort's own workbook and what it last agreed
+_ews = _W.Workspace(os.path.join(tmp, "eff_ws"), "Kestrel"); os.makedirs(_ews.root, exist_ok=True)
+EBK.tick(_ews, L.path, "Kestrel")
+_wb = openpyxl.load_workbook(EBK.book_path(L.path, "Kestrel"), read_only=True)
+ab = {r[0]: r[1] for r in _wb["Read me"].iter_rows(values_only=True) if r}
+_wb.close()
+check("effort record workbook", ab.get("Format") == F.number("effort record workbook") == EBK.FORMAT, ab)
+check("effort record base", json.load(open(_ews.p(EBK.BASE), encoding="utf-8"))["format"] == F.number("effort record base"))
 import effortrelink as ER                                  # 3.68.0: the marker in an effort's folder
 mk = ER.write_marker(L.path, "Kestrel")
 check("effort marker", json.load(open(mk, encoding="utf-8"))["format"] == F.number("effort marker"))
@@ -142,7 +150,7 @@ check("global standards notice", json.load(open(os.path.join(_gx, _GX.NOTICE)))[
 import datumvalues as _DV                                                   # 4.48.0: the values the code carried, kept in the Production Datum
 _dv = os.path.join(tmp, "dv_cfg"); _DV.keep(_dv)
 check("datum values", json.load(open(os.path.join(_dv, _DV.FILE), encoding="utf-8"))["format"] == F.number("datum values") == _DV.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 37, len(F.FORMATS))   # 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+check("every kind is checked here", len(F.FORMATS) == 39, len(F.FORMATS))   # 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

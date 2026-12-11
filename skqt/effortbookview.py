@@ -1,0 +1,252 @@
+"""The effort's own workbook in the window (4.177.0, ER1 of claude/stationkeeper-the-record-and-the-app-direction.md,
+"The effort workbook"; effortbook holds the rules).
+
+  the tick     when an effort opens and every few seconds after: the workbook is written the first time, read when it
+               changed and written when the app changed the effort. What happened is said in the status line; the
+               open page reads the effort again when the tick changed it.
+  the line     on the Calendar card: how many changes typed in Excel are waiting for the proposal manager (it opens
+               the list) and how many cells the app could not use (it opens that list). Hidden when there are none.
+  the list     what waits: what, what is in effect now, what was typed, who last saved the workbook. The proposal
+               manager has Accept and Keep what is in effect; anyone else sees the list and is told who decides.
+  Open in Excel   on the Calendar card, in the place Template... had.
+
+Rules only (No AI); nothing leaves the PC."""
+import os
+
+from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFrame, QHBoxLayout, QPushButton, QTableWidget, QTableWidgetItem,
+                               QVBoxLayout)
+
+import diag
+import effortbook as EB
+from . import design as D
+
+INTERVAL_MS = 15000
+EXCEL = "Open in Excel"
+_LIST = {}                                           # {the effort's list: (its stamp, what it shows)}
+
+
+def install(w):
+    from PySide6.QtCore import QTimer
+    from .teamlibview import on
+    w.effort_book_timer = QTimer(w, interval=INTERVAL_MS, timeout=lambda: tick(w))
+    if on():
+        w.effort_book_timer.start()
+
+
+def is_pm(w):
+    """Whether the person at this PC is the proposal manager of the open effort."""
+    import roleaccess as RA
+    try:
+        return w.profile()[0] == RA.PM
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return False
+
+
+def _me(w):
+    from .modes import settings
+    return ((settings() or {}).get("my_name") or "").strip() or None
+
+
+def shown(w):
+    """The customer and the solicitation number, from the effort's list (read again only when the list changed)."""
+    import effort as E
+    import effortbookfile as F
+    p = w.effort_path
+    stamp = EB._stamp(p)
+    got = _LIST.get(p)
+    if got is None or got[0] != stamp:
+        try:
+            L = E.EffortList(p, w.effort_name).load()
+            got = (stamp, {F.CUSTOMER: L.client or "", F.SOLICITATION: L.solicitation or ""})
+        except Exception:  # noqa: BLE001  a list that cannot be read now: the rows are left out, never blanked
+            diag.swallowed()
+            got = (stamp, None)
+        _LIST.clear()
+        _LIST[p] = got
+    return got[1]
+
+
+def tick(w, force=False):
+    """Bring the open effort and its workbook together and say what happened. Returns the said lines."""
+    if getattr(w, "ws", None) is None or not getattr(w, "effort_path", ""):
+        return []
+    try:
+        res = EB.tick(w.ws, w.effort_path, w.effort_name, who=_me(w), shown=shown(w), force=force)
+    except Exception:  # noqa: BLE001  the window never stops over the workbook
+        diag.swallowed()
+        return []
+    if res is None:
+        return []
+    said = list(res.get("said") or [])
+    if res.get("changed"):
+        _reread(w)
+    refresh_lines(w)
+    if said:
+        w.status("  ".join(said))
+    return said
+
+
+def _reread(w):
+    """The open page reads the effort again (the matrix is not touched, so nothing is marked as changed)."""
+    try:
+        pg = w.stack.currentWidget()
+        fn = getattr(pg, "refresh", None)
+        if callable(fn):
+            fn()
+        w.title()
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
+def refresh_lines(w):
+    for ln in list(getattr(w, "effort_book_lines", [])):
+        try:
+            ln.fill()
+        except RuntimeError:                             # its page is gone
+            w.effort_book_lines.remove(ln)
+
+
+def open_book(w, tab=""):
+    """The effort's workbook, in Excel. One never written yet is written first. Returns its path ("" when there is none)."""
+    if getattr(w, "ws", None) is None or not getattr(w, "effort_path", ""):
+        return ""
+    p = EB.book_path(w.effort_path, w.effort_name)
+    if not os.path.isfile(p):
+        tick(w)
+    if not os.path.isfile(p):
+        w.status(f"{os.path.basename(p)} could not be written. Check that the effort's folder can be reached.")
+        return ""
+    diag.activity("effort_record_book_opened")
+    w.status(f"Opened {os.path.basename(p)}." + (f" These rows are on its {tab} tab." if tab else "")
+             + " What you save there is read within a few seconds.")
+    return __import__("skqt.teamlibview", fromlist=["x"])._open(p)
+
+
+def answer(w, fact, accept):
+    """The proposal manager's answer to one waiting change. False when the person is not the proposal manager;
+    True when done; the reason in words when it could not be done."""
+    if not is_pm(w):
+        return False
+    fn = EB.accept if accept else EB.keep
+    got = fn(w.ws, w.effort_path, w.effort_name, fact, who=_me(w))
+    _reread(w)
+    refresh_lines(w)
+    if got is True:
+        w.toast(f"{fact}: accepted" if accept else f"{fact}: kept as it was")
+    else:
+        w.status(str(got))
+    return got
+
+
+# ------------------------------------------------------------------ the line on the Calendar card
+class BookLine(QFrame):
+    def __init__(self, host):
+        super().__init__()
+        self.host = host
+        t = D.tokens()
+        self.setStyleSheet(f"QPushButton#bookLink{{border:none;background:transparent;color:{t['accent']};text-align:left;padding:2px 0}}")
+        h = QHBoxLayout(self); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["m"])
+        self.b_waiting = QPushButton(""); self.b_waiting.setObjectName("bookLink")
+        self.b_waiting.setToolTip("A due date, a stage or the proposal manager typed in the effort's workbook. "
+                                  "Nothing changes until the proposal manager accepts it.")
+        self.b_waiting.clicked.connect(lambda _c=False: open_waiting(self.host))
+        self.b_refused = QPushButton(""); self.b_refused.setObjectName("bookLink")
+        self.b_refused.setToolTip("The cells of the effort's workbook the app could not use, and what each accepts. No cell is changed.")
+        self.b_refused.clicked.connect(lambda _c=False: open_refused(self.host))
+        h.addWidget(self.b_waiting); h.addWidget(self.b_refused); h.addStretch(1)
+        if not hasattr(host, "effort_book_lines"):
+            host.effort_book_lines = []
+        host.effort_book_lines.append(self)
+        self.fill()
+
+    def fill(self):
+        ws = getattr(self.host, "ws", None)
+        n, k = len(EB.waiting(ws)), len(EB.refused(ws))
+        self.b_waiting.setText(f"{n} change{'s' if n != 1 else ''} typed in Excel {'are' if n != 1 else 'is'} waiting for the proposal manager")
+        self.b_refused.setText(f"{k} cell{'s' if k != 1 else ''} in the effort's workbook could not be used")
+        self.b_waiting.setVisible(n > 0)
+        self.b_refused.setVisible(k > 0)
+        self.setVisible(n > 0 or k > 0)
+
+
+# ------------------------------------------------------------------ the lists
+def _table(rows, head):
+    t = QTableWidget(len(rows), len(head)); t.setHorizontalHeaderLabels(head)
+    t.setEditTriggers(QAbstractItemView.NoEditTriggers); t.setSelectionBehavior(QAbstractItemView.SelectRows)
+    t.setSelectionMode(QAbstractItemView.SingleSelection)
+    t.verticalHeader().setVisible(False); t.horizontalHeader().setStretchLastSection(True)
+    for i, r in enumerate(rows):
+        for j, text in enumerate(r):
+            t.setItem(i, j, QTableWidgetItem(str(text)))
+    t.resizeColumnsToContents()
+    return t
+
+
+def open_waiting(w, run=True):
+    """What was typed in Excel and waits for the proposal manager. Returns the dialog."""
+    import branding as BR
+    import effortrec as R
+    items = EB.waiting(w.ws)
+    d = QDialog(w); d.setWindowTitle("Typed in Excel, waiting for the proposal manager"); d.resize(860, 420)
+    v = QVBoxLayout(d)
+    pm = is_pm(w)
+    name = ""
+    try:
+        name = BR.proposal_manager(R.Record(w.ws.root))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    d.note = D.label("These were typed in the effort's workbook. Nothing has changed in the effort: each one waits until you "
+                     "accept it, or keep what is in effect (the cell in the workbook is then put back)." if pm else
+                     "These were typed in the effort's workbook. Nothing has changed in the effort. Only the proposal manager"
+                     + (f" ({name})" if name else "") + " accepts them.", None)
+    v.addWidget(d.note)
+    d.table = _table([(x["fact"], x["now"] or "(not set)", x["typed"] or "(cleared)", x.get("by") or "", (x.get("since") or "").replace("T", " "))
+                      for x in items], ["What", "In effect now", "Typed in Excel", "Last saved by", "Waiting since"])
+    v.addWidget(d.table, 1)
+
+    def act(accept):
+        i = d.table.currentRow()
+        if i < 0 or i >= len(items):
+            w.status("Pick a row first.")
+            return
+        answer(w, items[i]["fact"], accept)
+        left = EB.waiting(w.ws)
+        if run:
+            d.accept()
+            if left:
+                open_waiting(w)
+
+    row = QHBoxLayout()
+    d.b_accept = D.button("Accept", "primary", lambda: act(True), "The effort takes what was typed; the workbook's In effect follows")
+    d.b_keep = D.button("Keep what is in effect", None, lambda: act(False), "The effort stays as it is; the typed cell is put back")
+    for b in (d.b_accept, d.b_keep):
+        b.setEnabled(pm and bool(items))
+        row.addWidget(b)
+    row.addWidget(D.button(EXCEL, None, lambda: open_book(w, "Effort")))
+    row.addStretch(1); row.addWidget(D.button("Close", "ghost", d.reject)); v.addLayout(row)
+    if items:
+        d.table.selectRow(0)
+    w.effort_waiting_dialog = d
+    if run:
+        d.exec()
+    return d
+
+
+def open_refused(w, run=True):
+    """Every cell of the effort's workbook the app could not use. Returns the dialog."""
+    rows = EB.refused(w.ws)
+    d = QDialog(w); d.setWindowTitle("Cells the app could not use"); d.resize(900, 420)
+    v = QVBoxLayout(d)
+    name = os.path.basename(EB.book_path(w.effort_path, w.effort_name)) if getattr(w, "effort_path", "") else "The effort's workbook"
+    v.addWidget(D.label(f"{name}: {len(rows)} cell{'s' if len(rows) != 1 else ''} could not be used. No cell was changed, and the row "
+                        "is left as it was typed. Correct each one in Excel; the app reads it within a few seconds of the save.", None))
+    d.table = _table([(r["tab"], f"{r['row']}" + (f" ({r['name']})" if r.get("name") else ""), r["column"], r["typed"] or "(blank)",
+                       r["allowed"]) for r in rows], ["Tab", "Row", "Column", "What was typed", "What it accepts"])
+    v.addWidget(d.table, 1)
+    row = QHBoxLayout(); row.addWidget(D.button(EXCEL, None, lambda: open_book(w))); row.addStretch(1)
+    row.addWidget(D.button("Close", "ghost", d.accept)); v.addLayout(row)
+    w.effort_refused_dialog = d
+    if run:
+        d.exec()
+    return d
