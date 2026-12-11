@@ -1,5 +1,6 @@
 """Acronyms > Changes (4.123.0; AC3 of claude/stationkeeper-acronyms-direction.md): what changed in each volume since the
-last time its draft was checked. Each check of Our drafts > Check the drafts is kept (acrchecks); this tab compares the
+last time its draft was checked. Each reading of a draft is kept (acrchecks; 4.176.0, DC1: a draft is read when it is
+filed on Documents, skqt/draftreader.py, and Check a new draft... is gone); this tab compares the
 newest check of each volume with the one before: New, Gone, Meanings differ, First use moved, Only in a figure now
 and, from 4.124.0, Changed in a figure and Could not read (a figure's line opens its row on Drafts > Graphics). It counts and lists; nothing is marked done (Question 8). One main
 button, Go to next change; a double-click opens the term where it is decided (The list, or Our drafts for a term not in
@@ -30,9 +31,10 @@ class AcrChangesPage(QWidget):
         self.b_next = bar.primary("Go to next change", lambda: self.next_change(), "The next line, with where it is decided")
         bar.add("Open where it is decided", lambda: self.open_current(), "The term on List, or on Decide when it is "
                                                                           "not in the list yet (a double-click works too)")
-        from . import acrnewdraft as ND                     # 4.169.2: the next draft, filed, read and compared in one step
-        self.b_new = bar.add(ND.BUTTON, lambda: ND.ask(self.host), ND.TIP)
-        v.addWidget(bar)
+        v.addWidget(bar)                                    # 4.176.0 (DC1; his card P1): Check a new draft... is gone, a
+        from .draftoffers import Line                       # draft is filed on Documents and read there; the offer shows here
+        self.offer = Line(host, lambda: self.fill())
+        v.addWidget(self.offer)
         self.said = D.label("", "muted"); v.addWidget(self.said)
         self.f_kind = QComboBox(); self.f_kind.addItem("Every change", "")
         for k in KINDS:
@@ -50,9 +52,9 @@ class AcrChangesPage(QWidget):
         t.setColumnWidth(0, 180); t.setColumnWidth(1, 150); t.setColumnWidth(2, 110)
         t.doubleClicked.connect(lambda _i: self.open_current())
         v.addWidget(t, 1)
-        self.empty = D.EmptyState("No check kept yet", "Each reading of a draft is kept, and the next reading of that draft is "
-                                                       "compared with it here: what is New, Gone or different.",
-                                  ND.BUTTON, lambda: ND.ask(self.host))
+        self.empty = D.EmptyState("No draft yet", "File a draft on Documents and it is read and compared here: what is "
+                                                  "New, Gone or different since the draft before.",
+                                  "Open Documents", lambda: self.host.go("library"))
         v.addWidget(self.empty)
 
     def session(self):
@@ -60,6 +62,7 @@ class AcrChangesPage(QWidget):
 
     def refresh(self):
         self.setEnabled(self.host.ws is not None)
+        self.offer.refresh()
         self.fill()
 
     def showEvent(self, e):

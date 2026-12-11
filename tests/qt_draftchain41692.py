@@ -107,15 +107,16 @@ cp = w.acrchanges_page
 i = cp.f_base.findData(AK.FIRST); cp.f_base.setCurrentIndex(i); pump()
 check("... Compare with the first draft shows the same two", {("New", "ZQXR"), ("Gone", "SRR")} <= {(r["kind"], r["term"]) for r in cp.rows}, [(r["kind"], r["term"]) for r in cp.rows][:8])
 
-# ---- Check a new draft...: draft 3, filed, read and compared in one step
-from skqt import acrnewdraft as ND, acrdecidetab as DT
+# ---- draft 3, filed on Documents and read (4.176.0, DC1: Check a new draft... is gone; the filing is draftoffer's)
+from skqt import acrdecidetab as DT
+import draftoffer as DO
 ap = w.acronym_page
 line, tip = DT.reads_line(ap)
-check("Decide says what Read again reads, by name: the files read before and each draft's file",
-      line.startswith("Read again reads: 1 file(s) read before (Kestrel_Technical_Volume.docx); 1 draft(s) (Kestrel_Technical_Volume_v2 final.docx)")
+check("Decide says what Read again reads, by name: the files read before and each draft as Documents names it",
+      line.startswith("Read again reads: 1 file(s) read before (Kestrel_Technical_Volume.docx); Draft 2 of Kestrel_Technical_Volume, read today ")
       and "Kestrel_Technical_Volume: Kestrel_Technical_Volume_v2 final.docx" in tip, (line, tip))
 w.go("acronyms"); pump()
-check("... and after a reading, when it was read, on a line that can be seen", ap.read_said.text().startswith("Read at ") and "Kestrel_Technical_Volume_v2 final.docx" in ap.read_said.text()
+check("... and after a reading, when it was read, on a line that can be seen", ap.read_said.text().startswith("Read at ") and "Draft 2 of Kestrel_Technical_Volume" in ap.read_said.text()
       and ap.read_said.isVisibleTo(w) and ap.read_said.height() >= 14 and ap.read_said.width() > 100, (ap.read_said.text(), ap.read_said.geometry()))
 heard = []
 fp = w.draftacr_page; fp.echo = heard.append; fp._say("Kestrel_Technical_Volume: a.docx"); fp.echo = None
@@ -128,33 +129,25 @@ for p in d3.paragraphs:
             r.text = r.text.replace("Zenith Quarterly Experiment Review (ZQXR)", "Wide Yaw Vector (WXYV)").replace("ZQXR", "WXYV")
 d3.save(v3)
 lib = DV.Library(w.ws.p("documents")).load()
-check("the question offers a new version of the draft in Documents, then A new draft", [x for x, _i in ND.choices(lib)] == ["A new version of Technical Volume", ND.NEW], ND.choices(lib))
-seen = []
-w.no_dialogs = True
-ND.ask(w, v3, seen=seen)
-w.no_dialogs = False
-check("... with the one draft picked, and nothing filed until it is answered", len(seen) == 1 and seen[0].answer() == lib.all[0]["id"]
-      and len(DV.Library(w.ws.p("documents")).load().all[0]["versions"]) == 2)
-got = ND.ask(w, v3, answer=lib.all[0]["id"]); pump()
+got = DO.file_draft(lib, v3, lib.all[0]["id"]); pump()
 lib = DV.Library(w.ws.p("documents")).load()
+check("the next draft filed: a new version of the draft, in Our Documents", got is not None and got[1] == "added" and len(lib.all) == 1
+      and len(lib.all[0]["versions"]) == 3 and lib.all[0].get("draft") and lib.all[0].get("category") == "ours", [(x["name"], len(x["versions"])) for x in lib.all])
+ch = read_again()
 h = AK.history(w.ws, STEM)
-check("Check a new draft...: filed as a new version of the draft, in Our Documents", got == "Technical Volume" and len(lib.all) == 1
-      and len(lib.all[0]["versions"]) == 3 and lib.all[0].get("draft") and lib.all[0].get("category") == "ours", (got, [(x["name"], len(x["versions"])) for x in lib.all]))
-check("... read at once, its check kept", len(h) == 4 and h[-1]["file"] == "Tech Vol draft 3.docx", (len(h), h[-1]["file"]))
+check("... read, its check kept", len(h) == 4 and h[-1]["file"] == "Tech Vol draft 3.docx", (len(h), h[-1]["file"]))
 cp = w.acrchanges_page
-kinds = {(r["kind"], r["term"]) for r in cp.rows}
-check("... and Changes is open", w.stack.currentWidget() is cp and bool(cp.rows))
 cp.f_base.setCurrentIndex(cp.f_base.findData(AK.BEFORE)); pump()
 kinds = {(r["kind"], r["term"]) for r in cp.rows}
 check("... against the draft before: WXYV New, ZQXR Gone, nothing else Gone", ("New", "WXYV") in kinds and [t for k, t in kinds if k == "Gone"] == ["ZQXR"], sorted(kinds)[:10])
-n_before = len(AK.history(w.ws, STEM))
-check("the same file again is not copied again; it is read all the same", ND.ask(w, v3, answer="") == "Technical Volume"
-      and len(DV.Library(w.ws.p("documents")).load().all[0]["versions"]) == 3 and len(AK.history(w.ws, STEM)) == n_before + 1)
-check("not a Word file: said, nothing filed", ND.ask(w, os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Program_Manual.pdf")) is None)
-check("Changes has the command on its bar; First use and Changes offer it when empty (Open Drafts is gone)",
-      cp.bar.labels() == ["Go to next change", "Open where it is decided", ND.BUTTON]
-      and [b.text() for b in w.draftacr_page.empty.findChildren(type(cp.b_new))] == [ND.BUTTON]
-      and [b.text() for b in cp.empty.findChildren(type(cp.b_new))] == [ND.BUTTON], cp.bar.labels())
+got = DO.file_draft(DV.Library(w.ws.p("documents")).load(), v3, "")
+check("the same file again is not copied again", got is not None and got[1] == "same"
+      and len(DV.Library(w.ws.p("documents")).load().all[0]["versions"]) == 3)
+from PySide6.QtWidgets import QAbstractButton
+check("Changes' bar has two commands; First use and Changes say Open Documents when empty (Check a new draft... is gone, 4.176.0)",
+      cp.bar.labels() == ["Go to next change", "Open where it is decided"]
+      and [b.text() for b in w.draftacr_page.empty.findChildren(QAbstractButton)] == ["Open Documents"]
+      and [b.text() for b in cp.empty.findChildren(QAbstractButton)] == ["Open Documents"], cp.bar.labels())
 STEM_ROW = (STEM, "Tech Vol draft 3.docx")
 
 # ---- a second document is a draft of its own
@@ -162,16 +155,16 @@ other = os.path.join(tmp, "Kestrel_Management_Volume.docx"); docx.Document(os.pa
 lib = DV.Library(w.ws.p("documents")).load()
 dn, _v = lib.add(other, [], doc_name="Management Volume", category="ours"); DR.set_draft(lib, dn, True); lib.save()
 check("another document marked a draft is a row of its own, named by its file", rows() == [STEM_ROW, ("Kestrel_Management_Volume", "Kestrel_Management_Volume.docx")], rows())
-check("... and with two drafts the question picks none for a file that matches neither by itself", ND.likely(lib, {"choice": "new"}) == "")
+check("... and with two drafts the question picks none for a file that matches neither by itself", DO.likely(lib, {"choice": "new"}) == "")
 
 # ---- from the review of pull request 17
 cust = os.path.join(tmp, "Kestrel_Customer_Note.docx"); dd = docx.Document(); dd.add_paragraph("The Kestrel customer note names the Orbital Test Range (OTR)."); dd.save(cust)
 lib = DV.Library(w.ws.p("documents")).load()
 dc, _v = lib.add(cust, [], doc_name="Customer Note", category="customer"); lib.save()
-got = ND.ask(w, cust, answer=""); pump()
+got = DO.file_draft(lib, cust, ""); pump()
 lib = DV.Library(w.ws.p("documents")).load()
-check("a file Documents already holds as the customer's is not made one of our drafts, and the line says so",
-      got is None and not (lib.doc(dc["id"]) or {}).get("draft") and "not one of our drafts" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
+check("a file Documents already holds as the customer's is not made one of our drafts",
+      got is not None and got[1] == "other" and not (lib.doc(dc["id"]) or {}).get("draft"), got and got[1])
 d0 = lib.all[0]
 check("a draft is named by its first Word version even when that file is not on this PC",
       DR._first_name(lib, {"versions": [{"path": os.path.join(tmp, "gone", "First Name.docx")}, {"path": v2}]}, v2) == "First Name"

@@ -775,7 +775,7 @@ class MainWindow(QMainWindow):
         return d
 
     def close_effort(self):
-        self._warm_stop = True
+        self._warm_stop = True; __import__("skqt.draftreader", fromlist=["x"]).closing(self)   # 4.176.0 (DC1): a draft being read keeps nothing
         if self.ws is not None and self._readable_on():         # 2.92.0: the readable copy, with the overview, as it closes
             try:
                 self.save_now()

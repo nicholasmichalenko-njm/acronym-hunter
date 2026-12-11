@@ -62,10 +62,10 @@ class DraftAcrPage(QWidget):
         v.addWidget(self.offer)
         v.addWidget(self.card)
         v.addWidget(rv, 1)
-        from . import acrnewdraft as ND                  # 4.169.2: the way in reads a draft (Open Drafts only went to Drafts)
-        self.empty = D.EmptyState("No drafts to read yet", "A draft is a Word file on Documents with the type Draft. The newest "
-                                  "Word file in a volume's folder (Drafts > Status > Volume folders...) is offered to it.",
-                                  ND.BUTTON, lambda: ND.ask(self.host))
+        self.empty = D.EmptyState("No drafts to read yet", "A draft is a Word file on Documents with the type Draft. File one "
+                                  "there and it is read here. The newest Word file in a volume's folder (Drafts > Status > "
+                                  "Volume folders...) is offered to it.",
+                                  "Open Documents", lambda: self.host.go("library"))    # 4.176.0 (DC1): one way in
         v.addWidget(self.empty)
 
     # ------------------------------------------------------------ state
@@ -135,8 +135,32 @@ class DraftAcrPage(QWidget):
                                           (lambda rep: (DC.apply(s, rep, of), rep)[1]) if s is not None else None)   # 4.169.2
         finally:
             self.review.path = None                       # the draft shown is read again below
+        return self.took(self.rows, of)
+
+    def took(self, new, of=None, firsts=None):
+        """What follows a reading (new: the rows just read): the earlier decisions applied, the terms not in the list sent
+        to Decide, the reading kept for Changes, and each draft's version marked as read. 4.176.0 (DC1): split from
+        check(), so a draft read in the background when it is filed (skqt/draftreader.py) is kept the same way, one
+        draft at a time. firsts {volume: (report, file)}: a first check the Acronym Finder made, made again."""
+        import draftcarry as DC
+        import draftread as DRD
+        import acrpage as P
+        M, s = self.M(), self.session()
+        if s is not None and of is None:
+            of = DC.how(s)
+        if new is not self.rows:                          # one draft, or a few: the other rows stay as they were read
+            by, old = {r["volume"]: r for r in new}, {r["volume"]: r for r in self.rows}
+            self.rows = [by.get(d["volume"]) or (old[d["volume"]] if (old.get(d["volume"]) or {}).get("file") == d["file"]
+                                                 else dict(d, report=None, said="")) for d in DV.drafts(self.host.ws, M)]
+            self.review.path = None
+        if s is not None:
+            import acrfirstcheck as FC
+            for v, (rep, path) in (firsts or {}).items():
+                DC.apply(s, rep, of)
+                FC.put(s.ws, v, rep, path)
+        jobs = {j["volume"]: j for j in DRD.jobs(self.host.ws, M)}
         added, held = 0, {}
-        for r in self.rows:
+        for r in new:
             rep = r["report"]
             if rep is None:
                 continue
@@ -149,9 +173,12 @@ class DraftAcrPage(QWidget):
                 __import__("acrchecks").add(s.ws, r["volume"], __import__("acrchecks").snapshot(rep, r["file"]))   # 4.123.0 (AC3)
                 __import__("acrflags").recheck(s.ws, r["volume"], r["file"])     # 4.138.0 (FL2): Fixed in this draft, or Still there
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
+                j = jobs.get(r["volume"])
+                if j is not None and j["file"] == r["file"]:      # 4.176.0 (DC1): this version of the draft is read
+                    DRD.mark(s.ws, j)
         if s is not None and getattr(s, "effort", None) is not None:      # 4.174.0 (DH5): a term's volumes come from the drafts
             import draftoffer as DO
-            if DO.sync_volumes(s.effort, s.ws, [r["volume"] for r in self.rows if r["report"] is not None]):
+            if DO.sync_volumes(s.effort, s.ws, [r["volume"] for r in new if r["report"] is not None]):
                 s._save_effort_list()
         got = sum(1 for r in self.rows if r["report"] is not None)
         n_pend = len(DV.pending(s)) if s is not None else 0   # WF5 (4.167.2): the count says what is listed below

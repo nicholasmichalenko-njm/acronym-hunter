@@ -261,6 +261,7 @@ class LibraryPage(QWidget):
         from .libfolders import kept_refresh
         kept_refresh(self)
         getattr(self, "offer", None) is not None and self.offer.refresh()   # 4.174.0 (DH5)
+        __import__("skqt.draftreader", fromlist=["x"]).notice(h)            # 4.176.0 (DC1): a draft that landed here is read
         if hasattr(h, "watch_start"):
             h.watch_start()                         # 2.94.0: the watched folders, checked in the background
 
@@ -330,6 +331,7 @@ class LibraryPage(QWidget):
     def fill(self):
         if self.lib is None:
             return
+        __import__("skqt.draftreader", fromlist=["x"]).notice(self.host)    # 4.176.0 (DC1): a type changed to Draft, a version added
         docs = under_parents(self.shown())
         keep = self.current_id()
         st = self.review_states()

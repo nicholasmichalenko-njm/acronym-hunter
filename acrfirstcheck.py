@@ -9,6 +9,7 @@ was made from (kept in Documents), and takes its place with its own time.
 
 finder_made(snap) -> True for a check the Finder made ("by": "finder"; one kept before 4.169.2 has no first use at all)
 repair(ws, volumes, check_file) -> [volume] whose first check was made again; check_file(path) -> a draft's report
+wanted(ws, volume) -> the file to make it again from, or ""; put(ws, volume, report, path) (4.176.0: the reader's two halves)
 A check whose file is no longer on this PC is left as it is. Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -24,16 +25,34 @@ def finder_made(snap):
             and all(not e.get("para") and not e.get("head") and not e.get("spelled_as") for e in snap["terms"].values()))
 
 
-def repair(ws, volumes, check_file):
+def wanted(ws, volume):
+    """4.176.0 (DC1): the file a volume's first check is to be made again from (the Finder made it and its file is on
+    this PC), or ""."""
     import acrchecks as AK
     import draftvols as DV
+    h = AK.history(ws, volume)
+    if not h or not finder_made(h[0]):
+        return ""
+    path = DV.version_file(ws, volume, h[0].get("file") or "")
+    return path if path and os.path.isfile(path) else ""
+
+
+def put(ws, volume, rep, path):
+    """The first check made again from rep (a draft's report of path), in its place with its own time."""
+    import acrchecks as AK
+    h = AK.history(ws, volume)
+    if rep is None or not h or not finder_made(h[0]):
+        return False
+    snap = AK.snapshot(rep, path)
+    snap["at"] = h[0].get("at") or snap["at"]
+    return AK.replace(ws, volume, 0, snap)
+
+
+def repair(ws, volumes, check_file):
     done = []
     for v in volumes:
-        h = AK.history(ws, v)
-        if not h or not finder_made(h[0]):
-            continue
-        path = DV.version_file(ws, v, h[0].get("file") or "")
-        if not path or not os.path.isfile(path):
+        path = wanted(ws, v)
+        if not path:
             continue
         try:
             rep = check_file(path)
@@ -41,10 +60,6 @@ def repair(ws, volumes, check_file):
             import diag
             diag.swallowed()
             rep = None
-        if rep is None:
-            continue
-        snap = AK.snapshot(rep, path)
-        snap["at"] = h[0].get("at") or snap["at"]
-        if AK.replace(ws, v, 0, snap):
+        if put(ws, v, rep, path):
             done.append(v)
     return done

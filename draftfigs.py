@@ -187,7 +187,9 @@ def read(path, say=None):
             finally:
                 r.close()
             for name, key in keys:
-                text = A._OCR_CACHE.get(key, "")
+                text = A._OCR_CACHE.get(key)
+                if text is None:                                # 4.176.0 (DC1): another read emptied the shared cache while this
+                    text = picpool.kept(key) or ""             # draft was read in the background: the words kept with the effort
                 out.append({"label": name, "text": text, "how": "unread" if key in r.failed else "picture"})
             out.append({"label": "", "text": "", "how": "count", "n": len(pics), "read": r.n})
     return out

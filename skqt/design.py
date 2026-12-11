@@ -467,9 +467,19 @@ class Toast(QLabel):
         self.anim = QPropertyAnimation(self.eff, b"opacity", self)
         self.anim.setEasingCurve(QEasingCurve.OutCubic)
         self.timer = QTimer(self, singleShot=True, timeout=self._fade)
+        self._on_link = None
+        self.linkActivated.connect(self._linked)
 
-    def show_text(self, text, ms=2600):
-        self.setText(text)
+    def show_text(self, text, ms=2600, link="", on_link=None):
+        """4.176.0 (DC1): link, when given, is shown after the text as a link that calls on_link (Open Changes)."""
+        self._on_link = on_link if link else None
+        if link:
+            import html
+            self.setTextFormat(Qt.RichText)
+            self.setText(f'{html.escape(text)} &nbsp;<a href="#go" style="color: {tokens()['surface']};">{html.escape(link)}</a>')
+        else:
+            self.setTextFormat(Qt.AutoText)
+            self.setText(text)
         self.adjustSize()
         p = self.parentWidget()
         self.move(max(12, (p.width() - self.width()) // 2), p.height() - self.height() - 46)
@@ -478,6 +488,12 @@ class Toast(QLabel):
         self.show()
         self.raise_()
         self.timer.start(ms)
+
+    def _linked(self, _href):
+        fn, self._on_link = self._on_link, None
+        self.timer.stop(); self.hide()
+        if fn is not None:
+            fn()
 
     def _fade(self):
         self.anim.setDuration(350)
