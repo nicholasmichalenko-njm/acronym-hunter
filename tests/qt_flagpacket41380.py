@@ -88,8 +88,11 @@ host = type("H", (), {"ws": ws, "draftacr_page": None})()
 pg = CP.AcrChangesPage(host)
 import acrchecks as AK
 AK.add(ws, "Volume I", AK.snapshot({"use": {"KGS": 2}}, v4))
+AK.add(ws, "Volume I", dict(AK.snapshot({"use": {"KGS": 2}}, v5), at="2099-01-01T00:00:00"))      # the draft the flag was looked for in
 pg.fill()
-check("Changes lists the flag's line, with Still there in its filter", any(r["kind"] == FL.STILL and r["term"] == "KGS" for r in pg.rows)
-      and pg.f_kind.findText(FL.STILL) >= 0 and pg.f_kind.findText(FL.FIXED) >= 0, pg.rows)
+heads = [pg.tree.topLevelItem(i).text(0) for i in range(pg.tree.topLevelItemCount())]
+check("Changes lists the flag's line under Flags sent to authors (4.179.0: headings by kind, no filter)",
+      any(r["kind"] == FL.STILL and r["term"] == "KGS" and r["head"] == "Flags sent to authors" for r in pg.rows)
+      and any(h.startswith("Flags sent to authors (") for h in heads) and not hasattr(pg, "f_kind"), (pg.rows, heads))
 print(f"QT FLAGPACKET 41380 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

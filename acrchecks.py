@@ -30,9 +30,34 @@ def _path(ws):
     return os.path.join(root, FILE) if root else None
 
 
+_READ = {}      # 4.179.0 (DC3): {path: (its time and size, what it held)}; Changes and the tab names ask many times
+
+
+def _stamp(p):
+    try:
+        st = os.stat(p)
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
 def _load(ws):
     import workspace as W
     p = _path(ws)
+    key = _stamp(p) if p else None
+    if key is not None and _READ.get(p, (None,))[0] == key:
+        return _READ[p][1]
+    d = _read(ws, p)
+    if p and len(_READ) > 8:
+        _READ.clear()
+    key = _stamp(p) if p else None                       # after the read: a format 1 file was just written as format 2
+    if key is not None:
+        _READ[p] = (key, d)
+    return d
+
+
+def _read(ws, p):
+    import workspace as W
     d = W.read_json(p, {}) if p else {}
     if not (isinstance(d, dict) and isinstance(d.get("volumes"), dict)):
         return {"format": FORMAT, "volumes": {}}
@@ -84,7 +109,7 @@ def add(ws, volume, snap, doc="", version=""):
     p = _path(ws)
     if not p or snap is None:
         return False
-    d = _load(ws)
+    d = dict(_load(ws)); d["volumes"] = dict(d["volumes"])      # a copy: what is kept in memory changes only once written
     d["format"] = FORMAT
     h = list(d["volumes"].get(volume) or [])
     at = None
@@ -99,6 +124,7 @@ def add(ws, volume, snap, doc="", version=""):
         h[at] = snap
     d["volumes"][volume] = h[-KEEP:]
     W.write_json(p, d)
+    _READ.pop(p, None)
     return True
 
 
@@ -106,13 +132,14 @@ def replace(ws, volume, i, snap):
     """4.169.2: the check at place i of a volume's history, made again (acrfirstcheck). False when there is none."""
     import workspace as W
     p = _path(ws)
-    d = _load(ws)
+    d = dict(_load(ws)); d["volumes"] = dict(d["volumes"])      # a copy: what is kept in memory changes only once written
     h = list(d["volumes"].get(volume) or [])
     if not p or snap is None or not (0 <= i < len(h)):
         return False
     h[i] = dict(snap, **{k: h[i][k] for k in ("doc", "version") if h[i].get(k)})      # 4.178.0: it stays that draft's reading
     d["volumes"][volume] = h
     W.write_json(p, d)
+    _READ.pop(p, None)
     return True
 
 

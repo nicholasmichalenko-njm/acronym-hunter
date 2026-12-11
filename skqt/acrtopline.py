@@ -9,9 +9,11 @@ Customer's lists: N (this effort), with Add a file, saved with the effort (the s
 for). My database: N terms (this PC), with Add a file, which runs the loader Team References runs and fills the same
 file. Each says in brackets where it applies. A program has no customer, so it shows only My database.
 
+fit(main) -> the line says less when the row is too narrow for the tabs and the line (4.179.0)
 show(main, head) -> the line, shown on the tab row, right of the tabs, while an Acronyms tab is open
 counts(main) -> (customer's lists or None for a program, database terms)
 Plain Qt; rules only (No AI); nothing leaves the PC."""
+from PySide6.QtCore import QEvent, QObject
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout
 
 import diag
@@ -74,6 +76,47 @@ def open_lists(main):
     return got
 
 
+class _Fit(QObject):
+    """4.179.0 (DC3; open item 129 e): when the window is narrow the line says less, so the four tabs keep their room
+    and none sits behind scroll arrows."""
+
+    def __init__(self, main):
+        super().__init__(main.page_tabs_box)
+        self.main = main
+
+    def eventFilter(self, obj, ev):
+        if ev.type() == QEvent.Resize:
+            fit(self.main)
+        return False
+
+
+def fit(main):
+    """The long words when the row has room for the tabs and the line, else the short ones (where each applies is in
+    its tip). Returns True when the short ones show."""
+    box = getattr(main, "acr_topline", None)
+    if box is None or not box.isVisible():
+        return None
+    n_lists, n_db = getattr(box, "nums", (None, 0))
+    row = main.page_tabs_box
+    lay = row.layout()
+
+    def say(short):
+        if n_lists is not None:
+            box.cust.setText(f"{CUST}: {n_lists}" + ("" if short else " (this effort)"))
+        box.db.setText(f"{DB}: {n_db:,}" + ("" if short else " terms (this PC)"))
+
+    say(False)
+    m = lay.contentsMargins()
+    others = sum(lay.itemAt(i).widget().sizeHint().width() + lay.spacing() for i in range(lay.count())
+                 if lay.itemAt(i).widget() is not None and lay.itemAt(i).widget().isVisible()
+                 and lay.itemAt(i).widget() not in (main.page_tabs, box))
+    short = main.page_tabs.sizeHint().width() + box.sizeHint().width() + others + m.left() + m.right() + lay.spacing() > row.width()
+    if short:
+        say(True)
+    box.db.setToolTip("Terms in your acronym database, on this PC")
+    return short
+
+
 def _build(main):
     box = QFrame()
     h = QHBoxLayout(box); h.setContentsMargins(0, 0, D.SPACE["l"], 0); h.setSpacing(D.SPACE["s"])
@@ -93,6 +136,7 @@ def _build(main):
     # page then folded its meanings at a usual window height (found by the PC build, 2026-12-09)
     lay = main.page_tabs_box.layout()
     lay.insertWidget(lay.indexOf(main.page_tabs) + 2, box)
+    box.fitter = _Fit(main); main.page_tabs_box.installEventFilter(box.fitter)
     return box
 
 
@@ -103,9 +147,8 @@ def refresh(main):
     n_lists, n_db = counts(main)
     for w in (box.cust, box.cust_add):
         w.setVisible(n_lists is not None)
-    if n_lists is not None:
-        box.cust.setText(f"{CUST}: {n_lists} (this effort)")
-    box.db.setText(f"{DB}: {n_db:,} terms (this PC)")
+    box.nums = (n_lists, n_db)
+    fit(main)                                            # 4.179.0: "(this effort)" and "terms (this PC)" when there is room
     return n_lists, n_db
 
 

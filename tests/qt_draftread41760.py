@@ -84,8 +84,8 @@ w.open_effort("Kestrel"); pump()
 # ---- one way in: Check a new draft... is gone, and an effort with no draft says where a draft goes
 w.go("acrchanges"); pump()
 cp = w.acrchanges_page
-check("Changes' bar: Go to next change (main) and Open where it is decided; Check a new draft... is gone",
-      cp.bar.labels() == ["Go to next change", "Open where it is decided"], cp.bar.labels())
+check("Changes bar: Go to next change (main) and Read this draft again (4.179.0); Check a new draft... is gone",
+      cp.bar.labels() == ["Go to next change", "Read this draft again"], cp.bar.labels())
 check("Changes with no draft: File a draft on Documents, with Open Documents, on a page that can be seen",
       cp.empty.isVisibleTo(w) and buttons(cp.empty) == ["Open Documents"]
       and "File a draft on Documents" in " ".join(x.text() for x in cp.empty.findChildren(type(cp.said))),
@@ -323,14 +323,15 @@ h = hist()
 check("Read again replaces the draft's reading: no check is added", len(h) == n_h and h[-1]["version"] == last["version"]
       and h[-1]["at"] >= last["at"], (len(h), n_h))
 w.go("acrchanges"); pump()
+cp.pick_draft(TV); pump()                                 # Read again read every draft; Changes opens on the one read last
 kinds2 = {(r["kind"], r["term"]) for r in cp.rows}
 check("... and Changes still compares it with the draft before", ("New", "NVHB") in kinds2 and ("Gone", "MUGX") in kinds2, sorted(kinds2)[:8])
 items = [cp.f_base.itemText(i) for i in range(cp.f_base.count())]
-check("Compare with lists the drafts as Documents names them, newest first", cp.f_base.isVisibleTo(w)
-      and items[2] == "Compare with Draft 7 of Technical Volume" and "Compare with Draft 1 of Technical Volume" in items
-      and not any("check " in s for s in items), items)
-cp.f_base.setCurrentIndex(items.index("Compare with Draft 1 of Technical Volume")); pump()
-check("... and the line above the table says which draft", cp.said.text().startswith("Against Draft 1 of Technical Volume: "), cp.said.text())
+check("Compare lists the draft with each draft before it as Documents names them, newest first (4.179.0, DC3)", cp.f_base.isVisibleTo(w)
+      and items[0] == "Draft 8 with Draft 7" and items[-1] == "Draft 8 with Draft 1" and not any("check " in s for s in items), items)
+cp.f_base.setCurrentIndex(len(items) - 1); pump()
+check("... and picking one compares with that draft", cp.f_base.currentText() == "Draft 8 with Draft 1" and cp.rows
+      and all(r["said"].startswith("In Draft 1,") for r in cp.rows if r["kind"] == "Gone"), [r["said"][:30] for r in cp.rows][:4])
 cp.f_base.setCurrentIndex(0); pump()
 
 DR.read_one = _one

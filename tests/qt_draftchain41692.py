@@ -82,7 +82,7 @@ check("... so the same file read twice shows no change (4.169.1 said about thirt
       (ch[:6], n_finder, len(h[0]["terms"])))
 read_again()
 check("... and read a third time it is still one reading", len(AK.history(w.ws, STEM)) == 1)
-check("... and Changes says there is nothing to compare yet", "nothing to compare yet" in w.acrchanges_page.said.text(), w.acrchanges_page.said.text())
+check("... and Changes says it is the first draft", "is the first draft of" in w.acrchanges_page.first_say.text(), w.acrchanges_page.first_say.text())
 
 # ---- fault 1: draft 2, a new version with another file name
 import docx
@@ -105,7 +105,7 @@ check("... its reading joins the document's history", len(h) == 2 and h[-1]["fil
 check("... and Changes compares it with the draft before: ZQXR New, SRR Gone", ("New", "ZQXR") in kinds and ("Gone", "SRR") in kinds, sorted(kinds)[:12])
 check("... with nothing else Gone", [t for k, t in kinds if k == "Gone"] == ["SRR"], sorted(kinds)[:12])
 cp = w.acrchanges_page
-i = cp.f_base.findData(AK.FIRST); cp.f_base.setCurrentIndex(i); pump()
+cp.f_base.setCurrentIndex(cp.f_base.count() - 1); pump()
 check("... Compare with the first draft shows the same two", {("New", "ZQXR"), ("Gone", "SRR")} <= {(r["kind"], r["term"]) for r in cp.rows}, [(r["kind"], r["term"]) for r in cp.rows][:8])
 
 # ---- draft 3, filed on Documents and read (4.176.0, DC1: Check a new draft... is gone; the filing is draftoffer's)
@@ -146,7 +146,7 @@ check("the same file again is not copied again", got is not None and got[1] == "
       and len(DV.Library(w.ws.p("documents")).load().all[0]["versions"]) == 3)
 from PySide6.QtWidgets import QAbstractButton
 check("Changes' bar has two commands; First use and Changes say Open Documents when empty (Check a new draft... is gone, 4.176.0)",
-      cp.bar.labels() == ["Go to next change", "Open where it is decided"]
+      cp.bar.labels() == ["Go to next change", "Read this draft again"]
       and [b.text() for b in w.draftacr_page.empty.findChildren(QAbstractButton)] == ["Open Documents"]
       and [b.text() for b in cp.empty.findChildren(QAbstractButton)] == ["Open Documents"], cp.bar.labels())
 STEM_ROW = (STEM, "Tech Vol draft 3.docx")

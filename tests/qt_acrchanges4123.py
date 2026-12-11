@@ -90,7 +90,8 @@ cp = w.acrchanges_page
 check("4.169.0 (NT1): Acronyms: Decide, List, Changes, First use", w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"]
       and w.stack.currentWidget() is cp, w._tab_keys)
 check("one main button, Go to next change", cp.bar.main is cp.b_next)
-check("a volume checked once: nothing to compare yet, said", cp.rows == [] and "nothing to compare yet" in cp.said.text(), cp.said.text())
+check("a volume checked once: it is the first draft, said, with Open on Decide (4.179.0, DC3)", cp.rows == [] and cp.first.isVisibleTo(w)
+      and "is the first draft of" in cp.first_say.text(), cp.first_say.text())
 # the next draft: KGS cut from the text but kept in a text box; QRV gone; ZNT new; KPO spelled out two ways and its first
 # use under another heading
 draft([("h", "1.2 Management"), ("p", "The KPO meets weekly. The Kestrel Project Office (KPO) signs off."),
@@ -116,17 +117,16 @@ check("First use moved: under another heading", any(r["kind"] == AK.MOVED and r[
       [r for r in cp.rows if r["term"] == "KPO"])
 check("Only in a figure now: the text dropped it, a text box keeps it", any(r["kind"] == AK.ONLY_FIG and r["term"] == "KGS" and "Text Box 3" in r["said"]
       for r in cp.rows), [r for r in cp.rows if r["term"] == "KGS"])
-check("the line counts the changes", "1 new" in cp.said.text() and "1 gone" in cp.said.text(), cp.said.text())
-cp.f_kind.setCurrentText(AK.GONE); app.processEvents()
-check("a change kind shows on its own", [r["term"] for r in cp.rows] == ["QRV"], cp.rows)
-cp.f_kind.setCurrentIndex(0); app.processEvents()
-first = cp.current(); nxt = cp.next_change()
+heads = [cp.tree.topLevelItem(i).text(0) for i in range(cp.tree.topLevelItemCount())]
+check("the headings count the changes (4.179.0, DC3)", "New (1)" in heads and "Gone (1)" in heads, heads)
+check("a kind sits under its own heading", [r["term"] for r in cp.rows if r["head"] == "Gone"] == ["QRV"], cp.rows)
+first = cp.next_change(); nxt = cp.next_change()
 check("Go to next change selects the next line", first is not None and nxt is cp.rows[1], (first, nxt))
-cp.table.selectRow(next(i for i, r in enumerate(cp.rows) if r["term"] == "KGS"))
+cp.select(next(i for i, r in enumerate(cp.rows) if r["term"] == "KGS"))
 check("a term in the list opens on The list", cp.open_current() == "acrlist" and w.stack.currentWidget() is w.acrlist_page
       and w.acrlist_page.selected() == ["KGS"], w.acrlist_page.selected())
 w.go("acrchanges"); app.processEvents()
-cp.table.selectRow(next(i for i, r in enumerate(cp.rows) if r["term"] == "ZNT"))
+cp.select(next(i for i, r in enumerate(cp.rows) if r["term"] == "ZNT"))
 check("4.169.0: a term not in the list opens on Decide, where it is decided", cp.open_current() == "acronyms" and w.stack.currentWidget() is w.acronym_page)
 # WF3 (4.167.2): Compare with the draft before (default), the first draft, or any kept check
 n_before_reread = len(AK.history(w.ws, cp.rows[0]["volume"]))
@@ -134,14 +134,10 @@ w.go("draftacr"); app.processEvents(); file_drafts(); pg.check(); w.go("acrchang
 check("WF3, 4.178.0 (DC2): the same draft read again replaces its reading, still compared with the draft before",
       len(AK.history(w.ws, cp.rows[0]["volume"])) == n_before_reread and (AK.NEW, "ZNT") in {(r["kind"], r["term"]) for r in cp.rows}
       and cp.f_base.isVisibleTo(w) and cp.f_base.currentData() == AK.BEFORE, cp.rows)
-cp.f_base.setCurrentIndex(cp.f_base.findData(AK.FIRST)); app.processEvents()
 got = {(r["kind"], r["term"]) for r in cp.rows}
-check("WF3: against the first draft, what changed since then", (AK.NEW, "ZNT") in got and (AK.GONE, "QRV") in got, sorted(got))
-check("WF8: the line and a Gone row name the first draft", cp.said.text().startswith("Against the first draft:")
-      and all(r["said"].startswith("In the first draft,") for r in cp.rows if r["kind"] == AK.GONE), (cp.said.text(), cp.rows))
-check("WF3: each kept check can be picked", cp.f_base.count() >= 3 and all(cp.f_base.itemText(i).startswith("Compare with")
-      for i in range(cp.f_base.count())), [cp.f_base.itemText(i) for i in range(cp.f_base.count())])
-cp.f_base.setCurrentIndex(0); app.processEvents()
+check("WF3: against the draft before, what changed since then", (AK.NEW, "ZNT") in got and (AK.GONE, "QRV") in got, sorted(got))
+check("WF3, 4.179.0 (DC3): Compare names the two drafts in Documents' words", [cp.f_base.itemText(i) for i in range(cp.f_base.count())]
+      == ["Draft 2 with Draft 1"], [cp.f_base.itemText(i) for i in range(cp.f_base.count())])
 w.close()
 n = sum(checks)
 print(f"QT ACRCHANGES 4123 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

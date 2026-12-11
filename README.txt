@@ -1074,6 +1074,19 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+CHANGES, ONE DRAFT AT A TIME (4.179.0)
+  - Acronyms > Changes shows one draft at a time. Draft picks a volume's draft; the page opens on the draft read
+    last. Compare lists that draft with each draft before it: Draft 3 with Draft 2, then Draft 3 with Draft 1.
+  - "Also changed" names the other drafts with changes and their counts; click one to see it. "No change" names
+    the drafts that are the same as the one before.
+  - The changes sit under headings with their counts: New, Gone, Meaning differs, First use moved, In a figure,
+    Flags sent to authors. A heading folds. A heading with nothing shows (0).
+  - The bar: Go to next change, and Read this draft again (reads only the draft picked). A double-click on a term
+    opens it where it is decided, as before.
+  - A volume with one draft says it is the first draft, with Open on Decide.
+  - The tab names carry counts: Decide (finds to decide), Changes, First use (once the drafts are read).
+  - In a narrow window the line beside the tabs drops "(this effort)" and "terms (this PC)" so the tabs fit.
+
 ONE READING FOR EACH DRAFT (4.178.0)
   - A reading of a draft for acronyms belongs to that draft, as Documents numbers it (Draft 2 of Technical Volume).
     Reading a draft again, with Read again or by itself, replaces its reading. No second check is added, so Changes

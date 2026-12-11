@@ -1,23 +1,31 @@
-"""Acronyms > Changes (4.123.0; AC3 of claude/stationkeeper-acronyms-direction.md): what changed in each volume since the
-last time its draft was checked. One reading of each draft is kept (acrchecks; 4.178.0, DC2: Compare with lists the
-drafts by name; 4.176.0, DC1: a draft is read when it is
-filed on Documents, skqt/draftreader.py, and Check a new draft... is gone); this tab compares the
-newest check of each volume with the one before: New, Gone, Meanings differ, First use moved, Only in a figure now
-and, from 4.124.0, Changed in a figure and Could not read (a figure's line opens its row on Drafts > Graphics). It counts and lists; nothing is marked done (Question 8). One main
-button, Go to next change; a double-click opens the term where it is decided (The list, or Our drafts for a term not in
-the list). Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtWidgets import QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+"""Acronyms > Changes (4.123.0; AC3 of claude/stationkeeper-acronyms-direction.md): what changed between two drafts.
 
+4.179.0 (step DC3 of the drafts design; his card P3, 2026-12-11 11:15 MT: "One draft at a time, by kind"): Draft picks
+a volume's draft and opens on the draft read last; Compare lists that draft with each draft before it in Documents'
+words (Draft 3 with Draft 2); Also changed names the other drafts with changes, and a click picks one. The changes sit
+under headings New, Gone, Meaning differs, First use moved, In a figure and Flags sent to authors (acrbydraft.HEADS),
+each with its count, each folding. The bar is Go to next change (main) and Read this draft again. A volume with one
+draft says it is the first, with Open on Decide. One reading of each draft is kept (acrchecks; a draft is read when it
+is filed on Documents, skqt/draftreader.py). It counts and lists; nothing is marked done (Question 8). A double-click
+opens the term where it is decided (List, or Decide for a term not in the list; a figure's line opens its row on
+Drafts > Graphics). Rules only (No AI); nothing leaves the PC."""
+import html
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QHeaderView, QLabel, QTreeWidget,
+                               QTreeWidgetItem, QVBoxLayout, QWidget)
+
+import acrbydraft as BD
 import acrchecks as AK
 import acrflags as FL
 import diag
 from . import design as D
 from .commandbar import CommandBar
 
-COLS = ["Volume", "Change", "Term", "What changed"]
+COLS = ["Term", "What changed"]
 TONE = {AK.NEW: "accent", AK.GONE: "faint", AK.DIFFER: "warn", AK.MOVED: "warn", AK.ONLY_FIG: "warn",
         AK.FIG_CHANGED: "accent", AK.UNREAD: "warn", FL.FIXED: "ok", FL.STILL: "crit"}
-KINDS = AK.KINDS + (FL.FIXED, FL.STILL)        # 4.138.0 (FL2): a flag sent to its writer, checked again
+ROW = Qt.UserRole + 1
 
 
 class AcrChangesPage(QWidget):
@@ -25,34 +33,55 @@ class AcrChangesPage(QWidget):
         super().__init__()
         self.setObjectName("page")
         self.host = host
-        self.rows = []
+        self.rows, self.folded, self._counts = [], set(), {}
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         bar = self.bar = CommandBar()
-        self.b_next = bar.primary("Go to next change", lambda: self.next_change(), "The next line, with where it is decided")
-        bar.add("Open where it is decided", lambda: self.open_current(), "The term on List, or on Decide when it is "
-                                                                          "not in the list yet (a double-click works too)")
-        v.addWidget(bar)                                    # 4.176.0 (DC1; his card P1): Check a new draft... is gone, a
-        from .draftoffers import Line                       # draft is filed on Documents and read there; the offer shows here
+        self.b_next = bar.primary("Go to next change", lambda: self.next_change(), "The next line, heading by heading")
+        self.b_again = bar.add("Read this draft again", lambda: self.read_again(), "Reads the draft picked below again, "
+                               "text and figures, and keeps the new reading in place of the old one")
+        v.addWidget(bar)                                    # 4.176.0 (DC1; his card P1): a draft is filed on Documents and
+        from .draftoffers import Line                       # read there; the offer shows here
         self.offer = Line(host, lambda: self.fill())
         v.addWidget(self.offer)
-        self.said = D.label("", "muted"); v.addWidget(self.said)
-        self.f_kind = QComboBox(); self.f_kind.addItem("Every change", "")
-        for k in KINDS:
-            self.f_kind.addItem(k, k)
-        self.f_kind.currentIndexChanged.connect(lambda _i: self.fill())
-        self.f_base = QComboBox()                           # WF3 (4.167.2): his words, "see what has changed ... from draft to draft"
-        self.f_base.setToolTip("Compare each volume's newest draft with this one")
+        self.f_draft = QComboBox(); self.f_draft.setAccessibleName("Draft")
+        self.f_draft.setToolTip("The draft whose changes are shown")
+        self.f_draft.currentIndexChanged.connect(lambda _i: self._draft_picked())
+        self.f_base = QComboBox(); self.f_base.setAccessibleName("Compare")   # WF3 (4.167.2): "from draft to draft"
+        self.f_base.setToolTip("The two drafts compared")
         self.f_base.currentIndexChanged.connect(lambda _i: self.fill())
-        row = QHBoxLayout(); row.addWidget(self.f_kind); row.addWidget(self.f_base); row.addStretch(1)
+        self.l_draft, self.l_base = D.label("Draft:", "muted", wrap=False), D.label("Compare:", "muted", wrap=False)
+        self.l_draft.setBuddy(self.f_draft); self.l_base.setBuddy(self.f_base)
+        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+        for x in (self.l_draft, self.f_draft):
+            row.addWidget(x)
+        row.addSpacing(D.SPACE["l"])
+        for x in (self.l_base, self.f_base):
+            row.addWidget(x)
+        row.addStretch(1)
         v.addLayout(row)
-        t = self.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)
-        t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        t.setSelectionBehavior(QAbstractItemView.SelectRows); t.setSelectionMode(QAbstractItemView.SingleSelection)
-        t.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
-        t.setColumnWidth(0, 180); t.setColumnWidth(1, 150); t.setColumnWidth(2, 110)
-        t.doubleClicked.connect(lambda _i: self.open_current())
+        self.also = QLabel(""); self.also.setProperty("role", "muted"); self.also.setWordWrap(True)
+        self.also.setTextFormat(Qt.RichText)
+        self.also.setTextInteractionFlags(Qt.LinksAccessibleByMouse | Qt.LinksAccessibleByKeyboard)
+        self.also.linkActivated.connect(lambda href: self.pick_draft(self._links.get(href, "")))
+        self._links = {}
+        v.addWidget(self.also)
+        self.said = D.label("", "muted"); v.addWidget(self.said)
+        t = self.tree = QTreeWidget(); t.setColumnCount(len(COLS)); t.setHeaderLabels(COLS)
+        t.setEditTriggers(QAbstractItemView.NoEditTriggers); t.setSelectionMode(QAbstractItemView.SingleSelection)
+        t.setRootIsDecorated(True); t.setUniformRowHeights(True); t.setAccessibleName("Changes in the draft picked")
+        t.header().setSectionResizeMode(1, QHeaderView.Stretch); t.setColumnWidth(0, 220)
+        t.itemActivated.connect(lambda _it, _c: self.open_current())      # a double-click, or Enter on the line
+        t.itemCollapsed.connect(lambda it: self.folded.add(it.data(0, ROW)))
+        t.itemExpanded.connect(lambda it: self.folded.discard(it.data(0, ROW)))
         v.addWidget(t, 1)
+        self.first = QFrame()                               # P5: a volume's first draft is worked on Decide
+        fv = QVBoxLayout(self.first); fv.setContentsMargins(0, D.SPACE["l"], 0, 0); fv.setSpacing(D.SPACE["s"])
+        self.first_say = D.label("", None); fv.addWidget(self.first_say)
+        fr = QHBoxLayout(); fr.addWidget(D.button("Open on Decide", "primary", lambda: self.open_decide(),
+                                                  "Decide, showing the finds from our drafts")); fr.addStretch(1)
+        fv.addLayout(fr); fv.addStretch(1)
+        v.addWidget(self.first, 1)
         self.empty = D.EmptyState("No draft yet", "File a draft on Documents and it is read and compared here: what is "
                                                   "New, Gone or different since the draft before.",
                                   "Open Documents", lambda: self.host.go("library"))
@@ -62,8 +91,10 @@ class AcrChangesPage(QWidget):
         return self.host.draftacr_page.session() if getattr(self.host, "draftacr_page", None) is not None else None
 
     def refresh(self):
+        """The page opened, or a draft was just read: it shows the draft read last."""
         self.setEnabled(self.host.ws is not None)
         self.offer.refresh()
+        self._open = True
         self.fill()
 
     def showEvent(self, e):
@@ -87,68 +118,173 @@ class AcrChangesPage(QWidget):
         return {t: [(m, CL.says(CL.names(d, m))) for m in d.get("client_definitions") or []]
                 for t, d in ((s.results or {}) if s is not None else {}).items() if d.get("client_definitions")}
 
+    # ------------------------------------------------------------ the two choosers
+    def _set(self, box, items, keep=None):
+        """The chooser filled when its items changed; the one picked kept, else the first. Returns the data picked."""
+        had = box.currentData() if keep is None else keep
+        if [(box.itemText(i), box.itemData(i)) for i in range(box.count())] != items:
+            box.blockSignals(True); box.clear()
+            for say, data in items:
+                box.addItem(say, data)
+            box.blockSignals(False)
+        i = box.findData(had)
+        box.blockSignals(True); box.setCurrentIndex(i if i >= 0 else 0 if items else -1); box.blockSignals(False)
+        return box.currentData()
+
+    def _draft_picked(self):
+        self.f_base.blockSignals(True); self.f_base.clear(); self.f_base.blockSignals(False)   # the new draft's own pairs
+        self.folded = set()
+        self.fill()
+
+    def pick_draft(self, volume):
+        i = self.f_draft.findData(volume)
+        if i >= 0:
+            self.f_draft.setCurrentIndex(i)
+        return self.f_draft.currentData()
+
     def fill(self):
         ws = self.host.ws
         listed, customer = self._lists()
-        base = self._bases(ws)
-        allrows = ((AK.compare(ws, listed, customer, custlist=self._custlist(), base=base)
-                    + (FL.change_rows(ws) if base == AK.BEFORE else [])) if ws is not None else [])
-        vols = AK.volumes(ws) if ws is not None else []
-        kind = self.f_kind.currentData() or ""
-        self.rows = [r for r in allrows if not kind or r["kind"] == kind]
-        t = self.table
-        t.setRowCount(len(self.rows))
-        for i, r in enumerate(self.rows):
-            for c, val in enumerate((r["volume"], r["kind"], r["term"], r["said"])):
-                it = QTableWidgetItem(val)
-                if c == 1:
-                    it.setForeground(D.color(TONE.get(r["kind"], "accent")))
-                t.setItem(i, c, it)
-        counts = {}
-        for r in allrows:
-            counts[r["kind"]] = counts.get(r["kind"], 0) + 1
-        once = [v for v in vols if len(AK.history(ws, v)) == 1]
-        against = ("" if base == AK.BEFORE else "Against the first draft: " if base == AK.FIRST else
-                   "Against " + self._base_words() + ": ")        # WF8 (4.167.3): says which; 4.178.0 (DC2): the draft, by name
-        self.said.setText(against + (", ".join(f"{n} {k.lower()}" for k, n in sorted(counts.items(), key=lambda x: KINDS.index(x[0])))
-                           or (("Nothing changed since the last check." if base == AK.BEFORE else
-                               "Nothing changed since the check compared with.") if vols else ""))
-                          + (f" Checked once so far, nothing to compare yet: {', '.join(once)}." if once else ""))
-        self.empty.setVisible(not vols); t.setVisible(bool(vols)); self.f_kind.setVisible(bool(vols))
-        self.f_base.setVisible(bool(vols))
-        if self.rows and t.currentRow() < 0:
-            t.selectRow(0)
+        custlist = self._custlist()
+        vols = BD.drafts(ws)
+        import acrreadings as AR
+        nums = AR.numbers(ws) if vols else {}
+        was = self.f_draft.currentData()
+        vol = self._set(self.f_draft, [(v, v) for v in vols], keep=vols[0] if vols and getattr(self, "_open", False) else None)
+        self._open = False
+        if vol != was:
+            self.folded = set()
+        prs = BD.pairs(ws, vol, nums) if vol else []
+        base = self._set(self.f_base, prs) or AK.BEFORE
+        self.rows = BD.rows(ws, vol, base, listed, customer, custlist) if vol and prs else []
+        self._counts = BD.counts(ws, listed, customer, custlist)
+        self._tree()
+        self._also(vol, vols)
+        one = bool(vol) and not prs
+        if one:
+            self.first_say.setText(self._first_words(vol, nums))
+        both = prs[self.f_base.currentIndex()][0] if prs and self.f_base.currentIndex() >= 0 else ""
+        two = both.replace(" with ", " and ", 1)
+        self.said.setText("" if self.rows or not both else "Nothing changed between "
+                          + ("the" + two[3:] if two.startswith("The ") else two) + ".")
+        self.said.setVisible(bool(self.said.text()))
+        self.empty.setVisible(not vols)
+        for x in (self.l_draft, self.f_draft):
+            x.setVisible(bool(vols))
+        for x in (self.l_base, self.f_base):
+            x.setVisible(bool(prs))
+        self.tree.setVisible(bool(prs)); self.first.setVisible(one)
+        self.b_again.setEnabled(bool(vol)); self.b_next.setEnabled(bool(self.rows))
+        from . import acrtabcount as TC
+        TC.refresh(self.host, {"acrchanges": sum(self._counts.values())})
         return self.rows
 
-    def _bases(self, ws):
-        """Compare with: the draft before (default), the first draft, or any kept reading (4.178.0, DC2: a draft by its
-        name on Documents, "Draft 2 of Technical Volume"). Returns the one picked."""
-        f, had = self.f_base, self.f_base.currentData() or AK.BEFORE
-        items = [("Compare with the draft before", AK.BEFORE), ("Compare with the first draft", AK.FIRST)]
-        items += [(f"Compare with {say}", at) for at, say in (AK.kept(ws) if ws is not None else [])]
-        if [f.itemData(i) for i in range(f.count())] != [d for _s, d in items]:
-            f.blockSignals(True); f.clear()
-            for say, d in items:
-                f.addItem(say, d)
-            i = f.findData(had); f.setCurrentIndex(i if i >= 0 else 0)
-            f.blockSignals(False)
-        return f.currentData() or AK.BEFORE
+    def _tree(self):
+        t = self.tree
+        cur = self.current()
+        t.blockSignals(True); t.clear()
+        order, pick = [], None
+        for head, rws in BD.grouped(self.rows):
+            top = QTreeWidgetItem([f"{head} ({len(rws)})", ""])
+            top.setData(0, ROW, head); top.setFlags(Qt.ItemIsEnabled)
+            f = top.font(0); f.setBold(True); top.setFont(0, f)
+            t.addTopLevelItem(top)
+            for r in rws:
+                it = QTreeWidgetItem([r["term"], r["said"]])
+                it.setData(0, ROW, len(order)); it.setToolTip(1, r["said"])
+                it.setForeground(0, D.color(TONE.get(r["kind"], "accent")))
+                top.addChild(it)
+                if cur is not None and (cur["kind"], cur["term"]) == (r["kind"], r["term"]):
+                    pick = it
+                order.append(r)
+            top.setExpanded(head not in self.folded)
+        self.rows = order                                  # in the order shown
+        t.blockSignals(False)
+        if pick is not None:
+            t.setCurrentItem(pick)
 
-    def _base_words(self):
-        say = self.f_base.currentText().replace("Compare with ", "", 1)
-        return "an" + say[2:] if say.startswith("An ") else say
+    def _also(self, vol, vols):
+        self._links = {}
+        more = [v for v in vols if v != vol and self._counts.get(v)]
+        none = [v for v in vols if v != vol and not self._counts.get(v) and len(AK.history(self.host.ws, v)) > 1]
+        ink = D.tokens()["accent"]
+        bits = []
+        if more:
+            links = []
+            for i, v in enumerate(more):
+                self._links[f"#d{i}"] = v
+                links.append(f'<a href="#d{i}" style="color: {ink};">' + html.escape(f"{v} ({self._counts[v]})") + "</a>")
+            bits.append("Also changed: " + ", ".join(links) + ".")
+        if none:
+            bits.append("No change: " + html.escape(", ".join(none)) + ".")
+        self.also.setText(" ".join(bits))
+        self.also.setVisible(bool(bits))
+
+    def _first_words(self, vol, nums):
+        import draftvols as DV
+        s = self.session()
+        n = 0
+        if s is not None:
+            try:
+                n = sum(1 for t in DV.pending(s) if vol in ((s.results.get(t if isinstance(t, str) else t.get("term")) or {}).get("from_drafts") or []))
+            except Exception:  # noqa: BLE001  the count is a courtesy
+                diag.swallowed()
+        lead = f"{BD.name(self.host.ws, vol, nums) or 'This reading'} is the first draft of {vol}."
+        return lead + (f" Its {n} find{'' if n == 1 else 's'} to decide {'is' if n == 1 else 'are'} on Decide." if n else
+                       " There is nothing to compare it with yet; its finds are on Decide.")
+
+    # ------------------------------------------------------------ the lines
+    def _items(self):
+        out = {}
+        for i in range(self.tree.topLevelItemCount()):
+            top = self.tree.topLevelItem(i)
+            for j in range(top.childCount()):
+                out[top.child(j).data(0, ROW)] = top.child(j)
+        return out
 
     def current(self):
-        i = self.table.currentRow()
-        return self.rows[i] if 0 <= i < len(self.rows) else None
+        it = self.tree.currentItem()
+        i = it.data(0, ROW) if it is not None and it.parent() is not None else None
+        return self.rows[i] if isinstance(i, int) and 0 <= i < len(self.rows) else None
+
+    def select(self, i):
+        it = self._items().get(i)
+        if it is None:
+            return None
+        it.parent().setExpanded(True)
+        self.tree.setCurrentItem(it); self.tree.scrollToItem(it)
+        return self.rows[i]
 
     def next_change(self):
         if not self.rows:
             return None
-        i = self.table.currentRow()
-        self.table.selectRow((i + 1) % len(self.rows) if i >= 0 else 0)
+        cur = self.current()
+        i = self.rows.index(cur) if cur is not None else -1
         diag.activity("acronym_change_next")
-        return self.current()
+        return self.select((i + 1) % len(self.rows))
+
+    def read_again(self):
+        """Read this draft again: the draft picked, read as Read again reads, its reading kept in place of the old one."""
+        vol = self.f_draft.currentData()
+        fp = getattr(self.host, "draftacr_page", None)
+        if not vol or fp is None:
+            return None
+        fp.check(only=[vol])
+        diag.activity("acronym_change_read_again")
+        return self.fill()
+
+    def open_decide(self):
+        """P5: the first draft's finds, on Decide with Showing set to our drafts."""
+        from . import acrdecidetab as DT
+        self.host.go("acronyms")
+        ap = self.host.acronym_page
+        box = getattr(ap, "showing_box", None)
+        if box is not None:
+            DT.fill_showing(ap)
+            i = box.findData(DT.OURS)
+            if i >= 0:
+                box.setCurrentIndex(i)
+        return "acronyms"
 
     def open_current(self):
         r = self.current()

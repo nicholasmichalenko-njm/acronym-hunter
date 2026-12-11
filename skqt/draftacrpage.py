@@ -110,7 +110,8 @@ class DraftAcrPage(QWidget):
         super().showEvent(e)
 
     # ------------------------------------------------------------ the check
-    def check(self):
+    def check(self, only=None):
+        """Read again: every draft, or only these volumes' (4.179.0, DC3: Read this draft again on Changes)."""
         M, s = self.M(), self.session()
         if self.host.ws is None:
             return None
@@ -128,14 +129,17 @@ class DraftAcrPage(QWidget):
         import draftcarry as DC                          # SF16 (4.167.4): every earlier decision holds in the next draft
         of = DC.how(s) if s is not None else None
         try:
-            self.rows = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
+            new = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
                                           __import__("acrkeep").reads(s) if s is not None else None,   # 4.96.0
                                           self._say,                     # 4.119.0: the figures in the same check
                                           first_use_terms(s) if s is not None else None,   # 4.150.0 (FU0)
-                                          (lambda rep: (DC.apply(s, rep, of), rep)[1]) if s is not None else None)   # 4.169.2
+                                          (lambda rep: (DC.apply(s, rep, of), rep)[1]) if s is not None else None,   # 4.169.2
+                                          only=only)
         finally:
             self.review.path = None                       # the draft shown is read again below
-        return self.took(self.rows, of)
+        if only is None:
+            self.rows = new
+        return self.took(new, of)
 
     def took(self, new, of=None, firsts=None):
         """What follows a reading (new: the rows just read): the earlier decisions applied, the terms not in the list sent
@@ -236,6 +240,7 @@ class DraftAcrPage(QWidget):
         has = any(r["file"] for r in self.rows)
         self.empty.setVisible(not has)
         self.card.setVisible(has); self.review.setVisible(has)
+        __import__("skqt.acrtabcount", fromlist=["x"]).refresh(self.host)   # 4.179.0 (DC3): First use (3)
         return len(self.rows)
 
     def current(self):

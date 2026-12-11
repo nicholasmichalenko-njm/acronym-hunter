@@ -251,15 +251,16 @@ def counts(r):
 
 
 # ------------------------------------------------------------------ acronyms in our drafts
-def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None, settle=None):
+def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None, settle=None, only=None):
     """Every volume's newest draft against the effort's list. [{volume, folder, file, saved, report, said}].
     reads (4.96.0): acrkeep.reads of the effort, so a find kept as its part is a use of the part.
-    4.119.0: the figures inside each draft are read in the same check (draftfigs); say(text) is told as they are."""
+    4.119.0: the figures inside each draft are read in the same check (draftfigs); say(text) is told as they are.
+    only (4.179.0, DC3): the volumes to read, the others left as they are."""
     import acrfix as F
     import draftfigs as FG
     listed = {t for t, _d in entries if t}
     rows = []
-    rows_in = drafts(ws, M)
+    rows_in = [d for d in drafts(ws, M) if only is None or d["volume"] in only]   # 4.179.0 (DC3): Read this draft again
 
     def one(path, volume=""):
         if say and volume:                                                    # 4.169.2: the file being read, by name

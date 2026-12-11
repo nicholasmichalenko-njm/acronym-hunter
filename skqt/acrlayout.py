@@ -169,6 +169,7 @@ def fill_counts(page):
         if name in page.count_btns:
             page.count_btns[name].setVisible(False)        # 4.140.0 (OL1): For later is a Status in the one list
     page._counts = c
+    __import__("skqt.acrtabcount", fromlist=["x"]).refresh(getattr(page, "host", None), {"acronyms": c["To decide"]})   # 4.179.0 (DC3): Decide (14)
     want = current_count(page)
     for name, b in page.count_btns.items():
         b.setText(f"{SAYS.get(name, name)} {c[name]}")

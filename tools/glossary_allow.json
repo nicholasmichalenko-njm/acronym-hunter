@@ -369,6 +369,18 @@
    }
   ]
  },
+ "skqt/acrchangespage.py": {
+  "compare-page": [
+   {
+    "s": "Compare",
+    "why": "the Compare chooser on Acronyms > Changes (Draft 3 with Draft 2), not the retired compare page; the word on the design he approved (2026-12-11, section 'The page as designed') and on Changes since 4.167.2 (Compare with)"
+   },
+   {
+    "s": "Compare:",
+    "why": "the Compare chooser on Acronyms > Changes (Draft 3 with Draft 2), not the retired compare page; the word on the design he approved (2026-12-11, section 'The page as designed') and on Changes since 4.167.2 (Compare with)"
+   }
+  ]
+ },
  "skqt/acronympage.py": {
   "library": [
    {

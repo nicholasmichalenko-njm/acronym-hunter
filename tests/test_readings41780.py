@@ -137,6 +137,22 @@ got = {vol: DV.version_file(ws5, vol, "Draft.docx") for vol in paths}
 check("two drafts whose files share a name: each volume's first check is made again from its own file",
       all(got[v] and os.path.samefile(got[v], paths[v]) for v in paths), got)
 
+# 4.179.0 (DC3): the file is read once and kept until it changes, on this PC or from another
+import json as _json
+h_a = AK.history(ws4, V)
+check("the readings are kept between asks: the file is not read again", AK._load(ws4) is AK._load(ws4))
+h_a.append({"file": "not a reading"})
+check("... and a list handed out can change without changing what is kept", len(AK.history(ws4, V)) == len(h_a) - 1)
+p4 = AK._path(ws4)
+d4 = _json.load(open(p4, encoding="utf-8"))
+d4["volumes"]["From another PC"] = [{"file": "x.docx", "at": "2026-12-09T09:00:00", "terms": {}}]
+_json.dump(d4, open(p4, "w", encoding="utf-8"))
+check("... a file another PC changed is read again", "From another PC" in AK.volumes(ws4))
+n4 = len(AK.history(ws4, V))
+AK.add(ws4, V, dict(AK.history(ws4, V)[-1], at="2026-12-10T10:00:00"), doc="", version="")
+check("... and a reading added here shows at once", len(AK.history(ws4, V)) in (n4, n4 + 1) and
+      AK.history(ws4, V)[-1].get("at") == "2026-12-10T10:00:00", AK.history(ws4, V)[-1].get("at"))
+
 n = sum(checks)
 print(f"TEST READINGS 41780 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
