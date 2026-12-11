@@ -61,6 +61,9 @@ def install(page):
     page.foot.linkActivated.connect(lambda href: foot_go(page, href))
     lay = page.table.parentWidget().layout()
     lay.insertWidget(lay.indexOf(page.table) + 1, page.foot)
+    from .draftoffers import Line                                # 4.174.0 (DH5): a volume folder's file, offered
+    page.offer = Line(page.host)
+    lay.insertWidget(lay.indexOf(page.table), page.offer)
     page.ver_open, page.opened = {}, None
     t = page.table
     t.setIconSize(QSize(12, 12))

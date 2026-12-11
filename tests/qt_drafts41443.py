@@ -56,8 +56,8 @@ pg = w.drafts_page
 rows = pg.read_all(); app.processEvents()
 said = pg.sum.text()
 check("Read the drafts with no drafts is not stopped for the structure", rows is not None and "structure first" not in said, said)
-check("... and says plainly there are no drafts yet", said.startswith("No drafts to read yet"), said)
-check("... the table says the folder is not set", pg.v_table.rowCount() == 1 and "No folder yet" in pg.v_table.item(0, 1).text())
+check("... and says plainly there are no drafts yet", said.startswith("No drafts on Documents yet"), said)
+check("... the table says the folder is not set", pg.v_table.rowCount() == 1 and "No draft yet" in pg.v_table.item(0, 1).text())
 
 F = os.path.join(tmp, "drafts"); os.makedirs(F)
 a = draft(os.path.join(F, "Thermal approach.docx"), ["Thermal Approach", "Risk"], 60)
@@ -65,8 +65,12 @@ b = draft(os.path.join(F, "Plan.docx"), ["Management Plan"], 0)
 open(os.path.join(F, "~$Plan.docx"), "wb").write(b"lock")
 got = pg.edit_folders({DV.LOOSE: F})
 check("Volume folders keeps the drafts' folder with no structure", got == {DV.LOOSE: F})
-check("... every Word file in it is a draft, lock files left out", sorted(os.path.basename(d["file"]) for d in DV.drafts(w.ws, M))
-      == ["Plan.docx", "Thermal approach.docx"])
+import draftoffer as DO
+check("4.174.0 (DH5): ... every Word file in it is offered to Documents, lock files left out; none is read from the folder",
+      sorted(os.path.basename(o["path"]) for o in DO.offers(w.ws, M)) == ["Plan.docx", "Thermal approach.docx"]
+      and not any(d["file"] for d in DV.drafts(w.ws, M)) and pg.offer.isVisible())
+check("... File as the next draft: each is a draft on Documents", pg.offer.file() == 2
+      and sorted(os.path.basename(d["file"]) for d in DV.drafts(w.ws, M)) == ["Plan.docx", "Thermal approach.docx"])
 rows = pg.read_all(); app.processEvents()
 by = {os.path.basename(r["file"]): r for r in rows}
 check("Read the drafts reads each by its own headings", set(by) == {"Plan.docx", "Thermal approach.docx"}
@@ -94,8 +98,9 @@ res = ap.check(); app.processEvents()
 check("Acronyms > Our drafts checks the drafts with no structure", res is not None and "structure first" not in ap.said.text()
       and sorted(os.path.basename(r["file"]) for r in res) == ["Plan.docx", "Thermal approach.docx"], ap.said.text())
 pg.edit_folders({DV.LOOSE: ""}); ap.rows = []
-ap.check(); app.processEvents()
-check("... and with no drafts says so plainly", ap.said.text().startswith("No drafts to read yet"), ap.said.text())
+res = ap.check(); app.processEvents()
+check("4.174.0 (DH5): ... with the folder no longer set, the drafts filed on Documents are still the drafts",
+      sorted(os.path.basename(r["file"]) for r in res) == ["Plan.docx", "Thermal approach.docx"], ap.said.text())
 w.close()
 n = sum(checks)
 print(f"QT DRAFTS 41443 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

@@ -41,6 +41,13 @@ PDFS = [os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", n) for n in ("Secti
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 
+def file_drafts():
+    """4.174.0 (DH5; his card D2, 2026-12-10): the Word file in a volume's folder is not read; File as the next draft
+    keeps it on Documents first, as the offer's button does."""
+    import draftoffer as DO
+    return DO.file_all(w.ws, getattr(w.review, "M", None))
+
+
 
 def wait(cond, secs=60):
     t = time.time()
@@ -115,7 +122,7 @@ draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.",
       table=[["Acronym", "Meaning"], ["KPO", "Kestrel Program Office"], ["ZZT", "Zenith Zone Table"]])
 DV.set_folder(w.ws, vols[0], F1)
 import acrchecks as AK
-got = DT.read_again(ap); pump()
+file_drafts(); got = DT.read_again(ap); pump()
 check("Read again with no customer scan kept reads the drafts at once", isinstance(got, list) and any(r["report"] is not None for r in got), got)
 check("... and each reading is kept for Changes", len(AK.history(w.ws, vols[0])) == 1)
 check("... a term the draft uses that is not in the list is on Decide", "QRV" in s.results and "QRV" in ap.terms, ap.terms)
@@ -177,7 +184,7 @@ check("List holds only terms in the effort's list", set(lp.terms) == {"KPO", "KG
 from skqt import acrlistbar as LB
 dlg = LB.export_window(lp, run=False)
 inside = [b.text() for b in dlg.findChildren(QPushButton)]
-check("Lists..., Volumes... and Flags (Excel)... are inside Export the list...", {"Lists...", "Volumes...", "Flags (Excel)..."} <= set(inside), inside)
+check("Lists... and Flags (Excel)... are inside Export the list... (4.174.0, DH5: Volumes... is gone; a term's volumes come from the drafts)", {"Lists...", "Flags (Excel)..."} <= set(inside) and "Volumes..." not in inside, inside)
 dlg.reject()
 from skqt import findrules as FR
 ap.no_dialogs = True
@@ -190,7 +197,7 @@ check("Add a term on List puts the term on the effort's list", "KTX" in lp.terms
 # the next draft: QRV gone, ZNT new; the volume's own Acronyms table lists ZZT (not used) and not KGS (used)
 draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.", "The KGS links each site. The ZNT log is kept."],
       table=[["Acronym", "Meaning"], ["KPO", "Kestrel Program Office"], ["ZZT", "Zenith Zone Table"]])
-fp.check(); pump()
+file_drafts(); fp.check(); pump()
 s.add(["ZNT"], "Zenith Note Trail"); pump()
 w.go("acrlist"); pump(); lp.fill()
 notes = {t: lp.table.item(i, lp.table.columnCount() - 1).text() for i, t in enumerate(lp.terms)}

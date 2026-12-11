@@ -1,8 +1,9 @@
 """Drafts by volume (4.4.0; claude/stationkeeper-drafts-plan-4.4.md, decisions 6 and 7 of
 claude/stationkeeper-releases-4.3-to-4.5-decisions-2026-11-10.md).
 
-Each volume of the response structure has a folder, usually a SharePoint library synced to this PC. The volume's draft is
-the newest Word file in it (Word's ~$ lock files ignored). Kept with the effort (workspace "draft_folders").
+Each volume of the response structure has a folder, usually a SharePoint library synced to this PC (workspace
+"draft_folders"). 4.174.0 (DH5): the drafts themselves are read from Documents only (the documents marked Draft); the
+newest Word file in a volume's folder is offered to Documents (draftoffer.py), never read from the folder.
 
 volumes(M) / folders(ws) / set_folder(ws, volume, folder) / newest(folder) / drafts(ws, M)
 read_all(M, ws, rec, std, wpp): every volume's draft read by the outline (setupread.read), each read kept in the record.
@@ -165,14 +166,13 @@ def set_draft(lib, d, on=True):
 
 
 def drafts(ws, M):
-    """[{"volume", "folder", "file", "saved"}], one per volume, in the outline's order. With no response structure
-    (4.144.3): one row per Word file in the drafts' folder, named by the file (one row saying why when there is none)."""
-    f = folders(ws)
-    out = []
+    """[{"volume", "folder", "file", "saved", "doc"}]: the effort's drafts, read from Documents only (4.174.0, DH5; his
+    card D2, 2026-12-10). One row per document marked Draft, named by its volume (else its first Word file), its
+    newest Word file on this PC. With a response structure the volumes come first, in the outline's order, a volume
+    with no draft yet as a row with no file. A volume's folder is not read: its file is offered (draftoffer)."""
     import programs as PG
     if ws is not None and PG.holds(ws):
-        names = {}
-        got = {}
+        out, names, got = [], {}, {}
         for p in marked(ws, every=True, names=names):     # WF3 (4.167.2): a program's revs of one document are one line
             name = names.get(p) or os.path.splitext(os.path.basename(p))[0]
             if name not in got or os.path.getmtime(p) >= os.path.getmtime(got[name]):   # the newest rev under that name
@@ -180,52 +180,35 @@ def drafts(ws, M):
         for name, p in got.items():
             out.append({"volume": name, "folder": os.path.dirname(p), "file": p, "saved": saved(p)})
         return out or [{"volume": PROGRAM, "folder": "", "file": None, "saved": ""}]
-    if M is None or not getattr(M, "outline", None):
-        folder = f.get(LOOSE, "")
-        for p in every(folder):
-            out.append({"volume": os.path.splitext(os.path.basename(p))[0], "folder": folder, "file": p, "saved": saved(p)})
-        _add_marked(ws, out)
-        return out or [{"volume": LOOSE, "folder": folder, "file": None, "saved": ""}]
-    for v in volumes(M):
-        p = newest(f.get(v))
-        out.append({"volume": v, "folder": f.get(v, ""), "file": p, "saved": saved(p)})
-    # 4.149.2 (Nicholas 2026-12-07, "build both"): the Drafts folder set before the structure stays in use
-    names = {r["volume"] for r in out}
-    for p in every(f.get(LOOSE, "")):
-        name = os.path.splitext(os.path.basename(p))[0]
-        while name in names:
-            name += " (Drafts folder)"
-        names.add(name)
-        out.append({"volume": name, "folder": f.get(LOOSE, ""), "file": p, "saved": saved(p)})
-    _add_marked(ws, out)
-    return out
-
-
-def _add_marked(ws, out):
-    """4.149.1: a file filed in Documents as one of our drafts is a draft too, a row of its own named by the file.
-    4.169.2: by the document's first Word file, so a new version with another file name is the same draft and its
-    check is compared with the one before (acrchecks keeps a history per name)."""
-    have = {os.path.normcase(r["file"]) for r in out if r["file"]}
-    names = {r["volume"] for r in out}
-    firsts = {}
-    for p in marked(ws, firsts=firsts):
-        if os.path.normcase(p) in have:
+    f = folders(ws)
+    lib = _library(ws)
+    rows, names = [], set()
+    for d in (lib.all if lib is not None else []):
+        v = lib.latest(d) if d.get("draft") else None
+        p = lib.path_of(v) if v is not None else ""
+        if not (p and p.lower().endswith(".docx") and os.path.isfile(p)):
             continue
-        name = firsts.get(p) or os.path.splitext(os.path.basename(p))[0]      # 4.169.2: the document's first Word file names it
+        name = d.get("volume") or _first_name(lib, d, p)
         while name in names:
             name += " (Documents)"
         names.add(name)
-        out.append({"volume": name, "folder": os.path.dirname(p), "file": p, "saved": saved(p)})
+        rows.append({"volume": name, "folder": os.path.dirname(p), "file": p, "saved": saved(p), "doc": d["id"]})
+    if M is None or not getattr(M, "outline", None):
+        return rows or [{"volume": LOOSE, "folder": f.get(LOOSE, ""), "file": None, "saved": ""}]
+    by = {r["volume"]: r for r in rows}
+    vols = volumes(M)
+    out = [by.get(v) or {"volume": v, "folder": f.get(v, ""), "file": None, "saved": ""} for v in vols]
+    return out + [r for r in rows if r["volume"] not in vols]
 
 
 def _why_not(d):
     if d.get("volume") == PROGRAM and not d.get("folder"):
         return "No program document yet: Add documents on Documents"
     if not d["folder"]:
-        return "No folder yet: Volume folders... (or More > Read another file... for one file)"
+        return "No draft yet: add one on Documents with the type Draft, or choose its folder with Volume folders..."
     if not os.path.isdir(d["folder"]):
-        return "The folder is not on this PC (is the library still synced?)"
-    return "No Word file in the folder yet"
+        return "No draft yet, and its folder is not on this PC (is the library still synced?)"
+    return "No draft yet: File as the next draft takes the Word file in its folder"
 
 
 def read_all(M, ws, rec=None, std=None, wpp=None):

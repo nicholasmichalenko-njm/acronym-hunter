@@ -63,8 +63,8 @@ rows = {r[0]: r[1] for r in openpyxl.load_workbook(xl[0])["Acronym list"].iter_r
 check("... no meaning picked is blank (4.141.2)", rows.get("KMT") in (None, "") and rows.get("KGS") == "Kestrel Ground Station", rows)
 from PySide6.QtWidgets import QPushButton as _QPB
 texts = [b.text() for b in LB.export_window(lp, run=False).findChildren(_QPB)]
-check("4.169.0 (his pick T24, \"Remove it\"): no Import a list window; Export the list... holds Lists..., Volumes... and Flags (Excel)...",
-      not hasattr(LB, "import_window") and all(x in texts for x in ("Lists...", "Volumes...", "Flags (Excel)...")), texts)
+check("4.169.0 (his pick T24, \"Remove it\"): no Import a list window; Export the list... holds Lists... and Flags (Excel)... (4.174.0, DH5: Volumes... is gone)",
+      not hasattr(LB, "import_window") and all(x in texts for x in ("Lists...", "Flags (Excel)...")) and "Volumes..." not in texts, texts)
 check("New in the last scan is a Show choice", lp.f_status.findText("New in the last scan") >= 0)
 L2 = lp.L
 time.sleep(1.1)

@@ -38,6 +38,13 @@ PDFS = [os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", n) for n in ("Secti
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 
+def file_drafts():
+    """4.174.0 (DH5; his card D2, 2026-12-10): the Word file in a volume's folder is not read; File as the next draft
+    keeps it on Documents first, as the offer's button does."""
+    import draftoffer as DO
+    return DO.file_all(w.ws, getattr(w.review, "M", None))
+
+
 
 def wait(cond, secs=60):
     t = time.time()
@@ -74,7 +81,7 @@ draft([("h", "1.1 Technical Approach"), ("p", "The Kestrel Program Office (KPO) 
 DV.set_folder(w.ws, vols[0], F1)
 AM.add_manual(s, "KGS", "Acronym", "Kestrel Ground Segment", "", ("results", "list"))
 pg = w.draftacr_page
-w.go("draftacr"); app.processEvents(); pg.check(); app.processEvents()
+w.go("draftacr"); app.processEvents(); file_drafts(); pg.check(); app.processEvents()
 h = AK.history(w.ws, vols[0])
 check("each check is kept with the effort, per volume", len(h) == 1 and os.path.isfile(os.path.join(w.ws.root, AK.FILE))
       and h[0]["file"] == "Tech.docx" and h[0]["terms"]["KPO"]["text"] == 2, h)
@@ -99,7 +106,7 @@ files["word/document.xml"] = doc.encode()
 with zipfile.ZipFile(p1, "w") as z:
     for n, data in files.items():
         z.writestr(n, data)
-w.go("draftacr"); app.processEvents(); pg.check(); w.go("acrchanges"); app.processEvents()
+w.go("draftacr"); app.processEvents(); file_drafts(); pg.check(); w.go("acrchanges"); app.processEvents()
 got = {(r["kind"], r["term"]) for r in cp.rows}
 check("New: a term in this draft and not the last", (AK.NEW, "ZNT") in got, sorted(got))
 check("Gone: in the last draft, nowhere in this one", (AK.GONE, "QRV") in got, sorted(got))
@@ -122,7 +129,7 @@ w.go("acrchanges"); app.processEvents()
 cp.table.selectRow(next(i for i, r in enumerate(cp.rows) if r["term"] == "ZNT"))
 check("4.169.0: a term not in the list opens on Decide, where it is decided", cp.open_current() == "acronyms" and w.stack.currentWidget() is w.acronym_page)
 # WF3 (4.167.2): Compare with the draft before (default), the first draft, or any kept check
-w.go("draftacr"); app.processEvents(); pg.check(); w.go("acrchanges"); app.processEvents()
+w.go("draftacr"); app.processEvents(); file_drafts(); pg.check(); w.go("acrchanges"); app.processEvents()
 check("WF3: a third check of the same draft, against the one before: nothing new", not any(r["kind"] in (AK.NEW, AK.GONE) for r in cp.rows)
       and cp.f_base.isVisibleTo(w) and cp.f_base.currentData() == AK.BEFORE, cp.rows)
 cp.f_base.setCurrentIndex(cp.f_base.findData(AK.FIRST)); app.processEvents()

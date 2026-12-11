@@ -260,6 +260,7 @@ class LibraryPage(QWidget):
         self.fill()
         from .libfolders import kept_refresh
         kept_refresh(self)
+        getattr(self, "offer", None) is not None and self.offer.refresh()   # 4.174.0 (DH5)
         if hasattr(h, "watch_start"):
             h.watch_start()                         # 2.94.0: the watched folders, checked in the background
 

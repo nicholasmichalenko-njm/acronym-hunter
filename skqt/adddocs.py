@@ -390,6 +390,15 @@ class AddDialog(QDialog):
             self._fill_deliv(r, k)
         w["deliv"].setVisible(door)
         w["vol"].setVisible(new and k == "draft")
+        if new and k == "draft":                                 # 4.174.0 (DH5): the folder under Drafts answers Draft of
+            at = self.place_of(r) or ""
+            if w.get("vol_at") != at:
+                w["vol_at"] = at
+                name = T.volume_of_place(self.lib, at)
+                if name:
+                    if w["vol"].findData(name) < 0:
+                        w["vol"].insertItem(w["vol"].count() - 1, "Draft of: " + name, name)
+                    w["vol"].setCurrentIndex(w["vol"].findData(name))
         cv = self.compare_with(r)
         w["cmp"].setVisible(cv is not None)
         if cv is not None:

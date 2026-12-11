@@ -1,6 +1,7 @@
 """4.4.0 Drafts > Status by volume (claude/stationkeeper-drafts-plan-4.4.md, steps 1, 2 and 4), offscreen, on an effort read
-from the fictional RFP with a two-volume outline: Volume folders keeps one folder per volume with the effort; each
-volume's draft is the newest Word file in its folder (Word's ~$ lock files ignored); Read the drafts reads both, the table
+from the fictional RFP with a two-volume outline: Volume folders keeps one folder per volume with the effort; the
+newest Word file in a volume's folder (Word's ~$ lock files ignored) is offered and filed on Documents as its draft
+(4.174.0, DH5: Documents is the only source of drafts); Read the drafts reads both, the table
 shows each volume's file, when it was saved and its counts, each read is kept in the record, and a volume clicked shows
 its sections. A volume with no folder says so. Drafts' tabs are Status, Acronyms and Edit. Fictional content only."""
 # 4.121.0 (AC1): checks rewritten for The list as Acronyms' own tab, at Nicholas's word of 2026-12-05 on a card, "Rewrite them (Recommended)".
@@ -82,15 +83,20 @@ w.go("drafts"); app.processEvents()
 pg = w.drafts_page
 check("Status: one main button, Read the drafts", pg.bar.main is pg.b_read and pg.b_read.text() == "Read the drafts")
 check("the volumes table lists each volume before any folder", pg.v_table.rowCount() == 2
-      and "No folder yet" in pg.v_table.item(1, 1).text(), [pg.v_table.item(i, 1).text() for i in range(pg.v_table.rowCount())])
+      and "No draft yet" in pg.v_table.item(1, 1).text(), [pg.v_table.item(i, 1).text() for i in range(pg.v_table.rowCount())])
 got = pg.edit_folders({vols[0]: F1, vols[1]: F2})
 check("Volume folders keeps one folder per volume with the effort", W.Workspace(W.data_dir_for(LIST), "Kestrel").get(DV.KEY)
       == {vols[0]: F1, vols[1]: F2} and got == {vols[0]: F1, vols[1]: F2})
-check("... the table names each volume's newest file", pg.v_table.item(0, 1).text() == "Tech v2.docx"
-      and pg.v_table.item(0, 2).text() and "No Word file" in pg.v_table.item(1, 1).text())
+# 4.174.0 (DH5; his card D2, "Offered, one click to file it"): a volume's folder is not read; its newest file is offered
+check("... the newest file in a volume's folder is offered, not read", pg.offer.isVisible() and "Tech v2.docx" in pg.offer.say.text()
+      and "No draft yet" in pg.v_table.item(0, 1).text() and "No draft yet" in pg.v_table.item(1, 1).text())
 mgmt = draft(os.path.join(F2, "Mgmt.docx"), vols[1], ["2.1 Management Plan"], 0)
+pg.refresh(); app.processEvents()
+check("... File as the next draft files both volumes' files on Documents", pg.offer.file() == 2 and not pg.offer.isVisible()
+      and pg.v_table.item(0, 1).text() == "Tech v2.docx" and pg.v_table.item(0, 2).text())
 rows = pg.read_all(); app.processEvents()
-check("Read the drafts reads every volume's newest draft", [r["file"] for r in rows] == [new, mgmt]
+new, mgmt = rows[0]["file"], rows[1]["file"]          # the drafts are the copies on Documents
+check("Read the drafts reads every volume's newest draft", [os.path.basename(p or "") for p in (new, mgmt)] == ["Tech v2.docx", "Mgmt.docx"]
       and all(r["rep"] and r["rep"]["matched"] for r in rows), [(r["file"], r["said"]) for r in rows])
 check("... the table: not started, under way, over budget, removed",
       pg.v_table.item(1, 3).text() == "2" and pg.v_table.item(0, 4).text() == "2" and pg.v_table.item(0, 5).text() == "0"
@@ -101,7 +107,7 @@ pg.v_table.setCurrentCell(1, 0); app.processEvents()
 check("a volume clicked shows its sections", pg.rep is rows[1]["rep"] and pg.s_table.rowCount() == len(rows[1]["rep"]["sections"])
       and pg.s_table.item(0, 1).text() == "Not started" and pg.sum.text().startswith(vols[1]), pg.sum.text())
 pg.edit_folders({vols[1]: ""}); rows = pg.read_all()
-check("a volume with no folder says so", rows[1]["rep"] is None and "No folder yet" in rows[1]["said"], rows[1]["said"])
+check("4.174.0 (DH5): a volume whose folder is no longer set keeps its draft on Documents", rows[1]["rep"] is not None and rows[1]["file"] == mgmt, rows[1]["said"])
 check("the drift report sees the volumes' drafts", new in pg.drafts())
 w.close()
 n = sum(checks)

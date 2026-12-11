@@ -74,11 +74,16 @@ w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page)
 M = w.review.M
 check("the effort has a response structure now", M is not None and M.outline and DV.LOOSE not in DV.volumes(M))
+import draftoffer as DO
+# 4.174.0 (DH5; his card D2): the folder is not read; its file is offered, and filed with File as the next draft
+check("the Drafts folder set before the structure still offers its file", [o["path"] for o in DO.offers(w.ws, M)] == [loose]
+      and not any(r["file"] for r in DV.drafts(w.ws, M)))
+check("... filed, it is a draft on Documents named by its file", DO.file_all(w.ws, M) == 1)
 rows = DV.drafts(w.ws, M)
-check("the Drafts folder set before the structure is still read", any(r["file"] == loose for r in rows)
+check("... and it is read after the volumes", os.path.basename(rows[-1]["file"] or "") == "Early thermal.docx"
       and rows[-1]["volume"] == "Early thermal", [(r["volume"], r["file"]) for r in rows])
 got = DV.read_all(M, w.ws)
-lr = next(r for r in got if r["file"] == loose)
+lr = next(r for r in got if r["volume"] == "Early thermal")
 check("... read, by its own headings when the structure's are not in it", lr["rep"] is not None and lr["said"], lr["said"])
 
 w.go("drafts"); app.processEvents()
@@ -95,7 +100,7 @@ lp = w.library_page
 lib = lp.lib
 d = next(x for x in lib.all if "Plan notes" in (x.get("name") or "") or any("Plan notes" in (v.get("file") or "") for v in x["versions"]))
 check("a file in Our Documents not marked is not read as a draft", d.get("category") == "ours" and not d.get("draft")
-      and not DV.marked(w.ws))
+      and not any("Plan notes" in p for p in DV.marked(w.ws)))
 c = next(x for x in lib.all if x is not d)
 lp.fill(); app.processEvents(); lp.select(c["id"]); app.processEvents()
 def type_acts():
@@ -112,14 +117,14 @@ check("its right-click menu has Type > Draft, not ticked", acts["Draft"].isCheck
       and not acts["Draft"].isChecked(), list(acts))
 acts["Draft"].trigger(); app.processEvents()
 d = lp.lib.doc(d["id"])
-check("ticked, Drafts reads it", d.get("draft") and len(DV.marked(w.ws)) == 1
-      and any(r["file"] == DV.marked(w.ws)[0] for r in DV.drafts(w.ws, M)), DV.marked(w.ws))
+check("ticked, Drafts reads it", d.get("draft") and any("Plan notes" in p for p in DV.marked(w.ws))
+      and any("Plan notes" in (r["file"] or "") for r in DV.drafts(w.ws, M)), DV.marked(w.ws))
 check("... and the mark is kept with the effort", any(x.get("draft") for x in DVS.Library(w.ws.p("documents")).load().all))
 lp.select(d["id"]); app.processEvents()
 a = type_acts()["Draft"]
 check("the menu shows it ticked", a.isChecked())
 a.trigger(); app.processEvents()
-check("unticked, it is no longer read", not DV.marked(w.ws))
+check("unticked, it is no longer read", not any("Plan notes" in p for p in DV.marked(w.ws)))
 w.close()
 n = sum(checks)
 print(f"QT DRAFTS 41492 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

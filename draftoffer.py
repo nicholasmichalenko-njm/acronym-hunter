@@ -1,0 +1,185 @@
+"""A volume folder's Word file is offered to Documents (4.174.0, step DH5 of the Documents hub; Nicholas 2026-12-10,
+card D2: "Offered, one click to file it").
+
+Documents is the only source of drafts. A volume's folder (Drafts > Volume folders..., usually a synced library) is where
+the authors' file is; the app reads none of it. When the newest Word file there is not on Documents yet, it is offered,
+and File as the next draft keeps a copy as the newest version of that volume's draft (a new draft when the volume has
+none). The drafts' folder kept without a response structure offers every Word file in it the same way.
+
+offers(ws, M, lib=None) -> [{"volume", "path", "doc"}]   doc: the draft it would be a new version of, or ""
+file_next(ws, offer, lib=None) -> (document, "added" | "same" | "other") or None
+file_all(ws, M) -> how many were filed
+words(offers) -> the line a page shows, or ""
+plan_one / likely / file_draft: the filing itself (also Check a new draft..., skqt/acrnewdraft.py)
+sync_volumes(L, ws, read): each listed term's Used in volumes, from the drafts that use it (the Volumes window is gone)
+Rules only (No AI); nothing leaves the PC."""
+import os
+
+import draftvols as DV
+
+BUTTON = "File as the next draft"
+
+
+def name_of(lib, d):
+    """The name a draft goes by: the volume it is the draft of, else its first Word file's name."""
+    return d.get("volume") or DV._first_name(lib, d, d.get("name") or "")
+
+
+def draft_named(lib, name):
+    for d in lib.all:
+        if d.get("draft") and name_of(lib, d) == name:
+            return d
+    return None
+
+
+def _on_documents(lib, path):
+    import docversions as DVS
+    try:
+        return lib.find_sha(DVS.sha256_cached(path)) is not None
+    except OSError:
+        return True                                         # a file that cannot be read is not offered
+
+
+def offers(ws, M, lib=None):
+    lib = lib or DV._library(ws)
+    if lib is None or ws is None:
+        return []
+    import programs as PG
+    if PG.holds(ws):
+        return []
+    out, f = [], DV.folders(ws)
+    for v in (DV.volumes(M) if M is not None and getattr(M, "outline", None) else []):
+        p = DV.newest(f.get(v))
+        if p and not _on_documents(lib, p):
+            d = draft_named(lib, v)
+            out.append({"volume": v, "path": p, "doc": d["id"] if d else ""})
+    for p in DV.every(f.get(DV.LOOSE, "")):
+        if not _on_documents(lib, p):
+            d = draft_named(lib, os.path.splitext(os.path.basename(p))[0])
+            out.append({"volume": "", "path": p, "doc": d["id"] if d else ""})
+    return out
+
+
+def words(got):
+    if not got:
+        return ""
+    def one(o):
+        return (f"{o['volume']}: " if o["volume"] else "") + os.path.basename(o["path"])
+    if len(got) == 1:
+        o = got[0]
+        return (f"{one(o)} is in the {'volume' if o['volume'] else 'drafts'}'s folder and not on Documents yet. "
+                + ("It becomes the next draft." if o["doc"] else "It becomes Draft 1."))
+    return (f"{len(got)} Word files in the volumes' folders are not on Documents yet: "
+            + "; ".join(one(o) for o in got[:4]) + (" ..." if len(got) > 4 else "") + ".")
+
+
+# ------------------------------------------------------------------ the filing
+def plan_one(lib, path, likeness=True):
+    import docintake as DI
+    got = DI.plan(lib, [path], category="ours", by_likeness=likeness)
+    return got[0] if got else None
+
+
+def likely(lib, entry):
+    """The draft the file most likely is: the one its words match, else the only one, else a new draft."""
+    ids = [d["id"] for d in lib.all if d.get("draft")]
+    doc = entry.get("doc") if entry.get("choice") == "version" else None
+    if doc in ids:
+        return doc
+    return ids[0] if len(ids) == 1 else ""
+
+
+def file_draft(lib, path, doc_id="", entry=None):
+    import docintake as DI
+    e = entry or plan_one(lib, path)
+    if e is None:
+        return None
+    if e.get("dup"):                                        # Documents holds this very file already
+        d = lib.doc(e["dup"][0].get("id")) or e["dup"][0]
+        if d.get("category", "customer") != "ours" and not d.get("draft"):
+            return d, "other"                               # the customer's file, or a reference: never made a draft
+        d["draft"] = True
+        lib.save()
+        return d, "same"
+    e["choice"], e["doc"], e["role"] = ("version", doc_id, "reference") if doc_id else ("new", None, "reference")
+    e["category"] = "ours"
+    made = DI.apply(lib, [e])
+    if not made:
+        return None
+    d = made[0][0]
+    d["draft"] = True
+    lib.save()
+    return d, "added"
+
+
+def _to_its_folder(lib, d):
+    """The new draft's file goes to the Drafts folder (the volume's folder inside it when there is one)."""
+    try:
+        import docfolders as F
+        if not F.root(lib):
+            return
+        have = set(F.places(lib))
+        if "Drafts" not in have:
+            return
+        vol = F.clean(d.get("volume") or "")
+        want = f"Drafts/{vol}" if vol else "Drafts"
+        if want not in have:                                # the volume's own folder inside Drafts, made when first needed
+            want = F.new_folder(lib, "Drafts", vol) or "Drafts"
+        v = (d.get("versions") or [{}])[-1]
+        if want and v.get("id") and F.place_of(lib, d) != want:
+            F.move(lib, d["id"], want, only=[v["id"]])
+            lib.save()
+    except Exception:  # noqa: BLE001  filed all the same; it stays where Documents put it
+        import diag
+        diag.swallowed()
+
+
+def file_next(ws, offer, lib=None):
+    lib = lib or DV._library(ws)
+    if lib is None or not os.path.isfile(offer.get("path") or ""):
+        return None
+    entry = plan_one(lib, offer["path"])
+    if entry is None:
+        return None
+    doc_id = offer.get("doc") or ""
+    if not doc_id and not offer.get("volume"):              # the drafts' folder: the draft its words match, when one does
+        m = entry.get("doc") if entry.get("choice") == "version" else None
+        doc_id = m if m and (lib.doc(m) or {}).get("draft") else ""
+    got = file_draft(lib, offer["path"], doc_id, entry)
+    if got is None or got[1] == "other":
+        return got
+    d = got[0]
+    if offer.get("volume") and not d.get("volume"):
+        d["volume"] = offer["volume"]
+        lib.save()
+    if got[1] == "added":
+        _to_its_folder(lib, d)
+    return got
+
+
+def file_all(ws, M):
+    lib = DV._library(ws)
+    n = 0
+    for o in offers(ws, M, lib):
+        got = file_next(ws, o, lib)
+        n += bool(got and got[1] != "other")
+    return n
+
+
+# ------------------------------------------------------------------ a term's volumes
+def sync_volumes(L, ws, read):
+    """Used in volumes for every listed term: the drafts just read (read: their names) that use it, in the text or a
+    figure, with any volume it was given before that was not read now. Returns how many rows changed."""
+    import acrfound as AF
+    if L is None or ws is None or not read:
+        return 0
+    text, figs = ws.get(AF.TEXT_KEY, {}) or {}, ws.get(AF.FIG_KEY, {}) or {}
+    n = 0
+    for t, row in L.rows.items():
+        old = [v.strip() for v in str(row.get("Used in volumes") or "").split(";") if v.strip()]
+        uses = set(text.get(t) or {}) | set(figs.get(t) or {})
+        new = [v for v in old if v not in read] + [v for v in read if v in uses]
+        if new != old:
+            row["Used in volumes"] = "; ".join(new)
+            n += 1
+    return n

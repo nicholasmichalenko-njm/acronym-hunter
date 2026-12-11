@@ -23,7 +23,7 @@ from .commandbar import CommandBar
 COLS = ["Volume", "Draft", "Used before it is spelled out", "Spelled out again"]
 
 
-VOL_SUB = "The newest Word file in each volume's folder (Drafts > Status > Volume folders...). Pick a volume. Nothing in a draft is changed."
+VOL_SUB = "Each volume's newest draft on Documents. Pick a volume. Nothing in a draft is changed."
 PROG_SUB = "The newest version of each Word file on the program's Documents. Pick one. Nothing in a document is changed."
 MACRO = "Apply first-use fixes"
 
@@ -57,11 +57,14 @@ class DraftAcrPage(QWidget):
         t.itemSelectionChanged.connect(lambda: self.fix())
         self.card.add(t)
         self.said = self.card.add(D.label("Not read yet.", "muted"))
+        from .draftoffers import Line                    # 4.174.0 (DH5): a volume folder's file is offered, never read
+        self.offer = Line(host, lambda: self._filed(), lambda: self.M())
+        v.addWidget(self.offer)
         v.addWidget(self.card)
         v.addWidget(rv, 1)
         from . import acrnewdraft as ND                  # 4.169.2: the way in reads a draft (Open Drafts only went to Drafts)
-        self.empty = D.EmptyState("No drafts to read yet", "A draft is a Word file filed in Documents as one of our drafts, or "
-                                  "the newest Word file in a volume's folder (Drafts > Status > Volume folders...).",
+        self.empty = D.EmptyState("No drafts to read yet", "A draft is a Word file on Documents with the type Draft. The newest "
+                                  "Word file in a volume's folder (Drafts > Status > Volume folders...) is offered to it.",
                                   ND.BUTTON, lambda: ND.ask(self.host))
         v.addWidget(self.empty)
 
@@ -92,6 +95,13 @@ class DraftAcrPage(QWidget):
         if not self.rows or self._root != self.host.ws.root:
             self._root = self.host.ws.root
             self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, self.M())]
+        self.offer.refresh()
+        self.fill()
+        self.fix()
+
+    def _filed(self):
+        """A draft was filed from its volume's folder: the rows are read again from Documents."""
+        self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, self.M())]
         self.fill()
         self.fix()
 
@@ -110,8 +120,8 @@ class DraftAcrPage(QWidget):
             self.fill()
             import programs as PG
             self.said.setText("No program documents to read yet. Add them on Documents." if PG.holds(self.host.ws) else
-                              "No drafts to read yet. Put the drafts in a folder and choose it on Drafts > Status > "
-                              "Volume folders....")
+                              "No drafts on Documents yet. Add a Word file there with the type Draft, or file the "
+                              "one offered from a volume's folder.")
             return self.rows
         from .acrlayout import list_entries, first_use_terms
         import acrpage as P
@@ -139,6 +149,10 @@ class DraftAcrPage(QWidget):
                 __import__("acrchecks").add(s.ws, r["volume"], __import__("acrchecks").snapshot(rep, r["file"]))   # 4.123.0 (AC3)
                 __import__("acrflags").recheck(s.ws, r["volume"], r["file"])     # 4.138.0 (FL2): Fixed in this draft, or Still there
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
+        if s is not None and getattr(s, "effort", None) is not None:      # 4.174.0 (DH5): a term's volumes come from the drafts
+            import draftoffer as DO
+            if DO.sync_volumes(s.effort, s.ws, [r["volume"] for r in self.rows if r["report"] is not None]):
+                s._save_effort_list()
         got = sum(1 for r in self.rows if r["report"] is not None)
         n_pend = len(DV.pending(s)) if s is not None else 0   # WF5 (4.167.2): the count says what is listed below
         figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]

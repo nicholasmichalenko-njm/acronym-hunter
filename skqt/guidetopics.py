@@ -368,7 +368,7 @@ TOPICS = [
   "Read each volume's newest draft back by the response structure's headings and the setup's styles: where each section stands "
   "against its page allocation, requirements an author removed, and styles pasted text brought in.",
   "While authors draft: before each color review, and whenever you want to know where the volume stands.",
-  ["More > Volume folders...: each volume's folder (its synced library). Read the drafts reads the newest Word file in each.",
+  ["Volume folders...: each volume's folder (its synced library). Its newest Word file is offered: File as the next draft keeps it on Documents, and Read the drafts reads each volume's newest draft on Documents.",
    "Sections: Not started (none of the author's own words), Under way, Near budget (half the page allocation or more), Over "
    "budget. Pages are counted from words: set Pages from words to your team's figure.",
    "Requirements removed or moved: placed requirements whose text is gone from the draft, or under another heading.",
@@ -394,7 +394,7 @@ TOPICS = [
   "At the start (the customer's documents), throughout (each new draft: Read again, decide what is new), and at the end (first use, and the lists you submit).",
   ["The line across the top of every tab: Customer's lists (this effort) and My database (this PC), each with Add a file. My database fills the same database Team References shows.",
    "Decide's bar: Next to decide, Read again (the customer's documents and each volume's newest draft), Add a file... (a file not in Documents, read with the files already read; a file with the name of one read before asks if it is a new version), Paste a picture and Add a term. No More. Showing narrows the finds to the customer's documents, our drafts or one file. Show opens on To decide: a find leaves the list when it is decided, and Show brings the decided ones back.",
-   "List's bar: Export the list... (Lists..., Volumes... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
+   "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
    "First use: pick a volume; its findings are in reading order. Fix or Leave as it is; Save fixes for Word writes them for the Word macro Apply first-use fixes. First use is judged in paragraphs only: never a picture, a text box or a table.",
    "The small tag before a term says its type: Acro, Abb, Unit or Sym. Filled, the term has a definition; an outline, it has none yet. The legend is above the page and above each list.",
    "Decide has two views: On the page and As a list. On the page the card opens in the margin to the right of the page, level with the find. Keys: Enter Add to effort list, X Not a term (the whole effort), N Skip, L Later; each moves to the next find to decide, then the next page with finds. "
@@ -419,7 +419,7 @@ TOPICS = [
    "list and merges it (new terms come in the list; the same meaning fills empty fields; a second meaning is kept under "
    "Other definitions for review). Export... picks the columns, format and volumes; Every "
    "effort... puts every effort's list in one workbook; Import a volume's list... brings a volume's own list in; "
-   "Volumes... says which volumes use the selected terms; Activity, New in the last scan, Show in scan, Open in Excel and "
+   "Used in volumes is filled from the drafts that use each term when the drafts are read; Activity, New in the last scan, Show in scan, Open in Excel and "
    "Reload help run the list; Add to my database (on the row) keeps chosen terms for every effort. Show > Meanings not in my database lists the terms whose meaning the database does not hold, with Add to my database for the selected rows.",
    "First use in your volumes is checked in Quality > Submission Check (Check first use... on the Acronym List opens it)."],
   ["The customer's own definitions win over the master database.",

@@ -41,6 +41,13 @@ PDFS = [os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", n) for n in ("Secti
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 
+def file_drafts():
+    """4.174.0 (DH5; his card D2, 2026-12-10): the Word file in a volume's folder is not read; File as the next draft
+    keeps it on Documents first, as the offer's button does."""
+    import draftoffer as DO
+    return DO.file_all(w.ws, getattr(w.review, "M", None))
+
+
 
 def wait(cond, secs=60):
     t = time.time()
@@ -76,7 +83,7 @@ pg = w.draftacr_page
 check("4.169.0 (NT4): Acronyms > First use opens", w.stack.currentWidget() is pg and w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"], w._tab_keys)
 check("one main button, Save fixes for Word; each volume's draft is listed", pg.bar.main is pg.b_save and pg.table.rowCount() == 2
       and not hasattr(pg, "b_check"))
-rows = pg.check(); app.processEvents()
+file_drafts(); rows = pg.check(); app.processEvents()
 n1, n2 = DV.acr_counts(rows[0]["report"]), DV.acr_counts(rows[1]["report"])
 check("each volume checked against the list", n1["before"] == 1 and n1["unlisted"] == 1 and n2["unlisted"] == 2, (n1, n2))
 check("... the first-use counts in the table (4.169.0: terms not in the list are counted on Decide, not here)",
@@ -94,7 +101,7 @@ check("4.169.0 (NT1): ... shown on Decide until it is decided (Showing: our draf
       and shown == ["WVR", "ZQX"] and not hasattr(pg, "pending_list"), shown)
 ap.showing_box.setCurrentIndex(0); w.go("draftacr"); app.processEvents()
 check("... said in a sentence", "2 term(s) not in the list are on Decide" in pg.said.text(), pg.said.text())
-pg.check()
+file_drafts(); pg.check()
 check("checking again adds nothing twice; the count says what is listed (WF5)", len([t for t in s.results if t == "ZQX"]) == 1
       and "2 term(s) not in the list are on Decide" in pg.said.text(), pg.said.text())
 # 4.169.0 (NT1): a term from our drafts is decided on Decide like any other find (the list of them on this tab is gone)
@@ -108,7 +115,7 @@ check("Not a term: decided, nothing from our drafts is left", s.effort.rows["ZQX
 check("it is the same decision on Acronyms", ap.session is s and s.results["WVR"].get("effort") == "In the list")
 pg.table.selectRow(0)
 dlg = pg.fix(); app.processEvents()
-check("4.169.0 (NT4): the picked volume's first-use findings are on the tab, under the drafts", dlg is pg.review and dlg.path == p1
+check("4.169.0 (NT4): the picked volume's first-use findings are on the tab, under the drafts", dlg is pg.review and os.path.basename(dlg.path) == os.path.basename(p1) and dlg.path == pg.rows[0]["file"]   # 4.174.0 (DH5): the draft on Documents
       and dlg.isVisibleTo(w) and any(f["term"] == "KPO" and f["kind"] == "before" for f in dlg.report["findings"]))
 w.close()
 n = sum(checks)

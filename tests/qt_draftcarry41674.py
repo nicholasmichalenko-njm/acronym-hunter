@@ -41,6 +41,13 @@ PDFS = [os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", n) for n in ("Secti
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 
+def file_drafts():
+    """4.174.0 (DH5; his card D2, 2026-12-10): the Word file in a volume's folder is not read; File as the next draft
+    keeps it on Documents first, as the offer's button does."""
+    import draftoffer as DO
+    return DO.file_all(w.ws, getattr(w.review, "M", None))
+
+
 
 def wait(cond, secs=60):
     t = time.time()
@@ -83,7 +90,7 @@ d1.save(os.path.join(F1, "Tech_v1.docx"))
 DV.set_folder(w.ws, vols[0], F1)
 w.go("draftacr"); app.processEvents()
 pg = w.draftacr_page
-rows = pg.check(); app.processEvents()
+file_drafts(); rows = pg.check(); app.processEvents()
 r0 = [r for r in rows if r["volume"] == vols[0]][0]
 unl = sorted(f["term"] for f in r0["report"]["findings"] if f["kind"] == "unlisted")
 check("first draft: only the new term is not in the list", unl == ["NWTX"], unl)
@@ -95,7 +102,7 @@ s.set_status(["NWTX"], "Not a term"); app.processEvents()   # 4.169.0: decided o
 time.sleep(1.1)
 d2 = docxw.Doc(); d2.heading(vols[0], 1); d2.heading("1.1 Technical Approach", 2); d2.rich([(TEXT + " The ZQX bench again.", None)])
 d2.save(os.path.join(F1, "Tech_v2.docx"))
-rows = pg.check(); app.processEvents()
+file_drafts(); rows = pg.check(); app.processEvents()
 r0 = [r for r in rows if r["volume"] == vols[0]][0]
 check("the next draft is the one checked", r0["file"].endswith("Tech_v2.docx"), r0["file"])
 unl = [f["term"] for f in r0["report"]["findings"] if f["kind"] == "unlisted"]

@@ -1,6 +1,6 @@
 """Acronyms > List's commands (4.143.0, TP2; Nicholas 2026-12-06 23:01 MT: "Two buttons for exporting the list ... a
 lot of items in More. Way too many things to pick"). 4.169.0 (NT5a): three buttons and no More. Export the list... (main)
-is one window for every kind of export, with Lists..., Volumes... and Flags (Excel)... inside it; Add a term; Open in
+is one window for every kind of export, with Lists... and Flags (Excel)... inside it (Volumes... went in 4.174.0: a term's volumes come from the drafts); Add a term; Open in
 Excel. What acts on a term is on its row (right-click). The workbook is read again when it changed. Plain Qt; no AI."""
 import os
 
@@ -29,7 +29,7 @@ def install(page):
                                 "Excel: for the whole effort, one per volume, or both")
     # 4.169.0 (NT5a; his picks T24 "Remove it" and T25 "Export, Add a term, Open in Excel", 2026-12-09 13:43 MT): three
     # buttons and no More. Import a list... is gone (a list he is handed is a Customer's list or a database load on the
-    # line across the top). Lists..., Volumes... and Flags (Excel)... are inside Export the list...; Which meaning
+    # line across the top). Lists... and Flags (Excel)... are inside Export the list...; Which meaning
     # wins... is in Skipped and corrected terms (Decide's Show); Activity is Effort Activity in the menu
     page.b_addterm = bar.add("Add a term", lambda: add_term(page), "A term no document gave you: type it, with its type and "
                              "meaning. It goes on this effort's list")
@@ -117,8 +117,6 @@ def export_window(page, run=True):
     v.addStretch(1)
     row = QHBoxLayout(); v.addLayout(row)
     more = QHBoxLayout(); v.insertLayout(v.count() - 1, more)     # 4.169.0 (NT5a): what was in More, where it is used
-    more.addWidget(D.button("Volumes...", "ghost", lambda: _lx().assign_volumes(page), "Name volumes and say which use the "
-                            "selected terms (for One list per volume)"))
     more.addWidget(D.button("Flags (Excel)...", "ghost", lambda: (dlg.reject(), __import__("skqt.acrflagui", fromlist=["x"]).export(page)),
                             "Every place flagged: term, volume, section, page, the words around it, the note"))
     more.addStretch(1)

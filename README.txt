@@ -1074,6 +1074,16 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+DRAFTS COME FROM DOCUMENTS (4.174.0)
+  - A draft is a Word file on Documents with the type Draft: one document per volume, its versions Draft 1, Draft 2...
+    Read the drafts, Check a Draft and Acronyms read the newest one.
+  - A volume's folder (Drafts > Status > Volume folders...) is where the authors' file is. The app does not read it.
+    When its newest Word file is not on Documents yet, a line on Documents, Drafts > Status and Acronyms > First use
+    says so. File as the next draft keeps a copy on Documents as the newest version of that volume's draft.
+    The file in the volume's folder is not changed.
+  - A folder inside Drafts names the volume of a draft put in it.
+  - Acronyms > The list: Used in volumes is filled from the drafts that use each term. Volumes... is gone.
+
 DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - Add documents..., a drop on the page, or a drop on a folder opens one window. The top line sets Put in (the
     folder) and Type for every file; the folder fills in the type. It starts at the folder that is open, or the one

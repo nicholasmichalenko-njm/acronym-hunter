@@ -38,6 +38,13 @@ PDFS = [os.path.join(A.BASE_DIR, "test_samples", "rfp_walk", n) for n in ("Secti
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 
+def file_drafts():
+    """4.174.0 (DH5; his card D2, 2026-12-10): the Word file in a volume's folder is not read; File as the next draft
+    keeps it on Documents first, as the offer's button does."""
+    import draftoffer as DO
+    return DO.file_all(w.ws, getattr(w.review, "M", None))
+
+
 
 def wait(cond, secs=60):
     t = time.time()
@@ -80,7 +87,7 @@ AM.add_manual(s, "KDL", "Acronym", "Kestrel Data Link", "", ("results", "list"))
 s.results["KDL"]["customer_definitions"] = ["Kestrel Downlink"]
 pg = w.draftacr_page
 w.go("draftacr"); app.processEvents()
-rows = pg.check(); app.processEvents()
+file_drafts(); rows = pg.check(); app.processEvents()
 FD.record(w.ws, vols[1], {"use": {}, "figures": {"use": {"KDL": 2}, "where": {"KDL": ["Figure 2-1"]}}})
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
@@ -110,7 +117,7 @@ lp.f_found.setCurrentIndex(0); app.processEvents()
 d1 = docxw.Doc(); d1.heading(vols[0], 1); d1.heading("1.1 Technical Approach", 2)
 d1.rich([("The design is reviewed weekly.", None)])
 d1.save(p1)
-w.go("draftacr"); app.processEvents(); pg.check(); w.go("acrlist"); app.processEvents(); lp.fill()
+w.go("draftacr"); app.processEvents(); file_drafts(); pg.check(); w.go("acrlist"); app.processEvents(); lp.fill()
 check("checked again: a term the draft dropped is no longer marked for it", found("KPO") == "Customer", found("KPO"))
 check("... each volume's check replaces its own marks (no figure uses KDL in the second volume's draft)", found("KDL") == "Customer", found("KDL"))
 check("Drafts > Status keeps a link to Acronyms in the drafts", w.draftstatus_page.bar.action("Acronyms in the drafts") is not None

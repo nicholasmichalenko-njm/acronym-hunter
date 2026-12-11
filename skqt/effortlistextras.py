@@ -299,7 +299,6 @@ def buttons(page):
     return [D.button("Export...", None, lambda: export_picker(page), "Choose the columns, the format and the volumes"),
             D.button("Every effort...", None, lambda: export_all(page), "Every effort's acronym list in one workbook"),
             D.button("Import a volume's list...", None, lambda: import_volume(page), "A volume's own acronym list into this list"),
-            D.button("Volumes...", None, lambda: assign_volumes(page), "Name volumes and say which use the selected terms"),
             D.button("Activity", None, lambda: activity(page), "What was added or changed, by whom and when"),
             D.button("New in the last scan", None, lambda: new_terms(page)),
             D.button("Show in scan", None, lambda: show_in_scan(page)),

@@ -29,42 +29,7 @@ def choices(lib):
     return [(f"A new version of {d.get('name') or 'a draft'}", d["id"]) for d in lib.all if d.get("draft")] + [(NEW, "")]
 
 
-def likely(lib, entry):
-    """The draft the file most likely is: the one its words match, else the only one, else a new draft."""
-    ids = [i for _w, i in choices(lib) if i]
-    doc = entry.get("doc") if entry.get("choice") == "version" else None
-    if doc in ids:
-        return doc
-    return ids[0] if len(ids) == 1 else ""
-
-
-def _plan(lib, path, likeness=True):
-    import docintake as DI
-    got = DI.plan(lib, [path], category="ours", by_likeness=likeness)
-    return got[0] if got else None
-
-
-def file_draft(lib, path, doc_id="", entry=None):
-    import docintake as DI
-    e = entry or _plan(lib, path)
-    if e is None:
-        return None
-    if e.get("dup"):                                        # Documents holds this very file already
-        d = lib.doc(e["dup"][0].get("id")) or e["dup"][0]
-        if d.get("category", "customer") != "ours" and not d.get("draft"):
-            return d, "other"                               # the customer's file, or a reference: never made a draft
-        d["draft"] = True
-        lib.save()
-        return d, "same"
-    e["choice"], e["doc"], e["role"] = ("version", doc_id, "reference") if doc_id else ("new", None, "reference")
-    e["category"] = "ours"
-    made = DI.apply(lib, [e])
-    if not made:
-        return None
-    d = made[0][0]
-    d["draft"] = True
-    lib.save()
-    return d, "added"
+from draftoffer import file_draft, likely, plan_one as _plan      # 4.174.0 (DH5): the filing is draftoffer's, shared with File as the next draft
 
 
 class Which(QDialog):

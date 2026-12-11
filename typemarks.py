@@ -147,6 +147,13 @@ def given(lib, d):
     return bool(any(d.get(k) for k in FLAGS) or lib.returns_of(d) or not (d.get("role_by") or {}).get("suggested", True))
 
 
+def volume_of_place(lib, place):
+    """The volume a folder names: a folder inside one that gives Draft (Drafts/Volume 1 Technical), by its own name."""
+    if not place or place.startswith("*") or "/" not in place:
+        return ""
+    return place.split("/")[-1] if gives(lib, "/".join(place.split("/")[:-1])) == "draft" and gives(lib, place) == "draft" else ""
+
+
 def land(lib, d, auto=False, save=True):
     """A new document takes the type its folder gives, unless a person gave it one (auto: it came in by itself, so
     nobody did). Returns the type taken, or ""."""
@@ -167,6 +174,9 @@ def land(lib, d, auto=False, save=True):
         if not DVL.can_mark(lib, d):
             return ""
         d["draft"] = True
+        vol = volume_of_place(lib, F.place_of(lib, d))            # 4.174.0 (DH5): the folder under Drafts answers it
+        if vol and not d.get("volume"):
+            d["volume"] = vol
     else:
         d[key] = True
     if save:

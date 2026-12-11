@@ -49,7 +49,7 @@ class DraftStatusPage(QWidget):
         self.b_read = bar.primary("Read the drafts", lambda: self.read_all(), "Every volume's newest draft, read by the "
                                   "response structure's headings (by its own headings when there is no structure yet) and "
                                   "the setup's styles. Nothing in a draft is changed.")
-        bar.add("Volume folders...", lambda: self.edit_folders(), "Each volume's folder: a SharePoint library synced to this PC")
+        bar.add("Volume folders...", lambda: self.edit_folders(), "Each volume's folder (a SharePoint library synced to this PC): its newest Word file is offered to Documents as the next draft")
         self.b_check = bar.add("Check a Draft", lambda: self.check_drafts(), "The volumes' drafts on Check a Draft: each "   # 4.126.0 (S1)
                                "against every standard that applies to it. Nothing in a draft is changed.")
         from . import onefile as OF                      # 4.158.0 (QT2): once Quick tools' card
@@ -63,8 +63,11 @@ class DraftStatusPage(QWidget):
                  "Acronyms > First use: each volume's draft against the effort's acronym list")
         bar.export("The volume's status to Excel...", lambda: self.export())
         v.addWidget(bar)
+        from .draftoffers import Line                    # 4.174.0 (DH5): a volume folder's file is offered, never read
+        self.offer = Line(host, lambda: self.fill_volumes(), lambda: self.M())
+        v.addWidget(self.offer)
         self.draft = QComboBox(); self.draft.setVisible(False)          # the files read one at a time (Other file, drift)
-        self.card = D.Card("The volumes", "Each volume's newest draft in its folder. Click a volume for its sections.")
+        self.card = D.Card("The volumes", "Each volume's newest draft on Documents. Click a volume for its sections.")
         self.v_table = _table(["Volume", "Draft", "Saved", "Not started", "Under way", "Over budget", "Requirements removed"], 1, 150)
         for i, wd in enumerate((160, 0, 120, 80, 80, 90, 150)):
             if wd:
@@ -231,8 +234,8 @@ class DraftStatusPage(QWidget):
         self.fill_volumes(read=True)
         got = [r for r in self.vols if r["rep"] is not None]
         if not any(r["file"] for r in self.vols):
-            self.sum.setText("No drafts to read yet. Put the drafts in a folder and choose it with Volume folders..., "
-                             "or read one file with More > Read another file....")
+            self.sum.setText("No drafts on Documents yet. Add a Word file there with the type Draft, or choose each "
+                             "volume's folder with Volume folders... and its newest file is offered here.")
         else:
             own = [r for r in got if r["rep"].get("own")]
             self.sum.setText(f"{len(got)} of {len(self.vols)} draft(s) read."
@@ -254,6 +257,7 @@ class DraftStatusPage(QWidget):
             had = {r["volume"]: r for r in self.vols}
             self.vols = [dict(d, rep=(had.get(d["volume"]) or {}).get("rep") if (had.get(d["volume"]) or {}).get("file") == d["file"] else None,
                               said="") for d in DV.drafts(self.host.ws, self.M())]
+        self.offer.refresh()
         t = self.v_table
         t.blockSignals(True); t.setRowCount(0)
         for r in self.vols:
@@ -264,6 +268,8 @@ class DraftStatusPage(QWidget):
                     *(str(n[k]) if got else "" for k in ("not_started", "under_way", "over", "removed")))
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(val)
+                if c == 1:
+                    it.setToolTip(val)                    # 4.174.0: the whole sentence when the column cuts it
                 if c >= 3:
                     it.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 if c == 5 and got and n["over"]:
