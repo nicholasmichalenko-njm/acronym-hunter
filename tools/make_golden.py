@@ -161,6 +161,39 @@ def make(version, out_root=None):
         extra["standards_book"] = "Global Standards.xlsx"
     except ImportError:
         pass
+    try:                                                     # 4.176 (for DC2): an effort's Documents with one draft of two
+        import acrchecks as AK, docversions as DVS           # versions, and its acronym checks as that version kept them
+        dw = os.path.join(tmp, "drafts")                     # (one per check: the first draft checked twice)
+        lib = DVS.Library(os.path.join(dw, "documents")).load()
+        ids, doc = [], None
+        for name, when in (("Kestrel Technical Volume.docx", "2026-12-01T09:00"), ("Kestrel Technical Volume rev 2.docx", "2026-12-05T09:00")):
+            f = os.path.join(tmp, name)
+            open(f, "w", encoding="utf-8").write(name)
+            doc, v = lib.add(f, [{"x": "The Kestrel Telemetry Vehicle (KTV) flies."}], doc_id=doc["id"] if doc else None,
+                             doc_name="Kestrel Technical Volume", sha=("%064x" % (len(ids) + 1)), when=when, who="golden",
+                             category="ours", save=False)
+            v.pop("path", None)
+            ids.append(v["id"])
+        doc["draft"], doc["volume"] = True, "Technical Volume"
+        lib.save()
+        ws = W.Workspace(dw, "Kestrel")
+
+        def snap(at, file, terms):
+            s = AK.snapshot({"use": {t: 1 for t in terms}}, file)
+            s["at"] = at
+            return s
+        AK.add(ws, "Technical Volume", snap("2026-12-01T10:00:00", "Kestrel Technical Volume.docx", ["KTV", "KSF"]))
+        AK.add(ws, "Technical Volume", snap("2026-12-02T10:00:00", "Kestrel Technical Volume.docx", ["KTV", "KSF", "KRX"]))
+        AK.add(ws, "Technical Volume", snap("2026-12-05T10:00:00", "Kestrel Technical Volume rev 2.docx", ["KTV", "KRX", "KQD"]))
+        AK.add(ws, "Management Volume", snap("2026-11-20T10:00:00", "Kestrel Management Volume.docx", ["KMO"]))
+        os.makedirs(os.path.join(out, "drafts", "documents"))
+        shutil.copy2(os.path.join(dw, AK.FILE), os.path.join(out, "drafts", AK.FILE))
+        shutil.copy2(lib.index_path, os.path.join(out, "drafts", "documents", "index.json"))
+        extra["acronym_checks"] = {"folder": "drafts", "volume": "Technical Volume", "versions": ids, "checks": 3,
+                                   "first_terms": ["KRX", "KSF", "KTV"], "newest_terms": ["KQD", "KRX", "KTV"],
+                                   "other_volume": "Management Volume"}
+    except ImportError:
+        pass
     expect = {"version": version, "package": os.path.basename(man["path"]), "effort": "Kestrel", "stage": "Author drafts",
               "prod_std": {"effort_type": "kestrel_rfi", "response_type": "RFI", "rules_off": ["2"], "body_size": 11.5},
               "record": {"due": "2026-12-15 14:00", "note": "Kickoff held", "task": "Draft the cover"},
