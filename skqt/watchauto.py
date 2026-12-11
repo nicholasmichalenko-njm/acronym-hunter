@@ -97,6 +97,9 @@ def came_in(win, found):
                         + ("for the shred" if cust else "for reference") + f": {names}")
     win.status(win.last_came_in)
     diag.activity("qt_watch_came_in", n=len(paths))
+    page._land_auto = True                               # 4.172.0 (DH3): it came in by itself, so it takes its folder's type
     got = page.add(paths, folders=rel, category=WA.CUSTOMER if cust else WA.AUTO,
                    choices=_Same(role="matrix" if cust else "reference"), edited="version", by_likeness=False)   # 4.59.3
+    if got is None:
+        page._land_auto = False
     return paths if got is not None else []

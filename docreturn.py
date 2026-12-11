@@ -11,7 +11,7 @@ Where the file sits on the deliverable: the customer's (doc_id) for a form or a 
 submit. Rules only (No AI); nothing leaves the PC."""
 import deliverables as DL
 
-WORDS = {"redline": "Redline to return", "fill": "Form to fill in", "submit": "File to submit"}
+WORDS = {"redline": "To redline", "fill": "Form to fill in", "submit": "File to submit"}
 CUSTOMER_MARKS = ("redline", "fill")          # the file is the customer's: doc_id
 KIND_OF = {"redline": "redline", "fill": "form", "submit": "file"}     # the mark, and the deliverable's kind (delivnext)
 

@@ -1,7 +1,7 @@
 """4.106.0 offscreen: Quick tools work into an effort, fourth step: Make a Word file from a PDF keeps its work (Nicholas
 2026-12-02 23:09 MT: "In the work"). Before, the Word file was written beside the PDF and nothing was kept: no "Kept
 in:", nothing in Documents, nothing for Move to an effort... to carry. Now, with no effort open, the PDF is kept as
-quick work under its own name with nothing asked: it is in Documents, marked Redline to return, its Word file is in the
+quick work under its own name with nothing asked: it is in Documents, marked To redline, its Word file is in the
 work's Redlines folder, and Redlining opens on it. Move to an effort... carries the PDF, the Word file and the tie
 between them, into a new effort and into one that exists, and Redlining there opens on the work. With an effort open
 the tool works in that effort. A document the effort already has is used, and its purpose is not changed.
@@ -82,8 +82,8 @@ check("Make a Word file from a PDF, nothing open: the work is kept under the fil
 check("... nothing was asked", asked == [], asked)
 lib = lib_of() if w.ws is not None else None
 d = lib.all[0] if lib is not None and lib.all else {}
-check("... the PDF is in Documents, once, and its Purpose reads Redline to return", lib is not None and len(lib.all) == 1
-      and lib.marks_of(d) == ["Redline to return"], lib and [(x.get("name"), lib.marks_of(x)) for x in lib.all])
+check("... the PDF is in Documents, once, and its Purpose reads To redline", lib is not None and len(lib.all) == 1
+      and lib.marks_of(d) == ["To redline"], lib and [(x.get("name"), lib.marks_of(x)) for x in lib.all])
 made = copies(red()) if w.ws is not None else []
 out = os.path.join(red(), made[0]) if made else ""
 check("... the Word file is in the work's Redlines folder, not beside the PDF", len(made) == 1 and " - redline copy - " in made[0]
@@ -119,7 +119,7 @@ kred = red()
 check("... its Redlines folder holds the Word file and its sidecar", len(copies(kred)) == 1 and os.path.normcase(kred).startswith(os.path.normcase(SAVED))
       and (RC.sidecar(os.path.join(kred, copies(kred)[0])) or {}).get("source") == src, (kred, copies(kred)))
 lib = lib_of(); d = lib.all[0] if lib.all else {}
-check("... Documents holds the PDF, still Redline to return", len(lib.all) == 1 and lib.marks_of(d) == ["Redline to return"], [lib.marks_of(x) for x in lib.all])
+check("... Documents holds the PDF, still To redline", len(lib.all) == 1 and lib.marks_of(d) == ["To redline"], [lib.marks_of(x) for x in lib.all])
 check("... Redlining opens on the work, prepared: no page looks empty", w.stack.currentWidget() is w.redline_page and len(w.redline_page.rows) == 1
       and RP.state(kred, w.redline_page.rows[0][2])["copy"] != "", (type(w.stack.currentWidget()).__name__, w.redline_page.rows))
 check("... the notice says what moved", any("Kestrel" in t and "1 document, 1 Word file" in t for t in toasts), toasts)
@@ -135,8 +135,8 @@ lib = lib_of()
 t_doc = next((x for x in lib.all if "Model" in (x.get("name") or "") or "Model" in str((x.get("versions") or [{}])[-1].get("file"))), {})
 check("an effort open: the tool works in it, with nothing asked and no quick work made", got == "redline" and w.effort_name == "Kestrel"
       and asked == [] and QH.names(w.efforts) == [], (got, w.effort_name, asked))
-check("... the PDF joins the effort's Documents as Redline to return, and its Word file its Redlines folder", len(lib.all) == 2
-      and lib.marks_of(t_doc) == ["Redline to return"] and len(copies(red())) == 2 and not copies(loose), ([lib.marks_of(x) for x in lib.all], copies(red())))
+check("... the PDF joins the effort's Documents as To redline, and its Word file its Redlines folder", len(lib.all) == 2
+      and lib.marks_of(t_doc) == ["To redline"] and len(copies(red())) == 2 and not copies(loose), ([lib.marks_of(x) for x in lib.all], copies(red())))
 check("... Redlining lists both, on the new one", w.stack.currentWidget() is w.redline_page and len(w.redline_page.rows) == 2
       and (w.redline_page._row() or [None])[0] == t_doc.get("id"), w.redline_page.rows)
 check("... and the line across the page is not shown in an effort", not w.unfiled_strip.isVisibleTo(w))
@@ -152,7 +152,7 @@ before = lib.role_of(l_doc) if l_doc else ""
 tp.open("redline", paths=[SECL]); pump()
 lib = lib_of(); l_doc = lib.doc(l_doc.get("id")) or {}
 check("a document the effort already has is used: no copy of it, and it stays a Customer document", len(lib.all) == 3 and before == "matrix"
-      and lib.role_of(l_doc) == "matrix" and lib.marks_of(l_doc) == ["Customer document", "Redline to return"], (before, lib.marks_of(l_doc), len(lib.all)))
+      and lib.role_of(l_doc) == "matrix" and lib.marks_of(l_doc) == ["Customer document", "To redline"], (before, lib.marks_of(l_doc), len(lib.all)))
 check("... its Word file is made all the same", len(copies(red())) == 3 and len(w.redline_page.rows) == 3, copies(red()))
 
 # ---- Move to an effort...: into an effort that exists
@@ -168,7 +168,7 @@ check("Move into Kestrel: the window is in Kestrel", got == "Kestrel" and wait(l
 pump()
 lib = lib_of()
 a_doc = next((x for x in lib.all if "Annex" in (x.get("name") or "")), {})
-check("... Kestrel's Documents gained the annex, marked Redline to return", len(lib.all) == 4 and lib.marks_of(a_doc) == ["Redline to return"],
+check("... Kestrel's Documents gained the annex, marked To redline", len(lib.all) == 4 and lib.marks_of(a_doc) == ["To redline"],
       [(x.get("name"), lib.marks_of(x)) for x in lib.all])
 a_copy = [f for f in copies(red()) if f.startswith("Kestrel_SOW_Annex")]
 check("... its Redlines folder gained the annex's Word file and sidecar, beside its own three", len(copies(red())) == 4 and len(a_copy) == 1

@@ -1,6 +1,6 @@
 """4.83.0 offscreen (steps I1 and D3; Nicholas 2026-11-27 09:02 "Go"): Documents > Add is "Add documents" with Purpose
 first; Version replaces What it is, the same file is said and cannot be changed, Skip is gone and a row's x takes it out;
-Initial and Type only for a Customer document; a file given Form to fill in, File to submit or Redline to return shows
+Initial and Type only for a Customer document; a file given Form to fill in, File to submit or To redline shows
 Deliverable with the app's suggestion; adding attaches it by the document it became; the Shred bar's Add a file now
 presets the row; the right-click Purpose asks which deliverable; taking the purpose off never removes a deliverable
 made in Shred; a File We Submit given a document marks it File to submit, both ways."""
@@ -67,7 +67,7 @@ check("the window is Add documents, with Purpose first (251)", dlg.windowTitle()
       and COLS[:4] == ["File", "Purpose", "Deliverable", "Version"], (dlg.windowTitle(), COLS))
 check("no paragraph above the table (251)", not [x for x in dlg.findChildren(type(dlg.count)) if len(x.text()) > 80], [x.text() for x in dlg.findChildren(type(dlg.count))])
 check("Purpose offers decision 216's five words that a page reads", [dlg.rows[r_price]["role"].itemText(k) for k in range(dlg.rows[r_price]["role"].count())]
-      == ["Customer document", "Reference", "Form to fill in", "File to submit", "Redline to return"])
+      == ["Customer document", "Reference", "Form to fill in", "File to submit", "To redline"])
 what = dlg.rows[r_same]["what"]
 check("the same file is said by the app and cannot be changed", what.count() == 1 and what.currentText().startswith("Same file, already added: Section L")
       and not what.isEnabled() and dlg.kind(r_same) == "skip", what.currentText())
@@ -121,7 +121,7 @@ dsec = lib.doc_of_file("Heron_Section_L.pdf")
 n = UF.toggle(lp, "redline", ids=[dsec["id"]], deliverable=DD.NEW)
 lib = DV.Library(ws.p("documents")).load(); rec = RR.Record(ws.root)
 t = DR.tile_of(rec, dsec["id"], "redline")
-check("Purpose > Redline to return with New: a Redline We Return for it", n == 1 and "redline" in lib.returns_of(lib.doc(dsec["id"]))
+check("Purpose > To redline with New: a Redline We Return for it", n == 1 and "redline" in lib.returns_of(lib.doc(dsec["id"]))
       and t is not None and DN.kind_key(t) == "redline", t)
 lp.lib = DV.Library(ws.p("documents")).load()
 check("every Form We Fill In has its file: the next one is new, not asked", UF.which_deliverable(lp, lp.lib, lp.lib.doc(dp["id"]), "fill", run=False) == DD.NEW)
@@ -143,7 +143,7 @@ lib = DV.Library(ws.p("documents")).load(); rec = RR.Record(ws.root)
 d_other = DL.add(rec, "Past Performance Volume", kind="Attachment")
 DN.attach(rec, lib, d_other, dsec["id"])
 check("attaching a document to a File We Submit gives it File to submit", "submit" in DV.Library(ws.p("documents")).load().returns_of(lib.doc(dsec["id"])))
-check("the older saved marks read in the new words", DV.RETURN_NAMES["redline"] == "Redline to return" and DV.RETURN_NAMES["fill"] == "Form to fill in"
+check("the older saved marks read in the new words", DV.RETURN_NAMES["redline"] == "To redline" and DV.RETURN_NAMES["fill"] == "Form to fill in"
       and DV.ROLE_NAMES["matrix"] == "Customer document")
 check("Amendment 0002 names match their document", DV.stem("Heron RFP Amendment 0002.pdf") == DV.stem("Heron_RFP.pdf"))
 w.close()

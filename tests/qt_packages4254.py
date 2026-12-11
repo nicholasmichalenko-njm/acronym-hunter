@@ -113,7 +113,7 @@ lib.doc(dA["id"]).pop("withdrawn"); lib.save()
 pg.search.setText("pricing"); pg.fill(); app.processEvents()
 check("with Find in use the groups are off: the hits read as one list", not any("   ·   " in x for x in col0()) and any("Pricing Form" in x for x in col0()), col0())
 pg.search.setText(""); pg.fill(); app.processEvents()
-pg.type_f.setCurrentIndex(pg.type_f.findData("use:shred")); app.processEvents()
+pg.type_f.setCurrentIndex(pg.type_f.findData("type:customer")); app.processEvents()
 check("a filter keeps the groups and counts what it shows", any(x.startswith("As issued") and x.endswith("1 document") for x in col0()), col0())
 # ---- 4.29.1 (answer 5 of 2026-11-13): files added after an amendment is in: asked once which package brought them
 pg.type_f.setCurrentIndex(0); pg.fill(); app.processEvents()

@@ -340,7 +340,7 @@ class DocsPage(QWidget):
             self.host.status("Click a document first.")
             return None
         if initial is None:
-            dlg = QDialog(self); dlg.setWindowTitle("Initial and type")
+            dlg = QDialog(self); dlg.setWindowTitle("Initial and kind")
             f = QFormLayout(dlg)
             f.addRow(D.label(f"{d['name']}: the initial starts each requirement's reference (RFP-L-4.2.1); every version of "
                              "the document shares it.", "muted"))
@@ -348,7 +348,7 @@ class DocsPage(QWidget):
             ini.setMaxLength(6)
             ty = type_box(d.get("type") or DV.guess_type(d["name"]))
             follow(ini, ty, lambda t: c.lib.suggest_initial(t) if t != d.get("type") or not d.get("initial") else d["initial"])
-            f.addRow("Type", ty); f.addRow("Initial", ini)
+            f.addRow("Kind", ty); f.addRow("Initial", ini)
             bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
             bb.accepted.connect(dlg.accept); bb.rejected.connect(dlg.reject)
             f.addRow(bb)

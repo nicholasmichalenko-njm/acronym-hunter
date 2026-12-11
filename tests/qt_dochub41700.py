@@ -128,7 +128,7 @@ check("Show and Find are on the same row as the buttons, and can be seen", seen(
       and pg.search.mapTo(pg, pg.search.rect().topLeft()).x() > pg.show_f.mapTo(pg, pg.show_f.rect().topLeft()).x(), ys)
 check("... Show is named for a screen reader", pg.show_f.accessibleName() == "Show" and seen(pg.show_lbl) and pg.show_lbl.text() == "Show")
 check("the All, Customer and Internal buttons are gone (they are in Show)", not getattr(pg, "side_btns", {})
-      and [pg.show_f.itemText(i) for i in range(3)] == ["Everything", "From the customer", "Internal"],
+      and [pg.show_f.itemText(i) for i in (0, pg.show_f.count() - 2, pg.show_f.count() - 1)] == ["Every type", "From the customer", "Internal"],   # 4.172.0 (DH3): after the types
       [pg.show_f.itemText(i) for i in range(pg.show_f.count())])
 check("no sentence above the list", not pg.folder_lbl.isVisibleTo(w))
 

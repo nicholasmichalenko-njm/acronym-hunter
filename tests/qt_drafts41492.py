@@ -98,20 +98,27 @@ check("a file in Our Documents not marked is not read as a draft", d.get("catego
       and not DV.marked(w.ws))
 c = next(x for x in lib.all if x is not d)
 lp.fill(); app.processEvents(); lp.select(c["id"]); app.processEvents()
-check("a customer's document has no Read as a draft", "Read as a draft" not in [a.text() for a in DS.row_menu(lp, None, run=False).actions()])
+def type_acts():
+    m = DS.row_menu(lp, None, run=False)
+    sub = next(a.menu() for a in m.actions() if a.text() == "Type")
+    return {a.text(): a for a in sub.actions() if a.text()}
+
+
+# 4.172.0 (DH3): Read as a draft is Type > Draft, one of the eight types; the saved word (draft) is the same
+check("a customer's document cannot be a Draft, and its menu says why", not type_acts()["Draft"].isEnabled() and "Word file" in type_acts()["Draft"].toolTip())
 lp.fill(); app.processEvents(); lp.select(d["id"]); app.processEvents()
-m = DS.row_menu(lp, None, run=False)
-acts = {a.text(): a for a in m.actions()}
-check("its right-click menu has Read as a draft, not ticked", "Read as a draft" in acts and acts["Read as a draft"].isCheckable()
-      and not acts["Read as a draft"].isChecked(), list(acts))
-acts["Read as a draft"].setChecked(True); app.processEvents()
+acts = type_acts()
+check("its right-click menu has Type > Draft, not ticked", acts["Draft"].isCheckable() and acts["Draft"].isEnabled()
+      and not acts["Draft"].isChecked(), list(acts))
+acts["Draft"].trigger(); app.processEvents()
+d = lp.lib.doc(d["id"])
 check("ticked, Drafts reads it", d.get("draft") and len(DV.marked(w.ws)) == 1
       and any(r["file"] == DV.marked(w.ws)[0] for r in DV.drafts(w.ws, M)), DV.marked(w.ws))
 check("... and the mark is kept with the effort", any(x.get("draft") for x in DVS.Library(w.ws.p("documents")).load().all))
-m = DS.row_menu(lp, None, run=False)
-a = next(a for a in m.actions() if a.text() == "Read as a draft")
+lp.select(d["id"]); app.processEvents()
+a = type_acts()["Draft"]
 check("the menu shows it ticked", a.isChecked())
-a.setChecked(False); app.processEvents()
+a.trigger(); app.processEvents()
 check("unticked, it is no longer read", not DV.marked(w.ws))
 w.close()
 n = sum(checks)

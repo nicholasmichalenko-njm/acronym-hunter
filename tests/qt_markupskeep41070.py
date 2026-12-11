@@ -2,7 +2,7 @@
 00:21 MT: "In the work"). Before, its Word file was written beside the PDF (or beside our Word file), nothing joined
 Documents, and the page kept nothing: the list of markups lived only in the Word file's sidecar. Now, with no effort
 open, the reviewer's PDF is kept as quick work under its own name with nothing asked: it is in Documents as one of our
-drafts (not Redline to return), its Word file is in the work's Redlines folder with its list of markups, and the page
+drafts (not To redline), its Word file is in the work's Redlines folder with its list of markups, and the page
 lists them. Move to an effort... carries the PDF and the Word file with its list, into a new effort and into one that
 exists, and the page there opens on the work. With an effort open the tool works in that effort, and our own Word file
 is never changed or moved. Fictional (Kestrel, Heron)."""
@@ -84,7 +84,7 @@ check("Make a Word file from the PDF, nothing open: the work is kept under the P
 check("... nothing was asked", asked == [], asked)
 lib = lib_of() if w.ws is not None else None
 d = lib.all[0] if lib is not None and lib.all else {}
-check("... the reviewer's PDF is in Documents once, as one of our drafts, and not Redline to return", lib is not None and len(lib.all) == 1
+check("... the reviewer's PDF is in Documents once, as one of our drafts, and not To redline", lib is not None and len(lib.all) == 1
       and d.get("category") == "ours" and lib.returns_of(d) == [], lib and [(x.get("name"), x.get("category"), lib.returns_of(x)) for x in lib.all])
 made = copies(red()) if w.ws is not None else []
 check("... its Word file is in the work's Redlines folder, not beside the PDF", len(made) == 1 and out and os.path.dirname(out) == red()

@@ -70,6 +70,8 @@ def install(page):
     t.installEventFilter(page._hub_keys); t.viewport().installEventFilter(page._hub_keys)
     from . import doctree as DT                                  # 4.171.0 (DH2): the folders at the left
     DT.install(page)
+    from . import typetags as DTY                                 # 4.172.0 (DH3): the type as a tag, Used by
+    DTY.install(page)
 
 
 def show_changed(page):

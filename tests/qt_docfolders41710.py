@@ -193,8 +193,8 @@ check("the effort opens with every moved file where it was put", all(os.path.isf
 
 # ------------------------------------------------------------------ a folder: rename, move, delete
 m = DT.folder_menu(pg, node("p:Teaming"), run=False)
-check("right-click a folder: New folder inside..., Rename..., Move to..., Delete, Show in File Explorer",
-      [a.text() for a in m.actions()] == ["New folder inside...", "Rename...", "Move to...", "Delete", "Show in File Explorer"]
+check("right-click a folder: New folder inside..., Rename..., Move to..., Delete, Files here are... (4.172.0), Show in File Explorer",
+      [a.text() for a in m.actions()] == ["New folder inside...", "Rename...", "Move to...", "Delete", "Files here are...", "Show in File Explorer"]
       and all(a.isEnabled() for a in m.actions()), [a.text() for a in m.actions()])
 m = DT.folder_menu(pg, node("p:02_customer documents"), run=False)
 off = [a.text() for a in m.actions() if not a.isEnabled()]

@@ -982,6 +982,8 @@ class LibraryPage(QWidget):
         self.panel.done("Added", f"{len(made)} document version(s) added: {text}.")
         self.host.toast(f"{len(made)} added to the library")
         self.refresh()
+        if getattr(self, "focus", False):                 # 4.172.0 (DH3): a new document takes its folder's type
+            self.landed = __import__("skqt.typetags", fromlist=["x"]).landed(self, made, self.__dict__.pop("_land_auto", False))
         if made:
             self.show_added([d["id"] for d, _v in made])
             plan = getattr(self, "_plan", None) or []

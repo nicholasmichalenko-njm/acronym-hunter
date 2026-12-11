@@ -233,17 +233,20 @@ def open_tile(page, d):
 
 
 MARKS = (("shred", "Customer document"), ("reference", "Reference"), ("fill", "Form to fill in"), ("submit", "File to submit"),
-         ("redline", "Redline to return"))
+         ("redline", "To redline"))
 
 
 def menu(page, m, d):
-    """The Purpose and Source parts of a document's right-click menu."""
+    """The Type and Source parts of a document's right-click menu."""
     lib = page.lib
-    um = m.addMenu("Purpose")
-    for k, n in MARKS:
-        a = um.addAction(n, lambda k=k: toggle(page, k)); a.setCheckable(True); a.setChecked(has(lib, d, k))
-        if k == "reference":
-            um.addSeparator()
+    if getattr(page, "focus", False):                 # 4.172.0 (DH3): Type, the eight types (skqt/typetags.py)
+        um = __import__("skqt.typetags", fromlist=["x"]).menu(page, m, d)
+    else:
+        um = m.addMenu("Purpose")
+        for k, n in MARKS:
+            a = um.addAction(n, lambda k=k: toggle(page, k)); a.setCheckable(True); a.setChecked(has(lib, d, k))
+            if k == "reference":
+                um.addSeparator()
     if lib.returns_of(d):
         m.addAction("Open its deliverable", lambda: open_tile(page, d))
     sm = m.addMenu("Source")

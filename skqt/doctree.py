@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogBut
 
 import diag
 import docfolders as F
+from . import typetags as DTY
 
 KEY = Qt.UserRole
 ALL, MADE, TRASH = "all", "made", "trash"
@@ -93,7 +94,7 @@ def fill(page):
         nodes = {}
         for p in F.places(lib, at):
             it = _node(p.split("/")[-1], F.count(at, p), "p:" + p)
-            it.setToolTip(0, F.path(lib, p))
+            it.setToolTip(0, F.path(lib, p) + DTY.folder_tip(lib, p))      # 4.172.0 (DH3): the type its files take
             parent = nodes.get(p.rsplit("/", 1)[0]) if "/" in p else None
             parent.addChild(it) if parent is not None else t.addTopLevelItem(it)
             nodes[p] = it
@@ -368,6 +369,8 @@ def folder_menu(page, it, at=None, run=True):
             if why:
                 a.setToolTip(why)
         m.setToolTipsVisible(True)
+    if place:
+        DTY.folder_items(page, m, place)                  # 4.172.0 (DH3): Files here are...
     m.addAction("Show in File Explorer", lambda: show_in_explorer(page, place))
     page._fmenu = m
     if run and at is not None:

@@ -281,7 +281,7 @@ ACRONYMS AND DELIVERABLES FROM DOCUMENTS (4.114.0)
   list. Our drafts: each volume's draft against the list. Drafts opens on Status.
 - On Documents, right-click a document (or select it and use More) and choose Make it a deliverable... Say what
   has to happen to it (fill it in, hand it in as it is, or redline and return it) and which deliverable it is. It is
-  the same as ticking that Purpose: the file stays in Documents and the deliverable on the Deliverables page points at it.
+  the same as ticking that Type: the file stays in Documents and the deliverable on the Deliverables page points at it.
 
 THE CARD FOR A FIND TO DECIDE (4.168.0)
 - The term, with Fix the reading (F) beside it, then a line saying where the find is.
@@ -1073,6 +1073,17 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     and only More > Trash... > Empty removes anything from it. What an earlier version kept in its own data is still
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
+
+DOCUMENTS: TYPES (4.172.0)
+  - Every document's row shows its type as a tag with its word: Customer document, Draft, To redline, Form to fill
+    in, File to submit, Effort outline, Effort template or Reference. Click the tag to change it; a document may
+    have more than one. (It was Purpose; Read as a draft is Type > Draft; Redline to return is To redline.)
+  - The type decides which tool reads the file. Used by, the last column, names the tool and opens it. Reference is
+    read by none; a document with no type is read by none either.
+  - Show lists one type. Kind is the customer's kind of document (RFP, SOW, Attachment).
+  - A folder can give a type: right-click it > Files here are.... A file that comes into the folder takes it; the
+    files already there, and a file moved later, keep theirs. Drafts, To redline, Forms and files to submit,
+    Reference and the customer's folder have theirs.
 
 DOCUMENTS: FOLDERS (4.171.0)
   - At the left of the list are the folders: the effort's folder as it is on disk, the team's numbered folders

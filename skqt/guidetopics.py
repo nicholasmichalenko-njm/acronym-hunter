@@ -169,14 +169,14 @@ TOPICS = [
    "New folder makes a folder inside the one that is open. Move to..., or a drag onto a folder, moves the selected documents and their files. Right-click a folder to rename, move or delete it.",
    "A file you put into the effort's folder is added by itself, for reference, where it sits. A file in the customer's "
    "folder or a folder you watch shows at the top of Documents: Add to Documents... or Ignore.",
-   "Purpose says what a document is for: right-click it > Purpose, and tick Customer document, Reference, Form to fill "
-   "in, File to submit or Redline to return (several may be ticked). A file that goes back says which deliverable it is, "
-   "here or in Add documents; a document marked Redline to return is listed in Redlining, which its deliverable also opens.",
+   "Type says what a document is, and so which tool reads it: click the tag on its row and tick Customer document, Draft, To redline, Form to fill in, File to submit, Effort outline, Effort template or Reference (a document may have several). Used by opens that tool. Show lists one type. "
+   "Right-click a folder > Files here are... sets the type a file put there takes. A file that goes back says which deliverable it is, "
+   "here or in Add documents; a document marked To redline is listed in Redlining, which its deliverable also opens.",
    "The same document, edited: adding it again offers Replace the file. The document and its version stay, it is read "
    "again and its pieces keep their types. Right-click a document for Replace the file..., Read it again and "
    "Delete..., which moves it to the effort's Deleted folder (Trash, the last folder, puts it back or empties it).",
    "For an amendment that says what to change, press Apply its instructions... to make the Conformed version."],
-  ["Initial and type... and Rename... fix a document's details. The customer's files are never changed.",
+  ["Initial and kind... and Rename... fix a document's details. The customer's files are never changed.",
    "A document marked above CUI is refused on a regular install. Follow your site's spill procedure."]),
  ("read", "Documents", "Extracting",
   "What happens when a customer document is added: every piece is cut out of the page, scans and pictures are read "

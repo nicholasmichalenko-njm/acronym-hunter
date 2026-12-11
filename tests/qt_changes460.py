@@ -90,9 +90,10 @@ from skqt import changecards as CC, docfocus as DF
 # Documents: Customer and Ours
 w.rail_go("library"); app.processEvents()
 lp, op = w.library_page, w.ours_page
-check("4.170.0 (DH1): Documents has no tabs; Everything, From the customer and Internal are in Show",
+check("4.170.0 (DH1): Documents has no tabs; From the customer and Internal are in Show, after the types (4.172.0, DH3)",
       "library" not in __import__("skqt.mainwin", fromlist=["x"]).TABS and not lp.side_btns
-      and [lp.type_f.itemText(i) for i in range(3)] == ["Everything", "From the customer", "Internal"]
+      and [lp.type_f.itemText(i) for i in range(lp.type_f.count()) if lp.type_f.itemText(i)][0::9] == ["Every type", "From the customer"]
+      and lp.type_f.itemText(lp.type_f.count() - 1) == "Internal"
       and "Customer document" in [lp.type_f.itemText(i) for i in range(lp.type_f.count())]
       and lp.type_f.currentIndex() == 0 and op is lp)
 check("the row: Add documents... (the main button), New folder, Move to...; no More (4.170.0)", lp.bar.main.text() == "Add documents..."
@@ -100,10 +101,10 @@ check("the row: Add documents... (the main button), New folder, Move to...; no M
       and not lp.bar.more_menu.actions() and lp.tree.headerItem().text(0) == "Folders", lp.bar.labels())   # 4.171.0 (DH2): the tree is the folders
 __import__("skqt.navrail", fromlist=["x"]).refresh_steps(w, force=True); w.show_tabs("library")
 check("4.170.0 (DH1): no What changed tab; the document's row says there are changes to review", w._tab_keys == []
-      and any(lp.table.item(r, lp.table.columnCount() - 1).text().startswith("Changes to review") for r in range(lp.table.rowCount())),
-      [lp.table.item(r, lp.table.columnCount() - 1).text() for r in range(lp.table.rowCount())])
+      and any(lp.table.item(r, 5).text().startswith("Changes to review") for r in range(lp.table.rowCount())),
+      [lp.table.item(r, 5).text() for r in range(lp.table.rowCount())])
 hdr = [lp.table.horizontalHeaderItem(c).text() for c in range(lp.table.columnCount())]
-check("4.25.0: the columns: Document, Type, Source, Version, Status", hdr == DF.COLUMNS == ["Document", "Type", "Source", "Version", "Purpose", "Status"], hdr)
+check("the columns (4.172.0, DH3): Document, Kind, Source, Version, Type, Status, Used by", hdr == DF.COLUMNS == ["Document", "Kind", "Source", "Version", "Type", "Status", "Used by"], hdr)
 names = {lp.table.item(r, 0).text(): r for r in range(lp.table.rowCount())}
 row = next(r for n, r in names.items() if "versions" in n)
 check("the document says how many versions it has", lp.table.item(row, 0).text().endswith("2 versions"), list(names))

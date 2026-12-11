@@ -33,7 +33,7 @@ check("the saved words are the ones every effort already holds", (d1["role"], d2
 check("in words (4.83.0: decision 216's): Customer document; context reads Reference", lib.marks_of(d1) == ["Customer document"] and lib.marks_of(d2) == ["Reference"]
       and DV.use_key("context") == "reference" and DV.use_key("matrix") == "matrix")
 check("a document may carry several marks", lib.set_returns(d1["id"], ["redline", "fill", "nonsense"])
-      and lib.marks_of(lib.doc(d1["id"])) == ["Customer document", "Form to fill in", "Redline to return"]
+      and lib.marks_of(lib.doc(d1["id"])) == ["Customer document", "Form to fill in", "To redline"]
       and DV.Library(os.path.join(tmp, "documents")).load().returns_of(DV.Library(os.path.join(tmp, "documents")).load().doc(d1["id"])) == ["fill", "redline"])
 check("no mark: left out", lib.set_role(d2["id"], "not_needed") and lib.marks_of(lib.doc(d2["id"])) == [])
 check("taking the return marks off leaves no key behind", lib.set_returns(d1["id"], []) and "returns" not in lib.doc(d1["id"]))

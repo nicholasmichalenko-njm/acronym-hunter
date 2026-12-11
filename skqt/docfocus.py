@@ -18,9 +18,9 @@ CUSTOMER_SIDE = ("customer", "bidders", "qa")
 # 4.25.0 (Documents board 2026-11-12, step A): one list. All, Customer and Internal are chips over it, not two tabs;
 # "ours" stays the saved word for the side, Internal is what a person reads.
 SIDES = (("all", "All"), ("customer", "Customer"), ("ours", "Internal"))
-USES = (("use:shred", "Customer document"), ("use:returned", "Returned to the customer"))   # 4.25.2: in the filter beside Find
 SIDE_NAMES = {"customer": "Customer", "ours": "Internal"}
-COLUMNS = ["Document", "Type", "Source", "Version", "Purpose", "Status"]   # 4.83.0: Purpose (was Used for)
+# 4.172.0 (DH3): Type is the document's type (it was Purpose); the customer's kind of document (RFP, SOW) is Kind
+COLUMNS = ["Document", "Kind", "Source", "Version", "Type", "Status", "Used by"]
 
 
 def classic():
@@ -96,7 +96,7 @@ def install(page, side="all"):
     hh.setStretchLastSection(False)
     for c in range(len(COLUMNS)):
         hh.setSectionResizeMode(c, QHeaderView.Stretch if c == 0 else QHeaderView.Interactive)
-    for c, w in enumerate((260, 110, 84, 170, 180, 180)):   # 4.170.0: the name has more room
+    for c, w in enumerate((260, 70, 76, 150, 184, 150, 116)):   # 4.170.0: the name has more room
         if c:
             t.setColumnWidth(c, w)
     # the panel: Versions once, one next thing; the rest on the right-click
@@ -167,19 +167,15 @@ def top_folder(page, d):
 
 
 def fill_types(page):
-    """The folder filter (4.25.2; it listed categories before): Every folder, then the top folders that hold documents."""
+    """Show (4.172.0, DH3): Every type, the eight types, then From the customer and Internal."""
     if not page.focus or page.lib is None:
         return
     effort_line(page)
     keep = page.type_f.currentData() if page.doc_side == "all" else "side:" + page.doc_side
     page.type_f.blockSignals(True)
     page.type_f.clear()
-    from .dochub import SIDE_SHOWS                      # 4.170.0 (DH1): Everything, From the customer, Internal
-    for k, n in SIDE_SHOWS:
-        page.type_f.addItem(n, k)
-    page.type_f.insertSeparator(page.type_f.count())
-    for k, n in USES:                                   # by what a document is used for, then by folder
-        page.type_f.addItem(n, k)
+    from . import typetags as DTY                        # 4.172.0 (DH3): Every type, the eight types, then whose
+    DTY.fill_show(page)
     page.type_f.setCurrentIndex(max(0, page.type_f.findData(keep or "")))
     page.type_f.blockSignals(False)
 
@@ -203,10 +199,7 @@ def shown(page, docs):
     k = (page.type_f.currentData() if getattr(page, "type_f", None) is not None else "") or ""
     if k.startswith("side:"):
         return __import__("skqt.doctree", fromlist=["x"]).shown(page, docs)
-    if k == "use:shred":
-        docs = [d for d in docs if page.lib.role_of(d) == "matrix"]
-    elif k == "use:returned":
-        docs = [d for d in docs if page.lib.returns_of(d)]
+    docs = __import__("skqt.typetags", fromlist=["x"]).shown(page, docs, k)     # 4.172.0 (DH3): one type
     from . import doctree as DT                         # 4.171.0 (DH2): the folder is picked in the tree
     return DT.shown(page, docs)
 
@@ -284,7 +277,7 @@ def fill_row(page, r, d, st, terms, item):
     gov = (gv.get("label") or "") + (f"  ·  {when}" if when else "")
     tip = gv.get("file", "") + (f"\nArrived {gv['arrived_on']}; added {gv.get('added', '')[:10]}" if gv.get("arrived_on") else "")
     page.table.setItem(r, 3, item(gov, None, tip))
-    page.table.setItem(r, 4, item(", ".join(page.lib.marks_of(d))))
+    __import__("skqt.typetags", fromlist=["x"]).fill_cells(page, r, d, item)    # 4.172.0 (DH3): Type and Used by
     txt, tone = needs(page, d)
     ci = item(txt)
     if txt:
@@ -312,7 +305,7 @@ def more_items(page, m, d):
         return
     m.addSeparator()
     if d.get("category", "customer") == "customer":
-        m.addAction("Initial and type...", lambda: page.identity())
+        m.addAction("Initial and kind...", lambda: page.identity())     # 4.172.0 (DH3): Type is the document's type now
         __import__("skqt.docgroups", fromlist=["x"]).menu(page, m, d)
     m.addAction("More about this document...", lambda: page.doc_menu(page.table.viewport().mapToGlobal(
         page.table.visualRect(page.table.currentIndex()).bottomLeft())))

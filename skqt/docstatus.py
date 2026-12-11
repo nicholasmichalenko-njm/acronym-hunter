@@ -139,7 +139,12 @@ def status(page, d, st=None):
                     WARN if (not opened or left) else OK))
     role = lib.role_of(d)
     marks = ", ".join(lib.marks_of(d))
-    out.append(("Purpose", marks or "No mark: left out", OK if marks else NONE))
+    if getattr(page, "focus", False):                 # 4.172.0 (DH3): the document's type, in the row's words
+        import typemarks as TM
+        marks = ", ".join(TM.NAMES[k] for k in TM.of(lib, d))
+        out.append(("Type", marks or "No type: no tool reads it", OK if marks else NONE))
+    else:
+        out.append(("Purpose", marks or "No mark: left out", OK if marks else NONE))
     try:
         import ctxdocs as CX
         nt = len(CX.Store(page.host.ws.root).load().of_doc(d["id"]))
@@ -230,7 +235,8 @@ def row_menu(page, at=None, run=True):
     MK.menu_item(page, m, ids)
     from . import usedfor as UF                                   # 4.25.2: Used for (the marks) and Source
     UF.menu(page, m, d)
-    _draft_item(page, m, d)                                        # 4.149.2: Read as a draft (Our Documents)
+    if not getattr(page, "focus", False):                          # 4.172.0 (DH3): Draft is one of Type's eight
+        _draft_item(page, m, d)                                    # 4.149.2: Read as a draft (Our Documents)
     if getattr(page, "focus", False):                             # 4.170.0 (DH1): the right-click repeats the row
         m.addAction("Rename...", lambda: page.rename())
         m.addAction("Move to...", lambda: DH.move_to(page))

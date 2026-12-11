@@ -229,6 +229,7 @@ def _relocate(lib, place, to):
     for d, v, p in inside:
         EL.set_path(lib, v, os.path.join(dest, os.path.relpath(os.path.abspath(p), os.path.abspath(src))))
         _keep_words(lib, d, place_of(lib, d))
+    __import__("typemarks").moved(lib, place, to)          # 4.172.0 (DH3): the type the folder gives goes with it
     lib.save()
     return to
 
@@ -261,6 +262,8 @@ def delete(lib, place):
             os.rmdir(dp)
     except OSError:
         return bool(_fail("The folder could not be removed. Close anything that has it open, then try again."))
+    if __import__("typemarks").moved(lib, place, None):
+        lib.save()
     return True
 
 
