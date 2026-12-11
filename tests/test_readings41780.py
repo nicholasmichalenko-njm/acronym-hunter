@@ -90,7 +90,8 @@ check("Gone names the draft compared with", gone and gone[0].startswith("In Draf
 
 # --- checks kept before this step ------------------------------------------------------------------------------------
 ws2, doc2, (w1, w2) = effort("b", [("Tech.docx", "2026-12-01T09:00"), ("Tech.docx", "2026-12-05T09:00")])
-old = {"format": 1, "volumes": {V: [snap("2026-11-20T10:00:00", "Old name.docx", "KOL"),
+old = {"format": 1, "volumes": {V: [snap("2026-11-19T10:00:00", "Tech.docx", "KTV", "KFD"),     # the same name, before Documents had it
+                                    snap("2026-11-20T10:00:00", "Old name.docx", "KOL"),
                                     snap("2026-12-01T10:00:00", "Tech.docx", "KTV", "KSF"),
                                     snap("2026-12-02T10:00:00", "Tech.docx", "KTV", "KSF", "KRX"),
                                     snap("2026-12-05T10:00:00", "Tech.docx", "KTV", "KRX", "KQD"),
@@ -98,8 +99,8 @@ old = {"format": 1, "volumes": {V: [snap("2026-11-20T10:00:00", "Old name.docx",
                         "Loose": [snap("2026-12-01T10:00:00", "Loose.docx", "KLS"), snap("2026-12-02T10:00:00", "Loose.docx", "KLS")]}}
 W.write_json(ws2.p(AK.FILE), old)
 h = AK.history(ws2, V)
-check("old checks: one reading for each version, the newest of each, tied by file name and time",
-      [(c.get("version"), c["at"]) for c in h] == [(None, "2026-11-20T10:00:00"), (w1, "2026-12-02T10:00:00"), (w2, "2026-12-05T11:00:00")],
+check("old checks: one reading for each version, the newest of each, tied by file name and time; a check made before the version was on Documents stays as it was",
+      [(c.get("version"), c["at"]) for c in h] == [(None, "2026-11-19T10:00:00"), (None, "2026-11-20T10:00:00"), (w1, "2026-12-02T10:00:00"), (w2, "2026-12-05T11:00:00")],
       [(c.get("version"), c["at"]) for c in h])
 check("old checks: a volume with no draft on Documents keeps every check", len(AK.history(ws2, "Loose")) == 2)
 check("old checks: written once in the new shape", json.load(open(ws2.p(AK.FILE), encoding="utf-8"))["format"] == 2)

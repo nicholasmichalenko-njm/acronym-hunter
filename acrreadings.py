@@ -6,8 +6,9 @@ A reading (acrchecks' snapshot) is kept against a version of the draft's documen
 one per check) to their versions, and names a reading as Documents names its draft.
 
 upgrade(ws, d) -> d in format 2: each check of a volume whose draft is on Documents is tied to the version whose file
-    it read (by the file's name; when two versions share a name, the last one added before the check); a version with
-    several checks keeps the newest; a check whose file is not on Documents stays as it was, tied to nothing. None when
+    it read (by the file's name: the last version of that name added before the check); a version with several
+    checks keeps the newest; a check whose file is not on Documents, or made before its file was there, stays as it
+    was, tied to nothing. None when
     the effort's Documents could not be read (nothing is changed, and it is tried again next time)
 numbers(ws) -> {version id: its draft's number, as Documents counts the document's versions}
 label(c, volume, nums) -> "Draft 2 of Technical Volume", or "An earlier reading, 2026-12-01 10:00:00: volume (file)"
@@ -47,11 +48,9 @@ def version_for(d, snap):
     """The version of document d whose file this check read, or None."""
     want = os.path.normcase(os.path.basename(str(snap.get("file") or "")))
     got = [v for v in d.get("versions") or [] if want and _file(v) == want]
-    if len(got) < 2:
-        return got[0] if got else None
     at = str(snap.get("at") or "")[:16]
-    older = [v for v in got if str(v.get("added") or "")[:16] <= at]
-    return older[-1] if older else got[0]
+    older = [v for v in got if not at or str(v.get("added") or "")[:16] <= at]
+    return older[-1] if older else None                    # a check older than the file on Documents read another file
 
 
 def upgrade(ws, d):

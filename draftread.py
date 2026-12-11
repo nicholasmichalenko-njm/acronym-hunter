@@ -16,6 +16,7 @@ read_one(job, entries, reads, acronyms, stop=None) -> (report, the first check's
 mark(ws, job) / read_of(ws, doc id) / last(ws) -> the newest reading kept
 when(at) -> "today 11:02", or its date and time
 changed(ws, volume, ...) -> "4 new, 2 gone, 1 meaning differs", "" when nothing changed, None for a first draft
+4.178.0 (DC2): the reading is kept against that version (acrchecks.add with doc and version), one reading per draft.
 A program's documents are read by Read again, as before. Rules only (No AI); nothing leaves the PC."""
 import datetime
 import os

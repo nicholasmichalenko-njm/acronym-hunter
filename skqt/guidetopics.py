@@ -373,7 +373,7 @@ TOPICS = [
    "budget. Pages are counted from words: set Pages from words to your team's figure.",
    "Requirements removed or moved: placed requirements whose text is gone from the draft, or under another heading.",
    "Styles brought in: styles the setup's template did not have. Fix a Copy maps them onto the standard's styles.",
-   "A draft filed on Documents is read against the list by itself, in the background; a line under the Acronyms tabs says what changed. Acronyms > Decide > Read again reads every draft again; a term not in the list is there to decide, From our drafts.",
+   "A draft filed on Documents is read against the list by itself, in the background; a line under the Acronyms tabs says what changed. Each draft has one reading: Acronyms > Decide > Read again reads every draft again and replaces its reading, and Changes > Compare with lists the drafts by name; a term not in the list is there to decide, From our drafts.",
    "My Work and Overview's Drafts and data calls card show the newest reads; the gate goal Every section drafted "
    "holds until every section read has words of its author's own."],
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),

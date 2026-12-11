@@ -1074,6 +1074,17 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+ONE READING FOR EACH DRAFT (4.178.0)
+  - A reading of a draft for acronyms belongs to that draft, as Documents numbers it (Draft 2 of Technical Volume).
+    Reading a draft again, with Read again or by itself, replaces its reading. No second check is added, so Changes
+    goes on comparing the newest draft with the draft before.
+  - On Changes, Compare with lists the drafts by name in place of numbered checks. The line above the table and
+    each Gone line say which draft the newest is compared with.
+  - The checks kept before this version are sorted once, by themselves: each goes to the draft whose file it read,
+    and a draft read more than once keeps its newest reading. A reading of a file that is not on Documents stays in
+    Compare with as "An earlier reading" with its date.
+  - A program's documents are read with Read again as before, one reading for each time.
+
 THE EFFORT'S OWN WORKBOOK (4.177.0)
   - Beside the effort's list the app keeps <effort>_Effort_Record.xlsx: the tabs Read me, Effort, Calendar and
     Allowed values. Effort holds one fact a row (the due date, its time and zone, the current stage, each stage's
