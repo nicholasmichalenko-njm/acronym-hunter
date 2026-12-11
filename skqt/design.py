@@ -476,7 +476,8 @@ class Toast(QLabel):
         if link:
             import html
             self.setTextFormat(Qt.RichText)
-            self.setText(f'{html.escape(text)} &nbsp;<a href="#go" style="color: {tokens()['surface']};">{html.escape(link)}</a>')
+            ink = tokens()["surface"]                     # taken out first: Python 3.11 (the build PC) cannot reuse a quote inside an f-string
+            self.setText(html.escape(text) + f' &nbsp;<a href="#go" style="color: {ink};">' + html.escape(link) + "</a>")
         else:
             self.setTextFormat(Qt.AutoText)
             self.setText(text)
