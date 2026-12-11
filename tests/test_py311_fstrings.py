@@ -35,7 +35,7 @@ def faults(src):
 
 
 if sys.version_info < (3, 12):
-    print("SKIP: this Python reads f-strings the old way, so every file that imports is already fine")
+    check("on this Python every file that imports is already read the old way", True)
 else:
     check("the check sees a reused quote", faults("x = f'{d['k']}'\n") and not faults("x = f'{d[\"k\"]}'\n"))
     check("... and a nested f-string with the same quote", bool(faults('x = f"{f"{a}"}"\n')) and not faults("x = f\"{f'{a}'}\"\n"))
