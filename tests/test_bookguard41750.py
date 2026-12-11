@@ -101,7 +101,7 @@ check("the message's title fits Excel's 32 characters", all(len(v.errorTitle or 
 x = dv_of("Styles", "Size (pt)")
 letter = openpyxl.utils.get_column_letter(h.index("Size (pt)") + 1)
 check("a number column has limits (and takes = and a Settings name, as the Table looks tab writes)", x is not None and x.type == "custom"
-      and x.formula1 == f'OR(AND(ISNUMBER({letter}2),{letter}2>=1,{letter}2<=1638),LEFT({letter}2,1)="=")' and x.showErrorMessage, x and (x.type, x.formula1))
+      and x.formula1 == f'IF(ISFORMULA({letter}2),TRUE,OR(AND(ISNUMBER({letter}2),{letter}2>=1,{letter}2<=1638),LEFT({letter}2,1)="="))' and x.showErrorMessage, x and (x.type, x.formula1))
 check("and its message names the unit", "1 to 1638 (pt)" in (x.error or ""), x.error)
 x = dv_of("Styles", "Bold")
 check("a switch refuses anything but TRUE and FALSE", x is not None and x.showErrorMessage and "TRUE or FALSE" in (x.error or ""))
@@ -203,5 +203,12 @@ res = T.tick(cfg, S)
 check("put right in Excel: nothing is listed any more", T.refused(cfg)[0] == [] and PRL.load(cfg)["company"]["style_defs"]["Heron Body"].get("size") == 12,
       (T.refused(cfg), res["said"]))
 
+# every cell is kept, however many: a cell left off the list would be written back blank
+many = {"sheets": {"Styles": [{"Name": f"Kestrel {i}", "Size (pt)": 4000 + i} for i in range(260)]},
+        "headers": {"Styles": ["Name", "Size (pt)"]}, "rownos": {"Styles": list(range(2, 262))}}
+got = BG.check(many)
+rows = [{"Name": f"Kestrel {i}", "Size (pt)": None} for i in range(260)]
+check("260 cells the tools cannot use: all 260 are listed and all are put back as typed", len(got) == 260
+      and BG.put_back("Styles", rows, got) == 260 and rows[259]["Size (pt)"] == 4259, len(got))
 print(f"BOOKGUARD 41750 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

@@ -20,7 +20,6 @@ TAB = "Allowed values"
 HEAD = ("Tab", "Column", "What it accepts")
 ABOUT = ("The tools write this tab each time they save the workbook; the drop-downs on the other tabs read it. "
          "A change made here is written over.")
-MOST = 200                                              # cells listed from one reading
 
 PT = 1584                                               # 22 inches: Word's own limit for a distance
 _N = {
@@ -178,11 +177,11 @@ def check(reading, blank=True):
                 v = r.get(h)
                 if understood(sheet, h, v, settings):
                     continue
-                if len(out) < MOST:
-                    out.append({"tab": sheet, "row": nos[i] if i < len(nos) else i + 2, "column": h, "typed": _typed(v),
-                                "allowed": says(sheet, h), "name": _name_of(sheet, r),
-                                "raw": v if isinstance(v, (bool, int, float, str)) else _typed(v),
-                                "volume": " ".join(str(r.get("Volume") or "").split()), "set": str(r.get("Set") or "").strip()})
+                # every one is kept, however many: the next write puts each back as it was typed (put_back)
+                out.append({"tab": sheet, "row": nos[i] if i < len(nos) else i + 2, "column": h, "typed": _typed(v),
+                            "allowed": says(sheet, h), "name": _name_of(sheet, r),
+                            "raw": v if isinstance(v, (bool, int, float, str)) else _typed(v),
+                            "volume": " ".join(str(r.get("Volume") or "").split()), "set": str(r.get("Set") or "").strip()})
                 # A word not on a choice column's list stays in the reading as written: the app keeps it and Word
                 # never gets it (specification rule 7, 4.109.0). A number, a switch and a Status would be used as
                 # they are, so those are read as not set, and a Status as Draft.
@@ -290,9 +289,10 @@ def dress(ws, sheet, head, refs=None, last=5000):
         if not a or a["kind"] == "form":
             continue
         letter = get_column_letter(i)
-        if a["kind"] == "number":                      # a number inside the limits, or text that starts with = (a Settings name)
+        if a["kind"] == "number":      # a number inside the limits, or = and a Settings name (as words, or typed as a formula)
             dv = DataValidation(type="custom", allow_blank=True, formula1=(
-                f"OR(AND(ISNUMBER({letter}2),{letter}2>={a['lo']:g},{letter}2<={a['hi']:g}),LEFT({letter}2,1)=\"=\")"))
+                f"IF(ISFORMULA({letter}2),TRUE,OR(AND(ISNUMBER({letter}2),{letter}2>={a['lo']:g},{letter}2<={a['hi']:g}),"
+                f"LEFT({letter}2,1)=\"=\"))"))
         else:
             # a switch keeps its two words in the rule itself: Excel holds TRUE as a value, not as the word on the tab
             src = (None if a["kind"] == "switch" else (refs or {}).get((sheet, h))) or '"' + ",".join(a["words"]) + '"'
