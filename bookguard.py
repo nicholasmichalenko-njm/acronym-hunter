@@ -291,7 +291,7 @@ def dress(ws, sheet, head, refs=None, last=5000):
         letter = get_column_letter(i)
         if a["kind"] == "number":      # a number inside the limits, or = and a Settings name (as words, or typed as a formula)
             dv = DataValidation(type="custom", allow_blank=True, formula1=(
-                f"IF(ISFORMULA({letter}2),TRUE,OR(AND(ISNUMBER({letter}2),{letter}2>={a['lo']:g},{letter}2<={a['hi']:g}),"
+                f"IF(_xlfn.ISFORMULA({letter}2),TRUE,OR(AND(ISNUMBER({letter}2),{letter}2>={a['lo']:g},{letter}2<={a['hi']:g}),"
                 f"LEFT({letter}2,1)=\"=\"))"))
         else:
             # a switch keeps its two words in the rule itself: Excel holds TRUE as a value, not as the word on the tab

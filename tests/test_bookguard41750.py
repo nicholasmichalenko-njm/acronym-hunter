@@ -101,7 +101,7 @@ check("the message's title fits Excel's 32 characters", all(len(v.errorTitle or 
 x = dv_of("Styles", "Size (pt)")
 letter = openpyxl.utils.get_column_letter(h.index("Size (pt)") + 1)
 check("a number column has limits (and takes = and a Settings name, as the Table looks tab writes)", x is not None and x.type == "custom"
-      and x.formula1 == f'IF(ISFORMULA({letter}2),TRUE,OR(AND(ISNUMBER({letter}2),{letter}2>=1,{letter}2<=1638),LEFT({letter}2,1)="="))' and x.showErrorMessage, x and (x.type, x.formula1))
+      and x.formula1 == f'IF(_xlfn.ISFORMULA({letter}2),TRUE,OR(AND(ISNUMBER({letter}2),{letter}2>=1,{letter}2<=1638),LEFT({letter}2,1)="="))' and x.showErrorMessage, x and (x.type, x.formula1))
 check("and its message names the unit", "1 to 1638 (pt)" in (x.error or ""), x.error)
 x = dv_of("Styles", "Bold")
 check("a switch refuses anything but TRUE and FALSE", x is not None and x.showErrorMessage and "TRUE or FALSE" in (x.error or ""))

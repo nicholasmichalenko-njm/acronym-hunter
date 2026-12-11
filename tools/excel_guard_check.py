@@ -18,7 +18,7 @@ try {
   $bad = 0
   foreach ($t in (Get-Content -LiteralPath $env:SK_TESTS -Raw | ConvertFrom-Json)) {
     $r = $wb.Worksheets.Item($t.tab).Range($t.cell)
-    $r.Value2 = $t.value
+    [void]$r.GetType().InvokeMember('Value2', [Reflection.BindingFlags]::SetProperty, $null, $r, @($t.value))
     $got = [bool]$r.Validation.Value
     $ok = ($got -eq [bool]$t.expect)
     if (-not $ok) { $bad++ }
