@@ -39,7 +39,11 @@ class CalendarPage(QWidget):
         self.bar.primary("Today", lambda: self.pick(datetime.date.today()), "This month, and today's list")
         self.add_btn = self.bar.add("Add a date...", lambda: self.add_date(),      # 4.29.1 (Nicholas 2026-11-13 answer 17)
                                     "A due date, a meeting, a review or a milestone on the day picked")
+        from .effortbookview import BookLine, EXCEL             # 4.177.0 (ER1): add in the app or in Excel, side by side
+        self.bar.add(EXCEL, lambda: self.open_excel(), "The effort's own workbook, on its Calendar tab. Type a date in the first "
+                     "empty row; the app reads it within a few seconds of the save")
         v.addWidget(self.bar)
+        self.book_line = BookLine(host); v.addWidget(self.book_line)
         self.empty = D.EmptyState("No effort open", "Open an effort to see its dates.", "All Efforts", lambda: host.go("efforts"))
         v.addWidget(self.empty, 1)
         self.across = Across(self, "Across efforts"); v.addWidget(self.across, 1)     # 4.52.0: nothing open, every effort's dates
@@ -84,9 +88,14 @@ class CalendarPage(QWidget):
             diag.swallowed()
             return []
 
+    def open_excel(self):
+        from .effortbookview import open_book
+        return open_book(self.host, "Calendar")
+
     def refresh(self, today=None):
         import programs as PG
         h = self.host
+        self.book_line.fill()
         on = h.ws is not None
         any_effort = bool(PG.effort_names(h.efforts))
         self.empty.setVisible(not on and not any_effort); self.body.setVisible(on); self.bar.setVisible(on)

@@ -25,7 +25,7 @@ KIND = "Effort Record"
 NAME = "{} Effort Record.xlsx"
 README, EFFORT, CALENDAR, ALLOWED = "Read me", "Effort", "Calendar", "Allowed values"
 KIND_LINE, OWNER_LINE, MADE_BY, FORMAT_LINE = "This workbook is", "It belongs to", "Made by", "Format"
-OTHER_KINDS = ("global standards", "effort standards", "program standards")
+OTHER_KINDS = tuple(k.casefold() for k in __import__("bookreadme").KINDS)   # a standards workbook is never taken as this one
 EFFORT_COLS = ("Fact", "Value", "In effect", "About")
 CAL_COLS = ("ID",) + tuple(EC.COLUMNS)
 CAL_KINDS = tuple(EC.EVENT_KINDS)                    # Due, Questions due, Review, Meeting, Orals, Milestone, Other
@@ -43,6 +43,10 @@ TEXT = (
     "The due date, its time and time zone, the current stage, a stage's planned dates and the proposal manager wait "
     "for the proposal manager when they are typed here. Until they are accepted, In effect keeps the earlier value.",
     "Calendar tab: one row a date. Add, change and remove rows freely; the app reads them at once.",
+    "To add a date: type in the first empty row under the Calendar table. Date and What are enough; the app fills the "
+    "rest (a blank Kind reads as Other, and the hidden ID is the app's). You can also add it in the app: Calendar, Add a date.",
+    "To add a fact of your own: type its name and value under the last row of the Effort table. The app keeps it and does not use it.",
+    "A cell the app cannot use is left as you typed it and listed in the app with what it accepts.",
     "Free to change: the file's name; any row; the order of tabs and columns; colours and widths. You can add tabs, "
     "columns and facts of your own; they are kept and the app does not use them.",
     "Please do not change: the name of a tab; the first row of a tab (the column names); the hidden ID column.",
@@ -51,6 +55,7 @@ TEXT = (
 )
 DAY = "a day such as 12/15/2026"
 TIME = "a time such as 2:00 PM or 14:00"
+WORDS = "a few words: what happens that day"
 ABOUT = {
     DUE_DATE: "The day the proposal is due. Held for the proposal manager.",
     DUE_TIME: "The time it is due, such as 2:00 PM. Held for the proposal manager.",
@@ -270,11 +275,10 @@ def _scan_calendar(ws, out):
         rid = " ".join(str(raw.get("ID") or "").split())
         bad = []
         k = EC.kind_of(raw.get("Kind"), raw.get("What"))
-        if k not in CAL_KINDS:
-            if _blank(raw.get("Kind")):
-                k = "Other"
-            else:
-                bad.append(("Kind", raw.get("Kind"), kinds))
+        if _blank(raw.get("Kind")):                      # no Kind typed: what the wording says, else Other
+            k = k if k in CAL_KINDS and (k != "Meeting" or "meeting" in str(raw.get("What") or "").casefold()) else "Other"
+        elif k not in CAL_KINDS:
+            bad.append(("Kind", raw.get("Kind"), kinds))
         d = EC.parse_date(raw.get("Date"))
         if d is None:
             bad.append(("Date", raw.get("Date"), DAY))
@@ -283,6 +287,8 @@ def _scan_calendar(ws, out):
             bad.append(("Start time", raw.get("Start time"), TIME))
         if en is None:
             bad.append(("End time", raw.get("End time"), TIME))
+        if _blank(raw.get("What")) and _blank(raw.get("Kind")):
+            bad.append(("What", None, WORDS))            # a day and nothing else: kept and listed, never made up
         ev = None
         if bad:
             name = EC._norm(raw.get("What"), 80)
@@ -393,6 +399,20 @@ def _dress(ws, header, wrap=()):
     ws.freeze_panes = "A2"
 
 
+def _table(ws, name, header):
+    """The tab as an Excel table, so a row typed under the last one joins it (his rule of 2026-12-11 12:03 MT). Left
+    out when a column of the person's own repeats a name: Excel does not open a table with two columns of one name."""
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+    names = [str(h or "").strip().casefold() for h in header]
+    if "" in names or len(set(names)) != len(names):
+        return None
+    t = Table(displayName=name, ref=f"A1:{get_column_letter(len(header))}{max(2, ws.max_row)}")
+    t.tableStyleInfo = TableStyleInfo(name="TableStyleLight9", showRowStripes=True, showColumnStripes=False)
+    ws.add_table(t)
+    return t
+
+
 def _formats(ws, first_col, last_col):
     for row in ws.iter_rows(min_row=2, min_col=first_col, max_col=last_col):
         for c in row:
@@ -454,6 +474,7 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
         ws.append([r.get(h) for h in header])
     _dress(ws, header, wrap=("About",))
     _formats(ws, 2, 3)
+    _table(ws, "EffortFacts", header)
 
     # ---- Calendar
     ws_c = _fresh(wb, CALENDAR)
@@ -488,6 +509,7 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
     _dress(ws_c, header, wrap=("Details",))
     _formats(ws_c, 2, 4)
     ws_c.column_dimensions["A"].hidden = True
+    _table(ws_c, "EffortCalendar", header)
 
     # ---- Allowed values: the words and forms, on one tab the drop-downs read
     ws_a = _fresh(wb, ALLOWED)

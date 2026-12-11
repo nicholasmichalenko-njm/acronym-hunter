@@ -33,6 +33,7 @@ KEY = "effort_record_book"                           # in the effort's settings:
 BASE = "effort_record_base.json"
 WHAT = "The effort's workbook"
 _replace = os.replace
+_QUIET = {}                                          # {the effort's data folder: the files' stamps when nothing was to be done}
 
 
 # ------------------------------------------------------------------ the effort as the workbook holds it
@@ -338,7 +339,10 @@ def _write(ws, st, p, state, name, stages, wait, said):
     st.update(stamp=_stamp(p), sha=_sha(p), rewrite=False, told_open=False, declined={}, unread=None)
     ws.set(KEY, st)
     _keep_base(ws, state)
-    diag.activity("effort_record_book_written", first=seen is None)
+    if seen is None:
+        diag.activity("effort_record_book_made")
+    else:
+        diag.activity("effort_record_book_written")
     return "written"
 
 
@@ -353,6 +357,9 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
     if ws is None or not effort_path:
         return None
     p = book_path(effort_path, effort_name)
+    quiet = (str(_stamp(p)), str(_stamp(os.path.join(ws.root, "record.json"))), repr(sorted(shown.items())) if shown else "")
+    if not force and _QUIET.get(ws.root) == quiet:
+        return None                                      # neither file changed since a tick that found nothing to do
     st = dict(ws.get(KEY) or {})
     rec = R.Record(ws.root)
     stages = [s["name"] for s in rec.stages]
@@ -374,6 +381,9 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
         if now != st.get("stamp"):
             st["stamp"] = now
             ws.set(KEY, st)
+        if os.path.isfile(os.path.join(ws.root, "record.json")):
+            _QUIET.clear()
+            _QUIET[ws.root] = quiet
         return None
     theirs = F.read(p, stages)
     if theirs["problems"]:
@@ -420,8 +430,8 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
             state = "waiting"                            # it changed again while it was read: the next tick reads it
         else:
             state = _write(ws, st, p, merged, effort_name, stages, wait, said)
-    diag.activity("effort_record_book_read", rows=rep["taken"], warnings=len(rep["both"]), waiting=len(wait),
-                  refused=len(theirs["refused"]))
+    diag.activity("effort_record_book_read", rows=rep["taken"], warnings=len(rep["both"]), items=len(wait),
+                  errors=len(theirs["refused"]))
     return {"state": state, "said": said, "changed": changed, "waiting": wait, "refused": theirs["refused"]}
 
 

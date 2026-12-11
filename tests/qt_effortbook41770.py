@@ -136,6 +136,13 @@ d = BV.open_refused(w, run=False)
 check("... and the list names the tab, the row, the column, what was typed and what it accepts",
       [d.table.item(0, j).text() for j in (0, 2, 3)] == ["Calendar", "Date", "soon"] and "12/15/2026" in d.table.item(0, 4).text())
 
+# his rule of 2026-12-11 12:03 MT: adding from the app or from Excel, side by side
+w.go("calendar"); app.processEvents()
+cp = w.calendar_page
+check("the Calendar page has Add a date... and Open in Excel beside it", cp.bar.labels()[:3] == ["Today", "Add a date...", "Open in Excel"], cp.bar.labels())
+check("... which opens the effort's workbook and names the Calendar tab", os.path.normcase(cp.open_excel() or "") == os.path.normcase(BOOK)
+      and "Calendar tab" in w.statusBar().currentMessage())
+check("... and the page has the line for what waits or could not be used", vis(cp.book_line.b_refused))
 # another effort open: the first one's workbook is left alone and the lines are that effort's
 w.close_effort(); app.processEvents()
 check("with the effort closed a tick does nothing", BV.tick(w) == [])

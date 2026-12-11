@@ -1,6 +1,7 @@
 """Does Excel itself refuse what the workbook's rules say it refuses? (4.175.0, RA1; run on a PC with Excel, before a
-release that changes bookguard.dress.) Writes a Global Standards workbook with fictional styles into a temporary
-folder, opens it in Excel through PowerShell's COM support (hidden, macros off, never saved), puts values in cells and
+release that changes bookguard.dress or the effort's own workbook, effortbookfile.write.) Writes a Global Standards
+workbook with fictional styles and, from 4.177.0, a fictional effort's Effort Record workbook into a temporary
+folder, opens each in Excel through PowerShell's COM support (hidden, macros off, never saved), puts values in cells and
 asks Excel whether each passes its data validation (Range.Validation.Value). Prints one line per value and
 EXCEL_GUARD_OK or EXCEL_GUARD_FAILED. Offline: no network is used or needed."""
 import json, os, subprocess, sys, tempfile
@@ -25,7 +26,7 @@ try {
     Write-Output ("{0} {1}!{2} {3} = {4}: Excel says {5}, expected {6}" -f $(if ($ok) {'ok  '} else {'FAIL'}), $t.tab, $t.cell, $t.column, $t.value, $got, [bool]$t.expect)
   }
   $wb.Close($false)
-  if ($bad) { Write-Output "EXCEL_GUARD_FAILED $bad" } else { Write-Output "EXCEL_GUARD_OK" }
+  if ($bad) { Write-Output "BOOK_FAILED $bad" } else { Write-Output "BOOK_OK" }
 } finally {
   try { $app.Quit() } catch {}
   try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($app) } catch {}
@@ -53,16 +54,48 @@ def main():
              ("Size (pt)", 12, True), ("Size (pt)", 4000, False), ("Size (pt)", "big", False), ("Size (pt)", "'=table_size", True),
              ("Bold", True, True), ("Bold", "TRUE", True), ("Bold", "maybe", False)]
     rows = [{"tab": "Styles", "cell": cell(col), "column": col, "value": v, "expect": e} for col, v, e in tests if col in head]
-    tf = os.path.join(d, "tests.json")
-    with open(tf, "w", encoding="utf-8") as f:
-        json.dump(rows, f)
+    record, more = effort_record(d)
     if not sys.platform.startswith("win"):
         print("EXCEL_GUARD_SKIPPED not Windows"); return 0
+    ok = ask(d, book, rows, "standards") and ask(d, record, more, "record")
+    print("EXCEL_GUARD_OK" if ok else "EXCEL_GUARD_FAILED")
+    return 0 if ok else 1
+
+
+def effort_record(d):
+    """4.177.0 (ER1): a fictional effort's own workbook and what Excel must say about values typed into it."""
+    import openpyxl
+    import effortbookfile as F
+    stages = ["Intake", "Red team"]
+    facts = {F.DUE_DATE: "2026-12-15", F.DUE_TIME: "14:00", F.ZONE: "MT", F.PM: "Pat Lee", F.OPP: "", F.STAGE: "Intake"}
+    state = {"facts": facts, "order": list(facts),
+             "events": [{"id": "a1", "kind": "Meeting", "date": "2026-11-02", "start": "09:00", "end": "", "zone": "MT",
+                         "title": "Kickoff", "owner": "", "stage": "", "location": "", "details": ""}]}
+    book = os.path.join(d, "Heron Effort Record.xlsx")
+    F.write(book, state, "Heron", stages)
+    ws = openpyxl.load_workbook(book)[F.EFFORT]
+    at = {r[0].value: f"B{r[0].row}" for r in ws.iter_rows(min_row=2) if r[0].value}
+    day = 46371                                              # 15 December 2026 as Excel holds a day
+    tests = [(F.CALENDAR, "F2", "Kind", "Review", True), (F.CALENDAR, "F2", "Kind", "Task", False),
+             (F.CALENDAR, "B2", "Date", day, True), (F.CALENDAR, "B2", "Date", "soon", False),
+             (F.CALENDAR, "C2", "Start time", 0.5, True), (F.CALENDAR, "C2", "Start time", "after lunch", False),
+             (F.CALENDAR, "B400", "Date", "soon", False),
+             (F.EFFORT, at[F.DUE_DATE], F.DUE_DATE, day, True), (F.EFFORT, at[F.DUE_DATE], F.DUE_DATE, "later", False),
+             (F.EFFORT, at[F.DUE_TIME], F.DUE_TIME, 0.75, True), (F.EFFORT, at[F.DUE_TIME], F.DUE_TIME, "end of day", False),
+             (F.EFFORT, at[F.STAGE], F.STAGE, "Red team", True), (F.EFFORT, at[F.STAGE], F.STAGE, "Purple team", False)]
+    return book, [{"tab": t, "cell": c, "column": col, "value": v, "expect": e} for t, c, col, v, e in tests]
+
+
+def ask(d, book, rows, tag):
+    """Excel's own answer for each value, printed one a line. True when every one is as expected."""
+    tf = os.path.join(d, f"tests_{tag}.json")
+    with open(tf, "w", encoding="utf-8") as f:
+        json.dump(rows, f)
     env = dict(os.environ, SK_BOOK=book, SK_TESTS=tf)
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", PS],
                        env=env, capture_output=True, text=True, timeout=300)
     print(r.stdout.strip()); print(r.stderr.strip()[:2000])
-    return 0 if "EXCEL_GUARD_OK" in r.stdout else 1
+    return "BOOK_OK" in r.stdout
 
 
 if __name__ == "__main__":

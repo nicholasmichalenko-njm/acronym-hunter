@@ -101,6 +101,14 @@ check("Date refuses what is not a day", any(d.type == "date" and "B2" in str(d.s
 av = [r_ for r_ in wb["Allowed values"].iter_rows(values_only=True)]
 kinds_row = next(r_ for r_ in av if r_[0] == "Calendar" and r_[1] == "Kind")
 check("Allowed values lists the kinds", "Meeting" in kinds_row and "Review" in kinds_row and "Task" not in kinds_row, kinds_row)
+# his rule of 2026-12-11 12:03 MT: "allow someone to add things to it from either it or the app itself and be inuitive"
+tb_e, tb_c = list(wb["Effort"].tables.values()), list(wb["Calendar"].tables.values())
+check("each tab is an Excel table, so a row typed under the last one joins it", len(tb_e) == 1 and len(tb_c) == 1
+      and tb_c[0].ref == f"A1:K{wb['Calendar'].max_row}" and tb_e[0].ref == f"A1:D{wb['Effort'].max_row}", (tb_e, tb_c))
+check("... with the header row kept in view", wb["Calendar"].freeze_panes == "A2" and wb["Effort"].freeze_panes == "A2")
+rm_text = " ".join(str(r_[0]) for r_ in wb["Read me"].iter_rows(values_only=True) if r_ and r_[0])
+check("Read me says how to add a row and what the app fills in", "To add a date" in rm_text and "Date and What" in rm_text
+      and "the app fills" in rm_text and "To add a fact of your own" in rm_text, rm_text)
 wb.close()
 d = fact_row(BOOK, "Proposal due date")
 check("the due date is a fact, a real date, with what is in effect beside it",
@@ -184,6 +192,33 @@ check("an entry added in the app is a row", sorted(x["What"] for x in cal(BOOK))
 EC.remove_event(rec_of(ws), orals)
 tick(ws, LST, NAME)
 check("an entry removed in the app leaves the workbook", [x["What"] for x in cal(BOOK)] == ["Kickoff"], cal(BOOK))
+
+# adding in Excel takes the fewest cells: a day and what happens
+def short_row(wb):
+    wb["Calendar"].append([None, datetime.date(2026, 11, 5), None, None, None, None, "Site visit"])
+    wb["Calendar"].append([None, datetime.date(2026, 11, 6)])
+edit(BOOK, short_row)
+tick(ws, LST, NAME)
+sv = next((e for e in rec_of(ws).data["events"] if e["title"] == "Site visit"), None)
+check("a row with only Date and What is an entry (its Kind reads as Other)", sv is not None and sv["kind"] == "Other" and sv["date"] == "2026-11-05", sv)
+check("a row with a day and nothing else is kept and listed with what it lacks, never dropped or made up",
+      [(x["column"], x["typed"]) for x in EB.refused(ws)] == [("What", "")] and "few words" in EB.refused(ws)[0]["allowed"]
+      and not any(e["date"] == "2026-11-06" for e in rec_of(ws).data["events"])
+      and any(x["Date"] in (datetime.date(2026, 11, 6), datetime.datetime(2026, 11, 6)) and not x["What"] for x in cal(BOOK)), (EB.refused(ws), cal(BOOK)))
+def fill_what(wb):
+    for row in wb["Calendar"].iter_rows(min_row=2):
+        if row[1].value in (datetime.date(2026, 11, 6), datetime.datetime(2026, 11, 6)) and not row[6].value:
+            row[6].value = "Badge pickup"
+edit(BOOK, fill_what)
+tick(ws, LST, NAME)
+check("... and once What is typed it is an entry", any(e["title"] == "Badge pickup" for e in rec_of(ws).data["events"]) and EB.refused(ws) == [])
+wb = openpyxl.load_workbook(BOOK)
+check("the table grows with the rows the app writes", list(wb["Calendar"].tables.values())[0].ref == f"A1:L{wb['Calendar'].max_row}",
+      list(wb["Calendar"].tables.values())[0].ref)
+wb.close()
+for t_ in ("Site visit", "Badge pickup"):
+    EC.remove_event(rec_of(ws), next(e["id"] for e in rec_of(ws).data["events"] if e["title"] == t_))
+tick(ws, LST, NAME)
 
 # a row copied and pasted in Excel carries the first one's hidden id: it is a new entry, not the same one
 def paste(wb):
