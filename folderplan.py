@@ -38,6 +38,7 @@ DEFAULT_TREE = [{"path": "01_proposal", "role": "volumes"}, {"path": "01_proposa
 OUTPUTS = [
     ("effort_list", "The effort list (new efforts)", "", "{Effort}_Effort_List", ".xlsx"),
     ("compliance_matrix", "The compliance matrix (new efforts)", "", "{Effort}_Compliance_Matrix", ".xlsx"),
+    ("effort_acronyms", "The effort's acronyms in its readable copy", "", "{Effort}_Acronyms", ".csv"),   # 4.183.0 (ER3)
     ("matrix_export", "Compliance matrix export", "exports", "{Effort}_Compliance_Matrix_{Date}", ".xlsx"),
     ("compliance_package", "Compliance package (a folder of files)", "exports", "", ""),
     ("lm_crosswalk", "L/M crosswalk", "exports", "{Effort}_LM_Crosswalk", ".xlsx"),

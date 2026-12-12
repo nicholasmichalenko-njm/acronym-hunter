@@ -22,7 +22,7 @@ def targets(registry, current=""):
     out = []
     for n in registry.names():
         info = registry.get(n) or {}
-        if n == current or not info.get("path") or not os.path.isfile(info["path"]):
+        if n == current or not info.get("path") or not __import__("effort").present(info["path"]):
             continue
         try:
             if PG.is_program(registry, n):
@@ -200,10 +200,10 @@ def move(registry, target, ws, lib, s, d, source, who=None, terms=True):
     import workspace as W
     name = d.get("name", "")
     dst = dict(registry.get(target) or {})
-    if target == source or not dst.get("path") or not os.path.isfile(dst["path"]):
+    if target == source or not dst.get("path") or not __import__("effort").present(dst["path"]):
         return {"ok": False, "why": f"{target} is not an effort on this PC, so nothing moved."}
     try:                                                   # held open in Excel: stop before anything changes
-        open(dst["path"], "r+b").close()
+        open(__import__("effort").store(dst["path"]), "r+b").close()
     except OSError:
         return {"ok": False, "why": f"{target}'s acronym list is open in Excel. Close it and move again: nothing moved."}
     ddata = W.data_dir_for(dst["path"])

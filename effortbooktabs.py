@@ -112,6 +112,10 @@ class Tab:
     def sig(self, x):
         return tuple(str(x.get(f) or "") for f in self.fields)
 
+    def full(self, x):
+        """sig, and what the app alone fills in (4.183.0): a row is written again when either differs."""
+        return self.sig(x) + tuple(x.get("filled") or ())
+
     def rules(self, ctx):
         """[(column, "date" | "time" | "list", what it accepts in words, the words of a list, refuse anything else)]."""
         return []

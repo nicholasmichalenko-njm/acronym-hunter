@@ -242,8 +242,12 @@ def show_in_scan(page):
 
 def open_in_excel(page):
     L = page.L
-    if L is None or not os.path.isfile(L.path):
+    if L is None or not E.present(L.path):
         return False
+    if E.store(L.path) != L.path:                        # 4.183.0 (ER3): the list is the Acronyms tab of the effort's workbook
+        from . import effortbookview as BV
+        import effortbookacr as BA
+        return bool(BV.open_book(page.host, BA.ACRONYMS))
     import sys
     if sys.platform.startswith("win"):
         os.startfile(L.path)                                 # noqa: S606  the effort's own workbook

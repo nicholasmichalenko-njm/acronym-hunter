@@ -1,6 +1,16 @@
 """What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.18.2": ["Undo everywhere: an Undo button in the top bar and Ctrl+Z undo the last change on the page you are on, and "
+               "say what they put back. In Review that includes the structure: a section added, renamed, moved or taken out "
+               "comes back as it was. Structure, Coverage, Matrix and Response Setup share the matrix's steps; library "
+               "documents undo their own.",
+               "Pages for each section: set a section's page length in the structure list (Pages column, or Pages...) and "
+               "say who set it, the RFP's limit or the team's guideline. Response Setup prints it under the section.",
+               "Every decided sentence can go in the response structure: the customer's too (printed for the writers, not "
+               "answered). Put all in section keeps each sentence's decision. The decide panel scrolls on its own.",
+               "Effort types: RFI response is one of the starters. Effort types... (Start an effort, Production Standards) "
+               "adds, renames, orders and takes out effort types and chooses the default."],
     "3.18.1": ["Review: every choice has its own color on the page. L green, M orange, SOW teal, support blue, the "
                "customer's purple, ignored grey; only sentences nobody has decided stay plain. A legend sits above the "
                "decide buttons, and the buttons carry the same colors.",

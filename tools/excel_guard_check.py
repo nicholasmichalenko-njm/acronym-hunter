@@ -1,6 +1,6 @@
 """Does Excel itself refuse what the workbook's rules say it refuses? (4.175.0, RA1; run on a PC with Excel, before a
 release that changes bookguard.dress or the effort's own workbook, effortbookfile.write.) Writes a Global Standards
-workbook with fictional styles and, from 4.177.0, a fictional effort's Effort Record workbook (4.182.0: its Tasks, Meetings, Topics and Notes tabs too) into a temporary
+workbook with fictional styles and, from 4.177.0, a fictional effort's Effort Record workbook (4.182.0: its Tasks, Meetings, Topics and Notes tabs too; 4.183.0: Acronyms and Decisions) into a temporary
 folder, opens each in Excel through PowerShell's COM support (hidden, macros off, never saved), puts values in cells and
 asks Excel whether each passes its data validation (Range.Validation.Value). Prints one line per value and
 EXCEL_GUARD_OK or EXCEL_GUARD_FAILED. Offline: no network is used or needed."""
@@ -78,7 +78,12 @@ def effort_record(d):
              "topics": [{"id": "p1", "meeting": "m1", "text": "Pick the template", "kind": "Action", "owner": "", "status": "Open",
                          "target": ""}],
              "notes": [{"id": "n1", "text": "Use the blue cover.", "label": "", "who": "Pat Lee", "at": "2026-11-02T09:30",
-                        "kind": "Note", "status": "", "answer": ""}]}             # 4.182.0 (ER2): the four tabs
+                        "kind": "Note", "status": "", "answer": ""}],              # 4.182.0 (ER2): the four tabs
+             "acronyms": [{"id": "HGS", "term": "HGS", "definition": "Heron Ground Segment", "type": "Acronym", "alts": "",
+                           "status": "In the list", "notes": "", "source": "", "doc": "", "wording": "", "others": "",
+                           "volumes": "", "first_use": "", "filled": ["", "", "", ""]}],
+             "decisions": [{"id": "d1", "term": "HGS", "kind": "Other", "note": "Check the figure", "where": "", "words": "",
+                            "filled": ["", "", "", ""]}]}                        # 4.183.0 (ER3): Acronyms and Decisions
     book = os.path.join(d, "Heron_Effort_Record.xlsx")
     F.write(book, state, "Heron", stages)
     ws = openpyxl.load_workbook(book)[F.EFFORT]
@@ -98,7 +103,9 @@ def effort_record(d):
              ("Topics", "D2", "Kind", "Decision", True), ("Topics", "D2", "Kind", "Idea", False),
              ("Topics", "F2", "Status", "Considered", True), ("Topics", "F2", "Status", "Later", False),
              ("Notes", "F2", "Kind", "Question", True), ("Notes", "F2", "Kind", "Idea", False),
-             ("Notes", "G2", "Status", "Resolved", True), ("Notes", "G2", "Status", "Closed", False)]
+             ("Notes", "G2", "Status", "Resolved", True), ("Notes", "G2", "Status", "Closed", False),
+             ("Acronyms", "F2", "Status", "Not a term", True), ("Acronyms", "F2", "Status", "Maybe", False),
+             ("Decisions", "C2", "Decision", "Left out here", True), ("Decisions", "C2", "Decision", "Ignore", False)]
     return book, [{"tab": t, "cell": c, "column": col, "value": v, "expect": e} for t, c, col, v, e in tests]
 
 

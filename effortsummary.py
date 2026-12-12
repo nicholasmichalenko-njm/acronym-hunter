@@ -23,7 +23,7 @@ def summary(name, info, now=None):
     now = now or datetime.datetime.now()
     path = info.get("path", "")
     data = W.data_dir_for(path) if path else ""
-    out = {"name": name, "path": path, "data": data, "missing": not (path and os.path.isfile(path)),
+    out = {"name": name, "path": path, "data": data, "missing": not __import__("effort").present(path),
            "client": info.get("client", ""), "solicitation": info.get("solicitation", ""), "picture": "",
            "sensitivity": "", "pm": "", "stage": "", "stage_i": 0, "stages": 0, "due": "", "zone": "", "days": None,
            "tasks": 0, "late": 0, "questions": 0, "deliverables": 0, "no_owner": 0, "last": "", "open_by": "",

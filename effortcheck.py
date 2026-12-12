@@ -30,6 +30,7 @@ def check(ws, list_path, matrix_path="", customer_dir="", volumes_dir=""):
     """[{kind, severity ('error'|'warn'), text, fix}] for the open effort."""
     out = []
     copies = {k: [b for b in ws.backups(k)] for k in ("effort", "matrix")}
+    list_path = __import__("effort").store(list_path)   # 4.183.0 (ER3): the app's copy once the list is carried over
     if not os.path.isfile(list_path):
         out.append(_issue("list_missing", "error", "The effort list is missing from its folder.", "restore_list" if copies["effort"] else ""))
     elif not _readable_xlsx(list_path):

@@ -45,7 +45,7 @@ def folder_to_remove(registry, name):
     import os
     info = registry.get(name) or {}
     path = info.get("path") or ""
-    if not path or not os.path.isfile(path):
+    if not path or not __import__("effort").present(path):
         return ""
     try:
         import effortfolders as EF

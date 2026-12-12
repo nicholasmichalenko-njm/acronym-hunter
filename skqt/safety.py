@@ -223,7 +223,7 @@ class Safety:
         """A dated copy of the effort list in the effort's folder when it changed (at most one every 10 minutes)."""
         h = self.host
         try:
-            m = os.path.getmtime(h.effort_path)
+            m = os.path.getmtime(__import__("effort").store(h.effort_path))
         except OSError:
             return None
         if self.list_mtime is None:
@@ -231,7 +231,7 @@ class Safety:
             return None
         if m == self.list_mtime:
             return None
-        got = h.ws.backup(h.effort_path, "effort")
+        got = h.ws.backup(__import__("effort").store(h.effort_path), "effort")
         if got:
             self.list_mtime = m
         return got
@@ -521,7 +521,7 @@ class Safety:
         fixed = []
         if repair:
             for i in [x for x in issues if x["fix"] in ("restore_list", "restore_matrix")]:
-                kind, target = ("effort", h.effort_path) if i["fix"] == "restore_list" else ("matrix", mp)
+                kind, target = ("effort", __import__("effort").store(h.effort_path)) if i["fix"] == "restore_list" else ("matrix", mp)
                 used = EC.restore_copy(h.ws, kind, target)
                 if used:
                     fixed.append(("The effort list" if kind == "effort" else "The compliance matrix")

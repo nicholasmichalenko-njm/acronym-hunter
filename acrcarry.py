@@ -49,7 +49,7 @@ def holds(folder, list_path):
     out = {"documents": len(here), "missing": missing, "listed": 0, "not": 0, "decide": 0, "later": 0,
            "names": [os.path.basename(p) for p in here]}
     try:
-        L = E.EffortList(list_path).load() if os.path.isfile(list_path) else None
+        L = E.EffortList(list_path).load() if E.present(list_path) else None
     except Exception:  # noqa: BLE001
         L = None
     for r in (L.rows.values() if L is not None else ()):
@@ -251,11 +251,11 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
     import effortrec as R
     import workspace as W
     dst = registry.get(target) or {}
-    if not dst.get("path") or not os.path.isfile(dst["path"]):
+    if not dst.get("path") or not E.present(dst["path"]):
         return {"ok": False, "why": f"{target} is not on this PC."}
     ddata = W.data_dir_for(dst["path"])
     try:                                                # held open in Excel: stop before anything changes
-        open(dst["path"], "r+b").close()
+        open(E.store(dst["path"]), "r+b").close()
     except OSError:
         raise E.ListLocked(dst["path"]) from None
     h = holds(folder, list_path)
@@ -270,7 +270,7 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
         return {"ok": False, "why": f"The documents could not be added to {target} ({type(e).__name__}), so nothing moved."}
     out = {"ok": True, "documents": docs, "files": files, "holds": h, "moved_files": list(dict.fromkeys(files.values())), "review": []}
     out["list"] = {"added": 0, "filled": 0, "same": 0}
-    if os.path.isfile(list_path):
+    if E.present(list_path):
         S = E.EffortList(list_path).load()
         T = E.EffortList(dst["path"], target).load()
         n = EM.merge_rows(T, [S.rows[t] for t in S.order], f"Acronym Finder: {source}")

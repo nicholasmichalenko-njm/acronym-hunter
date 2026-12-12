@@ -34,6 +34,13 @@ for ver in sets:
     check(f"{ver}: the package's manifest reads", man.get("effort") == ex["effort"] and man.get("stage") == ex["stage"], man.get("effort"))
     got = P.unpack(pkg, os.path.join(work, "opened"), W.data_dir_for)
     check(f"{ver}: the package unpacks, every file matching its fingerprint", os.path.isfile(got["list"]) and os.path.isdir(got["data"]))
+    import effort as _E                                   # 4.183.0 (ER3): the Effort List of any version is carried over once
+    _was = _E.EffortList(got["list"]).load()
+    _E.retire(got["list"])
+    _now = _E.EffortList(got["list"]).load()
+    check(f"{ver}: its Effort List is carried over to the app's copy with every term and keyword",
+          not os.path.isfile(got["list"]) and _E.present(got["list"]) and _now.order == _was.order and _now.rows == _was.rows
+          and _now.keywords == _was.keywords and _now.first_use == _was.first_use, _now.order)
     ws = W.Workspace(got["data"], ex["effort"])
     eff = ws.get("prod_std") or {}
     want = ex["prod_std"]

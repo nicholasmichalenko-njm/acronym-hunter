@@ -53,7 +53,7 @@ def shown(w):
     import effort as E
     import effortbookfile as F
     p = w.effort_path
-    stamp = EB._stamp(p)
+    stamp = EB._stamp(E.store(p))                        # 4.183.0 (ER3): the app's copy once the list is carried over
     got = _LIST.get(p)
     if got is None or got[0] != stamp:
         try:
@@ -80,6 +80,9 @@ def tick(w, force=False):
     if res is None:
         return []
     said = list(res.get("said") or [])
+    acr = any(str(c).startswith(("acronyms", "decisions")) for c in res.get("changed") or ())
+    if acr or res.get("lists"):
+        _acronyms(w, bool(res.get("lists")))
     if res.get("changed"):
         _reread(w)
     refresh_lines(w)
@@ -96,6 +99,30 @@ def _flush(w):
         if pg is not None and pg.isVisible() and pg.notes.document().isModified():
             pg.save_fields()
             pg.notes.document().setModified(False)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    try:                                                 # 4.183.0 (ER3): a decision on the Acronyms page not yet written
+        s = getattr(getattr(w, "acronym_page", None), "session", None)
+        if s is not None:
+            s.flush()
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
+def _acronyms(w, lists):
+    """4.183.0 (ER3): the Acronyms page takes what was read from the workbook: the list as the app's copy now holds it,
+    and the customer's lists when a tab of theirs was added, changed or taken out."""
+    try:
+        ap = getattr(w, "acronym_page", None)
+        s = getattr(ap, "session", None)
+        if s is None:
+            return
+        if s.effort is not None:
+            s.effort.load()
+            s.apply_effort()
+        if lists:
+            s.set_client_lists(w.ws.get("client_lists", []) or [])
+            __import__("skqt.acrlate", fromlist=["x"]).apply(ap, "The customer's lists were read from the effort's workbook")
     except Exception:  # noqa: BLE001
         diag.swallowed()
 

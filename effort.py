@@ -21,7 +21,11 @@ WIDTHS = [14, 14, 42, 18, 14, 30, 50, 36, 14, 24, 30, 30, 44, 12, 12, 30, 22, 18
 # not a term; one in the list with a definition is ready (Lists to Submit, the database, the checks, the dictionary).
 # Format 3: Proposed, Needs author and Approved read as In the list, Rejected as Not a term; Approver and Approved on
 # move into the term's history. Format 2 (3.52.0) wrote Approver; format 1 (unnumbered) wrote SS Approver.
-FORMAT = 3
+# Format 4 (4.183.0, ER3): the same sheets and columns, kept as the app's own copy in the effort's app data folder once
+# the effort is opened (retire); people read and type the Acronyms tab of the effort's workbook (effortbookacr). A
+# Format 3 workbook beside the effort's folders is read as it is and carried over once.
+FORMAT = 4
+APP_COPY = "effort_list.xlsx"
 IN, NOT = "In the list", "Not a term"
 OLD_HEADINGS = {"SS Approver": "Approver"}     # 3.52.0: the column renamed; workbooks saved before read the same, the next save writes the new heading
 SCAN_NEW, SCAN_FOUND, SCAN_GONE = "New in this scan", "Found", "No longer found in"
@@ -60,7 +64,67 @@ def lock_file(path):
 
 
 def open_in_excel(path):
+    path = store(path)
     return os.path.exists(lock_file(path)) or os.path.exists(os.path.join(os.path.dirname(path), "~$" + os.path.basename(path)))
+
+
+def app_copy(path):
+    """The app's own copy of an effort's list, in the effort's app data folder (4.183.0, ER3)."""
+    import workspace as W
+    return os.path.join(W.data_dir_for(path), APP_COPY)
+
+
+def store(path):
+    """The file that holds the list now: the app's copy once the effort's list is carried over, else the workbook at
+    path. path stays the effort's name for everything else (its app data folder is named from it)."""
+    c = app_copy(path) if path else ""
+    return c if c and os.path.isfile(c) else path
+
+
+def present(path):
+    """True when the effort's list is saved, wherever it is kept."""
+    return bool(path) and os.path.isfile(store(path))
+
+
+def retire(path, when=None):
+    """Carry the Effort List at path over to the app's copy, once (4.183.0, ER3; Nicholas's card answer of 2026-12-11
+    11:48 MT: "An Acronyms tab, old file retired"). The old workbook is moved into the app data folder under a dated
+    name when it holds a term or a keyword; an empty one is only moved. Returns {"moved": True, "kept": the dated copy
+    or ""}, {"open": True} when Excel holds the old workbook (nothing is done), {"stray": True} when the list was
+    carried over before and a workbook is at path again (a PC on an older version wrote it; it is left alone), or {}."""
+    import shutil
+    import workspace as W
+    if not path:
+        return {}
+    c = app_copy(path)
+    if os.path.isfile(c):
+        return {"stray": True} if os.path.isfile(path) else {}
+    if not os.path.isfile(path):
+        return {}
+    if open_in_excel(path):
+        return {"open": True}
+    try:
+        L = EffortList(path).load()
+    except Exception:  # noqa: BLE001  a workbook that cannot be read is left where it is (Check this effort says so)
+        return {}
+    d = W.data_dir_for(path)
+    os.makedirs(d, exist_ok=True)
+    stem = os.path.splitext(os.path.basename(path))[0]
+    kept = os.path.join(d, f"{stem} before {when or today()}.xlsx")
+    try:
+        os.replace(path, kept)                           # refused while Excel or a sync tool holds it: nothing is done
+    except OSError:
+        return {"open": True}
+    try:
+        shutil.copy2(kept, c + ".tmp")
+        os.replace(c + ".tmp", c)
+    except OSError:
+        os.replace(kept, path)                           # put back: the list is where it was
+        raise
+    if not (L.rows or L.keywords):
+        os.remove(kept)
+        kept = ""
+    return {"moved": True, "kept": kept}
 
 
 class EffortList:
@@ -79,10 +143,11 @@ class EffortList:
     def load(self):
         """Read the workbook. A missing file is an empty list (created on first save)."""
         self.rows, self.order, self.history, self.keywords = {}, [], [], []
-        if not os.path.isfile(self.path):
+        at = store(self.path)                            # 4.183.0 (ER3): the app's copy once the list is carried over
+        if not os.path.isfile(at):
             return self
         from openpyxl import load_workbook
-        wb = load_workbook(self.path, read_only=True, data_only=True)
+        wb = load_workbook(at, read_only=True, data_only=True)
         try:
             ws = wb[SHEET] if SHEET in wb.sheetnames else wb.worksheets[0]
             it = ws.iter_rows(values_only=True)
@@ -327,7 +392,8 @@ class EffortList:
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment
         from openpyxl.worksheet.datavalidation import DataValidation
-        d = os.path.dirname(os.path.abspath(self.path))
+        at = store(self.path)                            # 4.183.0 (ER3): the app's copy once the list is carried over
+        d = os.path.dirname(os.path.abspath(at))
         os.makedirs(d, exist_ok=True)
         wb = Workbook()
         ws = wb.active; ws.title = SHEET
@@ -385,7 +451,9 @@ class EffortList:
                   ["Internal number", self.internal_no], ["First use", FIRST_USE_RULES[self.first_use]],
                   ["Saved", datetime.datetime.now().strftime("%Y-%m-%d %H:%M")], ["Format", FORMAT],
                   ["Statuses", ", ".join(STATUSES)],
-                  ["Note", "Edit Status (In the list or Not a term) and Notes here or in Stationkeeper. Keep the column headings."]):
+                  ["Note", "Stationkeeper's own copy of the effort's acronym list. Add and change terms on the Acronyms tab of "
+                           "the effort's workbook, or in Stationkeeper; a change typed here is written over." if at != self.path else
+                   "Edit Status (In the list or Not a term) and Notes here or in Stationkeeper. Keep the column headings."]):
             ab.append(r)
         ab.column_dimensions["A"].width = 12; ab.column_dimensions["B"].width = 80
         fd, tmp = tempfile.mkstemp(prefix=".effort_", suffix=".xlsx", dir=d)
@@ -394,7 +462,7 @@ class EffortList:
             wb.save(tmp)
             try:
                 import workspace as _W                  # 2.80.0: a sync tool holding the file for a moment is waited out
-                _W.replace_retry(tmp, self.path)
+                _W.replace_retry(tmp, at)
             except PermissionError:
                 raise ListLocked(self.path)
         finally:

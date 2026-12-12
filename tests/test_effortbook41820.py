@@ -97,8 +97,8 @@ q1 = rec.add_note("Is the SOW the latest one?", question=True, who="J. Garcia")
 BOOK = EB.book_path(LST, NAME)
 r = tick(ws, LST, NAME)
 wb = openpyxl.load_workbook(BOOK)
-check("the workbook's tabs, in order: Read me, Effort, Calendar, Tasks, Meetings, Topics, Notes, Allowed values",
-      wb.sheetnames == ["Read me", "Effort", "Calendar", "Tasks", "Meetings", "Topics", "Notes", "Allowed values"], wb.sheetnames)
+check("the workbook's tabs, in order: Read me, Effort, Calendar, Tasks, Meetings, Topics, Notes, (4.183.0) Acronyms, Decisions, Allowed values",
+      wb.sheetnames == ["Read me", "Effort", "Calendar", "Tasks", "Meetings", "Topics", "Notes", "Acronyms", "Decisions", "Allowed values"], wb.sheetnames)
 check("each new tab is an Excel table with the header kept in view and a hidden ID column",
       all(len(wb[n].tables) == 1 and wb[n].freeze_panes == "A2" and wb[n].column_dimensions["A"].hidden and wb[n]["A1"].value == "ID"
           for n in ("Tasks", "Meetings", "Topics", "Notes")))
@@ -316,7 +316,7 @@ check("the first tick after the update removes nothing", len(rec2.data["tasks"])
       and len(rec2.data["meetings"][0]["topics"]) == 1 and len(rec2.data["notes"]) == 1)
 wb = openpyxl.load_workbook(BOOK2)
 check("... and writes the four tabs, before Allowed values", wb.sheetnames == ["Read me", "Effort", "Calendar", "Tasks", "Meetings", "Topics", "Notes",
-                                                                                "Allowed values"], wb.sheetnames)
+                                                                                "Acronyms", "Decisions", "Allowed values"], wb.sheetnames)
 rm_rows = [str(r_[0] or "") for r_ in wb["Read me"].iter_rows(values_only=True)]
 check("... and the Read me gains their lines once", sum(1 for x in rm_rows if x.startswith("Tasks tab:")) == 1, rm_rows)
 wb.close()

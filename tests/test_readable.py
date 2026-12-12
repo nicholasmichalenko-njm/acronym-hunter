@@ -70,7 +70,7 @@ def run():
     files = sorted(os.listdir(folder))
     for f in ("READ ME FIRST.txt", "Effort summary.txt", "Stages and gate goals.csv", "Tasks.csv", "Notes and open questions.csv",
               "Deliverables.csv", "Timeline (paper trail).csv", "Submission requirements.csv", "Customer documents.csv",
-              "Compliance assignments.csv", "Response structure and people.csv", "Acronyms.csv", "Keywords.csv", "Customer document text"):
+              "Compliance assignments.csv", "Response structure and people.csv", "Kestrel_Acronyms.csv", "Keywords.csv", "Customer document text"):
         assert f in files, (f, files)
     assert not any(f.endswith(".tmp") for f in files)
     texts = sorted(os.listdir(os.path.join(folder, "Customer document text")))
@@ -111,7 +111,7 @@ def run():
     assert comp[drop["id"]]["Role"] == "Not used" and sum(1 for r in comp.values() if r["Role"] == "Not decided yet") == len(M.items) - 3
     ppl = read_csv(folder, "Response structure and people.csv")
     assert ppl[0]["Title"] == "Thermal Design" and ppl[0]["Lead"] == "J. Smith" and ppl[0]["Compliance requirements"] == "1"
-    acr = {r["Term"]: r for r in read_csv(folder, "Acronyms.csv")}
+    acr = {r["Term"]: r for r in read_csv(folder, "Kestrel_Acronyms.csv")}
     assert acr["TT&C"]["Definition"] == "Telemetry, Tracking and Command" and acr["IMS"]["Status"] == "In the list" and "Approver" not in acr["IMS"]   # 3.76.0
     assert read_csv(folder, "Keywords.csv")[0]["Keyword"] == "thermal control system"
     # rewriting keeps the copy current; a version's text file is written once

@@ -62,10 +62,14 @@ def plan(list_path, data_dir, matrix_path="", customer_dir="", volumes_dir="", c
     points to (a deliverable's working file outside the folders above), packed under files/ (2.41.0).
     library (2.83.0): "all" packs every library original; "customer" packs only the Q&A originals besides the customer
     documents. Every document's record, text copy, tags and role always go, so the package works without the others."""
-    items = [("list/" + os.path.basename(list_path), list_path)]
+    import effort as E
+    at = E.store(list_path)                              # 4.183.0 (ER3): the app's copy travels as the list, under its name
+    items = [("list/" + os.path.basename(list_path), at)]
     keep = LIBRARY_KEEP.get(library)
     for p in _files_in(data_dir):
         rel = os.path.relpath(p, data_dir).replace(os.sep, "/")
+        if rel == E.APP_COPY and at != list_path:
+            continue
         if keep is not None and rel.startswith("library/") and rel.split("/")[1] not in keep:
             continue
         items.append(("data/" + rel, p))
@@ -168,7 +172,7 @@ def unpack(pkg_path, dest_folder, data_dir_for, list_name=""):
             parts = _safe_arc(n)
             top, rest = parts[0], parts[1:]
             if top == "list":
-                target = out["list"]
+                target = __import__("effort").store(out["list"])   # 4.183.0 (ER3): over the app's copy where the effort has one
             elif top == "data":
                 target = os.path.join(out["data"], *rest)
             elif top == "matrix":
