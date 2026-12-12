@@ -1,7 +1,7 @@
 """Out of sight, not locked (4.30.1; Nicholas 2026-11-13 14:41 and 14:43). The folders a person works in stay plain to
 see: the effort's numbered folders and its workbooks. The app's own working folders carry Windows' Hidden mark so nobody
 edits, moves or tidies them by accident: each effort's "<list> - app data" folder, and the program's _local_sandbox.
-The program's folder, its _internal and Stationkeeper Data are not hidden.
+From 4.184.0 (ER4; homefolders) the program's _internal and this PC's Stationkeeper Data are hidden too.
 
 Hidden is not protection: File Explorer's "Hidden items" shows them. OneDrive syncs the files but not the mark, so the
 mark is set again on each PC, every time the effort opens. Open the backups folder (Effort Record > More) reaches the
@@ -36,7 +36,7 @@ def is_hidden(path):
 def hide(path, setter=None):
     """Mark a folder Hidden. Returns True when it is hidden now. setter (tests): called with (path, attributes) in place
     of Windows. A folder that is not there, or a PC that is not Windows, is left alone."""
-    if not path or not os.path.isdir(path):
+    if not path or not os.path.isdir(path):          # folders only: Windows refuses to write over a hidden file
         return False
     if setter is not None:
         return bool(setter(path, HIDDEN))

@@ -16,7 +16,7 @@ import csv, datetime, hashlib, json, os, re, shutil
 import alt_forms as AF
 import diag
 
-MASTER_NAME = "Acronyms, Abbreviations, Units and Symbols Master Database"   # what the user sees (2.27.0)
+MASTER_NAME = "Acronym database"     # what the user sees (4.184.0, ER4: the words follow the file, Acronyms Database.csv; before: ... Master Database)
 ORIGIN_COL = "Origin"
 ORIGIN_MASTER = "Master database"
 SRC_DOCS, SRC_LIST, SRC_MASTER = "Customer docs", "Customer list", "Master database"
@@ -185,7 +185,7 @@ def load_master(path):
 def info_text(info=None):
     info = master_info() if info is None else info
     if not info:
-        return f"No {MASTER_NAME} loaded on this PC yet."
+        return "No acronym database is loaded on this PC yet."
     return (f"{MASTER_NAME}, version {info['version']}: {info.get('file', '')}, {info.get('rows', 0)} entries, "
             f"loaded {info.get('loaded', '').replace('T', ' ')}.")
 
@@ -200,10 +200,10 @@ def known_text(srcs):
     elif SRC_LIST in s:
         t = "Customer list"
     elif SRC_MASTER in s:
-        return "Master database only"
+        return "Acronym database only"
     else:
         return "Not found in any source"
-    return t + (" (also in master database)" if SRC_MASTER in s else "")
+    return t + (" (also in the acronym database)" if SRC_MASTER in s else "")
 
 
 # ------------------------------------------------------------------ combine an effort into the master (2.26.0)
@@ -296,7 +296,7 @@ def write_master(path, rows):
         from openpyxl.styles import Font
         wb = Workbook()
         ws = wb.active
-        ws.title = "Master database"
+        ws.title = "Acronym database"
         ws.append(cols)
         for c in ws[1]:
             c.font = Font(bold=True)

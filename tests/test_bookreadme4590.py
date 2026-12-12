@@ -106,14 +106,14 @@ SB.write(old, {"style_defs": {"Body Text": {"font": "Garamond"}}}, None, volumes
 BM.keep_base(cfg, old)
 check("the earlier name is there before", os.path.isfile(old) and os.path.isfile(BM.base_path(cfg, old)))
 p = T.effort_book_path(lst, "Kestrel", cfg)
-check("an effort's workbook is named Effort Standards", os.path.basename(p) == "Kestrel Effort Standards.xlsx", p)
+check("an effort's workbook is named Effort Standards (4.184.0: Kestrel_Effort_Standards.xlsx)", os.path.basename(p) == "Kestrel_Effort_Standards.xlsx", p)
 check("... the one under the earlier name was renamed, not copied: one workbook in the folder", os.path.isfile(p)
-      and not os.path.isfile(old) and sorted(f for f in os.listdir(ed) if f.endswith(".xlsx")) == ["Kestrel Effort Standards.xlsx"])
+      and not os.path.isfile(old) and sorted(f for f in os.listdir(ed) if f.endswith(".xlsx")) == ["Kestrel_Effort_Standards.xlsx"])
 check("... and the copy the next merge compares with moved with it", os.path.isfile(BM.base_path(cfg, p))
       and not os.path.isfile(BM.base_path(cfg, old)))
 pd = os.path.join(tmp, "Programs", "Osprey"); os.makedirs(pd)
 plist = os.path.join(pd, "Osprey" + __import__("programs").LIST_TAIL)
-check("a program's workbook is named Program Standards", os.path.basename(T.effort_book_path(plist, "Osprey")) == "Osprey Program Standards.xlsx"
+check("a program's workbook is named Program Standards", os.path.basename(T.effort_book_path(plist, "Osprey")) == "Osprey_Program_Standards.xlsx"
       and T.effort_kind(plist) == "Program Standards" and T.effort_kind(lst) == "Effort Standards")
 held = os.path.join(ed, "Heron Effort Formatting.xlsx"); shutil.copyfile(old if os.path.isfile(old) else p, held)
 _real = os.replace
@@ -123,7 +123,7 @@ try:
 finally:
     os.replace = _real
 check("while Excel has it open it is used under its earlier name, and renamed the next time", q == held
-      and os.path.basename(T.effort_book_path(os.path.join(ed, "Heron_Effort_List.xlsx"), "Heron", cfg)) == "Heron Effort Standards.xlsx")
+      and os.path.basename(T.effort_book_path(os.path.join(ed, "Heron_Effort_List.xlsx"), "Heron", cfg)) == "Heron_Effort_Standards.xlsx")
 
 # ---- an older workbook (format 3, About, no Read me) is read, and written the new way
 o = os.path.join(tmp, "older.xlsx")

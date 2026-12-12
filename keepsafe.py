@@ -260,7 +260,7 @@ or an effort's folder is deleted or damaged. One folder per effort:
 
 Beside the effort folders:
   Stationkeeper settings and team lists <date>.zip
-                              The app's config folder: the Acronyms, Abbreviations, Units and Symbols Master Database,
+                              The app's config folder: the acronym database (acronyms, abbreviations, units and symbols),
                               banned words, keyword knowledge and settings. To restore, unzip it into the app's config
                               folder (next to Stationkeeper.exe) while the app is closed, or use File > Restore from a backup folder...
 

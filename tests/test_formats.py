@@ -150,7 +150,11 @@ check("global standards notice", json.load(open(os.path.join(_gx, _GX.NOTICE)))[
 import datumvalues as _DV                                                   # 4.48.0: the values the code carried, kept in the Production Datum
 _dv = os.path.join(tmp, "dv_cfg"); _DV.keep(_dv)
 check("datum values", json.load(open(os.path.join(_dv, _DV.FILE), encoding="utf-8"))["format"] == F.number("datum values") == _DV.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 39, len(F.FORMATS))   # 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+import homefolders as _HO                                                   # 4.184.0 (ER4): where Efforts and Global Standards are
+_hb, _hd = os.path.join(tmp, "ho", "Stationkeeper"), os.path.join(tmp, "ho", "Stationkeeper Data")
+os.makedirs(_hb); os.makedirs(os.path.join(_hd, "config")); _HO.setup(_hb, _hd, "beside", {}, os.path.join(_hd, "config"))
+check("home folders", json.load(open(os.path.join(_hd, _HO.FILE), encoding="utf-8"))["format"] == F.number("home folders") == _HO.FORMAT)
+check("every kind is checked here", len(F.FORMATS) == 40, len(F.FORMATS))   # 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

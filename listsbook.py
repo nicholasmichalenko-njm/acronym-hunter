@@ -4,8 +4,8 @@ The four tests decide where a list goes: a row defines it, people edit it, two r
 - Small lists are sheets of the Global Standards workbook (standardsbook): Phrases (banned and avoided, with what to
   use instead), Authors (who writes, and for which efforts), Compliance words (the words that mark a requirement),
   Piece types (the shred's types: names, keys, colors, shown) and Document types (each with its initial).
-- Large lists stay files of their own in the team library's Lists folder: the master acronym list
-  (Acronyms.csv, the same columns the app keeps) and each custom dictionary as a Word dictionary (<name>.dic), so Word
+- Large lists stay files of their own in the team library's Lists folder: the acronym database
+  (Acronyms Database.csv, the same columns the app keeps) and each custom dictionary as a Word dictionary (<name>.dic), so Word
   can use it as it is.
 Each list keeps its own file in the config folder as the app's cache; the team library's files are the truth, read
 when they change and written when the app changes them. Rules only (No AI); nothing leaves the PC."""

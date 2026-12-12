@@ -43,6 +43,7 @@ FORMATS = {
     # (FS3): a style's 18 more values, Tab stops and borders in the forms agreed with the macros on 2026-12-03, Type in
     # Word's words (stylecells); a Format 4 workbook is read as before (bookshape), and a copy before 4.109.0 refuses a 5
     "team library state": ("teamlib -> team_library_state.json in the config folder", "format", 1),   # 4.7.0
+    "home folders": ("homefolders -> home.json in the data folder", "format", 1),   # 4.184.0 (ER4): where Efforts and Global Standards are
     "suggestion scores": ("teamlib.sync_scores -> suggestion_scores.json in the config folder and Lists, Suggestion "
                           "scores, <PC>.json in the team library", "format", 1),   # 4.10.0
     "redline copy": ("redlinecopy.build -> <copy>.skredline.json beside the Word copy in the Redlines folder", "format", 1),   # 4.8.0

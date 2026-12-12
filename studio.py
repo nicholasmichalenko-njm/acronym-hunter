@@ -21,7 +21,7 @@ AREAS = [
     ("reading", "Reading (the text reader)", ("models/",), "words read right on set-aside lines"),
     ("fixes", "OCR fixes and ignore list", ("ocr_corrections.csv", "ocr_ignore.csv"), "words right on corrected lines, with and without the fixes"),
     ("compliance", "Compliance learning (Keep or not, sections)", ("compliance_learned.json",), "agreement with the team's decisions on rows the model did not see"),
-    ("acronyms", "Acronyms master database", ("acronym_database.csv",), "added, never replaces (not tested)"),
+    ("acronyms", "Acronym database", ("acronym_database.csv",), "added, never replaces (not tested)"),
     ("keywords", "Keyword learning and offerings", ("keyword_learning.json", "offerings.csv"), "added, never replaces (not tested)"),
     ("banned", "Banned words (QA/QC)", ("banned_words.csv",), "added, never replaces (not tested)"),
     ("synonyms", "Section word synonyms", ("placement_synonyms.csv",), "added, never replaces (not tested)"),

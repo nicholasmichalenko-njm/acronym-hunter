@@ -66,7 +66,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "lists": ("Lists to Submit", "The acronym lists for your volumes, built from what each one uses"),
           "keywords": ("Keywords", "After submission: the effort's keywords, suggestions with reasons, and the SharePoint export"),
           "exportall": ("Export All", "Every feature's outputs in one dated folder"),
-          "settings": ("Settings", "New effort, the effort's folders, the master database, backups"),
+          "settings": ("Settings", "New effort, the effort's folders, the acronym database, backups"),
           "read": ("Extract", "Pull every piece out of the ticked customer documents, ready to shred (they become the matrix's requirements)"),
           "structure": ("Structure Builder", "Build the response: sections and headings, elements, library items, and "
                         "everything placed in each section; Make the setup from it"),

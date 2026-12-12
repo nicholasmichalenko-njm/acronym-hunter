@@ -93,6 +93,11 @@ def main(argv=None):
         if "--selftest" not in args and getattr(sys, "frozen", False):     # in the installed program, never while it is
             import hidefolders as _HF                # built or tested: the build lists the program's files, and a hidden
             _HF.program(A.BASE_DIR)                  # folder is left out of a plain listing (4.30.3)
+            import homefolders as _HO                # 4.184.0 (ER4): the folder a person sees. Global Standards and
+            _st = A.load_settings() or {}            # Efforts beside the launcher; the rest carries the Hidden mark
+            if not os.path.basename(sys.executable).lower().startswith("stationkeepertraining"):   # the folders follow
+                A.HOME = _HO.setup(A.BASE_DIR, A.DATA_DIR, A.DATA_WHY, _st, A.CONFIG_DIR, save_settings=A.save_settings)   # Stationkeeper only
+            _HO.hide(A.BASE_DIR, A.DATA_DIR, A.DATA_WHY)
     except Exception:                                # noqa: BLE001
         pass
     import supportfile as SF                         # 2.81.0: two starts in a row that never finished: a safe start

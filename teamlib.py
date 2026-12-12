@@ -10,7 +10,7 @@ The files are the truth; the app keeps a cache it rebuilds from them:
   sheets with only that effort's changes (a blank cell means the Global Standards value). 4.59.0: named so by UX
   decision 133; one written under its earlier name, <effort> Effort Formatting.xlsx, is renamed once.
 
-Where: Stationkeeper Data\\Team library unless Settings points it at another folder (a SharePoint library synced to
+Where: the Global Standards folder beside the launcher (4.184.0; Stationkeeper Data\\Team library before) unless Settings points it at another folder (a SharePoint library synced to
 each PC, so the team shares one). Updates never touch it.
 
 How the two ways meet: the app writes the workbook after its own changes (marked to write, then written on the next
@@ -23,6 +23,7 @@ import hashlib, json, os, re, shutil, time
 import diag
 
 BOOK = "Global Standards.xlsx"
+from teamnames import DATABASE, OLD_DATABASE, OLDER_PC   # noqa: E402  4.184.0 (ER4): the acronym database's file
 OLD_BOOK = "Company Standards.xlsx"              # its name from 4.7.0 to 4.30: read and renamed once (4.31.0)
 CONTENT = "Content"
 STATE = "team_library_state.json"
@@ -32,7 +33,10 @@ _said = []                                       # 4.56.2: lines for the person 
 
 
 def default_folder(data_dir):
-    return os.path.join(data_dir, "Team library")
+    """4.184.0 (ER4): the Global Standards folder beside the launcher once this install has one (homefolders), else the
+    data folder's Team library as before."""
+    import homefolders as HO
+    return HO.standards(data_dir)
 
 
 def folder(config_dir, settings=None):
@@ -512,15 +516,16 @@ def _mirror(a, b, key, last, out):
 
 
 def sync_lists(config_dir, settings=None):
-    """The master acronym list (Lists\\Acronyms.csv, the same file as Stationkeeper Data\\acronym_database.csv) and each
+    """The acronym database (Lists\\Acronyms Database.csv, the same file as Stationkeeper Data\\acronym_database.csv) and each
     custom dictionary as Lists\\Dictionaries\\<name>.dic, both ways. Returns {"in", "out", "both", "dics"}."""
     import listsbook as LB
+    import teamnames as TN
     base = os.path.join(folder(config_dir, settings), LISTS)
     st = state(config_dir)
     last = st.setdefault("content", {})
     out = {"in": [], "out": [], "both": [], "dics": []}
     data_dir = os.path.dirname(os.path.abspath(config_dir))
-    _mirror(os.path.join(data_dir, "acronym_database.csv"), os.path.join(base, "Acronyms.csv"), "Lists/Acronyms.csv", last, out)
+    _mirror(os.path.join(data_dir, "acronym_database.csv"), TN.database_file(base, st, last, _said), "Lists/" + DATABASE, last, out)
     dd = os.path.join(base, "Dictionaries")
     js = os.path.join(config_dir, "custom_dictionaries.json")
     jsha = _sha(js) if os.path.isfile(js) else ""
@@ -585,37 +590,7 @@ def tick(config_dir, settings=None):
 
 
 # ------------------------------------------------------------------ one effort's workbook
-OLD_EFFORT_BOOK = "{} Effort Formatting.xlsx"   # its name from 4.7.0 to 4.58: renamed once (4.59.0)
-
-
-def effort_kind(effort_path):
-    """4.59.0: what an effort's workbook says it is: Program Standards for a program's (its list is <name>_Program_List),
-    Effort Standards for an effort's."""
-    import bookreadme as BR
-    return BR.PROGRAM if str(effort_path or "").endswith(__import__("programs").LIST_TAIL) else BR.EFFORT
-
-
-def effort_book_path(effort_path, effort_name, config_dir=None):
-    """The effort's (or program's) workbook (4.59.0: "<name> Effort Standards.xlsx", "<name> Program Standards.xlsx").
-    One under its earlier name is renamed once, with the copy the next merge compares with (config_dir); while Excel
-    has it open it is used as it is and renamed the next time. With both there, the new name is used."""
-    d = os.path.dirname(os.path.abspath(effort_path))
-    new = os.path.join(d, f"{effort_name} {effort_kind(effort_path)}.xlsx")
-    old = os.path.join(d, OLD_EFFORT_BOOK.format(effort_name))
-    if not os.path.isfile(new) and os.path.isfile(old):
-        try:
-            os.replace(old, new)
-        except OSError:
-            return old
-        diag.activity("effort_book_renamed")
-        if config_dir:
-            import bookmerge as BM
-            try:
-                if os.path.isfile(BM.base_path(config_dir, old)):
-                    os.replace(BM.base_path(config_dir, old), BM.base_path(config_dir, new))
-            except OSError:
-                diag.swallowed()
-    return new
+from teamnames import (OLD_EFFORT_BOOK, effort_kind, effort_book_names, effort_book_path)   # 4.184.0: moved
 
 
 def _volume_names(config_dir=None):

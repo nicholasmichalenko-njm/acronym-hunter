@@ -365,7 +365,7 @@ def export_word(path, r, effort_name=""):
     if a["new"] or a["gone"]:
         d.heading("Acronyms", 2)
         if a["new"]:
-            d.para("New in this version: " + ", ".join(x["term"] + (" (in the effort list)" if x["in_list"] else " (in the master database)"
+            d.para("New in this version: " + ", ".join(x["term"] + (" (in the effort list)" if x["in_list"] else " (in the acronym database)"
                                                                      if x["in_master"] else "") for x in a["new"]))
         if a["gone"]:
             d.para("No longer in this document: " + ", ".join(x["term"] for x in a["gone"]))

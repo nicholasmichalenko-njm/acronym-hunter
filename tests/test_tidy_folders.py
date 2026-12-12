@@ -66,7 +66,7 @@ DATA = os.path.join(tmp, DH.NAME)
 DH.ensure(DATA, APP)
 check("the data folder has its own copies (from 2.80.0)", os.path.isfile(os.path.join(DATA, "acronym_database.csv")) and os.path.isdir(os.path.join(DATA, "config")))
 readme = open(os.path.join(DATA, "READ ME.txt"), encoding="utf-8").read()
-check("the data folder's READ ME says what each item is", all(w in readme for w in ("Efforts\\", "acronym_database.csv", "config\\", "training_data")))
+check("the data folder's READ ME says what each item is", all(w in readme for w in ("Efforts", "Global Standards", "acronym_database.csv", "config\\", "training_data")))
 moved = DH.tidy_program_folder(APP, DATA)
 left = os.path.join(DATA, DH.LEFTOVERS)
 check("the old program-folder copies move into the data folder", sorted(moved) == ["acronym_database.csv", "config"]

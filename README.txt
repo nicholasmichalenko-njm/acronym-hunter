@@ -1133,6 +1133,30 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE FOLDER YOU SEE, AND THE NAMES OF THE SHARED FILES (4.184.0)
+  - In the Stationkeeper folder you see the launcher, About Stationkeeper, Global Standards and Efforts. The program's
+    own parts (_internal) and this PC's settings (Stationkeeper Data) carry Windows' Hidden mark, set again at each
+    start. Hidden is not protection: File Explorer's Hidden items shows them.
+  - A copy installed before 4.184.0 is moved over once, the first time the window opens. Stationkeeper Data, Team
+    library becomes Global Standards beside the launcher. Stationkeeper Data, Efforts moves beside the launcher with
+    every effort in it, and the efforts this PC knows are pointed at the new place. Each move is one rename; when
+    Windows refuses it (a file is open) nothing moves and it is done at the next start. Nothing is deleted.
+  - Not touched: an effort saved in a folder you picked; a Global Standards folder that Settings points at another
+    folder (a shared folder keeps working as it does, and the program is never put there); a data folder moved with
+    Settings > Move the data folder.
+  - An update pack changes the program where it is and moves nothing. A newer download unzipped beside the old one
+    is a new program folder: the first time its window opens, the Efforts and Global Standards folders move to it the
+    same way. Start the new copy once before you delete the old folder; after that the old folder holds only the
+    program. A build's own output folder is never used for them.
+  - Programs, Quick work and Production Copies stay with this PC's settings.
+  - The acronym database's file in the Global Standards folder's Lists is Acronyms Database.csv (renamed once from
+    Acronyms.csv; nothing in it changes). When a PC on an older version writes Acronyms.csv again, this PC reads the
+    newer of the two, writes only Acronyms Database.csv, leaves the other file and says so once.
+  - An effort's standards workbook is <effort>_Effort_Standards.xlsx and a program's <program>_Program_Standards.xlsx.
+    A workbook under the older name (with spaces) is renamed once when the effort opens; while Excel has it open it
+    is used as it is and renamed the next time. The pattern is a row in Settings > Folders and file names.
+  - The app says acronym database where it said master database or master acronym list.
+
 THE EFFORT'S WORKBOOK: ITS ACRONYMS AND THE CUSTOMER'S LISTS (4.183.0)
   - <effort>_Effort_Record.xlsx gains the Acronyms tab (the effort's acronym list, one row a term), the Decisions
     tab (one row for each decision made on one place) and a tab for each of the customer's own acronym lists.

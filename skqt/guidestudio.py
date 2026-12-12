@@ -180,7 +180,7 @@ TEAMLIB = ("teamlib", "Team", "Team library: the standards as files",
   "The Global Standards as files you can edit outside the app: their values in Global Standards.xlsx, and the "
   "Word files beside it (covers, title pages, Quick Parts). The app reads what changed and writes what it changes.",
   "When you add a style, a Quick Part or a cover between releases, or the team keeps its standards on SharePoint.",
-  ["Settings > The team > Team library: where the files are (Stationkeeper Data\\Team library unless you point it at a "
+  ["Settings > The team > Team library: where the files are (the Global Standards folder beside Stationkeeper unless you point it at a "
    "SharePoint library synced to each PC), Change..., Open the folder, Open the workbook.",
    "Edit a value in Excel and save: the app reads it within two minutes and the status line says how many changed. Change it "
    "in the app: the workbook follows. While Excel has it open, the app waits.",
@@ -189,8 +189,8 @@ TEAMLIB = ("teamlib", "Team", "Team library: the standards as files",
    "Each effort's own workbook sits in the effort's folder: a blank cell means the Global Standards value. "
    "Effort Formatting > Open this effort's workbook.",
    "Field recipes show what a field gives on a sample page while you type it (a caption reads Table 2-2).",
-   "The lists: Phrases, Authors, Compliance words, Piece types and Document types are sheets of the workbook; the master "
-   "acronym list is Lists\\Acronyms.csv and each dictionary a Word .dic file in Lists\\Dictionaries (4.7.1)."],
+   "The lists: Phrases, Authors, Compliance words, Piece types and Document types are sheets of the workbook; the acronym "
+   "database is Lists\\Acronyms Database.csv and each dictionary a Word .dic file in Lists\\Dictionaries (4.7.1)."],
   ["A copy from another PC (Global Standards-PCNAME.xlsx) is reported, never read. Nothing is deleted."])
 
 REDLINE = ("redline", "The effort", "Redlining",

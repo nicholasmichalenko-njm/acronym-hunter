@@ -18,15 +18,16 @@ NAME = "Stationkeeper Data"
 POINTER = "data_location.txt"
 ITEMS = (("config", True), ("acronym_database.csv", False), ("training_data", True), ("feedback", True))
 INFO = "data_info.json"
-README = ("Stationkeeper Data\r\n==================\r\n\r\nYour work and your Stationkeeper settings. Update packs and new "
+README = ("Stationkeeper Data\r\n==================\r\n\r\nThis PC's Stationkeeper settings. Update packs and new "
           "downloads never change this folder. Keep it with the Stationkeeper program folder; deleting both removes everything.\r\n\r\n"
-          "Efforts\\               One folder per effort: its customer documents, volumes, Response Setup, exports, its\r\n"
-          "                       compliance matrix and effort list, and the app's working files for it.\r\n"
-          "acronym_database.csv   Your master acronym database (Stationkeeper makes it the first time it starts).\r\n"
+          "The Efforts folder (one folder per effort) and the Global Standards folder are beside the Stationkeeper\r\n"
+          "launcher, in view. This folder is marked hidden so nothing in it is changed by accident. An older copy, or a\r\n"
+          "data folder moved by Settings, may still hold Efforts here.\r\n\r\n"
+          "acronym_database.csv   This PC's copy of the acronym database (Stationkeeper makes it the first time it starts).\r\n"
           "config\\                Settings, the author list, OCR fixes and knowledge. Change them in the app, not here.\r\n"
           "feedback\\, training_data\\   What you send to improve the reader. Nothing leaves the PC by itself.\r\n\r\n"
           "Back up efforts with Settings > Backups.\r\n")
-README_V = 2
+README_V = 3
 
 
 def frozen():
@@ -84,7 +85,7 @@ def ensure(data_dir, base_dir):
             copied.append("settings.json")
         except OSError:
             pass
-    os.makedirs(os.path.join(data_dir, "Efforts"), exist_ok=True)
+    os.makedirs(efforts_dir(data_dir), exist_ok=True)
     rd = os.path.join(data_dir, "READ ME.txt")
     try:                                               # 2.90.0: says what each item is; refreshed when the wording changes
         old = open(rd, encoding="utf-8").read() if os.path.exists(rd) else None
@@ -120,7 +121,10 @@ def set_location(base_dir, new_dir, current_dir):
 
 
 def efforts_dir(data_dir):
-    return os.path.join(data_dir, "Efforts")
+    """Where a new effort's folder starts. 4.184.0 (ER4): the Efforts folder beside the launcher once this install has
+    one (homefolders), else the data folder's own."""
+    import homefolders as HO
+    return HO.efforts(data_dir)
 
 
 # ---------------------------------------------------------------- 2.90.0: a tidy program folder

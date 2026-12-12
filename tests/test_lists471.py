@@ -1,7 +1,7 @@
 """4.7.1: the team's lists as files (listsbook; claude/stationkeeper-team-library-files-decisions-2026-11-10.md, phase 2).
 The small lists are sheets of Global Standards.xlsx (Phrases, Authors, Compliance words, Piece types, Document types),
 written when the app changes them and read into each list's own file when people change them in Excel. The master
-acronym list is Lists\\Acronyms.csv and each custom dictionary Lists\\Dictionaries\\<name>.dic, both ways. Fictional."""
+acronym database is Lists\\Acronyms Database.csv (4.184.0; Acronyms.csv before) and each custom dictionary Lists\\Dictionaries\\<name>.dic, both ways. Fictional."""
 import os, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -55,15 +55,15 @@ with open(os.path.join(data_dir, "acronym_database.csv"), "w", encoding="utf-8")
 st = CD.Store(cfg); st.dicts.append({"id": "d1", "name": "Program words", "words": ["Kestrel", "Osprey"], "created": "", "changed": "", "exports": []}); st.save()
 T.tick(cfg, S)
 lists = os.path.join(T.folder(cfg, S), "Lists")
-check("the master acronym list is Lists\\Acronyms.csv", open(os.path.join(lists, "Acronyms.csv"), encoding="utf-8").read().startswith("Acronym,Definition"))
+check("the acronym database is Lists\\Acronyms Database.csv", open(os.path.join(lists, "Acronyms Database.csv"), encoding="utf-8").read().startswith("Acronym,Definition"))
 dic = os.path.join(lists, "Dictionaries", "Program words.dic")
 check("each dictionary is a Word .dic file", os.path.isfile(dic) and CD.read_dic(dic) == ["Kestrel", "Osprey"], CD.read_dic(dic) if os.path.isfile(dic) else None)
 time.sleep(0.02)
-with open(os.path.join(lists, "Acronyms.csv"), "a", encoding="utf-8") as f:
+with open(os.path.join(lists, "Acronyms Database.csv"), "a", encoding="utf-8") as f:
     f.write("GCS,Ground Control Segment\n")
 CD.write_dic(dic, ["Kestrel", "Osprey", "Heron"])
 r = T.tick(cfg, S)
-check("an acronym added to Acronyms.csv reaches the app's list", "GCS" in open(os.path.join(data_dir, "acronym_database.csv"), encoding="utf-8").read())
+check("an acronym added to Acronyms Database.csv reaches the app's list", "GCS" in open(os.path.join(data_dir, "acronym_database.csv"), encoding="utf-8").read())
 check("a word added to the .dic reaches the dictionary", "Heron" in CD.Store(cfg).by_name("Program words")["words"])
 check("... and the status says so", any("lists" in x for x in r["said"]), r["said"])
 print(f"LISTS 471 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

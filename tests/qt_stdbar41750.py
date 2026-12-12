@@ -65,7 +65,7 @@ w.open_effort("Kestrel"); app.processEvents()
 w.go("styles"); app.processEvents()
 check("with an effort open a standards page opens on This effort", vis(bar.b_effort) and bar.b_effort.isChecked() and not bar.b_global.isChecked()
       and bar.side() == "effort" and not ES.viewing_global())
-check("... and names the effort's workbook", "Kestrel Effort Standards.xlsx" in bar.where.text() and "Kestrel's own standards" in bar.where.text(),
+check("... and names the effort's workbook", "Kestrel_Effort_Standards.xlsx" in bar.where.text() and "Kestrel's own standards" in bar.where.text(),
       bar.where.text())
 calls = []
 real = w.styles_page.refresh
@@ -187,7 +187,7 @@ check("Formatting lists its own tabs' cell", vis(bar.b_refused) and bar.b_refuse
 bar.pick("effort"); app.processEvents()
 check("on This effort the notice is the effort workbook's own (none here)", bar.side() == "effort" and not vis(bar.b_refused))
 book = bar.open_excel()
-check("... and Open in Excel opens the effort's workbook", os.path.basename(book or "") == "Kestrel Effort Standards.xlsx" and os.path.isfile(book), book)
+check("... and Open in Excel opens the effort's workbook", os.path.basename(book or "") == "Kestrel_Effort_Standards.xlsx" and os.path.isfile(book), book)
 
 # ------------------------------------------------------------------ one effort's formatting keeps its own band
 w.go("effortfmt"); app.processEvents()

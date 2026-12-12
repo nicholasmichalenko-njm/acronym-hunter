@@ -46,7 +46,7 @@ root = w.ws.root
 check("a new effort has its own set as it opens", ES.has(root) and ES.active() == ES.set_dir(root))
 w.go("prodstd"); app.processEvents()
 check("effort open: the page says the change is this effort's own (4.175.0: on the bar, naming the effort's workbook)",
-      w.std_bar.side() == "effort" and "Osprey Effort Standards.xlsx" in w.std_bar.where.text() and "Osprey's own standards" in w.std_bar.where.text(),
+      w.std_bar.side() == "effort" and "Osprey_Effort_Standards.xlsx" in w.std_bar.where.text() and "Osprey's own standards" in w.std_bar.where.text(),
       w.std_bar.where.text())
 w.go("home"); app.processEvents()
 check("a page that is not a standards page keeps its line and the effort's name", w.page_sub.text().endswith("Osprey") and "Effort Standards" not in w.page_sub.text(), w.page_sub.text())

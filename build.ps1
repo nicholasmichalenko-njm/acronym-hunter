@@ -194,6 +194,9 @@ $qtLine = $null
 $ver = (Select-String -Path app_gui.py -Pattern '^APP_VERSION = "([0-9.]+)"').Matches[0].Groups[1].Value
 & .\venv\Scripts\python.exe tools\make_update.py --manifest $out --program $exeName --edition $Edition --version $ver
 if ($LASTEXITCODE -ne 0) { throw "PROGRAM MANIFEST FAILED. See the output above." }
+# 4.184.0 (ER4): the installed program marks _internal hidden at each start of its window. The build never starts the
+# window, but a hidden folder would be left out of the zip, so the mark is taken off before the package is listed and zipped.
+attrib -h "$out\_internal" | Out-Null
 Test-PublicPackage $out
 $updKey = '_local_sandbox\keys\update_signing_key.txt'
 if ($Edition -eq 'us' -and -not $Classic -and -not $Scif) {
@@ -238,6 +241,8 @@ Rename-Item $out (Split-Path $named -Leaf)
 $out = $named
 $zip = "${prefix}_$ver.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
+attrib -h "$out\_internal" | Out-Null
+if ((Get-Item "$out\_internal" -Force).Attributes -band [IO.FileAttributes]::Hidden) { throw "BUILD CHECK FAILED: _internal is hidden and would be left out of the zip" }
 Compress-Archive -Path $out -DestinationPath $zip -CompressionLevel Optimal
 $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash
 $lines = @("$zip  SHA256  $zipHash",

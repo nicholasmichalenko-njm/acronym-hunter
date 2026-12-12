@@ -55,6 +55,11 @@ def tick(w, ask=True):
             said += T.take_said()                       # 4.56.2: a workbook read first, rows changed in both places
     except Exception:  # noqa: BLE001
         diag.swallowed()
+    try:                                                # 4.184.0 (ER4): said once, where the two folders are now
+        import app_gui as _A
+        said += (getattr(_A, "HOME", None) or {}).pop("said", None) or []
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     more = __import__("skqt.globalview", fromlist=["x"]).watch(w)      # 4.31.0: a newer Global Standards version is ready
     if more:
         said.append(more)

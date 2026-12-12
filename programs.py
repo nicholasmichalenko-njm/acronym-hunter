@@ -55,7 +55,7 @@ def effort_names(registry):
 
 def programs_dir(data_dir):
     import datahome
-    return os.path.join(os.path.dirname(datahome.efforts_dir(data_dir)), "Programs")
+    return os.path.join(data_dir, "Programs")     # with this PC's settings, wherever the Efforts folder is (4.184.0)
 
 
 def safe_name(name):

@@ -88,7 +88,7 @@ class SettingsPage(QWidget):
         self.tl_card = _team_lib_card(self)
         v.addWidget(self.tl_card)
         self.ourdata = D.Card("Our data (the team's data file)", "One file with the team's foundational data, used the same way in "  # 3.22.0
-                              "every effort: the master acronym list, custom dictionaries, banned and avoided phrases, Production "
+                              "every effort: the acronym database, custom dictionaries, banned and avoided phrases, Production "
                               "Standards with their covers and Quick Parts, the template library, and the team's lists. Nothing "
                               "about one effort goes in it (an effort travels as an effort package). It is the team's data, not "
                               "part of the program: never put it on GitHub; share it through the approved SharePoint folder.",
@@ -105,7 +105,7 @@ class SettingsPage(QWidget):
                                                 "by section (counts only), before Every setting... goes")])
         self.ourdata_text = self.ourdata.add(D.label("", "muted")); self.ourdata_text.setWordWrap(True)
         v.addWidget(self.ourdata)
-        self.db = D.Card("Master database", "The company's acronyms, abbreviations, units and symbols, shared by every effort on this PC.",
+        self.db = D.Card("Acronym database", "The company's acronyms, abbreviations, units and symbols, shared by every effort on this PC.",
                          actions=[D.button("Load a new version...", None, lambda: self.load_master())])
         self.db_text = self.db.add(D.label("", "muted"))
         self.db.hide()                                   # 3.77.0: shown in Team References; load_master stays here
@@ -134,7 +134,7 @@ class SettingsPage(QWidget):
                                   D.button("Turn off", "ghost", lambda: self.set_backup(""))])
         self.bk_text = self.bk.add(D.label("", "muted"))
         v.addWidget(self.bk)
-        self.data = D.Card("Your data", "Settings, the author list, the master database, knowledge and training lines live in "
+        self.data = D.Card("Your data", "Settings, the author list, the acronym database, knowledge and training lines live in "
                            "their own folder. Update packs and new downloads never change it.",
                            actions=[D.button("Move the data folder...", None, lambda: self.move_data())])
         self.data_text = self.data.add(D.label("", "muted")); self.data_text.setWordWrap(True)
@@ -168,7 +168,9 @@ class SettingsPage(QWidget):
         why = {"beside": "beside the program folder", "pointer": "where you moved it", "program folder":
                "in the program folder (the folder beside it could not be created, for example in Program Files)",
                "source": "in the source folder", "env": "set for this run"}.get(getattr(app_gui, "DATA_WHY", ""), "")
-        return f"Your data is in {app_gui.DATA_DIR}" + (f" ({why})." if why else ".") + " New efforts go in its Efforts folder."
+        import datahome                                  # 4.184.0 (ER4): the Efforts folder is beside the launcher
+        return (f"Your data is in {app_gui.DATA_DIR}" + (f" ({why})." if why else ".")
+                + f" A new effort's folder starts in {datahome.efforts_dir(app_gui.DATA_DIR)}.")
 
     def move_data(self, folder=None):
         """Copy the data folder to a new place and use it from the next start."""

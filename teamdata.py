@@ -32,7 +32,7 @@ TEAM_PARTS = ("authors", "design", "goals", "process", "doctypes", "folders", "l
               "postsub", "access", "suggest", "bins")
 # key: (name, version, [config-relative files], [config-relative folders], data-root files)
 PARTS = {
-    "acronyms": ("Master acronym list", 1, [], [], ["acronym_database.csv"]),
+    "acronyms": ("Acronym database", 1, [], [], ["acronym_database.csv"]),
     "dictionaries": ("Custom dictionaries", 1, ["custom_dictionaries.json"], [], []),
     "banned": ("Banned and avoided phrases", 1, ["banned_words.csv"], [], []),
     "standards": ("Production Standards, with their covers, back covers and Quick Parts", 1, ["production_standards.json"],
@@ -370,7 +370,7 @@ def install(config_dir, man, data, parts=None, who=None):
             if k == "acronyms":
                 import app_gui
                 if not os.path.isfile(app_gui.DB_FILE):
-                    _write(app_gui.DB_FILE, data[files[0]]); out.append((k, "the master acronym list written"))
+                    _write(app_gui.DB_FILE, data[files[0]]); out.append((k, "the acronym database written"))
                 else:
                     out.append((k, f"{app_gui.merge_pack_database(data[files[0]])} term(s) added"))
             elif k == "dictionaries":
