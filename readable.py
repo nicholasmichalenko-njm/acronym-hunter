@@ -15,6 +15,7 @@ file. Rules only (No AI); nothing leaves the PC.
 import csv, datetime, io, os, re
 
 SUFFIX = " - readable copy (Stationkeeper)"
+ACRONYMS = "Acronyms.csv"                            # the name before 4.183.0; now {Effort}_Acronyms.csv (folderplan)
 ROLE = {"Keep": "Compliance requirement", "Context": "Context", "Customer": "Customer's (not ours to answer)", "Drop": "Not used",
         "": "Not decided yet"}
 
@@ -182,7 +183,13 @@ def build(effort=None, rec=None, lib=None, req_rows=(), matrix=None, info=None, 
     if effort is not None:
         cols = ["Term", "Type", "Definition", "Alt forms", "Status", "Source", "Customer document",
                 "Customer wording", "Used in volumes", "First use", "Notes"]
-        out["Acronyms.csv"] = (cols, [[(effort.rows[t].get(c, "") if c != "Term" else t) for c in cols] for t in effort.order if t in effort.rows])
+        try:                                             # 4.183.0 (ER3; his card answer of 2026-12-11 12:24 MT): {Effort}_Acronyms.csv
+            import folderplan as FP
+            acr = FP.name_of("effort_acronyms", {"Effort": getattr(effort, "name", "") or ""})
+        except Exception:  # noqa: BLE001
+            acr = ACRONYMS
+        out["_acronyms"] = acr = acr if acr.lower().endswith(".csv") and acr != "Untitled.csv" else ACRONYMS
+        out[acr] = (cols, [[(effort.rows[t].get(c, "") if c != "Term" else t) for c in cols] for t in effort.order if t in effort.rows])
         kcols = ["Keyword", "Category", "Status", "Source", "Why", "Added by", "Date", "SharePoint field"]
         out["Keywords.csv"] = (kcols, [[k.get(c, "") for c in kcols] for k in (effort.keywords or [])])
         for k, attr in (("effort", "name"), ("client", "client"), ("solicitation", "solicitation"), ("internal", "internal_no")):
@@ -241,7 +248,7 @@ def summary_text(info, rec, out, app_version=""):
             L.append("LAST CHANGES")
             L += [f"  - {_when(e.get('at'))}  {e.get('who', '')}: {e.get('text', '')}" for e in tl[-12:][::-1]]
     counts = []
-    for f, lab in (("Compliance assignments.csv", "compliance passages"), ("Acronyms.csv", "acronyms"), ("Deliverables.csv", "deliverables"),
+    for f, lab in (("Compliance assignments.csv", "compliance passages"), (out.get("_acronyms", ACRONYMS), "acronyms"), ("Deliverables.csv", "deliverables"),
                    ("Submission requirements.csv", "submission requirements"), ("Customer documents.csv", "customer document versions")):
         if f in out:
             counts.append(f"{len(out[f][1])} {lab}")
@@ -277,11 +284,13 @@ def readme_text(info, out, app_version=""):
          "Do not edit these files to change the effort: the app rewrites them. Make changes in the app, or copy a file elsewhere first.",
          "", "WHAT IS HERE"]
     for f, what in FILES + MORE_FILES:
+        f = out.get("_acronyms", f) if f == ACRONYMS else f
         if f in out or (f == "Customer document text" and out.get("_texts")) or f in out.get("_also", ()):
             L.append(f"  {f}")
             L.append(f"      {what}")
     L += ["", "THE EFFORT'S WORKING FILES (what the app itself saves, beside this folder)",
-          f"  {info.get('list') or '<effort>_Effort_List.xlsx'}: the acronym list, keywords and their history (Excel).",
+          "  <effort>_Effort_Record.xlsx: the effort's workbook: its due date and calendar, tasks, meetings, notes and its "
+          "acronyms (the Acronyms tab), read and typed in Excel or in the app.",
           f"  {info.get('matrix') or '<effort>_Matrix.xlsx'}: the compliance matrix: every RFP piece, its decision and place, the outline, setup, coverage and history (Excel)." if info.get("matrix") else
           "  The compliance matrix workbook, once there is one (Excel).",
           "  '<effort list> - app data' folder: the app's own files. record.json holds stages, tasks, notes, deliverables and the",
@@ -301,8 +310,13 @@ def write(folder, parts, lib=None):
     os.makedirs(folder, exist_ok=True)
     done = []
     for name, val in parts.items():
-        if name in ("_texts", "_also"):
+        if name in ("_texts", "_also", "_acronyms"):
             continue
+        if name == parts.get("_acronyms") and name != ACRONYMS:      # the copy's older Acronyms.csv gives way to it
+            try:
+                os.remove(os.path.join(folder, ACRONYMS))
+            except OSError:
+                pass
         p = os.path.join(folder, name)
         if isinstance(val, tuple):
             r = _csv(p, *val)

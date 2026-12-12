@@ -17,7 +17,7 @@ FORMATS = {
     "Stationkeeper Data file": ("teamdata.export -> manifest.json in the .skdata", "format", "sk-data-1"),
     "update pack": ("updatepack -> update.json in the .skupdate", "format", 1),
     "effort record": ("effortrec.Record.save -> record.json", "v", 1),
-    "effort acronym list": ("effort.EffortList.save -> the workbook's About sheet", "Format", 3),   # 3.76.0: In the list or Not a term; no approval
+    "effort acronym list": ("effort.EffortList.save -> the workbook's About sheet", "Format", 4),   # 3.76.0 (3): In the list or Not a term; no approval. 4 in 4.183.0 (ER3): the same sheets, kept as the app's copy (effort_list.xlsx in the effort's working folder) once the effort is opened; a Format 3 workbook beside the effort's folders is read as it is and carried over once (effort.retire); people type the Acronyms tab of the effort's workbook
     "effort marker": ("effortrelink.write_marker -> Open this effort.skeffort in the effort's folder", "format", 1),   # 3.68.0
     "named layouts": ("pagelayouts.save -> layouts_named.json", "format", 1),   # 4.42.0: page layouts and numbering a template picks
     "outline layouts": ("outlinelayouts.save -> outline_layouts.json", "format", 1),   # 3.73.0

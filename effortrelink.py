@@ -22,7 +22,10 @@ DEPTH = 3
 
 
 def _is_list(p):
-    return p.lower().endswith(".xlsx") and os.path.isfile(p) and os.path.isdir(W.data_dir_for(p))
+    """An effort's list: the workbook with its app data folder beside it, or (4.183.0, ER3) the name the list had when
+    it is now the app's copy inside that folder."""
+    import effort as E
+    return p.lower().endswith(".xlsx") and E.present(p) and os.path.isdir(W.data_dir_for(p))
 
 
 def find_list(path):
@@ -40,7 +43,7 @@ def find_list(path):
         if m.get("list") and _is_list(cand):
             return os.path.abspath(cand)
         path = os.path.dirname(path)                  # the marker's folder: look there
-    if os.path.isfile(path):
+    if os.path.isfile(path) or (path.lower().endswith(".xlsx") and _is_list(path)):
         return path if _is_list(path) else ""
     if not os.path.isdir(path):
         return ""
@@ -49,6 +52,11 @@ def find_list(path):
     for d, subs, files in os.walk(path):
         if d.count(os.sep) - base >= DEPTH:
             subs[:] = []
+        for s in subs:                                # 4.183.0 (ER3): a list carried over is named by its app data folder
+            if s.endswith(W.DATA_SUFFIX):
+                p = os.path.join(d, s[:-len(W.DATA_SUFFIX)] + ".xlsx")
+                if not os.path.isfile(p) and _is_list(p):
+                    found.append(p)
         subs[:] = [s for s in subs if not s.endswith(W.DATA_SUFFIX)]
         for f in files:
             p = os.path.join(d, f)

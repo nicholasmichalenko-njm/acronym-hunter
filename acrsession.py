@@ -174,7 +174,7 @@ class AcronymSession(AcronymRules):
                 self.list_failed = False
             if backup:
                 try:
-                    self.ws.backup(L.path, "effort")
+                    self.ws.backup(E.store(L.path), "effort")
                 except OSError:
                     diag.swallowed()
             return True
@@ -280,7 +280,7 @@ class AcronymSession(AcronymRules):
                 clone.save()
                 ws.clear_recovery("effort", clone.path)
                 try:
-                    ws.backup(clone.path, "effort")
+                    ws.backup(E.store(clone.path), "effort")
                 except OSError:
                     diag.swallowed()
                 did_l = True

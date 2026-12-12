@@ -88,6 +88,8 @@ def make(version, out_root=None):
     eff = os.path.join(tmp, "Kestrel"); os.makedirs(os.path.join(eff, "Customer documents"))
     lst = os.path.join(eff, "Kestrel_Effort_List.xlsx")
     L = E.EffortList(lst, "Kestrel"); L.pending = True; L.save()
+    if hasattr(E, "retire"):                              # 4.183.0 (ER3): as an opened effort keeps it, the app's copy
+        os.makedirs(W.data_dir_for(lst), exist_ok=True); E.retire(lst)
     dd = W.data_dir_for(lst)
     ws = W.Workspace(dd, "Kestrel")
     ws.set("prod_std", {"effort_type": "kestrel_rfi", "over": {"variables": {"body_size": 11.5}}, "response_type": "RFI",
@@ -182,9 +184,11 @@ def make(version, out_root=None):
             s = AK.snapshot({"use": {t: 1 for t in terms}}, file)
             s["at"] = at
             return s
-        AK.add(ws, "Technical Volume", snap("2026-12-01T10:00:00", "Kestrel Technical Volume.docx", ["KTV", "KSF"]))
-        AK.add(ws, "Technical Volume", snap("2026-12-02T10:00:00", "Kestrel Technical Volume.docx", ["KTV", "KSF", "KRX"]))
-        AK.add(ws, "Technical Volume", snap("2026-12-05T10:00:00", "Kestrel Technical Volume rev 2.docx", ["KTV", "KRX", "KQD"]))
+        # 4.178.0 on (format 2): a reading names its draft's document and version, as Check the drafts keeps it now
+        k = (lambda i: {"doc": doc["id"], "version": ids[i]}) if AK.FORMAT >= 2 else (lambda i: {})
+        AK.add(ws, "Technical Volume", snap("2026-12-01T10:00:00", "Kestrel Technical Volume.docx", ["KTV", "KSF"]), **k(0))
+        AK.add(ws, "Technical Volume", snap("2026-12-02T10:00:00", "Kestrel Technical Volume.docx", ["KTV", "KSF", "KRX"]), **k(0))
+        AK.add(ws, "Technical Volume", snap("2026-12-05T10:00:00", "Kestrel Technical Volume rev 2.docx", ["KTV", "KRX", "KQD"]), **k(1))
         AK.add(ws, "Management Volume", snap("2026-11-20T10:00:00", "Kestrel Management Volume.docx", ["KMO"]))
         os.makedirs(os.path.join(out, "drafts", "documents"))
         shutil.copy2(os.path.join(dw, AK.FILE), os.path.join(out, "drafts", AK.FILE))

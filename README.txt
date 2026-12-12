@@ -1133,6 +1133,36 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE EFFORT'S WORKBOOK: ITS ACRONYMS AND THE CUSTOMER'S LISTS (4.183.0)
+  - <effort>_Effort_Record.xlsx gains the Acronyms tab (the effort's acronym list, one row a term), the Decisions
+    tab (one row for each decision made on one place) and a tab for each of the customer's own acronym lists.
+  - Acronyms: Term, Definition, Type, Alt forms, Status, Notes, Source, Customer document, Customer wording, Other
+    definitions, Used in volumes, First use, then four columns the app fills and does not read (Found in, First
+    found, Last found, Scan status). To add a term in Excel, type it under the last row; a blank Status reads as In
+    the list. A definition or a status changed there is taken; a row taken out leaves the list; a term typed as
+    TT&C (TTC) is the term with an alt form. In the app: Acronyms > Add a term, and Open in Excel beside it opens
+    this tab.
+  - Decisions: Term, Decision, Note, Where, The words around it, then Volume, Section, Page and When, which the app
+    fills. A decision is a flag for the authors (Spelled out wrong, Not spelled out at first use, Written another
+    way, Other) or Left out here (one place a term is left out of the finds). A term and a note typed there are a
+    flag; a place left out needs its place as the Acronyms page names it. A row taken out takes the decision back.
+  - Customer list tabs: a tab whose name starts Customer list, with a Term and a Definition column (and Source).
+    Adding a list in the app (Customer's lists... > Add list... or Paste or type...) writes its tab once. After that
+    the app reads the tab and does not change it. A tab added or changed in Excel is taken within a few seconds. A
+    tab taken out in Excel is held: the list stays in use until you remove it in Customer's lists... or press Put
+    its tab back there.
+  - The Effort List workbook is retired. The first time an effort opens, its <effort>_Effort_List.xlsx is carried
+    over: the app keeps its own copy (effort_list.xlsx in the effort's app data folder) and the old workbook is
+    kept there as "<effort>_Effort_List before <date>.xlsx". While the old workbook is open in Excel the app waits
+    and says so. The effort keeps its name, its app data folder and everything in it; efforts.json still names the
+    effort by the path the list had. A backup package carries the list under that name, so an older version can
+    still open it.
+  - A PC still on an older version writes an Effort List beside the workbook again. The app says so once and does
+    not read it; update that PC.
+  - Keywords and the list's history stay in the app's copy. Every export is as it was. The readable copy's acronym
+    file is <effort>_Acronyms.csv (Settings > Folders and file names has its pattern); an older Acronyms.csv there
+    gives way to it.
+
 THE EFFORT'S WORKBOOK: TASKS, MEETINGS, TOPICS AND NOTES (4.182.0)
   - <effort>_Effort_Record.xlsx gains four tabs: Tasks, Meetings, Topics and Notes, one row a thing, read and
     written the way Calendar is. The first time the effort opens, what the effort already has is written into them.
@@ -2252,7 +2282,7 @@ EFFORTS THAT MOVE, CUSTOMER FORMS, SAVE TO, AND PRODUCTION STANDARDS' REPORT (3.
     where it last saw it and asks you to find it. Pick the folder it is in now; the customer documents, the compliance
     matrix and the deliverables' files are pointed at the new place (by where they sat in the old folder, then by name).
     Nothing is made at the old place.
-  - Efforts > Open an effort from its folder...: pick an effort's folder, its Effort List, or the file "Open this
+  - Efforts > Open an effort from its folder...: pick an effort's folder, its Effort List (before 4.183.0), or the file "Open this
     effort.skeffort" Stationkeeper keeps in each effort's folder. The effort opens wherever the folder now lives. A
     copy of an effort that is already here opens as a second effort. Open the .skeffort file with Stationkeeper once
     and Windows remembers.

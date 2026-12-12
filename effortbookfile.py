@@ -188,6 +188,13 @@ def _readme(rows):
     return out
 
 
+def tabs():
+    """Every tab the app keeps a row at a time: effortbooktabs' four and the acronym tabs of 4.183.0 (ER3)."""
+    import effortbooktabs as T
+    import effortbookacr as BA
+    return T.TABS + BA.TABS
+
+
 def scan(wb, stages=()):
     """An open workbook as the app reads it ("tabs": {key: what effortbooktabs.scan_tab gives} for the other tabs):
     {"kind", "format", "saved_by", "has_effort", "has_calendar", "has_allowed", "facts": {fact: {"value", "effect",
@@ -207,9 +214,10 @@ def scan(wb, stages=()):
     _scan_effort(_sheet(wb, EFFORT), out, stages)
     _scan_calendar(_sheet(wb, CALENDAR), out)
     ctx = T.context([(n, n) for n in stages], by=out["saved_by"])
-    for tab in T.TABS:                                   # 4.182.0 (ER2): Tasks, Meetings, Topics, Notes
+    for tab in tabs():                                   # 4.182.0 (ER2): Tasks, Meetings, Topics, Notes; 4.183.0: Acronyms, Decisions
         got = out["tabs"][tab.key] = T.scan_tab(_sheet(wb, tab.name), tab, ctx)
         out["refused"] += got.pop("refused")
+    out["customer"] = __import__("effortbookacr").read_customer(wb)      # 4.183.0 (ER3): the customer's own lists
     return out
 
 
@@ -349,6 +357,7 @@ def _fresh(wb, name, index=None):
 def _write_readme(wb, owner, made_by, more=False):
     from openpyxl.styles import Font
     import effortbooktabs as T
+    import effortbookacr as BA
     ws = _sheet(wb, README)
     if ws is not None and more:                          # a Read me written before the tabs of 4.182.0: their lines, once
         have = " ".join(str(r[0].value or "") for r in ws.iter_rows(max_col=1))
@@ -357,13 +366,18 @@ def _write_readme(wb, owner, made_by, more=False):
             ws.insert_rows(at + 2, len(T.README))
             for i, line in enumerate(T.README):
                 ws.cell(at + 2 + i, 1).value = line
+        at = next((r[0].row for r in ws.iter_rows(max_col=1) if str(r[0].value or "").startswith("Notes tab:")), None)
+        if at is not None and BA.README[0][:13] not in have:           # and before those of 4.183.0 (ER3)
+            ws.insert_rows(at + 1, len(BA.README))
+            for i, line in enumerate(BA.README):
+                ws.cell(at + 1 + i, 1).value = line
     if ws is None:
         ws = wb.create_sheet(README, 0)
         ws["A1"], ws["B1"] = KIND_LINE, KIND
         ws["A2"], ws["B2"] = OWNER_LINE, owner or ""
         ws["B2"].number_format = "@"
         ws["A1"].font = ws["A2"].font = Font(bold=True)
-        for i, line in enumerate(TEXT[:5] + T.README + TEXT[5:]):
+        for i, line in enumerate(TEXT[:5] + T.README + BA.README + TEXT[5:]):
             ws.cell(4 + i, 1).value = line
         ws.column_dimensions["A"].width, ws.column_dimensions["B"].width = 18, 40
     found = {}
@@ -450,11 +464,13 @@ def _locked(path):
         return False
 
 
-def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", replace=os.replace, readme_more=False):
+def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", replace=os.replace, readme_more=False,
+          customer=None):
     """Write the app's state into the workbook at path (to a temporary file, then in place). state: {"facts": {fact:
     value}, "order": [fact], "events": [entry]}. typed: the facts waiting for the proposal manager, whose Value cells
     stay as they were typed. A tab, a column and a fact of the person's own are kept; a row the app could not use is
-    left as it was typed. Raises PermissionError when Excel has the workbook open. Returns the ids now in the workbook."""
+    left as it was typed. customer: {"write": [a customer's list whose tab is written once], "drop": [tab names taken
+    out]}. Raises PermissionError when Excel has the workbook open. Returns the ids now in the workbook."""
     import openpyxl
     from openpyxl.utils import get_column_letter, quote_sheetname
     import diag
@@ -546,13 +562,23 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
         for r, _typed_ in T.place_topics(got["rows"], state.get("meetings") or (), {x["id"]: x["meeting"] for x in state["topics"]}):
             if r["id"]:
                 got["kept_ids"].add(r["id"])
-    for tab in T.TABS:
+    ctx["acr"] = state.get("acr")                        # 4.183.0 (ER3): the list, for the columns the app fills
+    for tab in tabs():
         if state.get(tab.key) is None:
             continue
         at = _sheet(wb, ALLOWED)
         sheets[tab.key] = T.write_tab(wb, tab, state[tab.key], old["tabs"][tab.key], ctx,
                                       wb.sheetnames.index(at.title) if at is not None else None)
         more += [(tab,) + r for r in tab.rules(ctx)]
+    import effortbookacr as BA
+    for name in (customer or {}).get("drop") or ():       # a customer's list removed in the app: its tab goes
+        gone = _sheet(wb, name)
+        if gone is not None and BA.is_customer(gone.title):
+            wb.remove(gone)
+    for lst in (customer or {}).get("write") or ():       # a customer's list added in the app: its tab, once
+        if _sheet(wb, lst["tab"]) is None:
+            at = _sheet(wb, ALLOWED)
+            BA.write_customer(wb, lst, wb.sheetnames.index(at.title) if at is not None else None)
 
     # ---- Allowed values: the words and forms, on one tab the drop-downs read
     ws_a = _fresh(wb, ALLOWED)
@@ -586,7 +612,8 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
         c = get_column_letter(tab.cols.index(col) + 2)
         _rule(sheets[tab.key], f"{c}2:{c}{LAST}", k, col, says, refs.get((tab.name, col)), strict)
 
-    order = [s for s in (README, EFFORT, CALENDAR) + tuple(t.name for t in T.TABS) if _sheet(wb, s) is not None]
+    order = [s for s in (README, EFFORT, CALENDAR) + tuple(t.name for t in tabs()) if _sheet(wb, s) is not None]
+    order += [s.title for s in wb.worksheets if BA.is_customer(s.title)]
     if not os.path.isfile(path):                         # a new workbook: Read me, Effort, Calendar, the four tabs, Allowed values
         wb._sheets = [_sheet(wb, s) for s in order] + [s for s in wb._sheets if s.title not in order]
     wb.active = 0

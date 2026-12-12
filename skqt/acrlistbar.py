@@ -33,7 +33,7 @@ def install(page):
     # wins... is in Skipped and corrected terms (Decide's Show); Activity is Effort Activity in the menu
     page.b_addterm = bar.add("Add a term", lambda: add_term(page), "A term no document gave you: type it, with its type and "
                              "meaning. It goes on this effort's list")
-    page.b_excel = bar.add("Open in Excel", lambda: _lx().open_in_excel(page), "The effort's list workbook")
+    page.b_excel = bar.add("Open in Excel", lambda: _lx().open_in_excel(page), "The Acronyms tab of the effort's workbook")
 
 
 def add_term(page, **kw):
@@ -141,14 +141,14 @@ def export_window(page, run=True):
 def read_if_changed(page):
     """The workbook edited in Excel and saved: read again when The list shows (was More > Reload)."""
     L = page.L
-    if L is None or not os.path.isfile(L.path):
+    import effort as E
+    if L is None or not E.present(L.path):
         return False
-    m = os.path.getmtime(L.path)
+    m = os.path.getmtime(E.store(L.path))
     seen = getattr(page, "_seen_mtime", {}).get(L.path)
     page._seen_mtime = {L.path: m}
     if seen is None or m <= seen:
         return False
-    import effort as E
     if E.open_in_excel(L.path):
         return False
     try:
