@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QPushButton, QVBoxLa
 
 import diag
 import matrixlive as ML
+import outlinelive as OL
 from . import design as D
 
 EXCEL = "Open in Excel"
@@ -30,14 +31,14 @@ def _data(w):
 def _state(w):
     st = getattr(w, "_matrix_live", None)
     if st is None:
-        st = w._matrix_live = {"bad": [], "fails": 0}
+        st = w._matrix_live = {"bad": [], "obad": [], "fails": 0}
     return st
 
 
 def opened(w, M, new=False):
     """A matrix was just set in the window."""
     st = _state(w)
-    st["bad"], st["fails"] = [], 0
+    st["bad"], st["obad"], st["fails"] = [], [], 0
     d = _data(w)
     if d is None or new or not os.path.isfile(M.path):
         return 0
@@ -48,6 +49,9 @@ def opened(w, M, new=False):
     except Exception:  # noqa: BLE001  the window never stops over the workbook
         diag.swallowed()
         return 0
+    if getattr(M, "outline_ids_new", False):         # a workbook from before 4.186.0: the headings' IDs are written
+        M.pending = True
+        w.save_timer.start()
     if n:
         M.pending = True
         w.save_timer.start()
@@ -92,23 +96,34 @@ def read_in(w, M):
     try:
         m0 = os.path.getmtime(M.path)
         T = ML.read(M.path)
-        P = ML.plan(M, T, ML.load_base(d), T.get("by") or "")
+        base = ML.load_base(d)
+        PO = OL.plan(M, T["outline"], (base or {}).get("outline"), T.get("by") or "", T.get("by") == ML.APP)
     except Exception:  # noqa: BLE001  half written by a sync tool, or held by Excel for a moment: read at the next tick
         diag.swallowed()
         st["fails"] += 1
         return None
     st["fails"] = 0
-    said = []
-    if ML.changes(P, M):
-        r = w.review
+    said, snapped = [], False
+    r = w.review
+    if OL.changes(PO, M):                                # the outline first: a row may be placed in a heading typed with it
         if r is not None and r.M is M:
             r.snap("what was read from the matrix workbook")
-        said = ML.apply(M, P)
+            snapped = True
+        _copy_outline(w, M)
+        said = OL.apply(M, PO)
+        diag.activity("outline_tab_read")
+    P = ML.plan(M, T, base, T.get("by") or "")
+    if ML.changes(P, M):
+        if r is not None and r.M is M and not snapped:
+            r.snap("what was read from the matrix workbook")
+        said += ML.apply(M, P)
         diag.activity("matrix_workbook_read")
     try:
-        ML.keep_read(d, T, P["ids"])
+        ML.keep_read(d, T, P["ids"], PO["oids"])
     except Exception:  # noqa: BLE001
         diag.swallowed()
+    P["write"] = ML.to_write(P) or OL.to_write(PO)
+    st["obad"] = list(PO["bad"])
     w.safety.loaded(M.path)
     if w.safety.disk_mtime is not None and abs(w.safety.disk_mtime - m0) > 0.001:
         w.safety.disk_mtime, w.safety.disk_sha = m0, ""  # saved again while it was read: read again at the next tick
@@ -132,7 +147,7 @@ def tick(w, say=True):
     said = P["said"]
     if said:
         _show(w)
-    if ML.to_write(P) or M.pending:
+    if P["write"] or M.pending:
         M.pending = True
         w.save_timer.start()
     refresh_lines(w)
@@ -165,6 +180,31 @@ def before_save(w, M):
         w.status("  ".join(P["said"]))
     refresh_lines(w)
     return True
+
+
+def _copy_outline(w, M):
+    """Before the Outline tab's changes come in: the outline as it was, once a day, in the effort's Outline Versions
+    folder (a version is a dated copy of the tab)."""
+    try:
+        import datetime
+        import effortfolders as EF
+        from openpyxl import Workbook
+        from openpyxl.styles import Font
+        if not getattr(w, "effort_path", ""):
+            return ""
+        folder = os.path.join(EF.root(w.effort_path), "Outline Versions")
+        p = os.path.join(folder, f"{os.path.splitext(os.path.basename(M.path))[0]} Outline {datetime.date.today():%Y-%m-%d}.xlsx")
+        if os.path.exists(p):
+            return p
+        os.makedirs(folder, exist_ok=True)
+        wb = Workbook()
+        wb.remove(wb.active)
+        OL.write(M, wb, Font)
+        wb.save(p)
+        return p
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return ""
 
 
 def _show(w):
@@ -210,6 +250,10 @@ def unused(w):
         return []
     out = [(lab, col, typed, "Keep, Context, Customer or Drop" if col == "Decision" else "A heading of the outline, as the Outline tab has it")
            for lab, col, typed in _state(w)["bad"]]
+    out += [(f"Outline: {lab}", col, typed, takes) for lab, col, typed, takes in _state(w).get("obad", [])]
+    for lr in getattr(r.M, "outline_loose", None) or []:
+        out.append(("Outline: a row with no title", "Title", "; ".join(f"{k}: {v}" for k, v in list(lr.items())[:4]),
+                    "The heading's title; the row is kept as typed until it has one"))
     for lr in getattr(r.M, "loose", None) or []:
         out.append(("A row with no wording", "Requirement", "; ".join(f"{k}: {v}" for k, v in list(lr.items())[:4]),
                     "The requirement's wording; the row is kept as typed until it has one"))
@@ -221,13 +265,15 @@ def answer(w, ids, confirm):
     r = getattr(w, "review", None)
     if r is None or not ids:
         return 0
-    r.snap("removing rows deleted in Excel" if confirm else "putting back rows deleted in Excel")
-    n = (ML.confirm if confirm else ML.put_back)(r.M, ids)
+    r.snap("removing what was deleted in Excel" if confirm else "putting back what was deleted in Excel")
+    heads = {i for i, _l, _n in OL.held(r.M)} & set(ids)
+    n = (ML.confirm if confirm else ML.put_back)(r.M, [i for i in ids if i not in heads])
+    n += (OL.confirm if confirm else OL.put_back)(r.M, heads)
     if n:
         diag.activity("matrix_held_answered")
         w.changed()
         _show(w)
-        w.toast(f"{n} row{'s' if n != 1 else ''} removed from the matrix" if confirm else f"{n} row{'s' if n != 1 else ''} put back")
+        w.toast(f"{n} removed" if confirm else f"{n} put back")
     refresh_lines(w)
     return n
 
@@ -255,9 +301,9 @@ class MatrixLine(QFrame):
 
     def fill(self):
         r = getattr(self.host, "review", None)
-        n = len(ML.held(r.M)) if r is not None else 0
+        n = len(waiting(self.host))
         k = len(unused(self.host))
-        self.b_held.setText(f"{n} row{'s' if n != 1 else ''} removed in Excel wait{'s' if n == 1 else ''} for you")
+        self.b_held.setText(f"{n} row{'s' if n != 1 else ''} or heading{'s' if n != 1 else ''} removed in Excel wait{'s' if n == 1 else ''} for you")
         self.b_unused.setText(f"{k} cell{'s' if k != 1 else ''} or row{'s' if k != 1 else ''} in the matrix workbook could not be used")
         self.b_held.setVisible(n > 0)
         self.b_unused.setVisible(k > 0)
@@ -265,18 +311,27 @@ class MatrixLine(QFrame):
 
 
 # ------------------------------------------------------------------ the lists
+def waiting(w):
+    """What was removed in Excel and waits: [(id, what, reference, wording, who or the note, when)]."""
+    r = getattr(w, "review", None)
+    if r is None:
+        return []
+    return ([(i, "Requirement", ref, text, who, when) for i, ref, text, when, who in ML.held(r.M)]
+            + [(i, "Heading", lab, "", note.split(". Still")[0], "") for i, lab, note in OL.held(r.M)])
+
+
 def open_held(w, run=True):
     """The rows removed in Excel that wait. Returns the dialog."""
     from .effortbookview import _table
-    r = w.review
-    rows = ML.held(r.M) if r is not None else []
+    rows = waiting(w)
     d = QDialog(w); d.setWindowTitle("Removed in Excel, waiting for you"); d.resize(900, 420)
     v = QVBoxLayout(d)
-    d.note = D.label("These rows were deleted in the matrix workbook. Nothing has been left out: each one is still in the setup, "
-                     "the checks and the exports. Remove the ones that should go, or put them back. Undo takes either back.", None)
+    d.note = D.label("These were deleted in the matrix workbook. Nothing has been left out: each one is still in the setup, "
+                     "the checks and the exports. Remove the ones that should go, or put them back. Undo takes either back. "
+                     "A heading that is removed gives its rows to the heading above it.", None)
     v.addWidget(d.note)
-    d.table = _table([(i, ref, text, who, when) for i, ref, text, when, who in rows],
-                     ["ID", "Reference", "Wording", "Workbook last saved by", "Removed on"])
+    d.table = _table([(what, i if what == "Requirement" else "", ref, text, who, when) for i, what, ref, text, who, when in rows],
+                     ["What", "ID", "Reference or heading", "Wording", "Workbook last saved by", "Removed on"])
     from PySide6.QtWidgets import QAbstractItemView
     d.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
     v.addWidget(d.table, 1)
@@ -293,7 +348,7 @@ def open_held(w, run=True):
         answer(w, ids, confirm)
         if run:
             d.accept()
-            if ML.held(w.review.M):
+            if waiting(w):
                 open_held(w)
 
     row = QHBoxLayout()

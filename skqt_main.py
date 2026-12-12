@@ -152,6 +152,11 @@ def main(argv=None):
     from skqt import updates as UPD
     import updatepack as UPK
     UPK.signal_started(UPD.app_dir(), A.APP_VERSION)   # 2.82.0: the old version's "Starting..." closes now
+    try:                                             # 4.186.0: that makes the update's folder on a first start, after
+        if "--selftest" not in args and getattr(sys, "frozen", False):     # the hiding above ran: mark it now, not
+            __import__("homefolders").hide(A.BASE_DIR, A.DATA_DIR, A.DATA_WHY)   # at the second start
+    except Exception:                                # noqa: BLE001
+        pass
     from PySide6.QtCore import QTimer as _QT
     _QT.singleShot(8000, lambda: SF.started(A.SANDBOX_DIR))
     w._alive_timer = _QT(w); w._alive_timer.setInterval(60000); w._alive_timer.timeout.connect(lambda: SF.alive(A.SANDBOX_DIR)); w._alive_timer.start()   # 4.59.3

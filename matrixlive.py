@@ -196,7 +196,7 @@ def read(path):
     "own": [headings], "loose": [{heading: text}], "bad": [(id, heading, typed)]}."""
     from openpyxl import load_workbook
     C = _c()
-    out = {"rows": [], "held": {}, "own": [], "loose": [], "bad": [], "by": ""}
+    out = {"rows": [], "held": {}, "own": [], "loose": [], "bad": [], "by": "", "head": set(), "outline": None}
     wb = load_workbook(path, read_only=True, data_only=True)
     try:
         out["by"] = saved_by(wb)
@@ -204,7 +204,8 @@ def read(path):
         it = ws.iter_rows(values_only=True)
         head = [str(h or "").strip() for h in next(it, [])]
         idx = {h: i for i, h in enumerate(head)}
-        out["own"] = own_of(head)
+        out["own"], out["head"] = own_of(head), set(head)
+        out["outline"] = __import__("outlinelive").read(wb)   # 4.186.0: the Outline tab, in the same reading
         cols = C.COLUMNS + out["own"]
         for vals in it:
             vals = list(vals or [])
@@ -277,14 +278,15 @@ def load_base(data_dir):
         return None
     if not isinstance(d, dict) or not isinstance(d.get("rows"), dict):
         return None
-    return {"rows": d["rows"], "held": list(d.get("held") or [])}
+    return {"rows": d["rows"], "held": list(d.get("held") or []), "outline": d["outline"] if isinstance(d.get("outline"), dict) else None}
 
 
-def _save_base(data_dir, rows, held):
+def _save_base(data_dir, rows, held, outline=None):
     p = base_path(data_dir)
     os.makedirs(data_dir, exist_ok=True)
     with open(p + ".tmp", "w", encoding="utf-8") as f:
-        json.dump({"format": FORMAT, "rows": rows, "held": sorted(held)}, f, ensure_ascii=False)
+        json.dump(dict({"format": FORMAT, "rows": rows, "held": sorted(held)}, **({"outline": outline} if outline is not None else {})),
+                  f, ensure_ascii=False)
     os.replace(p + ".tmp", p)
 
 
@@ -292,16 +294,18 @@ def keep_base(data_dir, M):
     """After the app wrote the workbook, or first loaded it: what it holds now is what the next reading compares with."""
     own, ow = own_columns(M), _owner(M)
     _save_base(data_dir, {it["id"]: cells(M, it, own, ow) for it in M.items if it.get("id") and not it.get("held")},
-               [it["id"] for it in M.items if it.get("held") and it.get("id")])
+               [it["id"] for it in M.items if it.get("held") and it.get("id")], __import__("outlinelive").base_of(M))
 
 
-def keep_read(data_dir, theirs, ids):
-    """After a reading: the workbook's cells as read (ids: each read row's id as the app now knows it)."""
+def keep_read(data_dir, theirs, ids, oids=None):
+    """After a reading: the workbook's cells as read (ids: each read row's id as the app now knows it; oids: the same
+    for the Outline tab's headings)."""
     rows = {}
     for e, i in zip(theirs["rows"], ids):
         if i:
             rows[i] = dict(e["cells"], ID=i)
-    _save_base(data_dir, rows, list(theirs["held"]))
+    OL = __import__("outlinelive")
+    _save_base(data_dir, rows, list(theirs["held"]), OL.base_read(theirs.get("outline"), oids) if oids is not None and theirs.get("outline") else None)
 
 
 def _label(it):
@@ -347,8 +351,8 @@ def plan(M, theirs, base, who="", when=None):
             mc = cells(M, it, own, ow)
             for c in C.COLUMNS + own:
                 t, m = tc.get(c, ""), mc.get(c, "")
-                if t == m or c == "ID":
-                    continue
+                if t == m or c == "ID" or (theirs.get("head") and c not in theirs["head"]):
+                    continue                                 # a column taken out of the tab clears nothing
                 bb = b.get(c, "") if b is not None else m
                 if t == bb:
                     continue                                 # changed in the app only: the app's stands

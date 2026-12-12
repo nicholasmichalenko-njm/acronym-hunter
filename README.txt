@@ -1133,6 +1133,18 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE OUTLINE TAB, IN PLAIN COLUMNS (4.186.0)
+  - The matrix workbook's Outline tab has a row a heading: Number, Title, Level, Part, then Required by, Author, Due,
+    Pages and Direction. These are the author, due date, page limit and direction Setup uses: type them here or in
+    the app. The app's own columns are hidden; leave them as they are.
+  - To add a heading in Excel, type its title in a row. It goes after the heading above it (one level deeper when
+    its Level says so) and is numbered by its place. A retitled heading keeps what is placed in it.
+  - A heading deleted in Excel is held: it stays in the outline and the response and comes back with a note in the
+    Removed in Excel column. Remove it or put it back on the Matrix page; clearing the note puts it back too.
+  - Number and Level of a heading that exists are set in Stationkeeper. A change to them in Excel, a Pages cell that
+    is not a whole number and a row with no title are listed on the Matrix page; nothing is lost.
+  - The outline as it was before a day's first change from Excel is kept in the effort's Outline Versions folder.
+
 THE MATRIX WORKBOOK, READ WHILE YOU WORK (4.185.0)
   - The effort's compliance matrix workbook is read within a few seconds of a save in Excel. A cell changed there is in
     the matrix; a cell changed in the app and in Excel keeps the workbook's, and the status line says so.

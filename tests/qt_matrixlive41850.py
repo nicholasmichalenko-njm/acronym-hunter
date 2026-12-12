@@ -126,7 +126,7 @@ check("a row deleted in Excel stays in the matrix, held", len(w.review.M.items) 
 check("... the status line says nothing is left out", "until you confirm" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
 check("... a Decision the app does not know is not used", w.review.M.items[0]["decision"] == "Keep" and MLV.unused(w)[0][1:3] == ("Decision", "Perhaps"), MLV.unused(w))
 app.processEvents()
-check("the Matrix page says one row waits and one cell could not be used", pg.live_line.isVisible() and pg.live_line.b_held.text() == "1 row removed in Excel waits for you"
+check("the Matrix page says one row waits and one cell could not be used", pg.live_line.isVisible() and pg.live_line.b_held.text() == "1 row or heading removed in Excel waits for you"
       and pg.live_line.b_unused.text() == "1 cell or row in the matrix workbook could not be used", (pg.live_line.b_held.text(), pg.live_line.b_unused.text()))
 settle()
 wb = openpyxl.load_workbook(M.path)
@@ -137,8 +137,8 @@ d = MLV.open_unused(w, run=False)
 check("the list of cells not used names the row, the column and what it accepts", d.table.rowCount() == 1 and d.table.item(0, 1).text() == "Decision"
       and "Keep, Context, Customer or Drop" in d.table.item(0, 3).text())
 d = MLV.open_held(w, run=False)
-check("the list of rows that wait has the row, who saved the workbook and both answers", d.table.rowCount() == 1 and d.table.item(0, 0).text() == IDS[1]
-      and d.table.item(0, 3).text() == "R. Diaz" and d.b_remove.isEnabled() and d.b_back.isEnabled() and "Nothing has been left out" in d.note.text())
+check("the list of rows that wait has the row, who saved the workbook and both answers", d.table.rowCount() == 1 and d.table.item(0, 1).text() == IDS[1]
+      and d.table.item(0, 4).text() == "R. Diaz" and d.b_remove.isEnabled() and d.b_back.isEnabled() and "Nothing has been left out" in d.note.text())
 d.act(False)
 check("Put back: the row is in the matrix as before", not ML.held(w.review.M) and len(w.review.M.items) == 5)
 check("... and on the Compliance Matrix tab again", settle() and IDS[1] in sheet_ids())
@@ -148,7 +148,7 @@ EV.tick(w)
 d = MLV.open_held(w, run=False)
 d.act(True)
 check("Remove from the matrix: the row is gone", len(w.review.M.items) == 4 and all(it["id"] != IDS[1] for it in w.review.M.items))
-check("... Undo brings it back, still waiting", w.undo_here() == "removing rows deleted in Excel" and [x[0] for x in ML.held(w.review.M)] == [IDS[1]])
+check("... Undo brings it back, still waiting", w.undo_here() == "removing what was deleted in Excel" and [x[0] for x in ML.held(w.review.M)] == [IDS[1]])
 MLV.answer(w, [IDS[1]], True)
 settle()
 wb = openpyxl.load_workbook(M.path)
@@ -181,6 +181,29 @@ check("a row deleted in Excel while Stationkeeper was closed is held when the ef
 w.go("matrix"); app.processEvents()
 check("... and the Matrix page says it waits", w.matrix_page.live_line.b_held.isVisible())
 check("... and written to the Removed in Excel tab", settle() and ML.HELD_SHEET in openpyxl.load_workbook(M.path, read_only=True).sheetnames)
+
+# 4.186.0: the Outline tab, read in the same tick
+import outlinelive as OL, setupdoc as SD, outline_ops as O
+O.add(w.review.M, "Approach"); O.add(w.review.M, "Staffing"); w.changed(); settle()
+def f(wb):
+    ws = wb[OL.SHEET]
+    ws.cell(row=2, column=col(ws, "Author")).value = "Pat Lee"
+    ws.cell(row=ws.max_row + 1, column=2).value = "Risk"
+    ws.delete_rows(3)
+excel(f)
+EV.tick(w)
+Mx = w.review.M
+check("the Outline tab is read with the matrix: an author typed there is the section's lead, a typed title is a heading",
+      SD.section_people(Mx, "1 Approach")["lead"] == "Pat Lee" and [C.outline_label(o) for o in Mx.outline] == ["1 Approach", "2 Risk", "3 Staffing"],
+      [C.outline_label(o) for o in Mx.outline])
+check("... a heading deleted there waits with the rows that wait", [x[1:3] for x in MLV.waiting(w)][-1] == ("Heading", "3 Staffing") and MLV.waiting(w)[-1][4].endswith("by R. Diaz"), MLV.waiting(w))
+vers = os.path.join(ED, "Outline Versions")
+check("... the outline as it was is kept as a dated copy of the tab", os.path.isdir(vers) and any(" Outline 20" in f for f in os.listdir(vers)), os.listdir(ED))
+hid = [x[0] for x in MLV.waiting(w) if x[1] == "Heading"]
+MLV.answer(w, hid, False)
+check("... Put back takes the heading off the list", not [x for x in MLV.waiting(w) if x[1] == "Heading"] and len(Mx.outline) == 3)
+settle()
+check("... and the next tick reads nothing", MLV.tick(w) == [])
 
 # a workbook that cannot be read now
 excel(lambda wb: None)

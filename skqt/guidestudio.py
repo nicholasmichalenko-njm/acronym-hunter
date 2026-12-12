@@ -98,7 +98,9 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
     ("matrix", "Bring the edited matrix back... (3.73.0): the exported matrix as the team filled it in; their values come back "
                "after you look. Merge another copy's matrix... keeps ours unless you take theirs. Open in Excel (4.185.0) opens the "
                "matrix workbook itself: a cell saved there is read within a few seconds, wording typed in the first empty row "
-               "is a new requirement, and a row deleted there waits on the Matrix page until someone removes it or puts it back."),
+               "is a new requirement, and a row deleted there waits on the Matrix page until someone removes it or puts it back. "
+               "Its Outline tab (4.186.0) has each heading's Required by, Author, Due, Pages and Direction, the ones Setup uses; "
+               "a title typed in a row is a new heading, and a deleted heading waits in the same list."),
     ("outline", "Until a start is chosen, Outline lists each piece typed Structure, then each piece only suggested as "
                   "Structure (marked Suggested), in the customer's words with where it is: Use it, or Show on its page. Using a "
                   "suggested piece types it Structure. Use all of them... reads every typed piece. With none, Outline says No "

@@ -1172,7 +1172,7 @@ class Locked(Exception):
     """The workbook is open in Excel."""
 
 
-OUTLINE_EXTRA = ("kind", "element", "brk", "lib", "by", "req", "req_title", "ref", "draft", "limit", "page", "idea", "ideas")   # 4.19.0: required by, draft   # 3.30.0: kept on the Outline sheet as JSON (column H); 4.5.0: "by"   # 4.89.0: the idea tray (ideas.py)
+OUTLINE_EXTRA = ("oid", "kind", "element", "brk", "lib", "by", "req", "req_title", "ref", "draft", "limit", "page", "idea", "ideas")   # 4.19.0: required by, draft   # 3.30.0: kept on the Outline sheet as JSON (column H); 4.5.0: "by"   # 4.89.0: the idea tray (ideas.py)
 
 class Matrix:
     def __init__(self, path, name=""):
@@ -1182,7 +1182,7 @@ class Matrix:
         self.headings = []
         self.setup = None          # Setup Builder (2.13.0): see setupdoc.py
         self.pending = False
-        self.own, self.loose = [], []
+        self.own, self.loose, self.outline_loose = [], [], []
 
     def load(self):
         self.items, self.outline, self.sources, self.history = [], [], [], []
@@ -1205,31 +1205,7 @@ class Matrix:
                 if row:
                     self.items.append(row)
             ML.read_held(self, wb)
-            if "Outline" in wb.sheetnames:
-                rows = list(wb["Outline"].iter_rows(values_only=True))[1:]
-                for r in rows:
-                    if r and len(r) >= 3 and (r[1] or r[0]):
-                        try:
-                            lvl = int(r[2] or 1)
-                        except (TypeError, ValueError):
-                            lvl = 1
-                        o = {"num": str(r[0] or "").strip(), "title": str(r[1] or r[0]).strip(), "level": lvl}
-                        if len(r) >= 5 and str(r[4] or "").strip().lower() == "auto":
-                            o["auto"] = True           # 2.69.0: numbered by its place (made in Assign)
-                        if len(r) >= 6 and r[5]:
-                            o["from"] = str(r[5]).strip()   # 2.69.0: the RFP section it was copied from
-                        if len(r) >= 7 and r[6]:         # 3.19.0: its part (cover, title, front, appendix, back)
-                            import structparts as SP
-                            pk = {v.lower(): k for k, v in SP.PARTS}.get(str(r[6]).strip().lower(), str(r[6]).strip().lower())
-                            if pk in SP.PART_NAME and pk != "body":
-                                o["part"] = pk
-                        if len(r) >= 8 and r[7]:         # 3.30.0: the Structure Builder's kind, element, Word section, library items
-                            try:
-                                ex = json.loads(str(r[7]))
-                                o.update({k: ex[k] for k in OUTLINE_EXTRA if isinstance(ex, dict) and ex.get(k)})
-                            except ValueError:
-                                pass
-                        self.outline.append(o)
+            __import__("outlinelive").load(self, wb)      # 4.186.0: the Outline tab, by its headings
             if "Sources" in wb.sheetnames:
                 self.sources = [[("" if v is None else str(v)) for v in (list(r) + ["", "", "", ""])[:4]]
                                 for r in list(wb["Sources"].iter_rows(values_only=True))[1:] if r and r[0]]
@@ -1394,18 +1370,7 @@ class Matrix:
         dv.add(f"B2:B{max(2, ws.max_row) + 500}")
         for col in ("Context", "Key"):
             ws.column_dimensions[ws.cell(row=1, column=COLUMNS.index(col) + 1).column_letter].hidden = col in ("Key", "As read", "Place", "Lead place", "Area", "Heading under", "Compliance language")
-        ol = wb.create_sheet("Outline")
-        ol.append(["Number", "Title", "Level", "Keep and Context rows placed", "Numbering", "From RFP section", "Part", "Builder"])
-        import structparts as SP
-        for c in ol[1]:
-            c.font = Font(bold=True)
-        for o in self.outline:
-            lab = outline_label(o)
-            ol.append([o["num"], o["title"], o["level"], sum(1 for it in self.items if it["decision"] in ("Keep", "Context") and it["map"] == lab),
-                       "auto" if o.get("auto") else "", o.get("from", ""), SP.PART_NAME[SP.part_of(o)],
-                       json.dumps({k: o[k] for k in OUTLINE_EXTRA if o.get(k)}) if any(o.get(k) for k in OUTLINE_EXTRA) else ""])
-        for col, w in zip("ABCDEFGH", (12, 60, 8, 18, 12, 16, 14, 30)):
-            ol.column_dimensions[col].width = w
+        __import__("outlinelive").write(self, wb, Font)   # 4.186.0: the Outline tab in plain columns
         so = wb.create_sheet("Sources")
         so.append(["File", "SHA-256", "Read on", "Path on this PC"])
         for src in self.sources:

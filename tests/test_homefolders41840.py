@@ -197,6 +197,9 @@ HO.hide(base, data, "beside", lambda p, a: marked2.append(p) or True)
 check("the folder an update pack leaves (_update) is marked hidden too, so four things stay in view",
       os.path.join(base, "_update") in marked2 and not any(p.endswith("backup") for p in marked2), marked2)
 import shutil as _sh; _sh.rmtree(os.path.join(base, "_update"))
+_sm = open(os.path.join(ROOT, "skqt_main.py"), encoding="utf-8").read() if "ROOT" in dir() else open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skqt_main.py"), encoding="utf-8").read()
+check("the hiding runs again once the window is up, after the update's folder is made on a first start (4.186.0)",
+      _sm.count('.hide(A.BASE_DIR, A.DATA_DIR, A.DATA_WHY)') == 2 and _sm.index("UPK.signal_started(") < _sm.rindex('.hide(A.BASE_DIR, A.DATA_DIR, A.DATA_WHY)'))
 check("the launcher, About Stationkeeper, Global Standards and Efforts are never marked",
       not any(os.path.basename(p) in ("Stationkeeper.exe", "About Stationkeeper", "Global Standards", "Efforts") for p in marked))
 check("off Windows nothing is marked and nothing fails", os.name == "nt" or HO.hide(base, data, "beside") == [])
