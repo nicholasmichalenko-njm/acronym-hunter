@@ -84,6 +84,23 @@ def put(ws, kind, name, payload, files=()):
     return eid
 
 
+def note(ws, eid, key, value, name=None):
+    """4.181.0 (DC5): something more kept with an entry (a document's part of the acronym work), and its name said
+    another way (name: a document moved to another effort). True when written."""
+    path = os.path.join(_dir_of(ws, eid), "entry.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            e = json.load(f)
+        e.setdefault("payload", {})[key] = value
+        if name:
+            e["name"] = name
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(e, f, indent=1, ensure_ascii=False)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def entries(ws):
     """Every entry, newest first (4.25.1: those in Deleted and those an older version kept in the app data)."""
     out = []

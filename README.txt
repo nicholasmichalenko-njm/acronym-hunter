@@ -1074,6 +1074,23 @@ DOCUMENTS: THE EFFORT'S FOLDER (4.25.1)
     listed and restored.
   - A pasted picture (Acros & Abs, Ctrl+V) is saved in the effort's folder, in Library > Graphics > Pasted pictures.
 
+A DOCUMENT MOVES TO ANOTHER EFFORT, WITH ITS ACRONYM WORK (4.181.0)
+  - Documents: right-click a document and pick Move to another effort..., or press Move to... on the row and pick
+    Another effort... at the end of the list. Pick an effort on this PC, or New effort... (its name and where it is
+    saved). The window says what goes: the versions, the finds, how many are decided, a draft's readings.
+  - What goes: the document and every version with its file, its acronym finds with their places, what was decided
+    about those terms (in the list, Not a term, a form, a plural, Later), a draft's readings on Changes and which
+    draft was read. The acronym scan is not run again. A term the other effort has already decided keeps its
+    decision there.
+  - The terms only this document put on the list are offered with a tick: ticked, they go onto the other effort's
+    list and leave this one; not ticked, they stay on this list.
+  - The document leaves this effort through its Trash (named as moved), so Put back, or Ctrl+Z right after, returns
+    it here. Pieces of the shred do not move: the window says so when there are any.
+  - The effort moved to must be closed: open in another window, or its list open in Excel, and nothing moves.
+  - Delete... takes more with a document than before: its finds leave Decide, its places leave Found in, a draft's
+    readings leave Changes. Put back (Trash) restores all of it; a decision made since stays.
+  - The Acronyms tab row in an effort says In: and the effort's name, nothing else.
+
 DECIDING A CHANGE ON CHANGES (4.180.0)
   - Acronyms > Changes: pick a line and its place in the draft shows beside the list, with the draft's name
     (Draft 3 of Technical Volume) and the section. The picked line is said in full above the list.

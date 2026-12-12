@@ -247,15 +247,21 @@ def new_folder(page, name=None, place=None):
     return got
 
 
+OTHER, OTHER_KEY = "Another effort...", "\x00another effort"
+
+
 class PlaceDialog(QDialog):
     """Move to...: pick the folder."""
-    def __init__(self, page, title, where, choices, first):
+    def __init__(self, page, title, where, choices, first, other=False):
         super().__init__(page)
         self.setWindowTitle(title)
         form = QFormLayout(self)
         self.place = QComboBox()
         for p in choices:
             self.place.addItem(name_of(p), p)
+        if other:                                  # 4.181.0 (DC5): one document can also go to another effort
+            self.place.insertSeparator(self.place.count())
+            self.place.addItem(OTHER, OTHER_KEY)
         self.place.setCurrentIndex(max(0, self.place.findData(first)))
         form.addRow(where, self.place)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -282,10 +288,13 @@ def move_to(page, place=None, ids=None):
     if place is None:
         d = lib.doc(ids[0])
         dlg = PlaceDialog(page, "Move to...", f"Move {len(ids)} document" + ("" if len(ids) == 1 else "s") + " to",
-                          choices(page), F.place_of(lib, d) if d else "")
+                          choices(page), F.place_of(lib, d) if d else "", other=len(ids) == 1 and d is not None)
         if dlg.exec() != QDialog.Accepted:
             return 0
         place = dlg.value()
+        if place == OTHER_KEY:
+            from . import docmoveeffort as DME
+            return 1 if DME.run(page, d) else 0
     if place in (None, F.ELSEWHERE):
         return 0
     n, stuck = 0, 0

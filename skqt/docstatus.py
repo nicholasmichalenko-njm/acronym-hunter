@@ -240,6 +240,8 @@ def row_menu(page, at=None, run=True):
     if getattr(page, "focus", False):                             # 4.170.0 (DH1): the right-click repeats the row
         m.addAction("Rename...", lambda: page.rename())
         m.addAction("Move to...", lambda: DH.move_to(page))
+        from . import docmoveeffort as DME                            # 4.181.0 (DC5): Move to another effort...
+        DME.menu_item(page, m, d)
         DH.menu_items(page, m, d)
     m.addAction("Add a newer version...", lambda: newer_version(page, d))
     from . import docmanage as DM                                 # 4.17.0: the same version, its file replaced

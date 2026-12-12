@@ -27,6 +27,18 @@ def _M(host):
     return host.review.M if getattr(host, "review", None) is not None else None
 
 
+def acr_page(host):
+    """4.181.0 (DC5): the Acronyms page with the effort's kept acronym work opened (it opens when first needed), so a
+    document's finds go and come back with it even when Acronyms was not looked at in this sitting. None when there is none."""
+    ap = getattr(host, "acronym_page", None)
+    try:
+        if ap is not None and ap.session is None and getattr(host, "ws", None) is not None and getattr(ap, "worker", None) is None:
+            ap.load()
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return ap
+
+
 def _log(host, text, ref=None):
     try:
         import effortrec as R
@@ -138,9 +150,10 @@ def reread(host, doc_id=None):
 
 
 # ------------------------------------------------------------------ delete, undo, the Trash
-def delete(page, d, vid=None, answer=None):
+def delete(page, d, vid=None, answer=None, moved=""):
     """Ask, then move the document (or one version) and its pieces to the Trash. answer (tests): True deletes, False
-    cancels. Returns the Trash entry id, or None."""
+    cancels. moved (4.181.0, DC5): the effort it was moved to; the Trash entry says so and the mover gives the notice.
+    Returns the Trash entry id, or None."""
     import docremove as DR
     host = page.host
     lib = _lib(host)
@@ -163,21 +176,31 @@ def delete(page, d, vid=None, answer=None):
         going = list(DR._files_going(lib, _d, _vs)[0]) if _d is not None else []
     except Exception:  # noqa: BLE001
         diag.swallowed(); going = []
+    part, ap = None, acr_page(host)
+    try:                                             # 4.181.0 (DC5): its finds, decisions and readings go with it
+        import acrdocpart as P
+        if ap is not None and ap.session is not None and _d is not None:
+            part = P.part(ap.session, host.ws, going, P.volume(host.ws, _d), _d["id"], [v["id"] for v in _vs], _whole)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     eid = DR.delete(host.ws, lib, M, d["id"], vid)
     if eid is None:
         return None
     try:
-        ap = getattr(host, "acronym_page", None)
-        if ap is not None and ap.session is not None and going:
-            ap.session.forget_files(going)
+        import doctrash as T
+        if part is not None:
+            P.take(ap.session, host.ws, part)
+            T.note(host.ws, eid, "acronyms", part)
             ap.fill()
+        if moved:
+            T.note(host.ws, eid, "moved_to", moved, name=f"{info['name']} (moved to {moved})")
     except Exception:  # noqa: BLE001
         diag.swallowed()
     if M is not None:
         host.changed()
     page.trashed_now = getattr(page, "trashed_now", []) + [eid]
     shred_list(host)
-    _log(host, f"{info['name']}: {'deleted' if info['whole'] else ', '.join(info['versions']) + ' deleted'}; in the Trash")
+    _log(host, f"{info['name']}: {('moved to ' + moved) if moved else 'deleted' if info['whole'] else ', '.join(info['versions']) + ' deleted'}; in the Trash")
     if info["whole"]:
         diag.activity("document_deleted")
     else:
@@ -186,8 +209,9 @@ def delete(page, d, vid=None, answer=None):
         page.refresh()
     except Exception:  # noqa: BLE001
         diag.swallowed()
-    host.toast(f"Deleted {info['name']}" + ("" if info["whole"] else f" ({', '.join(info['versions'])})")
-               + ". It is in the Trash; Undo (Ctrl+Z) puts it back.")
+    if not moved:
+        host.toast(f"Deleted {info['name']}" + ("" if info["whole"] else f" ({', '.join(info['versions'])})")
+                   + ". It is in the Trash; Undo (Ctrl+Z) puts it back.")
     try:
         host.refresh_undo()
     except Exception:  # noqa: BLE001
@@ -288,6 +312,15 @@ def restore(page, eid):
         return None
     if got is not None and M is not None:
         host.changed()
+    try:                                             # 4.181.0 (DC5): its finds, decisions and readings come back
+        part = (got or {}).get("payload", {}).get("acronyms")
+        ap = acr_page(host) if part else None
+        if part and ap is not None and ap.session is not None:
+            import acrdocpart as P
+            P.put(ap.session, host.ws, part)
+            ap.fill()
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     shred_list(host)
     _log(host, f"{e['name']}: put back from the Trash")
     diag.activity("trash_restored")

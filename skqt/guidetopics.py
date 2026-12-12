@@ -174,7 +174,7 @@ TOPICS = [
    "here or in Add documents; a document marked To redline is listed in Redlining, which its deliverable also opens.",
    "The same document, edited: adding it again offers Replace the file. The document and its version stay, it is read "
    "again and its pieces keep their types. Right-click a document for Replace the file..., Read it again and "
-   "Delete..., which moves it to the effort's Deleted folder (Trash, the last folder, puts it back or empties it).",
+   "Delete..., which moves it to the effort's Deleted folder (Trash, the last folder, puts it back or empties it) with its acronym finds, and Move to another effort..., which takes it there with its finds, decisions and a draft's readings.",
    "For an amendment that says what to change, press Apply its instructions... to make the Conformed version."],
   ["Initial and kind... and Rename... fix a document's details. The customer's files are never changed.",
    "A document marked above CUI is refused on a regular install. Follow your site's spill procedure."]),

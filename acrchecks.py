@@ -147,6 +147,24 @@ def history(ws, volume):
     return list(_load(ws)["volumes"].get(volume) or [])
 
 
+def set_history(ws, volume, h):
+    """4.181.0 (DC5): a volume's readings as given (a document's readings leave with it and come back); none: the
+    volume leaves."""
+    import workspace as W
+    p = _path(ws)
+    if not p:
+        return False
+    d = dict(_load(ws)); d["volumes"] = dict(d["volumes"])
+    d["format"] = FORMAT
+    if h:
+        d["volumes"][volume] = list(h)[-KEEP:]
+    else:
+        d["volumes"].pop(volume, None)
+    W.write_json(p, d)
+    _READ.pop(p, None)
+    return True
+
+
 def volumes(ws):
     return sorted(_load(ws)["volumes"])
 
