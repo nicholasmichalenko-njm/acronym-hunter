@@ -1133,6 +1133,10 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+A DRAFT'S TERM ON DECIDE (4.186.1)
+  - A term a draft's reading sent back to decide shows its place in that volume's newest draft on Decide, as on
+    Changes. When that draft's file is not on this PC, Decide says so.
+
 THE OUTLINE TAB, IN PLAIN COLUMNS (4.186.0)
   - The matrix workbook's Outline tab has a row a heading: Number, Title, Level, Part, then Required by, Author, Due,
     Pages and Direction. These are the author, due date, page limit and direction Setup uses: type them here or in

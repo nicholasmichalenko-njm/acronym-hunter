@@ -410,6 +410,9 @@ class AcronymPage(QWidget):
         """Where a scanned file is (the last scan, else the Library's customer documents). 3.34.1: matched without
         regard to case, and a place written before its file name was read whole ('Section L (1).pdf') still finds it."""
         s = self.session
+        import draftvols as DV
+        if (name or "").startswith(DV.FROM + ": "):                     # 4.186.1: a find from our drafts is kept by its volume
+            return DV.draft_file(self.host.ws, name[len(DV.FROM) + 2:].strip())
         known = dict((getattr(s, "scanned_paths", {}) or {}) if s is not None else {})
         p = known.get(name, "")
         if p and os.path.isfile(p):

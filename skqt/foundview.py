@@ -618,8 +618,8 @@ class FoundView(QWidget):
             name, page, para = parse_loc(loc)
             path = self.path_of(name)
             if not path or not os.path.isfile(path):
-                self.state = "missing"
-                return self._text(f"{html.escape(name)} is not on this PC where it was scanned, so the place cannot be shown.")
+                self.state, d_ = "missing", name.startswith("From our drafts: ")    # 4.186.1: a draft's term, by its volume
+                return self._text(f"{html.escape(name[17:])}'s draft is not on this PC, so the place cannot be shown." if d_ else f"{html.escape(name)} is not on this PC where it was scanned, so the place cannot be shown.")
             import pictures as PIC
             srcs = sources(path)
             idx = PIC.match_source([lbl for lbl, _ld in srcs], loc)

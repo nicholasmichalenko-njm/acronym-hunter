@@ -156,6 +156,28 @@ def version_file(ws, volume, file_name):
     return found[0] if len(found) == 1 else ""            # two drafts with a file of that name: neither is taken on a guess
 
 
+def draft_file(ws, volume):
+    """4.186.1 (fix, open items 143): the Word file on this PC of the volume's newest reading, the file Changes shows; a
+    term sent back from a draft is kept by the volume's name ("From our drafts: <volume>"), not by a file. Else the
+    newest file of the document marked draft for that volume. "" when it is not on this PC."""
+    import acrchecks as AK
+    try:
+        h = AK.history(ws, volume) if ws is not None and volume else []
+        p = version_file(ws, volume, (h[-1] or {}).get("file", "")) if h else ""
+        if p and os.path.isfile(p):
+            return p
+        lib = _library(ws)
+        for d in (lib.all if lib is not None else []):
+            if d.get("draft") and volume in (d.get("volume"), d.get("name")):
+                q = lib.path_of(lib.latest(d))
+                if q and os.path.isfile(q):
+                    return q
+    except Exception:  # noqa: BLE001  Documents could not be read: the place says the file is not here
+        import diag
+        diag.swallowed()
+    return ""
+
+
 def can_mark(lib, d):
     """4.149.2: Read as a draft is offered on a document in Our Documents whose newest file is a Word file."""
     if lib is None or not d or d.get("category", "customer") != "ours":
