@@ -1133,6 +1133,27 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE EFFORT'S WORKBOOK: TASKS, MEETINGS, TOPICS AND NOTES (4.182.0)
+  - <effort>_Effort_Record.xlsx gains four tabs: Tasks, Meetings, Topics and Notes, one row a thing, read and
+    written the way Calendar is. The first time the effort opens, what the effort already has is written into them.
+  - Tasks: Title, Owner, Due date, Due time, Stage, Status, About, Notes. Meetings: Date, Start time, End time,
+    Time zone, Title, Who came, Notes (the notes in one cell; Alt+Enter starts a new line). Topics: Meeting, Topic,
+    Kind (Topic, Action or Decision), Owner, Status, Points at. Notes: Note, About, Who, When, Kind (Note or
+    Question), Status, Answer.
+  - To add in Excel, type under the last row of the tab. Enough for a row: a task's title; a meeting's date and
+    title; a topic and its meeting (pick it from the drop-down, or type the meeting's title); a note. The app
+    fills the hidden ID, the status, who and when. A meeting typed there is put on the calendar too.
+  - To add in the app: Tasks > Add a task..., Meetings > + Meeting and + Topic, Overview > + Add > Note... Open in
+    Excel sits beside each and opens the workbook.
+  - A row with less than it needs (a task with no title, a topic whose meeting is not on the Meetings tab, a status
+    off the list) is left as typed and listed in the app with what it lacks. Nothing is made of it until it is put
+    right.
+  - A status typed in Excel counts: Done marks a task done; Considered or Not needed closes a topic; Resolved
+    closes a question, with the name of who last saved the workbook.
+  - A row taken out of a tab is taken out of the effort. A meeting taken out takes its topics and its date on the
+    calendar with it. A row changed in both places keeps the workbook's values and the app says so.
+  - The quick notes waiting to be sorted, the timeline and the gate goals stay in the app.
+
 THE EFFORT'S OWN WORKBOOK (4.177.0)
   - Beside the effort's list the app keeps <effort>_Effort_Record.xlsx: the tabs Read me, Effort, Calendar and
     Allowed values. Effort holds one fact a row (the due date, its time and zone, the current stage, each stage's

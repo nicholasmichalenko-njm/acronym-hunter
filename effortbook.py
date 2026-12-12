@@ -27,11 +27,13 @@ import datetime, hashlib, os
 import diag
 import effortcal as EC
 import effortbookfile as F
+import effortbooktabs as TB
 from effortbookfile import FORMAT, book_path, held  # noqa: F401  (the names other modules use)
 
 KEY = "effort_record_book"                           # in the effort's settings: stamp, sha, waiting, refused, declined
 BASE = "effort_record_base.json"
 WHAT = "The effort's workbook"
+README_SAYS = 2                                      # 2: the Read me names the tabs of 4.182.0 (added once to an older one)
 _replace = os.replace
 _QUIET = {}                                          # {the effort's data folder: the files' stamps when nothing was to be done}
 
@@ -62,7 +64,15 @@ def state_of(rec, shown=None):
             order.append(s["name"] + tail)
     events = [dict({f: str(e.get(f) or "") for f in EC.ENTRY_FIELDS}, id=e["id"]) for e in rec.data.get("events", [])
               if e.get("id") and e.get("date")]
-    return {"facts": facts, "order": order, "events": events}
+    out = {"facts": facts, "order": order, "events": events}
+    ctx = _ctx(rec)
+    for tab in TB.TABS:                                   # 4.182.0 (ER2): tasks, meetings, topics, notes
+        out[tab.key] = tab.items(rec, ctx)
+    return out
+
+
+def _ctx(rec, by=""):
+    return TB.context([(s["id"], s["name"]) for s in rec.stages], by=by)
 
 
 def _sig(e):
@@ -75,7 +85,9 @@ def _key(e):
 
 def _same(a, b):
     return a is not None and b is not None and a["facts"] == b["facts"] and \
-        {e["id"]: _sig(e) for e in a["events"]} == {e["id"]: _sig(e) for e in b["events"]}
+        {e["id"]: _sig(e) for e in a["events"]} == {e["id"]: _sig(e) for e in b["events"]} and \
+        all(a.get(t.key) is not None and b.get(t.key) is not None
+            and {x["id"]: t.sig(x) for x in a[t.key]} == {x["id"]: t.sig(x) for x in b[t.key]} for t in TB.TABS)
 
 
 # ------------------------------------------------------------------ the merge
@@ -119,25 +131,49 @@ def merge(base, mine, theirs, declined=None, stages=()):
                 facts[k] = v
                 rep["both"].append(f"{F.EFFORT}: {k}")
 
-    M = {e["id"]: e for e in mine["events"]}
-    B = {e["id"]: e for e in base["events"]} if base is not None else {}
-    has_base = base is not None
-    T, seen = [], set()
-    for r in theirs["rows"]:
-        if r["event"] is None:
+    usable = [dict(r["event"]) for r in theirs["rows"] if r["event"] is not None]
+    events, T_ = _rows(mine["events"], base["events"] if base is not None else None, usable, theirs.get("kept_ids"),
+                       _sig, _key, lambda e: f"{F.CALENDAR}: {e['title']}, {e['date']}", rep)
+    out = {"facts": facts, "order": list(mine["order"]), "events": events}
+    for tab in TB.TABS:                                   # 4.182.0 (ER2): the other tabs, a row at a time, the same way
+        got = (theirs.get("tabs") or {}).get(tab.key)
+        if mine.get(tab.key) is None:
             continue
-        e = dict(r["event"])
+        if not got or not got["has"]:                    # the workbook has no such tab yet: nothing is said about its rows
+            out[tab.key] = list(mine[tab.key])
+            continue
+        if tab.key == "topics":
+            known = {x["id"]: x["meeting"] for x in mine["topics"]}
+            lost = {"refused": theirs["refused"], "kept_ids": got["kept_ids"]}
+            for r, typed in TB.place_topics(got["rows"], out["meetings"] if "meetings" in out else [], known):
+                TB.refuse(lost, tab, r["row"], r["id"], r["raw"], [("Meeting", typed, "a meeting on the Meetings tab: its title, "
+                                                                   "or its date and title")])
+        b = (base or {}).get(tab.key) if base is not None else None
+        out[tab.key], got["T"] = _rows(mine[tab.key], b, [dict(r["item"]) for r in got["rows"] if r["item"] is not None],
+                                       got["kept_ids"], tab.sig, tab.match, lambda x, tab=tab: f"{tab.name}: {tab.label(x)}", rep)
+    return out, rep, waiting, T_
+
+
+def _rows(mine, base, theirs, kept, sig, key, label, rep):
+    """One tab's rows, three ways. mine and base: the app's rows now and as last agreed (base None when there is no
+    agreed reading: nothing is removed then); theirs: the workbook's usable rows, each with the ID typed beside it
+    ("" for none). Returns (the merged rows, the workbook's rows with the ids they are now known by)."""
+    M = {e["id"]: e for e in mine}
+    B = {e["id"]: e for e in base} if base is not None else {}
+    has_base = base is not None
+    T_, seen = [], set()
+    for e in theirs:
         if not e["id"] or e["id"] in seen:               # typed without an ID, or pasted with another row's
             e["id"] = ""
         else:
             seen.add(e["id"])
-        T.append(e)
-    kept = set(theirs.get("kept_ids") or ())
+        T_.append(e)
+    kept = set(kept or ())
     free = [i for i in M if i not in seen and i not in kept]
-    for e in T:
+    for e in T_:
         if e["id"] and (e["id"] in M or e["id"] in B):
             continue
-        hit = next((i for i in free if _key(M[i]) == _key(e) and (not e["id"] or i not in B)), None)
+        hit = next((i for i in free if key(M[i]) == key(e) and (not e["id"] or i not in B)), None)
         if hit is not None:
             free.remove(hit)
             if e["id"]:                                  # the same entry, given its ID on another PC: that ID stands
@@ -146,45 +182,44 @@ def merge(base, mine, theirs, declined=None, stages=()):
                 e["id"] = hit
         elif not e["id"]:
             e["id"] = F.new_id()
-    events, tids = [], set()
-    for t in T:
+    out, tids = [], set()
+    for t in T_:
         i = t["id"]
         tids.add(i)
         m, b = M.get(i), B.get(i)
-        label = f"{F.CALENDAR}: {t['title']}, {t['date']}"
         if m is None:
             if b is None:
-                events.append(t)
+                out.append(t)
                 rep["taken"] += 1
-            elif _sig(b) != _sig(t):                     # removed in the app, changed in the workbook: kept, and said
-                events.append(t)
-                rep["both"].append(label)
-        elif _sig(m) == _sig(t):
-            events.append(m)
-        elif b is not None and _sig(b) == _sig(m):
-            events.append(t)
+            elif sig(b) != sig(t):                       # removed in the app, changed in the workbook: kept, and said
+                out.append(t)
+                rep["both"].append(label(t))
+        elif sig(m) == sig(t):
+            out.append(m)
+        elif b is not None and sig(b) == sig(m):
+            out.append(t)
             rep["taken"] += 1
-        elif b is not None and _sig(b) == _sig(t):
-            events.append(m)
+        elif b is not None and sig(b) == sig(t):
+            out.append(m)
         else:
-            events.append(t)
-            rep["both"].append(label)
+            out.append(t)
+            rep["both"].append(label(t))
     for i, m in M.items():
         if i in tids:
             continue
         b = B.get(i)
         if i in kept or b is None or not has_base:
-            events.append(m)                             # its row cannot be used now, or the app added it
-        elif _sig(b) != _sig(m):
-            events.append(m)                             # taken out of the workbook, changed in the app: kept, and said
-            rep["both"].append(f"{F.CALENDAR}: {m['title']}, {m['date']}")
+            out.append(m)                                # its row cannot be used now, or the app added it
+        elif sig(b) != sig(m):
+            out.append(m)                                # taken out of the workbook, changed in the app: kept, and said
+            rep["both"].append(label(m))
         else:
             rep["taken"] += 1                            # taken out of the workbook, untouched here: it goes
-    return {"facts": facts, "order": list(mine["order"]), "events": events}, rep, waiting, T
+    return out, T_
 
 
 # ------------------------------------------------------------------ into the record
-def apply(rec, mine, merged, who=None, source="", reason=""):
+def apply(rec, mine, merged, who=None, source="", reason="", by=""):
     """What the merge changed, written into the effort's record with one line on its timeline. Returns the changes in
     words ([] when there were none). Raises effortrec.GateClosed when a stage's hard gate holds the move."""
     import branding as BR
@@ -236,6 +271,10 @@ def apply(rec, mine, merged, who=None, source="", reason=""):
         skipped = [e for e in rec.data.get("events", []) if e.get("id") not in was]   # entries the workbook never holds
         rec.data["events"] = sorted(out + skipped, key=lambda x: (x.get("date", ""), x.get("start", "")))
         said.append("calendar: " + ", ".join(f"{n} {w}" for n, w in ((add, "added"), (chg, "changed"), (gone, "removed")) if n))
+    ctx = _ctx(rec, by)
+    for tab in TB.TABS:                                   # 4.182.0 (ER2); meetings before their topics
+        if mine.get(tab.key) is not None and merged.get(tab.key) is not None:
+            said += tab.into(rec, mine[tab.key], merged[tab.key], who, ctx)
     if said:
         rec.log("effort", (source or "Read from the effort's workbook") + ": " + "; ".join(said), who=who)
         rec.save()
@@ -265,13 +304,19 @@ def _sha(p):
 def _base(ws):
     import workspace as W
     d = W.read_json(ws.p(BASE), None)
-    return d if isinstance(d, dict) and isinstance(d.get("facts"), dict) and isinstance(d.get("events"), list) else None
+    if not (isinstance(d, dict) and isinstance(d.get("facts"), dict) and isinstance(d.get("events"), list)):
+        return None
+    for k in TB.KEYS:                                     # a base kept before 4.182.0 holds no such rows: nothing is removed
+        if not isinstance(d.get(k), list):
+            d[k] = None
+    return d
 
 
 def _keep_base(ws, state):
     import workspace as W
     try:
-        W.write_json(ws.p(BASE), {"format": 1, "facts": state["facts"], "events": state["events"]})
+        W.write_json(ws.p(BASE), dict({"format": 1, "facts": state["facts"], "events": state["events"]},
+                                      **{k: state[k] for k in TB.KEYS if state.get(k) is not None}))
     except OSError:
         diag.swallowed()
 
@@ -316,7 +361,21 @@ def _wants(theirs, merged, wait, declined, T, stages):
     if any(r["id"] != e["id"] for r, e in zip(rows, T)):
         return True                                      # a row with no ID of its own yet
     kept = set(theirs.get("kept_ids") or ())
-    return {e["id"]: _sig(e) for e in T} != {e["id"]: _sig(e) for e in merged["events"] if e["id"] not in kept}
+    if {e["id"]: _sig(e) for e in T} != {e["id"]: _sig(e) for e in merged["events"] if e["id"] not in kept}:
+        return True
+    for tab in TB.TABS:
+        got = (theirs.get("tabs") or {}).get(tab.key) or {}
+        if merged.get(tab.key) is None:
+            continue
+        if not got.get("has"):
+            return True
+        rows = [r for r in got["rows"] if r["item"] is not None]
+        if any(r["id"] != x["id"] for r, x in zip(rows, got.get("T") or ())):
+            return True
+        if {x["id"]: tab.sig(x) for x in got.get("T") or ()} != \
+                {x["id"]: tab.sig(x) for x in merged[tab.key] if x["id"] not in got["kept_ids"]}:
+            return True
+    return False
 
 
 def _write(ws, st, p, state, name, stages, wait, said):
@@ -324,7 +383,7 @@ def _write(ws, st, p, state, name, stages, wait, said):
     try:
         F.write(p, state, name, stages, typed={w["fact"] for w in wait},
                 made_by=("Stationkeeper " + str(getattr(diag, "VERSION", "") or "")).strip(),
-                replace=lambda a, b: _replace(a, b))
+                replace=lambda a, b: _replace(a, b), readme_more=st.get("readme") != README_SAYS)
     except PermissionError:
         if not st.get("told_open"):
             said.append(f"{WHAT} is open in Excel: your changes are written when it closes.")
@@ -336,7 +395,7 @@ def _write(ws, st, p, state, name, stages, wait, said):
         st["rewrite"] = True
         ws.set(KEY, st)
         return "unread"
-    st.update(stamp=_stamp(p), sha=_sha(p), rewrite=False, told_open=False, declined={}, unread=None)
+    st.update(stamp=_stamp(p), sha=_sha(p), rewrite=False, told_open=False, declined={}, unread=None, readme=README_SAYS)
     ws.set(KEY, st)
     _keep_base(ws, state)
     if seen is None:
@@ -396,7 +455,10 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
     by = theirs.get("saved_by") or ""
     try:
         changed = apply(rec, mine, merged, who=who, source="Read from the effort's workbook" + (f" (last saved by {by})" if by else ""),
-                        reason="Moved in the effort's workbook, on another PC")
+                        reason="Moved in the effort's workbook, on another PC", by=by)
+        if changed:                                      # what the record now holds is what is written (an ID, a time filled in)
+            now_ = state_of(rec, shown)
+            merged.update({k: now_[k] for k in ("events",) + TB.KEYS})
     except Exception:  # noqa: BLE001  the record is as it was; the workbook is not written over
         diag.swallowed()
         if st.get("unkept") != now:                      # said once for each saving of the workbook, not at every tick
@@ -414,6 +476,9 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
     st.update(waiting=wait, refused=theirs["refused"], stamp=now, sha=sha or _sha(p), unread=None)
     ws.set(KEY, st)
     agreed = {"facts": {}, "events": T}                  # the effort as the workbook itself says it, for the next merge
+    for tab in TB.TABS:
+        got = theirs["tabs"][tab.key]
+        agreed[tab.key] = got.get("T") if got["has"] else (base or {}).get(tab.key)
     for k in merged["order"]:
         t = theirs["facts"].get(k)
         v = None if t is None else (t["effect"] if F.held(k) else t["value"])

@@ -156,7 +156,7 @@ TOPICS = [
    "from notes offers the notes' lines that start with -, * or Topic:, Action:, Decision: for you to tick.",
    "When a topic has been taken into account, select it and press Considered (who and when are kept). Not needed asks why.",
    "Select words in the notes and press Make a topic of the selection (or right-click): the topic box opens with them.",
-   "Export to Word... saves the meeting, its notes and topics."],
+   "Export to Word... saves the meeting, its notes and topics. Open in Excel opens the effort's own workbook: a meeting is a row of its Meetings tab (a date and a title are enough) and a topic a row of its Topics tab, with its meeting picked from the drop-down."],
   ["Open topics show on Overview, in My Work for their owner, and on the card of the piece or section they "
    "point at in Shred.",
    "A stage gate can hold until every topic is considered: add the goal Every meeting topic considered in Effort Settings."]),

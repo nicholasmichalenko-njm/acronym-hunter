@@ -27,6 +27,10 @@ class MeetingsPage(QWidget):
         top = QHBoxLayout(); v.addLayout(top)
         self.summary = D.label("", "muted"); top.addWidget(self.summary, 1)
         top.addWidget(D.button("+ Meeting", "primary", lambda: self.new_meeting(), "A meeting: title, date, participants, notes"))
+        from .effortbookview import EXCEL, open_book            # 4.182.0 (ER2): add in the app or in Excel, side by side
+        self.excel_btn = D.button(EXCEL, None, lambda: open_book(self.host, "Meetings"), "The effort's own workbook, on its Meetings "
+                                  "tab; a meeting's topics are on the Topics tab. The app reads what you save within a few seconds")
+        top.addWidget(self.excel_btn)
         split = QSplitter(Qt.Horizontal); v.addWidget(split, 1)
         split.setHandleWidth(D.SPACE["l"])            # 3.20.3: room between the list and the meeting
         left = QWidget(); lv = QVBoxLayout(left); lv.setContentsMargins(0, 0, D.SPACE["s"], 0)

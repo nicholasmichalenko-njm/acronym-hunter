@@ -28,6 +28,9 @@ class TasksPage(QWidget):
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.bar = CommandBar()
         self.bar.primary("Add a task...", lambda: self.add(), "A task in this effort: what, who, by when")
+        from .effortbookview import EXCEL                       # 4.182.0 (ER2): add in the app or in Excel, side by side
+        self.bar.add(EXCEL, lambda: self.open_excel(), "The effort's own workbook, on its Tasks tab. Type a title in the first "
+                     "empty row; the app reads it within a few seconds of the save")
         v.addWidget(self.bar)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         self.view_btns = {}
@@ -187,6 +190,10 @@ class TasksPage(QWidget):
         return False
 
     # ------------------------------------------------------------------ what it does
+    def open_excel(self):
+        from .effortbookview import open_book
+        return open_book(self.host, "Tasks")
+
     def add(self, answer=None):
         """A task in this effort. answer (tests): {"title", "owner", "due", "about"}. Returns its id, or None."""
         rec = self.rec()

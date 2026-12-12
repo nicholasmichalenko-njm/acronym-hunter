@@ -1,6 +1,6 @@
 """Does Excel itself refuse what the workbook's rules say it refuses? (4.175.0, RA1; run on a PC with Excel, before a
 release that changes bookguard.dress or the effort's own workbook, effortbookfile.write.) Writes a Global Standards
-workbook with fictional styles and, from 4.177.0, a fictional effort's Effort Record workbook into a temporary
+workbook with fictional styles and, from 4.177.0, a fictional effort's Effort Record workbook (4.182.0: its Tasks, Meetings, Topics and Notes tabs too) into a temporary
 folder, opens each in Excel through PowerShell's COM support (hidden, macros off, never saved), puts values in cells and
 asks Excel whether each passes its data validation (Range.Validation.Value). Prints one line per value and
 EXCEL_GUARD_OK or EXCEL_GUARD_FAILED. Offline: no network is used or needed."""
@@ -70,7 +70,15 @@ def effort_record(d):
     facts = {F.DUE_DATE: "2026-12-15", F.DUE_TIME: "14:00", F.ZONE: "MT", F.PM: "Pat Lee", F.OPP: "", F.STAGE: "Intake"}
     state = {"facts": facts, "order": list(facts),
              "events": [{"id": "a1", "kind": "Meeting", "date": "2026-11-02", "start": "09:00", "end": "", "zone": "MT",
-                         "title": "Kickoff", "owner": "", "stage": "", "location": "", "details": ""}]}
+                         "title": "Kickoff", "owner": "", "stage": "", "location": "", "details": ""}],
+             "tasks": [{"id": "t1", "title": "Order the binders", "owner": "", "due": "2026-11-20", "stage": "Intake",
+                        "status": "Not started", "about": "", "notes": ""}],
+             "meetings": [{"id": "m1", "date": "2026-11-02", "start": "09:00", "end": "", "zone": "MT", "title": "Kickoff",
+                           "participants": "Pat Lee", "notes": "Agenda"}],
+             "topics": [{"id": "p1", "meeting": "m1", "text": "Pick the template", "kind": "Action", "owner": "", "status": "Open",
+                         "target": ""}],
+             "notes": [{"id": "n1", "text": "Use the blue cover.", "label": "", "who": "Pat Lee", "at": "2026-11-02T09:30",
+                        "kind": "Note", "status": "", "answer": ""}]}             # 4.182.0 (ER2): the four tabs
     book = os.path.join(d, "Heron_Effort_Record.xlsx")
     F.write(book, state, "Heron", stages)
     ws = openpyxl.load_workbook(book)[F.EFFORT]
@@ -82,7 +90,15 @@ def effort_record(d):
              (F.CALENDAR, "B400", "Date", "soon", False),
              (F.EFFORT, at[F.DUE_DATE], F.DUE_DATE, day, True), (F.EFFORT, at[F.DUE_DATE], F.DUE_DATE, "later", False),
              (F.EFFORT, at[F.DUE_TIME], F.DUE_TIME, 0.75, True), (F.EFFORT, at[F.DUE_TIME], F.DUE_TIME, "end of day", False),
-             (F.EFFORT, at[F.STAGE], F.STAGE, "Red team", True), (F.EFFORT, at[F.STAGE], F.STAGE, "Purple team", False)]
+             (F.EFFORT, at[F.STAGE], F.STAGE, "Red team", True), (F.EFFORT, at[F.STAGE], F.STAGE, "Purple team", False),
+             ("Tasks", "G2", "Status", "Done", True), ("Tasks", "G2", "Status", "Someday", False),
+             ("Tasks", "D2", "Due date", day, True), ("Tasks", "D2", "Due date", "soon", False),
+             ("Tasks", "F2", "Stage", "Red team", True), ("Tasks", "F2", "Stage", "Purple team", False),
+             ("Meetings", "B2", "Date", day, True), ("Meetings", "B2", "Date", "soon", False),
+             ("Topics", "D2", "Kind", "Decision", True), ("Topics", "D2", "Kind", "Idea", False),
+             ("Topics", "F2", "Status", "Considered", True), ("Topics", "F2", "Status", "Later", False),
+             ("Notes", "F2", "Kind", "Question", True), ("Notes", "F2", "Kind", "Idea", False),
+             ("Notes", "G2", "Status", "Resolved", True), ("Notes", "G2", "Status", "Closed", False)]
     return book, [{"tab": t, "cell": c, "column": col, "value": v, "expect": e} for t, c, col, v, e in tests]
 
 

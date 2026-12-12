@@ -247,6 +247,8 @@ TASKS = ("tasks", "The effort", "Tasks",
   "Many times a day: what is mine, what is late, what to chase.",
   ["Add a task... takes what, who, by when and what it is about.",
    "Right-click a task for Not started, In progress, Done, or Remove the task.",
+   "Open in Excel opens the effort's own workbook on its Tasks tab: a title typed in the first empty row is a task here "
+   "a few seconds after you save; Done typed in Status marks it done.",
    "Mine, across efforts: pick a name; double-click a row to open its effort. With no effort open, it is the only view."],
   ["Tasks are kept in the effort record. A late task also counts on the Overview."])
 

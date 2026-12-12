@@ -18,6 +18,9 @@ def build(hp):
         m.addAction(text, fn)
     bar.add("Edit details...", lambda: hp.banner.edit_dialog(),
             "Proposal manager, client, sensitivity, the customer's due date and the effort's own spots")
+    from .effortbookview import EXCEL, open_book                # 4.182.0 (ER2): add in the app or in Excel, side by side
+    bar.add(EXCEL, lambda: open_book(host, "Notes"), "The effort's own workbook: its notes, tasks, meetings and dates, a tab each. "
+            "Type in the first empty row of a tab; the app reads it within a few seconds of the save")
     bar.more("People...", lambda: hp.banner.people_roles(), "Who works on this effort and in what role")
     bar.more("Open effort folder", lambda: host.open_effort_folder())
     bar.more("All overviews...", lambda: host.record_page.overviews_dialog(), "Every overview exported for this effort")

@@ -71,6 +71,7 @@ def tick(w, force=False):
     """Bring the open effort and its workbook together and say what happened. Returns the said lines."""
     if getattr(w, "ws", None) is None or not getattr(w, "effort_path", ""):
         return []
+    _flush(w)
     try:
         res = EB.tick(w.ws, w.effort_path, w.effort_name, who=_me(w), shown=shown(w), force=force)
     except Exception:  # noqa: BLE001  the window never stops over the workbook
@@ -85,6 +86,18 @@ def tick(w, force=False):
     if said:
         w.status("  ".join(said))
     return said
+
+
+def _flush(w):
+    """4.182.0 (ER2): meeting notes being typed on the open page are saved before the workbook is read, so reading it
+    never throws away what the person is typing (a cell changed in both places keeps the workbook's, and is said)."""
+    try:
+        pg = getattr(w, "meetings_page", None)
+        if pg is not None and pg.isVisible() and pg.notes.document().isModified():
+            pg.save_fields()
+            pg.notes.document().setModified(False)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
 
 
 def _reread(w):

@@ -8,8 +8,8 @@ The tabs the app reads and writes:
   a Value that differs from In effect waits for the proposal manager (effortbook). A row whose Fact the app does not
   know is the person's own: kept, never used.
 - Calendar: a hidden ID, then the calendar file's ten columns (effortcal.COLUMNS). The due dates, reviews, meetings,
-  orals and milestones. The proposal's due date and the stages' dates are facts on the Effort tab; tasks stay in the
-  app until the Tasks tab (ER2).
+  orals and milestones. The proposal's due date and the stages' dates are facts on the Effort tab.
+- Tasks, Meetings, Topics, Notes (4.182.0, ER2): one row a thing, each with a hidden ID (effortbooktabs).
 - Read me (what the workbook is and whose, its format) and Allowed values (the words and forms each column accepts).
 A column or a tab of the person's own is kept. A cell the app cannot use is refused in Excel when typed, listed when
 read (the same shape bookguard lists) and never changed: the next write leaves its row as it was typed.
@@ -189,13 +189,14 @@ def _readme(rows):
 
 
 def scan(wb, stages=()):
-    """An open workbook as the app reads it:
+    """An open workbook as the app reads it ("tabs": {key: what effortbooktabs.scan_tab gives} for the other tabs):
     {"kind", "format", "saved_by", "has_effort", "has_calendar", "has_allowed", "facts": {fact: {"value", "effect",
     "raw", "row", "own"}}, "own_facts": [row by column], "effort_own": [columns], "rows": [{"row", "id", "raw",
     "event" (None for a row the app cannot use)}], "cal_own": [columns], "kept_ids": {ids of rows it cannot use},
     "refused": [cell, as bookguard lists one]}."""
+    import effortbooktabs as T
     out = {"kind": "", "format": None, "saved_by": "", "facts": {}, "own_facts": [], "effort_own": [], "rows": [],
-           "cal_own": [], "kept_ids": set(), "refused": [], "has_allowed": _sheet(wb, ALLOWED) is not None}
+           "cal_own": [], "kept_ids": set(), "refused": [], "has_allowed": _sheet(wb, ALLOWED) is not None, "tabs": {}}
     try:
         out["saved_by"] = " ".join(str(wb.properties.lastModifiedBy or "").split())
     except Exception:  # noqa: BLE001
@@ -205,6 +206,10 @@ def scan(wb, stages=()):
     out["format"] = rm.get(FORMAT_LINE.casefold())
     _scan_effort(_sheet(wb, EFFORT), out, stages)
     _scan_calendar(_sheet(wb, CALENDAR), out)
+    ctx = T.context([(n, n) for n in stages], by=out["saved_by"])
+    for tab in T.TABS:                                   # 4.182.0 (ER2): Tasks, Meetings, Topics, Notes
+        got = out["tabs"][tab.key] = T.scan_tab(_sheet(wb, tab.name), tab, ctx)
+        out["refused"] += got.pop("refused")
     return out
 
 
@@ -267,7 +272,7 @@ def _scan_calendar(ws, out):
             names[i] = ""
         seen.add(h)
     out["cal_own"] = [h for h in names if h and h not in CAL_COLS]
-    kinds = _list(CAL_KINDS) + ". The proposal's due date and the stages' dates are on the Effort tab; Tasks stay in the app"
+    kinds = _list(CAL_KINDS) + ". The proposal's due date and the stages' dates are on the Effort tab; a task is a row on the Tasks tab"
     for n, r in enumerate(rows[start + 1:], start + 2):
         raw = {h: v for h, v in zip(names, r) if h}
         if all(_blank(v) for h, v in raw.items() if h != "ID"):
@@ -341,16 +346,24 @@ def _fresh(wb, name, index=None):
     return wb.create_sheet(name) if index is None else wb.create_sheet(name, index)
 
 
-def _write_readme(wb, owner, made_by):
+def _write_readme(wb, owner, made_by, more=False):
     from openpyxl.styles import Font
+    import effortbooktabs as T
     ws = _sheet(wb, README)
+    if ws is not None and more:                          # a Read me written before the tabs of 4.182.0: their lines, once
+        have = " ".join(str(r[0].value or "") for r in ws.iter_rows(max_col=1))
+        at = next((r[0].row for r in ws.iter_rows(max_col=1) if str(r[0].value or "").startswith("Calendar tab:")), None)
+        if at is not None and T.README[0][:10] not in have:
+            ws.insert_rows(at + 2, len(T.README))
+            for i, line in enumerate(T.README):
+                ws.cell(at + 2 + i, 1).value = line
     if ws is None:
         ws = wb.create_sheet(README, 0)
         ws["A1"], ws["B1"] = KIND_LINE, KIND
         ws["A2"], ws["B2"] = OWNER_LINE, owner or ""
         ws["B2"].number_format = "@"
         ws["A1"].font = ws["A2"].font = Font(bold=True)
-        for i, line in enumerate(TEXT):
+        for i, line in enumerate(TEXT[:5] + T.README + TEXT[5:]):
             ws.cell(4 + i, 1).value = line
         ws.column_dimensions["A"].width, ws.column_dimensions["B"].width = 18, 40
     found = {}
@@ -370,7 +383,7 @@ def _write_readme(wb, owner, made_by):
     return ws
 
 
-def _rule(ws, where, kind_, title, says, src=None):
+def _rule(ws, where, kind_, title, says, src=None, strict=True):
     from openpyxl.worksheet.datavalidation import DataValidation
     if kind_ == "list":
         dv = DataValidation(type="list", formula1=src, allow_blank=True)
@@ -378,7 +391,7 @@ def _rule(ws, where, kind_, title, says, src=None):
         dv = DataValidation(type="date", operator="between", formula1="36526", formula2="73050", allow_blank=True)
     else:
         dv = DataValidation(type="time", operator="between", formula1="0", formula2="0.999988426", allow_blank=True)
-    dv.errorStyle, dv.showErrorMessage = "stop", True
+    dv.errorStyle, dv.showErrorMessage = "stop", bool(strict)
     dv.errorTitle, dv.error = str(title)[:32], (f"{title} accepts {says}. Or leave the cell blank.")[:255]
     ws.add_data_validation(dv)
     dv.add(where)
@@ -437,7 +450,7 @@ def _locked(path):
         return False
 
 
-def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", replace=os.replace):
+def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", replace=os.replace, readme_more=False):
     """Write the app's state into the workbook at path (to a temporary file, then in place). state: {"facts": {fact:
     value}, "order": [fact], "events": [entry]}. typed: the facts waiting for the proposal manager, whose Value cells
     stay as they were typed. A tab, a column and a fact of the person's own are kept; a row the app could not use is
@@ -457,8 +470,9 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
     if wb is None:
         wb = openpyxl.Workbook()
         wb.remove(wb.active)
+    import effortbooktabs as T
     old = scan(wb, stages)
-    _write_readme(wb, owner, made_by)
+    _write_readme(wb, owner, made_by, more=readme_more)
 
     # ---- Effort
     ws = _fresh(wb, EFFORT)
@@ -524,6 +538,22 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
     ws_c.column_dimensions["A"].hidden = True
     _table(ws_c, "EffortCalendar", header)
 
+    # ---- Tasks, Meetings, Topics, Notes (4.182.0, ER2): written when the app holds them, before Allowed values
+    ctx = T.context([(n, n) for n in stages], state.get("meetings") or ())
+    sheets, more = {}, []
+    if state.get("topics") is not None:                  # a topic row whose meeting cannot be told stays as it was typed
+        got = old["tabs"]["topics"]
+        for r, _typed_ in T.place_topics(got["rows"], state.get("meetings") or (), {x["id"]: x["meeting"] for x in state["topics"]}):
+            if r["id"]:
+                got["kept_ids"].add(r["id"])
+    for tab in T.TABS:
+        if state.get(tab.key) is None:
+            continue
+        at = _sheet(wb, ALLOWED)
+        sheets[tab.key] = T.write_tab(wb, tab, state[tab.key], old["tabs"][tab.key], ctx,
+                                      wb.sheetnames.index(at.title) if at is not None else None)
+        more += [(tab,) + r for r in tab.rules(ctx)]
+
     # ---- Allowed values: the words and forms, on one tab the drop-downs read
     ws_a = _fresh(wb, ALLOWED)
     kinds_says = _list(CAL_KINDS)
@@ -531,6 +561,7 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
              (CALENDAR, "Kind", kinds_says) + CAL_KINDS,
              (EFFORT, DUE_DATE, DAY), (EFFORT, DUE_TIME, TIME), (EFFORT, STAGE, _list(stages)) + tuple(stages),
              (EFFORT, "A stage's planned start or end", DAY)]
+    table += [(tab.name, col, says) + tuple(ws_ or ()) for tab, col, _k, says, ws_, _s in more]
     width = max(len(r) for r in table)
     ws_a.append(["Tab", "Column", "What it accepts"] + [f"Word {i}" for i in range(1, width - 2)])
     refs = {}
@@ -551,9 +582,12 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
     if stages:
         for n in stage_rows:
             _rule(ws, f"B{n}", "list", STAGE, _list(stages), refs[(EFFORT, STAGE)])
+    for tab, col, k, says, _w, strict in more:
+        c = get_column_letter(tab.cols.index(col) + 2)
+        _rule(sheets[tab.key], f"{c}2:{c}{LAST}", k, col, says, refs.get((tab.name, col)), strict)
 
-    order = [s for s in (README, EFFORT, CALENDAR) if _sheet(wb, s) is not None]
-    if not os.path.isfile(path):                         # a new workbook: Read me, Effort, Calendar, Allowed values
+    order = [s for s in (README, EFFORT, CALENDAR) + tuple(t.name for t in T.TABS) if _sheet(wb, s) is not None]
+    if not os.path.isfile(path):                         # a new workbook: Read me, Effort, Calendar, the four tabs, Allowed values
         wb._sheets = [_sheet(wb, s) for s in order] + [s for s in wb._sheets if s.title not in order]
     wb.active = 0
     try:
