@@ -819,6 +819,7 @@ class MainWindow(QMainWindow):
             self.review.extra_get = lambda: _EX.sections_state(_RR.Record(root))
             self.review.extra_set = lambda st: _EX.restore_sections(_RR.Record(root), st)
         self.safety.loaded(M.path)                 # 2.80.0: what is on disk now, to notice another copy's save
+        __import__("skqt.matrixliveview", fromlist=["x"]).opened(self, M, new)   # 4.185.0 (ER5): rows deleted in Excel while closed are held
         SD.setup_of(M)
         if self.ws is not None:                     # 2.68.0: each file's document initial and type
             try:

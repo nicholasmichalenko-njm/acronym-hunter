@@ -25,6 +25,8 @@ class _Saver(QThread):
     def __init__(self, win, clone):
         super().__init__(win)
         self.win, self.clone, self.result = win, clone, "error"
+        ws = getattr(win, "ws", None)
+        self.data = ws.root if ws is not None else None      # the effort's app data folder as it is now, not when the write ends
         self.finished.connect(self.after, Qt.QueuedConnection)
 
     @Slot()
@@ -35,6 +37,11 @@ class _Saver(QThread):
         try:
             self.clone.save()
             self.result = "ok"
+            if self.data:                                # 4.185.0 (ER5): what the next reading of the workbook compares
+                try:                                     # with, kept here, off the window's thread
+                    __import__("matrixlive").keep_base(self.data, self.clone)
+                except Exception:  # noqa: BLE001
+                    diag.swallowed()
         except PermissionError:
             self.result = "locked"
         except Exception:  # noqa: BLE001

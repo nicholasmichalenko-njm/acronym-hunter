@@ -72,14 +72,21 @@ def tick(w, force=False):
     if getattr(w, "ws", None) is None or not getattr(w, "effort_path", ""):
         return []
     _flush(w)
+    first = []
+    try:                                                 # 4.185.0 (ER5): the matrix workbook, read when it changed
+        first = __import__("skqt.matrixliveview", fromlist=["x"]).tick(w, say=False)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     try:
         res = EB.tick(w.ws, w.effort_path, w.effort_name, who=_me(w), shown=shown(w), force=force)
     except Exception:  # noqa: BLE001  the window never stops over the workbook
         diag.swallowed()
-        return []
+        res = None
     if res is None:
-        return []
-    said = list(res.get("said") or [])
+        if first:
+            w.status("  ".join(first))
+        return first
+    said = first + list(res.get("said") or [])
     acr = any(str(c).startswith(("acronyms", "decisions")) for c in res.get("changed") or ())
     if acr or res.get("lists"):
         _acronyms(w, bool(res.get("lists")))

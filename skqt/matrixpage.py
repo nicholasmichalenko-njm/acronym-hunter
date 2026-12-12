@@ -133,6 +133,10 @@ class MatrixPage(QWidget):
                      "The exported matrix as the team filled it in: their values come back, after you look")
         self.b_design = self.bar.add("Design...", None, "The view, the columns and the rows, beside the matrix")   # 4.55.0
         self.b_design.setCheckable(True)
+        from . import matrixliveview as MLV                      # 4.185.0 (ER5): the matrix workbook itself, read live
+        self.bar.add(MLV.EXCEL, lambda: MLV.open_book(self.host), "The matrix workbook. Type a requirement's wording in the first "
+                     "empty row to add it; what you save there is read within a few seconds")
+        self.live_line = MLV.MatrixLine(host)
         self.b_design.toggled.connect(lambda on: self.show_design_panel(on))
         self.bar.primary("Export to Excel...", self.export, "The matrix as an Excel workbook")   # 4.115.0: the direction's words
         self.ver_btn = self.bar.more("Save as a new version", lambda: self.save_version(),
@@ -147,6 +151,7 @@ class MatrixPage(QWidget):
         self.bar.export("The compliance package...", self.export_package,
                         "Matrix, Response Setup, coverage report and L/M crosswalk in one dated folder")
         v.insertWidget(0, self.bar)
+        v.insertWidget(1, self.live_line)
         self.timer = QTimer(self, singleShot=True, interval=250, timeout=self.preview)
         self.b_design.setChecked(MatrixPage.design_open)
         self.design_w.setVisible(MatrixPage.design_open)
@@ -253,6 +258,7 @@ class MatrixPage(QWidget):
             self.info.setText("No matrix yet: read the customer's documents first.")
             return
         self.d = MD.design_for(R.M, self.host.config_dir, self.effort_type())
+        self.live_line.fill()
         self.show_design()
         self.preview()
         if self.view == "lm":                                             # 4.115.0

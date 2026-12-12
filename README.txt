@@ -1133,6 +1133,22 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE MATRIX WORKBOOK, READ WHILE YOU WORK (4.185.0)
+  - The effort's compliance matrix workbook is read within a few seconds of a save in Excel. A cell changed there is in
+    the matrix; a cell changed in the app and in Excel keeps the workbook's, and the status line says so.
+  - To add a requirement in Excel, type its wording in the Requirement column of the first empty row of the
+    Compliance Matrix tab. It comes in as a requirement typed by a person (Source file: Typed in Excel) and the app
+    writes its ID back. A column you add yourself is kept. A row with no wording is kept at the foot and listed.
+  - A row deleted in Excel is held: it stays in the setup, the checks and the exports and waits on the workbook's
+    Removed in Excel tab. The Matrix page says how many rows wait; the list has Remove from the matrix and Put back.
+    Deleting the row from the Removed in Excel tab as well confirms it; pasting it back on the matrix tab puts it back.
+  - A Decision the app does not know, or an Outline section that is not a heading of the outline, is not used and is
+    listed on the Matrix page with what the cell accepts.
+  - When the workbook changed on disk before a save, both are kept cell by cell and the workbook as it was is kept as
+    a dated copy; the app asks Keep mine or Open theirs only when the workbook cannot be read.
+  - Open in Excel is in the Matrix page's bar. Every PC that shares the effort should be on this version: an older
+    one that saves the matrix drops the Removed in Excel tab and the columns people added.
+
 THE FOLDER YOU SEE, AND THE NAMES OF THE SHARED FILES (4.184.0)
   - In the Stationkeeper folder you see the launcher, About Stationkeeper, Global Standards and Efforts. The program's
     own parts (_internal) and this PC's settings (Stationkeeper Data) carry Windows' Hidden mark, set again at each

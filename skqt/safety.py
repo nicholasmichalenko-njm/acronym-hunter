@@ -352,6 +352,9 @@ class Safety:
         except OSError:
             return True
         h = self.host
+        got = __import__("skqt.matrixliveview", fromlist=["x"]).before_save(h, M)   # 4.185.0 (ER5): read in cell by cell,
+        if got is not None:                         # so both are kept; asked as before only when it cannot be read
+            return got
         ans = self.conflict_answer
         if ans is None:
             box = QMessageBox(h); box.setWindowTitle("The matrix changed on disk")

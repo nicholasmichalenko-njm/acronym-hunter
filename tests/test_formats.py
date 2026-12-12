@@ -154,7 +154,10 @@ import homefolders as _HO                                                   # 4.
 _hb, _hd = os.path.join(tmp, "ho", "Stationkeeper"), os.path.join(tmp, "ho", "Stationkeeper Data")
 os.makedirs(_hb); os.makedirs(os.path.join(_hd, "config")); _HO.setup(_hb, _hd, "beside", {}, os.path.join(_hd, "config"))
 check("home folders", json.load(open(os.path.join(_hd, _HO.FILE), encoding="utf-8"))["format"] == F.number("home folders") == _HO.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 40, len(F.FORMATS))   # 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+import matrixlive as _ML                                                    # 4.185.0 (ER5): the matrix workbook's cells as last read
+_md = os.path.join(tmp, "matrixbase"); _ML._save_base(_md, {}, [])
+check("matrix base", json.load(open(os.path.join(_md, _ML.BASE), encoding="utf-8"))["format"] == F.number("matrix base") == _ML.FORMAT)
+check("every kind is checked here", len(F.FORMATS) == 41, len(F.FORMATS))   # 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

@@ -1182,6 +1182,7 @@ class Matrix:
         self.headings = []
         self.setup = None          # Setup Builder (2.13.0): see setupdoc.py
         self.pending = False
+        self.own, self.loose = [], []
 
     def load(self):
         self.items, self.outline, self.sources, self.history = [], [], [], []
@@ -1196,40 +1197,14 @@ class Matrix:
             it = ws.iter_rows(values_only=True)
             head = [str(h or "").strip() for h in next(it, [])]
             idx = {h: i for i, h in enumerate(head)}
+            import matrixlive as ML                # 4.185.0: the row reader lives there; own columns, rows without
+            self.own, self.loose = ML.own_of(head), []   # wording and rows removed in Excel are kept
+            self.saved_by = ML.saved_by(wb)
             for vals in it:
-                vals = list(vals or [])
-                if not any(v not in (None, "") for v in vals):
-                    continue
-                row = {}
-                for col, f in FIELD.items():
-                    v = vals[idx[col]] if col in idx and idx[col] < len(vals) else None
-                    row[f] = "" if v is None else clean_chars(str(v)).strip()
-                if not row["text"]:
-                    continue
-                row["compound"] = row["compound"].lower() in ("yes", "true", "1")
-                row["decision"] = {"k": "Keep", "keep": "Keep", "yes": "Keep", "d": "Drop", "drop": "Drop", "no": "Drop",
-                                   "c": "Context", "context": "Context", "customer": "Customer", "customer's": "Customer"}.get(row["decision"].lower(), "")
-                row["draft"] = {"keep": "Keep", "context": "Context", "drop": "Drop", "undecided": UNDECIDED}.get(row["draft"].lower(), "")
-                if not row["draft"]:
-                    row["draft_cf"] = ""
-                row["page"] = _page(row["loc"])
-                row["key"] = row["key"] or text_key(row["text"])
-                lvl = row.get("hlevel", "").upper().lstrip("H")     # 4.17.0: a heading marked at a level, H1 to H9
-                if lvl.isdigit():
-                    row["hlevel"] = int(lvl)
-                else:
-                    row.pop("hlevel", None)
-                if row.get("base"):
-                    row["base"] = row["base"].split("|", 1) + ([""] if "|" not in row["base"] else [])
-                else:
-                    row.pop("base", None)
-                try:                                           # 4.18.0: compliance language marked on the piece
-                    row["cl"] = json.loads(row["cl"]) if row.get("cl", "").startswith("{") else None
-                except ValueError:
-                    row["cl"] = None
-                if not row.get("cl"):
-                    row.pop("cl", None)
-                self.items.append(row)
+                row = ML.parse_row(list(vals or []), idx, self.own, self.loose)
+                if row:
+                    self.items.append(row)
+            ML.read_held(self, wb)
             if "Outline" in wb.sheetnames:
                 rows = list(wb["Outline"].iter_rows(values_only=True))[1:]
                 for r in rows:
@@ -1374,10 +1349,12 @@ class Matrix:
         os.makedirs(d, exist_ok=True)
         wb = Workbook()
         ws = wb.active; ws.title = "Compliance Matrix"
-        ws.append(COLUMNS)
+        import matrixlive as ML
+        own = ML.own_columns(self)                  # 4.185.0: a person's own columns are written back after the app's
+        ws.append(COLUMNS + own)
         for i, c in enumerate(ws[1], 1):
             c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="1E3A8A")
-            ws.column_dimensions[c.column_letter].width = WIDTHS[i - 1]
+            ws.column_dimensions[c.column_letter].width = WIDTHS[i - 1] if i <= len(WIDTHS) else 24
         fills = {"Keep": "E7F6EC", "Drop": "EEEEEE", "Customer": "F3E8FF"}
         import cwords
         cw = cwords.load()                          # 2.31.0: compliance words in the user's style (bold by default)
@@ -1388,10 +1365,9 @@ class Matrix:
             owner = lambda it: setupdoc.owner_of(self, it)
         row_fill = []                               # 4.30.4: each row's number and fill are kept as it is written
         for it in self.items:
-            ws.append([clean_chars(("Yes" if it.get(FIELD[c]) else "") if c == "Compound" else
-                       "|".join(it.get("base") or []) if c == "Heading under" else (f"H{it['hlevel']}" if it.get("hlevel") else "") if c == "Heading level" else
-                       (json.dumps(it["cl"], ensure_ascii=False) if it.get("cl") else "") if c == "Compliance language" else
-                       (owner(it) if owner and c == "Owner" else it.get(FIELD[c], ""))) for c in COLUMNS])
+            if it.get("held"):                      # removed in Excel, waiting: on its own tab until someone confirms
+                continue
+            ws.append([ML.cell_value(it, c, owner) for c in COLUMNS] + [clean_chars((it.get("own") or {}).get(h, "")) for h in own])
             row_fill.append(fills.get(it["decision"]))
             ws.cell(row=len(row_fill) + 1, column=rcol + 1).value = cwords.xlsx_value(clean_chars(it.get("text", "")), cw, it=it)
         # The same cells as before (wrapped, top; a row in its decision's color), set once per look and copied. Asking
@@ -1408,10 +1384,12 @@ class Matrix:
                 looks[f] = c0._style
             for c in row:
                 c._style = _copy.copy(looks[f])
+        ML.write_more(self, ws, wb, own, owner)
+        wb.properties.lastModifiedBy = ML.APP       # Excel puts the person's name here when it saves
         ws.freeze_panes = "C2"
-        last = ws.cell(row=1, column=len(COLUMNS)).column_letter
+        last = ws.cell(row=1, column=len(COLUMNS) + len(own)).column_letter
         ws.auto_filter.ref = f"A1:{last}{max(2, ws.max_row)}"
-        dv = DataValidation(type="list", formula1='"Keep,Context,Drop"', allow_blank=True)
+        dv = DataValidation(type="list", formula1='"Keep,Context,Customer,Drop"', allow_blank=True)
         ws.add_data_validation(dv)
         dv.add(f"B2:B{max(2, ws.max_row) + 500}")
         for col in ("Context", "Key"):
@@ -1464,7 +1442,7 @@ class Matrix:
                   ["Undecided", c[""]], ["Placed (Keep or Context)", c["placed"]], ["Need a home", c["needs_home"]],
                   ["Note", "Decision: Keep (a requirement), Context (not a requirement, but it goes with the response), "
                            "Customer (the customer's own obligation: identified, not answered) or Drop; "
-                           "blank = undecided. Edit here or in Stationkeeper; keep the column headings. "
+                           "blank = undecided. Edit here or in Stationkeeper; keep the column headings. " + ML.HOW +
                            "This workbook holds customer content: keep it on this PC or SharePoint."]):
             ab.append(r)
         ab.column_dimensions["A"].width = 18; ab.column_dimensions["B"].width = 90

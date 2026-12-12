@@ -44,6 +44,7 @@ FORMATS = {
     # Word's words (stylecells); a Format 4 workbook is read as before (bookshape), and a copy before 4.109.0 refuses a 5
     "team library state": ("teamlib -> team_library_state.json in the config folder", "format", 1),   # 4.7.0
     "home folders": ("homefolders -> home.json in the data folder", "format", 1),   # 4.184.0 (ER4): where Efforts and Global Standards are
+    "matrix base": ("matrixlive.keep_base -> matrix_base.json in the effort's app data folder", "format", 1),   # 4.185.0 (ER5): the matrix workbook's cells as last read or written
     "suggestion scores": ("teamlib.sync_scores -> suggestion_scores.json in the config folder and Lists, Suggestion "
                           "scores, <PC>.json in the team library", "format", 1),   # 4.10.0
     "redline copy": ("redlinecopy.build -> <copy>.skredline.json beside the Word copy in the Redlines folder", "format", 1),   # 4.8.0

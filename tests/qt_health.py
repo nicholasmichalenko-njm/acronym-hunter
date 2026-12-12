@@ -64,19 +64,26 @@ mp = w.review.M.path
 time.sleep(1.1)
 other = C.Matrix(mp).load(); other.items[1]["notes"] = "saved on another PC"; other.save()
 w.review.req([w.review.M.items[0]], ""); w.review.M.items[0]["notes"] = "mine"; w.changed()
-w.safety.conflict_answer = "theirs"
 w.save_now()
-here = os.listdir(os.path.dirname(mp))
-check("the matrix changed on disk: Open theirs keeps yours as a copy beside it", any("(yours " in f for f in here)
-      and w.review.item(other.items[1]["id"]).get("notes") == "saved on another PC", here)
+got = C.Matrix(mp).load()
+check("the matrix changed on disk: read in cell by cell, both are kept and nobody is asked (4.185.0)",
+      not any("(yours " in f for f in os.listdir(os.path.dirname(mp))) and got.items[1].get("notes") == "saved on another PC"
+      and got.items[0].get("notes") == "mine" and w.review.item(other.items[1]["id"]).get("notes") == "saved on another PC")
 time.sleep(1.1)
 other = C.Matrix(mp).load(); other.items[1]["notes"] = "second outside save"; other.save()
 w.review.M.items[0]["notes"] = "mine again"; w.changed()
 n0 = len(w.ws.backups("matrix"))
+w.save_now()
+check("... theirs, as it was, is kept as a dated copy", C.Matrix(mp).load().items[0].get("notes") == "mine again"
+      and C.Matrix(mp).load().items[1].get("notes") == "second outside save" and len(w.ws.backups("matrix")) == n0 + 1)
+open(mp, "ab").close(); time.sleep(1.1)
+open(mp, "wb").write(b"half written"); w.review.M.items[0]["notes"] = "mine a third time"; w.changed()
+import skqt.matrixliveview as MLV
+MLV._state(w)["fails"] = MLV.TRIES - 1
 w.safety.conflict_answer = "mine"
 w.save_now()
-check("Keep mine: yours is saved, theirs kept as a dated copy", C.Matrix(mp).load().items[0].get("notes") == "mine again"
-      and len(w.ws.backups("matrix")) == n0 + 1)
+check("a workbook that cannot be read after several tries: asked as before, Keep mine saves yours",
+      C.Matrix(mp).load().items[0].get("notes") == "mine a third time")
 w.go("settings"); app.processEvents()
 check("Settings > Your data says where the data lives", "Your data is in" in w.settings_page.data_text.text())
 src = open(os.path.join(A.BASE_DIR, "skqt", "settingspage.py"), encoding="utf-8").read()

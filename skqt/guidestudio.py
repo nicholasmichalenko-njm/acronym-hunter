@@ -96,7 +96,9 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
                "before you have the workbook. A new version of the outline is compared first; changes in both wait for your "
                "pick. Outline versions... compares any two and writes the workbook back out in its own layout."),
     ("matrix", "Bring the edited matrix back... (3.73.0): the exported matrix as the team filled it in; their values come back "
-               "after you look. Merge another copy's matrix... keeps ours unless you take theirs."),
+               "after you look. Merge another copy's matrix... keeps ours unless you take theirs. Open in Excel (4.185.0) opens the "
+               "matrix workbook itself: a cell saved there is read within a few seconds, wording typed in the first empty row "
+               "is a new requirement, and a row deleted there waits on the Matrix page until someone removes it or puts it back."),
     ("outline", "Until a start is chosen, Outline lists each piece typed Structure, then each piece only suggested as "
                   "Structure (marked Suggested), in the customer's words with where it is: Use it, or Show on its page. Using a "
                   "suggested piece types it Structure. Use all of them... reads every typed piece. With none, Outline says No "
