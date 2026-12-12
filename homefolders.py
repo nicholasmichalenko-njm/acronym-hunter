@@ -34,7 +34,7 @@ OLD_LIBRARY = "Team library"
 SHOWN = ("About Stationkeeper", STANDARDS, EFFORTS)
 # what the program folder may hold besides the launcher and the three folders in view: all the program's own
 # Folders only. A file is never marked: Windows refuses to write over a hidden file, and the app writes these.
-PROGRAM_PARTS = ("_internal", "_local_sandbox", "logs")
+PROGRAM_PARTS = ("_internal", "_local_sandbox", "logs", "_update")
 DATA_PARTS = ("config", "training_data", "feedback", "From the old program folder", "Programs", "Quick work",
               "Production Copies", "backups")
 _cache = {}

@@ -191,6 +191,12 @@ marked = []
 hid = HO.hide(base, data, "beside", lambda p, a: marked.append(p) or True)
 check("the program's parts and this PC's settings are marked hidden", sorted(marked) == sorted([
     os.path.join(base, "_internal"), os.path.join(base, "_local_sandbox"), data]) and hid == marked, marked)
+os.makedirs(os.path.join(base, "_update", "backup"))
+marked2 = []
+HO.hide(base, data, "beside", lambda p, a: marked2.append(p) or True)
+check("the folder an update pack leaves (_update) is marked hidden too, so four things stay in view",
+      os.path.join(base, "_update") in marked2 and not any(p.endswith("backup") for p in marked2), marked2)
+import shutil as _sh; _sh.rmtree(os.path.join(base, "_update"))
 check("the launcher, About Stationkeeper, Global Standards and Efforts are never marked",
       not any(os.path.basename(p) in ("Stationkeeper.exe", "About Stationkeeper", "Global Standards", "Efforts") for p in marked))
 check("off Windows nothing is marked and nothing fails", os.name == "nt" or HO.hide(base, data, "beside") == [])
