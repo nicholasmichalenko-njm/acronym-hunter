@@ -4,7 +4,7 @@ and a list of every value this layer changes (what it was, what it is now, and t
 Drawn from the page's working standard (page.work), so a change shows at once. A sketch at reduced size, not a Word
 rendering: the fonts, sizes, spacing, numbering and positions are the standard's own."""
 import re
-from PySide6.QtCore import QRectF, Qt
+from PySide6.QtCore import QEvent, QObject, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPen
 from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 from . import design as D
@@ -679,20 +679,27 @@ class Preview(QWidget):
             sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); sc.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
             big.sc = sc
             lay.addWidget(sc)
-            from PySide6.QtCore import QObject, QEvent
-
-            class _F(QObject):
-                def eventFilter(self_, o, e):
-                    if e.type() == QEvent.Resize:
-                        big.canvas.fit_h = e.size().height(); big.canvas.update()
-                    return False
-            big._f = _F(big); sc.viewport().installEventFilter(big._f)
+            big._f = _Fit(big); sc.viewport().installEventFilter(big._f)       # 4.186.1: a class made once
             self.big = big
         big.canvas.section = self.canvas.section
         big.canvas.reset_height()
         big.setWindowTitle(self.title.text())
         big.show(); big.raise_()
         return big
+
+
+
+
+class _Fit(QObject):
+    """The large preview's canvas follows its window's height. 4.186.1: made once here, not inside enlarge()."""
+    def __init__(self, big):
+        super().__init__(big)
+        self.big = big
+
+    def eventFilter(self, o, e):
+        if e.type() == QEvent.Resize:
+            self.big.canvas.fit_h = e.size().height(); self.big.canvas.update()
+        return False
 
 
 def _esc(x):

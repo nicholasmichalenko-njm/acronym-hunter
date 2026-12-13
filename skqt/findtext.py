@@ -4,6 +4,8 @@ around the first match. Files are only read. Rules only (No AI)."""
 import html
 import re
 
+from PySide6.QtCore import QObject, QThread, Signal, Slot
+
 from . import design as D
 from .whereview import docx_snippet
 
@@ -59,9 +61,10 @@ def page_line(fv, path, loc):
         import office_pdf as OP
         if OP.available():
             _ASKED.add(path)
+            _ALIVE[:] = [x for x in _ALIVE if x.isRunning()]          # a job whose preview closed first
             t = _CopyJob(path, folder)
-            t.done.connect(lambda _p, fv=fv: _again(fv))
-            t.finished.connect(lambda t=t: _ALIVE.remove(t) if t in _ALIVE else None)
+            back = _Back(fv, t)
+            t.done.connect(back.again); t.finished.connect(back.let_go)       # queued: they run on the window's thread
             _ALIVE.append(t); t.start()
             pg = WPG.NOT_YET + " (Word is making the page copy)"
     if pg:
@@ -90,16 +93,37 @@ def _again(fv):
         pass
 
 
-def _CopyJob(path, folder):
-    """Word makes the page copy off the window's thread (office_pdf.make)."""
-    from PySide6.QtCore import QThread, Signal
+class _CopyJob(QThread):
+    """Word makes the page copy off the window's thread (office_pdf.make).
+    4.186.1: one class, made once (it was a new Qt class made inside a function for each copy). Its signals go to
+    _Back, on the window's thread. Looked at as a cause of the Acronym Finder test crashes (open items D31): it is not
+    the cause (they crash the same with it), but a class made per call is still avoided."""
+    done = Signal(str)
 
-    class Job(QThread):
-        done = Signal(str)
+    def __init__(self, path, folder):
+        super().__init__()
+        self.path, self.folder = path, folder
 
-        def run(self):
-            import office_pdf as OP
-            import wordpages as WPG
-            WPG.make_copies([path], folder)                 # 4.144.1: a copy Word cannot make is said, with why
-            self.done.emit(path)
-    return Job()
+    def run(self):
+        import wordpages as WPG
+        WPG.make_copies([self.path], self.folder)          # 4.144.1: a copy Word cannot make is said, with why
+        self.done.emit(self.path)
+
+
+class _Back(QObject):
+    """On the window's thread (a child of the preview): the preview is drawn again there, and the finished job let go
+    there (4.186.1: the lambdas ran on the job's own thread, drawing the preview off the window's thread)."""
+    def __init__(self, fv, job):
+        super().__init__(fv)
+        self.fv, self.job = fv, job
+
+    @Slot(str)
+    def again(self, _path):
+        _again(self.fv)
+
+    @Slot()
+    def let_go(self):
+        from . import progress as PR
+        if self.job in _ALIVE:
+            _ALIVE.remove(self.job)
+        self.job = PR.let_go(self.job)
