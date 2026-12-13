@@ -72,6 +72,7 @@ if TRAINING:
 hiddenimports += ['effortbook', 'effortbookfile', 'skqt.effortbookview']   # 4.177.0: the effort's workbook
 hiddenimports += ['effortbooktabs']   # 4.182.0: its Tasks, Meetings, Topics and Notes tabs
 hiddenimports += ['effortbookacr', 'skqt.acrcustui']   # 4.183.0: its Acronyms, Decisions and Customer list tabs
+hiddenimports += ['effortbookov']   # 4.187.0: its Customer, Customer people, Team, Data calls, Customer Q&A, Deliverables and Wall of Truth tabs
 hiddenimports += ['matrixlive', 'outlinelive', 'skqt.matrixliveview']   # 4.185.0, 4.186.0: the matrix workbook and its Outline tab, read live
 hiddenimports += ['skia']   # Google Skia (BSD-3): draws SVG pictures for OCR
 hiddenimports += ['skqt.keyspage', 'skqt.acrtopline', 'skqt.skipui', 'keys', 'skqt.qadrawer', 'skqt.readerview', 'readerfolder', 'skqt.reshredbar', 'skqt.effortvaluesview', 'skqt.shredpick', 'skqt.rulesdates', 'reshred',

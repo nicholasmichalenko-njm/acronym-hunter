@@ -663,7 +663,8 @@ def scan_tab(ws, tab, ctx):
 
 
 def refuse(out, tab, n, rid, raw, bad):
-    name = words(raw.get(tab.cols[0]) if tab is not BY_KEY["topics"] else raw.get("Topic"), 80)
+    col = getattr(tab, "name_col", "") or ("Topic" if tab is BY_KEY.get("topics") else tab.cols[0])   # 4.187.0: a tab names its row
+    name = words(raw.get(col), 80)
     for col, v, allowed in bad:
         typed = "" if _blank(v) else words(v, 200)
         out["refused"].append({"tab": tab.name, "row": n, "column": col, "typed": typed, "raw": typed, "allowed": allowed, "name": name})

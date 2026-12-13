@@ -67,6 +67,29 @@ def shown(w):
     return got[1]
 
 
+def _putter(w):
+    """4.187.0 (ER6): a Customer or Solicitation number typed on the Effort tab goes into the effort's list and the
+    effort registry, as one typed on Customer information does (skqt.sharedfacts). Raises when the list cannot be saved
+    (open in Excel): the workbook is then read again after its next save, and nothing is lost."""
+    def put(vals):
+        import effortbookfile as F
+        from . import sharedfacts as SF
+        L = SF.effort_list(w)
+        if L is None:
+            raise OSError("the effort's list could not be read")
+        for k, attr in ((F.CUSTOMER, "client"), (F.SOLICITATION, "solicitation")):
+            if k in vals:
+                setattr(L, attr, vals[k])
+        L.pending = True
+        L.save()
+        _LIST.clear()
+        try:
+            SF._put(w)(L)
+        except Exception:  # noqa: BLE001  the registry catches up when the effort opens again
+            diag.swallowed()
+    return put
+
+
 def tick(w, force=False):
     """Bring the open effort and its workbook together and say what happened. Returns the said lines."""
     if getattr(w, "ws", None) is None or not getattr(w, "effort_path", ""):
@@ -78,7 +101,7 @@ def tick(w, force=False):
     except Exception:  # noqa: BLE001
         diag.swallowed()
     try:
-        res = EB.tick(w.ws, w.effort_path, w.effort_name, who=_me(w), shown=shown(w), force=force)
+        res = EB.tick(w.ws, w.effort_path, w.effort_name, who=_me(w), shown=shown(w), force=force, put_shown=_putter(w))
     except Exception:  # noqa: BLE001  the window never stops over the workbook
         diag.swallowed()
         res = None

@@ -10,6 +10,7 @@ The tabs the app reads and writes:
 - Calendar: a hidden ID, then the calendar file's ten columns (effortcal.COLUMNS). The due dates, reviews, meetings,
   orals and milestones. The proposal's due date and the stages' dates are facts on the Effort tab.
 - Tasks, Meetings, Topics, Notes (4.182.0, ER2): one row a thing, each with a hidden ID (effortbooktabs).
+- Customer, Customer people, Team, Data calls, Customer Q&A, Deliverables, Wall of Truth (4.187.0, ER6; effortbookov).
 - Read me (what the workbook is and whose, its format) and Allowed values (the words and forms each column accepts).
 A column or a tab of the person's own is kept. A cell the app cannot use is refused in Excel when typed, listed when
 read (the same shape bookguard lists) and never changed: the next write leaves its row as it was typed.
@@ -35,7 +36,7 @@ DUE_DATE, DUE_TIME, ZONE = "Proposal due date", "Proposal due time", "Time zone"
 STAGE, PM, OPP = "Current stage", "Proposal manager", "Opportunity number"
 CUSTOMER, SOLICITATION = "Customer", "Solicitation number"
 PLAN_START, PLAN_END = ": planned start", ": planned end"
-SHOWN = (CUSTOMER, SOLICITATION)                     # kept in the effort's list; shown here, not read from here
+SHOWN = (CUSTOMER, SOLICITATION)                     # kept in the effort's list; read back into it since 4.187.0 (ER6)
 
 TEXT = (
     "Stationkeeper reads and writes this workbook. You can fill it in with Excel while the app is open.",
@@ -63,8 +64,8 @@ ABOUT = {
     STAGE: "The stage the effort is in. Held for the proposal manager.",
     PM: "Who accepts a changed due date or stage. Held for the proposal manager.",
     OPP: "Your own number for the opportunity.",
-    CUSTOMER: "From the effort's list. Shown here; change it there.",
-    SOLICITATION: "From the effort's list. Shown here; change it there.",
+    CUSTOMER: "Who the proposal is for. The same value as on Customer information and Effort Settings.",
+    SOLICITATION: "The customer's number for the buy. The same value as on Customer information and Effort Settings.",
 }
 PLAN_ABOUT = "A planned date of this stage. Held for the proposal manager."
 
@@ -189,10 +190,12 @@ def _readme(rows):
 
 
 def tabs():
-    """Every tab the app keeps a row at a time: effortbooktabs' four and the acronym tabs of 4.183.0 (ER3)."""
+    """Every tab the app keeps a row at a time: effortbooktabs' four, the acronym tabs of 4.183.0 (ER3) and the
+    Overview tabs of 4.187.0 (ER6)."""
     import effortbooktabs as T
     import effortbookacr as BA
-    return T.TABS + BA.TABS
+    import effortbookov as OV
+    return T.TABS + BA.TABS + OV.TABS
 
 
 def scan(wb, stages=()):
@@ -358,6 +361,7 @@ def _write_readme(wb, owner, made_by, more=False):
     from openpyxl.styles import Font
     import effortbooktabs as T
     import effortbookacr as BA
+    import effortbookov as OV
     ws = _sheet(wb, README)
     if ws is not None and more:                          # a Read me written before the tabs of 4.182.0: their lines, once
         have = " ".join(str(r[0].value or "") for r in ws.iter_rows(max_col=1))
@@ -371,13 +375,19 @@ def _write_readme(wb, owner, made_by, more=False):
             ws.insert_rows(at + 1, len(BA.README))
             for i, line in enumerate(BA.README):
                 ws.cell(at + 1 + i, 1).value = line
+        have = " ".join(str(r[0].value or "") for r in ws.iter_rows(max_col=1))
+        at = next((r[0].row for r in ws.iter_rows(max_col=1) if str(r[0].value or "").startswith(BA.README[-1][:19])), None)
+        if at is not None and OV.README[0][:13] not in have:           # and before those of 4.187.0 (ER6)
+            ws.insert_rows(at + 1, len(OV.README))
+            for i, line in enumerate(OV.README):
+                ws.cell(at + 1 + i, 1).value = line
     if ws is None:
         ws = wb.create_sheet(README, 0)
         ws["A1"], ws["B1"] = KIND_LINE, KIND
         ws["A2"], ws["B2"] = OWNER_LINE, owner or ""
         ws["B2"].number_format = "@"
         ws["A1"].font = ws["A2"].font = Font(bold=True)
-        for i, line in enumerate(TEXT[:5] + T.README + BA.README + TEXT[5:]):
+        for i, line in enumerate(TEXT[:5] + T.README + BA.README + OV.README + TEXT[5:]):
             ws.cell(4 + i, 1).value = line
         ws.column_dimensions["A"].width, ws.column_dimensions["B"].width = 18, 40
     found = {}

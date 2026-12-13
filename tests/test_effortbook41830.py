@@ -12,6 +12,7 @@ import app_gui as A  # noqa: F401
 import openpyxl
 import acrflags as FL, effort as E, effortbook as EB, effortbookacr as BA, effortbookfile as EF, workspace as W
 
+ER6 = ["Customer", "Customer people", "Team", "Data calls", "Customer Q&A", "Deliverables", "Wall of Truth"]   # 4.187.0 (ER6): the Overview tabs come after Decisions
 checks = []
 
 
@@ -165,7 +166,7 @@ sh = wb["Acronyms"]
 check("it is an Excel table with the ID column hidden", "EffortAcronyms" in sh.tables and sh.column_dimensions["A"].hidden)
 check("Status offers In the list or Not a term", any("F2" in str(dv.sqref) for dv in sh.data_validations.dataValidation))
 check("the tabs are in order, the acronym tabs before Allowed values",
-      wb.sheetnames == ["Read me", "Effort", "Calendar", "Tasks", "Meetings", "Topics", "Notes", "Acronyms", "Decisions", "Allowed values"], wb.sheetnames)
+      wb.sheetnames == ["Read me", "Effort", "Calendar", "Tasks", "Meetings", "Topics", "Notes", "Acronyms", "Decisions"] + ER6 + ["Allowed values"], wb.sheetnames)
 readme = " ".join(str(r[0].value or "") for r in wb["Read me"].iter_rows(max_col=1))
 check("the Read me says how to add a term, a decision and a customer's list",
       all(w in readme for w in ("Acronyms tab:", "Decisions tab:", "Customer list tabs:")))

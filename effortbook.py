@@ -29,14 +29,15 @@ import effortcal as EC
 import effortbookfile as F
 import effortbooktabs as TB
 import effortbookacr as BA
+import effortbookov as OV
 from effortbookfile import FORMAT, book_path, held  # noqa: F401  (the names other modules use)
 
 KEY = "effort_record_book"                           # in the effort's settings: stamp, sha, waiting, refused, declined
 BASE = "effort_record_base.json"
 WHAT = "The effort's workbook"
-README_SAYS = 3                                      # 2: the Read me names the tabs of 4.182.0 (added once to an older one); 3: and of 4.183.0
-TABS = TB.TABS + BA.TABS                             # 4.183.0 (ER3): and the Acronyms and Decisions tabs
-KEYS = TB.KEYS + BA.KEYS
+README_SAYS = 4                                      # 2: the Read me names the tabs of 4.182.0 (added once to an older one); 3: and of 4.183.0; 4: and of 4.187.0
+TABS = TB.TABS + BA.TABS + OV.TABS                   # 4.183.0 (ER3): and the Acronyms and Decisions tabs; 4.187.0 (ER6): Overview's
+KEYS = TB.KEYS + BA.KEYS + OV.KEYS
 _replace = os.replace
 _QUIET = {}                                          # {the effort's data folder: the files' stamps when nothing was to be done}
 
@@ -70,7 +71,7 @@ def state_of(rec, shown=None, acr=None):
               if e.get("id") and e.get("date")]
     out = {"facts": facts, "order": order, "events": events}
     ctx = _ctx(rec, acr=acr)
-    for tab in TB.TABS:                                   # 4.182.0 (ER2): tasks, meetings, topics, notes
+    for tab in TB.TABS + OV.TABS:                         # 4.182.0 (ER2): tasks, meetings, topics, notes; 4.187.0 (ER6): Overview's
         out[tab.key] = tab.items(rec, ctx)
     if acr is not None and acr.get("list") is not None:   # 4.183.0 (ER3): the effort's acronyms and the decisions on a place
         out["acr"] = acr
@@ -99,16 +100,18 @@ def _same(a, b):
 
 
 # ------------------------------------------------------------------ the merge
-def merge(base, mine, theirs, declined=None, stages=()):
+def merge(base, mine, theirs, declined=None, stages=(), read_shown=False):
     """(merged state, report {"taken", "both"}, waiting [{"fact", "now", "typed"}], the workbook's rows as entries with
-    the ids they are known by). base may be None. declined: {fact: the typed value the proposal manager turned down}."""
+    the ids they are known by). base may be None. declined: {fact: the typed value the proposal manager turned down}.
+    read_shown (4.187.0, ER6): Customer and Solicitation number are read as other facts are (they go into the effort's
+    list); without it they are shown only, as before."""
     declined = declined or {}
     rep, waiting = {"taken": 0, "both": []}, []
     facts = dict(mine["facts"])
     bf = (base or {}).get("facts") if base is not None else None
     for k in mine["order"]:
         t = theirs["facts"].get(k)
-        if t is None or F.kind(k, stages) == "shown":
+        if t is None or (F.kind(k, stages) == "shown" and not read_shown):
             continue
         m, b = mine["facts"][k], (bf.get(k) if bf is not None else None)
         v = t["value"]
@@ -229,14 +232,23 @@ def _rows(mine, base, theirs, kept, sig, key, label, rep):
 
 
 # ------------------------------------------------------------------ into the record
-def apply(rec, mine, merged, who=None, source="", reason="", by=""):
+def apply(rec, mine, merged, who=None, source="", reason="", by="", put_shown=None):
     """What the merge changed, written into the effort's record with one line on its timeline. Returns the changes in
-    words ([] when there were none). Raises effortrec.GateClosed when a stage's hard gate holds the move."""
+    words ([] when there were none). Raises effortrec.GateClosed when a stage's hard gate holds the move.
+    put_shown({fact: value}) (4.187.0, ER6) puts a changed Customer or Solicitation number into the effort's list; it
+    raises when the list cannot be saved, before anything else is changed."""
     import branding as BR
     import effortrec as R
     import tzones as TZ
     mf, nf = mine["facts"], merged["facts"]
     said = []
+    vals = {k: nf[k] for k in F.SHOWN if k in nf and k in mf and nf[k] != mf[k]}
+    if vals and put_shown is not None:                   # first: a list that cannot be saved stops everything
+        put_shown(vals)
+        store = rec.data.setdefault("customer_facts", {})
+        for k, v in vals.items():
+            store[k] = {"value": v, "how": "typed" if v else "", "by": by or who or "", "on": datetime.date.today().isoformat(), "source": {}}
+            said.append(f"{k.lower()} {v or '(none)'}")
     stage = nf.get(F.STAGE)
     if stage and stage != mf.get(F.STAGE):               # first: a held gate stops everything before anything is saved
         s = next((s for s in rec.stages if s["name"] == stage), None)
@@ -426,8 +438,9 @@ def _write(ws, st, p, state, name, stages, wait, said, cust=None):
 
 
 # ------------------------------------------------------------------ the tick
-def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
-    """Bring the workbook and the effort's record together. Returns None when nothing was to be done, else
+def tick(ws, effort_path, effort_name, who=None, shown=None, force=False, put_shown=None):
+    """Bring the workbook and the effort's record together. put_shown (4.187.0, ER6): how a Customer or Solicitation
+    number typed on the Effort tab goes into the effort's list (without it they are shown only). Returns None when nothing was to be done, else
     {"state": "written" | "read" | "waiting" (Excel has it open) | "unread", "said": [lines for the person],
     "changed": what changed in the effort, "waiting": [...], "refused": [...]}."""
     import effortrec as R
@@ -479,12 +492,12 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False):
             st["unread"] = now
             ws.set(KEY, st)
         return {"state": "unread", "said": said, "changed": [], "waiting": waiting(ws), "refused": refused(ws)}
-    merged, rep, wait, T = merge(base, mine, theirs, st.get("declined"), stages)
+    merged, rep, wait, T = merge(base, mine, theirs, st.get("declined"), stages, read_shown=put_shown is not None and shown is not None)
     by = theirs.get("saved_by") or ""
     lists, lists_changed, cust_said, cust = BA.customer(ws, st, theirs.get("customer"))
     try:
         changed = apply(rec, mine, merged, who=who, source="Read from the effort's workbook" + (f" (last saved by {by})" if by else ""),
-                        reason="Moved in the effort's workbook, on another PC", by=by)
+                        reason="Moved in the effort's workbook, on another PC", by=by, put_shown=put_shown)
         if changed:                                      # what the record now holds is what is written (an ID, a time filled in)
             now_ = state_of(rec, shown, acr)
             merged.update({k: now_[k] for k in ("events",) + KEYS if k in now_})

@@ -1133,6 +1133,26 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE EFFORT'S WORKBOOK: THE REST OF OVERVIEW (4.187.0)
+  - <effort>_Effort_Record.xlsx gains seven tabs, so an effort can be filled in Excel before anything is typed in
+    the app: Customer, Customer people, Team, Data calls, Customer Q&A, Deliverables and Wall of Truth. They are read
+    and written the way Tasks is, within a few seconds of a save.
+  - Customer: a row a fact of Customer information (Fact, Value; From and Where to look are the app's). Customer
+    people: Name, Role, Title, Organization, Email, Phone. Team: Name, Role. Data calls: Code (the app's), What we
+    need, For section, Requirement, How much, Example, Owner, Due, Status, Answer, Note. Customer Q&A: No. (the
+    app's), Question, RFP text, Document, Section, Page, Paragraph, Category, Status, Owner, Answer, Answer came in,
+    Note. Deliverables: Name, Kind, Owner, Status, Due, Format, Page limit, Done (%), Notes. Wall of Truth: What,
+    Value, Kind, Appears beside, Wrong forms, Owner, Source, Notes, Last confirmed (the app's). Only the effort's
+    own truths; the team's wall stays in the app.
+  - Enough for a row: a name (people, team, deliverables), what we need (a data call), a question or the customer's
+    wording (Customer Q&A), what and its value (a truth). The app fills the code, the number and the status.
+  - Customer and Solicitation number on the Effort tab are now read too: a change there goes into the effort's
+    list, the same value as on Customer information and Effort Settings. While the list is open in Excel it waits
+    and the status line says so.
+  - A row taken out: a deliverable goes to the Deliverables page's removed list and can be put back; a data call, a
+    question, a truth or a person is kept whole in the effort's record; a Customer fact's row comes back (empty its
+    Value to clear the fact).
+
 A DRAFT'S TERM ON DECIDE (4.186.1)
   - A term a draft's reading sent back to decide shows its place in that volume's newest draft on Decide, as on
     Changes. When that draft's file is not on this PC, Decide says so.
