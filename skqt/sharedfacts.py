@@ -40,6 +40,10 @@ def fact(host, label, L=None):
 
 def set_fact(host, label, value, how="typed", source=None, replace=None, L=None):
     """CI.set_fact for the open effort, with its list and the registry. Says what went wrong on the status line."""
+    if label == "Proposal due":                                         # 4.187.1 (OV2): the proposal manager's
+        from . import stagesplan as SP
+        if not SP.pm_may(host, due=True):
+            return "pm only"
     rec = R.Record(host.ws.root)
     L = L if L is not None else effort_list(host)
     out = CI.set_fact(rec, label, value, how, who(), source, replace, effort=L, put=_put(host))
@@ -50,4 +54,4 @@ def set_fact(host, label, value, how="typed", source=None, replace=None, L=None)
     return out
 
 
-MESSAGES = {"not understood", "locked"}
+MESSAGES = {"not understood", "locked", "pm only"}

@@ -224,6 +224,9 @@ class EffortBanner(QFrame):
         "" to clear it. Returns True when it was saved."""
         if self.host.ws is None:
             return False
+        from . import stagesplan as SP                                  # 4.187.1 (OV2): only the proposal manager
+        if not SP.pm_may(self.host, due=True):
+            return False
         if answer is None:
             from PySide6.QtCore import QDate, QTime
             from PySide6.QtWidgets import QDateEdit, QTimeEdit
@@ -465,6 +468,12 @@ class EffortBanner(QFrame):
         import effortrec as R
         h = self.host
         rec = R.Record(h.ws.root)
+        if "due" in v and v["due"] != rec.data.get("due", ""):                  # 4.187.1 (OV2): the proposal manager's
+            from . import stagesplan as SP
+            if not SP.pm_may(h, due=True):
+                v = {k: x for k, x in v.items() if k != "due"}
+                if not [k for k in v if k != "zone_key"]:
+                    return False
         BR.set_identity(rec, pm=v.get("pm"), sensitivity=v.get("sensitivity"), fields=v.get("fields"))
         if "due" in v and v["due"] != rec.data.get("due", ""):                  # 2.92.0: the due date and time, here too
             import tzones as TZ

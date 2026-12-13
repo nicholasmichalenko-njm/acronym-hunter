@@ -667,6 +667,9 @@ class HomePage(QWidget):
         r = self.rec
         if r is None:
             return None
+        from . import stagesplan as SP                                  # 4.187.1 (OV2): only the proposal manager
+        if not SP.pm_may(self.host):
+            return None
         dlg = QDialog(self); dlg.setWindowTitle("Move stage"); dlg.setMinimumWidth(560)
         v = QVBoxLayout(dlg)
         v.addWidget(D.label(f"The effort is in {r.stage()['name']}. Move it to:", "title"))
@@ -756,6 +759,10 @@ class HomePage(QWidget):
         """Move the effort; None when a hard gate holds the move (no reason given, or this person is not the proposal
         manager: 3.12.0)."""
         r = self.rec
+        from . import stagesplan as SP                                  # 4.187.1 (OV2): only the proposal manager
+        if not SP.pm_may(self.host):
+            diag.activity("qt_gate_held")
+            return None
         gc = r.gate_check(sid, self.checks)
         if gc["blocked"]:
             ok_pm, why = self.can_override(r)

@@ -1133,6 +1133,11 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+FIXES FROM THE FIRST WALK OF OVERVIEW (4.187.1)
+  - Overview's counts show on an effort whose deliverables or sections have due dates.
+  - Only the proposal manager sets the due date and moves the stage, from every place that does it (anyone when no
+    proposal manager is named). Others are told who can.
+
 THE EFFORT'S WORKBOOK: THE REST OF OVERVIEW (4.187.0)
   - <effort>_Effort_Record.xlsx gains seven tabs, so an effort can be filled in Excel before anything is typed in
     the app: Customer, Customer people, Team, Data calls, Customer Q&A, Deliverables and Wall of Truth. They are read

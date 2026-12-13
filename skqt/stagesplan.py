@@ -58,22 +58,37 @@ def proposal_manager(r):
         return ""
 
 
-def can_edit(r, me):
+DUE_LOCKED = "Only the proposal manager sets the due date"
+
+
+def can_edit(r, me, locked=LOCKED):
     """(True, '') when this person may change the stages plan: the effort's proposal manager, someone whose role on
-    the effort says so, or anyone when no proposal manager is named; else (False, the line to show)."""
+    the effort says so, or anyone when no proposal manager is named; else (False, the line to show). 4.187.1: the
+    same rule for the due date and for moving the stage (locked= the line's start)."""
     pm = proposal_manager(r)
     me = (me or "").strip()
     if not pm:
         return True, ""
     if me and (me.casefold() == pm.casefold() or "proposal manager" in (r.role_of(me) or "").casefold()):
         return True, ""
-    return False, (f"{LOCKED} ({pm}). " + (f"You are set as {me} on this PC." if me else
+    return False, (f"{locked} ({pm}). " + (f"You are set as {me} on this PC." if me else
                                             "Customize... > I am sets who you are on this PC."))
 
 
 def my_name():
     from .modes import settings
     return (settings() or {}).get("my_name", "")
+
+
+def pm_may(host, due=False):
+    """4.187.1 (Overview walk 1, OV2): True when the person on this PC may set the open effort's due date (due=True) or
+    move its stage; else says why on the status line and returns False."""
+    if getattr(host, "ws", None) is None:
+        return False
+    ok, why = can_edit(R.Record(host.ws.root), my_name(), DUE_LOCKED if due else LOCKED)
+    if not ok:
+        host.status(why)
+    return ok
 
 
 class StageBlock(QFrame):

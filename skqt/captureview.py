@@ -346,7 +346,8 @@ def file_rules(host, rules, due, source):
     import subreq as SR
     reg = SR.Register(DV.Library(host.ws.p("documents")).load())
     keys = [reg.add(kind, subj, val, source=source) for kind, subj, val in rules]
-    if due:
+    from . import stagesplan as SP                                      # 4.187.1 (OV2): the proposal manager's
+    if due and SP.pm_may(host, due=True):
         import effortrec as R
         rec = R.Record(host.ws.root)
         rec.set_due(due[0], due[1], zone_key=due[1] or None)
@@ -409,6 +410,9 @@ def file_key_date(host, values, source):
     zone = values.get("zone", "")
     where = " ".join(x for x in (source.get("doc", ""), source.get("loc", "")) if x)
     if values.get("kind") == "Proposal due":
+        from . import stagesplan as SP                                  # 4.187.1 (OV2): the proposal manager's
+        if not SP.pm_may(host, due=True):
+            return ""
         rec.set_due(f"{d.isoformat()}T{start or '17:00'}", zone, zone_key=zone or None)
         rec.log("effort", f"Due date captured from {source.get('doc', 'the documents')}", save=True)
         diag.activity("capture_key_date")

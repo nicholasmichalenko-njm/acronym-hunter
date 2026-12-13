@@ -884,6 +884,9 @@ class ImpactPage(QWidget):
         nd = self.new_due()
         if nd is None:
             return False
+        from . import stagesplan as SP                                  # 4.187.1 (OV2): the proposal manager's
+        if not SP.pm_may(self.host, due=True):
+            return False
         self.ctx.rec.set_due(nd[1], nd[2])
         diag.activity("impact_due_used")
         self.host.toast("The effort's due date now follows this version")

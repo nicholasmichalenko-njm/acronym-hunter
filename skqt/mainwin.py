@@ -1117,7 +1117,7 @@ class MainWindow(QMainWindow):
             self._tab_keys = []
             for k, label in tabs or []:
                 n = (getattr(self, "path_facts", None) or {}).get("compare") if k == "compare" else __import__("skqt.acrtabcount", fromlist=["x"]).of(self, k)   # 4.6.0: Changes (3); 4.179.0 (DC3): the Acronyms tabs' counts
-                self.page_tabs.addTab(f"{label} ({n})" if n else label); self._tab_keys.append(k)
+                self.page_tabs.addTab((f"{label} ({n})" if n else label).replace("&", "&&")); self._tab_keys.append(k)   # 4.187.1: "Q&A", not "QA"
             if tabs:
                 self.page_tabs.setCurrentIndex(self._tab_keys.index(step))
         finally:

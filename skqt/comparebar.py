@@ -262,7 +262,8 @@ class DecideBar(QFrame):
                 q = next(x for x in pg.impact["requirements"] if x["key"] == k)
                 import effortrec as R_
                 iso, zone = R_.parse_due_text(q["now"])
-                if iso:
+                from . import stagesplan as SP                          # 4.187.1 (OV2): the proposal manager's
+                if iso and SP.pm_may(pg.host, due=True):
                     pg.ctx.rec.set_due(iso, zone)
         pg.host.status(f"{len(keys)} submission rule(s) updated" if keys else "Marked: this change updates a submission rule.")
         return ",".join(keys)

@@ -318,8 +318,10 @@ class RecordPage(StageTableMixin, QWidget):
         zone = " ".join(self.zone.text().split()) if iso else ""
         r = self.rec
         if iso != r.data.get("due", "") or zone != r.data.get("zone", ""):
-            r.set_due(iso, zone, who=SF.who() or None)
-            kept.append("Proposal due")
+            from . import stagesplan as SP                              # 4.187.1 (OV2): the proposal manager's
+            if SP.pm_may(h, due=True):
+                r.set_due(iso, zone, who=SF.who() or None)
+                kept.append("Proposal due")
         if kept:
             diag.activity("qt_effort_details_saved")
             h.status(", ".join(kept) + " kept.")

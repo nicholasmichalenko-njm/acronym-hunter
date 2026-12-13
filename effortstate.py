@@ -276,7 +276,7 @@ class State:
         questions in Customer Q&A not yet submitted. None when no date is known."""
         today = today or datetime.date.today()
         dates = [R.parse_date(e.get("date", "")) for e in self.rec.data.get("events", []) if e.get("kind") == "Questions due"]
-        dates += [d for d, k, _t in self.cal_extra() if k == "questions"]
+        dates += [x[0] for x in self.cal_extra() if x[1] == "questions"]   # 4.187.1: extras have 3 or 4 parts
         dates = sorted(d for d in dates if d)
         if not dates:
             return None
@@ -347,7 +347,7 @@ class State:
         due = r.data.get("due", "")
         due_date = R.parse_date(due[:10]) if due else None
         if due_date is None:
-            x = next((d for d, k, _t in self.cal_extra() if k == "due"), None)
+            x = next((e[0] for e in self.cal_extra() if e[1] == "due"), None)
             due_date = x
         out = {"today": today, "stage": r.stage()["name"], "goals_met": met, "goals": total,
                "due": R.due_text(due, r.data.get("zone", "")) if due else (R.short_date(due_date.isoformat()) if due_date else ""),
@@ -395,9 +395,9 @@ def status_calendar(st, most=3, today=None):
     m = (today or datetime.date.today()).replace(day=1)
     due = R.parse_date((r.data.get("due") or "")[:10])
     if due is None:
-        for d, kind, _t in st.cal_extra():
-            if kind == "due":
-                due = d
+        for e in st.cal_extra():                                    # 4.187.1: extras have 3 or 4 parts
+            if e[1] == "due":
+                due = e[0]
     out = []
     for _ in range(most):
         last = m.replace(day=CAL.monthrange(m.year, m.month)[1])
