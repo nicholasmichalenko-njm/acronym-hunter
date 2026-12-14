@@ -1133,6 +1133,13 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE FIXES FROM THE FIRST WALK OF SHRED (4.187.4)
+  - The matrix workbook opens in Excel again (a space between two highlighted words made Excel refuse it).
+  - Customer objective files the objective; the count line follows the document on screen; the page refits when the
+    window is made narrower or wider; the pick-up handle sits in the margin, off the next passage's words.
+  - A new version is in Shred's list at once, and its note counts the reworded passages that wait in Documents >
+    Changes.
+
 THE LAST FIXES FROM THE FIRST WALK OF OVERVIEW (4.187.3)
   - A meeting's topic has its kind in the app (Topic, Action or Decision): picked when it is added or edited, shown in
     the list, and the same on the workbook's Topics tab.
