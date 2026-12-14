@@ -219,6 +219,17 @@ class AssignView(QWidget):
         return False
 
     # ------------------------------------------------------------------ the four things
+    def _step(self, label, fn):
+        """4.187.5 (MX5): one Undo step for a change made here (none when nothing changed). Returns fn()."""
+        R = getattr(self.host, "review", None)
+        took = R is not None and hasattr(R, "snap")
+        if took:
+            R.snap(label)
+        n = fn()
+        if took and not n and R.undo:
+            R.undo.pop()
+        return n
+
     def _done(self, n, text):
         M = self._M()
         if n:
@@ -237,9 +248,9 @@ class AssignView(QWidget):
             return 0
         iid = self.data[row]["id"]
         if not label:
-            n = AL.take_out(self._M(), [iid])
+            n = self._step("take out of its sections", lambda: AL.take_out(self._M(), [iid]))
             return self._done(n, "Taken out of its sections." if n else "Not in a section.")
-        n = AL.assign(self._M(), [iid], label)
+        n = self._step(f"assign to {label}", lambda: AL.assign(self._M(), [iid], label))
         return self._done(n, f"Assigned to {label}." if n else f"Already in {label}.")
 
     def _sec_of(self, index):
@@ -249,7 +260,7 @@ class AssignView(QWidget):
     def set_lead(self, label, name):
         """4.116.0 (M2): the lead of label (the row's section), for every row in it."""
         from .leadcell import set_lead
-        n = int(set_lead(self._M(), label, name))
+        n = self._step(f"lead of {label}", lambda: int(set_lead(self._M(), label, name)))
         return self._done(n, (f"{label}: led by {name}." if name else f"{label}: no lead.") if n else "No change.")
 
     def ask_section(self, title):
@@ -266,7 +277,7 @@ class AssignView(QWidget):
         if not ids or not sec:
             self.host.status("Pick the rows first, then a section in a row's Section cell.")
             return 0
-        n = AL.assign(self._M(), ids, sec)
+        n = self._step(f"assign to {sec}", lambda: AL.assign(self._M(), ids, sec))
         return self._done(n, f"{n} assigned to {sec}." if n else f"Already in {sec}.")
 
     def also(self, sec=None):
@@ -276,7 +287,7 @@ class AssignView(QWidget):
         if not ids or not sec:
             self.host.status("Pick the rows first.")
             return 0
-        n = AL.also(self._M(), ids, sec)
+        n = self._step(f"also in {sec}", lambda: AL.also(self._M(), ids, sec))
         return self._done(n, f"{n} also in {sec}." if n else f"Already in {sec}.")
 
     def take_out(self):
@@ -284,7 +295,7 @@ class AssignView(QWidget):
         if not ids:
             return 0
         sec = self.section() if self.show_box.currentData() == "section" else ""
-        n = AL.take_out(self._M(), ids, sec)
+        n = self._step("take out", lambda: AL.take_out(self._M(), ids, sec))
         return self._done(n, (f"{n} taken out of {sec}." if sec else f"{len(ids)} piece(s) taken out of their sections.") if n else "Not in a section.")
 
     def mark(self, mark):
@@ -293,7 +304,7 @@ class AssignView(QWidget):
         if not ids:
             self.host.status("Pick the pieces on the left first.")
             return 0
-        n = AL.set_mark(self._M(), ids, mark)
+        n = self._step(f"mark {mark or 'Not started'}", lambda: AL.set_mark(self._M(), ids, mark))
         return self._done(n, f"{n} marked {mark or 'Not started'}." if n else f"Already {mark or 'Not started'}.")
 
     def row_menu(self):
@@ -308,7 +319,7 @@ class AssignView(QWidget):
 
     def take_suggestions(self):
         ids = self.picked() or None
-        n = AL.take_suggestions(self._M(), ids)
+        n = self._step("take the suggestions", lambda: AL.take_suggestions(self._M(), ids))
         return self._done(n, f"{n} placed in the section suggested." if n else "No piece has a suggested section.")
 
 
