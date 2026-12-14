@@ -67,6 +67,28 @@ def _in_word(word_ink, letters, wa, wb, nchars):
     return x0 + wa * per, x0 + wb * per
 
 
+def _band(ink, top, bottom):
+    """The rows of the one line of letters the reading is about: the run of rows with ink (gaps of a row or two
+    closed) holding the most ink between top and bottom, the reading's own box (4.187.9: a box lower than the letters,
+    or one that takes in the line below, put the find's box between the lines)."""
+    rows = ink.sum(axis=1)
+    has = rows > max(1, ink.shape[1] // 400)
+    gap = max(1, (bottom - top) // 12)
+    runs, k = [], 0
+    for a, e in _runs(has):
+        if runs and a - runs[-1][1] <= gap:
+            runs[-1] = (runs[-1][0], e)
+        else:
+            runs.append((a, e))
+    if not runs:
+        return None
+
+    def mine(r):
+        return int(rows[max(r[0], top):min(r[1], bottom)].sum())
+    best = max(runs, key=mine)
+    return best if mine(best) > 0 else None
+
+
 def tighten(gray, box, text, a, b):
     """The box of text[a:b] in a reading of one line at box (x0, y0, x1, y1), put on the ink; the share-of-letters box
     when the ink cannot be matched to the reading."""
@@ -77,7 +99,8 @@ def tighten(gray, box, text, a, b):
         return rough
     try:
         H, W = gray.shape
-        X0, Y0, X1, Y1 = max(0, int(x0)), max(0, int(y0)), min(W, int(round(x1))), min(H, int(round(y1)))
+        pad = int((y1 - y0) * 0.6)                         # 4.187.9: room to find letters the reading's box cut through
+        X0, Y0, X1, Y1 = max(0, int(x0)), max(0, int(y0) - pad), min(W, int(round(x1))), min(H, int(round(y1)) + pad)
         if X1 - X0 < 4 or Y1 - Y0 < 3:
             return rough
         crop = gray[Y0:Y1, X0:X1]
@@ -85,12 +108,18 @@ def tighten(gray, box, text, a, b):
         if hi - lo < 40:                                  # no contrast: nothing to measure
             return rough
         ink = crop < (lo + hi) / 2
+        if ink.mean() > 0.5:                              # 4.187.9: light letters on a dark band (a title bar)
+            ink = ~ink
+        band = _band(ink, int(y0) - Y0, int(round(y1)) - Y0)
+        if band is None:
+            return rough
+        ink = ink.copy(); ink[:band[0]] = False; ink[band[1]:] = False     # only the line the reading is about
         cols = ink.any(axis=0)
         runs = _runs(cols)
         words = [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]
         segs = _split(runs, len(words))
-        if segs is None:
-            return rough
+        if segs is None:                                  # 4.187.9: the words cannot be told apart: at least on the line's rows
+            return (rough[0], Y0 + band[0], rough[2], Y0 + band[1])
         first = next(i for i, (s, e) in enumerate(words) if e > a)
         last = next(i for i, (s, e) in reversed(list(enumerate(words))) if s < b)
         if last < first:

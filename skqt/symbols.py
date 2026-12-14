@@ -251,6 +251,24 @@ def button(edit, text="Ω Symbols"):
     return b
 
 
+def tools(edit):
+    """4.187.9 (his words, 2026-12-14 12:34 MT: "Fix the reading should also include the symbols and tools for
+    superscript and subscript"): Symbols, Subscript, Superscript and Normal beside a box, each acting on the selection
+    (or the character before the cursor). Returns the row and its buttons by name."""
+    from PySide6.QtWidgets import QHBoxLayout
+    attach(edit)
+    r = QHBoxLayout(); r.setSpacing(4); bs = {"symbols": button(edit)}
+    for k, text, tip in (("sub", "x\u2082 Subscript", "Make the selection subscript"),
+                         ("sup", "x\u00b2 Superscript", "Make the selection superscript"),
+                         ("normal", "Normal", "Make the selection normal text")):
+        b = QToolButton(); b.setText(text); b.setToolTip(tip)
+        b.clicked.connect(lambda _c=False, k=k: convert(k, edit)); bs[k] = b
+    for k in ("symbols", "sub", "sup", "normal"):
+        r.addWidget(bs[k])
+    r.addStretch(1)
+    return r, bs
+
+
 # ------------------------------------------------------------------ the picker
 class SymbolPicker(QDialog):
     def __init__(self, parent=None):

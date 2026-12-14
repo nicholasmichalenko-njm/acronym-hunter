@@ -6,7 +6,8 @@ term and its pieces, each a decision, one of them never wanted. Now it offers on
 
   1. the joined term is in the database: the joined term, as before;
   2. the person has answered for this joined term in this effort: that answer;
-  3. every piece is a term of its own (in the database, in the effort's list, or found standing alone elsewhere in
+  3. (not for a slash join since 4.187.9: a slash join is one find until he says These are separate terms)
+     every piece is a term of its own (in the database, in the effort's list, or found standing alone elsewhere in
      these files) and the joined term is not known: the pieces;
   4. otherwise: the joined term, whole. Its pieces are not offered at that place.
 
@@ -99,6 +100,8 @@ def choose(term, ps, findings, m):
         return a
     if HYPHEN_WHOLE and set(c for c in term if c in MARKS) == {"-"}:
         return WHOLE
+    if set(c for c in term if c in MARKS) == {"/"}:   # 4.187.9 (his card, 2026-12-14 12:32 MT: "One find, unless I split
+        return WHOLE                                   # it"): a slash join is whole; These are separate terms splits it
     if not all(lettered(p) for p in ps):
         return WHOLE                                   # a number or a single letter among them: a designator, kept whole
     own = lambda p: p in m["include_db"] or p in m["exclude_db"] or p in KNOWN or p in findings

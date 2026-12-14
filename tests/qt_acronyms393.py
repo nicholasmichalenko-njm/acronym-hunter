@@ -185,6 +185,8 @@ SB.read_again(op, op.bar, op.new_area, wait=True)
 check("Read this area again: what it reads now", op.bar.term.text() == "GEP")
 check("SF10 (4.167.4): it says it read again, and the button is back", "Read again" in op.bar.seen.text()
       and op.bar.b_again.isEnabled() and op.bar.b_again.text() == "Read this area again", op.bar.seen.text())
+check("4.187.9: a box drawn on a picture offers Not text", getattr(op.bar, "b_nottext", None) is not None
+      and op.bar.b_nottext.text() == "Not text" and op.bar.b_nottext.isVisibleTo(op.bar))
 op.bar.dfn.setText("Gateway Entry Point"); SB.key(op, "enter"); app.processEvents()
 check("Add as a term: listed at this page, in the effort's list", "GEP" in s.results
       and any(AG.place_of(l) == PKEY for l in s.results["GEP"].get("locations", []))
@@ -280,6 +282,20 @@ check("4.26.1: the bar holds Plural of, A form of, Part of a longer term; SF18 (
 check("... its buttons read Add to effort list and Not a term (4.56.0: no Ignore)", any(x.startswith("Add to effort list") for x in labs)
       and any(x.startswith("Not a term  X") for x in labs) and not any("Ignore" in x for x in labs), labs)
 
+# 4.187.9 (his words, 2026-12-14 12:56 MT: "highlight something and select it as not text and have it influence
+# subsequent scans"): Not text on a box drawn keeps its reading off every later picture reading on this PC
+import notext as NT
+A.OCR_IGNORE_FILE = os.path.join(tmp, "ocr_ignore.csv")
+op.go(PKEY); op.wait(); op.select([]); app.processEvents()
+op.dragged((W_ - 240.0, H_ - 60.0, W_ - 140.0, H_ - 20.0)); app.processEvents()
+t0 = _t.time()
+while op.bar is not None and op.bar.b_again is not None and not op.bar.b_again.isEnabled() and _t.time() - t0 < 60:
+    app.processEvents(); _t.sleep(0.05)
+app.processEvents()
+said = op.new_text
+ok = op.bar is not None and SB.area_not_text(op)
+check("Not text on a box drawn: what it reads is on this PC's readings that are not text, and the card closes",
+      ok and any(r[0] == " ".join(said.split()) for r in NT.rows()) and op.bar is None, (said, NT.rows()))
 print(f"{sum(checks)}/{len(checks)} passed")
 w.close()
 sys.exit(0 if all(checks) else 1)

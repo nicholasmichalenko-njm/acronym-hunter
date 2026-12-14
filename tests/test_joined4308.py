@@ -62,6 +62,10 @@ for mark in "/&-._":
     r = scan([f"The {j} unit ships."])
     check(f"joined by {mark!r} and not known apart: one find, whole", j in r and "QRXT" not in r and "ZVBN" not in r, sorted(r))
     r = scan([f"The {j} unit ships.", "The QRXT team met. The ZVBN team met."])
+    if mark == "/":                                    # 4.187.9 (his card, 2026-12-14 12:32 MT): a slash join is one find
+        check("joined by '/', each piece standing alone elsewhere: still one find, whole (unless he splits it)",
+              j in r and r["QRXT"]["count"] == 1 and r["ZVBN"]["count"] == 1, sorted(r))
+        continue
     check(f"joined by {mark!r}, each piece standing alone elsewhere: the pieces, not the joined term",
           j not in r and "QRXT" in r and "ZVBN" in r and j in (r["QRXT"].get("in_joined") or {}), sorted(r))
     r = scan([f"The {j} unit ships.", "The QRXT team met."])
@@ -71,8 +75,10 @@ r = scan(["The QRXT/ZVBN unit ships.", "The QRXT team met. The ZVBN team met."],
 check("answered one term: whole even when each piece stands alone", "QRXT/ZVBN" in r and r["QRXT"]["count"] == 1, sorted(r))
 r = scan(["The QRXT/ZVBN unit ships."], answers={"QRXT/ZVBN": "pieces"})
 check("answered separate terms: the pieces, with nothing else known", "QRXT/ZVBN" not in r and "QRXT" in r and "ZVBN" in r, sorted(r))
+r = scan(["The QRXT&ZVBN unit ships."], known={"QRXT", "ZVBN"})
+check("each piece in the effort's list: the pieces", "QRXT&ZVBN" not in r and "QRXT" in r and "ZVBN" in r, sorted(r))
 r = scan(["The QRXT/ZVBN unit ships."], known={"QRXT", "ZVBN"})
-check("each piece in the effort's list: the pieces", "QRXT/ZVBN" not in r and "QRXT" in r and "ZVBN" in r, sorted(r))
+check("4.187.9: joined by a slash, each piece in the effort's list: one find, whole", "QRXT/ZVBN" in r, sorted(r))
 r = scan(["The QRXT-ZVBN unit ships.", "The QRXT team met. The ZVBN team met."], hyphen=True)
 check("the effort's hyphen rule still makes a hyphen-joined term whole", "QRXT-ZVBN" in r and r["QRXT"]["count"] == 1, sorted(r))
 r = scan(["The QRXT-ZVBN-12 unit ships.", "The QRXT team met. The ZVBN team met."])

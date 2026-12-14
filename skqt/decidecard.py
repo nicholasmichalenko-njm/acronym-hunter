@@ -457,7 +457,6 @@ def _change(op, f, m, terms, items, mk):
     if KP.can_keep(t) and AG.state_of(s.results.get(t) or {}) == "decide":
         f.b_keep = D.button(KB.PART, None, lambda: KB.open_pieces(op, f, t),
                             "Only a part of what was read is the term: pick its letters and numbers, or type it")
-        f.b_keep.setStyleSheet(f"border:2px solid {D.tokens()['accent']};color:{D.tokens()['accent']};font-weight:600")
         flow.addWidget(f.b_keep); f.choices.append(f.b_keep)
         f.keys["K"] = f.b_keep.click
     g = s.singular_guess(t)                                # SF15 (4.167.4)
@@ -465,12 +464,22 @@ def _change(op, f, m, terms, items, mk):
                      ("A form of...", lambda: (op.page.form(t), op.decided())),
                      ("Part of a longer term...", lambda: (APT.part_of(op.page, t), op.decided()))):
         b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b)
-    if len(items) == 1 and items[0].get("conf") is not None:       # SF4 (4.167.4): picture finds only
-        f.b_nottext = D.button("Not text", None, lambda: SB.not_text(op, items[0]),
+    pics = picture_finds(items)
+    if pics:                                                       # SF4 (4.167.4): picture finds only
+        f.b_nottext = D.button("Not text", None, lambda: SB.not_text(op, pics[0]),
                                SB.NOT_TEXT + ": not a term here, and never read again in a picture on this PC")
         flow.addWidget(f.b_nottext); f.choices.append(f.b_nottext)
     m.addLayout(flow)
     _rare(op, f, m, terms, mk)
+
+
+def picture_finds(items):
+    """4.187.9 (his words, 2026-12-14 12:56 MT: "I also don't have a way to assign something found as not text if it is
+    flagged as being found in multiple places"): the picture finds of one term, however many are picked; none when the
+    picked finds are of several terms or all typed."""
+    if len({x["term"] for x in items}) != 1:
+        return []
+    return [x for x in items if x.get("conf") is not None]
 
 
 def _rare(op, f, m, terms, mk):
@@ -544,6 +553,8 @@ def _fix_panel(op, f, v, t):
     f.cand = QLineEdit(t); f.cand.setToolTip("The term as it will go in the list")
     f.cand.textChanged.connect(lambda _t: relabel(f))
     col.addWidget(f.cand)
+    row, f.cand_tools = __import__("skqt.symbols", fromlist=["x"]).tools(f.cand)     # 4.187.9: symbols, sub- and superscript
+    col.addLayout(row)
     col.addWidget(D.label("The corrected read is kept, and the decision is made on the corrected term.", "muted"))
     f.fix_add = D.button("Fix and add to effort list  Enter", "primary", lambda: DC.press(op, f, "add"))
     col.addWidget(f.fix_add)

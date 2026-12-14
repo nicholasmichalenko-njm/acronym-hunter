@@ -1133,6 +1133,11 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+BOXES ON THE LETTERS, SLASH TERMS WHOLE (4.187.9)
+  - A find's box in a picture sits on its letters, also on a dark title bar and when the reader's line box was low.
+  - A term joined by a slash with no spaces (ABC/DEF) is one find; More > These are separate terms splits it.
+  - Fix the reading (and It says) has Symbols, Subscript, Superscript and Normal for the selection.
+
 A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
   - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in
     the draft's figures names the figure.

@@ -179,6 +179,19 @@ SB.key(op, "Escape"); app.processEvents()
 check("... Esc: the card again", b.middle.isVisibleTo(b) and getattr(b, "keep_w", None) is None)
 SB.key(op, "F"); app.processEvents()
 check("F opens Fix the reading with the term as read", b.fix_w.isVisibleTo(b) and b.cand.text() == "HZ27" and not b.middle.isVisibleTo(b))
+from skqt import decidecard as _DCD
+_two = [{"term": "QZB", "conf": 0.9, "box": (0, 0, 9, 9)}, {"term": "QZB", "conf": 0.8, "box": (20, 0, 29, 9)}]
+check("4.187.9: Not text is offered when one term is picked in several places in pictures", len(_DCD.picture_finds(_two)) == 2
+      and not _DCD.picture_finds(_two + [{"term": "QZC", "conf": 0.9}]) and not _DCD.picture_finds([{"term": "QZB", "conf": None}]))
+check("4.187.9: Keep part looks like the buttons beside it, not always highlighted (his words, 12:42 MT)",
+      b.b_keep is not None and b.b_keep.styleSheet() == "")
+check("4.187.9: Fix the reading has Symbols, Subscript, Superscript and Normal beside the box",
+      all(b.cand_tools[k].isVisibleTo(b) for k in ("symbols", "sub", "sup", "normal")))
+b.cand.setText("HZ27"); b.cand.setSelection(3, 1); b.cand_tools["sub"].click(); app.processEvents()
+check("... Subscript makes the selection subscript", b.cand.text() == "HZ2\u2087", b.cand.text())
+b.cand.setSelection(3, 1); b.cand_tools["normal"].click(); app.processEvents()
+b.cand.setSelection(3, 1); b.cand_tools["sup"].click(); app.processEvents()
+check("... Normal puts it back, Superscript raises it", b.cand.text() == "HZ2\u2077", b.cand.text())
 b.cand.setText("HZ28"); app.processEvents()
 check("... a fix typed: the decisions read Fix and...", b.four["add"].text() == "Fix and add to effort list  Enter"
       and acrdecide.candidate(b) == "HZ28")

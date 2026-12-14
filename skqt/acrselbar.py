@@ -296,6 +296,7 @@ def doubt_bar(op, host, items):
                         "sure</span>"))
     r = QHBoxLayout(); r.addWidget(D.label("It says", "muted", wrap=False))
     f.says = QLineEdit(x["term"]); r.addWidget(f.says, 1); v.addLayout(r)
+    row, f.says_tools = __import__("skqt.symbols", fromlist=["x"]).tools(f.says); v.addLayout(row)   # 4.187.9
     f.main = _buttons(v, [("Fix the reading  Enter", "primary", lambda: fix_reading(op, f))])[0]
     f.b_again, f.b_nottext, f.b_skip = _row(v, [("Read again", lambda: read_again(op, f, x["box"])),       # CD1 (4.168.0):
                                                 ("Not text", lambda: not_text(op, x)), ("Skip  N", lambda: skip_card(op))])   # one row
@@ -384,14 +385,38 @@ def new_bar(op, host):
     spec = [("Add as a term  Enter", "primary", lambda: add_new(op, f))]
     if op.state == "picture" and op.new_area is not None:
         spec.append(("Read this area again", None, lambda: read_again(op, f, op.new_area)))
+        spec.append(("Not text", None, lambda: area_not_text(op)))
     got = _buttons(v, spec)
     f.main = got[0]
     f.b_again = got[1] if len(got) > 1 else None
+    f.b_nottext = got[2] if len(got) > 2 else None
     f.keys["enter"] = f.main.click
     if f.b_again is not None and not (op.new_text or "").strip():      # SF18 (4.168.1; his words 2026-12-09: "Why does the
         from PySide6.QtCore import QTimer                              # reader not see anything in a box I made"): the scan's
         QTimer.singleShot(0, lambda: _auto_read(op, f))                # readings count only when a whole line sits in the box,
     return f                                                           # so a box with none of its own is read at once
+
+
+def area_not_text(op):
+    """4.187.9 (his words, 2026-12-14 12:56 MT: "highlight something and select it as not text and have it influence
+    subsequent scans"): what the reader reads in the box drawn is not read again in any picture on this PC (as Not text on
+    a find), and the box is kept as a training sample."""
+    import efftrain as ET
+    import notext
+    said = " ".join((op.new_text or "").split())
+    if not said:
+        op.page.host.status("Nothing is read in this box, so there is nothing to skip. Read this area again first.")
+        return False
+    try:
+        notext.add(said, op.key)
+    except OSError:                                        # the list is open in Excel
+        op.page.host.status("The list of readings that are not text is open in Excel. Close it, then try again.")
+        return False
+    ET.add(op.session, "not text", said, "", [op.key], crop=crop(op, op.new_area))
+    diag.activity("acronym_area_not_text")
+    op.close_bar()
+    op.page.host.status(f"{said}: not text. It is not read again in a picture on this PC.")
+    return True
 
 
 def _auto_read(op, f):
