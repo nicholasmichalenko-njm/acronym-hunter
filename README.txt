@@ -1133,6 +1133,11 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE LAST FIXES FROM THE FIRST WALK OF OVERVIEW (4.187.3)
+  - A meeting's topic has its kind in the app (Topic, Action or Decision): picked when it is added or edited, shown in
+    the list, and the same on the workbook's Topics tab.
+  - The calendar names a review, orals, a milestone and other dates by their kind; Questions due shows once.
+
 A ROW DELETED IN THE EFFORT'S WORKBOOK WAITS (4.187.2)
   - A row deleted in Excel from the effort's workbook stays in the effort. The Calendar card on Overview says how
     many rows wait; the proposal manager puts each back or removes it. Anyone else sees the list.

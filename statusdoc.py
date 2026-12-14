@@ -107,7 +107,8 @@ def build(snap, path, final=False):
     coming = s.get("coming") or []
     if coming:
         _head(d, "Coming up (the next 30 days)")
-        COLK = {"due": RED, "deadline": AMBER, "questions": "7C3AED", "meeting": "1D4ED8", "stage": NAVY, "task": AMBER, "done": GREEN}
+        COLK = {"due": RED, "deadline": AMBER, "questions": "7C3AED", "meeting": "1D4ED8", "stage": NAVY, "task": AMBER, "done": GREEN,
+                "review": "1D4ED8", "orals": "1D4ED8", "milestone": "1D4ED8", "other": "1D4ED8"}   # 4.187.3 (OV5)
         d.table(["When", "What"], [[c["when"], [(c["text"], {"color": COLK.get(c["kind"], INK), "bold": c["kind"] in ("due", "deadline")})]]
                                    for c in coming[:40]], [2000, 7360])
     # projected timeline

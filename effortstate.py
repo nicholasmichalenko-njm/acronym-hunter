@@ -124,7 +124,9 @@ def cal_extra_of(rec, rows):
     try:
         import keydatemark as KM
         qf = KM.questions_from_fact(rec) if rec is not None else None   # 4.82.0: Customer information's Questions due, one value
-        if qf:
+        same = qf and any(e.get("kind") == "Questions due" and e.get("date") == qf[0].isoformat() and not e.get("replaced_by")
+                          for e in rec.data.get("events", []))   # 4.187.3 (OV5): the calendar has that day already: shown once
+        if qf and not same:
             out.append(qf)
     except Exception:  # noqa: BLE001
         diag.swallowed(); qf = None

@@ -10,6 +10,12 @@ import datetime, getpass, re, uuid
 
 STATUS = (("open", "Open"), ("considered", "Considered"), ("not_needed", "Not needed"))
 STATUS_NAME = dict(STATUS)
+KINDS = ("Topic", "Action", "Decision")              # 4.187.3 (OV5): a topic's kind, set in the app as on the Topics tab
+
+
+def _kind(v):
+    v = " ".join(str(v or "").split()).casefold()
+    return next((k for k in KINDS if k.casefold() == v), KINDS[0])
 _BULLET = re.compile(r"^\s*(?:[-*•▪–]|\d+[.)]|(?:topic|action|decision|follow[- ]?up|todo|to do)\s*:)\s*(.+?)\s*$", re.I)
 
 
@@ -132,13 +138,13 @@ def delete_meeting(rec, mid, who=None):
 
 
 # ------------------------------------------------------------------ topics
-def add_topic(rec, mid, text, owner="", target="", who=None):
+def add_topic(rec, mid, text, owner="", target="", who=None, kind=""):
     """A topic the meeting raised. target: a section label or a requirement ID (what it points at). Returns its id."""
     m = get(rec, mid)
     text = _clean(text, 600)
     if m is None or not text:
         return None
-    t = {"id": uuid.uuid4().hex[:10], "text": text, "owner": _clean(owner, 80), "target": _clean(target, 200),
+    t = {"id": uuid.uuid4().hex[:10], "text": text, "kind": _kind(kind), "owner": _clean(owner, 80), "target": _clean(target, 200),
          "status": "open", "by": "", "at": "", "why": "", "added": _now(), "added_by": _who(who)}
     m.setdefault("topics", []).append(t)
     rec.log("effort", f"Meeting topic: {text[:120]}", who=who)
@@ -153,6 +159,8 @@ def update_topic(rec, mid, tid, **f):
     for k in ("text", "owner", "target"):
         if k in f:
             t[k] = _clean(f[k], 600 if k == "text" else 200)
+    if "kind" in f and str(f["kind"] or "").strip().casefold() in {k.casefold() for k in KINDS}:
+        t["kind"] = _kind(f["kind"])
     rec.save()
     return True
 

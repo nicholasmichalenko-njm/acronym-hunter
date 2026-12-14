@@ -16,7 +16,8 @@ import overview as OV
 from . import design as D
 from .commandbar import CommandBar
 
-TONE = {"due": "crit", "deadline": "warn", "questions": "cust", "key": "cust", "meeting": "ctx", "stage": "accent", "task": "warn", "goal": "accent"}
+TONE = {"due": "crit", "deadline": "warn", "questions": "cust", "key": "cust", "meeting": "ctx", "stage": "accent", "task": "warn", "goal": "accent",
+        "review": "ctx", "orals": "ctx", "milestone": "ctx", "other": "ctx"}   # 4.187.3 (OV5): each kind its own word, the meetings' color
 
 
 def _clear(lay):
@@ -131,7 +132,7 @@ class CalendarPage(QWidget):
         for qd in self._painted:
             self.cal.setDateTextFormat(qd, QTextCharFormat())
         self._painted = []
-        order = ("due", "questions", "deadline", "key", "meeting", "stage", "goal", "task")
+        order = ("due", "questions", "deadline", "key", "orals", "review", "meeting", "milestone", "other", "stage", "goal", "task")
         for d, items in self.cal_data.items():
             kinds = [k for k, _t in items if k not in ("done", "event")]
             if not kinds or d is None:

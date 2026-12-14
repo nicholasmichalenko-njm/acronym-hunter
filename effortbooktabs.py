@@ -24,7 +24,7 @@ _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 DAY = "a day such as 12/15/2026"
 TIME = "a time such as 2:00 PM or 14:00"
 WHEN = "a day, or a day and a time, such as 12/15/2026 2:00 PM"
-TOPIC_KINDS = ("Topic", "Action", "Decision")
+from meetings import KINDS as TOPIC_KINDS            # noqa: E402  4.187.3 (OV5): one list, the app's and the workbook's
 NOTE_KINDS = ("Note", "Question")
 NOTE_STATUS = ("Open", "Resolved")
 

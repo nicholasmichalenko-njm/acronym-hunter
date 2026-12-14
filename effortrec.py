@@ -724,6 +724,8 @@ class Record:
         qs = self.notes(open_only=True)
         return qs if assignee is None else [q for q in qs if q.get("assignee", "") == assignee]
 
+    MEETINGS = ("meeting", "review", "orals", "milestone", "other")   # 4.187.3: the calendar's kinds shown with meetings
+
     def calendar(self, first=None, last=None, extra=(), mine="", who="", stages=True):
         """2.49.0: what falls on each day: {date: [(kind, text)]}. kind: due, stage, task, done, event. extra: more
         (date, kind, text[, owner]) from elsewhere (questions due from the customer documents, sections due). Between
@@ -771,7 +773,8 @@ class Record:
                 put(parse_date(e["date"]), "key", e["title"] + (f" {when}" if when else "") +
                     (f" (replaces {e['replaces_when']})" if e.get("replaces_when") else ""), e.get("owner", ""))
                 continue
-            kind = "questions" if e["kind"] == "Questions due" else "deadline" if e["kind"] == "Due" else "meeting"
+            kind = {"Questions due": "questions", "Due": "deadline", "Review": "review", "Orals": "orals", "Milestone": "milestone",
+                    "Other": "other"}.get(e["kind"], "meeting")   # 4.187.3 (OV5): each says its own kind; MEETINGS has them all
             put(parse_date(e["date"]), kind, ((("Due " if kind == "deadline" else "") + when + " ") if when else ("Due: " if kind == "deadline" else ""))
                 + e["title"] + (f" ({e['location']})" if e.get("location") else ""), e.get("owner", ""))
         for e in self.data.get("timeline", []):

@@ -92,10 +92,10 @@ class MeetingsPage(QWidget):
                               ("Reopen", lambda: self.mark("open"), "Open again"),
                               ("Take out", lambda: self.remove_topic(), "Take the topic out")):
             th.addWidget(D.button(text, "ghost" if text not in ("+ Topic", "Considered") else None, fn, tip))
-        self.topics = QTableWidget(0, 4); self.topics.setHorizontalHeaderLabels(["Topic", "Points at", "Owner", "Status"])
+        self.topics = QTableWidget(0, 5); self.topics.setHorizontalHeaderLabels(["Topic", "Kind", "Points at", "Owner", "Status"])
         self.topics.verticalHeader().setVisible(False); self.topics.setSelectionBehavior(QTableWidget.SelectRows)
         self.topics.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for i, wdt in ((1, 200), (2, 140), (3, 190)):
+        for i, wdt in ((1, 80), (2, 200), (3, 140), (4, 190)):
             self.topics.setColumnWidth(i, wdt)
         self.topics.itemDoubleClicked.connect(lambda _i: self.edit_topic())
         fv2.addWidget(self.topics, 1)
@@ -162,13 +162,13 @@ class MeetingsPage(QWidget):
         for x in m.get("topics", []):
             r = t.rowCount(); t.insertRow(r)
             st = MT.STATUS_NAME.get(x.get("status"), "") + (f" ({x['by']}, {x['at'][:10]})" if x.get("by") else "")
-            for c, val in enumerate((x["text"], x.get("target", ""), x.get("owner", ""), st)):
+            for c, val in enumerate((x["text"], x.get("kind") or MT.KINDS[0], x.get("target", ""), x.get("owner", ""), st)):
                 it = QTableWidgetItem(val); it.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
                 if c == 0:
                     it.setData(Qt.UserRole, x["id"])
                     if x.get("why"):
                         it.setToolTip(x["why"])
-                if c == 3:
+                if c == 4:
                     it.setForeground(D.color({"open": "warn", "considered": "ok"}.get(x.get("status"), "muted")))
                 t.setItem(r, c, it)
 
@@ -223,24 +223,39 @@ class MeetingsPage(QWidget):
             out += [it["id"] for it in R.M.items if it.get("decision") == "Keep"]
         return out
 
-    def add_topic(self, text=None, target="", owner="", prefill=""):
+    def _kind_box(self, f, now):
+        """4.187.3 (OV5): a topic's kind, as on the workbook's Topics tab."""
+        k = QComboBox(); k.setObjectName("topicKind"); k.addItems(list(MT.KINDS)); k.setCurrentText(now or MT.KINDS[0])
+        k.setToolTip("Topic: to follow up. Action: someone does something. Decision: what was decided.")
+        f.addRow("Kind", k)
+        return k
+
+    def add_topic(self, text=None, target="", owner="", prefill="", kind=""):
         if not self.mid:
             return None
         if text is None:
             d = QDialog(self); d.setWindowTitle("A topic to follow up"); d.setMinimumWidth(560); f = QFormLayout(d)
             te = QLineEdit(prefill); f.addRow("Topic", te)
+            kb = self._kind_box(f, kind)
             tg = QComboBox(); tg.setEditable(True); tg.addItems(self._targets()); f.addRow("Points at", tg)
             ow = QComboBox(); ow.setEditable(True); ow.addItem(""); ow.addItems(self.host.people()); f.addRow("Owner", ow)
             bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject)
             f.addRow(bb)
             if d.exec() != QDialog.Accepted or not te.text().strip():
                 return None
-            text, target, owner = te.text(), tg.currentText(), ow.currentText()
-        tid = MT.add_topic(self.rec(), self.mid, text, owner=owner, target=target)
+            text, target, owner, kind = te.text(), tg.currentText(), ow.currentText(), kb.currentText()
+        tid = MT.add_topic(self.rec(), self.mid, text, owner=owner, target=target, kind=kind)
         if tid:
             diag.activity("meeting_topic_added")
             self.refresh()
         return tid
+
+    def selection_kind(self):
+        """4.187.3 (OV5): Action: or Decision: in front of the selected words says the topic's kind."""
+        import re
+        t = self.notes.textCursor().selectedText().strip()
+        m = re.match(r"^(?:[-*\u2022]\s*)?(topic|action|decision)\s*:", t, flags=re.I)
+        return m.group(1).capitalize() if m else ""
 
     def selection_text(self):
         """The words selected in the notes, as one line (a bullet or Topic: in front taken off)."""
@@ -257,7 +272,8 @@ class MeetingsPage(QWidget):
             self.host.status("Select words in the notes first.")
             return None
         self.save_fields()
-        tid = self.add_topic(prefill=text) if ask else self.add_topic(text)
+        kind = self.selection_kind()
+        tid = self.add_topic(prefill=text, kind=kind) if ask else self.add_topic(text, kind=kind)
         if tid:
             diag.activity("meeting_topic_from_selection")
         return tid
@@ -355,13 +371,15 @@ class MeetingsPage(QWidget):
             return False
         d = QDialog(self); d.setWindowTitle("Topic"); d.setMinimumWidth(560); f = QFormLayout(d)
         te = QLineEdit(t["text"]); f.addRow("Topic", te)
+        kb = self._kind_box(f, t.get("kind"))
         tg = QComboBox(); tg.setEditable(True); tg.addItems(self._targets()); tg.setCurrentText(t.get("target", "")); f.addRow("Points at", tg)
         ow = QComboBox(); ow.setEditable(True); ow.addItem(""); ow.addItems(self.host.people()); ow.setCurrentText(t.get("owner", "")); f.addRow("Owner", ow)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject)
         f.addRow(bb)
         if d.exec() != QDialog.Accepted:
             return False
-        MT.update_topic(self.rec(), self.mid, tid, text=te.text() or t["text"], target=tg.currentText(), owner=ow.currentText())
+        MT.update_topic(self.rec(), self.mid, tid, text=te.text() or t["text"], target=tg.currentText(), owner=ow.currentText(),
+                        kind=kb.currentText())
         self.refresh()
         return True
 
