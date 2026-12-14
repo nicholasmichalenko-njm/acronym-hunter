@@ -65,6 +65,30 @@ def tidy(win):
         return []
 
 
+def _tried(win):
+    """The files tried once in this sitting, for the effort open now. 4.187.8 (Nicholas 2026-12-14: "it should know how to
+    handle any number of file deletions"): another effort opened in the same window starts with none."""
+    root = os.path.normcase(getattr(win.ws, "root", "") or "")
+    tried = win.__dict__.setdefault("_wa_tried", set())
+    if win.__dict__.setdefault("_wa_tried_root", root) != root:
+        tried.clear()
+        win._wa_tried_root = root
+    return tried
+
+
+def forget(win, paths):
+    """4.187.8: files deleted in Documents leave the files tried, so the same file put back is added by itself again (it
+    was only offered in the strip, and its folder's type was lost). Returns how many were forgotten."""
+    tried = win.__dict__.get("_wa_tried") or set()
+    n = 0
+    for p in paths or ():
+        k = os.path.normcase(p)
+        if k in tried:
+            tried.discard(k)
+            n += 1
+    return n
+
+
 def came_in(win, found):
     """Add the files that came into the effort's folder, by themselves. Returns the paths it started on ([] when
     there are none, or the page is busy: the next check finds them again). A file tried once this session and not
@@ -73,7 +97,7 @@ def came_in(win, found):
     auto = list((found or {}).get("auto") or [])
     if not auto or win.ws is None:
         return []
-    tried = win.__dict__.setdefault("_wa_tried", set())
+    tried = _tried(win)
     fresh = [(p, c) for p, c in auto if os.path.normcase(p) not in tried]
     stale = [(p, c) for p, c in auto if os.path.normcase(p) in tried]
     if stale:
@@ -103,3 +127,27 @@ def came_in(win, found):
     if got is None:
         page._land_auto = False
     return paths if got is not None else []
+
+
+def follow(win, found):
+    """4.187.8: a document whose file went to another place in the watched folders (the same contents, found there by the
+    check) follows its file, without asking: it is not missing, and the file is not offered as new. Returns the names."""
+    moved = list((found or {}).get("moved") or [])
+    if not moved or getattr(win, "ws", None) is None:
+        return []
+    import watch as WA
+    page = getattr(win, "library_page", None)
+    try:
+        lib, rec = win.watch_lib_rec()
+        names = [d["name"] for p, d, _v, was in moved if WA.found_at(lib, rec, d["id"], p, was=was)]
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return []
+    found["moved"] = []
+    if names:
+        win.status(f"{len(names)} document file(s) moved, and the documents follow them: " + ", ".join(names[:4])
+                   + ("..." if len(names) > 4 else ""))
+        diag.activity("qt_watch_followed", n=len(names))
+        if page is not None and page.lib is not None and not page.running():
+            page.refresh()
+    return names

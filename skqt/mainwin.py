@@ -596,6 +596,7 @@ class MainWindow(QMainWindow):
 
     def watch_show(self, found):
         try:                                        # 4.25.1: what came into the effort's folder is added by itself
+            __import__("skqt.watchauto", fromlist=["x"]).follow(self, found)    # 4.187.8: a moved file is followed
             __import__("skqt.watchauto", fromlist=["x"]).came_in(self, found)
         except Exception:
             diag.swallowed()

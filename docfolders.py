@@ -23,7 +23,8 @@ import os, re, shutil
 ELSEWHERE = "*elsewhere"
 STARTERS = ("Drafts", "To redline", "Forms and files to submit", "Reference")
 MADE_ROLES = ("setup", "exports", "redlines")
-HIDE_ROLES = MADE_ROLES + ("volumes",)             # shown only once a document is kept there
+HIDE_ROLES = MADE_ROLES                           # shown only once a document is kept there. 4.187.8 (Nicholas 2026-12-14:
+                                                  # "the base folder 01_Proposal is missing"): the volumes' folder always shows
 last_error = ""
 
 
@@ -94,7 +95,8 @@ def where(lib):
 
 def places(lib, at=None):
     """Every folder under the effort's folder a document can be in. The app's own folders are left out; a folder the
-    app saves its own files into (Response Setup, Exports, Redlines, the volumes) shows only when a document is in it."""
+    app saves its own files into (Response Setup, Exports, Redlines) shows only when a document is in it; the volumes'
+    folder (01_proposal in the team's tree) always shows (4.187.8)."""
     r = root(lib)
     if not r or not os.path.isdir(r):
         return []

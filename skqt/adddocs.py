@@ -210,7 +210,8 @@ class AddDialog(QDialog):
             if e["dup"][0].get("id"):
                 what.addItem(f"New version of {e['dup'][0]['name']}", ("version", e["dup"][0]["id"]))
         else:
-            what.addItem("New document", ("new", None))
+            back = e.get("back") or {}                       # 4.187.8: a deleted document come back
+            what.addItem(f"Comes back: {back['name']}, with what was decided" if back else "New document", ("new", None))
             if e.get("replace_of"):
                 rd = lib.doc(e["replace_of"])
                 if rd is not None:
@@ -246,6 +247,8 @@ class AddDialog(QDialog):
         row = {"what": what, "typ": typ, "fol": fol, "ini": ini, "ty": ty, "deliv": deliv, "vol": vol, "cmp": cmp, "says": says,
                "out": False, "here": here, "deliv_for": None, "fol_for": None}
         self.rows.append(row)
+        if here is None and (e.get("back") or {}).get("place") in self.places:
+            fol.preset(e["back"]["place"])                   # 4.187.8: back to the folder it was in
         if here is not None and e["choice"] == "new":        # it stays where it is, and takes that folder's type
             k = T.gives(lib, here) or ("customer" if e.get("category") == "customer" else "")
             if k and k != self.type.currentData():
@@ -506,6 +509,7 @@ def open_place(page):
 def window(page, plan):
     """The Add documents window for this plan: Put in starts at the folder files were dropped on, or the open folder."""
     put_in = page.__dict__.pop("_put_in", None)
+    __import__("skqt.putback", fromlist=["x"]).mark_plan(getattr(page.host, "ws", None), plan)     # 4.187.8
     vols = []
     try:
         import draftvols as DVL

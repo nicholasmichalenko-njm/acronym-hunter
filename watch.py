@@ -145,8 +145,8 @@ def _made_here(p):
 
 def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not_in=()):
     """{"new": [(path, category)], "changed": [(path, doc, version)], "missing": [(doc, version, path)], "auto":
-    [(path, category)]} for the watched folders. Updates the size and time cache (so the next check fingerprints only
-    what changed).
+    [(path, category)], "moved": [(path now, doc, version, path before)]} for the watched folders. Updates the size and
+    time cache (so the next check fingerprints only what changed).
 
     4.25.1 (answer 9): effort_root is the effort's own folder. A file that appears in it, outside the customer's
     folder and the folders given in skip (our volumes, Response Setup, Exports, Redlines, Deleted), is in "auto": the
@@ -179,8 +179,9 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
                 latest[_key(p)] = (d, v)
             if v.get("source") and not v.get("source_gone"):
                 sources[_key(v["source"])] = (d, v)
-    out = {"new": [], "changed": [], "missing": [], "auto": []}
+    out = {"new": [], "changed": [], "missing": [], "auto": [], "moved": []}
     found = set()
+    again = {}                                    # 4.187.8: a fingerprint here already, at a place no document is read from
     for folder, cat, _b in watched:
         if not os.path.isdir(folder):
             continue
@@ -208,7 +209,10 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
                 if h != v.get("sha256") and h not in shas and seen[k]["state"] != "ignored":
                     out["changed"].append((p, d, v))
                 continue
-            if h in shas or seen[k]["state"] in ("ignored", "before"):
+            if h in shas:
+                again.setdefault(h, p)
+                continue
+            if seen[k]["state"] in ("ignored", "before"):
                 continue
             if _made_here(p):                        # 4.59.3: a Word copy Prepare made is not a document that came in
                 seen[k]["state"] = "ignored"
@@ -234,6 +238,10 @@ def check(lib, data_dir, customer_dir="", sha=None, effort_root="", skip=(), not
             continue
         if k not in found and _inside(k, roots) and not os.path.isfile(v["source"]):
             out["missing"].append((d, v, v["source"]))
+    for m in list(out["missing"]):               # 4.187.8: the same file found at another place in the folders: it moved
+        if m[1].get("sha256") in again:
+            out["missing"].remove(m)
+            out["moved"].append((again.pop(m[1]["sha256"]), m[0], m[1], m[2]))
     for k in [k for k in seen if k not in found]:            # forget files that are gone (missing documents are in the library)
         seen.pop(k, None)
     if er and os.path.isdir(effort_root):

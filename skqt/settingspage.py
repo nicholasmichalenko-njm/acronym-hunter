@@ -373,9 +373,7 @@ class SettingsPage(QWidget):
             pr = QHBoxLayout(); pr.addWidget(path, 1)
             pr.addWidget(D.button("Browse...", None, lambda: (lambda p: path.setText(p) if p else None)(
                 QFileDialog.getSaveFileName(dlg, "Where should the effort list live?", path.text(), "Excel (*.xlsx)")[0])))
-            rule = QComboBox()
-            for k, lab in E.FIRST_USE_RULES.items():
-                rule.addItem(lab, k)
+            rule = QComboBox(); [rule.addItem(lab, k) for k, lab in E.FIRST_USE_RULES.items()]
             form.addRow("Effort name", name); form.addRow("List file", pr)
             form.addRow("", D.label("Efforts work best on this PC. Share them through packages and backups in the team "
                                     "folder: a live effort in a OneDrive folder can collide with the sync.", "muted"))
@@ -387,8 +385,7 @@ class SettingsPage(QWidget):
             form.addRow("Client (short name)", client); form.addRow("Opportunity Number (Client Issued)", sol); form.addRow("Internal A Number", internal)
             bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.button(QDialogButtonBox.Ok).setText("Create effort")
             bb.accepted.connect(dlg.accept); bb.rejected.connect(dlg.reject); form.addRow(bb)
-            if dlg.exec() != QDialog.Accepted:
-                return None
+            if dlg.exec() != QDialog.Accepted: return None  # noqa: E701
             values = {"name": name.text().strip(), "path": path.text().strip(), "first_use": rule.currentData(), "customer_dir": cust.text().strip(),
                       "volumes_dir": vols.text().strip(), "client": client.text().strip(), "solicitation": sol.text().strip(),
                       "internal_no": internal.text().strip()}
@@ -399,6 +396,9 @@ class SettingsPage(QWidget):
         if name in h.efforts.names():
             h.status("An effort with that name already exists. Pick it in the Effort box.")
             return None
+        got = __import__("skqt.effortreuse", fromlist=["x"]).before_new(h, path, values)   # 4.187.8: a folder with an effort
+        if got is not None:
+            return got or None
         try:
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
             L = E.EffortList(path, name, values.get("first_use", "volume")).load()

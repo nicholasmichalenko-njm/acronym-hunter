@@ -1142,6 +1142,13 @@ BOXES ON THE LETTERS, SLASH TERMS WHOLE (4.187.9)
     definitions).
   - List: yellow rows have no definition yet, purple rows are marked for author review (see the legend). Found in
     names the customer's documents. One Show menu (statuses, kinds, where found, the submission) and Search.
+FILES DELETED AND PUT BACK, MOVED, OR IN A FOLDER AN EFFORT ALREADY USES (4.187.8)
+  - A document deleted and put back (the very same file) comes back with its acronym decisions, its pieces of the shred
+    and its draft's readings; an edited file is read fresh. A file put back in its folder is added by itself again.
+  - A file moved to another folder of the effort is followed, not reported missing.
+  - Add a file... on Acronyms puts a new file through Add documents: a Word draft is filed and read as a draft.
+  - New effort in a folder that already holds an effort offers to open that effort instead.
+  - The base folder 01_proposal is offered as a place for a file you add.
 
 A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
   - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in

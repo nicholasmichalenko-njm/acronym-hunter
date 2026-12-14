@@ -986,9 +986,14 @@ class LibraryPage(QWidget):
         self.panel.done("Added", f"{len(made)} document version(s) added: {text}.")
         self.host.toast(f"{len(made)} added to the library")
         self.refresh()
-        if getattr(self, "focus", False):                 # 4.172.0 (DH3): a new document takes its folder's type
-            self.landed = __import__("skqt.typetags", fromlist=["x"]).landed(self, made, self.__dict__.pop("_land_auto", False))
-            __import__("skqt.adddocs", fromlist=["x"]).finish(self, getattr(self, "_plan", None), made)   # 4.173.0 (DH4)
+        added, focus = made, getattr(self, "focus", False)
+        if focus:                                         # 4.173.0 (DH4): each file in its folder
+            __import__("skqt.adddocs", fromlist=["x"]).finish(self, getattr(self, "_plan", None), added)
+        back = __import__("skqt.putback", fromlist=["x"]).bring_back(self, made)   # 4.187.8: a deleted file put back
+        if back:                                          # is its old document again, with its own type
+            made = [((self.lib.doc(back.get(d["id"], d["id"])) if self.lib else None) or d, v) for d, v in made]
+        if focus:                                         # 4.172.0 (DH3): a new document takes its folder's type
+            self.landed = __import__("skqt.typetags", fromlist=["x"]).landed(self, added, self.__dict__.pop("_land_auto", False))
         if made:
             self.show_added([d["id"] for d, _v in made])
             plan = getattr(self, "_plan", None) or []

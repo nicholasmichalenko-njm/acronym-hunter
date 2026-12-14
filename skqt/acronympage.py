@@ -554,14 +554,15 @@ class AcronymPage(QWidget):
         return n
 
     # ------------------------------------------------------------ the scan
-    def pick_files(self):
+    def pick_files(self, paths=None):
         exts = " ".join("*" + e for e in sorted(A.SUPPORTED_EXTS))
-        paths, _ = QFileDialog.getOpenFileNames(self, "Scan files", "", f"Documents and pictures ({exts})")
+        if paths is None:
+            paths, _ = QFileDialog.getOpenFileNames(self, "Scan files", "", f"Documents and pictures ({exts})")
         if paths:
-            if not getattr(self, "tool", False) and self.host.ws is not None:     # 3.78.0: the bridge to the Effort Library
+            if not getattr(self, "tool", False) and self.host.ws is not None:     # 4.187.8: through Documents, read by type
                 from . import acrbridge as AB
-                AB.add_first(self, paths)
-            AX.read_more(self, paths)            # D29 (4.144.4): joins, never replaces; QF3: a file read before asks
+                return AB.through_documents(self, paths)
+            return AX.read_more(self, paths)     # D29 (4.144.4): joins, never replaces; QF3: a file read before asks
 
     def pick_folder(self):
         folder = QFileDialog.getExistingDirectory(self, "Scan a folder")

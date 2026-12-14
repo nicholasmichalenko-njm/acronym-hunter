@@ -81,8 +81,9 @@ check("the folders are the effort's folder as on disk, the team's numbered ones 
       all(x in ps for x in ("02_customer documents", "06_cost and pricing", "Library", "Library/Our Documents")), ps)
 check("... the app's own folders are left out (its data, what the macros read, the Trash)",
       not any(x.startswith(("Stationkeeper Data", "Deleted")) or "app data" in x for x in ps), ps)
-check("... and the folders the app saves into show only once a document is kept there",
-      not any(x.startswith(("10_proposal management", "01_proposal")) for x in ps), ps)
+check("... and the folders the app saves into show only once a document is kept there (4.187.8: the volumes' folder, "
+      "01_proposal, always shows; its Redlines does not)", not any(x.startswith("10_proposal management") for x in ps)
+      and "01_proposal" in ps and "01_proposal/Redlines" not in ps, ps)
 check("a folder the app saves into cannot be renamed here, and says where its name is set",
       "Settings" in F.fixed(lib, "02_customer documents") and F.fixed(lib, "06_cost and pricing") == "")
 
