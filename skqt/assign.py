@@ -7,7 +7,7 @@ M before), S split (where you clicked in the selected
 sentence), Ctrl+Z undo. 2.68.0: the structure is built beside the page as you assign, volume by volume. Every decision goes through assign_ops, the same rules as the tkinter edition.
 """
 import os, re
-from PySide6.QtCore import Qt, QEvent, QPoint, QRectF, QThread, QTimer, Signal
+from PySide6.QtCore import Qt, QEvent, QPoint, QPointF, QRectF, QThread, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QImage, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QShortcut
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout, QFrame, QGraphicsItem, QGridLayout,
                                QGraphicsPathItem, QGraphicsPixmapItem, QGraphicsScene, QGraphicsSimpleTextItem,
@@ -374,6 +374,7 @@ class PageView(QGraphicsView):
             if 0.3 < self.zoom * f < 5:
                 self.zoom *= f
                 self.scale(f, f)
+                self._fitted = False                       # 4.187.4 (SH3): his zoom stays when the window changes
             return
         dy = e.angleDelta().y()
         if not dy or e.pixelDelta().y():                  # a touchpad already scrolls smoothly; sideways goes as it was
@@ -446,7 +447,17 @@ class PageView(QGraphicsView):
         self.menu_at.emit(b.iid, e.globalPos())
         e.accept()
 
+    def resizeEvent(self, e):
+        """4.187.4 (SH3): at Fit width, a narrower or wider window fits the page again, on the same line."""
+        super().resizeEvent(e)
+        if getattr(self, "_fitted", False) and e.oldSize().width() > 0 and e.oldSize().width() != e.size().width():
+            top = self.mapToScene(0, 0).y()
+            self.fit()
+            sb = self.verticalScrollBar()
+            sb.setValue(sb.value() + int(self.mapFromScene(QPointF(0, top)).y()))
+
     def fit(self):
+        self._fitted = True
         r = self.scene().itemsBoundingRect().united(QRectF(0, 0, 1, 1))
         if r.width() > 0:
             self.scene().setSceneRect(QRectF(0, r.top(), r.right() + 12, r.height()))

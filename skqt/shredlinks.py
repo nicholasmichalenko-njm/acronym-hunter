@@ -111,7 +111,9 @@ def draw(page):
         lines.append(_line(page, a.sceneBoundingRect(), b.sceneBoundingRect(), _color(lead)))
     page._goes_lines = lines
     if rows and boxes.get(rows[-1]["id"]) is not None:
-        page._goes_handle = Handle(page, boxes[rows[-1]["id"]].sceneBoundingRect())
+        r = QRectF(boxes[rows[-1]["id"]].sceneBoundingRect())         # 4.187.4 (SH2): in the margin, past every piece's
+        r.setRight(max(b.sceneBoundingRect().right() for b in boxes.values()))       # words, on the line it starts on
+        page._goes_handle = Handle(page, r)
         page.view.scene().addItem(page._goes_handle)
     return len(lines)
 

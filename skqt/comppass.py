@@ -387,7 +387,7 @@ def capture(page, key, answer=None):
     if not page.selected():
         page.host.status("Select a piece of the customer's text first.")
         return None
-    out = page._do_capture(key, answer)
+    out = page.do_bin("objective", answer) if key == "objective" else page._do_capture(key, answer)   # 4.187.4 (SH1)
     done(page)
     return out
 
