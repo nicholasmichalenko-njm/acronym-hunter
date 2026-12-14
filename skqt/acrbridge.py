@@ -142,3 +142,67 @@ def scan_library(page, cats=None, run=True):
         return None
     diag.activity("library_terms_scan", files=len(paths))
     return page.scan(paths)
+
+
+# ---------------------------------------------------------------------------------------------- 4.187.8
+def _shas(paths):
+    import docversions as DV
+    out = {}
+    for p in paths:
+        try:
+            out[p] = DV.sha256(p)
+        except OSError:
+            diag.swallowed()
+    return out
+
+
+def read_by_type(page, paths):
+    """Read files that are in Documents by what they are there: a draft as a draft (its reading kept for Changes), any
+    other file with the files read before. Returns "scan", "drafts" or None."""
+    from . import acrdecidetab as ADT
+    from . import acrextras as AX
+    lib = _lib(page)
+    drafts, others = [], []
+    for p, h in _shas(paths).items():
+        got = lib.find_sha(h) if lib is not None else None
+        (drafts if got is not None and got[0].get("draft") else others).append(p)
+    if others:
+        w = AX.read_more(page, others)
+        if drafts and hasattr(w, "finished_ok") and getattr(page, "_after_read", None) is not None:
+            w.finished_ok.connect(page._after_read.scanned)
+        return "scan" if w is not None else None
+    if drafts:
+        ADT.read_drafts(page)
+        return "drafts"
+    return None
+
+
+def through_documents(page, paths):
+    """4.187.8 (Nicholas 2026-12-14: a draft re-uploaded on Acronyms was read as one of the customer's files, "no draft
+    yet"): Add a file... on an effort's Acronyms page puts a file that is not in Documents through Documents' Add
+    documents window, where its Type is picked (a Word file can be a Draft, and the folder fills it in). Once added,
+    the page reads each file by its type. A file already in Documents is read by its type at once. Returns "documents"
+    while the window is open, else what read_by_type returned."""
+    lib = _lib(page)
+    if lib is None:
+        return None
+    shas = _shas(paths)
+    new = [p for p, h in shas.items() if lib.find_sha(h) is None]
+    if not new:
+        return read_by_type(page, paths)
+    host = page.host
+    lp = host.library_page
+    want = set(shas.values())
+
+    def then(made):
+        if not any((v or {}).get("sha256") in want for _d, v in (made or [])) and not any(e.get("dup") for e in getattr(lp, "_plan", None) or []):
+            return None                                     # another add's end (this window was closed without adding)
+        host.go("acronyms")
+        return read_by_type(page, list(paths))
+    host.go("library")
+    lp.then = then
+    if lp.add(new) is None:
+        lp.then = None
+        return None
+    diag.activity("acronym_file_through_documents", n=len(new))
+    return "documents"

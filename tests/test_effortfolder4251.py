@@ -33,7 +33,7 @@ cust = os.path.join(root, "02_customer documents"); os.makedirs(cust)
 skip = [os.path.join(root, n) for n in ("01_proposal", "10_proposal management", "Redlines", "Deleted")]
 lib = EL.attach(DV.Library(os.path.join(data, "documents")), LIST)
 kw = dict(effort_root=root, skip=skip, not_in=[root])
-check("a new effort: nothing found, nothing from before", WA.check(lib, data, cust, **kw) == {"new": [], "changed": [], "missing": [], "auto": []})
+check("a new effort: nothing found, nothing from before", WA.check(lib, data, cust, **kw) == {"new": [], "changed": [], "missing": [], "auto": [], "moved": []})
 a = put(os.path.join(root, "06_cost and pricing", "Rates", "Kestrel rates.xlsx"), "rates")
 b = put(os.path.join(root, "05_program management", "Kestrel schedule.mpp"), "schedule")
 c = put(os.path.join(cust, "Kestrel_RFP.txt"), "The Offeror shall describe the antenna.")

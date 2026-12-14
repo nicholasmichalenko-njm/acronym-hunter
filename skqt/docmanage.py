@@ -173,9 +173,9 @@ def delete(page, d, vid=None, answer=None, moved=""):
         return None
     try:                                             # 4.23.3: the files' names, for Acros & Abs to forget them
         _d, _vs, _whole = DR._scope(lib, d["id"], vid)
-        going = list(DR._files_going(lib, _d, _vs)[0]) if _d is not None else []
+        going, moving = (list(x) for x in DR._files_going(lib, _d, _vs)) if _d is not None else ([], [])
     except Exception:  # noqa: BLE001
-        diag.swallowed(); going = []
+        diag.swallowed(); going, moving = [], []
     part, ap = None, acr_page(host)
     try:                                             # 4.181.0 (DC5): its finds, decisions and readings go with it
         import acrdocpart as P
@@ -186,6 +186,7 @@ def delete(page, d, vid=None, answer=None, moved=""):
     eid = DR.delete(host.ws, lib, M, d["id"], vid)
     if eid is None:
         return None
+    __import__("skqt.watchauto", fromlist=["x"]).forget(host, moving)   # 4.187.8: put back, it is added by itself again
     try:
         import doctrash as T
         if part is not None:
