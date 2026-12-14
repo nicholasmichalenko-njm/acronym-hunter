@@ -14,9 +14,10 @@ Seven tabs, one row a thing, each with a hidden ID the app fills, beside the one
 - Deliverables: a name is enough; a row taken out goes where the app's Remove puts it, so it can be put back.
 - Wall of Truth: what and its value are enough; Last confirmed is the app's. Only this effort's truths; the team's wall
   stays with the app.
-A row with less is kept as typed and listed with what it lacks; nothing is made up for it. A data call, a question, a
-truth or a person taken out in Excel leaves its list and is kept whole in the effort's record ("removed_in_excel", with
-who saved the workbook and when), so nothing is lost.
+A row with less is kept as typed and listed with what it lacks; nothing is made up for it. Since 4.187.2 (OV4) a row
+deleted in Excel is held (effortbookhold) until the proposal manager puts it back or removes it; removed, a data call,
+a question, a truth or a person is kept whole in the effort's record ("removed_in_excel", with who saved the workbook
+and when), so nothing is lost.
 openpyxl is not imported here. Rules only (No AI); nothing leaves the PC; no Qt."""
 import copy, datetime, getpass
 
@@ -713,6 +714,6 @@ README = (
     "wording in RFP text, is enough; the app fills the number.",
     "Deliverables tab: one row a deliverable. A name is enough; the app reads its kind from the name.",
     "Wall of Truth tab: this effort's facts and the one way to write them. What and Value are enough. The team's wall stays in the app.",
-    "A row taken out of these tabs leaves the app's list; a deliverable can be put back with Removed on the Deliverables "
-    "page, and the others are kept in the effort's record.",
+    "A row deleted from these tabs, or from Calendar, Tasks, Meetings, Topics or Notes, stays in the effort and waits for the "
+    "proposal manager, who puts it back or removes it (in the app: Overview, the Calendar card).",
 )

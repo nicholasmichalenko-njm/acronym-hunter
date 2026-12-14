@@ -8,6 +8,9 @@
                the list) and how many cells the app could not use (it opens that list). Hidden when there are none.
   the list     what waits: what, what is in effect now, what was typed, who last saved the workbook. The proposal
                manager has Accept and Keep what is in effect; anyone else sees the list and is told who decides.
+  held rows    4.187.2 (OV4; open item 151): rows deleted in Excel from the effort's tabs stay in the effort and wait
+               (effortbookhold). The line counts them and opens their list: the proposal manager has Put back and
+               Remove; anyone else sees the list and is told who decides.
   Open in Excel   on the Calendar card, in the place Template... had.
 
 Rules only (No AI); nothing leaves the PC."""
@@ -224,7 +227,11 @@ class BookLine(QFrame):
         self.b_refused = QPushButton(""); self.b_refused.setObjectName("bookLink")
         self.b_refused.setToolTip("The cells of the effort's workbook the app could not use, and what each accepts. No cell is changed.")
         self.b_refused.clicked.connect(lambda _c=False: open_refused(self.host))
-        h.addWidget(self.b_waiting); h.addWidget(self.b_refused); h.addStretch(1)
+        self.b_held = QPushButton(""); self.b_held.setObjectName("bookLink")
+        self.b_held.setToolTip("Rows deleted in the effort's workbook. They stay in the effort until the proposal manager "
+                               "removes them or puts them back.")
+        self.b_held.clicked.connect(lambda _c=False: open_held(self.host))
+        h.addWidget(self.b_waiting); h.addWidget(self.b_held); h.addWidget(self.b_refused); h.addStretch(1)
         if not hasattr(host, "effort_book_lines"):
             host.effort_book_lines = []
         host.effort_book_lines.append(self)
@@ -232,12 +239,14 @@ class BookLine(QFrame):
 
     def fill(self):
         ws = getattr(self.host, "ws", None)
-        n, k = len(EB.waiting(ws)), len(EB.refused(ws))
+        n, k, g = len(EB.waiting(ws)), len(EB.refused(ws)), len(_held(ws))
         self.b_waiting.setText(f"{n} change{'s' if n != 1 else ''} typed in Excel {'are' if n != 1 else 'is'} waiting for the proposal manager")
         self.b_refused.setText(f"{k} cell{'s' if k != 1 else ''} in the effort's workbook could not be used")
+        self.b_held.setText(f"{g} row{'s' if g != 1 else ''} deleted in Excel {'are' if g != 1 else 'is'} waiting for the proposal manager")
         self.b_waiting.setVisible(n > 0)
         self.b_refused.setVisible(k > 0)
-        self.setVisible(n > 0 or k > 0)
+        self.b_held.setVisible(g > 0)
+        self.setVisible(n > 0 or k > 0 or g > 0)
 
 
 # ------------------------------------------------------------------ the lists
@@ -298,6 +307,78 @@ def open_waiting(w, run=True):
     if items:
         d.table.selectRow(0)
     w.effort_waiting_dialog = d
+    if run:
+        d.exec()
+    return d
+
+
+def _held(ws):
+    import effortbookhold as EH
+    import effortrec as R
+    if ws is None or not os.path.isfile(os.path.join(ws.root, "record.json")):
+        return []
+    try:
+        return EH.held(R.Record(ws.root))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return []
+
+
+def open_held(w, run=True):
+    """Rows deleted in Excel, held for the proposal manager (4.187.2, OV4). Returns the dialog."""
+    import branding as BR
+    import effortbookhold as EH
+    import effortrec as R
+    items = _held(w.ws)
+    d = QDialog(w); d.setWindowTitle("Deleted in Excel, waiting for the proposal manager"); d.resize(860, 420)
+    v = QVBoxLayout(d)
+    pm = is_pm(w)
+    name = ""
+    try:
+        name = BR.proposal_manager(R.Record(w.ws.root))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    d.note = D.label("These rows were deleted in the effort's workbook. They are still in the effort: put each back (it is "
+                     "written into the workbook again) or remove it from the effort." if pm else
+                     "These rows were deleted in the effort's workbook. They are still in the effort. Only the proposal manager"
+                     + (f" ({name})" if name else "") + " puts them back or removes them.", None)
+    v.addWidget(d.note)
+    d.table = _table([(x["tab"], x["label"], x.get("by") or "", (x.get("at") or "").replace("T", " ")) for x in items],
+                     ["Tab", "What it was", "Last saved by", "Found"])
+    v.addWidget(d.table, 1)
+
+    def act(back):
+        i = d.table.currentRow()
+        if i < 0 or i >= len(items):
+            w.status("Pick a row first.")
+            return
+        if not is_pm(w):
+            return
+        rec = R.Record(w.ws.root)
+        n = next((k for k, h in enumerate(EH.held(rec)) if h["key"] == items[i]["key"] and h["id"] == items[i]["id"]), -1)
+        ok = EH.put_back(rec, n, who=_me(w)) if back else EH.remove(rec, n, EB.TABS, who=_me(w))
+        if ok:
+            w.toast(f"{items[i]['label']}: " + ("put back in the workbook" if back else "removed from the effort"))
+            if back:
+                tick(w)
+        _reread(w)
+        refresh_lines(w)
+        if run:
+            d.accept()
+            if _held(w.ws):
+                open_held(w)
+
+    row = QHBoxLayout()
+    d.b_back = D.button("Put back", "primary", lambda: act(True), "The row stays in the effort and is written into the workbook again")
+    d.b_remove = D.button("Remove", None, lambda: act(False), "The row leaves the effort, as Remove on its page takes it")
+    for b in (d.b_back, d.b_remove):
+        b.setEnabled(pm and bool(items))
+        row.addWidget(b)
+    row.addWidget(D.button(EXCEL, None, lambda: open_book(w)))
+    row.addStretch(1); row.addWidget(D.button("Close", "ghost", d.reject)); v.addLayout(row)
+    if items:
+        d.table.selectRow(0)
+    w.effort_held_dialog = d
     if run:
         d.exec()
     return d

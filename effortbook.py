@@ -30,12 +30,13 @@ import effortbookfile as F
 import effortbooktabs as TB
 import effortbookacr as BA
 import effortbookov as OV
+import effortbookhold as EH
 from effortbookfile import FORMAT, book_path, held  # noqa: F401  (the names other modules use)
 
 KEY = "effort_record_book"                           # in the effort's settings: stamp, sha, waiting, refused, declined
 BASE = "effort_record_base.json"
 WHAT = "The effort's workbook"
-README_SAYS = 4                                      # 2: the Read me names the tabs of 4.182.0 (added once to an older one); 3: and of 4.183.0; 4: and of 4.187.0
+README_SAYS = 5                                      # 2: the Read me names the tabs of 4.182.0 (added once to an older one); 3: and of 4.183.0; 4: and of 4.187.0; 5: a row deleted waits (4.187.2)
 TABS = TB.TABS + BA.TABS + OV.TABS                   # 4.183.0 (ER3): and the Acronyms and Decisions tabs; 4.187.0 (ER6): Overview's
 KEYS = TB.KEYS + BA.KEYS + OV.KEYS
 _replace = os.replace
@@ -77,7 +78,7 @@ def state_of(rec, shown=None, acr=None):
         out["acr"] = acr
         for tab in BA.TABS:
             out[tab.key] = tab.items(rec, ctx)
-    return out
+    return EH.strip(rec, out)                            # 4.187.2 (OV4): a row held is not the workbook's
 
 
 def _ctx(rec, by="", acr=None):
@@ -496,8 +497,19 @@ def tick(ws, effort_path, effort_name, who=None, shown=None, force=False, put_sh
     by = theirs.get("saved_by") or ""
     lists, lists_changed, cust_said, cust = BA.customer(ws, st, theirs.get("customer"))
     try:
+        back = EH.release(rec, merged)                   # a held row typed back in Excel with its ID is the effort's own again
+        if back:
+            mine = state_of(rec, shown, acr)
+        on_hold = EH.hold(rec, mine, merged, TABS, by=by)    # 4.187.2 (OV4): rows deleted in Excel wait for the PM
+        if on_hold:
+            EH.strip(rec, mine), EH.strip(rec, merged)
         changed = apply(rec, mine, merged, who=who, source="Read from the effort's workbook" + (f" (last saved by {by})" if by else ""),
                         reason="Moved in the effort's workbook, on another PC", by=by, put_shown=put_shown)
+        if on_hold or back:
+            on_hold += [f"{back} row{'s' if back != 1 else ''} deleted earlier typed back, no longer held"] if back else []
+            rec.log("effort", "Read from the effort's workbook" + (f" (last saved by {by})" if by else "") + ": " + "; ".join(on_hold), who=who)
+            rec.save()
+            changed = changed + on_hold
         if changed:                                      # what the record now holds is what is written (an ID, a time filled in)
             now_ = state_of(rec, shown, acr)
             merged.update({k: now_[k] for k in ("events",) + KEYS if k in now_})

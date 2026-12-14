@@ -276,8 +276,13 @@ edit(BOOK, all_of(drop_row("Data calls", "ID", dc["id"]), drop_row("Customer Q&A
                   drop_row("Wall of Truth", "ID", wt["id"]), drop_row("Customer people", "Name", "Lee Park"), drop_row("Team", "Name", "Ana Ruiz"),
                   drop_row("Customer", "Fact", "NAICS")))
 tick(ws, LST, NAME)
+import effortbookhold as EH                              # 4.187.2 (OV4): held until the proposal manager removes them
+check("rows taken out in Excel are held, one each", sorted(h["tab"] for h in EH.held(R.Record(ws.root)))
+      == ["Customer Q&A", "Customer people", "Data calls", "Deliverables", "Team", "Wall of Truth"], EH.held(R.Record(ws.root)))
+while EH.held(R.Record(ws.root)):
+    EH.remove(R.Record(ws.root), 0, EB.TABS)
 rec = R.Record(ws.root)
-check("a data call, a question, a truth and a person taken out leave their lists", DC.get(rec, dc["id"]) is None and QA.get(rec, q1) is None
+check("a data call, a question, a truth and a person removed leave their lists", DC.get(rec, dc["id"]) is None and QA.get(rec, q1) is None
       and WT.get(rec, wt["id"]) is None and not any(c_["name"] == "Lee Park" for c_ in rec.data["contacts"]))
 kept = {x["tab"]: x for x in rec.data.get("removed_in_excel", [])}
 check("... and each is kept whole in the effort's record with who and when", {"Data calls", "Customer Q&A", "Wall of Truth", "Customer people"} <= set(kept)

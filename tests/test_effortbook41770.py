@@ -184,7 +184,12 @@ def drop_pink(wb):
             return
 edit(BOOK, drop_pink)
 tick(ws, LST, NAME)
-check("a row taken out in Excel leaves the app's calendar", [e["title"] for e in rec_of(ws).data["events"]] == ["Kickoff"])
+import effortbookhold as EH                              # 4.187.2 (OV4): held until the proposal manager removes it
+check("a row taken out in Excel is held for the proposal manager", [h["label"] for h in EH.held(rec_of(ws))] == ["Pink team, 2026-11-20"]
+      and "Pink team" in [e["title"] for e in rec_of(ws).data["events"]], EH.held(rec_of(ws)))
+EH.remove(rec_of(ws), 0, EB.TABS)
+tick(ws, LST, NAME)
+check("... and once removed it leaves the app's calendar", [e["title"] for e in rec_of(ws).data["events"]] == ["Kickoff"])
 rec = rec_of(ws)
 orals = EC.add_entry(rec, kind="Orals", date="2027-01-12", title="Orals")
 tick(ws, LST, NAME)

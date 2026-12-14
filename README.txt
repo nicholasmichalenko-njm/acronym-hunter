@@ -1133,6 +1133,11 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+A ROW DELETED IN THE EFFORT'S WORKBOOK WAITS (4.187.2)
+  - A row deleted in Excel from the effort's workbook stays in the effort. The Calendar card on Overview says how
+    many rows wait; the proposal manager puts each back or removes it. Anyone else sees the list.
+  - A row brought back in Excel (Undo) is the effort's own again.
+
 FIXES FROM THE FIRST WALK OF OVERVIEW (4.187.1)
   - Overview's counts show on an effort whose deliverables or sections have due dates.
   - Only the proposal manager sets the due date and moves the stage, from every place that does it (anyone when no

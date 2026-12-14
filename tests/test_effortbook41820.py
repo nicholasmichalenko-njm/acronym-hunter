@@ -220,7 +220,11 @@ r = tick(ws, LST, NAME)
 rec = R.Record(ws.root)
 check("a row changed in both places keeps the workbook's values, and the app says so", rec.task(t1)["owner"] == "B. Okafor"
       and any("changed in both" in s.casefold() or "Tasks: Chase" in s for s in r.get("said", [])), r.get("said"))
-check("a row taken out of the workbook, untouched in the app, goes", not any(n["id"] == n1 for n in rec.data["notes"]))
+import effortbookhold as EH                              # 4.187.2 (OV4): held until the proposal manager removes it
+check("a row taken out of the workbook, untouched in the app, is held", any(n["id"] == n1 for n in rec.data["notes"])
+      and [h["id"] for h in EH.held(rec)] == [n1], EH.held(rec))
+EH.remove(rec, 0, EB.TABS)
+check("... and goes when the proposal manager removes it", not any(n["id"] == n1 for n in R.Record(ws.root).data["notes"]))
 settle(ws, LST, NAME)
 
 # ------------------------------------------------------------------ rows with less than they need
@@ -344,8 +348,11 @@ check("a workbook read for the first time: its rows and the app's are both kept"
 # a meeting taken out in Excel takes its topics with it; a topic row left behind is listed, not lost silently
 edit(BOOK2, drop_row("Meetings", "Title", "Kickoff"))
 tick(ws2, LST2, NAME2); settle(ws2, LST2, NAME2)
+check("a meeting taken out of the workbook is held", [h["tab"] for h in EH.held(R.Record(ws2.root))] == ["Meetings"], EH.held(R.Record(ws2.root)))
+EH.remove(R.Record(ws2.root), 0, EB.TABS)
+settle(ws2, LST2, NAME2)
 rec2 = R.Record(ws2.root)
-check("a meeting taken out of the workbook goes, with its calendar entry", rec2.data["meetings"] == [] and not any(e.get("kind") == "Meeting" for e in rec2.data["events"]))
+check("a meeting taken out of the workbook goes once removed, with its calendar entry", rec2.data["meetings"] == [] and not any(e.get("kind") == "Meeting" for e in rec2.data["events"]))
 check("... and its topic's row, which now names no meeting, is listed", any(x["tab"] == "Topics" and x["column"] == "Meeting" for x in EB.refused(ws2)), EB.refused(ws2))
 
 # ------------------------------------------------------------------ the pieces

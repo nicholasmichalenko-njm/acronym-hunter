@@ -381,6 +381,9 @@ def _write_readme(wb, owner, made_by, more=False):
             ws.insert_rows(at + 1, len(OV.README))
             for i, line in enumerate(OV.README):
                 ws.cell(at + 1 + i, 1).value = line
+        for r in ws.iter_rows(max_col=1):                # 4.187.2 (OV4): a row deleted is held, no longer taken out
+            if str(r[0].value or "").startswith("A row taken out of these tabs"):
+                r[0].value = OV.README[-1]
     if ws is None:
         ws = wb.create_sheet(README, 0)
         ws["A1"], ws["B1"] = KIND_LINE, KIND
