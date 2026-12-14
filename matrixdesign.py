@@ -150,22 +150,6 @@ def set_matrix(M, design):
     M.pending = True
 
 
-LEFT = "matrix_design_left"                         # 4.187.5 (MX6): the design of the layout last left, by layout
-
-
-def other_layout(M, left, layout):
-    """The matrix switched to layout from the design left: left is kept for when that layout is chosen again, and the
-    design returned is layout's own kept one, else (the first time) its own columns, as since 3.35.0."""
-    import setupdoc as SD
-    kept = SD.setup_of(M).setdefault(LEFT, {})
-    if isinstance(left, dict) and left.get("layout"):
-        kept[left["layout"]] = clean(left)
-    own = kept.get(layout)
-    d = dict(own) if isinstance(own, dict) and own.get("layout") == layout else dict(default(layout))
-    d["view"] = (left or {}).get("view")
-    return clean(d)
-
-
 def team_file(config_dir):
     return os.path.join(config_dir, "matrix design.json")
 
@@ -688,18 +672,9 @@ def outline_rows(M, design, ctx=None):
         if it.get("decision") in ("Keep", "Context") and it.get("decision") in roles and not it.get("left_out"):
             for lab in SD.item_sections(M, it):
                 secmap.setdefault(lab, []).append(it)
-    if "Context" in roles and "Keep" in roles:    # 4.187.5 (MX2): supporting text with no section of its own is in its
-        by = {it.get("id"): it for it in M.items}  # leads' sections, as in the sentence layout
-        for it in M.items:
-            if it.get("decision") != "Context" or it.get("left_out") or SD.item_sections(M, it):
-                continue
-            got = []
-            for h in C.cf_ids(it.get("context_for", "")):
-                host = by.get(h)
-                if host is not None and host.get("decision") == "Keep" and not host.get("left_out"):
-                    got += [lab for lab in SD.item_sections(M, host) if lab not in got]
-            for lab in got:
-                secmap.setdefault(lab, []).append(it)
+    if "Context" in roles and "Keep" in roles:    # 4.187.5 (MX2): supporting text with no section of its own
+        import matrixlayouts as ML
+        ML.support_in_leads(M, secmap)
     labels = [C.outline_label(o) for o in M.outline]
     parents = {labels[i] for i, o in enumerate(M.outline) if i + 1 < len(M.outline)
                and M.outline[i + 1].get("level", 1) > o.get("level", 1)}
