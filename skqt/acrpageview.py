@@ -755,13 +755,14 @@ class OnPage(QWidget):
 
 def _none_here(view):
     """4.187.7: why a place has no page to show, in words: a draft's figures are named."""
-    import draftvols as DV
+    DV = __import__("draftvols")                 # a draft's name alone: finds outside its sections
     vol = view.key[len(DV.FROM) + 2:] if (view.key or "").startswith(DV.FROM + ": ") and DV.SEP not in view.key else None
     figs = sorted({str(((view.session.results.get(t) or {}).get("from_figures") or {}).get(vol) or "").removeprefix("In ")
                    for t in view.terms_here()} - {""}) if vol else []
     if figs:
         return f"These finds are in the draft's figures ({', '.join(figs[:4])}{' and more' if len(figs) > 4 else ''}), not its text."
-    return "This place cannot be shown here. As a list shows each find and where it was found."
+    return ("These finds are in the draft's figures, text boxes, headers or footers, not its sections. As a list shows each find."
+            if vol else "This place cannot be shown here. As a list shows each find and where it was found.")
 
 
 def longer_than_finds(sel, terms):

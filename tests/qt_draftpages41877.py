@@ -108,12 +108,17 @@ shown = {}
 for k in keys:
     op.go(k); op.wait(60); pump(3)
     shown[k] = op.state
-check("... and each is shown, none 'cannot be shown here'", all(v in ("text", "picture") for v in shown.values()), shown)
+bare = f"{DV.FROM}: {NAME}"                       # on the PC the figures are read: a find only there is at the draft's name
+check("... and each is shown, none 'cannot be shown here'", all(v in ("text", "picture") for k, v in shown.items() if k != bare), shown)
+if bare in shown:
+    op.go(bare); op.wait(60); pump(3)
+    check("... the draft's own name (finds outside its sections) says where they are", "cannot" not in op.empty.text(), op.empty.text())
 k0 = next(k for k in keys if "SCOPE" in k)
 op.go(k0); op.wait(60); pump(3)
 check("... with the finds boxed in its text", op.state == "text" and op.items and "SCOPE OF WORK" not in op.where.text()[:0]
       and any(x["term"] in mine for x in op.items), (op.state, [x["term"] for x in op.items][:6]))
-check("... in the order of the draft", [parse_loc(k)[2] for k in keys] == sorted(parse_loc(k)[2] for k in keys), keys)
+paras = [parse_loc(k)[2] for k in keys if DV.SEP in k]
+check("... in the order of the draft", paras == sorted(paras), keys)
 
 import acrmore as AM
 AM.add_manual(s, "KFIG", "Acronym", "", f"{DV.FROM}: {NAME}", ("results",))
@@ -122,6 +127,13 @@ op.fill(keep=False); pump(3)
 op.go(f"{DV.FROM}: {NAME}"); pump(3)
 check("a term only in the draft's figures: its page says which figure, not 'cannot be shown'",
       op.state == "none" and "Figure 4" in op.empty.text() and "cannot" not in op.empty.text(), op.empty.text())
+s.results["KFIG"].pop("from_figures", None); op.fill(keep=False); pump(3)
+keys2 = [op.list.item(i).data(0x0100) for i in range(op.list.count()) if op.list.item(i).data(0x0100)]
+op.go(f"{DV.FROM}: {NAME}"); pump(3)
+check("a term at the draft's name with no figure named (read on the PC): says where, not 'cannot be shown'",
+      op.state == "none" and "text boxes" in op.empty.text() and "cannot" not in op.empty.text(), op.empty.text())
+check("... and the draft's sections still list in order beside it",
+      [parse_loc(k)[2] for k in keys2 if DV.SEP in k] == sorted(parse_loc(k)[2] for k in keys2 if DV.SEP in k), keys2)
 AM.remove_manual(s, "KFIG") if hasattr(AM, "remove_manual") else (s.results.pop("KFIG", None), s.manual_items.pop("KFIG", None))
 op.fill(keep=False); pump(3)
 
