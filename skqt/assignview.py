@@ -222,12 +222,14 @@ class AssignView(QWidget):
     def _step(self, label, fn):
         """4.187.5 (MX5): one Undo step for a change made here (none when nothing changed). Returns fn()."""
         R = getattr(self.host, "review", None)
-        took = R is not None and hasattr(R, "snap")
-        if took:
+        took = False
+        if R is not None and hasattr(R, "snap"):
+            last = R.undo[-1] if R.undo else None
             R.snap(label)
+            took = bool(R.undo) and R.undo[-1] is not last and len(R.undo) >= 1    # a new step (not inside a group's)
         n = fn()
-        if took and not n and R.undo:
-            R.undo.pop()
+        if took and not n:
+            R.undo.pop(); R._fresh = False
         return n
 
     def _done(self, n, text):

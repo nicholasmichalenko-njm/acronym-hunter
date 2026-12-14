@@ -100,20 +100,31 @@ def _group(M, it):
 def _carry(M, it, before, label, add=False):
     """MX1: the lead it is now in label; what goes with it follows, as Enter in Shred always did. A piece of the group
     with no section goes there; one that was only where the lead was (before) moves with it, or is added there too
-    (add=True, Also in this section); one the person put somewhere else is left where it is."""
+    (add=True, Also in this section) and leaves only the sections the lead left; one the person put somewhere else is
+    left where it is. Returns how many of the group changed."""
+    left = set(before) - set(SD.item_sections(M, it))
+    n = 0
     for x in _group(M, it):
         xs = SD.item_sections(M, x)
         if not xs:
-            SD.place(M, x["id"], label)
+            SD.place(M, x["id"], label); n += 1
         elif label in xs:
             continue
         elif set(xs) <= set(before):
-            if add:
-                SD.add_section(M, x, label)
-            else:
+            if not add:
                 for lab in xs:
-                    SD.unplace(M, x["id"], lab)
-                SD.place(M, x["id"], label)
+                    if lab in left:
+                        SD.unplace(M, x["id"], lab)
+            SD.add_section(M, x, label); n += 1
+    return n
+
+
+def _held(M, x, lead_id, lab):
+    """Supporting text that another of its leads, still in lab, needs there."""
+    if x.get("decision") != "Context":
+        return False
+    by = SD.by_id(M)
+    return any(j != lead_id and j in by and lab in SD.item_sections(M, by[j]) for j in C.cf_ids(x.get("context_for", "")))
 
 
 def assign(M, ids, label):
@@ -131,6 +142,9 @@ def assign(M, ids, label):
                 SD.unplace(M, i, label)
             SD.place(M, i, label)
             n += 1
+        elif _carry(M, it, before, label):                   # the lead was there; its group now is too
+            n += 1
+            continue
         _carry(M, it, before, label)
     return n
 
@@ -148,6 +162,9 @@ def also(M, ids, label):
             SD.place(M, i, label); n += 1
         elif SD.add_section(M, it, label):
             n += 1
+        elif _carry(M, it, before, label, add=True):         # the lead was there; its group now is too
+            n += 1
+            continue
         _carry(M, it, before, label, add=True)
     return n
 
@@ -165,7 +182,7 @@ def take_out(M, ids, label=""):
             if lab in SD.item_sections(M, it):
                 SD.unplace(M, i, lab); n += 1
                 for x in _group(M, it):
-                    if lab in SD.item_sections(M, x):
+                    if lab in SD.item_sections(M, x) and not _held(M, x, i, lab):
                         SD.unplace(M, x["id"], lab)
     return n
 

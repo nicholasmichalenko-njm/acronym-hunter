@@ -589,7 +589,12 @@ class Safety:
             tmp = tempfile.mkdtemp()                  # this package's own file over; the copy is what is put back
             try:
                 src = os.path.join(tmp, os.path.basename(point["path"]))
-                shutil.copy2(point["path"], src)
+                try:
+                    shutil.copy2(point["path"], src)
+                except OSError:
+                    diag.swallowed()
+                    h.status("The backup could not be read, so nothing was put back.")
+                    return False
                 got = h.import_package(src, dest=os.path.dirname(os.path.dirname(h.effort_path)) or None, mode="replace")
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)

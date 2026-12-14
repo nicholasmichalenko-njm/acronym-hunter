@@ -76,5 +76,27 @@ _h, rows, _n = MD.preview(M, d)
 row = next(r for r in rows if r[0].strip().startswith("L.3.2"))
 check("MX2 supporting text placed with it is there once, not twice", row[5].count("identify the five highest") == 1, row[5])
 
+# review of 4.187.5: the lead still in a section keeps its group there; a change to the group alone is a change
+M = fresh(); A, B, Cc = labs(M)
+SD.place(M, "L.4.1-02", A); SD.add_section(M, SD.by_id(M)["L.4.1-02"], B); SD.place(M, "L.4.1-03", B)
+AL.assign(M, ["L.4.1-02"], Cc)
+check("MX1 the lead keeps a copy in B: its supporting text in B stays there", B in secs(M, "L.4.1-03") and Cc in secs(M, "L.4.1-03"),
+      secs(M, "L.4.1-03"))
+M = fresh(); A = labs(M)[0]
+SD.place(M, "L.4.1-02", A)
+check("MX1 the lead already there, its group not: assigning it again places the group and says so", AL.assign(M, ["L.4.1-02"], A) >= 1
+      and secs(M, "L.4.1-03") == [A], secs(M, "L.4.1-03"))
+M = fresh(); A = labs(M)[0]
+L2 = {"id": "L.4.1-06", "text": "The offeror shall also:", "section": "L.4.1", "decision": "Keep", "map": "", "file": "RFP.docx"}
+M.items.append(L2); ST.set_types([L2], ["instruction"])
+SD.by_id(M)["L.4.1-04"]["context_for"] = "L.4.1-02, L.4.1-06"
+AL.assign(M, ["L.4.1-02", "L.4.1-06"], A)
+AL.take_out(M, ["L.4.1-02"], A)
+check("MX1 Take out: supporting text that another lead still in the section needs stays", secs(M, "L.4.1-04") == [A], secs(M, "L.4.1-04"))
+M = fresh(); A = labs(M)[0]
+SD.place(M, "L.4.1-02", A); SD.by_id(M)["L.4.1-02"]["left_out"] = "not a requirement"
+_h, rows, _n = MD.preview(M, MD.default())
+check("MX2 the lead left out of the matrix: its supporting text is not shown alone", not any("identify the five highest" in r[5] for r in rows), rows)
+
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
