@@ -1157,6 +1157,7 @@ class AssignPage(QWidget):
             self.note.setText("An older version: only its pieces that changed are here, waiting in What changed (Documents: Compare with, on the earlier version's row). "
                               "Shred the latest version, the other file in the list.")
         self.mark_changes()                         # 2.98.0: what this version changed, outlined on the page
+        __import__("skqt.shredmenu", fromlist=["x"]).refresh(self)      # 4.187.4 (SH4): the count line is this document's
         QTimer.singleShot(0, self.view.fit)
         QTimer.singleShot(0, lambda: self.canvas.ensure() if getattr(self, "canvas", None) is not None else None)
 
@@ -1196,11 +1197,17 @@ class AssignPage(QWidget):
             tag.setBrush(tone); tag.setPos(MARGIN - 52, box.boundingRect().top()); tag.setAcceptedMouseButtons(Qt.NoButton)
             self.change_of[it["id"]] = ch
         n = len(self.change_of)
+        wait = sum(1 for ch in m["by"].values() if ch["kind"] == "changed") - sum(1 for ch in self.change_of.values()
+                                                                                 if ch["kind"] == "changed")
+        head = f"{m['to'].get('label', '')} of {m['doc'].get('name', '')}: "
+        later = (f"{wait} reworded sentence(s) wait in Documents > Changes: Re-shred there brings one here to shred again."
+                 if wait > 0 else "")                # 4.187.4 (SH6): reworded sentences have no piece here until decided
         if n:
-            self.note.setText(f"{m['to'].get('label', '')} of {m['doc'].get('name', '')}: {n} piece(s) changed or new since "
-                              f"{m['from'].get('label', '')}, outlined on the page (amber: changed, green: new). Click one to see "
-                              "what it was.")
+            self.note.setText(head + f"{n} piece(s) changed or new since {m['from'].get('label', '')}, outlined on the page "
+                              "(amber: changed, green: new). Click one to see what it was." + (" " + later if later else ""))
             diag.activity("assign_changes_marked", n=n)
+        elif later:
+            self.note.setText(head + later)
         return n
 
     def toggle_changes(self):

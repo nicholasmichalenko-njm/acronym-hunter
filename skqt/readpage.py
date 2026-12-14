@@ -618,6 +618,10 @@ class ReadPage(QWidget):
             fixed, checked = self._complete(self.host.review.M)
             self._apply_pending(self.host.review.M)
             self.host.changed()
+            try:                                    # 4.187.4 (SH7): a new version is in Shred's list of documents at once
+                self.host.assign_page.load_files_keep()
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
             msg = f"{len(add)} pieces added."
         if fixed:
             msg += f" {fixed} line(s) the reader did not split out were added in their place."
