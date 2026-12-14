@@ -104,6 +104,15 @@ def shown(status):
     return s
 
 
+def meanings(text):
+    """4.187.10 (his card, 2026-12-14 15:11 MT: "One row, each meaning kept"): the meanings a Definition holds, one per
+    line (Add another meaning), or Keep all's "MULTIPLE: a | b"."""
+    s = str(text or "").strip()
+    if s.startswith("MULTIPLE: "):
+        s = s[len("MULTIPLE: "):].replace(" | ", "\n")
+    return [x.strip() for x in s.split("\n") if x.strip()]
+
+
 def definition(text):
     """The Definition column's placeholders: none on record, several to choose from, one that is ignored."""
     s = str(text or "")
@@ -112,8 +121,8 @@ def definition(text):
     m = _MULTIPLE.match(s)
     if m:
         return f"{_n(m.group(1), 'meaning', 'meanings')}: " + "; ".join(x.strip() for x in m.group(2).split(" OR "))
-    if s.startswith("MULTIPLE: "):                       # Keep all: every meaning kept, saved with bars between
-        return "; ".join(x.strip() for x in s[len("MULTIPLE: "):].split(" | "))
+    if s.startswith("MULTIPLE: ") or "\n" in s.strip():  # Keep all, or 4.187.10's meanings one per line
+        return "; ".join(meanings(s))
     if s.startswith("[EXCLUDED] "):
         return s[len("[EXCLUDED] "):]
     return s
@@ -128,6 +137,8 @@ def exported(text):
         return ""
     if _MULTIPLE.match(s):
         return ""
+    if s.startswith("MULTIPLE: ") or "\n" in s:          # 4.187.10: each meaning on its own line
+        return "\n".join(meanings(s))
     return definition(s).strip()
 
 

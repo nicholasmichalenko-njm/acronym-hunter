@@ -291,7 +291,7 @@ def build(results, rows, volumes, rule="volume", vol_defs=None, file_of=None, in
         want = r.get("Definition", "")
         for v in vols:
             for h in (vol_defs.get(v) or {}).get(term, []):
-                if want and not same_def(h["definition"], want):
+                if want and not any(same_def(h["definition"], m) for m in (__import__("acrsay").meanings(want) or [want])):   # 4.187.10
                     differs.append(dict(base, volume=v, written=h["definition"], list_definition=want,
                                         loc=h.get("where", first_loc), sentence=h.get("sentence", "")))
 

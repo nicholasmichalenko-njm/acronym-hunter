@@ -93,11 +93,14 @@ def build(page, t, kind_tone):
     # definition, picked above or typed, or left empty. The line it was read in is the page beside the card, not a box.
     form, page.reads, page.typed = boxes(t, "Pick one above or type one; it may stay empty")
     body.addLayout(form)
-    page.b_cleardef = None
+    page.b_cleardef = page.b_addmeaning = None
     if d.get("effort") == "In the list" and (d.get("list_definition") or "").strip():     # 4.187.9: his words, 14:14 MT
         page.b_cleardef = D.button("Clear definition", "ghost", lambda: _clear_def(page, t),
                                    "Keep the term in the effort list with no definition (the old one stays under Other definitions)")
-        body.addWidget(page.b_cleardef, 0, Qt.AlignLeft)
+        page.b_addmeaning = D.button("Add another meaning", "ghost", lambda: _add_meaning(page, t),
+                                     "Keep the meaning typed in Definition as well; the list prints each on its own line")
+        two = QHBoxLayout(); two.setSpacing(D.SPACE["s"]); two.addWidget(page.b_addmeaning); two.addWidget(page.b_cleardef); two.addStretch(1)
+        body.addLayout(two)                                  # 4.187.10 (his card 15:11 MT: "One row, each meaning kept")
     # 4.30.7: what is selected on the page shows here, on the card, with where it can go. It was a second text box under
     # the page with Put in Reads as and Put in Means: the same two boxes reached a second way.
     page.sel_row = QWidget(); sr_ = QHBoxLayout(page.sel_row); sr_.setContentsMargins(0, 0, 0, 0); sr_.setSpacing(D.SPACE["s"])
@@ -217,6 +220,16 @@ def _clear_def(page, t):
     if page.session is not None and page.session.clear_definition(t):
         page.host.toast(f"{t}: definition cleared. It stays in the effort list.")
         page.fill(); page.select(t); page.show_detail()          # the card again, without Clear definition
+
+
+def _add_meaning(page, t):
+    text = " ".join(page.typed.text().split())
+    if not text:
+        page.host.toast("Type the other meaning in Definition, then Add another meaning.")
+        return
+    if page.session is not None and page.session.add_meaning(t, text):
+        page.host.toast(f"{t}: {text} kept as another meaning.")
+        page.fill(); page.select(t); page.show_detail()
 
 
 def _meaning(page, text):

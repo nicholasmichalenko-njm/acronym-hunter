@@ -17,7 +17,7 @@ check("a stand-in is blank: several to choose from", S.exported("MULTIPLE (2 mea
 check("... none on record, the omit list's mark, a choose status", all(S.exported(x) == "" for x in
       ("[Not in Database — Definition omitted]", "(on the omit list)", "CHOOSE DEFINITION", "No definition on record", "", None)))
 check("a real definition is kept as it is", S.exported("Kestrel Ground Station") == "Kestrel Ground Station")
-check("every meaning kept (Keep all) is listed", S.exported("MULTIPLE: Kestrel Alpha | Kestrel Beta") == "Kestrel Alpha; Kestrel Beta")
+check("every meaning kept (Keep all) is listed", S.exported("MULTIPLE: Kestrel Alpha | Kestrel Beta") == "Kestrel Alpha\nKestrel Beta")   # 4.187.10: each on its own line
 
 tmp = tempfile.mkdtemp()
 L = E.EffortList(os.path.join(tmp, "Kestrel_Effort_List.xlsx"), "Kestrel")

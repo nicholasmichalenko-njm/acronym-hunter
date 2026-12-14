@@ -648,6 +648,21 @@ class AcronymSession(AcronymRules):
         self.save()
         return True
 
+    def add_meaning(self, term, meaning):
+        """4.187.10 (his words, 2026-12-14 15:11 MT: "Why can't I add to my list the same acronym with different
+        definitions"; his card: "One row, each meaning kept"): another meaning on the term's row, one per line."""
+        import acrsay as SAY
+        row = self.effort.rows.get(term) if self.effort is not None else None
+        meaning = " ".join(str(meaning or "").split())
+        have = SAY.meanings((row or {}).get("Definition", ""))
+        if row is None or not meaning or meaning.casefold() in {m.casefold() for m in have}:
+            return False
+        self.effort.add_or_update(term, change_note=f"another meaning: {meaning[:80]}", Definition="\n".join(have + [meaning]))
+        self._save_effort_list()
+        self.apply_effort()
+        self.save()
+        return True
+
     def forget_files(self, names):
         """4.23.3: documents deleted from the effort leave the acronym results too. Their places come off every term; a
         term found nowhere else, not in the effort's list and not added by hand, goes; the files leave the last scan.

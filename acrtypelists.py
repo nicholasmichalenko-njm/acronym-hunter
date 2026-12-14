@@ -210,6 +210,10 @@ def export(sess, folder, scope=None, approved_only=False):
     for r in rows:
         ws.append([fixed[c] if c in fixed else names_of(r, xs) if c == "List" else SAY.decision(r.get(c, "")) if c == "Status"
                    else SAY.exported(r.get(c)) if c == "Definition" else shown_term(sess, r) if c == "Term" else r.get(c, "") for c in cols])
+    from openpyxl.styles import Alignment
+    for c in ws["B"][1:]:                                # 4.187.10: each meaning on its own line
+        if "\n" in str(c.value or ""):
+            c.alignment = Alignment(wrap_text=True, vertical="top")
     for col, w in zip("ABCDEFGHIJKL", (14, 44, 14, 30, 12, 50, 12, 12, 30, 22, 18, 18)):
         ws.column_dimensions[col].width = w
     about = wb.create_sheet("About this list")          # 4.46.0 (decision 64): a working export names its scan

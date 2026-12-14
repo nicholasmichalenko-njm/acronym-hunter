@@ -233,6 +233,8 @@ class EffortListPage(QWidget):
             ox = MN.others(self.session, t, r.get("Definition", "")) if self.status_of(r) != "Not a term" else []
             for c, col in enumerate(COLS):
                 val = self.status_of(r) if col == "Status" else str(r.get(col, "") or "")
+                if col == "Definition" and "\n" in val:            # 4.187.10: several meanings, one line here
+                    val = "; ".join(x.strip() for x in val.split("\n") if x.strip())
                 files = ""
                 if col == "Found in":                    # 4.121.0 (AC1): Customer, Our text, Our figure; the files say where
                     files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"   # 4.187.9: by document name
