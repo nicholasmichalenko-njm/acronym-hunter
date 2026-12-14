@@ -1141,7 +1141,7 @@ BOXES ON THE LETTERS, SLASH TERMS WHOLE (4.187.9)
   - As a list: Clear definition keeps the term in the effort list with no definition (the old one goes to Other
     definitions).
   - List: yellow rows have no definition yet, purple rows are marked for author review (see the legend). Found in
-    names the customer's documents.
+    names the customer's documents. One Show menu (statuses, kinds, where found, the submission) and Search.
 
 A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
   - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in

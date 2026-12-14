@@ -85,7 +85,6 @@ class EffortListPage(QWidget):
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
         self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF, LM.TABLEDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
-        self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
             self.f_kind.addItem(k + "s", k)
@@ -103,7 +102,8 @@ class EffortListPage(QWidget):
         self.f_found.addItems(list(FD.FILTERS))
         self.f_found.setToolTip("Found in: the customer's documents (Head start), our drafts' text, our drafts' figures")
         self.f_found.currentIndexChanged.connect(lambda _i: self.fill())
-        f.addWidget(self.f_status); f.addWidget(self.f_kind); f.addWidget(self.f_found); f.addWidget(self.f_use); f.addWidget(self.f_search, 1)
+        _one_show(self)                                     # 4.187.9 (his card, 14:36 MT): "One Show menu and Search"
+        f.addWidget(self.f_status); f.addWidget(self.f_search, 1)
         self.b_adddb = D.button("Add to my database", None, lambda: self.add_to_db(), "The selected terms, with the meaning "
                                 "in this list, into this PC's database (one by one: a customer's meaning is often right for "
                                 "that customer only)")
@@ -186,7 +186,7 @@ class EffortListPage(QWidget):
     def fill(self):
         L = self.L
         rows = L.rows if L is not None else {}
-        st, q = W.key(self.f_status.currentText()), self.f_search.text().strip().casefold()
+        st, q = self.show_key(), self.f_search.text().strip().casefold()
         self.b_adddb.setVisible(st in (DBDIFF, NOTINDB))
         kind = self.f_kind.currentData() or ""
         keep = set(self.selected())
@@ -266,6 +266,10 @@ class EffortListPage(QWidget):
             n = sum(1 for r in rows.values() if (self.status_of(r) == k or (k == E.IN and r["Status"] == E.IN)))
             p.setText(f"{n} {W.shown(k).lower()}")
         __import__("skqt.acrdefineui", fromlist=["x"]).line(self)       # 4.168.3 (DF1)
+
+    def show_key(self):
+        """The status Show stands on: a kind, a place found or the submission choice is the terms added, narrowed."""
+        return ADDED if isinstance(self.f_status.currentData(), tuple) else W.key(self.f_status.currentText())
 
     @staticmethod
     def status_of(r):
@@ -421,3 +425,26 @@ def _cust(it, d, val):
         theirs = CL.one(d) or "; ".join(x["definition"] for x in CL.choice(d))
         it.setToolTip(f"{CL.DIFFERS}: it gives {theirs}" + ("\n" + it.toolTip() if it.toolTip() else ""))
         it.setText(f"{val}   ({CL.DIFFERS})")
+
+
+def _one_show(page):
+    """4.187.9 (his words, 2026-12-14 14:26 MT: "there are way too many drop down filtering options"; his card 14:36 MT:
+    "One Show menu and Search"): the kinds, where a term is found and the submission choice are Show choices below the
+    statuses. Their own menus are kept off screen, set from Show (and still read by fill)."""
+    cb = page.f_status
+    for sub, items in ((page.f_kind, [(page.f_kind.itemText(i), i) for i in range(1, page.f_kind.count())]),
+                       (page.f_found, [(page.f_found.itemText(i), i) for i in range(1, page.f_found.count())]),
+                       (page.f_use, [(page.f_use.itemText(i), i) for i in range(1, page.f_use.count())])):
+        cb.insertSeparator(cb.count())
+        for text, i in items:
+            cb.addItem(text, (sub, i))
+    for sub in (page.f_kind, page.f_found, page.f_use):
+        sub.setParent(page); sub.setVisible(False)
+
+    def changed(_i):
+        d = cb.currentData()
+        for sub in (page.f_kind, page.f_found, page.f_use):
+            sub.blockSignals(True); sub.setCurrentIndex(d[1] if isinstance(d, tuple) and d[0] is sub else 0); sub.blockSignals(False)
+        page.fill()
+    cb.currentIndexChanged.connect(changed)
+

@@ -141,6 +141,21 @@ from PySide6.QtWidgets import QLabel as _QL
 words = [x.text() for x in lp.findChildren(_QL)]
 check("the legend names both colors", "no definition yet" in words and "for author review" in words)
 check("Notes is hidden: the colors say it", lp.table.isColumnHidden(5))
+# 4.187.9 (his card, 14:36 MT: "One Show menu and Search"): no other menus in the row
+from PySide6.QtWidgets import QComboBox as _QC
+from skqt import acrwords as W_
+shown_menus = [c for c in lp.findChildren(_QC) if c.isVisibleTo(lp) and c is not lp.scope]
+check("one Show menu: the kind, where found and submission menus are gone", shown_menus == [lp.f_status], [c.currentText() for c in shown_menus])
+texts = [lp.f_status.itemText(i) for i in range(lp.f_status.count())]
+check("... Show holds the kinds, where found and the submission choices", "Acronyms" in texts and "Only in figures" in texts
+      and "Used in the submission volumes" in texts, texts)
+lp.f_status.setCurrentText(W_.shown("Added to effort list")); lp.f_found.setCurrentText("Meanings differ"); app.processEvents(); want = list(lp.terms)
+lp.f_found.setCurrentIndex(0); lp.f_status.setCurrentText("Meanings differ"); app.processEvents()
+check("... a Show choice of where found filters as its menu did", want and lp.terms == want and lp.f_found.currentText() == "Meanings differ", (want, lp.terms))
+lp.f_status.setCurrentIndex(lp.f_status.findText("Acronyms")); app.processEvents()
+check("... Acronyms shows the acronyms added", lp.terms and all(lp.L.rows[t].get("Type", "").startswith("Acronym") for t in lp.terms)
+      and lp.f_found.currentIndex() == 0, lp.terms)
+lp.f_status.setCurrentIndex(0); app.processEvents()
 check("Drafts > Status keeps a link to Acronyms in the drafts", w.draftstatus_page.bar.action("Acronyms in the drafts") is not None
       if hasattr(w, "draftstatus_page") else w.pages["drafts"].bar.action("Acronyms in the drafts") is not None)
 w.close()
