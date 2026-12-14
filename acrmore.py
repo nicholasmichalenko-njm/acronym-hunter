@@ -72,9 +72,13 @@ def accept_context(s, terms=None):
 def add_manual(s, term, category="Acronym", definition="", document="", to=("results",)):
     """A term the scan did not find. to: any of "results" (listed with the scan's terms), "list" (this effort's acronym
     list), "database" (this PC's database). Returns what was done, in words."""
-    term = " ".join(str(term or "").split())
+    term, alt = written(term)
     if not term:
         return ""
+    if alt and s.effort is not None:                    # 4.187.10: "GB (Gb)" typed: GB in the list, Gb its other writing
+        said = add_manual(s, term, category, definition, document, tuple(set(to) | {"list"}))
+        make_alt(s, alt, term)
+        return f"{said}; {alt} is another way of writing it"
     said = []
     if "results" in to:
         item = {"category": category or "Acronym", "count": 0, "locations": [document] if document else [], "definitions": [definition] if definition else [],
@@ -229,13 +233,33 @@ def alt_candidates(s, alt):
     return close + [t for t in pool if t not in close]
 
 
+def written(text):
+    """4.187.10 (his words, 2026-12-14 15:51 MT: "When I try to add a different way of showing a certain acronym in
+    parentheses. for example, GB (Gb), it adds it as a new item in the list"): a term typed as "GB (Gb)" is GB, also
+    written Gb (the lists' own way of showing another writing). Returns (term, other writing); the other writing is ""
+    unless the part in brackets is the same letters and numbers as the term, capitals aside."""
+    import re
+    t = " ".join(str(text or "").split())
+    m = re.match(r"^(.+?)\s*\(\s*([^()]+?)\s*\)$", t)
+    if not m:
+        return t, ""
+    key = lambda x: re.sub(r"[^0-9a-z]", "", x.casefold())
+    term, alt = m.group(1).strip(), m.group(2).strip()
+    return (term, alt) if key(term) and key(term) == key(alt) and term != alt else (t, "")
+
+
 def make_alt(s, alt, primary):
     """alt is another way of writing primary: kept in the primary's Alt forms in the acronym list; alt keeps its own
     row in the results, labelled with the primary and its meaning. Returns True when done."""
     if s.effort is None or not primary or primary == alt:
         return False
     if primary not in s.effort.rows:
-        s.add([primary])
+        if primary not in s.results:                    # 4.187.10: a term never found (GB typed for Gb) is added by hand
+            add_manual(s, primary, to=("results", "list"))
+        else:
+            s.add([primary])
+    if primary not in s.effort.rows:
+        return False
     s.effort.add_alt(primary, alt)
     s._save_effort_list()
     s.apply_effort()

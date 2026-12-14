@@ -142,6 +142,14 @@ def press(op, f, kind, reason=None, note=""):
     s = op.session
     terms = list(f.terms)
     right = candidate(f)
+    import acrmore as AM                                  # 4.187.10: "GB (Gb)" typed is GB, also written Gb
+    right, alt = AM.written(right) if right else ("", "")
+    if alt and terms and terms[0] in (right, alt):        # the find is one of the two writings: no reading to fix
+        terms, right = [right], ""
+        if kind == "add" and right not in s.results:      # GB itself was never found: it is added as a term by hand
+            AM.add_manual(s, terms[0], document=getattr(op, "key", "") or "", to=("results",))
+    elif right == (terms[0] if terms else None):
+        right = ""
     extra, back_fix, reviewed = "", None, False
     if right:
         x = op.selected()[0] if op.selected() else {}
@@ -172,6 +180,8 @@ def press(op, f, kind, reason=None, note=""):
                 s.add([t], sg[0]["definition"] if sg else "")
         diag.activity("acronym_page_added", n=len(terms))
         line = f"{words} added to the effort list."
+        if alt and len(terms) == 1 and AM.make_alt(s, alt, terms[0]):
+            line += f" {alt} is another way of writing it: lists show {terms[0]} ({alt})."
         if not right:
             back_fix = _and(back_fix, confirmed(op))      # LR1 (4.165.0): the reader read it right
     elif kind == "not":

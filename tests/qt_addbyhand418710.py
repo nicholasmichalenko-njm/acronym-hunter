@@ -95,5 +95,28 @@ w.go("acrlist"); app.processEvents(); lp.fill(); app.processEvents()
 check("all four show on the List tab", all(t in lp.terms for t in ("QRXT", "KDLA", "ZWPB", "MNKR")), [t for t in ("QRXT", "KDLA", "ZWPB", "MNKR") if t not in lp.terms])
 L2 = EF.EffortList(LIST).load()
 check("... saved in the workbook as In the list", all((L2.rows.get(t) or {}).get("Status") == EF.IN for t in ("PLVQ", "QRXT", "KDLA", "ZWPB", "MNKR")))
+# ---- "GB (Gb)": the term and another way of writing it (his words, 2026-12-14 15:51 MT)
+import acrmore as AM
+check("written: GB (Gb) is GB, also written Gb; a meaning in brackets is not", AM.written("GB (Gb)") == ("GB", "Gb")
+      and AM.written("SOW (Statement of Work)")[1] == "" and AM.written("GB")[1] == "")
+LB.add_term(lp, term="KB (Kb)", definition="Kilobyte", to=["results", "list"]); app.processEvents()
+check("Add a term KB (Kb): one row KB, Kb its other writing, no row KB (Kb)", "KB" in s.effort.rows and "KB (Kb)" not in s.effort.rows
+      and s.effort.alts("KB") == ["Kb"] and s.effort.rows["KB"]["Status"] == EF.IN, (list(s.effort.rows), s.effort.alts("KB")))
+check("... and KB (Kb) is not left to decide", "KB (Kb)" not in s.results, [t for t in s.results if "(" in t])
+AM.add_manual(s, "Mb", definition="Megabit", to=("results", "list")); lp.fill(); app.processEvents()
+said = lp.fix_term("MB (Mb)", term="Mb")
+check("List: Fix the term on Mb typed MB (Mb): one row MB with Mb its other writing", "MB" in s.effort.rows and "Mb" not in s.effort.rows
+      and "MB (Mb)" not in s.effort.rows and s.effort.alts("MB") == ["Mb"], (said, list(s.effort.rows)))
+from PySide6.QtWidgets import QLineEdit
+from skqt import acrdecide as DCX
+s2 = make("Kestrel_Tb_SOW.docx", [("1. SCOPE", "The disk holds 8 Tb of data.")])
+scan([SOW, s2]); s = ap.session
+class _F: pass
+f = _F(); f.terms = ["Tb"]; f.cand = QLineEdit("TB (Tb)"); f.typed = QLineEdit("Terabyte"); f.pick = 0; f.sugs = []
+w.go("acronyms"); app.processEvents()
+line = DCX.press(op, f, "add")
+check("the card: the find Tb with TB (Tb) typed adds TB, Tb its other writing, Tb not fixed as a misread",
+      "TB" in s.effort.rows and s.effort.alts("TB") == ["Tb"] and (s.results.get("Tb") or {}).get("alt_of") == "TB"
+      and "TB (Tb)" not in s.effort.rows, (line, list(s.effort.rows), s.effort.alts("TB")))
 print(f"QT ADDBYHAND 418710 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 hangguard.end(0 if all(checks) else 1)

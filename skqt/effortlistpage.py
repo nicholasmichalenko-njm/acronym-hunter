@@ -378,12 +378,19 @@ class EffortListPage(QWidget):
             right, ok = SYM.ask_text(self, "Fix the term", f"{term} was read wrong. How is it really written?", term)
             if not ok:
                 return None
-        right = " ".join(str(right or "").split())
+        import acrmore as AM                                         # 4.187.10: "GB (Gb)" is GB, also written Gb
+        right, alt = AM.written(right)
+        if alt and term in (right, alt):
+            got = AM.make_alt(self.session, alt, right) if term == right else AM.make_alt(self.session, term, right)
+            self.fill(); self.select([right])
+            return f"{right}: {alt} is another way of writing it." if got else None
         if not right or right == term:
             return None
         dfn = self.L.rows[term].get("Definition", "") or ""
         from . import acrpart as APT
         said = APT.read_as(self, term, right, "" if dfn.startswith("[") else dfn)
+        if alt:
+            AM.make_alt(self.session, alt, right)
         diag.activity("acronym_list_term_fixed")
         self.fill(); self.select([right])
         return said
