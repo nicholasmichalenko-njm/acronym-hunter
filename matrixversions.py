@@ -103,6 +103,10 @@ def match(a, b, layout):
     return pairs
 
 
+NOT_TAKEN = "Not taken"                              # 4.187.6 (MX7): a value listed, never brought in
+WHY_TEAM = "a team column comes back from a By requirement export"
+
+
 def _fields(layout, keys):
     base = ITEM_FIELDS if layout == "outline" else SENT_FIELDS
     import matrixdesign as MD
@@ -181,6 +185,12 @@ def compare(M, path, design=None, effort_path="", ctx=None, merge=False):
             add(kind="Changed", what=WORDS.get(f, f[len(MD.CUSTOM):] if f.startswith(MD.CUSTOM) else f), field=f, row=i,
                 label=o.get("item") or o.get("ref") or o.get("_id"), old=str(bv if b is not None else ov), new=str(tv), both=both,
                 ours=str(ov), id=o.get("_id", ""), map=o.get("_map", ""))
+        for f in (k for k in theirs["keys"] if lay == "outline" and k.startswith(MD.CUSTOM)):   # MX7: listed, not taken
+            tv = t.get(f, "")
+            bv = b.get(f, "") if b is not None else o.get(f, "")
+            if _n(tv) and _n(tv) != _n(bv):
+                add(kind=NOT_TAKEN, what=f[len(MD.CUSTOM):], why=WHY_TEAM, field=None, row=i, label=o.get("item") or o.get("_map") or "",
+                    old=str(bv), new=str(tv), both=False, id=o.get("_id", ""), map=o.get("_map", ""))
     matched = set(t_o.values())
     for j, o in enumerate(ours):
         if j not in matched and (o.get("_id") or lay == "outline") and o.get("_kind") != "empty":
