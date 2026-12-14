@@ -127,13 +127,18 @@ op.fill(keep=False); pump(3)
 op.go(f"{DV.FROM}: {NAME}"); pump(3)
 check("a term only in the draft's figures: its page says which figure, not 'cannot be shown'",
       op.state == "none" and "Figure 4" in op.empty.text() and "cannot" not in op.empty.text(), op.empty.text())
-s.results["KFIG"].pop("from_figures", None); op.fill(keep=False); pump(3)
+held = {t: dd.pop("from_figures") for t, dd in s.results.items()          # every find at the draft's name (on the PC the
+        if f"{DV.FROM}: {NAME}" in (dd.get("locations") or []) and dd.get("from_figures")}   # figures are read, too)
+op.fill(keep=False); pump(3)
 keys2 = [op.list.item(i).data(0x0100) for i in range(op.list.count()) if op.list.item(i).data(0x0100)]
 op.go(f"{DV.FROM}: {NAME}"); pump(3)
 check("a term at the draft's name with no figure named (read on the PC): says where, not 'cannot be shown'",
       op.state == "none" and "text boxes" in op.empty.text() and "cannot" not in op.empty.text(), op.empty.text())
 check("... and the draft's sections still list in order beside it",
       [parse_loc(k)[2] for k in keys2 if DV.SEP in k] == sorted(parse_loc(k)[2] for k in keys2 if DV.SEP in k), keys2)
+for t, ff in held.items():
+    if t in s.results:
+        s.results[t]["from_figures"] = ff
 AM.remove_manual(s, "KFIG") if hasattr(AM, "remove_manual") else (s.results.pop("KFIG", None), s.manual_items.pop("KFIG", None))
 op.fill(keep=False); pump(3)
 
