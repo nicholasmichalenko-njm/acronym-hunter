@@ -59,6 +59,7 @@ def proposal_manager(r):
 
 
 DUE_LOCKED = "Only the proposal manager sets the due date"
+PM_LOCKED = "Only the proposal manager names another proposal manager"
 
 
 def can_edit(r, me, locked=LOCKED):
@@ -80,12 +81,12 @@ def my_name():
     return (settings() or {}).get("my_name", "")
 
 
-def pm_may(host, due=False):
+def pm_may(host, due=False, line=None):
     """4.187.1 (Overview walk 1, OV2): True when the person on this PC may set the open effort's due date (due=True) or
     move its stage; else says why on the status line and returns False."""
     if getattr(host, "ws", None) is None:
         return False
-    ok, why = can_edit(R.Record(host.ws.root), my_name(), DUE_LOCKED if due else LOCKED)
+    ok, why = can_edit(R.Record(host.ws.root), my_name(), line or (DUE_LOCKED if due else LOCKED))
     if not ok:
         host.status(why)
     return ok

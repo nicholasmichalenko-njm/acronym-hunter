@@ -71,11 +71,17 @@ said.clear()
 CV.file_key_date(w, {"kind": "Proposal due", "date": "2027-02-05", "start": "14:00", "zone": "ET"}, {"doc": "Kestrel RFP"}) \
     if hasattr(CV, "file_key_date") else None
 check("... nor from a key date marked Proposal due in Shred", rec().data.get("due", "").startswith("2027-01-22"), rec().data.get("due"))
+said.clear()
+brand.save_details({"pm": "Dana Ruiz"})
+check("... nor name themselves proposal manager in Edit details", BR.proposal_manager(rec(), BR.identity(rec())) == "Pat Lane"
+      and said and said[0].startswith("Only the proposal manager names"), (BR.proposal_manager(rec(), BR.identity(rec())), said))
 stage = rec().data["stage"]
 said.clear()
 check("an author cannot move the stage, gate or none", hp.move_stage(rec().stages[2]["id"]) is None and rec().data["stage"] == stage
       and said and said[-1].startswith("Only the proposal manager changes stages"), (rec().data["stage"], said))
-check("... and Move stage does not open", hp.move_dialog(run=False) is None)
+dlg = hp.move_dialog(run=False)
+check("... Move stage shows what is not done, with no move button and why", dlg is not None
+      and not dlg.api["action"].isVisibleTo(dlg) and "Only the proposal manager" in dlg.api["gate"].text(), dlg and dlg.api["gate"].text())
 
 # the proposal manager on this PC
 modes.save(my_name="Pat Lane"); hp.refresh(); app.processEvents()

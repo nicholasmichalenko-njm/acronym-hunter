@@ -667,9 +667,8 @@ class HomePage(QWidget):
         r = self.rec
         if r is None:
             return None
-        from . import stagesplan as SP                                  # 4.187.1 (OV2): only the proposal manager
-        if not SP.pm_may(self.host):
-            return None
+        from . import stagesplan as SP                                  # 4.187.1 (OV2): only the proposal manager moves it;
+        may, may_why = SP.can_edit(r, SP.my_name())                     # anyone else sees what is not done, and why
         dlg = QDialog(self); dlg.setWindowTitle("Move stage"); dlg.setMinimumWidth(560)
         v = QVBoxLayout(dlg)
         v.addWidget(D.label(f"The effort is in {r.stage()['name']}. Move it to:", "title"))
@@ -730,13 +729,15 @@ class HomePage(QWidget):
             elif not hard:
                 gate.setText(f"{head}: {plural(n, 'goal')} not met. Moving on is allowed and logged with the open goals.")
                 reason.show(); action.setText("Move anyway"); tone = "warn"
-            elif ok_pm:
+            elif ok_pm and may:
                 gate.setText(f"{head}: {plural(n, 'goal')} not met, so the gate holds. As proposal manager you can override it: "
                              "write why, then Override and move.")
                 reason.show(); action.setText("Override and move"); action.setEnabled(bool(reason.text().strip())); tone = "crit"
             else:
                 gate.setText(f"{head}: {plural(n, 'goal')} not met, so the gate holds. {why}")
                 reason.hide(); action.setVisible(False); tone = "crit"
+            if not may and not (hard and n and gc["forward"]):
+                gate.setText(may_why); reason.hide(); action.setVisible(False); tone = "crit"
             gate.setStyleSheet(f"background:{t[tone + '_soft']};color:{t[tone]};border-radius:{D.RADIUS['control']}px;"
                                f"padding:8px;font-weight:600;")
             gate.show()

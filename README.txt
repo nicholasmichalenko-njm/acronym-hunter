@@ -1136,7 +1136,9 @@ ONE READING FOR EACH DRAFT (4.178.0)
 FIXES FROM THE FIRST WALK OF OVERVIEW (4.187.1)
   - Overview's counts show on an effort whose deliverables or sections have due dates.
   - Only the proposal manager sets the due date and moves the stage, from every place that does it (anyone when no
-    proposal manager is named). Others are told who can.
+    proposal manager is named). Others are told who can. Only the proposal manager names another one.
+  - A backup put back is the effort as it was: the effort's workbook is kept beside itself as a dated copy and
+    written again from the effort. Close the workbook in Excel first.
 
 THE EFFORT'S WORKBOOK: THE REST OF OVERVIEW (4.187.0)
   - <effort>_Effort_Record.xlsx gains seven tabs, so an effort can be filled in Excel before anything is typed in

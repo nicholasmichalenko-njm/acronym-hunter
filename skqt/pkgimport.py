@@ -63,6 +63,8 @@ def import_package(win, path=None, dest=None, mode=None):
     folder = os.path.join(dest, new_name)
     if exists and mode == "replace":
         old = win.efforts.get(name) or {}
+        if not _set_book_aside(win, name, old):
+            return None
         try:
             if win.effort_name == name:
                 win.close_effort()
@@ -109,6 +111,27 @@ def import_package(win, path=None, dest=None, mode=None):
     got["name"] = new_name
     got["compare"] = compare
     return got
+
+
+def _set_book_aside(win, name, old):
+    """4.187.1 (Overview walk 1, OV3): a package does not hold the effort's workbook, which mirrors the effort; left in
+    place, its newer rows came back as typed in Excel and undid what was put back. It is set aside beside itself as
+    '<name> - before import <stamp>.xlsx' and written again from the effort at its next reading. False (and said)
+    while Excel has it open: nothing is put back then."""
+    if not old.get("path"):
+        return True
+    import effortbookfile as F
+    p = F.book_path(old["path"], name)
+    if not os.path.isfile(p):
+        return True
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    try:
+        os.replace(p, os.path.splitext(p)[0] + f" - before import {stamp}.xlsx")
+    except OSError:
+        diag.swallowed()
+        win.status("The effort's workbook is open in Excel. Close it there, then put the backup back.")
+        return False
+    return True
 
 
 def compare_with(win, name, path, man):

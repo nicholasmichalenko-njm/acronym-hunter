@@ -474,6 +474,10 @@ class EffortBanner(QFrame):
                 v = {k: x for k, x in v.items() if k != "due"}
                 if not [k for k in v if k != "zone_key"]:
                     return False
+        if v.get("pm") is not None and (v["pm"] or "").strip() != (BR.proposal_manager(rec, BR.identity(rec)) or "").strip():
+            from . import stagesplan as SP                              # 4.187.1 (OV2): or anyone could name themselves
+            if not SP.pm_may(h, line=SP.PM_LOCKED):
+                v = dict(v, pm=None)
         BR.set_identity(rec, pm=v.get("pm"), sensitivity=v.get("sensitivity"), fields=v.get("fields"))
         if "due" in v and v["due"] != rec.data.get("due", ""):                  # 2.92.0: the due date and time, here too
             import tzones as TZ
