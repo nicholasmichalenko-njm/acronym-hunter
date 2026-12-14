@@ -390,6 +390,9 @@ def prefetch(term, locs, path_of):
     return None
 
 
+def _line_in(lines, b):                                   # 4.187.9: across the find and around its middle (its box can reach past the line)
+    return next((t for bb, t, _c in lines if bb[0] <= b[0] + 1 and bb[2] >= b[2] - 1 and bb[1] <= (b[1] + b[3]) / 2 <= bb[3]), "")
+
 class FoundView(QWidget):
     def __init__(self, term, locs, path_of, big=False, on_meaning=None, on_find_text=None, on_add_term=None, copies=None,
                  on_flag=None):
@@ -480,9 +483,7 @@ class FoundView(QWidget):
         b, self.last_click = self.view.box_at(pt), pt          # 4.138.1: where, for acrpick.hold
         if b is None:
             return None
-        line = next((t for bb, t, _c in self.lines if bb == b), None)
-        if line is None:                                  # a find inside a line: the line it sits in
-            line = next((t for bb, t, _c in self.lines if bb[0] <= b[0] + 1 and bb[2] >= b[2] - 1 and bb[1] <= b[1] + 1 and bb[3] >= b[3] - 1), "")
+        line = next((t for bb, t, _c in self.lines if bb == b), None) or _line_in(self.lines, b)   # else the line it sits in
         self.set_reading(line)
         self.view.mark(b)
         if getattr(self, "on_pick", None) and self.page_k is None and 0 <= self.k < len(self.locs):
@@ -756,9 +757,7 @@ class FoundView(QWidget):
 
     def _find_line(self, box):
         """The reading a find sits in becomes It read (and the find as text above)."""
-        line = next((t for bb, t, _c in self.lines if bb[0] <= box[0] + 1 and bb[2] >= box[2] - 1 and bb[1] <= box[1] + 1
-                     and bb[3] >= box[3] - 1), "")
-        if line:
+        if (line := _line_in(self.lines, box)):
             self.set_reading(line)
 
     def _controls(self):
