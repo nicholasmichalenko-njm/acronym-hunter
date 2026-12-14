@@ -29,8 +29,10 @@ def typed_html(path, loc, term, para=None, nth=0, info=None):
             return sn
     import app_gui as A
     chunks = A.typed_chunks(path)
-    loc = __import__("draftvols").chunk_label(path, loc)          # 4.187.7: a draft's place reads as its passage's label
-    where = loc.split(" (", 1)[1].rstrip(")") if " (" in loc and not loc.startswith("From our drafts: ") else ""
+    if loc.startswith("From our drafts: "):                       # 4.187.7: a draft's place: the passage after the volume
+        where = loc.split(" | ", 1)[1] if " | " in loc else ""
+    else:
+        where = loc.split(" (", 1)[1].rstrip(")") if " (" in loc else ""
     ft = _fold(term)
     pick = [c for c in chunks if where and where.split(",")[0] in str(c[0])] or list(chunks)
     for _lbl, text in pick:
