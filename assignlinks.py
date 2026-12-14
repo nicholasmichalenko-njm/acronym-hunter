@@ -5,6 +5,7 @@ This is the list and the four things done to it; the links themselves are the on
 piece's Outline column and its extra copies, through setupdoc.place, add_section and unplace), so the matrix, the
 setup, Place on the customer's page and the crosswalk all read what is assigned here. Standard library only."""
 import compliance as C
+import goeswith as GW
 import setupdoc as SD
 
 KINDS = ("Requirement", "Evaluation")
@@ -91,38 +92,69 @@ def counts(M):
     return per, un, n
 
 
-def assign(M, ids, label):
-    """Each piece's section becomes label (a piece already there is left). Returns how many moved or were placed."""
-    by = SD.by_id(M)
-    n = 0
-    for i in ids:
-        it = by.get(i)
-        if it is None or not label or it.get("map") == label:
+def _group(M, it):
+    """4.187.5 (MX1): what goes with a lead (its supporting text, an M that goes with it); nothing for any other piece."""
+    return [x for x in GW.with_it(M, it) if x is not it] if GW.is_lead(it) else []
+
+
+def _carry(M, it, before, label, add=False):
+    """MX1: the lead it is now in label; what goes with it follows, as Enter in Shred always did. A piece of the group
+    with no section goes there; one that was only where the lead was (before) moves with it, or is added there too
+    (add=True, Also in this section); one the person put somewhere else is left where it is."""
+    for x in _group(M, it):
+        xs = SD.item_sections(M, x)
+        if not xs:
+            SD.place(M, x["id"], label)
+        elif label in xs:
             continue
-        if label in SD.item_sections(M, it):                 # it was an extra copy here: make this its section
-            SD.unplace(M, i, label)
-        SD.place(M, i, label)
-        n += 1
-    return n
+        elif set(xs) <= set(before):
+            if add:
+                SD.add_section(M, x, label)
+            else:
+                for lab in xs:
+                    SD.unplace(M, x["id"], lab)
+                SD.place(M, x["id"], label)
 
 
-def also(M, ids, label):
-    """Each piece is in label as well as where it is. Returns how many were added."""
+def assign(M, ids, label):
+    """Each piece's section becomes label (a piece already there is left). Returns how many moved or were placed.
+    4.187.5 (MX1): what goes with a lead goes with it."""
     by = SD.by_id(M)
     n = 0
     for i in ids:
         it = by.get(i)
         if it is None or not label:
             continue
-        if not SD.item_sections(M, it):
+        before = list(SD.item_sections(M, it))
+        if it.get("map") != label:
+            if label in before:                              # it was an extra copy here: make this its section
+                SD.unplace(M, i, label)
+            SD.place(M, i, label)
+            n += 1
+        _carry(M, it, before, label)
+    return n
+
+
+def also(M, ids, label):
+    """Each piece is in label as well as where it is. Returns how many were added. MX1: what goes with it too."""
+    by = SD.by_id(M)
+    n = 0
+    for i in ids:
+        it = by.get(i)
+        if it is None or not label:
+            continue
+        before = list(SD.item_sections(M, it))
+        if not before:
             SD.place(M, i, label); n += 1
         elif SD.add_section(M, it, label):
             n += 1
+        _carry(M, it, before, label, add=True)
     return n
 
 
 def take_out(M, ids, label=""):
-    """Each piece leaves label, or every section it is in when no label is given. Returns how many links went."""
+    """Each piece leaves label, or every section it is in when no label is given. Returns how many links went.
+    MX1: what goes with a lead leaves those sections with it."""
     by = SD.by_id(M)
     n = 0
     for i in ids:
@@ -132,17 +164,22 @@ def take_out(M, ids, label=""):
         for lab in ([label] if label else list(SD.item_sections(M, it))):
             if lab in SD.item_sections(M, it):
                 SD.unplace(M, i, lab); n += 1
+                for x in _group(M, it):
+                    if lab in SD.item_sections(M, x):
+                        SD.unplace(M, x["id"], lab)
     return n
 
 
 def take_suggestions(M, ids=None):
     """Every piece not assigned (or the ones named) goes to the section suggested for it, when there is one. Returns
-    how many were placed."""
+    how many were placed. MX1: what goes with a lead goes with it."""
     want = set(ids) if ids is not None else None
+    by = SD.by_id(M)
     n = 0
     for r in rows(M, "unplaced"):
-        if r["suggested"] and (want is None or r["id"] in want):
+        if r["suggested"] and (want is None or r["id"] in want) and not SD.item_sections(M, by[r["id"]]):   # MX1: not one carried
             SD.place(M, r["id"], r["suggested"]); n += 1
+            _carry(M, by[r["id"]], [], r["suggested"])
     return n
 
 
