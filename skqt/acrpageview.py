@@ -263,6 +263,7 @@ class OnPage(QWidget):
 
     def go(self, key):
         """Show a page: its picture (read off the window's thread) or its typed text."""
+        __import__("skqt.acrviewkeep", fromlist=["x"]).leaving(self)  # 4.187.7: its zoom and place, for the next page
         self.key, self.items, self.sel, self.lines = key, [], [], []
         self.new_text, self.new_area, self.drag_box, self.part_terms = "", None, None, []
         self.close_bar()
@@ -340,8 +341,7 @@ class OnPage(QWidget):
         self._drawn = []; self._tags = []
         self.stack.setCurrentWidget(self.view)
         self.state = "picture"
-        self.frame()
-        QTimer.singleShot(0, self._reframe)                # again once the view has its size
+        __import__("skqt.acrviewkeep", fromlist=["x"]).arrive(self)   # 4.187.7: fitted once, then his zoom (and place)
         self.draw_boxes()
         self.where.setText(self.key + (f"   {note}" if note else ""))
         self.left_lab.setText(f"{self.left_here()} to decide on this page")
@@ -367,7 +367,7 @@ class OnPage(QWidget):
     def _reframe(self):
         try:
             if self.state == "picture":
-                self.frame(); self.place_bar()
+                self.frame(); __import__("skqt.acrviewkeep", fromlist=["x"]).after_frame(self)
         except RuntimeError:                     # closed meanwhile
             pass
 
@@ -613,8 +613,10 @@ class OnPage(QWidget):
         the find in the middle of the view, its zoom kept (a picture), or its line a third of the way down (text)."""
         try:
             x = self.items[i]
+            if __import__("skqt.acrviewkeep", fromlist=["x"]).keeps(self):   # 4.187.7: Keep my zoom and place
+                return self.place_bar() or True
             if self.state == "picture" and self.view.pix is not None:
-                b = x["box"]
+                b = x["box"]; self.view._room()
                 self.view.centerOn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
                 self.place_bar()
             elif self.state == "text":

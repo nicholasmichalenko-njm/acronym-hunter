@@ -1138,6 +1138,11 @@ A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
     the draft's figures names the figure.
   - A term from our draft counts its uses in the draft. Changes counts nothing for a first draft.
   - An empty Decide page offers Select a file... (the effort's documents, to tick and read) and Add a file....
+  - After each decision the next find is in the middle of the picture, at the zoom you set. Tick Keep my zoom and
+    place and the picture stays where you put it.
+  - The page fits the window: no scroll bar on the right, and the foot of the picture is no longer below the window.
+    The picture moves only inside itself: the wheel moves it up and down (Shift+wheel sideways), Ctrl+wheel zooms in
+    small steps, and right-drag or Space and drag moves it.
 
 THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
   - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;
