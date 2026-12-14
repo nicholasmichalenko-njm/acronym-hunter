@@ -672,6 +672,14 @@ def outline_rows(M, design, ctx=None):
         if it.get("decision") in ("Keep", "Context") and it.get("decision") in roles and not it.get("left_out"):
             for lab in SD.item_sections(M, it):
                 secmap.setdefault(lab, []).append(it)
+    if "Context" in roles:                        # 4.187.5 (MX2): supporting text with no section of its own is in its
+        by = {it.get("id"): it for it in M.items}  # lead's sections, as in the sentence layout
+        for it in M.items:
+            if it.get("decision") != "Context" or it.get("left_out") or SD.item_sections(M, it):
+                continue
+            host = by.get((C.cf_ids(it.get("context_for", "")) or [""])[0])
+            for lab in (SD.item_sections(M, host) if host is not None and host.get("decision") == "Keep" else []):
+                secmap.setdefault(lab, []).append(it)
     labels = [C.outline_label(o) for o in M.outline]
     parents = {labels[i] for i, o in enumerate(M.outline) if i + 1 < len(M.outline)
                and M.outline[i + 1].get("level", 1) > o.get("level", 1)}
