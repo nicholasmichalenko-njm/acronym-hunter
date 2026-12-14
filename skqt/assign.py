@@ -450,7 +450,8 @@ class PageView(QGraphicsView):
     def resizeEvent(self, e):
         """4.187.4 (SH3): at Fit width, a narrower or wider window fits the page again, on the same line."""
         super().resizeEvent(e)
-        if getattr(self, "_fitted", False) and e.oldSize().width() > 0 and e.oldSize().width() != e.size().width():
+        w0 = getattr(self, "_fit_w", 0)                    # a scroll bar coming and going moves less: no refit loop
+        if getattr(self, "_fitted", False) and w0 and abs(self.viewport().width() - w0) > self.verticalScrollBar().sizeHint().width() + 4:
             top = self.mapToScene(0, 0).y()
             self.fit()
             sb = self.verticalScrollBar()
@@ -462,6 +463,7 @@ class PageView(QGraphicsView):
         if r.width() > 0:
             self.scene().setSceneRect(QRectF(0, r.top(), r.right() + 12, r.height()))
             self.resetTransform()
+            self._fit_w = self.viewport().width()
             self.zoom = max(0.3, (self.viewport().width() - 24) / (r.right() + 12))
             self.scale(self.zoom, self.zoom)
             self.horizontalScrollBar().setValue(self.horizontalScrollBar().minimum())
