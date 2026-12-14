@@ -1139,6 +1139,7 @@ FILES DELETED AND PUT BACK, MOVED, OR IN A FOLDER AN EFFORT ALREADY USES (4.187.
   - A file moved to another folder of the effort is followed, not reported missing.
   - Add a file... on Acronyms puts a new file through Add documents: a Word draft is filed and read as a draft.
   - New effort in a folder that already holds an effort offers to open that effort instead.
+  - The base folder 01_proposal is offered as a place for a file you add.
 
 THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
   - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;

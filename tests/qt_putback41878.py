@@ -37,7 +37,11 @@ ASKED = []
 
 def _accept(dlg):                                   # the Add documents window: accepted as it is set, said what it offered
     ASKED.append([(os.path.basename(dlg.plan[r]["path"]), dlg.type_of(r), dlg.place_of(r)) for r in range(len(dlg.rows))])
+    PLACES[:] = [dlg.put.itemText(i) for i in range(dlg.put.count())]
     return QDialog.Accepted
+
+
+PLACES = []
 
 
 AD.AddDialog.exec = _accept
@@ -218,6 +222,8 @@ L = lib()
 md = next((x for x in L.all if x["name"].startswith("Management Plan")), None)
 check("... the window asked for it; picked as a Draft, it is one of our drafts in Documents", ASKED and md is not None and md.get("draft"),
       (ASKED, md))
+check("... the window offers every folder of the effort, the base folder 01_proposal too (the older window's list had no such entry)",
+      "01_proposal" in PLACES and "Drafts" in PLACES, PLACES)
 check("... and Acronyms opens again and reads it as a draft, not with the customer's files", w.stack.currentWidget() is ap
       and read == ["drafts"] and fresh not in ((ap.session.last_scan or {}).get("paths") or []), (read, ap.session.last_scan))
 read.clear()
