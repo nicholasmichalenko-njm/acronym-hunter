@@ -309,11 +309,12 @@ class MatrixPage(QWidget):
         if self._loading or self.host.review is None:
             return
         was = self.d.get("layout")
+        old = self.d
         self.d = self.read_design()
         MD.set_matrix(self.host.review.M, self.d)
         self.host.changed()
         if self.d.get("layout") != was:                    # 3.35.0: the other layout starts from its own columns
-            self.d = MD.clean(dict(MD.default(self.d["layout"]), view=self.d.get("view")))
+            self.d = MD.other_layout(self.host.review.M, old, self.d["layout"])   # 4.187.5 (MX6): or its own, kept
             MD.set_matrix(self.host.review.M, self.d)
             self.show_design()
         else:

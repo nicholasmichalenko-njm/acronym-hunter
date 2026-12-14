@@ -150,6 +150,22 @@ def set_matrix(M, design):
     M.pending = True
 
 
+LEFT = "matrix_design_left"                         # 4.187.5 (MX6): the design of the layout last left, by layout
+
+
+def other_layout(M, left, layout):
+    """The matrix switched to layout from the design left: left is kept for when that layout is chosen again, and the
+    design returned is layout's own kept one, else (the first time) its own columns, as since 3.35.0."""
+    import setupdoc as SD
+    kept = SD.setup_of(M).setdefault(LEFT, {})
+    if isinstance(left, dict) and left.get("layout"):
+        kept[left["layout"]] = clean(left)
+    own = kept.get(layout)
+    d = dict(own) if isinstance(own, dict) and own.get("layout") == layout else dict(default(layout))
+    d["view"] = (left or {}).get("view")
+    return clean(d)
+
+
 def team_file(config_dir):
     return os.path.join(config_dir, "matrix design.json")
 

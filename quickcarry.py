@@ -23,7 +23,7 @@ import copy, os, shutil, zipfile
 MARKS = ("decision", "map", "owner", "status", "notes", "response_page", "context_for", "draft", "draft_cf", "context",
          "orig_text", "lm", "type", "piece", "left_out", "hlevel", "base", "cl")
 SAID = ("decision", "draft", "piece", "left_out", "hlevel", "cl", "map", "notes", "owner", "orig_text")   # a person did this
-SKIP_SETUP = {"exports", "matrix_design", "ideas_n", "ideas", "outline_auto"}       # the effort's own, or laid in by hand below
+SKIP_SETUP = {"exports", "matrix_design", "matrix_design_left", "ideas_n", "ideas", "outline_auto"}       # the effort's own, or laid in by hand below
 SKIP_ZIP = {"backups", "recovery", "page copies", "trash"}
 
 
