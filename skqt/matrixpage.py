@@ -220,7 +220,8 @@ class MatrixPage(QWidget):
         n = {"unplaced": len(g["requirements"]) + len(g["criteria"]), "empty": len(g["empty"]), "open": len(g["open"])}
         words = {"unplaced": "not assigned", "empty": "section" + ("" if n["empty"] == 1 else "s") + " with nothing", "open": "not yet addressed"}
         parts = [(f'<a href="{k}">{n[k]} {words[k]}</a>' if n[k] else f"0 {words[k]}") for k in ("unplaced", "empty", "open")]
-        if self.only is not None or self.grid.show_box.currentData() in ("unplaced", "open"):
+        by_req = self.view != "lm" and self.d.get("layout", "outline") != "outline"   # 4.187.5 (MX3): the filter of the view shown
+        if self.only is not None or (by_req and self.grid.show_box.currentData() in ("unplaced", "open")):
             parts.append('<a href="all">Show all</a>')
         self.counts.setText("  ·  ".join(parts))
         self.counts.setVisible(True)
