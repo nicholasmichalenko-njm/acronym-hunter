@@ -1200,7 +1200,7 @@ class AssignPage(QWidget):
         wait = sum(1 for ch in m["by"].values() if ch["kind"] == "changed") - sum(1 for ch in self.change_of.values()
                                                                                  if ch["kind"] == "changed")
         head = f"{m['to'].get('label', '')} of {m['doc'].get('name', '')}: "
-        later = (f"{wait} reworded sentence(s) wait in Documents > Changes: Re-shred there brings one here to shred again."
+        later = (f"{wait} reworded passage(s) wait in Documents > Changes: Re-shred there brings one here to shred again."
                  if wait > 0 else "")                # 4.187.4 (SH6): reworded sentences have no piece here until decided
         if n:
             self.note.setText(head + f"{n} piece(s) changed or new since {m['from'].get('label', '')}, outlined on the page "

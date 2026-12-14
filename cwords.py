@@ -181,20 +181,32 @@ def xlsx_value(text, cfg=None, it=None):
     segs = segments(text, cfg, *_marks(it))
     if not styled(cfg) or not any(w for _t, w in segs):
         return text
-    from openpyxl.cell.rich_text import CellRichText, TextBlock
+    from openpyxl.cell.rich_text import TextBlock
     from openpyxl.cell.text import InlineFont
     st = cfg["style"]
     font = InlineFont(b=st["bold"] or None, i=st["italic"] or None, u="single" if st["underline"] else None,
                       color=("FF" + st["color"]) if st["color"] else None)
-    runs = []                                  # 4.187.4 (SH5): a run of spaces only joins its neighbour; written alone
-    for t, w in segs:                          # it has no xml:space, Excel reads it as empty and will not open the book
-        if not t:
-            continue
-        if runs and (not t.strip() or not runs[-1][0].strip()):
-            runs[-1] = (runs[-1][0] + t, runs[-1][1] if not t.strip() else w)
-        else:
-            runs.append((t, w))
-    return CellRichText(*[TextBlock(font, t) if w else t for t, w in runs])
+    return spaced_rich()(*[TextBlock(font, t) if w else t for t, w in segs if t])
+
+
+_SPACED = []
+
+
+def spaced_rich():
+    """4.187.4 (SH5): rich text whose runs of spaces only keep xml:space. openpyxl writes one (the space between two
+    compliance words, "shall provide") without it, Excel reads the run as empty and then will not open the workbook."""
+    if not _SPACED:
+        from openpyxl.cell.rich_text import CellRichText
+
+        class SpacedRichText(CellRichText):
+            def to_tree(self):
+                el = super().to_tree()
+                for t in el.iter("t"):
+                    if t.text and not t.text.strip():
+                        t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+                return el
+        _SPACED.append(SpacedRichText)
+    return _SPACED[0]
 
 
 def html(text, cfg=None, it=None):

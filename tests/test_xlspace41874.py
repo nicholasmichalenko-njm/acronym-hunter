@@ -1,7 +1,7 @@
 """4.187.4 (SH5 of the Shred walk, claude/stationkeeper-shred-one-menu-direction.md, "Walk 1"): a requirement with two
 compliance words side by side ("shall provide") was written to the matrix workbook with a run that is only a space and
-has no xml:space, which Excel reads as empty and then will not open the workbook at all. No run of a cell's rich text is
-only spaces now, and the words read back the same. Fictional (Kestrel)."""
+has no xml:space, which Excel reads as empty and then will not open the workbook at all. Such a run keeps xml:space now,
+each compliance word is still a run of its own, and the words read back the same. Fictional (Kestrel)."""
 import os, re, sys, tempfile, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cwords as W
@@ -14,7 +14,7 @@ def run():
     assert not isinstance(v, str), "styled words make rich text"
     parts = [p if isinstance(p, str) else p.text for p in v]
     assert "".join(parts) == text, parts
-    assert all(p.strip() for p in parts), ("a run of spaces only", parts)
+    assert "shall" in parts and "provide" in parts, ("each word is a run of its own", parts)
     from openpyxl import Workbook
     wb = Workbook(); wb.active["A1"] = v; wb.active["A2"] = W.xlsx_value("  shall provide", cfg)
     p = os.path.join(tempfile.mkdtemp(), "m.xlsx"); wb.save(p)
