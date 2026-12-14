@@ -41,7 +41,7 @@ def set_keep(op, on):
         st = A.load_settings(); st[KEY] = bool(on); A.save_settings(st)
     except Exception:  # noqa: BLE001  kept for this window only
         diag.swallowed()
-    diag.activity("acronym_keep_view", on=bool(on))
+    diag.activity("acronym_keep_view", n=int(bool(on)))
     return op.keep_view
 
 

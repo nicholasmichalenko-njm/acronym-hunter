@@ -35,7 +35,7 @@ def files(page):
 def read(page, picked):
     cust = [p for k, _n, p in picked if k == CUSTOMER]
     vols = [n for k, n, _p in picked if k == DRAFT]
-    diag.activity("acronym_select_files", customer=len(cust), drafts=len(vols))
+    diag.activity("acronym_select_files", files=len(cust), items=len(vols))
     if cust:
         from . import acrextras as AX
         w = AX.read_more(page, cust, "same")
