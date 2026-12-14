@@ -383,6 +383,9 @@ def send_unlisted(s, volume, report, path=None):
             for x in (d, s.manual_items.get(t)):
                 if x is not None:
                     x["from_drafts"] = [v for v in x.get("from_drafts") or [] if v != volume]
+                    if volume in (x.get("draft_uses") or {}):      # 4.187.7: its uses in that draft go with it
+                        x["draft_uses"] = {v: n for v, n in x["draft_uses"].items() if v != volume}
+                        x["count"] = sum(x["draft_uses"].values())
                     (x.get("from_figures") or {}).pop(volume, None)
     sent = [" ".join(str(f["term"]).split()) for f in rows]
     where = places(path, volume, [t for t in sent if t not in skipped and not plain_word(t)])
@@ -402,7 +405,7 @@ def send_unlisted(s, volume, report, path=None):
                     old = list(d.get("locations") or [])
                     mine = [x for x in old if _this_volume(x, volume)]
                     new = list(where.get(t) or [f"{FROM}: {volume}"])
-                    if mine != new and (mine or not old):
+                    if mine != new and (mine or not any(not str(x).startswith(FROM + ": ") for x in old)):
                         d["locations"] = [x for x in old if not _this_volume(x, volume)] + new
                 if not any(not str(x).startswith(FROM + ": ") for x in d.get("locations") or []):
                     du = dict(d.get("draft_uses") or {})  # 4.187.7: a term found only in our drafts counts its uses there

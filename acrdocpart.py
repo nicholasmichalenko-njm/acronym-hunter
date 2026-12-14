@@ -33,8 +33,7 @@ def volume(ws, d):
 
 def _mine(files, vol):
     import draftvols as DVL
-    place = f"{DVL.FROM}: {vol}" if vol else None
-    return lambda loc: str(loc) == place or any(str(loc).startswith(n) for n in files)
+    return lambda loc: bool(vol) and DVL._this_volume(str(loc), vol) or any(str(loc).startswith(n) for n in files)   # 4.187.7: its places too
 
 
 def _settings(ws, key):

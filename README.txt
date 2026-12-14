@@ -1137,6 +1137,7 @@ A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
   - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in
     the draft's figures names the figure.
   - A term from our draft counts its uses in the draft. Changes counts nothing for a first draft.
+  - An empty Decide page offers Select a file... (the effort's documents, to tick and read) and Add a file....
 
 THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
   - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;
