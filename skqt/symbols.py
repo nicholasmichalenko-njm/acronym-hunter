@@ -11,6 +11,7 @@ while you define several terms. Accents attach to the letter before the cursor (
 is kept on this PC (<config>\\symbol_recent.json). Rules only; nothing leaves the PC."""
 import json
 import os
+import re
 import unicodedata
 
 from PySide6.QtCore import QEvent, QObject, Qt
@@ -90,12 +91,26 @@ def is_combining(c):
 
 
 def converted(seg, kind):
-    """seg as subscript ('sub'), superscript ('sup') or normal text ('normal'); characters with no such form stay."""
-    if kind == "sub":
-        return seg.translate(SUB)
-    if kind == "sup":
-        return seg.translate(SUP)
-    return "".join(UNSUB.get(c, UNSUP.get(c, c)) for c in seg)
+    """seg as subscript ('sub'), superscript ('sup') or normal text ('normal'). 4.187.9: a character with no Unicode form
+    (a subscript b, a superscript q) is written _b or ^q, several together _{bc}; normal takes those marks off too."""
+    if kind == "normal":
+        seg = re.sub(r"[_^]\{([^{}]*)\}|[_^](\S)", lambda m: m.group(1) if m.group(1) is not None else m.group(2), seg)
+        return "".join(UNSUB.get(c, UNSUP.get(c, c)) for c in seg)
+    table, mark = (SUB, "_") if kind == "sub" else (SUP, "^")
+    if re.fullmatch(r"[_^](\{[^{}]*\}|\S)", seg):
+        return seg                                        # already marked
+    out, run = [], []
+    for c in seg:
+        t = c.translate(table)
+        if t != c or c.isspace():
+            if run:
+                out.append(mark + (run[0] if len(run) == 1 else "{" + "".join(run) + "}")); run = []
+            out.append(t)
+        else:
+            run.append(c)
+    if run:
+        out.append(mark + (run[0] if len(run) == 1 else "{" + "".join(run) + "}"))
+    return "".join(out)
 
 
 def names_of(ch):
@@ -265,8 +280,14 @@ def tools(edit):
         b.clicked.connect(lambda _c=False, k=k: convert(k, edit)); bs[k] = b
     for k in ("symbols", "sub", "sup", "normal"):
         r.addWidget(bs[k])
+    for b in bs.values():
+        _bigger(b, 12)                                    # 4.187.9: bigger text
     r.addStretch(1)
     return r, bs
+
+
+def _bigger(w, pt):
+    f = w.font(); f.setPointSize(max(pt, f.pointSize())); w.setFont(f)
 
 
 # ------------------------------------------------------------------ the picker
@@ -276,7 +297,7 @@ class SymbolPicker(QDialog):
         self.setWindowTitle("Symbols")
         self.setWindowFlag(Qt.Tool, True); self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
         self.setModal(False)
-        self.resize(560, 480)
+        self.resize(680, 600); _bigger(self, 12)
         v = QVBoxLayout(self)
         top = QHBoxLayout(); v.addLayout(top)
         self.q = QLineEdit(); self.q.setPlaceholderText("Search: sigma, dot, sub 2, degree..."); self.q.setClearButtonEnabled(True)
@@ -310,18 +331,18 @@ class SymbolPicker(QDialog):
         w = QWidget(); g = QGridLayout(w); g.setSpacing(3)
         self.buttons = []
         acc = dict(ACCENTS)
-        f = QFont("Cambria"); f.setPointSize(15)
+        f = QFont("Cambria"); f.setPointSize(20)          # 4.187.9: his words "needs to be bigger text"
         for i, c in enumerate(self.chars()[:240]):
-            b = QPushButton(("◌" + c) if is_combining(c) else c); b.setFont(f); b.setFixedSize(42, 38)
+            b = QPushButton(("◌" + c) if is_combining(c) else c); b.setFont(f); b.setFixedSize(56, 50)
             tip = acc.get(c) or unicodedata.name(c, "").title()
             b.setToolTip(tip)
             b.clicked.connect(lambda _c=False, ch=c, t=tip: (insert(ch), self.status.setText(f"{ch}  {t}")))
-            g.addWidget(b, i // 11, i % 11)
+            g.addWidget(b, i // 10, i % 10)
             self.buttons.append((c, b))
         if not self.buttons:
             from . import design as D
             g.addWidget(D.label("Nothing here yet." if not self.q.text() else "No match.", "muted"), 0, 0)
-        g.setRowStretch(g.rowCount(), 1); g.setColumnStretch(11, 1)
+        g.setRowStretch(g.rowCount(), 1); g.setColumnStretch(10, 1)
         self.area.setWidget(w)
 
 

@@ -5,6 +5,7 @@ definitions win, rejected terms are hidden), known names, where each term is kno
 master database), and the effort list's Found in. Rules only (No AI); nothing leaves the PC.
 """
 import os
+import re
 import acrskip
 import app_gui as A
 import diag
@@ -628,6 +629,24 @@ class AcronymSession(AcronymRules):
         self.entry_def.value = ""
         self.save()
         return self.status.text
+
+    def clear_definition(self, term):
+        """4.187.9 (his words, 2026-12-14 14:14 MT: "I also need to be able to clear a definition when reviewing in the
+        list"): the term stays in the effort list with no definition; the old one is kept under Other definitions."""
+        row = self.effort.rows.get(term) if self.effort is not None else None
+        old = (row or {}).get("Definition", "")
+        if not old:
+            return False
+        others = [o for o in re.split(r"\s*\|\s*", row.get("Other definitions", "")) if o]
+        self.effort.add_or_update(term, change_note=f"definition cleared (was: {old[:80]})", Definition="",
+                                  **({"Other definitions": " | ".join(others + [old])} if old not in others else {}))
+        d = self.results.get(term)
+        if d is not None and d.get("_pre_effort"):          # what was picked before it went in the list is not shown again
+            d["_pre_effort"] = (d["_pre_effort"][0], "", d["_pre_effort"][2])
+        self._save_effort_list()
+        self.apply_effort()
+        self.save()
+        return True
 
     def forget_files(self, names):
         """4.23.3: documents deleted from the effort leave the acronym results too. Their places come off every term; a

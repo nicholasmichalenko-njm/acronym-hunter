@@ -1136,7 +1136,10 @@ ONE READING FOR EACH DRAFT (4.178.0)
 BOXES ON THE LETTERS, SLASH TERMS WHOLE (4.187.9)
   - A find's box in a picture sits on its letters, also on a dark title bar and when the reader's line box was low.
   - A term joined by a slash with no spaces (ABC/DEF) is one find; More > These are separate terms splits it.
-  - Fix the reading (and It says) has Symbols, Subscript, Superscript and Normal for the selection.
+  - Fix the reading (and It says) has Symbols, Subscript, Superscript and Normal for the selection, in bigger text.
+  - Any letter can be subscript or superscript; one with no such character is written _b (several: _{bc}) or ^q.
+  - As a list: Clear definition keeps the term in the effort list with no definition (the old one goes to Other
+    definitions).
 
 A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
   - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in
