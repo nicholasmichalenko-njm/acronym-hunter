@@ -1136,6 +1136,8 @@ ONE READING FOR EACH DRAFT (4.178.0)
 ONE TERM, SEVERAL MEANINGS (4.187.10)
   - On a term's card in As a list, type the other meaning in Definition and click Add another meaning.
   - The term keeps one row; the exported lists print each meaning on its own line under it.
+  - A term added by hand (Add a term, or right-click Add selected as a term on the page) goes in the effort list, even
+    one called Not a term before.
 
 BOXES ON THE LETTERS, SLASH TERMS WHOLE (4.187.9)
   - A find's box in a picture sits on its letters, also on a dark title bar and when the reader's line box was low.

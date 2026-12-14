@@ -103,6 +103,12 @@ def add_manual(s, term, category="Acronym", definition="", document="", to=("res
             s.results[term] = {"category": category or "Acronym", "count": 0, "locations": [], "definitions": [definition] if definition else [],
                                "selected_definition": definition or "", "status": "ADDED MANUALLY", "manual": True}
         s.add([term], definition)
+        # 4.187.10 (his words, 2026-12-14 15:36 MT: "When adding a term manually, it appears to not be added to the effort
+        # list. I have to find it then say put back in list ... Both ways should work"): adding by hand is his word that
+        # it is a term, so one called Not a term before goes back In the list (Add a term, and the page's Add as a term).
+        import effort as E
+        if (s.effort.rows.get(term) or {}).get("Status") != E.IN:
+            s.list_status([term], E.IN)
         said.append("added to the acronym list")
     if "database" in to and definition:
         import acrdb
