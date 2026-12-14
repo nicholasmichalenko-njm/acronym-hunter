@@ -75,6 +75,8 @@ def before_new(host, path, values):
         diag.activity("effort_new_beside_another")
         return None
     if answer != OPEN:
+        if answer == NEW:
+            host.status(f"{name} is on the effort list and keeps this folder. Open it from the Effort box, or pick another folder.")
         return False
     diag.activity("effort_reopened_not_made")
     if known:

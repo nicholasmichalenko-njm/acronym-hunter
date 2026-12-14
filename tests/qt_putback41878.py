@@ -168,6 +168,26 @@ check("an edited file put back is a new document, and the deleted one stays in t
       any(x["name"].startswith("Kestrel Notes") for x in L.all) and L.doc(nd["id"]) is None
       and any((e.get("payload") or {}).get("doc", {}).get("id") == nd["id"] for e in T.entries(w.ws)))
 
+# ------------------------------------------------------------------ put back through Add documents, from outside the effort
+w.go("library"); pump()
+DM.delete(w.library_page, w.library_page.lib.doc(DID), answer=True); pump()
+check("(the draft deleted again)", lib().doc(DID) is None and "KTRA" not in w.acronym_page.session.results)
+_plain = AD.AddDialog.exec
+AD.AddDialog.exec = lambda dlg: (SAID.append(dlg.rows[0]["what"].currentText()), _accept(dlg))[1]
+SAID = []
+w.library_page.add([src]); pump()
+wait(lambda: not w.library_page.running()); pump(20)
+AD.AddDialog.exec = _plain
+L = lib()
+d = L.doc(DID)
+check("the Add documents window says it comes back, not a new version of a look-alike", SAID and SAID[0].startswith("Comes back: Kestrel Tech")
+      and ASKED[-1][0][2] == "Drafts", (SAID, ASKED[-1:]))
+check("put back by Add documents from another folder: the same draft, in Drafts, one file there", d is not None and d.get("draft")
+      and F.place_of(L, d) == "Drafts" and sorted(os.listdir(os.path.join(root, "Drafts"))) == ["Kestrel Tech Draft.docx"],
+      (d and L.path_of(L.latest(d)), os.listdir(os.path.join(root, "Drafts"))))
+check("... with what was decided", w.acronym_page.session.results.get("KTRA", {}).get("selected_definition") == "Kestrel Track Radar"
+      and DR.read_of(w.ws, DID).get("version") == VID)
+
 # ------------------------------------------------------------------ a file moved to another folder: followed
 moved = os.path.join(root, "Reference", "Kestrel Tech Draft.docx")
 shutil.move(draft, moved)

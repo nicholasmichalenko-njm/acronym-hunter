@@ -111,3 +111,20 @@ def bring_back(page, made):
             diag.swallowed()
         host.toast(f"{len(out)} deleted document(s) came back with what was decided before. Only new finds are to decide.")
     return out
+
+
+def mark_plan(ws, plan):
+    """Before the Add documents window: a file that is a deleted document come back is a new document there (not a new
+    version of a look-alike), named as coming back, and goes to the folder it was in. Returns how many."""
+    n = 0
+    for e in plan or []:
+        if e.get("dup") or ws is None:
+            continue
+        got = match(ws, e.get("sha"))
+        if got is None:
+            continue
+        v = got["payload"]["doc"]["versions"][-1]
+        e["choice"], e["doc"] = "new", None
+        e["back"] = {"name": got["payload"]["doc"].get("name", ""), "place": os.path.dirname(v.get("erel") or "").replace(os.sep, "/")}
+        n += 1
+    return n

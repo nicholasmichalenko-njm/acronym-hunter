@@ -195,7 +195,8 @@ def through_documents(page, paths):
     want = set(shas.values())
 
     def then(made):
-        if not any((v or {}).get("sha256") in want for _d, v in (made or [])) and not any(e.get("dup") for e in getattr(lp, "_plan", None) or []):
+        mine = [e for e in getattr(lp, "_plan", None) or [] if e.get("sha") in want]
+        if not mine and not any((v or {}).get("sha256") in want for _d, v in (made or [])):
             return None                                     # another add's end (this window was closed without adding)
         host.go("acronyms")
         return read_by_type(page, list(paths))
