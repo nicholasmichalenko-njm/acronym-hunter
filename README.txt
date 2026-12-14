@@ -1140,6 +1140,8 @@ BOXES ON THE LETTERS, SLASH TERMS WHOLE (4.187.9)
   - Any letter can be subscript or superscript; one with no such character is written _b (several: _{bc}) or ^q.
   - As a list: Clear definition keeps the term in the effort list with no definition (the old one goes to Other
     definitions).
+  - List: yellow rows have no definition yet, purple rows are marked for author review (see the legend). Found in
+    names the customer's documents.
 
 A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
   - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in

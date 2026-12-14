@@ -81,6 +81,8 @@ from skqt import shredmenu as SM
 check("Shred's menu has no acronym group (his card, 2026-12-04 23:58 MT)", all(g[0] != "acronyms" for g in SM.groups())
       and "acronym" not in SM.WHAT, [g[0] for g in SM.groups()])
 s.results["KPO"]["customer_definitions"] = ["Kestrel Program Office"]
+s.results["KPO"]["locations"] = ["SOW.pdf (Page 3)", "Section_L_print.pdf (Page 1)", "From our drafts: Tech | section '1.1'"]   # 4.187.9
+AM.add_manual(s, "KNX", "Acronym", "", "", ("results", "list"))       # 4.187.9: in the list with no definition yet
 AM.add_manual(s, "KHS", "Acronym", "Kestrel Habitat System", "", ("results", "list"))
 s.results["KHS"]["customer_definitions"] = ["Kestrel Habitat System"]
 AM.add_manual(s, "KDL", "Acronym", "Kestrel Data Link", "", ("results", "list"))
@@ -100,9 +102,12 @@ lp.fill(); app.processEvents()
 col = FD_COL = lp.table.horizontalHeader().model().headerData(4, __import__("PySide6.QtCore", fromlist=["Qt"]).Qt.Horizontal)
 def found(t):
     return lp.table.item(lp.terms.index(t), 4).text() if t in lp.terms else None
-check("Found in: Customer and Our text, with the volume", found("KPO") == f"Customer · Our text ({vols[0]}: 2)", found("KPO"))
-check("... Our figure, with the figure's name", found("KDL") == f"Customer · Our figure ({vols[1]}: Figure 2-1)", found("KDL"))
-check("... a head-start term our drafts do not use: Customer only", found("KHS") == "Customer", found("KHS"))
+DOCS = lambda t: ", ".join(FD.docs_of(s, t)) or "Customer"      # 4.187.9: the customer's documents by name
+check("4.187.9: Found in names the customer's documents, not Customer", all(n.endswith(".pdf") for n in FD.docs_of(s, "KPO"))
+      and FD.docs_of(s, "KPO") and not found("KPO").startswith("Customer"), (FD.docs_of(s, "KPO"), found("KPO")))
+check("Found in: the documents and Our text, with the volume", found("KPO") == f"{DOCS('KPO')} · Our text ({vols[0]}: 2)", found("KPO"))
+check("... Our figure, with the figure's name", found("KDL") == f"{DOCS('KDL')} · Our figure ({vols[1]}: Figure 2-1)", found("KDL"))
+check("... a head-start term our drafts do not use: its documents only", found("KHS") == DOCS("KHS"), found("KHS"))
 from skqt import design as D
 grey = D.color("faint").name()
 check("a known meaning is grey", lp.table.item(lp.terms.index("KHS"), 1).foreground().color().name() == grey
@@ -118,8 +123,24 @@ d1 = docxw.Doc(); d1.heading(vols[0], 1); d1.heading("1.1 Technical Approach", 2
 d1.rich([("The design is reviewed weekly.", None)])
 d1.save(p1)
 w.go("draftacr"); app.processEvents(); file_drafts(); pg.check(); w.go("acrlist"); app.processEvents(); lp.fill()
-check("checked again: a term the draft dropped is no longer marked for it", found("KPO") == "Customer", found("KPO"))
-check("... each volume's check replaces its own marks (no figure uses KDL in the second volume's draft)", found("KDL") == "Customer", found("KDL"))
+check("checked again: a term the draft dropped is no longer marked for it", found("KPO") == DOCS("KPO"), found("KPO"))
+check("... each volume's check replaces its own marks (no figure uses KDL in the second volume's draft)", found("KDL") == DOCS("KDL"), found("KDL"))
+# 4.187.9 (his words, 2026-12-14 14:26 MT): rows with no definition yet or for author review carry a color, in the legend
+import acrreview as AR
+from skqt import effortlistpage as ELP
+lp.f_status.setCurrentIndex(1); app.processEvents()
+nodef = [t for t in lp.terms if lp.status_of(lp.L.rows[t]) == ELP.NODEF]
+withdef = [t for t in lp.terms if lp.status_of(lp.L.rows[t]) != ELP.NODEF and lp.L.rows[t]["Status"] == "In the list"]
+AR.mark(w.ws, withdef[0], "check"); lp.fill(); app.processEvents()
+bg = lambda t: lp.table.item(lp.terms.index(t), 1).background().color()
+check("a row with no definition yet is yellow", nodef and bg(nodef[0]).getRgb()[:3] == ELP.ROWFILL[ELP.NODEF], (nodef, nodef and bg(nodef[0]).getRgb()))
+check("a row for author review is purple", bg(withdef[0]).getRgb()[:3] == ELP.ROWFILL[ELP.REVIEW], bg(withdef[0]).getRgb())
+plain = [t for t in withdef[1:] if t not in AR.marked(w.ws)]
+check("... a row with a definition and no mark has no color", not plain or bg(plain[0]).alpha() == 0 or bg(plain[0]).getRgb()[:3] not in ELP.ROWFILL.values(), plain)
+from PySide6.QtWidgets import QLabel as _QL
+words = [x.text() for x in lp.findChildren(_QL)]
+check("the legend names both colors", "no definition yet" in words and "for author review" in words)
+check("Notes is hidden: the colors say it", lp.table.isColumnHidden(5))
 check("Drafts > Status keeps a link to Acronyms in the drafts", w.draftstatus_page.bar.action("Acronyms in the drafts") is not None
       if hasattr(w, "draftstatus_page") else w.pages["drafts"].bar.action("Acronyms in the drafts") is not None)
 w.close()

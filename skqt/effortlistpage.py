@@ -4,8 +4,9 @@ No definition yet); Import a list... merges any Excel or CSV list; one command b
 term out, and export the acronym lists (the whole effort, per volume, or both: Word and Excel).
 The workbook is the same one the classic window keeps. Rules only (No AI); nothing leaves the PC."""
 import os
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit,
-                               QPushButton, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+                               QLabel, QPushButton, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 import acrfound as FD
 import acrmeanings as MN
 import diag
@@ -26,6 +27,7 @@ CUSTDIFF = "Meanings that differ from the customer's list"   # 4.167.4 (SF3): de
 NOTINDB = "Not in my database"              # 4.154.0 (DB1): terms the database does not hold at all
 REVIEW = "Author review"                 # 4.168.3 (AR1): terms marked for the author to confirm
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
+ROWFILL, ROWALPHA = {NODEF: (224, 168, 0), REVIEW: (124, 58, 237)}, 70   # 4.187.9: the Decide legend's yellow and purple
 
 
 class EffortListPage(QWidget):
@@ -76,6 +78,10 @@ class EffortListPage(QWidget):
             top.addWidget(p)
         self.p_unused = D.Pill("", "accent"); self.p_unused.hide(); top.addWidget(self.p_unused)
         __import__("skqt.acrtag", fromlist=["x"]).legend(top)       # 4.169.0: what the tags and their fill mean
+        for k, words in ((NODEF, "no definition yet"), (REVIEW, "for author review")):     # 4.187.9: the row colors
+            sw = QLabel("    "); sw.setStyleSheet(f"background: rgba({','.join(map(str, ROWFILL[k]))},{ROWALPHA}); border-radius: 3px")
+            pair = QWidget(); h_ = QHBoxLayout(pair); h_.setContentsMargins(0, 0, 0, 0); h_.setSpacing(4)
+            h_.addWidget(sw); h_.addWidget(D.label(words, "muted", wrap=False)); top.addWidget(pair)
         top.addStretch(1)
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
         self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF, LM.TABLEDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
@@ -112,7 +118,7 @@ class EffortListPage(QWidget):
         for i, wd in enumerate((140, 0, 110, 110, 260, 160)):     # 4.168.3 (VS1): the term has its tag before it
             if i != 1:
                 self.table.setColumnWidth(i, wd)
-        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist", range(len(COLS)))   # SF12: hide or show
+        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist", range(len(COLS) - 1))   # 4.187.9: Notes hidden; colors say it   # SF12: hide or show
         from . import acrtag as TG                                    # 4.168.3 (VS1): the type tag before the term
         self.table.setItemDelegateForColumn(0, TG.TagDelegate(self.table))
         self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else self.fix_term() if c == 0
@@ -229,11 +235,11 @@ class EffortListPage(QWidget):
                 val = self.status_of(r) if col == "Status" else str(r.get(col, "") or "")
                 files = ""
                 if col == "Found in":                    # 4.121.0 (AC1): Customer, Our text, Our figure; the files say where
-                    files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"
+                    files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"   # 4.187.9: by document name
                 sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
                 none = col == "Definition" and not val.strip() and not sug and self.status_of(r) == NODEF   # 4.168.3 (VS1)
                 if col == "Notes":                          # 4.168.3 (AR1): the mark on the row; 4.169.0: the drafts' marks
-                    val = "; ".join(x for x in (REVIEW if t in rev else "", since.get(t, ""), tabd.get(t, ""), val) if x)
+                    val = "; ".join(x for x in (since.get(t, ""), tabd.get(t, ""), val) if x)   # 4.187.9: author review is the row's color
                 it = QTableWidgetItem(W.shown(val) if col == "Status" else NODEF if none else
                                       ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
                 if col == "Term":
@@ -251,6 +257,8 @@ class EffortListPage(QWidget):
                     it.setForeground(D.color(TONE.get(val, "accent")))
                 elif grey and not sug:
                     it.setForeground(D.color("faint"))   # a known meaning, grey until a draft uses it
+                if (fk := REVIEW if t in rev else NODEF if self.status_of(r) == NODEF else None) is not None:
+                    it.setBackground(QColor(*ROWFILL[fk], ROWALPHA))     # 4.187.9 (his words 14:26 MT): a color, in the legend
                 self.table.setItem(i, c, it)
             if t in keep:
                 self.table.selectRow(i)

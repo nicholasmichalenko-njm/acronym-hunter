@@ -118,7 +118,8 @@ check("Show has Author review", ELP.REVIEW == "Author review" and lp.f_status.fi
 lp.select(["KGS"]); app.processEvents()
 dict(LB.row_actions(lp))["Author review"](); app.processEvents()
 check("Author review on the row marks the term, with its definition", AR.is_marked(w.ws, "KGS") and AR.marked(w.ws)["KGS"]["note"] == "Kestrel Ground Station", AR.marked(w.ws))
-check("... the row says so in Notes", cell("KGS", 5).text().startswith("Author review"), cell("KGS", 5).text())
+check("... the row says so by its color (4.187.9: purple, in the legend; was a word in Notes)",
+      cell("KGS", 1).background().color().getRgb()[:3] == ELP.ROWFILL[ELP.REVIEW], cell("KGS", 1).background().color().getRgb())
 lp.f_status.setCurrentText("Author review"); app.processEvents()
 check("... Show: Author review lists it alone", lp.terms == ["KGS"], lp.terms)
 lp.f_status.setCurrentText("Flagged"); app.processEvents()

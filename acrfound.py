@@ -70,14 +70,31 @@ def marks(s, terms=None):
     if terms is None:
         L = getattr(s, "effort", None)
         terms = list(L.order) if L is not None else []
-    return {t: {"customer": _customer(s, t), "text": dict(text.get(t) or {}), "figure": dict(figs.get(t) or {})}
-            for t in terms}
+    return {t: {"customer": _customer(s, t), "docs": docs_of(s, t), "text": dict(text.get(t) or {}),
+                "figure": dict(figs.get(t) or {})} for t in terms}
+
+
+def docs_of(s, term):
+    """4.187.9 (his words, 2026-12-14 14:26 MT: "the found in column says customer and thats wrong. It should say the
+    document name there"): the customer documents a term was found in, by name, in the order found."""
+    d = (getattr(s, "results", None) or {}).get(term) or {}
+    out = []
+    for loc in d.get("locations", []) or []:
+        loc = str(loc or "")
+        if not loc or loc.startswith(("Added manually", "From our drafts")):
+            continue
+        m = re.match(r"(.+?\.[A-Za-z0-9]{2,5})(?=\s|$|\s*\()", loc)
+        name = (m.group(1) if m else loc.split(" (")[0]).strip()
+        if name and name not in out:
+            out.append(name)
+    return out
 
 
 def label(m):
     if not m:
         return ""
-    parts = [CUSTOMER] if m.get("customer") else []
+    docs = m.get("docs") or []
+    parts = [(", ".join(docs[:3]) + (f" and {len(docs) - 3} more" if len(docs) > 3 else "")) if docs else CUSTOMER] if m.get("customer") else []
     if m.get("text"):
         parts.append(f"{TEXT} (" + ", ".join(f"{v}: {n}" for v, n in sorted(m["text"].items())) + ")")
     if m.get("figure"):
