@@ -186,7 +186,15 @@ def xlsx_value(text, cfg=None, it=None):
     st = cfg["style"]
     font = InlineFont(b=st["bold"] or None, i=st["italic"] or None, u="single" if st["underline"] else None,
                       color=("FF" + st["color"]) if st["color"] else None)
-    return CellRichText(*[TextBlock(font, t) if w else t for t, w in segs])
+    runs = []                                  # 4.187.4 (SH5): a run of spaces only joins its neighbour; written alone
+    for t, w in segs:                          # it has no xml:space, Excel reads it as empty and will not open the book
+        if not t:
+            continue
+        if runs and (not t.strip() or not runs[-1][0].strip()):
+            runs[-1] = (runs[-1][0] + t, runs[-1][1] if not t.strip() else w)
+        else:
+            runs.append((t, w))
+    return CellRichText(*[TextBlock(font, t) if w else t for t, w in runs])
 
 
 def html(text, cfg=None, it=None):
