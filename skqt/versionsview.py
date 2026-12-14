@@ -33,6 +33,8 @@ class ChangesTable(QTableWidget):
         self.setRowCount(len(rows))
         for r, c in enumerate(rows):
             kind = c["kind"] + (f" ({c['what']})" if c["kind"] == "Changed" else "") + ("  - changed in both" if c["both"] else "")
+            if c["kind"] == "Not taken":                      # 4.187.6 (MX7): the column, and why
+                kind = f"Not taken ({c['what']}): {c.get('why', '')}"
             self.setItem(r, 0, QTableWidgetItem(kind))
             self.setItem(r, 1, QTableWidgetItem(c["section"]))
             was = c["old"] + (f"\nIn the effort now: {c['ours']}" if c["both"] and c.get("ours") else "")
@@ -40,7 +42,9 @@ class ChangesTable(QTableWidget):
             self.setItem(r, 3, QTableWidgetItem(c["new"]))
             if picks:
                 cb = QComboBox()
-                if c["both"]:
+                if c["kind"] == "Not taken":
+                    cb.addItem("Not taken", "ours"); cb.setEnabled(False)
+                elif c["both"]:
                     cb.addItem("Pick...", None)
                     cb.addItem("Keep ours", "ours"); cb.addItem("Use theirs", "theirs")
                 elif c["kind"] in ("Column renamed", "Renumbered", "Renamed", "Section added", "Section removed", "Authors changed"):

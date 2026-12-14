@@ -1144,6 +1144,10 @@ A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
     The picture moves only inside itself: the wheel moves it up and down (Shift+wheel sideways), Ctrl+wheel zooms in
     small steps, and right-drag or Space and drag moves it.
 
+BRING THE EDITED MATRIX BACK (4.187.6)
+  - A value typed in a team column of a By section export is listed as not taken, with why; nothing is dropped
+    without a word.
+
 THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
   - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;
     By section and the Excel export show the supporting text in the requirement's cell.
