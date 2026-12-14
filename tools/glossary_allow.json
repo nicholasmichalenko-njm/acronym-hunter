@@ -938,5 +938,21 @@
     "why": "dict key of a Technical Edit hit"
    }
   ]
+ },
+ "effortrec.py": {
+  "review": [
+   {
+    "s": "Review",
+    "why": "the calendar kind a person picks (a color team review), as effortcal.KINDS; 4.187.3 names it on the calendar"
+   }
+  ]
+ },
+ "overview.py": {
+  "review": [
+   {
+    "s": "Review",
+    "why": "the calendar kind a person picks (a color team review), as effortcal.KINDS; 4.187.3 names it on the calendar"
+   }
+  ]
  }
 }
