@@ -90,6 +90,9 @@ function Test-PublicPackage([string]$dir) {
     }
     $bad = $files | Where-Object { $_ -match 'ocr_ignore|knowledge|training_data|\.ahproj|_local_sandbox|\\logs\\|samples\.csv|labels\.txt' }
     if ($bad) { throw "LEAK CHECK FAILED: working data in public package: $($bad -join ', ')" }
+    # Nicholas 2026-12-14: the Production Datum and any acronym list never ship, in any form
+    $bad = $files | Where-Object { $_ -match '\.skgs$|\.skdata$|\.skteam$|\.sklib$|global_standards\.json|global_notice\.json|datum_values\.json|Production Datum|Global Standards|Stationkeeper Data|\\Efforts\\|acronym[^\\]*\.(csv|xlsx|xls|xlsm|docx|doc|json|txt|zip)$|custom_dictionaries|production_standards|production_parts|template_library' }
+    if ($bad) { throw "LEAK CHECK FAILED: working data in public package: $($bad -join ', ')" }
     "Leak check passed: $dir ($($files.Count) files, data identical to base\)"
 }
 
@@ -244,6 +247,8 @@ Remove-Item $zip -ErrorAction SilentlyContinue
 attrib -h "$out\_internal" | Out-Null
 if ((Get-Item "$out\_internal" -Force).Attributes -band [IO.FileAttributes]::Hidden) { throw "BUILD CHECK FAILED: _internal is hidden and would be left out of the zip" }
 Compress-Archive -Path $out -DestinationPath $zip -CompressionLevel Optimal
+& .\venv\Scripts\python.exe tools\release_guard.py $zip      # 2026-12-14: nothing of the Production Datum, no acronym list
+if ($LASTEXITCODE -ne 0) { throw "RELEASE GUARD FAILED: $zip holds a Production Datum or acronym file. See the output above." }
 $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash
 $lines = @("$zip  SHA256  $zipHash",
            "$exeName.exe  SHA256  $exeHash") + $(if ($qtLine) { @($qtLine) } else { @() }) + @("Built $(Get-Date -Format 'yyyy-MM-dd HH:mm')")
@@ -255,6 +260,10 @@ if ($Edition -eq 'us' -and -not $Classic -and -not $Scif) {
     Remove-Item $upd -ErrorAction SilentlyContinue
     & .\venv\Scripts\python.exe tools\make_update.py --pack $out --key $updKey --out $upd
     if ($LASTEXITCODE -ne 0) { throw "UPDATE PACK FAILED. See the output above." }
+    if (Test-Path $upd) {
+        & .\venv\Scripts\python.exe tools\release_guard.py $upd
+        if ($LASTEXITCODE -ne 0) { throw "RELEASE GUARD FAILED: $upd holds a Production Datum or acronym file. See the output above." }
+    }
     if (Test-Path $upd) { $lines = @($lines[0], "$upd  SHA256  $((Get-FileHash $upd -Algorithm SHA256).Hash)") + $lines[1..($lines.Count - 1)] }
 }
 
