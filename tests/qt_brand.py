@@ -156,7 +156,7 @@ e = ev.get("Red team review", {})
 check("reviews and meetings go on the calendar with times, place and details", e.get("start") == "09:00" and e.get("end") == "16:00"
       and e.get("location") == "Room 2B" and ev.get("Orals dry run", {}).get("start") == "12:00")
 cal = r.calendar(first=datetime.date(2026, 11, 20), last=datetime.date(2026, 11, 20))
-check("the calendar shows the review on its day, with its time", any(k == "meeting" and "9:00 a.m. MST to 4:00 p.m. Red team review (Room 2B)" == x
+check("the calendar shows the review on its day, with its time", any(k == "review" and "9:00 a.m. MST to 4:00 p.m. Red team review (Room 2B)" == x
                                                                      for k, x in cal.get(datetime.date(2026, 11, 20), [])), cal)
 hp.pick_day(datetime.date(2026, 11, 20)); app.processEvents()
 pl2 = hp.calfiles.import_file(os.path.join(tmp, "cal.xlsx"), apply=False)

@@ -85,7 +85,7 @@ cal = r.calendar(first=D1, last=D2, mine="MT")
 d18 = cal.get(D1, [])
 check("+ Due date: on the calendar with its time, zone and your time", any(k == "deadline" and f"5:00 p.m. {E1} (3:00 p.m. {M1} your time)" in t
                                                                           and "Drafts to Production" in t for k, t in d18), d18)
-check("+ Event: start and end, in its zone", any(k == "meeting" and t.startswith(f"9:00 a.m. {M2} to 4:00 p.m.") for k, t in cal.get(D2, [])))
+check("+ Event: start and end, in its zone", any(k in RR.Record.MEETINGS and t.startswith(f"9:00 a.m. {M2} to 4:00 p.m.") for k, t in cal.get(D2, [])))
 dlg = EntryDialog(hp, w, entry=next(e for e in r.data["events"] if e["id"] == e2))
 check("Edit opens the entry with its values", dlg.title.text() == "Red team review" and dlg.zone.currentData() == "MT" and dlg.has_end.isChecked())
 entry_dialog(hp, entry=next(e for e in r.data["events"] if e["id"] == e2), answer={"start": "10:00"})
