@@ -585,7 +585,14 @@ class Safety:
             return False
         name = h.effort_name
         if point["kind"] == "package":
-            got = h.import_package(point["path"], dest=os.path.dirname(os.path.dirname(h.effort_path)) or None, mode="replace")
+            import tempfile                           # 4.187.5 (MX4): closing backs the effort up again, and that wrote
+            tmp = tempfile.mkdtemp()                  # this package's own file over; the copy is what is put back
+            try:
+                src = os.path.join(tmp, os.path.basename(point["path"]))
+                shutil.copy2(point["path"], src)
+                got = h.import_package(src, dest=os.path.dirname(os.path.dirname(h.effort_path)) or None, mode="replace")
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
             ok = bool(got)
         else:
             target = h.ws.get("compliance_path", "") if point["kind"] == "matrix" else h.effort_path
