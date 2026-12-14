@@ -1133,6 +1133,12 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
+  - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;
+    By section and the Excel export show the supporting text in the requirement's cell.
+  - Undo puts back what was done on Matrix's grid; switching to By requirement and back keeps the matrix's own columns.
+  - A backup put back is the backup again (closing the effort no longer writes over it first).
+
 THE FIXES FROM THE FIRST WALK OF SHRED (4.187.4)
   - The matrix workbook opens in Excel again (a space between two highlighted words made Excel refuse it).
   - Customer objective files the objective; the count line follows the document on screen; the page refits when the
