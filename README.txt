@@ -1133,6 +1133,13 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+FILES DELETED AND PUT BACK, MOVED, OR IN A FOLDER AN EFFORT ALREADY USES (4.187.8)
+  - A document deleted and put back (the very same file) comes back with its acronym decisions, its pieces of the shred
+    and its draft's readings; an edited file is read fresh. A file put back in its folder is added by itself again.
+  - A file moved to another folder of the effort is followed, not reported missing.
+  - Add a file... on Acronyms puts a new file through Add documents: a Word draft is filed and read as a draft.
+  - New effort in a folder that already holds an effort offers to open that effort instead.
+
 THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
   - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;
     By section and the Excel export show the supporting text in the requirement's cell.
