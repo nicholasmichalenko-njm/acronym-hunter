@@ -60,9 +60,9 @@ def place_of(loc):
 # ------------------------------------------------------------------ the pages
 def _order(key):
     from skqt.whereview import parse_loc
-    name, _pg, _para = parse_loc(key)
+    name, _pg, para = parse_loc(key)
     m = _PAGE.search(key)
-    return (name.casefold(), int(m.group(1)) if m else 0, key.casefold())
+    return (name.casefold(), int(m.group(1)) if m else 0, para or 0, key.casefold())     # 4.187.7: Word passages in order
 
 
 def pages(results, done=()):
@@ -79,7 +79,7 @@ def pages(results, done=()):
     out = []
     for key in sorted(by, key=_order):
         name = parse_loc(key)[0]
-        label = short(key[len(name):].strip().strip("()") or name)
+        label = short(key[len(name):].strip().removeprefix("|").strip().strip("()") or name)   # 4.187.7: a draft's place
         terms = by[key]
         out.append({"key": key, "name": name, "label": label, "terms": terms,
                     "to_decide": sum(1 for s in terms.values() if s == "decide"), "done": key in done})

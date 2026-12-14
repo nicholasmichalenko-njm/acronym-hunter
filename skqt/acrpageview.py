@@ -478,10 +478,10 @@ class OnPage(QWidget):
     # ------------------------------------------------------------ typed text
     def show_text(self, path):
         chunks = dict(A.typed_chunks(path))
-        text = chunks.get(self.key)
+        text = chunks.get(__import__("draftvols").chunk_label(path, self.key))     # 4.187.7: a draft's place, by its passage
         if text is None:
             self.state = "none"
-            return self.show_empty("This place cannot be shown here; the term is listed in The list.")
+            return self.show_empty(_none_here(self))
         self.src_text = text
         self.items = AG.resolve(AG.all_spans(text, self.terms_here()), self.session.results)
         self.state = "text"
@@ -749,6 +749,17 @@ class OnPage(QWidget):
             name = {Qt.Key_Return: "enter", Qt.Key_Enter: "enter", Qt.Key_Escape: "Escape"}.get(seq, seq)
             sc.activated.connect(lambda n=name: None if (self.bar is None or (n not in ("enter", "Escape") and _typing())) else SB.key(self, n))
             self.keys.append(sc)
+
+
+def _none_here(view):
+    """4.187.7: why a place has no page to show, in words: a draft's figures are named."""
+    import draftvols as DV
+    vol = view.key[len(DV.FROM) + 2:] if (view.key or "").startswith(DV.FROM + ": ") and DV.SEP not in view.key else None
+    figs = sorted({str(((view.session.results.get(t) or {}).get("from_figures") or {}).get(vol) or "").removeprefix("In ")
+                   for t in view.terms_here()} - {""}) if vol else []
+    if figs:
+        return f"These finds are in the draft's figures ({', '.join(figs[:4])}{' and more' if len(figs) > 4 else ''}), not its text."
+    return "This place cannot be shown here. As a list shows each find and where it was found."
 
 
 def longer_than_finds(sel, terms):

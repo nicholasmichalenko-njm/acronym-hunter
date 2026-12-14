@@ -19,7 +19,9 @@ def parse_loc(loc):
     """'Section L.pdf (p.3)' -> ('Section L.pdf', 3, None); 'Vol I.docx (para 12)' -> ('Vol I.docx', None, 12).
     3.34.1: a file name with brackets of its own ('Section L (1).pdf (p.3)') keeps them: the name runs to its extension."""
     if (loc or "").startswith("From our drafts: "):          # 4.186.1: a draft's term, kept by its volume's whole name
-        return loc.strip(), None, None
+        name, _s, inner = loc.strip().partition(" | ")    # 4.187.7: and its place in the draft (draftvols.places)
+        n = PARA.search(inner)
+        return name, None, (int(n.group(1)) if n else None)
     m0 = NAME.match((loc or "").strip())
     name = m0.group(1).strip() if m0 else (loc or "").split(" (")[0].strip()
     m, n = PAGE.search(loc or ""), PARA.search(loc or "")

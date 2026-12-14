@@ -170,7 +170,7 @@ class DraftAcrPage(QWidget):
                 continue
             if s is not None:
                 held.update(DC.apply(s, rep, of))
-                added += DV.send_unlisted(s, r["volume"], rep)
+                added += DV.send_unlisted(s, r["volume"], rep, r.get("file"))
                 # each term's uses in this volume, text and figures (Where it goes; 4.121.0: Found in on The list, and
                 # the volume's earlier entries go, so a term the draft no longer uses is no longer marked for it)
                 __import__("acrfound").record(s.ws, r["volume"], rep)

@@ -135,7 +135,7 @@ class EffortListPage(QWidget):
         v.addWidget(self.split, 1)
         self.empty = D.EmptyState("The acronym list is empty", "A term comes here when you add it on Decide, or with Add a term. "
                                                               "Each one keeps its definition and where it was found.")
-        v.addWidget(self.empty)
+        v.addWidget(self.empty, 1)                        # 4.187.7: an empty list takes the room, so the rows above stay together
 
     @property
     def session(self):

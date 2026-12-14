@@ -1133,6 +1133,11 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
+  - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in
+    the draft's figures names the figure.
+  - A term from our draft counts its uses in the draft. Changes counts nothing for a first draft.
+
 THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
   - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;
     By section and the Excel export show the supporting text in the requirement's cell.
