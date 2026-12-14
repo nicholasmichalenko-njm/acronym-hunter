@@ -1141,6 +1141,21 @@ FILES DELETED AND PUT BACK, MOVED, OR IN A FOLDER AN EFFORT ALREADY USES (4.187.
   - New effort in a folder that already holds an effort offers to open that effort instead.
   - The base folder 01_proposal is offered as a place for a file you add.
 
+A TERM FROM OUR DRAFT SHOWS ON THE PAGE (4.187.7)
+  - On Decide, On the page lists a draft by its sections and shows each one with its finds boxed. A term found only in
+    the draft's figures names the figure.
+  - A term from our draft counts its uses in the draft. Changes counts nothing for a first draft.
+  - An empty Decide page offers Select a file... (the effort's documents, to tick and read) and Add a file....
+  - After each decision the next find is in the middle of the picture, at the zoom you set. Tick Keep my zoom and
+    place and the picture stays where you put it.
+  - The page fits the window: no scroll bar on the right, and the foot of the picture is no longer below the window.
+    The picture moves only inside itself: the wheel moves it up and down (Shift+wheel sideways), Ctrl+wheel zooms in
+    small steps, and right-drag or Space and drag moves it.
+
+BRING THE EDITED MATRIX BACK (4.187.6)
+  - A value typed in a team column of a By section export is listed as not taken, with why; nothing is dropped
+    without a word.
+
 THE FIXES FROM THE FIRST WALK OF MATRIX (4.187.5)
   - A requirement placed on Matrix takes its supporting text and its evaluation criterion into the section with it;
     By section and the Excel export show the supporting text in the requirement's cell.

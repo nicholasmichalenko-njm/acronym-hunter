@@ -3,7 +3,7 @@
 For each place a term was found:
   a picture (an image or diagram inside a Word, PowerPoint or Excel file, an image file, or a PDF page) is drawn
   whole with every reading boxed: the term in yellow (the selected find thicker, filled), other readings in green,
-  low-confidence readings in red, and on a PDF page the typed matches in orange. Zoom with the wheel or + and -,
+  low-confidence readings in red, and on a PDF page the typed matches in orange. Zoom with Ctrl+wheel or + and -,
   drag to move, Fit to see it all, Enlarge for a big window.
   typed text (Word, PowerPoint, Excel) shows the passage with every match highlighted.
 Find < and > step through every find of the term, across all its places; Previous place and Next place jump between
@@ -11,9 +11,7 @@ files and pages. Pictures are read off the window's thread and kept for the sess
 the scan's readings of each picture are kept with the effort (picreadings), so the preview draws them without reading
 again, after a restart too, and the next term's first picture is drawn in the background (prefetch).
 Files are only read. Rules and the trained readers only (No AI); nothing leaves the PC."""
-import html
-import threading
-import os
+import html, os, threading
 
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QImage, QPen, QPixmap
@@ -42,15 +40,15 @@ def _fold(t):
 
 
 class PicView(QGraphicsView):
-    """A picture with boxes: wheel to zoom; 3.80.0: a plain drag draws a box (on_area), a right-button drag or Space
-    held while dragging moves the picture."""
+    """A picture with boxes, no scroll bars: the wheel moves it, Ctrl+wheel zooms (4.187.7); a plain drag draws a box
+    (on_area), a right-button drag or Space held while dragging moves the picture."""
     def __init__(self):
         super().__init__()
         self.scene_ = QGraphicsScene(self); self.setScene(self.scene_)
-        self.setDragMode(QGraphicsView.NoDrag)
-        self._pan = None; self._space = False; self._area0 = None; self._area_item = None
-        self.area = None
-        self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
+        self.setDragMode(QGraphicsView.NoDrag); self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff); self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._pan = None; self._space = False; self._area0 = None; self._area_item = None; self.area = None
+        self.setResizeAnchor(QGraphicsView.AnchorViewCenter)        # 4.187.7: a find in the middle stays there on a resize
         self.setRenderHints(self.renderHints())
         __import__("skqt.picback", fromlist=["x"]).attach(self)      # 4.168.3 (PB1): the background, by the picture
         self.pix = None
@@ -234,12 +232,14 @@ class PicView(QGraphicsView):
         self._room()
 
     def wheelEvent(self, e):
-        d = e.angleDelta()
+        d = e.angleDelta(); ctrl = bool(e.modifiers() & Qt.ControlModifier)
         if abs(d.x()) > abs(d.y()):                  # 3.71.0: a mouse's side wheel moves the picture left and right
             sb = self.horizontalScrollBar(); sb.setValue(sb.value() - d.x())
-        elif d.y():                                  # up and down zoom; SF18 (4.168.1): the point under the pointer stays put
+        elif d.y() and not ctrl:                     # 4.187.7: the wheel moves the picture (Shift: sideways), never zooms
+            sb = self.horizontalScrollBar() if e.modifiers() & Qt.ShiftModifier else self.verticalScrollBar(); sb.setValue(sb.value() - d.y())
+        elif d.y():                                  # Ctrl+wheel zooms, a small step; SF18: the point under the pointer stays put
             at = e.position().toPoint(); sp = self.mapToScene(at)
-            self.zoom(1.25 if d.y() > 0 else 0.8); off = self.mapFromScene(sp) - at
+            self.zoom(1.1 if d.y() > 0 else 1 / 1.1); off = self.mapFromScene(sp) - at
             h, v = self.horizontalScrollBar(), self.verticalScrollBar(); h.setValue(h.value() + off.x()); v.setValue(v.value() + off.y())
         e.accept()                                   # 3.71.0: the panel around the preview never scrolls from here
 

@@ -29,7 +29,10 @@ def typed_html(path, loc, term, para=None, nth=0, info=None):
             return sn
     import app_gui as A
     chunks = A.typed_chunks(path)
-    where = loc.split(" (", 1)[1].rstrip(")") if " (" in loc else ""
+    if loc.startswith("From our drafts: "):                       # 4.187.7: a draft's place: the passage after the volume
+        where = loc.split(" | ", 1)[1] if " | " in loc else ""
+    else:
+        where = loc.split(" (", 1)[1].rstrip(")") if " (" in loc else ""
     ft = _fold(term)
     pick = [c for c in chunks if where and where.split(",")[0] in str(c[0])] or list(chunks)
     for _lbl, text in pick:

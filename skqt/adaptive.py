@@ -93,17 +93,33 @@ class FlowLayout(QLayout):
         return y + line - rect.y()
 
 
+class _FitArea(QScrollArea):
+    """4.187.7: a fixed page is given exactly the room the window has. A page with a wrapping row (FlowLayout) asked
+    QScrollArea for its height-for-width, which could be taller than the window, so its foot (the Acronyms preview)
+    hung below the window edge with no way to reach it."""
+
+    def _fit(self):
+        w = self.widget()
+        if w is not None:
+            vp = self.viewport().size()
+            w.setGeometry(0, 0, max(vp.width(), w.minimumSizeHint().width() if w.minimumSizeHint().isValid() else 0), vp.height())
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e); self._fit()
+
+
 class PageStack(QStackedWidget):
     """Pages sit in scroll areas that scroll only when the window is smaller than the page needs. currentWidget(),
     setCurrentWidget(), indexOf() and widget() speak in pages, so the rest of the app does not see the scroll areas."""
 
     def addWidget(self, page):
-        sa = QScrollArea()
-        sa.setWidgetResizable(True)
+        fixed = getattr(page, "fixed_page", False)
+        sa = _FitArea() if fixed else QScrollArea()
+        sa.setWidgetResizable(not fixed)
         sa.setFrameShape(QFrame.NoFrame)
         sa.setWidget(page)
         sa.page = page
-        if getattr(page, "fixed_page", False):    # 3.20.3: a page that lays itself out in the window (Review): its toolbar
+        if fixed:                                  # 3.20.3: a page that lays itself out in the window (Review): its toolbar
             sa.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)       # and panels stay put; its parts scroll inside
             sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         return super().addWidget(sa)

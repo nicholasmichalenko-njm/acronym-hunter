@@ -98,8 +98,8 @@ pv.set_picture(img, []); pv.resetTransform(); pv.scale(1.0, 1.0); app.processEve
 sb = pv.horizontalScrollBar(); sb.setValue(sb.maximum() // 2); x0, s0 = sb.value(), pv.transform().m11()
 
 
-def wheel(dx, dy):
-    pv.wheelEvent(QWheelEvent(QPointF(150, 100), QPointF(150, 100), QPoint(0, 0), QPoint(dx, dy), _Qt.NoButton, _Qt.NoModifier,
+def wheel(dx, dy, mods=_Qt.NoModifier):
+    pv.wheelEvent(QWheelEvent(QPointF(150, 100), QPointF(150, 100), QPoint(0, 0), QPoint(dx, dy), _Qt.NoButton, mods,
                               _Qt.NoScrollPhase, False))
     app.processEvents()
 
@@ -109,8 +109,10 @@ x1 = sb.value()
 wheel(120, 0); wheel(120, 0)
 check("the side wheel moves the picture right, then left, and never zooms", x1 > x0 and sb.value() < x1
       and pv.transform().m11() == s0, (x0, x1, sb.value(), pv.transform().m11()))
-wheel(0, 120)
-check("up and down still zoom", pv.transform().m11() > s0)
+vy = pv.verticalScrollBar().value(); wheel(0, -120)
+check("4.187.7: up and down move the picture and no longer zoom", pv.transform().m11() == s0 and pv.verticalScrollBar().value() != vy)
+wheel(0, 120, _Qt.ControlModifier)
+check("4.187.7: Ctrl+wheel zooms", pv.transform().m11() > s0)
 pv.fit(); app.processEvents()
 def room(b):
     return b.maximum() - b.minimum()
@@ -119,11 +121,11 @@ def room(b):
 check("fitted whole, the picture can still be dragged (room past its edges)", room(pv.horizontalScrollBar()) > 0
       and room(pv.verticalScrollBar()) > 0)
 for _ in range(30):
-    wheel(0, -120)
+    wheel(0, -120, _Qt.ControlModifier)
 check("zooming out stops at half the fitted size, and it still drags", abs(pv.transform().m11() - pv._fit_scale() * 0.5) < 1e-6
       and room(pv.horizontalScrollBar()) > 0 and room(pv.verticalScrollBar()) > 0, (pv.transform().m11(), pv._fit_scale()))
-for _ in range(40):
-    wheel(0, 120)
+for _ in range(90):
+    wheel(0, 120, _Qt.ControlModifier)
 check("zooming in stops at 16 times", abs(pv.transform().m11() - 16.0) < 1e-6, pv.transform().m11())
 ev = QWheelEvent(QPointF(5, 5), QPointF(5, 5), QPoint(0, 0), QPoint(0, -120), _Qt.NoButton, _Qt.NoModifier, _Qt.NoScrollPhase, False)
 ev.ignore(); pv.wheelEvent(ev)

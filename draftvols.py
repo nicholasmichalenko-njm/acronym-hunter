@@ -8,7 +8,9 @@ newest Word file in a volume's folder is offered to Documents (draftoffer.py), n
 volumes(M) / folders(ws) / set_folder(ws, volume, folder) / newest(folder) / drafts(ws, M)
 read_all(M, ws, rec, std, wpp): every volume's draft read by the outline (setupread.read), each read kept in the record.
 check_acronyms(ws, M, entries): every volume's draft against the effort's list (acrfix.check).
-send_unlisted(s, volume, report): a term not in the list goes back to Acros & Abs, marked "From our drafts: <volume>".
+send_unlisted(s, volume, report, path=None): a term not in the list goes back to Acros & Abs, marked "From our drafts:
+    <volume>", kept at its places in the draft (places) with its uses as its count (4.187.7).
+places(path, volume, terms) -> {term: ["From our drafts: <volume> | section '...', para a-b"]}; chunk_label(path, loc).
 pending(s): the terms from our drafts still to decide there. Rules only; nothing leaves the PC."""
 import datetime
 import os
@@ -327,9 +329,48 @@ def plain_word(t):
     return low in A.common_words() or low in A._STRUCTURE_WORDS or (len(low) >= 7 and low.endswith(A._ENGLISH_ENDINGS))
 
 
-def send_unlisted(s, volume, report):
+SEP = " | "
+
+
+def places(path, volume, terms):
+    """4.187.7 (his words, 2026-12-14: "I need to be able to see the candidate on the page"): where each term is in the
+    draft's typed text, as a scan keeps a customer's Word file (its section and paragraphs), so On the page shows the
+    draft by its sections. {term: [place]}; a term only in a figure has none here."""
+    import app_gui as A
+    import acrfix as F
+    if not path or not terms or not os.path.isfile(path):
+        return {}
+    base = os.path.basename(path)
+    out = {}
+    try:
+        chunks = A.typed_chunks(path)
+    except Exception:  # noqa: BLE001  the volume's name alone, as before
+        __import__("diag").swallowed()
+        return {}
+    for lbl, text in chunks:
+        lbl = str(lbl)
+        inner = lbl[len(base):].strip()[1:-1] if lbl.startswith(base + " (") and lbl.endswith(")") else lbl
+        for t in terms:
+            if t in text and F._term_rx(t).search(text):
+                out.setdefault(t, []).append(f"{FROM}: {volume}{SEP}{inner}")
+    return out
+
+
+def chunk_label(path, loc):
+    """The typed passage's own label for a draft's place ("<file> (section ..., para a-b)"); loc itself otherwise."""
+    if not str(loc or "").startswith(FROM + ": ") or SEP not in loc:
+        return loc
+    return f"{os.path.basename(path)} ({loc.split(SEP, 1)[1]})"
+
+
+def _this_volume(loc, volume):
+    return loc == f"{FROM}: {volume}" or loc.startswith(f"{FROM}: {volume}{SEP}")
+
+
+def send_unlisted(s, volume, report, path=None):
     """Each term the draft uses that is not in the list goes back to Acros & Abs, marked From our drafts: <volume>.
-    A term already among the scan's is marked, not added again. Returns how many were added."""
+    A term already among the scan's is marked, not added again. Returns how many were added. 4.187.7: with the draft's
+    path, each term is kept at its places in the draft and counts its uses there (it was the volume's name and 0)."""
     import acrmore as AM
     import acrskip
     added, skipped = 0, acrskip.terms()
@@ -342,7 +383,13 @@ def send_unlisted(s, volume, report):
             for x in (d, s.manual_items.get(t)):
                 if x is not None:
                     x["from_drafts"] = [v for v in x.get("from_drafts") or [] if v != volume]
+                    if volume in (x.get("draft_uses") or {}):      # 4.187.7: its uses in that draft go with it
+                        x["draft_uses"] = {v: n for v, n in x["draft_uses"].items() if v != volume}
+                        x["count"] = sum(x["draft_uses"].values())
                     (x.get("from_figures") or {}).pop(volume, None)
+    sent = [" ".join(str(f["term"]).split()) for f in rows]
+    where = places(path, volume, [t for t in sent if t not in skipped and not plain_word(t)])
+    uses = (report or {}).get("unlisted_use") or {}
     for f in rows:
         t = " ".join(str(f["term"]).split())
         if t in skipped:                                  # 4.139.0 (SK1): Left out always, so not sent back to decide
@@ -354,6 +401,17 @@ def send_unlisted(s, volume, report):
             added += 1
         for d in (s.results.get(t), s.manual_items.get(t)):
             if d is not None:
+                if where.get(t) or path:                  # 4.187.7: its places in this draft, the reading's own
+                    old = list(d.get("locations") or [])
+                    mine = [x for x in old if _this_volume(x, volume)]
+                    new = list(where.get(t) or [f"{FROM}: {volume}"])
+                    if mine != new and (mine or not any(not str(x).startswith(FROM + ": ") for x in old)):
+                        d["locations"] = [x for x in old if not _this_volume(x, volume)] + new
+                if not any(not str(x).startswith(FROM + ": ") for x in d.get("locations") or []):
+                    du = dict(d.get("draft_uses") or {})  # 4.187.7: a term found only in our drafts counts its uses there
+                    du[volume] = int(uses.get(t) or 0) or len(where.get(t) or []) or 1
+                    d["draft_uses"] = du
+                    d["count"] = sum(du.values())
                 vols = list(d.get("from_drafts") or [])
                 if volume not in vols:
                     vols.append(volume)

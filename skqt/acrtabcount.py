@@ -23,7 +23,10 @@ def _changes(main):
         return 0
     import acrbydraft as BD
     listed, customer = cp._lists()
-    return sum(BD.counts(main.ws, listed, customer, cp._custlist()).values())
+    # 4.187.7 (his words, 2026-12-14: "how could there already be 21 changes if it's the first draft I've uploaded"): a
+    # draft read once has nothing to compare, so the tab counts nothing for it (its figures to check stay on Changes)
+    return sum(len([r for r in BD.rows(main.ws, v, listed=listed, customer=customer, custlist=cp._custlist()) if not r.get("first")])
+               for v in BD.drafts(main.ws))
 
 
 def _first_use(main):

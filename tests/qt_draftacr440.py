@@ -91,7 +91,8 @@ check("... the first-use counts in the table (4.169.0: terms not in the list are
       [[pg.table.item(i, c).text() for c in range(pg.table.columnCount())] for i in range(2)])
 z = s.results.get("ZQX") or {}
 check("a term not in the list goes back to Acronyms, marked From our drafts", z.get("from_drafts") == vols
-      and z.get("locations") == [f"From our drafts: {vols[0]}"] and "WVR" in s.results, z)
+      and [v for v in vols if any(str(x).startswith(f"From our drafts: {v} | ") for x in z.get("locations") or [])] == vols
+      and "WVR" in s.results, z)                         # 4.187.7: kept at its places in each volume's draft
 check("... kept with the session", "ZQX" in (w.ws.load_session() or {}).get("manual_items", {}))
 from skqt import acrdecidetab as DT
 w.go("acronyms"); app.processEvents()

@@ -26,11 +26,11 @@ class MatrixBack(QDialog):
         v.addWidget(D.label(("Every difference from this copy keeps ours unless you take theirs." if merge else
                              (f"Against the export of {vs[-1]['when']} (version {vs[-1]['v']}). " if vs else "")
                              + "What the team filled in comes back; a value also changed here since the export waits for your pick.")
-                            + " Rows added or left out in the workbook are listed, never applied.", "muted"))
+                            + " Rows added or left out in the workbook, and a team column's values By section, are listed, never applied.", "muted"))
         top = QHBoxLayout(); v.addLayout(top)
         n = sum(1 for c in self.changes if c["kind"] == "Changed")
         self.sum = D.label(f"{n} value(s) to bring in, {sum(1 for c in self.changes if c['both'])} changed in both, "
-                           f"{len(self.changes) - n} row(s) listed only", None)
+                           f"{len(self.changes) - n} listed only (never brought in)", None)
         top.addWidget(self.sum, 1)
         self.only = QCheckBox("Only changed in both"); self.only.toggled.connect(lambda on: self.table.fill(True, on))
         top.addWidget(self.only)

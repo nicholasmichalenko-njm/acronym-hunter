@@ -263,6 +263,7 @@ class OnPage(QWidget):
 
     def go(self, key):
         """Show a page: its picture (read off the window's thread) or its typed text."""
+        __import__("skqt.acrviewkeep", fromlist=["x"]).leaving(self)  # 4.187.7: its zoom and place, for the next page
         self.key, self.items, self.sel, self.lines = key, [], [], []
         self.new_text, self.new_area, self.drag_box, self.part_terms = "", None, None, []
         self.close_bar()
@@ -340,8 +341,7 @@ class OnPage(QWidget):
         self._drawn = []; self._tags = []
         self.stack.setCurrentWidget(self.view)
         self.state = "picture"
-        self.frame()
-        QTimer.singleShot(0, self._reframe)                # again once the view has its size
+        __import__("skqt.acrviewkeep", fromlist=["x"]).arrive(self)   # 4.187.7: fitted once, then his zoom (and place)
         self.draw_boxes()
         self.where.setText(self.key + (f"   {note}" if note else ""))
         self.left_lab.setText(f"{self.left_here()} to decide on this page")
@@ -367,7 +367,7 @@ class OnPage(QWidget):
     def _reframe(self):
         try:
             if self.state == "picture":
-                self.frame(); self.place_bar()
+                self.frame(); __import__("skqt.acrviewkeep", fromlist=["x"]).after_frame(self)
         except RuntimeError:                     # closed meanwhile
             pass
 
@@ -478,10 +478,10 @@ class OnPage(QWidget):
     # ------------------------------------------------------------ typed text
     def show_text(self, path):
         chunks = dict(A.typed_chunks(path))
-        text = chunks.get(self.key)
+        text = chunks.get(__import__("draftvols").chunk_label(path, self.key))     # 4.187.7: a draft's place, by its passage
         if text is None:
             self.state = "none"
-            return self.show_empty("This place cannot be shown here; the term is listed in The list.")
+            return self.show_empty(_none_here(self))
         self.src_text = text
         self.items = AG.resolve(AG.all_spans(text, self.terms_here()), self.session.results)
         self.state = "text"
@@ -613,8 +613,10 @@ class OnPage(QWidget):
         the find in the middle of the view, its zoom kept (a picture), or its line a third of the way down (text)."""
         try:
             x = self.items[i]
+            if __import__("skqt.acrviewkeep", fromlist=["x"]).keeps(self):   # 4.187.7: Keep my zoom and place
+                return self.place_bar() or True
             if self.state == "picture" and self.view.pix is not None:
-                b = x["box"]
+                b = x["box"]; self.view._room()
                 self.view.centerOn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
                 self.place_bar()
             elif self.state == "text":
@@ -749,6 +751,18 @@ class OnPage(QWidget):
             name = {Qt.Key_Return: "enter", Qt.Key_Enter: "enter", Qt.Key_Escape: "Escape"}.get(seq, seq)
             sc.activated.connect(lambda n=name: None if (self.bar is None or (n not in ("enter", "Escape") and _typing())) else SB.key(self, n))
             self.keys.append(sc)
+
+
+def _none_here(view):
+    """4.187.7: why a place has no page to show, in words: a draft's figures are named."""
+    DV = __import__("draftvols")                 # a draft's name alone: finds outside its sections
+    vol = view.key[len(DV.FROM) + 2:] if (view.key or "").startswith(DV.FROM + ": ") and DV.SEP not in view.key else None
+    figs = sorted({str(((view.session.results.get(t) or {}).get("from_figures") or {}).get(vol) or "").removeprefix("In ")
+                   for t in view.terms_here()} - {""}) if vol else []
+    if figs:
+        return f"These finds are in the draft's figures ({', '.join(figs[:4])}{' and more' if len(figs) > 4 else ''}), not its text."
+    return ("These finds are in the draft's figures, text boxes, headers or footers, not its sections. As a list shows each find."
+            if vol else "This place cannot be shown here. As a list shows each find and where it was found.")
 
 
 def longer_than_finds(sel, terms):

@@ -120,7 +120,8 @@ class _After(QObject):
         QTimer.singleShot(0, self.drafts)
 
     def drafts(self):
-        return read_drafts(self.page)
+        only, self.page._select_after = getattr(self.page, "_select_after", None), None   # 4.187.7: Select a file's drafts
+        return read_drafts(self.page, only)
 
 
 def what_reads(page):
@@ -178,14 +179,15 @@ def say_reads(page, lead="Read again reads"):
     return line
 
 
-def read_drafts(page):
-    """Each volume's newest draft against the list; the reading is kept for Changes. Then what is left to decide."""
+def read_drafts(page, only=None):
+    """Each volume's newest draft against the list (only: those volumes); the reading is kept for Changes. Then what is
+    left to decide."""
     import datetime
     fp = getattr(page.host, "draftacr_page", None)
     if fp is not None:
         fp.echo = lambda text: page.read_said.setText(f"Reading {text}")     # 4.169.2: the file being read, by name
     try:
-        rows = fp.check() if fp is not None else None
+        rows = fp.check(only=only) if fp is not None else None
     finally:
         if fp is not None:
             fp.echo = None
@@ -256,6 +258,7 @@ def install(page):
     page.show_not_box.setToolTip("Also box the finds you called Not a term, in gray")
     page.show_not_box.toggled.connect(lambda on: page.onpage.set_show_not(on))
     page.onpage.legend_row.addWidget(page.show_not_box)
+    __import__("skqt.acrviewkeep", fromlist=["x"]).install(page)   # 4.187.7: his zoom and place, or each find centered
     from . import acrtag as TG
     page.tag_legend = FlowLayout(); page.tag_legend.setSpacing(D.SPACE["s"]); TG.legend(page.tag_legend)
     page.list_w.layout().insertLayout(1, page.tag_legend)   # the same legend over the list as over the page
@@ -264,19 +267,14 @@ def install(page):
     page.f_status.setCurrentText(W.shown("To decide"))    # NT1a (T23): Decide opens on what is left to decide
     page.f_status.blockSignals(False)
     page.empty.hide()
-    page.empty = D.EmptyState("Nothing to decide yet", "Read again reads the customer's documents and each volume's "
-                              "newest draft. Every acronym, abbreviation, unit and symbol found comes here to decide.",
-                              "Read again", lambda: first_read(page))
+    from . import acrselect as SL                          # 4.187.7 (his words, 2026-12-14 10:55 MT): select a file, or add one
+    page.empty = D.EmptyState("Nothing to decide yet", "Select the effort's documents to read, the customer's or our "
+                              "drafts, or add a file from this PC. Every acronym, abbreviation, unit and symbol found "
+                              "comes here to decide.", "Select a file...", lambda: SL.choose(page))
+    page.b_empty_add = D.button("Add a file...", None, lambda: page.pick_files(), "A file on this PC, read with the "
+                                "files already read")
+    from PySide6.QtCore import Qt
+    page.empty.layout().addWidget(page.b_empty_add, 0, Qt.AlignCenter)
     page.layout().addWidget(page.empty)
     return bar
 
-
-def first_read(page):
-    """The empty page's one way in: the customer's documents when there are some, and the drafts."""
-    s = page.session
-    if s is not None and not (s.last_scan or {}).get("paths") and page.customer_paths():
-        w = page.scan_customer()
-        if w is not None:
-            w.finished_ok.connect(page._after_read.scanned)
-            return "scan"
-    return read_again(page)
