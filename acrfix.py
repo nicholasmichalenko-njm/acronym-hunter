@@ -181,7 +181,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
     for f in findings:                                  # 4.155.0 (FU1): what the macro changes, found by its words
         f["edits"] = edits_of(f, texts)
     return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, "start": begin,
-            **_where_first(paras, texts, use, seen, listed, body)}
+            **_where_first(paras, texts, use, seen, listed, body, FS.pages(paras))}
 
 
 def _margin_uses(margins, listed, use):
@@ -227,7 +227,7 @@ def edits_of(f, texts):
     return out
 
 
-def _where_first(paras, texts, use, seen, listed, body=None):
+def _where_first(paras, texts, use, seen, listed, body=None, pages=None):
     """4.123.0 (AC3, the Changes tab): each term's first use (its paragraph and the heading it sits under) and every
     spelled-out form the draft writes before "(TERM)", as written. {"first_at": {term: {"para", "head"}},
     "spelled_as": {term: [forms]}}."""
@@ -241,9 +241,12 @@ def _where_first(paras, texts, use, seen, listed, body=None):
     first_at, spelled_as = {}, {}
     for t in list(use) + [x for x in seen if x not in use]:
         rx = _term_rx(t)
-        at = next(((i, m.start()) for src in (body or texts, texts) for i, tx in enumerate(src) for m in [rx.search(tx)] if m), None)   # 4.169.0: a paragraph before a table
-        if at is not None:
-            first_at[t] = {"para": at[0] + 1, "head": heads[at[0]]}
+        at = next(((i, m.start(), k) for k, src in enumerate((body or texts, texts)) for i, tx in enumerate(src)
+                   for m in [rx.search(tx)] if m), None)   # 4.169.0: a paragraph before a table
+        if at is not None:          # 4.195.0 (FU3): "text" (in the running text, or only outside it) and its page
+            first_at[t] = {"para": at[0] + 1, "head": heads[at[0]], "text": at[2] == 0}
+            if pages and pages[at[0]] is not None:
+                first_at[t]["page"] = pages[at[0]]
         prx = re.compile(r"\(\s*" + re.escape(t) + r"s?\s*\)")
         forms = []
         for tx in texts:
