@@ -20,18 +20,25 @@ def app_version():
     return skreviewfile.app_version()
 
 
-def light(app):
-    """One light look (the Files panel brings its own navy)."""
-    from PySide6.QtGui import QColor, QPalette
+def dark(app):
+    """Stationkeeper's dark look (his ask 2026-12-15 10:26 MT, "dark mode like stationkeeper"): its palette, font and
+    style sheet from skqt/design.py, the DARK tokens. Not design.apply: that reads Stationkeeper's settings and tunes
+    its tables, which this slim program does not load."""
+    from PySide6.QtGui import QColor, QFont, QPalette
+    from skqt import design as D
+    t = D.DARK
     app.setStyle("Fusion")
     pal = QPalette()
-    for role, c in ((QPalette.Window, "#f4f6f9"), (QPalette.WindowText, "#1f2933"), (QPalette.Base, "#ffffff"),
-                    (QPalette.AlternateBase, "#f1f3f5"), (QPalette.Text, "#1f2933"), (QPalette.Button, "#ffffff"),
-                    (QPalette.ButtonText, "#1f2933"), (QPalette.Highlight, "#1971c2"),
-                    (QPalette.HighlightedText, "#ffffff"), (QPalette.ToolTipBase, "#ffffff"),
-                    (QPalette.ToolTipText, "#1f2933"), (QPalette.PlaceholderText, "#868e96")):
-        pal.setColor(role, QColor(c))
+    for role, key in ((QPalette.Window, "bg"), (QPalette.WindowText, "text"), (QPalette.Base, "surface"),
+                      (QPalette.AlternateBase, "surface2"), (QPalette.Text, "text"), (QPalette.Button, "surface"),
+                      (QPalette.ButtonText, "text"), (QPalette.Highlight, "accent"), (QPalette.HighlightedText, "accent_fg"),
+                      (QPalette.ToolTipBase, "surface"), (QPalette.ToolTipText, "text"), (QPalette.Link, "accent"),
+                      (QPalette.PlaceholderText, "faint"), (QPalette.Mid, "border")):
+        pal.setColor(role, QColor(t[key]))
     app.setPalette(pal)
+    app.setFont(QFont(D.UI_FONT, D.TYPE["body"]))
+    app.setStyleSheet(D.qss(t))
+    D._current.update(t=t, dark=True)
 
 
 def selftest(app, report):
@@ -83,7 +90,7 @@ def main(argv=None):
     import grstore
     app = QApplication(argv)
     app.setApplicationName(APP_NAME)
-    light(app)
+    dark(app)
     if "--selftest" in argv:
         i = argv.index("--selftest")
         report = argv[i + 1] if len(argv) > i + 1 else os.path.join(os.getcwd(), "review_selftest.txt")

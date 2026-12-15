@@ -11,11 +11,13 @@ from PySide6.QtGui import (QBrush, QColor, QFont, QIcon, QPainter, QPainterPath,
                            QPolygonF, QTransform)
 from PySide6.QtWidgets import QGraphicsItem, QGraphicsPixmapItem, QGraphicsRectItem, QGraphicsScene, QGraphicsView, QMenu
 
+from . import grstyle as S
+
 TOOLS = ("select", "box", "circle", "arrow", "highlight", "text", "pin", "strike", "replace")
 TOOL_NAMES = {"select": "Select", "box": "Box", "circle": "Circle", "arrow": "Arrow", "highlight": "Highlight",
               "text": "Text", "pin": "Pin", "strike": "Strike out", "replace": "Replace text"}
 LINES = ("arrow", "strike")
-SURROUND = QColor("#2b2f36")                # the dark area around the picture (his ask: keep it dark)
+SURROUND = QColor(S.SURROUND)              # the dark area around the picture (his ask: keep it dark)
 HIGHLIGHT = QColor(253, 224, 71, 170)
 HANDLE_PX = 9                               # a handle's size on screen
 EDGE_PX = 8                                 # how near a mark's edge a press must be to move it, on screen

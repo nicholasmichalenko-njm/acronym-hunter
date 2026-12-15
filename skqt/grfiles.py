@@ -88,7 +88,7 @@ def _menu_label(menu, html, then=None):
     lab.setContentsMargins(12, 4, 16, 4)
     if then:
         lab.setCursor(Qt.PointingHandCursor)
-        lab.setStyleSheet("QLabel:hover { background: #e7f5ff; }")
+        lab.setObjectName("menuRow")
         lab.pressed.connect(lambda: (menu.close(), then()))
     act = QWidgetAction(menu)
     act.setDefaultWidget(lab)
@@ -128,7 +128,8 @@ class FileCard(QFrame):
         top.addWidget(no); top.addWidget(title, 1); top.addWidget(self.badge); top.addWidget(dots)
         lay.addLayout(top)
         up = QPushButton("Upload new version"); up.setFlat(True); up.setCursor(Qt.PointingHandCursor)
-        up.setStyleSheet("QPushButton { color: %s; text-align: left; border: none; padding: 0; font-size: 11px; }"
+        up.setStyleSheet("QPushButton { color: %s; background: transparent; text-align: left; border: none; padding: 0;"
+                         " font-size: 11px; min-height: 0; }"
                          "QPushButton:hover { text-decoration: underline; }" % S.BLUE)
         up.clicked.connect(lambda: panel.upload_version.emit(self.pid))
         self.upload = up
@@ -156,7 +157,7 @@ class FileCard(QFrame):
         for v in reversed(p["versions"]):
             n = v["n"]
             if v.get("deleted"):
-                menu.addAction(_menu_label(menu, '<span style="color:#868e96">v%d Deleted</span>' % n))
+                menu.addAction(_menu_label(menu, '<span style="color:%s">v%d Deleted</span>' % (S.T["faint"], n)))
                 if designer:
                     menu.addAction("Restore v%d" % n, lambda n=n: self.panel.restore_version.emit(self.pid, n))
                 continue
