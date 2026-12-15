@@ -61,7 +61,8 @@ light = re.compile(r"background:\s*(#[0-9a-f]{6})", re.I)
 left = []
 for f in ("grstyle.py", "grwin.py", "grfiles.py", "grthreads.py", "grdialogs.py"):
     src = open(os.path.join(ROOT, "skqt", f), encoding="utf-8").read()
-    left += ["%s: %s" % (f, m.group(0)) for m in light.finditer(src) if QColor(m.group(1)).lightness() > 180]
+    left += ["%s: %s" % (f, m.group(0)) for m in light.finditer(src) if QColor(m.group(1)).lightness() > 180
+             and "logoPlate" not in src[src.rfind("\n", 0, m.start()):m.start()]]   # the logo plate is white, as Stationkeeper's
 check("no light background is written in Graphics Review's screens", not left, left)
 
 # the window itself, painted

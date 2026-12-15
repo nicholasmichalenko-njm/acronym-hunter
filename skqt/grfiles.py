@@ -3,7 +3,7 @@ FILES heading with the orange plus that turns and reveals Upload; one numbered c
 version dropdown, Upload new version, decision tag, N Open Comments, a three-dot menu); below them the Decision List,
 one row per person for the version shown. The window owns the review; the panel reports what was asked."""
 from PySide6.QtCore import Property, QEasingCurve, QPointF, QPropertyAnimation, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy, QSplitter,
                                QToolButton, QVBoxLayout, QWidget, QWidgetAction)
 
@@ -250,6 +250,35 @@ class DecisionList(QWidget):
         self.rows.addStretch(1)
 
 
+class LogoPlate(QFrame):
+    """The company logos at the top of the Files panel, on a white plate so any logo reads: the same files and the same
+    plate as Stationkeeper's menu (assets\\brand\\logo_01.png to logo_03.png, bundled by the build; his ask 2026-12-15
+    11:08 MT). Hidden when none are placed; nothing inside the program adds one."""
+
+    def __init__(self):
+        super().__init__()
+        import branding
+        self.setObjectName("logoPlate")
+        self.setStyleSheet("QFrame#logoPlate { background: #FFFFFF; border-radius: 10px; margin: 2px 10px 8px 10px; }"
+                           " QLabel { background: transparent; }")            # white, as Stationkeeper's, so any logo reads
+        row = QHBoxLayout(self); row.setContentsMargins(10, 8, 10, 8); row.setSpacing(10)
+        paths = branding.baked_logos()
+        self.paths = paths
+        if paths:
+            w_each = max(40, (220 - 10 * (len(paths) - 1)) // len(paths))
+            hgt = 44 if len(paths) == 1 else 34
+            row.addStretch(1)
+            for p in paths:
+                pm = QPixmap(p)
+                if pm.isNull():
+                    continue
+                lab = QLabel(); lab.setPixmap(pm.scaled(w_each, hgt, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+                lab.setToolTip("Your company")
+                row.addWidget(lab)
+            row.addStretch(1)
+        self.setVisible(bool(paths))
+
+
 class FilesPanel(QWidget):
     picked = Signal(str)
     version_picked = Signal(str, int)
@@ -270,6 +299,8 @@ class FilesPanel(QWidget):
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setMinimumWidth(180)
         lay = QVBoxLayout(self); lay.setContentsMargins(0, 6, 0, 0); lay.setSpacing(0)
+        self.logos = LogoPlate()
+        lay.addWidget(self.logos)
         head = QHBoxLayout(); head.setContentsMargins(8, 0, 10, 6); head.setSpacing(4)
         self.fold = QToolButton(); self.fold.setObjectName("collapse"); self.fold.setText("◀")
         self.fold.setStyleSheet("color: #ffffff;"); self.fold.setToolTip("Hide Files")
