@@ -1091,6 +1091,12 @@ A DOCUMENT MOVES TO ANOTHER EFFORT, WITH ITS ACRONYM WORK (4.181.0)
     readings leave Changes. Put back (Trash) restores all of it; a decision made since stays.
   - The Acronyms tab row in an effort says In: and the effort's name, nothing else.
 
+TAKE OUT TO THE ACRONYM FINDER (4.191.0)
+  - On Documents, right-click a document: Take out to the Acronym Finder... makes it a job of its own in the Acronym
+    Finder, named by the document, with its files, its finds, what was decided about them and its listed terms.
+  - The terms only it put on the effort's list leave that list when ticked. A draft's readings stay in the Trash.
+  - The document leaves the effort through the Trash, so Put back returns it. The Finder opens on the job.
+
 DECIDING A CHANGE ON CHANGES (4.180.0)
   - Acronyms > Changes: pick a line and its place in the draft shows beside the list, with the draft's name
     (Draft 3 of Technical Volume) and the section. The picked line is said in full above the list.
