@@ -214,27 +214,29 @@ def remove_manual(page, term):
 def exclusion_add(page, terms, reason=None):
     if reason is None:
         from PySide6.QtWidgets import QInputDialog
-        reason, ok = QInputDialog.getText(page, "Add to the Exclusion List", f"{len(terms)} term(s) will never be shown in any effort "
-                                          "on this PC. Why (optional, for example: a place name)?")
+        reason, ok = QInputDialog.getText(page, "Add to the Exclusion Lists", f"{len(terms)} term(s) go on the Terminology list "
+                                          "and are never shown to decide, in any effort. Why (optional, for example: a place name)?")
         if not ok:
             return 0
     try:
         n = AM.to_exclusion_list(page.session, terms, reason or "")
     except PermissionError:
-        page.host.status(A.DB_LOCKED_MSG)
+        page.host.status(__import__("exclusionlists").LOCKED)
         return 0
-    page.host.toast(f"{n} term(s) on the Exclusion List: never shown in any effort on this PC.")
+    page.host.toast(f"{n} term(s) on the Exclusion Lists (Terminology): never shown to decide, in any effort.")
     page.fill()
     return n
 
 
 def exclusion_window(page, run=True):
-    """The Exclusion List: view it, take terms off it. Returns the dialog."""
+    """The Exclusion Lists' Terminology tab (4.188.0, EL1): view it, take words off it, open the workbook. Returns the dialog."""
     import acrdb
-    dlg = QDialog(page); dlg.setWindowTitle("Exclusion List"); dlg.resize(640, 520)
+    import exclusionlists as XL
+    dlg = QDialog(page); dlg.setWindowTitle("Exclusion Lists"); dlg.resize(640, 520)
     v = QVBoxLayout(dlg)
-    v.addWidget(D.label("Terms never shown in any effort on this PC. Take one off and it comes back on the next scan. To leave a "
-                        "term out of one effort only, use Omit.", "muted"))
+    v.addWidget(D.label("Terminology: words never shown to decide, in any effort, in any capitals. Take one off and it comes back "
+                        "on the next scan. The real terms we never list are on the workbook's Acronyms, Abbreviations, Units "
+                        "tab. Open in Excel to see or edit both.", "muted"))
     t = QTableWidget(0, 3); t.setHorizontalHeaderLabels(["Term", "Type", "Why"]); t.verticalHeader().setVisible(False)
     t.setEditTriggers(QTableWidget.NoEditTriggers); t.setSelectionBehavior(QTableWidget.SelectRows)
     t.horizontalHeader().setStretchLastSection(True)
@@ -254,12 +256,14 @@ def exclusion_window(page, run=True):
             try:
                 acrdb.exclusion_remove(terms)
             except PermissionError:
-                page.host.status(A.DB_LOCKED_MSG)
+                page.host.status(XL.LOCKED)
             fill()
     dlg.take_off = take_off
     dlg.table = t
     row = QHBoxLayout(); v.addLayout(row)
-    row.addWidget(D.button("Take off the list", None, take_off)); row.addStretch(1)
+    row.addWidget(D.button("Take off the list", None, take_off))
+    row.addWidget(D.button("Open in Excel", None, lambda: XL.open_in_excel(), "Exclusion Lists.xlsx, beside Global Standards"))
+    row.addStretch(1)
     row.addWidget(D.button("Close", "ghost", dlg.accept))
     fill()
     if run:
@@ -350,14 +354,14 @@ def not_term_row(page, t, done=None):
             diag.activity("not_term_everywhere")
         else:
             diag.activity("not_term_everywhere_no")
-        text = (f"{t} is on the Exclusion List: it is left out of every effort on this PC." if yes
+        text = (f"{t} is on the Exclusion Lists (Terminology): it is left out of every effort." if yes
                 else f"{t} will not be asked about again.")
         if done is not None:
             done(text, yes)
         else:
             page.host.toast(text); page.fill()
     row.not_term_ask = say
-    row.addWidget(D.button("Yes, leave it out", None, lambda: say(True), "Puts it on the Exclusion List on this PC"))
+    row.addWidget(D.button("Yes, leave it out", None, lambda: say(True), "Puts it on the Exclusion Lists' Terminology, shared beside Global Standards"))
     row.addWidget(D.button("No", "ghost", lambda: say(False), "Keeps deciding it in each effort; not asked again"))
     return row
 

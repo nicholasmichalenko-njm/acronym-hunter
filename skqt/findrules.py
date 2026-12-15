@@ -23,9 +23,10 @@ def window(page, run=True):
     s = page.session
     dlg = QDialog(page); dlg.setWindowTitle(TITLE); dlg.resize(640, 520)
     v = QVBoxLayout(dlg)
-    v.addWidget(D.label("Left out always", "label"))
-    v.addWidget(D.label("Real terms you leave off the list, on every effort on this PC, and terms that are only letters "
-                        "inside a word. None of them comes back to decide, in the customer's documents or in a draft.", "muted"))
+    v.addWidget(D.label("Exclusion Lists", "label"))            # 4.188.0 (EL1, design 9): was Left out always
+    v.addWidget(D.label("Real terms you leave off the list, in every effort (the Acronyms, Abbreviations, Units tab of "
+                        "Exclusion Lists.xlsx, shared beside Global Standards), and terms that are only letters inside a word "
+                        "(this PC). None of them comes back to decide, in the customer's documents or in a draft.", "muted"))
     t = dlg.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)
     t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
     t.setSelectionBehavior(QAbstractItemView.SelectRows); t.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -42,7 +43,10 @@ def window(page, run=True):
 
     def take_off(idx=None):
         idx = sorted({i.row() for i in t.selectedIndexes()}) if idx is None else idx
-        n = sum(1 for i in idx if i < len(dlg.rows) and SK.remove(dlg.rows[i]["term"], dlg.rows[i]["word"]))
+        try:
+            n = sum(1 for i in idx if i < len(dlg.rows) and SK.remove(dlg.rows[i]["term"], dlg.rows[i]["word"]))
+        except PermissionError:                          # 4.188.0: the workbook open in Excel
+            page.host.status(__import__("exclusionlists").LOCKED); n = 0
         if n and s is not None:
             SK.apply(s.results)
             s.save()
@@ -53,6 +57,8 @@ def window(page, run=True):
     dlg.fill, dlg.take_off = fill, take_off
     r = QHBoxLayout(); v.addLayout(r)
     r.addWidget(D.button("Take off", None, lambda: take_off(), "The selected rows come back as candidates at the next scan"))
+    r.addWidget(D.button("Open in Excel", None, lambda: __import__("exclusionlists").open_in_excel(),
+                         "Exclusion Lists.xlsx: both tabs, to see, add or delete rows"))
     r.addStretch(1)
     v.addWidget(D.label("Labels", "label"))                # 4.168.2 (LB1): the rule, said where the rules are listed
     v.addWidget(D.label(__import__("labelref").RULE, "muted"))

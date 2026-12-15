@@ -64,7 +64,7 @@ ap.select(t0); settle()
 b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Leave out always" and not x.isHidden()]
 check("the card has Leave out always beside Not a term", len(b) == 1 and b[0].toolTip().startswith("Never on any effort's list"), [x.text() for x in ap.card_area.findChildren(QPushButton)])
 b[0].click(); settle()
-check("the term is on the list, kept on this PC", t0 in SK.terms() and os.path.isfile(SK.path()))
+check("the term is on the list, kept in Exclusion Lists.xlsx (4.188.0)", t0 in SK.terms() and os.path.isfile(__import__("exclusionlists").path()))
 check("... it is Left out always, not To decide, not Not a term", s.results[t0].get("status") == SK.SKIPPED and t0 not in todo()
       and not s.results[t0].get("excluded") and s.results[t0].get("effort") != "Not a term")
 check("... and the card moved on to another term", ap.current() != t0, ap.current())

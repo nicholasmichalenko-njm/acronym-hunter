@@ -198,6 +198,16 @@ def make(version, out_root=None):
                                    "other_volume": "Management Volume"}
     except ImportError:
         pass
+    try:                                                     # 4.188.0 (EL1): Exclusion Lists.xlsx with a row on each tab,
+        import exclusionlists as XL                          # and the file of Part of a word rules beside it
+        xl = os.path.join(out, "exclusions"); os.makedirs(xl)
+        XL.add(XL.ACRONYMS, [{"term": "KQo", "forms": ["Kqo"], "note": "a made-up unit", "added_from": "By hand"}], xl)
+        XL.add(XL.TERMINOLOGY, [{"term": "HEREWITH", "note": "a heading word", "added_from": "Kestrel"}], xl)
+        import acrskip as SKG
+        SKG.add("KT", "KTEST", folder=xl)
+        extra["exclusions"] = {"folder": "exclusions", "acronym": "KQo", "forms": ["Kqo"], "word": "HEREWITH", "part": ["KT", "KTEST"]}
+    except ImportError:
+        pass
     expect = {"version": version, "package": os.path.basename(man["path"]), "effort": "Kestrel", "stage": "Author drafts",
               "prod_std": {"effort_type": "kestrel_rfi", "response_type": "RFI", "rules_off": ["2"], "body_size": 11.5},
               "record": {"due": "2026-12-15 14:00", "note": "Kickoff held", "task": "Draft the cover"},

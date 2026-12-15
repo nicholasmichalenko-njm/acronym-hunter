@@ -41,9 +41,10 @@ check("Take off by either writing takes the whole entry off", SK.remove("Inc.", 
 res2 = dict(res)
 SK.apply(res2, d)
 check("... and both writings are to decide again", not SK.is_skipped(res2["Inc"]) and not SK.is_skipped(res2["Inc."]), res2)
-saved = json.load(open(SK.path(d), encoding="utf-8"))
-check("the file says format 2 and each entry has its forms", saved["format"] == 2 == SK.FORMAT == F.number("acronym skips")
-      and all(isinstance(r.get("forms"), list) for r in saved["skips"]), saved)
+import exclusionlists as XL                       # 4.188.0 (EL1): the entries live on the workbook's first tab
+book = XL.read(d)[XL.ACRONYMS]
+check("the entries are rows of Exclusion Lists.xlsx, Acronyms, Abbreviations, Units, each with its forms",
+      os.path.isfile(XL.path(d)) and [r["term"] for r in book] == ["e.g."] and SK.FORMAT == 3 == F.number("acronym skips"), book)
 
 old = tempfile.mkdtemp()
 with open(SK.path(old), "w", encoding="utf-8") as f:
@@ -56,14 +57,13 @@ check("a format 1 file is read: Inc and Inc. are one entry, the first kept", [r[
       and rows[0]["added"] == "2026-12-06" and rows[0]["forms"] == [], rows)
 check("... its note and its Part of a word mark are kept", rows[1]["note"] == "before a name" and rows[2]["word"] == "REVIEW"
       and "RE" not in SK.terms(old), rows)
-check("... reading does not rewrite it", json.load(open(SK.path(old), encoding="utf-8"))["format"] == 1)
-SK.add("etc.", folder=old)
 after = json.load(open(SK.path(old), encoding="utf-8"))
-check("... the next save writes format 2 with nothing lost", after["format"] == 2 and [r["term"] for r in after["skips"]] == ["Inc", "Dr.", "RE", "etc."], after)
-with open(SK.path(old), "w", encoding="utf-8") as f:
-    json.dump({"format": 3, "skips": [{"term": "Inc", "word": "", "forms": ["Corp"], "later": 1}]}, f)
-check("a newer file is read for what is known and nothing is dropped on save", SK.terms(old) >= {"Inc", "Corp"} and SK.add("Ltd", folder=old)
-      and json.load(open(SK.path(old), encoding="utf-8"))["skips"][0].get("later") == 1)
+check("... its whole-term entries move to the workbook once; the file keeps the Part of a word rule, format 3",
+      after["format"] == 3 and [r["term"] for r in after["skips"]] == ["RE"]
+      and [r["term"] for r in XL.read(old)[XL.ACRONYMS]] == ["Inc", "Dr."], after)
+check("... and the file as it was is kept beside it", os.path.isfile(SK.path(old)[:-5] + ".before-4.188.0.json"))
+SK.add("etc.", folder=old)
+check("... a later add goes to the workbook", [r["term"] for r in XL.read(old)[XL.ACRONYMS]] == ["Inc", "Dr.", "etc."])
 n = sum(checks)
 print(f"TEST LEFTOUTFORMS 41682 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

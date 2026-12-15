@@ -171,7 +171,7 @@ def _type(s, t, row):
 
 
 def to_exclusion_list(s, terms, reason=""):
-    """Onto this PC's Exclusion List (never shown in any effort); left out here at once."""
+    """Onto the Exclusion Lists' Terminology tab (never shown to decide in any effort); left out here at once."""
     import acrdb
     n = acrdb.exclusion_add([(t, (s.results.get(t) or {}).get("category", "Acronym"), reason) for t in terms])
     for t in terms:

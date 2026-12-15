@@ -270,19 +270,40 @@ def take_off(op, terms):
     return op.decided("", undo=lambda: LT.put_back(s, was), line=f"{words}: the mark for later is taken off.", move=False)
 
 
+def _say(op, text):
+    try:
+        op.page.host.status(text)
+    except Exception:  # noqa: BLE001  a page with no host (tests)
+        diag.swallowed()
+
+
 def always(op, f):
     """4.139.0 (SK1): Leave out always on the page's card: the terms go on the Left out always list (every effort on this PC),
     and the move goes on to the next find; Undo takes them off the list again."""
     import acrskip as SK
     s = op.session
     terms = list(f.terms)
-    added = [t for t in terms if SK.add(t)]
+    import exclusionlists as XL
+    added, locked = [], False
+    for t in terms:
+        try:
+            if SK.add(t):
+                added.append(t)
+        except PermissionError:                               # 4.188.0 (EL1): Exclusion Lists.xlsx open in Excel
+            locked = True
+            break
+    if locked and not added:
+        _say(op, XL.LOCKED)
+        return None
     SK.apply(s.results); s.save()
-    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
-    diag.activity("acronym_page_skipped_always", n=len(terms))
+    words = ", ".join(added[:4] if locked else terms[:4]) + ("..." if len(added if locked else terms) > 4 else "")
+    diag.activity("acronym_page_skipped_always", n=len(added))
 
     def back():
-        for t in added:
-            SK.remove(t)
+        try:
+            for t in added:
+                SK.remove(t)
+        except PermissionError:
+            _say(op, XL.LOCKED)
         SK.apply(s.results); s.save()
-    return op.decided("", undo=back, line=f"{words}: Left out always. It will not be offered again, in any effort on this PC.")
+    return op.decided("", undo=back, line=f"{words}: Left out always. It will not be offered again, in any effort.")

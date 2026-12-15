@@ -6,7 +6,7 @@ import diag
 from . import design as D
 
 TIP = ("Never on any effort's list. A real term the team does not list (e.g., Inc., the degree sign): it is left out of To "
-       "decide here and in every draft check, in every effort on this PC. Show: Left out always lists them")
+       "decide here and in every draft check, in every effort (Exclusion Lists.xlsx, beside Global Standards). Show: Left out always lists them")
 
 
 def button(page, terms):
@@ -33,11 +33,14 @@ def skip(page, terms, move=True):
     if s is None or not terms:
         return 0
     after = page._after(terms) if move and hasattr(page, "_after") else None
-    n = sum(1 for t in terms if SK.add(t))
+    try:
+        n = sum(1 for t in terms if SK.add(t))
+    except PermissionError:                                   # 4.188.0 (EL1): the workbook open in Excel
+        return _done(page, __import__("exclusionlists").LOCKED) and 0
     SK.apply(s.results)
     s.save()
     diag.activity("acronym_skipped_always", n=len(terms))
-    _done(page, f"{', '.join(terms[:3])}{' and more' if len(terms) > 3 else ''}: Left out always, in every effort on this PC.")
+    _done(page, f"{', '.join(terms[:3])}{' and more' if len(terms) > 3 else ''}: Left out always, in every effort.")
     page.fill()
     if after is not None and hasattr(page, "_move_on"):
         page._move_on(after)
@@ -46,7 +49,10 @@ def skip(page, terms, move=True):
 
 def take_off(page, terms):
     s = page.session
-    n = sum(1 for t in terms if SK.remove(t, None))          # 4.141.0: its Part of a word marks too
+    try:
+        n = sum(1 for t in terms if SK.remove(t, None))      # 4.141.0: its Part of a word marks too
+    except PermissionError:                                   # 4.188.0 (EL1): the workbook open in Excel
+        return _done(page, __import__("exclusionlists").LOCKED) and 0
     if s is not None:
         SK.apply(s.results)
         s.save()

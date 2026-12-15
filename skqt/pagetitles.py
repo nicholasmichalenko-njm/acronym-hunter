@@ -13,7 +13,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "shredlist": ("As a table", "Every piece of the shred as a row: sort by type, section or page, set a type, and export a draft compliance matrix"),
           "techedit": ("Technical Edit", "Copy review: mechanics, consistency, Chicago style, plain language, the customer's words and leftovers, with the edited copy as tracked changes"),
           "tools": ("Quick tools", "Drop any file and pick what to do with it, your pinned tools, recent files and your efforts"),
-          "refs": ("Team References", "The lists the team keeps, read by every space: dictionaries, banned phrases, the acronym database, the Exclusion List, fixes for misread text"),
+          "refs": ("Team References", "The lists the team keeps, read by every space: dictionaries, banned phrases, the acronym database, the Exclusion Lists, fixes for misread text"),
           "profiles": ("Effort Profiles", "Each effort type's profiles, built by picking from the libraries, with the RFP's size limits checked as you pick"),
           "templates": ("Templates", "Every template you have built, and what each is made of. An effort picks one for each volume in Setup"),
           "tplprofiles": ("Templates from profiles", "Every Word template the profiles make: ready, needs review or blocked, and why; make one or all"),

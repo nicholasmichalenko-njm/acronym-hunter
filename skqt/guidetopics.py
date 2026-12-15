@@ -402,7 +402,7 @@ TOPICS = [
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
    "More holds Plural of, A form of (it asks: the same term written differently, or the term plus a number or code), Part of a longer term, Add to my database and Remove "
-   "from the list. The Exclusion List (never in any effort on this PC) is in Team References.",
+   "from the list. The Exclusion Lists (never to decide in any effort; Exclusion Lists.xlsx beside Global Standards) are in Team References.",
    "Add to the database keeps the term and its meaning in this PC's acronym database, apart from the effort's list "
    "(usually after submission). Add a term... adds one by hand: to this scan, the effort list, the database, or all three.",
    "The card: the definition, then two lines. Candidate is the term: fix it there if it was read wrong, and the list gets what you type. Definition: pick one, type one, or leave it empty. "
@@ -655,7 +655,7 @@ TOPICS = [
    "Each fix is one guarded change that may touch only what it declares; anything else is refused.",
    "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
  ("refs", "Team", "Team References",
-  "Every list the team keeps, in one place: banned phrases, this PC's acronym database, the Exclusion List, fixes for misread "
+  "Every list the team keeps, in one place: banned phrases, this PC's acronym database, the Exclusion Lists, fixes for misread "
   "text, the team's Wall of Truth and the custom dictionaries for Word.",
   "When a list needs a change that every effort and tool should use from then on.",
   ["Each card says what the list is, how many it holds and which spaces read it. Open... shows it.",
