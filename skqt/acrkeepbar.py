@@ -18,7 +18,7 @@ import acrpages as AG
 import diag
 from . import design as D
 
-PART = "Keep part"      # CD1 (4.168.0): first under Change the term
+PART = "Pick letters..."  # 4.188.1: under Add to effort list (was Keep part, under Change the term)
 
 
 def only_label(part):

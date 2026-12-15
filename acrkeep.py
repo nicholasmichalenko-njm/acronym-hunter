@@ -197,3 +197,14 @@ def reads(s):
                 return part
         return ""
     return as_
+
+
+def split_pieces(term):
+    """4.188.1 (his words, 2026-12-15: "FAT/OAT could be one entry and FAT and OAT could be two more entries"): the pieces
+    of a find split at / and -, each with a letter and two characters or more, in order, none the find itself."""
+    out = []
+    for p in re.split(r"[/-]", str(term or "")):
+        p = p.strip()
+        if len(p) >= 2 and re.search(r"[A-Za-z]", p) and p != term and p not in out:
+            out.append(p)
+    return out

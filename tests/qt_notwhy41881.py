@@ -119,6 +119,13 @@ def drag(widget, d=QPoint(-60, 40)):
 
 
 from skqt import notwhy as NW
+from PySide6.QtWidgets import QScrollArea
+b = card()
+check("every meaning is on the card; no 'more in your database' (his note, 2026-12-15)", len(b.inline_rows) == 4
+      and getattr(b, "b_all", None) is None and not any("more" in x.text() for x in b.findChildren(QAbstractButton)), [r.meaning for r in b.inline_rows])
+sa = getattr(b, "mean_scroll", None)
+check("... in their own box that scrolls, its scroll bar always showing", isinstance(sa, QScrollArea)
+      and sa.verticalScrollBarPolicy() == Qt.ScrollBarAlwaysOn and sa.verticalScrollBar().maximum() > 0, sa)
 b = card()
 words = [b.type_btns[n].text() for n in ("Acronym", "Abbreviation", "Unit", "Symbol")]
 check("It is reads Acro., Abb., Unit, Symbol (his notes, 2026-12-15), the full word on hover", words == ["Acro.", "Abb.", "Unit", "Symbol"]
