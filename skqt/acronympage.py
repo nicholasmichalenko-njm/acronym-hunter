@@ -21,7 +21,7 @@ from . import acrextras as AX                                       # 3.51.0
 
 COLS = ["Term", "Type", "Count", "Found in", "Change", "Status", "Definition", "Known in", "Acronym list", "Source"]   # 3.51.0: Change, Source
 # 3.34.1: the few status filters a reviewer uses (Type, Found in and the search do the rest)
-STATUS = ("All statuses", "To decide", "In the list", "No definition yet", "Needs a choice", "No longer found", "Not a term", "Left out always")   # 3.76.0; 4.139.0
+STATUS = ("All statuses", "To decide", "In the list", "No definition yet", "Needs a choice", "No longer found", "Not a term", "Excluded")   # 3.76.0; 4.139.0; 4.190.0 (EL3)
 
 
 def status_ok(d, wanted, kind, mark=None):
@@ -43,7 +43,7 @@ def status_ok(d, wanted, kind, mark=None):
         return bool(d.get("gone"))
     if wanted == "Not a term":
         return bool(d.get("excluded")) or d.get("effort") == "Not a term"
-    return bool(d.get("skipped_always") or d.get("part_of_word")) if wanted == "Left out always" else True   # 4.139.0 (SK1); 4.141.0
+    return bool(d.get("skipped_always") or d.get("excluded_here") or d.get("excluded_listed") or d.get("part_of_word")) if wanted == "Excluded" else True   # 4.139.0 (SK1); 4.141.0; 4.190.0
 KIND_TONE = {"choice": "warn", "candidate": "cust", "resolved": "ok", "error": "crit", "excluded": "head", "other": "accent"}
 
 

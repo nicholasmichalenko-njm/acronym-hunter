@@ -421,7 +421,8 @@ def carry_database(rows, folder=None):
     """rows: [(folded key, term, note)] the database marks Exclude. Each not carried before goes onto Terminology, once.
     Returns the keys still to treat as excluded from the database (those not yet carried: the workbook was busy)."""
     if READ_ONLY[0]:
-        return {k for k, _t, _n in rows}
+        before = carried(folder)
+        return {k for k, _t, _n in rows if k not in before}
     before = carried(folder)
     todo = [(k, t, n) for k, t, n in rows if k not in before]
     if not todo:

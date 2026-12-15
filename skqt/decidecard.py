@@ -525,8 +525,11 @@ def _rare(op, f, m, terms, mk):
     if any(t in mk for t in terms):
         f.b_take_off = D.button(DC.TAKE_OFF, "ghost", lambda: DC.take_off(op, [t for t in f.terms if t in LT.marks(op.session)]))
         btns.append(f.b_take_off)
-    for b in btns:
-        b.setStyleSheet(small); flow.addWidget(b)
+    extra = __import__("skqt.exclask", fromlist=["x"]).rare(op, f, terms)      # 4.190.0 (EL3): its line, then buttons
+    for b in btns + extra:
+        if isinstance(b, QPushButton):
+            b.setStyleSheet(small)
+        flow.addWidget(b)
     m.addLayout(flow)
 
 

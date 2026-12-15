@@ -4984,5 +4984,8 @@ EXCLUSION LISTS (4.188.0)
     effort's own workbook (<effort>_Effort_Record.xlsx): left out of To decide and of draft checks in this effort only.
     Every effort puts it on the shared workbook, with the effort's name and the meaning picked. An ordinary English
     word goes to Terminology, any other term to Acronyms, Abbreviations, Units. Delete the row to decide it again.
+  - SHOW: EXCLUDED (4.190.0; was Show: Left out always): on Decide, every find either list leaves out, in place. The
+    card says which list and tab, with Take off exclusion list, and Move to every effort for a term on the effort's own
+    list (its row goes to the shared workbook with its forms and meaning). The Status column reads Excluded.
   - Left out always and the old Exclusion List were moved into the workbook once. Team References > Exclusion Lists
     and Skipped and corrected terms have Open in Excel.

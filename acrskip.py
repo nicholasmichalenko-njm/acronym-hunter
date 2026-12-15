@@ -25,7 +25,7 @@ import exclusionlists as XL
 FILE = "acronym_skips.json"
 FORMAT = 3                 # 4.168.2 (LO2): 2, each entry has its forms. 4.188.0 (EL1): 3, Part of a word rules only; the
                            # whole-term entries of a format 1 or 2 file go to Exclusion Lists.xlsx once (load)
-SKIPPED = "Left out always"
+SKIPPED = "Excluded"                                  # 4.190.0 (EL3): was Left out always
 
 
 def path(folder=None):
@@ -192,6 +192,11 @@ def apply(results, folder=None):
             d.pop("part_of_word", None)
             if not d.get("skipped_always"):
                 d.pop("known", None)
+        if d.get("excluded") and t not in on.acr:            # 4.190.0 (EL3): a word the scan recorded excluded, on a list
+            if t in on:
+                d["excluded_listed"] = True
+            else:
+                d.pop("excluded_listed", None)
         if t in on and not d.get("effort") and (t in on.acr or not d.get("excluded")):
             if not d.get("skipped_always"):
                 d["skip_was"] = {k: d[k] for k in ("known", "status") if k in d}     # what it was, for Take off
@@ -244,21 +249,93 @@ def exclude(session, terms, where, meanings=None):
     return added, locked
 
 
+def _lists(session):
+    return {"effort": XL.effort_book(session), "every": None}
+
+
+def take_rows(session, terms, where=None):
+    """4.190.0 (EL3): each term's rows off the list it is on (where "effort" or "every"; None: every list holding it),
+    kept whole for Undo. Returns ([(where, tab, row)], locked): locked when Excel had a workbook open (the rows before
+    it are off)."""
+    rows, locked, lists = [], False, _lists(session)
+    try:
+        for t in terms:
+            for w in ([where] if where else ["effort", "every"]):
+                book = lists[w]
+                if w == "effort" and book is None:
+                    continue
+                tab = XL._hits(t, book)
+                row = next((r for r in XL.read(book)[tab] if XL._matches(tab, r, t)), None) if tab else None
+                if row is not None and XL.remove(tab, [row["term"]], book):
+                    rows.append((w, tab, dict(row)))
+    except PermissionError:
+        locked = True
+    reapply(session)
+    return rows, locked
+
+
+def put_rows(session, rows):
+    """Undo of take_rows: each row back on its list and tab as it was. True when Excel had a workbook open."""
+    lists, locked = _lists(session), False
+    try:
+        for w, tab, row in rows:
+            XL.add(tab, [row], lists[w])
+    except (PermissionError, FileNotFoundError):
+        locked = True
+    reapply(session)
+    return locked
+
+
 def unexclude(session, terms, where=None):
     """Take off: each term off the list it was added to (where "effort" or "every"), or with where None off every list
-    that leaves it out. Returns how many rows were taken off."""
-    n = 0
-    lists = {"effort": XL.effort_book(session), "every": None}
-    for t in terms:
-        for w in ([where] if where else ["effort", "every"]):
-            book = lists[w]
-            if w == "effort" and book is None:
+    that leaves it out. Returns how many rows were taken off; PermissionError when Excel held one open and none was."""
+    rows, locked = take_rows(session, terms, where)
+    if locked and not rows:
+        raise PermissionError("open in Excel")
+    return len(rows)
+
+
+def move_every(session, terms):
+    """4.190.0 (EL3; his words 2026-12-14 18:01 MT: "I may want to move them to the global later"): Move to every effort.
+    Each term's row on the effort's own list goes to the shared workbook, on the same tab, with its forms, meaning and
+    note, Added from the effort; then off the effort's list. Returns ([(tab, row, added)], locked): added False when the
+    shared workbook had it already; locked when Excel had a workbook open (the moves before it stand)."""
+    book = XL.effort_book(session)
+    L = getattr(session, "effort", None)
+    moves, locked = [], False
+    try:
+        for t in terms:
+            tab = XL._hits(t, book) if book is not None else ""
+            row = next((r for r in XL.read(book)[tab] if XL._matches(tab, r, t)), None) if tab else None
+            if row is None:
                 continue
-            tab = XL._hits(t, book)
-            if tab:
-                n += XL.remove(tab, [t], book)
+            added = XL.add(tab, [dict(row, added_from=getattr(L, "name", "") or "")], None) > 0
+            try:
+                XL.remove(tab, [row["term"]], book)
+            except PermissionError:
+                if added:
+                    XL.remove(tab, [row["term"]], None)
+                raise
+            moves.append((tab, dict(row), added))
+    except PermissionError:
+        locked = True
     reapply(session)
-    return n
+    return moves, locked
+
+
+def move_back(session, moves):
+    """Undo of move_every: the rows back on the effort's list as they were; a row the move added to the shared workbook
+    comes off it. True when Excel had a workbook open."""
+    book, locked = XL.effort_book(session), False
+    try:
+        for tab, row, added in moves:
+            XL.add(tab, [row], book)
+            if added:
+                XL.remove(tab, [row["term"]], None)
+    except (PermissionError, FileNotFoundError):
+        locked = True
+    reapply(session)
+    return locked
 
 
 def reapply(session):
@@ -288,7 +365,8 @@ def apply_effort(results, book):
 
 
 def is_skipped(d):
-    return bool((d or {}).get("skipped_always") or (d or {}).get("part_of_word") or (d or {}).get("excluded_here"))
+    d = d or {}
+    return bool(d.get("skipped_always") or d.get("part_of_word") or d.get("excluded_here") or d.get("excluded_listed"))
 
 
 def part_of_word(results, term, word, folder=None):

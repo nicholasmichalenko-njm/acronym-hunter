@@ -58,3 +58,41 @@ def open_ask(op, f):
     f.keys["Escape"] = lambda: back(op, f)
     diag.activity("acronym_card_exclude_ask", n=len(f.terms))
     return f.excl_w
+
+
+# ------------------------------------------------------------------ EL3: a term already excluded, on its card
+TAKE_OFF = "Take off exclusion list"
+EFFORT_LIST = "this effort's Exclusion List"
+SHARED = "the shared Exclusion Lists"
+MOVE = "Move to every effort"
+
+def where_line(session, terms):
+    """4.190.0 (EL3, design 4): which list and which tab leaves the terms out, in words; "" when none does."""
+    import exclusionlists as XL
+    out = []
+    for t in terms:
+        w = XL.where_left_out(t, session)
+        if w:
+            name = EFFORT_LIST if w[0] == "effort" else SHARED
+            out.append(f"{t}: on {name}, {w[1]} tab")
+    return "; ".join(out[:3]) + ("..." if len(out) > 3 else "")
+
+
+def rare(op, f, terms):
+    """The excluded term's card: where it is left out, Take off exclusion list, and Move to every effort when it is on
+    the effort's own list (his card EX5). Returns the widgets, or [] when no term picked is excluded."""
+    import exclusionlists as XL
+    from . import acrdecide as DC
+    s = op.session
+    on = [t for t in terms if XL.where_left_out(t, s)]
+    f.b_excl_off = f.b_move = None
+    if not on:
+        return []
+    out = [D.label(where_line(s, on), "muted")]
+    f.b_excl_off = D.button(TAKE_OFF, "ghost", lambda: DC.excl_off(op, f), "Back to deciding it: its row comes off the list")
+    out.append(f.b_excl_off)
+    if any((XL.where_left_out(t, s) or ("",))[0] == "effort" for t in on):
+        f.b_move = D.button(MOVE, "ghost", lambda: DC.move_every(op, f),
+                            "Off this effort's list and onto the shared Exclusion Lists, for every effort")
+        out.append(f.b_move)
+    return out

@@ -322,3 +322,52 @@ def locked_says(where):
 WHERE_SAYS = {"effort": "on this effort's Exclusion List. Not offered again in this effort.",
               "every": "on the shared Exclusion Lists. Not offered again, in any effort."}
 NO_BOOK = "This effort has no workbook yet, so it has no Exclusion List of its own. Use Every effort."
+
+
+def excl_off(op, f):
+    """4.190.0 (EL3): Take off exclusion list on the card: off whichever list holds it; Undo puts each row back as it
+    was, on the list it came off."""
+    import acrskip as SK
+    s = op.session
+    where = _where_of(s, f.terms)
+    rows, locked = SK.take_rows(s, list(f.terms))
+    if locked:
+        _say(op, locked_says(where))
+        if not rows:
+            return None
+    gone = list(dict.fromkeys(r["term"] for _w, _t, r in rows))
+    still = [t for t in f.terms if (s.results.get(t) or {}).get("excluded")]
+    words = ", ".join(gone[:4])
+
+    def back():
+        if SK.put_rows(s, rows):
+            _say(op, locked_says(where))
+    line = f"{words}: taken off the exclusion list." + (" It comes back to decide at the next reading." if still else "")
+    return op.decided("", undo=back, line=line, move=False)
+
+
+def _where_of(s, terms):
+    import exclusionlists as XL
+    ws = [XL.where_left_out(t, s) for t in terms]
+    return "effort" if any(w and w[0] == "effort" for w in ws) else "every"
+
+
+BOTH_LOCKED = "A workbook is open in Excel (the effort's or Exclusion Lists.xlsx). Close it there, then try again."
+
+
+def move_every(op, f):
+    """4.190.0 (EL3; his words 2026-12-14 18:01 MT: "I may want to move them to the global later"): Move to every
+    effort on the card; Undo puts the rows back on the effort's list as they were."""
+    import acrskip as SK
+    s = op.session
+    moves, locked = SK.move_every(s, list(f.terms))
+    if locked:
+        _say(op, BOTH_LOCKED)
+        if not moves:
+            return None
+    words = ", ".join(r["term"] for _t, r, _a in moves[:4])
+
+    def back():
+        if SK.move_back(s, moves):
+            _say(op, BOTH_LOCKED)
+    return op.decided("", undo=back, line=f"{words}: moved to the shared Exclusion Lists, for every effort.", move=False)

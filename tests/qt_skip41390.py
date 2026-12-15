@@ -72,8 +72,8 @@ check("the term is on the list, kept in Exclusion Lists.xlsx (4.188.0)", t0 in S
 check("... it is Left out always, not To decide, not Not a term", s.results[t0].get("status") == SK.SKIPPED and t0 not in todo()
       and not s.results[t0].get("excluded") and s.results[t0].get("effort") != "Not a term")
 check("... and the card moved on to another term", ap.current() != t0, ap.current())
-ap.f_status.setCurrentText("Left out always"); settle()
-check("the Left out always filter lists it", ap.terms == [t0], ap.terms)
+ap.f_status.setCurrentText("Excluded"); settle()
+check("the Excluded filter lists it (4.190.0, EL3: was Left out always)", ap.terms == [t0], ap.terms)
 ap.select(t0); settle()
 b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Take off exclusion list" and not x.isHidden()]
 check("its card offers Take off exclusion list", len(b) == 1)
@@ -134,7 +134,7 @@ check("4.169.0 (NT4): First use lists no Not in the list finding (such a term is
 from skqt import acrlayout as AL
 ap.session.apply_effort() if hasattr(ap.session, "apply_effort") else None
 i = ap.show_box.findData(AL.LEFT)
-check("LO2: Decide's Show list has Left out always", i >= 0 and ap.show_box.itemText(i) == "Show: Left out always", [ap.show_box.itemText(k) for k in range(ap.show_box.count())])
+check("LO2: Decide's Show list has Excluded (4.190.0, EL3: was Left out always)", i >= 0 and ap.show_box.itemText(i) == "Show: Excluded", [ap.show_box.itemText(k) for k in range(ap.show_box.count())])
 tk = next(t for t, d in sorted(ap.session.results.items()) if not d.get("effort") and not d.get("excluded") and not str(t).startswith("["))
 SK.add(tk)
 left = AL.show(ap, AL.LEFT); settle()

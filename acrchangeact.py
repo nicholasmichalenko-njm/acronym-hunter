@@ -76,7 +76,7 @@ def decision(s, term, listed, skipped=None):
     if d is None:
         return ""
     if term in (left_out() if skipped is None else skipped):
-        return "Left out always."
+        return "Excluded."                                  # 4.190.0 (EL3): was Left out always
     state = AG.state_of(d)
     if state == "not":
         return "Not a term."

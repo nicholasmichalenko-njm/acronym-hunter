@@ -109,6 +109,6 @@ def part_of_word(page, term, word=None, run=True):
     SK.part_of_word(s.results, term, word)
     s.save()
     diag.activity("acronym_part_of_word")
-    _done(page, f"{term} inside {word}: not a term there, in every effort on this PC. Listed under Left out always.")
+    _done(page, f"{term} inside {word}: not a term there, in every effort on this PC. Listed in Skipped and corrected terms.")
     page.fill()
     return word
