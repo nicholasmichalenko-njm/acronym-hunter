@@ -1,0 +1,43 @@
+{
+ "format": 1,
+ "pictures": [
+  "Kestrel_Figure_1_Flight_Path.png",
+  "Kestrel_Figure_2_Ground_Station.jpg"
+ ],
+ "results": [
+  [
+   "Changes required",
+   "Approved with changes"
+  ],
+  [
+   "Approved as is"
+  ]
+ ],
+ "marks": [
+  [
+   3,
+   0
+  ],
+  [
+   1
+  ]
+ ],
+ "ticks": {
+  "Fixed": 1,
+  "Not fixed": 1
+ },
+ "notes": [
+  "Make the survey loop stand out",
+  "Use the new figures"
+ ],
+ "sizes": [
+  [
+   1200,
+   750
+  ],
+  [
+   1200,
+   750
+  ]
+ ]
+}

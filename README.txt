@@ -1,6 +1,23 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
+STATIONKEEPER REVIEW (GR1)
+  A second, small program for marking up graphics, in its own zip (Stationkeeper_Review_<version>.zip). Authors and
+  subject matter experts mark up a picture; the designer opens the same file and sees every mark as it was drawn.
+  - Drag PNG or JPEG pictures onto the window (or Add pictures...). They make a list on the left.
+  - Tools above the picture: Select, Box, Circle, Arrow, Highlight, Text. Drag on the picture to draw. Select moves your
+    own marks and their corners resize them; Delete removes one, Ctrl+D duplicates it, Ctrl+Z undoes.
+  - Each mark has a number, your name and the time, and a card on the right for a note. Only the person who drew a mark
+    can move, change or delete it; anyone can duplicate it.
+  - Decide each version: Approved as is, Approved with changes, Changes required, or Not approved. With several people,
+    the strictest decision is the version's result.
+  - Save review file keeps the pictures, marks and decisions in one .skreview file to send. The designer opens it, adds
+    the new picture with Add version... (or drags it onto the picture's row), and sends it back. The earlier version's
+    marks are listed to tick Fixed or Not fixed, and can be shown faint over the new one. The row above the picture shows
+    every version with its decision.
+  - Your name comes from Windows the first time; change it under More > Change my name...
+  - It runs offline and writes no logs. The only files it writes are the review files you save and your name.
+
 NAMES (4.29.0)
   Each thing is named by what it governs. Only the words on screen changed: saved efforts open as before, and
   every key and shortcut is the same.
