@@ -33,6 +33,9 @@ if not os.path.exists(truth_path):
     sys.exit(f"No ground_truth.csv in {folder}")
 
 import app_gui  # noqa: E402  (imports the real engine, same code the exe runs)
+import exclusionlists  # noqa: E402
+exclusionlists.READ_ONLY[0] = True     # the score run reads the lists and writes none: the test database's Exclude rows
+#                                        were carried into a "Team library" folder in the repository on every PC build
 # Score against the fixed test database (test_samples\test_database.csv), not your working database, so scores
 # stay comparable over time and real terms never affect them. A folder may bring its own test_database.csv.
 _test_db = os.path.join(folder, "test_database.csv")
