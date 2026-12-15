@@ -371,7 +371,9 @@ class AcronymSession(AcronymRules):
         self.apply_forms()                                      # 3.34.1
         self.apply_omitted()                                    # 3.51.0: Omit holds on every scan
         acrskip.apply(self.results)                             # 4.139.0 (SK1): Left out always, on every scan
-        acrskip.apply_effort(self.results, __import__("exclusionlists").effort_book(self))   # 4.189.0 (EL2): this effort's own
+        XL = __import__("exclusionlists")
+        XL.set_current(XL.effort_book(self))                    # 4.189.0 (EL2): the draft checks read it too
+        acrskip.apply_effort(self.results, XL.effort_book(self))   # 4.189.0 (EL2): this effort's own
         __import__("notext").apply(self.results)               # WF4 (4.167.1): Not text in pictures, on every scan
         import acrparts
         acrparts.apply_parts(self)                              # 3.76.0: part of a longer term, where it sits

@@ -125,7 +125,7 @@ check("... then It is on one line, Add, Not a term / Skip / Later in one row, Ch
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
       and b.four["not"].y() == b.four["later"].y() > b.main.y(), labs)
 check("SF18: no More menu; every action is on the card or under Not a term...", "More" not in labs and "Not a term..." in labs
-      and {"An ordinary word", "Not a term on this page only"} <= {x.text() for x in b.why_w.findChildren(QPushButton)})
+      and {"Add to exclusion list", "Not a term on this page only"} <= {x.text() for x in b.why_w.findChildren(QPushButton)})
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 # 4.169.0: the type tags' legend (his words of 2026-12-09 17:18 MT) adds one line above the page, about 22 px
 check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 660 and b.height() <= op.text.height()
@@ -201,7 +201,7 @@ check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b
       and b.four["add"].text() == "Add to effort list")
 check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
-      ("Pick letters...", "Plural of...", "A form of...", "An ordinary word", "Not a term on this page only",
+      ("Pick letters...", "Plural of...", "A form of...", "Add to exclusion list", "Not a term on this page only",
        "Author review", "Fix and add to effort list")))
 
 # ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now

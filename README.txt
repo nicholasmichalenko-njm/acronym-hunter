@@ -4979,5 +4979,10 @@ EXCLUSION LISTS (4.188.0)
   - A term on a tab is still found but never comes to decide. Delete its row and it comes back at the next scan.
   - Terminology matches in any capitals; Acronyms, Abbreviations, Units matches as written, its other forms and with or
     without a final period.
+  - ADD TO EXCLUSION LIST (4.189.0; it replaces Leave out always): on the decision card under Not a term..., and on
+    Decide's page bar. It asks This effort or Every effort. This effort puts the term on the Exclusion List tab of the
+    effort's own workbook (<effort>_Effort_Record.xlsx): left out of To decide and of draft checks in this effort only.
+    Every effort puts it on the shared workbook, with the effort's name and the meaning picked. An ordinary English
+    word goes to Terminology, any other term to Acronyms, Abbreviations, Units. Delete the row to decide it again.
   - Left out always and the old Exclusion List were moved into the workbook once. Team References > Exclusion Lists
     and Skipped and corrected terms have Open in Excel.

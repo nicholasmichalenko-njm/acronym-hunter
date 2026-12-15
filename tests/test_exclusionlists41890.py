@@ -58,6 +58,40 @@ check("on the shared workbook too: the shared one is named first", XL.where_left
 check("the list is worked out: an ordinary word goes to Terminology", XL.tab_for("WARNING") == XL.TERMINOLOGY and XL.tab_for("warning") == XL.TERMINOLOGY
       and XL.tab_for("KQw") == XL.ACRONYMS and XL.tab_for("Inc.") == XL.ACRONYMS)
 
+# code review, 2026-12-15: Undo takes it off the list it went on; a lock mid-way keeps what was written; draft checks
+# with no session read the open effort's list; a find recorded excluded keeps that
+S.results = {"KQw": {"status": "NEW CANDIDATE"}}
+S.save = lambda: None
+got, locked = SK.exclude(S, ["KQw"], "effort")
+check("This effort adds it to the effort's list even when the shared one has it", got == [] or got == ["KQw"])
+SK.unexclude(S, ["KQw"], "effort")
+check("Undo of This effort leaves the shared row alone", XL.where_left_out("KQw", S) == ("every", XL.ACRONYMS)
+      and XL._hits("KQw", book) == "")
+real_add, calls = XL.add, []
+
+
+def add_then_lock(tab, items, folder=None):
+    calls.append(items[0]["term"])
+    if len(calls) > 1:
+        raise PermissionError("open in Excel")
+    return real_add(tab, items, folder)
+
+
+XL.add = add_then_lock
+got, locked = SK.exclude(S, ["KZa", "KZb"], "every")
+XL.add = real_add
+check("Excel opened mid-way: the first stays added, and it says it was locked", got == ["KZa"] and locked
+      and "KZa" in SK.terms(), (got, locked))
+XL.set_current(book)
+XL.add(XL.ACRONYMS, [{"term": "KQv"}], book)
+check("a draft check given no session reads the open effort's list", "KQv" in XL.leaves_out())
+XL.set_current(None)
+XL.add(XL.TERMINOLOGY, [{"term": "Hereto"}], None)
+res = {"HERETO": {"status": "EXCLUDED", "excluded": True}, "Hereto": {"status": "NEW CANDIDATE"}}
+SK.apply(res)
+check("a Terminology word: a new find is left out at once, one recorded excluded keeps that",
+      res["Hereto"].get("skipped_always") and not res["HERETO"].get("skipped_always"), res)
+
 n = sum(checks)
 print(f"TEST EXCLUSIONLISTS 41890 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

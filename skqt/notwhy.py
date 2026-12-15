@@ -1,7 +1,8 @@
 """Not a term... on the acronym decision card (4.188.1; his card, 2026-12-15: "One button that asks why"; his words that
 day: "There is a differenc ebetween somethign found that isnt a term because it was read incorrectly, isnt text at all, or
 is just a general word."). The button opens a short list in place of the card's middle, each reason with what it does
-under it: Read wrong (Fix the reading), Not text (picture finds only), An ordinary word, Not a term in this effort, Not a
+under it: Read wrong (Fix the reading), Not text (picture finds only), Add to exclusion list (4.189.0, EL2: this effort
+or every effort; it was An ordinary word), Not a term in this effort, Not a
 term on this page only; Back. Rules only (No AI); nothing leaves the PC."""
 from . import design as D
 import diag
@@ -13,7 +14,7 @@ SAYS = {
     "read": ("Read wrong", "Fix the reading: type what it should say, then decide on that."),
     "nottext": ("Not text", "Only lines or marks in the picture. Not a term here, and never read again in a picture on "
                             "this PC."),
-    "word": ("An ordinary word", "Never offered again, in any effort on this PC."),
+    "word": ("Add to exclusion list", "Never offered again. You pick: this effort only, or every effort."),   # 4.189.0 (EL2)
     "effort": ("Not a term in this effort", "A part number, a name, a label: hidden from To decide in every document of "
                                             "this effort."),
     "here": (None, "Only here. It stays a find everywhere else in the effort."),
@@ -37,7 +38,9 @@ def build(op, f, v, pictures):
     if len(f.terms) == 1:
         add("read", lambda: DD.open_fix(op, f))
     f.b_nottext = add("nottext", lambda: SB.not_text(op, pictures[0])) if pictures else None
-    f.b_always = add("word", lambda: DC.always(op, f))
+    from . import exclask as XA
+    XA.build(op, f, v)
+    f.b_always = add("word", lambda: XA.open_ask(op, f))
     add("effort", lambda: DC.press(op, f, "not"))
     f.b_here = add("here", lambda: DC.here(op, f.terms))
     DD._back_btn(op, f, col)

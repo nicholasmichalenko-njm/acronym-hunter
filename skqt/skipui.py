@@ -1,21 +1,40 @@
-"""Leave out always on Acronyms (4.139.0, SK1, as Skip always; the name is LO1's, 4.168.2): the button on Decide's card and on its page's bar,
-and Take off Left out always. The list and its rules are acrskip. Rules only (No AI); nothing leaves
+"""Add to exclusion list on Acronyms (4.189.0, EL2; it was Leave out always, 4.139.0 SK1 and LO1 4.168.2): the button on
+Decide's page bar, and Take off exclusion list. The list and its rules are acrskip. Rules only (No AI); nothing leaves
 the PC."""
 import acrskip as SK
 import diag
 from . import design as D
 
-TIP = ("Never on any effort's list. A real term the team does not list (e.g., Inc., the degree sign): it is left out of To "
-       "decide here and in every draft check, in every effort (Exclusion Lists.xlsx, beside Global Standards). Show: Left out always lists them")
+TIP = ("Never offered again. You pick: this effort only (the Exclusion List tab of its workbook), or every effort (the "
+       "shared Exclusion Lists workbook, beside Global Standards)")
 
 
 def button(page, terms):
-    """Leave out always, or Take off Left out always when every term is on the list."""
+    """4.189.0 (EL2; his card EX5 and his words "Remove Leave out always"): Add to exclusion list, which asks This effort
+    or Every effort; Take off exclusion list when every term is on one."""
     s = page.session
     on = bool(terms) and s is not None and all(SK.is_skipped(s.results.get(t)) for t in terms)
     if on:
-        return D.button("Take off Left out always", None, lambda: take_off(page, terms), "Back to deciding it")
-    return D.button("Leave out always", None, lambda: skip(page, terms), TIP)
+        return D.button("Take off exclusion list", None, lambda: take_off(page, terms), "Back to deciding it")
+    b = D.button("Add to exclusion list", None, None, TIP)
+    b.clicked.connect(lambda: ask(page, terms, b))
+    return b
+
+
+def ask(page, terms, anchor=None, run=True):
+    """The two choices, This effort first (only when the effort has its workbook)."""
+    from PySide6.QtWidgets import QMenu
+    from . import exclask as XA
+    m = QMenu(anchor or page)
+    if page.session is not None and XA.has_book(page.session):
+        a = m.addAction(XA.EFFORT[0]); a.setToolTip(XA.EFFORT[1])
+        a.triggered.connect(lambda: skip(page, terms, where="effort"))
+    a = m.addAction(XA.EVERY[0]); a.setToolTip(XA.EVERY[1])
+    a.triggered.connect(lambda: skip(page, terms, where="every"))
+    m.setToolTipsVisible(True)
+    if run:
+        m.exec((anchor or page).mapToGlobal((anchor or page).rect().bottomLeft()))
+    return m
 
 
 def _done(page, text):
@@ -26,21 +45,28 @@ def _done(page, text):
     return text
 
 
-def skip(page, terms, move=True):
-    """The terms onto the list, marked at once, and the page moves on to the next term to decide."""
+def skip(page, terms, move=True, where="every"):
+    """The terms onto an exclusion list (where "effort" or "every"), marked at once, and the page moves on to the next
+    term to decide."""
+    from . import acrdecide as DC
     s = page.session
     terms = [t for t in terms if t]
     if s is None or not terms:
         return 0
     after = page._after(terms) if move and hasattr(page, "_after") else None
     try:
-        n = sum(1 for t in terms if SK.add(t))
-    except PermissionError:                                   # 4.188.0 (EL1): the workbook open in Excel
-        return _done(page, __import__("exclusionlists").LOCKED) and 0
-    SK.apply(s.results)
-    s.save()
-    diag.activity("acronym_skipped_always", n=len(terms))
-    _done(page, f"{', '.join(terms[:3])}{' and more' if len(terms) > 3 else ''}: Left out always, in every effort.")
+        added, locked = SK.exclude(s, terms, where)
+    except FileNotFoundError:
+        return _done(page, DC.NO_BOOK) and 0
+    n = len(added)
+    if where == "effort":
+        diag.activity("acronym_excluded_effort", n=n)
+    else:
+        diag.activity("acronym_excluded_every", n=n)
+    if locked and not added:
+        return _done(page, DC.locked_says(where)) and 0
+    _done(page, f"{', '.join(added[:3])}{' and more' if n > 3 else ''}: {DC.WHERE_SAYS[where]}"
+          + (" " + DC.locked_says(where) if locked else ""))
     page.fill()
     if after is not None and hasattr(page, "_move_on"):
         page._move_on(after)
@@ -51,12 +77,14 @@ def take_off(page, terms):
     s = page.session
     try:
         n = sum(1 for t in terms if SK.remove(t, None))      # 4.141.0: its Part of a word marks too
+        if s is not None:
+            n += SK.unexclude(s, [t for t in terms if __import__("exclusionlists").where_left_out(t, s)])   # 4.189.0
     except PermissionError:                                   # 4.188.0 (EL1): the workbook open in Excel
         return _done(page, __import__("exclusionlists").LOCKED) and 0
     if s is not None:
         SK.apply(s.results)
         s.save()
-    _done(page, f"{n} taken off Left out always: to decide again.")
+    _done(page, f"{n} taken off the exclusion lists: to decide again.")
     page.fill()
     return n
 

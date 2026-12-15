@@ -183,15 +183,16 @@ def remove(term, word="", folder=None):
 
 def apply(results, folder=None):
     """Mark the scan's terms on the list Left out always (known, so never To decide); a term taken off is unmarked. A term
-    already decided for the effort keeps its decision. Returns how many are marked."""
-    on, n = terms(folder), 0
+    already decided for the effort keeps its decision. Returns how many are marked. 4.189.0 (EL2): a word on the
+    Terminology tab, in any capitals, is marked the same way (so Add to exclusion list takes it off To decide at once)."""
+    on, n = _On(terms(folder), XL.word_keys(folder)), 0    # a find recorded excluded (load_database's) stays as it is
     parts = {(r["term"], r["word"]) for r in load(folder) if r["word"]}
     for t, d in (results or {}).items():
         if d.get("part_of_word") and (t, d["part_of_word"]) not in parts:     # 4.141.0 (WD1): a mark taken off
             d.pop("part_of_word", None)
             if not d.get("skipped_always"):
                 d.pop("known", None)
-        if t in on and not d.get("effort"):
+        if t in on and not d.get("effort") and (t in on.acr or not d.get("excluded")):
             if not d.get("skipped_always"):
                 d["skip_was"] = {k: d[k] for k in ("known", "status") if k in d}     # what it was, for Take off
             d.update(known=True, skipped_always=True, status=SKIPPED)
@@ -205,6 +206,65 @@ def apply(results, folder=None):
 
 
 HERE = "Excluded in this effort"
+
+
+class _On:
+    def __init__(self, acr, words):
+        self.acr, self.words = acr, {str(w).upper() for w in words}
+
+    def __contains__(self, t):
+        return t in self.acr or str(t).upper() in self.words
+
+
+def exclude(session, terms, where, meanings=None):
+    """4.189.0 (EL2; his card EX5, 2026-12-14 18:02 MT: "One button, effort or every effort"; his words 20:58 MT: "Remove
+    Leave out always. I think this is going to be replaced by my updated approach that includes the exclusion list"):
+    Add to exclusion list. where "effort": the Exclusion List tab of the effort's own workbook; "every": the shared
+    Exclusion Lists workbook, Added from the effort's name, Meaning the term's meaning (LO3). Each term goes to the tab
+    tab_for picks. Marked at once. Returns (the terms added, locked): locked when the workbook was open in Excel before
+    every term was written (the ones before it stay added). FileNotFoundError when the effort has no workbook yet."""
+    L = getattr(session, "effort", None)
+    book = XL.effort_book(session) if where == "effort" else None
+    if where == "effort" and book is None:
+        raise FileNotFoundError("no effort open")
+    added, locked = [], False
+    for t in terms:
+        key = " ".join(str(t or "").split())
+        if not key:
+            continue
+        item = {"term": key, "meaning": (meanings or {}).get(t, "") or (meanings or {}).get(key, ""),
+                "added_from": getattr(L, "name", "") or ""}
+        try:
+            if XL.add(XL.tab_for(key), [item], book):
+                added.append(key)
+        except PermissionError:
+            locked = True
+            break
+    reapply(session)
+    return added, locked
+
+
+def unexclude(session, terms, where=None):
+    """Take off: each term off the list it was added to (where "effort" or "every"), or with where None off every list
+    that leaves it out. Returns how many rows were taken off."""
+    n = 0
+    lists = {"effort": XL.effort_book(session), "every": None}
+    for t in terms:
+        for w in ([where] if where else ["effort", "every"]):
+            book = lists[w]
+            if w == "effort" and book is None:
+                continue
+            tab = XL._hits(t, book)
+            if tab:
+                n += XL.remove(tab, [t], book)
+    reapply(session)
+    return n
+
+
+def reapply(session):
+    apply(session.results)
+    apply_effort(session.results, XL.effort_book(session))
+    session.save()
 
 
 def apply_effort(results, book):

@@ -498,11 +498,25 @@ def tab_for(term):
     return ACRONYMS
 
 
-def _hits(term, book):
+_sets = {}
+
+
+def _keys(book):
+    """The writings of each list, built once for each reading of the workbook (apply runs for every term)."""
     lists = read(book)
-    if term in {w for r in lists[ACRONYMS] for w in writings(r)}:
+    got = _sets.get(path(book))
+    if got is None or got[0] is not lists:
+        got = (lists, {w for r in lists[ACRONYMS] for w in writings(r)},
+               {w.upper() for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w})
+        _sets[path(book)] = got
+    return got[1], got[2]
+
+
+def _hits(term, book):
+    acr, words = _keys(book)
+    if term in acr:
         return ACRONYMS
-    if str(term).upper() in {w.upper() for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w}:
+    if str(term).upper() in words:
         return TERMINOLOGY
     return ""
 
@@ -517,12 +531,31 @@ def where_left_out(term, session=None):
     return ("effort", tab) if tab else None
 
 
+_current = [None]
+
+
+def set_current(book):
+    """The open effort's own list (acrsession sets it at each scan), for the draft checks that are given no session."""
+    _current[0] = book
+
+
 def leaves_out(session=None):
     """For the draft checks: `term in leaves_out(session)` when the shared workbook or the effort's own list leaves it
-    out (design 4: draft checks never send them back). Read once for many terms."""
-    every, here = read(None), (read(effort_book(session)) if session is not None and effort_book(session) else None)
+    out (design 4: draft checks never send them back). Read once for many terms. With no session: the open effort's
+    list (set_current). A whole term still waiting in acronym_skips.json (its carry refused while Excel had the
+    workbook open) counts too."""
+    book = effort_book(session) if session is not None else _current[0]
+    every = read(None)
+    try:
+        here = read(book) if book is not None else None
+    except Exception:  # noqa: BLE001  the effort's workbook could not be read: the shared lists still hold
+        here = None
     acr = {w for lists in (every, here) if lists for r in lists[ACRONYMS] for w in writings(r)}
     words = {w.upper() for lists in (every, here) if lists for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w}
+    try:
+        acr |= __import__("acrskip").terms()             # entries still in this PC's file (the carry was refused)
+    except Exception:  # noqa: BLE001  the shared lists still hold
+        diag.swallowed()
     return _Out(acr, words)
 
 

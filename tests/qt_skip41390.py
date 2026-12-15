@@ -61,9 +61,13 @@ AL.pick_count(ap, "To decide"); settle()
 first = todo()
 t0 = first[0]
 ap.select(t0); settle()
-b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Leave out always" and not x.isHidden()]
-check("the card has Leave out always beside Not a term", len(b) == 1 and b[0].toolTip().startswith("Never on any effort's list"), [x.text() for x in ap.card_area.findChildren(QPushButton)])
-b[0].click(); settle()
+b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Add to exclusion list" and not x.isHidden()]
+check("4.189.0 (EL2): the card has Add to exclusion list beside Not a term (it was Leave out always)",
+      len(b) == 1 and b[0].toolTip().startswith("Never offered again"), [x.text() for x in ap.card_area.findChildren(QPushButton)])
+m = SU.ask(ap, [t0], b[0], run=False)
+acts = [a.text() for a in m.actions()]
+check("... it asks which list: Every effort only, when the effort has no workbook of its own", acts == ["Every effort"], acts)
+m.actions()[-1].trigger(); settle()
 check("the term is on the list, kept in Exclusion Lists.xlsx (4.188.0)", t0 in SK.terms() and os.path.isfile(__import__("exclusionlists").path()))
 check("... it is Left out always, not To decide, not Not a term", s.results[t0].get("status") == SK.SKIPPED and t0 not in todo()
       and not s.results[t0].get("excluded") and s.results[t0].get("effort") != "Not a term")
@@ -71,8 +75,8 @@ check("... and the card moved on to another term", ap.current() != t0, ap.curren
 ap.f_status.setCurrentText("Left out always"); settle()
 check("the Left out always filter lists it", ap.terms == [t0], ap.terms)
 ap.select(t0); settle()
-b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Take off Left out always" and not x.isHidden()]
-check("its card offers Take off Left out always", len(b) == 1)
+b = [x for x in ap.card_area.findChildren(QPushButton) if x.text() == "Take off exclusion list" and not x.isHidden()]
+check("its card offers Take off exclusion list", len(b) == 1)
 ap.f_status.setCurrentIndex(0); settle()
 # a new scan keeps it skipped (every scan reads the list)
 ap.scan([os.path.join(S, "Kestrel_Program_Manual.pdf")])
@@ -103,8 +107,9 @@ class FakeCard:
 
 
 op = FakeOp()
-line = DC.always(op, FakeCard())
-check("Leave out always on the page's card: on the list, and it says so", first[1] in SK.terms() and "Left out always" in line, line)
+line = DC.exclude(op, FakeCard(), "every")
+check("4.189.0 (EL2): Add to exclusion list, Every effort, on the page's card: on the list, and it says so",
+      first[1] in SK.terms() and "shared Exclusion Lists" in line, line)
 op.undo()
 check("... Undo takes it off again", first[1] not in SK.terms() and not s.results[first[1]].get("skipped_always"))
 # our drafts: a term on the list is not said as Not in the list
