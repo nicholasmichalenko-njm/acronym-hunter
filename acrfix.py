@@ -243,7 +243,7 @@ def _where_first(paras, texts, use, seen, listed, body=None, pages=None):
         rx = _term_rx(t)
         at = next(((i, m.start(), k) for k, src in enumerate((body or texts, texts)) for i, tx in enumerate(src)
                    for m in [rx.search(tx)] if m), None)   # 4.169.0: a paragraph before a table
-        if at is not None:          # 4.195.0 (FU3): "text" (in the running text, or only outside it) and its page
+        if at is not None:          # 4.196.0 (FU3): "text" (in the running text, or only outside it) and its page
             first_at[t] = {"para": at[0] + 1, "head": heads[at[0]], "text": at[2] == 0}
             if pages and pages[at[0]] is not None:
                 first_at[t]["page"] = pages[at[0]]

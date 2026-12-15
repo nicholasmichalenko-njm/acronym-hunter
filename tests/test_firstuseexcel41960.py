@@ -1,4 +1,4 @@
-"""4.195.0 (FU3; claude/stationkeeper-acronyms-direction.md, "First use: ...", design 7; his answer FUD4 of 2026-12-14
+"""4.196.0 (FU3; claude/stationkeeper-acronyms-direction.md, "First use: ...", design 7; his answer FUD4 of 2026-12-14
 20:54 MT, "One workbook, two tabs"). First use (Excel): tab Acronyms, one row per acronym per volume in reading order
 (Term, Meaning, Volume, Section, Page, Sentence, Status); tab Units and symbols (Term, Type, Meaning, Volume, Uses, First
 found, Sentence). Units and symbols are never held to first use. Nothing in the file is a live link. Fictional (Kestrel)."""

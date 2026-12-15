@@ -1,4 +1,4 @@
-"""First use (Excel) (4.195.0, FU3; claude/stationkeeper-acronyms-direction.md, "First use: front matter, headings, an
+"""First use (Excel) (4.196.0, FU3; claude/stationkeeper-acronyms-direction.md, "First use: front matter, headings, an
 export, and one set of answers", design 7; his answer FUD4 of 2026-12-14 20:54 MT, "One workbook, two tabs").
 
 One workbook from Export the list...: tab Acronyms, one row per acronym per volume in reading order (Term, Meaning,

@@ -119,6 +119,8 @@ def export_window(page, run=True):
     more = QHBoxLayout(); v.insertLayout(v.count() - 1, more)     # 4.169.0 (NT5a): what was in More, where it is used
     more.addWidget(D.button("Flags (Excel)...", "ghost", lambda: (dlg.reject(), __import__("skqt.acrflagui", fromlist=["x"]).export(page)),
                             "Every place flagged: term, volume, section, page, the words around it, the note"))
+    from . import firstusexl as FXL                                   # 4.196.0 (FU3, his answer FUD4)
+    more.addWidget(D.button(FXL.LABEL, "ghost", lambda: (dlg.reject(), FXL.export(page)), FXL.TIP))
     more.addStretch(1)
     row.addWidget(D.button("Choose columns and volumes...", "ghost", lambda: (dlg.reject(), _lx().export_picker(page))))
     row.addWidget(D.button("Every effort's list...", "ghost", lambda: (dlg.reject(), _lx().export_all(page)),
