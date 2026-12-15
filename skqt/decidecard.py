@@ -7,7 +7,7 @@ meanings: "The plus sign and also. I also need a little hover message that says 
 Top to bottom: the top strip (drag, Pin to the right); the term with Fix the reading (F); one state line; the capitals
 warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
-switch on one line; Add to effort list (Enter) as the one big button; Not a term (X), Skip (N), Later (L) in one row;
+switch on one line; Add to effort list as the one big button; Not a term and Author review in one row (4.188.1: no Skip);
 Change the term: Keep part (K), Plural of..., A form of..., Part of a longer term..., Not text; then, smaller, Leave out always,
 Not a term on this page only, Take the mark off (SF18, 4.168.1: no More menu). Keep part, Later, Fix the reading and every
 meaning (M) open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
@@ -31,6 +31,7 @@ CHANGE = "Change the term"
 DECIDED = "Decided in this effort"
 UNUSED = "Not used yet"
 NEW = "Type a new meaning"
+CARD_ROW = ("not", "later")     # his card (2026-12-15): Remove Skip. The row under Add is Not a term and Author review
 INLINE = 3                      # meanings shown on the card itself; the rest are one press away (M)
 
 
@@ -333,15 +334,15 @@ def build(op, host, items):
     _switch(f, m, types.pop() if len(types) == 1 else None)
     f.four = {}
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
-           "not": lambda: DC.press(op, f, "not"), "skip": lambda: DC.press(op, f, "skip"),
+           "not": lambda: DC.press(op, f, "not"),
            "later": lambda: DC.press(op, f, "later", "author")}      # SF18 (4.168.1): one press, For author review
     f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
     from .adaptive import FlowLayout
     row = FlowLayout(); row.setSpacing(6)                  # 4.187.12: each at its own width; narrow, they wrap, never cut off
-    for k in DC.ORDER[1:]:
+    for k in CARD_ROW:
         b = D.button(DC.label(k), None, fns[k]); row.addWidget(b); f.four[k] = b
     m.addLayout(row)
-    f.main, f.b_not, f.b_skip, f.b_later = (f.four[k] for k in DC.ORDER)
+    f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], f.four["not"], f.four["later"], None
     f.b_later.setToolTip(DC.REVIEW_TIP if one else "")
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
@@ -353,7 +354,6 @@ def build(op, host, items):
     refresh(f)
     f.keys["enter"] = f.main.click
     f.keys["X"] = f.b_not.click
-    f.keys["N"] = f.b_skip.click
     f.keys["R"] = f.b_later.click
     if one:
         for k in range(1, 6):

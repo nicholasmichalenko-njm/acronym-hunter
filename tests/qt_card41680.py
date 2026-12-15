@@ -119,11 +119,11 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list", "Not a term", "Skip", "Author review", "Keep part",
+order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list", "Not a term", "Author review", "Keep part",
          "Leave out always", "Not a term on this page only"]
 check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
-      and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() > b.main.y(), labs)
+      and b.four["not"].y() == b.four["later"].y() > b.main.y(), labs)
 check("SF18: no More menu; every action is on the card", "More" not in labs and "Leave out always" in labs and "Not a term on this page only" in labs)
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 # 4.169.0: the type tags' legend (his words of 2026-12-09 17:18 MT) adds one line above the page, about 22 px
