@@ -179,6 +179,18 @@ class Packs(Base):
             self.s.import_pack(bad)
         self.assertEqual(len(self.s.efforts()), before)
 
+    def test_a_pack_with_an_endless_scribble_is_refused(self):
+        bad = os.path.join(self.tmp, "long.skrpack")
+        geom = [1, 2] * (g.SCRIBBLE_MAX + 1)
+        with zipfile.ZipFile(bad, "w") as z:
+            z.writestr("pack.json", '{"kind": "graphics-review-pack", "format": 2, "effort": {"name": "Odd"}, '
+                                    '"state": {"pics": [{"id": "x", "versions": [{"n": 1, "file": "%s.png", "marks": '
+                                    '[{"id": "m1", "kind": "scribble", "geom": %s}]}]}]}}' % ("a" * 64, geom))
+        before = len(self.s.efforts())
+        with self.assertRaises(grstore.NotAPack):
+            self.s.import_pack(bad)
+        self.assertEqual(len(self.s.efforts()), before)
+
     def test_several_efforts_one_pack_each(self):
         e2 = self.s.new_effort("Kestrel Uplink")
         paths = self.s.export_packs([self.e, e2], AV, self.tmp, stamp="2026-12-15 0643")

@@ -300,6 +300,10 @@ class Store:
             for v in p.get("versions") or []:
                 if not _FILE_RE.match(str(v.get("file"))):
                     raise NotAPack("a picture name in the pack is not allowed")
+                for m in v.get("marks") if isinstance(v.get("marks"), list) else []:
+                    geom = m.get("geom") if isinstance(m, dict) else None
+                    if geom is not None and (not isinstance(geom, list) or len(geom) > g.SCRIBBLE_MAX * 2):
+                        raise NotAPack("a mark in the pack is larger than a mark can be")
         for n in names:
             if n != "pack.json" and not (n.startswith("pictures/") and _FILE_RE.match(n[9:])):
                 raise NotAPack("a file in the pack is not allowed: " + n)
