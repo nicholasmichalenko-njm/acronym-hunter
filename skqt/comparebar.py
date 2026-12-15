@@ -136,7 +136,7 @@ class DecideBar(QFrame):
         bits = []
         if self.sugg:
             name = dict((k, t) for k, t, _x in MAIN).get(self.sugg["kind"]) or dict(MORE).get(self.sugg["kind"], "")
-            bits.append(f"Suggested: <b>{html.escape(name)}</b>. {html.escape(self.sugg['why'])}. Enter takes it.")
+            bits.append(f"Suggested: <b>{html.escape(name)}</b>. {html.escape(self.sugg['why'])}.")
         tg = []
         if self.req_target and r["kind"] != "added":
             it = self.page.item(self.req_target)

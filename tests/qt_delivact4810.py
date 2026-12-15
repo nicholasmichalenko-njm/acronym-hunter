@@ -89,14 +89,14 @@ def mark(it, key, name):
 
 f = mark(rows[3], Qt.Key_4, "SOW")
 check("a new row: the bar asks Its file, with the document the app suggests first (Enter)", f.file_sugg is not None
-      and f.file_sugg.text().startswith("SOW") and f.file_sugg.text().endswith("Enter") and f.file_pick.text() == "A file in Documents..."
+      and f.file_sugg.text().startswith("SOW") and f.file_sugg.property("kind") == "primary" and f.file_pick.text() == "A file in Documents..."
       and f.file_add.text() == "Add a file now..." and f.file_none.text() == "None yet", f.file_sugg and f.file_sugg.text())
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
 d = by_name("SOW")
 check("Enter attaches the suggestion: the customer's file of a redline, and the document is marked Redlined Deliverable",
       d["doc_id"] == sow and d["returns"] == "redline" and "redline" in lib().returns_of(lib().doc(sow)) and getattr(f, "file_sugg", None) is None, d)
 f = mark(rows[4], Qt.Key_2, "Pricing Form")
-check("no match in Documents: None yet takes Enter", f.file_sugg is None and f.file_none.text() == "None yet  Enter")
+check("no match in Documents: None yet takes Enter", f.file_sugg is None and f.file_none.text() == "None yet")
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
 check("... and the row has no file; the menu is back to its options", not DN.has_file(by_name("Pricing Form")) and "deliverable" in f.options)
 f = mark(rows[5], Qt.Key_1, "Technical Volume")

@@ -34,8 +34,8 @@ def install(page):
     page.focus_more = D.button("More", None, None, "Fix text, the page's size")
     m = QMenu(page.focus_more)
     page.more_acts = {}
-    for name, fn in (("Fix text  F2", lambda: __import__("skqt.fixtext", fromlist=["x"]).toggle(page)),
-                     ("Fit width  Ctrl+0", lambda: page.view.fit())):
+    for name, fn in (("Fix text", lambda: __import__("skqt.fixtext", fromlist=["x"]).toggle(page)),
+                     ("Fit width", lambda: page.view.fit())):
         page.more_acts[name.split("  ")[0]] = m.addAction(name, fn)
     page.focus_more.setMenu(m)
     bar.addWidget(page.focus_more)

@@ -203,7 +203,7 @@ class _Watch(QObject):
             _focused(self.edit)
             m = self.edit.createStandardContextMenu()
             first = m.actions()[0] if m.actions() else None
-            for text, fn in (("Symbols... (Ctrl+Shift+Space)", lambda: open_picker(self.edit)),
+            for text, fn in (("Symbols...", lambda: open_picker(self.edit)),
                              ("Make the selection subscript", lambda: convert("sub", self.edit)),
                              ("Make the selection superscript", lambda: convert("sup", self.edit)),
                              ("Make the selection normal text", lambda: convert("normal", self.edit))):

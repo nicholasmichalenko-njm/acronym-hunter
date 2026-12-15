@@ -66,13 +66,13 @@ def buttons(page, f, rows, M, it, one, col):
         lab = QLabel(f"{fa['name']} is on Deliverables. Its file:"); lab.setWordWrap(True)
         col.addWidget(lab)
         if fa.get("sugg"):
-            f.file_sugg = D.button(_short(fa["sugg_name"]) + "  Enter", "primary", lambda: file_take(page, "sugg"),
+            f.file_sugg = D.button(_short(fa["sugg_name"]), "primary", lambda: file_take(page, "sugg"),
                                    f"{fa['sugg_name']}, in Documents: its name matches the customer's words")
             col.addWidget(f.file_sugg)
         f.file_pick = D.button("A file in Documents...", None, lambda: file_take(page, "pick"), "Pick any document already in Documents")
         f.file_add = D.button("Add a file now...", None, lambda: file_take(page, "add"),
                               "It goes into Documents through Add, and is attached as soon as it is in")
-        f.file_none = D.button("None yet" + ("" if fa.get("sugg") else "  Enter"), None if fa.get("sugg") else "primary",
+        f.file_none = D.button("None yet", None if fa.get("sugg") else "primary",
                                lambda: file_take(page, "none"), "Usual for a document we write. Attach it later on Deliverables")
         for b in (f.file_pick, f.file_add, f.file_none):
             col.addWidget(b)
@@ -81,10 +81,10 @@ def buttons(page, f, rows, M, it, one, col):
     if a and a.get("near"):                                    # a near match: asked once
         lab = QLabel(f"{DM.label(a['key'])}. Same as \"{a['near_name']}\" on the Deliverables list?"); lab.setWordWrap(True)
         col.addWidget(lab)
-        f.attach = D.button("Attach to it  Enter", "primary", lambda: take(page, "attach"), "No second row: the piece goes on that deliverable")
+        f.attach = D.button("Attach to it", "primary", lambda: take(page, "attach"), "No second row: the piece goes on that deliverable")
         f.add_new = D.button("Add as new", None, lambda: take(page, "new"), "A row of its own, under the name you gave")
         col.addWidget(f.attach); col.addWidget(f.add_new)
-        col.addWidget(D.button("Cancel  Esc", "ghost", lambda: cancel(page)))
+        col.addWidget(D.button("Cancel", "ghost", lambda: cancel(page)))
         return "ask"
     if a:
         lab = QLabel(DM.label(a["key"]) + (f", {len(rows)} pieces as one deliverable" if len(rows) > 1 else "") + ". Its name:"); lab.setWordWrap(True)
@@ -94,9 +94,9 @@ def buttons(page, f, rows, M, it, one, col):
         f.name_edit.textChanged.connect(lambda t, a=a: a.__setitem__("name", t))    # what is typed outlives a redraw of the bar
         f.name_edit.returnPressed.connect(lambda: take(page))
         col.addWidget(f.name_edit)
-        f.name_ok = D.button("Add to Deliverables  Enter", "primary", lambda: take(page), "A row of the Deliverables list at once. A name already on the list attaches to that row")
+        f.name_ok = D.button("Add to Deliverables", "primary", lambda: take(page), "A row of the Deliverables list at once. A name already on the list attaches to that row")
         col.addWidget(f.name_ok)
-        col.addWidget(D.button("Cancel  Esc", "ghost", lambda: cancel(page)))
+        col.addWidget(D.button("Cancel", "ghost", lambda: cancel(page)))
         f.name_edit.setFocus(); f.name_edit.selectAll()
         return "ask"
     cur = DM.kind_of(rec, it) if one else ""

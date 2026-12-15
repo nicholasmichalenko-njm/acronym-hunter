@@ -26,7 +26,7 @@ from . import design as D
 
 ALSO = "+ Also"
 ALSO_TIP = "Keep this meaning too"
-FIX = "Fix the reading  F"
+FIX = "Fix the reading"
 CHANGE = "Change the term"
 DECIDED = "Decided in this effort"
 UNUSED = "Not used yet"
@@ -173,14 +173,14 @@ def relabel(f):
     from . import acrdecide as DC
     fixed = DC.relabel(f)
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
-    text = f"Add with {n} meanings  Enter" if n > 1 and not fixed else DC.label("add", fixed)
+    text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
     if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken
-        text = "Add with no meaning yet  Enter"            # 4.168.2 (NM1)
+        text = "Add with no meaning yet"            # 4.168.2 (NM1)
     for b in (getattr(f, "main", None), getattr(f, "all_add", None)):
         if b is not None:
             try:
-                b.setText(text if b is f.main else (f"Add with {n} meanings  Enter" if n > 1 else "Add with 1 meaning  Enter"
-                                                    if n == 1 else "Add with no meaning yet  Enter"))
+                b.setText(text if b is f.main else (f"Add with {n} meanings" if n > 1 else "Add with 1 meaning"
+                                                    if n == 1 else "Add with no meaning yet"))
             except RuntimeError:
                 pass
     return fixed
@@ -216,8 +216,6 @@ class Row(QFrame):
                                  else "Correct this meaning in my database (capitals, a misspelling)")
             self.edit.clicked.connect(lambda: edit(f.op, f, self))
             h.addWidget(self.edit, 0, Qt.AlignTop)
-        self.key = D.label(str(k) if k <= 5 else "", "muted", wrap=False)
-        h.addWidget(self.key, 0, Qt.AlignTop)
         self.setToolTip(f"{self.meaning} ({x['src']}). A click uses this meaning alone")
         f.mean_rows.append(self)
         self.show_on(self.meaning in f.picked)
@@ -244,7 +242,6 @@ class NoneRow(QFrame):
         self.mark.clicked.connect(lambda _c=False: none(f))
         h.addWidget(self.mark)
         self.text = QLabel("No meaning yet"); h.addWidget(self.text, 1)
-        self.key = D.label("0", "muted", wrap=False); h.addWidget(self.key)
         self.setToolTip("Adds the term with no definition for now (the list shows it under No definition yet)")
 
     def show_on(self, on):
@@ -288,7 +285,7 @@ def _typed_row(f, col):
     f.typed = QLineEdit(); f.typed.setPlaceholderText(NEW if f.all_means else "No meaning found: type one")
     f.typed.setToolTip("Right-click for subscript, superscript and symbols. With a meaning picked, + Also keeps both")
     f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
-    r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed)); r.addWidget(D.label("T", "muted", wrap=False))
+    r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed))
     col.addLayout(r)
 
 
@@ -318,7 +315,7 @@ def build(op, host, items):
         rest = len(f.all_means) - INLINE
         if rest > 0:
             where = " in your database" if all(not x["customer"] and not x["decided"] for x in f.all_means[INLINE:]) else ""
-            f.b_all = D.button(f"{rest} more{where}  M", "ghost", lambda: open_all(op, f))
+            f.b_all = D.button(f"{rest} more{where}", "ghost", lambda: open_all(op, f))
             f.b_all.setToolTip("Every meaning: decided first, then the ones not used yet, with where each is from")
             col.addWidget(f.b_all)
         f.none_row = NoneRow(f); col.addWidget(f.none_row)
@@ -339,10 +336,10 @@ def build(op, host, items):
            "not": lambda: DC.press(op, f, "not"), "skip": lambda: DC.press(op, f, "skip"),
            "later": lambda: DC.press(op, f, "later", "author")}      # SF18 (4.168.1): one press, For author review
     f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
-    row = QHBoxLayout(); row.setSpacing(6)
+    from .adaptive import FlowLayout
+    row = FlowLayout(); row.setSpacing(6)                  # 4.187.12: each at its own width; narrow, they wrap, never cut off
     for k in DC.ORDER[1:]:
-        b = D.button(DC.label(k), None, fns[k]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-        b.setMinimumWidth(40); row.addWidget(b); f.four[k] = b
+        b = D.button(DC.label(k), None, fns[k]); row.addWidget(b); f.four[k] = b
     m.addLayout(row)
     f.main, f.b_not, f.b_skip, f.b_later = (f.four[k] for k in DC.ORDER)
     f.b_later.setToolTip(DC.REVIEW_TIP if one else "")
@@ -366,6 +363,7 @@ def build(op, host, items):
         f.keys["M"] = lambda: open_all(op, f)
         f.keys["F"] = lambda: open_fix(op, f)
     f.fold = lambda: fold(f)
+    v.addStretch(1)                                        # 4.187.12: stretched tall, the room goes below the controls
     return f
 
 
@@ -378,7 +376,7 @@ def _head(op, f, v, terms, mk):
         return
     t = terms[0]
     h = QHBoxLayout(); h.setSpacing(6)
-    title = D.label(f"<b>{html.escape(t)}</b>", None, wrap=True); title.setStyleSheet("font-size:14pt")
+    title = D.label(f"<b>{html.escape(t)}</b>", None, wrap=True); title.setStyleSheet("font-size:12pt")    # 4.187.12: quieter
     h.addWidget(title, 1)
     f.b_fix = D.button(FIX, "ghost", lambda: open_fix(op, f), "The term was read wrong: type what it should read")
     h.addWidget(f.b_fix, 0, Qt.AlignTop)
@@ -421,9 +419,10 @@ def _switch(f, col, now):
     f.type_btns = {}
     for name, k in AG.TYPES:
         b = QPushButton(name); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
-        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()} (key {k})")
-        b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.setMinimumWidth(30)
-        g.addButton(b); r.addWidget(b); f.type_btns[name] = b
+        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}")
+        b.setMinimumWidth(b.fontMetrics().horizontalAdvance(name) + 10)   # 4.187.12: its word never cut off
+        b.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        g.addButton(b); r.addWidget(b, len(name)); f.type_btns[name] = b
         f.keys[k] = b.click
     col.addLayout(r)
 
@@ -504,7 +503,8 @@ def _rare(op, f, m, terms, mk):
 # ------------------------------------------------------------------ in place of the middle
 def _panel(f, v):
     w = QWidget(); col = QVBoxLayout(w); col.setContentsMargins(0, 0, 0, 0); col.setSpacing(6)
-    w.setVisible(False); v.addWidget(w); f.panels.append(w)
+    w.setVisible(False); f.panels.append(w)
+    __import__("skqt.acrmargin", fromlist=["x"]).add_above_room(v, w)     # 4.187.12
     return w, col
 
 
@@ -539,7 +539,7 @@ def back(op, f, place=True):
     return True
 
 
-def _back_btn(op, f, col, words="Back  Esc"):
+def _back_btn(op, f, col, words="Back"):
     b = D.button(words, "ghost", lambda: back(op, f), "Back to the card; nothing is changed")
     col.addWidget(b, 0, Qt.AlignLeft)
     return b
@@ -556,7 +556,7 @@ def _fix_panel(op, f, v, t):
     row, f.cand_tools = __import__("skqt.symbols", fromlist=["x"]).tools(f.cand)     # 4.187.9: symbols, sub- and superscript
     col.addLayout(row)
     col.addWidget(D.label("The corrected read is kept, and the decision is made on the corrected term.", "muted"))
-    f.fix_add = D.button("Fix and add to effort list  Enter", "primary", lambda: DC.press(op, f, "add"))
+    f.fix_add = D.button("Fix and add to effort list", "primary", lambda: DC.press(op, f, "add"))
     col.addWidget(f.fix_add)
     r = QHBoxLayout(); r.setSpacing(6)
     f.fix_btns = {}
@@ -565,7 +565,7 @@ def _fix_panel(op, f, v, t):
         b.setToolTip(DC.label(k, True).split("  ")[0]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         r.addWidget(b); f.fix_btns[k] = b
     col.addLayout(r)
-    b = D.button("Back  Esc", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
+    b = D.button("Back", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
     col.addWidget(b, 0, Qt.AlignLeft)
 
 
@@ -604,7 +604,7 @@ def open_all(op, f):
     find.textChanged.connect(filt)
     from . import acrdecide as DC
     f.all_add = D.button("", "primary", lambda: DC.press(op, f, "add")); col.addWidget(f.all_add)
-    _back_btn(op, f, col, "Back to the card  Esc")
+    _back_btn(op, f, col, "Back to the card")
     keys = {"enter": f.all_add.click}
     for k in range(1, 10):
         keys[str(k)] = (lambda k=k: pick(f, k))

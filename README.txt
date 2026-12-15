@@ -1133,6 +1133,11 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+A TIDIER DECISION CARD, NO KEYS ON BUTTONS (4.187.12)
+  - Drag the acronym decision card from any spot that is not a button or a box.
+  - Narrow, its buttons wrap; stretched, it stays compact. Pin to the right shows once the card was moved.
+  - Buttons no longer show a key after their name.
+
 PLAIN WORDS AFTER A NUMBER (4.187.11)
   - An ordinary lowercase word after a number (Phase 2 will) is not found as a unit; bar, gal, mil, ohm, bit and the
     database's units still are.

@@ -133,21 +133,21 @@ op.view.verticalScrollBar().setValue(op.view.verticalScrollBar().value() + 40); 
 check("... and stays exactly there when the page scrolls", b.geometry().top() == y0, (b.geometry().top(), y0))
 order = labels(b)
 check("CD1 (4.168.0): Add first, then Not a term, Skip, Author review in one row (SF18), then Not a term on this page only",
-      [x for x in order if x.split("  ")[0] in ("Add to effort list", "Not a term", "Skip", "Author review") and x.endswith(("Enter", "X", "N", "R"))][:4]
-      == ["Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R"]
+      [x for x in order if x in ("Add to effort list", "Not a term", "Skip", "Author review")][:4]
+      == ["Add to effort list", "Not a term", "Skip", "Author review"]
       and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() and b.four["not"].y() > b.main.y()
-      and order.index("Author review  R") < order.index("Not a term on this page only") and (b.b_here.ensurePolished(), b.main.ensurePolished()) and QFontInfo(b.b_here.font()).pointSizeF() < QFontInfo(b.main.font()).pointSizeF(), order)
+      and order.index("Author review") < order.index("Not a term on this page only") and (b.b_here.ensurePolished(), b.main.ensurePolished()) and QFontInfo(b.b_here.font()).pointSizeF() < QFontInfo(b.main.font()).pointSizeF(), order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in DC.ORDER]
-check("the Candidate differs: the four read Fix and..., keys the same", fixed == ["Fix and add to effort list  Enter", "Fix and mark Not a term  X",
-                                                                               "Fix only: decide it after  N", "Fix and mark for author review  R"], fixed)
+check("the Candidate differs: the four read Fix and..., keys the same", fixed == ["Fix and add to effort list", "Fix and mark Not a term",
+                                                                               "Fix only: decide it after", "Fix and mark for author review"], fixed)
 check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in DC.ORDER) <= MG.room() + 2,
       (max(b.four[k].sizeHint().width() for k in DC.ORDER), MG.room()))
-check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Fix the reading  F" in labels(b)
+check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Fix the reading" in labels(b)
       and not b.b_here.isEnabled())
 b.cand.setText(b.terms[0]); app.processEvents()
-check("... the same as the read again: the words go back", [b.four[k].text() for k in DC.ORDER] == ["Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R"]
+check("... the same as the read again: the words go back", [b.four[k].text() for k in DC.ORDER] == ["Add to effort list", "Not a term", "Skip", "Author review"]
       and b.b_here.isEnabled())
 show(text_page)
 k0 = first_open()

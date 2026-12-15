@@ -118,7 +118,7 @@ check("the menu has Customer Doc Heading in Structure", f.options["heading"].tex
 n_out = len(M.outline)
 SM.pick(pg, "heading"); app.processEvents(); f = bar()
 check("Customer Doc Heading: the app proposes the number, title and level, under the option", f.head_edit is not None and f.head_edit.text() == "L.3.2: Technical Approach"
-      and f.head_level.currentText() == "Heading" and f.head_ok.text() == "Mark it  Enter", f.head_edit and f.head_edit.text())
+      and f.head_level.currentText() == "Heading" and f.head_ok.text() == "Mark it", f.head_edit and f.head_edit.text())
 f.head_edit.setText("L.3.2: Technical Approach and Risk"); QTest.keyClick(f.head_edit, Qt.Key_Return); app.processEvents(); fresh()
 h_ = next(x for x in rows if x["id"] == h_["id"]); later_ = next(x for x in rows if x["id"] == later_["id"])
 check("Enter takes it as edited: a customer heading, never added to our outline", CS.heads(M).get(h_["id"]) == {"num": "L.3.2", "title": "Technical Approach and Risk", "level": 2}

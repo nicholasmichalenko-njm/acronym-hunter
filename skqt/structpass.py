@@ -146,7 +146,7 @@ def fill(page):
         SM.set_closed(M, False)
     left = len(SM.suggestions(M))
     page.struct_hint.setText("Closed: the customer does not require a structure. Drag a heading to fix its level or place." if shut else
-                             (f"{left} piece{'s' if left != 1 else ''} the app reads as setting the structure. Enter takes one and goes to the next. "
+                             (f"{left} piece{'s' if left != 1 else ''} the app reads as setting the structure. "
                               "Drag a heading to fix its level or place.") if left else "Nothing more is suggested. Select any piece to mark it. Drag a heading to fix its level or place.")
     return t.topLevelItemCount()
 
@@ -263,7 +263,7 @@ def fill_bar(page, f, rows):
     if ask:
         lab = QLabel(f"Same as “{ask[2][0]['label']}”?"); lab.setWordWrap(True)
         col.addWidget(lab)
-        f.attach = D.button("Attach  Enter", "primary", lambda: press(page, ask[1], attach=True), "The heading is already in the outline: this piece is another place the customer asks for it")
+        f.attach = D.button("Attach", "primary", lambda: press(page, ask[1], attach=True), "The heading is already in the outline: this piece is another place the customer asks for it")
         f.new = D.button("Add as new", None, lambda: press(page, ask[1], attach=False), "A heading of its own")
         col.addWidget(f.attach); col.addWidget(f.new)
         return f
@@ -284,12 +284,12 @@ def fill_bar(page, f, rows):
         col.addWidget(b); f.levels[key] = b
         if key == sug:
             f.lead = b
-    f.x = D.button("Not needed  X", "ghost", lambda: not_needed(page), "Looked at: nothing here for this pass. It leaves the pass's next and can be reopened")
+    f.x = D.button("Not needed", "ghost", lambda: not_needed(page), "Looked at: nothing here for this pass. It leaves the pass's next and can be reopened")
     f.x.setCheckable(True); f.x.setChecked(one and cur == SM.NOT_NEEDED)
     col.addWidget(f.x)
-    f.ask = D.button("Ask a question  A", "ghost", lambda: TC.ask(page), TC.ASK_TIP)
+    f.ask = D.button("Ask a question", "ghost", lambda: TC.ask(page), TC.ASK_TIP)
     col.addWidget(f.ask)
-    f.setup = D.button("For the setup  S", "ghost", None, "Into a section of the outline as text for the author. Pick the heading")
+    f.setup = D.button("For the setup", "ghost", None, "Into a section of the outline as text for the author. Pick the heading")
     f.setup_menu = setup_menu(page, f.setup); f.setup.setMenu(f.setup_menu)
     f.setup.setCheckable(True); f.setup.setChecked(one and cur == SM.FOR_SETUP)
     col.addWidget(f.setup)

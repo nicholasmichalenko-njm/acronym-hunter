@@ -33,8 +33,8 @@ def install(page, bar, v):
     h = QHBoxLayout(s); h.setContentsMargins(D.SPACE["m"], D.SPACE["xs"], D.SPACE["m"], D.SPACE["xs"]); h.setSpacing(D.SPACE["s"])
     page.fix_lbl = D.label("", "body"); h.addWidget(page.fix_lbl, 1)
     page.fix_tools = {}
-    for name, fn, tip in (("Combine  J", lambda: page.do_combine(), "One piece from the selected ones, across pages too"),
-                          ("Split  S", lambda: page.do_split(), "Split the selected piece at the word you clicked"),
+    for name, fn, tip in (("Combine", lambda: page.do_combine(), "One piece from the selected ones, across pages too"),
+                          ("Split", lambda: page.do_split(), "Split the selected piece at the word you clicked"),
                           ("Heading", lambda: heading_menu(page), "The selected piece is a heading of the customer's: H1 to H9, "
                            "or Not a heading. The pieces below it take its number and title"),
                           ("Set aside", lambda: set_aside(page), "A page header, footer, page number or banner: out of the shred, "

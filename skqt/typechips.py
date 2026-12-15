@@ -78,7 +78,7 @@ def add(page, rows):
     if sug:
         why = ((page.sg.get(rows[-1]["id"]) or {}).get("why") or "")
         page.sug_label = page.add(D.label(f"Suggested: {types.get(sug, {}).get('name', sug)}" + (f", {why}" if why else "")
-                                          + ". Enter takes it.", "muted"))
+                                          + ".", "muted"))
     rule_row(page, rows, sug)
     __import__("skqt.makechecked", fromlist=["x"]).add_row(page, rows)       # 4.26.0: a typed Rule or Date, made checked
     roww = QWidget(); row = QHBoxLayout(roww); row.setContentsMargins(0, 0, 0, 0); row.setSpacing(D.SPACE["xs"])
@@ -101,8 +101,7 @@ def add(page, rows):
 def count(page):
     """4.53.0: one muted line, as Place's: how many pieces of this document are not shredded yet, and the keys."""
     n = len(__import__("skqt.shredfocus", fromlist=["x"]).open_rows(page))
-    page.shred_left = page.add(D.label(f"Not shredded yet: {n}" + ("  \u00b7  Enter takes the suggestion and goes on, N for the next"
-                                                                    if n else ""), "muted"))
+    page.shred_left = page.add(D.label(f"Not shredded yet: {n}", "muted"))
     return n
 
 
