@@ -123,7 +123,7 @@ e1, e2 = rows[5], rows[7]
 e1["text"] = "The proposal shall be organized as follows: (1) Management Plan; (2) Staffing; (3) Transition."; e1["lead"] = ""
 e2["text"] = "The Offeror shall submit two volumes: Volume II (Management) and Volume III (Cost)."; e2["lead"] = ""
 SP.fill(pg)
-check("the hint counts what the app reads as setting the structure", len(SM.suggestions(M)) >= 2 and "Enter takes one" in pg.struct_hint.text(), pg.struct_hint.text())
+check("the hint counts what the app reads as setting the structure", len(SM.suggestions(M)) >= 2 and "pieces the app reads as setting the structure" in pg.struct_hint.text() and "Enter" not in pg.struct_hint.text(), pg.struct_hint.text())
 pg.select(e1["id"]); app.processEvents(); f = bar()
 check("a piece that lists several sections shows each item as a ticked line", [c.text() for c in f.lines] == ["Management Plan", "Staffing", "Transition"]
       and all(c.isChecked() for c in f.lines) and f.lead is not None, [c.text() for c in f.lines])

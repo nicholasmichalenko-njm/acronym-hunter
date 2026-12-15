@@ -89,7 +89,7 @@ def mark(it, key, name):
 
 f = mark(rows[3], Qt.Key_4, "SOW")
 check("a new row: the bar asks Its file, with the document the app suggests first (Enter)", f.file_sugg is not None
-      and f.file_sugg.text().startswith("SOW") and f.file_sugg.text().endswith("Enter") and f.file_pick.text() == "A file in Documents..."
+      and f.file_sugg.text().startswith("SOW") and f.file_sugg.property("kind") == "primary" and f.file_pick.text() == "A file in Documents..."
       and f.file_add.text() == "Add a file now..." and f.file_none.text() == "None yet", f.file_sugg and f.file_sugg.text())
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
 d = by_name("SOW")
