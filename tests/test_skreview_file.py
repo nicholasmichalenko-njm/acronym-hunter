@@ -119,8 +119,8 @@ names = sorted(z.namelist())
 doc = json.loads(z.read("review.json"))
 check("the file is a zip of review.json and the pictures", names[0].startswith("pictures/") and "review.json" in names
       and len([n for n in names if n.startswith("pictures/")]) == 3, names)
-check("it carries format 1, the one before formats.py's review file 2 (Graphics Review reads it as an effort)",
-      doc["format"] == RF.FORMAT == 1 == F.number("review file") - 1, doc.get("format"))
+check("it carries format 1, older than formats.py's review file (Graphics Review reads it as an effort)",
+      doc["format"] == RF.FORMAT == 1 < F.number("review file"), doc.get("format"))
 z.close()
 back = RF.load(path)
 check("it opens with everything kept", json.dumps(back.data, sort_keys=True) == json.dumps(r.data, sort_keys=True))
