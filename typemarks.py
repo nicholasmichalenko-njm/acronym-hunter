@@ -39,6 +39,17 @@ FLAGS = ("draft", "outline", "template")
 OLD_STARTERS = {"Drafts": "draft", "To redline": "redline", "Forms and files to submit": "submit", "Reference": "reference"}
 
 
+def upgrade(extra):
+    """A documents file of format 3 or before (DF1): a folder gave a type by its name alone (Drafts, To redline, Forms and
+    files to submit, Reference); those are written into folder_types so that effort's folders give what they gave. A
+    type set for one of them is kept as it was."""
+    ft = dict(extra.get("folder_types") or {})
+    for name, key in OLD_STARTERS.items():
+        ft.setdefault(name, key)
+    extra["folder_types"] = ft
+    return extra
+
+
 def of(lib, d):
     """The document's types. Reference shows only when it has no other."""
     role = lib.role_of(d)
