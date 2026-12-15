@@ -123,7 +123,8 @@ class ThreadCard(QFrame):
                       % (col, S.esc(c["by"]), S.MUTED, S.when(c["at"]), " (edited)" if c.get("edited") else "",
                          S.esc(c["text"]).replace("\n", "<br>")))
         text.setTextFormat(Qt.RichText); text.setWordWrap(True)
-        text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
+        text.setMinimumWidth(60)
         text.setTextInteractionFlags(Qt.TextSelectableByMouse)
         h.addWidget(text, 1)
         side = QVBoxLayout(); side.setSpacing(0); side.setContentsMargins(0, 0, 0, 0)
@@ -270,6 +271,7 @@ class CommentsPanel(QWidget):
             self.list.addWidget(card)
             self.cards[m["id"]] = card
         self.list.addStretch(1)
+        self.list.activate()
         self.scroll.verticalScrollBar().setValue(bar)
 
     def show_mark(self, mid):

@@ -1,22 +1,25 @@
 STATIONKEEPER (Portable, Offline)
 =================================
 
-STATIONKEEPER REVIEW (GR1)
-  A second, small program for marking up graphics, in its own zip (Stationkeeper_Review_<version>.zip). Authors and
-  subject matter experts mark up a picture; the designer opens the same file and sees every mark as it was drawn.
-  - Drag PNG or JPEG pictures onto the window (or Add pictures...). They make a list on the left.
-  - Tools above the picture: Select, Box, Circle, Arrow, Highlight, Text. Drag on the picture to draw. Select moves your
-    own marks and their corners resize them; Delete removes one, Ctrl+D duplicates it, Ctrl+Z undoes.
-  - Each mark has a number, your name and the time, and a card on the right for a note. Only the person who drew a mark
-    can move, change or delete it; anyone can duplicate it.
-  - Decide each version: Approved as is, Approved with changes, Changes required, or Not approved. With several people,
-    the strictest decision is the version's result.
-  - Save review file keeps the pictures, marks and decisions in one .skreview file to send. The designer opens it, adds
-    the new picture with Add version... (or drags it onto the picture's row), and sends it back. The earlier version's
-    marks are listed to tick Fixed or Not fixed, and can be shown faint over the new one. The row above the picture shows
-    every version with its decision.
-  - Your name comes from Windows the first time; change it under More > Change my name...
-  - It runs offline and writes no logs. The only files it writes are the review files you save and your name.
+GRAPHICS REVIEW (GR1)
+  A second, small program for marking up graphics, in its own zip (Graphics_Review_<version>.zip). Authors mark up
+  pictures; the designer sees every mark, talks each one through and resolves it. Its work is kept by effort.
+  - Pick the effort at the top left (or File > New effort). Each effort keeps its own files, marks and people.
+  - Reviewing as, at the top, says who you are and your role: Author or Designer (File > Edit roles... adds others).
+  - Upload pictures with the plus beside FILES, or drop them on the window: PNG, JPEG, GIF, WebP, BMP, TIFF or SVG.
+    A see-through picture shows on white.
+  - Tools above the picture: Select, Box, Circle, Arrow, Highlight, Text, Pin, Strike out and Replace text. Drag a
+    mark's edge to move it; hover it for a trash can, or right-click it for Delete. Ctrl+Z undoes.
+  - Every mark has a thread in Comments: post replies, press the thumbs-up to say you saw one. Only a Designer
+    resolves a thread (the thread's menu at its top right).
+  - Decide each version: Approved As-Is, Approved with Changes, or Not Approved, Changes Required. Your decision
+    closes the picture for you only; Undo Decision is in the file's three-dot menu. The Decision List shows one row
+    per person.
+  - Upload new version on a file's card. Earlier versions are locked; look back at them in the version dropdown.
+    Revert, Replace a file and Delete are in the file's menu.
+  - File > Export > Review Pack writes one file per effort, with its pictures, to send. File > Open a Review Pack
+    adds what the other side did.
+  - It runs offline and writes no logs. Its only files are in its own folder and the Review Packs you export.
 
 NAMES (4.29.0)
   Each thing is named by what it governs. Only the words on screen changed: saved efforts open as before, and

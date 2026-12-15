@@ -1,5 +1,5 @@
-"""GR1: Stationkeeper Review builds as its own slim program. build.ps1 -App review hands over to tools/build_review.ps1,
-which builds StationkeeperReview.spec and runs Stationkeeper's checks on it (its self test, the leak and slim checks, the
+"""GR1: Graphics Review builds as its own slim program. build.ps1 -App review hands over to tools/build_review.ps1,
+which builds GraphicsReview.spec and runs Stationkeeper's checks on it (its self test, the leak and slim checks, the
 core check, the network audit, Defender, the release guard). The spec names every module of the program and leaves out
 the engine and the heavy packages. With SK_TEST_REVIEW_BUILD=1 the program is also built here with PyInstaller (in a
 temporary folder) and its self test run, as the PC build does."""
@@ -20,9 +20,9 @@ check("build.ps1 takes -App review and hands over to tools\\build_review.ps1",
 br = open(os.path.join(ROOT, "tools", "build_review.ps1"), encoding="utf-8").read()
 for what, pat in (("its self test", "--selftest"), ("the network audit", "network_audit.py"), ("the core check", "check_core.py"),
                   ("the release guard", "release_guard.py"), ("Defender", "MpCmdRun"), ("the leak check", "LEAK CHECK FAILED"),
-                  ("the slim check", "SLIM CHECK FAILED"), ("the versioned zip", "Stationkeeper_Review")):
+                  ("the slim check", "SLIM CHECK FAILED"), ("the versioned zip", "Graphics_Review")):
     check(f"build_review.ps1 runs {what}", pat in br)
-spec = open(os.path.join(ROOT, "StationkeeperReview.spec"), encoding="utf-8").read()
+spec = open(os.path.join(ROOT, "GraphicsReview.spec"), encoding="utf-8").read()
 tree = ast.parse(spec)
 hidden = excludes = None
 for n in ast.walk(tree):
@@ -30,9 +30,12 @@ for n in ast.walk(tree):
         hidden = ast.literal_eval(n.value)
     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "EXCLUDES":
         excludes = ast.literal_eval(n.value)
-mods = {"skqt." + f[:-3] for f in os.listdir(os.path.join(ROOT, "skqt")) if f.startswith("skr") and f.endswith(".py")}
-check("the spec names every module of the program", hidden and mods | {"skreviewfile", "netguard"} <= set(hidden), (mods, hidden))
-check("the spec starts skreview_main.py", "['skreview_main.py']" in spec)
+mods = {"skqt." + f[:-3] for f in os.listdir(os.path.join(ROOT, "skqt"))
+        if f.startswith("gr") and f.endswith(".py") and f != "graphicspage.py"}
+check("the spec names every module of the program", hidden and mods | {"grmodel", "grstore", "skreviewfile", "netguard"}
+      <= set(hidden), (mods, hidden))
+check("the spec starts graphicsreview_main.py", "['graphicsreview_main.py']" in spec)
+check("the spec keeps every picture kind's reader", all(k in spec for k in ("qjpeg", "qgif", "qwebp", "qtiff", "qsvg")))
 check("the spec leaves out the engine and the heavy packages", excludes and {"app_gui", "pypdfium2", "numpy", "PIL", "openpyxl",
       "onnxruntime", "PySide6.QtNetwork", "ssl"} <= set(excludes), excludes)
 check("the spec has no Qt networking or TLS", "qt6network" in spec and "plugins\\\\tls" in spec)
@@ -41,9 +44,9 @@ if os.environ.get("SK_TEST_REVIEW_BUILD") == "1":
     tmp = tempfile.mkdtemp()
     pyi = shutil.which("pyinstaller") or os.path.join(os.path.dirname(sys.executable), "pyinstaller")
     p = subprocess.run([pyi, "--noconfirm", "--clean", "--distpath", os.path.join(tmp, "dist"), "--workpath",
-                        os.path.join(tmp, "work"), "StationkeeperReview.spec"], cwd=ROOT, capture_output=True, text=True, timeout=900)
+                        os.path.join(tmp, "work"), "GraphicsReview.spec"], cwd=ROOT, capture_output=True, text=True, timeout=900)
     check("PyInstaller builds it", p.returncode == 0, p.stderr[-1500:])
-    exe = os.path.join(tmp, "dist", "StationkeeperReview", "StationkeeperReview" + (".exe" if os.name == "nt" else ""))
+    exe = os.path.join(tmp, "dist", "GraphicsReview", "GraphicsReview" + (".exe" if os.name == "nt" else ""))
     rep = os.path.join(tmp, "selftest.txt")
     q = subprocess.run([exe, "--selftest", rep], capture_output=True, text=True, timeout=120,
                        env=dict(os.environ, QT_QPA_PLATFORM="offscreen", SK_REVIEW_HOME=os.path.join(tmp, "home")))

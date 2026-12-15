@@ -57,8 +57,9 @@ FORMATS = {
     "global standards notice": ("globalfile.take -> global_notice.json in the config folder", "format", 1),   # 4.33.0: what a version changed on this PC
     "effort record workbook": ("effortbookfile.write -> <effort>_Effort_Record.xlsx beside the effort's list; the Read me tab", "Format", 1),   # 4.177.0 (ER1): the Effort and Calendar tabs
     "effort record base": ("effortbook._keep_base -> effort_record_base.json in the effort's working folder", "format", 1),   # 4.177.0 (ER1): the effort as the app and the workbook last agreed
-    "review file": ("skreviewfile.Review.save -> <name>.skreview (Stationkeeper Review): review.json in the zip", "format", 1),   # GR1: pictures, versions, marks, decisions
-    "review settings": ("skreviewfile.set_my_name -> settings.json in Stationkeeper Review's folder (this PC)", "format", 1),   # GR1: the name on marks
+    "review file": ("grstore.Store.save -> efforts\\<id>\\review.json in Graphics Review's folder (one effort)", "format", 2),   # GR1: pictures, versions, marks with threads, decisions per person; 1 was GR1's first .skreview (skreviewfile), read by grstore.import_skreview
+    "review settings": ("grstore.Store._save_settings -> settings.json in Graphics Review's folder (this PC)", "format", 2),   # GR1: my name, the efforts, the one open, the roles
+    "review pack": ("grstore.Store.export_pack -> pack.json in the .skrpack (Graphics Review)", "format", 1),   # GR1: one effort's review and its pictures by fingerprint
     "re-shred queue": ("reshred.Queue.save -> changes/reshred.json in the effort's working folder", "format", 1),   # 4.1.0
 }
 

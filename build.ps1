@@ -20,8 +20,8 @@
 #   -Classic         US edition without docTR: Tesseract is the only reader (for reviewers who want no neural text finder).
 #                    On request only: routine releases ship Stationkeeper_US.zip only (4.161.0; with Stationkeeper_US_Training.zip from 2.15.0 to 4.160.0).
 #   -App training    Stationkeeper Training instead of Stationkeeper (same code, its own program and package).
-#   -App review      GR1: Stationkeeper Review, the slim program for marking up graphics (tools\build_review.ps1,
-#                    StationkeeperReview.spec): Stationkeeper_Review_<version>.zip. Its own checks; nothing else is built.
+#   -App review      GR1: Graphics Review, the slim program for marking up graphics (tools\build_review.ps1,
+#                    GraphicsReview.spec): Graphics_Review_<version>.zip. Its own checks; nothing else is built.
 #   -Scif            2.97.0: the SCIF build, Stationkeeper_US_SCIF.zip. SCIF-ready from its first start: no logs, no
 #                    training data, no bug reports or support files, and it seals its program and data folders so it
 #                    cannot be switched back (secure.py). Stationkeeper only (never Training); no update pack of its own.
@@ -29,8 +29,8 @@ param([string]$KnowledgePack = "", [ValidateSet('us', 'legacy')][string]$Edition
       [ValidateSet('user', 'training', 'review')][string]$App = 'user', [switch]$Scif)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-if ($App -eq 'review') {                       # GR1: Stationkeeper Review shares no payload with Stationkeeper
-    if ($Scif -or $Classic -or $KnowledgePack -or $Edition -ne 'us') { throw "Stationkeeper Review is built on its own (no -Scif, -Classic, -KnowledgePack or -Edition)." }
+if ($App -eq 'review') {                       # GR1: Graphics Review shares no payload with Stationkeeper
+    if ($Scif -or $Classic -or $KnowledgePack -or $Edition -ne 'us') { throw "Graphics Review is built on its own (no -Scif, -Classic, -KnowledgePack or -Edition)." }
     $env:AH_APP = 'review'
     & (Join-Path $PSScriptRoot 'tools\build_review.ps1')
     return

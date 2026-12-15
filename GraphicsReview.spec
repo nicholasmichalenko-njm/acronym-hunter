@@ -1,8 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Stationkeeper Review (GR1, open item 162), built by build.ps1 -App review (AH_APP=review). A second program from
-# Stationkeeper's code, like Stationkeeper Training, but slim: skreview_main.py, its four skqt modules, skreviewfile.py
-# and the shared network guard (netguard.py), on Qt Core, Gui and Widgets. No engine (app_gui), no reader (Tesseract,
-# docTR), no Word engine, no PDF, Excel or picture packages. Its own spec because it shares no payload with
+# Graphics Review (GR1, open item 162), built by build.ps1 -App review (AH_APP=review). A second program from
+# Stationkeeper's code, like Stationkeeper Training, but slim: graphicsreview_main.py, its skqt modules (gr*.py),
+# grmodel.py, grstore.py, skreviewfile.py (reads GR1's first .skreview files) and the shared network guard
+# (netguard.py), on Qt Core, Gui, Widgets and Svg (SVG pictures). No engine (app_gui), no reader (Tesseract, docTR),
+# no Word engine, no PDF, Excel or picture packages. Its own spec because it shares no payload with
 # Stationkeeper.spec; the lean and network rules below are the same as Stationkeeper's.
 import os
 import re
@@ -20,12 +21,12 @@ with open('build/review/version_info_review.txt', 'w', encoding='utf-8') as _f: 
   kids=[
     StringFileInfo([StringTable('040904B0', [
       StringStruct('CompanyName', 'Nicholas Michalenko'),
-      StringStruct('FileDescription', 'Stationkeeper Review - mark up graphics, see every version and decision'),
+      StringStruct('FileDescription', 'Graphics Review - mark up graphics, talk each mark through, decide on each version'),
       StringStruct('FileVersion', '{VERSION}'),
-      StringStruct('InternalName', 'StationkeeperReview'),
+      StringStruct('InternalName', 'GraphicsReview'),
       StringStruct('LegalCopyright', 'Copyright 2026 Nicholas Michalenko'),
-      StringStruct('OriginalFilename', 'StationkeeperReview.exe'),
-      StringStruct('ProductName', 'Stationkeeper Review'),
+      StringStruct('OriginalFilename', 'GraphicsReview.exe'),
+      StringStruct('ProductName', 'Graphics Review'),
       StringStruct('ProductVersion', '{VERSION}'),
       StringStruct('Comments', 'Runs fully offline. Makes no network connections.')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
@@ -33,7 +34,7 @@ with open('build/review/version_info_review.txt', 'w', encoding='utf-8') as _f: 
 )
 """)
 
-# Everything of Stationkeeper's that the review program must never carry (tests/test_skreview_slim.py proves the
+# Everything of Stationkeeper's that the review program must never carry (tests/test_graphicsreview_slim.py proves the
 # source does not import them; these keep PyInstaller from pulling any of them in by a stray hook).
 EXCLUDES = ['app_gui', 'diag', 'secure', 'workmode', 'datahome', 'walknotes', 'issuelog', 'imgops', 'equations',
             'skqt.mainwin', 'skqt.modes', 'skqt.pointat', 'skqt.adaptive', 'skqt.nowheel', 'skqt.palette',
@@ -41,14 +42,16 @@ EXCLUDES = ['app_gui', 'diag', 'secure', 'workmode', 'datahome', 'walknotes', 'i
             'cv2', 'skia', 'rapidocr_onnxruntime', 'pymupdf', 'fitz', 'matplotlib', 'scipy', 'pandas', 'IPython',
             'pytest', 'tkinter', '_tkinter', 'customtkinter', 'PIL.ImageTk', 'ssl', '_ssl', '_hashlib', 'asyncio',
             'multiprocessing', 'psutil', 'yaml', 'defusedxml', 'sqlite3', 'xmlrpc',
-            'PySide6.QtNetwork', 'PySide6.QtQml', 'PySide6.QtQuick', 'PySide6.QtSvg', 'PySide6.QtPdf',
+            'PySide6.QtNetwork', 'PySide6.QtQml', 'PySide6.QtQuick', 'PySide6.QtPdf',
             'PySide6.QtMultimedia', 'PySide6.QtWebEngineCore', 'PySide6.QtOpenGL']
-_QT_IMAGE_KEEP = {'qjpeg.dll', 'qico.dll'}       # PNG is built into Qt; JPEG for pictures; ICO for the window icon
+_QT_IMAGE_KEEP = {'qjpeg.dll', 'qgif.dll', 'qwebp.dll', 'qtiff.dll', 'qsvg.dll', 'qico.dll'}
+# PNG and BMP are built into Qt; JPEG, GIF, WebP, TIFF and SVG for pictures ("This needs to support all images", his
+# words 2026-12-14 23:46 MT); ICO for the window icon. SVG needs Qt6Svg (no network code).
 
 
 def _keep(entry):
     """Stationkeeper's lean rules (Stationkeeper.spec _keep_qt / _lean): no Qt networking, TLS, OpenGL fallback,
-    translations, SVG or extra plugins; only the Windows platform plugin and the picture formats above."""
+    translations or extra plugins; only the Windows platform plugin and the picture formats above."""
     dest = entry[0].replace('/', '\\').lower()
     if 'qt6network' in dest or 'qtnetwork' in dest or '\\plugins\\tls' in dest or '\\plugins\\networkinformation' in dest:
         return False
@@ -56,7 +59,7 @@ def _keep(entry):
         return False
     if dest.startswith('pyside6\\'):
         rest = dest[len('pyside6\\'):]
-        if rest in ('opengl32sw.dll', 'qt6svg.dll', 'qt6pdf.dll', 'qt6qml.dll', 'qt6quick.dll') or rest.startswith('translations\\'):
+        if rest in ('opengl32sw.dll', 'qt6pdf.dll', 'qt6qml.dll', 'qt6quick.dll') or rest.startswith('translations\\'):
             return False
         if rest.startswith(('plugins\\generic\\', 'plugins\\styles\\', 'plugins\\iconengines\\', 'plugins\\tls\\')):
             return False
@@ -68,12 +71,13 @@ def _keep(entry):
 
 
 a = Analysis(
-    ['skreview_main.py'],
+    ['graphicsreview_main.py'],
     pathex=[],
     binaries=[],
     datas=[('build/review/review_version.txt', '.'), ('assets/scanner.ico', 'assets'),
            ('README.txt', 'docs'), ('OVERVIEW.md', 'docs'), ('SECURITY.md', 'docs')],
-    hiddenimports=['skqt.skrwin', 'skqt.skrcanvas', 'skqt.skrcards', 'skqt.skrstyle', 'skreviewfile', 'netguard'],
+    hiddenimports=['skqt.grwin', 'skqt.grcanvas', 'skqt.grfiles', 'skqt.grthreads', 'skqt.grdialogs', 'skqt.grstyle',
+                   'grmodel', 'grstore', 'skreviewfile', 'netguard', 'PySide6.QtSvg'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -90,7 +94,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='StationkeeperReview',
+    name='GraphicsReview',
     icon='assets/scanner.ico',
     version='build/review/version_info_review.txt',
     debug=False,
@@ -111,5 +115,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name='StationkeeperReview',
+    name='GraphicsReview',
 )

@@ -1,24 +1,26 @@
-# Builds Stationkeeper Review (GR1, open item 162): build.ps1 -App review runs this. The package:
-#   Stationkeeper_Review_<version>.zip    StationkeeperReview.exe and About Stationkeeper Review\ (README, OVERVIEW,
-#                                          SECURITY, CHECKSUM), opening to a Stationkeeper_Review_<version> folder
-#   Stationkeeper_Review_<version>_SBOM.cdx.json, Stationkeeper_Review_SHA256.txt
+# Builds Graphics Review (GR1, open item 162): build.ps1 -App review runs this. The package, published on the same
+# GitHub release as Stationkeeper (his words 2026-12-15 00:00 MT):
+#   Graphics_Review_<version>.zip    GraphicsReview.exe and About Graphics Review\ (README, OVERVIEW, SECURITY,
+#                                     CHECKSUM), opening to a Graphics_Review_<version> folder
+#   Graphics_Review_<version>_SBOM.cdx.json, Graphics_Review_SHA256.txt
 # It carries Stationkeeper's version and has no update pack yet (a new zip each time). The checks are Stationkeeper's:
-# it starts and saves a review (its self test), nothing ships but the program and its three documents, no engine, reader,
+# it uploads, marks up, packs and reopens a review (its self test), nothing ships but the program and its three documents, no engine, reader,
 # model or working data, no Qt networking, the core check, the network audit, Defender, and the release guard.
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
-$exeName = 'StationkeeperReview'
-$about = 'About Stationkeeper Review'
+$exeName = 'GraphicsReview'
+$about = 'About Graphics Review'
 $ver = (Select-String -Path app_gui.py -Pattern '^APP_VERSION = "([0-9.]+)"').Matches[0].Groups[1].Value
-$prefix = 'Stationkeeper_Review'
+$prefix = 'Graphics_Review'
 
-& .\venv\Scripts\pyinstaller.exe --noconfirm --clean StationkeeperReview.spec
+& .\venv\Scripts\pyinstaller.exe --noconfirm --clean GraphicsReview.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed. See output above." }
 $out = "dist\$exeName"
 New-Item -ItemType Directory -Force "$out\$about" | Out-Null
 Copy-Item README.txt, OVERVIEW.md, SECURITY.md "$out\$about" -Force
 
-# 1. It starts, draws a mark, saves a review file and opens it again, with the engine never loaded.
+# 1. It uploads a picture, draws a mark, posts a reply, decides, exports a Review Pack and opens it in a second folder,
+#    with the engine never loaded.
 New-Item -ItemType Directory -Force _local_sandbox | Out-Null
 $report = (Join-Path (Resolve-Path _local_sandbox).Path 'review_selftest.txt')
 Remove-Item $report -ErrorAction SilentlyContinue
@@ -46,9 +48,9 @@ foreach ($f in 'README.txt', 'OVERVIEW.md', 'SECURITY.md') {
         if ((Get-FileHash "$root\$c").Hash -ne (Get-FileHash $f).Hash) { throw "LEAK CHECK FAILED: $c differs from $f" }
     }
 }
-$heavy = $files | Where-Object { $_ -match '\.onnx$|\.traineddata$|\\tesseract\\|\\doctr\\|pypdfium|pdfium|numpy|\\PIL\\|openpyxl|onnxruntime|imgcore|\\cv2\\|skia|rapidfuzz|\\lxml\\|app_gui|Qt6Network|qtnetwork|\\plugins\\tls\\|libcrypto|libssl|_ssl\.pyd|_hashlib|opengl32sw|Qt6Svg|\\translations\\|Qt6Pdf|Qt6Qml|Qt6Quick' }
+$heavy = $files | Where-Object { $_ -match '\.onnx$|\.traineddata$|\\tesseract\\|\\doctr\\|pypdfium|pdfium|numpy|\\PIL\\|openpyxl|onnxruntime|imgcore|\\cv2\\|skia|rapidfuzz|\\lxml\\|app_gui|Qt6Network|qtnetwork|\\plugins\\tls\\|libcrypto|libssl|_ssl\.pyd|_hashlib|opengl32sw|\\translations\\|Qt6Pdf|Qt6Qml|Qt6Quick' }
 if ($heavy) { throw "SLIM CHECK FAILED: Stationkeeper's engine or packages in the Review package: $($heavy -join ', ')" }
-$bad = $files | Where-Object { $_ -match 'ocr_ignore|knowledge|training_data|\.ahproj|_local_sandbox|\\logs\\|samples\.csv|labels\.txt|\.skreview$' }
+$bad = $files | Where-Object { $_ -match 'ocr_ignore|knowledge|training_data|\.ahproj|_local_sandbox|\\logs\\|samples\.csv|labels\.txt|\.skreview$|\.skrpack$|review\.json$' }
 if ($bad) { throw "LEAK CHECK FAILED: working data in the Review package: $($bad -join ', ')" }
 $bad = $files | Where-Object { $_ -match '\.skgs$|\.skdata$|\.skteam$|\.sklib$|global_standards\.json|global_notice\.json|datum_values\.json|Production Datum|Global Standards|Stationkeeper Data|\\Efforts\\|acronym[^\\]*\.(csv|xlsx|xls|xlsm|docx|doc|json|txt|zip)$|custom_dictionaries|production_standards|production_parts|template_library' }
 if ($bad) { throw "LEAK CHECK FAILED: working data in the Review package: $($bad -join ', ')" }
@@ -86,5 +88,5 @@ $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash
 @("$zip  SHA256  $zipHash", "$exeName.exe  SHA256  $exeHash", "Built $(Get-Date -Format 'yyyy-MM-dd HH:mm')") |
     Out-File -Encoding ascii "${prefix}_SHA256.txt"
 Remove-Item -Recurse -Force dist -ErrorAction SilentlyContinue
-"Done: $zip (Stationkeeper Review $ver)"
+"Done: $zip (Graphics Review $ver)"
 "Zip SHA256: $zipHash"

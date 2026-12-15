@@ -466,6 +466,10 @@ class ReviewCanvas(QGraphicsView):
         if edge is not None:
             mid = self._id(edge); self.select(mid); self.picked.emit(mid)
             self._op = ("move", mid, sp, list(edge.geom)); return
+        inside = self._mark_at(sp)
+        if self.tool == "text" and self._mine(inside) and inside.kind in ("text", "replace"):
+            mid = self._id(inside); self.select(mid); self.picked.emit(mid)       # click in and type, Text tool on
+            self.text_asked.emit(mid); return
         if self.tool != "select":
             if self.editable and self.pixmap_item:
                 start = [sp.x(), sp.y()] if self.tool == "pin" else (

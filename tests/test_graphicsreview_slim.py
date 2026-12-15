@@ -1,4 +1,4 @@
-"""GR1: Stationkeeper Review is a slim program (Qt and the shared network guard only) and offline from its first line.
+"""GR1: Graphics Review is a slim program (Qt and the shared network guard only) and offline from its first line.
 Starting it loads none of the engine (app_gui), no PDF, OCR, Word, Excel or picture packages, and the network guard is
 the same one Stationkeeper uses (netguard.py): an outward connection, a name lookup and urlopen are refused."""
 import os, subprocess, sys
@@ -16,8 +16,8 @@ PROBE = r"""
 import os, sys, socket, urllib.request
 sys.path.insert(0, os.getcwd())
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
-import skreview_main
-from skqt import skrwin
+import graphicsreview_main
+from skqt import grwin
 heavy = sorted(m for m in ("app_gui", "pypdfium2", "numpy", "PIL", "openpyxl", "onnxruntime", "docx", "pptx", "rapidfuzz",
                            "diag", "secure", "imgops", "walknotes", "skqt.pointat", "skqt.modes", "skqt.mainwin") if m in sys.modules)
 print("HEAVY", ",".join(heavy))
@@ -38,7 +38,7 @@ print("SAME", socket.socket.connect is netguard.guarded_connect)
 """
 p = subprocess.run([sys.executable, "-c", PROBE], cwd=ROOT, capture_output=True, text=True, timeout=120)
 out = dict(line.split(" ", 1) if " " in line else (line, "") for line in p.stdout.splitlines())
-check("Stationkeeper Review starts its code without error", p.returncode == 0, p.stderr[-800:])
+check("Graphics Review starts its code without error", p.returncode == 0, p.stderr[-800:])
 check("it loads none of the engine or the heavy packages", out.get("HEAVY", "x") == "", out.get("HEAVY"))
 check("an outward connection is refused", out.get("CONNECT") == "refused", out)
 check("a name lookup is refused", out.get("DNS") == "refused", out)

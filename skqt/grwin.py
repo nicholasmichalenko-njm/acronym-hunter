@@ -76,6 +76,7 @@ class ReviewWindow(QMainWindow):
         self.shown = {}
         self.pid = self.sel = None
         self.eid, self.st = None, None
+        self._busy = False
         self.setAcceptDrops(True)
         self.setStyleSheet(S.SHEET)
         root = QWidget(); root.setObjectName("center")
@@ -336,6 +337,13 @@ class ReviewWindow(QMainWindow):
 
     # ---------------------------------------------------------------- the screen from the state
     def refresh(self, keep_view=True):
+        self._busy = True
+        try:
+            self._refresh(keep_view)
+        finally:
+            self._busy = False
+
+    def _refresh(self, keep_view):
         st, me = self.st, self.me
         pics = M.live_pictures(st)
         if self.pid and not any(p["id"] == self.pid for p in pics):
@@ -591,7 +599,13 @@ class ReviewWindow(QMainWindow):
             self.statusBar().showMessage("Mark deleted. Ctrl+Z brings it back.", 5000)
 
     def set_words(self, mid, text):
-        m = M.mark(self.st, self.pid, self.n, mid)
+        if self._busy:                         # a box losing focus while the screen is rebuilt: after it
+            QTimer.singleShot(0, lambda: self.set_words(mid, text))
+            return
+        try:
+            m = M.mark(self.st, self.pid, self.n, mid)
+        except KeyError:
+            return
         if (m.get("text") or "") != text:
             self.commit(M.set_text, self.st, self.pid, self.n, mid, text, self.me)
 
