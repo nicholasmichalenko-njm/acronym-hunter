@@ -378,8 +378,6 @@ def _head(op, f, v, terms, mk):
     h = QHBoxLayout(); h.setSpacing(6)
     title = D.label(f"<b>{html.escape(t)}</b>", None, wrap=True); title.setStyleSheet("font-size:12pt")    # 4.187.12: quieter
     h.addWidget(title, 1)
-    f.b_fix = D.button(FIX, "ghost", lambda: open_fix(op, f), "The term was read wrong: type what it should read")
-    h.addWidget(f.b_fix, 0, Qt.AlignTop)
     v.addLayout(h)
     sl = D.label(state_line(op, t, mk), "muted"); sl.setTextFormat(Qt.PlainText)     # 4.180.0: a section's name in quotes reads as written
     v.addWidget(sl)
@@ -450,6 +448,8 @@ def _change(op, f, m, terms, items, mk):
     _rule(m, CHANGE)
     t = terms[0]
     flow = FlowLayout(); flow.setSpacing(6)
+    f.b_fix = D.button(FIX, None, lambda: open_fix(op, f), "The term was read wrong: type what it should read")
+    flow.addWidget(f.b_fix); f.choices.append(f.b_fix)    # his note (2026-12-15): down with the other buttons
     import acrkeep as KP
     from . import acrkeepbar as KB
     from . import acrpart as APT

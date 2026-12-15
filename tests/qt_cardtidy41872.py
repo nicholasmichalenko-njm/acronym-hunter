@@ -172,6 +172,8 @@ b = card()
 check("no Skip on the decision card (his card, 2026-12-15: Remove Skip); its row is Not a term and Author review",
       "skip" not in b.four and getattr(b, "b_skip", None) is None and "N" not in b.keys
       and not any(x.text() == "Skip" for x in b.findChildren(QAbstractButton)), list(b.four))
+check("Fix the reading sits with the other buttons, first under Change the term, not beside the term (his note, 2026-12-15)",
+      b.b_fix.y() > b.four["not"].y() and b.b_fix in b.choices and b.choices[0] is b.b_fix, (b.b_fix.y(), b.four["not"].y()))
 MG.set_size(None); MG.set_free(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)
