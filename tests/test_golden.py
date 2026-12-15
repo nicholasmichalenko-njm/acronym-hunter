@@ -192,6 +192,20 @@ for ver in sets:                                            # 4.188.0 (EL1): Exc
               {g["acronym"], *g["forms"]} <= SKG.terms(xl) and g["acronym"].upper() not in SKG.terms(xl)
               and XL.on_tab(XL.TERMINOLOGY, g["word"].lower(), xl), XL.read(xl))
         check(f"{ver}: the Part of a word rule is kept", [r["word"] for r in SKG.load(xl) if r["word"]] == [g["part"][1]], SKG.load(xl))
+    g = ex.get("first_use")                                  # 4.197.0 (FU4): the first-use answers and the Word form's
+    if g:
+        import firstusefix as FX
+        base = os.path.join(tmp, ver, g["folder"])
+        data = FX._read(os.path.join(tmp, ver, g["file"]))
+        rows = (data.get("volumes") or {}).get(g["volume"], {}).get("findings") or []
+
+        class _WS(dict):
+            def set(self, k, v):
+                self[k] = v
+        ws = _WS()
+        check(f"{ver}: the first-use answers read back with their key and answer, and the Word form's Fixed in Word is taken",
+              [(r["key"], r["answer"]) for r in rows] == [(g["key"], FX.FIX)] and FX.merge_word(ws, base, g["volume"]) == 1
+              and FX.answers(ws, g["volume"]) == {g["key"]: FX.FIXED}, data)
 
 n = sum(checks)
 print(f"GOLDEN {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

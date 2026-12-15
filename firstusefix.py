@@ -126,6 +126,8 @@ def _read(p):
         return {"format": FORMAT, "volumes": {}}
     if data.get("format") == FORMAT:
         return data
+    if isinstance(data.get("format"), int) and data["format"] > FORMAT:   # a newer app's file: kept as it is, never dropped
+        return data
     vols = {}
     if data.get("format") == 1:
         if not os.path.exists(p + ".before-format-2"):

@@ -35,7 +35,7 @@ def finding(kind, term, where, para=2):
                                                       "replace": f"{term} words ({term})"}]}
 
 
-effort = tempfile.mkdtemp()
+effort = os.path.join(tempfile.mkdtemp(), "Kestrel")             # its Stationkeeper Data folder is beside it, in this temp folder
 data = FX.path(effort)
 os.makedirs(os.path.dirname(data), exist_ok=True)
 ws = WS()
@@ -89,6 +89,13 @@ p = FX.write_shared(effort, ws, "Technical", os.path.join(effort, "Tech.docx"), 
 tech = json.load(open(p, encoding="utf-8"))["volumes"]["Technical"]
 check("the shared file now carries Fixed in Word and Word's Fix", [x["answer"] for x in tech["findings"]] == ["fix", "fixed", "fix"])
 check("a broken Word file is left alone", (open(wp, "w").write("{not json"), FX.merge_word(ws, effort, "Technical"))[1] == 0)
+
+# a newer app's file is never dropped
+with open(p, "w", encoding="utf-8") as fh:
+    json.dump({"format": 3, "volumes": {"Other": {"findings": [], "new": True}}}, fh)
+p = FX.write_shared(effort, ws, "Technical", os.path.join(effort, "Tech.docx"), ALL)
+d = json.load(open(p, encoding="utf-8"))
+check("a newer format's file keeps its other volumes", d["volumes"].get("Other", {}).get("new") is True, d)
 
 # 3. the format number is listed and the words
 check("formats.py lists the first-use answers file at 2", formats.FORMATS.get("first use answers", ("", "", 0))[2] == 2)

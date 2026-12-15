@@ -173,7 +173,7 @@ check("review file", GRM.FORMAT == GRS.g.FORMAT == F.number("review file"))
 check("review settings", GRS.SETTINGS_FORMAT == F.number("review settings"))
 check("review pack", GRS.PACK_FORMAT == F.number("review pack"))
 import firstusefix as _FX                                                   # 4.197.0 (FU4): every finding and its answer
-_fe = tempfile.mkdtemp(); _fp = _FX.write_shared(_fe, None, "V", "V.docx", [])
+_fe = os.path.join(tempfile.mkdtemp(), "Kestrel"); _fp = _FX.write_shared(_fe, None, "V", "V.docx", [])
 check("first use answers", json.load(open(_fp, encoding="utf-8"))["format"] == F.number("first use answers") == _FX.FORMAT)
 check("every kind is checked here", len(F.FORMATS) == 48, len(F.FORMATS))   # 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0: the exclusion lists workbook and what was carried; 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)

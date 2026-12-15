@@ -1453,6 +1453,14 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: ONE SET OF FIRST-USE ANSWERS IN THE APP AND IN WORD (4.197.0)
+  - Every finding of a volume and its answer is written for Word as soon as you answer (Stationkeeper Data\
+    first_use_fixes.json, format 2). Save fixes for Word is gone; Fix is First use's main button.
+  - In Word, Stationkeeper Macros 1.36.0 > First Use goes through the same findings beside the document: Fix (a tracked
+    change, made at once), Leave as it is, Back, Next, Fix all answered Fix. Its answers are kept in first_use_word.json
+    beside the app's file and read back here when a draft is shown; the later answer wins. A fix made in Word reads
+    Fixed in Word here and in First use (Excel). Use Macros 1.36.0 with this version.
+
 ACRONYMS: FIRST USE (EXCEL) (4.196.0)
   - Acronyms > Export the list... > First use (Excel)... writes one workbook from each volume's newest draft, read as
     First use reads it (from where that volume counts first use). The drafts are only read.
