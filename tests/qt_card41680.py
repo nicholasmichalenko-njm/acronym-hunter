@@ -109,30 +109,31 @@ s.results["ZQPM"].update(client_definitions=["Kestrel Quarter Plan Monitor"], cl
 show("SCOPE")
 b = pick("ZQPM")
 labs = labels(b)
-check("CD1: the card is version A: the term with Fix the reading (F) first", b is not None and b.kind == "decide"
-      and labs[0] == "Fix the reading  F", labs)
+check("CD1: the card is version A (4.188.1: Fix the reading first under Change the term)", b is not None and b.kind == "decide"
+      and "Fix the reading" in labs and labs.index("Fix the reading") > labs.index("Author review"), labs)
 check("... one state line: to decide, in the text, where", any(x.text().startswith("To decide. Text") for x in b.findChildren(type(D.label(""))))
       , [x.text() for x in b.findChildren(type(D.label("")))][:6])
-check("... the meanings: round marks, the first picked, each with where it is from, three on the card and the rest one press away",
-      len(b.inline_rows) == 3 and b.inline_rows[0].mark.isChecked() and not b.inline_rows[1].mark.isChecked()
-      and "Kestrel Acronym List.xlsx" in b.inline_rows[0].text.text() and b.b_all.text().startswith("1 more"), [r.meaning for r in b.inline_rows])
+check("... the meanings: round marks, the first picked, each with where it is from, all on the card (4.188.1: in a box that scrolls)",
+      len(b.inline_rows) == 4 and b.inline_rows[0].mark.isChecked() and not b.inline_rows[1].mark.isChecked()
+      and "Kestrel Acronym List.xlsx" in b.inline_rows[0].text.text() and b.b_all is None and b.mean_scroll is not None, [r.meaning for r in b.inline_rows])
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R", "Keep part  K",
-         "Leave out always", "Not a term on this page only"]
+order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Pick letters...", "Not a term...", "Author review",
+         "Fix the reading"]                             # 4.188.1: Pick letters under Add; the rare ones under Not a term...
 check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
-      and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() > b.main.y(), labs)
-check("SF18: no More menu; every action is on the card", "More" not in labs and "Leave out always" in labs and "Not a term on this page only" in labs)
+      and b.four["not"].y() == b.four["later"].y() > b.main.y(), labs)
+check("SF18: no More menu; every action is on the card or under Not a term...", "More" not in labs and "Not a term..." in labs
+      and {"Add to exclusion list", "Not a term on this page only"} <= {x.text() for x in b.why_w.findChildren(QPushButton)})
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 # 4.169.0: the type tags' legend (his words of 2026-12-09 17:18 MT) adds one line above the page, about 22 px
 check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 660 and b.height() <= op.text.height()
       and b.inner.sizeHint().height() <= b.height() + 2, (b.height(), b.inner.sizeHint().height(), op.text.height()))
 
 w.resize(1600, 700); app.processEvents(); MG.place(op); app.processEvents()
-check("a short view: the meanings not picked fold first; the buttons stay", b.height() <= op.text.height()
-      and b.inline_rows[0].isVisibleTo(b) and b.inline_rows[2].isHidden() and all(x.isVisibleTo(b) for x in b.four.values()),
+check("a short view: the meanings stay in their box that scrolls; the buttons stay", b.height() <= op.text.height() and b.inline_rows[0].isVisibleTo(b)
+      and b.mean_scroll.isVisibleTo(b) and all(x.isVisibleTo(b) for x in b.four.values()),
       (b.height(), op.text.height()))
 w.resize(1600, 1016); app.processEvents()
 for r in b.inline_rows:
@@ -142,24 +143,24 @@ MG.place(op); app.processEvents()
 second = b.inline_rows[1].meaning
 b.inline_rows[1].also.click(); app.processEvents()
 check("+ Also keeps a second meaning beside the first; Add says how many", b.picked == ["Kestrel Quarter Plan Monitor", second]
-      and b.main.text() == "Add with 2 meanings  Enter", (b.picked, b.main.text()))
+      and b.main.text() == "Add with 2 meanings", (b.picked, b.main.text()))
 b.inline_rows[2].mousePressEvent(None); app.processEvents()
-check("a click on a meaning uses it alone", b.picked == [b.inline_rows[2].meaning] and b.main.text() == "Add to effort list  Enter")
+check("a click on a meaning uses it alone", b.picked == [b.inline_rows[2].meaning] and b.main.text() == "Add to effort list")
 SB.key(op, "1"); app.processEvents()
 check("1 to 5 pick a meaning", b.picked == ["Kestrel Quarter Plan Monitor"])
 SB.key(op, "M"); app.processEvents()
 check("M: every meaning in place of the card's middle, with Find, Add and Back; the picks kept",
       not b.middle.isVisibleTo(b) and b.all_w.isVisibleTo(b) and len([r for r in b.mean_rows if r.isVisibleTo(b)]) == 4
-      and "Back to the card  Esc" in labels(b) and b.picked == ["Kestrel Quarter Plan Monitor"], labels(b))
+      and "Back to the card" in labels(b) and b.picked == ["Kestrel Quarter Plan Monitor"], labels(b))
 last = [r for r in b.mean_rows if r.isVisibleTo(b)][-1]
 last.also.click(); app.processEvents()
-check("... + Also there too; its Add says 2 meanings", b.all_add.text() == "Add with 2 meanings  Enter", b.all_add.text())
+check("... + Also there too; its Add says 2 meanings", b.all_add.text() == "Add with 2 meanings", b.all_add.text())
 SB.key(op, "Escape"); app.processEvents()
 check("Esc: back to the card, both meanings still picked", b.middle.isVisibleTo(b) and len(b.picked) == 2
-      and b.main.text() == "Add with 2 meanings  Enter")
+      and b.main.text() == "Add with 2 meanings")
 b.typed.setText("Kestrel Zone Power Monitor"); app.processEvents(); DD.refresh(b)
 check("a new meaning typed goes in beside the ones picked", DD.picked_text(b).endswith("; Kestrel Zone Power Monitor")
-      and b.main.text() == "Add with 3 meanings  Enter", DD.picked_text(b))
+      and b.main.text() == "Add with 3 meanings", DD.picked_text(b))
 SB.key(op, "enter"); app.processEvents(); op.wait(); app.processEvents()
 got = (s.effort.rows.get("ZQPM") or {}).get("Definition")
 check("Enter adds the term with all three, in order", got == "Kestrel Quarter Plan Monitor; Kestrel Queue Planning Matrix; Kestrel Zone Power Monitor", got)
@@ -183,8 +184,8 @@ from skqt import decidecard as _DCD
 _two = [{"term": "QZB", "conf": 0.9, "box": (0, 0, 9, 9)}, {"term": "QZB", "conf": 0.8, "box": (20, 0, 29, 9)}]
 check("4.187.9: Not text is offered when one term is picked in several places in pictures", len(_DCD.picture_finds(_two)) == 2
       and not _DCD.picture_finds(_two + [{"term": "QZC", "conf": 0.9}]) and not _DCD.picture_finds([{"term": "QZB", "conf": None}]))
-check("4.187.9: Keep part looks like the buttons beside it, not always highlighted (his words, 12:42 MT)",
-      b.b_keep is not None and b.b_keep.styleSheet() == "")
+check("4.187.9: Pick letters (was Keep part) is not highlighted (his words, 12:42 MT); 4.188.1: a small link under Add",
+      b.b_keep is not None and b.b_keep.property("kind") == "ghost")
 check("4.187.9: Fix the reading has Symbols, Subscript, Superscript and Normal beside the box",
       all(b.cand_tools[k].isVisibleTo(b) for k in ("symbols", "sub", "sup", "normal")))
 b.cand.setText("HZ27"); b.cand.setSelection(3, 1); b.cand_tools["sub"].click(); app.processEvents()
@@ -193,15 +194,15 @@ b.cand.setSelection(3, 1); b.cand_tools["normal"].click(); app.processEvents()
 b.cand.setSelection(3, 1); b.cand_tools["sup"].click(); app.processEvents()
 check("... Normal puts it back, Superscript raises it", b.cand.text() == "HZ2\u2077", b.cand.text())
 b.cand.setText("HZ28"); app.processEvents()
-check("... a fix typed: the decisions read Fix and...", b.four["add"].text() == "Fix and add to effort list  Enter"
+check("... a fix typed: the decisions read Fix and...", b.four["add"].text() == "Fix and add to effort list"
       and acrdecide.candidate(b) == "HZ28")
 SB.key(op, "Escape"); app.processEvents()
 check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b) and b.cand.text() == "HZ27"
-      and b.four["add"].text() == "Add to effort list  Enter")
-check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it  L" not in labels(b))
+      and b.four["add"].text() == "Add to effort list")
+check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
-      ("Keep part  K", "Plural of...", "A form of...", "Part of a longer term...", "Leave out always", "Not a term on this page only",
-       "Author review  R", "Fix and add to effort list  Enter")))
+      ("Pick letters...", "Plural of...", "A form of...", "Add to exclusion list", "Not a term on this page only",
+       "Author review", "Fix and add to effort list")))
 
 # ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now
 # it requires scrolling already and clicking keep part shrinks the window ... pinning to the right means that it should stay
@@ -220,7 +221,7 @@ check("SF18: pinned, it stays exactly where it is when the page scrolls", b.y() 
 QTest.mouseClick(b.keep_main, _Qt.LeftButton); app.processEvents()
 check("SF18: a click on the Keep button keeps the part", "HZ is kept from HZ27" in op.undo_lab.text(), op.undo_lab.text())
 b = op.bar
-check("SF18: the card's lower left corner resizes it", b is not None and b.sizer.text() == "Drag to resize")
+check("SF18: the card's lower left corner resizes it", b is not None and b.sizer.toolTip().startswith("Drag this corner"))
 MG.resize_to(op, (420, 600)); app.processEvents()
 check("... wider and taller, the margin following it, kept on this PC", b.width() == 420 and b.height() >= min(600, op.text.height() - 2 * MG.GAP)
       and op.text.viewportMargins().right() == 420 + 2 * MG.GAP and MG.size_saved() == (420, 600), (b.width(), b.height(), MG.size_saved()))

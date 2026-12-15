@@ -74,7 +74,7 @@ def buttons(page, f, col):
     lab = QLabel(f"{head}\n{GW.describe(M, first)}"); lab.setWordWrap(True)
     col.addWidget(lab)
     f.goes_lbl = lab
-    f.goes_take = SM._btn("Take it  Enter", "The selected pieces go with this requirement", lambda: take(page), lead=True)
+    f.goes_take = SM._btn("Take it", "The selected pieces go with this requirement", lambda: take(page), lead=True)
     col.addWidget(f.goes_take)
     f.goes_other = []
     others = [page.R.item(i) for i in a["cands"][1:]]
@@ -88,7 +88,7 @@ def buttons(page, f, col):
     f.goes_pick = SM._btn("Pick up and place it", "For a requirement not on screen or in another document: click it next",
                           lambda: __import__("skqt.shredlinks", fromlist=["x"]).pick_up(page, [x for x in (page.R.item(i) for i in a["ids"]) if x]))
     col.addWidget(f.goes_pick)
-    f.goes_cancel = SM._btn("Leave it on its own  Esc" if a.get("m") else "Cancel  Esc", "", lambda: SM.escape(page))
+    f.goes_cancel = SM._btn("Leave it on its own" if a.get("m") else "Cancel", "", lambda: SM.escape(page))
     col.addWidget(f.goes_cancel)
 
 

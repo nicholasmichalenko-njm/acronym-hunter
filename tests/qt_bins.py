@@ -108,8 +108,8 @@ check("a formatting excerpt with no value is a written rule, checked on Final Ch
 
 # ---------------------------------------------------------------- the effort's own bins
 bid = pg.new_bin({"name": "Transition risk", "color": "", "feeds": ["setup", "truth"], "about": "", "share": False})
-check("New bin: the effort's own, on Alt+1 and in the Bins menu", bid and any(a_.text().startswith("Transition risk")
-      and "Alt+1" in a_.text() for a_ in pg.fill_bins_menu().actions()))
+check("New bin: the effort's own, in the Bins menu (4.187.12: no key in its words)", bid and any(a_.text() == "Transition risk"
+      for a_ in pg.fill_bins_menu().actions()))
 xc = pg.do_bin(bid, answer={"bin": bid, "value": "", "note": "CM raised it at kickoff"})
 check("words in the custom bin, named in the margin", EX.get(rec(), xc)["bin"] == bid
       and "TRANSITION RISK" in PM.text(pg.marks.get(a["id"], []), pg.bin_names))

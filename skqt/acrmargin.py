@@ -3,7 +3,7 @@ keeps a right margin of CARD_W (and a small gap each side), the card opens there
 kept inside the view's height, following scroll and zoom; it never covers the page. Decided marks stay on the left.
 The pattern is Shred's margin (shredselbar: gutter, place). A card taller than the view scrolls inside itself.
 Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QColor, QFontMetrics
 from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
@@ -15,7 +15,6 @@ GAP = 8                          # between the page and the card, and the card a
 
 
 PIN = "Pin to the right"
-MOVE = "Drag here to move the card"
 
 
 def margin():
@@ -28,7 +27,7 @@ def margin():
 # not allow.any scrolling regardless of where I'm looking at the images I'm reviewing"): the card opens tall enough for all
 # it holds (its height for its width, not its size hint), never shrinks while it is open, can be resized from its lower
 # left corner (kept on this PC), and pinned to the right it stays at the top of the margin, whatever is scrolled.
-MIN_W, MAX_W = 300, 640
+MIN_W, MAX_W = 300, 460        # 4.187.12: stretched wider than this, the card only sprawls (his words, 2026-12-15)
 
 
 def size_saved():
@@ -60,10 +59,12 @@ def width():
 def needed(b):
     """The height the card needs to show all it holds at its width, with no scrolling."""
     lay = b.inner.layout()
-    w = b.width() - 2
+    b.layout().activate()
+    vw = b.scroll.viewport().width() if getattr(b, "scroll", None) is not None else 0
+    w = vw if 50 < vw <= b.width() - 2 else b.width() - 2    # 4.187.12: the width the words really wrap at
     body = lay.totalHeightForWidth(w) if lay.hasHeightForWidth() else b.inner.sizeHint().height()
     body = max(body, b.inner.sizeHint().height())
-    top = b.grip.sizeHint().height() + 4 if getattr(b, "grip", None) else 0
+    top = b.pin_btn.sizeHint().height() if getattr(b, "pin_btn", None) is not None and not b.pin_btn.isHidden() else 0
     foot = b.sizer.sizeHint().height() if getattr(b, "sizer", None) else 0
     return body + top + foot + 6
 
@@ -72,10 +73,18 @@ class Sizer(QLabel):
     """The card's lower left corner: drag to make it wider (to the left) and taller; the size is kept on this PC."""
 
     def __init__(self, op, card):
-        super().__init__("Drag to resize")
+        super().__init__("")                                # 4.187.12: a small mark in the corner, not words
         self.op, self.card, self.start = op, card, None
         self.setCursor(Qt.SizeBDiagCursor); self.setToolTip("Drag this corner to make the card wider or taller")
-        self.setStyleSheet(f"color:{D.tokens()['muted']};font-size:8pt;padding:0 0 2px 10px")
+        self.setFixedSize(16, 14)
+
+    def paintEvent(self, _e):
+        from PySide6.QtGui import QPainter, QPen
+        p = QPainter(self)
+        p.setPen(QPen(QColor(D.tokens()["muted"]), 1))
+        for k in (4, 8, 12):                                # three short lines across the lower left corner
+            p.drawLine(3, 13 - k, 3 + k, 13)
+        p.end()
 
     def mousePressEvent(self, e):
         self.start = (e.globalPosition().toPoint(), self.card.geometry())
@@ -144,26 +153,42 @@ def pin(op):
     return place(op)
 
 
-class Grip(QLabel):
-    """The card's top strip: press and drag to move the card over the page."""
+class Mover(QObject):
+    """4.187.12 (his words, 2026-12-15 00:55Z: "I need to be able to click and drag it from any point outside of the
+    controls, not just the top"): a press anywhere on the card that no control takes (its words, an empty spot, its edge)
+    moves the card; a button, a box to type in or a meaning takes its own press. Before, only the top strip moved it (SF13)."""
 
     def __init__(self, op, card):
-        super().__init__(MOVE)
-        self.op, self.card, self.start = op, card, None
-        self.setCursor(Qt.SizeAllCursor); self.setToolTip("Drag to put the card where you want it; Pin to the right puts it back")
+        super().__init__(card)
+        self.op, self.card, self.start, self.at, self.moving = op, card, None, None, False
+        card.installEventFilter(self)
+        card.setCursor(Qt.OpenHandCursor)
 
-    def mousePressEvent(self, e):
-        self.start = e.globalPosition().toPoint() - self.card.pos()
-
-    def mouseMoveEvent(self, e):
-        if self.start is not None:
-            p = e.globalPosition().toPoint() - self.start
+    def eventFilter(self, obj, e):
+        t = e.type()
+        if t == QEvent.MouseButtonPress and e.button() == Qt.LeftButton:
+            self.at = e.globalPosition().toPoint()
+            self.start, self.moving = self.at - self.card.pos(), False
+            return True
+        if t == QEvent.MouseMove and self.start is not None:
+            from PySide6.QtWidgets import QApplication
+            g = e.globalPosition().toPoint()
+            if not self.moving and (g - self.at).manhattanLength() < QApplication.startDragDistance():
+                return True                                # a click, not a drag: a pinned card stays pinned
+            if not self.moving:
+                self.moving = True
+                self.card.setCursor(Qt.ClosedHandCursor)
+            p = g - self.start
             move_to(self.op, (p.x(), p.y()), save=False)
-
-    def mouseReleaseEvent(self, e):
-        if self.start is not None:
+            return True
+        if t == QEvent.MouseButtonRelease and self.start is not None:
             self.start = None
-            move_to(self.op, (self.card.x(), self.card.y()))
+            if self.moving:
+                self.moving = False
+                self.card.setCursor(Qt.OpenHandCursor)
+                move_to(self.op, (self.card.x(), self.card.y()))
+            return True
+        return False
 
 
 def move_to(op, at, save=True):
@@ -182,7 +207,7 @@ def move_to(op, at, save=True):
     if save and free_at() is not None:
         set_free((x, y))
     if getattr(b, "pin_btn", None) is not None:
-        b.pin_btn.setEnabled(free_at() is not None or not save)
+        b.pin_btn.setVisible(free_at() is not None or not save)       # 4.187.12: only when it is off the margin
     return (x, y)
 
 
@@ -223,32 +248,43 @@ def frame(op):
     taller than the view scrolls inside itself."""
     t = D.tokens()
     f = QFrame(host(op)); f.setObjectName("selBar")
-    f.setStyleSheet(f"QFrame#selBar{{background:{t['surface']};border:1px solid {t['border_strong']};border-radius:8px}}"
+    f.setStyleSheet(f"QFrame#selBar{{background:{t['surface']};border:1px solid {t['border']};border-radius:8px}}"
                     f"QFrame#selBar QLabel{{color:{t['text']};background:transparent;border:0}}")
-    sh = QGraphicsDropShadowEffect(f); sh.setBlurRadius(18); sh.setOffset(0, 4); sh.setColor(QColor(0, 0, 0, 80))
+    sh = QGraphicsDropShadowEffect(f); sh.setBlurRadius(10); sh.setOffset(0, 2); sh.setColor(QColor(0, 0, 0, 45))   # 4.187.12: quieter
     f.setGraphicsEffect(sh)
     f.setFixedWidth(width())
     outer = QVBoxLayout(f); outer.setContentsMargins(1, 1, 1, 1); outer.setSpacing(0)
-    top = QHBoxLayout(); top.setContentsMargins(10, 4, 6, 0)         # SF13: move it, or pin it to the right
-    f.grip = Grip(op, f); f.grip.setStyleSheet(f"color:{t['muted']};font-size:9pt")
-    f.pin_btn = QPushButton(PIN); f.pin_btn.setFlat(True); f.pin_btn.setStyleSheet(f"color:{t['accent']};font-size:9pt")
-    f.pin_btn.clicked.connect(lambda: pin(op)); f.pin_btn.setEnabled(free_at() is not None)
-    top.addWidget(f.grip, 1); top.addWidget(f.pin_btn)
+    top = QHBoxLayout(); top.setContentsMargins(10, 2, 6, 0)         # SF13: pin it to the right; 4.187.12: dragged anywhere
+    f.mover = Mover(op, f)
+    f.pin_btn = QPushButton(PIN); f.pin_btn.setFlat(True); f.pin_btn.setCursor(Qt.PointingHandCursor)
+    f.pin_btn.setStyleSheet(f"QPushButton{{color:{t['accent']};font-size:8pt;border:0;padding:1px 2px}}")
+    f.pin_btn.clicked.connect(lambda: pin(op)); f.pin_btn.setVisible(free_at() is not None)
+    top.addStretch(1); top.addWidget(f.pin_btn)
     outer.addLayout(top)
     sa = QScrollArea(f); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame)
     sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     sa.setStyleSheet("QScrollArea{background:transparent}")
     inner = QWidget(); inner.setObjectName("cardInner"); inner.setStyleSheet("QWidget#cardInner{background:transparent}")
-    v = QVBoxLayout(inner); v.setContentsMargins(12, 10, 12, 10); v.setSpacing(6)
+    v = QVBoxLayout(inner); v.setContentsMargins(12, 6, 12, 8); v.setSpacing(6)
     sa.setWidget(inner)
     outer.addWidget(sa)
     f.scroll, f.inner = sa, inner
     f.sizer = Sizer(op, f)                                            # SF18: resize from the lower left corner
-    outer.addWidget(f.sizer, 0, Qt.AlignLeft)
+    outer.addWidget(f.sizer, 0, Qt.AlignLeft | Qt.AlignBottom)
     f.base_h = 0
     f.keys = {}
     f.kind = None
     return f, v
+
+
+def add_above_room(v, w):
+    """w at the foot of the card's column, above the room kept below the controls (4.187.12)."""
+    last = v.itemAt(v.count() - 1) if v.count() else None
+    if last is not None and last.spacerItem() is not None:
+        v.insertWidget(v.count() - 1, w)
+    else:
+        v.addWidget(w)
+    return w
 
 
 def room():

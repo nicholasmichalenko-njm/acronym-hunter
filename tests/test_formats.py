@@ -98,8 +98,15 @@ import acrflags as AFL                                        # 4.137.0: a flag 
 AFL.add(type("WS", (), {"root": cfg})(), "KTV", "Tech.docx (para 3-9)", "Other", "a note")
 check("acronym flags", json.load(open(os.path.join(cfg, AFL.FILE), encoding="utf-8"))["format"] == F.number("acronym flags") == AFL.FORMAT)
 import acrskip as ASK                                         # 4.139.0: Left out always (SK1)
-ASK.add("Dr.", folder=cfg)
+ASK.add("RE", "REVIEW", folder=cfg)                            # 4.188.0: the file keeps Part of a word rules (EL1)
 check("acronym skips", json.load(open(ASK.path(cfg), encoding="utf-8"))["format"] == F.number("acronym skips") == ASK.FORMAT)
+import exclusionlists as XLS                                  # 4.188.0: Exclusion Lists.xlsx (EL1)
+ASK.add("Dr.", folder=cfg)
+import openpyxl as _OX
+_rm = {r[0].value: r[1].value for r in _OX.load_workbook(XLS.path(cfg))[XLS.README].iter_rows(min_row=1, max_row=5)}
+check("exclusion lists workbook", _rm.get("Format") == F.number("exclusion lists workbook") == XLS.FORMAT, _rm)
+XLS.carry_database([("KQX", "KQX", "")], folder=cfg)
+check("exclusion carried", json.load(open(os.path.join(cfg, XLS.CARRIED), encoding="utf-8"))["format"] == F.number("exclusion carried") == 1)
 import notterms as NTM                                        # 4.167.0: Not a term across efforts (LR4)
 NTM.note(["KQZ"], "Kestrel", folder=cfg)
 check("acronym not terms", json.load(open(NTM.path(cfg), encoding="utf-8"))["format"] == F.number("acronym not terms") == NTM.FORMAT)
@@ -162,7 +169,7 @@ import grstore as GRS
 check("review file", GRM.FORMAT == GRS.g.FORMAT == F.number("review file"))
 check("review settings", GRS.SETTINGS_FORMAT == F.number("review settings"))
 check("review pack", GRS.PACK_FORMAT == F.number("review pack"))
-check("every kind is checked here", len(F.FORMATS) == 44, len(F.FORMATS))   # GR1: the review file, its settings and the review pack; 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+check("every kind is checked here", len(F.FORMATS) == 46, len(F.FORMATS))   # GR1: the review file, its settings and the review pack; 4.188.0: the exclusion lists workbook and what was carried; 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

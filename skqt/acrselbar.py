@@ -40,7 +40,7 @@ def _chips(f, v, now):
     g = QButtonGroup(f); g.setExclusive(True)
     f.type_btns = {}
     for name, k in AG.TYPES:
-        b = QPushButton(f"{name}  {k}"); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
+        b = QPushButton(name); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
         g.addButton(b); r.addWidget(b); f.type_btns[name] = b
         f.keys[k] = b.click
     v.addLayout(r)
@@ -100,12 +100,12 @@ def _later_row(op, f, v):
     f.later_w = QWidget(); col = __import__("PySide6.QtWidgets", fromlist=["x"]).QVBoxLayout(f.later_w)
     col.setContentsMargins(12, 0, 0, 0); col.setSpacing(4)
     f.later_btns = {}
-    for (k, words, _c), key_ in zip(LT.REASONS, ("L", "R")):
-        b = D.button(f"{words}  {key_}", None, lambda _c=False, k=k: DC.press(op, f, "later", k, f.note.text()))
+    for k, words, _c in LT.REASONS[:2]:
+        b = D.button(words, None, lambda _c=False, k=k: DC.press(op, f, "later", k, f.note.text()))
         col.addWidget(b); f.later_btns[k] = b
     f.note = QLineEdit(); f.note.setPlaceholderText("A note (optional)")
     col.addWidget(f.note)
-    f.later_back = D.button("Back  Esc", "ghost", lambda: close_later(op, f), "Close the reasons without marking")
+    f.later_back = D.button("Back", "ghost", lambda: close_later(op, f), "Close the reasons without marking")
     col.addWidget(f.later_back)
     f.later_w.setVisible(False)
     v.addWidget(f.later_w)
@@ -246,11 +246,11 @@ def partial_bar(op, host, items):
                         f"{lg['shared']}.", "muted"))
     from . import acrkeepbar as KB                         # 4.96.0: the longer find is read right; only the part is the term
     only = KB.can_only(s, t, lg["whole"])
-    got = _buttons(v, [(f"Use {lg['whole']}  Enter", "primary", lambda: use_whole(op, t, lg["whole"])),
+    got = _buttons(v, [(f"Use {lg['whole']}", "primary", lambda: use_whole(op, t, lg["whole"])),
                        (f"Keep {t} too", None, lambda: keep_part(op)),
                        (KB.only_label(t) if only else None, None, lambda: KB.run(op, f, lg["whole"], t)),
-                       ("Not a term  X", None, lambda: not_term(op, [t])),
-                       ("Skip  N", None, lambda: skip_card(op))])
+                       ("Not a term", None, lambda: not_term(op, [t])),
+                       ("Skip", None, lambda: skip_card(op))])
     f.main, f.b_keep, f.b_not, f.b_skip = got[0], got[1], got[-2], got[-1]
     _into_row(v, [f.b_not, f.b_skip])                       # CD1 (4.168.0): the small ones in one row
     f.b_only = got[2] if only else None
@@ -297,9 +297,9 @@ def doubt_bar(op, host, items):
     r = QHBoxLayout(); r.addWidget(D.label("It says", "muted", wrap=False))
     f.says = QLineEdit(x["term"]); r.addWidget(f.says, 1); v.addLayout(r)
     row, f.says_tools = __import__("skqt.symbols", fromlist=["x"]).tools(f.says); v.addLayout(row)   # 4.187.9
-    f.main = _buttons(v, [("Fix the reading  Enter", "primary", lambda: fix_reading(op, f))])[0]
+    f.main = _buttons(v, [("Fix the reading", "primary", lambda: fix_reading(op, f))])[0]
     f.b_again, f.b_nottext, f.b_skip = _row(v, [("Read again", lambda: read_again(op, f, x["box"])),       # CD1 (4.168.0):
-                                                ("Not text", lambda: not_text(op, x)), ("Skip  N", lambda: skip_card(op))])   # one row
+                                                ("Not text", lambda: not_text(op, x)), ("Skip", lambda: skip_card(op))])   # one row
     f.b_nottext.setToolTip(NOT_TEXT)
     v.addWidget(_link("It reads right: decide it", lambda: keep_part(op)))
     f.keys["enter"] = f.main.click
@@ -382,7 +382,7 @@ def new_bar(op, host):
     for lab, w in (("Term", f.term), ("Definition", f.dfn)):
         r = QHBoxLayout(); r.addWidget(D.label(lab, "muted", wrap=False)); r.addWidget(w, 1); v.addLayout(r)
     _chips(f, v, "Acronym")
-    spec = [("Add as a term  Enter", "primary", lambda: add_new(op, f))]
+    spec = [("Add as a term", "primary", lambda: add_new(op, f))]
     if op.state == "picture" and op.new_area is not None:
         spec.append(("Read this area again", None, lambda: read_again(op, f, op.new_area)))
         spec.append(("Not text", None, lambda: area_not_text(op)))

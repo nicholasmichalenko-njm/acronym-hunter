@@ -16,11 +16,12 @@ def _db_rule(term):
     except Exception:  # noqa: BLE001  a locked or missing database: say nothing about it
         return None
     if A.fold(term) in exc:
-        return f"{term} is on this PC's Exclusion List, so no effort shows it. Team References > Exclusion List takes it off."
+        return (f"{term} is on the Exclusion Lists (Terminology), so no effort shows it to decide. Team References > Exclusion "
+                f"Lists takes it off.")
     if term.upper() in exc_up:
         hit = next((k for k in exc if k.upper() == term.upper()), term.upper())
-        return (f"The Exclusion List has {hit}, and the list ignores capital letters for codes with numbers, so {term} is left "
-                f"out too. Team References > Exclusion List takes it off.")
+        return (f"The Exclusion Lists' Terminology has {hit}, and words there match in any capitals, so {term} is left "
+                f"out too. Team References > Exclusion Lists takes it off.")
     return None
 
 
@@ -61,7 +62,7 @@ def why(session, term, shown=None):
         if term in (getattr(session, "omitted", None) or {}):
             r.append(f"{term} is omitted in this effort (Omit). Tick Show omitted, select it and choose Bring back.")
         elif d.get("excluded") and "DB RULE" in (d.get("status") or "").upper():
-            r.append(_db_rule(term) or f"{term} is on this PC's Exclusion List.")
+            r.append(_db_rule(term) or f"{term} is on the Exclusion Lists.")
         elif d.get("excluded"):
             r.append(f"{term} is left out of this effort ({d.get('status') or 'excluded'}). Tick Show omitted to see it.")
         if d.get("plural_of"):

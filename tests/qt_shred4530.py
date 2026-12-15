@@ -86,8 +86,8 @@ pg.select(ims["id"]); app.processEvents(); SM.refresh(pg); app.processEvents()
 labels = [x.text() for x in pg.sel_bar.findChildren(QLabel)]
 check("the menu names the piece and labels the suggestion as one", any(ims["id"] in t for t in labels)
       and any(t.startswith("Suggested:") for t in labels), labels)
-take = [b for b in pg.sel_bar.findChildren(QPushButton) if b.text() == "Take the suggestion  Enter"]
-check("... with Take the suggestion  Enter", len(take) == 1 and take[0].isVisibleTo(w))
+take = [b for b in pg.sel_bar.findChildren(QPushButton) if b.text() == "Take the suggestion"]
+check("... with Take the suggestion", len(take) == 1 and take[0].isVisibleTo(w))
 check("SBR's bar does not open in the menu", SBR.refresh(pg) is not None and pg.sel_bar.parentWidget() is not v)
 a, b = by("Text shall be no smaller"), by("monthly status report")
 pg.select(a["id"]); v.boxes[b["id"]].setSelected(True); app.processEvents(); SM.refresh(pg); app.processEvents()

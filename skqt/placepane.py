@@ -46,11 +46,11 @@ def add(page, rows):
     page.place_to = label or now
     page.place_label = page.add(D.label(label or (now and f"Now in {now}") or "Pick a section in the outline", "title"))
     if why and label:
-        page.add(D.label(f"Suggested: {why}. Enter takes it.", "muted"))
+        page.add(D.label(f"Suggested: {why}.", "muted"))
     elif now:
         page.add(D.label("Already placed. Another section... moves it.", "muted"))
     row = QHBoxLayout(); row.setSpacing(D.SPACE["xs"])
-    page.place_btn = D.button("Place it  Enter", "primary", lambda: place_it(page), "Put the selected pieces in this section")
+    page.place_btn = D.button("Place it", "primary", lambda: place_it(page), "Put the selected pieces in this section")
     page.place_btn.setEnabled(bool(label))
     row.addWidget(page.place_btn)
     other = D.button("Another section...", None, None, "Pick the section in the outline")

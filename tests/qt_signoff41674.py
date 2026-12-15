@@ -107,8 +107,8 @@ CP.usual(ap.table); app.processEvents()
 check("SF12: Show the usual columns puts them back", CP.shown(ap.table) == before, CP.shown(ap.table))
 # SF13: move the card, then pin it to the right
 op.select([0]); app.processEvents()
-check("SF13: the card has a strip to move it and Pin to the right", op.bar is not None and op.bar.grip.text() == MG.MOVE
-      and op.bar.pin_btn.text() == MG.PIN and not op.bar.pin_btn.isEnabled())
+check("SF13: the card moves (4.187.11: from any empty spot) and Pin to the right shows once it was moved",
+      op.bar is not None and op.bar.mover is not None and op.bar.pin_btn.text() == MG.PIN and not op.bar.pin_btn.isVisibleTo(op.bar))
 got = MG.move_to(op, (20, 30)); app.processEvents()
 v = MG.host(op)
 check("SF13: moved, the card stays where it was put and leaves no margin", got == (20, 30) and op.bar.pos().x() == 20

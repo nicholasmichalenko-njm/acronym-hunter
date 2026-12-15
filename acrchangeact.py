@@ -64,8 +64,7 @@ def used(ws, volume, term, meaning):
 def left_out():
     """The terms left out always, on this PC."""
     try:
-        import acrskip
-        return set(acrskip.terms())
+        return __import__("exclusionlists").leaves_out()          # 4.189.0 (EL2): both tabs of the shared workbook
     except Exception:  # noqa: BLE001  that list could not be read: the term's own state still says
         return set()
 

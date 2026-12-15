@@ -594,10 +594,12 @@ def load_database():
     exclude_upper = set()
 
     if not os.path.exists(DB_FILE):
+        _exclusion_lists(include_db, exclude_db, exclude_upper, [], [], {})   # 4.188.0: the workbook holds with no database
         return include_db, exclude_db, exclude_upper
 
     import alt_forms
     alts_of = {}                                       # 2.26.0: primary -> its alternate forms
+    db_excl, held = [], []
     for raw_row in read_csv_rows(DB_FILE):
         row = db_row(raw_row)
         cell, cell_alts = alt_forms.split_term(row.get("Term", ""))
@@ -611,8 +613,10 @@ def load_database():
             continue
 
         if action == "Exclude" or cat.lower() in {"exclude", "ignore", "noise"}:
-            exclude_db[term] = {"category": cat, "definition": defn or "Excluded by user rule"}
-            exclude_upper.add(term.upper())
+            db_excl.append((term, cell, defn, cat))          # 4.188.0 (EL1): carried to Exclusion Lists.xlsx once (below)
+            was = (raw_row.get("Excluded from") or "").strip().capitalize()
+            if was and was != "Exclude" and defn:             # a row that had meanings: they are read again once carried
+                held.append((term, cat, defn, row_alts, was, (raw_row.get(OMIT_REASON_COL) or "").strip()))
         elif action.lower().startswith(("known", "omit")):   # 2.13.0: the omit list: recognized, kept, left off the lists
             if term not in include_db:
                 include_db[term] = {"category": cat, "definitions": []}
@@ -631,11 +635,16 @@ def load_database():
             for a in row_alts:
                 alts_of.setdefault(term, {}).setdefault(fold(a), defn)
 
+    _exclusion_lists(include_db, exclude_db, exclude_upper, db_excl, held, alts_of)
     for term, alts in alts_of.items():                 # alternate forms are looked for, and point to their primary
         for a, defn in alts.items():
             if a and a != term and a not in include_db and a not in exclude_db:
                 include_db[a] = {"category": include_db[term]["category"], "definitions": [defn], "alt_of": term}
     return include_db, exclude_db, exclude_upper
+
+def _exclusion_lists(include_db, exclude_db, exclude_upper, db_excl, held, alts_of):
+    """4.188.0 (EL1): Exclusion Lists.xlsx's Terminology tab and the database's Exclude rows (exclusionlists.merge)."""
+    __import__("exclusionlists").merge(include_db, exclude_db, exclude_upper, db_excl, held, alts_of, fold, _action_kind)
 
 # ==============================================================================
 # 4. LAYER 2 & 3: IMAGE PRE-PROCESSING (imgops, imgcore) & OCR READER
@@ -1581,6 +1590,11 @@ NON_UNIT_WORDS = {
     "and", "or", "to", "of", "in", "on", "at", "for", "with", "by", "from", "is", "was"
 }
 
+# 4.187.11 (open item 159): a lowercase common word after a number is not a unit ("Phase 2 will"), except these units
+# written as words, which stay found.
+UNIT_WORDS = frozenset({"bar", "bars", "gal", "gals", "mil", "mils", "amp", "amps", "ohm", "ohms", "bit", "bits", "byte",
+                        "bytes", "lux"})
+
 OCR_CONFUSIONS = "0158|$"
 OCR_MAP = str.maketrans({"0": "O", "1": "I", "5": "S", "8": "B", "|": "I", "$": "S"})
 
@@ -2210,8 +2224,7 @@ def match_chunks(findings, chunks, m):
             if tok in m['include_db']:
                 record_included(findings, tok, loc_label, m['include_db'])
             elif tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
-                if tok in m['exclude_db']:
-                    record_excluded(findings, tok, loc_label, m['exclude_db'])
+                record_excluded(findings, tok, loc_label, m['exclude_db'])     # 4.188.0: found in any capitals, with where
             else:
                 record_candidate(findings, tok, "Designator (Candidate)", loc_label)
         code_spans += held
@@ -2265,8 +2278,7 @@ def match_chunks(findings, chunks, m):
                 if tok in m['include_db']:
                     record_included(findings, tok, loc_label, m['include_db'])
                 elif tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
-                    if tok in m['exclude_db']:
-                        record_excluded(findings, tok, loc_label, m['exclude_db'])
+                    record_excluded(findings, tok, loc_label, m['exclude_db'])     # 4.188.0: found in any capitals, with where
                 else:
                     record_candidate(findings, tok, kind, loc_label)
 
@@ -2314,6 +2326,9 @@ def match_chunks(findings, chunks, m):
                 continue
             if (len(ucand) >= 3 and ucand[0].isupper() and ucand[1:].islower() and ucand.lower() in m['common_words']):
                 continue   # "1 Add ...", "3 Open ...": a capitalized ordinary word after a number, not a unit (2.21.0)
+            if (len(ucand) >= 3 and ucand.islower() and ucand.isalpha() and ucand in m['common_words']
+                    and ucand not in UNIT_WORDS and ucand not in BARE_UNITS):
+                continue   # 4.187.11 (open item 159): "Phase 2 will": a lowercase ordinary word after a number, not a unit
             record_candidate(findings, ucand, "Unit (Candidate)", loc_label,
                              caps_run=ucand.isalpha() and ucand.isupper() and in_caps_run(text, match.start(1), match.end(1)))
 
@@ -2509,7 +2524,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.187.10"            # keep in step with version_info.txt
+APP_VERSION = "4.190.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"
@@ -2822,7 +2837,8 @@ def record_included(findings, term, loc, include_db):
 def record_excluded(findings, term, loc, exclude_db):
     if _HITS is not None:
         _HITS.append(term)
-    info = exclude_db[term]
+    info = exclude_db.get(term) or next((v for k, v in exclude_db.items() if k.upper() == term.upper()),   # 4.188.0: any capitals
+                                        {"category": "Terminology", "definition": "On the Terminology exclusion list"})
     if term not in findings:
         findings[term] = {
             "category": info["category"], "count": 0, "locations": [],
@@ -2976,17 +2992,10 @@ def db_definitions(term):
     return [(r[2], r[3]) for r in read_db_rows() if fold(r[0]) == ft]
 
 def update_csv_exclusions(items):
-    """Mark several terms Exclude in one database write. items: [(term, category, reason)]."""
-    rows = read_db_rows()
-    for term, cat, reason in items:
-        found = False
-        for r in rows:
-            if fold(r[0]) == fold(term):
-                r[3] = "Exclude"
-                found = True
-        if not found:
-            rows.append([term, cat.replace(" (Candidate)", ""), reason, "Exclude"])
-    write_db_rows(rows)
+    """Several terms onto the Exclusion Lists' Terminology tab (4.188.0, EL1; database Exclude rows before).
+    items: [(term, category, reason)]."""
+    import acrdb
+    acrdb.exclusion_add(items)
 
 # ==============================================================================
 # 6b. KNOWLEDGE PACKS: trained models + database + OCR fixes + ignore list, shared via approved SharePoint

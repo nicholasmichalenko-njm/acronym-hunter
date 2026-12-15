@@ -18,11 +18,11 @@ import acrpages as AG
 import diag
 from . import design as D
 
-PART = "Keep part  K"      # CD1 (4.168.0): first under Change the term
+PART = "Pick letters..."  # 4.188.1: under Add to effort list (was Keep part, under Change the term)
 
 
 def only_label(part):
-    return f"Keep only {part}  K"
+    return f"Keep only {part}"
 
 
 def can_only(s, part, whole):
@@ -39,7 +39,7 @@ def _panel(op, f, keys):
     close(op, f, place=False)
     f.keep_w = QWidget()
     col = QVBoxLayout(f.keep_w); col.setContentsMargins(0, 6, 0, 0); col.setSpacing(4)
-    f.inner.layout().addWidget(f.keep_w)
+    __import__("skqt.acrmargin", fromlist=["x"]).add_above_room(f.inner.layout(), f.keep_w)     # 4.187.12
     if getattr(f, "middle", None) is not None:          # CD1 (4.168.0): in place of the card's middle
         f.middle.setVisible(False)
     f.keep_saved = dict(f.keys)
@@ -105,7 +105,7 @@ def open_pieces(op, f, find):
     f.keep_main = D.button("", "primary", lambda: _keep_picked(op, f, find))
     col.addWidget(f.keep_main)
     f.keep_says = D.label("", "muted"); col.addWidget(f.keep_says)
-    col.addWidget(D.button("Back  Esc", "ghost", lambda: close(op, f), "Close this without changing anything"))
+    col.addWidget(D.button("Back", "ghost", lambda: close(op, f), "Close this without changing anything"))
     f.keys["enter"] = f.keep_main.click
     _say_part(f, find)
     diag.activity("acronym_keep_part_opened")
@@ -121,7 +121,7 @@ def picked(f, find):
 
 def _say_part(f, find):
     part = picked(f, find)
-    f.keep_main.setText(f"Keep {part}  Enter" if part else "Keep  Enter")
+    f.keep_main.setText(f"Keep {part}" if part else "Keep")
     f.keep_main.setEnabled(bool(part))
     f.keep_says.setText(f"{part} is the term. {find} stays found as written, counts for {part}, and is not offered again "
                         "in this effort." if part else (f"{f.keep_typed.text().strip()} is not a part of {find} as written: type it as it is in {find}."
@@ -154,11 +154,11 @@ def ask(op, f, find, part, others):
     col = _panel(op, f, {})
     q = D.label(f"<b>{html.escape(KP.question(part, others, KP.places(s, others)))}</b>"); col.addWidget(q)
     col.addWidget(D.label(f"Yes also reads any {part}, a hyphen and a number found later as {part}.", "muted"))
-    f.keep_yes = D.button("Yes  Enter", "primary", lambda: finish(op, find, part, True))
+    f.keep_yes = D.button("Yes", "primary", lambda: finish(op, find, part, True))
     f.keep_one = D.button("Just this one", None, lambda: finish(op, find, part, False),
                           f"Only {find}. The others stay finds to decide, and this is not asked again for {part}")
     col.addWidget(f.keep_yes); col.addWidget(f.keep_one)
-    col.addWidget(D.button("Back  Esc", "ghost", lambda: close(op, f), "Close this without changing anything"))
+    col.addWidget(D.button("Back", "ghost", lambda: close(op, f), "Close this without changing anything"))
     f.keys["enter"] = f.keep_yes.click
     return _shown(op, f)
 

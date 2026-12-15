@@ -409,7 +409,7 @@ def _top(page, f, rows):
         f.suggested.setStyleSheet(f"color:{D.tokens()['accent']};font-style:italic;")
         f.suggested.setToolTip("The app's suggestion. Nothing is marked until you take it")
         col.addWidget(f.suggested)
-        f.take = _btn("Take the suggestion  Enter", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
+        f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
         col.addWidget(f.take)
 
 
@@ -554,7 +554,7 @@ def _ask_box(page, f, col):
                     lambda: ask_take(page, "customer"))
     f.q_team = _btn("For our team", "Kept in the Question log on Authors, for our response team", lambda: ask_take(page, "team"))
     col.addWidget(f.q_cust); col.addWidget(f.q_team)
-    col.addWidget(_btn("Cancel  Esc", "", lambda: escape(page)))
+    col.addWidget(_btn("Cancel", "", lambda: escape(page)))
     f.q_edit.setFocus()
 
 
@@ -602,9 +602,9 @@ def _acr_box(page, f, col, key):
     for e in (f.acr_short, f.acr_long):
         e.returnPressed.connect(lambda: acr_take(page))
         col.addWidget(e)
-    f.acr_ok = _btn("Add  Enter", "Into the Units of Measurement table" if unit else "Into the effort's acronym list", lambda: acr_take(page), lead=True)
+    f.acr_ok = _btn("Add", "Into the Units of Measurement table" if unit else "Into the effort's acronym list", lambda: acr_take(page), lead=True)
     col.addWidget(f.acr_ok)
-    col.addWidget(_btn("Cancel  Esc", "", lambda: escape(page)))
+    col.addWidget(_btn("Cancel", "", lambda: escape(page)))
     f.acr_short.setFocus()
 
 

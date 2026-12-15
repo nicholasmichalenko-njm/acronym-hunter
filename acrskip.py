@@ -12,11 +12,19 @@ and both are to be omitted"): a term and the term with a final period are one en
 joined by hand with A form of....
 
 A skip with a word (4.141.0, WD1: Part of a word) says the term is not to be found inside that word; the scan reads
-those rules (wordparts). Rules only (No AI); nothing leaves the PC."""
+those rules (wordparts). Rules only (No AI); nothing leaves the PC.
+
+4.188.0 (EL1, Exclusion Lists): the terms left out wherever they are live on the Acronyms, Abbreviations, Units tab of
+Exclusion Lists.xlsx, beside Global Standards (exclusionlists), shared with every PC that reads the folder. This file
+keeps only the Part of a word rules (format 3); an entry of an older file is carried to the workbook once, and read
+from here until it could be written. The functions below keep their names and answer from both."""
 import datetime, json, os
 
+import exclusionlists as XL
+
 FILE = "acronym_skips.json"
-FORMAT = 2                 # 4.168.2 (LO2): each entry has its forms; a format 1 file is read (load), Inc and Inc. as one
+FORMAT = 3                 # 4.168.2 (LO2): 2, each entry has its forms. 4.188.0 (EL1): 3, Part of a word rules only; the
+                           # whole-term entries of a format 1 or 2 file go to Exclusion Lists.xlsx once (load)
 SKIPPED = "Left out always"
 
 
@@ -40,9 +48,9 @@ def writings(row):
     return out
 
 
-def load(folder=None):
-    """Every entry: [{term, word, added, note, forms}] (word is "" for a term left out wherever it is). A format 1
-    file had no forms and kept Inc and Inc. apart: they are read as one entry, the first kept."""
+def _read_file(folder=None):
+    """The file's rows: [{term, word, added, note, forms}]. A format 1 file had no forms and kept Inc and Inc. apart: they
+    are read as one entry, the first kept."""
     try:
         with open(path(folder), encoding="utf-8") as f:
             data = json.load(f)
@@ -58,6 +66,40 @@ def load(folder=None):
             continue
         rows.append(r)
     return rows
+
+
+def _book_rows(folder=None):
+    """The Acronyms, Abbreviations, Units tab as entries of this list (word "")."""
+    return [{"term": r["term"], "word": "", "added": r["added"], "note": r["note"], "forms": list(r["forms"]),
+             "meaning": r["meaning"], "added_from": r["added_from"]} for r in XL.read(folder)[XL.ACRONYMS]]
+
+
+def load(folder=None):
+    """Every entry: [{term, word, added, note, forms}] (word is "" for a term left out wherever it is): the workbook's
+    Acronyms, Abbreviations, Units rows, then the Part of a word rules. A whole-term entry still in the file (one written
+    before 4.188.0) is carried to the workbook once; while the workbook cannot be written it is read from the file."""
+    rows = _read_file(folder)
+    whole = [r for r in rows if not r["word"]]
+    if whole and XL.carry_skips(whole, folder):
+        _keep_copy(folder)
+        rows = [r for r in rows if r["word"]]
+        _save(rows, folder)
+        whole = []
+    book = _book_rows(folder)
+    extra = [r for r in whole if not any(r["term"] in writings(b) for b in book)]
+    return book + extra + [r for r in rows if r["word"]]
+
+
+def _keep_copy(folder=None):
+    """The file as it was before its entries moved to the workbook, kept beside it (never read)."""
+    import shutil
+    p = path(folder)
+    keep = p[:-5] + ".before-4.188.0.json"
+    if os.path.isfile(p) and not os.path.exists(keep):
+        try:
+            shutil.copyfile(p, keep)
+        except OSError:
+            pass
 
 
 def _save(rows, folder=None):
@@ -91,13 +133,19 @@ def display(row):
     return f"{row['term']} ({', '.join(rest)})"
 
 
-def add(term, word="", note="", folder=None):
-    """A term (or a term inside one word) onto the list, once. True when it was added."""
+def add(term, word="", note="", folder=None, meaning="", added_from=""):
+    """A term (or a term inside one word) onto the list, once. True when it was added. A term left out wherever it is
+    goes on the workbook's Acronyms, Abbreviations, Units tab (PermissionError while Excel has it open); a Part of a
+    word rule stays in this PC's file."""
     term, word = " ".join(str(term or "").split()), str(word or "").strip()
     if not term:
         return False
-    rows = load(folder)
-    if any(r["term"] == term and r["word"] == word for r in rows) or (not word and _entry(rows, term)):
+    if not word:
+        if _entry(load(folder), term):
+            return False
+        return XL.add(XL.ACRONYMS, [{"term": term, "note": note, "meaning": meaning, "added_from": added_from}], folder) > 0
+    rows = _read_file(folder)
+    if any(r["term"] == term and r["word"] == word for r in rows):
         return False
     rows.append({"term": term, "word": word, "added": datetime.date.today().isoformat(), "note": note, "forms": []})
     _save(rows, folder)
@@ -107,56 +155,44 @@ def add(term, word="", note="", folder=None):
 def add_form(term, form, folder=None):
     """A form of a left-out term joins its entry (A form of..., on a left-out term). An entry the form had goes, its
     own forms with it into this one. True when it was joined."""
-    form = " ".join(str(form or "").split())
-    rows = load(folder)
-    r = _entry(rows, term)
-    if r is None or not form or form in writings(r):
-        return False
-    had = _entry(rows, form)
-    if had is not None:
-        rows.remove(had)
-        r["forms"] += [x for x in [had["term"]] + had["forms"] if x not in writings(r)]
-    else:
-        r["forms"].append(form)
-    _save(rows, folder)
-    return True
+    load(folder)                                          # an older file's entries reach the workbook first
+    return XL.add_form(term, form, folder)
 
 
 def remove_form(term, form, folder=None):
     """One form off its entry; the term stays left out."""
-    rows = load(folder)
-    r = _entry(rows, term)
-    keep = [x for x in (r["forms"] if r else []) if form not in (x, twin(x))]
-    if r is None or len(keep) == len(r["forms"]):
-        return False
-    r["forms"] = keep
-    _save(rows, folder)
-    return True
+    load(folder)
+    return XL.remove_form(term, form, folder)
 
 
 def remove(term, word="", folder=None):
-    """A term (by any of its writings: the whole entry) or one of its Part of a word marks off the list; word None:
-    every row of the term."""
-    rows = load(folder)
-    whole = _entry(rows, term) if not word else None
-    kept = [r for r in rows if r is not whole and not (r["term"] == term and r["word"] and (word is None or r["word"] == word))]
-    if len(kept) == len(rows):
-        return False
-    _save(kept, folder)
-    return True
+    """A term (by any of its writings: the whole entry, its workbook row deleted) or one of its Part of a word marks off
+    the list; word None: every row of the term."""
+    n = 0
+    if not word:
+        load(folder)
+        n += XL.remove(XL.ACRONYMS, [term], folder)
+    if word is None or word:
+        rows = _read_file(folder)
+        kept = [r for r in rows if not (r["term"] == term and r["word"] and (word is None or r["word"] == word))]
+        if len(kept) != len(rows):
+            _save(kept, folder)
+            n += 1
+    return n > 0
 
 
 def apply(results, folder=None):
     """Mark the scan's terms on the list Left out always (known, so never To decide); a term taken off is unmarked. A term
-    already decided for the effort keeps its decision. Returns how many are marked."""
-    on, n = terms(folder), 0
+    already decided for the effort keeps its decision. Returns how many are marked. 4.189.0 (EL2): a word on the
+    Terminology tab, in any capitals, is marked the same way (so Add to exclusion list takes it off To decide at once)."""
+    on, n = _On(terms(folder), XL.word_keys(folder)), 0    # a find recorded excluded (load_database's) stays as it is
     parts = {(r["term"], r["word"]) for r in load(folder) if r["word"]}
     for t, d in (results or {}).items():
         if d.get("part_of_word") and (t, d["part_of_word"]) not in parts:     # 4.141.0 (WD1): a mark taken off
             d.pop("part_of_word", None)
             if not d.get("skipped_always"):
                 d.pop("known", None)
-        if t in on and not d.get("effort"):
+        if t in on and not d.get("effort") and (t in on.acr or not d.get("excluded")):
             if not d.get("skipped_always"):
                 d["skip_was"] = {k: d[k] for k in ("known", "status") if k in d}     # what it was, for Take off
             d.update(known=True, skipped_always=True, status=SKIPPED)
@@ -169,8 +205,90 @@ def apply(results, folder=None):
     return n
 
 
+HERE = "Excluded in this effort"
+
+
+class _On:
+    def __init__(self, acr, words):
+        self.acr, self.words = acr, {str(w).upper() for w in words}
+
+    def __contains__(self, t):
+        return t in self.acr or str(t).upper() in self.words
+
+
+def exclude(session, terms, where, meanings=None):
+    """4.189.0 (EL2; his card EX5, 2026-12-14 18:02 MT: "One button, effort or every effort"; his words 20:58 MT: "Remove
+    Leave out always. I think this is going to be replaced by my updated approach that includes the exclusion list"):
+    Add to exclusion list. where "effort": the Exclusion List tab of the effort's own workbook; "every": the shared
+    Exclusion Lists workbook, Added from the effort's name, Meaning the term's meaning (LO3). Each term goes to the tab
+    tab_for picks. Marked at once. Returns (the terms added, locked): locked when the workbook was open in Excel before
+    every term was written (the ones before it stay added). FileNotFoundError when the effort has no workbook yet."""
+    L = getattr(session, "effort", None)
+    book = XL.effort_book(session) if where == "effort" else None
+    if where == "effort" and book is None:
+        raise FileNotFoundError("no effort open")
+    added, locked = [], False
+    for t in terms:
+        key = " ".join(str(t or "").split())
+        if not key:
+            continue
+        item = {"term": key, "meaning": (meanings or {}).get(t, "") or (meanings or {}).get(key, ""),
+                "added_from": getattr(L, "name", "") or ""}
+        try:
+            if XL.add(XL.tab_for(key), [item], book):
+                added.append(key)
+        except PermissionError:
+            locked = True
+            break
+    reapply(session)
+    return added, locked
+
+
+def unexclude(session, terms, where=None):
+    """Take off: each term off the list it was added to (where "effort" or "every"), or with where None off every list
+    that leaves it out. Returns how many rows were taken off."""
+    n = 0
+    lists = {"effort": XL.effort_book(session), "every": None}
+    for t in terms:
+        for w in ([where] if where else ["effort", "every"]):
+            book = lists[w]
+            if w == "effort" and book is None:
+                continue
+            tab = XL._hits(t, book)
+            if tab:
+                n += XL.remove(tab, [t], book)
+    reapply(session)
+    return n
+
+
+def reapply(session):
+    apply(session.results)
+    apply_effort(session.results, XL.effort_book(session))
+    session.save()
+
+
+def apply_effort(results, book):
+    """4.189.0 (EL2; his card EX5): the effort's own exclusion list (the Exclusion List tab of its workbook), on every
+    scan: a term on it is known, never To decide; a row deleted brings it back. A term decided for the effort or left
+    out on the shared workbook keeps that. Returns how many are marked."""
+    n = 0
+    for t, d in (results or {}).items():
+        hit = XL._hits(t, book) if book is not None else ""
+        if hit and not d.get("effort") and not d.get("skipped_always"):
+            if not d.get("excluded_here"):
+                d["here_was"] = {k: d[k] for k in ("known", "status") if k in d}
+            d.update(known=True, excluded_here=hit, status=HERE)
+            n += 1
+        elif d.get("excluded_here") and not hit:
+            was = d.pop("here_was", {}) or {}
+            for k in ("excluded_here", "known", "status"):
+                d.pop(k, None)
+            d.update(was)
+    return n
+
+
 def is_skipped(d):
-    return bool((d or {}).get("skipped_always") or (d or {}).get("part_of_word"))
+    return bool((d or {}).get("skipped_always") or (d or {}).get("part_of_word") or (d or {}).get("excluded_here"))
 
 
 def part_of_word(results, term, word, folder=None):

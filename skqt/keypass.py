@@ -61,10 +61,10 @@ def buttons(page, f, rows, M, it, one, col):
         lab = QLabel(f"{KM.NAME[a['key']]} is already {cur['text']}" + (f" ({cur['from']})" if cur.get("from") else "")
                      + f". Replace it with {_when_line(a['v'])}?"); _fit(lab)
         col.addWidget(lab)
-        f.replace = D.button("Replace  Enter", "primary", lambda: take(page, replace=True), "The newer date is the one shown; the calendar says what it replaced")
+        f.replace = D.button("Replace", "primary", lambda: take(page, replace=True), "The newer date is the one shown; the calendar says what it replaced")
         f.keep = D.button("Keep the earlier", None, lambda: take(page, replace=False), "The earlier date stays; this piece is marked a key date all the same")
         col.addWidget(f.replace); col.addWidget(f.keep)
-        col.addWidget(D.button("Cancel  Esc", "ghost", lambda: cancel(page)))
+        col.addWidget(D.button("Cancel", "ghost", lambda: cancel(page)))
         return "ask"
     if a and a.get("stage") == "name":
         lab = QLabel("Other. What is it?"); _fit(lab)
@@ -78,9 +78,9 @@ def buttons(page, f, rows, M, it, one, col):
             b = D.button(name, "ghost", lambda _c=False, x=name: name_pick(page, x), "Given to Other before in this effort")
             b.setStyleSheet("text-align:left;")
             col.addWidget(b)
-        f.key_ok = D.button("Add to the calendar  Enter", "primary", lambda: take(page), "On the effort's calendar at once")
+        f.key_ok = D.button("Add to the calendar", "primary", lambda: take(page), "On the effort's calendar at once")
         col.addWidget(f.key_ok)
-        col.addWidget(D.button("Cancel  Esc", "ghost", lambda: cancel(page)))
+        col.addWidget(D.button("Cancel", "ghost", lambda: cancel(page)))
         f.key_name.setFocus()
         return "ask"
     if a:
@@ -97,11 +97,11 @@ def buttons(page, f, rows, M, it, one, col):
         for n, (key, name) in enumerate(kinds(page), 1):
             lead = key == a.get("sugg")
             num = "" if __import__("skqt.shredmenu", fromlist=["x"]).active(page) else f"{n}   "   # 4.112.0: no numbers in the menu
-            b = D.button(f"{num}{name}" + ("  Enter" if lead else ""), "primary" if lead else None,
+            b = D.button(f"{num}{name}", "primary" if lead else None,
                          lambda _c=False, k=key: pick(page, k), f"{name} ({n})" + (": the app's reading. Enter takes it" if lead else ""))
             b.setStyleSheet("text-align:left;")
             col.addWidget(b); f.key_kinds[key] = b
-        col.addWidget(D.button("Cancel  Esc", "ghost", lambda: cancel(page)))
+        col.addWidget(D.button("Cancel", "ghost", lambda: cancel(page)))
         return "ask"
     d = KM.of_piece(M, it) if one else None
     f.keyd = D.button(f"{NUMBER}   Key Date", None, lambda: start(page), "A date the customer sets: say its kind and it is on the calendar at once (4 or D)")

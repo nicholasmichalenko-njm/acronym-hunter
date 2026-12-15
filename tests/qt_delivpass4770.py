@@ -71,13 +71,13 @@ check("a piece selected: one Deliverable option, no kinds", f.options["deliverab
       and not any(k in f.options for k in ("write", "form", "file", "redline")))
 SM.pick(pg, "deliverable"); app.processEvents(); f = bar()
 check("Deliverable asks the name under the option, suggested from the words; nothing is on the list yet", f.name_edit is not None
-      and f.name_edit.text() == DM.suggest_name(a["text"]) and f.name_ok.text() == "Add to Deliverables  Enter" and DL.items(rec()) == [],
+      and f.name_edit.text() == DM.suggest_name(a["text"]) and f.name_ok.text() == "Add to Deliverables" and DL.items(rec()) == [],
       f.name_edit and f.name_edit.text())
 f.name_edit.setText("Cost Volume Form")
 QTest.keyClick(f.name_edit, Qt.Key_Return); app.processEvents(); fresh()
 f = bar()
 check("4.81.0: a new row, then Its file is asked; nothing in Documents matches, so Enter is None yet", f.file_none is not None
-      and f.file_none.text() == "None yet  Enter" and f.file_sugg is None)
+      and f.file_none.text() == "None yet" and f.file_sugg is None)
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); fresh()
 a = next(x for x in rows if x["id"] == a["id"])
 d = DL.of_piece(rec(), a["id"])

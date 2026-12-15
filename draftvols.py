@@ -372,8 +372,7 @@ def send_unlisted(s, volume, report, path=None):
     A term already among the scan's is marked, not added again. Returns how many were added. 4.187.7: with the draft's
     path, each term is kept at its places in the draft and counts its uses there (it was the volume's name and 0)."""
     import acrmore as AM
-    import acrskip
-    added, skipped = 0, acrskip.terms()
+    added, skipped = 0, __import__("exclusionlists").leaves_out(s)   # 4.189.0 (EL2): both lists, every tab
     figs = ((report or {}).get("figures") or {}).get("unlisted") or []
     rows = [f for f in list((report or {}).get("findings") or []) + [dict(u, kind="unlisted", figure=True) for u in figs]
             if f["kind"] == "unlisted"]

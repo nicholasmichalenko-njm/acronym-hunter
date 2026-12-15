@@ -174,7 +174,7 @@ TOPICS = [
    "here or in Add documents; a document marked To redline is listed in Redlining, which its deliverable also opens.",
    "The same document, edited: adding it again offers Replace the file. The document and its version stay, it is read "
    "again and its pieces keep their types. Right-click a document for Replace the file..., Read it again and "
-   "Delete..., which moves it to the effort's Deleted folder (Trash, the last folder, puts it back or empties it) with its acronym finds, and Move to another effort..., which takes it there with its finds, decisions and a draft's readings.",
+   "Delete..., which moves it to the effort's Deleted folder (Trash, the last folder, puts it back or empties it) with its acronym finds, Move to another effort..., which takes it there with its finds, decisions and a draft's readings, and Take out to the Acronym Finder..., which makes it a Finder job of its own with its finds and decisions.",
    "For an amendment that says what to change, press Apply its instructions... to make the Conformed version."],
   ["Initial and kind... and Rename... fix a document's details. The customer's files are never changed.",
    "A document marked above CUI is refused on a regular install. Follow your site's spill procedure."]),
@@ -397,16 +397,16 @@ TOPICS = [
    "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
    "First use: pick a volume; its findings are in reading order. Fix or Leave as it is; Save fixes for Word writes them for the Word macro Apply first-use fixes. First use is judged in paragraphs only: never a picture, a text box or a table.",
    "The small tag before a term says its type: Acro, Abb, Unit or Sym. Filled, the term has a definition; an outline, it has none yet. The legend is above the page and above each list.",
-   "Decide has two views: On the page and As a list. On the page the card opens in the margin to the right of the page, level with the find. Keys: Enter Add to effort list, X Not a term (the whole effort), N Skip, L Later; each moves to the next find to decide, then the next page with finds. "
-   "Not a term on this page only is the smaller choice under them. Later asks why: Come back to it (L or Enter) or For author review (R), with a note if you like; a term marked for later is counted apart (3 for later) and has its own filter in Everything found. Fix a wrong read in Candidate: the four become Fix and add to effort list, Fix and mark Not a term, Fix only: decide it after (the corrected term waits to decide, not on the list), Fix and mark Later, and one press keeps the fix with the decision. Select finds side by side to combine them into one term.",
+   "Decide has two views: On the page and As a list. On the page the card opens in the margin to the right of the page, level with the find; drag it by any spot that is not a button or a box. Add to effort list, Not a term... and Author review each move to the next find to decide, then the next page with finds. "
+   "Not a term... asks why, each choice saying what it does: Read wrong (Fix the reading), Not text (a picture find), An ordinary word, Not a term in this effort, Not a term on this page only. Under Add to effort list, a find like FAT/OAT shows its pieces as tick boxes: Add adds every one ticked; with the whole unticked, the find is tied to its first piece. Pick letters... keeps any other part. Every meaning is on the card, in a box that scrolls. Fix the reading: type what it should read, and the decisions read Fix and add to effort list, Fix and mark Not a term, Fix only and Fix and mark for author review. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
    "More holds Plural of, A form of (it asks: the same term written differently, or the term plus a number or code), Part of a longer term, Add to my database and Remove "
-   "from the list. The Exclusion List (never in any effort on this PC) is in Team References.",
+   "from the list. The Exclusion Lists (never to decide in any effort; Exclusion Lists.xlsx beside Global Standards) are in Team References.",
    "Add to the database keeps the term and its meaning in this PC's acronym database, apart from the effort's list "
    "(usually after submission). Add a term... adds one by hand: to this scan, the effort list, the database, or all three.",
    "The card: the definition, then two lines. Candidate is the term: fix it there if it was read wrong, and the list gets what you type. Definition: pick one, type one, or leave it empty. "
-   "Add to effort list and Not a term each move to the next term to decide. More has Part of a longer term, Plural of, A form of and Add to the Wall of Truth. On the page, when a find is read right and only part of it is the term (PCU of PCU-28): Keep only PCU (K), or Keep part of it... on the longer find's card; PCU-28 is then not offered again, and the same pattern is asked once.",
+   "Add to effort list and Not a term each move to the next term to decide. More has Part of a longer term, Plural of, A form of and Add to the Wall of Truth. On the page, when a find is read right and only part of it is the term (PCU of PCU-28): Keep only PCU, or Pick letters... under Add on the longer find's card; PCU-28 is then not offered again, and the same pattern is asked once. A form of has a box, Also show it in the list beside the term; left off, the variation is decided and stays out of the list and the term's cell.",
    "The preview boxes what the scan read. Page < and > go through every page or picture of the file. Click a box to see "
    "what it read, or select words in a passage: the card shows them with As the candidate and As the definition. A click on a box that holds another term puts that term on the card. A "
    "reading fixed on a picture is kept for every later scan on this PC. Find < and > step through the finds and come back to the place. Drag to draw a box: Read this area again. Highlight words, or draw a box, then right-click: Add selected as a term; right-click a find and choose Flag this place... to keep a note for the author (The list: the Flagged filter, and Flags (Excel) under Export); right-drag or Space to move.",
@@ -655,7 +655,7 @@ TOPICS = [
    "Each fix is one guarded change that may touch only what it declares; anything else is refused.",
    "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
  ("refs", "Team", "Team References",
-  "Every list the team keeps, in one place: banned phrases, this PC's acronym database, the Exclusion List, fixes for misread "
+  "Every list the team keeps, in one place: banned phrases, this PC's acronym database, the Exclusion Lists, fixes for misread "
   "text, the team's Wall of Truth and the custom dictionaries for Word.",
   "When a list needs a change that every effort and tool should use from then on.",
   ["Each card says what the list is, how many it holds and which spaces read it. Open... shows it.",

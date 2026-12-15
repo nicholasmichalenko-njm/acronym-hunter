@@ -129,7 +129,7 @@ QTest.mouseClick(pg.view.viewport(), Qt.LeftButton, Qt.NoModifier, pg.view.mapFr
 app.processEvents()
 check("2.93.0: a clicked word shows the cut line, the second part tinted, and Split here at the cut",
       len(pg._split_items) >= 3 and pg.split_bar is not None and pg.split_bar.graphicsProxyWidget().isVisible()
-      and pg.keys["Split"].isEnabled() and pg.keys["Split"].text() == "Split  S")   # 3.20.3: same text, no reflow
+      and pg.keys["Split"].isEnabled() and pg.keys["Split"].text() == "Split")   # 3.20.3: same text, no reflow
 if os.environ.get("SHOT_DIR"):
     pg.view.ensureVisible(pg.split_bar.graphicsProxyWidget(), 40, 60); app.processEvents(); w.grab().save(os.path.join(os.environ["SHOT_DIR"], "split.png"))
 check("2.93.0: the card previews both parts", pg.split_preview is not None and any(l.text().startswith("Part 2: Each page")

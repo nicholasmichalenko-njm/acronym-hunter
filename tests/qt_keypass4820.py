@@ -85,7 +85,7 @@ check("Key Date is in the Submission group, with Customer info's Questions due b
       and "fact:Questions due" in f.options)
 f = pick("fact:Questions due")
 check("Questions due asks under its own option, the date read and editable, the one kind suggested", f.key_edit is not None
-      and f.key_edit.text() == "Mar 1, 2027, 2:00 p.m. ET" and list(f.key_kinds) == ["questions"] and f.key_kinds["questions"].text().endswith("Enter"),
+      and f.key_edit.text() == "Mar 1, 2027, 2:00 p.m. ET" and list(f.key_kinds) == ["questions"] and f.key_kinds["questions"].property("kind") == "primary",
       (f.key_edit.text() if f.key_edit else None, list(f.key_kinds)))
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents(); f = bar()
 fq = CI.fact(rec(), "Questions due")
@@ -99,7 +99,7 @@ check("the option is pressed and the count above the page follows", f.options["f
 
 pg.select(p["id"]); app.processEvents(); bar()
 f = pick("fact:Proposal due")
-check("Proposal due is suggested the same way", f.key_edit is not None and f.key_kinds["proposal"].text().endswith("Enter"))
+check("Proposal due is suggested the same way", f.key_edit is not None and f.key_kinds["proposal"].property("kind") == "primary")
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents()
 r = rec()
 check("Proposal due is the effort's due date and Customer information's, one value", r.data.get("due") == "2026-12-15T16:00" and r.data.get("zone") == "MT"
@@ -116,7 +116,7 @@ check("Replace: the newer date, and the calendar says what it replaced", r.data.
 
 pg.select(sv["id"]); app.processEvents(); bar()
 f = pick("keydate")
-check("Key Date: the other dates only (answer 4), Site visit suggested, no numbers", f.key_edit is not None and f.key_kinds["visit"].text().endswith("Enter")
+check("Key Date: the other dates only (answer 4), Site visit suggested, no numbers", f.key_edit is not None and f.key_kinds["visit"].property("kind") == "primary"
       and "proposal" not in f.key_kinds and "questions" not in f.key_kinds and not any(b.text()[:1].isdigit() for b in f.key_kinds.values()))
 QTest.keyClick(pg.view, Qt.Key_Return); app.processEvents()
 ev = [e for e in rec().data.get("events", []) if e.get("key_sid") == sv["id"]]
