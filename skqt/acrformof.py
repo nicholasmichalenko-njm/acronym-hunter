@@ -59,11 +59,15 @@ def ask(page, term, kind=None, other=None):
     if not other or other == term:
         return False
     if SK.entry_of(other):                              # LO2: a form of a left-out term is left out with it
-        if not SK.add_form(other, term):
+        try:
+            if not SK.add_form(other, term):
+                return False
+        except PermissionError:                         # 4.188.0 (EL1): Exclusion Lists.xlsx open in Excel
+            page.host.status(__import__("exclusionlists").LOCKED)
             return False
         SK.apply(s.results); s.save()
         diag.activity("acronym_left_out_form")
-        page.host.toast(f"{term}: left out always with {SK.entry_of(other)}, in every effort on this PC.")
+        page.host.toast(f"{term}: left out always with {SK.entry_of(other)}, in every effort.")
         page.fill()
         return True
     if kind == SAME:

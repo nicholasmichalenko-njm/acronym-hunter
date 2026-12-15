@@ -118,8 +118,10 @@ class TeamReferencesPage(QWidget):
              [("Load a database...", lambda: h.settings_page.load_master()), ("Open in Excel", lambda: self.open_db()),
               ("Save a copy as...", lambda: self.save_db_as()),         # 4.168.3: his database with what he added, as a file
               ("Units...", lambda: h.settings_page.units())]),           # 4.153.0 (LT2): units are in the database
-            ("exclusion", "Exclusion List", "Terms left out of every effort's acronym list (place names, words that only look "
-             "like acronyms).", "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion())]),
+            ("exclusion", "Exclusion Lists", "Kept out of every effort's acronym decisions, shared beside Global Standards: "
+             "real terms we never list (Acronyms, Abbreviations, Units) and words that only look like acronyms (Terminology).",
+             "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion()),
+                                          ("Open in Excel", lambda: __import__("exclusionlists").open_in_excel())]),
             ("ocrfix", "Fixes for misread text", "When the reader misreads a word in a picture, the fix used every time a "
              "picture is read on this PC.", "Every space that reads pictures", [("Open...", lambda: self.open_fixes())]),
             ("truth", "The team's Wall of Truth", "The company facts every effort can add: one approved way to write each.",
@@ -132,7 +134,7 @@ class TeamReferencesPage(QWidget):
         import banned as BN
         import ocrfixes as OF
         return {"banned": _count(lambda: len(BN.load())), "database": _count(lambda: len(A.read_db_rows())),
-                "exclusion": _count(lambda: len(acrdb.exclusion_list())), "ocrfix": _count(lambda: len(OF.rows())),
+                "exclusion": _count(lambda: sum(len(v) for v in __import__("exclusionlists").read().values())), "ocrfix": _count(lambda: len(OF.rows())),
                 "truth": _count(lambda: len(__import__("walloftruth").team_load(self.host.config_dir)))}
 
     def refresh(self):

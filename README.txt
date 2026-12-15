@@ -4953,3 +4953,13 @@ CUSTOMER LISTS PASTED OR TYPED, RESPONSE STRUCTURE, ONE EXCLUDE BUTTON (2.28.0)
   L.4.1 suggested under it.
 - The preview's "Exclude term" button is gone: Exclude in the bottom bar does the same (everywhere); Exclude instance
   in the preview excludes only the place shown; Not a term excludes it from this effort only.
+
+EXCLUSION LISTS (4.188.0)
+  - One workbook, Exclusion Lists.xlsx, beside Global Standards.xlsx in the Global Standards folder, shared with every
+    PC that reads that folder. Two tabs: Acronyms, Abbreviations, Units (real terms we never list) and Terminology
+    (ordinary words the scan catches).
+  - A term on a tab is still found but never comes to decide. Delete its row and it comes back at the next scan.
+  - Terminology matches in any capitals; Acronyms, Abbreviations, Units matches as written, its other forms and with or
+    without a final period.
+  - Left out always and the old Exclusion List were moved into the workbook once. Team References > Exclusion Lists
+    and Skipped and corrected terms have Open in Excel.

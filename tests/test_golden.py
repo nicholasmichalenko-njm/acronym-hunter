@@ -177,6 +177,17 @@ for ver in sets:
     a = os.path.join(GOLD, ver)
     check(f"{ver}: the golden files were not changed by the test", json.load(open(os.path.join(a, "expect.json"), encoding="utf-8"))["version"] == ver)
 
+for ver in sets:                                            # 4.188.0 (EL1): Exclusion Lists.xlsx and the Part of a word rules
+    ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))
+    g = ex.get("exclusions")
+    if g:
+        import exclusionlists as XL, acrskip as SKG
+        xl = os.path.join(tmp, ver, g["folder"])
+        check(f"{ver}: the Exclusion Lists read back, the term as written with its forms, the word in any capitals",
+              {g["acronym"], *g["forms"]} <= SKG.terms(xl) and g["acronym"].upper() not in SKG.terms(xl)
+              and XL.on_tab(XL.TERMINOLOGY, g["word"].lower(), xl), XL.read(xl))
+        check(f"{ver}: the Part of a word rule is kept", [r["word"] for r in SKG.load(xl) if r["word"]] == [g["part"][1]], SKG.load(xl))
+
 n = sum(checks)
 print(f"GOLDEN {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

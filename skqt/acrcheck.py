@@ -12,7 +12,7 @@ def why_window(page, term=None, run=True):
     """Type a term you expected; the reasons it is not listed. Returns the dialog (tests read .answer)."""
     dlg = QDialog(page); dlg.setWindowTitle("Why is a term missing?"); dlg.resize(620, 380)
     v = QVBoxLayout(dlg)
-    v.addWidget(D.label("Type a term you expected to see. The answer comes from this PC: the Exclusion List, Omit, plurals "
+    v.addWidget(D.label("Type a term you expected to see. The answer comes from this PC: the Exclusion Lists, Omit, plurals "
                         "and forms you set, the filters, and what the last scan read.", "muted"))
     r = QHBoxLayout(); v.addLayout(r)
     dlg.q = QLineEdit(term or page.f_search.text().strip()); r.addWidget(dlg.q, 1)
