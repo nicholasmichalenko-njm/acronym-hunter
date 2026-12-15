@@ -301,6 +301,26 @@ def load(path):
     return r
 
 
+# -------------------------------------------------------------------- the version
+def app_version():
+    """Stationkeeper's version, which Stationkeeper Review carries: from review_version.txt in the built program (the
+    build writes it from app_gui.py), else read from app_gui.py beside this file."""
+    import re
+    import sys
+    here = getattr(sys, "_MEIPASS", None) or os.path.dirname(os.path.abspath(__file__))
+    try:
+        with open(os.path.join(here, "review_version.txt"), encoding="ascii") as f:
+            return f.read().strip()
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(here, "app_gui.py"), encoding="utf-8") as f:
+            m = re.search(r'^APP_VERSION = "([0-9.]+)"', f.read(), re.M)
+        return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
 # -------------------------------------------------------------------- the name on this PC
 def _home():
     return os.environ.get("SK_REVIEW_HOME") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),

@@ -8,7 +8,7 @@ import io, json, os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 from PIL import Image
-import reviewfile as RF
+import skreviewfile as RF
 import formats as F
 
 checks = []
