@@ -222,7 +222,9 @@ check("its bar: Save fixes for Word (main), Fix, Leave as it is, Fix all of this
 rv = fp.review
 check("the findings, in reading order: KGS and ZNT are used before they are spelled out; nothing says Not in the list here", [f["term"] for f in rv.rows] == ["KGS", "ZNT"]
       and "Not in the list" not in rv.count_btns, [(f["term"], f["kind"]) for f in rv.rows])
-check("a finding's right-click: Fix, Leave as it is, Flag for the author...", [t for t, _f in rv.row_actions()] == ["Fix", "Leave as it is", "Flag for the author..."])
+# 4.194.0 (FU2, design 2 OK'd 2026-12-14 21:24 MT): Count first use from here joins the right-click, last
+check("a finding's right-click: Fix, Leave as it is, Flag for the author..., Count first use from here", [t for t, _f in rv.row_actions()]
+      == ["Fix", "Leave as it is", "Flag for the author...", "Count first use from here"])
 rv.take(); pump()
 check("Fix writes the copy and says so, with Undo the last fix and Open the copy's folder on the line", os.path.isfile(rv.copy_path())
       and "Undo the last fix" in rv.copy_line.text() and "Open the copy's folder" in rv.copy_line.text(), rv.copy_line.text())

@@ -105,19 +105,31 @@ def _spelled_rx(term, definition):
     return re.compile("(?:" + "|".join(alts) + r")\s*\(\s*" + re.escape(term) + r"\s*\)", re.I)
 
 
-def check(path, entries, reads=None, acronyms=None):
+def check(path, entries, reads=None, acronyms=None, start=None):
     """reads (4.96.0, acrkeep.reads): gives the term a word reads as in this effort (OPGA for OPGA-8), or "". Such a
     word is a use of that term (the term's own search counts it already), so it is not said as unlisted itself.
     acronyms (4.150.0, FU0): the listed terms of Type Acronym. Only they are held to first use; an abbreviation, unit or
-    symbol in the list is counted as used and listed, never said as used before it is spelled out. None = every term."""
+    symbol in the list is counted as used and listed, never said as used before it is spelled out. None = every term.
+    start (4.194.0, FU2): the words of the paragraph first use is counted from, kept for the volume (firstusestart);
+    None = the first Heading 1. The report's "start" says where it counted from."""
+    import firstusestart as FS
     with zipfile.ZipFile(path) as z:
         root = etree.fromstring(z.read("word/document.xml"))
+        styles = FS.styles(z)
+        margins = [etree.fromstring(z.read(n)) for n in z.namelist()
+                   if re.fullmatch(r"word/(header|footer)\d*\.xml", n)]
     paras = _paras(root)
     table_rows, in_table = _acr_table(root)
     texts = [("" if p in in_table or _in_figure(p) else _text(p)) for p in paras]   # 4.122.0: a text box is a figure
     # 4.169.0 (his answer 2026-12-09: "Tables do NOT count for first use: body text only"): first use, spelled out
-    # again and never used again are judged in the paragraphs; a use in a table is still a use
-    body = [("" if tx and _in_table(p) else tx) for p, tx in zip(paras, texts)]
+    # again and never used again are judged in the paragraphs; a use in a table is still a use.
+    # 4.194.0 (FU2, his answers FUD2 and FUD3): and only from the start on (the first Heading 1, or where he moved it),
+    # never in the table of contents, a heading or a caption. A term in any of them is still a use.
+    kinds = FS.layout(paras, styles)
+    begin = FS.start_of(paras, [_text(p) for p in paras], kinds, lambda i: paras[i] in in_table or _in_table(paras[i])
+                        or _in_figure(paras[i]), start)
+    body = [("" if tx and (_in_table(p) or i < begin["para"] - 1 or kinds[i]) else tx)
+            for i, (p, tx) in enumerate(zip(paras, texts))]
     listed = {t: (dfn or "") for t, dfn in entries if t}
     findings, use = [], {}
     for term, dfn in sorted(listed.items(), key=lambda x: x[0].casefold()):
@@ -160,6 +172,7 @@ def check(path, entries, reads=None, acronyms=None):
     for t, at in sorted(seen.items()):
         findings.append({"term": t, "definition": "", "kind": "unlisted", "first": at, "spelled": [],
                          "where": texts[at[0]][max(0, at[1] - 40): at[2] + 40].strip(), "para": at[0] + 1})
+    _margin_uses(margins, listed, use)
     tab = {"rows": table_rows, "listed_not_used": [], "used_not_listed": []}
     if table_rows:
         in_tab = {t for t, _d in table_rows}
@@ -167,7 +180,21 @@ def check(path, entries, reads=None, acronyms=None):
         tab["used_not_listed"] = sorted(t for t in use if t not in in_tab)
     for f in findings:                                  # 4.155.0 (FU1): what the macro changes, found by its words
         f["edits"] = edits_of(f, texts)
-    return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, **_where_first(paras, texts, use, seen, listed, body)}
+    return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, "start": begin,
+            **_where_first(paras, texts, use, seen, listed, body)}
+
+
+def _margin_uses(margins, listed, use):
+    """4.194.0 (FU2; his words 2026-12-14 20:54 MT: "And first uses are never in headers or footers"): a listed term in a
+    header or footer is a use (counted) and never a first use. Each header or footer part is counted once."""
+    for root in margins:
+        for p in root.iter(_w("p")):
+            tx = _text(p)
+            for term in listed:
+                if term in tx:
+                    n = len(_term_rx(term).findall(tx))
+                    if n:
+                        use[term] = use.get(term, 0) + n
 
 
 def _ctx(tx, a, b, room=40):

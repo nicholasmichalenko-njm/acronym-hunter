@@ -1453,6 +1453,17 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: WHERE FIRST USE IS COUNTED FROM (4.194.0)
+  - First use counts from the first Heading 1 (or a paragraph at outline level 1). A Heading 1 over the table of
+    contents is passed over. Before it, the cover and title pages never hold a first use.
+  - Never a first use, wherever it sits: the table of contents, headings (any Heading style, Title, Subtitle), captions
+    (the Caption style or Word's figure numbering), headers and footers, tables, text boxes and pictures. A term there
+    is still a use; its first use must be spelled out in a paragraph of the text.
+  - First use says where it counted from: Counted from: "1.0 Introduction" (page 5), the page only when Word saved it.
+    Count from another paragraph... on that line, or a finding's right-click > Count first use from here, moves it for
+    the volume, found again by its words in the next draft. Back to the first Heading 1 undoes it. Gone words go back
+    to the first Heading 1 and the line says so; with no Heading 1 it counts from the top.
+
 DOCUMENTS: DRAFT OF (4.193.0)
   - Draft of, the volume a draft is of, is asked wherever a file becomes a draft: Add documents, the Acronym
     Finder's Add to an effort as One of our drafts (it opens Add documents with the file as a Draft), and ticking

@@ -18,6 +18,7 @@ from PySide6.QtWidgets import QHBoxLayout, QListWidget, QListWidgetItem, QMenu, 
 
 import acrfix as F
 import firstusefix as FX
+import firstusestart as FS
 import acrpage as P
 import diag
 from . import design as D
@@ -26,6 +27,7 @@ KIND = {"before": "Used before it is spelled out", "again": "Spelled out again",
         "unlisted": "Not in the list"}
 COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Never used again")   # 4.169.0: Not in the list is on Decide
 UNDO, FOLDER = "Undo the last fix", "Open the copy's folder"
+HERE, MOVE, BACK = "Count first use from here", "Count from another paragraph...", "Back to the first Heading 1"
 
 
 class DraftsCheck(QWidget):
@@ -36,6 +38,9 @@ class DraftsCheck(QWidget):
         self.path, self.report, self.taken, self.left, self.filter = None, None, [], [], "To fix"
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
         self.where = D.label("Pick a volume above: its draft is read against the acronym list.", "muted"); v.addWidget(self.where)
+        # 4.194.0 (FU2, his answer FUD2 "First Heading 1, shown and movable"): where first use is counted from
+        self.counted = D.label("", "muted"); self.counted.setTextFormat(Qt.RichText); v.addWidget(self.counted)
+        self.counted.linkActivated.connect(lambda h: self.move_start() if h == "move" else self.set_start(None))
         crow = QHBoxLayout(); v.addLayout(crow)
         self.count_btns = {}
         for name in COUNTS:
@@ -61,7 +66,8 @@ class DraftsCheck(QWidget):
     def row_actions(self):
         """What a finding's right-click offers: (words, what it does)."""
         return [("Fix", self.take), ("Leave as it is", self.leave),
-                ("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current()))]
+                ("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current())),
+                (HERE, lambda: self.start_here())]                  # 4.194.0 (FU2)
 
     def row_menu(self):
         m = QMenu(self.list)
@@ -79,7 +85,8 @@ class DraftsCheck(QWidget):
         from .acrlayout import list_entries, first_use_terms
         try:
             self.report = F.check(path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
-                                  first_use_terms(s) if s else None)                    # 4.150.0 (FU0): acronyms only
+                                  first_use_terms(s) if s else None,                    # 4.150.0 (FU0): acronyms only
+                                  FS.get(self._ws(), self.volume or os.path.splitext(os.path.basename(path))[0]))   # 4.194.0 (FU2)
         except Exception:                                      # noqa: BLE001  not a Word file it can read
             diag.swallowed()
             self.host.status("That draft does not read as a Word file.")
@@ -138,6 +145,58 @@ class DraftsCheck(QWidget):
         except Exception:                                      # noqa: BLE001  the answer stays kept in the effort
             diag.swallowed()
 
+    # ------------------------------------------------------------ where first use is counted from (4.194.0, FU2)
+    def start_here(self, f=None):
+        """A finding's right-click: first use is counted from its paragraph, for this volume."""
+        f = f or self.current()
+        if f is None or not self.path:
+            return None
+        i = (f.get("first") or (f.get("para", 1) - 1, 0, 0))[0]
+        if f.get("kind") == "again" and f.get("spelled"):
+            i = f["spelled"][0][0]
+        lines = F.draft_text(self.path).split("\n")
+        return self.set_start(lines[i] if 0 <= i < len(lines) else None)
+
+    def move_start(self, pick=None):
+        """Count from another paragraph...: the draft's paragraphs, in order, to pick the start from."""
+        if not self.path:
+            return None
+        got = FS.choices(self.path)
+        if not got:
+            return None
+        items = [f"{n}. {t if len(t) <= 90 else t[:87] + '...'}" for n, t in got]
+        st = (self.report or {}).get("start") or {}
+        now = next((k for k, (n, _t) in enumerate(got) if n == st.get("para")), 0)
+        if pick is None:
+            from PySide6.QtWidgets import QInputDialog
+            text, ok = QInputDialog.getItem(self, "Count first use from", "First use is counted from this paragraph on. "
+                                            "Kept for this volume, and found again by its words in the next draft.",
+                                            items, now, False)
+            if not ok:
+                return None
+            pick = items.index(text)
+        return self.set_start(got[pick][1])
+
+    def set_start(self, words):
+        """Keeps the start for this volume (None: the first Heading 1 again) and reads the draft again."""
+        ws = self._ws()
+        if ws is None or not self.path:
+            return None
+        path = self.path
+        FS.put(ws, self.vol(), words)
+        diag.activity("first_use_start_moved", n=0 if words is None else 1)
+        owner = self.parent()
+        while owner is not None and getattr(owner, "review", None) is not self:
+            owner = owner.parent()
+        if self.volume and owner is not None:       # Acronyms > First use
+            owner.check(only=[self.volume])          # the volume's counts, Changes and Decide read with the new start
+        if self.report is None or self.path != path or words is None \
+                or (self.report.get("start") or {}).get("words") != FS.norm(words)[:300]:
+            self.load(path)
+        st = (self.report or {}).get("start") or {}
+        self.host.status(FS.line(st) + ".")
+        return st
+
     def next_one(self):
         n = self.list.count()
         if n:
@@ -178,6 +237,11 @@ class DraftsCheck(QWidget):
         if self.rows:
             self.list.setCurrentRow(0)
         self.show_card()
+        st = (self.report or {}).get("start")
+        self.counted.setVisible(st is not None)
+        if st is not None:
+            self.counted.setText(html.escape(FS.line(st), quote=False) + f" &nbsp; <a href='move'>{MOVE}</a>"
+                                 + (f" &nbsp; <a href='back'>{BACK}</a>" if st.get("how") in ("chosen",) else ""))
         self.copy_line.setText(f"The copy so far: {len(self.taken)} fix(es), {len(self.left)} left as is."
                                + (f" {self.kept} answered on an earlier draft." if self.kept else "")
                                + (f" {html.escape(os.path.basename(self.copy_path()))} &nbsp; <a href='undo'>{UNDO}</a> &nbsp; "

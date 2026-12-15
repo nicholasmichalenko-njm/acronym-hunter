@@ -83,7 +83,8 @@ def jobs(ws, M, lib=None):
         v = lib.latest(d) if d is not None else None
         if v is None:
             continue
-        out.append({"doc": d["id"], "version": v["id"], "volume": r["volume"], "file": r["file"], "n": number(d, v["id"]), "first": ""})
+        out.append({"doc": d["id"], "version": v["id"], "volume": r["volume"], "file": r["file"], "n": number(d, v["id"]), "first": "",
+                    "start": __import__("firstusestart").get(ws, r["volume"])})      # 4.194.0 (FU2)
     return out
 
 
@@ -118,7 +119,7 @@ def read_one(job, entries, reads=None, acronyms=None, stop=None):
 
     def one(path):
         ask()
-        rep = F.check(path, entries, reads, acronyms)
+        rep = F.check(path, entries, reads, acronyms, job.get("start"))    # 4.194.0 (FU2): where first use counts from
         ask()
         return FG.add_to(rep, path, listed, reads, ask)
 
