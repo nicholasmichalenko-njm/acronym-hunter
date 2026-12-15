@@ -1138,6 +1138,10 @@ A TIDIER DECISION CARD, NO KEYS ON BUTTONS (4.187.12)
   - Narrow, its buttons wrap; stretched, it stays compact. Pin to the right shows once the card was moved.
   - Buttons no longer show a key after their name.
 
+PLAIN WORDS AFTER A NUMBER (4.187.11)
+  - An ordinary lowercase word after a number (Phase 2 will) is not found as a unit; bar, gal, mil, ohm, bit and the
+    database's units still are.
+
 ONE TERM, SEVERAL MEANINGS (4.187.10)
   - On a term's card in As a list, type the other meaning in Definition and click Add another meaning.
   - The term keeps one row; the exported lists print each meaning on its own line under it.
