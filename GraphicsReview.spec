@@ -75,7 +75,9 @@ a = Analysis(
     pathex=[],
     binaries=[],
     datas=[('build/review/review_version.txt', '.'), ('assets/scanner.ico', 'assets'),
-           ('README.txt', 'docs'), ('OVERVIEW.md', 'docs'), ('SECURITY.md', 'docs')],
+           ('README.txt', 'docs'), ('OVERVIEW.md', 'docs'), ('SECURITY.md', 'docs')]
+          + [('assets/brand/' + f, 'assets/brand') for f in (sorted(os.listdir('assets/brand'))
+             if os.path.isdir('assets/brand') else []) if f.startswith('logo_') and f.lower().endswith('.png')][:3],
     hiddenimports=['skqt.grwin', 'skqt.grcanvas', 'skqt.grfiles', 'skqt.grthreads', 'skqt.grdialogs', 'skqt.grstyle',
                    'grmodel', 'grstore', 'skreviewfile', 'netguard', 'PySide6.QtSvg'],
     hookspath=[],

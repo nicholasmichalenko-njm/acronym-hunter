@@ -72,15 +72,15 @@ class ThreadCard(QFrame):
             tm = QToolButton(); tm.setText("•••"); tm.setAccessibleName("Thread menu")
             tm.setToolTip("Thread"); tm.setPopupMode(QToolButton.InstantPopup); tm.setMenu(menu)
             tm.setCursor(Qt.PointingHandCursor)
-            tm.setStyleSheet("QToolButton { border: 1px solid #ced4da; border-radius: 9px; padding: 0 6px; color: %s;"
+            tm.setStyleSheet("QToolButton { border: 1px solid %s; border-radius: 9px; padding: 0 6px; color: %s;"
                              " font-size: 9px; font-weight: 900; } QToolButton::menu-indicator { image: none; width: 0; }"
-                             % S.MUTED)
+                             % (S.T["border_strong"], S.MUTED))
             bar.addWidget(tm)
             self.thread_menu = tm
         lay.addLayout(bar)
         head = QLabel('<span style="background:%s; color:#ffffff; font-weight:700">&nbsp;%d&nbsp;</span>&nbsp; '
                       '<b style="color:%s">%s</b> &nbsp;<span style="color:%s">%s &middot; %s</span>'
-                      % (col, m["no"], col, S.esc(m["by"]), S.MUTED, M.KIND_NAMES.get(m["kind"], m["kind"]),
+                      % (col, m["no"], S.readable(col), S.esc(m["by"]), S.MUTED, M.KIND_NAMES.get(m["kind"], m["kind"]),
                          S.when(m["at"])))
         head.setTextFormat(Qt.RichText)
         lay.addWidget(head)
@@ -120,7 +120,7 @@ class ThreadCard(QFrame):
         w = QWidget(); h = QHBoxLayout(w); h.setContentsMargins(0, 2, 0, 2); h.setSpacing(6)
         col = M.color_of(st, c["by"])
         text = QLabel('<b style="color:%s">%s</b> <span style="color:%s; font-size:11px">%s%s</span><br>%s'
-                      % (col, S.esc(c["by"]), S.MUTED, S.when(c["at"]), " (edited)" if c.get("edited") else "",
+                      % (S.readable(col), S.esc(c["by"]), S.MUTED, S.when(c["at"]), " (edited)" if c.get("edited") else "",
                          S.esc(c["text"]).replace("\n", "<br>")))
         text.setTextFormat(Qt.RichText); text.setWordWrap(True)
         text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
@@ -290,7 +290,7 @@ class FloatingThread(QFrame):
         super().__init__(parent)
         self.bus = bus
         self.setFixedSize(QSize(330, 380))
-        self.setStyleSheet("FloatingThread { background: #ffffff; border: 1px solid #adb5bd; border-radius: 8px; }")
+        self.setObjectName("floatThread"); self.setAttribute(Qt.WA_StyledBackground, True)
         lay = QVBoxLayout(self); lay.setContentsMargins(4, 4, 4, 4); lay.setSpacing(2)
         top = QHBoxLayout(); top.addStretch(1)
         x = QToolButton(); x.setText("✕"); x.setAutoRaise(True); x.setToolTip("Close"); x.clicked.connect(self.hide)

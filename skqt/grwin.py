@@ -109,7 +109,6 @@ class ReviewWindow(QMainWindow):
 
     def _header(self):
         bar = QWidget(); bar.setObjectName("header"); bar.setAttribute(Qt.WA_StyledBackground, True)
-        bar.setStyleSheet("QWidget#header { background: #ffffff; border-bottom: 1px solid #dee2e6; }")
         row = QHBoxLayout(bar); row.setContentsMargins(14, 6, 14, 6)
         left = QVBoxLayout(); left.setSpacing(0)
         self.effort_btn = QToolButton(); self.effort_btn.setObjectName("effort")
@@ -122,7 +121,7 @@ class ReviewWindow(QMainWindow):
         mid = QHBoxLayout(); mid.setSpacing(8)
         lab = QLabel("Reviewing as"); lab.setStyleSheet("color: %s; border: none;" % S.MUTED)
         self.person_btn = QPushButton(); self.person_btn.setStyleSheet(
-            "QPushButton { text-align: left; border: 1px solid #ced4da; border-radius: 6px; padding: 2px 10px; }")
+            "QPushButton { text-align: left; border: 1px solid %s; border-radius: 6px; padding: 2px 10px; }" % S.T["border_strong"])
         self.person_menu = QMenu(self.person_btn); self.person_btn.setMenu(self.person_menu)
         self.person_menu.aboutToShow.connect(self._fill_people)
         mid.addWidget(lab); mid.addWidget(self.person_btn)

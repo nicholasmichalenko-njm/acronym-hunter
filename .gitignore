@@ -97,3 +97,5 @@ acronym_history.csv
 # 3.47.0: imgcore built for the tests on Linux
 native/*.so
 native/*.dll
+# Company logos placed on the build PC (assets/brand/logo_01.png ...): bundled by the build, never committed
+assets/brand/logo_*

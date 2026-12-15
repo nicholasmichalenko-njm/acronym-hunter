@@ -29,7 +29,7 @@ def check(name, ok, info=""):
 
 
 app = QApplication([])
-G.light(app)
+G.dark(app)
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 ANSWERS = []                                       # what the next asks answer, in order
 D.ask = lambda *a, **k: ANSWERS.pop(0)

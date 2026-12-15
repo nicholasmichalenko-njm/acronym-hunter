@@ -1453,6 +1453,12 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+GRAPHICS REVIEW: DARK, WITH THE COMPANY LOGOS (4.195.0)
+  - Graphics Review uses Stationkeeper's dark look: the same colors, font and buttons. Files is on Stationkeeper's navy
+    menu color; pictures keep their own colors.
+  - The company logos show at the top of Files on a white plate, the same files as Stationkeeper's menu:
+    assets\brand\logo_01.png to logo_03.png, placed before the build. Nothing in the program adds a logo.
+
 ACRONYMS: WHERE FIRST USE IS COUNTED FROM (4.194.0)
   - First use counts from the first Heading 1 (or a paragraph at outline level 1). A Heading 1 over the table of
     contents is passed over. Before it, the cover and title pages never hold a first use.
