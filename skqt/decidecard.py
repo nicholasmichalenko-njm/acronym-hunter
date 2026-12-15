@@ -8,9 +8,10 @@ Top to bottom (4.188.1): the term; one state line; the capitals
 warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
 switch on one line; Add to effort list as the one big button; Not a term... and Author review in one row (no Skip);
-Change the term: Fix the reading, Plural of..., A form of... (Pick letters... and the parts sit under Add); then, smaller, Take the mark off. Not a term...
-asks why in place (notwhy: Read wrong, Not text, An ordinary word, in this effort, on this page only). Keep part, Later,
-Fix the reading and every meaning open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
+Change the term: Fix the reading, Plural of..., A form of... (Pick letters... and the parts sit under Add, addparts); then,
+smaller, Take the mark off. Not a term... asks why in place (notwhy: Read wrong, Not text, An ordinary word, in this
+effort, on this page only). Every meaning is on the card, past three in a box that scrolls. Pick letters, Later, Fix the
+reading and every meaning (M) open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
 leaves the PC."""
 import html
 import re
@@ -175,11 +176,11 @@ def relabel(f):
     fixed = DC.relabel(f)
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
-    k = __import__("skqt.addparts", fromlist=["x"]).count(f)
-    if not fixed and (k != 1 or (getattr(f, "whole_box", None) is not None and not f.whole_box.isChecked())):
-        text = f"Add {k} to effort list" if k else "Tick what to add"      # 4.188.1: the parts ticked under Add
     if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken
         text = "Add with no meaning yet"            # 4.168.2 (NM1)
+    k = __import__("skqt.addparts", fromlist=["x"]).count(f)
+    if not fixed and (k != 1 or (getattr(f, "whole_box", None) is not None and not f.whole_box.isChecked())):
+        text = f"Add {k} to effort list" if k else "Tick what to add"      # 4.188.1: the parts ticked under Add win
     for b in (getattr(f, "main", None), getattr(f, "all_add", None)):
         if b is not None:
             try:
@@ -632,7 +633,8 @@ def open_all(op, f):
             r.setVisible(not q or q in r.meaning.casefold())
     find.textChanged.connect(filt)
     from . import acrdecide as DC
-    f.all_add = D.button("", "primary", lambda: DC.press(op, f, "add")); col.addWidget(f.all_add)
+    f.all_add = D.button("", "primary", lambda: __import__("skqt.addparts", fromlist=["x"]).add(op, f))   # the parts too
+    col.addWidget(f.all_add)
     _back_btn(op, f, col, "Back to the card")
     keys = {"enter": f.all_add.click}
     for k in range(1, 10):

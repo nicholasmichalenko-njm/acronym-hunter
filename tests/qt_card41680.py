@@ -132,7 +132,7 @@ check("the card stays inside a 700 px view and does not scroll", op.text.height(
       and b.inner.sizeHint().height() <= b.height() + 2, (b.height(), b.inner.sizeHint().height(), op.text.height()))
 
 w.resize(1600, 700); app.processEvents(); MG.place(op); app.processEvents()
-check("a short view: the meanings stay in their box that scrolls; the buttons stay", b.inline_rows[0].isVisibleTo(b)
+check("a short view: the meanings stay in their box that scrolls; the buttons stay", b.height() <= op.text.height() and b.inline_rows[0].isVisibleTo(b)
       and b.mean_scroll.isVisibleTo(b) and all(x.isVisibleTo(b) for x in b.four.values()),
       (b.height(), op.text.height()))
 w.resize(1600, 1016); app.processEvents()
