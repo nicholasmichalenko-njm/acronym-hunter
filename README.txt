@@ -1133,6 +1133,10 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+PLAIN WORDS AFTER A NUMBER (4.187.11)
+  - An ordinary lowercase word after a number (Phase 2 will) is not found as a unit; bar, gal, mil, ohm, bit and the
+    database's units still are.
+
 ONE TERM, SEVERAL MEANINGS (4.187.10)
   - On a term's card in As a list, type the other meaning in Definition and click Add another meaning.
   - The term keeps one row; the exported lists print each meaning on its own line under it.
