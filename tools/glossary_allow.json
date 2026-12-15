@@ -954,5 +954,37 @@
     "why": "the calendar kind a person picks (a color team review), as effortcal.KINDS; 4.187.3 names it on the calendar"
    }
   ]
+ },
+ "skqt/skrwin.py": {
+  "review": [
+   {
+    "s": "Stationkeeper Review",
+    "why": "the program's own name, Stationkeeper Review (GR1, a separate program for marking up graphics; the design page, his OK 2026-12-14), not the Shred page"
+   },
+   {
+    "s": "This file was saved by a newer Stationkeeper Review",
+    "why": "the program's own name, Stationkeeper Review (GR1, a separate program for marking up graphics; the design page, his OK 2026-12-14), not the Shred page"
+   },
+   {
+    "s": "Review",
+    "why": "the screen's title and file kind in Stationkeeper Review (GR1), the program's own name"
+   }
+  ]
+ },
+ "skreview_main.py": {
+  "review": [
+   {
+    "s": "Stationkeeper Review",
+    "why": "the program's own name, Stationkeeper Review (GR1, a separate program for marking up graphics; the design page, his OK 2026-12-14), not the Shred page"
+   }
+  ]
+ },
+ "skreviewfile.py": {
+  "review": [
+   {
+    "s": "Stationkeeper Review",
+    "why": "the program's own name, Stationkeeper Review (GR1, a separate program for marking up graphics; the design page, his OK 2026-12-14), not the Shred page"
+   }
+  ]
  }
 }

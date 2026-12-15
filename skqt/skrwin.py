@@ -273,13 +273,27 @@ class ReviewWindow(QMainWindow):
     def on_picked(self, mid):
         self.cards.set_current(mid)
 
+    def _where(self, mid):
+        """(picture, version) holding a mark, or None: a card's last typing can arrive after the screen moved on."""
+        for p in self.review.pictures:
+            for v in p["versions"]:
+                if any(m["id"] == mid for m in v["marks"]):
+                    return p["id"], v["n"]
+        return None
+
+    def _typed(self, mid, key, text, setter):
+        at = self._where(mid)
+        if not at or self.review.read_only(*at) or self.review.mark(*at, mid)[key] == text:
+            return
+        if self.review.mark(*at, mid)["by"] != self.me:
+            return
+        self._change(lambda: setter(at[0], at[1], mid, text, self.me))
+
     def on_note(self, mid, text):
-        if self.review.mark(self.pid, self.n, mid)["note"] != text:
-            self._change(lambda: self.review.set_note(self.pid, self.n, mid, text, self.me))
+        self._typed(mid, "note", text, self.review.set_note)
 
     def on_words(self, mid, text):
-        if self.review.mark(self.pid, self.n, mid)["text"] != text:
-            self._change(lambda: self.review.set_text(self.pid, self.n, mid, text, self.me))
+        self._typed(mid, "text", text, self.review.set_text)
 
     def on_tick(self, mid, state):
         self._change(lambda: self.review.tick(self.pid, self.n, mid, state, self.me))

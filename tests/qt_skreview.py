@@ -115,6 +115,13 @@ check("Ctrl+D duplicates it, offset, with the next number", len(marks(w)) == 5 a
       and marks(w)[4]["geom"][:2] == [160, 240], marks(w)[-1])
 key(cv, Qt.Key_Z, Qt.ControlModifier)
 check("Ctrl+Z undoes it", len(marks(w)) == 4)
+late = w.cards.mark_cards[1]
+late.note.setText("Check the curve")
+w.pictures.setCurrentRow(1); app.processEvents()
+late.note.editingFinished.emit(); app.processEvents()
+check("a note still being typed when another picture is opened is kept on its own mark",
+      w.review.version(w.review.pictures[0]["id"], 1)["marks"][1]["note"] == "Check the curve" and w.pid == w.review.pictures[1]["id"])
+w.pictures.setCurrentRow(0); app.processEvents()
 w.decision_buttons["Changes required"].click()
 check("a decision is made under the picture", w.review.result(w.pid, 1) == "Changes required"
       and "Changes required" in w.pictures.item(0).text(), w.pictures.item(0).text())
