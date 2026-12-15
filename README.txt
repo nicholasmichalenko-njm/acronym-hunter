@@ -1453,6 +1453,15 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: FIRST USE (EXCEL) (4.196.0)
+  - Acronyms > Export the list... > First use (Excel)... writes one workbook from each volume's newest draft, read as
+    First use reads it (from where that volume counts first use). The drafts are only read.
+  - Tab Acronyms: one row per acronym per volume, in reading order: Term, Meaning, Volume, Section, Page, Sentence,
+    Status (Spelled out at first use, Used before it is spelled out, Spelled out again, Spelled out, never used again,
+    Used only outside the text; plus Fix waiting or Left as it is when answered on First use).
+  - Tab Units and symbols: Term, Type, Meaning, Volume, Uses, First found, Sentence. Units and symbols are never held
+    to first use. Abbreviations are left out of both tabs.
+
 GRAPHICS REVIEW: DARK, WITH THE COMPANY LOGOS (4.195.0)
   - Graphics Review uses Stationkeeper's dark look: the same colors, font and buttons. Files is on Stationkeeper's navy
     menu color; pictures keep their own colors.
