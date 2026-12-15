@@ -70,17 +70,20 @@ pg = w.library_page; pg.refresh(); app.processEvents()
 t = pg.table
 lib = pg.lib
 
-check("a new effort's folders give their types; the customer's folder gives Customer document; any other gives none",
-      T.gives(lib, "Drafts") == "draft" and T.gives(lib, "To redline") == "redline" and T.gives(lib, "Forms and files to submit") == "submit"
-      and T.gives(lib, "Reference") == "reference" and T.gives(lib, F.rel(lib, CUST)) == "customer" and T.gives(lib, "06_cost and pricing") == "",
+check("a new effort's folders: the customer's folder gives Customer document; any other gives none until one is set (DF1)",
+      T.gives(lib, F.rel(lib, CUST)) == "customer" and all(T.gives(lib, p) == "" for p in F.places(lib) if p != F.rel(lib, CUST)),
       [(p, T.gives(lib, p)) for p in F.places(lib)])
+for n, k in T.OLD_STARTERS.items():                       # DF1: his own folders, each given its type on Documents
+    F.new_folder(lib, "", n); T.set_folder_type(lib, n, k)
+check("... a folder he makes gives the type he sets for it", T.gives(lib, "Drafts") == "draft" and T.gives(lib, "To redline") == "redline"
+      and T.gives(lib, "Forms and files to submit") == "submit" and T.gives(lib, "Reference") == "reference")
 
 # ------------------------------------------------------------------ a file that comes in takes its folder's type
 docx(os.path.join(root, "Drafts", "Heron Volume I.docx"), ["1.0 Approach", "Our relay crew operates the northern stations."])
 pdf(os.path.join(root, "To redline", "Heron teaming agreement.pdf"), ["Teaming agreement", "The parties agree to bid together."])
 pdf(os.path.join(root, "Forms and files to submit", "Heron rep and certs.pdf"), ["Representations", "The offeror certifies."])
 pdf(os.path.join(root, "Reference", "Relay handbook.pdf"), ["Handbook", "Thermal cycling of relay hardware."])
-pdf(os.path.join(root, "06_cost and pricing", "Heron rates.pdf"), ["Rates", "Labor rates by year."])
+pdf(os.path.join(root, "06_Cost and Pricing", "Heron rates.pdf"), ["Rates", "Labor rates by year."])
 w.watch_now()
 check("files put into the effort's folders are added by themselves", wait(lambda: not pg.running() and pg.lib is not None and len(pg.lib.all) == 5),
       (w.last_came_in, pg.lib and len(pg.lib.all)))
@@ -204,7 +207,7 @@ check("Show lists one type's documents; Every type brings them all back", one ==
 check("the row is still five things and no More", len(pg.bar.commands) <= 5 and not pg.bar.b_more.isVisibleTo(w))
 
 # ------------------------------------------------------------------ a folder's type
-node = DT.find(pg, "p:06_cost and pricing")
+node = DT.find(pg, "p:06_Cost and Pricing")
 fm = DT.folder_menu(pg, node, run=False)
 files = next(a.menu() for a in fm.actions() if a.text() == "Files here are...")
 fa = {a.text(): a for a in files.actions() if a.text()}
@@ -212,23 +215,23 @@ check("a folder's right-click has Files here are..., with No type and the eight;
       list(fa) == ["No type"] + [n for _k, n in T.TYPES] and [n for n, a in fa.items() if a.isChecked()] == ["No type"], [(n, a.isChecked()) for n, a in fa.items()])
 check("... Trash and Made by the app have no such menu", DT.folder_menu(pg, DT.find(pg, DT.TRASH), run=False) is None)
 fa["File to submit"].trigger(); app.processEvents()
-check("setting it: the folder gives File to submit, and its tooltip says so", T.gives(pg.lib, "06_cost and pricing") == "submit"
-      and "A file put here is: File to submit" in DT.find(pg, "p:06_cost and pricing").toolTip(0), DT.find(pg, "p:06_cost and pricing").toolTip(0))
+check("setting it: the folder gives File to submit, and its tooltip says so", T.gives(pg.lib, "06_Cost and Pricing") == "submit"
+      and "A file put here is: File to submit" in DT.find(pg, "p:06_Cost and Pricing").toolTip(0), DT.find(pg, "p:06_Cost and Pricing").toolTip(0))
 check("... the files already there keep their types", T.of(pg.lib, doc("Heron rates")) == ["reference"])
-pdf(os.path.join(root, "06_cost and pricing", "Heron price sheet.pdf"), ["Price sheet", "Prices by line item."])
+pdf(os.path.join(root, "06_Cost and Pricing", "Heron price sheet.pdf"), ["Price sheet", "Prices by line item."])
 w.watch_now()
 check("... and a file that comes into it later takes it", wait(lambda: not pg.running() and doc("Heron price sheet") is not None)
       and T.of(pg.lib, doc("Heron price sheet")) == ["submit"], doc("Heron price sheet") and T.of(pg.lib, doc("Heron price sheet")))
-check("a folder inside takes the type of the folder above until it has its own", F.new_folder(pg.lib, "06_cost and pricing", "Backup") is not None
-      and T.gives(pg.lib, "06_cost and pricing/Backup") == "submit" and T.set_folder_type(pg.lib, "06_cost and pricing/Backup", "")
-      and T.gives(pg.lib, "06_cost and pricing/Backup") == "")
+check("a folder inside takes the type of the folder above until it has its own", F.new_folder(pg.lib, "06_Cost and Pricing", "Backup") is not None
+      and T.gives(pg.lib, "06_Cost and Pricing/Backup") == "submit" and T.set_folder_type(pg.lib, "06_Cost and Pricing/Backup", "")
+      and T.gives(pg.lib, "06_Cost and Pricing/Backup") == "")
 dh = doc("Relay handbook")
 n = F.move(pg.lib, dh["id"], "To redline"); pg.refresh(); app.processEvents()
 check("moving a file never changes its type by itself", F.place_of(pg.lib, doc("Relay handbook")) == "To redline"
       and T.of(pg.lib, doc("Relay handbook")) == ["reference"], (F.place_of(pg.lib, doc("Relay handbook")), T.of(pg.lib, doc("Relay handbook"))))
-to = F.rename(pg.lib, "06_cost and pricing", "06_pricing"); pg.refresh(); app.processEvents()
+to = F.rename(pg.lib, "06_Cost and Pricing", "06_pricing"); pg.refresh(); app.processEvents()
 check("a renamed folder keeps the type it gives, and so does the folder inside", to == "06_pricing" and T.gives(pg.lib, "06_pricing") == "submit"
-      and T.folder_type(pg.lib, "06_pricing/Backup") == "" and "06_cost and pricing" not in (pg.lib.extra.get("folder_types") or {}),
+      and T.folder_type(pg.lib, "06_pricing/Backup") == "" and "06_Cost and Pricing" not in (pg.lib.extra.get("folder_types") or {}),
       (to, pg.lib.extra.get("folder_types")))
 to = F.rename(pg.lib, "Reference", "Background"); pg.refresh(); app.processEvents()
 check("... a starter folder too, under its new name", to == "Background" and T.gives(pg.lib, "Background") == "reference", pg.lib.extra.get("folder_types"))
@@ -238,7 +241,7 @@ check("an empty folder that is deleted takes what was set for it along", F.delet
 # ------------------------------------------------------------------ the saved file
 saved = json.load(open(pg.lib.index_path, encoding="utf-8"))
 keys = set().union(*(set(d) for d in saved["docs"]))
-check("the saved documents file keeps its format number; the folder types are kept beside the documents", saved.get("v") == __import__("docversions").INDEX_FORMAT == 3
+check("the saved documents file keeps its format number; the folder types are kept beside the documents", saved.get("v") == __import__("docversions").INDEX_FORMAT == 4   # DF1: 4
       and isinstance(saved.get("folder_types"), dict) and saved["folder_types"].get("06_pricing") == "submit", (saved.get("v"), saved.get("folder_types")))
 check("... a document's saved words are the ones it had (role, returns, draft); no new word for a type", "type_keys" not in keys and "types" not in keys
       and {"role"} <= keys and any(d.get("draft") for d in saved["docs"]) and any(d.get("returns") == ["redline"] for d in saved["docs"]), sorted(keys))

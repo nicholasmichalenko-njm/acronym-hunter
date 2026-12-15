@@ -84,6 +84,17 @@ EDIR = os.path.join(tmp, "Efforts", "Kestrel")
 LIST = os.path.join(EDIR, "Kestrel_Effort_List.xlsx")
 w.settings_page.new_effort({"name": "Kestrel", "path": LIST}); pump()
 root = os.path.dirname(w.effort_path)
+
+
+def own_folders():
+    """DF1: Drafts and Reference are no longer made by the app; his own folders, given their types on Documents."""
+    import docfolders as DFO, typemarks as TMK
+    L0 = lib()
+    for n in ("Drafts", "Reference"):
+        DFO.new_folder(L0, "", n); TMK.set_folder_type(L0, n, TMK.OLD_STARTERS[n])
+
+
+own_folders()
 watch()                                             # the effort's folder, checked once: nothing from before
 
 # ------------------------------------------------------------------ a draft, put in its folder, read, decided
@@ -223,7 +234,7 @@ md = next((x for x in L.all if x["name"].startswith("Management Plan")), None)
 check("... the window asked for it; picked as a Draft, it is one of our drafts in Documents", ASKED and md is not None and md.get("draft"),
       (ASKED, md))
 check("... the window offers every folder of the effort, the base folder 01_proposal too (the older window's list had no such entry)",
-      "01_proposal" in PLACES and "Drafts" in PLACES, PLACES)
+      "01_Proposal" in PLACES and "Drafts" in PLACES, PLACES)
 check("... and Acronyms opens again and reads it as a draft, not with the customer's files", w.stack.currentWidget() is ap
       and read == ["drafts"] and fresh not in ((ap.session.last_scan or {}).get("paths") or []), (read, ap.session.last_scan))
 read.clear()
@@ -243,6 +254,7 @@ got = w.settings_page.new_effort({"name": "Osprey", "path": OSP, "existing": "ne
 check("... while it is on the list, a new effort beside it is not made", got is None and not os.path.exists(OSP))
 w.close_effort(); EA.archive(w.efforts, "Kestrel"); EA.delete(w.efforts, "Kestrel"); w.fill_efforts(); pump()
 got = w.settings_page.new_effort({"name": "Osprey", "path": OSP, "existing": "new"}); pump()
+own_folders()
 check("... Start a new effort here: it is made, and the files already in the folders are added by themselves",
       got == "Osprey" and os.path.isfile(OSP), got)
 watch()

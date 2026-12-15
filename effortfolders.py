@@ -68,6 +68,22 @@ def _make(p, fallback):
         return fallback
 
 
+def on_disk(r, parts):
+    """The folder as it is spelled on disk (DF1: the tree's names are capitalized now; an effort made before keeps
+    01_proposal, and Windows sees one folder, so the app does too, on any PC)."""
+    cur = r
+    for i, x in enumerate(parts):
+        try:
+            names = os.listdir(cur)
+        except OSError:
+            names = []
+        hit = x if x in names else next((n for n in names if n.lower() == x.lower() and os.path.isdir(os.path.join(cur, n))), None)
+        if hit is None:
+            return os.path.join(cur, *parts[i:])
+        cur = os.path.join(cur, hit)
+    return cur
+
+
 def folder(effort_path, kind, make=True):
     """The effort's folder with that job (customer, volumes, setup, exports; 2.95.0: as the team's tree names it), created
     unless make is False; '' with no effort."""
@@ -76,7 +92,7 @@ def folder(effort_path, kind, make=True):
     if not r:
         return ""
     parts = FP.folder_path(FP.folder_of(role=kind), fields_of(effort_path)) or [SUBS[kind]]
-    p = _kept(r, os.path.join(r, *parts), kind)
+    p = _kept(r, on_disk(r, parts), kind)
     return _make(p, r) if make else p
 
 
@@ -110,7 +126,7 @@ def place(effort_path, key, fields=None, ext=None, make=True):
         return FP.name_of(key, f_all, ext=ext) if key in FP.OUT else ""
     rel = FP.folder_of(key)
     parts = FP.folder_path(rel, f_all)
-    d = os.path.join(r, *parts) if parts else r
+    d = on_disk(r, parts) if parts else r
     if parts:
         d = _kept(r, d, next((t["role"] for t in FP.current()["tree"] if t["path"] == rel), ""))
     if make:
@@ -138,7 +154,7 @@ def create_all(effort_path, fields=None):
     for t in FP.current()["tree"]:
         parts = FP.folder_path(t["path"], fields_of(effort_path))
         if parts:
-            made.append(_make(os.path.join(r, *parts), r))
+            made.append(_make(on_disk(r, parts), r))
     return list(dict.fromkeys(made + [folder(effort_path, k) for k in SUBS]))
 
 

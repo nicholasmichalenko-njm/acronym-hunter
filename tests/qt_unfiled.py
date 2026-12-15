@@ -39,7 +39,7 @@ check("no efforts yet: Add an Effort (4.27.2: starting without one is Quick tool
 base = os.path.join(A.DATA_DIR, "Efforts")
 hp.add_effort({"name": "Heron", "path": os.path.join(base, "Heron", "Heron_Effort_List.xlsx")})
 check("+ Add an Effort makes the effort with its folders and opens it", w.effort_name == "Heron"
-      and os.path.isdir(os.path.join(base, "Heron", "10_proposal management", "Exports")) and w.stack.currentWidget() is w.overview_page)   # 4.61.0
+      and os.path.isdir(os.path.join(base, "Heron", "10_Proposal Management", "Exports")) and w.stack.currentWidget() is w.overview_page)   # 4.61.0
 RR.Record(w.ws.root).set_due((datetime.datetime.now() + datetime.timedelta(days=30)).strftime("%Y-%m-%dT14:00"))
 hp.add_effort({"name": "Osprey", "path": os.path.join(base, "Osprey", "Osprey_Effort_List.xlsx")})
 r = RR.Record(w.ws.root); r.set_due((datetime.datetime.now() + datetime.timedelta(days=5)).strftime("%Y-%m-%dT14:00"))
@@ -86,7 +86,7 @@ n = hp.add_unfiled_to({"target": "Heron", "docs": [d[0] for d in docs], "terms":
 hl = DV.Library(os.path.join(W.data_dir_for(w.efforts.get("Heron")["path"]), "documents")).load()
 check("Add to an effort: the documents join its Library with their text", n["documents"] == len(docs) and len(hl.all) == len(docs)
       and hl.text(hl.all[0]["versions"][0]))
-check("customer documents are copied into its Customer Documents folder", all(os.path.dirname(hl.path_of(v)) == os.path.join(base, "Heron", "02_customer documents")
+check("customer documents are copied into its Customer Documents folder", all(os.path.dirname(hl.path_of(v)) == os.path.join(base, "Heron", "02_Customer Documents")
       for d in hl.all for v in d["versions"]))
 check("its terms join the effort list", set(E.EffortList(w.efforts.get("Heron")["path"], "Heron").load().rows) >= {"CDRL", "SOW"})
 n2 = hp.add_unfiled_to({"target": "Heron", "docs": [d[0] for d in docs], "terms": True})
@@ -104,7 +104,7 @@ check("its matrix, documents and terms came with it", w.review is not None and l
 check("its files point at its own folder", w.review.M.path.startswith(os.path.join(base, "Kestrel_Bid"))
       and all(DV.Library(w.ws.p("documents")).load().path_of(v).startswith(os.path.join(base, "Kestrel_Bid"))
               for d in DV.Library(w.ws.p("documents")).load().all for v in d["versions"]))
-check("it has the effort folders", all(os.path.isdir(os.path.join(base, "Kestrel_Bid", n)) for n in ("02_customer documents", "01_proposal", "10_proposal management", "11_submission confirmation and results")))
+check("it has the effort folders", all(os.path.isdir(os.path.join(base, "Kestrel_Bid", n)) for n in ("02_Customer Documents", "01_Proposal", "10_Proposal Management", "11_Submission Confirmation and Results")))
 check("a copy of the old Unfiled is kept in its backups", any(f.startswith("Unfiled before") for f in os.listdir(os.path.join(w.ws.root, "backups"))))
 check("Unfiled starts empty again", UF.empty(UF.counts(w.efforts)) and UF.is_unfiled(w.efforts, UF.NAME))
 w.go("efforts"); app.processEvents()

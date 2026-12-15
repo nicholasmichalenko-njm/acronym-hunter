@@ -4,7 +4,9 @@ team pack.
 
 - The tree: the effort's folders as the team keeps them on SharePoint, in order, subfolders as "Parent/Child". A name
   may use fields: {Effort} {Client} {Solicitation} {Internal} {Company}. Four folders have a job: where customer
-  documents go, where the volumes are, where Response Setup documents go, and where exports go by default.
+  documents go, where the volumes are, where Response Setup documents go, and where exports go by default. DF1: each
+  folder may also give a Type (a file put in it takes that type) and show a Color on Documents; a new effort starts
+  with them (foldercolors.seed), and Documents changes them for one effort.
 - Where things go: each output (the compliance matrix export, the effort status, the calendar...) goes to a folder of
   the tree, under a name pattern: fields in braces, the rest as typed: {Solicitation}_{Company}_Compliance_Matrix_{Date}.
   Fields: {Effort} {Client} {Solicitation} {Internal} {Company} {Date} {Time} {Version} {Person} {Stage} {Doc}
@@ -26,14 +28,18 @@ ROLE_NAMES = dict(ROLES)
 NEEDED = tuple(r for r, _n in ROLES if r != "redlines")   # a team's own tree may leave Redlines out: it is then at the effort's root, as before
 # 4.24.0 (Nicholas, 2026-11-12): the tree a new effort gets, as the team keeps it on SharePoint. A PC that saved its own
 # tree keeps it. An effort made before keeps its folders (effortfolders: the older folder is used where it exists).
-DEFAULT_TREE = [{"path": "01_proposal", "role": "volumes"}, {"path": "01_proposal/Redlines", "role": "redlines"},
-                {"path": "02_customer documents", "role": "customer"},
-                {"path": "03_briefings and approvals", "role": ""}, {"path": "04_RFIs and white papers", "role": ""},
-                {"path": "05_program management", "role": ""}, {"path": "06_cost and pricing", "role": ""},
-                {"path": "07_tech engineering", "role": ""}, {"path": "08_operations and supply chain", "role": ""},
-                {"path": "09_contracts", "role": ""}, {"path": "10_proposal management", "role": "setup"},
-                {"path": "10_proposal management/Exports", "role": "exports"},
-                {"path": "11_submission confirmation and results", "role": ""}]
+# DF1 (Nicholas 2026-12-15: "01_Proposal is top. I don't need any of those with titles that do not preeced with a number";
+# his card "Keep, capitalized like 01_Proposal"): the eleven numbered folders, capitalized; Redlines and Exports are the
+# app's own. Each folder may give a type (typemarks) and show a color (foldercolors); a new effort's folders start with them.
+DEFAULT_TREE = [{"path": "01_Proposal", "role": "volumes"}, {"path": "01_Proposal/Redlines", "role": "redlines"},
+                {"path": "02_Customer Documents", "role": "customer", "type": "customer"},
+                {"path": "03_Briefings and Approvals", "role": ""}, {"path": "04_RFIs and White Papers", "role": ""},
+                {"path": "05_Program Management", "role": ""}, {"path": "06_Cost and Pricing", "role": ""},
+                {"path": "07_Tech Engineering", "role": ""}, {"path": "08_Operations and Supply Chain", "role": ""},
+                {"path": "09_Contracts", "role": ""}, {"path": "10_Proposal Management", "role": "setup"},
+                {"path": "10_Proposal Management/Exports", "role": "exports"},
+                {"path": "11_Submission Confirmation and Results", "role": ""}]
+FORMAT = 2                                        # DF1: 2, a folder's "type" and "color"; a format 1 file has neither (none)
 # key: (what it is, the folder's job it goes to by default, the name pattern, the extension or "" for a folder)
 OUTPUTS = [
     ("effort_list", "The effort list (new efforts)", "", "{Effort}_Effort_List", ".xlsx"),
@@ -92,8 +98,13 @@ _BAD = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _PLAN = {}                                         # the plan in use (apply())
 
 
+def _folder(t):
+    """A tree entry with its type and color ("" for none)."""
+    return dict(t, type=t.get("type", ""), color=t.get("color", ""))
+
+
 def default():
-    return {"tree": [dict(t) for t in DEFAULT_TREE], "places": {}, "names": {}, "date_format": "%Y-%m-%d", "time_format": "%H%M",
+    return {"tree": [_folder(t) for t in DEFAULT_TREE], "places": {}, "names": {}, "date_format": "%Y-%m-%d", "time_format": "%H%M",
             "space": "_", "company": "", "home": ""}
 
 
@@ -114,7 +125,11 @@ def load(config_dir):
     for t in d.get("tree", []) if isinstance(d.get("tree"), list) else []:
         p = _clean_path(t.get("path") if isinstance(t, dict) else t)
         if p and p not in [x["path"] for x in tree]:
-            tree.append({"path": p, "role": t.get("role", "") if isinstance(t, dict) and t.get("role") in ROLE_NAMES else ""})
+            t = t if isinstance(t, dict) else {}
+            role = t.get("role", "") if t.get("role") in ROLE_NAMES else ""
+            kind = t.get("type", "customer" if role == "customer" and "type" not in t else "")   # a format 1 file: the customer's folder gives its type, as before
+            tree.append({"path": p, "role": role, "type": kind if kind in _types() else "",
+                         "color": t.get("color", "") if t.get("color", "") in _colors() else ""})
     if tree:
         out["tree"] = tree
     for r in NEEDED:                                        # every job has a folder
@@ -123,7 +138,7 @@ def load(config_dir):
             if any(t["path"] == name for t in out["tree"]):
                 next(t for t in out["tree"] if t["path"] == name)["role"] = r
             else:
-                out["tree"].append({"path": name, "role": r})
+                out["tree"].append(_folder({"path": name, "role": r}))
     paths = {t["path"] for t in out["tree"]}
     out["places"] = {k: _clean_path(v) for k, v in (d.get("places") or {}).items() if k in OUT and _clean_path(v) in paths | {""}}
     out["names"] = {k: str(v).strip()[:160] for k, v in (d.get("names") or {}).items() if k in OUT and str(v).strip()}
@@ -135,6 +150,16 @@ def load(config_dir):
     h = _clean_path(d.get("home"))
     out["home"] = h if h in paths else ""
     return out
+
+
+def _types():
+    import typemarks as T
+    return T.NAMES
+
+
+def _colors():
+    import foldercolors as FC
+    return FC.NAMES
 
 
 def problems(plan):
@@ -155,6 +180,9 @@ def save(config_dir, plan):
     os.makedirs(config_dir, exist_ok=True)
     p = os.path.join(config_dir, FILE)
     keep = {k: plan.get(k) for k in ("tree", "places", "names", "date_format", "space", "company", "home")}
+    keep["tree"] = [{"path": t["path"], "role": t.get("role", ""), "type": t.get("type", ""), "color": t.get("color", "")}
+                    for t in keep["tree"] or []]
+    keep["format"] = FORMAT
     with open(p + ".tmp", "w", encoding="utf-8") as f:
         json.dump(keep, f, indent=1, ensure_ascii=False)
     os.replace(p + ".tmp", p)

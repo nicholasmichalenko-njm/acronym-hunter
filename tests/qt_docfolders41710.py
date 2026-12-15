@@ -5,7 +5,7 @@ on disk in a tree at the left, the team's numbered folders included and the app'
 folder's documents; Find looks in every folder. New folder makes a real folder inside the open one; Move to... and a
 drag onto a folder move the documents and their files, and never change what a document is. A folder can be renamed,
 moved and, when empty, deleted; the folders the app saves into cannot. Made by the app and Trash are the tree's last
-two entries. A new effort gets Drafts, To redline, Forms and files to submit and Reference. An older effort's kept
+two entries. A new effort gets no unnumbered folders (DF1; 4.171.0 to DF1 made four). An older effort's kept
 files move into its folders once, with a list. The saved documents file keeps its shape. Fictional (Heron)."""
 import json, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,9 +81,9 @@ check("the folders are the effort's folder as on disk, the team's numbered ones 
       all(x in ps for x in ("02_customer documents", "06_cost and pricing", "Library", "Library/Our Documents")), ps)
 check("... the app's own folders are left out (its data, what the macros read, the Trash)",
       not any(x.startswith(("Stationkeeper Data", "Deleted")) or "app data" in x for x in ps), ps)
-check("... and the folders the app saves into show only once a document is kept there (4.187.8: the volumes' folder, "
-      "01_proposal, always shows; its Redlines does not)", not any(x.startswith("10_proposal management") for x in ps)
-      and "01_proposal" in ps and "01_proposal/Redlines" not in ps, ps)
+check("... and Exports and Redlines, where the app saves its own files, show only once a document is kept there (4.187.8: "
+      "the volumes' folder, 01_proposal, always shows; DF1: 10_proposal management too)", "10_proposal management" in ps
+      and "10_proposal management/Exports" not in ps and "01_proposal" in ps and "01_proposal/Redlines" not in ps, ps)
 check("a folder the app saves into cannot be renamed here, and says where its name is set",
       "Settings" in F.fixed(lib, "02_customer documents") and F.fixed(lib, "06_cost and pricing") == "")
 
@@ -194,8 +194,8 @@ check("the effort opens with every moved file where it was put", all(os.path.isf
 
 # ------------------------------------------------------------------ a folder: rename, move, delete
 m = DT.folder_menu(pg, node("p:Teaming"), run=False)
-check("right-click a folder: New folder inside..., Rename..., Move to..., Delete, Files here are... (4.172.0), Show in File Explorer",
-      [a.text() for a in m.actions()] == ["New folder inside...", "Rename...", "Move to...", "Delete", "Files here are...", "Show in File Explorer"]
+check("right-click a folder: New folder inside..., Rename..., Move to..., Delete, Files here are... (4.172.0), Color... (DF1), Show in File Explorer",
+      [a.text() for a in m.actions()] == ["New folder inside...", "Rename...", "Move to...", "Delete", "Files here are...", "Color...", "Show in File Explorer"]
       and all(a.isEnabled() for a in m.actions()), [a.text() for a in m.actions()])
 m = DT.folder_menu(pg, node("p:02_customer documents"), run=False)
 off = [a.text() for a in m.actions() if not a.isEnabled()]
@@ -249,14 +249,15 @@ pg.trash_panel.restore(0); app.processEvents()
 tree.setCurrentItem(node(DT.ALL)); app.processEvents()
 check("Restore puts it back", "Win themes" in names() and node(DT.TRASH).text(1) == "" and seen(t), names())
 
-# ------------------------------------------------------------------ a new effort's four folders
+# ------------------------------------------------------------------ a new effort: no unnumbered folders (DF1; 4.171.0 made four)
 made = F.start(LIST)
 pg.fill_tree(); app.processEvents()
-check("a new effort gets Drafts, To redline, Forms and files to submit and Reference", len(made) == 4
-      and all(node("p:" + n) is not None and os.path.isdir(os.path.join(ED, n)) for n in F.STARTERS), labels())
+check("a new effort's start makes no Drafts, To redline, Forms and files to submit or Reference (DF1)",
+      not any(os.path.isdir(os.path.join(ED, n)) or node("p:" + n) is not None for n in ("Drafts", "To redline", "Forms and files to submit", "Reference"))
+      and made.get("02_customer documents") == ("customer", ""), (labels(), made))
 import inspect
 from skqt import settingspage as SP
-check("... made when the effort is made", "docfolders" in inspect.getsource(SP) and ".start(path)" in inspect.getsource(SP))
+check("... its folders take the tree's types and colors when the effort is made", "docfolders" in inspect.getsource(SP) and ".start(path)" in inspect.getsource(SP))
 
 # ------------------------------------------------------------------ the saved file keeps its shape
 now = json.load(open(pg.lib.index_path, encoding="utf-8"))

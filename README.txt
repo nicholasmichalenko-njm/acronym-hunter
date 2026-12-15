@@ -1453,6 +1453,16 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+DOCUMENTS: A NEW EFFORT'S FOLDERS, TYPES AND COLORS (4.198.0)
+  - A new effort gets the eleven numbered folders: 01_Proposal (with Redlines) to 11_Submission Confirmation and
+    Results. No unnumbered folders are made; an effort made before keeps its own, with their types.
+  - Settings > Folders and file names: add your own folders and subfolders (+ Folder, + Subfolder), and give each a Type
+    (what a file put in it is) and a Color. A new effort's folders start with them.
+  - Documents shows each folder with a folder icon in its color. Right-click a folder > Color... changes it for that
+    effort. Colors are Stationkeeper's own: File Explorer does not show them.
+  - A draft's folder is asked when it is added (Put in starts on 01_Proposal) and when it is filed as the next draft.
+    Move to... moves it later. A draft's volume comes from Draft of.
+
 ACRONYMS: FIRST USE (EXCEL) (4.196.0)
   - Acronyms > Export the list... > First use (Excel)... writes one workbook from each volume's newest draft, read as
     First use reads it (from where that volume counts first use). The drafts are only read.

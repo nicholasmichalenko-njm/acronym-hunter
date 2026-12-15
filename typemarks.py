@@ -9,9 +9,12 @@ returns redline, fill, submit; role context or reference), so an effort made bef
 Effort template are two new keys a document may carry ("outline", "template").
 
 A folder may give a type: a file that lands in it takes that type unless a person already gave it one. The customer's
-folder and a new effort's Drafts, To redline, Forms and files to submit and Reference have theirs; any other folder has
-none until one is set (kept with the documents as "folder_types": {place: type}; "" says none). Moving a file later
-never changes its type.
+folder has its own; any other folder has none until one is set (kept with the documents as "folder_types": {place:
+type}; "" says none). DF1 (2026-12-15): a new effort's folders start with the types the team's tree in Settings > Folders
+and file names gives them (foldercolors.seed); the four unnumbered folders a new effort got before (Drafts, To redline,
+Forms and files to submit, Reference) are no longer made, and an effort that has them keeps their types (written into
+folder_types once, when its documents file of format 3 or before is read: docversions.Library.load). Moving a file
+later never changes its type, and a draft's volume comes from Draft of, never from its folder.
 
 of(lib, d) -> the document's types, in the order above        names(lib, d) -> the words
 used_by(keys) -> [(tool, page)]                                 matches(lib, d, key)
@@ -32,7 +35,8 @@ TONES = {"customer": "cust", "draft": "ctx", "redline": "crit", "fill": "warn", 
          "template": "req", "reference": "head"}
 RETURNS = ("redline", "fill", "submit")
 FLAGS = ("draft", "outline", "template")
-STARTER = {"Drafts": "draft", "To redline": "redline", "Forms and files to submit": "submit", "Reference": "reference"}
+# the four folders a new effort got from 4.171.0 to DF1, by name: an older effort's documents file keeps them (read once)
+OLD_STARTERS = {"Drafts": "draft", "To redline": "redline", "Forms and files to submit": "submit", "Reference": "reference"}
 
 
 def of(lib, d):
@@ -85,13 +89,11 @@ def _kept(lib):
 
 
 def folder_type(lib, place):
-    """The type this folder gives by itself: what was set for it, else the customer's folder's and a starter folder's own."""
+    """The type this folder gives by itself: what was set for it, else the customer's folder's own."""
     kept = _kept(lib)
     if place in kept:
         return kept[place] if kept[place] in NAMES else ""
-    if place and place in _customer(lib):
-        return "customer"
-    return STARTER.get(place, "") if place and "/" not in place else ""
+    return "customer" if place and place in _customer(lib) else ""
 
 
 def gives(lib, place):
@@ -147,13 +149,6 @@ def given(lib, d):
     return bool(any(d.get(k) for k in FLAGS) or lib.returns_of(d) or not (d.get("role_by") or {}).get("suggested", True))
 
 
-def volume_of_place(lib, place):
-    """The volume a folder names: a folder inside one that gives Draft (Drafts/Volume 1 Technical), by its own name."""
-    if not place or place.startswith("*") or "/" not in place:
-        return ""
-    return place.split("/")[-1] if gives(lib, "/".join(place.split("/")[:-1])) == "draft" and gives(lib, place) == "draft" else ""
-
-
 def land(lib, d, auto=False, save=True):
     """A new document takes the type its folder gives, unless a person gave it one (auto: it came in by itself, so
     nobody did). Returns the type taken, or ""."""
@@ -173,10 +168,7 @@ def land(lib, d, auto=False, save=True):
         import draftvols as DVL
         if not DVL.can_mark(lib, d):
             return ""
-        d["draft"] = True
-        vol = volume_of_place(lib, F.place_of(lib, d))            # 4.174.0 (DH5): the folder under Drafts answers it
-        if vol and not d.get("volume"):
-            d["volume"] = vol
+        d["draft"] = True                                         # DF1: its volume comes from Draft of, never its folder
     else:
         d[key] = True
     if save:

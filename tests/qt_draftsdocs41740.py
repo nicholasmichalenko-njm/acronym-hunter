@@ -2,7 +2,7 @@
 the fictional Kestrel effort with a two-volume outline: the drafts are read from Documents only. A volume folder's newest
 Word file is not read; it is offered on Documents, Drafts > Status and Acronyms > First use, and File as the next draft
 keeps a copy as the newest version of that volume's draft (Draft 1 when the volume has none). The draft keeps its
-volume's name through every version. A folder inside Drafts names the volume. A term's Used in volumes comes from the
+volume's name through every version (DF1: no folder names the volume). A term's Used in volumes comes from the
 drafts read, and the Volumes... command is gone. Fictional content only."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -130,15 +130,9 @@ check("... the draft keeps its name, so its checks are compared with the draft b
       and os.path.basename(DV.drafts(w.ws, M)[0]["file"]) == "Tech v2.docx")
 check("the same file is not offered twice", DO.offers(w.ws, M) == [] and not lp.offer.isVisible())
 
-# ---- the folder under Drafts
-have = F.places(L2)
-if "Drafts" in have:
-    check("with a Drafts folder, the filed draft is in the volume's own folder inside it",
-          F.place_of(L2, d1) == "Drafts/" + F.clean(vols[0]), F.place_of(L2, d1))
-    check("a folder inside Drafts names the volume", T.volume_of_place(L2, "Drafts/" + F.clean(vols[1])) == F.clean(vols[1])
-          and T.volume_of_place(L2, "Drafts") == "" and T.volume_of_place(L2, "Reference/Old") == "")
-else:
-    check("an effort with no Drafts folder: the draft stays where Documents put it", F.place_of(L2, d1) is not None)
+# ---- where the filed draft goes (DF1: asked when filed; no folder names the volume)
+check("the filed draft goes where the folder question starts: a new version beside its draft", F.place_of(L2, d1) is not None
+      and F.place_of(L2, d1) == DO.default_place(L2, {"doc": d1["id"]}) and not hasattr(T, "volume_of_place"), F.place_of(L2, d1))
 
 # ---- two volumes at once, and a draft added on Documents by hand
 m1 = draft(os.path.join(F2, "Mgmt.docx"), vols[1], ["2.1 Management Plan"], 30)

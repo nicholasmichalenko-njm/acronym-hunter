@@ -62,7 +62,8 @@ FORMATS = {
     "review file": ("grstore.Store.save -> efforts\\<id>\\review.json in Graphics Review's folder (one effort)", "format", 2),   # GR1: pictures, versions, marks with threads, decisions per person; 1 was GR1's first .skreview (skreviewfile), read by grstore.import_skreview
     "review settings": ("grstore.Store._save_settings -> settings.json in Graphics Review's folder (this PC)", "format", 2),   # GR1: my name, the efforts, the one open, the roles
     "review pack": ("grstore.Store.export_pack -> pack.json in the .skrpack (Graphics Review)", "format", 1),   # GR1: one effort's review and its pictures by fingerprint
-    "effort documents": ("docversions.Library.save -> documents\\index.json in the effort's working folder", "v", 3),   # 2 from 2.83.0; 3 in 4.193.0 (DV2): a draft's volume "*whole" is the whole response (draftof.WHOLE); a 2's "" volume reads as before, never asked
+    "effort documents": ("docversions.Library.save -> documents\\index.json in the effort's working folder", "v", 4),   # 2 from 2.83.0; 3 in 4.193.0 (DV2): a draft's volume "*whole" is the whole response (draftof.WHOLE); a 2's "" volume reads as before, never asked. 4 in DF1: a folder gives a type only by folder_types (or as the customer's folder), with folder_colors beside it; a 3's Drafts, To redline, Forms and files to submit and Reference are written into folder_types when read (docversions.Library.load)
+    "folder plan": ("folderplan.save -> folder_plan.json in the config folder", "format", 2),   # 2.95.0 (no number: 1); 2 in DF1: each folder of the tree has a type and a color ("" for none); a 1's customer folder gives Customer document, the rest none
     "re-shred queue": ("reshred.Queue.save -> changes/reshred.json in the effort's working folder", "format", 1),   # 4.1.0
 }
 

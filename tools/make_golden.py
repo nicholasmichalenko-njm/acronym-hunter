@@ -156,6 +156,15 @@ def make(version, out_root=None):
                  who="golden", when="2026-11-03T22:00")
     TD.export(cfg, os.path.join(tmp, "Team" + TD.EXT), parts=["standards"])   # never written into a git folder directly
     shutil.copy2(os.path.join(tmp, "Team" + TD.EXT), os.path.join(out, "Team" + TD.EXT))
+    try:                                                     # DF1: the folder plan with a type and a color (format 2)
+        import folderplan as FPL
+        if getattr(FPL, "FORMAT", 1) >= 2:
+            fp = FPL.default()
+            fp["tree"].insert(1, {"path": "01_Proposal/Pink Team", "role": "", "type": "draft", "color": "pink"})
+            FPL.save(cfg, fp)
+            extra["folder_plan"] = {"path": "01_Proposal/Pink Team", "type": "draft", "color": "pink"}
+    except ImportError:
+        pass
     shutil.copytree(cfg, os.path.join(out, "config"), ignore=shutil.ignore_patterns("*.lock", "*.tmp"))
     try:                                                     # 4.7.0: the Company Standards workbook, from the same standards
         import standardsbook as SB, fieldrecipes as FR
@@ -190,6 +199,12 @@ def make(version, out_root=None):
                 if vol:
                     dd["volume"] = vol
                 whole[nm[:-5]] = DOF.label(vol) or nm[:-5]
+        except ImportError:
+            pass
+        try:                                                 # DF1: a folder's type and color kept with the documents (format 4)
+            import foldercolors as FCL
+            lib.extra = dict(lib.extra or {}, folder_types={"01_Proposal/Pink Team": "draft"}, **{FCL.KEY: {"01_Proposal": "blue"}})
+            extra["folders"] = {"type": ["01_Proposal/Pink Team", "draft"], "color": ["01_Proposal", "blue"]}
         except ImportError:
             pass
         lib.save()

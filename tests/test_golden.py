@@ -178,6 +178,28 @@ for ver in sets:                                            # 4.178.0 (DC2): acr
         got = {d["name"]: DOF.name_of(glib, d) for d in glib.all if d.get("draft")}
         want = dict(g.get("names") or {}, **{"Kestrel Technical Volume": "Technical Volume"})
         check(f"{ver}: each draft goes by the name it went by", all(got.get(k) == v for k, v in want.items()), (got, want))
+for ver in sets:                                            # DF1: the folder plan and the documents' folder types
+    ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))
+    import folderplan as FPG, typemarks as TMG, foldercolors as FCG, docversions as DVG
+    fp = ex.get("folder_plan")
+    plan = FPG.load(os.path.join(GOLD, ver, "config"))
+    if fp:
+        t = next((x for x in plan["tree"] if x["path"] == fp["path"]), {})
+        check(f"{ver}: the folder plan keeps each folder's type and color", t.get("type") == fp["type"] and t.get("color") == fp["color"], t)
+    else:
+        check(f"{ver}: a folder plan from before reads with no type or color but the customer's", all(not x["color"] for x in plan["tree"])
+              and all(x["type"] in ("", "customer") for x in plan["tree"]), plan["tree"][:3])
+    g = ex.get("acronym_checks")
+    if g:
+        glib = DVG.Library(os.path.join(tmp, ver, g["folder"], "documents")).load()
+        old = json.load(open(glib.index_path, encoding="utf-8")).get("v", 0) < 4
+        if old:
+            check(f"{ver}: an older effort's Drafts, To redline, Forms and files to submit and Reference keep their types",
+                  all(TMG.folder_type(glib, n) == k for n, k in TMG.OLD_STARTERS.items()), glib.extra.get("folder_types"))
+        f = ex.get("folders")
+        if f:
+            check(f"{ver}: a folder's type and color are kept with the documents", TMG.folder_type(glib, f["type"][0]) == f["type"][1]
+                  and FCG.of(glib, f["color"][0]) == f["color"][1] and TMG.folder_type(glib, "Drafts") == "", glib.extra)
 for ver in sets:
     a = os.path.join(GOLD, ver)
     check(f"{ver}: the golden files were not changed by the test", json.load(open(os.path.join(a, "expect.json"), encoding="utf-8"))["version"] == ver)

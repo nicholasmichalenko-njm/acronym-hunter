@@ -56,6 +56,9 @@ root = EF.root(w.effort_path)
 w.go("library"); app.processEvents()
 pg = w.library_page; pg.refresh(); app.processEvents()
 lib = pg.lib
+for _n, _k in T.OLD_STARTERS.items():                    # DF1: no longer made by the app; his own folders, given their types
+    F.new_folder(lib, "", _n); T.set_folder_type(lib, _n, _k)
+pg.fill_tree()
 CUST = F.rel(lib, EF.folder(LIST, "customer", make=False))
 os.makedirs(os.path.join(root, CUST, "Amendment 0001"))
 rec = RR.Record(w.ws.root)
