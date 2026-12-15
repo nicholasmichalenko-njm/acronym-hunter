@@ -79,7 +79,7 @@ p0 = pg.view.mapFromScene(pg.head_boxes[a1].sceneBoundingRect().center())
 QTest.mouseClick(pg.view.viewport(), Qt.LeftButton, Qt.NoModifier, p0); app.processEvents()
 f = pg.sel_bar
 check("a click on a heading line: the bar asks, as H does for a piece", f is not None and f.isVisible() and f.head_edit is not None
-      and f.head_edit.text() == "L.1: General Instructions" and f.head_level.currentText() == "Section" and f.head_ok.text() == "Mark it  Enter"
+      and f.head_edit.text() == "L.1: General Instructions" and f.head_level.currentText() == "Section" and f.head_ok.text() == "Mark it"
       and not pg.selected(), (f, pg.selected()))
 check("... it asks at the top of the menu beside the page (4.112.0)", pg.menu_scroll.isAncestorOf(f.head_edit))
 if SHOT:

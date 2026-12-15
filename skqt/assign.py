@@ -557,9 +557,9 @@ class AssignPage(QWidget):
         bar.addWidget(self.sg_btn)
         self.keys = {}
         # 2.82.0: sentence edits stay by the page; the decisions sit beside the response structure, where they land
-        for text, kind, fn, tip in (("Combine  J", None, self.do_combine, "One piece from the selected ones (they need not be next to each other)"),
-                                    ("Split  S", None, self.do_split, "Split the selected piece before the word you clicked"),
-                                    ("Make a piece  Shift+S", None, lambda: self.do_extract(), "Drag across words inside a piece, "
+        for text, kind, fn, tip in (("Combine", None, self.do_combine, "One piece from the selected ones (they need not be next to each other)"),
+                                    ("Split", None, self.do_split, "Split the selected piece before the word you clicked"),
+                                    ("Make a piece", None, lambda: self.do_extract(), "Drag across words inside a piece, "
                                      "then this: those words become a piece of their own, ready to assign (3.20.3)")):
             b = D.button(text, kind, fn, tip)
             self.keys[text.split("  ")[0].split()[0]] = b
@@ -575,7 +575,7 @@ class AssignPage(QWidget):
                                 "and adds it as a piece in its place, ready to assign")
         self.cap_btn.setCheckable(True)
         bar.addWidget(self.cap_btn)
-        self.pan_btn = D.button("Pan  H", None, lambda: self.toggle_pan(), "Drag to move the page (or hold Space and drag, "
+        self.pan_btn = D.button("Pan", None, lambda: self.toggle_pan(), "Drag to move the page (or hold Space and drag, "
                                 "or drag with the middle button). Ctrl+wheel zooms")
         self.pan_btn.setCheckable(True)
         bar.addWidget(self.pan_btn)
@@ -727,13 +727,13 @@ class AssignPage(QWidget):
         cgrid = FlowLayout(spacing=D.SPACE["xs"])                             # 2.84.0: for a library document
         self.ctx_keys = {}
         for k, (text, kind, fn, tip) in enumerate((
-                ("Context for section  C", "ctx", lambda: self.do_ctx(), "Context for the target section: shows in the section and in Response Setup"),
-                ("For a requirement  F", "ctx", lambda: self.do_for_req(), "Context for a compliance requirement of the target section"),
-                ("Make it a requirement  R", "req", lambda: self.do_req(), "Into the matrix as a compliance requirement in the target section"),
-                ("Note  N", "cap", lambda: self.do_record("note"), "A note in the effort record, quoting it"),
-                ("Question  Q", "cust", lambda: self.do_record("question"), "A question for the customer, quoting it"),
-                ("Task  T", "cap", lambda: self.do_record("task"), "A task in the effort record, quoting it"),
-                ("Ignore  X", "drop", lambda: self.do_clear(), "Ignore it: its attachments come off; grey on the page. "
+                ("Context for section", "ctx", lambda: self.do_ctx(), "Context for the target section: shows in the section and in Response Setup"),
+                ("For a requirement", "ctx", lambda: self.do_for_req(), "Context for a compliance requirement of the target section"),
+                ("Make it a requirement", "req", lambda: self.do_req(), "Into the matrix as a compliance requirement in the target section"),
+                ("Note", "cap", lambda: self.do_record("note"), "A note in the effort record, quoting it"),
+                ("Question", "cust", lambda: self.do_record("question"), "A question for the customer, quoting it"),
+                ("Task", "cap", lambda: self.do_record("task"), "A task in the effort record, quoting it"),
+                ("Ignore", "drop", lambda: self.do_clear(), "Ignore it: its attachments come off; grey on the page. "
                  "Delete takes everything off."))):
             b = D.button(text, kind, fn, tip)
             self.ctx_keys[text.split("  ")[0]] = b
@@ -1763,8 +1763,8 @@ class AssignPage(QWidget):
         rows = [x for x in (self.R.item(i) for i in sel) if x]
         if __import__("skqt.shredmenu", fromlist=["x"]).active(self):    # 4.112.0 (SM1, answer 10): it repeats the menu's
             return __import__("skqt.shredmenu", fromlist=["x"]).right_menu(self, m, rows)   # buttons, never holds one alone
-        for key, text in (("Combine", "Combine the selected pieces  J"), ("Split", "Split at the red line  S"),
-                          ("Make", "Make the dragged words a piece  Shift+S")):     # 3.75.0: were buttons
+        for key, text in (("Combine", "Combine the selected pieces"), ("Split", "Split at the red line"),
+                          ("Make", "Make the dragged words a piece")):     # 3.75.0: were buttons
             b = self.keys.get(key)
             if b is not None:
                 m.addAction(text, b.click).setEnabled(b.isEnabled())
@@ -2158,7 +2158,7 @@ class AssignPage(QWidget):
         self.dec_all.setVisible(bool(hidden) or self.dec_all.isChecked())
         self.dec_all.setText(f"Show every decision ({hidden} hidden for this effort)" if hidden else "Show every decision")
         for d in shown:
-            b = D.button(f"{d['name']}  {d['key']}".strip(), self.DEC_KIND[d["code"]], self._dec_fn(d["code"]),
+            b = D.button(d['name'], self.DEC_KIND[d["code"]], self._dec_fn(d["code"]),
                          f"{d['name']}. Key: {d['key'] or 'none'}. Change its name, key and color in Settings > Shred: "
                          "decisions and captures.")
             b.setIcon(D.dot_icon(d["color"]))
@@ -2187,7 +2187,7 @@ class AssignPage(QWidget):
             if not RI.capture_on(cfg, key, et):                 # 3.82.0: the effort type hides and shows captures too
                 continue
             if c["place"] == "bar":
-                b = D.button(f"{c['name']}  {c['keyseq']}".strip(), "cap", self._cap_fn(key),
+                b = D.button(c['name'], "cap", self._cap_fn(key),
                              c["does"] + ". Uses the words you dragged across, else the selected pieces.")
                 b.setIcon(D.dot_icon(c["color"]))
                 self.cap_keys[key] = b
@@ -2195,7 +2195,7 @@ class AssignPage(QWidget):
             else:
                 self.more_actions[key] = c
         for c in self.custom_captures():                       # your own captures, on the bar
-            b = D.button(f"{c['name']}  {c.get('key', '')}".strip(), "cap", self._cap_fn(c["id"]),
+            b = D.button(c['name'], "cap", self._cap_fn(c["id"]),
                          (c.get("about") or "Your own capture") + (" (the team's)" if c.get("team") else " (this effort's)"))
             b.setIcon(D.dot_icon(c["color"]))
             self.cap_keys[c["id"]] = b
@@ -2210,7 +2210,7 @@ class AssignPage(QWidget):
         m = self.more_menu
         m.clear()
         for key, c in self.more_actions.items():
-            a = m.addAction(D.dot_icon(c["color"]), c["name"] + (f"   {c['keyseq']}" if c.get("keyseq") else ""), self._cap_fn(key))
+            a = m.addAction(D.dot_icon(c["color"]), c["name"], self._cap_fn(key))
             a.setToolTip(c["does"])
         m.addSeparator()
         m.addAction("+ Capture...", lambda: self.new_bin())
@@ -2250,7 +2250,7 @@ class AssignPage(QWidget):
         if custom:
             m.addSeparator()
             for b in custom:
-                a = m.addAction(D.dot_icon(b["color"]), b["name"] + (f"   {b['key']}" if b.get("key") else ""),
+                a = m.addAction(D.dot_icon(b["color"]), b["name"],
                                 lambda bid=b["id"]: self.do_bin(bid))
                 a.setToolTip(b.get("about", ""))
         m.addSeparator()
@@ -2607,7 +2607,7 @@ class AssignPage(QWidget):
             pass
         bar = QWidget(); bar.setObjectName("splitBar")
         h = QHBoxLayout(bar); h.setContentsMargins(4, 3, 4, 3); h.setSpacing(4)
-        h.addWidget(D.button("Split here  S", "primary", self.do_split, "Split the piece at the red line"))
+        h.addWidget(D.button("Split here", "primary", self.do_split, "Split the piece at the red line"))
         h.addWidget(D.button("Cancel", "ghost", lambda: self.clear_split(), "Keep the piece whole (Esc)"))
         bar.setStyleSheet(f"QWidget#splitBar{{background:{D.tokens()['surface']};border:1px solid #DC2626;border-radius:6px;}}")
         px = sc.addWidget(bar)
@@ -2630,7 +2630,7 @@ class AssignPage(QWidget):
         self.split_at, self.split_word, self.split_bar = None, None, None
         b = self.keys.get("Split")
         if b is not None:
-            b.setEnabled(False); b.setText("Split  S")
+            b.setEnabled(False); b.setText("Split")
         if card and self.cx is None:
             self.show_card(self.selected())
 
@@ -2808,7 +2808,7 @@ class AssignPage(QWidget):
                 p2 = D.label("Part 2: " + text[self.split_at:].strip()); p2.setStyleSheet("background:rgba(147,197,253,0.35);")
                 bv.addWidget(p2)
                 br = QHBoxLayout(); bv.addLayout(br)
-                br.addWidget(D.button("Split here  S", "primary", self.do_split)); br.addWidget(D.button("Cancel", "ghost", lambda: self.clear_split()))
+                br.addWidget(D.button("Split here", "primary", self.do_split)); br.addWidget(D.button("Cancel", "ghost", lambda: self.clear_split()))
                 br.addStretch(1)
                 self.split_preview = box
                 self.add(box)
@@ -3895,7 +3895,7 @@ class AssignPage(QWidget):
             bl.addWidget(D.label("Why: " + rec["why"], "muted"))
         row = QHBoxLayout(); row.setSpacing(4); bl.addLayout(row)
         if state == "shown" and cat and not now:
-            row.addWidget(D.button("Accept  Enter", "primary", lambda: self.accept_suggestions(rows=self.selected()),
+            row.addWidget(D.button("Accept", "primary", lambda: self.accept_suggestions(rows=self.selected()),
                                    "Take the suggestion (or press its key, or another key to decide otherwise)"))
             row.addWidget(D.button("Not right", None, lambda: self.reject_suggestion(), "Leave it not shredded, for you"))
         if rec.get("unchecked"):

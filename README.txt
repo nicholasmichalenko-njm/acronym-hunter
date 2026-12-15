@@ -1133,6 +1133,11 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+A TIDIER DECISION CARD, NO KEYS ON BUTTONS (4.187.12)
+  - Drag the acronym decision card from any spot that is not a button or a box.
+  - Narrow, its buttons wrap; stretched, it stays compact. Pin to the right shows once the card was moved.
+  - Buttons no longer show a key after their name.
+
 ONE TERM, SEVERAL MEANINGS (4.187.10)
   - On a term's card in As a list, type the other meaning in Definition and click Add another meaning.
   - The term keeps one row; the exported lists print each meaning on its own line under it.

@@ -75,7 +75,7 @@ pg.select(a["id"]); app.processEvents()
 f = bar()
 check("a piece selected: the bar has the four levels with their numbers, Not needed and Ask a question, and no type chips",
       f is not None and [b.text() for b in f.levels.values()] == ["1   Volume", "2   Heading 1", "3   Heading 2", "4   Heading 3"]
-      and f.x.text() == "Not needed  X" and f.ask.text() == "Ask a question  A" and f.setup.text() == "For the setup  S" and not hasattr(f, "chips"), f and [b.text() for b in f.levels.values()])
+      and f.x.text() == "Not needed" and f.ask.text() == "Ask a question" and f.setup.text() == "For the setup" and not hasattr(f, "chips"), f and [b.text() for b in f.levels.values()])
 QTest.keyClick(pg.view, Qt.Key_1); app.processEvents()
 check("1: Volume. The outline has it at once, and the tree shows it", labels() == ["Volume I Technical"] and pg.struct_tree.topLevelItemCount() == 1
       and pg.struct_tree.topLevelItem(0).text(0) == "Volume I Technical" and SM.level_of(M, a) == "volume", labels())

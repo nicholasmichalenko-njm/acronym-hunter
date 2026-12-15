@@ -110,7 +110,7 @@ show("SCOPE")
 b = pick("ZQPM")
 labs = labels(b)
 check("CD1: the card is version A: the term with Fix the reading (F) first", b is not None and b.kind == "decide"
-      and labs[0] == "Fix the reading  F", labs)
+      and labs[0] == "Fix the reading", labs)
 check("... one state line: to decide, in the text, where", any(x.text().startswith("To decide. Text") for x in b.findChildren(type(D.label(""))))
       , [x.text() for x in b.findChildren(type(D.label("")))][:6])
 check("... the meanings: round marks, the first picked, each with where it is from, three on the card and the rest one press away",
@@ -119,7 +119,7 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list  Enter", "Not a term  X", "Skip  N", "Author review  R", "Keep part  K",
+order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list", "Not a term", "Skip", "Author review", "Keep part",
          "Leave out always", "Not a term on this page only"]
 check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
@@ -142,24 +142,24 @@ MG.place(op); app.processEvents()
 second = b.inline_rows[1].meaning
 b.inline_rows[1].also.click(); app.processEvents()
 check("+ Also keeps a second meaning beside the first; Add says how many", b.picked == ["Kestrel Quarter Plan Monitor", second]
-      and b.main.text() == "Add with 2 meanings  Enter", (b.picked, b.main.text()))
+      and b.main.text() == "Add with 2 meanings", (b.picked, b.main.text()))
 b.inline_rows[2].mousePressEvent(None); app.processEvents()
-check("a click on a meaning uses it alone", b.picked == [b.inline_rows[2].meaning] and b.main.text() == "Add to effort list  Enter")
+check("a click on a meaning uses it alone", b.picked == [b.inline_rows[2].meaning] and b.main.text() == "Add to effort list")
 SB.key(op, "1"); app.processEvents()
 check("1 to 5 pick a meaning", b.picked == ["Kestrel Quarter Plan Monitor"])
 SB.key(op, "M"); app.processEvents()
 check("M: every meaning in place of the card's middle, with Find, Add and Back; the picks kept",
       not b.middle.isVisibleTo(b) and b.all_w.isVisibleTo(b) and len([r for r in b.mean_rows if r.isVisibleTo(b)]) == 4
-      and "Back to the card  Esc" in labels(b) and b.picked == ["Kestrel Quarter Plan Monitor"], labels(b))
+      and "Back to the card" in labels(b) and b.picked == ["Kestrel Quarter Plan Monitor"], labels(b))
 last = [r for r in b.mean_rows if r.isVisibleTo(b)][-1]
 last.also.click(); app.processEvents()
-check("... + Also there too; its Add says 2 meanings", b.all_add.text() == "Add with 2 meanings  Enter", b.all_add.text())
+check("... + Also there too; its Add says 2 meanings", b.all_add.text() == "Add with 2 meanings", b.all_add.text())
 SB.key(op, "Escape"); app.processEvents()
 check("Esc: back to the card, both meanings still picked", b.middle.isVisibleTo(b) and len(b.picked) == 2
-      and b.main.text() == "Add with 2 meanings  Enter")
+      and b.main.text() == "Add with 2 meanings")
 b.typed.setText("Kestrel Zone Power Monitor"); app.processEvents(); DD.refresh(b)
 check("a new meaning typed goes in beside the ones picked", DD.picked_text(b).endswith("; Kestrel Zone Power Monitor")
-      and b.main.text() == "Add with 3 meanings  Enter", DD.picked_text(b))
+      and b.main.text() == "Add with 3 meanings", DD.picked_text(b))
 SB.key(op, "enter"); app.processEvents(); op.wait(); app.processEvents()
 got = (s.effort.rows.get("ZQPM") or {}).get("Definition")
 check("Enter adds the term with all three, in order", got == "Kestrel Quarter Plan Monitor; Kestrel Queue Planning Matrix; Kestrel Zone Power Monitor", got)
@@ -193,15 +193,15 @@ b.cand.setSelection(3, 1); b.cand_tools["normal"].click(); app.processEvents()
 b.cand.setSelection(3, 1); b.cand_tools["sup"].click(); app.processEvents()
 check("... Normal puts it back, Superscript raises it", b.cand.text() == "HZ2\u2077", b.cand.text())
 b.cand.setText("HZ28"); app.processEvents()
-check("... a fix typed: the decisions read Fix and...", b.four["add"].text() == "Fix and add to effort list  Enter"
+check("... a fix typed: the decisions read Fix and...", b.four["add"].text() == "Fix and add to effort list"
       and acrdecide.candidate(b) == "HZ28")
 SB.key(op, "Escape"); app.processEvents()
 check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b) and b.cand.text() == "HZ27"
-      and b.four["add"].text() == "Add to effort list  Enter")
-check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it  L" not in labels(b))
+      and b.four["add"].text() == "Add to effort list")
+check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
-      ("Keep part  K", "Plural of...", "A form of...", "Part of a longer term...", "Leave out always", "Not a term on this page only",
-       "Author review  R", "Fix and add to effort list  Enter")))
+      ("Keep part", "Plural of...", "A form of...", "Part of a longer term...", "Leave out always", "Not a term on this page only",
+       "Author review", "Fix and add to effort list")))
 
 # ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now
 # it requires scrolling already and clicking keep part shrinks the window ... pinning to the right means that it should stay

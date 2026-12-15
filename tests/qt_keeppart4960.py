@@ -120,7 +120,7 @@ P1 = show("SCOPE")
 b = pick("QVRA")
 labs = labels(b)
 check("the card of QVRA inside QVRA-8 has Keep only QVRA with its key, after Keep QVRA too", b is not None and b.kind == "partial"
-      and labs[:3] == ["Use QVRA-8  Enter", "Keep QVRA too", "Keep only QVRA  K"] and labs[3:5] == ["Not a term  X", "Skip  N"], labs)
+      and labs[:3] == ["Use QVRA-8", "Keep QVRA too", "Keep only QVRA"] and labs[3:5] == ["Not a term", "Skip"], labs)
 check("... and says what it does when the pointer rests on it", "not offered again" in b.b_only.toolTip() and "QVRA-8" in b.b_only.toolTip())
 before = (dict(s.forms), dict(s.rules_extra))
 check("K is the card's key", SB.key(op, "K") is True)
@@ -128,7 +128,7 @@ app.processEvents()
 labs = labels(op.bar)
 q = [x.text() for x in op.bar.keep_w.findChildren(type(D.label("")))] if getattr(op.bar, "keep_w", None) is not None else []
 check("the same pattern is asked once, on the card, before anything changes: Yes (Enter) and Just this one",
-      any("Also keep QVRA from QVRA-3, QVRA-12 (2 more places)?" in x for x in q) and "Yes  Enter" in labs and "Just this one" in labs
+      any("Also keep QVRA from QVRA-3, QVRA-12 (2 more places)?" in x for x in q) and "Yes" in labs and "Just this one" in labs
       and (dict(s.forms), dict(s.rules_extra)) == before, (q, labs))
 check("... Esc closes the question and nothing is changed; the card's own keys are back", SB.key(op, "Escape") is True
       and getattr(op.bar, "keep_w", 1) is None and (dict(s.forms), dict(s.rules_extra)) == before and "K" in op.bar.keys and state("QVRA-8") == "decide")
@@ -140,7 +140,7 @@ check("... the answer is kept with the effort, beside the joined-term answers", 
 check("... QVRA itself is still a find to decide, with every place it is written", state("QVRA") == "decide" and len(s.results["QVRA"]["locations"]) == 2)
 b = op.bar
 check("... its card opens where the find was, to decide like any find, and says how it is written here", b is not None and b.kind == "decide"
-      and b.terms == ["QVRA"] and "Add to effort list  Enter" in labels(b)
+      and b.terms == ["QVRA"] and "Add to effort list" in labels(b)
       and any("Found here as QVRA-3, QVRA-8, QVRA-12." in x.text() for x in b.findChildren(type(D.label("")))), (b.kind if b else None, labels(b)))
 check("... the longer finds are not finds on the page any more; QVRA has their spots", not [x for x in op.items if x.get("term") in ("QVRA-8", "QVRA-12", "QVRA-3")]
       and len([x for x in op.items if x.get("term") == "QVRA" and not x.get("whole")]) == 3, [(x.get("term"), bool(x.get("whole"))) for x in op.items])
@@ -154,7 +154,7 @@ check("... the page counts one find to decide for them, not four", pg[P1]["terms
 op.undo_last(); app.processEvents()
 check("Undo takes it all back: nothing tied, no answer kept, each find to decide again", not s.forms and not s.rules_extra.get("keep")
       and all(state(t) == "decide" for t in ("QVRA", "QVRA-8", "QVRA-12", "QVRA-3")), (s.forms, s.rules_extra))
-check("... and the card of QVRA inside QVRA-8 is back", op.bar is not None and op.bar.kind == "partial" and "Keep only QVRA  K" in labels(op.bar), labels(op.bar))
+check("... and the card of QVRA inside QVRA-8 is back", op.bar is not None and op.bar.kind == "partial" and "Keep only QVRA" in labels(op.bar), labels(op.bar))
 
 # ---- 3. again, then decide the part; a later scan
 SB.key(op, "K"); app.processEvents(); SB.key(op, "enter"); app.processEvents()
@@ -173,14 +173,14 @@ check("... on the new page QVRA has the spots, in the list", [x.get("term") for 
 # ---- 4. Just this one
 show("DELIVERY")
 b = pick("ZTLM")
-check("ZTLM inside ZTLM-4: Keep only ZTLM", b is not None and b.kind == "partial" and "Keep only ZTLM  K" in labels(b), labels(b))
+check("ZTLM inside ZTLM-4: Keep only ZTLM", b is not None and b.kind == "partial" and "Keep only ZTLM" in labels(b), labels(b))
 SB.key(op, "K"); app.processEvents()
 op.bar.keep_one.click(); app.processEvents()
 check("Just this one: only ZTLM-4 is tied; ZTLM-9 stays a find to decide", s.forms.get("ZTLM-4") == "ZTLM" and "ZTLM-9" not in s.forms
       and state("ZTLM-9") == "decide", s.forms)
 check("... the answer is kept, so it is not asked again for ZTLM", s.rules_extra["keep"].get("ZTLM") == {"tail": "-#", "all": False} and KP.answer(s, "ZTLM") is False)
 b = pick("ZTLM", 1)
-check("... ZTLM inside ZTLM-9 still has its own card", b is not None and b.kind == "partial" and "Keep only ZTLM  K" in labels(b), (b.kind if b else None, labels(b)))
+check("... ZTLM inside ZTLM-9 still has its own card", b is not None and b.kind == "partial" and "Keep only ZTLM" in labels(b), (b.kind if b else None, labels(b)))
 SB.key(op, "K"); app.processEvents()
 check("... Keep only there asks nothing and ties ZTLM-9 alone", s.forms.get("ZTLM-9") == "ZTLM" and getattr(op.bar, "keep_w", None) is None, s.forms)
 
@@ -191,7 +191,7 @@ check("SF6: a find of one piece has it too (the part typed)", KB.PART in labels(
 b = pick("FY27")
 next(x for x in b.findChildren(QPushButton) if x.text() == KB.PART).click(); app.processEvents()
 check("it shows the find as its pieces, the letters in front picked, and Enter keeps them", sorted(b.piece_btns) == [0, 1] and b.piece_btns[0].text() == "FY" and not b.piece_btns[1].isChecked()
-      and b.piece_btns[0].isChecked() and b.keep_main.text() == "Keep FY  Enter" and b.keep_main.isEnabled(), b.keep_main.text())
+      and b.piece_btns[0].isChecked() and b.keep_main.text() == "Keep FY" and b.keep_main.isEnabled(), b.keep_main.text())
 b.piece_btns[0].click(); app.processEvents()
 check("... with nothing picked there is nothing to keep", not b.keep_main.isEnabled() and "Pick the part" in b.keep_says.text())
 b.piece_btns[0].click(); app.processEvents()
@@ -208,7 +208,7 @@ next(x for x in b.findChildren(QPushButton) if x.text() == KB.PART).click(); app
 b.piece_btns[1].click(); app.processEvents()
 check("SF5: the number is a piece to pick (FY and 27 make the whole: nothing to keep)", not b.keep_main.isEnabled())
 b.keep_typed.setText("FY2"); app.processEvents()
-check("SF5: a typed part is kept as typed", b.keep_main.text() == "Keep FY2  Enter" and b.keep_main.isEnabled(), b.keep_main.text())
+check("SF5: a typed part is kept as typed", b.keep_main.text() == "Keep FY2" and b.keep_main.isEnabled(), b.keep_main.text())
 b.keep_typed.setText("FX"); app.processEvents()
 check("SF5: a typed part not in the find is refused, and says why", not b.keep_main.isEnabled() and "not a part of FY27" in b.keep_says.text(),
       b.keep_says.text())

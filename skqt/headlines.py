@@ -279,9 +279,9 @@ def fill_bar(page, f):
         f.head_level.addItem(nm, lv)
     f.head_level.setCurrentIndex(max(0, f.head_level.findData(level)))
     col.addWidget(f.head_level)
-    f.head_ok = D.button("Mark it  Enter", "primary", lambda: take(page), "A section or heading of the customer's document. It is not added to our outline")
+    f.head_ok = D.button("Mark it", "primary", lambda: take(page), "A section or heading of the customer's document. It is not added to our outline")
     col.addWidget(f.head_ok)
-    col.addWidget(D.button("Cancel  Esc", "ghost", lambda: cancel(page)))
+    col.addWidget(D.button("Cancel", "ghost", lambda: cancel(page)))
     f.head_edit.setFocus(); f.head_edit.selectAll()
     return f
 

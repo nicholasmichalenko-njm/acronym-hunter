@@ -280,7 +280,7 @@ check("4.26.1: the bar holds Plural of, A form of, Part of a longer term; SF18 (
       all(x in labs for x in ("Plural of...", "A form of...", "Part of a longer term...")) and "More" not in labs
       and not hasattr(SB, "more"), labs)
 check("... its buttons read Add to effort list and Not a term (4.56.0: no Ignore)", any(x.startswith("Add to effort list") for x in labs)
-      and any(x.startswith("Not a term  X") for x in labs) and not any("Ignore" in x for x in labs), labs)
+      and any(x.startswith("Not a term") for x in labs) and not any("Ignore" in x for x in labs), labs)
 
 # 4.187.9 (his words, 2026-12-14 12:56 MT: "highlight something and select it as not text and have it influence
 # subsequent scans"): Not text on a box drawn keeps its reading off every later picture reading on this PC

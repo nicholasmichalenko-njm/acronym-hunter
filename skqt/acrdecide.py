@@ -16,7 +16,7 @@ WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
                                                                          # "I don't need Later Come back to it")
 ORDER = ("add", "not", "skip", "later")
 REVIEW_TIP = ("With a meaning picked or typed: adds it with the meaning picked and marks it Author review, for its author to "
-              "confirm. With none (0): marks the find for author review and leaves it to decide")
+              "confirm. With none: marks the find for author review and leaves it to decide")
 HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
@@ -25,7 +25,7 @@ SAVED_PC = " The corrected read is saved on this PC."
 
 def label(kind, fixed=False):
     w = WORDS[kind]
-    return f"{w[1] if fixed else w[0]}  {w[2]}"
+    return w[1] if fixed else w[0]      # 4.187.12: no key in the words (his words, 2026-12-15)
 
 
 def candidate(f):

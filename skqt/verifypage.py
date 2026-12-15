@@ -524,7 +524,7 @@ class VerifyPage(QWidget):
         for r in m:
             if not r["on"]:
                 continue
-            b = D.button(r["name"] + (f"  {r['key']}" if r["key"] else ""), None, lambda _=False, rid=r["id"]: self.set_role(rid),
+            b = D.button(r["name"], None, lambda _=False, rid=r["id"]: self.set_role(rid),
                          VR.ACTS_NAME.get(r["acts"], ""))
             self.roles_lay.addWidget(b); self.role_btns.append(b)
             if r["key"]:

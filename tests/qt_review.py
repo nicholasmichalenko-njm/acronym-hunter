@@ -66,7 +66,7 @@ by = lambda s: next(it for it in M.items if s in it["text"])
 due_s, poc, ims, fmt, sow = by("PIEE"), by("Jane Doe"), by("(IMS)"), by("12-point"), by("monthly status")
 # the decisions
 labels = [pg.keys[k].text() for k in ("L", "M", "Requirement")]
-check("the decision buttons say Instruction, Evaluation, Requirement (4.1.0: the piece types)", labels == ["Instruction  L", "Evaluation  E", "Requirement  R"], labels)
+check("the decision buttons say Instruction, Evaluation, Requirement (4.1.0: the piece types)", labels == ["Instruction", "Evaluation", "Requirement"], labels)
 import compliance as C
 pg.set_target(C.outline_label(M.outline[1]))
 pg.select(sow["id"]); app.processEvents()
