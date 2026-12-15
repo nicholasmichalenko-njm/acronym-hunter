@@ -20,6 +20,9 @@ flags = {a for a in args if a.startswith("--")}
 args = [a for a in args if not a.startswith("--")]
 import app_gui as A  # noqa: E402
 import acreval as AE  # noqa: E402
+import exclusionlists as XL  # noqa: E402
+XL.READ_ONLY[0] = True        # 4.189.0 follow-up: the build's score run reads this PC's lists and writes none (a source-mode
+#                               run wrote a "Team library" folder into the repository folder on every PC build)
 
 folder = os.path.abspath(args[0]) if args else AE.default_folder()
 FLOOR = os.path.join(ROOT, "tools", "acronym_floor.json")

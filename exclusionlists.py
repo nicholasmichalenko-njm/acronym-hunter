@@ -414,9 +414,14 @@ def _keep_carried(keys, folder=None):
     os.replace(tmp, p)
 
 
+READ_ONLY = [False]                                   # a tool that only reads (tools/acreval.py) carries nothing over
+
+
 def carry_database(rows, folder=None):
     """rows: [(folded key, term, note)] the database marks Exclude. Each not carried before goes onto Terminology, once.
     Returns the keys still to treat as excluded from the database (those not yet carried: the workbook was busy)."""
+    if READ_ONLY[0]:
+        return {k for k, _t, _n in rows}
     before = carried(folder)
     todo = [(k, t, n) for k, t, n in rows if k not in before]
     if not todo:
@@ -432,6 +437,8 @@ def carry_database(rows, folder=None):
 
 def carry_skips(rows, folder=None):
     """The Left out always entries (acrskip's file) onto Acronyms, Abbreviations, Units. True when written."""
+    if READ_ONLY[0]:
+        return False
     try:
         add(ACRONYMS, [{"term": r["term"], "forms": r.get("forms") or [], "note": r.get("note") or "",
                         "added_from": "Left out always before 4.188.0", "added": r.get("added") or ""} for r in rows], folder)

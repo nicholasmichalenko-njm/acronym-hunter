@@ -92,6 +92,13 @@ SK.apply(res)
 check("a Terminology word: a new find is left out at once, one recorded excluded keeps that",
       res["Hereto"].get("skipped_always") and not res["HERETO"].get("skipped_always"), res)
 
+tmp2 = tempfile.mkdtemp()
+XL.READ_ONLY[0] = True
+left = XL.carry_database([("kqx", "KQX", "")], tmp2)
+check("a read-only tool (the build's score run) carries nothing and writes no workbook", left == {"kqx"}
+      and not os.path.exists(XL.path(tmp2)) and XL.carry_skips([{"term": "KQx"}], tmp2) is False)
+XL.READ_ONLY[0] = False
+
 n = sum(checks)
 print(f"TEST EXCLUSIONLISTS 41890 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
