@@ -13,8 +13,9 @@ SKIP_DIRS = {"tests", "tools", "prototypes", "training_kit_src", "training_kit_d
              "_local_sandbox", "test_samples", "__pycache__", "vendor", "logs", "internal_builds", "kit_build", "training_kit"}
 NET = {"socket", "ssl", "urllib.request", "urllib3", "requests", "http.client", "http.server", "ftplib", "smtplib", "poplib",
        "imaplib", "telnetlib", "xmlrpc.client", "xmlrpc.server", "socketserver", "httpx", "aiohttp", "websocket", "websockets"}
-NET_ALLOWED = {("app_gui.py", "socket"): "the network guard: replaces socket.connect and getaddrinfo with a refusal",
-               ("app_gui.py", "urllib.request"): "the network guard: replaces urlopen and urlretrieve with a refusal"}
+NET_ALLOWED = {("netguard.py", "socket"): "the network guard: replaces socket.connect and getaddrinfo with a refusal",
+               ("netguard.py", "urllib.request"): "the network guard: replaces urlopen and urlretrieve with a refusal",
+               ("app_gui.py", "socket"): "reads the guard's state for the self test's security line (netguard.py installs it)"}
 EMOJI = re.compile("[\U0001F000-\U0001FAFF️]")
 EMOJI_ALLOWED = {("volcheck.py", "_placeholder"): "strips a warning sign older versions saved before a stand-in text"}
 

@@ -1,0 +1,212 @@
+{
+ "format": 2,
+ "app": "Graphics Review",
+ "effort": {
+  "id": "30c6e0ad476f",
+  "name": "Kestrel Flight Test"
+ },
+ "people": [
+  {
+   "name": "Avery Kestrel",
+   "role": "Author",
+   "color": "#e8590c"
+  },
+  {
+   "name": "Jordan Pike",
+   "role": "Designer",
+   "color": "#7048e8"
+  }
+ ],
+ "pics": [
+  {
+   "id": "e37b498e7134",
+   "name": "Kestrel_Figure_1_Flight_Path.png",
+   "by": "Avery Kestrel",
+   "at": "2026-12-15T07:18:00",
+   "versions": [
+    {
+     "n": 1,
+     "name": "Kestrel_Figure_1_Flight_Path.png",
+     "file": "0dce1b8bf2395959e986a75909202ac947832885a0a36a0a773d31eac998f60d.png",
+     "w": 1200,
+     "h": 750,
+     "by": "Avery Kestrel",
+     "at": "2026-12-15T07:18:00",
+     "marks": [
+      {
+       "id": "ea17a8d12c78",
+       "no": 1,
+       "kind": "box",
+       "geom": [
+        40,
+        40,
+        120,
+        80
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-15T07:18:00",
+       "text": "",
+       "style": {},
+       "resolved": {
+        "by": "Jordan Pike",
+        "at": "2026-12-15T07:18:00"
+       },
+       "comments": [
+        {
+         "id": "0d8422883223",
+         "by": "Avery Kestrel",
+         "at": "2026-12-15T07:18:00",
+         "text": "Use the 2026 logo.",
+         "acks": []
+        },
+        {
+         "id": "042c32c3788e",
+         "by": "Jordan Pike",
+         "at": "2026-12-15T07:18:00",
+         "text": "Done in v2.",
+         "acks": []
+        }
+       ]
+      },
+      {
+       "id": "0fdae59c3610",
+       "no": 2,
+       "kind": "pin",
+       "geom": [
+        300,
+        200
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-15T07:18:00",
+       "text": "",
+       "style": {},
+       "resolved": null,
+       "comments": [
+        {
+         "id": "2756d7e0ffbf",
+         "by": "Avery Kestrel",
+         "at": "2026-12-15T07:18:00",
+         "text": "Check this label.",
+         "acks": []
+        }
+       ]
+      }
+     ],
+     "next": 3,
+     "decisions": {
+      "Avery Kestrel": "Not Approved, Changes Required"
+     },
+     "dlog": [
+      {
+       "by": "Avery Kestrel",
+       "d": "Not Approved, Changes Required",
+       "at": "2026-12-15T07:18:00"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "name": "Kestrel_Figure_1_Flight_Path_v2.png",
+     "file": "0c4a1885715f6310e95d4c2e89bdd8cdab9cee80f72b2a4486b2d9cda8e4eccf.png",
+     "w": 1200,
+     "h": 750,
+     "by": "Jordan Pike",
+     "at": "2026-12-15T07:18:00",
+     "marks": [
+      {
+       "id": "583f274dfe05",
+       "no": 1,
+       "kind": "replace",
+       "geom": [
+        100,
+        300,
+        160,
+        30
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-15T07:18:00",
+       "text": "Ground segment",
+       "style": {},
+       "resolved": null,
+       "comments": [
+        {
+         "id": "a409d18022c0",
+         "by": "Avery Kestrel",
+         "at": "2026-12-15T07:18:00",
+         "text": "Wrong word.",
+         "acks": []
+        }
+       ]
+      },
+      {
+       "id": "cbc660349972",
+       "no": 2,
+       "kind": "text",
+       "geom": [
+        400,
+        300,
+        200,
+        40
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-15T07:18:00",
+       "text": "Move up",
+       "style": {
+        "size": 20,
+        "italic": true
+       },
+       "resolved": null,
+       "comments": []
+      }
+     ],
+     "next": 3,
+     "decisions": {
+      "Avery Kestrel": "Approved with Changes"
+     },
+     "dlog": [
+      {
+       "by": "Avery Kestrel",
+       "d": "Approved with Changes",
+       "at": "2026-12-15T07:18:00"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "8bc3f4e6dda7",
+   "name": "Kestrel_Figure_2_Ground_Station.jpg",
+   "by": "Avery Kestrel",
+   "at": "2026-12-15T07:18:00",
+   "versions": [
+    {
+     "n": 1,
+     "name": "Kestrel_Figure_2_Ground_Station.jpg",
+     "file": "b36a31d8d9f62fcb2190ec026a7849ead1d1ead8c59eabc73fd91876a5301a6d.jpg",
+     "w": 1200,
+     "h": 750,
+     "by": "Avery Kestrel",
+     "at": "2026-12-15T07:18:00",
+     "marks": [],
+     "next": 1,
+     "decisions": {
+      "Jordan Pike": "Approved As-Is"
+     },
+     "dlog": [
+      {
+       "by": "Jordan Pike",
+       "d": "Approved As-Is",
+       "at": "2026-12-15T07:18:00"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "gone": {
+  "pics": [],
+  "marks": [],
+  "comments": []
+ },
+ "saved": "2026-12-15T07:18:00"
+}

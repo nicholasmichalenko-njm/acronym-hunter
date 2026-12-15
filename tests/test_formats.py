@@ -164,7 +164,12 @@ check("home folders", json.load(open(os.path.join(_hd, _HO.FILE), encoding="utf-
 import matrixlive as _ML                                                    # 4.185.0 (ER5): the matrix workbook's cells as last read
 _md = os.path.join(tmp, "matrixbase"); _ML._save_base(_md, {}, [])
 check("matrix base", json.load(open(os.path.join(_md, _ML.BASE), encoding="utf-8"))["format"] == F.number("matrix base") == _ML.FORMAT)
-check("every kind is checked here", len(F.FORMATS) == 43, len(F.FORMATS))   # 4.188.0: the exclusion lists workbook and what was carried; 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+import grmodel as GRM                                       # GR1: Graphics Review's effort file, its settings and its packs
+import grstore as GRS
+check("review file", GRM.FORMAT == GRS.g.FORMAT == F.number("review file"))
+check("review settings", GRS.SETTINGS_FORMAT == F.number("review settings"))
+check("review pack", GRS.PACK_FORMAT == F.number("review pack"))
+check("every kind is checked here", len(F.FORMATS) == 46, len(F.FORMATS))   # GR1: the review file, its settings and the review pack; 4.188.0: the exclusion lists workbook and what was carried; 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

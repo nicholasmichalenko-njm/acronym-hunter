@@ -94,29 +94,13 @@ else:
     diag.setup(LOG_DIR, "?")
 atexit.register(diag.shutdown)
 
+import netguard                     # GR1: the network guard, shared with Stationkeeper Review (netguard.py)
 import socket
-_LOOPBACK = {"127.0.0.1", "::1", "localhost"}
-_real_connect = socket.socket.connect
-_real_getaddrinfo = socket.getaddrinfo
-
-def _guarded_connect(self, address, *args, **kwargs):
-    if isinstance(address, tuple) and address and address[0] not in _LOOPBACK:
-        raise OSError("Offline Lockdown Active: outbound network connections are disabled.")
-    return _real_connect(self, address, *args, **kwargs)
-
-def _guarded_getaddrinfo(host, *args, **kwargs):
-    if host not in (None, "", *_LOOPBACK):
-        raise OSError("Offline Lockdown Active: DNS lookups are disabled.")
-    return _real_getaddrinfo(host, *args, **kwargs)
-
-socket.socket.connect = _guarded_connect
-socket.getaddrinfo = _guarded_getaddrinfo
-
-import urllib.request
-def _blocked_network(*args, **kwargs):
-    raise RuntimeError("Offline Lockdown Active: Outbound network connections are disabled.")
-urllib.request.urlopen = _blocked_network
-urllib.request.urlretrieve = _blocked_network
+_LOOPBACK = netguard.LOOPBACK
+_guarded_connect = netguard.guarded_connect
+_guarded_getaddrinfo = netguard.guarded_getaddrinfo
+_blocked_network = netguard.blocked_network
+netguard.install()
 
 # ==============================================================================
 # 2. IMPORTS & BUNDLED ONNX OCR INITIALIZATION
