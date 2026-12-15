@@ -158,7 +158,7 @@ DTY.set_type(pg, "reference", [d["id"]]); app.processEvents()
 dv = doc("Heron Volume I")
 DTY.set_type(pg, "draft", [dv["id"]]); app.processEvents()
 off = not doc("Heron Volume I").get("draft")
-DTY.set_type(pg, "draft", [dv["id"]]); app.processEvents()
+DTY.set_type(pg, "draft", [dv["id"]], volume="*whole"); app.processEvents()   # 4.193.0 (DV2): Draft of is answered
 check("Draft is the saved word it was (draft): unticked, then ticked again", off and doc("Heron Volume I").get("draft") is True
       and __import__("draftvols").can_mark(pg.lib, doc("Heron Volume I")))
 dt = doc("Heron teaming")
@@ -238,7 +238,7 @@ check("an empty folder that is deleted takes what was set for it along", F.delet
 # ------------------------------------------------------------------ the saved file
 saved = json.load(open(pg.lib.index_path, encoding="utf-8"))
 keys = set().union(*(set(d) for d in saved["docs"]))
-check("the saved documents file keeps its format number; the folder types are kept beside the documents", saved.get("v") == 2
+check("the saved documents file keeps its format number; the folder types are kept beside the documents", saved.get("v") == __import__("docversions").INDEX_FORMAT == 3
       and isinstance(saved.get("folder_types"), dict) and saved["folder_types"].get("06_pricing") == "submit", (saved.get("v"), saved.get("folder_types")))
 check("... a document's saved words are the ones it had (role, returns, draft); no new word for a type", "type_keys" not in keys and "types" not in keys
       and {"role"} <= keys and any(d.get("draft") for d in saved["docs"]) and any(d.get("returns") == ["redline"] for d in saved["docs"]), sorted(keys))
