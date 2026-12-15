@@ -170,6 +170,47 @@ def _first_checks(session):
     return out
 
 
+def add_documents(tool, ddata, mpath, answer):
+    """4.193.0 (DV2; his card V1 of 2026-12-14 22:50 MT: "Hand it to Add documents"): one of our drafts is filed through
+    the effort's Add documents window, with the file on a row of type Draft (in Drafts when the effort has that folder),
+    so Draft of, the folder and the type are asked in one place. Returns ask(lib, entries) for acrcarry: the plan, or
+    None when the window is closed. answer["volume"] (tests): Draft of picked and Add pressed, the window not shown;
+    answer["close"]: the window closed."""
+    def ask(lib, entries):
+        import docfolders as F
+        import draftof as DO
+        from PySide6.QtWidgets import QDialog as _QD
+        from . import adddocs as AD
+        M = None
+        try:
+            if mpath and os.path.isfile(mpath):
+                import compliance as C
+                M = C.Matrix(mpath).load()
+        except Exception:  # noqa: BLE001  no structure read: Draft of offers the whole response and New volume...
+            diag.swallowed()
+        put = "Drafts" if "Drafts" in F.places(lib) else None
+        dlg = AD.AddDialog(tool, entries, lib, None, put, DO.options(M, lib), DO.several(M), kind="draft")
+        dlg.setWindowTitle(f"Add documents: {answer.get('into') or answer.get('name') or ''}".rstrip(": "))
+        tool._adddocs = dlg
+        if answer.get("close"):
+            return None
+        if "volume" in answer:
+            for r, w in enumerate(dlg.rows):
+                i = w["vol"].findData(answer["volume"])
+                if i < 0 and answer["volume"] not in (None, DO.WHOLE):
+                    w["vol"].setCurrentIndex(w["vol"].count() - 1)
+                    dlg._vol_picked(r, answer["volume"])
+                elif i >= 0:
+                    w["vol"].setCurrentIndex(i)
+            if dlg.problems():
+                return None
+            return dlg.result_plan()
+        if dlg.exec() != _QD.Accepted:
+            return None
+        return dlg.result_plan()
+    return ask
+
+
 def move(tool, main, reg, answer):
     """The Finder's open list laid into an effort (answer["into"]) or a new one (answer["name"], answer["folder"])."""
     import acrlists as AL
@@ -217,10 +258,14 @@ def move(tool, main, reg, answer):
     try:
         mpath = (W.read_json(os.path.join(ddata, "settings.json"), {}) or {}).get("compliance_path") or ""
         QC.keep_copy(info, mpath, os.path.join(backups, f"{programs_safe(target)} before an Acronym Finder list moved in {stamp}.zip"))
+        ours = (answer.get("what") or "customer") == "ours"
         out = AC.carry(reg, target, folder, list_path, source, what=answer.get("what") or "customer",
-                       name=answer.get("doc_name") or "", who=getattr(main, "my_name", None) or None)
+                       name=answer.get("doc_name") or "", who=getattr(main, "my_name", None) or None,
+                       ask=add_documents(tool, ddata, mpath, answer) if ours else None)
         if out.get("ok"):                                   # 4.168.2 (DM1): the next draft's check is compared with this one
-            import acrchecks as AK
+            import acrchecks as AK                          # 4.193.0 (DV2): kept by the name its draft goes by (its volume)
+            named = {os.path.splitext(k)[0]: v for k, v in (out.get("drafts") or {}).items()}
+            firsts = {named[k]: snap for k, snap in firsts.items() if k in named}
             kept = [v for v, snap in firsts.items() if not AK.history(ws, v) and AK.add(ws, v, snap)]
     except (E.ListLocked, PermissionError):
         out = {"ok": False, "why": f"{target}'s acronym list is open in Excel. Close it and move again: it is still kept in {shown}."}

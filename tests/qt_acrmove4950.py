@@ -213,7 +213,7 @@ named_root = tw3.host.ws.root
 where = os.path.join(tmp, "My efforts"); os.makedirs(where)
 check("a new effort needs a folder: nothing moves without one", tw3.move_to_effort({"name": "Heron", "folder": "", "what": "ours"}) is None
       and "Choose where it is saved." in said3[-1] and os.path.isdir(named_root), said3[-1:])
-got3 = tw3.move_to_effort({"name": "Heron", "folder": where, "what": "ours"}); pump(8)
+got3 = tw3.move_to_effort({"name": "Heron", "folder": where, "what": "ours", "volume": "*whole"}); pump(8)   # 4.193.0 (DV2): through Add documents
 hp = (w.efforts.get("Heron") or {}).get("path", "")
 check("a new effort is made where the person chose, and opens on Acronyms with the work", got3 == "Heron" and w.effort_name == "Heron"
       and os.path.normcase(hp).startswith(os.path.normcase(where)) and w.stack.currentWidget() is w.acronym_page
@@ -226,7 +226,7 @@ check("the named list is gone from the Finder, with a copy kept", not os.path.is
 # 4.168.2 (DM1; Nicholas 2026-12-09 13:21 MT: "I need to be able to track a new draft against what I did"): saved as one
 # of our drafts, the job's finds are that draft's first check, so the next draft's check is compared with it
 import acrchecks as AK
-stem = os.path.splitext(os.path.basename(DOC))[0]
+stem = "The whole response"                          # 4.193.0 (DV2): the draft goes by its volume (it was its file's name)
 h3 = AK.history(w.ws, stem)
 check("DM1: a job saved as one of our drafts is that draft's first check in the effort", len(h3) == 1 and IN1 in (h3[0].get("terms") or {})
       and h3[0].get("file") == os.path.basename(DOC), (stem, [sorted((x.get("terms") or {}))[:4] for x in h3]))

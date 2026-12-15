@@ -173,6 +173,11 @@ for ver in sets:                                            # 4.178.0 (DC2): acr
         got = {(r["kind"], r["term"]) for r in AK.compare(ws, only=[g["volume"]])}
         check(f"{ver}: the newest draft is compared with the draft before", (AK.NEW, "KQD") in got and (AK.GONE, "KSF") in got, got)
         check(f"{ver}: the file is kept in the new shape, once", json.load(open(os.path.join(dw, AK.FILE), encoding="utf-8"))["format"] == AK.FORMAT == 2)
+        import docversions as DVS, draftof as DOF                # 4.193.0 (DV2): each draft goes by its volume, the whole response
+        glib = DVS.Library(os.path.join(dw, "documents")).load()   # by name, a draft never asked by its first file, as before
+        got = {d["name"]: DOF.name_of(glib, d) for d in glib.all if d.get("draft")}
+        want = dict(g.get("names") or {}, **{"Kestrel Technical Volume": "Technical Volume"})
+        check(f"{ver}: each draft goes by the name it went by", all(got.get(k) == v for k, v in want.items()), (got, want))
 for ver in sets:
     a = os.path.join(GOLD, ver)
     check(f"{ver}: the golden files were not changed by the test", json.load(open(os.path.join(a, "expect.json"), encoding="utf-8"))["version"] == ver)

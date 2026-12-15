@@ -67,7 +67,7 @@ def rows():
 # ---- a job saved from the Finder as one of our drafts
 tw = w.open_tool("acronyms"); pump()
 tw.add_files([DOC]); wait(tw.page)
-got = tw.move_to_effort({"into": "Kestrel", "what": "ours", "doc_name": "Technical Volume"}); pump()
+got = tw.move_to_effort({"into": "Kestrel", "what": "ours", "doc_name": "Technical Volume", "volume": STEM}); pump()   # 4.193.0 (DV2): Draft of, a new volume
 h = AK.history(w.ws, STEM)
 check("saved as one of our drafts: the first check is kept, and marked as the Finder's", got == "Kestrel" and len(h) == 1 and FC.finder_made(h[0]), [x.get("by") for x in h])
 n_finder = len(h[0]["terms"])

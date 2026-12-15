@@ -5,7 +5,10 @@ the file is (a New document, or a new version of one here; the same file already
 twice), then its Type and Folder in words; a click on either makes it a chooser for that file alone. A row asks only
 what its type needs: Initial and Kind for a new Customer document; which deliverable for To redline, Form to fill in
 and File to submit; Draft of (the whole response, a volume, New volume...) for a new Draft; Compare with for a new
-version of a customer document. The button says how many are added.
+version of a customer document. The button says how many are added. 4.193.0 (DV2, his card V3 of 2026-12-14: "Follow the
+structure"): Draft of starts on the whole response with no structure or one volume; with several (several=True) it
+starts on Pick a volume and Add waits until every draft has one. The whole response is saved as its own answer
+(draftof.WHOLE). kind: the top line's type to start on (the Acronym Finder hands a draft here, V1).
 
 A file already in the effort's folder stays where it is. A new version keeps its document's type; its Folder starts
 at its document's folder (a chooser when that is not Put in), and the document is from then on where its newest file is.
@@ -24,6 +27,7 @@ import docfolders as F
 import docintake as DI
 import docpackages as DP
 import docversions as DV
+import draftof as DO
 import typemarks as T
 from . import design as D
 from . import releasestrip as RS
@@ -31,7 +35,7 @@ from .doctypeui import type_box
 
 COLS = ["File", "This is", "Type", "Folder", "Asked for this file", ""]
 C_FILE, C_WHAT, C_TYPE, C_FOLDER, C_ASK, C_OUT = range(len(COLS))
-WHOLE, NEW_VOLUME = "", "*new"
+WHOLE, NEW_VOLUME = DO.WHOLE, "*new"              # 4.193.0 (DV2): the whole response is its own answer (it was "")
 TOP = "Same as the top line"
 
 
@@ -113,13 +117,14 @@ class Differs(QWidget):
 class AddDialog(QDialog):
     """Add documents: Put in and Type on the top line; a row differs only where it must."""
 
-    def __init__(self, page, plan, lib, rec=None, put_in=None, volumes=()):
+    def __init__(self, page, plan, lib, rec=None, put_in=None, volumes=(), several=False, kind=None):
         super().__init__(page)
         self.setWindowTitle("Add documents")
         self.resize(1240, 640)
         self.plan, self.lib, self.rec = plan, lib, rec
         self.places = [""] + F.places(lib)
-        self.volumes = [x for x in volumes if x]
+        self.volumes = [x for x in volumes if x and x != WHOLE]
+        self.several = bool(several)
         self.cust = list(F.role_places(lib, ("customer",)))
         v = QVBoxLayout(self)
         top = QHBoxLayout(); v.addLayout(top)
@@ -159,7 +164,7 @@ class AddDialog(QDialog):
         self.rows = []
         first = self._first_place(put_in)
         self.put.setCurrentIndex(max(0, self.put.findData(first)))
-        self.type.setCurrentIndex(max(0, self.type.findData(self._first_type(first))))
+        self.type.setCurrentIndex(max(0, self.type.findData(kind if kind in T.NAMES else self._first_type(first))))
         for i, e in enumerate(plan):
             self._row(i, e)
         self.put.currentIndexChanged.connect(lambda _i: self._put_changed())
@@ -230,6 +235,8 @@ class AddDialog(QDialog):
         deliv = QComboBox(); deliv.setAccessibleName("Deliverable"); deliv.setToolTip("The deliverable this is the file of")
         vol = QComboBox(); vol.setAccessibleName("Draft of"); vol.setToolTip("The volume this draft is of")
         vol.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        if self.several:                                         # 4.193.0 (DV2): several volumes, so nothing is picked yet
+            vol.addItem(DO.PICK, None)
         vol.addItem("Draft of: the whole response", WHOLE)
         for n in self.volumes:
             vol.addItem("Draft of: " + n, n)
@@ -260,6 +267,7 @@ class AddDialog(QDialog):
         fol.changed.connect(lambda r=i: self.show_row(r))
         ty.currentTextChanged.connect(lambda _t, r=i: self._kind_changed(r))
         vol.activated.connect(lambda _k, r=i: self._vol_picked(r))
+        vol.currentIndexChanged.connect(lambda _k: self.show_top())
 
     def _what_changed(self, r):
         w = self.rows[r]
@@ -326,7 +334,7 @@ class AddDialog(QDialog):
         name = " ".join((name or "").split())
         if not name:
             cb.setCurrentIndex(0)
-            return WHOLE
+            return cb.currentData()
         if cb.findData(name) < 0:
             for w in self.rows:                                  # every row can pick it from now on
                 w["vol"].insertItem(w["vol"].count() - 1, "Draft of: " + name, name)
@@ -428,7 +436,14 @@ class AddDialog(QDialog):
         self.strip.setVisible(self.strip_wanted())
         n = sum(1 for r, w in enumerate(self.rows) if not w["out"] and self.kind(r) != "skip")
         self.ok.setText(f"Add {n} document" + ("" if n == 1 else "s"))
-        self.ok.setEnabled(n > 0)
+        wait = self.unpicked()                                   # 4.193.0 (DV2): a draft with no volume yet keeps Add off
+        self.ok.setEnabled(n > 0 and not wait)
+        self.ok.setToolTip("Pick the volume each draft is of first." if wait else "")
+
+    def unpicked(self):
+        """The rows of new drafts whose Draft of is not answered yet (several volumes start on Pick a volume)."""
+        return [r for r, w in enumerate(self.rows) if not w["out"] and self.kind(r) == "new" and self.type_of(r) == "draft"
+                and w["vol"].currentData() in (None, NEW_VOLUME)]
 
     def take_out(self, r):
         """Remove: the file is not added. The row leaves the table."""
@@ -443,6 +458,8 @@ class AddDialog(QDialog):
         for r, (e, w) in enumerate(zip(self.plan, self.rows)):
             if not w["out"] and self.kind(r) == "new" and self.type_of(r) == "draft" and not e["path"].lower().endswith(".docx"):
                 out.append(f"{os.path.basename(e['path'])}: a draft is a Word file. Pick another type for it.")
+            elif not w["out"] and self.kind(r) == "new" and self.type_of(r) == "draft" and w["vol"].currentData() in (None, NEW_VOLUME):
+                out.append(f"{os.path.basename(e['path'])}: pick the volume it is a draft of.")
         return out
 
     def accept(self):
@@ -488,7 +505,8 @@ class AddDialog(QDialog):
             if k in ("draft", "outline", "template"):
                 e[k] = True
             if k == "draft":
-                e["volume"] = w["vol"].currentData() if w["vol"].currentData() != NEW_VOLUME else WHOLE
+                got = w["vol"].currentData()
+                e["volume"] = got if got not in (None, NEW_VOLUME) else WHOLE
             if k == "customer" and self.strip_wanted():
                 e["part_of"], e["arrived_as"], e["arrived_on"] = self.strip.part_name(), self.strip.release(), self.strip.day()
             if k in DD.DOOR_MARKS and self.rec is not None:
@@ -510,15 +528,19 @@ def window(page, plan):
     """The Add documents window for this plan: Put in starts at the folder files were dropped on, or the open folder."""
     put_in = page.__dict__.pop("_put_in", None)
     __import__("skqt.putback", fromlist=["x"]).mark_plan(getattr(page.host, "ws", None), plan)     # 4.187.8
-    vols = []
-    try:
-        import draftvols as DVL
-        M = getattr(page.host, "M", None)
-        vols = [n for n in DVL.volumes(M) if n != DVL.LOOSE] if M is not None else []
-        vols += [d["volume"] for d in page.lib.all if d.get("volume") and d["volume"] not in vols]
+    vols, many = [], False
+    try:                                                  # 4.193.0 (DV2): the structure is the review's (there is no host.M)
+        M = host_M(page.host)
+        vols, many = DO.options(M, page.lib), DO.several(M)
     except Exception:  # noqa: BLE001
         diag.swallowed()
-    return AddDialog(page, plan, page.lib, page.effort_rec(), put_in if put_in is not None else open_place(page), vols)
+    return AddDialog(page, plan, page.lib, page.effort_rec(), put_in if put_in is not None else open_place(page), vols, many)
+
+
+def host_M(host):
+    """The open effort's matrix (its response structure), or None."""
+    R = getattr(host, "review", None)
+    return getattr(R, "M", None) if R is not None else None
 
 
 def finish(page, plan, made):
@@ -529,28 +551,14 @@ def finish(page, plan, made):
         return 0
     n = 0
     try:
-        for e in plan:
-            d = lib.doc(e.get("made_doc")) if e.get("made_doc") else None
-            if d is None or e.get("choice") not in ("new", "version"):
-                continue
-            if "place" not in e:
-                continue
-            if e["choice"] == "version":                     # only the new version's file goes to its folder
-                v = (d.get("versions") or [{}])[-1]
-                if e["place"] is not None and v.get("id") and F.place_of(lib, d) != e["place"]:
-                    n += bool(F.move(lib, d["id"], e["place"], only=[v["id"]]))
-                continue
-            for k in ("draft", "outline", "template"):
-                if e.get(k):
-                    d[k] = True
-            if "volume" in e:
-                d["volume"] = e["volume"]
-            if e["place"] is not None and F.place_of(lib, d) != e["place"]:
-                F.move(lib, d["id"], e["place"])
-            n += 1
+        n = settle(lib, plan)
         if n:
-            lib.save()
             page.fill_tree(); page.fill()
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return n
+
+
+def settle(lib, plan):
+    """4.193.0 (DV2): finish()'s work on the documents alone (docintake.settle; the Acronym Finder's add uses it too)."""
+    return DI.settle(lib, plan)

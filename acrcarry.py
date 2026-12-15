@@ -83,9 +83,16 @@ def empty(h):
 
 
 # ---------------------------------------------------------------- the documents
-def add_documents(dst_info, paths, what="customer", name="", who=None, reader=None):
+class Closed(Exception):
+    """4.193.0 (DV2): Add documents was closed, so nothing is added."""
+
+
+def add_documents(dst_info, paths, what="customer", name="", who=None, reader=None, ask=None, drafts=None):
     """The files into the effort's Documents, as the kind picked. Returns ({"documents", "same"}, {their file name:
-    ours}, {ours: its path}). A file the effort already has (the same content, or the same words) is used."""
+    ours}, {ours: its path}). A file the effort already has (the same content, or the same words) is used.
+    ask(lib, entries) (4.193.0, DV2; his card V1 of 2026-12-14: "Hand it to Add documents"): one of our drafts goes
+    through the effort's Add documents window, which answers the plan (Draft of, folder, type) or None (Closed: nothing
+    is added). drafts: filled with {their file name: the name its draft goes by}."""
     import docintake as DI
     import docversions as DV
     import effortfolders as EF
@@ -104,7 +111,13 @@ def add_documents(dst_info, paths, what="customer", name="", who=None, reader=No
         e["choice"], e["doc"], e["role"] = "new", None, role
         if name and len(paths) == 1:
             e["name"] = name
+    if ask is not None:
+        entries = ask(lib, entries)
+        if entries is None or not any(e.get("choice") in ("new", "version") for e in entries) and not any(e.get("dup") for e in entries):
+            raise Closed()
     made = DI.apply(lib, entries, customer_dir=dst_info.get("customer_dir") or EF.folder(dst_info["path"], "customer"))
+    if ask is not None:
+        DI.settle(lib, entries)                         # its marks and folders, as Add documents on Documents sets them
     n = {"documents": len(made), "same": 0}
     files, where = {}, {}
     by_doc = {e.get("made_doc"): e for e in entries if e.get("made_doc")}
@@ -122,13 +135,19 @@ def add_documents(dst_info, paths, what="customer", name="", who=None, reader=No
             n["same"] += 1
             files[os.path.basename(e["path"])] = v["file"]
             where[v["file"]] = lib.path_of(v) or ""
-    if what == "ours":                         # 4.149.1 (his card 2026-12-07): one of our drafts is read as a draft (draftvols.marked)
+    if what == "ours" and ask is None:         # 4.149.1 (his card 2026-12-07): one of our drafts is read as a draft (draftvols.marked)
         ids = [d["id"] for d, _v in made] + [e["dup"][0].get("id") for e in entries if e.get("dup")]
         for i in ids:
             d = lib.doc(i) if i else None
             if d is not None:
                 d["draft"] = True
         lib.save()
+    if drafts is not None:
+        import draftof as DO
+        for e in entries:
+            d = lib.doc(e.get("made_doc") or "") if e.get("made_doc") else (lib.doc(e["dup"][0].get("id")) if e.get("dup") and e["dup"][0].get("id") else None)
+            if d is not None and d.get("draft"):
+                drafts[os.path.basename(e["path"])] = DO.name_of(lib, d)
     return n, files, where
 
 
@@ -241,10 +260,10 @@ def lay_session(src, dst, files, where):
 
 
 # ---------------------------------------------------------------- all of it
-def carry(registry, target, folder, list_path, source, what="customer", name="", who=None, reader=None):
+def carry(registry, target, folder, list_path, source, what="customer", name="", who=None, reader=None, ask=None):
     """The Finder list kept in folder (its workbook at list_path, known as source) laid into the effort named target,
     which is closed. Returns {"ok": False, "why"} or {"ok": True, "documents", "files", "list", "finds", "holds",
-    "review", "moved_files"}. The effort's list is tried for writing first: held open in Excel, E.ListLocked is raised
+    "review", "moved_files", "drafts"}. ask: see add_documents (Add documents closed: nothing changes). The effort's list is tried for writing first: held open in Excel, E.ListLocked is raised
     before anything has changed. Moving again adds nothing twice."""
     import effort as E
     import effortmerge as EM
@@ -262,13 +281,17 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
     if empty(h):
         return {"ok": False, "why": "Nothing to move yet: scan files first."}
     paths, _gone = paths_of(folder)
+    drafts = {}
     try:
-        docs, files, where = add_documents(dst, paths, what, name, who, reader)
+        docs, files, where = add_documents(dst, paths, what, name, who, reader, ask, drafts)
+    except Closed:
+        return {"ok": False, "why": "Add documents was closed, so nothing moved.", "closed": True}
     except Exception as e:  # noqa: BLE001  a file marked above what this PC may hold, or one that cannot be read
         import diag
         diag.swallowed()
         return {"ok": False, "why": f"The documents could not be added to {target} ({type(e).__name__}), so nothing moved."}
-    out = {"ok": True, "documents": docs, "files": files, "holds": h, "moved_files": list(dict.fromkeys(files.values())), "review": []}
+    out = {"ok": True, "documents": docs, "files": files, "holds": h, "moved_files": list(dict.fromkeys(files.values())), "review": [],
+           "drafts": drafts}
     out["list"] = {"added": 0, "filled": 0, "same": 0}
     if E.present(list_path):
         S = E.EffortList(list_path).load()

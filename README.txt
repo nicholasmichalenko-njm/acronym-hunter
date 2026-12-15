@@ -1453,6 +1453,18 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+DOCUMENTS: DRAFT OF (4.193.0)
+  - Draft of, the volume a draft is of, is asked wherever a file becomes a draft: Add documents, the Acronym
+    Finder's Add to an effort as One of our drafts (it opens Add documents with the file as a Draft), and ticking
+    Draft on a document's Type. Cancel adds or ticks nothing.
+  - It starts by the response structure: no structure or one volume, the whole response; several volumes, Pick a
+    volume, and Add waits until every draft has one. New volume... names one the structure does not have; it is kept
+    with the draft, not added to the structure.
+  - A draft of the whole response is named The whole response. A draft added before 4.193.0 and never asked keeps
+    its first file's name.
+  - Right-click a draft > Draft of... changes its volume. Its checks, flags, what was kept on Changes and the terms
+    it sent to Decide go with it. A volume that already has a draft offers Make it a new version of that draft.
+
 DOCUMENTS: TYPES (4.172.0)
   - Every document's row shows its type as a tag with its word: Customer document, Draft, To redline, Form to fill
     in, File to submit, Effort outline, Effort template or Reference. Click the tag to change it; a document may

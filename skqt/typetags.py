@@ -156,9 +156,10 @@ def _items(page, m, d, ids):
     return m
 
 
-def set_type(page, key, ids=None, answer=None, deliverable=None):
+def set_type(page, key, ids=None, answer=None, deliverable=None, volume=None, taken=None):
     """Tick or untick one type on the selected documents (ids: these ones). Customer document and Reference take each
-    other's place; the others add to what a document has. Returns how many changed."""
+    other's place; the others add to what a document has. Returns how many changed. 4.193.0 (DV2, his card V2): ticking
+    Draft asks Draft of first (skqt/draftofask); Cancel leaves it unticked. volume, taken (tests): the answers."""
     from . import usedfor as UF
     lib = page.lib
     ids = list(ids or page.selected_ids())
@@ -176,7 +177,11 @@ def set_type(page, key, ids=None, answer=None, deliverable=None):
             continue
         if key == "draft":
             if bool(d.get("draft")) != on and (not on or DVL.can_mark(lib, d)):
-                DVL.set_draft(lib, d, on); n += 1
+                if on:
+                    from . import draftofask as DOA
+                    n += bool(DOA.tick(page, d, volume, taken))
+                else:
+                    DVL.set_draft(lib, d, on); n += 1
         else:
             n += bool(T.set_flag(lib, i, key, on))
     diag.activity("library_type_set", n=n)

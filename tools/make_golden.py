@@ -177,6 +177,21 @@ def make(version, out_root=None):
             v.pop("path", None)
             ids.append(v["id"])
         doc["draft"], doc["volume"] = True, "Technical Volume"
+        whole = {}
+        try:                                                 # 4.193.0 (DV2): a draft of the whole response, and one never asked
+            import draftof as DOF
+            for nm, vol in (("Kestrel Proposal.docx", DOF.WHOLE), ("Kestrel Notes Draft.docx", None)):
+                f = os.path.join(tmp, nm)
+                open(f, "w", encoding="utf-8").write(nm)
+                dd, _v = lib.add(f, [{"x": nm}], doc_name=nm[:-5], sha=("%064x" % (len(ids) + 10 + len(whole))), when="2026-12-06T09:00",
+                                 who="golden", category="ours", save=False)
+                _v.pop("path", None)
+                dd["draft"] = True
+                if vol:
+                    dd["volume"] = vol
+                whole[nm[:-5]] = DOF.label(vol) or nm[:-5]
+        except ImportError:
+            pass
         lib.save()
         ws = W.Workspace(dw, "Kestrel")
 
@@ -195,7 +210,7 @@ def make(version, out_root=None):
         shutil.copy2(lib.index_path, os.path.join(out, "drafts", "documents", "index.json"))
         extra["acronym_checks"] = {"folder": "drafts", "volume": "Technical Volume", "versions": ids, "checks": 3,
                                    "first_terms": ["KRX", "KSF", "KTV"], "newest_terms": ["KQD", "KRX", "KTV"],
-                                   "other_volume": "Management Volume"}
+                                   "other_volume": "Management Volume", "names": whole}
     except ImportError:
         pass
     try:                                                     # 4.188.0 (EL1): Exclusion Lists.xlsx with a row on each tab,
