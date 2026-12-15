@@ -21,6 +21,7 @@ import grmodel as g
 
 SETTINGS_FORMAT = 2                          # formats.py "review settings"
 PACK_FORMAT = 1                              # formats.py "review pack"
+PACK_MAX = 4 * 1024 ** 3                     # a pack's files, unpacked: more than this is refused (not read into memory)
 PACK_KIND = "graphics-review-pack"
 PACK_EXT = ".skrpack"
 FIRST_EFFORT = "My effort"
@@ -310,6 +311,8 @@ class Store:
                 names = z.namelist()
                 head = json.loads(z.read("pack.json").decode("utf-8"))
                 self._check_pack(head, names)
+                if sum(i.file_size for i in z.infolist()) > PACK_MAX:
+                    raise NotAPack("the pack is larger than a Review Pack can be")
                 pics = {}
                 for n in names:
                     if n.startswith("pictures/"):
@@ -327,6 +330,11 @@ class Store:
         eff = head.get("effort") or src.get("effort") or {}
         eid = next((e["id"] for e in self.s["efforts"] if e["id"] == eff.get("id")), None) or \
             next((e["id"] for e in self.s["efforts"] if e["name"].lower() == str(eff.get("name", "")).lower()), None)
+        sender = str(head.get("from") or "")
+        try:                                     # a trial merge first: a damaged pack changes nothing
+            g.merge(self.load(eid) if eid else g.new_state("trial", "trial"), g.clone(src), sender=sender)
+        except (TypeError, AttributeError, KeyError, ValueError, IndexError) as e:
+            raise NotAPack("the pack's review could not be read") from e
         if eid is None:
             eid = self.new_effort(str(eff.get("name") or "Review Pack"), eid=str(eff.get("id") or ""))
         for name, data in pics.items():
@@ -334,7 +342,7 @@ class Store:
             if not os.path.exists(p):
                 _write(p, data)
         st = self.load(eid)
-        counts = g.merge(st, src, sender=str(head.get("from") or ""))
+        counts = g.merge(st, src, sender=sender)
         self.save(eid, st)
         return eid, counts
 

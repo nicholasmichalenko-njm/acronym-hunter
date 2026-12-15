@@ -119,7 +119,8 @@ names = sorted(z.namelist())
 doc = json.loads(z.read("review.json"))
 check("the file is a zip of review.json and the pictures", names[0].startswith("pictures/") and "review.json" in names
       and len([n for n in names if n.startswith("pictures/")]) == 3, names)
-check("it carries the format number formats.py lists", doc["format"] == F.number("review file") == RF.FORMAT, doc.get("format"))
+check("it carries format 1, the one before formats.py's review file 2 (Graphics Review reads it as an effort)",
+      doc["format"] == RF.FORMAT == 1 == F.number("review file") - 1, doc.get("format"))
 z.close()
 back = RF.load(path)
 check("it opens with everything kept", json.dumps(back.data, sort_keys=True) == json.dumps(r.data, sort_keys=True))
@@ -149,7 +150,7 @@ os.environ["SK_REVIEW_HOME"] = home
 check("the name starts as the Windows sign-in name", RF.my_name() == RF.signin_name() and RF.my_name())
 RF.set_my_name("Dana Wren")
 check("a changed name is kept on this PC", RF.my_name() == "Dana Wren" and json.load(open(os.path.join(home, "settings.json")))["format"]
-      == F.number("review settings"))
+      == RF.SETTINGS_FORMAT == F.number("review settings") - 1)
 check("a blank name is refused", raises(lambda: RF.set_my_name("  "), ValueError))
 
 n = sum(checks)
