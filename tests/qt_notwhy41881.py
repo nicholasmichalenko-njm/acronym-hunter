@@ -130,6 +130,8 @@ b = card()
 words = [b.type_btns[n].text() for n in ("Acronym", "Abbreviation", "Unit", "Symbol")]
 check("It is reads Acro., Abb., Unit, Symbol (his notes, 2026-12-15), the full word on hover", words == ["Acro.", "Abb.", "Unit", "Symbol"]
       and "acronym" in b.type_btns["Acronym"].toolTip() and "abbreviation" in b.type_btns["Abbreviation"].toolTip(), words)
+check("... still the switch's look, with the type it is picked", all(x.isCheckable() and x.styleSheet() for x in b.type_btns.values())
+      and sum(x.isChecked() for x in b.type_btns.values()) == 1, [x.isChecked() for x in b.type_btns.values()])
 b = card()
 check("no Part of a longer term on the card (his card, 2026-12-15: Remove it; Fix the reading types the whole term)",
       not any(x.text().startswith("Part of a longer term") for x in b.findChildren(QAbstractButton)))

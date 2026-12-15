@@ -91,7 +91,7 @@ def ask(page, term, kind=None, other=None, show=None):
         return ok
     ok = s.set_form(term, other)
     if ok:
-        diag.activity("acronym_form_set", kind=kind)
+        diag.activity("acronym_form_set")
         page.host.toast(f"{term}: a form of {other}, decided. It stays out of the list and out of {other}'s cell.")
         page.fill(); page.select(other)
     return ok

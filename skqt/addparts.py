@@ -38,6 +38,8 @@ def build(op, f, col, t):
     f.b_keep = D.button(KB.PART, "ghost", lambda: KB.open_pieces(op, f, t),
                         "Only a part of what was read is the term: pick its letters and numbers, or type it")
     f.b_keep.setStyleSheet(small); f.b_keep.setVisible(can)
+    if can:
+        f.keys["K"] = f.b_keep.click                       # the key still opens it (4.187.12: no key in the words)
     row.addWidget(f.b_keep)
     col.addLayout(row)
     return row
@@ -76,7 +78,7 @@ def add(op, f):
     else:
         _tied, back_keep = KP.keep(s, t, parts[0])
     s.save()
-    diag.activity("acronym_page_added_parts", n=len(parts), whole=whole)
+    diag.activity("acronym_page_added_parts", n=len(parts))
     words = ", ".join(([t] if whole else []) + parts)
     line = f"{words} added to the effort list." + ("" if whole else f" {t} is tied to {parts[0]} and not offered again.")
 

@@ -8,7 +8,7 @@ Top to bottom (4.188.1): the term; one state line; the capitals
 warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
 switch on one line; Add to effort list as the one big button; Not a term... and Author review in one row (no Skip);
-Change the term: Fix the reading, Keep part, Plural of..., A form of...; then, smaller, Take the mark off. Not a term...
+Change the term: Fix the reading, Plural of..., A form of... (Pick letters... and the parts sit under Add); then, smaller, Take the mark off. Not a term...
 asks why in place (notwhy: Read wrong, Not text, An ordinary word, in this effort, on this page only). Keep part, Later,
 Fix the reading and every meaning open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
 leaves the PC."""
@@ -176,7 +176,7 @@ def relabel(f):
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
     k = __import__("skqt.addparts", fromlist=["x"]).count(f)
-    if not fixed and k != 1 or (getattr(f, "whole_box", None) is not None and not f.whole_box.isChecked()):
+    if not fixed and (k != 1 or (getattr(f, "whole_box", None) is not None and not f.whole_box.isChecked())):
         text = f"Add {k} to effort list" if k else "Tick what to add"      # 4.188.1: the parts ticked under Add
     if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken
         text = "Add with no meaning yet"            # 4.168.2 (NM1)
@@ -460,7 +460,8 @@ def _switch(f, col, now):
     g = QButtonGroup(f); g.setExclusive(True)
     f.type_btns = {}
     for name, k in AG.TYPES:
-        b = QPushButton(SHORT.get(name, name)); b.setCheckable(True)     # 4.188.1: Acro., Abb. (his notes, 2026-12-15); b.setStyleSheet(style); b.setChecked(name == now)
+        b = QPushButton(SHORT.get(name, name)); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
+        # 4.188.1: Acro., Abb. (his notes, 2026-12-15)
         b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}")
         b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 10)   # 4.187.12: its word never cut off
         b.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
@@ -480,7 +481,8 @@ def _rule(col, words, right=None):
 
 
 def _change(op, f, m, terms, items, mk):
-    """Change the term: Fix the reading, Keep part, Plural of, A form of (4.188.1: Part of a longer term and Not text gone)."""
+    """Change the term: Fix the reading, Plural of, A form of (4.188.1: Keep part is Pick letters... under Add; Part of a
+    longer term gone; Not text under Not a term...)."""
     from .adaptive import FlowLayout
     from . import acrselbar as SB
     s = op.session
@@ -494,8 +496,6 @@ def _change(op, f, m, terms, items, mk):
     flow = FlowLayout(); flow.setSpacing(6)
     f.b_fix = D.button(FIX, None, lambda: open_fix(op, f), "The term was read wrong: type what it should read")
     flow.addWidget(f.b_fix); f.choices.append(f.b_fix)    # his note (2026-12-15): down with the other buttons
-    import acrkeep as KP
-    from . import acrkeepbar as KB
     g = s.singular_guess(t)                                # SF15 (4.167.4)
     for text, fn in ((SB.plural_label(t, g), lambda: (op.page.plural(t, g or None), op.decided())),
                      ("A form of...", lambda: (op.page.form(t), op.decided()))):     # 4.188.1: no Part of a longer
