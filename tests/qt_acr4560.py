@@ -132,11 +132,11 @@ y0 = b.geometry().top()
 op.view.verticalScrollBar().setValue(op.view.verticalScrollBar().value() + 40); app.processEvents()
 check("... and stays exactly there when the page scrolls", b.geometry().top() == y0, (b.geometry().top(), y0))
 order = labels(b)
-check("CD1 (4.168.0): Add first, then Not a term, Skip, Author review in one row (SF18), then Not a term on this page only",
-      [x for x in order if x in ("Add to effort list", "Not a term", "Author review")][:3]
-      == ["Add to effort list", "Not a term", "Author review"]
+check("CD1 (4.168.0): Add first, then Not a term..., Author review in one row (SF18), then Not a term on this page only (4.188.1: in its list)",
+      [x for x in order if x in ("Add to effort list", "Not a term...", "Author review")][:3]
+      == ["Add to effort list", "Not a term...", "Author review"]
       and b.four["not"].y() == b.four["later"].y() and b.four["not"].y() > b.main.y()
-      and order.index("Author review") < order.index("Not a term on this page only") and (b.b_here.ensurePolished(), b.main.ensurePolished()) and QFontInfo(b.b_here.font()).pointSizeF() < QFontInfo(b.main.font()).pointSizeF(), order)
+      and order.index("Author review") < order.index("Not a term on this page only") and b.b_here is b.why["here"], order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in b.four]
@@ -147,7 +147,7 @@ check("... the longest label fits the card", max(b.four[k].sizeHint().width() fo
 check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Fix the reading" in labels(b)
       and not b.b_here.isEnabled())
 b.cand.setText(b.terms[0]); app.processEvents()
-check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Not a term", "Author review"]
+check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Not a term...", "Author review"]
       and b.b_here.isEnabled())
 show(text_page)
 k0 = first_open()

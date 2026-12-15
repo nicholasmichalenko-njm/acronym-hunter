@@ -125,9 +125,10 @@ check("... and a confirmed reading is kept with its picture", len(smp) == before
 op.undo_last(); wait_move()
 check("Undo takes back the term and the confirmed reading", T not in s.effort.rows and kinds().count("confirmed") == before,
       kinds())
-pick(idx[:1])                                    # SF4 (4.167.4): "How do I tell the app ... just a part of a graphic with no text?"
+pick(idx[:1]); __import__("skqt.notwhy", fromlist=["x"]).open_why(op, op.bar); app.processEvents()   # 4.188.1: under Not a term...
+                                                 # SF4 (4.167.4): "How do I tell the app ... just a part of a graphic with no text?"
 check("SF4: a picture find's card says Not text plainly", op.bar is not None and getattr(op.bar, "b_nottext", None) is not None
-      and op.bar.b_nottext.text() == "Not text" and SB.NOT_TEXT in op.bar.b_nottext.toolTip() and op.bar.b_nottext.isVisibleTo(op.bar), getattr(op.bar, "kind", None))
+      and op.bar.b_nottext.text() == "Not text" and "lines or marks in the picture" in op.bar.b_nottext.toolTip() and op.bar.b_nottext.isVisibleTo(op.bar), getattr(op.bar, "kind", None))
 
 keys = [op.list.item(i).data(0x0100) for i in range(op.list.count()) if op.list.item(i).data(0x0100)]
 typed_page = None

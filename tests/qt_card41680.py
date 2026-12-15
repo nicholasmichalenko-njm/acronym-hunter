@@ -109,8 +109,8 @@ s.results["ZQPM"].update(client_definitions=["Kestrel Quarter Plan Monitor"], cl
 show("SCOPE")
 b = pick("ZQPM")
 labs = labels(b)
-check("CD1: the card is version A: the term with Fix the reading (F) first", b is not None and b.kind == "decide"
-      and labs[0] == "Fix the reading", labs)
+check("CD1: the card is version A (4.188.1: Fix the reading first under Change the term)", b is not None and b.kind == "decide"
+      and "Fix the reading" in labs and labs.index("Fix the reading") > labs.index("Author review"), labs)
 check("... one state line: to decide, in the text, where", any(x.text().startswith("To decide. Text") for x in b.findChildren(type(D.label(""))))
       , [x.text() for x in b.findChildren(type(D.label("")))][:6])
 check("... the meanings: round marks, the first picked, each with where it is from, three on the card and the rest one press away",
@@ -119,12 +119,13 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acronym", "Abbreviation", "Unit", "Symbol", "Add to effort list", "Not a term", "Author review", "Keep part",
-         "Leave out always", "Not a term on this page only"]
+order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Not a term...", "Author review", "Fix the reading",
+         "Keep part"]                                   # 4.188.1: Leave out always and this page only are under Not a term...
 check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
       and b.four["not"].y() == b.four["later"].y() > b.main.y(), labs)
-check("SF18: no More menu; every action is on the card", "More" not in labs and "Leave out always" in labs and "Not a term on this page only" in labs)
+check("SF18: no More menu; every action is on the card or under Not a term...", "More" not in labs and "Not a term..." in labs
+      and {"An ordinary word", "Not a term on this page only"} <= {x.text() for x in b.why_w.findChildren(QPushButton)})
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 # 4.169.0: the type tags' legend (his words of 2026-12-09 17:18 MT) adds one line above the page, about 22 px
 check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 660 and b.height() <= op.text.height()
@@ -200,7 +201,7 @@ check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b
       and b.four["add"].text() == "Add to effort list")
 check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
-      ("Keep part", "Plural of...", "A form of...", "Part of a longer term...", "Leave out always", "Not a term on this page only",
+      ("Keep part", "Plural of...", "A form of...", "An ordinary word", "Not a term on this page only",
        "Author review", "Fix and add to effort list")))
 
 # ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now

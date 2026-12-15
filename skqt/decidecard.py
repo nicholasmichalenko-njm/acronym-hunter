@@ -4,13 +4,13 @@ beneath the main options in the selection menu to be too hard to get to. Can the
 hierarchy of options and in a way that prevents the need to scroll to see more actions?" His pick: "I like A"; on several
 meanings: "The plus sign and also. I also need a little hover message that says what the button does."
 
-Top to bottom: the top strip (drag, Pin to the right); the term with Fix the reading (F); one state line; the capitals
+Top to bottom (4.188.1): the term; one state line; the capitals
 warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
-switch on one line; Add to effort list as the one big button; Not a term and Author review in one row (4.188.1: no Skip);
-Change the term: Keep part (K), Plural of..., A form of..., Part of a longer term..., Not text; then, smaller, Leave out always,
-Not a term on this page only, Take the mark off (SF18, 4.168.1: no More menu). Keep part, Later, Fix the reading and every
-meaning (M) open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
+switch on one line; Add to effort list as the one big button; Not a term... and Author review in one row (no Skip);
+Change the term: Fix the reading, Keep part, Plural of..., A form of...; then, smaller, Take the mark off. Not a term...
+asks why in place (notwhy: Read wrong, Not text, An ordinary word, in this effort, on this page only). Keep part, Later,
+Fix the reading and every meaning open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
 leaves the PC."""
 import html
 import re
@@ -333,8 +333,9 @@ def build(op, host, items):
     types = {AG.type_of(s.results.get(t) or {}) for t in terms}
     _switch(f, m, types.pop() if len(types) == 1 else None)
     f.four = {}
+    from . import notwhy as NW
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
-           "not": lambda: DC.press(op, f, "not"),
+           "not": lambda: NW.open_why(op, f),             # 4.188.1: Not a term... asks why (his card, 2026-12-15)
            "later": lambda: DC.press(op, f, "later", "author")}      # SF18 (4.168.1): one press, For author review
     f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
     from .adaptive import FlowLayout
@@ -344,6 +345,7 @@ def build(op, host, items):
     m.addLayout(row)
     f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], f.four["not"], f.four["later"], None
     f.b_later.setToolTip(DC.REVIEW_TIP if one else "")
+    f.b_not.setToolTip(NW.TIP)
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
         SB._say_combine(f)
@@ -351,9 +353,10 @@ def build(op, host, items):
     SB._later_row(op, f, v)
     if one:
         _fix_panel(op, f, v, terms[0])
+    NW.build(op, f, v, picture_finds(items))
     refresh(f)
     f.keys["enter"] = f.main.click
-    f.keys["X"] = f.b_not.click
+    f.keys["X"] = lambda: DC.press(op, f, "not")         # the key still marks it Not a term in this effort
     f.keys["R"] = f.b_later.click
     if one:
         for k in range(1, 6):
@@ -406,6 +409,9 @@ def state_line(op, t, mk):
     return f"{st}. {where}" + (f", {got.group(1)}." if got else ".")
 
 
+SHORT = {"Acronym": "Acro.", "Abbreviation": "Abb."}
+
+
 def _switch(f, col, now):
     """It is: Acronym, Abbreviation, Unit, Symbol on one line (keys A, B, U, S)."""
     t = D.tokens()
@@ -416,11 +422,11 @@ def _switch(f, col, now):
     g = QButtonGroup(f); g.setExclusive(True)
     f.type_btns = {}
     for name, k in AG.TYPES:
-        b = QPushButton(name); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
+        b = QPushButton(SHORT.get(name, name)); b.setCheckable(True)     # 4.188.1: Acro., Abb. (his notes, 2026-12-15); b.setStyleSheet(style); b.setChecked(name == now)
         b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}")
-        b.setMinimumWidth(b.fontMetrics().horizontalAdvance(name) + 10)   # 4.187.12: its word never cut off
+        b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 10)   # 4.187.12: its word never cut off
         b.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
-        g.addButton(b); r.addWidget(b, len(name)); f.type_btns[name] = b
+        g.addButton(b); r.addWidget(b, len(b.text())); f.type_btns[name] = b
         f.keys[k] = b.click
     col.addLayout(r)
 
@@ -436,7 +442,7 @@ def _rule(col, words, right=None):
 
 
 def _change(op, f, m, terms, items, mk):
-    """Change the term; then Keep part (first), Plural of, A form of, Part of a longer term, Not text."""
+    """Change the term: Fix the reading, Keep part, Plural of, A form of (4.188.1: Part of a longer term and Not text gone)."""
     from .adaptive import FlowLayout
     from . import acrselbar as SB
     s = op.session
@@ -452,7 +458,6 @@ def _change(op, f, m, terms, items, mk):
     flow.addWidget(f.b_fix); f.choices.append(f.b_fix)    # his note (2026-12-15): down with the other buttons
     import acrkeep as KP
     from . import acrkeepbar as KB
-    from . import acrpart as APT
     if KP.can_keep(t) and AG.state_of(s.results.get(t) or {}) == "decide":
         f.b_keep = D.button(KB.PART, None, lambda: KB.open_pieces(op, f, t),
                             "Only a part of what was read is the term: pick its letters and numbers, or type it")
@@ -460,15 +465,9 @@ def _change(op, f, m, terms, items, mk):
         f.keys["K"] = f.b_keep.click
     g = s.singular_guess(t)                                # SF15 (4.167.4)
     for text, fn in ((SB.plural_label(t, g), lambda: (op.page.plural(t, g or None), op.decided())),
-                     ("A form of...", lambda: (op.page.form(t), op.decided())),
-                     ("Part of a longer term...", lambda: (APT.part_of(op.page, t), op.decided()))):
-        b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b)
-    pics = picture_finds(items)
-    if pics:                                                       # SF4 (4.167.4): picture finds only
-        f.b_nottext = D.button("Not text", None, lambda: SB.not_text(op, pics[0]),
-                               SB.NOT_TEXT + ": not a term here, and never read again in a picture on this PC")
-        flow.addWidget(f.b_nottext); f.choices.append(f.b_nottext)
-    m.addLayout(flow)
+                     ("A form of...", lambda: (op.page.form(t), op.decided()))):     # 4.188.1: no Part of a longer
+        b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b)    # term (his card: Fix the reading does it)
+    m.addLayout(flow)                                      # 4.188.1: Not text is under Not a term... (picture finds only)
     _rare(op, f, m, terms, mk)
 
 
@@ -482,16 +481,13 @@ def picture_finds(items):
 
 
 def _rare(op, f, m, terms, mk):
-    """Leave out always, Not a term on this page only, Take the mark off: on the card itself, smaller (SF18: no More menu)."""
+    """Take the mark off: on the card itself, smaller (SF18: no More menu)."""
     from .adaptive import FlowLayout
     from . import acrdecide as DC
     flow = FlowLayout(); flow.setSpacing(6)
     small = f"font-size:{D.TYPE['small']}pt"
-    f.b_always = D.button("Leave out always", "ghost", lambda: DC.always(op, f))           # 4.139.0 (SK1)
-    f.b_always.setToolTip(__import__("skqt.skipui", fromlist=["x"]).TIP)
-    f.b_here = D.button(DC.HERE, "ghost", lambda: DC.here(op, f.terms))
-    f.b_take_off = None
-    btns = [f.b_always, f.b_here]
+    f.b_take_off = None                                    # 4.188.1: Leave out always and this page only are under Not a term...
+    btns = []
     if any(t in mk for t in terms):
         f.b_take_off = D.button(DC.TAKE_OFF, "ghost", lambda: DC.take_off(op, [t for t in f.terms if t in LT.marks(op.session)]))
         btns.append(f.b_take_off)
