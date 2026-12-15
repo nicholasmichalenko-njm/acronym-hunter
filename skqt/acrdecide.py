@@ -10,7 +10,7 @@ import diag
 
 # kind: (the words, the words once the Candidate differs, the key)
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
-         "not": ("Not a term", "Fix and mark Not a term", "X"),
+         "not": ("Not a term...", "Fix and mark Not a term", "X"),   # 4.188.1: it asks why
          "skip": ("Skip", "Fix only: decide it after", "N"),     # SF8 (4.167.4): fix, not on the list
          "later": ("Author review", "Fix and mark for author review", "R")}    # SF18 (4.168.1; his words 2026-12-09:
                                                                          # "I don't need Later Come back to it")

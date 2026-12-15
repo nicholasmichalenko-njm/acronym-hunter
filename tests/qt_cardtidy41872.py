@@ -130,7 +130,7 @@ check("... and is then where it was put (not pinned)", MG.free_at() is not None)
 moved = drag(b.inner, QPoint(-40, -30))
 check("... and by an empty spot of the card", moved.x() < -20 and moved.y() < -20, (moved.x(), moved.y()))
 before_picked = list(b.picked)
-moved = drag(b.four["skip"])
+moved = drag(b.four["not"])
 check("... never by a control: a press on a button moves nothing", moved.x() == 0 and moved.y() == 0, (moved.x(), moved.y()))
 b = card()
 moved = drag(b.typed)
@@ -168,6 +168,12 @@ check("quieter: the term is no bigger than 12 pt", "14pt" not in title.styleShee
 check("quieter: a soft shadow", b.graphicsEffect() is None or b.graphicsEffect().blurRadius() <= 12)
 check("no button on the card names a key", not [x.text() for x in b.findChildren(QAbstractButton)
                                                  if x.text().rsplit("  ", 1)[-1] in ("Enter", "Esc", "X", "N", "R", "K", "F", "M")])
+b = card()
+check("no Skip on the decision card (his card, 2026-12-15: Remove Skip); its row is Not a term and Author review",
+      "skip" not in b.four and getattr(b, "b_skip", None) is None and "N" not in b.keys
+      and not any(x.text() == "Skip" for x in b.findChildren(QAbstractButton)), list(b.four))
+check("Fix the reading sits with the other buttons, first under Change the term, not beside the term (his note, 2026-12-15)",
+      b.b_fix.y() > b.four["not"].y() and b.b_fix in b.choices and b.choices[0] is b.b_fix, (b.b_fix.y(), b.four["not"].y()))
 MG.set_size(None); MG.set_free(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

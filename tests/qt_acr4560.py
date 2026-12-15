@@ -132,22 +132,22 @@ y0 = b.geometry().top()
 op.view.verticalScrollBar().setValue(op.view.verticalScrollBar().value() + 40); app.processEvents()
 check("... and stays exactly there when the page scrolls", b.geometry().top() == y0, (b.geometry().top(), y0))
 order = labels(b)
-check("CD1 (4.168.0): Add first, then Not a term, Skip, Author review in one row (SF18), then Not a term on this page only",
-      [x for x in order if x in ("Add to effort list", "Not a term", "Skip", "Author review")][:4]
-      == ["Add to effort list", "Not a term", "Skip", "Author review"]
-      and b.four["not"].y() == b.four["skip"].y() == b.four["later"].y() and b.four["not"].y() > b.main.y()
-      and order.index("Author review") < order.index("Not a term on this page only") and (b.b_here.ensurePolished(), b.main.ensurePolished()) and QFontInfo(b.b_here.font()).pointSizeF() < QFontInfo(b.main.font()).pointSizeF(), order)
+check("CD1 (4.168.0): Add first, then Not a term..., Author review in one row (SF18), then Not a term on this page only (4.188.1: in its list)",
+      [x for x in order if x in ("Add to effort list", "Not a term...", "Author review")][:3]
+      == ["Add to effort list", "Not a term...", "Author review"]
+      and b.four["not"].y() == b.four["later"].y() and b.four["not"].y() > b.main.y()
+      and order.index("Author review") < order.index("Not a term on this page only") and b.b_here is b.why["here"], order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
-fixed = [b.four[k].text() for k in DC.ORDER]
-check("the Candidate differs: the four read Fix and..., keys the same", fixed == ["Fix and add to effort list", "Fix and mark Not a term",
-                                                                               "Fix only: decide it after", "Fix and mark for author review"], fixed)
-check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in DC.ORDER) <= MG.room() + 2,
-      (max(b.four[k].sizeHint().width() for k in DC.ORDER), MG.room()))
+fixed = [b.four[k].text() for k in b.four]
+check("the Candidate differs: the three read Fix and...", fixed == ["Fix and add to effort list", "Fix and mark Not a term",
+                                                                     "Fix and mark for author review"], fixed)
+check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in b.four) <= MG.room() + 2,
+      (max(b.four[k].sizeHint().width() for k in b.four), MG.room()))
 check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Fix the reading" in labels(b)
       and not b.b_here.isEnabled())
 b.cand.setText(b.terms[0]); app.processEvents()
-check("... the same as the read again: the words go back", [b.four[k].text() for k in DC.ORDER] == ["Add to effort list", "Not a term", "Skip", "Author review"]
+check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Not a term...", "Author review"]
       and b.b_here.isEnabled())
 show(text_page)
 k0 = first_open()
@@ -193,7 +193,7 @@ check("... its line, and the move on", op.undo_lab.text().startswith(f"{t_h} mar
 
 # ---- Skip
 t_n = op.selected()[0]["term"]; before = dict(s.results[t_n])
-SB.key(op, "N"); wait_move()
+MV.skip(op); wait_move()          # 4.188.1: no Skip on the decision card; a find skipped before keeps its meaning
 import acrskiphere as SH
 check("SF18 (4.168.1): Skip is a decision about this find: kept, the term not decided, the move on", s.results[t_n].get("effort") == before.get("effort")
       and op.selected() and op.selected()[0]["term"] != t_n and any(t == t_n for _k, t in SH.pairs(s))
@@ -309,7 +309,7 @@ SB.keep_part(op); app.processEvents(); op.bar.cand.setText("TQ8Y"); SB.key(op, "
 check("Fix and mark Not a term: the corrected term is Not a term, the fix kept, at once", AG.state_of(s.results.get("TQ8Y", {})) == "not"
       and "TQ8Y" in open(A.OCR_FIXES_FILE, encoding="utf-8").read() and op.undo_lab.text().startswith("TQ8Y marked Not a term in this effort."))
 op.undo_last(); wait_move()
-SB.keep_part(op); app.processEvents(); op.bar.cand.setText("TQ8X"); SB.key(op, "N"); wait_move()
+SB.keep_part(op); app.processEvents(); op.bar.cand.setText("TQ8X"); op.bar.fix_btns["skip"].click(); wait_move()   # 4.188.1: Fix only, in Fix the reading
 check("Fix and skip: the correction is saved and nothing is decided; the corrected term stands to decide", AG.state_of(s.results.get("TQ8X", {})) == "decide"
       and "TQ8X" not in s.effort.rows and "TQ8X" in open(A.OCR_FIXES_FILE, encoding="utf-8").read() and "stands as a find to decide" in op.undo_lab.text())
 op.undo_last(); wait_move()
@@ -372,7 +372,7 @@ op.fill(); app.processEvents()
 show(AG.place_of(s.results[last_t]["locations"][0]))
 pick([i for i, x in enumerate(op.items) if x["term"] == last_t and op.visible(i) and not x.get("behind")][:1])
 for _k in range(40):                                  # the same term on other pages is another find: each is passed once
-    SB.key(op, "N"); wait_move()
+    MV.skip(op); wait_move()
     if op.said.startswith("Nothing else to decide.") or "could not be boxed" in op.said or op.bar is None:
         break
 check("Skip on the last find left: no loop; it says what is left (skipped ones gray, or finds no page boxes)",

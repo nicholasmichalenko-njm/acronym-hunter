@@ -1133,6 +1133,15 @@ ONE READING FOR EACH DRAFT (4.178.0)
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
 
+THE DECISION CARD ASKS WHY (4.188.1)
+  - Not a term... lists why (Read wrong, Not text, An ordinary word, in this effort, on this page only), each with
+    what it does. Skip and Part of a longer term are gone; Fix the reading is with the other changes.
+  - Under Add to effort list, a find like FAT/OAT shows FAT and OAT as tick boxes; Add adds every one ticked.
+    Pick letters... (was Keep part) picks any other part.
+  - Every meaning is on the card, in a box that scrolls.
+  - A form of: tick Also show it in the list beside the term to show both in one cell; left off, the variation is
+    decided and kept out of the list.
+
 A TIDIER DECISION CARD, NO KEYS ON BUTTONS (4.187.12)
   - Drag the acronym decision card from any spot that is not a button or a box.
   - Narrow, its buttons wrap; stretched, it stays compact. Pin to the right shows once the card was moved.
