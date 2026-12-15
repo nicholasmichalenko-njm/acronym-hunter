@@ -140,6 +140,17 @@ check("whole unticked: Add 2 to effort list", b.main.text() == "Add 2 to effort 
 b.main.click(); app.processEvents(); op.wait(); app.processEvents()
 check("... the pieces are in the list, the whole is not and is decided (tied to its first piece)", {"ZFT", "ZOT"} <= set(s.effort.rows)
       and "ZFT/ZOT" not in s.effort.rows and s.results["ZFT/ZOT"].get("form_of") == "ZFT", (sorted(s.effort.rows), s.results["ZFT/ZOT"].get("form_of")))
+# review (2026-12-15): with no meaning picked, the parts count still shows; every meaning's Add takes the parts too
+s.effort.rows.pop("ZFT", None); s.effort.rows.pop("ZOT", None)
+op.undo_last(); app.processEvents(); op.wait(); app.processEvents()
+s.results["ZFT/ZOT"].update(in_db=True, definitions=["Zeta Field Test / Zeta Operational Test"])
+show("SCOPE"); b = pick("ZFT/ZOT")
+DD.none(b); b.parts["ZFT"].setChecked(True); app.processEvents()
+check("no meaning picked and a piece ticked: Add says 2, not Add with no meaning yet", b.main.text() == "Add 2 to effort list", b.main.text())
+b.whole_box.setChecked(False); b.parts["ZOT"].setChecked(True); DD.open_all(op, b); app.processEvents()
+b.all_add.click(); app.processEvents(); op.wait(); app.processEvents()
+check("every meaning's Add (M) takes the ticked parts too", {"ZFT", "ZOT"} <= set(s.effort.rows) and "ZFT/ZOT" not in s.effort.rows,
+      sorted(s.effort.rows))
 show("SCOPE"); b = pick("ZQPM")
 check("a find of one piece has no boxes, Pick letters... still there", not [x for x in b.findChildren(QCheckBox) if x.isVisibleTo(b)]
       and b.b_keep is not None and b.main.text() == "Add to effort list")
