@@ -20,7 +20,7 @@ import zipfile
 import grmodel as g
 
 SETTINGS_FORMAT = 2                          # formats.py "review settings"
-PACK_FORMAT = 1                              # formats.py "review pack"
+PACK_FORMAT = 2                              # formats.py "review pack"; 2 may carry Scribble marks
 PACK_MAX = 4 * 1024 ** 3                     # a pack's files, unpacked: more than this is refused (not read into memory)
 PACK_KIND = "graphics-review-pack"
 PACK_EXT = ".skrpack"

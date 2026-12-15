@@ -33,6 +33,9 @@ def make():
     M.add_version(st, a, f2["name"], f2["file"], f2["w"], f2["h"], "Jordan Pike")
     t = M.add_mark(st, a, 2, "replace", [100, 300, 160, 30], "Avery Kestrel", "Wrong word.", "Ground segment")
     M.add_mark(st, a, 2, "text", [400, 300, 200, 40], "Avery Kestrel", "", "Move up", {"size": 20, "italic": True})
+    if "scribble" in M.KINDS:                     # format 3: a freehand line
+        M.add_mark(st, a, 2, "scribble", [520, 120, 540, 104, 566, 112, 590, 98, 612, 118], "Avery Kestrel",
+                   "Circle the antenna like this.")
     M.decide(st, a, 2, "Avery Kestrel", M.WITH_CHANGES)
     M.decide(st, b, 1, "Jordan Pike", M.APPROVED_AS_IS)
     s.save(eid, st)

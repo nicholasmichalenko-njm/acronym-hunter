@@ -27,7 +27,8 @@ TOOL_TIPS = {"select": "Select: pick a mark; drag an empty place to move around"
              "box": "Box: drag to draw", "circle": "Circle: drag to draw", "arrow": "Arrow: drag from tail to point",
              "highlight": "Highlight: drag across", "text": "Text: drag where the words go, then type",
              "pin": "Pin: click a spot", "strike": "Strike out: drag along the words to cut",
-             "replace": "Replace text: drag over the words, then type the new words"}
+             "replace": "Replace text: drag over the words, then type the new words",
+             "scribble": "Scribble: hold the mouse down and draw freely"}
 ERRORS = (M.Locked, M.NotYours, M.NotAllowed, ValueError, KeyError, grstore.NotAPicture, grstore.NotAPack, OSError)
 
 

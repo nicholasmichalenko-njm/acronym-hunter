@@ -10,13 +10,15 @@ import copy
 import datetime
 import uuid
 
-FORMAT = 2                                   # formats.py "review file" (an effort's review.json)
+FORMAT = 3                                   # formats.py "review file" (an effort's review.json); 3 adds Scribble
 APP = "Graphics Review"
-KINDS = ("box", "circle", "arrow", "highlight", "text", "pin", "strike", "replace")
+KINDS = ("box", "circle", "arrow", "highlight", "text", "pin", "strike", "replace", "scribble")
 KIND_NAMES = {"box": "Box", "circle": "Circle", "arrow": "Arrow", "highlight": "Highlight", "text": "Text",
-              "pin": "Pin", "strike": "Strike out", "replace": "Replace text"}
+              "pin": "Pin", "strike": "Strike out", "replace": "Replace text", "scribble": "Scribble"}
 POINT_KINDS = ("pin",)                       # geometry [x, y]; arrow and strike are [x1, y1, x2, y2]; the rest [x, y, w, h]
 LINE_KINDS = ("arrow", "strike")
+PATH_KINDS = ("scribble",)                   # geometry is its points: [x1, y1, x2, y2, ...], 2 or more
+SCRIBBLE_MAX = 4000                          # points in one Scribble
 APPROVED_AS_IS = "Approved As-Is"
 WITH_CHANGES = "Approved with Changes"
 NOT_APPROVED = "Not Approved, Changes Required"
@@ -312,6 +314,10 @@ def files_used(st):
 
 # ------------------------------------------------------------------------------------------------ marks
 def _clean_geom(kind, geom):
+    if kind in PATH_KINDS:
+        if len(geom) < 4 or len(geom) % 2 or len(geom) > SCRIBBLE_MAX * 2:
+            raise ValueError("A %s needs 2 to %d points." % (kind, SCRIBBLE_MAX))
+        return [round(float(x)) for x in geom]
     want = 2 if kind in POINT_KINDS else 4
     if len(geom) != want:
         raise ValueError("A %s needs %d numbers." % (kind, want))
@@ -337,7 +343,7 @@ def move_mark(st, pid, n, mid, dx, dy, by):
     m = mark(st, pid, n, mid)
     _own(m, by)
     g = m["geom"]
-    if m["kind"] in POINT_KINDS or m["kind"] in LINE_KINDS:
+    if m["kind"] in POINT_KINDS or m["kind"] in LINE_KINDS or m["kind"] in PATH_KINDS:
         m["geom"] = [round(x + (dx if i % 2 == 0 else dy)) for i, x in enumerate(g)]
     else:
         m["geom"] = [round(g[0] + dx), round(g[1] + dy), g[2], g[3]]

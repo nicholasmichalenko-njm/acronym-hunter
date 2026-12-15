@@ -248,5 +248,46 @@ class Packs(unittest.TestCase):
         self.assertEqual(before, st)
 
 
+class Scribble(unittest.TestCase):
+    """A Scribble is a freehand line: geometry is its points, x1, y1, x2, y2, ..."""
+
+    def test_scribble_keeps_its_points(self):
+        st, pid = fresh()
+        mid = g.add_mark(st, pid, 1, "scribble", [10.4, 10, 20, 15, 30, 12.6, 40, 30], AV)
+        m = g.mark(st, pid, 1, mid)
+        self.assertEqual(m["geom"], [10, 10, 20, 15, 30, 13, 40, 30])
+        self.assertEqual(g.KIND_NAMES["scribble"], "Scribble")
+
+    def test_scribble_needs_two_points_in_pairs(self):
+        st, pid = fresh()
+        for bad in ([1, 2], [1, 2, 3], [1, 2, 3, 4, 5]):
+            with self.assertRaises(ValueError):
+                g.add_mark(st, pid, 1, "scribble", bad, AV)
+
+    def test_scribble_point_limit(self):
+        st, pid = fresh()
+        with self.assertRaises(ValueError):
+            g.add_mark(st, pid, 1, "scribble", [1, 1] * (g.SCRIBBLE_MAX + 1), AV)
+
+    def test_scribble_moves_every_point_and_only_by_its_drawer(self):
+        st, pid = fresh()
+        mid = g.add_mark(st, pid, 1, "scribble", [10, 10, 20, 15, 30, 12], AV)
+        g.move_mark(st, pid, 1, mid, 5, -2, AV)
+        self.assertEqual(g.mark(st, pid, 1, mid)["geom"], [15, 8, 25, 13, 35, 10])
+        with self.assertRaises(g.NotYours):
+            g.move_mark(st, pid, 1, mid, 1, 1, JO)
+        with self.assertRaises(g.NotYours):
+            g.delete_mark(st, pid, 1, mid, JO)
+        g.delete_mark(st, pid, 1, mid, AV)
+        self.assertIn(mid, st["gone"]["marks"])
+
+    def test_scribble_travels_in_a_pack(self):
+        st, pid = fresh()
+        other = g.clone(st)
+        mid = g.add_mark(other, pid, 1, "scribble", [1, 2, 3, 4, 5, 6], AV, note="Thin this line")
+        g.merge(st, g.pack_state(other), sender=AV)
+        self.assertEqual(g.mark(st, pid, 1, mid)["geom"], [1, 2, 3, 4, 5, 6])
+
+
 if __name__ == "__main__":
     unittest.main()

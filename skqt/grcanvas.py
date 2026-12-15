@@ -1,5 +1,5 @@
 """Graphics Review's picture: the picture on a white backing in a dark surround, its marks, zoom and pan, and the nine
-tools (Select, Box, Circle, Arrow, Highlight, Text, Pin, Strike out, Replace text).
+tools (Select, Box, Circle, Arrow, Highlight, Text, Pin, Strike out, Replace text, Scribble).
 Marks live in picture pixels, so they sit on the same spot at any zoom. A press on the edge of one of your own marks
 moves it with any tool; a press inside an empty place draws. Your own marks show a small trash can outside their top
 right corner on hover, and a right-click offers Delete. The window owns the review: the canvas only reports what the
@@ -13,10 +13,13 @@ from PySide6.QtWidgets import QGraphicsItem, QGraphicsPixmapItem, QGraphicsRectI
 
 from . import grstyle as S
 
-TOOLS = ("select", "box", "circle", "arrow", "highlight", "text", "pin", "strike", "replace")
+TOOLS = ("select", "box", "circle", "arrow", "highlight", "text", "pin", "strike", "replace", "scribble")
 TOOL_NAMES = {"select": "Select", "box": "Box", "circle": "Circle", "arrow": "Arrow", "highlight": "Highlight",
-              "text": "Text", "pin": "Pin", "strike": "Strike out", "replace": "Replace text"}
+              "text": "Text", "pin": "Pin", "strike": "Strike out", "replace": "Replace text", "scribble": "Scribble"}
 LINES = ("arrow", "strike")
+PATHS = ("scribble",)                       # freehand: [x1, y1, x2, y2, ...]
+SCRIBBLE_MAX = 4000                         # grmodel.SCRIBBLE_MAX: points kept in one Scribble
+SCRIBBLE_STEP_PX = 2                        # a new point once the mouse has gone this far, on screen
 SURROUND = QColor(S.SURROUND)              # the dark area around the picture (his ask: keep it dark)
 HIGHLIGHT = QColor(253, 224, 71, 170)
 HANDLE_PX = 9                               # a handle's size on screen
@@ -36,8 +39,8 @@ def handles(kind, g):
     """The handle points of a mark: a line's two ends, a pin's point, else the four corners."""
     if kind in LINES:
         return [QPointF(g[0], g[1]), QPointF(g[2], g[3])]
-    if kind == "pin":
-        return []
+    if kind == "pin" or kind in PATHS:
+        return []                                    # a freehand line is moved, never stretched
     x, y, w, h = g
     return [QPointF(x, y), QPointF(x + w, y), QPointF(x, y + h), QPointF(x + w, y + h)]
 
@@ -52,9 +55,40 @@ def resized(kind, g, i, p):
 
 
 def moved(kind, g, dx, dy):
-    if kind in LINES or kind == "pin":
+    if kind in LINES or kind in PATHS or kind == "pin":
         return [round(v + (dx if i % 2 == 0 else dy)) for i, v in enumerate(g)]
     return [round(g[0] + dx), round(g[1] + dy), g[2], g[3]]
+
+
+def points(g):
+    return [QPointF(g[i], g[i + 1]) for i in range(0, len(g) - 1, 2)]
+
+
+def thinned(g, most=SCRIBBLE_MAX):
+    """A freehand line with at most `most` points: every k-th point, the last one always kept."""
+    pts = [g[i:i + 2] for i in range(0, len(g) - 1, 2)]
+    if len(pts) <= most:
+        return list(g)
+    k = -(-len(pts) // most)
+    keep = pts[:-1][::k][:most - 1] + [pts[-1]]
+    return [v for p in keep for v in p]
+
+
+def smooth_path(g):
+    """A smooth line through the points: curves through the midpoints between them."""
+    pts = points(g)
+    path = QPainterPath()
+    if not pts:
+        return path
+    path.moveTo(pts[0])
+    if len(pts) < 3:
+        for q in pts[1:]:
+            path.lineTo(q)
+        return path
+    for a, b in zip(pts[1:-1], pts[2:]):
+        path.quadTo(a, (a + b) / 2)
+    path.lineTo(pts[-1])
+    return path
 
 
 def text_font(style, px):
@@ -119,6 +153,8 @@ def tool_icon(tool, color="#ffffff"):
     elif tool == "replace":
         p.drawRect(QRectF(6, 22, 28, 12)); p.drawLine(QPointF(6, 28), QPointF(34, 28))
         p.drawLine(QPointF(14, 16), QPointF(20, 8)); p.drawLine(QPointF(20, 8), QPointF(26, 16))
+    elif tool == "scribble":
+        p.drawPath(smooth_path([6, 28, 11, 14, 16, 26, 22, 12, 27, 27, 34, 13]))
     p.end()
     return QIcon(pm)
 
@@ -156,6 +192,8 @@ class MarkItem(QGraphicsItem):
         g = self.geom
         if self.kind in LINES:
             return QRectF(QPointF(g[0], g[1]), QPointF(g[2], g[3])).normalized()
+        if self.kind in PATHS:
+            return smooth_path(g).boundingRect()
         if self.kind == "pin":
             d = 26 / self._s()
             return QRectF(g[0] - d / 2, g[1] - d * 1.4, d, d * 1.4)
@@ -174,22 +212,25 @@ class MarkItem(QGraphicsItem):
             r = r.adjusted(0, -60 / self._s(), 120 / self._s(), 0)
         return r
 
+    def path(self):
+        return smooth_path(self.geom)
+
     def line_path(self):
         g = self.geom
         path = QPainterPath(); path.moveTo(g[0], g[1]); path.lineTo(g[2], g[3])
         return path
 
     def shape(self):
-        if self.kind in LINES:
+        if self.kind in LINES or self.kind in PATHS:
             st = QPainterPathStroker(); st.setWidth(16 / self._s())
-            return st.createStroke(self.line_path())
+            return st.createStroke(self.path() if self.kind in PATHS else self.line_path())
         path = QPainterPath()
         path.addRect(self.rect().adjusted(-6 / self._s(), -6 / self._s(), 6 / self._s(), 6 / self._s()))
         return path
 
     def on_edge(self, sp):
         """Is the scene point on this mark's edge (or on a line or pin), where a press moves it?"""
-        if self.kind in LINES or self.kind == "pin":
+        if self.kind in LINES or self.kind in PATHS or self.kind == "pin":
             return self.shape().contains(sp)
         tol = EDGE_PX / self._s()
         r = self.rect()
@@ -232,6 +273,9 @@ class MarkItem(QGraphicsItem):
         elif k == "strike":
             thick = QPen(c, 4); thick.setCosmetic(True); thick.setCapStyle(Qt.FlatCap)
             p.setPen(thick); p.drawPath(self.line_path())
+        elif k == "scribble":
+            ink = QPen(c, 3, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin); ink.setCosmetic(True)
+            p.setPen(ink); p.drawPath(self.path())
         elif k == "replace":
             p.drawRect(r)
             thick = QPen(c, 3); thick.setCosmetic(True)
@@ -250,7 +294,7 @@ class MarkItem(QGraphicsItem):
         if self.selected_look:
             sel = QPen(QColor("#4dabf7"), 1, Qt.DashLine); sel.setCosmetic(True)
             p.setPen(sel); p.setBrush(Qt.NoBrush)
-            if k not in LINES:
+            if k not in LINES:                       # a Scribble shows a dashed box round it too
                 p.drawRect(r.adjusted(-4 / s, -4 / s, 4 / s, 4 / s))
             if self.mark.get("mine") and self.mark.get("editable"):
                 h = HANDLE_PX / s
@@ -264,7 +308,7 @@ class MarkItem(QGraphicsItem):
         """The mark's number, the same as its comment thread's."""
         d = 22 / s
         g = self.geom
-        at = QPointF(g[0], g[1]) if self.kind in LINES else self.rect().topLeft()
+        at = QPointF(g[0], g[1]) if self.kind in LINES or self.kind in PATHS else self.rect().topLeft()
         badge = QRectF(at.x() - d / 2, at.y() - d / 2, d, d)
         p.setPen(Qt.NoPen); p.setBrush(c); p.drawEllipse(badge)
         f = QFont(); f.setPixelSize(max(1, int(d * 0.6))); f.setBold(True); p.setFont(f); p.setPen(QColor("#FFFFFF"))
@@ -320,7 +364,7 @@ class ReviewCanvas(QGraphicsView):
         self.items = {}
         self.pixmap_item = None
         self.backing = None
-        self._op = None                      # ("draw", kind, start, item) / ("move", id, start, geom) / ("size", id, i)
+        self._op = None                      # ("draw", kind, start, item, points) / ("move", id, start, geom) / ("size", id, i)
         self._pan = None
         self._auto_fit = True
 
@@ -475,11 +519,12 @@ class ReviewCanvas(QGraphicsView):
         if self.tool != "select":
             if self.editable and self.pixmap_item:
                 start = [sp.x(), sp.y()] if self.tool == "pin" else (
-                    [sp.x(), sp.y(), sp.x(), sp.y()] if self.tool in LINES else [sp.x(), sp.y(), 0, 0])
+                    [sp.x(), sp.y(), sp.x(), sp.y()] if self.tool in LINES or self.tool in PATHS else
+                    [sp.x(), sp.y(), 0, 0])
                 it = MarkItem({"kind": self.tool, "geom": start, "no": "", "color": "#4dabf7"})
                 it.setZValue(1000)
                 self.scene().addItem(it)
-                self._op = ("draw", self.tool, sp, it)
+                self._op = ("draw", self.tool, sp, it, [round(sp.x()), round(sp.y())])
             return
         it = self._mark_at(sp)
         mid = self._id(it)
@@ -498,7 +543,13 @@ class ReviewCanvas(QGraphicsView):
     def _temp_geom(self, sp):
         op = self._op
         if op[0] == "draw":
-            _k, kind, start, _it = op
+            _k, kind, start, _it, pts = op
+            if kind in PATHS:
+                last = pts[-2:]
+                step = SCRIBBLE_STEP_PX / max(self.transform().m11(), 0.05)
+                if math.hypot(sp.x() - last[0], sp.y() - last[1]) >= step:
+                    pts += [round(sp.x()), round(sp.y())]
+                return pts if len(pts) >= 4 else pts + pts
             if kind == "pin":
                 return [round(sp.x()), round(sp.y())]
             if kind in LINES:
@@ -539,7 +590,11 @@ class ReviewCanvas(QGraphicsView):
         if op[0] == "draw":
             self.scene().removeItem(op[3])
             kind, start = op[1], op[2]
-            if kind in LINES:
+            if kind in PATHS:
+                if smooth_path(g).length() < MIN_DRAG:
+                    return
+                g = thinned(g)
+            elif kind in LINES:
                 if math.hypot(g[2] - g[0], g[3] - g[1]) < MIN_DRAG:
                     return
             elif kind != "pin" and g[2] < MIN_DRAG and g[3] < MIN_DRAG:

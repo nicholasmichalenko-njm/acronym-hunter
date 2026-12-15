@@ -96,19 +96,20 @@ check("a white backing the size of the see-through picture sits behind it", w.ca
       and w.canvas.backing.brush().color() == QColor("#FFFFFF"))
 spots = {"box": ((40, 40), (200, 140)), "circle": ((420, 200), (560, 300)), "arrow": ((300, 420), (420, 330)),
          "highlight": ((60, 400), (260, 430)), "text": ((500, 360), (720, 410)), "pin": ((600, 150), (600, 150)),
-         "strike": ((100, 300), (300, 302)), "replace": ((450, 60), (650, 100))}
+         "strike": ((100, 300), (300, 302)), "replace": ((450, 60), (650, 100)),
+         "scribble": ((640, 440), (760, 480))}
 for t in TOOLS[1:]:
     w.set_tool(t)
     drag(w.canvas, *spots[t])
 kinds = [m["kind"] for m in marks(w)]
 check("every tool drew its mark with the mouse", sorted(kinds) == sorted(TOOLS[1:]), kinds)
 check("a Pin is a point", next(m for m in marks(w) if m["kind"] == "pin")["geom"] == [600, 150])
-check("each mark has its own thread in Comments", len(w.comments.cards) == 8)
+check("each mark has its own thread in Comments", len(w.comments.cards) == 9)
 box = next(m for m in marks(w) if m["kind"] == "box")
 w.set_tool("circle")                                # moving works by the edge with any tool on
 drag(w.canvas, (40, 90), (60, 110))
 box = M.mark(w.st, w.pid, w.n, box["id"])
-check("a press on a mark's edge moves it even with a tool on", box["geom"][:2] == [60, 60] and len(marks(w)) == 8,
+check("a press on a mark's edge moves it even with a tool on", box["geom"][:2] == [60, 60] and len(marks(w)) == 9,
       box["geom"])
 hl = next(m for m in marks(w) if m["kind"] == "highlight")
 it = w.canvas.items[hl["id"]]
@@ -177,7 +178,7 @@ check("marks on v2", len(marks(w)) == 1)
 ANSWERS[:] = ["Keep Markups"]
 w.revert(pid)
 check("a revert with markups kept moves v2's marks onto v1 and deletes v2", w.n == 1
-      and len(w.st["pics"][0]["versions"]) == 1 and len(marks(w)) == 9)
+      and len(w.st["pics"][0]["versions"]) == 1 and len(marks(w)) == 10)
 
 # ------------------------------------------------------------------ Comments folded: the card over the picture
 w.fold(w.right, True)
