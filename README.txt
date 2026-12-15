@@ -8,8 +8,9 @@ GRAPHICS REVIEW (4.191.0, GR1)
   - Reviewing as, at the top, says who you are and your role: Author or Designer (File > Edit roles... adds others).
   - Upload pictures with the plus beside FILES, or drop them on the window: PNG, JPEG, GIF, WebP, BMP, TIFF or SVG.
     A see-through picture shows on white.
-  - Tools above the picture: Select, Box, Circle, Arrow, Highlight, Text, Pin, Strike out and Replace text. Drag a
-    mark's edge to move it; hover it for a trash can, or right-click it for Delete. Ctrl+Z undoes.
+  - Tools above the picture: Select, Box, Circle, Arrow, Highlight, Text, Pin, Strike out, Replace text and
+    Scribble (hold the mouse down and draw freely). Drag a mark's edge, or a Scribble's line, to move it; hover
+    it for a trash can, or right-click it for Delete. Ctrl+Z undoes.
   - Every mark has a thread in Comments: post replies, press the thumbs-up to say you saw one. Only a Designer
     resolves a thread (the thread's menu at its top right).
   - Decide each version: Approved As-Is, Approved with Changes, or Not Approved, Changes Required. Your decision
