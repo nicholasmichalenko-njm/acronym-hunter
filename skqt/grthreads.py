@@ -80,7 +80,7 @@ class ThreadCard(QFrame):
         lay.addLayout(bar)
         head = QLabel('<span style="background:%s; color:#ffffff; font-weight:700">&nbsp;%d&nbsp;</span>&nbsp; '
                       '<b style="color:%s">%s</b> &nbsp;<span style="color:%s">%s &middot; %s</span>'
-                      % (col, m["no"], col, S.esc(m["by"]), S.MUTED, M.KIND_NAMES.get(m["kind"], m["kind"]),
+                      % (col, m["no"], S.readable(col), S.esc(m["by"]), S.MUTED, M.KIND_NAMES.get(m["kind"], m["kind"]),
                          S.when(m["at"])))
         head.setTextFormat(Qt.RichText)
         lay.addWidget(head)
@@ -120,7 +120,7 @@ class ThreadCard(QFrame):
         w = QWidget(); h = QHBoxLayout(w); h.setContentsMargins(0, 2, 0, 2); h.setSpacing(6)
         col = M.color_of(st, c["by"])
         text = QLabel('<b style="color:%s">%s</b> <span style="color:%s; font-size:11px">%s%s</span><br>%s'
-                      % (col, S.esc(c["by"]), S.MUTED, S.when(c["at"]), " (edited)" if c.get("edited") else "",
+                      % (S.readable(col), S.esc(c["by"]), S.MUTED, S.when(c["at"]), " (edited)" if c.get("edited") else "",
                          S.esc(c["text"]).replace("\n", "<br>")))
         text.setTextFormat(Qt.RichText); text.setWordWrap(True)
         text.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)

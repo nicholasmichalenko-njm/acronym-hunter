@@ -48,6 +48,10 @@ for word in M.DECISIONS + [M.NO_DECISION]:
     bg, fg = S.DECISION_FILL[word]
     pairs.append(("the %s button" % word, fg, bg))
     pairs.append(("%s in the Decision List" % word, S.DECISION_TEXT[word], S.NAVY))
+for c in M.COLORS:                                # a person's color as their name's words in a thread
+    pairs.append(("a name in %s on a thread" % c, S.readable(c), T["surface2"]))
+    pairs.append(("a name in %s on the folded thread card" % c, S.readable(c), T["surface"]))
+check("a light person color is left as it is", S.readable("#ffd43b").lower() == "#ffd43b")
 for name, fg, bg in pairs:
     c = D.contrast(fg, bg)
     check("%s reads (AA)" % name, c >= 4.5, "%.2f" % c)

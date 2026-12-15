@@ -81,6 +81,22 @@ def clear(layout):
             w.deleteLater()
 
 
+def readable(color, bg=None):
+    """A person's color as words on the dark panels: the same hue, lifted toward white until it reads (WCAG AA 4.5)
+    on bg (the thread card by default). Marks on the picture keep the color itself."""
+    from skqt.design import contrast
+    bg = bg or T["surface2"]
+    h = color.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    out = "#%02x%02x%02x" % tuple(rgb)
+    for step in range(10):
+        if contrast(out, bg) >= 4.5 and contrast(out, T["surface"]) >= 4.5:
+            return out
+        k = (step + 1) / 10
+        out = "#%02x%02x%02x" % tuple(round(c + (255 - c) * k) for c in rgb)
+    return out
+
+
 def decision_button_sheet(word):
     bg, fg = DECISION_FILL[word]
     return (f"QPushButton {{ background: {bg}; color: {fg}; border: 1px solid {bg}; border-radius: 6px; "
