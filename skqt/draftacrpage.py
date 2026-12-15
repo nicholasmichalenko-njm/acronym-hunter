@@ -3,8 +3,9 @@ first use gets "Its own tab"). Was Our drafts (4.4.0), whose First use... button
 
 Each volume's newest draft is listed at the top (pick one); under it, that draft's first-use findings in reading order:
 used before it is spelled out, spelled out again, never used again. Fix or Leave as it is, kept for the next draft.
-One bar, no More: Save fixes for Word (main) writes the answers the Word macro applies (first_use_fixes.json); Fix,
-Leave as it is, Fix all of this kind, Next first use. First use is judged in the paragraphs only: never a picture, a
+One bar, no More: Fix (main), Leave as it is, Fix all of this kind, Next first use. 4.197.0 (FU4): every finding and
+its answer is written for the Word form at once (first_use_fixes.json, format 2), and the Word form's answers are read
+back when a draft is shown (first_use_word.json); Save fixes for Word is gone. First use is judged in the paragraphs only: never a picture, a
 text box or (4.169.0, his answer) a table. The drafts are read by Read again on Decide (check() here is that reading:
 each volume against the list, its terms not in the list sent to Decide, the reading kept for Changes); a draft picked
 here that was not read yet is read for its first use alone. The draft is never changed. Rules only (No AI); nothing
@@ -25,7 +26,7 @@ COLS = ["Volume", "Draft", "Used before it is spelled out", "Spelled out again"]
 
 VOL_SUB = "Each volume's newest draft on Documents. Pick a volume. Nothing in a draft is changed."
 PROG_SUB = "The newest version of each Word file on the program's Documents. Pick one. Nothing in a document is changed."
-MACRO = "Apply first-use fixes"
+MACRO = "First Use"                   # 4.197.0 (FU4): the Word form, Stationkeeper Macros 1.36.0
 
 
 class DraftAcrPage(QWidget):
@@ -40,10 +41,9 @@ class DraftAcrPage(QWidget):
         rv = self.review = DraftsCheck(self)
         rv.page = host.acronym_page                         # the effort's acronym session, and its flags
         bar = self.bar = CommandBar()
-        self.b_save = bar.primary("Save fixes for Word", lambda: self.save_fixes(), "Writes every finding you answered Fix, "
-                                  f"for the Word macro {MACRO}. The draft itself is never changed here")
-        self.b_fix = bar.add("Fix", lambda: rv.take(), "This finding's fix: kept for the next draft, written for Word, and "
-                             "shown as tracked changes in a copy (Enter)")
+        # 4.197.0 (FU4, his answer FUD1): Save fixes for Word leaves the bar; every answer is written for Word at once
+        self.b_fix = bar.primary("Fix", lambda: rv.take(), "This finding's fix: kept for the next draft, written for the Word "
+                                 f"form ({MACRO}) at once, and shown as tracked changes in a copy (Enter)")
         bar.add("Leave as it is", lambda: rv.leave(), "Kept for the next draft: it is not asked again (L)")
         bar.add("Fix all of this kind", lambda: rv.take_all())
         bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order (N)")
@@ -263,27 +263,3 @@ class DraftAcrPage(QWidget):
             r["report"] = rv.report
             self.fill()
         return rv
-
-    def save_fixes(self):
-        """The main button: every finding answered Fix, written for the Word macro. Says how many and where."""
-        rv = self.review
-        if rv.report is None or not rv.path:
-            self.host.status("Pick a volume with a draft first.")
-            return None
-        p = FX.write_shared(getattr(self.host, "effort_path", ""), rv._ws(), rv.vol(), rv.path, rv.report["findings"])
-        if not p:
-            self.host.status("The fixes could not be saved: this effort has no folder on this PC.")
-            return None
-        import json
-        try:
-            with open(p, encoding="utf-8") as fh:
-                n = sum(len(v.get("fixes") or []) for v in (json.load(fh).get("volumes") or {}).values())
-        except (OSError, ValueError):
-            diag.swallowed()
-            n = 0
-        diag.activity("first_use_fixes_saved", n=n)
-        self.host.toast(f"{n} fix(es) saved for Word in {os.path.basename(p)}, in the effort's Stationkeeper Data folder. "
-                        f"In Word, run {MACRO}." if n else
-                        f"Saved, with no fixes yet: answer Fix on a finding first. {os.path.basename(p)} is in the effort's "
-                        "Stationkeeper Data folder.")
-        return p

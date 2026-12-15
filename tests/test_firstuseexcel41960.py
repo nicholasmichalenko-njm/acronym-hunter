@@ -90,5 +90,6 @@ check("every row written, values only (no formulas, no links)", n == (len(acr), 
       and not any(isinstance(c.value, str) and c.value.startswith("=") for row in wb["Acronyms"].iter_rows() for c in row)
       and not any(c.hyperlink for row in wb["Acronyms"].iter_rows() for c in row))
 
+check("4.197.0 (FU4): an answer given on the Word form reads Fixed in Word", X.ANSWER.get("fixed") == "Fixed in Word")
 print(f"\n{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)

@@ -18,7 +18,7 @@ UNIT_COLS = ("Term", "Type", "Meaning", "Volume", "Uses", "First found", "Senten
 UNIT_TYPES = ("Unit", "Symbol")
 STATUS = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Spelled out, never used again"}
 SPELLED, OUTSIDE = "Spelled out at first use", "Used only outside the text"
-ANSWER = {"fix": "Fix waiting", "leave": "Left as it is"}
+ANSWER = {"fix": "Fix waiting", "leave": "Left as it is", "fixed": "Fixed in Word"}   # 4.197.0 (FU4): fixed on the Word form
 _END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
 
 

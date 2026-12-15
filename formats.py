@@ -54,6 +54,8 @@ FORMATS = {
                     "schema_version", "1.0"),   # 4.9.0: contract stationkeeper.effort-data
     "global standards": ("globalstd.take -> global_standards.json in the config folder", "format", 1),   # 4.30.0: the version this PC is on
     "global standards version": ("globalfolder.update -> vNNNN\\manifest.json and current.json in the Global Standards folder", "format", 2),   # 4.31.0; 4.34.0: 2, each file once in files\\ (a version of format 1 is still read)
+    "first use answers": ("firstusefix.write_shared -> Stationkeeper Data\\first_use_fixes.json in the effort's folder (Stationkeeper Macros reads it)",
+                          "format", 2),   # 4.155.0 (FU1) 1: the fixes answered Fix; 2 in 4.197.0 (FU4): every finding with its key, answer and time (a format 1 file is read by firstusefix._read). The Word form writes first_use_word.json beside it (format 1, read by firstusefix.merge_word)
     "effort standards": ("effortset.start -> effort_standards\\set.json in the effort's working folder", "format", 1),   # 4.32.0: the effort's own set
     "datum values": ("datumvalues.keep -> datum_values.json in the config folder", "format", 1),   # 4.48.0: the values the code carried, kept in the Production Datum
     "global standards notice": ("globalfile.take -> global_notice.json in the config folder", "format", 1),   # 4.33.0: what a version changed on this PC

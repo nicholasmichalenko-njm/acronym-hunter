@@ -6,8 +6,8 @@ acrfix holds the rules. 4.155.0 (FU1): the findings in reading order; each answe
 volume (firstusefix), so the next draft asks only what is new, and written for the macros' Apply first-use fixes.
 Keys: Enter = Fix and go on, L = Leave as it is, N = next.
 4.169.0 (NT4; his pick T3, "Its own tab"): the review is the body of Acronyms > First use, not a window. Its commands
-are on that tab's one bar (Fix, Leave as it is, Fix all of this kind, Next first use; Save fixes for Word is the main
-button); Undo the last fix and Open the copy's folder are on its last line; Flag for the author... is on a finding's
+are on that tab's one bar (Fix is the main button, then Leave as it is, Fix all of this kind, Next first use; 4.197.0
+(FU4): Save fixes for Word is gone, every answer is written for Word at once and Word's answers are read back); Undo the last fix and Open the copy's folder are on its last line; Flag for the author... is on a finding's
 right-click. A term not in the list is decided on Decide, and the volume's Acronyms table is checked on List.
 Rules only (No AI); nothing leaves the PC."""
 import html, os
@@ -93,7 +93,9 @@ class DraftsCheck(QWidget):
             return None
         self.path, self.taken, self.left = path, [], []
         self.report["findings"] = FX.ordered(self.report["findings"])            # 4.155.0 (FU1): in reading order
+        self.from_word = FX.merge_word(self._ws(), getattr(self.host, "effort_path", ""), self.vol())   # 4.197.0 (FU4)
         self._kept(s)
+        self._share()
         name = os.path.splitext(os.path.basename(path))[0]
         if s is not None and s.ws is not None and not self.volume:   # a volume's uses are kept by Read again (acrfound)
             use = dict(s.ws.get("acronym_volume_use", {}) or {})
@@ -125,13 +127,16 @@ class DraftsCheck(QWidget):
     def _kept(self, s):
         """The answers given on an earlier draft: a Fix goes into this copy again, a Leave is not asked again."""
         got = FX.answers(self._ws(), self.vol())
+        self.fixed = []                                      # 4.197.0 (FU4): fixed in Word, so not asked again
         for f in self.report["findings"]:
             a = got.get(FX.key(f))
             if a == FX.FIX and f["kind"] in FX.KINDS:
                 self.taken.append(f)
             elif a == FX.LEAVE:
                 self.left.append(f)
-        self.kept = len(self.taken) + len(self.left)
+            elif a == FX.FIXED:
+                self.fixed.append(f)
+        self.kept = len(self.taken) + len(self.left) + len(self.fixed)
         if self.taken:
             try:
                 self.write()
@@ -140,6 +145,12 @@ class DraftsCheck(QWidget):
 
     def _keep(self, f, what):
         FX.answer(self._ws(), self.vol(), f, what)
+        self._share()
+
+    def _share(self):
+        """4.197.0 (FU4): every finding and its answer, written for the Word form as answers change (no Save step)."""
+        if self.report is None or not self.path:
+            return
         try:
             FX.write_shared(getattr(self.host, "effort_path", ""), self._ws(), self.vol(), self.path, self.report["findings"])
         except Exception:                                      # noqa: BLE001  the answer stays kept in the effort
@@ -204,7 +215,7 @@ class DraftsCheck(QWidget):
         return self.current()
 
     def open_findings(self):
-        done = {id(f) for f in self.taken + self.left}
+        done = {id(f) for f in self.taken + self.left + getattr(self, "fixed", [])}
         return [f for f in (self.report or {}).get("findings", []) if id(f) not in done]
 
     def shown(self):
@@ -243,6 +254,7 @@ class DraftsCheck(QWidget):
             self.counted.setText(html.escape(FS.line(st), quote=False) + f" &nbsp; <a href='move'>{MOVE}</a>"
                                  + (f" &nbsp; <a href='back'>{BACK}</a>" if st.get("how") in ("chosen",) else ""))
         self.copy_line.setText(f"The copy so far: {len(self.taken)} fix(es), {len(self.left)} left as is."
+                               + (f" {len(self.fixed)} fixed in Word." if getattr(self, "fixed", None) else "")
                                + (f" {self.kept} answered on an earlier draft." if self.kept else "")
                                + (f" {html.escape(os.path.basename(self.copy_path()))} &nbsp; <a href='undo'>{UNDO}</a> &nbsp; "
                                   f"<a href='folder'>{FOLDER}</a>" if self.taken else ""))
