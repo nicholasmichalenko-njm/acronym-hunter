@@ -1597,6 +1597,11 @@ NON_UNIT_WORDS = {
     "and", "or", "to", "of", "in", "on", "at", "for", "with", "by", "from", "is", "was"
 }
 
+# 4.187.11 (open item 159): a lowercase common word after a number is not a unit ("Phase 2 will"), except these units
+# written as words, which stay found.
+UNIT_WORDS = frozenset({"bar", "bars", "gal", "gals", "mil", "mils", "amp", "amps", "ohm", "ohms", "bit", "bits", "byte",
+                        "bytes", "lux"})
+
 OCR_CONFUSIONS = "0158|$"
 OCR_MAP = str.maketrans({"0": "O", "1": "I", "5": "S", "8": "B", "|": "I", "$": "S"})
 
@@ -2330,6 +2335,9 @@ def match_chunks(findings, chunks, m):
                 continue
             if (len(ucand) >= 3 and ucand[0].isupper() and ucand[1:].islower() and ucand.lower() in m['common_words']):
                 continue   # "1 Add ...", "3 Open ...": a capitalized ordinary word after a number, not a unit (2.21.0)
+            if (len(ucand) >= 3 and ucand.islower() and ucand.isalpha() and ucand in m['common_words']
+                    and ucand not in UNIT_WORDS and ucand not in BARE_UNITS):
+                continue   # 4.187.11 (open item 159): "Phase 2 will": a lowercase ordinary word after a number, not a unit
             record_candidate(findings, ucand, "Unit (Candidate)", loc_label,
                              caps_run=ucand.isalpha() and ucand.isupper() and in_caps_run(text, match.start(1), match.end(1)))
 
@@ -2525,7 +2533,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.187.10"            # keep in step with version_info.txt
+APP_VERSION = "4.187.11"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"
