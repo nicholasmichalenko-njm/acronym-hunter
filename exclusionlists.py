@@ -42,8 +42,49 @@ def _cfg():
     return A.CONFIG_DIR
 
 
+class EffortBook:
+    """4.189.0 (EL2; his card EX5, 2026-12-14 18:02 MT: "One button, effort or every effort"): an effort's own exclusion
+    list, the Exclusion List tab of <effort>_Effort_Record.xlsx. One tab; its List column says which of the two lists
+    a row is on (Acronyms, Abbreviations, Units, the first when blank, or Terminology), matched the same way. Pass one
+    where a folder is taken."""
+    SHEET = "Exclusion List"
+    COLS = ("Term", "List") + COLS[1:3] + ("Note", "Added")
+
+    def __init__(self, path):
+        self.path = path
+
+    def __eq__(self, other):
+        return isinstance(other, EffortBook) and os.path.normcase(other.path) == os.path.normcase(self.path)
+
+    def __hash__(self):
+        return hash(os.path.normcase(self.path))
+
+
+def effort_book(session):
+    """The effort's own list for an Acronyms session; None with no effort open."""
+    L = getattr(session, "effort", None)
+    if L is None or not getattr(L, "path", ""):
+        return None
+    import effortbookfile as EBF
+    return EffortBook(EBF.book_path(L.path, L.name))
+
+
+def _sheet(tab, folder):
+    return folder.SHEET if isinstance(folder, EffortBook) else tab
+
+
+def _cols(folder):
+    return folder.COLS if isinstance(folder, EffortBook) else COLS
+
+
+def _list_of(v):
+    return TERMINOLOGY if _cell(v).casefold().startswith("term") else ACRONYMS
+
+
 def path(folder=None):
     """The workbook: in folder when one is given (a test's or a tool's own), else beside Global Standards.xlsx."""
+    if isinstance(folder, EffortBook):
+        return folder.path
     if folder:
         return os.path.join(folder, BOOK)
     import teamlib
@@ -87,9 +128,9 @@ def _heads(ws):
     return {_cell(h).casefold(): i for i, h in enumerate(first) if _cell(h)}
 
 
-def _rows_of(ws):
+def _rows_of(ws, cols=COLS):
     hd = _heads(ws)
-    col = {c: hd.get(c.casefold()) for c in COLS}
+    col = {c: hd.get(c.casefold()) for c in cols}
     if col["Term"] is None:
         return []
     out = []
@@ -98,7 +139,8 @@ def _rows_of(ws):
         term = get("Term")
         if term:
             out.append({"term": term, "forms": split_forms(get("Other forms")), "meaning": get("Meaning"), "note": get("Note"),
-                        "added_from": get("Added from"), "added": get("Added")})
+                        "added_from": get("Added from") if "Added from" in col else "", "added": get("Added"),
+                        "list": _list_of(get("List")) if "List" in col else ""})
     return out
 
 
@@ -116,7 +158,11 @@ def read(folder=None):
         import openpyxl
         wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
         try:
-            got = {t: (_rows_of(wb[t]) if t in wb.sheetnames else []) for t in TABS}
+            if isinstance(folder, EffortBook):
+                rows = _rows_of(wb[folder.SHEET], folder.COLS) if folder.SHEET in wb.sheetnames else []
+                got = {t: [r for r in rows if r["list"] == t] for t in TABS}
+            else:
+                got = {t: (_rows_of(wb[t]) if t in wb.sheetnames else []) for t in TABS}
         finally:
             wb.close()
     except Exception:  # noqa: BLE001  a half-written or foreign file: the last reading stays
@@ -175,21 +221,24 @@ def _new_book():
     return wb
 
 
-def _open_for_write(p):
+def _open_for_write(p, folder=None):
     import openpyxl
+    effort = isinstance(folder, EffortBook)
     if not os.path.isfile(p):
+        if effort:                                     # the effort's workbook is the effort's to make (effortbookfile)
+            raise FileNotFoundError(p)
         return _new_book()
     wb = openpyxl.load_workbook(p)
-    for t in TABS:                                     # a tab the person deleted is made again, at the end
+    for t in ((folder.SHEET,) if effort else TABS):    # a tab the person deleted is made again, at the end
         if t not in wb.sheetnames:
             ws = wb.create_sheet(t)
-            ws.append(list(COLS))
+            ws.append(list(_cols(folder)))
     return wb
 
 
-def _ensure_cols(ws):
+def _ensure_cols(ws, cols=COLS):
     hd = _heads(ws)
-    for c in COLS:
+    for c in cols:
         if c.casefold() not in hd:
             n = ws.max_column + 1 if hd else 1
             ws.cell(row=1, column=n, value=c)
@@ -262,14 +311,14 @@ def _add(tab, items, folder=None, was=None):
     if not new:
         return 0
     p = path(folder)
-    wb = _open_for_write(p)
-    ws = wb[tab]
-    hd = _ensure_cols(ws)
+    wb = _open_for_write(p, folder)
+    ws = wb[_sheet(tab, folder)]
+    hd = _ensure_cols(ws, _cols(folder))
     for r in new:
         vals = {"Term": r["term"], "Other forms": ", ".join(r["forms"]), "Meaning": r["meaning"], "Note": r["note"],
-                "Added from": r["added_from"], "Added": r["added"]}
+                "Added from": r["added_from"], "Added": r["added"], "List": tab}
         n = ws.max_row + 1
-        for c in COLS:
+        for c in _cols(folder):
             ws.cell(row=n, column=hd[c.casefold()] + 1, value=vals[c])
     _save(wb, p, was)
     return len(new)
@@ -284,12 +333,15 @@ def _edit_once(tab, term, change, folder=None, was=None):
     p = path(folder)
     if not os.path.isfile(p):
         return False
-    wb = _open_for_write(p)
-    ws = wb[tab]
-    hd = _ensure_cols(ws)
+    wb = _open_for_write(p, folder)
+    ws = wb[_sheet(tab, folder)]
+    hd = _ensure_cols(ws, _cols(folder))
     done = False
+    effort = isinstance(folder, EffortBook)
     for i in range(ws.max_row, 1, -1):
-        cells = [ws.cell(row=i, column=hd[c.casefold()] + 1) for c in COLS]
+        cells = [ws.cell(row=i, column=hd[c.casefold()] + 1) for c in COLS[:3]]   # Term, Other forms, Meaning
+        if effort and _list_of(ws.cell(row=i, column=hd["list"] + 1).value) != tab:
+            continue
         row = {"term": _cell(cells[0].value), "forms": split_forms(cells[1].value)}
         if row["term"] and _matches(tab, row, term):
             how = change(cells, row)
@@ -431,6 +483,56 @@ def merge(include_db, exclude_db, exclude_upper, db_excl, held, alts_of, fold, _
     for key in [k for k in include_db if k in typed]:   # the workbook wins over a database meaning written the same way;
         include_db.pop(key, None)                       # AM (a meaning) stays when Terminology holds Am
         alts_of.pop(key, None)
+
+
+# ---------------------------------------------------------------- EL2: which list, and what is left out where
+def tab_for(term):
+    """Design 6: an ordinary English word, in any capitals (SF9's rule: a common word, a document label, a long word
+    with an English ending), goes to Terminology; anything else to Acronyms, Abbreviations, Units."""
+    import app_gui as A
+    t = str(term or "")
+    low = t.lower()
+    if t.isalpha() and len(t) >= 2 and (low in A.common_words() or low in A._STRUCTURE_WORDS
+                                        or (len(low) >= 7 and low.endswith(A._ENGLISH_ENDINGS))):
+        return TERMINOLOGY
+    return ACRONYMS
+
+
+def _hits(term, book):
+    lists = read(book)
+    if term in {w for r in lists[ACRONYMS] for w in writings(r)}:
+        return ACRONYMS
+    if str(term).upper() in {w.upper() for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w}:
+        return TERMINOLOGY
+    return ""
+
+
+def where_left_out(term, session=None):
+    """("every", tab) on the shared workbook, ("effort", tab) on the effort's own list, or None."""
+    tab = _hits(term, None)
+    if tab:
+        return ("every", tab)
+    book = effort_book(session) if session is not None else None
+    tab = _hits(term, book) if book is not None else ""
+    return ("effort", tab) if tab else None
+
+
+def leaves_out(session=None):
+    """For the draft checks: `term in leaves_out(session)` when the shared workbook or the effort's own list leaves it
+    out (design 4: draft checks never send them back). Read once for many terms."""
+    every, here = read(None), (read(effort_book(session)) if session is not None and effort_book(session) else None)
+    acr = {w for lists in (every, here) if lists for r in lists[ACRONYMS] for w in writings(r)}
+    words = {w.upper() for lists in (every, here) if lists for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w}
+    return _Out(acr, words)
+
+
+class _Out:
+    """`term in leaves_out(...)`: on Acronyms, Abbreviations, Units as written, or on Terminology in any capitals."""
+    def __init__(self, acr, words):
+        self.acr, self.words = acr, words
+
+    def __contains__(self, t):
+        return t in self.acr or str(t).upper() in self.words
 
 
 def open_in_excel(folder=None):

@@ -12,7 +12,7 @@ BAD_EXT = (".skdata", ".skteam", ".sklib", ".skknow", ".sktrain", ".skgs", ".sku
 BAD_NAMES = ("custom_dictionaries.json", "production_standards.json", "Company Standards.xlsx", "Global Standards.xlsx", "global_standards.json", "global_notice.json", "team_library_state.json", "team_bins.json", "banned_words.csv", "author_list.json",
              "wall_of_truth.json", "suggestion_rules.json", "acronym_database.csv", "datum_values.json",
              "acronym_not_terms.json", "acronym_history.csv")
-BAD_DIRS = ("production_parts/", "template_library/", "data_backups/", "team_backups/", "knowledge_backups/")
+BAD_DIRS = ("production_parts/", "template_library/", "data_backups/", "team_backups/", "knowledge_backups/", "Team library/")
 BAD_WORDS = ("production datum", "global standards version")      # 2026-12-14: a Datum's file or folder, by its name
 ACRONYM_DATA = (".csv", ".xlsx", ".xls", ".xlsm", ".docx", ".doc", ".txt", ".json", ".zip")   # 2026-12-14: an acronym list in any form
 DATUM_MEMBERS = ("global_standards.json", "manifest.json", "datum_values.json")     # what a Datum's archive holds
@@ -42,7 +42,7 @@ else:
     low = [(f, os.path.basename(f).lower()) for f in files]
     datum = [f for f, b in low if any(w in f.lower() for w in BAD_WORDS)]
     check("git tracks no Production Datum file or folder", not datum, datum[:20])
-    acr = [f for f, b in low if "acronym" in b and b.endswith(ACRONYM_DATA) and not b.endswith("_sha256.txt")
+    acr = [f for f, b in low if ("acronym" in b or "exclusion lists" in b) and b.endswith(ACRONYM_DATA) and not b.endswith("_sha256.txt")
            and not f.startswith(FICTIONAL)]
     check("git tracks no acronym list", not acr, acr[:20])
     import zipfile

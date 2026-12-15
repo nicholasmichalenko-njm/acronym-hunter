@@ -204,8 +204,31 @@ def apply(results, folder=None):
     return n
 
 
+HERE = "Excluded in this effort"
+
+
+def apply_effort(results, book):
+    """4.189.0 (EL2; his card EX5): the effort's own exclusion list (the Exclusion List tab of its workbook), on every
+    scan: a term on it is known, never To decide; a row deleted brings it back. A term decided for the effort or left
+    out on the shared workbook keeps that. Returns how many are marked."""
+    n = 0
+    for t, d in (results or {}).items():
+        hit = XL._hits(t, book) if book is not None else ""
+        if hit and not d.get("effort") and not d.get("skipped_always"):
+            if not d.get("excluded_here"):
+                d["here_was"] = {k: d[k] for k in ("known", "status") if k in d}
+            d.update(known=True, excluded_here=hit, status=HERE)
+            n += 1
+        elif d.get("excluded_here") and not hit:
+            was = d.pop("here_was", {}) or {}
+            for k in ("excluded_here", "known", "status"):
+                d.pop(k, None)
+            d.update(was)
+    return n
+
+
 def is_skipped(d):
-    return bool((d or {}).get("skipped_always") or (d or {}).get("part_of_word"))
+    return bool((d or {}).get("skipped_always") or (d or {}).get("part_of_word") or (d or {}).get("excluded_here"))
 
 
 def part_of_word(results, term, word, folder=None):
