@@ -115,6 +115,8 @@ lp.fill(); app.processEvents(); lp.select(d["id"]); app.processEvents()
 acts = type_acts()
 check("its right-click menu has Type > Draft, not ticked", acts["Draft"].isCheckable() and acts["Draft"].isEnabled()
       and not acts["Draft"].isChecked(), list(acts))
+from skqt import draftofask as _DOA                           # 4.193.0 (DV2): ticking Draft asks Draft of first
+_DOA.choose = lambda page, d, current=None, answer=None, run=True: answer or "*whole"
 acts["Draft"].trigger(); app.processEvents()
 d = lp.lib.doc(d["id"])
 check("ticked, Drafts reads it", d.get("draft") and any("Plan notes" in p for p in DV.marked(w.ws))

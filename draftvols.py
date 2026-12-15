@@ -170,7 +170,7 @@ def draft_file(ws, volume):
             return p
         lib = _library(ws)
         for d in (lib.all if lib is not None else []):
-            if d.get("draft") and volume in (d.get("volume"), d.get("name")):
+            if d.get("draft") and volume in (__import__("draftof").label(d.get("volume")), d.get("name")):
                 q = lib.path_of(lib.latest(d))
                 if q and os.path.isfile(q):
                     return q
@@ -221,7 +221,7 @@ def drafts(ws, M):
         p = lib.path_of(v) if v is not None else ""
         if not (p and p.lower().endswith(".docx") and os.path.isfile(p)):
             continue
-        name = d.get("volume") or _first_name(lib, d, p)
+        name = __import__("draftof").label(d.get("volume")) or _first_name(lib, d, p)   # 4.193.0 (DV2): the whole response by name
         while name in names:
             name += " (Documents)"
         names.add(name)
@@ -230,6 +230,9 @@ def drafts(ws, M):
         return rows or [{"volume": LOOSE, "folder": f.get(LOOSE, ""), "file": None, "saved": ""}]
     by = {r["volume"]: r for r in rows}
     vols = volumes(M)
+    import draftof as DO                                  # 4.193.0 (DV2): with one volume, the whole response's draft is its draft
+    if len(vols) == 1 and vols[0] not in by and DO.WHOLE_WORDS in by:
+        return [by[DO.WHOLE_WORDS]] + [r for r in rows if r["volume"] != DO.WHOLE_WORDS]
     out = [by.get(v) or {"volume": v, "folder": f.get(v, ""), "file": None, "saved": ""} for v in vols]
     return out + [r for r in rows if r["volume"] not in vols]
 

@@ -23,7 +23,7 @@ BUTTON = "File as the next draft"
 
 def name_of(lib, d):
     """The name a draft goes by: the volume it is the draft of, else its first Word file's name."""
-    return d.get("volume") or DV._first_name(lib, d, d.get("name") or "")
+    return __import__("draftof").name_of(lib, d)                # 4.193.0 (DV2): the whole response by name
 
 
 def draft_named(lib, name):
@@ -49,10 +49,11 @@ def offers(ws, M, lib=None):
     if PG.holds(ws):
         return []
     out, f = [], DV.folders(ws)
-    for v in (DV.volumes(M) if M is not None and getattr(M, "outline", None) else []):
+    vols = DV.volumes(M) if M is not None and getattr(M, "outline", None) else []
+    for v in vols:
         p = DV.newest(f.get(v))
         if p and not _on_documents(lib, p):
-            d = draft_named(lib, v)
+            d = draft_named(lib, v) or (draft_named(lib, __import__("draftof").WHOLE_WORDS) if len(vols) == 1 else None)
             out.append({"volume": v, "path": p, "doc": d["id"] if d else ""})
     for p in DV.every(f.get(DV.LOOSE, "")):
         if not _on_documents(lib, p):
@@ -122,7 +123,7 @@ def _to_its_folder(lib, d):
         have = set(F.places(lib))
         if "Drafts" not in have:
             return
-        vol = F.clean(d.get("volume") or "")
+        vol = F.clean(d.get("volume") or "") if d.get("volume") != __import__("draftof").WHOLE else ""
         want = f"Drafts/{vol}" if vol else "Drafts"
         if want not in have:                                # the volume's own folder inside Drafts, made when first needed
             want = F.new_folder(lib, "Drafts", vol) or "Drafts"

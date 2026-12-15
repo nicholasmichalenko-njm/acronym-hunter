@@ -249,6 +249,11 @@ def clean_tags(tags):
     return out
 
 
+# 4.193.0 (DV2): 3, a draft's "volume" may be draftof.WHOLE ("*whole", the whole response, its own answer); a format 2
+# index's empty or missing volume is read as before (never asked: the draft goes by its first Word file), so the step
+# that reads the old one is draftof.label itself, which leaves "" as it is
+INDEX_FORMAT = 3
+
 class Library(PathsMixin, MarksMixin):
     def __init__(self, folder):
         self.folder = folder                       # <effort app data>\documents
@@ -284,7 +289,7 @@ class Library(PathsMixin, MarksMixin):
 
     def save(self):
         import workspace as W
-        W.write_json(self.index_path, dict(getattr(self, "extra", {}) or {}, v=2, docs=self.all, categories=self.extra_categories))
+        W.write_json(self.index_path, dict(getattr(self, "extra", {}) or {}, v=INDEX_FORMAT, docs=self.all, categories=self.extra_categories))
 
     def text(self, version):
         import workspace as W

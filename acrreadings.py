@@ -32,7 +32,7 @@ def _docs(ws):
     for d in lib.all:
         if not d.get("draft"):
             continue
-        name = d.get("volume") or DV._first_name(lib, d, "")
+        name = __import__("draftof").label(d.get("volume")) or DV._first_name(lib, d, "")   # 4.193.0 (DV2)
         while name in names:
             name += " (Documents)"
         names.add(name)

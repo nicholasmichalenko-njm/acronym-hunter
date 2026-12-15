@@ -332,3 +332,33 @@ def link(M, rows, owner_of=None, files=()):
                 hits.append(entry(best, f"{int(round(score * 100))}% of the words"))
         out.append(hits)
     return out
+
+
+def settle(lib, plan):
+    """After Add documents' plan is applied: each new document's file goes to its folder and gets the marks its type
+    needs (draft, outline, template, volume); a new version's file goes to the folder its row said (4.193.0, DV2: moved
+    here from skqt/adddocs.finish, so the Acronym Finder's add sets them too). Returns how many were touched."""
+    import docfolders as F
+    n = 0
+    for e in plan:
+        d = lib.doc(e.get("made_doc")) if e.get("made_doc") else None
+        if d is None or e.get("choice") not in ("new", "version"):
+            continue
+        if "place" not in e:
+            continue
+        if e["choice"] == "version":                     # only the new version's file goes to its folder
+            v = (d.get("versions") or [{}])[-1]
+            if e["place"] is not None and v.get("id") and F.place_of(lib, d) != e["place"]:
+                n += bool(F.move(lib, d["id"], e["place"], only=[v["id"]]))
+            continue
+        for k in ("draft", "outline", "template"):
+            if e.get(k):
+                d[k] = True
+        if "volume" in e:
+            d["volume"] = e["volume"]
+        if e["place"] is not None and F.place_of(lib, d) != e["place"]:
+            F.move(lib, d["id"], e["place"])
+        n += 1
+    if n:
+        lib.save()
+    return n

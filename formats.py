@@ -62,6 +62,7 @@ FORMATS = {
     "review file": ("grstore.Store.save -> efforts\\<id>\\review.json in Graphics Review's folder (one effort)", "format", 2),   # GR1: pictures, versions, marks with threads, decisions per person; 1 was GR1's first .skreview (skreviewfile), read by grstore.import_skreview
     "review settings": ("grstore.Store._save_settings -> settings.json in Graphics Review's folder (this PC)", "format", 2),   # GR1: my name, the efforts, the one open, the roles
     "review pack": ("grstore.Store.export_pack -> pack.json in the .skrpack (Graphics Review)", "format", 1),   # GR1: one effort's review and its pictures by fingerprint
+    "effort documents": ("docversions.Library.save -> documents\\index.json in the effort's working folder", "v", 3),   # 2 from 2.83.0; 3 in 4.193.0 (DV2): a draft's volume "*whole" is the whole response (draftof.WHOLE); a 2's "" volume reads as before, never asked
     "re-shred queue": ("reshred.Queue.save -> changes/reshred.json in the effort's working folder", "format", 1),   # 4.1.0
 }
 

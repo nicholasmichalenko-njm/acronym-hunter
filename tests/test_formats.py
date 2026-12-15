@@ -37,6 +37,9 @@ check("team library state", json.load(open(os.path.join(cfg, TLB.STATE)))["forma
 check("update pack", UP.FORMAT == F.number("update pack"))
 rec = R.Record(os.path.join(tmp, "eff")); os.makedirs(rec.folder, exist_ok=True); rec.save()
 check("effort record", json.load(open(rec.path))["v"] == F.number("effort record"))
+import docversions as DVS                                  # 4.193.0 (DV2): an effort's Documents
+_dl = DVS.Library(os.path.join(tmp, "eff_docs", "documents")); os.makedirs(_dl.folder, exist_ok=True); _dl.save()
+check("effort documents", json.load(open(_dl.index_path))["v"] == F.number("effort documents") == DVS.INDEX_FORMAT)
 import effort as E, openpyxl
 L = E.EffortList(os.path.join(tmp, "Kestrel_Effort_List.xlsx"), "Kestrel"); L.add_or_update("KTV", Definition="Kestrel Test Vehicle"); L.save()
 _wb = openpyxl.load_workbook(L.path, read_only=True)       # read-only books hold the file on Windows until closed
@@ -169,7 +172,7 @@ import grstore as GRS
 check("review file", GRM.FORMAT == GRS.g.FORMAT == F.number("review file"))
 check("review settings", GRS.SETTINGS_FORMAT == F.number("review settings"))
 check("review pack", GRS.PACK_FORMAT == F.number("review pack"))
-check("every kind is checked here", len(F.FORMATS) == 46, len(F.FORMATS))   # GR1: the review file, its settings and the review pack; 4.188.0: the exclusion lists workbook and what was carried; 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
+check("every kind is checked here", len(F.FORMATS) == 47, len(F.FORMATS))   # 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0: the exclusion lists workbook and what was carried; 4.185.0: the matrix base; 4.184.0: the home folders; 4.177.0: the effort record workbook and its base; 4.167.0: the acronym not terms; 4.139.0: the acronym skips; 4.137.0: the acronym flags; 4.123.0: the acronym checks; 4.119.0: the picture text; 4.7.0: the workbook and its state; 4.8.0: the redline copy; 4.10.0: suggestion scores
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

@@ -245,6 +245,7 @@ def row_menu(page, at=None, run=True):
         from . import docfinderout as DFO                             # 4.190.0 (EF2, his pick 2026-12-14): Take out to the Acronym Finder...
         DFO.menu_item(page, m, d)
         DH.menu_items(page, m, d)
+        __import__("skqt.draftofask", fromlist=["x"]).menu_item(page, m, d)     # 4.193.0 (DV2): Draft of...
     m.addAction("Add a newer version...", lambda: newer_version(page, d))
     from . import docmanage as DM                                 # 4.17.0: the same version, its file replaced
     m.addAction("Replace the file...", lambda: DM.replace_file(page, d))
@@ -275,9 +276,13 @@ def _draft_item(page, m, d):
     return a
 
 
-def _set_draft(page, d, on):
+def _set_draft(page, d, on, volume=None):
     import draftvols as DVL
-    DVL.set_draft(page.lib, d, on)
+    if on:                                                         # 4.193.0 (DV2): Draft of is asked first
+        if not __import__("skqt.draftofask", fromlist=["x"]).tick(page, d, volume):
+            return False
+    else:
+        DVL.set_draft(page.lib, d, on)
     page.host.status(f"{d.get('name') or 'The document'}: " + ("read as a draft on Drafts and Acronyms > Our drafts."
                                                                if on else "no longer read as a draft."))
     return bool(on)
