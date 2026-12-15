@@ -1,4 +1,4 @@
-"""4.191.0 (the last piece of step EF2; Nicholas 2026-12-14 22:50 MT, card: "Finish on Documents (gap only)", after his
+"""4.190.0 (the last piece of step EF2; Nicholas 2026-12-14 22:50 MT, card: "Finish on Documents (gap only)", after his
 P6 of 2026-12-11: "On Documents, finds follow the file"), offscreen, on the fictional Kestrel effort. A document's
 right-click on Documents offers Take out to the Acronym Finder..., right after Move to another effort...: the document
 leaves the effort through its Trash and becomes a Finder job of its own, named by it, with its files, its finds, their
@@ -23,7 +23,7 @@ from skqt import design as theme
 from skqt import docmanage as DM
 from skqt.mainwin import MainWindow
 
-hangguard.arm("QT DOC FINDER 41910", 600)
+hangguard.arm("QT DOC FINDER 41900", 600)
 checks = []
 
 

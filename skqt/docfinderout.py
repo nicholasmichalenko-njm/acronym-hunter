@@ -1,4 +1,4 @@
-"""Take out to the Acronym Finder..., on Documents (4.191.0, the last piece of step EF2; Nicholas 2026-12-14 22:50 MT,
+"""Take out to the Acronym Finder..., on Documents (4.190.0, the last piece of step EF2; Nicholas 2026-12-14 22:50 MT,
 card: "Finish on Documents (gap only)"; his P6 of 2026-12-11: "On Documents, finds follow the file"). A document's
 right-click opens this, beside Move to another effort...: it says what goes, offers to take the terms only this
 document put on the effort's list off it too, and then makes a Finder job named by the document with its files, its

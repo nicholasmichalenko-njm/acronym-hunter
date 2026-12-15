@@ -6,7 +6,7 @@ other's Alt forms, and every list shows "DEV (Dev)" in one cell: acrmore.make_al
 (FY27 as FY: the session's set_form). Another way of writing... was the first kind under its own name; undoing either
 stays on the row. LO2: when the other term is left out always, the form joins that entry (acrskip.add_form) and nothing
 goes into the effort's list. Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtWidgets import QComboBox, QDialog, QHBoxLayout, QRadioButton, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QHBoxLayout, QRadioButton, QVBoxLayout
 import acrmore as AM, acrskip as SK
 import diag
 from . import design as D
@@ -14,6 +14,9 @@ from . import design as D
 SAME, PLUS = "same", "plus"
 KINDS = ("The same term, written differently", "The term plus a number or code")
 NAME = "A form of..."
+SHOW = "Also show it in the list beside the term"   # 4.188.1 (his card, 2026-12-15: "A tick box, off by default")
+SHOW_TIP = ("Ticked: lists show both in one cell, DEV (Dev). Left unticked: it is decided and tied to the term, and stays "
+            "out of the list and out of the term's cell")
 
 
 def dialog(page, term):
@@ -32,6 +35,8 @@ def dialog(page, term):
     dlg.other.setAccessibleName("Of which term")
     dlg.other.addItems(AM.alt_candidates(s, term)[:300])
     v.addWidget(dlg.other)
+    dlg.show_box = QCheckBox(SHOW); dlg.show_box.setToolTip(SHOW_TIP); dlg.show_box.setChecked(False)
+    v.addWidget(dlg.show_box)
     guess = s.form_guess(term)
     if guess:
         dlg.r_plus.setChecked(True); dlg.other.setCurrentText(guess)
@@ -45,8 +50,11 @@ def dialog(page, term):
     return dlg
 
 
-def ask(page, term, kind=None, other=None):
-    """term is a form of other, of the kind given; with no kind, the question is asked. True when it was done."""
+def ask(page, term, kind=None, other=None, show=None):
+    """term is a form of other, of the kind given; with no kind, the question is asked. True when it was done.
+    show (4.188.1): True puts it beside the term in the list's cell (the same term, written differently); False ties it
+    to the term, decided, and keeps it out of the list and the cell. Asked, it is the box (off by default); not given,
+    the same term written differently shows in the cell as before."""
     s = page.session
     if s is None or not term:
         return False
@@ -54,7 +62,7 @@ def ask(page, term, kind=None, other=None):
         dlg = dialog(page, term)
         if dlg.exec() != QDialog.Accepted:
             return False
-        kind, other = dlg.kind(), dlg.other.currentText()
+        kind, other, show = dlg.kind(), dlg.other.currentText(), dlg.show_box.isChecked()
     other = " ".join(str(other or "").split())
     if not other or other == term:
         return False
@@ -70,7 +78,9 @@ def ask(page, term, kind=None, other=None):
         page.host.toast(f"{term}: left out always with {SK.entry_of(other)}, in every effort.")
         page.fill()
         return True
-    if kind == SAME:
+    if show is None:
+        show = kind == SAME
+    if show:
         if s.effort is None:
             page.host.toast("Open an effort to keep two writings of a term in one row.")
             return False
@@ -82,6 +92,6 @@ def ask(page, term, kind=None, other=None):
     ok = s.set_form(term, other)
     if ok:
         diag.activity("acronym_form_set")
-        page.host.toast(f"{term}: a form of {other}. Define {other} once; {term} stays found and tied to it.")
+        page.host.toast(f"{term}: a form of {other}, decided. It stays out of the list and out of {other}'s cell.")
         page.fill(); page.select(other)
     return ok

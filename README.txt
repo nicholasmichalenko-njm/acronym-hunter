@@ -1091,7 +1091,7 @@ A DOCUMENT MOVES TO ANOTHER EFFORT, WITH ITS ACRONYM WORK (4.181.0)
     readings leave Changes. Put back (Trash) restores all of it; a decision made since stays.
   - The Acronyms tab row in an effort says In: and the effort's name, nothing else.
 
-TAKE OUT TO THE ACRONYM FINDER (4.191.0)
+TAKE OUT TO THE ACRONYM FINDER (4.190.0)
   - On Documents, right-click a document: Take out to the Acronym Finder... makes it a job of its own in the Acronym
     Finder, named by the document, with its files, its finds, what was decided about them and its listed terms.
   - The terms only it put on the effort's list leave that list when ticked. A draft's readings stay in the Trash.
@@ -1138,6 +1138,15 @@ ONE READING FOR EACH DRAFT (4.178.0)
     and a draft read more than once keeps its newest reading. A reading of a file that is not on Documents stays in
     Compare with as "An earlier reading" with its date.
   - A program's documents are read with Read again as before, one reading for each time.
+
+THE DECISION CARD ASKS WHY (4.188.1)
+  - Not a term... lists why (Read wrong, Not text, An ordinary word, in this effort, on this page only), each with
+    what it does. Skip and Part of a longer term are gone; Fix the reading is with the other changes.
+  - Under Add to effort list, a find like FAT/OAT shows FAT and OAT as tick boxes; Add adds every one ticked.
+    Pick letters... (was Keep part) picks any other part.
+  - Every meaning is on the card, in a box that scrolls.
+  - A form of: tick Also show it in the list beside the term to show both in one cell; left off, the variation is
+    decided and kept out of the list.
 
 A TIDIER DECISION CARD, NO KEYS ON BUTTONS (4.187.12)
   - Drag the acronym decision card from any spot that is not a button or a box.
@@ -4976,5 +4985,10 @@ EXCLUSION LISTS (4.188.0)
   - A term on a tab is still found but never comes to decide. Delete its row and it comes back at the next scan.
   - Terminology matches in any capitals; Acronyms, Abbreviations, Units matches as written, its other forms and with or
     without a final period.
+  - ADD TO EXCLUSION LIST (4.189.0; it replaces Leave out always): on the decision card under Not a term..., and on
+    Decide's page bar. It asks This effort or Every effort. This effort puts the term on the Exclusion List tab of the
+    effort's own workbook (<effort>_Effort_Record.xlsx): left out of To decide and of draft checks in this effort only.
+    Every effort puts it on the shared workbook, with the effort's name and the meaning picked. An ordinary English
+    word goes to Terminology, any other term to Acronyms, Abbreviations, Units. Delete the row to decide it again.
   - Left out always and the old Exclusion List were moved into the workbook once. Team References > Exclusion Lists
     and Skipped and corrected terms have Open in Excel.

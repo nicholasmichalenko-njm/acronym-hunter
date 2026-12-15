@@ -1,4 +1,4 @@
-"""A document taken out of an effort into the Acronym Finder, as a job of its own (4.191.0, the last piece of step EF2;
+"""A document taken out of an effort into the Acronym Finder, as a job of its own (4.190.0, the last piece of step EF2;
 Nicholas 2026-12-14 22:50 MT, card: "Finish on Documents (gap only)", after his P6 of 2026-12-11 11:17 MT: "On Documents,
 finds follow the file"). The reverse of the Finder's carry (acrcarry) for one document: its files, its finds with their
 places and what was decided about those terms go into a new Finder job named by the document. The acronym scan is not

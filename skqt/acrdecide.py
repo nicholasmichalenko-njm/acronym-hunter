@@ -10,7 +10,7 @@ import diag
 
 # kind: (the words, the words once the Candidate differs, the key)
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
-         "not": ("Not a term", "Fix and mark Not a term", "X"),
+         "not": ("Not a term...", "Fix and mark Not a term", "X"),   # 4.188.1: it asks why
          "skip": ("Skip", "Fix only: decide it after", "N"),     # SF8 (4.167.4): fix, not on the list
          "later": ("Author review", "Fix and mark for author review", "R")}    # SF18 (4.168.1; his words 2026-12-09:
                                                                          # "I don't need Later Come back to it")
@@ -277,33 +277,48 @@ def _say(op, text):
         diag.swallowed()
 
 
-def always(op, f):
-    """4.139.0 (SK1): Leave out always on the page's card: the terms go on the Left out always list (every effort on this PC),
-    and the move goes on to the next find; Undo takes them off the list again."""
+def exclude(op, f, where):
+    """4.189.0 (EL2; his card EX5, 2026-12-14 18:02 MT: "One button, effort or every effort"; his words 20:58 MT:
+    "Remove Leave out always. I think this is going to be replaced by my updated approach that includes the exclusion
+    list"): Add to exclusion list on the card. where "effort" (the effort's own list) or "every" (the shared workbook,
+    with the meaning picked). The move goes on to the next find; Undo takes them off again."""
     import acrskip as SK
+    import exclusionlists as XL
     s = op.session
     terms = list(f.terms)
-    import exclusionlists as XL
-    added, locked = [], False
-    for t in terms:
-        try:
-            if SK.add(t):
-                added.append(t)
-        except PermissionError:                               # 4.188.0 (EL1): Exclusion Lists.xlsx open in Excel
-            locked = True
-            break
-    if locked and not added:
-        _say(op, XL.LOCKED)
+    picked = [m for m in (getattr(f, "picked", None) or []) if m]
+    meanings = {terms[0]: "\n".join(picked)} if len(terms) == 1 and picked else {}
+    try:
+        added, locked = SK.exclude(s, terms, where, meanings)
+    except FileNotFoundError:                                 # the effort has no workbook yet
+        _say(op, NO_BOOK)
         return None
-    SK.apply(s.results); s.save()
-    words = ", ".join(added[:4] if locked else terms[:4]) + ("..." if len(added if locked else terms) > 4 else "")
-    diag.activity("acronym_page_skipped_always", n=len(added))
+    if locked:
+        _say(op, locked_says(where))
+        if not added:
+            return None
+    words = ", ".join(added[:4]) + ("..." if len(added) > 4 else "")
+    if where == "effort":
+        diag.activity("acronym_page_excluded_effort", n=len(added))
+    else:
+        diag.activity("acronym_page_excluded_every", n=len(added))
 
     def back():
         try:
-            for t in added:
-                SK.remove(t)
+            SK.unexclude(s, added, where)
         except PermissionError:
-            _say(op, XL.LOCKED)
-        SK.apply(s.results); s.save()
-    return op.decided("", undo=back, line=f"{words}: Left out always. It will not be offered again, in any effort.")
+            _say(op, locked_says(where))
+    return op.decided("", undo=back, line=f"{words}: {WHERE_SAYS[where]}")
+
+
+def locked_says(where):
+    """The workbook that is open in Excel, by name."""
+    import exclusionlists as XL
+    if where == "effort":
+        return "The effort's workbook is open in Excel. Close it there, then try again."
+    return XL.LOCKED
+
+
+WHERE_SAYS = {"effort": "on this effort's Exclusion List. Not offered again in this effort.",
+              "every": "on the shared Exclusion Lists. Not offered again, in any effort."}
+NO_BOOK = "This effort has no workbook yet, so it has no Exclusion List of its own. Use Every effort."
