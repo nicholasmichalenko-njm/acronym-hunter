@@ -191,11 +191,11 @@ def fill_counts(page):
 
 
 CAPS = "Ordinary words in capitals"
-LEFT = "Excluded"                                       # 4.190.0 (EL3, design 4): was Left out always
+LEFT = "Excluded"                                       # 4.192.0 (EL3, design 4): was Left out always
 
 
 def excluded_terms(s):
-    """4.190.0 (EL3, design 4; his card EX5): every find an exclusion list leaves out: the shared workbook (either tab,
+    """4.192.0 (EL3, design 4; his card EX5): every find an exclusion list leaves out: the shared workbook (either tab,
     a Terminology word recorded excluded too) and the effort's own list."""
     if s is None:
         return []
@@ -255,7 +255,7 @@ def show(page, name):
         res = page.session.results if page.session is not None else {}
         __import__("acrskip").apply(res)                   # one left out from another page since the last scan
         __import__("acrskip").apply_effort(res, __import__("exclusionlists").effort_book(page.session))
-        page.only = set(excluded_terms(page.session))       # 4.190.0 (EL3): both lists, every tab
+        page.only = set(excluded_terms(page.session))       # 4.192.0 (EL3): both lists, every tab
         page.fill()
         return sorted(page.only)
     if name == CAPS:                                       # SF9: still to decide, an ordinary word in capitals

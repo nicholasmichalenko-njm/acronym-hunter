@@ -325,7 +325,7 @@ NO_BOOK = "This effort has no workbook yet, so it has no Exclusion List of its o
 
 
 def excl_off(op, f):
-    """4.190.0 (EL3): Take off exclusion list on the card: off whichever list holds it; Undo puts each row back as it
+    """4.192.0 (EL3): Take off exclusion list on the card: off whichever list holds it; Undo puts each row back as it
     was, on the list it came off."""
     import acrskip as SK
     s = op.session
@@ -356,7 +356,7 @@ BOTH_LOCKED = "A workbook is open in Excel (the effort's or Exclusion Lists.xlsx
 
 
 def move_every(op, f):
-    """4.190.0 (EL3; his words 2026-12-14 18:01 MT: "I may want to move them to the global later"): Move to every
+    """4.192.0 (EL3; his words 2026-12-14 18:01 MT: "I may want to move them to the global later"): Move to every
     effort on the card; Undo puts the rows back on the effort's list as they were."""
     import acrskip as SK
     s = op.session

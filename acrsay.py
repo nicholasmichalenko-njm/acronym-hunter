@@ -69,16 +69,16 @@ def decision(effort):
     return DECISIONS.get(effort, effort)
 
 
-DECIDED = ("To decide", "For later", "Added to effort list", "Not a term", "Excluded")    # 4.140.0 (OL1); 4.190.0 (EL3): was Left out always
+DECIDED = ("To decide", "For later", "Added to effort list", "Not a term", "Excluded")    # 4.140.0 (OL1); 4.192.0 (EL3): was Left out always
 
 
 def decided(d, later=False):
     """4.140.0 (OL1; Nicholas 2026-12-06 21:39 MT: "I just want one list I can sort"): where a term stands, in one word
-    for the Status column of the one list: To decide, For later, Added to effort list, Not a term or Excluded (4.190.0; was Left out always)."""
+    for the Status column of the one list: To decide, For later, Added to effort list, Not a term or Excluded (4.192.0; was Left out always)."""
     d = d or {}
     if d.get("effort") == "In the list":
         return "Added to effort list"
-    if d.get("excluded_listed"):                           # 4.190.0 (EL3): a word an exclusion list leaves out
+    if d.get("excluded_listed"):                           # 4.192.0 (EL3): a word an exclusion list leaves out
         return "Excluded"
     if d.get("excluded") or d.get("effort") == "Not a term":
         return "Not a term"

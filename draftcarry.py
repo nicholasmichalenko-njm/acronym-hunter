@@ -46,7 +46,7 @@ def how(s):
         if AG.state_of(d) == "not":
             return "Not a term"
         if term in skipped:
-            return "Excluded"                          # 4.190.0 (EL3): was Left out always
+            return "Excluded"                          # 4.192.0 (EL3): was Left out always
         key = A.fold(term).strip()
         if picture and key in fixes:
             return f"Read as {fixes[key]}"

@@ -66,8 +66,8 @@ rows = {r[0]: r for r in lp.status_now}
 check("4.25.2: a document that is not for the shred says Reference", rows["Type"][1] == "Reference", rows["Type"])
 m = DS.row_menu(lp, run=False)
 acts = [a.text() for a in m.actions() if a.text()]
-check("the right-click menu: the things about the file, then what left the panel (4.6.0), then Delete... (4.17.0)", acts[:10] == ["Open", "Make it a deliverable...", "Type", "Source",
-      "Rename...", "Move to...", "Move to another effort...", "Add a newer version...", "Replace the file...", "Show in folder"] and [a for a in acts[10:] if a != "Prepare for redline"]   # 4.170.0 (DH1): Rename and Move to on the row's menu; 4.181.0 (DC5): Move to another effort...
+check("the right-click menu: the things about the file, then what left the panel (4.6.0), then Delete... (4.17.0)", acts[:11] == ["Open", "Make it a deliverable...", "Type", "Source",
+      "Rename...", "Move to...", "Move to another effort...", "Take out to the Acronym Finder...", "Add a newer version...", "Replace the file...", "Show in folder"] and [a for a in acts[11:] if a != "Prepare for redline"]   # 4.170.0 (DH1): Rename and Move to on the row's menu; 4.181.0 (DC5): Move to another effort...; 4.190.0: Take out to the Acronym Finder...
       == ["Initial and kind...", "More about this document...", "Details", "Delete..."], acts)   # 4.172.0 (DH3): Type is the type; the customer's kind is Kind   # 4.8.0: Prepare a redline copy for a PDF
 check("4.172.0 (DH3): Type holds the eight types; Source holds Customer and Internal", [a.text() for a in m.actions()[2].menu().actions() if a.text()][:8]
       == ["Customer document", "Draft", "To redline", "Form to fill in", "File to submit", "Effort outline", "Effort template", "Reference"]

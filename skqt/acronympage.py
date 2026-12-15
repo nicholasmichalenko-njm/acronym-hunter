@@ -21,7 +21,7 @@ from . import acrextras as AX                                       # 3.51.0
 
 COLS = ["Term", "Type", "Count", "Found in", "Change", "Status", "Definition", "Known in", "Acronym list", "Source"]   # 3.51.0: Change, Source
 # 3.34.1: the few status filters a reviewer uses (Type, Found in and the search do the rest)
-STATUS = ("All statuses", "To decide", "In the list", "No definition yet", "Needs a choice", "No longer found", "Not a term", "Excluded")   # 3.76.0; 4.139.0; 4.190.0 (EL3)
+STATUS = ("All statuses", "To decide", "In the list", "No definition yet", "Needs a choice", "No longer found", "Not a term", "Excluded")   # 3.76.0; 4.139.0; 4.192.0 (EL3)
 
 
 def status_ok(d, wanted, kind, mark=None):

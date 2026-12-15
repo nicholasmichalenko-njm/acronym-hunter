@@ -1091,6 +1091,12 @@ A DOCUMENT MOVES TO ANOTHER EFFORT, WITH ITS ACRONYM WORK (4.181.0)
     readings leave Changes. Put back (Trash) restores all of it; a decision made since stays.
   - The Acronyms tab row in an effort says In: and the effort's name, nothing else.
 
+TAKE OUT TO THE ACRONYM FINDER (4.190.0)
+  - On Documents, right-click a document: Take out to the Acronym Finder... makes it a job of its own in the Acronym
+    Finder, named by the document, with its files, its finds, what was decided about them and its listed terms.
+  - The terms only it put on the effort's list leave that list when ticked. A draft's readings stay in the Trash.
+  - The document leaves the effort through the Trash, so Put back returns it. The Finder opens on the job.
+
 DECIDING A CHANGE ON CHANGES (4.180.0)
   - Acronyms > Changes: pick a line and its place in the draft shows beside the list, with the draft's name
     (Draft 3 of Technical Volume) and the section. The picked line is said in full above the list.
@@ -4984,7 +4990,7 @@ EXCLUSION LISTS (4.188.0)
     effort's own workbook (<effort>_Effort_Record.xlsx): left out of To decide and of draft checks in this effort only.
     Every effort puts it on the shared workbook, with the effort's name and the meaning picked. An ordinary English
     word goes to Terminology, any other term to Acronyms, Abbreviations, Units. Delete the row to decide it again.
-  - SHOW: EXCLUDED (4.190.0; was Show: Left out always): on Decide, every find either list leaves out, in place. The
+  - SHOW: EXCLUDED (4.192.0; was Show: Left out always): on Decide, every find either list leaves out, in place. The
     card says which list and tab, with Take off exclusion list, and Move to every effort for a term on the effort's own
     list (its row goes to the shared workbook with its forms and meaning). The Status column reads Excluded.
   - Left out always and the old Exclusion List were moved into the workbook once. Team References > Exclusion Lists

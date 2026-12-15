@@ -25,7 +25,7 @@ import exclusionlists as XL
 FILE = "acronym_skips.json"
 FORMAT = 3                 # 4.168.2 (LO2): 2, each entry has its forms. 4.188.0 (EL1): 3, Part of a word rules only; the
                            # whole-term entries of a format 1 or 2 file go to Exclusion Lists.xlsx once (load)
-SKIPPED = "Excluded"                                  # 4.190.0 (EL3): was Left out always
+SKIPPED = "Excluded"                                  # 4.192.0 (EL3): was Left out always
 
 
 def path(folder=None):
@@ -192,7 +192,7 @@ def apply(results, folder=None):
             d.pop("part_of_word", None)
             if not d.get("skipped_always"):
                 d.pop("known", None)
-        if d.get("excluded") and t not in on.acr:            # 4.190.0 (EL3): a word the scan recorded excluded, on a list
+        if d.get("excluded") and t not in on.acr:            # 4.192.0 (EL3): a word the scan recorded excluded, on a list
             if t in on:
                 d["excluded_listed"] = True
             else:
@@ -254,7 +254,7 @@ def _lists(session):
 
 
 def take_rows(session, terms, where=None):
-    """4.190.0 (EL3): each term's rows off the list it is on (where "effort" or "every"; None: every list holding it),
+    """4.192.0 (EL3): each term's rows off the list it is on (where "effort" or "every"; None: every list holding it),
     kept whole for Undo. Returns ([(where, tab, row)], locked): locked when Excel had a workbook open (the rows before
     it are off)."""
     rows, locked, lists = [], False, _lists(session)
@@ -296,7 +296,7 @@ def unexclude(session, terms, where=None):
 
 
 def move_every(session, terms):
-    """4.190.0 (EL3; his words 2026-12-14 18:01 MT: "I may want to move them to the global later"): Move to every effort.
+    """4.192.0 (EL3; his words 2026-12-14 18:01 MT: "I may want to move them to the global later"): Move to every effort.
     Each term's row on the effort's own list goes to the shared workbook, on the same tab, with its forms, meaning and
     note, Added from the effort; then off the effort's list. Returns ([(tab, row, added)], locked): added False when the
     shared workbook had it already; locked when Excel had a workbook open (the moves before it stand)."""

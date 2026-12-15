@@ -67,7 +67,7 @@ SHARED = "the shared Exclusion Lists"
 MOVE = "Move to every effort"
 
 def where_line(session, terms):
-    """4.190.0 (EL3, design 4): which list and which tab leaves the terms out, in words; "" when none does."""
+    """4.192.0 (EL3, design 4): which list and which tab leaves the terms out, in words; "" when none does."""
     import exclusionlists as XL
     out = []
     for t in terms:

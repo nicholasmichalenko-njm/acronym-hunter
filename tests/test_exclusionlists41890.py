@@ -92,7 +92,7 @@ SK.apply(res)
 check("a Terminology word: a new find is left out at once, one recorded excluded keeps that",
       res["Hereto"].get("skipped_always") and not res["HERETO"].get("skipped_always"), res)
 import acrsay
-check("4.190.0 (EL3): a word recorded excluded that a list holds reads Excluded and is shown under Excluded",
+check("4.192.0 (EL3): a word recorded excluded that a list holds reads Excluded and is shown under Excluded",
       res["HERETO"].get("excluded_listed") and acrsay.decided(res["HERETO"]) == "Excluded" and SK.is_skipped(res["HERETO"]))
 XL.remove(XL.TERMINOLOGY, ["Hereto"], None)
 SK.apply(res)
