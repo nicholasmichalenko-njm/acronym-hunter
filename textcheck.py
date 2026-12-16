@@ -55,7 +55,7 @@ def w_text(el, owner=None):
 
 
 def w_lines(el):
-    """4.203.0 (CF-A): a Word table cell's text with its lines kept: each paragraph is a line, and a line break inside a
+    """4.204.0 (CF-A): a Word table cell's text with its lines kept: each paragraph is a line, and a line break inside a
     paragraph is one too, so a term cell typed "DEV", line break, "Dev" reads "DEV\nDev" (not "DEVDev" or "DEV Dev").
     Works with lxml and the standard library."""
     out = []

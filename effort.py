@@ -154,7 +154,7 @@ class EffortList:
             header = [OLD_HEADINGS.get(h, h) for h in (str(h or "").strip() for h in next(it, []))]
             idx = {h: i for i, h in enumerate(header)}
             old_appr = []                                   # 3.76.0: format 2's approvals, into the history
-            typed = []                                      # 4.203.0: terms typed with their forms in one cell
+            typed = []                                      # 4.204.0: terms typed with their forms in one cell
             for vals in it:
                 vals = list(vals or [])
                 term = str(vals[idx["Term"]] if "Term" in idx and idx["Term"] < len(vals) and vals[idx["Term"]] is not None else "").strip()
@@ -178,14 +178,14 @@ class EffortList:
                     row["Term"] = primary
                     row["Alt forms"] = A.merge_alts(row["Alt forms"], alts)
                     typed.append(term)
-                    have = self.rows.get(term)
-                    if have is not None:                 # 4.203.0 (CF-A): the term's own row is kept, the typed cell joins it
-                        for c, v in row.items():
-                            if c == "Alt forms":
-                                have[c] = A.merge_alts(have[c], v)
-                            elif v and not have.get(c):
-                                have[c] = v
-                        continue
+                have = self.rows.get(term)
+                if have is not None and term in typed:   # 4.204.0 (CF-A): a typed cell and the term's own row are one row
+                    for c, v in row.items():
+                        if c == "Alt forms":
+                            have[c] = A.merge_alts(have[c], v)
+                        elif v and not have.get(c):
+                            have[c] = v
+                    continue
                 if term not in self.rows:
                     self.order.append(term)
                 self.rows[term] = row
@@ -259,7 +259,7 @@ class EffortList:
         return A.parse_alts(row["Alt forms"]) if row else []
 
     def _fold_typed(self, terms):
-        """4.203.0 (CF-A; the design's call "a typed cell that splits is folded in like A form of..."): a form typed in
+        """4.204.0 (CF-A; the design's call "a typed cell that splits is folded in like A form of..."): a form typed in
         a term's cell (DEV/Dev) that also has a row of its own (Dev) joins the term's row, as A form of... does: its
         volumes and places stay on the term, its meaning fills the term's only when the term has none. Read only; the
         history is not written, since nothing was decided here."""

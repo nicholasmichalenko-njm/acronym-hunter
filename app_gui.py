@@ -1627,7 +1627,7 @@ _DEF_HDR = re.compile(r"^(definitions?|meanings?|descriptions?|expansions?|full\
 _LINE_SEPS = ("\t", " – ", " — ", " - ", " = ", ": ")
 
 def _cell_forms(row, alt_forms):
-    """4.203.0 (CF-A): a customer list's row [term, definition] as one pair per form: "DEV/Dev", "DEV (Dev)" or DEV and
+    """4.204.0 (CF-A): a customer list's row [term, definition] as one pair per form: "DEV/Dev", "DEV (Dev)" or DEV and
     Dev on two lines gives the meaning to DEV and to Dev; any other term cell is the one pair as before."""
     term, defn = (list(row) + ["", ""])[:2]
     t, alts = alt_forms.split_term(str(term or ""))
@@ -1655,7 +1655,7 @@ def set_client_lists(lists):
 
 def _clean_pair(term, defn):
     import alt_forms
-    t0, alts = alt_forms.split_term(fold(str(term or "")))    # 4.203.0 (CF-A): "DEV/Dev" or DEV and Dev on two lines
+    t0, alts = alt_forms.split_term(fold(str(term or "")))    # 4.204.0 (CF-A): "DEV/Dev" or DEV and Dev on two lines
     term = alt_forms.join_term(t0, alts) if alts else term    # is kept as "DEV (Dev)", read back as DEV with the form Dev
     t = re.sub(r"\s+", " ", fold(str(term or ""))).strip().strip(":–—-").strip()
     d = re.sub(r"\s+", " ", fold(str(defn or ""))).strip().strip(":–—-").strip()
@@ -1825,7 +1825,7 @@ def parse_client_list(path, pictures=True):
         with zipfile.ZipFile(path) as z:
             root = _xml(z, "word/document.xml")
         text_of = lambda el: _TC.w_text(el)
-        for tbl in root.iter(W + "tbl"):                  # 4.203.0: a cell's lines kept (DEV, line break, Dev)
+        for tbl in root.iter(W + "tbl"):                  # 4.204.0: a cell's lines kept (DEV, line break, Dev)
             pairs += _pairs_from_table([[_TC.w_lines(tc) for tc in tr.iter(W + "tc")] for tr in tbl.iter(W + "tr")])
         body = root.find(W + "body")
         for para in (body if body is not None else []):

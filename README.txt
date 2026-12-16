@@ -1454,6 +1454,12 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
+  - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
+    the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).
+  - A/C, C2/C4 and plurals (CDRL/CDRLs) stay one term. DEV (Dev) reads as before.
+  - Read this way in the effort list, the effort workbook, My database, customer lists and a volume's Acronyms table.
+
 ACRONYMS: NOT A TERM HERE FROM WORD (4.201.0)
   - With Stationkeeper Macros 1.37.0, select words in Word and right-click Not a term here (This place only, This
     effort) or Add to exclusion list (This effort, Every effort).

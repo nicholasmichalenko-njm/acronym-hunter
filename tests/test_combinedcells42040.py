@@ -1,4 +1,4 @@
-"""4.203.0 (CF-A, open item 174; his answer CF1 of 2026-12-16 09:27 MT, "Any separator, same letters"): a term cell
+"""4.204.0 (CF-A, open item 174; his answer CF1 of 2026-12-16 09:27 MT, "Any separator, same letters"): a term cell
 typed with several versions of one acronym, DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev or a line break inside the cell,
 is read as one term with its other forms, when every piece has the same letters once case, periods, hyphens,
 ampersands and spaces are set aside. A/C keeps being one term. The same reading in every place a term cell is read:
@@ -29,7 +29,7 @@ check("a line break with a carriage return", S("DEV\r\nDev") == ("DEV", ["Dev"])
 check("three forms", S("TT&C / TTC / TT-C") == ("TT&C", ["TTC", "TT-C"]), S("TT&C / TTC / TT-C"))
 check("a period is set aside", S("Inc/Inc.") == ("Inc", ["Inc."]), S("Inc/Inc."))
 check("an ampersand is set aside", S("TT&C/TTC") == ("TT&C", ["TTC"]), S("TT&C/TTC"))
-check("the same form twice is one term", S("DEV/DEV") == ("DEV", []), S("DEV/DEV"))
+check("the same form twice stays as typed (S/S is a term)", S("DEV/DEV") == ("DEV/DEV", []) and S("S/S") == ("S/S", []), S("S/S"))
 check("A/C stays one term", S("A/C") == ("A/C", []), S("A/C"))
 check("C2/C4 stays one term", S("C2/C4") == ("C2/C4", []), S("C2/C4"))
 check("I/O stays one term", S("I/O") == ("I/O", []), S("I/O"))
@@ -87,6 +87,19 @@ row = [None] * len(head); row[head.index("Term")] = "DEV, Dev"; ws.append(row); 
 L4 = E.EffortList(L3.path); L4.load()
 check("the main term's own row keeps its meaning and gains the form", L4.alts("DEV") == ["Dev"]
       and L4.rows["DEV"]["Definition"] == "Development" and L4.order.count("DEV") == 1, L4.rows.get("DEV"))
+
+# the typed cell first, the term's own row after it: still one row with the form
+L5 = E.EffortList(os.path.join(d, "Heron.xlsx"), "Heron")
+L5.add_or_update("SOW", Type="Acronym", Definition="Statement of Work")
+L5.save()
+wb = load_workbook(L5.path); ws = wb[E.SHEET]
+head = [c.value for c in ws[1]]
+for term, dfn in (("DEV/Dev", ""), ("DEV", "Development")):
+    row = [None] * len(head); row[head.index("Term")], row[head.index("Definition")] = term, dfn; ws.append(row)
+wb.save(L5.path)
+L6 = E.EffortList(L5.path); L6.load()
+check("the term's own row after the typed cell keeps the form", L6.alts("DEV") == ["Dev"]
+      and L6.rows["DEV"]["Definition"] == "Development" and L6.order.count("DEV") == 1, L6.rows.get("DEV"))
 
 # ---------------------------------------------------------------- My database
 with open(A.DB_FILE, "w", encoding="utf-8") as f:

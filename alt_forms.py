@@ -4,7 +4,7 @@ An alternate form is never a row of its own. It is kept with its primary term:
   - effort list: the "Alt forms" column of the primary's row
   - master database: the "Alt forms" column of the primary's row
   - any list the app reads: a term cell written "TT&C (TTC)" means primary TT&C with alternate form TTC
-  - 4.203.0 (CF-A): so does a cell typed "TT&C/TTC", "TT&C, TTC", "TT&C; TTC", "TT&C or TTC" or with a line break
+  - 4.204.0 (CF-A): so does a cell typed "TT&C/TTC", "TT&C, TTC", "TT&C; TTC", "TT&C or TTC" or with a line break
     between them, when every piece has the same letters (A/C keeps being one term)
 Every list the app writes shows the primary with its alternate forms in parentheses: "TT&C (TTC)".
 Pure functions; nothing is read or written here.
@@ -14,7 +14,7 @@ import re
 ALT_COL = "Alt forms"
 _SF = re.compile(r"^[A-Za-z0-9Ͱ-Ͽ][A-Za-z0-9&/\-.+Ͱ-Ͽ°µ]{0,15}$")
 _SPLIT = re.compile(r"\s*(?:\||;|,|/(?=\s)|\bor\b)\s*")
-_CELL = re.compile(r"\s*(?:[\r\n]+|/|;|,|\|)\s*|\s+or\s+")       # 4.203.0: the separators typed in one term cell
+_CELL = re.compile(r"\s*(?:[\r\n]+|/|;|,|\|)\s*|\s+or\s+")       # 4.204.0: the separators typed in one term cell
 
 
 def looks_like_term(s):
@@ -34,12 +34,12 @@ def parse_alts(text):
 
 
 def letters(term):
-    """4.203.0: a term's letters and digits, case set aside: TT&C, TTC and T.T.C. all give 'ttc'."""
+    """4.204.0: a term's letters and digits, case set aside: TT&C, TTC and T.T.C. all give 'ttc'."""
     return "".join(c for c in (term or "").casefold() if c.isalnum())
 
 
 def _same_letters(s):
-    """4.203.0 (CF-A; his answer CF1 of 2026-12-16 09:27 MT, "Any separator, same letters"): 'DEV/Dev', 'PoP / POP',
+    """4.204.0 (CF-A; his answer CF1 of 2026-12-16 09:27 MT, "Any separator, same letters"): 'DEV/Dev', 'PoP / POP',
     'DEV, Dev', 'DEV; Dev', 'DEV or Dev' or a line break between them -> ('DEV', ['Dev']) when every piece is a short
     form with the same letters once case, periods, hyphens, ampersands and spaces are set aside. None otherwise, so
     'A/C', 'C2/C4' and 'CDRL/CDRLs' stay as typed."""
@@ -48,7 +48,7 @@ def _same_letters(s):
         x = x.strip()
         if x and x not in pieces:
             pieces.append(x)
-    if not pieces or not all(looks_like_term(x) for x in pieces):
+    if len(pieces) < 2 or not all(looks_like_term(x) for x in pieces):     # S/S or DEV/DEV stays as typed
         return None
     key = letters(pieces[0])
     if not key or any(letters(x) != key for x in pieces[1:]):
@@ -57,7 +57,7 @@ def _same_letters(s):
 
 
 def split_term(cell):
-    """'TT&C (TTC)' -> ('TT&C', ['TTC']). 4.203.0: 'TT&C/TTC', 'TT&C, TTC', 'TT&C or TTC' and the like too, when the
+    """'TT&C (TTC)' -> ('TT&C', ['TTC']). 4.204.0: 'TT&C/TTC', 'TT&C, TTC', 'TT&C or TTC' and the like too, when the
     pieces have the same letters. Any other cell comes back unchanged with no alt forms, so 'Statement of Work',
     'C(3)' or 'A/C' stay as they are."""
     s = (cell or "").strip()

@@ -27,7 +27,7 @@ def _ptext(p):
 
 
 def _term_cell(tc):
-    """4.203.0 (CF-A): a table's first cell read as a term cell: "DEV/Dev", "DEV or Dev" or DEV and Dev on two lines is
+    """4.204.0 (CF-A): a table's first cell read as a term cell: "DEV/Dev", "DEV or Dev" or DEV and Dev on two lines is
     the term DEV (alt_forms.split_term); any other cell is its words as before."""
     import alt_forms as AF
     import textcheck

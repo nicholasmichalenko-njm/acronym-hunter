@@ -61,7 +61,7 @@ def _paras(root):
 
 
 def _acr_table(root):
-    """The volume's Acronyms table: its rows [(term, definition)], the paragraphs inside it and, 4.203.0, the other
+    """The volume's Acronyms table: its rows [(term, definition)], the paragraphs inside it and, 4.204.0, the other
     forms typed in a term's cell {form: term} (a cell "DEV/Dev" is the row DEV with the form Dev)."""
     for tbl in root.iter(_w("tbl")):
         rows = tbl.findall("w:tr", NS)
@@ -75,7 +75,7 @@ def _acr_table(root):
             tcs = tr.findall("w:tc", NS)
             cells = [" ".join(_text(p) for p in tc.iter(_w("p"))).strip() for tc in tcs]
             if cells and cells[0]:
-                term, alts = AF.split_term(__import__("textcheck").w_lines(tcs[0]))   # 4.203.0 (CF-A): DEV/Dev, DEV or Dev
+                term, alts = AF.split_term(__import__("textcheck").w_lines(tcs[0]))   # 4.204.0 (CF-A): DEV/Dev, DEV or Dev
                 out.append((term, cells[1] if len(cells) > 1 else ""))
                 for a in alts:
                     forms.setdefault(a, term)
@@ -182,7 +182,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
     tab = {"rows": table_rows, "listed_not_used": [], "used_not_listed": []}
     if table_rows:
         in_tab = {t for t, _d in table_rows}
-        used_as = {}                                     # 4.203.0: a term is used when one of its forms typed in the table is
+        used_as = {}                                     # 4.204.0: a term is used when one of its forms typed in the table is
         for a, t in table_forms.items():
             if a in use or a in seen:
                 used_as[t] = a
