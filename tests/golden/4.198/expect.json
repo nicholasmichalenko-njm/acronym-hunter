@@ -124,8 +124,8 @@
   "folder": "drafts",
   "volume": "Technical Volume",
   "versions": [
-   "2b9922dace19",
-   "1b7ea1da214c"
+   "f4d238f5d388",
+   "6a074a582ecd"
   ],
   "checks": 3,
   "first_terms": [
@@ -155,5 +155,11 @@
    "KT",
    "KTEST"
   ]
+ },
+ "first_use": {
+  "folder": "firstuse/effort",
+  "file": "firstuse/Stationkeeper Data/first_use_fixes.json",
+  "volume": "Technical Volume",
+  "key": "before|KTV|the ktv flies at dawn"
  }
 }

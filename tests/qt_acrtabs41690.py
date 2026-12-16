@@ -216,8 +216,9 @@ lp.f_status.setCurrentIndex(0); pump()
 w.go("draftacr"); pump()
 check("First use opens as a tab, with the volume's draft read", w.stack.currentWidget() is fp and fp.review.report is not None
       and fp.review.isVisibleTo(w), fp.review.path)
-check("its bar: Save fixes for Word (main), Fix, Leave as it is, Fix all of this kind, Next first use", fp.bar.main.text() == "Save fixes for Word"
-      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Fix", "Leave as it is", "Fix all of this kind", "Next first use"]
+check("its bar (4.197.0, FU4: Save fixes for Word is gone): Fix (main), Leave as it is, Fix all of this kind, Next first use",
+      fp.bar.main.text() == "Fix"
+      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Leave as it is", "Fix all of this kind", "Next first use"]
       and not fp.bar.more_menu.actions(), [b.text() for b in fp.bar.commands])
 rv = fp.review
 check("the findings, in reading order: KGS and ZNT are used before they are spelled out; nothing says Not in the list here", [f["term"] for f in rv.rows] == ["KGS", "ZNT"]
@@ -229,10 +230,10 @@ rv.take(); pump()
 check("Fix writes the copy and says so, with Undo the last fix and Open the copy's folder on the line", os.path.isfile(rv.copy_path())
       and "Undo the last fix" in rv.copy_line.text() and "Open the copy's folder" in rv.copy_line.text(), rv.copy_line.text())
 import firstusefix as FX, json
-path = fp.save_fixes(); pump()
-data = json.load(open(path, encoding="utf-8")) if path else {}
-check("Save fixes for Word writes first_use_fixes.json with the fix", bool(path) and os.path.basename(path) == FX.FILE
-      and [x["term"] for x in data["volumes"][vols[0]]["fixes"]] == ["KGS"], data)
+path = FX.path(w.effort_path)                                       # 4.197.0 (FU4): written at once, no Save step
+data = json.load(open(path, encoding="utf-8")) if os.path.isfile(path) else {}
+check("Fix writes first_use_fixes.json at once, with the fix", [x["term"] for x in data["volumes"][vols[0]]["findings"]
+                                                                  if x["answer"] == FX.FIX] == ["KGS"], data)
 
 # ---- the changes tab opens a term not in the list on Decide
 w.go("acrchanges"); pump()

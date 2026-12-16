@@ -73,8 +73,8 @@ with zipfile.ZipFile(dw.copy_path()) as z:
 check("the fix is a tracked change in the copy; the draft is not changed", "<w:ins " in xml and open(v1, "rb").read() == raw)
 shared = os.path.join(ED.folder(LIST), FX.FILE)
 data = json.load(open(shared, encoding="utf-8")) if os.path.isfile(shared) else {}
-fx = ((data.get("volumes") or {}).get("Volume II") or {}).get("fixes") or []
-check("the macros' file holds the volume's Fix answers, each with its edits", data.get("format") == 1 and [f["term"] for f in fx] == ["KSE"]
+fx = [x for x in ((data.get("volumes") or {}).get("Volume II") or {}).get("findings") or [] if x.get("answer") == FX.FIX]   # 4.197.0 (FU4): format 2
+check("the macros' file holds the volume's Fix answers, each with its edits", data.get("format") == 2 and [f["term"] for f in fx] == ["KSE"]
       and fx[0]["edits"][0]["find"] == "KSE" and fx[0]["edits"][0]["replace"] == "Kestrel Space Element (KSE)"
       and fx[0]["edits"][0]["context"][fx[0]["edits"][0]["at"]:].startswith("KSE"), data)
 check("... and the later spelled-out place loses its words", fx and fx[0]["edits"][1]["find"] == "Kestrel Space Element (KSE)"
@@ -88,8 +88,17 @@ check("the next draft asks only what is new: KSE (fixed before) and TLE (now use
       kinds2 == [("MOC", "again")], kinds2)
 check("... the Fix answered before goes into the new copy again", dw2.kept == 1 and os.path.isfile(dw2.copy_path())
       and "w:ins" in zipfile.ZipFile(dw2.copy_path()).read("word/document.xml").decode(), dw2.kept)
-dw2.list.setCurrentRow(0); dw2.leave(); app.processEvents()
-dw2.undo() if dw2.taken else None
+# 4.197.0 (FU4, his answer FUD1 "Either place, one set of answers"): an answer given on the Word form is read back
+moc = next(f for f in dw2.report["findings"] if f["term"] == "MOC")
+dw2.close()
+with open(FX.word_path(LIST), "w", encoding="utf-8") as fh:
+    json.dump({"format": 1, "volumes": {"Volume II": {"answers": {FX.key(moc): {"answer": "fixed", "at": "2999-01-01 00:00:00"}}}}}, fh)
+dw2 = open_drafts(ap, v2, "Volume II"); app.processEvents()
+data = json.load(open(shared, encoding="utf-8"))
+check("4.197.0: MOC fixed in Word is read back: not asked again, the line says so, the shared file says fixed",
+      dw2.rows == [] and dw2.from_word == 1 and "1 fixed in Word" in dw2.copy_line.text()
+      and [x["answer"] for x in data["volumes"]["Volume II"]["findings"] if x["term"] == "MOC"] == ["fixed"],
+      ([f["term"] for f in dw2.rows], dw2.copy_line.text()))
 dw2.close()
 
 import acrfix as F
