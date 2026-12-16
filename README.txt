@@ -1454,6 +1454,11 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+DOCUMENTS: A DRAFT'S VERSIONS ARE DRAFTS (4.203.0)
+  - Each new version of one of your drafts reads Draft 1, Draft 2, Draft 3 ... (never Amendment).
+  - The customer's documents read Original, Amendment 1 ...; other documents read Original, Version 2 ...
+  - A draft added before 4.203.0 reads the same way when the effort opens. A version you named keeps its name.
+
 COMPANY LOGO (4.202.0)
   - A logo is optional. Settings > Company logo shows the folder to put one in: assets\brand in the program files
     (the _internal folder of an installed copy). Restart Stationkeeper after placing it.
