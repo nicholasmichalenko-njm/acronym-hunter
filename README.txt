@@ -1463,6 +1463,18 @@ THE WINDOW AND THE APP'S SIZE (4.205.0)
     top of the Windows display scale. A new size applies when Stationkeeper starts again; Restart now saves your work,
     closes Stationkeeper and opens it again.
   - Graphics Review does the same: View > Size, and its window kept as it was closed (window.json in its own folder).
+
+ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
+  - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
+    the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).
+  - A/C, C2/C4 and plurals (CDRL/CDRLs) stay one term. DEV (Dev) reads as before.
+  - Read this way in the effort list, the effort workbook, My database, customer lists and a volume's Acronyms table.
+
+DOCUMENTS: A DRAFT'S VERSIONS ARE DRAFTS (4.203.0)
+  - Each new version of one of your drafts reads Draft 1, Draft 2, Draft 3 ... (never Amendment).
+  - The customer's documents read Original, Amendment 1 ...; other documents read Original, Version 2 ...
+  - A draft added before 4.203.0 reads the same way when the effort opens. A version you named keeps its name.
+
 COMPANY LOGO (4.202.0)
   - A logo is optional. Settings > Company logo shows the folder to put one in: assets\brand in the program files
     (the _internal folder of an installed copy). Restart Stationkeeper after placing it.

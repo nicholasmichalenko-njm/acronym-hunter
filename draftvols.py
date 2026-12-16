@@ -192,6 +192,7 @@ def set_draft(lib, d, on=True):
     """4.149.2: the document read as a draft, or no longer (kept with the effort's Documents)."""
     if on:
         d["draft"] = True
+        __import__("versionlabel").draft_labels(d)    # 4.203.0: its versions read Draft N
     else:
         d.pop("draft", None)
     lib.save()

@@ -26,6 +26,15 @@ def _ptext(p):
     return "".join(t.text or "" for t in p.iter(W + "t"))
 
 
+def _term_cell(tc):
+    """4.204.0 (CF-A): a table's first cell read as a term cell: "DEV/Dev", "DEV or Dev" or DEV and Dev on two lines is
+    the term DEV (alt_forms.split_term); any other cell is its words as before."""
+    import alt_forms as AF
+    import textcheck
+    term, alts = AF.split_term(textcheck.w_lines(tc))
+    return term if alts else " ".join(_ptext(p) for p in tc.iter(W + "p")).strip()
+
+
 def _style(p):
     ps = p.find(f"{W}pPr/{W}pStyle")
     return (ps.get(W + "val") if ps is not None else "") or ""
@@ -37,7 +46,8 @@ def _read(path):
     body = root.find(W + "body")
     tables, acr_tables = [], set()
     for t in body.iter(W + "tbl"):
-        rows = [[" ".join(_ptext(p) for p in tc.iter(W + "p")).strip() for tc in tr.findall(W + "tc")] for tr in t.findall(W + "tr")]
+        rows = [[_term_cell(tc) if i == 0 else " ".join(_ptext(p) for p in tc.iter(W + "p")).strip()
+                 for i, tc in enumerate(tr.findall(W + "tc"))] for tr in t.findall(W + "tr")]
         tables.append((t, rows))
         data = [r for r in rows[1:] if len(r) >= 2] if rows else []
         hits = [r for r in data if _ACR.match(r[0]) and r[1]]

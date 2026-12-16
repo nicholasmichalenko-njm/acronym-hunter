@@ -154,6 +154,7 @@ class EffortList:
             header = [OLD_HEADINGS.get(h, h) for h in (str(h or "").strip() for h in next(it, []))]
             idx = {h: i for i, h in enumerate(header)}
             old_appr = []                                   # 3.76.0: format 2's approvals, into the history
+            typed = []                                      # 4.204.0: terms typed with their forms in one cell
             for vals in it:
                 vals = list(vals or [])
                 term = str(vals[idx["Term"]] if "Term" in idx and idx["Term"] < len(vals) and vals[idx["Term"]] is not None else "").strip()
@@ -176,9 +177,19 @@ class EffortList:
                     term = primary
                     row["Term"] = primary
                     row["Alt forms"] = A.merge_alts(row["Alt forms"], alts)
+                    typed.append(term)
+                have = self.rows.get(term)
+                if have is not None and term in typed:   # 4.204.0 (CF-A): a typed cell and the term's own row are one row
+                    for c, v in row.items():
+                        if c == "Alt forms":
+                            have[c] = A.merge_alts(have[c], v)
+                        elif v and not have.get(c):
+                            have[c] = v
+                    continue
                 if term not in self.rows:
                     self.order.append(term)
                 self.rows[term] = row
+            self._fold_typed(typed)
             if HIST in wb.sheetnames:
                 hit = wb[HIST].iter_rows(values_only=True)
                 next(hit, None)
@@ -246,6 +257,32 @@ class EffortList:
     def alts(self, term):
         row = self.rows.get(term)
         return A.parse_alts(row["Alt forms"]) if row else []
+
+    def _fold_typed(self, terms):
+        """4.204.0 (CF-A; the design's call "a typed cell that splits is folded in like A form of..."): a form typed in
+        a term's cell (DEV/Dev) that also has a row of its own (Dev) joins the term's row, as A form of... does: its
+        volumes and places stay on the term, its meaning fills the term's only when the term has none. Read only; the
+        history is not written, since nothing was decided here."""
+        for term in terms:
+            row = self.rows.get(term)
+            if row is None:
+                continue
+            for a in A.parse_alts(row.get("Alt forms", "")):
+                other = self.rows.get(a)
+                if other is None or a == term:
+                    continue
+                for col in ("Used in volumes", "Found in"):
+                    have = [x for x in re.split(r"\s*;\s*", row.get(col, "")) if x]
+                    for x in re.split(r"\s*;\s*", other.get(col, "")):
+                        if x and x not in have:
+                            have.append(x)
+                    row[col] = "; ".join(have)
+                for c, v in other.items():
+                    if c not in ("Term", "Alt forms") and v and not row.get(c):
+                        row[c] = v
+                row["Alt forms"] = A.merge_alts(row["Alt forms"], [b for b in A.parse_alts(other.get("Alt forms", "")) if b != term])
+                del self.rows[a]
+                self.order = [t for t in self.order if t != a]
 
     def alt_map(self):
         """{alt form: primary term} for every row that is not Not a term."""

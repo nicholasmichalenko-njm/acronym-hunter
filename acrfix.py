@@ -16,6 +16,7 @@ Rules only (No AI); nothing leaves the PC."""
 import copy, datetime, io, os, re, zipfile
 
 from lxml import etree
+import alt_forms as AF
 
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -60,7 +61,8 @@ def _paras(root):
 
 
 def _acr_table(root):
-    """The volume's Acronyms table: its rows [(term, definition)] and the paragraphs inside it."""
+    """The volume's Acronyms table: its rows [(term, definition)], the paragraphs inside it and, 4.204.0, the other
+    forms typed in a term's cell {form: term} (a cell "DEV/Dev" is the row DEV with the form Dev)."""
     for tbl in root.iter(_w("tbl")):
         rows = tbl.findall("w:tr", NS)
         if not rows:
@@ -68,13 +70,17 @@ def _acr_table(root):
         head = " ".join(_text(p) for p in rows[0].iter(_w("p"))).casefold()
         if "acronym" not in head and "abbreviation" not in head:
             continue
-        out = []
+        out, forms = [], {}
         for tr in rows[1:]:
-            cells = [" ".join(_text(p) for p in tc.iter(_w("p"))).strip() for tc in tr.findall("w:tc", NS)]
+            tcs = tr.findall("w:tc", NS)
+            cells = [" ".join(_text(p) for p in tc.iter(_w("p"))).strip() for tc in tcs]
             if cells and cells[0]:
-                out.append((cells[0], cells[1] if len(cells) > 1 else ""))
-        return out, set(tbl.iter(_w("p")))
-    return [], set()
+                term, alts = AF.split_term(__import__("textcheck").w_lines(tcs[0]))   # 4.204.0 (CF-A): DEV/Dev, DEV or Dev
+                out.append((term, cells[1] if len(cells) > 1 else ""))
+                for a in alts:
+                    forms.setdefault(a, term)
+        return out, set(tbl.iter(_w("p"))), forms
+    return [], set(), {}
 
 
 def _in_figure(p):
@@ -119,7 +125,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
         margins = [etree.fromstring(z.read(n)) for n in z.namelist()
                    if re.fullmatch(r"word/(header|footer)\d*\.xml", n)]
     paras = _paras(root)
-    table_rows, in_table = _acr_table(root)
+    table_rows, in_table, table_forms = _acr_table(root)
     texts = [("" if p in in_table or _in_figure(p) else _text(p)) for p in paras]   # 4.122.0: a text box is a figure
     # 4.169.0 (his answer 2026-12-09: "Tables do NOT count for first use: body text only"): first use, spelled out
     # again and never used again are judged in the paragraphs; a use in a table is still a use.
@@ -176,8 +182,12 @@ def check(path, entries, reads=None, acronyms=None, start=None):
     tab = {"rows": table_rows, "listed_not_used": [], "used_not_listed": []}
     if table_rows:
         in_tab = {t for t, _d in table_rows}
-        tab["listed_not_used"] = sorted(t for t in in_tab if t not in use and t not in seen)
-        tab["used_not_listed"] = sorted(t for t in use if t not in in_tab)
+        used_as = {}                                     # 4.204.0: a term is used when one of its forms typed in the table is
+        for a, t in table_forms.items():
+            if a in use or a in seen:
+                used_as[t] = a
+        tab["listed_not_used"] = sorted(t for t in in_tab if t not in use and t not in seen and t not in used_as)
+        tab["used_not_listed"] = sorted(t for t in use if t not in in_tab and t not in table_forms)
     for f in findings:                                  # 4.155.0 (FU1): what the macro changes, found by its words
         f["edits"] = edits_of(f, texts)
     return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, "start": begin,
