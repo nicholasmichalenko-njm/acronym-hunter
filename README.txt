@@ -1454,6 +1454,12 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+GRAPHICS REVIEW: SCRIBBLE (4.199.0)
+  - Scribble, after Replace text in the tools above the picture: hold the mouse down and draw freely. The line is
+    yours (your color, its number, its own thread); press on it to move it, hover it for a trash can. Ctrl+Z undoes.
+  - Review files are format 3 and Review Packs format 2; older ones open as before. Send packs with a Scribble to
+    people on Graphics Review 4.199.0 or later.
+
 DOCUMENTS: A NEW EFFORT'S FOLDERS, TYPES AND COLORS (4.198.0)
   - A new effort gets the eleven numbered folders: 01_Proposal (with Redlines) to 11_Submission Confirmation and
     Results. No unnumbered folders are made; an effort made before keeps its own, with their types.
