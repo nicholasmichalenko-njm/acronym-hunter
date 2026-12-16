@@ -99,5 +99,5 @@ check("Keep the acronym on a bare one: Kestrel Program Office ( ) inserted aroun
       "Kestrel Program Office (" in xml and "<w:delText" not in xml, xml[-800:])
 w.close()
 n = sum(checks)
-print(f"QT USED ONCE 42060 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
+print(f"QT USED ONCE 42070 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

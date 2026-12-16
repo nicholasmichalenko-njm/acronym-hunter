@@ -1454,7 +1454,7 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
-ACRONYMS: USED ONCE (4.206.0)
+ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
     (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
     contents and the volume's own Acronyms table.
