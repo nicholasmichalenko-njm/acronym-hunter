@@ -210,6 +210,9 @@ class AcronymPage(QWidget):
                 self.session.restore()
                 if self.session.list_recovered:             # 4.56.1: what the list file could not take last time
                     h.status("Your last decisions were brought back: the acronym list file could not be saved before.")
+                said = self.from_word()                     # 4.201.0 (XS-B): Not a term here answers given in Word
+                if said:
+                    h.status(said)
             except Exception:
                 diag.swallowed()
                 self.session = None
@@ -405,6 +408,15 @@ class AcronymPage(QWidget):
         self.more_btn = D.button("More", "ghost", lambda: AP.more_menu(self, terms)); r1.addWidget(self.more_btn)
         r1.addStretch(1)
         self.body.addLayout(r1)
+
+    def from_word(self):
+        """4.201.0 (XS-B): Word's Not a term here answers (not_here_word.json) taken in; the words to say, or ""."""
+        import notherewd as NH
+        try:
+            return NH.said(NH.take(self.session, getattr(self.host, "effort_path", ""), self.path_of))
+        except Exception:  # noqa: BLE001  never stops the page opening
+            diag.swallowed()
+            return ""
 
     def path_of(self, name):
         """Where a scanned file is (the last scan, else the Library's customer documents). 3.34.1: matched without
@@ -662,7 +674,8 @@ class AcronymPage(QWidget):
         msg = f"Scan done: {n['active']} terms, {n['choice']} need a choice, {n['candidate']} new candidates"
         if rec:
             msg += f". Acronym list: {rec['found']} found again, {rec['new']} new, {rec['gone']} no longer found"
-        self.host.toast(msg + __import__("skqt.acrlate", fromlist=["x"]).after_scan(self))      # SF3
+        said = self.from_word()                                          # 4.201.0 (XS-B): Word's Not a term here answers
+        self.host.toast(msg + __import__("skqt.acrlate", fromlist=["x"]).after_scan(self) + (" " + said if said else ""))      # SF3
         getattr(self, "after_scan", lambda: None)()                      # 4.169.1: the Finder names the job's file
         return rec
 

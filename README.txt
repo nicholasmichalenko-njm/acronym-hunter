@@ -1461,6 +1461,12 @@ COMPANY LOGO (4.202.0)
     logo_01_light.png is for the light look and sits on a white plate. Up to three logos, logo_01 to logo_03.
   - PNG, up to 600 pixels wide and high. One logo fills the space: a square logo shows 128 by 128.
   - Graphics Review is always dark: it takes logo_01_dark.png when there is one, from its own program files.
+ACRONYMS: NOT A TERM HERE FROM WORD (4.201.0)
+  - With Stationkeeper Macros 1.37.0, select words in Word and right-click Not a term here (This place only, This
+    effort) or Add to exclusion list (This effort, Every effort).
+  - Not a term here is kept in the effort's Stationkeeper Data folder (not_here_word.json, written by the macros only)
+    and taken in once, when Acronyms opens or after a scan. A sentence no longer in the document is left and said once.
+  - Add to exclusion list from Word writes the row into the workbook itself; Acronyms reads it as before.
 
 ACRONYMS: A WRONG USE OR A SCAN MISTAKE (4.200.0)
   - Not a term here: a real term not used as one in this place (US in CONTACT US). This page only, or This effort.
