@@ -1454,6 +1454,16 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: FIRST USE CATCHES PLURALS, LINE BREAKS AND HYPHENS (4.211.0)
+  - A plural is a use: "the RFPs" before "Request for Proposal (RFP)" is RFP's first use, and its fix reads
+    "Request for Proposal (RFPs)". "Statements of Work (SOWs)" spells SOW out. When the plural is on the list as a
+    term of its own (KOT and KOTs), each is counted on its own.
+  - An acronym joined by a non-breaking hyphen (MRO-led) is found. A meaning broken by a line break (Shift+Enter) or
+    written with hyphens instead of spaces (commercial off-the-shelf) still counts as spelled out.
+  - An acronym on the list with no meaning yet is checked too, with the meaning the draft itself spells out.
+  - A sentence moved with Track Changes on is read once, in its new place.
+  - Goes with Stationkeeper Macros 1.40.0: the Word Acronym Quick Check counts plurals the same way.
+
 ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
   - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
     the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).
