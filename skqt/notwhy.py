@@ -3,21 +3,26 @@ day: "There is a differenc ebetween somethign found that isnt a term because it 
 is just a general word."). The button opens a short list in place of the card's middle, each reason with what it does
 under it: Read wrong (Fix the reading), Not text (picture finds only), Add to exclusion list (4.189.0, EL2: this effort
 or every effort; it was An ordinary word), Not a term in this effort, Not a
-term on this page only; Back. Rules only (No AI); nothing leaves the PC."""
+term on this page only; Back. 4.200.0 (XS-A, his card XS3 2026-12-15 11:16 MT: "Two headings, same words"): Read wrong
+first, on its own; then the heading Not a term here (This page only, This effort: the term stays real, never on an
+exclusion list); then the heading Never a term (Add to exclusion list, Not text: the scan's mistake). Rules only (No AI);
+nothing leaves the PC."""
 from . import design as D
 import diag
 
 BUTTON = "Not a term..."
 TIP = "Say why it is not a term; each choice says what it does"
 ASK = "Why is it not a term?"
+HERE_HEAD = "Not a term here"          # 4.200.0 (XS-A): a real term, not used as one in this place
+NEVER_HEAD = "Never a term"            # the scan's mistake: only this goes on an exclusion list
 SAYS = {
     "read": ("Read wrong", "Fix the reading: type what it should say, then decide on that."),
     "nottext": ("Not text", "Only lines or marks in the picture. Not a term here, and never read again in a picture on "
                             "this PC."),
     "word": ("Add to exclusion list", "Never offered again. You pick: this effort only, or every effort."),   # 4.189.0 (EL2)
-    "effort": ("Not a term in this effort", "A part number, a name, a label: hidden from To decide in every document of "
+    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of "
                                             "this effort."),
-    "here": (None, "Only here. It stays a find everywhere else in the effort."),
+    "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
 }
 
 
@@ -37,12 +42,14 @@ def build(op, f, v, pictures):
         return b
     if len(f.terms) == 1:
         add("read", lambda: DD.open_fix(op, f))
-    f.b_nottext = add("nottext", lambda: SB.not_text(op, pictures[0])) if pictures else None
+    col.addWidget(D.label(f"<b>{HERE_HEAD}</b>", "muted"))
+    f.b_here = add("here", lambda: DC.here(op, f.terms))
+    add("effort", lambda: DC.press(op, f, "not"))
+    col.addWidget(D.label(f"<b>{NEVER_HEAD}</b>", "muted"))
     from . import exclask as XA
     XA.build(op, f, v)
     f.b_always = add("word", lambda: XA.open_ask(op, f))
-    add("effort", lambda: DC.press(op, f, "not"))
-    f.b_here = add("here", lambda: DC.here(op, f.terms))
+    f.b_nottext = add("nottext", lambda: SB.not_text(op, pictures[0])) if pictures else None
     DD._back_btn(op, f, col)
     return w
 

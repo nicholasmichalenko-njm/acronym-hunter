@@ -107,10 +107,10 @@ class OnPage(QWidget):
         self.text.selectionChanged.connect(lambda: self._sel_timer.start())
         self._sel_timer = QTimer(self, singleShot=True, interval=300, timeout=self.text_selected)
         from . import addsel as AS                       # 4.135.0 (T1): highlight or draw a box, right-click, Add selected as a term
-        ex = [("Flag this place...", lambda: self.flag_selected())]           # 4.137.0 (FL1)
+        ex, sx = [("Flag this place...", lambda: self.flag_selected())], __import__("skqt.selexcl", fromlist=["x"]).for_view(self)  # FL1; XS-A
         AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), lambda t: self.add_selected(t),
-                   extra=[(MEANING, lambda: self.use_as_meaning(self.text.textCursor().selectedText()))] + ex)
-        AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box),
+                   extra=[(MEANING, lambda: self.use_as_meaning(self.text.textCursor().selectedText()))] + ex, excl=sx)
+        AS.on_picture(self.view, lambda: self.area_words(), lambda t: self.add_selected(t, self.drag_box), excl=sx,
                       extra=[(MEANING, lambda: self.use_as_meaning(self.area_words())),
                              ("Copy", lambda: QApplication.clipboard().setText(" ".join(self.area_words().split())))] + ex)
         self.drag_box = None

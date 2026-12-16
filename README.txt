@@ -1454,6 +1454,13 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: A WRONG USE OR A SCAN MISTAKE (4.200.0)
+  - Not a term here: a real term not used as one in this place (US in CONTACT US). This page only, or This effort.
+    It never goes on an exclusion list.
+  - Never a term: the scan's mistake (an ordinary word, a misread). Add to exclusion list: This effort or Every effort.
+  - The card's Not a term... shows both headings. Highlight words in a preview (or draw a box on a picture) and
+    right-click for the same two: Not a term here and Add to exclusion list.
+
 GRAPHICS REVIEW: SCRIBBLE (4.199.0)
   - Scribble, after Replace text in the tools above the picture: hold the mouse down and draw freely. The line is
     yours (your color, its number, its own thread); press on it to move it, hover it for a trash can. Ctrl+Z undoes.

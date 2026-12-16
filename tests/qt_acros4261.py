@@ -141,7 +141,7 @@ SB.keep_part(op); app.processEvents()                    # it was read with doub
 t1 = op.selected()[0]["term"]
 labs = labels(op.bar)
 check("one find: Add to effort list, Not a term, Not a term on this page only, and what More held on the card", any(x.startswith("Add to effort list") for x in labs)
-      and "Not a term..." in labs and "Not a term on this page only" in labs and all(x in labs for x in ("Plural of...", "A form of..."))
+      and "Not a term..." in labs and "This page only" in labs and all(x in labs for x in ("Plural of...", "A form of..."))
       and "More" not in labs, labs)      # SF18 (4.168.1): no More menu
 check("... 4.56.0: no third button for the whole effort (X is the whole effort)", op.bar.b_everywhere is None)
 
@@ -150,7 +150,7 @@ s.results[t1].setdefault("locations", []).append("Elsewhere.docx (para 3)")
 op.select(vis[:1]); app.processEvents()
 SB.keep_part(op); app.processEvents()
 check("found in another place too: Not a term on this page only is the second choice", op.bar.b_here is not None
-      and op.bar.b_here.text() == "Not a term on this page only", labels(op.bar))
+      and op.bar.b_here.text() == "This page only", labels(op.bar))
 op.bar.b_here.click(); app.processEvents()
 check("Not a term on this page only (X before 4.56.0): off this page, still found elsewhere, not Not a term in the effort",
       not AP.here(s, t1, op.key) and "Elsewhere.docx (para 3)" in s.results[t1]["locations"] and s.results[t1].get("effort") != "Not a term"

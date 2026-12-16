@@ -395,9 +395,9 @@ def _line_in(lines, b):                                   # 4.187.9: across the 
 
 class FoundView(QWidget):
     def __init__(self, term, locs, path_of, big=False, on_meaning=None, on_find_text=None, on_add_term=None, copies=None,
-                 on_flag=None):
+                 on_flag=None, excl=None):
         super().__init__()
-        self.on_flag = on_flag                   # 4.137.0 (FL1): called with this view on Flag this place...
+        self.on_flag, self.excl = on_flag, excl  # 4.137.0 (FL1): Flag this place...; 4.200.0 (XS-A): excl(view) gives a selexcl.Side
         self.copies = copies                     # 4.136.0: the effort's page copies folder (a function), for Word pages
         self.term, self.locs, self.path_of, self.big = term, list(locs), path_of, big
         self.on_meaning, self.on_find_text = on_meaning, on_find_text       # 3.61.0
@@ -454,8 +454,8 @@ class FoundView(QWidget):
         if on_add_term is not None or on_flag is not None:   # 4.135.0 (T1): right-click, Add selected as a term
             from . import addsel as AS
             ex = [("Flag this place...", lambda: on_flag(self))] if on_flag is not None else []
-            AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), on_add_term and self.add_term, extra=ex)
-            AS.on_picture(self.view, lambda: self.reading.text() if self.view.area is not None else "", on_add_term and self.add_term, extra=ex)
+            AS.on_text(self.text, lambda: self.text.textCursor().selectedText(), on_add_term and self.add_term, extra=ex, excl=excl and excl(self))
+            AS.on_picture(self.view, lambda: self.reading.text() if self.view.area is not None else "", on_add_term and self.add_term, extra=ex, excl=excl and excl(self))
         self.legend = D.label(LEGEND, "muted"); v.addWidget(self.legend)
         self.show_k()
 
@@ -790,7 +790,7 @@ class FoundView(QWidget):
         d = QDialog(self); d.setWindowTitle(f"Where {self.term} was found"); d.resize(1200, 820)
         lv = QVBoxLayout(d)
         big = FoundView(self.term, self.locs, self.path_of, big=True, on_meaning=self.on_meaning, on_find_text=self.on_find_text,
-                        on_add_term=self.on_add_term, copies=self.copies, on_flag=self.on_flag)
+                        on_add_term=self.on_add_term, copies=self.copies, on_flag=self.on_flag, excl=self.excl)
         big.k, big.find_k = self.k, self.find_k
         big.show_k()
         lv.addWidget(big)

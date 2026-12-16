@@ -314,7 +314,8 @@ class EffortListPage(QWidget):
                                             on_meaning=lambda x, t=sel[0]: self.meaning_from_page(t, x),   # SF18 (4.168.1)
                                             on_add_term=lambda text, loc, read, crop: (APT.missed(ap, text, loc, read, crop), self.refresh()),
                                             copies=lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap),   # 4.136.0 (P1)
-                                            on_flag=FU.on_view(self, ap.path_of, lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap)))
+                                            on_flag=FU.on_view(self, ap.path_of, lambda: __import__("skqt.acrcard", fromlist=["x"]).copies_dir(ap)),
+                                            excl=lambda fv: __import__("skqt.selexcl", fromlist=["x"]).for_page(ap, fv, self.refresh))   # 4.200.0 (XS-A)
                 __import__("skqt.acruses", fromlist=["x"]).install(self.where_view, ap.path_of)      # 4.168.3 (NU1)
                 self.side_box.insertWidget(0 if self.others_view is None else 1, self.where_view, 1)
             except Exception:  # noqa: BLE001

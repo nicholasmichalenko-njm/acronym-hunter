@@ -128,7 +128,8 @@ def build(page, t, kind_tone):
                                     on_find_text=lambda x: page.find_text.setText(x),
                                     on_add_term=lambda text, loc, read, crop: APT.missed(page, text, loc, read, crop),
                                     copies=lambda: copies_dir(page),                   # 4.136.0 (P1): Word pages
-                                    on_flag=__import__("skqt.acrflagui", fromlist=["x"]).on_view(page, page.path_of, lambda: copies_dir(page)))
+                                    on_flag=__import__("skqt.acrflagui", fromlist=["x"]).on_view(page, page.path_of, lambda: copies_dir(page)),
+                                    excl=lambda fv: __import__("skqt.selexcl", fromlist=["x"]).for_page(page, fv))    # 4.200.0 (XS-A)
         wv = __import__("skqt.acrpick", fromlist=["x"]).hook(page, page.where_view, t)       # 4.30.4: a term clicked on the page
         # 4.23.1: what is selected on the page goes to a line
         for w_ in (wv.read_lab, wv.reading, wv.b_fixread, wv.b_usemean):      # 4.30.7: the card shows what is selected

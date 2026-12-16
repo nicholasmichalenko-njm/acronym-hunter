@@ -136,7 +136,7 @@ check("CD1 (4.168.0): Add first, then Not a term..., Author review in one row (S
       [x for x in order if x in ("Add to effort list", "Not a term...", "Author review")][:3]
       == ["Add to effort list", "Not a term...", "Author review"]
       and b.four["not"].y() == b.four["later"].y() and b.four["not"].y() > b.main.y()
-      and order.index("Author review") < order.index("Not a term on this page only") and b.b_here is b.why["here"], order)
+      and order.index("Author review") < order.index("This page only") and b.b_here is b.why["here"], order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in b.four]
