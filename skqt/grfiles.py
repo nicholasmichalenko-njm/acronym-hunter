@@ -251,32 +251,20 @@ class DecisionList(QWidget):
 
 
 class LogoPlate(QFrame):
-    """The company logos at the top of the Files panel, on a white plate so any logo reads: the same files and the same
-    plate as Stationkeeper's menu (assets\\brand\\logo_01.png to logo_03.png, bundled by the build; his ask 2026-12-15
-    11:08 MT). Hidden when none are placed; nothing inside the program adds one."""
+    """The company logos at the top of the Files panel, drawn as on Stationkeeper's menu (skqt.logoplate): the files in
+    the program's assets\\brand (logo_01.png to logo_03.png, bundled by the build; his ask 2026-12-15 11:08 MT). Graphics
+    Review is always dark, so a logo's dark file (logo_01_dark.png) wins and sits on the panel itself; any other sits on a
+    white plate (4.202.0). Hidden when none are placed; nothing inside the program adds one."""
 
     def __init__(self):
         super().__init__()
         import branding
+        from . import logoplate
         self.setObjectName("logoPlate")
-        self.setStyleSheet("QFrame#logoPlate { background: #FFFFFF; border-radius: 10px; margin: 2px 10px 8px 10px; }"
-                           " QLabel { background: transparent; }")            # white, as Stationkeeper's, so any logo reads
-        row = QHBoxLayout(self); row.setContentsMargins(10, 8, 10, 8); row.setSpacing(10)
-        paths = branding.baked_logos()
-        self.paths = paths
-        if paths:
-            w_each = max(40, (220 - 10 * (len(paths) - 1)) // len(paths))
-            hgt = 44 if len(paths) == 1 else 34
-            row.addStretch(1)
-            for p in paths:
-                pm = QPixmap(p)
-                if pm.isNull():
-                    continue
-                lab = QLabel(); lab.setPixmap(pm.scaled(w_each, hgt, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-                lab.setToolTip("Your company")
-                row.addWidget(lab)
-            row.addStretch(1)
-        self.setVisible(bool(paths))
+        row = QHBoxLayout(self); row.setContentsMargins(10, 8, 10, 8); row.setSpacing(logoplate.GAP)
+        self.paths = branding.baked_logos(True)
+        self.labels = logoplate.fill(self, row, self.paths, 220, margin="margin: 2px 10px 8px 10px;")
+        self.setVisible(bool(self.labels))
 
 
 class FilesPanel(QWidget):

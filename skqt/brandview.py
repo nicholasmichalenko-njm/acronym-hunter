@@ -638,7 +638,8 @@ class MarkingStrip(QLabel):
 
 
 class RailBrand(QWidget):
-    """The company logos at the top of the menu, on a light plate so any logo reads; a quiet prompt when none are set."""
+    """The company logos at the top of the menu, on a white plate so any logo reads (a logo made for the dark look sits on
+    the menu itself, 4.202.0); nothing when none are placed."""
 
     def __init__(self, host):
         super().__init__()
@@ -649,30 +650,16 @@ class RailBrand(QWidget):
         self.v.addWidget(self.plate)
         self.add = QToolButton(); self.add.setVisible(False)      # 3.0.3: no "Add your company logo": logos are built in
         self.refresh()
+        D._RESTYLE.add(self)
 
     def refresh(self):
-        while self.row.count():
-            it = self.row.takeAt(0)
-            if it.widget() is not None:
-                it.widget().setParent(None)
-        paths = BR.logos(self.host.config_dir)
-        self.paths = paths
-        self.plate.setStyleSheet("QFrame#logoPlate{background:#FFFFFF;border-radius:10px;}")
-        self.plate.setVisible(bool(paths)); self.add.setVisible(False)
-        if not paths:
-            return
-        w_each = max(40, (200 - 10 * (len(paths) - 1)) // len(paths))
-        hgt = 44 if len(paths) == 1 else 34
-        self.row.addStretch(1)
-        for p in paths:
-            pm = QPixmap(p)
-            if pm.isNull():
-                continue
-            pm = pm.scaled(w_each, hgt, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            lab = QLabel(); lab.setPixmap(pm); lab.setStyleSheet("background:transparent;")
-            lab.setToolTip("Your company")
-            self.row.addWidget(lab)
-        self.row.addStretch(1)
+        from . import logoplate                       # 4.202.0: the look's own logo file, and a square logo fills the space
+        self.paths = BR.logos(self.host.config_dir, D.is_dark())
+        self.labels = logoplate.fill(self.plate, self.row, self.paths, 196)
+        self.plate.setVisible(bool(self.labels)); self.add.setVisible(False)
+
+    def retheme(self):                                # light or dark changed: that look's logo
+        self.refresh()
 
 
 class RailEffort(QFrame):

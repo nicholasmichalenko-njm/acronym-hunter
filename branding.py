@@ -11,7 +11,7 @@
   the effort.
 Pictures are only copied and made smaller (Pillow); nothing is read from them. Rules only (No AI); nothing leaves the PC.
 """
-import datetime, json, os, shutil
+import datetime, json, os, re, shutil
 
 PICTURE = "effort picture.png"        # the same file the classic window used (2.48.0), so older efforts keep theirs
 KEEP = 800                            # a stored picture is at most this many pixels on its long side
@@ -149,23 +149,46 @@ def baked_dir():
     return ""
 
 
-def baked_logos():
-    d = baked_dir()
-    if not d:
+def logo_folder():
+    """4.202.0: the folder in the program files where a company logo goes (his ask 2026-12-16): assets\\brand inside the
+    program (the _internal folder of an installed copy). Shown on Settings; it may not exist yet."""
+    import sys
+    base = getattr(sys, "_MEIPASS", "") or os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base, "assets", "brand")
+
+
+_LOGO_NAME = re.compile(r"(logo_.+?)(?:_(dark|light))?\.png", re.I)
+
+
+def _logo_files(d, dark=None):
+    """One logo per slot (logo_01 to logo_03), in order. 4.202.0: a slot may have a file for each look: logo_01_dark.png
+    for the dark look, logo_01_light.png for the light look, logo_01.png for both. dark True or False picks that look's
+    file first, then the plain one, then the other look's; None (no look, as a team pack) picks the plain one first."""
+    if not d or not os.path.isdir(d):
         return []
-    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.startswith("logo_") and f.lower().endswith(".png")][:LOGO_MAX]
+    slots = {}
+    for f in sorted(os.listdir(d)):
+        m = _LOGO_NAME.fullmatch(f)
+        if m:
+            slots.setdefault(m.group(1).lower(), {})[(m.group(2) or "").lower()] = os.path.join(d, f)
+    order = ("dark", "", "light") if dark else ("", "light", "dark") if dark is None else ("light", "", "dark")
+    return [next(slots[k][o] for o in order if o in slots[k]) for k in sorted(slots)][:LOGO_MAX]
 
 
-def logos(config_dir):
+def baked_logos(dark=None):
+    return _logo_files(baked_dir(), dark)
+
+
+def on_dark(path):
+    """4.202.0: a logo made for the dark look (logo_01_dark.png) sits on the dark menu itself; every other logo sits on a
+    white plate, so a logo with white in it shows in both looks once it has its own dark file."""
+    return os.path.basename(path).lower().endswith("_dark.png")
+
+
+def logos(config_dir, dark=None):
     """The company logos in their order: [path]. 3.0.3: the ones built into the program win; a team pack's (or older
     ones kept on this PC) show only when the program has none. Nobody adds a logo by hand any more."""
-    baked = baked_logos()
-    if baked:
-        return baked
-    d = logo_dir(config_dir)
-    if not os.path.isdir(d):
-        return []
-    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.startswith("logo_") and f.endswith(".png")][:LOGO_MAX]
+    return baked_logos(dark) or _logo_files(logo_dir(config_dir), dark)
 
 
 def add_logo(config_dir, src):
