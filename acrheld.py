@@ -65,8 +65,20 @@ def held_of(s):
     return out
 
 
+_MEMO = [None, {}]
+
+
 def terms():
-    return held_of(_session())
+    """held_of the open session, worked out again only when its list or forms change (the draft checks ask per term)."""
+    s = _session()
+    L = getattr(s, "effort", None) if s is not None else None
+    if L is None:
+        return {}
+    sig = (id(L), tuple((t, r.get("Status"), r.get("Alt forms"), r.get("Type")) for t, r in (getattr(L, "rows", None) or {}).items()),
+           tuple(sorted((getattr(s, "forms", None) or {}).items())))
+    if _MEMO[0] != sig:
+        _MEMO[0], _MEMO[1] = sig, held_of(s)
+    return dict(_MEMO[1])
 
 
 def compile_terms(held):

@@ -1454,6 +1454,17 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.207.0)
+  - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
+    first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use
+    and volumes). N0 written alone is still found and decided as usual.
+  - It holds on every page, every file and every later draft of this effort, customer documents included. Other
+    efforts are not changed.
+  - To set it: highlight Eb/N0 in a preview, right-click and choose Add selected as a term. The N0 finds inside it move
+    to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
+  - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
+  - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+
 COMPANY LOGO (4.202.0)
   - A logo is optional. Settings > Company logo shows the folder to put one in: assets\brand in the program files
     (the _internal folder of an installed copy). Restart Stationkeeper after placing it.
