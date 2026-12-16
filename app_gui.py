@@ -1939,6 +1939,8 @@ def build_matcher():
         "designator_re": re.compile(r'(?<![\w/-])((?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?![\w/-])'),
         # Mixed-case acronyms: DoD, DoE, IoT, MoU, PhD, DoDAF
         "mixed_re": re.compile(r'\b([A-Z][a-z]?[A-Z][A-Za-z]{0,2}[A-Z]|[A-Z][a-z][A-Z])\b'),
+        # 4.210.0: short capitalised pieces joined: ConMon, DevSecOps, NetOps (PowerPoint, JavaScript: a piece too long)
+        "camel_re": re.compile(r'(?<![\w-])((?:[A-Z][a-z]{1,3}){2,4})(?![\w-])'),
         "unit_re": re.compile(r'(?<!\w)\d+(?:\.\d+)?\s*([a-zA-Z\u00b0\u03bc\u03a9\u00c5]{1,5}(?:/[a-zA-Z0-9\^]{1,4})?)(?!\w)'),
         "common_words": common_words(), "part_rules": WPT.rules(),     # 4.141.0 (WD1): Part of a word marks
         "symbol_defs": {},
@@ -1955,6 +1957,20 @@ def build_matcher():
     }
 
 _HITS = None   # terms recorded in the chunk being matched (for first use)
+
+# 4.210.0: a mixed-case find that is one of these words is a slip of the keys (ThE, AnD), not a term. The whole common
+# word list kept out PoP, SoW, DoE, DoN, DoT, MoD and DoS, which proposals use.
+MIXED_SLIPS = frozenset("""
+the and for but not you are was has had his her its our can all one any she him who how why yes may new now out see two
+use get own off too few did per via yet nor
+""".split())
+NAME_PIECES = frozenset("Mc Mac De Di Da Du Del La Le Lo Van Von Ten Ter St".split())
+
+
+def camel_name(tok):
+    """True when a joined capitalised word reads as a surname or a brand: McKay, DeVos, LaRue, MacBook (4.210.0)."""
+    m = re.match(r'[A-Z][a-z]*', tok)
+    return bool(m) and m.group(0) in NAME_PIECES
 
 # Real abbreviations written with a period that are also (or look like) ordinary words: always reported.
 PERIOD_ABBREVIATIONS = set("""
@@ -2244,7 +2260,12 @@ def match_chunks(findings, chunks, m):
 
         for match in m['mixed_re'].finditer(text):
             tok = match.group(1)
-            if tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper'] or tok.isupper() or tok.lower() in m['common_words']:
+            if tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper'] or tok.isupper() or tok.lower() in MIXED_SLIPS:
+                continue                            # 4.210.0: PoP, SoW, DoE are terms; only ThE, AnD (a slip of the keys) are not
+            record_candidate(findings, tok, "Acronym (Candidate)", loc_label)
+        for match in m['camel_re'].finditer(text):    # 4.210.0: ConMon, DevSecOps (Nicholas 2026-12-16)
+            tok = match.group(1)
+            if camel_name(tok) or tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
                 continue
             record_candidate(findings, tok, "Acronym (Candidate)", loc_label)
 
