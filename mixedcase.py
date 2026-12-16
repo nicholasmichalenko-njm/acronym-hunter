@@ -1,7 +1,7 @@
 """4.210.0: mixed-case terms for the scan (Nicholas 2026-12-16: "the acronym scan missed (ConMon) each time I ran a draft").
 
 Two shapes, from build_matcher: mixed_re (DoD, PhD, DoDAF, PoP) and camel_re (short capitalised pieces joined: ConMon,
-DevSecOps, NetOps). A mixed_re find that spells a common word is still a term (PoP, SoW, DoE, DoN, DoT, MoD, DoS); only a
+DevSecOps, NetOps, or ending in capitals: FedRAMP). A mixed_re find that spells a common word is still a term (PoP, SoW, DoE, DoN, DoT, MoD, DoS); only a
 slip of the keys (ThE, AnD) is not. A camel_re find that starts as a surname or brand does (McKay, DeVos, LaRue,
 MacBook) is not. PowerPoint and JavaScript never match: a piece is two to four letters."""
 import re
@@ -26,11 +26,13 @@ def _known(tok, m):
 
 def finds(text, m):
     """The mixed-case candidates in one passage, in order (each use, so counts and first use hold)."""
+    taken = set()
     for match in m['mixed_re'].finditer(text):
         tok = match.group(1)
+        taken.add(match.span(1))
         if not (_known(tok, m) or tok.isupper() or tok.lower() in SLIPS):
             yield tok
     for match in m['camel_re'].finditer(text):
         tok = match.group(1)
-        if not (_known(tok, m) or camel_name(tok)):
+        if not (match.span(1) in taken or _known(tok, m) or camel_name(tok)):   # DoDAF: one shape is enough
             yield tok

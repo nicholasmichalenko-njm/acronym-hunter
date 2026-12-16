@@ -18,7 +18,7 @@ def check(name, ok, info=""):
 
 
 LINES = ["Continuous Monitoring (ConMon) covers the Kestrel site. ConMon reports go out weekly.",
-         "The DevSecOps pipeline and the NetOps desk share one OpsCon board; the CubeSat team joins.",
+         "The DevSecOps pipeline and the NetOps desk share one OpsCon board; the CubeSat team joins; FedRAMP applies.",
          "Slides are in PowerPoint on SharePoint; the viewer is written in JavaScript.",
          "Ms. McDonald, Mr. DeVos and Dr. LaRue bring a MacBook to the review.",
          "The DoD and the MoU apply; a PhD leads; the DoDAF views are done; an iPhone is used.",
@@ -34,13 +34,14 @@ got = set(r)
 check("ConMon is found, in brackets and on its own", "ConMon" in got and r["ConMon"]["count"] == 2,
       (sorted(got), r.get("ConMon", {}).get("count")))
 check("... as an acronym to decide", "ConMon" in got and r["ConMon"]["category"].startswith("Acronym"), r.get("ConMon"))
-check("short capitalised pieces are found: DevSecOps, NetOps, OpsCon, CubeSat",
-      {"DevSecOps", "NetOps", "OpsCon", "CubeSat"} <= got, sorted(got))
+check("short capitalised pieces are found: DevSecOps, NetOps, OpsCon, CubeSat, FedRAMP",
+      {"DevSecOps", "NetOps", "OpsCon", "CubeSat", "FedRAMP"} <= got, sorted(got))
 check("ordinary joined words are not: PowerPoint, SharePoint, JavaScript",
       not ({"PowerPoint", "SharePoint", "JavaScript"} & got), sorted(got))
 check("names are not: McDonald, DeVos, LaRue, MacBook", not ({"McDonald", "DeVos", "LaRue", "MacBook"} & got), sorted(got))
 before = {"DoD", "MoU", "PhD", "DoDAF", "iPhone"}
 check("what the scan found before is still found", before <= got, sorted(before - got))
+check("a term both shapes take is counted once a use: DoDAF", r["DoDAF"]["count"] == 1, r["DoDAF"]["count"])
 check("a mixed-case term that spells a word is found: PoP, SoW, DoE, DoN", {"PoP", "SoW", "DoE", "DoN"} <= got, sorted(got))
 check("... a slip of the keys is not: ThE, AnD", not ({"ThE", "AnD"} & got), sorted(got))
 check("no piece of a joined term is found on its own (Con, Mon, Ops)", not ({"Con", "Mon", "Ops", "Sec"} & got), sorted(got))

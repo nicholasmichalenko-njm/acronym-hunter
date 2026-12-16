@@ -1940,8 +1940,8 @@ def build_matcher():
         "designator_re": re.compile(r'(?<![\w/-])((?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?![\w/-])'),
         # Mixed-case acronyms: DoD, DoE, IoT, MoU, PhD, DoDAF
         "mixed_re": re.compile(r'\b([A-Z][a-z]?[A-Z][A-Za-z]{0,2}[A-Z]|[A-Z][a-z][A-Z])\b'),
-        # 4.210.0: short capitalised pieces joined: ConMon, DevSecOps, NetOps (PowerPoint, JavaScript: a piece too long)
-        "camel_re": re.compile(r'(?<![\w-])((?:[A-Z][a-z]{1,3}){2,4})(?![\w-])'),
+        # 4.210.0: short capitalised pieces joined: ConMon, DevSecOps, FedRAMP (PowerPoint, JavaScript: a piece too long)
+        "camel_re": re.compile(r'(?<![\w-])((?:[A-Z][a-z]{1,3}){2,4}|(?:[A-Z][a-z]{1,3}){1,3}[A-Z]{2,6})(?![\w-])'),   # and FedRAMP
         "unit_re": re.compile(r'(?<!\w)\d+(?:\.\d+)?\s*([a-zA-Z\u00b0\u03bc\u03a9\u00c5]{1,5}(?:/[a-zA-Z0-9\^]{1,4})?)(?!\w)'),
         "common_words": common_words(), "part_rules": WPT.rules(),     # 4.141.0 (WD1): Part of a word marks
         "symbol_defs": {},
