@@ -286,6 +286,7 @@ class Library(PathsMixin, MarksMixin):
         self.extra_categories = [c for c in d.get("categories", []) if isinstance(c, list) and len(c) == 2]
         self.extra = {k: v for k, v in d.items() if k not in ("v", "docs", "categories")}
         _ = d and int(d.get("v") or 0) < 4 and __import__("typemarks").upgrade(self.extra)   # DF1: older folders keep their types
+        _ = [__import__("versionlabel").draft_labels(x) for x in self.all if x.get("draft")]   # 4.203.0: Draft N
         return self
 
     def save(self):
@@ -394,13 +395,12 @@ class Library(PathsMixin, MarksMixin):
     def band(score):
         return "strong" if score >= STRONG else "possible" if score >= POSSIBLE else ""
 
-    def next_label(self, d):
-        n = len(d["versions"])
-        return f"Amendment {n}" if n else "Original"
+    def next_label(self, d, draft=None):
+        return __import__("versionlabel").next_label(d, draft)      # 4.203.0: Draft N for a draft, never Amendment N
 
     def add(self, path, sents, doc_id=None, doc_name="", label="", sha=None, when=None, who=None, initial="", dtype="",
             category="customer", folder="", tags=None, role=None, save=True, role_confirmed=True, source="", part_of="",
-            arrived_as="", arrived_on=""):
+            arrived_as="", arrived_on="", draft=False):
         """Add a file as a new version of doc_id, or as a new document (2.68.0: with its initial and type; 2.83.0: its
         category, folder, tags and role). 4.84.0: part_of, arrived_as and arrived_on (step I2) are kept on the version,
         and arrived_as is its label when none is given. Returns (doc, version)."""
@@ -418,7 +418,7 @@ class Library(PathsMixin, MarksMixin):
             d["role_by"] = {"who": who or getpass.getuser(), "when": datetime.datetime.now().isoformat(timespec="minutes"),
                             "why": "", "suggested": role not in ROLE_NAMES or not role_confirmed}
             self.all.append(d)
-        v = {"id": uuid.uuid4().hex[:12], "label": label or arrived_as or self.next_label(d), "file": os.path.basename(path),
+        v = {"id": uuid.uuid4().hex[:12], "label": label or arrived_as or self.next_label(d, draft or None), "file": os.path.basename(path),
              "added": when or datetime.datetime.now().isoformat(timespec="minutes"), "who": who or getpass.getuser(),
              "sha256": h, "sentences": len(sents), "reviewed": "", "path": os.path.abspath(path)}
         if arrived_as:                             # 4.84.0: Part of and Arrived as (step I2)

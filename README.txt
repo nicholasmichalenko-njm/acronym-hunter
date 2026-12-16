@@ -1460,6 +1460,18 @@ ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
   - A/C, C2/C4 and plurals (CDRL/CDRLs) stay one term. DEV (Dev) reads as before.
   - Read this way in the effort list, the effort workbook, My database, customer lists and a volume's Acronyms table.
 
+DOCUMENTS: A DRAFT'S VERSIONS ARE DRAFTS (4.203.0)
+  - Each new version of one of your drafts reads Draft 1, Draft 2, Draft 3 ... (never Amendment).
+  - The customer's documents read Original, Amendment 1 ...; other documents read Original, Version 2 ...
+  - A draft added before 4.203.0 reads the same way when the effort opens. A version you named keeps its name.
+
+COMPANY LOGO (4.202.0)
+  - A logo is optional. Settings > Company logo shows the folder to put one in: assets\brand in the program files
+    (the _internal folder of an installed copy). Restart Stationkeeper after placing it.
+  - logo_01.png is used in both looks. logo_01_dark.png is for the dark look and sits on the dark menu itself;
+    logo_01_light.png is for the light look and sits on a white plate. Up to three logos, logo_01 to logo_03.
+  - PNG, up to 600 pixels wide and high. One logo fills the space: a square logo shows 128 by 128.
+  - Graphics Review is always dark: it takes logo_01_dark.png when there is one, from its own program files.
 ACRONYMS: NOT A TERM HERE FROM WORD (4.201.0)
   - With Stationkeeper Macros 1.37.0, select words in Word and right-click Not a term here (This place only, This
     effort) or Add to exclusion list (This effort, Every effort).

@@ -64,7 +64,7 @@ w.rail_brand.refresh(); bc.refresh(); app.processEvents()
 check("the logos built into the program show at the top of the menu, in order, and win over one kept on the PC",
       w.rail_brand.plate.isVisibleTo(w) and len(w.rail_brand.paths) == 2 and all(p.startswith(baked) for p in BR.logos(cfg))
       and Image.open(BR.logos(cfg)[0]).getpixel((5, 5)) == (200, 30, 40))
-check("... and Settings says they are built in", "Built into this version" in bc.note.text(), bc.note.text())
+check("... and Settings says where the logo goes (4.202.0)", "logo_01.png" in bc.where.text() and not bc.note.text(), bc.note.text())
 # ---- the banner
 w.open_effort("Kestrel")
 w.go("home"); app.processEvents()
