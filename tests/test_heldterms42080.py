@@ -1,4 +1,4 @@
-"""PT-A (4.207.0): a term on the effort list holds its pieces everywhere in the effort (his words 2026-12-16 10:53 MT:
+"""PT-A (4.208.0): a term on the effort list holds its pieces everywhere in the effort (his words 2026-12-16 10:53 MT:
 "In the example of Eb/N0, this is a single unit of measurement. The app detects just the N0 but I don't have a way of
 saying this is part of Eb/N0 and any subsequent search needs to know this. only if N0 appears alone can it then become a
 candidate."). Fictional content (the Kestrel program); generic engineering units."""
