@@ -100,6 +100,8 @@ class AcronymSession(AcronymRules):
             self.set_client_lists(ws.get("client_lists", []) or [])
         except Exception:
             diag.swallowed()
+        if self.effort is not None:
+            __import__("acrheld").use(self)                     # PT-A: the draft checks hold the list's terms too
 
     # ------------------------------------------------------------ what the window would have done
     def set_client_lists(self, lists):
@@ -326,6 +328,7 @@ class AcronymSession(AcronymRules):
         self.last_scan = {"paths": list(paths), "folder": folder, "cache": capture}
         A.CANCEL.clear()
         __import__("acrjoined").prime(self)                     # 4.30.8: this effort's answers for joined terms
+        __import__("acrheld").use(self)                         # PT-A: the effort list's terms hold their pieces
         results = A.analyze_batch(list(paths), cb, capture=capture)
         self.keep_pictures(capture)
         return self.after_scan(results)
@@ -531,6 +534,7 @@ class AcronymSession(AcronymRules):
         self.queued_files = list(paths)
         self.scanned_paths.update({os.path.basename(f): f for f in paths})
         A.CANCEL.clear()
+        __import__("acrheld").use(self)                         # PT-A
         results = A.analyze_batch(list(paths), cb)
         VU.qa_collect(paths, A, words, vc)
         self.after_scan(results)

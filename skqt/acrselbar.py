@@ -481,6 +481,14 @@ def add_words(op, term, kind="Acronym", dfn="", read=None, area=None):
                                                      if AG.place_of(l) == op.key])]
     op.part_terms = []
     tail = "".join(f" {p} is part of {term} here." for p in inner)
+    if "list" in to:                                     # PT-A: on the list, it holds its pieces everywhere in the effort
+        import acrheld as H
+        H.use(s)
+        moved = [p for p in H.hold_now(s, term) if p not in inner]
+        if H.holds(term):
+            tail += "".join(f" {p} inside it is part of it everywhere in this effort." for p in moved) or (
+                f" Pieces inside {term} are part of it everywhere in this effort." if inner else "")
+            s.save()
     return op.decided("", line=(f"{term} added to the effort list." if "list" in to else f"{term} added: {said}.") + tail,
                       move=False)
 

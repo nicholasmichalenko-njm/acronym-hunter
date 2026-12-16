@@ -75,12 +75,15 @@ def runs(text, common=()):
     return out
 
 
-def hold(text, loc, m, caps=None):
+def hold(text, loc, m, caps=None, skip=()):
     """The spans of the joined runs in this text that are settled at the end of the scan (settle), not by the reader's
-    patterns. A run whose joined term is in the database either way is left to the patterns."""
+    patterns. A run whose joined term is in the database either way is left to the patterns; one inside a term the
+    effort list holds (skip, PT-A) is that term's."""
     spans = []
     for a, b, term, ps in runs(text, m.get("common_words") or ()):
         if term in m["include_db"] or term in m["exclude_db"] or term.upper() in m["exclude_upper"]:
+            continue
+        if any(x < b and a < y for x, y in skip):
             continue
         m.setdefault("joined", []).append((term, ps, loc, bool(caps and caps(text, a, b)), text))
         spans.append((a, b))

@@ -66,7 +66,7 @@ def _read(path):
 
 
 def _uses(term, text):
-    return [m.start() for m in re.finditer(r"(?<![A-Za-z0-9])" + re.escape(term) + r"s?(?![A-Za-z0-9])", text)]
+    return __import__("acrheld").outside(term, text)       # PT-A: N0 inside Eb/N0 is not a use of N0
 
 
 def _spelled(term, definition, text):

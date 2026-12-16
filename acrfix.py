@@ -92,7 +92,7 @@ def _in_table(p):
 
 
 def _term_rx(term):
-    return re.compile(r"(?<![A-Za-z0-9&])" + re.escape(term) + r"(?![A-Za-z0-9&])")
+    return re.compile(r"(?<![A-Za-z0-9&])" + __import__("acrheld").guard(term) + re.escape(term) + r"(?![A-Za-z0-9&])")   # PT-A
 
 
 def meanings(definition):
