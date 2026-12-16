@@ -1454,6 +1454,14 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: USED ONCE (4.206.0)
+  - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
+    (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
+    contents and the volume's own Acronyms table.
+  - Write it out here: the place becomes the meaning alone, as a tracked change in the copy. Keep the acronym: a bare
+    one gets "Meaning (TERM)" there; one in a table, heading or caption is left as it is.
+  - Each place waits for your answer: Fix all of this kind is off for them. A single use in a picture is changed in
+    the graphic. The answers are kept for the volume and shared with Word as Fix and Leave as it is.
 COMPANY LOGO (4.202.0)
   - A logo is optional. Settings > Company logo shows the folder to put one in: assets\brand in the program files
     (the _internal folder of an installed copy). Restart Stationkeeper after placing it.

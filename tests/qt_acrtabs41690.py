@@ -216,7 +216,7 @@ lp.f_status.setCurrentIndex(0); pump()
 w.go("draftacr"); pump()
 check("First use opens as a tab, with the volume's draft read", w.stack.currentWidget() is fp and fp.review.report is not None
       and fp.review.isVisibleTo(w), fp.review.path)
-# UO-A (4.205.0): KGS, the first finding, is used once, so the bar's two answers say Write it out here and Keep the acronym
+# UO-A (4.206.0): KGS, the first finding, is used once, so the bar's two answers say Write it out here and Keep the acronym
 check("its bar (4.197.0, FU4: Save fixes for Word is gone): the main answer, the other answer, Fix all of this kind, Next first use",
       fp.bar.main.text() == "Write it out here"
       and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Keep the acronym", "Fix all of this kind", "Next first use"]
