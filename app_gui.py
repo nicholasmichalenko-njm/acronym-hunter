@@ -118,6 +118,7 @@ import threading
 import subprocess
 import imgops as IO   # 3.47.0: picture steps in NumPy, Pillow and our own imgcore (OpenCV only in the legacy edition)
 import wordparts as WPT   # 4.141.0 (WD1): letters inside a plain word are not the term
+import mixedcase as MXC   # 4.210.0: mixed-case terms (DoD, PoP, ConMon, DevSecOps)
 import pypdfium2 as pdfium        # Google PDFium (BSD-3 / Apache-2.0): PDF text, pictures, page images
 import pypdfium2.raw as _pdfium_raw
 import pdflock as _PL
@@ -1958,19 +1959,6 @@ def build_matcher():
 
 _HITS = None   # terms recorded in the chunk being matched (for first use)
 
-# 4.210.0: a mixed-case find that is one of these words is a slip of the keys (ThE, AnD), not a term. The whole common
-# word list kept out PoP, SoW, DoE, DoN, DoT, MoD and DoS, which proposals use.
-MIXED_SLIPS = frozenset("""
-the and for but not you are was has had his her its our can all one any she him who how why yes may new now out see two
-use get own off too few did per via yet nor
-""".split())
-NAME_PIECES = frozenset("Mc Mac De Di Da Du Del La Le Lo Van Von Ten Ter St".split())
-
-
-def camel_name(tok):
-    """True when a joined capitalised word reads as a surname or a brand: McKay, DeVos, LaRue, MacBook (4.210.0)."""
-    m = re.match(r'[A-Z][a-z]*', tok)
-    return bool(m) and m.group(0) in NAME_PIECES
 
 # Real abbreviations written with a period that are also (or look like) ordinary words: always reported.
 PERIOD_ABBREVIATIONS = set("""
@@ -2258,15 +2246,7 @@ def match_chunks(findings, chunks, m):
         code_spans += held
         in_code = lambda span: any(a <= span[0] and span[1] <= b for a, b in code_spans)
 
-        for match in m['mixed_re'].finditer(text):
-            tok = match.group(1)
-            if tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper'] or tok.isupper() or tok.lower() in MIXED_SLIPS:
-                continue                            # 4.210.0: PoP, SoW, DoE are terms; only ThE, AnD (a slip of the keys) are not
-            record_candidate(findings, tok, "Acronym (Candidate)", loc_label)
-        for match in m['camel_re'].finditer(text):    # 4.210.0: ConMon, DevSecOps (Nicholas 2026-12-16)
-            tok = match.group(1)
-            if camel_name(tok) or tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
-                continue
+        for tok in MXC.finds(text, m):                      # 4.210.0: DoD, PoP, ConMon, DevSecOps
             record_candidate(findings, tok, "Acronym (Candidate)", loc_label)
 
         # Gate 3: Heuristic Candidate Discovery (Items not in DB)
