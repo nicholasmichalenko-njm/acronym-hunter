@@ -222,10 +222,11 @@ def acronym_list(path):
     for i, tbl in enumerate(root.iter(W + "tbl"), 1):
         pairs = []
         for tr in tbl.iter(W + "tr"):
-            cells = [__import__("textcheck").w_text(tc).strip() for tc in tr.iter(W + "tc")]
-            cells = [c for c in cells if c]
-            if len(cells) >= 2:
-                pairs.append(cells[:2])
+            tcs = list(tr.iter(W + "tc"))
+            cells = [(__import__("textcheck").w_text(tc).strip(), tc) for tc in tcs]
+            cells = [(c, tc) for c, tc in cells if c]
+            if len(cells) >= 2:                      # 4.203.0 (CF-A): the term cell with its lines kept (DEV, line break, Dev)
+                pairs.append([__import__("textcheck").w_lines(cells[0][1]) or cells[0][0], cells[1][0]])
         good = [p for p in pairs if (_is_sf(p[0]) or AF.split_term(p[0])[1])
                 and _initials_fit(AF.split_term(p[0])[0], p[1]) >= 0.5]
         if len(pairs) >= 2 and len(good) >= 0.5 * len(pairs):

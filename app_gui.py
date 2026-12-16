@@ -1626,12 +1626,21 @@ _TERM_HDR = re.compile(r"^(acronyms?|abbreviations?|abbrev\.?|terms?|items?|symb
 _DEF_HDR = re.compile(r"^(definitions?|meanings?|descriptions?|expansions?|full\s+(form|name|term)|spelled\s+out|stands\s+for)$", re.I)
 _LINE_SEPS = ("\t", " – ", " — ", " - ", " = ", ": ")
 
+def _cell_forms(row, alt_forms):
+    """4.203.0 (CF-A): a customer list's row [term, definition] as one pair per form: "DEV/Dev", "DEV (Dev)" or DEV and
+    Dev on two lines gives the meaning to DEV and to Dev; any other term cell is the one pair as before."""
+    term, defn = (list(row) + ["", ""])[:2]
+    t, alts = alt_forms.split_term(str(term or ""))
+    return [(x, defn) for x in [t] + alts] if alts else [(term, defn)]
+
+
 def set_client_lists(lists):
     """Rebuild CLIENT_DB from [{"name": ..., "rows": [[term, definition], ...]}]. Empty list = no client lists."""
+    import alt_forms
     CLIENT_DB.clear()
     for lst in lists or []:
-        for term, defn in lst.get("rows", []):
-            key = fold(term).strip()
+        for cell, defn in ((t, d) for row in lst.get("rows", []) for t, d in _cell_forms(row, alt_forms)):
+            key = fold(cell).strip()
             if not key or not defn:
                 continue
             e = CLIENT_DB.setdefault(key, {"term": key, "definitions": [], "sources": [], "lists_of": {}})
@@ -1645,6 +1654,9 @@ def set_client_lists(lists):
     return CLIENT_DB
 
 def _clean_pair(term, defn):
+    import alt_forms
+    t0, alts = alt_forms.split_term(fold(str(term or "")))    # 4.203.0 (CF-A): "DEV/Dev" or DEV and Dev on two lines
+    term = alt_forms.join_term(t0, alts) if alts else term    # is kept as "DEV (Dev)", read back as DEV with the form Dev
     t = re.sub(r"\s+", " ", fold(str(term or ""))).strip().strip(":–—-").strip()
     d = re.sub(r"\s+", " ", fold(str(defn or ""))).strip().strip(":–—-").strip()
     if not (1 <= len(t) <= 25) or not re.search(r"[^\W\d_]", t) or len(d) < 2 or t.casefold() == d.casefold():
@@ -1813,8 +1825,8 @@ def parse_client_list(path, pictures=True):
         with zipfile.ZipFile(path) as z:
             root = _xml(z, "word/document.xml")
         text_of = lambda el: _TC.w_text(el)
-        for tbl in root.iter(W + "tbl"):
-            pairs += _pairs_from_table([[text_of(tc) for tc in tr.iter(W + "tc")] for tr in tbl.iter(W + "tr")])
+        for tbl in root.iter(W + "tbl"):                  # 4.203.0: a cell's lines kept (DEV, line break, Dev)
+            pairs += _pairs_from_table([[_TC.w_lines(tc) for tc in tr.iter(W + "tc")] for tr in tbl.iter(W + "tr")])
         body = root.find(W + "body")
         for para in (body if body is not None else []):
             if para.tag == W + "p":
