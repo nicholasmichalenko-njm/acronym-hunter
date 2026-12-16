@@ -1454,6 +1454,15 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+THE WINDOW AND THE APP'S SIZE (4.205.0)
+  - The window fits the screen it is on. The first start fills the room the taskbar leaves, and opens maximized on a
+    screen smaller than 1600 by 1000. After that it opens at the size, place and maximized state it was closed at,
+    kept on this PC. A place no longer on any screen (a monitor unplugged) is moved and shrunk onto the screen.
+  - No pop-up window opens bigger than the screen or partly off it.
+  - Settings > Appearance > Size: 90%, 100%, 110%, 125% or 150%. Text, buttons, panels and spacing grow together, on
+    top of the Windows display scale. A new size applies when Stationkeeper starts again; Restart now saves your work,
+    closes Stationkeeper and opens it again.
+  - Graphics Review does the same: View > Size, and its window kept as it was closed (window.json in its own folder).
 COMPANY LOGO (4.202.0)
   - A logo is optional. Settings > Company logo shows the folder to put one in: assets\brand in the program files
     (the _internal folder of an installed copy). Restart Stationkeeper after placing it.
