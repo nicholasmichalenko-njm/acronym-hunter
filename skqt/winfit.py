@@ -86,7 +86,10 @@ def start_again():
     argv = RESTART["argv"] or restart_argv()
     import subprocess
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    subprocess.Popen(argv, close_fds=True, creationflags=flags) if os.name == "nt" else subprocess.Popen(argv, close_fds=True)
+    try:
+        subprocess.Popen(argv, close_fds=True, creationflags=flags) if os.name == "nt" else subprocess.Popen(argv, close_fds=True)
+    except OSError:                                  # the work is saved; the person opens it again themselves
+        return None
     return argv
 
 
