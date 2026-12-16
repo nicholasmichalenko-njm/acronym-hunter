@@ -16,15 +16,15 @@ move(lib, doc_id, place)    -> [(from, to)]
 rename(lib, place, name) / move_folder(lib, place, parent) -> the new place, or "" with why in last_error
 delete(lib, place)          an empty folder is removed -> True
 made(lib)                   the files the app made (setups, exports, redline copies, the effort's workbooks)
-start(effort_path)          the four folders a new effort gets beside the team's tree
+start(effort_path)          a new effort's folders take the types and colors the team's tree gives them (DF1)
 Rules only; nothing leaves the PC."""
 import os, re, shutil
 
 ELSEWHERE = "*elsewhere"
-STARTERS = ("Drafts", "To redline", "Forms and files to submit", "Reference")
 MADE_ROLES = ("setup", "exports", "redlines")
-HIDE_ROLES = MADE_ROLES                           # shown only once a document is kept there. 4.187.8 (Nicholas 2026-12-14:
-                                                  # "the base folder 01_Proposal is missing"): the volumes' folder always shows
+HIDE_ROLES = ("exports", "redlines")              # the app's own, shown only once a document is kept there. 4.187.8 (Nicholas
+                                                  # 2026-12-14: "the base folder 01_Proposal is missing"): the volumes' folder
+                                                  # always shows; DF1 (call f): so does 10_Proposal Management (Response Setup)
 last_error = ""
 
 
@@ -94,9 +94,9 @@ def where(lib):
 
 
 def places(lib, at=None):
-    """Every folder under the effort's folder a document can be in. The app's own folders are left out; a folder the
-    app saves its own files into (Response Setup, Exports, Redlines) shows only when a document is in it; the volumes'
-    folder (01_proposal in the team's tree) always shows (4.187.8)."""
+    """Every folder under the effort's folder a document can be in. The app's own folders are left out; Exports and
+    Redlines, where the app saves its own files, show only when a document is in them; every other folder of the tree
+    shows even when empty (4.187.8; DF1)."""
     r = root(lib)
     if not r or not os.path.isdir(r):
         return []
@@ -232,6 +232,7 @@ def _relocate(lib, place, to):
         EL.set_path(lib, v, os.path.join(dest, os.path.relpath(os.path.abspath(p), os.path.abspath(src))))
         _keep_words(lib, d, place_of(lib, d))
     __import__("typemarks").moved(lib, place, to)          # 4.172.0 (DH3): the type the folder gives goes with it
+    __import__("foldercolors").moved(lib, place, to)       # DF1: and its color
     lib.save()
     return to
 
@@ -264,7 +265,8 @@ def delete(lib, place):
             os.rmdir(dp)
     except OSError:
         return bool(_fail("The folder could not be removed. Close anything that has it open, then try again."))
-    if __import__("typemarks").moved(lib, place, None):
+    gone = __import__("typemarks").moved(lib, place, None)
+    if __import__("foldercolors").moved(lib, place, None) or gone:
         lib.save()
     return True
 
@@ -304,14 +306,11 @@ def made(lib):
 
 
 def start(effort_path):
-    """A new effort's four folders, at the top of its folder beside the team's tree. Existing ones are left."""
-    import effortfolders as EF
-    r = EF.root(effort_path)
-    made_ = []
-    for n in STARTERS if r else ():
-        try:
-            os.makedirs(os.path.join(r, n), exist_ok=True)
-            made_.append(os.path.join(r, n))
-        except OSError:
-            pass
-    return made_
+    """A new effort (DF1; before, four unnumbered folders were made here): each folder of the team's tree gives the type
+    and shows the color Settings > Folders and file names sets for it. Returns {place: (type, color)}."""
+    try:
+        return __import__("foldercolors").seed(effort_path)
+    except Exception:  # noqa: BLE001  the effort is made all the same; its folders give no type yet
+        import diag
+        diag.swallowed()
+        return {}

@@ -178,6 +178,28 @@ for ver in sets:                                            # 4.178.0 (DC2): acr
         got = {d["name"]: DOF.name_of(glib, d) for d in glib.all if d.get("draft")}
         want = dict(g.get("names") or {}, **{"Kestrel Technical Volume": "Technical Volume"})
         check(f"{ver}: each draft goes by the name it went by", all(got.get(k) == v for k, v in want.items()), (got, want))
+for ver in sets:                                            # DF1: the folder plan and the documents' folder types
+    ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))
+    import folderplan as FPG, typemarks as TMG, foldercolors as FCG, docversions as DVG
+    fp = ex.get("folder_plan")
+    plan = FPG.load(os.path.join(GOLD, ver, "config"))
+    if fp:
+        t = next((x for x in plan["tree"] if x["path"] == fp["path"]), {})
+        check(f"{ver}: the folder plan keeps each folder's type and color", t.get("type") == fp["type"] and t.get("color") == fp["color"], t)
+    else:
+        check(f"{ver}: a folder plan from before reads with no type or color but the customer's", all(not x["color"] for x in plan["tree"])
+              and all(x["type"] in ("", "customer") for x in plan["tree"]), plan["tree"][:3])
+    g = ex.get("acronym_checks")
+    if g:
+        glib = DVG.Library(os.path.join(tmp, ver, g["folder"], "documents")).load()
+        old = json.load(open(glib.index_path, encoding="utf-8")).get("v", 0) < 4
+        if old:
+            check(f"{ver}: an older effort's Drafts, To redline, Forms and files to submit and Reference keep their types",
+                  all(TMG.folder_type(glib, n) == k for n, k in TMG.OLD_STARTERS.items()), glib.extra.get("folder_types"))
+        f = ex.get("folders")
+        if f:
+            check(f"{ver}: a folder's type and color are kept with the documents", TMG.folder_type(glib, f["type"][0]) == f["type"][1]
+                  and FCG.of(glib, f["color"][0]) == f["color"][1] and TMG.folder_type(glib, "Drafts") == "", glib.extra)
 for ver in sets:
     a = os.path.join(GOLD, ver)
     check(f"{ver}: the golden files were not changed by the test", json.load(open(os.path.join(a, "expect.json"), encoding="utf-8"))["version"] == ver)
@@ -192,6 +214,20 @@ for ver in sets:                                            # 4.188.0 (EL1): Exc
               {g["acronym"], *g["forms"]} <= SKG.terms(xl) and g["acronym"].upper() not in SKG.terms(xl)
               and XL.on_tab(XL.TERMINOLOGY, g["word"].lower(), xl), XL.read(xl))
         check(f"{ver}: the Part of a word rule is kept", [r["word"] for r in SKG.load(xl) if r["word"]] == [g["part"][1]], SKG.load(xl))
+    g = ex.get("first_use")                                  # 4.197.0 (FU4): the first-use answers and the Word form's
+    if g:
+        import firstusefix as FX
+        base = os.path.join(tmp, ver, g["folder"])
+        data = FX._read(os.path.join(tmp, ver, g["file"]))
+        rows = (data.get("volumes") or {}).get(g["volume"], {}).get("findings") or []
+
+        class _WS(dict):
+            def set(self, k, v):
+                self[k] = v
+        ws = _WS()
+        check(f"{ver}: the first-use answers read back with their key and answer, and the Word form's Fixed in Word is taken",
+              [(r["key"], r["answer"]) for r in rows] == [(g["key"], FX.FIX)] and FX.merge_word(ws, base, g["volume"]) == 1
+              and FX.answers(ws, g["volume"]) == {g["key"]: FX.FIXED}, data)
 
 n = sum(checks)
 print(f"GOLDEN {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

@@ -156,6 +156,15 @@ def make(version, out_root=None):
                  who="golden", when="2026-11-03T22:00")
     TD.export(cfg, os.path.join(tmp, "Team" + TD.EXT), parts=["standards"])   # never written into a git folder directly
     shutil.copy2(os.path.join(tmp, "Team" + TD.EXT), os.path.join(out, "Team" + TD.EXT))
+    try:                                                     # DF1: the folder plan with a type and a color (format 2)
+        import folderplan as FPL
+        if getattr(FPL, "FORMAT", 1) >= 2:
+            fp = FPL.default()
+            fp["tree"].insert(1, {"path": "01_Proposal/Pink Team", "role": "", "type": "draft", "color": "pink"})
+            FPL.save(cfg, fp)
+            extra["folder_plan"] = {"path": "01_Proposal/Pink Team", "type": "draft", "color": "pink"}
+    except ImportError:
+        pass
     shutil.copytree(cfg, os.path.join(out, "config"), ignore=shutil.ignore_patterns("*.lock", "*.tmp"))
     try:                                                     # 4.7.0: the Company Standards workbook, from the same standards
         import standardsbook as SB, fieldrecipes as FR
@@ -192,6 +201,12 @@ def make(version, out_root=None):
                 whole[nm[:-5]] = DOF.label(vol) or nm[:-5]
         except ImportError:
             pass
+        try:                                                 # DF1: a folder's type and color kept with the documents (format 4)
+            import foldercolors as FCL
+            lib.extra = dict(lib.extra or {}, folder_types={"01_Proposal/Pink Team": "draft"}, **{FCL.KEY: {"01_Proposal": "blue"}})
+            extra["folders"] = {"type": ["01_Proposal/Pink Team", "draft"], "color": ["01_Proposal", "blue"]}
+        except ImportError:
+            pass
         lib.save()
         ws = W.Workspace(dw, "Kestrel")
 
@@ -221,6 +236,25 @@ def make(version, out_root=None):
         import acrskip as SKG
         SKG.add("KT", "KTEST", folder=xl)
         extra["exclusions"] = {"folder": "exclusions", "acronym": "KQo", "forms": ["Kqo"], "word": "HEREWITH", "part": ["KT", "KTEST"]}
+    except ImportError:
+        pass
+    try:                                                     # 4.197.0 (FU4): the first-use answers (format 2) and the Word form's
+        import firstusefix as FX                             # answers beside them
+        if FX.FORMAT >= 2:
+            fu = os.path.join(out, "firstuse", "effort"); os.makedirs(os.path.dirname(fu))   # its Stationkeeper Data beside
+            f1 = {"term": "KTV", "definition": "Kestrel Test Vehicle", "kind": "before", "para": 3, "first": (2, 4, 7),
+                  "spelled": [], "where": "The KTV flies at dawn.", "edits": [{"para": 3, "context": "The KTV flies at dawn.",
+                                                                              "at": 4, "find": "KTV", "replace": "Kestrel Test Vehicle (KTV)"}]}
+
+            class _WS(dict):
+                def set(self, k, v):
+                    self[k] = v
+            ws = _WS()
+            FX.answer(ws, "Technical Volume", f1, FX.FIX)
+            p = FX.write_shared(fu, ws, "Technical Volume", "Kestrel Technical Volume.docx", [f1])
+            with open(FX.word_path(fu), "w", encoding="utf-8") as fh:
+                json.dump({"format": 1, "volumes": {"Technical Volume": {"answers": {FX.key(f1): {"answer": "fixed", "at": "2999-01-01 00:00:00"}}}}}, fh)
+            extra["first_use"] = {"folder": "firstuse/effort", "file": os.path.relpath(p, out), "volume": "Technical Volume", "key": FX.key(f1)}
     except ImportError:
         pass
     expect = {"version": version, "package": os.path.basename(man["path"]), "effort": "Kestrel", "stage": "Author drafts",

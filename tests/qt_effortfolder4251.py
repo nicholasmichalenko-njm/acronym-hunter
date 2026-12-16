@@ -54,11 +54,11 @@ check("Documents names the effort's folder, and the path opens it", root in lp.f
       and "<a href" in lp.folder_lbl.text() and w.open_effort_folder() == root, lp.folder_lbl.text())
 wh = WAU.where(w)
 check("what is left out of the effort's folder: our volumes, Response Setup, Exports, Redlines, Deleted, the files beside the list",
-      wh["effort_root"] == root and {os.path.basename(s) for s in wh["skip"]} >= {"01_proposal", "10_proposal management", "Exports", "Redlines", "Deleted"}
+      wh["effort_root"] == root and {os.path.basename(s) for s in wh["skip"]} >= {"01_Proposal", "10_Proposal Management", "Exports", "Redlines", "Deleted"}
       and root in wh["not_in"], wh)
-a = put(os.path.join(root, "06_cost and pricing", "Kestrel rates.txt"), "Labor rates for the Kestrel ground station are listed by year.")
-b = put(os.path.join(root, "03_briefings and approvals", "Gate", "Kestrel gate brief.txt"), "The gate review approved the Kestrel bid.")
-put(os.path.join(root, "01_proposal", "Volume I.txt"), "Our draft is not a document to add.")
+a = put(os.path.join(root, "06_Cost and Pricing", "Kestrel rates.txt"), "Labor rates for the Kestrel ground station are listed by year.")
+b = put(os.path.join(root, "03_Briefings and Approvals", "Gate", "Kestrel gate brief.txt"), "The gate review approved the Kestrel bid.")
+put(os.path.join(root, "01_Proposal", "Volume I.txt"), "Our draft is not a document to add.")
 found = w.watch_now()
 check("a file put into the effort's folder is added by itself: a line says what came in", "2 file(s) came into the effort's folder" in w.last_came_in
       and "Kestrel rates.txt" in w.last_came_in and wait(lambda: not lp.running()), w.last_came_in)
@@ -68,14 +68,14 @@ da = next((d for d in lib.all if d["name"].startswith("Kestrel rates")), None)
 check("... as one of our own documents, for reference, where it sits", len(lib.all) == 2 and da is not None and da["category"] == "ours"
       and lib.role_of(da) == "reference" and os.path.normcase(w.library_page.lib.path_of(da["versions"][-1])) == os.path.normcase(a)
       and not os.path.isdir(os.path.join(root, "Library", "Our Documents")), names)
-check("... with the folder it is in", da is not None and da["folder"] == "06_cost and pricing"
-      and next(d for d in lib.all if d["name"].startswith("Kestrel gate"))["folder"] == "03_briefings and approvals/Gate")
+check("... with the folder it is in", da is not None and da["folder"] == "06_Cost and Pricing"
+      and next(d for d in lib.all if d["name"].startswith("Kestrel gate"))["folder"] == "03_Briefings and Approvals/Gate")
 check("... shown under Internal, tinted, with no status", DF.set_side(lp, "ours") == "ours" and lp.table.rowCount() == 2
       and lp.table.item(0, 2).text() == "Internal" and lp.table.item(0, 4).text() == "Reference" and lp.table.item(0, 5).text() == "")
 DF.set_side(lp, "all")
 f2 = w.watch_now()
 check("checked again: nothing more comes in, nothing offered", not f2["auto"] and not f2["new"] and len(DV.Library(w.ws.p("documents")).load().all) == 2, f2)
-c = put(os.path.join(root, "09_contracts", "Kestrel terms.txt"), "Terms.")
+c = put(os.path.join(root, "09_Contracts", "Kestrel terms.txt"), "Terms.")
 w._wa_tried.add(os.path.normcase(c))
 f3 = w.watch_now()
 check("a file tried once and not added is offered in the strip, not tried again", [p for p, _c in f3["new"]] == [c] and w.watch_strip.isVisibleTo(w), f3)

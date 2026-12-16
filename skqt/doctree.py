@@ -7,7 +7,8 @@ many documents are in it or below; then Made by the app (the setups, exports, re
 wrote, each with its earlier saves under it) and Trash (what was deleted or replaced, with Restore). A click shows that
 folder's documents; Find looks in every folder. New folder makes one inside the folder that is open. Move to... and a
 drag onto a folder move the selected documents and their files. A folder's right-click (F2, Delete): New folder
-inside, Rename..., Move to..., Delete, Show in File Explorer. Moving never changes what a document is.
+inside, Rename..., Move to..., Delete, Files here are..., Color... (DF1: each folder shows a folder icon in its color),
+Show in File Explorer. Moving never changes what a document is.
 
 An older effort's files kept in the app's working folder move into its Library folders once, by themselves, with the
 list of every move written to the effort's folder (it was a button before). Rules only; nothing leaves the PC."""
@@ -20,6 +21,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogBut
 
 import diag
 import docfolders as F
+import foldercolors as FC
+from . import foldericons as FI
 from . import typetags as DTY
 
 KEY = Qt.UserRole
@@ -95,6 +98,7 @@ def fill(page):
         for p in F.places(lib, at):
             it = _node(p.split("/")[-1], F.count(at, p), "p:" + p)
             it.setToolTip(0, F.path(lib, p) + DTY.folder_tip(lib, p))      # 4.172.0 (DH3): the type its files take
+            it.setIcon(0, FI.icon(FC.of(lib, p)))                          # DF1: a folder icon in its color
             parent = nodes.get(p.rsplit("/", 1)[0]) if "/" in p else None
             parent.addChild(it) if parent is not None else t.addTopLevelItem(it)
             nodes[p] = it
@@ -380,6 +384,7 @@ def folder_menu(page, it, at=None, run=True):
         m.setToolTipsVisible(True)
     if place:
         DTY.folder_items(page, m, place)                  # 4.172.0 (DH3): Files here are...
+        FI.color_items(page, m, place)                    # DF1: Color..., for this effort
     m.addAction("Show in File Explorer", lambda: show_in_explorer(page, place))
     page._fmenu = m
     if run and at is not None:

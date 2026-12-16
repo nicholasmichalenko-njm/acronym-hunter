@@ -27,8 +27,11 @@ class FolderPlanCard(D.Card):
         w = QWidget(); v = QVBoxLayout(w)
         v.addWidget(D.label("Folders in order; a subfolder sits under its folder. Names can use {Effort}, {Client}, {Solicitation}, "
                             "{Internal}, {Company}. Double-click a name to change it. Give four folders their job: customer "
-                            "documents, volumes, Response Setup documents, exports.", "muted"))
-        self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Folder", "Its job"]); self.tree.setColumnWidth(0, 380)
+                            "documents, volumes, Response Setup documents, exports. Type: what a file put in the folder is. "
+                            "Color: the folder's icon on Documents (File Explorer shows no color). A new effort's folders "
+                            "start with both; Documents changes them for one effort.", "muted"))
+        self.tree = QTreeWidget(); self.tree.setHeaderLabels(["Folder", "Its job", "Type", "Color"]); self.tree.setColumnWidth(0, 340)
+        self.tree.setColumnWidth(1, 230); self.tree.setColumnWidth(2, 170)
         self.tree.setMinimumHeight(260)
         self.tree.itemChanged.connect(lambda *_a: self.refresh_places())
         v.addWidget(self.tree, 1)
@@ -86,7 +89,7 @@ class FolderPlanCard(D.Card):
             it = QTreeWidgetItem([leaf, ""]); it.setFlags(it.flags() | Qt.ItemIsEditable)
             (items.get(parent) or self.tree.invisibleRootItem()).addChild(it)
             items[t["path"]] = it
-            self._job_box(it, t["role"])
+            self._boxes(it, t["role"], t.get("type", ""), t.get("color", ""))
         self.tree.expandAll()
         self.tree.blockSignals(False)
         self.datef.setCurrentIndex(max(0, self.datef.findData(plan["date_format"])))
@@ -101,6 +104,28 @@ class FolderPlanCard(D.Card):
         self.lock_note.setText(f"Set by the team pack ({lk}). They change when the team sends a new pack." if lk else "")
         self.lock_note.setVisible(bool(lk))
         self.tabs.setEnabled(not lk)
+
+    def _boxes(self, it, role="", kind="", color=""):
+        """The folder's job, type and color (DF1: Type and Color are columns, not buttons)."""
+        import typemarks as T
+        import foldercolors as FC
+        from .foldericons import icon
+        self._job_box(it, role)
+        tb = QComboBox(); tb.setAccessibleName("Type"); tb.addItem("No type", "")
+        for k, n in T.TYPES:
+            tb.addItem(n, k)
+        tb.setCurrentIndex(max(0, tb.findData(kind)))
+        self.tree.setItemWidget(it, 2, tb)
+        cb = QComboBox(); cb.setAccessibleName("Color"); cb.addItem(icon(""), "No color", "")
+        for k in FC.ORDER:
+            cb.addItem(icon(k), FC.NAMES[k], k)
+        cb.setCurrentIndex(max(0, cb.findData(color)))
+        self.tree.setItemWidget(it, 3, cb)
+        return tb, cb
+
+    def _vals(self, it):
+        """(job, type, color) of a row."""
+        return tuple((self.tree.itemWidget(it, c).currentData() if self.tree.itemWidget(it, c) else "") or "" for c in (1, 2, 3))
 
     def _job_box(self, it, role=""):
         cb = QComboBox(); cb.addItem("", "")
@@ -139,8 +164,12 @@ class FolderPlanCard(D.Card):
         return "/".join(p for p in parts if p)
 
     def tree_rows(self):
-        return [{"path": self._path(it), "role": (self.tree.itemWidget(it, 1).currentData() if self.tree.itemWidget(it, 1) else "") or ""}
-                for it in self._items() if self._path(it)]
+        out = []
+        for it in self._items():
+            if self._path(it):
+                role, kind, color = self._vals(it)
+                out.append({"path": self._path(it), "role": role, "type": kind, "color": color})
+        return out
 
     def refresh_places(self):
         """The folder choices follow the tree; a row keeps its folder when it still exists."""
@@ -230,7 +259,7 @@ class FolderPlanCard(D.Card):
         else:
             self.tree.addTopLevelItem(it)
         self.tree.blockSignals(False)
-        self._job_box(it, "")
+        self._boxes(it)
         self.tree.setCurrentItem(it)
         self.refresh_places()
         return it
@@ -243,12 +272,10 @@ class FolderPlanCard(D.Card):
         i = parent.indexOfChild(it); j = i + d
         if not (0 <= j < parent.childCount()):
             return False
-        role = self.tree.itemWidget(it, 1).currentData() if self.tree.itemWidget(it, 1) else ""
-        roles = {id(x): (self.tree.itemWidget(x, 1).currentData() if self.tree.itemWidget(x, 1) else "") for x in self._sub(it)}
+        vals = {id(x): self._vals(x) for x in [it] + self._sub(it)}
         parent.takeChild(i); parent.insertChild(j, it)
-        self._job_box(it, role)
-        for x in self._sub(it):                       # moving an item drops its widgets: put them back
-            self._job_box(x, roles.get(id(x), ""))
+        for x in [it] + self._sub(it):                # moving an item drops its widgets: put them back
+            self._boxes(x, *vals.get(id(x), ("", "", "")))
         it.setExpanded(True)
         self.tree.setCurrentItem(it)
         self.refresh_places()

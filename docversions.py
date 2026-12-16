@@ -252,7 +252,7 @@ def clean_tags(tags):
 # 4.193.0 (DV2): 3, a draft's "volume" may be draftof.WHOLE ("*whole", the whole response, its own answer); a format 2
 # index's empty or missing volume is read as before (never asked: the draft goes by its first Word file), so the step
 # that reads the old one is draftof.label itself, which leaves "" as it is
-INDEX_FORMAT = 3
+INDEX_FORMAT = 4                                    # DF1: 4, folder types only by folder_types (typemarks.upgrade reads a 3)
 
 class Library(PathsMixin, MarksMixin):
     def __init__(self, folder):
@@ -285,6 +285,7 @@ class Library(PathsMixin, MarksMixin):
                 x["type"] = TYPE_ALIAS[x["type"]]
         self.extra_categories = [c for c in d.get("categories", []) if isinstance(c, list) and len(c) == 2]
         self.extra = {k: v for k, v in d.items() if k not in ("v", "docs", "categories")}
+        _ = d and int(d.get("v") or 0) < 4 and __import__("typemarks").upgrade(self.extra)   # DF1: older folders keep their types
         return self
 
     def save(self):

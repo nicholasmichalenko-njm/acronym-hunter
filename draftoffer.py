@@ -7,8 +7,8 @@ and File as the next draft keeps a copy as the newest version of that volume's d
 none). The drafts' folder kept without a response structure offers every Word file in it the same way.
 
 offers(ws, M, lib=None) -> [{"volume", "path", "doc"}]   doc: the draft it would be a new version of, or ""
-file_next(ws, offer, lib=None) -> (document, "added" | "same" | "other") or None
-file_all(ws, M) -> how many were filed
+file_next(ws, offer, lib=None, place=None) -> (document, "added" | "same" | "other") or None
+file_all(ws, M, ask=None) -> how many were filed (DF1: ask gives each file's folder; default_place(lib, offer) starts it)
 words(offers) -> the line a page shows, or ""
 plan_one / likely / file_draft: the filing itself (4.176.0: Check a new draft... is gone; a filed draft is read by
     skqt/draftreader.py)
@@ -114,29 +114,44 @@ def file_draft(lib, path, doc_id="", entry=None):
     return d, "added"
 
 
-def _to_its_folder(lib, d):
-    """The new draft's file goes to the Drafts folder (the volume's folder inside it when there is one)."""
+def default_place(lib, offer):
+    """Where the folder question starts (DF1, call e; Nicholas 2026-12-15: "I want to define that upon upload and should
+    still have the flexibility to move if needed"): a new version beside its draft; a new draft in the folder that gives
+    Draft (an older effort's Drafts), else the volumes' folder (01_Proposal); "" (the effort's folder) without either."""
+    import docfolders as F
+    import typemarks as T
+    if not F.root(lib):
+        return None
+    have = F.places(lib)
+    d = lib.doc(offer.get("doc") or "") if offer.get("doc") else None
+    if d is not None:
+        at = F.place_of(lib, d)
+        if at != F.ELSEWHERE and (at == "" or at in have):
+            return at
+    give = next((p for p in have if T.folder_type(lib, p) == "draft"), None)
+    if give is not None:
+        return give
+    vol = next(iter(F.role_places(lib, ("volumes",))), None)
+    return vol if vol in have else ""
+
+
+def _to_its_folder(lib, d, place):
+    """The filed version's file goes to the folder asked for (DF1: no folder is remembered for drafts)."""
     try:
         import docfolders as F
-        if not F.root(lib):
+        if place is None or not F.root(lib) or place == F.ELSEWHERE:
             return
-        have = set(F.places(lib))
-        if "Drafts" not in have:
-            return
-        vol = F.clean(d.get("volume") or "") if d.get("volume") != __import__("draftof").WHOLE else ""
-        want = f"Drafts/{vol}" if vol else "Drafts"
-        if want not in have:                                # the volume's own folder inside Drafts, made when first needed
-            want = F.new_folder(lib, "Drafts", vol) or "Drafts"
         v = (d.get("versions") or [{}])[-1]
-        if want and v.get("id") and F.place_of(lib, d) != want:
-            F.move(lib, d["id"], want, only=[v["id"]])
+        if v.get("id") and F.place_of(lib, d) != place:
+            F.move(lib, d["id"], place, only=[v["id"]])
             lib.save()
     except Exception:  # noqa: BLE001  filed all the same; it stays where Documents put it
         import diag
         diag.swallowed()
 
 
-def file_next(ws, offer, lib=None):
+def file_next(ws, offer, lib=None, place=None):
+    """place: the folder the file goes to (None: where default_place starts)."""
     lib = lib or DV._library(ws)
     if lib is None or not os.path.isfile(offer.get("path") or ""):
         return None
@@ -155,15 +170,21 @@ def file_next(ws, offer, lib=None):
         d["volume"] = offer["volume"]
         lib.save()
     if got[1] == "added":
-        _to_its_folder(lib, d)
+        _to_its_folder(lib, d, default_place(lib, offer) if place is None else place)
     return got
 
 
-def file_all(ws, M):
+def file_all(ws, M, ask=None):
+    """ask(offer, first) -> the folder, or None to leave that file for now (DF1: the page asks where each file goes)."""
     lib = DV._library(ws)
     n = 0
     for o in offers(ws, M, lib):
-        got = file_next(ws, o, lib)
+        place = None
+        if ask is not None:
+            place = ask(o, default_place(lib, o))
+            if place is None:
+                continue
+        got = file_next(ws, o, lib, place)
         n += bool(got and got[1] != "other")
     return n
 

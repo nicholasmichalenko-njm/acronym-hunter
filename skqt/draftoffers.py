@@ -3,6 +3,9 @@ click to file it"). Shown on Documents, Drafts > Status, Acronyms > First use an
 file is offered, hidden otherwise. 4.176.0 (DC1): a draft filed is read at once in the background (skqt/draftreader.py). File as the next draft keeps a copy on Documents as the newest version of that volume's draft.
 
 Line(host, after=None): refresh() -> how many are offered; file() -> how many were filed (after() is then called)
+DF1 (Nicholas 2026-12-15: "I want to define that upon upload and should still have the flexibility to move if needed"):
+File as the next draft asks the folder for each file, starting beside its draft (a new draft: 01_Proposal); Move to...
+moves it later.
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import QFrame, QHBoxLayout
 
@@ -10,8 +13,30 @@ import diag
 import draftoffer as DO
 from . import design as D
 
-TIP = ("A copy of the Word file is kept on Documents as the newest version of that volume's draft. The file in the "
-       "volume's folder is not changed.")
+ASK = None                        # tests: ASK(offer, first) answers the folder question in place of the window
+
+
+def ask_place(parent, lib, offer, first):
+    """The folder this file goes to on Documents, or None (Cancel: the file is left for now)."""
+    import os
+    if ASK is not None:
+        return ASK(offer, first)
+    import docfolders as F
+    from .doctree import name_of
+    if first is None or not F.root(lib):
+        return first
+    places = [""] + F.places(lib)
+    if os.environ.get("AH_TEST"):
+        return first
+    from PySide6.QtWidgets import QInputDialog
+    labels = [name_of(p) for p in places]
+    text, ok = QInputDialog.getItem(parent, DO.BUTTON, f"Where does {os.path.basename(offer['path'])} go on Documents?",
+                                    labels, places.index(first) if first in places else 0, False)
+    return places[labels.index(text)] if ok and text in labels else None
+
+
+TIP = ("A copy of the Word file is kept on Documents as the newest version of that volume's draft, in the folder you pick. "
+       "The file in the volume's folder is not changed.")
 
 
 class Line(QFrame):
@@ -51,7 +76,8 @@ class Line(QFrame):
             return 0
         n = 0
         try:
-            n = DO.file_all(ws, self._m())
+            lib = DO.DV._library(ws)
+            n = DO.file_all(ws, self._m(), ask=lambda o, first: ask_place(self, lib, o, first))
         except Exception as e:  # noqa: BLE001
             diag.swallowed()
             self.host.status(f"The draft could not be filed ({type(e).__name__}). Nothing was changed.")

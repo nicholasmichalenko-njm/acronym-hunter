@@ -163,12 +163,14 @@ class AddDialog(QDialog):
         foot.addWidget(self.ok)
         self.rows = []
         first = self._first_place(put_in)
+        if kind in T.NAMES and put_in in (None, "") and self.place_for(kind) is not None:
+            first = self.place_for(kind)                    # DF1 (call e): a Draft starts in 01_Proposal
         self.put.setCurrentIndex(max(0, self.put.findData(first)))
         self.type.setCurrentIndex(max(0, self.type.findData(kind if kind in T.NAMES else self._first_type(first))))
         for i, e in enumerate(plan):
             self._row(i, e)
         self.put.currentIndexChanged.connect(lambda _i: self._put_changed())
-        self.type.currentIndexChanged.connect(lambda _i: self.show_all())
+        self.type.currentIndexChanged.connect(lambda _i: self._type_changed())
         self.show_all()
 
     # ------------------------------------------------------------ the top line
@@ -189,6 +191,25 @@ class AddDialog(QDialog):
 
     def _first_type(self, place):
         return T.gives(self.lib, place) or ("customer" if place in self.cust else "reference")
+
+    def place_for(self, kind):
+        """DF1 (call e): the folder a type starts in: Draft, the folder that gives Draft, else the volumes' folder
+        (01_Proposal); any other type, the first folder that gives it. None when no folder does."""
+        got = next((p for p in self.places if p and T.gives(self.lib, p) == kind), None)
+        if got is None and kind == "draft":
+            got = next((p for p in F.role_places(self.lib, ("volumes",)) if p in self.places), None)
+        return got
+
+    def _type_changed(self):
+        """The Type picked: Put in moves to that type's folder, unless the folder already gives it."""
+        k = self.type.currentData()
+        here = self.put.currentData() or ""
+        want = self.place_for(k) if T.gives(self.lib, here) != k else None
+        if want is not None and want != here:
+            self.put.blockSignals(True)
+            self.put.setCurrentIndex(max(0, self.put.findData(want)))
+            self.put.blockSignals(False)
+        self.show_all()
 
     def _put_changed(self):
         k = T.gives(self.lib, self.put.currentData() or "")
@@ -400,16 +421,7 @@ class AddDialog(QDialog):
         if door:
             self._fill_deliv(r, k)
         w["deliv"].setVisible(door)
-        w["vol"].setVisible(new and k == "draft")
-        if new and k == "draft":                                 # 4.174.0 (DH5): the folder under Drafts answers Draft of
-            at = self.place_of(r) or ""
-            if w.get("vol_at") != at:
-                w["vol_at"] = at
-                name = T.volume_of_place(self.lib, at)
-                if name:
-                    if w["vol"].findData(name) < 0:
-                        w["vol"].insertItem(w["vol"].count() - 1, "Draft of: " + name, name)
-                    w["vol"].setCurrentIndex(w["vol"].findData(name))
+        w["vol"].setVisible(new and k == "draft")                # DF1: Draft of answers the volume, never the folder
         cv = self.compare_with(r)
         w["cmp"].setVisible(cv is not None)
         if cv is not None:
