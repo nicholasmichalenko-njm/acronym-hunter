@@ -2314,8 +2314,8 @@ def match_chunks(findings, chunks, m):
                 tok = match.group(1)
                 if in_code(match.span(1)) or tok in findings or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']:
                     continue
-                if key == "hyphen_name_re" and tok.split("-")[0].lower() in HYPHEN_PREFIXES:
-                    continue   # Re-Do, Co-Op, Pre-Bid in a heading: an ordinary word with a prefix
+                if key == "hyphen_name_re" and MXC.prefixed_word(tok, HYPHEN_PREFIXES, m['common_words']):
+                    continue   # Re-Do, Co-Op, Pre-Bid in a heading: an ordinary word with a prefix (not No-Op, 4.210.0)
                 if key == "lowone_re" and tok.lower() in m['common_words']:
                     continue   # tHe: a slip of the keys, not a name
                 if tok in m['include_db']:

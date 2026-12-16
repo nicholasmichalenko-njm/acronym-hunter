@@ -36,3 +36,12 @@ def finds(text, m):
         tok = match.group(1)
         if not (match.span(1) in taken or _known(tok, m) or camel_name(tok)):   # DoDAF: one shape is enough
             yield tok
+
+
+def prefixed_word(tok, prefixes, common):
+    """Re-Do, Co-Op, Pre-Bid: a prefix before an ordinary word (redo, coop are words; bid is one). No-Op is a term:
+    noop and op are not words (Nicholas 2026-12-16: "Didn't catch No-Op")."""
+    first, _sep, rest = tok.partition("-")
+    if first.lower() not in prefixes:
+        return False
+    return (first + rest).lower() in common or (len(rest) >= 3 and rest.lower() in common)   # Word's macro reads the same

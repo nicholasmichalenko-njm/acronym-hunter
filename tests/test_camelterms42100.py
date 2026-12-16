@@ -1,4 +1,4 @@
-"""4.210.0: a term written in short capitalised pieces, like ConMon (Continuous Monitoring), DevSecOps or NetOps, is found
+"""4.210.0: No-Op (his 2026-12-16 "Didn't catch No-Op") and a term written in short capitalised pieces, like ConMon (Continuous Monitoring), DevSecOps or NetOps, is found
 (Nicholas 2026-12-16: "the acronym scan missed (ConMon) each time I ran a draft"). The mixed-case shape took only DoD,
 PoP, PhD, DoDAF: one small letter at most between capitals, ending in a capital. Ordinary joined words and names stay
 out: PowerPoint, SharePoint, JavaScript, McDonald, MacBook, DeVos. What the scan found before stays found. Fictional."""
@@ -22,6 +22,7 @@ LINES = ["Continuous Monitoring (ConMon) covers the Kestrel site. ConMon reports
          "Slides are in PowerPoint on SharePoint; the viewer is written in JavaScript.",
          "Ms. McDonald, Mr. DeVos and Dr. LaRue bring a MacBook to the review.",
          "The DoD and the MoU apply; a PhD leads; the DoDAF views are done; an iPhone is used.",
+         "The No-Op case is logged. We will Re-Do it; Co-Op staff and the Pre-Bid call help.",
          "The PoP is set in the SoW; the DoE and the DoN review it. ThE draft AnD the plan were typed fast."]
 tmp = tempfile.mkdtemp()
 p = os.path.join(tmp, "Kestrel_camel.docx")
@@ -41,6 +42,8 @@ check("ordinary joined words are not: PowerPoint, SharePoint, JavaScript",
 check("names are not: McDonald, DeVos, LaRue, MacBook", not ({"McDonald", "DeVos", "LaRue", "MacBook"} & got), sorted(got))
 before = {"DoD", "MoU", "PhD", "DoDAF", "iPhone"}
 check("what the scan found before is still found", before <= got, sorted(before - got))
+check("a hyphenated term after a prefix is found when it is not a word: No-Op", "No-Op" in got, sorted(got))
+check("... an ordinary word with a prefix is not: Re-Do, Co-Op, Pre-Bid", not ({"Re-Do", "Co-Op", "Pre-Bid"} & got), sorted(got))
 check("a term both shapes take is counted once a use: DoDAF", r["DoDAF"]["count"] == 1, r["DoDAF"]["count"])
 check("a mixed-case term that spells a word is found: PoP, SoW, DoE, DoN", {"PoP", "SoW", "DoE", "DoN"} <= got, sorted(got))
 check("... a slip of the keys is not: ThE, AnD", not ({"ThE", "AnD"} & got), sorted(got))
