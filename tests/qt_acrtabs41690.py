@@ -216,16 +216,17 @@ lp.f_status.setCurrentIndex(0); pump()
 w.go("draftacr"); pump()
 check("First use opens as a tab, with the volume's draft read", w.stack.currentWidget() is fp and fp.review.report is not None
       and fp.review.isVisibleTo(w), fp.review.path)
-check("its bar (4.197.0, FU4: Save fixes for Word is gone): Fix (main), Leave as it is, Fix all of this kind, Next first use",
-      fp.bar.main.text() == "Fix"
-      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Leave as it is", "Fix all of this kind", "Next first use"]
+# UO-A (4.205.0): KGS, the first finding, is used once, so the bar's two answers say Write it out here and Keep the acronym
+check("its bar (4.197.0, FU4: Save fixes for Word is gone): the main answer, the other answer, Fix all of this kind, Next first use",
+      fp.bar.main.text() == "Write it out here"
+      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Keep the acronym", "Fix all of this kind", "Next first use"]
       and not fp.bar.more_menu.actions(), [b.text() for b in fp.bar.commands])
 rv = fp.review
-check("the findings, in reading order: KGS and ZNT are used before they are spelled out; nothing says Not in the list here", [f["term"] for f in rv.rows] == ["KGS", "ZNT"]
+check("the findings, in reading order: KGS and ZNT are used once (UO-A); nothing says Not in the list here", [f["term"] for f in rv.rows] == ["KGS", "ZNT"]
       and "Not in the list" not in rv.count_btns, [(f["term"], f["kind"]) for f in rv.rows])
 # 4.194.0 (FU2, design 2 OK'd 2026-12-14 21:24 MT): Count first use from here joins the right-click, last
-check("a finding's right-click: Fix, Leave as it is, Flag for the author..., Count first use from here", [t for t, _f in rv.row_actions()]
-      == ["Fix", "Leave as it is", "Flag for the author...", "Count first use from here"])
+check("a finding's right-click: its two answers, Flag for the author..., Count first use from here", [t for t, _f in rv.row_actions()]
+      == ["Write it out here", "Keep the acronym", "Flag for the author...", "Count first use from here"])
 rv.take(); pump()
 check("Fix writes the copy and says so, with Undo the last fix and Open the copy's folder on the line", os.path.isfile(rv.copy_path())
       and "Undo the last fix" in rv.copy_line.text() and "Open the copy's folder" in rv.copy_line.text(), rv.copy_line.text())

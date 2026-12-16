@@ -83,7 +83,8 @@ def five(d):
     d.add_paragraph("The site plan follows.")
     table(d, [["Site", "Role"], ["North", "KGS relay with the ZQT link"]])
 rep = acrfix.check(draft("e.docx", five), LIST, None, {"KGS", "KPO", "QRV"})
-check("only in a table: counted as used, nothing to fix", rep["use"].get("KGS") == 1 and kinds(rep, "KGS") == [], rep)
+# UO-A (4.205.0): a single use, even in a table, is Used once (every place counts); nothing to hold to first use
+check("only in a table: counted as used, only Used once", rep["use"].get("KGS") == 1 and kinds(rep, "KGS") == ["once"], rep)
 check("a term in a table that is not in the list is still found", kinds(rep, "ZQT") == ["unlisted"], rep["findings"])
 
 # a place in a table is not taken as a first use set by hand
