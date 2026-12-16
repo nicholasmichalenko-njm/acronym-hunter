@@ -34,8 +34,8 @@ def _volumes(L):
     return out
 
 
-def rows_for(L, columns, statuses=None, volumes=None, sess=None):
-    """[[values]] of the list for the columns chosen, the statuses and the volumes (a term used in any of them)."""
+def terms_for(L, statuses=None, volumes=None):
+    """The list's terms for the statuses and the volumes chosen (a term used in any of them), in the list's order."""
     out = []
     for t in L.order:
         r = L.rows.get(t)
@@ -45,19 +45,38 @@ def rows_for(L, columns, statuses=None, volumes=None, sess=None):
             used = {v.strip() for v in str(r.get("Used in volumes") or "").split(";")}
             if not used & set(volumes):
                 continue
+        out.append(t)
+    return out
+
+
+def rows_for(L, columns, statuses=None, volumes=None, sess=None):
+    """[[values]] of the list for the columns chosen, the statuses and the volumes (a term used in any of them)."""
+    out = []
+    for t in terms_for(L, statuses, volumes):
+        r = L.rows[t]
         name = t if "Alt forms" in columns else __import__("acrtypelists").shown_term(sess, dict(r, Term=t))   # 4.169.3
         out.append([str(r.get(c, "") if c != "Term" else name) for c in columns])
     return out
 
 
-def write(rows, columns, path):
+def _fill_rows(ws, fills, first=2):
+    """RG-A: each row with a fill is filled in every cell (an Author review term, green)."""
+    from openpyxl.styles import PatternFill
+    for i, f in enumerate(fills or []):
+        if f:
+            for c in ws[first + i]:
+                c.fill = PatternFill("solid", fgColor=f)
+
+
+def write(rows, columns, path, fills=None):
+    """fills (RG-A): one fill per row, None for plain; Word and Excel show it, CSV has no colour."""
     low = path.lower()
     if low.endswith(".docx"):
         import volcheck as V
         if columns[:2] == ["Term", "Definition"] and len(columns) == 2:
-            V.write_docx([(r[0], r[1]) for r in rows], path)
+            V.write_docx([(r[0], r[1]) for r in rows], path, fills=fills)
         else:
-            V.write_docx([(r[0], " | ".join(x for x in r[1:] if x)) for r in rows], path)
+            V.write_docx([(r[0], " | ".join(x for x in r[1:] if x)) for r in rows], path, fills=fills)
     elif low.endswith(".xlsx"):
         import openpyxl
         from openpyxl.styles import Font
@@ -67,6 +86,7 @@ def write(rows, columns, path):
             c.font = Font(bold=True)
         for r in rows:
             ws.append(r)
+        _fill_rows(ws, fills)
         wb.save(path)
     else:
         with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -113,8 +133,12 @@ def export_picker(page, path=None, columns=None, statuses=None, volumes=None, ru
                                               f"{dict(FORMATS)[ext]} (*.{ext})")
         if not path:
             return None
+    import acrreview as AR
+    green = AR.green(getattr(page.host, "ws", None))
+    fills = [AR.GREEN if t in green else None for t in terms_for(L, statuses, volumes)]
     try:
-        n = write(rows_for(L, columns or ["Term", "Definition"], statuses, volumes, getattr(page, "session", None)), columns or ["Term", "Definition"], path)
+        n = write(rows_for(L, columns or ["Term", "Definition"], statuses, volumes, getattr(page, "session", None)), columns or ["Term", "Definition"],
+                  path, fills)
     except PermissionError:
         page.host.status("That file is open. Close it, then export again.")
         return None
@@ -131,6 +155,8 @@ def export_all(page, path=None):
         if not path:
             return None
     import openpyxl
+    import acrreview as AR
+    import workspace as W
     wb = openpyxl.Workbook(); wb.remove(wb.active)
     n = 0
     for name in host.efforts.names():
@@ -141,9 +167,11 @@ def export_all(page, path=None):
         L = E.EffortList(p, name).load()
         ws = wb.create_sheet(("".join(ch for ch in name if ch not in "[]:*?/\\") or "Effort")[:31])
         ws.append(["Term", "Definition", "Type", "Status", "Approver"])
+        green = AR.green(AR.of_folder(W.data_dir_for(p)))    # RG-A: each effort by its own marks
         for t in L.order:
             r = L.rows[t]
             ws.append([t, r.get("Definition", ""), r.get("Type", ""), r.get("Status", ""), r.get("Approver", "")])
+        _fill_rows(ws, [AR.GREEN if t in green else None for t in L.order])
         n += 1
     if not n:
         page.host.status("No effort's acronym list is on this PC yet.")
