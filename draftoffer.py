@@ -16,7 +16,7 @@ sync_volumes(L, ws, read): each listed term's Used in volumes, from the drafts t
 Rules only (No AI); nothing leaves the PC."""
 import os
 
-import docversions as DV_
+import versionlabel as VL
 import draftvols as DV
 
 BUTTON = "File as the next draft"
@@ -102,7 +102,7 @@ def file_draft(lib, path, doc_id="", entry=None):
         if d.get("category", "customer") != "ours" and not d.get("draft"):
             return d, "other"                               # the customer's file, or a reference: never made a draft
         d["draft"] = True
-        DV_.draft_labels(d)                                 # 4.203.0: its versions read Draft N
+        VL.draft_labels(d)                                 # 4.203.0: its versions read Draft N
         lib.save()
         return d, "same"
     e["choice"], e["doc"], e["role"] = ("version", doc_id, "reference") if doc_id else ("new", None, "reference")

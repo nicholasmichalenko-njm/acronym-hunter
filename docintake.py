@@ -7,6 +7,7 @@ the PC.
 import datetime, os, re, shutil
 import diag
 import docversions as DV
+import versionlabel as VL
 import sensitivity as S
 
 Spill = S.Spill                      # 2.97.0: a document marked above CUI: everything stops, nothing is copied
@@ -356,7 +357,7 @@ def settle(lib, plan):
             if e.get(k):
                 d[k] = True
         if d.get("draft"):
-            DV.draft_labels(d)                           # 4.203.0: its versions read Draft N
+            VL.draft_labels(d)                           # 4.203.0: its versions read Draft N
         if "volume" in e:
             d["volume"] = e["volume"]
         if e["place"] is not None and F.place_of(lib, d) != e["place"]:
