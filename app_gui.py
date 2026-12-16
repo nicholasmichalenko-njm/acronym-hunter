@@ -1034,6 +1034,7 @@ def chart_lines(root):
 _CAPTION_RE = re.compile(r"^\s*(Figure|Fig\.|Table|Exhibit|Chart|Diagram)\s+[A-Z]?[\d.\-]+\s*[.:\u2013\u2014-]", re.I)
 
 import textcheck as _TC   # 2.55.0: Word text as it reads (tabs and line breaks are spaces)
+import listtables as LT   # 4.206.0 (FL-A): the lists at the front of our drafts
 
 def word_paragraph_kinds(root):
     """(text, is_heading, kind) per Word paragraph. kind (2.23.0): "text" for running text, "table" inside a table,
@@ -1443,15 +1444,16 @@ def extract_docx(filepath, filename, status_callback, prefix, chunks):
         status_callback(f"{prefix} - Reading Word body...")
         body = _xml(z, "word/document.xml")
         block, start, heading, idx, cur = [], 1, "", 0, "text"
-        tags = {"text": "", "table": "table, ", "figure": "text box, ", "caption": "caption, ", "toc": "contents, "}
+        tags = {"text": "", "table": "table, ", "figure": "text box, ", "caption": "caption, ", "toc": "contents, ", "list": LT.TAG}
 
         def flush(end):
             if block:
                 where = f"section '{heading[:60]}', " if heading else ""
                 chunks.append((f"{filename} ({where}{tags[cur]}para {start}-{end})", "\n".join(block)))
 
-        for text, is_heading, kind in word_paragraph_kinds(body):
+        for para, text, is_heading, kind in word_paragraph_items(body):
             idx += 1
+            kind = "list" if kind == "table" and LT.in_list(para) else kind   # 4.206.0 (FL-A): a list table's own passage
             if text.strip() and (kind != cur or is_heading):   # tables, text boxes and captions get their own passages
                 flush(idx - 1)
                 block, start, cur = [], idx, kind
@@ -1998,7 +2000,7 @@ def section_of(label):
         h = mt.group(1).strip()
         k = _SEC_KEY.match(h)
         return k.group(1).upper() if k else h
-    if re.search(r"\((?:(?:table|caption|text box|contents), )?para \d", label):
+    if re.search(r"\((?:(?:table|list table|caption|text box|contents), )?para \d", label):
         return "(start)"
     if re.search(r"\((?:Body|Header|Footer|Footnotes|Endnotes|Comments)", label):
         return None
@@ -2015,7 +2017,7 @@ def loc_kind(label):
         return "header"
     if re.search(r"\(Comments\b| notes\)|\(Slide \d+(?:, hidden)? notes", label):
         return "notes"
-    if ", table, " in label or "(table, " in label:
+    if ", table, " in label or "(table, " in label or LT.is_label(label):
         return "table"
     if ", caption, " in label or "(caption, " in label:
         return "caption"
@@ -2452,9 +2454,10 @@ def full_text_of(filepath, status_callback=lambda m: None, idx=1, total=1):
         out.append(f"[Not read: {lbl}: {why}]")
     return "\n".join(out) + "\n", err
 
-def analyze_batch(filepaths, status_callback, capture=None):
+def analyze_batch(filepaths, status_callback, capture=None, ours=()):
     """Scan files once. capture (dict): filled with each file's terms-only cache entry, so the results can be saved
-    as a project later without reading the files again."""
+    as a project later without reading the files again. ours (4.206.0, FL-A): the paths (listtables.ours) that are our
+    drafts, whose list tables give no finds; their meanings are still noted as suggestions, after the rest is read."""
     m = build_matcher()
     findings = {}
     total = len(filepaths)
@@ -2475,7 +2478,9 @@ def analyze_batch(filepaths, status_callback, capture=None):
             record_file_error(findings, filepath, err)
         for label, reason in skips:
             record_skip(findings, label, reason)
+        chunks, lists = LT.split(chunks) if os.path.normcase(os.path.abspath(filepath)) in ours else (chunks, ())
         match_chunks(findings, chunks, m)
+        LT.note(findings, filepath, lists)
     finalize_symbols(findings, m)
     apply_client_overlay(findings, m)
     summarize_equations(findings)
@@ -2536,7 +2541,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.204.0"            # keep in step with version_info.txt
+APP_VERSION = "4.206.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"

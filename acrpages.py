@@ -88,7 +88,7 @@ def pages(results, done=()):
 
 def short(label):
     """A place as the page list shows it: "section '1. SCOPE OF WORK', para 2-9" is 1. SCOPE OF WORK."""
-    m = re.match(r"^section '(.*)'(, table)?, para [\d-]+$", label)
+    m = re.match(r"^section '(.*)'(, (?:list )?table)?, para [\d-]+$", label)    # 4.206.0: a list table too
     return (m.group(1) + (" (table)" if m.group(2) else "")) if m else label
 
 

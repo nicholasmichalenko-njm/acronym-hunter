@@ -1454,6 +1454,13 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: THE LISTS AT THE FRONT OF A DRAFT GIVE NO FINDS (4.206.0)
+  - In our drafts, a table whose top row names Acronym or Abbreviation, or is a list's title (Units of Measure, List
+    of Symbols) or Unit, Symbol or Measurement before a meaning column, gives no finds, wherever it sits.
+  - Every such table is the volume's own list: Show: Differs checks them all, and their meanings are suggestions.
+  - Unit Price, Item | Unit | Qty and tables of other words are read as before. Customer documents keep reading their lists.
+  - Stationkeeper Macros 1.38.0: Word's Acronym Quick Check leaves the same tables out and reads DEV/Dev as forms.
+
 ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
   - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
     the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).

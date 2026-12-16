@@ -7,11 +7,14 @@ first_use(path, defs) -> [{"term", "status", "where", "change"}] per term the dr
     "again"            spelled out again after first use: the change keeps the acronym and drops the spelled-out words
     A volume restarts first use (the effort's rule): each draft is its own volume.
 table_check(path, listed_terms) -> {"table": {term: definition}, "listed_not_used": [...], "used_not_listed": [...]}:
-    the volume's own Acronyms table (a table whose rows look like "ACR | definition") against what its text uses.
+    the volume's own Acronyms table (a table whose rows look like "ACR | definition", or 4.206.0 whose top row names a
+    list: listtables) against what its text uses.
 Table of contents lines and the Acronyms table itself never count as a use. Rules only; the files are only read."""
 import re, zipfile
 
 from lxml import etree
+
+import listtables as LT
 
 NS_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 W = "{%s}" % NS_W
@@ -35,6 +38,11 @@ def _term_cell(tc):
     return term if alts else " ".join(_ptext(p) for p in tc.iter(W + "p")).strip()
 
 
+def _top(t):
+    tr = t.find(W + "tr")
+    return [" ".join(_ptext(p) for p in tc.iter(W + "p")) for tc in tr.findall(W + "tc")] if tr is not None else []
+
+
 def _style(p):
     ps = p.find(f"{W}pPr/{W}pStyle")
     return (ps.get(W + "val") if ps is not None else "") or ""
@@ -46,13 +54,15 @@ def _read(path):
     body = root.find(W + "body")
     tables, acr_tables = [], set()
     for t in body.iter(W + "tbl"):
-        rows = [[_term_cell(tc) if i == 0 else " ".join(_ptext(p) for p in tc.iter(W + "p")).strip()
-                 for i, tc in enumerate(tr.findall(W + "tc"))] for tr in t.findall(W + "tr")]
+        top = _top(t)
+        ti = LT.term_column(top) if top and LT.is_head(top) else 0    # 4.206.0: "No. | Acronym | Meaning"
+        rows = [[_term_cell(tc) if i == ti else " ".join(_ptext(p) for p in tc.iter(W + "p")).strip()
+                 for i, tc in enumerate(tr.findall(W + "tc"))][ti if n else 0:] for n, tr in enumerate(t.findall(W + "tr"))]
         tables.append((t, rows))
         data = [r for r in rows[1:] if len(r) >= 2] if rows else []
         hits = [r for r in data if _ACR.match(r[0]) and r[1]]
-        if data and len(hits) >= max(2, 0.6 * len(data)):
-            acr_tables.add(id(t))
+        if data and len(hits) >= max(2, 0.6 * len(data)) or rows and LT.is_head(_top(t)):
+            acr_tables.add(id(t))                                 # 4.206.0 (FL-A): or its top row names a list
     paras = []
     for i, p in enumerate(body.iter(W + "p")):
         anc, in_acr = p.getparent(), False

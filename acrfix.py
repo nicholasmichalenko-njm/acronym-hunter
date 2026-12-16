@@ -9,7 +9,7 @@ check(path, entries) -> {"findings": [...], "table": {...}, "use": {term: count}
          "unlisted" an acronym used in the draft that is not in the list (said, not fixed)
          "once"    4.155.0: spelled out at its first use and never used again (fixed only when he says: words, no (TERM))
   each finding has "edits" (4.155.0): its fix as text Word can find again, for the macros' Apply first-use fixes
-  table: the volume's Acronyms table (a table whose first row says Acronym): {"rows", "listed_not_used", "used_not_listed"}
+  table: the volume's own list (4.206.0: every list table, listtables): {"rows", "listed_not_used", "used_not_listed"}
 fix(path, out_path, findings, author) -> out_path    a copy with each finding's fix as tracked changes (insertions and
                                                        deletions Word shows with Track Changes; accept or reject there)
 Rules only (No AI); nothing leaves the PC."""
@@ -61,26 +61,31 @@ def _paras(root):
 
 
 def _acr_table(root):
-    """The volume's Acronyms table: its rows [(term, definition)], the paragraphs inside it and, 4.204.0, the other
-    forms typed in a term's cell {form: term} (a cell "DEV/Dev" is the row DEV with the form Dev)."""
+    """The volume's own list: the rows [(term, definition)] of every list table (listtables: a top row that names
+    Acronym, Abbreviation, Unit, Symbol or Measurement; 4.206.0, FL-A, his CF2: all of them, not only the first Acronyms
+    table), the paragraphs inside them and, 4.204.0, the other forms typed in a term's cell {form: term} (a cell
+    "DEV/Dev" is the row DEV with the form Dev)."""
+    import listtables as LT
+    import textcheck
+    out, paras, forms = [], set(), {}
     for tbl in root.iter(_w("tbl")):
         rows = tbl.findall("w:tr", NS)
         if not rows:
             continue
-        head = " ".join(_text(p) for p in rows[0].iter(_w("p"))).casefold()
-        if "acronym" not in head and "abbreviation" not in head:
+        top = [" ".join(_text(p) for p in tc.iter(_w("p"))) for tc in rows[0].findall("w:tc", NS)]
+        if not LT.is_head(top):
             continue
-        out, forms = [], {}
+        ti = LT.term_column(top)                                  # "No. | Acronym | Meaning": the second column
         for tr in rows[1:]:
             tcs = tr.findall("w:tc", NS)
             cells = [" ".join(_text(p) for p in tc.iter(_w("p"))).strip() for tc in tcs]
-            if cells and cells[0]:
-                term, alts = AF.split_term(__import__("textcheck").w_lines(tcs[0]))   # 4.204.0 (CF-A): DEV/Dev, DEV or Dev
-                out.append((term, cells[1] if len(cells) > 1 else ""))
+            if len(cells) > ti and cells[ti]:
+                term, alts = AF.split_term(textcheck.w_lines(tcs[ti]))  # 4.204.0 (CF-A): DEV/Dev, DEV or Dev
+                out.append((term, cells[ti + 1] if len(cells) > ti + 1 else ""))
                 for a in alts:
                     forms.setdefault(a, term)
-        return out, set(tbl.iter(_w("p"))), forms
-    return [], set(), {}
+        paras |= set(tbl.iter(_w("p")))
+    return out, paras, forms
 
 
 def _in_figure(p):
