@@ -42,9 +42,23 @@ plate = w.files.logos
 pics = [l for l in plate.findChildren(QLabel) if l.pixmap() is not None and not l.pixmap().isNull()]
 check("the Files panel shows a logo plate", plate.isVisible())
 check("... with both logos, in order", len(pics) == 2, len(pics))
-check("... each fits the panel", all(l.pixmap().width() <= 240 and l.pixmap().height() <= 44 for l in pics))
+check("... each fits the panel", all(l.pixmap().width() <= 240 and l.pixmap().height() <= 64 for l in pics))   # 4.202.0: up to 64 high for two or three
 check("the plate sits above FILES", w.files.layout().indexOf(plate) == 0)
 check("the plate is white, as on Stationkeeper's menu", "#FFFFFF" in plate.styleSheet().upper())
+w.close()
+# 4.202.0: Graphics Review is always dark, so a logo's dark file wins and sits on the panel itself (a white logo shows)
+img = QImage(600, 600, QImage.Format_ARGB32); img.fill(QColor("#FFFFFF")); img.save(os.path.join(brand, "logo_01_dark.png"))
+w = ReviewWindow(store, "test"); w.show(); app.processEvents()
+plate = w.files.logos
+check("a logo's dark file wins in Graphics Review", os.path.basename(plate.paths[0]) == "logo_01_dark.png", plate.paths)
+check("... with no white plate behind it", "transparent" in plate.styleSheet())
+w.close()
+os.remove(os.path.join(brand, "logo_01_dark.png"))
+os.remove(os.path.join(brand, "logo_01.png")); os.remove(os.path.join(brand, "logo_02.png"))
+img = QImage(600, 600, QImage.Format_ARGB32); img.fill(QColor("#C2410C")); img.save(os.path.join(brand, "logo_01.png"))
+w = ReviewWindow(store, "test"); w.show(); app.processEvents()
+pm = w.files.logos.labels[0].pixmap()
+check("one square logo fills the space (128 by 128)", (pm.width(), pm.height()) == (128, 128), (pm.width(), pm.height()))
 w.close()
 
 # no logos placed: no plate, and nothing to add one with

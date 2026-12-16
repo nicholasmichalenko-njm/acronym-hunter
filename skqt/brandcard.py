@@ -1,5 +1,6 @@
-"""Settings > Appearance > Branding (2.88.0; its own module since 4.24.0, split from brandview): the company logos at
-the top of the menu. Rules only (No AI); nothing leaves the PC."""
+"""Settings > Company logo (2.88.0 Branding; its own module since 4.24.0, split from brandview; 4.202.0: a line saying
+where the logo goes in the program files, and the dark and light files): the company logos at the top of the menu.
+Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
@@ -8,15 +9,29 @@ import diag
 from . import design as D
 
 
+def where_text(folder=None):
+    """4.202.0 (his ask 2026-12-16: "a line in the settings of the app that tells me where to put it in the app files")."""
+    return ("To add your logo, put a PNG named logo_01.png in this folder of Stationkeeper's program files, then restart "
+            f"Stationkeeper:\n{folder or BR.logo_folder()}\n"
+            "For a logo made for the dark look, name it logo_01_dark.png; for the light look, logo_01_light.png. "
+            "logo_01.png is used in both. Up to 600 pixels wide and high; a square logo fills the space. Up to three logos, "
+            "logo_01 to logo_03. Graphics Review reads the same names in its own program files.")
+
+
 class BrandingCard(D.Card):
-    """Settings > Branding: the company logos at the top of the menu (up to three, in order)."""
+    """Settings > Company logo: the logos at the top of the menu (up to three, in order) and where to put them."""
 
     def __init__(self, host):
-        super().__init__("Branding", "The company logos at the top of the menu. 3.0.3: they are built into Stationkeeper, so "
-                         "nobody changes them by accident; a new logo comes with a new version or the team pack.")
+        super().__init__("Company logo", "Your company logo at the top of the menu. A logo is optional.")
         self.host = host
         self.row = QHBoxLayout(); self.row.setSpacing(D.SPACE["m"]); self.body.addLayout(self.row)
-        self.note = self.add(D.label("", "muted"))
+        self.where = self.add(D.label("")); self.where.setWordWrap(True)          # 4.202.0: where the logo goes (his ask)
+        self.where.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.note = self.add(D.label("", "muted")); self.note.setWordWrap(True)
+        self.refresh()
+        D._RESTYLE.add(self)
+
+    def retheme(self):                                # light or dark changed: that look's logo
         self.refresh()
 
     def refresh(self):
@@ -24,10 +39,11 @@ class BrandingCard(D.Card):
             it = self.row.takeAt(0)
             if it.widget() is not None:
                 it.widget().setParent(None)
-        paths = BR.logos(self.host.config_dir)
+        paths = BR.logos(self.host.config_dir, D.is_dark())
         t = D.tokens()
         for p in paths:
-            box = QFrame(); box.setStyleSheet(f"QFrame{{background:#FFFFFF;border:1px solid {t['border']};border-radius:8px;}}")
+            box = QFrame(); bg = t["rail"] if BR.on_dark(p) else "#FFFFFF"           # as on the menu
+            box.setStyleSheet(f"QFrame{{background:{bg};border:1px solid {t['border']};border-radius:8px;}}")
             bv = QVBoxLayout(box); bv.setContentsMargins(8, 8, 8, 8)
             lab = QLabel(); lab.setPixmap(QPixmap(p).scaled(160, 60, Qt.KeepAspectRatio, Qt.SmoothTransformation))
             lab.setAlignment(Qt.AlignCenter); lab.setStyleSheet("border:none;"); bv.addWidget(lab)
@@ -39,11 +55,9 @@ class BrandingCard(D.Card):
         for b in self.findChildren(QPushButton):
             if b.text() in ("<", ">", "Remove", "Add logo..."):
                 b.setEnabled(not lk)
-        baked = bool(BR.baked_logos())
-        self.note.setText("Built into this version of Stationkeeper." if baked else
-                          f"Set by the team pack {lk}." if lk else
-                          "Kept on this PC from an earlier version. A version with your company logo built in replaces them."
-                          if paths else "No company logo in this version. It is built in by whoever builds Stationkeeper.")
+        self.where.setText(where_text())
+        self.note.setText(f"Set by the team pack {lk}." if lk and not BR.baked_logos() else "")
+        self.note.setVisible(bool(self.note.text()))
 
     def changed(self):
         self.refresh()
