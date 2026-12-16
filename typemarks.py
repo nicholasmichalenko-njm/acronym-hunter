@@ -180,6 +180,7 @@ def land(lib, d, auto=False, save=True):
         if not DVL.can_mark(lib, d):
             return ""
         d["draft"] = True                                         # DF1: its volume comes from Draft of, never its folder
+        __import__("docversions").draft_labels(d)                 # 4.203.0: its versions read Draft N
     else:
         d[key] = True
     if save:

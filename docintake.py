@@ -254,7 +254,8 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
                        initial=e.get("initial", ""), dtype=e.get("type", ""), category=cat, folder=e.get("folder", ""),
                        tags=[t for t in e.get("tags", []) if t not in DV.folder_tags(e.get("folder", ""))], role=e.get("role"),
                        save=False, role_confirmed=DV.use_key(e.get("role")) != DV.use_key(e.get("suggested_role", e.get("role"))), source=src,
-                       part_of=e.get("part_of", ""), arrived_as=e.get("arrived_as", ""), arrived_on=e.get("arrived_on", ""))
+                       part_of=e.get("part_of", ""), arrived_as=e.get("arrived_as", ""), arrived_on=e.get("arrived_on", ""),
+                       draft=bool(e.get("draft")))                 # 4.203.0: a draft's first version is Draft 1
         if e.get("under") and not d.get("under") and e["choice"] == "new":   # an order, under its contract or RFP
             lib.set_under(d["id"], e["under"], save=False)
         if e.get("sensitivity", -1) > d.get("sensitivity", -1):     # 2.97.0: the highest level found in its versions
@@ -354,6 +355,8 @@ def settle(lib, plan):
         for k in ("draft", "outline", "template"):
             if e.get(k):
                 d[k] = True
+        if d.get("draft"):
+            DV.draft_labels(d)                           # 4.203.0: its versions read Draft N
         if "volume" in e:
             d["volume"] = e["volume"]
         if e["place"] is not None and F.place_of(lib, d) != e["place"]:

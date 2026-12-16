@@ -254,6 +254,19 @@ def clean_tags(tags):
 # that reads the old one is draftof.label itself, which leaves "" as it is
 INDEX_FORMAT = 4                                    # DF1: 4, folder types only by folder_types (typemarks.upgrade reads a 3)
 
+def draft_labels(d):
+    """4.203.0: a draft's versions labelled the way a customer's document is (Original, Amendment N, as before 4.203.0)
+    read Draft 1, Draft 2 ... by their place; a label someone typed, or the release a version arrived as, is kept.
+    Returns how many changed."""
+    n = 0
+    for i, v in enumerate(d.get("versions") or []):
+        given = "Original" if i == 0 else f"Amendment {i}"
+        if v.get("label") == given and not v.get("arrived_as"):
+            v["label"] = f"Draft {i + 1}"
+            n += 1
+    return n
+
+
 class Library(PathsMixin, MarksMixin):
     def __init__(self, folder):
         self.folder = folder                       # <effort app data>\documents
@@ -286,6 +299,9 @@ class Library(PathsMixin, MarksMixin):
         self.extra_categories = [c for c in d.get("categories", []) if isinstance(c, list) and len(c) == 2]
         self.extra = {k: v for k, v in d.items() if k not in ("v", "docs", "categories")}
         _ = d and int(d.get("v") or 0) < 4 and __import__("typemarks").upgrade(self.extra)   # DF1: older folders keep their types
+        for x in self.all:                          # 4.203.0: a draft's versions read Draft N, never Amendment N
+            if x.get("draft"):
+                draft_labels(x)
         return self
 
     def save(self):
@@ -394,13 +410,20 @@ class Library(PathsMixin, MarksMixin):
     def band(score):
         return "strong" if score >= STRONG else "possible" if score >= POSSIBLE else ""
 
-    def next_label(self, d):
+    def next_label(self, d, draft=None):
+        """The label a new version of d gets when none is given. 4.203.0 (Nicholas 2026-12-16: "They are not
+        Ammendments. They are drafts"): one of our drafts is Draft 1, Draft 2 ...; only the customer's document has
+        amendments (Original, Amendment 1 ...); any other document is Original, Version 2 ..."""
         n = len(d["versions"])
-        return f"Amendment {n}" if n else "Original"
+        if d.get("draft") if draft is None else draft:
+            return f"Draft {n + 1}"
+        if d.get("category", "customer") == "customer":
+            return f"Amendment {n}" if n else "Original"
+        return f"Version {n + 1}" if n else "Original"
 
     def add(self, path, sents, doc_id=None, doc_name="", label="", sha=None, when=None, who=None, initial="", dtype="",
             category="customer", folder="", tags=None, role=None, save=True, role_confirmed=True, source="", part_of="",
-            arrived_as="", arrived_on=""):
+            arrived_as="", arrived_on="", draft=False):
         """Add a file as a new version of doc_id, or as a new document (2.68.0: with its initial and type; 2.83.0: its
         category, folder, tags and role). 4.84.0: part_of, arrived_as and arrived_on (step I2) are kept on the version,
         and arrived_as is its label when none is given. Returns (doc, version)."""
@@ -418,7 +441,7 @@ class Library(PathsMixin, MarksMixin):
             d["role_by"] = {"who": who or getpass.getuser(), "when": datetime.datetime.now().isoformat(timespec="minutes"),
                             "why": "", "suggested": role not in ROLE_NAMES or not role_confirmed}
             self.all.append(d)
-        v = {"id": uuid.uuid4().hex[:12], "label": label or arrived_as or self.next_label(d), "file": os.path.basename(path),
+        v = {"id": uuid.uuid4().hex[:12], "label": label or arrived_as or self.next_label(d, draft or None), "file": os.path.basename(path),
              "added": when or datetime.datetime.now().isoformat(timespec="minutes"), "who": who or getpass.getuser(),
              "sha256": h, "sentences": len(sents), "reviewed": "", "path": os.path.abspath(path)}
         if arrived_as:                             # 4.84.0: Part of and Arrived as (step I2)
