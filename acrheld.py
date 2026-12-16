@@ -155,14 +155,17 @@ def hold_now(s, whole):
         return out
     wrx = compile_terms({whole: ""})
     wd = res.get(whole)
+    total = 0
     for entry in cache.values():
         for label, text in entry.get("chunks") or []:
             sp = [mt.span(1) for mt in wrx.finditer(text or "")]
             if not sp:
                 continue
+            total += len(sp)
             if wd is not None and label not in wd.setdefault("locations", []):
                 wd["locations"].append(label)
-                wd["count"] = int(wd.get("count") or 0) + len(sp)
+                if not wd.get("manual"):
+                    wd["count"] = int(wd.get("count") or 0) + len(sp)
             for p in pieces:
                 d = res.get(p) or {}
                 if label not in (d.get("locations") or []):
@@ -176,6 +179,8 @@ def hold_now(s, whole):
                 if len(inside) == len(hits):
                     d["locations"] = [x for x in d["locations"] if x != label]
                 out[p] = out.get(p, 0) + len(inside)
+    if wd is not None and wd.get("manual"):          # added by hand: its count is every place it is written
+        wd["count"] = max(int(wd.get("count") or 0), total)
     for p in out:
         d = res.get(p) or {}
         if not d.get("locations"):

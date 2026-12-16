@@ -114,14 +114,21 @@ page = "Kestrel_Tech.docx p.3"
 s2.results = {"N0": {"count": 1, "locations": [page + " (para 2)"], "status": "Needs Review"},
               "Eb/N0": {"count": 1, "locations": [page + " (para 1)"]}}
 s2.parts = {"N0": {"whole": "Eb/N0", "places": [AP.place(page)]}}
-AP.apply_parts(s2)
+AP.apply_parts(s2, after_read=True)
 check("a place tie whose whole is on the list: N0 alone on that page stays N0's own", s2.results["N0"].get("part_of") is None
       and s2.results["N0"]["count"] == 1, s2.results["N0"])
 s3 = _S({})
 s3.results = {"N0": {"count": 1, "locations": [page]}, "Eb/N0": {"count": 1, "locations": [page]}}
 s3.parts = {"N0": {"whole": "Eb/N0", "places": [AP.place(page)]}}
-AP.apply_parts(s3)
+AP.apply_parts(s3, after_read=True)
 check("... a whole not on the list keeps working by place, as before", s3.results["N0"].get("part_of") == "Eb/N0", s3.results["N0"])
+
+s7 = _S({"Eb/N0": row()})
+s7.results = {"N0": {"count": 1, "locations": [page + " (para 2)"]}, "Eb/N0": {"count": 1, "locations": [page + " (para 1)"]}}
+s7.parts = {"N0": {"whole": "Eb/N0", "places": [AP.place(page)]}}
+AP.apply_parts(s7)
+check("... before a read (Add selected's tie here) the place tie still moves at once", s7.results["N0"].get("part_of") == "Eb/N0",
+      s7.results["N0"])
 
 # Add selected as a term: the pieces move at once, from the text the last read kept
 s4 = _S({"Eb/N0": row()})
@@ -131,7 +138,7 @@ s4.results = {"N0": {"count": 3, "locations": [L1, L2, L3]}, "Eb/N0": {"count": 
 moved = H.hold_now(s4, "Eb/N0")
 check("added from a highlight: N0's finds inside Eb/N0 move to it at once", moved == {"N0": 2}
       and s4.results["N0"]["count"] == 1 and s4.results["N0"]["locations"] == [L2, L3], (moved, s4.results["N0"]))
-check("... Eb/N0 gets the places it is written", s4.results["Eb/N0"]["locations"] == [L1, L2] and s4.results["Eb/N0"]["count"] == 1,
+check("... Eb/N0 gets the places it is written, and its count", s4.results["Eb/N0"]["locations"] == [L1, L2] and s4.results["Eb/N0"]["count"] == 2,
       s4.results["Eb/N0"])
 s5 = _S({"Eb/N0": row()})
 s5.last_scan = {"cache": {"x": {"chunks": [[L1, "Eb/N0 is 9 dB"]]}}}

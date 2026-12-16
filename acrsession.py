@@ -379,7 +379,7 @@ class AcronymSession(AcronymRules):
         acrskip.apply_effort(self.results, XL.effort_book(self))   # 4.189.0 (EL2): this effort's own
         __import__("notext").apply(self.results)               # WF4 (4.167.1): Not text in pictures, on every scan
         import acrparts
-        acrparts.apply_parts(self)                              # 3.76.0: part of a longer term, where it sits
+        acrparts.apply_parts(self, after_read=True)             # 3.76.0: part of a longer term, where it sits
         import acrpage
         acrpage.join_hyphenated(self)                           # 3.92.0: the effort's hyphen rule, on every scan
         rec = self.effort_after_scan(self.queued_files) if self.effort is not None else None
