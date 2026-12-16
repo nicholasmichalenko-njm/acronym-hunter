@@ -1454,6 +1454,13 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: NOT A TERM HERE FROM WORD (4.201.0)
+  - With Stationkeeper Macros 1.37.0, select words in Word and right-click Not a term here (This place only, This
+    effort) or Add to exclusion list (This effort, Every effort).
+  - Not a term here is kept in the effort's Stationkeeper Data folder (not_here_word.json, written by the macros only)
+    and taken in once, when Acronyms opens or after a scan. A sentence no longer in the document is left and said once.
+  - Add to exclusion list from Word writes the row into the workbook itself; Acronyms reads it as before.
+
 ACRONYMS: A WRONG USE OR A SCAN MISTAKE (4.200.0)
   - Not a term here: a real term not used as one in this place (US in CONTACT US). This page only, or This effort.
     It never goes on an exclusion list.

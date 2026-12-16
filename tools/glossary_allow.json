@@ -7,6 +7,14 @@
    }
   ]
  },
+ "notherewd.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "key of an answer in not_here_word.json, the file the macros write (format 1)"
+   }
+  ]
+ },
  "acrrules.py": {
   "sentence": [
    {
