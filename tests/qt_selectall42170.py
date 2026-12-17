@@ -1,4 +1,4 @@
-"""4.216.0 (fix): Select a file on Acronyms lists every document in the effort's Documents. Nicholas, 2026-12-17 14:49 MT
+"""4.217.0 (fix): Select a file on Acronyms lists every document in the effort's Documents. Nicholas, 2026-12-17 14:49 MT
 (4.207.0): "when I try to select a file in acronyms, it claims there are no files in the effort. Adding a file works but
 I already added them to the documents tab for the effort". The cause: Select a file (4.187.7) listed only the
 customer's documents and the files typed Draft; a document typed Reference, Outline or nothing, or one of ours kept
@@ -21,7 +21,7 @@ QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
 
-hangguard.arm("QT SELECT ALL 42160", 600)
+hangguard.arm("QT SELECT ALL 42170", 600)
 checks = []
 
 

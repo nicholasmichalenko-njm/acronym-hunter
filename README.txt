@@ -1454,7 +1454,7 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
-ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.216.0)
+ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
   - Acronyms > Select a file... lists every document in the effort's Documents that can be read: the customer's
     documents, then our drafts, then Other documents in this effort (a Reference, a file with no type, one of ours).
   - An other document ticked is read with the files read before, as a customer's document is.

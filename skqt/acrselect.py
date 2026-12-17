@@ -4,7 +4,7 @@ page, it shouldn't start with Read again. It should be select a file and another
 The empty Decide page has two buttons: Select a file... (main) lists the effort's own documents (the customer's, then
 our drafts, as Documents holds them) to tick and read; Add a file... picks a file on this PC, as the bar's does.
 
-4.216.0 (fix; Nicholas, 2026-12-17 14:49 MT, on 4.207.0: "when I try to select a file in acronyms, it claims there are no
+4.217.0 (fix; Nicholas, 2026-12-17 14:49 MT, on 4.207.0: "when I try to select a file in acronyms, it claims there are no
 files in the effort ... I already added them to the documents tab"): the list held only the customer's documents and
 files typed Draft, so an effort whose Documents held only other files (Reference, no type, ours, a file in the
 customer's folder kept for reference) said it had none. Every readable document in Documents is now listed; the
