@@ -278,7 +278,7 @@ def in_doc(op, terms):
     took = AP.not_in_doc(s, terms, name)
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     diag.activity("acronym_page_not_term_doc", n=len(terms))
-    return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term in {name}.")
+    return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term in {name.replace('From our drafts: ', '', 1)}.")
 
 
 def take_off(op, terms):
