@@ -1462,6 +1462,34 @@ ACRONYMS: USED ONCE (4.207.0)
     one gets "Meaning (TERM)" there; one in a table, heading or caption is left as it is.
   - Each place waits for your answer: Fix all of this kind is off for them. A single use in a picture is changed in
     the graphic. The answers are kept for the volume and shared with Word as Fix and Leave as it is.
+ACRONYMS: THE LISTS AT THE FRONT OF A DRAFT GIVE NO FINDS (4.206.0)
+  - In our drafts, a table whose top row names Acronym or Abbreviation, or is a list's title (Units of Measure, List
+    of Symbols) or Unit, Symbol or Measurement before a meaning column, gives no finds, wherever it sits.
+  - Every such table is the volume's own list: Show: Differs checks them all, and their meanings are suggestions.
+  - Unit Price, Item | Unit | Qty and tables of other words are read as before. Customer documents keep reading their lists.
+  - Stationkeeper Macros 1.38.0: Word's Acronym Quick Check leaves the same tables out and reads DEV/Dev as forms.
+
+THE WINDOW AND THE APP'S SIZE (4.205.0)
+  - The window fits the screen it is on. The first start fills the room the taskbar leaves, and opens maximized on a
+    screen smaller than 1600 by 1000. After that it opens at the size, place and maximized state it was closed at,
+    kept on this PC. A place no longer on any screen (a monitor unplugged) is moved and shrunk onto the screen.
+  - No pop-up window opens bigger than the screen or partly off it.
+  - Settings > Appearance > Size: 90%, 100%, 110%, 125% or 150%. Text, buttons, panels and spacing grow together, on
+    top of the Windows display scale. A new size applies when Stationkeeper starts again; Restart now saves your work,
+    closes Stationkeeper and opens it again.
+  - Graphics Review does the same: View > Size, and its window kept as it was closed (window.json in its own folder).
+
+ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
+  - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
+    the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).
+  - A/C, C2/C4 and plurals (CDRL/CDRLs) stay one term. DEV (Dev) reads as before.
+  - Read this way in the effort list, the effort workbook, My database, customer lists and a volume's Acronyms table.
+
+DOCUMENTS: A DRAFT'S VERSIONS ARE DRAFTS (4.203.0)
+  - Each new version of one of your drafts reads Draft 1, Draft 2, Draft 3 ... (never Amendment).
+  - The customer's documents read Original, Amendment 1 ...; other documents read Original, Version 2 ...
+  - A draft added before 4.203.0 reads the same way when the effort opens. A version you named keeps its name.
+
 COMPANY LOGO (4.202.0)
   - A logo is optional. Settings > Company logo shows the folder to put one in: assets\brand in the program files
     (the _internal folder of an installed copy). Restart Stationkeeper after placing it.

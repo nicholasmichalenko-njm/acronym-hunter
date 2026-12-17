@@ -223,7 +223,7 @@ def read_items(chunks, file_name, file_kind="", heads_out=None, every=True):
             continue
         # 2.40.0: a table cell, header, footer or footnote is never a heading (a short "CLIN 0001" cell or a page header
         # must stay text to assign, and must not rename the section of what follows)
-        plain = bool(re.search(r"[(,]\s*(?:table|Header|Footer|Footnotes|Endnotes|text box)\b", label or "", re.I))
+        plain = bool(re.search(r"[(,]\s*(?:(?:list )?table|Header|Footer|Footnotes|Endnotes|text box)\b", label or "", re.I))
         lab_sec = _label_section(label)
         if lab_sec:
             got = _section_from_line(lab_sec, cur)

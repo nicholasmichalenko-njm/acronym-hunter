@@ -76,7 +76,10 @@ def main(argv=None):
     from PySide6.QtGui import QIcon
     from skqt import design
     from skqt.mainwin import MainWindow
+    from skqt import winfit                          # 4.205.0 (WS2): Settings > Appearance > Size, read before Qt starts
+    winfit.apply_size((A.load_settings() or {}).get("ui_size"))
     app = QApplication(args)
+    winfit.install(app)                              # 4.205.0 (WS1): no pop-up bigger than the screen or partly off it
     app.setApplicationName("Stationkeeper")
     ico = A.asset_path("scanner.ico")              # 4.19.0: built, the icon is in _internal\assets, not beside the exe
     if ico:
@@ -140,6 +143,7 @@ def main(argv=None):
         if files:                                        # 2.74.0: the release smoke test scans the sample files
             A.run_selftest(files)
         return 0 if ok else 1
+    winfit.place(w, (A.load_settings() or {}).get("window"))     # 4.205.0 (WS1): fits the screen; then as it was closed
     w.show()
     app.processEvents()
     if opening is not None:
@@ -203,7 +207,9 @@ def main(argv=None):
     kp = next((a for a in args[1:] if a.lower().endswith(".skknow") and os.path.isfile(a)), None)
     if kp:                                               # a Knowledge Pack double-clicked: the install card
         QTimer.singleShot(800, lambda: (w.go("settings"), w.settings_page.install_pack(kp)))
-    return app.exec()
+    rc = app.exec()
+    winfit.start_again()                             # 4.205.0: Restart now (Settings > Appearance > Size)
+    return rc
 
 
 if __name__ == "__main__":

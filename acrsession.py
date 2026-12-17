@@ -326,7 +326,7 @@ class AcronymSession(AcronymRules):
         self.last_scan = {"paths": list(paths), "folder": folder, "cache": capture}
         A.CANCEL.clear()
         __import__("acrjoined").prime(self)                     # 4.30.8: this effort's answers for joined terms
-        results = A.analyze_batch(list(paths), cb, capture=capture)
+        results = A.analyze_batch(list(paths), cb, capture=capture, ours=__import__("listtables").ours(self, paths))
         self.keep_pictures(capture)
         return self.after_scan(results)
 
@@ -531,7 +531,7 @@ class AcronymSession(AcronymRules):
         self.queued_files = list(paths)
         self.scanned_paths.update({os.path.basename(f): f for f in paths})
         A.CANCEL.clear()
-        results = A.analyze_batch(list(paths), cb)
+        results = A.analyze_batch(list(paths), cb, ours={os.path.normcase(p) for p in paths})   # our volumes (FL-A)
         VU.qa_collect(paths, A, words, vc)
         self.after_scan(results)
         self._last_vc = vc
