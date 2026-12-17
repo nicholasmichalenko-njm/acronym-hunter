@@ -130,6 +130,11 @@ def edit(op, f, row, new=None):
     from . import acrmeanedit as ME
     s, t, old = op.session, f.terms[0], row.meaning
     if not row.x.get("decided"):
+        if new is None:          # 4.219.0: asked here, over the page; the helper below is no window to put a box on
+            from . import symbols as SYM
+            new, yes = SYM.ask_text(op, "Correct a meaning", f"{t} in my database (this PC). Correct the meaning:", old)
+            if not yes:
+                return False
         got = ME.correct(_ListSide(op), t, old, new)
         ok = got in ("changed", "merged")
     else:
