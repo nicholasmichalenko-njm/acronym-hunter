@@ -89,14 +89,13 @@ check("the effort's acronym session", s is not None)
 
 # ---- Decide's bar: five commands, no More
 bar = ap.decide_bar
-check("Decide's bar: Next to decide (main), Read again, Add a file..., Paste a picture, Add a term", bar.main.text() == "Next to decide"
-      and [b.text() for b in bar.commands if b is not bar.main] == ["Read again", "Add a file...", "Paste a picture", "Add a term"],
-      [b.text() for b in bar.commands])
+check("Decide's bar (4.212.0, AM3): Next to decide (main) and Scan again", bar.main.text() == "Next to decide"
+      and [b.text() for b in bar.commands if b is not bar.main] == ["Scan again"], [b.text() for b in bar.commands])
 check("... with no More and no Export menu", not bar.more_menu.actions() and not bar.export_menu.actions()
       and not ap.bars.isVisibleTo(w), [a.text() for a in bar.more_menu.actions()])
-check("Scan again, Check the drafts and Customer's lists... are not on Decide's bar", not {"Scan again", "Check the drafts", "Customer's lists..."}
+check("Check the drafts and Customer's lists... are not on Decide's bar", not {"Check the drafts", "Customer's lists..."}
       & {b.text() for b in bar.commands})
-check("Decide's two views: On the page, As a list", [ap.tabs.tabText(i) for i in range(ap.tabs.count())] == ["On the page", "As a list"])
+check("Decide is one view (4.212.0): no On the page / As a list switch", not ap.tabs.isVisibleTo(w))
 
 # ---- a draft, read by Read again
 AM.add_manual(s, "KPO", "Acronym", "Kestrel Program Office", "", ("results", "list"))
@@ -136,22 +135,8 @@ AL.show(ap, None); pump()
 check("Show brings the decided ones back", {"QRV", "KPO", "KGS"} <= set(ap.terms), ap.terms)
 AL.pick_count(ap, "To decide"); pump()
 
-# ---- T7: Showing
-DT.fill_showing(ap)
-box = ap.showing_box
-texts = [box.itemText(i) for i in range(box.count())]
-check("Showing: everything, the customer's documents, our drafts, then each file", texts[:3] == [DT.EVERY, DT.CUST, DT.OURS]
-      and box.isVisibleTo(w) and box.currentIndex() == 0, texts)
-check("Showing passes by where a find is", DT.passes(ap, "X", {"locations": ["SOW.pdf (p.2)"]}))
-box.setCurrentIndex(box.findData(DT.OURS)); pump()
-check("... our drafts: a find of a draft passes, a customer's does not", DT.passes(ap, "X", {"from_drafts": [vols[0]], "locations": []})
-      and not DT.passes(ap, "X", {"locations": ["SOW.pdf (p.2)"]}))
-check("... and the pages follow it", all(p["name"].startswith(DV.FROM) for p in ap.onpage.shown_pages()), [p["name"] for p in ap.onpage.shown_pages()])
-box.setCurrentIndex(box.findData(DT.CUST)); pump()
-check("... the customer's documents: the reverse", not DT.passes(ap, "X", {"from_drafts": [vols[0]], "locations": [f"{DV.FROM}: {vols[0]}"]})
-      and DT.passes(ap, "X", {"locations": ["SOW.pdf (p.2)"]}) and not ap.onpage.shown_pages(), ap.onpage.shown_pages())
-box.setCurrentIndex(0); pump()
-check("the page view's own document chooser is not shown (Showing does it)", not ap.onpage.doc_pick.isVisibleTo(w))
+# ---- T7: Showing (4.212.0, AM3: gone from Decide; his comment C2, "Remove")
+check("Showing is not on Decide", not ap.showing_box.isVisibleTo(w) and DT.choice(ap) == "")
 check("Show Not a term is a visible tick, not a More entry", ap.show_not_box.text() == "Show Not a term" and not ap.on_bar.isVisibleTo(w))
 
 # ---- NT3: the line across the top
@@ -250,8 +235,6 @@ w.go("acronyms"); pump()
 ap.tabs.setCurrentIndex(0); pump()
 sw = [x for x in ap.onpage.findChildren(TG.Swatch) if x.isVisibleTo(w)]
 check("the legend is above the page, with the status key", len(sw) == 6, len(sw))
-ap.tabs.setCurrentIndex(1); pump()
-check("... above Decide's list", len([x for x in ap.list_w.findChildren(TG.Swatch) if x.isVisibleTo(w)]) == 6)
 w.go("acrlist"); pump()
 check("... and above List", len([x for x in lp.findChildren(TG.Swatch) if x.isVisibleTo(w)]) == 6)
 check("a tag is wide enough for its word at this size", TG.width(app.font()) >= __import__("PySide6.QtGui", fromlist=["x"]).QFontMetrics(TG._font(app.font())).horizontalAdvance("Acro"))

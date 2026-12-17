@@ -58,6 +58,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 1016); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 op = ap.onpage
 
 
@@ -118,7 +119,7 @@ b = pick("KWBR")
 check("TX1: the meaning the text spells out is on the card, with its place", b.all_means and b.all_means[0]["definition"] == "Kestrel Wide Band Relay"
       and b.all_means[0]["src"] == "From the text, under 1. SCOPE", b.all_means[:1])
 check("... and it is the one picked as the card opens", b.picked == ["Kestrel Wide Band Relay"])
-check("AR1: the card still has one Author review button, key R (no second control)", [x for x in labels(b) if "Author review" in x] == ["Author review"], labels(b))
+check("AR1: the card still has one Author review button, key R (no second control; 4.212.0: Tag: Author Review)", [x for x in labels(b) if "Author Review" in x] == ["Tag: Author Review"], labels(b))
 check("... its hover says what a press does with a meaning picked", "adds it with the meaning picked" in b.b_later.toolTip(), b.b_later.toolTip())
 b.keys["R"](); app.processEvents()
 ws = w.ws

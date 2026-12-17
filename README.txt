@@ -1454,6 +1454,14 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: DECIDE IS ONLY ABOUT DECIDING (4.212.0)
+  - The Acronyms pages are titled Acronyms, Abbreviations, Measurements and Units, with no line under the title.
+  - Decide shows the list of terms to decide on the left and the page on the right. Click a term: its page opens at the
+    find, with the card. Drag the bar between them to widen either side. Show over the list picks what it lists.
+  - The bar is Scan again (was Read again) and Next to decide. Showing, the On the page / As a list switch, the list of
+    pages, Add a file..., Paste a picture and Add a term are gone from Decide: add files on Documents, terms on List.
+  - The card's Tag: Author Review tags a term for its author; on a tagged term it reads Remove tag for Author Review.
+
 THE WINDOW AND THE APP'S SIZE (4.205.0)
   - The window fits the screen it is on. The first start fills the room the taskbar leaves, and opens maximized on a
     screen smaller than 1600 by 1000. After that it opens at the size, place and maximized state it was closed at,

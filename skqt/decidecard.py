@@ -370,9 +370,10 @@ def build(op, host, items):
     f.four = {}
     from . import notwhy as NW
     from . import addparts as AP
+    f.review_on = DC.tagged(s, getattr(op.page.host, "ws", None), terms)
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: AP.add(op, f)),     # 4.188.1: and the parts ticked
            "not": lambda: NW.open_why(op, f),             # 4.188.1: Not a term... asks why (his card, 2026-12-15)
-           "later": lambda: DC.press(op, f, "later", "author")}      # SF18 (4.168.1): one press, For author review
+           "later": lambda: DC.untag(op, f) if f.review_on else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
     f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
     f.b_keep, f.parts, f.whole_box = None, {}, None
     if one:
@@ -380,10 +381,10 @@ def build(op, host, items):
     from .adaptive import FlowLayout
     row = FlowLayout(); row.setSpacing(6)                  # 4.187.12: each at its own width; narrow, they wrap, never cut off
     for k in CARD_ROW:
-        b = D.button(DC.label(k), None, fns[k]); row.addWidget(b); f.four[k] = b
+        b = D.button(DC.UNTAG if k == "later" and f.review_on else DC.label(k), None, fns[k]); row.addWidget(b); f.four[k] = b
     m.addLayout(row)
     f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], f.four["not"], f.four["later"], None
-    f.b_later.setToolTip(DC.REVIEW_TIP if one else "")
+    f.b_later.setToolTip("Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "")
     f.b_not.setToolTip(NW.TIP)
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)

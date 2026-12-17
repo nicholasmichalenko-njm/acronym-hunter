@@ -477,7 +477,12 @@ class OnPage(QWidget):
 
     # ------------------------------------------------------------ typed text
     def show_text(self, path):
-        chunks = dict(A.typed_chunks(path))
+        try:
+            chunks = dict(A.typed_chunks(path))
+        except Exception:  # noqa: BLE001  4.212.0: a file that cannot be read shows so; Decide always shows the page now
+            diag.swallowed()
+            self.state = "none"
+            return self.show_empty("This file cannot be read here. Is it open in Word, moved or damaged?")
         text = chunks.get(__import__("draftvols").chunk_label(path, self.key))     # 4.187.7: a draft's place, by its passage
         if text is None:
             self.state = "none"

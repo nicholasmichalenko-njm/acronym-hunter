@@ -153,7 +153,7 @@ check("a volume with one draft: it is the first draft, with Open on Decide", cp.
       and not cp.tree.isVisibleTo(w) and not cp.f_base.isVisibleTo(w), (cp.first_say.text(), buttons(cp.first)))
 cp.open_decide(); pump()
 ap = w.acronym_page
-check("Open on Decide opens Decide showing our drafts", w.stack.currentWidget() is ap and ap.showing_box.currentText() == "Showing: our drafts",
+check("Open on Decide opens Decide (4.212.0, AM3: every find, no Showing)", w.stack.currentWidget() is ap and ap.showing_box.currentText() == "Showing: everything",
       ap.showing_box.currentText())
 
 # ---- the counts on the tab names

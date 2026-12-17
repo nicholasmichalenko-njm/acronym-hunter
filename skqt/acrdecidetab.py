@@ -5,12 +5,15 @@ His words, 2026-12-09 10:15 MT: "I don't think head start, our drafts, changes a
 His picks on the cards: T1 "The steps of the job", T7 "One Showing chooser", T8 "One Read again button", T23 "A sharp
 split, two tabs" (Decide opens on only what is left to decide, and a decided term leaves it).
 
-Decide is Head start and Our drafts as one tab: every find, from the customer's documents and from our drafts. One bar
-with no More: Next to decide (main), Read again, Add a file..., Paste a picture, Add a term. Showing narrows the finds
-to the customer's documents, our drafts or one file. Show opens on To decide. Read again reads the customer's documents
+Decide is Head start and Our drafts as one tab: every find, from the customer's documents and from our drafts.
+4.212.0 (AM3; his comments on the mockup, 2026-12-16: "This Decide page is purely about making decisions"): one bar,
+Scan again and Next to decide (main); the term list on the left and the page on the right, a click on a term opens its
+find with the card; no Showing, no pages list, no Add a file, Paste a picture or Add a term (files are added on
+Documents, terms by hand on Lists). Show opens on To decide. Scan again (was Read again) reads the customer's documents
 again and each volume's newest draft, keeps each draft's reading for Changes, then shows what is left to decide.
 
-install(page) -> the bar, Showing and the opening Show, on the effort's page (the Acronym Finder keeps its own)
+install(page) -> the bar, the list beside the page and the opening Show
+go_term(page, term) -> the term's first place on the page, with the card, on the effort's page (the Acronym Finder keeps its own)
 passes(page, term, d) / pages(page, pgs) -> what Showing lets through, in the list and on the page
 read_again(page) -> "scan" while the customer's documents are read (the drafts follow), or the drafts' rows
 Plain Qt; rules only (No AI); nothing leaves the PC."""
@@ -73,7 +76,7 @@ def fill_showing(page):
     import programs as PG
     box = page.showing_box
     s = page.session
-    if not page.read_said.text() or page.read_said.text().startswith("Read again reads"):
+    if not page.read_said.text() or page.read_said.text().startswith("Scan again reads"):
         say_reads(page)
     names = list(dict.fromkeys(p["name"] for p in (AG.pages(s.results) if s is not None else [])))
     prog = getattr(page.host, "ws", None) is not None and PG.holds(page.host.ws)
@@ -100,7 +103,7 @@ def _picked(page):
 
 def next_to_decide(page):
     """The main button: the next find still to decide, on the page or in the list, whichever is open."""
-    if page.tabs.currentIndex() == 0:
+    if page.tabs.currentIndex() == 0 or getattr(page, "one_view", False):
         return page.onpage.next_page()
     from . import acrlayout as AL
     return AL.next_to_decide(page)
@@ -158,7 +161,7 @@ def _some(names, most=2):
     return ", ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
 
 
-def reads_line(page, lead="Read again reads"):
+def reads_line(page, lead="Scan again reads"):
     """The line beside the bar, and every file by name in its tip."""
     cust, drafts = what_reads(page)
     named = draft_words(page)                             # 4.176.0 (DC1): the drafts in Documents' words
@@ -171,7 +174,7 @@ def reads_line(page, lead="Read again reads"):
     return line, tip
 
 
-def say_reads(page, lead="Read again reads"):
+def say_reads(page, lead="Scan again reads"):
     if page.worker is not None or getattr(page.host, "ws", None) is None:
         return None
     line, tip = reads_line(page, lead)
@@ -224,57 +227,118 @@ def read_again(page):
 
 
 def install(page):
-    """The effort's Decide tab, over the page acrlayout built (its widgets keep their names for the tools and tests)."""
-    from . import acrextras as AX
+    """The effort's Decide tab, over the page acrlayout built (its widgets keep their names for the tools and tests).
+    4.212.0 (AM3): one view, the term list on the left and the page on the right; the bar is Scan again and Next to
+    decide (his comments C2 to C6, C9, C10, C13, C14 on the mockup, 2026-12-16)."""
     bar = CommandBar(page)
     page._after_read = _After(page)
-    page.b_next = bar.primary("Next to decide", lambda: next_to_decide(page), "The next find still to decide")
-    page.b_read = bar.add("Read again", lambda: read_again(page), "Reads the customer's documents again and each volume's "
+    page.b_read = bar.add("Scan again", lambda: read_again(page), "Reads the customer's documents again and each volume's "
                           "newest draft. What you decided is kept; what is new is here to decide")
-    page.b_addfile = bar.add("Add a file...", lambda: page.pick_files(), "A file that is not in Documents: a deliverable "
-                             "handed to you, a draft, pictures, PDFs. Read with the files already read")
-    page.b_pastepic = bar.add(page.b_paste.text(), page.b_paste.click, page.b_paste.toolTip())
-    page.b_addone = bar.add("Add a term", lambda: AX.add_term(page), "A term the reader did not find: select its words on "
-                            "the page, or type it")
+    page.b_next = bar.primary("Next to decide", lambda: next_to_decide(page), "The next find still to decide")
     page.decide_bar = bar
     head = page.head_w.layout()
     page.bars.setVisible(False)                            # the two older bars: their buttons stay for the tools
-    page.showing_box = QComboBox(); page.showing_box.setMinimumWidth(230)
-    page.showing_box.setToolTip("Every find, or only those in the customer's documents, in our drafts, or in one file")
+    page.showing_box = QComboBox()                         # C2: Showing is gone; kept unseen at everything for the filters
     page.showing_box.addItem(EVERY, "")
-    page.showing_box.currentIndexChanged.connect(lambda _i: _picked(page))
+    page.showing_box.setVisible(False)
     from .adaptive import FlowLayout
     from PySide6.QtWidgets import QWidget
-    page.decide_row = QWidget()                            # Showing and the bar: beside the views' tabs, the bar under
-    row = FlowLayout(page.decide_row); row.setContentsMargins(0, 0, 0, 0); row.setSpacing(D.SPACE["m"])   # Showing when narrow
-    row.addWidget(page.showing_box); row.addWidget(bar)
-    page.read_said = D.label("", "muted", wrap=False)      # 4.169.2: what Read again reads, and the file being read
+    page.decide_row = QWidget()                            # the bar, then what Scan again reads
+    row = FlowLayout(page.decide_row); row.setContentsMargins(0, 0, 0, 0); row.setSpacing(D.SPACE["m"])
+    row.addWidget(bar)
+    page.read_said = D.label("", "muted", wrap=False)      # 4.169.2: what Scan again reads, and the file being read
     row.addWidget(page.read_said)
     head.insertWidget(1, page.decide_row, 8)
-    for i, name in enumerate(VIEWS):
-        page.tabs.setTabText(i, name)
-    page.onpage.doc_pick.setVisible(False)                 # Showing does its job, for the page and the list alike
+    page.tabs.setVisible(False)                            # C5: no On the page / As a list switch
+    page.one_view = True                                   # acrtabs keeps the page (index 0) in view
+    page.onpage.doc_pick.setVisible(False)
     page.show_not_box = QCheckBox("Show Not a term")       # was in On the page's More
     page.show_not_box.setToolTip("Also box the finds you called Not a term, in gray")
     page.show_not_box.toggled.connect(lambda on: page.onpage.set_show_not(on))
     page.onpage.legend_row.addWidget(page.show_not_box)
     __import__("skqt.acrviewkeep", fromlist=["x"]).install(page)   # 4.187.7: his zoom and place, or each find centered
-    from . import acrtag as TG
-    page.tag_legend = FlowLayout(); page.tag_legend.setSpacing(D.SPACE["s"]); TG.legend(page.tag_legend)
-    page.list_w.layout().insertLayout(1, page.tag_legend)   # the same legend over the list as over the page
+    _together(page)
     from . import acrwords as W
     page.f_status.blockSignals(True)
     page.f_status.setCurrentText(W.shown("To decide"))    # NT1a (T23): Decide opens on what is left to decide
     page.f_status.blockSignals(False)
     page.empty.hide()
-    from . import acrselect as SL                          # 4.187.7 (his words, 2026-12-14 10:55 MT): select a file, or add one
+    from . import acrselect as SL                          # 4.187.7 (his words, 2026-12-14 10:55 MT): select a file
     page.empty = D.EmptyState("Nothing to decide yet", "Select the effort's documents to read, the customer's or our "
-                              "drafts, or add a file from this PC. Every acronym, abbreviation, unit and symbol found "
-                              "comes here to decide.", "Select a file...", lambda: SL.choose(page))
-    page.b_empty_add = D.button("Add a file...", None, lambda: page.pick_files(), "A file on this PC, read with the "
-                                "files already read")
-    from PySide6.QtCore import Qt
-    page.empty.layout().addWidget(page.b_empty_add, 0, Qt.AlignCenter)
+                              "drafts. Every acronym, abbreviation, unit and symbol found comes here to decide. Files are "
+                              "added on Documents.", "Select a file...", lambda: SL.choose(page))
     page.layout().addWidget(page.empty)
     return bar
 
+
+DECIDE_COLS = (0, 2)             # Term, Count (Found in reads Customer, Internal or Both; right-click a heading for it)
+
+
+def _together(page):
+    """C5 (his words, 2026-12-16 18:05 MT): "Put both of these on the page at the same time so users can view on the page
+    and see the list. clicking on items in the list can navigate them to it on the page automatically." The term list
+    (its Show over it; the type key is the page's) on the left, the page on the right, a bar between them to drag; the pages list,
+    its document chooser and the hint under the page go (C13, C14)."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QHBoxLayout, QSplitter, QVBoxLayout, QWidget
+    from . import colpick as CP
+    op = page.onpage
+    left = op.layout().itemAt(0).layout()                  # the pages list's column: kept, unseen, in a hidden holder (its
+    op.pages_col = QWidget(op); op.pages_col.setVisible(False)   # count shows itself again after each decision)
+    QVBoxLayout(op.pages_col)
+    while left.count():
+        it = left.takeAt(0)
+        if it.widget() is not None:
+            op.pages_col.layout().addWidget(it.widget())
+    op.hint.setVisible(False)
+    page.decide_list = QWidget()
+    lv = QVBoxLayout(page.decide_list); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["s"])
+    top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
+    for wd in (page.show_box, page.showing):
+        page.counts_row.removeWidget(wd)
+        top.addWidget(wd)
+    page.show_box.setMinimumWidth(160)
+    top.addStretch(1)
+    lv.addLayout(top)
+    lv.addWidget(page.table, 1)
+    page.table.setMinimumWidth(260)
+    page.table.col_name, page.table.col_usual = "decide_terms", list(DECIDE_COLS)
+    saved = CP._saved("decide_terms")
+    CP.apply(page.table, sorted(saved) if saved else list(DECIDE_COLS))
+    try:
+        page.table.itemSelectionChanged.disconnect(page.show_detail)   # the list's own card is not shown: the page's is
+    except (RuntimeError, TypeError):
+        diag.swallowed()
+    page.table.cellClicked.connect(lambda r, _c: go_row(page, r))
+    page.table.currentCellChanged.connect(lambda r, _c, _r0, _c0: go_row(page, r) if page.table.hasFocus() else None)
+    page.decide_split = QSplitter(Qt.Horizontal)
+    page.decide_split.setHandleWidth(8); page.decide_split.setChildrenCollapsible(False)
+    stack = page.tab_stack
+    stack.removeWidget(op)
+    page.decide_split.addWidget(page.decide_list); page.decide_split.addWidget(op)
+    page.decide_split.setStretchFactor(1, 1)
+    page.decide_split.setSizes([380, 1000])
+    op.setVisible(True)                                    # the stack had hidden it while As a list showed
+    stack.insertWidget(0, page.decide_split)
+    stack.setCurrentIndex(0)
+
+
+def go_row(page, r):
+    if 0 <= r < len(page.terms):
+        return go_term(page, page.terms[r])
+    return None
+
+
+def go_term(page, term):
+    """A term from the list: the first place it was found, on the page, its finds selected and the card open."""
+    if getattr(page, "_going", False):
+        return None
+    page._going = True
+    try:
+        got = page.onpage.show_term(term)
+    finally:
+        page._going = False
+    if got is None:
+        page.read_said.setText(f"{term} has no place to show: it was added by hand or found only in a file not read now.")
+    diag.activity("acronym_decide_term_clicked")
+    return got

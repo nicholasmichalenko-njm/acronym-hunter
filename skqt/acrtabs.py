@@ -44,6 +44,8 @@ def install(page, v):
 
 
 def switch(page, i):
+    if getattr(page, "one_view", False) and i == 1:       # 4.212.0 (AM3): Decide is one view, the list beside the page
+        i = 0
     from . import acrmargin as MG
     MG.gutter(page.onpage, i == 0 and not getattr(page, "tool", False))      # 4.56.0: the card's margin on On the page only
     page.tab_stack.setCurrentIndex(i)
@@ -71,7 +73,7 @@ def after_fill(page):
         return None
     if s is not None and s.results and not page.tab_set:
         page.tab_set = True
-        left = AG.totals(AG.pages(s.results))["to_decide"]
+        left = AG.totals(AG.pages(s.results))["to_decide"] or getattr(page, "one_view", False)
         if page.tabs.currentIndex() != (0 if left else 1):
             page.tabs.setCurrentIndex(0 if left else 1)      # switch() fills the page
             return page.tabs.currentIndex()
@@ -130,6 +132,9 @@ def tool(page):
 
 
 def show_in_list(page, t):
+    if getattr(page, "one_view", False):                  # 4.212.0 (AM3): the list is beside the page
+        page.f_search.clear(); page.f_status.setCurrentIndex(0); page.fill()
+        return page.select(t)
     page.tabs.setCurrentIndex(1)
     page.f_search.clear()
     page.f_status.setCurrentIndex(0)

@@ -114,7 +114,7 @@ import draftoffer as DO
 ap = w.acronym_page
 line, tip = DT.reads_line(ap)
 check("Decide says what Read again reads, by name: the files read before and each draft as Documents names it",
-      line.startswith("Read again reads: 1 file(s) read before (Kestrel_Technical_Volume.docx); Draft 2 of Kestrel_Technical_Volume, read today ")
+      line.startswith("Scan again reads: 1 file(s) read before (Kestrel_Technical_Volume.docx); Draft 2 of Kestrel_Technical_Volume, read today ")
       and "Kestrel_Technical_Volume: Kestrel_Technical_Volume_v2 final.docx" in tip, (line, tip))
 w.go("acronyms"); pump()
 check("... and after a reading, when it was read, on a line that can be seen", ap.read_said.text().startswith("Read at ") and "Draft 2 of Kestrel_Technical_Volume" in ap.read_said.text()
