@@ -89,6 +89,26 @@ pg.took(pg.rows); app.processEvents()
 check("the acronym used again in Volume II: KPO is In the list, used in Volume II", L.rows["KPO"]["Status"] == E.IN
       and L.rows["KPO"]["Used in volumes"] == "Volume II", L.rows["KPO"])
 
+# Write it out here answered in Word's First Use window (first_use_word.json) marks the list when First use reads it
+d = docxw.Doc()
+d.para("The QRV docks at the pad.")
+v3 = os.path.join(EDIR, "Kestrel_VolI_draft_v1.docx"); d.save(v3)
+rv.volume = "Volume I"
+L.rows["QRV"]["Used in volumes"] = "Volume I"
+rv.load(v3); app.processEvents()
+q = [f for f in rv.rows if f["term"] == "QRV"]
+ep = getattr(rv.host, "effort_path", "")
+check("QRV is Used once in Volume I, not answered; the effort folder is known", len(q) == 1 and q[0]["kind"] == "once" and ep, (q, ep))
+wp = FX.word_path(ep); os.makedirs(os.path.dirname(wp), exist_ok=True)
+json.dump({"format": 1, "volumes": {"Volume I": {"answers": {FX.key(q[0]): {"answer": "fixed", "at": "2099-01-01 00:00:00"}}}}},
+          open(wp, "w", encoding="utf-8"))
+rv.load(v3); app.processEvents()
+check("Written out in Word: QRV is Written out on the effort list", L.rows["QRV"]["Status"] == E.WRITTEN
+      and L.rows["QRV"]["Used in volumes"] == "Written out in Volume I", L.rows["QRV"])
+L.rows["QRV"]["Status"], L.rows["QRV"]["Used in volumes"] = E.IN, "Volume I"
+rv.load(v3); app.processEvents()
+check("... read again with no new answer from Word: the list is left as it is", L.rows["QRV"]["Status"] == E.IN, L.rows["QRV"])
+
 # Put back in the list from List's row
 WO.mark(L, "KPO", "Volume II")
 w.go("acrlist"); app.processEvents()

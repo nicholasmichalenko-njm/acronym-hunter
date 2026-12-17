@@ -13,6 +13,7 @@ settle(L, volume, report, answered) -> how many terms came back: the volume's ne
     use answered Write it out is no use
 written_in(row) -> [volumes]; without_marks(text) -> Used in volumes with the marks taken off (the volumes put back)
 table_words(L, volume, term) -> what the volume's Acronyms table check says for a term written out there, or ""
+from_answers(s, volume, findings, got, keyof) -> how many terms changed: Used once answers (Word's too) put on the list
 Rules only (No AI); nothing leaves the PC."""
 import effort as E
 
@@ -114,3 +115,15 @@ def answer(s, term, volume, on):
         s.apply_effort()
         s.save()
     return changed
+
+
+def from_answers(s, volume, findings, got, keyof):
+    """The Used once answers kept for First use (the app's, or Word's First Use window's taken in by
+    firstusefix.merge_word), put on the effort list: fix or fixed marks the term, leave takes the mark off.
+    got: {key: answer}; keyof(finding) -> key. Returns how many terms changed."""
+    n = 0
+    for f in findings or ():
+        a = (got or {}).get(keyof(f), "")
+        if f.get("kind") == "once" and a in ("fix", "fixed", "leave") and answer(s, f.get("term"), volume, a != "leave"):
+            n += 1
+    return n

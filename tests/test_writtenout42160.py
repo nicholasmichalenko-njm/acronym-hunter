@@ -107,5 +107,29 @@ check("... Keep the acronym: Used once: acronym kept", FE.once_status("leave") =
 check("... Fixed in Word: Used once: written out", FE.once_status("fixed") == "Used once: written out")
 check("... not answered: Used once: waiting", FE.once_status("") == "Used once: waiting")
 
+# 10. answers given in Word's First Use window (first_use_word.json, taken in by First use) mark the list too
+class _S:
+    def __init__(self, L):
+        self.effort, self.saved = L, 0
+    def _save_effort_list(self):
+        self.saved += 1
+    def apply_effort(self):
+        pass
+    def save(self):
+        pass
+
+
+L = fresh(); S = _S(L)
+fs = [{"kind": "once", "term": "KPO", "where": "the KPO team"}, {"kind": "once", "term": "QRV", "where": "one QRV"},
+      {"kind": "before", "term": "KGS", "where": "KGS first"}]
+key = lambda f: f["term"]
+n = WO.from_answers(S, "Volume II", fs, {"KPO": "fixed", "QRV": "leave", "KGS": "fix"}, key)
+check("Word's Write it out here (Fixed in Word) marks the term Written out; Keep and other kinds change nothing",
+      n == 1 and L.rows["KPO"]["Status"] == E.WRITTEN and L.rows["QRV"]["Status"] == E.IN
+      and L.rows["KGS"]["Used in volumes"] == "Volume I; Volume II", (n, L.rows))
+check("... taken in again: nothing more changes", WO.from_answers(S, "Volume II", fs, {"KPO": "fixed"}, key) == 0)
+check("... Keep the acronym in Word later takes the mark off", WO.from_answers(S, "Volume II", fs, {"KPO": "leave"}, key) == 1
+      and L.rows["KPO"]["Status"] == E.IN, L.rows["KPO"])
+
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
