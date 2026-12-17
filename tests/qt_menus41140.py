@@ -82,9 +82,9 @@ check("4.169.0 (NT1): its tabs: Decide, List, Changes, First use", MW.TABS["acro
       ("acrchanges", "Changes"), ("draftacr", "First use")])
 check("Drafts no longer holds them", not {"acronyms", "draftacr"} & {k for k, _t in MW.TABS["drafts"]}, MW.TABS["drafts"])
 w.step_btns["acronyms"].click(); app.processEvents()
-check("the item opens Decide, lit, titled Acronyms, Abbreviations and Units", w.stack.currentWidget() is w.acronym_page
+check("the item opens Decide, lit, titled Acronyms, Abbreviations, Measurements and Units", w.stack.currentWidget() is w.acronym_page
       and w.step_btns["acronyms"].isChecked() and w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"]
-      and w.page_title.text() == "Acronyms, Abbreviations and Units", (w._tab_keys, w.page_title.text()))
+      and w.page_title.text() == "Acronyms, Abbreviations, Measurements and Units", (w._tab_keys, w.page_title.text()))
 w.page_tabs.setCurrentIndex(3); app.processEvents()
 check("First use opens each volume's draft, the same item lit", w.stack.currentWidget() is w.draftacr_page
       and w.step_btns["acronyms"].isChecked() and not w.step_btns["drafts"].isChecked())

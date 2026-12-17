@@ -55,6 +55,7 @@ doc["draft"] = True
 lib.save()
 w.go("acronyms"); pump()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 from skqt import acrdecidetab as DT, acrselect as SL
 from PySide6.QtWidgets import QPushButton
 # ---- the empty page: Select a file and Add a file, not Read again (his words, 10:55 MT)
