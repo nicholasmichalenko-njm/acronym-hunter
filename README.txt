@@ -1454,6 +1454,10 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
+  - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
+    takes the term out of every place in the document you are looking at, and later scans of that document leave it out
+    too. The effort's other documents still find it. Undo puts it back.
 ACRONYMS: EDIT A MEANING ON THE CARD (4.219.0)
   - Edit beside a meaning on the card for a find opens a box to correct it. A meaning from your database is corrected
     in the database (and in this effort's list where the list uses it); one in this effort's list is corrected there.

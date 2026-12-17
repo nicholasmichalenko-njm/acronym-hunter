@@ -5,7 +5,7 @@ under it: Read wrong (Fix the reading), Not text (picture finds only), Add to ex
 or every effort; it was An ordinary word), Not a term in this effort, Not a
 term on this page only; Back. 4.200.0 (XS-A, his card XS3 2026-12-15 11:16 MT: "Two headings, same words"): Read wrong
 first, on its own; then the heading Not a term here (This page only, This effort: the term stays real, never on an
-exclusion list); then the heading Never a term (Add to exclusion list, Not text: the scan's mistake). Rules only (No AI);
+exclusion list; 4.220.0 adds This document between them); then the heading Never a term (Add to exclusion list, Not text: the scan's mistake). Rules only (No AI);
 nothing leaves the PC."""
 from . import design as D
 import diag
@@ -23,6 +23,8 @@ SAYS = {
     "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of "
                                             "this effort."),
     "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
+    "doc": ("This document", "Every place in this document, in later scans of it too. It stays a find in the effort's "
+                             "other documents."),     # 4.220.0 (his words 2026-12-17 15:26 MT)
 }
 
 
@@ -44,6 +46,7 @@ def build(op, f, v, pictures):
         add("read", lambda: DD.open_fix(op, f))
     col.addWidget(D.label(f"<b>{HERE_HEAD}</b>", "muted"))
     f.b_here = add("here", lambda: DC.here(op, f.terms))
+    f.b_doc = add("doc", lambda: DC.in_doc(op, f.terms)) if DC.doc_name(op) else None
     add("effort", lambda: DC.press(op, f, "not"))
     col.addWidget(D.label(f"<b>{NEVER_HEAD}</b>", "muted"))
     from . import exclask as XA

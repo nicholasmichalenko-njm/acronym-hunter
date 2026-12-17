@@ -45,6 +45,8 @@ def relabel(f):
     fixed = bool(candidate(f))
     for k, b in getattr(f, "four", {}).items():
         b.setText(label(k, fixed))
+    if getattr(f, "b_doc", None) is not None:              # 4.220.0: this document takes no fix either
+        f.b_doc.setEnabled(not fixed)
     if getattr(f, "b_here", None) is not None:
         f.b_here.setEnabled(not fixed)
         f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
@@ -260,6 +262,23 @@ def here(op, terms):
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     diag.activity("acronym_page_not_term_here", n=len(terms))
     return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term on this page only.")
+
+
+def doc_name(op):
+    """The document of the page in view, or "" (4.220.0)."""
+    import acrplace as AP
+    key = getattr(op, "key", None)
+    return AP.doc_of(key) if key else ""
+
+
+def in_doc(op, terms):
+    """4.220.0: Not a term anywhere in this document (in later scans of it too); a find in the effort's other documents."""
+    import acrplace as AP
+    s, name = op.session, doc_name(op)
+    took = AP.not_in_doc(s, terms, name)
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    diag.activity("acronym_page_not_term_doc", n=len(terms))
+    return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term in {name}.")
 
 
 def take_off(op, terms):

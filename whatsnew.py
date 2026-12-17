@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.220.0": ["Acronyms: Not a term for this document (your words of 2026-12-17: \"assign a candidate as not a term for this document as well as for the whole effort\"). Not a term... on the card now lists This page only, This document and This effort under Not a term here. This document takes the term out of every place in the document you are looking at, and later scans of that document leave it out too; the effort's other documents still find it. Undo puts it back."],
     "4.219.0": ["Acronyms: Edit beside a meaning on the card for a find works again. In 4.207.0 and 4.208.0, Edit beside a meaning from your database showed an error that asked you to continue or restart; now it opens the box to correct the meaning, as it does in the List."],
     "4.208.0": ["Acronyms: a term on the effort list holds its pieces everywhere in the effort (your words of 2026-12-16: \"only if N0 appears alone can it then become a candidate\"). Highlight Eb/N0 in a preview and choose Add selected as a term: from then on every read of the effort finds Eb/N0 as one term, on every page, in every file and in every later draft, and N0 inside it is not a find of N0, so it is not counted for N0's uses, first use or volumes. N0 written alone is still found. C/N0 and OC-N work the same way. Remove the term from the list, or mark it Not a term, and the next read finds N0 inside it again."],
     "4.207.0": ["Acronyms > First use finds acronyms used only once (your words of 2026-12-16: \"I want to be able to identify which items are used only once and decide if it's spelled out in that spot or not\"). An acronym is used once when it appears once in the volume, counting the text, tables, figures and text boxes, headings, captions, headers and footers and the cover; the table of contents and the volume's own Acronyms table never count. Each one is a single finding, Used once, with its count on Show. On it, the bar says Write it out here (the place becomes the meaning alone, as a tracked change in the copy) and Keep the acronym (a bare one gets its meaning before it there). Nothing is answered for you (your answer: ask each place, no default), so Fix all of this kind is off for them. A single use inside a picture says to change it in the graphic. In Word, Stationkeeper Macros shows them as Fix (written out) and Leave as it is (kept) until its next version. Taking a written-out term off the export list comes next."],
@@ -782,18 +783,6 @@ WHATS_NEW = {
                "Submission Rules show the customer's words under each rule, and list Other submission detail and written "
                "formatting rules (a phrase check when they quote the words, else a Final Checks item).",
                "Make a bin for the effort (a color, where it feeds) and Share with team: it travels in the team pack."],
-    "3.20.3": ["Review fits the window: the document scrolls, the right panel scrolls on its own with the decisions on top, "
-               "and the wheel glides. Drag across words and press Extract (Shift+S) to make them a sentence of their own; "
-               "Split with no word clicked asks exactly where.",
-               "A sentence's card lists what was captured from it, with its value to fix in place (a mistyped e-mail).",
-               "Effort Dashboard: every card fits half width (its buttons wrap), a tile's number shrinks rather than cut "
-               "off its words, and a Questions due tile shows the days left and the questions not yet submitted.",
-               "Meetings: room between the list and the meeting, a larger notes box, and Make a topic of the selection.",
-               "Library: right-click a document for everything you can do with it; Read it in Review never stops at the role.",
-               "Opportunity Number (Client Issued) and Internal A Number; Condense is an arrow and glides."],
-    "3.20.2": ["Every download names its version: Stationkeeper_US_3.20.2.zip opens to a Stationkeeper_US_3.20.2 folder (the "
-               "Training and SCIF downloads and the SBOM files too), so there is no doubt which version you have. Unzip a "
-               "new one beside the old: your data in Stationkeeper Data is picked up as before."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
