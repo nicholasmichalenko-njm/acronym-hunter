@@ -115,7 +115,7 @@ def split(chunks):
 
 
 def note(findings, path, lists):
-    """A list table's rows ("KTRS | Kestrel Tracking Relay Station") give their meanings as suggestions, with the
+    """A list table's rows ("ABC | A Better Coil") give their meanings as suggestions, with the
     table's place, to the terms the rest of the draft uses (the scan has read them by then)."""
     if not lists or not findings:
         return
