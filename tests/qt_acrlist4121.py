@@ -144,7 +144,7 @@ check("Notes is hidden: the colors say it", lp.table.isColumnHidden(__import__("
 # 4.187.9 (his card, 14:36 MT: "One Show menu and Search"): no other menus in the row
 from PySide6.QtWidgets import QComboBox as _QC
 from skqt import acrwords as W_
-shown_menus = [c for c in lp.findChildren(_QC) if c.isVisibleTo(lp) and c is not lp.scope]
+shown_menus = [c for c in lp.findChildren(_QC) if c.isVisibleTo(lp) and c is not lp.scope and c is not lp.doc_box]   # 4.214.0 (DP1): his card "Decide and Lists both" adds the Document chooser
 check("one Show menu: the kind, where found and submission menus are gone", shown_menus == [lp.f_status], [c.currentText() for c in shown_menus])
 texts = [lp.f_status.itemText(i) for i in range(lp.f_status.count())]
 check("... Show holds the kinds, where found and the submission choices", "Acronyms" in texts and "Only in figures" in texts
