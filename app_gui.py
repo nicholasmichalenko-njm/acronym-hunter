@@ -2268,8 +2268,8 @@ def match_chunks(findings, chunks, m):
                 continue
             if cand in m['include_db'] or cand in m['exclude_db'] or cand.upper() in m['exclude_upper'] or cand.isdigit():
                 continue
-            if sum(1 for c in cand if c.isupper()) < 2:
-                continue
+            if sum(1 for c in cand if c.isupper()) < 2 or WPT.marked_at(text, match.start(1), match.start(1) + len(cand), cand, m.get('part_rules')):
+                continue                                    # 4.218.0 (PW2): a candidate keeps its Part of a word marks
             if any(ch in OCR_CONFUSIONS for ch in cand):
                 fixed = cand.translate(OCR_MAP)
                 if fixed in m['include_db']:
@@ -2544,7 +2544,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.208.0"            # keep in step with version_info.txt
+APP_VERSION = "4.218.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"
