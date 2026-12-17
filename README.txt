@@ -1454,6 +1454,13 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: EDIT THE FIND (4.221.0)
+  - On a find's card, Edit the find... (F; it was Fix the reading) changes what was found. Highlight the longer term on
+    the page beside the card (18 SDS around a find of SDS), or type it in the box.
+  - A longer term that holds the find: the buttons read Add 18 SDS to effort list. 18 SDS goes on the effort list, the
+    SDS finds inside it move to it, and every later read of the effort finds 18 SDS as one term. SDS written alone is
+    still found and decided as usual.
+  - A misread (the reader saw QVRP for QVRB): type what it should say; the buttons read Fix and... as before.
 ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
   - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
     first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use

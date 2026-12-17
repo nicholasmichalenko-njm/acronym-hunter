@@ -144,7 +144,7 @@ check("the Candidate differs: the three read Fix and...", fixed == ["Fix and add
                                                                      "Fix and mark for author review"], fixed)
 check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in b.four) <= MG.room() + 2,
       (max(b.four[k].sizeHint().width() for k in b.four), MG.room()))
-check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Fix the reading" in labels(b)
+check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Edit the find..." in labels(b)
       and not b.b_here.isEnabled())
 b.cand.setText(b.terms[0]); app.processEvents()
 check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Not a term...", "Author review"]

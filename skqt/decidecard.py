@@ -8,7 +8,7 @@ Top to bottom (4.188.1): the term; one state line; the capitals
 warning and Not a term in three efforts only when they apply; the meanings (round marks: decided in this effort, then not
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
 switch on one line; Add to effort list as the one big button; Not a term... and Author review in one row (no Skip);
-Change the term: Fix the reading, Plural of..., A form of... (Pick letters... and the parts sit under Add, addparts); then,
+Change the term: Edit the find... (was Fix the reading), Plural of..., A form of... (Pick letters... and the parts sit under Add, addparts); then,
 smaller, Take the mark off. Not a term... asks why in place (notwhy: Read wrong, Not text, An ordinary word, in this
 effort, on this page only). Every meaning is on the card, past three in a box that scrolls. Pick letters, Later, Fix the
 reading and every meaning (M) open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
@@ -27,7 +27,8 @@ from . import design as D
 
 ALSO = "+ Also"
 ALSO_TIP = "Keep this meaning too"
-FIX = "Fix the reading"
+FIX = "Edit the find..."      # EF1 (4.221.0; his words 2026-12-17: "Maybe like an edit the find option"; was Fix the reading)
+FIX_TIP = "Change what was found: type or highlight the longer term (18 SDS for SDS), or what a misread should say"
 CHANGE = "Change the term"
 DECIDED = "Decided in this effort"
 UNUSED = "Not used yet"
@@ -495,7 +496,7 @@ def _change(op, f, m, terms, items, mk):
     _rule(m, CHANGE)
     t = terms[0]
     flow = FlowLayout(); flow.setSpacing(6)
-    f.b_fix = D.button(FIX, None, lambda: open_fix(op, f), "The term was read wrong: type what it should read")
+    f.b_fix = D.button(FIX, None, lambda: open_fix(op, f), FIX_TIP)
     flow.addWidget(f.b_fix); f.choices.append(f.b_fix)    # his note (2026-12-15): down with the other buttons
     g = s.singular_guess(t)                                # SF15 (4.167.4)
     for text, fn in ((SB.plural_label(t, g), lambda: (op.page.plural(t, g or None), op.decided())),
@@ -582,13 +583,13 @@ def _fix_panel(op, f, v, t):
     from . import acrdecide as DC
     w, col = _panel(f, v)
     f.fix_w = w
-    col.addWidget(D.label("<b>It should read</b>", "muted"))
+    col.addWidget(D.label("<b>The find should be</b>", "muted"))
     f.cand = QLineEdit(t); f.cand.setToolTip("The term as it will go in the list")
     f.cand.textChanged.connect(lambda _t: relabel(f))
     col.addWidget(f.cand)
     row, f.cand_tools = __import__("skqt.symbols", fromlist=["x"]).tools(f.cand)     # 4.187.9: symbols, sub- and superscript
     col.addLayout(row)
-    col.addWidget(D.label("The corrected read is kept, and the decision is made on the corrected term.", "muted"))
+    f.fix_hint = D.label(DC.FIX_HINT, "muted"); col.addWidget(f.fix_hint)   # EF1: says when it is a longer term
     f.fix_add = D.button("Fix and add to effort list", "primary", lambda: DC.press(op, f, "add"))
     col.addWidget(f.fix_add)
     r = QHBoxLayout(); r.setSpacing(6)
@@ -600,6 +601,19 @@ def _fix_panel(op, f, v, t):
     col.addLayout(r)
     b = D.button("Back", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
     col.addWidget(b, 0, Qt.AlignLeft)
+
+
+def take_selection(op, words):
+    """EF1 (4.221.0): words highlighted on the page while Edit the find is open go in its box (True when they did)."""
+    f = getattr(op, "bar", None)
+    w = getattr(f, "fix_w", None)
+    try:
+        if w is None or not w.isVisible() or not " ".join(str(words or "").split()):
+            return False
+        f.cand.setText(" ".join(str(words).replace("\u2029", " ").split()))
+    except RuntimeError:                                   # the card was closed meanwhile
+        return False
+    return True
 
 
 def open_fix(op, f):
