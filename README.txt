@@ -1454,6 +1454,12 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: MEANINGS STILL TO BE CONFIRMED ARE GREEN IN THE EXPORT (4.209.0)
+  - A term marked Author review is a light green row in the exported lists: each Word list and the workbook's
+    Acronym list tab (Export the list...), Choose columns and volumes... (Word, Excel) and Every effort's list....
+  - The About this list tab says what green means. Clear Author review and the next export writes the row plain.
+  - No new column; a CSV export has no colours.
+
 ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
   - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
     first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use

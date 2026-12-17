@@ -127,5 +127,5 @@ check("the mark cleared: the next export writes the row plain (Word)", wr.get("K
 check("... and plain in Excel", set(xr.get("KTV") or [1]) == {None}, xr.get("KTV"))
 w.close()
 n = sum(checks)
-print(f"QT REVIEW GREEN 42080 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
+print(f"QT REVIEW GREEN 42090 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 hangguard.end(0 if n == len(checks) else 1)
