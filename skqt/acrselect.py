@@ -4,9 +4,15 @@ page, it shouldn't start with Read again. It should be select a file and another
 The empty Decide page has two buttons: Select a file... (main) lists the effort's own documents (the customer's, then
 our drafts, as Documents holds them) to tick and read; Add a file... picks a file on this PC, as the bar's does.
 
-files(page) -> [(kind, name, path)]: kind "Customer" or "Draft" (a draft's name is its volume)
-read(page, picked) -> what the reading started: the customer's files are read with the files read before, each draft
-    picked is read as a draft (First use and Changes keep its reading)
+4.216.0 (fix; Nicholas, 2026-12-17 14:49 MT, on 4.207.0: "when I try to select a file in acronyms, it claims there are no
+files in the effort ... I already added them to the documents tab"): the list held only the customer's documents and
+files typed Draft, so an effort whose Documents held only other files (Reference, no type, ours, a file in the
+customer's folder kept for reference) said it had none. Every readable document in Documents is now listed; the
+others come last, under "Other documents in this effort".
+
+files(page) -> [(kind, name, path)]: kind "Customer", "Draft" (a draft's name is its volume) or "Other"
+read(page, picked) -> what the reading started: the customer's and the other documents are read with the files read
+    before, each draft picked is read as a draft (First use and Changes keep its reading)
 choose(page, run=True) -> the dialog; run False (tests) leaves it open as page._select_dialog
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 import os
@@ -16,7 +22,26 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QVBoxLayout
 import diag
 from . import design as D
 
-CUSTOMER, DRAFT = "Customer", "Draft"
+CUSTOMER, DRAFT, OTHER = "Customer", "Draft", "Other"
+HEADS = {CUSTOMER: "The customer's documents", DRAFT: "Our drafts", OTHER: "Other documents in this effort"}
+OTHER_HEAD = HEADS[OTHER]
+
+
+def _others(page, skip):
+    """The newest file of every other document in Documents that can be read and is on this PC."""
+    import app_gui as A
+    import draftvols as DV
+    lib = DV._library(getattr(page.host, "ws", None)) if not getattr(page, "tool", False) else None
+    out = []
+    for d in (lib.all if lib is not None else []):
+        if d.get("category", "customer") == "customer" or d.get("draft"):
+            continue
+        v = lib.latest(d)
+        p = lib.path_of(v) if v else ""
+        if p and os.path.isfile(p) and os.path.splitext(p)[1].lower() in A.SUPPORTED_EXTS and os.path.normcase(p) not in skip:
+            skip.add(os.path.normcase(p))
+            out.append((OTHER, os.path.basename(p), p))
+    return sorted(out, key=lambda g: g[1].casefold())
 
 
 def files(page):
@@ -29,11 +54,12 @@ def files(page):
         diag.swallowed(); drafts = []
     ours = {os.path.normcase(p) for _k, _n, p in drafts}
     cust = [(CUSTOMER, os.path.basename(p), p) for p in page.customer_paths() if os.path.normcase(p) not in ours]
-    return cust + drafts
+    seen = ours | {os.path.normcase(p) for _k, _n, p in cust}
+    return cust + drafts + _others(page, seen)
 
 
 def read(page, picked):
-    cust = [p for k, _n, p in picked if k == CUSTOMER]
+    cust = [p for k, _n, p in picked if k in (CUSTOMER, OTHER)]
     vols = [n for k, n, _p in picked if k == DRAFT]
     diag.activity("acronym_select_files", files=len(cust), items=len(vols))
     if cust:
@@ -62,12 +88,12 @@ def choose(page, run=True):
     v.addWidget(D.label("Tick the effort's documents to read. Every acronym, abbreviation, unit and symbol found comes "
                         "to Decide.", "muted"))
     boxes = []
-    for kind in (CUSTOMER, DRAFT):
+    for kind in (CUSTOMER, DRAFT, OTHER):
         rows = [g for g in got if g[0] == kind]
         if rows:
-            v.addWidget(D.label("The customer's documents" if kind == CUSTOMER else "Our drafts", "label"))
+            v.addWidget(D.label(HEADS[kind], "label"))
         for g in rows:
-            cb = QCheckBox(g[1] if kind == CUSTOMER else f"{g[1]} ({os.path.basename(g[2])})")
+            cb = QCheckBox(f"{g[1]} ({os.path.basename(g[2])})" if kind == DRAFT else g[1])
             cb.setToolTip(g[2]); v.addWidget(cb); boxes.append((cb, g))
     bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
     bb.button(QDialogButtonBox.Ok).setText("Read")
