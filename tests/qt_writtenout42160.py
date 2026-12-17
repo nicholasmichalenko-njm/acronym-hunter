@@ -88,6 +88,10 @@ pg.rows = [{"volume": "Volume II", "file": v2, "report": rep, "said": ""}]
 pg.took(pg.rows); app.processEvents()
 check("the acronym used again in Volume II: KPO is In the list, used in Volume II", L.rows["KPO"]["Status"] == E.IN
       and L.rows["KPO"]["Used in volumes"] == "Volume II", L.rows["KPO"])
+__import__("skqt.acrfast", fromlist=["x"]).flush(ap); app.processEvents()
+L3 = E.EffortList(LIST, "Kestrel").load()
+check("... and saved, and the Acronyms page has it In the list again", (L3.rows.get("KPO") or {}).get("Status") == E.IN
+      and s.results["KPO"].get("effort") == E.IN, (L3.rows.get("KPO"), s.results["KPO"].get("effort")))
 
 # Write it out here answered in Word's First Use window (first_use_word.json) marks the list when First use reads it
 d = docxw.Doc()

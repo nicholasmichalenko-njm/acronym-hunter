@@ -131,5 +131,12 @@ check("... taken in again: nothing more changes", WO.from_answers(S, "Volume II"
 check("... Keep the acronym in Word later takes the mark off", WO.from_answers(S, "Volume II", fs, {"KPO": "leave"}, key) == 1
       and L.rows["KPO"]["Status"] == E.IN, L.rows["KPO"])
 
+# 11. the effort's acronym lists (Word and Excel, Acronyms > Lists export) leave a Written out term out
+import types, acrrules as R
+L = fresh(); WO.mark(L, "KPO", "Volume II")
+fake = types.SimpleNamespace(effort=L, efforts={"Kestrel": {}}, results={})
+got = [r["Term"] for r in R.AcronymRules._list_rows(fake)]
+check("the exported acronym lists leave out KPO (Written out), keep KGS and QRV", got == ["KGS", "QRV"], got)
+
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
