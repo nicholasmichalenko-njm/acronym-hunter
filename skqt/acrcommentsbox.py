@@ -20,7 +20,10 @@ def box(page_of, again):
 
 def changed(page, again, on):
     CM.set_reading(on)
-    diag.activity("acronym_read_comments_" + ("on" if on else "off"))
+    if on:
+        diag.activity("acronym_include_comments_on")
+    else:
+        diag.activity("acronym_include_comments_off")
     s = getattr(page, "session", None)
     scanned = bool(s is not None and ((s.last_scan or {}).get("paths") or (s.last_scan or {}).get("folder")))
     if scanned and getattr(page, "worker", None) is None:
