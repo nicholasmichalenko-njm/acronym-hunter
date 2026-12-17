@@ -140,7 +140,7 @@ check("... a row with a definition and no mark has no color", not plain or bg(pl
 from PySide6.QtWidgets import QLabel as _QL
 words = [x.text() for x in lp.findChildren(_QL)]
 check("the legend names both colors", "no definition yet" in words and "for author review" in words)
-check("Notes is hidden: the colors say it", lp.table.isColumnHidden(5))
+check("Notes is hidden: the colors say it", lp.table.isColumnHidden(__import__("skqt.effortlistpage", fromlist=["x"]).COLS.index("Notes")))
 # 4.187.9 (his card, 14:36 MT: "One Show menu and Search"): no other menus in the row
 from PySide6.QtWidgets import QComboBox as _QC
 from skqt import acrwords as W_

@@ -36,31 +36,129 @@ def install(page):
     page.b_excel = bar.add("Open in Excel", lambda: _lx().open_in_excel(page), "The Acronyms tab of the effort's workbook")
 
 
+NOT_FOUND = __import__("skqt.listsvol", fromlist=["x"]).NOT_FOUND
+
+
 def add_term(page, **kw):
-    """Add a term, from List: the same window as Decide's, onto the effort's list."""
+    """Add a term, from Lists: the same window as before, onto the effort's list. 4.213.0 (AM4, C9, his words 2026-12-16
+    18:10 MT: "If it is entered manually, I like that app scanning the doc for it and finding it in the doc. If it isnt
+    found, it is tagged as a manual add, not found in scanned doc"): the scanned documents are searched for it; its
+    places are kept, or Found in says Added by hand. Not found in the scanned documents."""
     ap = page.host.acronym_page
     got = __import__("skqt.acrextras", fromlist=["x"]).add_term(ap, **kw)
+    term = " ".join(str(kw.get("term") or "").split()) or (page.selected() or [None])[0]
+    if got and term:
+        import acrmore as AM
+        _places(page, AM.written(term)[0])
     page.fill()
+    if got and term:
+        page.select([__import__("acrmore").written(term)[0]])
     return got
 
 
-ROW = ("Edit definition...", "Meanings...", "Fix the term (read wrong)...", "Change type...", "Not a term", "Put back in the list", "Take out of the list",
-       "Add to my database", "Author review", "Clear Author review")   # QF5 (4.149.0): was Add to this PC's database...; 4.168.3 (AR1)
+def _places(page, term):
+    """The places the scanned documents write the term, kept on its find. Returns how many passages."""
+    import acrseek as SK
+    s = page.session
+    d = ((s.results if s is not None else {}) or {}).get(term)
+    if d is None:
+        return 0
+    hits = SK.places(s, term)
+    have = [x for x in d.get("locations") or [] if x]
+    new = [x for x in SK.locs(hits) if x not in have]
+    if new:
+        d["locations"] = have + new
+        if term in getattr(s, "manual_items", {}):
+            s.manual_items[term]["locations"] = list(d["locations"])
+        s.save()
+    return len(hits)
+
+
+# 4.213.0 (AM4; C15 to C23, his comments 2026-12-16 18:15-18:18 MT): Edit... opens the Meanings window (Meanings... and the
+# old Edit form go); Fix the term, Not a term and Take out of the list are Decide's (Send back to Decide); Add to database
+# has a tick for each database; one Author Review toggle; Find in the documents (C9)
+ROW = ("Edit...", "Change type...", "Send back to Decide", "Add to database", "Tag: Author Review", "Find in the documents")
+TAG, UNTAG = "Tag: Author Review", "Remove tag for Author Review"
+DATABASES = (("mine", "My database (this PC)"),)     # AM2 adds more (C7); one tick each
+
+
+def tagged(page, terms=None):
+    import acrreview as AR
+    terms = terms or page.selected()
+    return bool(terms) and all(AR.is_marked(page.host.ws, t) for t in terms)
 
 
 def row_actions(page):
     """The commands on a term's row, in order: (label, what it does)."""
-    LX = _lx()
-    return [("Edit definition...", lambda: page.edit_definition()),
-            ("Meanings...", lambda: __import__("skqt.meanpick", fromlist=["x"]).open_window(page)),   # 4.167.5: any number
-            ("Fix the term (read wrong)...", lambda: page.fix_term()),           # SF11 (4.167.4); double-click the term too
-            ("Change type...", lambda: __import__("skqt.acrtypeui", fromlist=["x"]).ask(page)),   # 4.168.3 (TY1); or double-click the Type
-            ("Not a term", lambda: page.set_status("Not a term")),
-            ("Put back in the list", lambda: page.set_status("In the list")),
-            ("Take out of the list", lambda: page.remove()),
-            ("Add to my database", lambda: LX.to_database(page, terms=page.selected() or None)),
-            ("Author review", lambda: review(page, True)),               # 4.168.3 (AR1): the mark on the term, and off
-            ("Clear Author review", lambda: review(page, False))]
+    on = tagged(page)
+    return [("Edit...", lambda: __import__("skqt.meanpick", fromlist=["x"]).open_window(page)),
+            ("Change type...", lambda: __import__("skqt.acrtypeui", fromlist=["x"]).ask(page)),   # 4.168.3 (TY1)
+            ("Send back to Decide", lambda: back_to_decide(page)),
+            ("Add to database", lambda: to_database(page, "mine")),
+            (UNTAG if on else TAG, lambda: review(page, not on)),
+            ("Find in the documents", lambda: find(page))]
+
+
+def back_to_decide(page, terms=None):
+    """C18 ("Send Back to Decide ... the user can once again make a decision on it"): off the list, left to decide."""
+    terms = terms or page.selected()
+    if not terms or page.session is None:
+        return 0
+    n = page.session.list_remove(terms)
+    diag.activity("acronym_sent_back_to_decide", n=n)
+    page.host.toast(f"{n} sent back to Decide.")
+    page.fill()
+    return n
+
+
+def in_database(page, terms):
+    import acrmeanings as MN
+    return bool(terms) and not MN.not_in_database(page.session, terms)
+
+
+def to_database(page, which, terms=None):
+    """C21: the selected terms into one database (only this PC's for now)."""
+    terms = terms or page.selected()
+    if which != "mine" or not terms:
+        return None
+    return _lx().to_database(page, terms=terms)
+
+
+def find(page, terms=None):
+    """C9 ("the option to scan for that (or any number of selected items in the list and show them in the preview"):
+    each selected term's places in the scanned documents, kept on its find; the first found shows in the page beside
+    the list. Returns what was found, in words."""
+    terms = terms or page.selected()
+    if not terms or page.session is None:
+        return ""
+    said, first = [], None
+    for t in terms:
+        n = _places(page, t)
+        said.append(f"{t}: {n} passage{'' if n == 1 else 's'}" if n else f"{t}: not in the scanned documents")
+        first = first or (t if n else None)
+    diag.activity("acronym_list_found_in_documents", n=len(terms))
+    page.fill()
+    if first:
+        page.select([first])
+        page.show_where()
+    text = "; ".join(said) + "."
+    page.host.status(text)
+    return text
+
+
+def build_menu(page):
+    """The row's menu: each command, Add to database with a tick for each database (ticked: the term is in it)."""
+    m = QMenu(page.table)
+    for text, fn in row_actions(page):
+        if text == "Add to database":
+            sub = m.addMenu(text)
+            have = in_database(page, page.selected())
+            for k, name in DATABASES:
+                a = sub.addAction(name, lambda k=k: to_database(page, k))
+                a.setCheckable(True); a.setChecked(have)
+        else:
+            m.addAction(text, fn)
+    return m
 
 
 def review(page, on, terms=None):
@@ -79,7 +177,7 @@ def review(page, on, terms=None):
         else:
             n += AR.clear(ws, t)
     diag.activity("acronym_author_review", n=n)
-    page.host.toast(f"{n} marked Author review: in the list, and in the writer's next packet." if on else f"{n} cleared.")
+    page.host.toast(f"{n} tagged for Author Review: in the list, and in the writer's next packet." if on else f"{n}: the Author Review tag is taken off.")
     page.fill()
     return n
 
@@ -91,9 +189,7 @@ def row_menu(page):
     def pop(pos):
         if not page.selected():
             return None
-        m = QMenu(t)
-        for text, fn in row_actions(page):
-            m.addAction(text, fn)
+        m = build_menu(page)
         m.exec(t.viewport().mapToGlobal(pos))
         return m
     t.customContextMenuRequested.connect(pop)

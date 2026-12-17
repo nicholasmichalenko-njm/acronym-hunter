@@ -1132,7 +1132,7 @@ DECIDING A CHANGE ON CHANGES (4.180.0)
     definition, and the line says what the list now says.
   - First use moved: Open on First use.
   - A line's actions sit on a line of their own right under it, and on its right-click (or the Menu key) with
-    Open on List, Open on Decide or Open on Graphics.
+    Open on Lists, Open on Decide or Open on Graphics.
   - Nothing is ticked or marked done. A line shows its decision; the counts on the headings stay the counts of what
     changed.
 
@@ -1454,12 +1454,24 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: LISTS (4.213.0)
+  - The tab is Lists. The switch to Lists to submit, by volume is gone; Export the list... still makes one list per volume.
+  - The Volume row: All volumes, each volume and In no volume, each with its count. The Volumes column says which
+    volumes use a term (from the drafts that use it).
+  - Each type tag has its colour: Acro blue, Abb teal, Unit amber, Sym purple. Filled: it has a definition. Outline: not yet.
+  - Double-click a term, or right-click > Edit..., for the Meanings window. The right-click menu: Edit..., Change type...,
+    Send back to Decide, Add to database (ticked when the term is in it), Tag: Author Review (or Remove tag for Author
+    Review) and Find in the documents.
+  - Add a term searches the scanned documents. A term they do not hold reads Added by hand. Not found in the scanned
+    documents in Found in. Find in the documents searches for every selected term and shows the first found beside the list.
+  - Hide the page and Show the page fold the page beside the list away and back; drag its edge to resize it.
+
 ACRONYMS: DECIDE IS ONLY ABOUT DECIDING (4.212.0)
   - The Acronyms pages are titled Acronyms, Abbreviations, Measurements and Units, with no line under the title.
   - Decide shows the list of terms to decide on the left and the page on the right. Click a term: its page opens at the
     find, with the card. Drag the bar between them to widen either side. Show over the list picks what it lists.
   - The bar is Scan again (was Read again) and Next to decide. Showing, the On the page / As a list switch, the list of
-    pages, Add a file..., Paste a picture and Add a term are gone from Decide: add files on Documents, terms on List.
+    pages, Add a file..., Paste a picture and Add a term are gone from Decide: add files on Documents, terms on Lists.
   - The card's Tag: Author Review tags a term for its author; on a tagged term it reads Remove tag for Author Review.
 
 THE WINDOW AND THE APP'S SIZE (4.205.0)

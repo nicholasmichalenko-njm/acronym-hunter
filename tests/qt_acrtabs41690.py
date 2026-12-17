@@ -77,9 +77,9 @@ def pump(n=20):
 
 # ---- NT1: the tabs
 w.go("acronyms"); pump()
-check("the tabs are Decide, List, Changes, First use, in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "List"),
+check("the tabs are Decide, List, Changes, First use, in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
       ("acrchanges", "Changes"), ("draftacr", "First use")] and [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]
-      == ["Decide", "List", "Changes", "First use"], [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
+      == ["Decide", "Lists", "Changes", "First use"], [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
 want = {"acronyms": "Finds still to decide", "acrlist": "The terms in this effort's list"}
 check("each tab has one line saying what it is for", all(PT.TITLES[k][1] == v for k, v in want.items())
       and all(PT.TITLES[k][1] and len(PT.TITLES[k][1]) < 130 for k, _t in MW.TABS["acronyms"]), [PT.TITLES[k] for k, _t in MW.TABS["acronyms"]])

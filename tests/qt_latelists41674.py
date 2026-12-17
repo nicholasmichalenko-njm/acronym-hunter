@@ -152,7 +152,7 @@ check("SF3: the database's meaning is on the term", "Kestrel Quality Verificatio
 w.go("acrlist"); app.processEvents()
 lp.f_status.setCurrentIndex(1); app.processEvents()               # All statuses
 from skqt import acrlistbar as LB
-check("SF11: Fix the term is on the row", "Fix the term (read wrong)..." in [x for x, _f in LB.row_actions(lp)])
+check("SF11, now 4.213.0 (AM4, C17): Fix the term is Decide's, not on the Lists row", "Fix the term (read wrong)..." not in [x for x, _f in LB.row_actions(lp)])
 lp.fix_term(right="KMOCC", term="KMOC"); app.processEvents()
 rows = s.effort.rows
 check("SF11: the fixed term takes the row, with its meaning", (rows.get("KMOCC") or {}).get("Definition") == "Kestrel Mission Operations Center",
@@ -165,7 +165,7 @@ check("SF11: what was read is no longer in the list as a term", str((rows.get("K
 from skqt import meanpick as MP, acrlistbar as LB2
 s.add(["KQVX"], "Kestrel Quality Vault")
 w.go("acrlist"); app.processEvents(); lp.refresh(); lp.f_status.setCurrentIndex(0); app.processEvents()
-check("Meanings... is on The list's row", "Meanings..." in [x for x, _f in LB2.row_actions(lp)])
+check("4.213.0 (AM4, C15, C16): Edit... on the row is the Meanings window", "Edit..." in [x for x, _f in LB2.row_actions(lp)] and "Meanings..." not in [x for x, _f in LB2.row_actions(lp)])
 mp = MP.open_window(lp, "KQVX", run=False)
 opts = [(c.meaning, c.isChecked()) for c in mp.boxes]
 check("Meanings: yours ticked, the database's offered", opts[0] == ("Kestrel Quality Vault", True)
