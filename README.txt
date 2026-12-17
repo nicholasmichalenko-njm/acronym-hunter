@@ -1459,6 +1459,16 @@ ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
     documents, then our drafts, then Other documents in this effort (a Reference, a file with no type, one of ours).
   - An other document ticked is read with the files read before, as a customer's document is.
 
+ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
+  - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
+    first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use
+    and volumes). N0 written alone is still found and decided as usual.
+  - It holds on every page, every file and every later draft of this effort, customer documents included. Other
+    efforts are not changed.
+  - To set it: highlight Eb/N0 in a preview, right-click and choose Add selected as a term. The N0 finds inside it move
+    to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
+  - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
+  - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
 ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
     (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
