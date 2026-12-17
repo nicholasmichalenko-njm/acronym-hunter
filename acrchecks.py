@@ -78,7 +78,8 @@ def _read(ws, p):
 def snapshot(report, file=""):
     rep = report or {}
     figs = rep.get("figures") or {}
-    before = {f["term"] for f in rep.get("findings") or [] if f.get("kind") == "before"}
+    before = {f["term"] for f in rep.get("findings") or [] if f.get("kind") == "before"
+              or (f.get("kind") == "once" and f.get("bare"))}      # UO-A: a bare single use is not spelled out first
     where = figs.get("where") or {}
     terms = {}
     for t in set(rep.get("use") or {}) | set(figs.get("use") or {}) | {f["term"] for f in rep.get("findings") or []

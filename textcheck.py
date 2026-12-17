@@ -54,6 +54,32 @@ def w_text(el, owner=None):
     return "".join(out)
 
 
+def w_lines(el):
+    """4.204.0 (CF-A): a Word table cell's text with its lines kept: each paragraph is a line, and a line break inside a
+    paragraph is one too, so a term cell typed "DEV", line break, "Dev" reads "DEV\nDev" (not "DEVDev" or "DEV Dev").
+    Works with lxml and the standard library."""
+    out = []
+
+    def walk(node):
+        for ch in node:
+            tag = ch.tag
+            if tag == MC_FALLBACK:
+                continue
+            if tag == _W + "p" and out:
+                out.append("\n")
+            if tag == _W + "t":
+                out.append(ch.text or "")
+            elif node.tag == _W + "r" and tag in (_W + "br", _W + "cr"):
+                out.append("\n")
+            elif node.tag == _W + "r" and tag in (_W + "tab", _W + "ptab"):
+                out.append(" ")
+            elif node.tag == _W + "r" and tag == _W + "noBreakHyphen":
+                out.append("-")
+            walk(ch)
+    walk(el)
+    return "\n".join(x.strip() for x in "".join(out).split("\n")).strip()
+
+
 def a_text(p):
     """A DrawingML (PowerPoint) paragraph's text: a line break (a:br) inside it is a space."""
     A = "{%s}" % A_NS

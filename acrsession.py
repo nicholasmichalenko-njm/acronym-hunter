@@ -329,7 +329,7 @@ class AcronymSession(AcronymRules):
         A.CANCEL.clear()
         __import__("acrjoined").prime(self)                     # 4.30.8: this effort's answers for joined terms
         __import__("acrheld").use(self)                         # PT-A: the effort list's terms hold their pieces
-        results = A.analyze_batch(list(paths), cb, capture=capture)
+        results = A.analyze_batch(list(paths), cb, capture=capture, ours=__import__("listtables").ours(self, paths))
         self.keep_pictures(capture)
         return self.after_scan(results)
 
@@ -535,7 +535,7 @@ class AcronymSession(AcronymRules):
         self.scanned_paths.update({os.path.basename(f): f for f in paths})
         A.CANCEL.clear()
         __import__("acrheld").use(self)                         # PT-A
-        results = A.analyze_batch(list(paths), cb)
+        results = A.analyze_batch(list(paths), cb, ours={os.path.normcase(p) for p in paths})   # our volumes (FL-A)
         VU.qa_collect(paths, A, words, vc)
         self.after_scan(results)
         self._last_vc = vc

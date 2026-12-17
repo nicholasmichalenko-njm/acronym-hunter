@@ -141,6 +141,7 @@ def add_documents(dst_info, paths, what="customer", name="", who=None, reader=No
             d = lib.doc(i) if i else None
             if d is not None:
                 d["draft"] = True
+                __import__("versionlabel").draft_labels(d)     # 4.203.0: its versions read Draft N
         lib.save()
     if drafts is not None:
         import draftof as DO

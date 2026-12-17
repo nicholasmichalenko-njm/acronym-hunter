@@ -44,8 +44,9 @@ class DraftAcrPage(QWidget):
         # 4.197.0 (FU4, his answer FUD1): Save fixes for Word leaves the bar; every answer is written for Word at once
         self.b_fix = bar.primary("Fix", lambda: rv.take(), "This finding's fix: kept for the next draft, written for the Word "
                                  f"form ({MACRO}) at once, and shown as tracked changes in a copy (Enter)")
-        bar.add("Leave as it is", lambda: rv.leave(), "Kept for the next draft: it is not asked again (L)")
-        bar.add("Fix all of this kind", lambda: rv.take_all())
+        self.b_leave = bar.add("Leave as it is", lambda: rv.leave(), "Kept for the next draft: it is not asked again (L)")
+        self.b_all = bar.add("Fix all of this kind", lambda: rv.take_all())
+        rv.on_current = self._words
         bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order (N)")
         v.addWidget(bar)
         self.card = D.Card("Each volume's draft", VOL_SUB)
@@ -67,6 +68,13 @@ class DraftAcrPage(QWidget):
                                   "Volume folders...) is offered to it.",
                                   "Open Documents", lambda: self.host.go("library"))    # 4.176.0 (DC1): one way in
         v.addWidget(self.empty)
+
+    def _words(self, f):
+        """UO-A: on a used-once finding the bar says Write it out here and Keep the acronym, and Fix all of this kind is
+        off (his answer UO2: each place is his to decide)."""
+        fix, leave = self.review.words(f)
+        self.b_fix.setText(fix); self.b_leave.setText(leave)
+        self.b_all.setEnabled(f is None or f.get("kind") != "once")
 
     # ------------------------------------------------------------ state
     def M(self):
@@ -258,7 +266,7 @@ class DraftAcrPage(QWidget):
             return rv
         self.session()
         rv.page, rv.volume = self.host.acronym_page, (r or {}).get("volume", "")     # the session, and the volume its answers are kept for
-        rv.load(path)
+        rv.load(path, ((r or {}).get("report") or {}).get("figures"))    # UO-A: the figures read count toward used once
         if r is not None and r.get("report") is None and rv.report is not None:
             r["report"] = rv.report
             self.fill()

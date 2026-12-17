@@ -9,13 +9,14 @@ check(path, entries) -> {"findings": [...], "table": {...}, "use": {term: count}
          "unlisted" an acronym used in the draft that is not in the list (said, not fixed)
          "once"    4.155.0: spelled out at its first use and never used again (fixed only when he says: words, no (TERM))
   each finding has "edits" (4.155.0): its fix as text Word can find again, for the macros' Apply first-use fixes
-  table: the volume's Acronyms table (a table whose first row says Acronym): {"rows", "listed_not_used", "used_not_listed"}
+  table: the volume's own list (4.206.0: every list table, listtables): {"rows", "listed_not_used", "used_not_listed"}
 fix(path, out_path, findings, author) -> out_path    a copy with each finding's fix as tracked changes (insertions and
                                                        deletions Word shows with Track Changes; accept or reject there)
 Rules only (No AI); nothing leaves the PC."""
 import copy, datetime, io, os, re, zipfile
 
 from lxml import etree
+import alt_forms as AF
 
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -60,21 +61,31 @@ def _paras(root):
 
 
 def _acr_table(root):
-    """The volume's Acronyms table: its rows [(term, definition)] and the paragraphs inside it."""
+    """The volume's own list: the rows [(term, definition)] of every list table (listtables: a top row that names
+    Acronym, Abbreviation, Unit, Symbol or Measurement; 4.206.0, FL-A, his CF2: all of them, not only the first Acronyms
+    table), the paragraphs inside them and, 4.204.0, the other forms typed in a term's cell {form: term} (a cell
+    "DEV/Dev" is the row DEV with the form Dev)."""
+    import listtables as LT
+    import textcheck
+    out, paras, forms = [], set(), {}
     for tbl in root.iter(_w("tbl")):
         rows = tbl.findall("w:tr", NS)
         if not rows:
             continue
-        head = " ".join(_text(p) for p in rows[0].iter(_w("p"))).casefold()
-        if "acronym" not in head and "abbreviation" not in head:
+        top = [" ".join(_text(p) for p in tc.iter(_w("p"))) for tc in rows[0].findall("w:tc", NS)]
+        if not LT.is_head(top):
             continue
-        out = []
+        ti = LT.term_column(top)                                  # "No. | Acronym | Meaning": the second column
         for tr in rows[1:]:
-            cells = [" ".join(_text(p) for p in tc.iter(_w("p"))).strip() for tc in tr.findall("w:tc", NS)]
-            if cells and cells[0]:
-                out.append((cells[0], cells[1] if len(cells) > 1 else ""))
-        return out, set(tbl.iter(_w("p")))
-    return [], set()
+            tcs = tr.findall("w:tc", NS)
+            cells = [" ".join(_text(p) for p in tc.iter(_w("p"))).strip() for tc in tcs]
+            if len(cells) > ti and cells[ti]:
+                term, alts = AF.split_term(textcheck.w_lines(tcs[ti]))  # 4.204.0 (CF-A): DEV/Dev, DEV or Dev
+                out.append((term, cells[ti + 1] if len(cells) > ti + 1 else ""))
+                for a in alts:
+                    forms.setdefault(a, term)
+        paras |= set(tbl.iter(_w("p")))
+    return out, paras, forms
 
 
 def _in_figure(p):
@@ -119,7 +130,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
         margins = [etree.fromstring(z.read(n)) for n in z.namelist()
                    if re.fullmatch(r"word/(header|footer)\d*\.xml", n)]
     paras = _paras(root)
-    table_rows, in_table = _acr_table(root)
+    table_rows, in_table, table_forms = _acr_table(root)
     texts = [("" if p in in_table or _in_figure(p) else _text(p)) for p in paras]   # 4.122.0: a text box is a figure
     # 4.169.0 (his answer 2026-12-09: "Tables do NOT count for first use: body text only"): first use, spelled out
     # again and never used again are judged in the paragraphs; a use in a table is still a use.
@@ -131,14 +142,24 @@ def check(path, entries, reads=None, acronyms=None, start=None):
     body = [("" if tx and (_in_table(p) or i < begin["para"] - 1 or kinds[i]) else tx)
             for i, (p, tx) in enumerate(zip(paras, texts))]
     listed = {t: (dfn or "") for t, dfn in entries if t}
-    findings, use = [], {}
+    findings, use, unused = [], {}, {}
+    # UO-A (open item 177): a use anywhere but the table of contents and the volume's Acronyms table counts toward used
+    # once: the text, tables, headings, captions, the cover, text boxes, and the headers and footers
+    elsewhere = _box_uses(paras, listed)
+    _margin_uses(margins, listed, elsewhere)
     for term, dfn in sorted(listed.items(), key=lambda x: x[0].casefold()):
         rx = _term_rx(term)
         hits = [(i, m.start(), m.end()) for i, tx in enumerate(texts) for m in rx.finditer(tx)]
+        held = bool(dfn.strip()) and (acronyms is None or term in acronyms)
+        counted = [h for h in hits if kinds[h[0]] != "toc"]
+        if held and len(counted) == 1 and not elsewhere.get(term):          # UO-A: used once, every place counted
+            findings.append(_once(term, dfn, counted[0], texts, body))
         if not hits:
+            if held and not elsewhere.get(term):
+                unused[term] = dfn                     # UO-A: may be used once in a picture (settle_once)
             continue
         use[term] = len(hits)
-        if not dfn.strip() or (acronyms is not None and term not in acronyms):
+        if not held or (len(counted) == 1 and not elsewhere.get(term)):
             continue
         srx = _spelled_rx(term, dfn)
         spelled = [(i, m.start(), m.end()) for i, tx in enumerate(body) for m in srx.finditer(tx)]
@@ -150,9 +171,6 @@ def check(path, entries, reads=None, acronyms=None, start=None):
         where = texts[first[0]][max(0, first[1] - 50): first[2] + 50].strip()
         if not spelled or not inside(first, spelled[0]):
             findings.append({"term": term, "definition": dfn, "kind": "before", "first": first, "spelled": spelled[:1],
-                             "where": where, "para": first[0] + 1})
-        if len(hits) == 1 and len(spelled) == 1 and inside(first, spelled[0]):     # 4.155.0 (FU1): shown, fixed only if he says
-            findings.append({"term": term, "definition": dfn, "kind": "once", "first": first, "spelled": spelled[:1],
                              "where": where, "para": first[0] + 1})
         if len(spelled) > 1 or (spelled and not inside(first, spelled[0]) and len(spelled) > 1):
             extra = spelled[1:]
@@ -176,12 +194,70 @@ def check(path, entries, reads=None, acronyms=None, start=None):
     tab = {"rows": table_rows, "listed_not_used": [], "used_not_listed": []}
     if table_rows:
         in_tab = {t for t, _d in table_rows}
-        tab["listed_not_used"] = sorted(t for t in in_tab if t not in use and t not in seen)
-        tab["used_not_listed"] = sorted(t for t in use if t not in in_tab)
+        used_as = {}                                     # 4.204.0: a term is used when one of its forms typed in the table is
+        for a, t in table_forms.items():
+            if a in use or a in seen:
+                used_as[t] = a
+        tab["listed_not_used"] = sorted(t for t in in_tab if t not in use and t not in seen and t not in used_as)
+        tab["used_not_listed"] = sorted(t for t in use if t not in in_tab and t not in table_forms)
     for f in findings:                                  # 4.155.0 (FU1): what the macro changes, found by its words
         f["edits"] = edits_of(f, texts)
-    return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, "start": begin,
+        if f["kind"] == "once" and f["bare"]:            # UO-A: Keep the acronym spells it out there (running text only)
+            f["keep_edits"] = edits_of(dict(f, kind="before", spelled=[]), texts) if body[f["first"][0]] else []
+    return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, "start": begin, "not_in_text": unused,
             **_where_first(paras, texts, use, seen, listed, body, FS.pages(paras))}
+
+
+def _box_uses(paras, listed):
+    """UO-A: each listed term's uses in text boxes and Word drawings (Word's second copy for older readers left out)."""
+    out = {}
+    for p in paras:
+        if not _in_figure(p) or any(a.tag == "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
+                                    for a in p.iterancestors()):
+            continue
+        tx = _text(p)
+        for term in listed:
+            if term in tx:
+                n = len(_term_rx(term).findall(tx))
+                if n:
+                    out[term] = out.get(term, 0) + n
+    return out
+
+
+def _once(term, dfn, at, texts, body):
+    """UO-A: the finding Used once at a term's one place: spelled out there ("Meaning (TERM)") or bare."""
+    i = at[0]
+    sp = [(i, m.start(), m.end()) for m in _spelled_rx(term, dfn).finditer(texts[i]) if m.start() <= at[1] and at[2] <= m.end()]
+    return {"term": term, "definition": dfn, "kind": "once", "bare": not sp, "first": at, "spelled": sp[:1],
+            "where": texts[i][max(0, at[1] - 50): at[2] + 50].strip(), "para": i + 1, "outside": not body[i]}
+
+
+def settle_once(report):
+    """UO-A: the figures read (report["figures"]["use"], draftfigs) settle Used once. A term used once in the text and
+    again in a figure is not used once: a bare one is Used before it is spelled out again (its fix, Keep the
+    acronym's), a spelled-out one has no finding. A term used once, only in a picture, is Used once there: no tracked
+    change can reach a picture, so it is changed in the graphic."""
+    if report is None:
+        return report
+    figs = report.get("figures") or {}
+    fuse, where = figs.get("use") or {}, figs.get("where") or {}
+    out = []
+    for f in report.get("findings") or []:
+        if f.get("kind") == "once" and fuse.get(f["term"]) and not f.get("figure"):
+            if f.get("bare") and not f.get("outside"):
+                out.append(dict({k: v for k, v in f.items() if k not in ("bare", "keep_edits", "outside")},
+                                kind="before", spelled=[], edits=list(f.get("keep_edits") or [])))
+            continue
+        out.append(f)
+    have = {f["term"] for f in out if f.get("kind") == "once"}
+    for term, dfn in sorted((report.get("not_in_text") or {}).items()):
+        if fuse.get(term) == 1 and term not in have:
+            lab = (where.get(term) or [""])[0]
+            out.append({"term": term, "definition": dfn, "kind": "once", "bare": True, "figure": lab, "first": (10 ** 6, 0, 0),
+                        "spelled": [], "where": f"In {lab}" if lab else "In a figure", "para": 0, "outside": True,
+                        "edits": [], "keep_edits": []})
+    report["findings"] = out
+    return report
 
 
 def _margin_uses(margins, listed, use):
@@ -220,10 +296,13 @@ def edits_of(f, texts):
     elif f["kind"] == "again":
         for j, a2, b2 in f["spelled"]:
             one(j, a2, b2, term)
-    elif f["kind"] == "once":
+    elif f["kind"] == "once" and f.get("spelled"):
         j, a2, b2 = f["spelled"][0]
         words = texts[j][a2:b2]
         one(j, a2, b2, words[:words.rfind("(")].rstrip() if "(" in words else words)
+    elif f["kind"] == "once" and not f.get("figure"):      # UO-A: a bare single use written out: the meaning alone
+        i, a, b = f["first"]
+        one(i, a, b, dfn)
     return out
 
 
@@ -361,6 +440,17 @@ def fix(path, out_path, findings, author="Stationkeeper"):
         elif f["kind"] == "again":
             for (j, a, b) in f["spelled"]:
                 edits += _strip_spelled(paras[j], j, a, b, term)
+        elif f["kind"] == "once" and f.get("figure"):         # UO-A: changed in the graphic, never in the copy
+            continue
+        elif f["kind"] == "once" and f.get("keep"):           # UO-A: Keep the acronym: a bare one spelled out there
+            if f.get("bare") and not f.get("outside"):
+                i, s, e = f["first"]
+                edits.append((i, e, "ins", ")"))
+                edits.append((i, s, "ins", f"{dfn} ("))
+        elif f["kind"] == "once" and not f.get("spelled"):    # UO-A: Write it out here: the acronym becomes the meaning
+            i, s, e = f["first"]
+            edits.append((i, e, "ins", dfn))
+            edits.append((i, s, "del", e))
         elif f["kind"] == "once":                            # 4.155.0 (FU1): written out, the (TERM) taken off
             for (j, a, b) in f["spelled"][:1]:
                 tx = _text(paras[j])[a:b]
