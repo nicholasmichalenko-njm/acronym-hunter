@@ -1454,6 +1454,11 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: INCLUDE COMMENTS OR NOT (4.215.0)
+  - Decide and the Acronym Finder have an Include comments box beside Scan again. Unticked (the start), acronyms written
+    only in Word comments and Excel cell comments are not found. Tick it and the scan runs again with them counted.
+  - The choice is kept on this PC. The Word macros' Acronym Quick Check never reads comments.
+
 ACRONYMS: ONE DOCUMENT AT A TIME (4.214.0)
   - Decide and Lists each have a Document chooser: All documents, then each file and each of our drafts, with counts.
     Pick one to see only the terms found in it. On Decide the page beside the list shows only that document's pages; on

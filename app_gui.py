@@ -2181,6 +2181,7 @@ def summarize_equations(findings):
 def match_chunks(findings, chunks, m):
     """Run the three gates over [(location label, text)] and record findings."""
     global _HITS
+    chunks = __import__("acrcomments").keep(chunks)    # 4.215.0 (CM1): comments count only when Include comments is ticked
     for loc_label, text in chunks:
         if not text.strip():
             continue
@@ -2536,7 +2537,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.214.0"            # keep in step with version_info.txt
+APP_VERSION = "4.215.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"

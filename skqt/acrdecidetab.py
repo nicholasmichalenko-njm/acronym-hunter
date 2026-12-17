@@ -245,6 +245,9 @@ def install(page):
     page.decide_row = QWidget()                            # the bar, then what Scan again reads
     row = FlowLayout(page.decide_row); row.setContentsMargins(0, 0, 0, 0); row.setSpacing(D.SPACE["m"])
     row.addWidget(bar)
+    from .acrcommentsbox import box as comments_box    # 4.215.0 (CM1): comments counted only when ticked
+    page.comments_box = comments_box(lambda: page, lambda: read_again(page))
+    row.addWidget(page.comments_box)
     page.read_said = D.label("", "muted", wrap=False)      # 4.169.2: what Scan again reads, and the file being read
     row.addWidget(page.read_said)
     head.insertWidget(1, page.decide_row, 8)
