@@ -190,6 +190,13 @@ class DraftAcrPage(QWidget):
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
                 if j is not None:                                  # 4.176.0 (DC1): this version of the draft is read
                     DRD.mark(s.ws, j)
+        if s is not None and getattr(s, "effort", None) is not None:      # 4.216.0 (UO-B): a written-out term used again
+            import writtenout as WO
+            for r in new:
+                if r["report"] is not None:
+                    got = FX.answers(s.ws, r["volume"])
+                    WO.settle(s.effort, r["volume"], r["report"], [dict(term=f["term"], kind=f["kind"], answered=got.get(FX.key(f), ""))
+                                                                    for f in r["report"]["findings"] if f.get("kind") == "once"])
         if s is not None and getattr(s, "effort", None) is not None:      # 4.174.0 (DH5): a term's volumes come from the drafts
             import draftoffer as DO
             if DO.sync_volumes(s.effort, s.ws, [r["volume"] for r in new if r["report"] is not None]):

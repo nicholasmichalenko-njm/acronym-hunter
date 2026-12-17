@@ -29,7 +29,7 @@ def _volumes(L):
     for r in L.rows.values():
         for v in str(r.get("Used in volumes") or "").split(";"):
             v = v.strip()
-            if v and v not in out:
+            if v and v not in out and not v.startswith("Written out in "):     # 4.216.0 (UO-B): a mark, not a volume
                 out.append(v)
     return out
 

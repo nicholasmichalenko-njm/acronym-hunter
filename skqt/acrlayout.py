@@ -457,7 +457,7 @@ def use_whole(page, part, whole):
 
 def list_entries(s):
     return [(t, _real(d.get("list_definition") or d.get("selected_definition"))) for t, d in s.results.items()
-            if d.get("effort") == "In the list"]
+            if d.get("effort") in ("In the list", "Written out")]      # 4.216.0 (UO-B): a written-out term is still looked for
 
 
 def first_use_terms(s):

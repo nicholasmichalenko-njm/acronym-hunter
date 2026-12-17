@@ -162,6 +162,11 @@ class DraftsCheck(QWidget):
     def _keep(self, f, what):
         FX.answer(self._ws(), self.vol(), f, what)
         self._share()
+        if f.get("kind") == "once":                            # 4.216.0 (UO-B): Written out on the effort list
+            try:
+                __import__("writtenout").answer(self.page.session, f["term"], self.vol(), what == FX.FIX)
+            except Exception:                                  # noqa: BLE001  the answer stays kept for First use
+                diag.swallowed()
 
     def _share(self):
         """4.197.0 (FU4): every finding and its answer, written for the Word form as answers change (no Save step)."""
