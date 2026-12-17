@@ -1461,6 +1461,16 @@ ACRONYMS: THE LISTS AT THE FRONT OF A DRAFT GIVE NO FINDS (4.206.0)
   - Unit Price, Item | Unit | Qty and tables of other words are read as before. Customer documents keep reading their lists.
   - Stationkeeper Macros 1.38.0: Word's Acronym Quick Check leaves the same tables out and reads DEV/Dev as forms.
 
+THE WINDOW AND THE APP'S SIZE (4.205.0)
+  - The window fits the screen it is on. The first start fills the room the taskbar leaves, and opens maximized on a
+    screen smaller than 1600 by 1000. After that it opens at the size, place and maximized state it was closed at,
+    kept on this PC. A place no longer on any screen (a monitor unplugged) is moved and shrunk onto the screen.
+  - No pop-up window opens bigger than the screen or partly off it.
+  - Settings > Appearance > Size: 90%, 100%, 110%, 125% or 150%. Text, buttons, panels and spacing grow together, on
+    top of the Windows display scale. A new size applies when Stationkeeper starts again; Restart now saves your work,
+    closes Stationkeeper and opens it again.
+  - Graphics Review does the same: View > Size, and its window kept as it was closed (window.json in its own folder).
+
 ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
   - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
     the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).
