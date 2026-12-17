@@ -1464,6 +1464,12 @@ ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
     to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
   - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
   - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+ACRONYMS: A DELETED DOCUMENT TAKES ITS ACRONYMS (4.222.0)
+  - Delete... on a document in Documents takes the acronym terms that only that document gave off Decide and off the
+    effort's acronym list, whatever was decided about them. A term another document still has stays, with only that
+    document's places. A term added by hand stays.
+  - Put back from the Trash brings the terms back, with their decisions and their rows on the list.
+
 ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
     (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
