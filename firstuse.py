@@ -26,7 +26,7 @@ def _text_at(path, loc, cache):
 def first_use_at(term, text, loc):
     """The first-use record for a chosen place: {"loc", "defined", "lf"}."""
     pat = re.escape(term) + r"s?"
-    mt = re.search(r"(?<![A-Za-z0-9])" + pat + r"(?![A-Za-z0-9])", text or "")
+    mt = re.search(r"(?<![A-Za-z0-9])" + __import__("acrheld").guard(term) + pat + r"(?![A-Za-z0-9])", text or "")   # PT-A
     defined = bool(mt) and (text[max(0, mt.start() - 1):mt.start()] == "(")
     u = {"loc": loc, "defined": defined, "chosen": True}
     if defined:

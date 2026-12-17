@@ -244,4 +244,5 @@ def add_to(report, path, listed, reads=None, say=None):
     report["only_in_figure"] = sorted(t for t in got["use"] if t not in in_text)
     text_unlisted = {f["term"] for f in report.get("findings") or [] if f["kind"] == "unlisted"}
     got["unlisted"] = [u for u in got["unlisted"] if u["term"] not in text_unlisted]
-    return report
+    import acrfix as F
+    return F.settle_once(report)                    # UO-A: a use in a figure counts toward used once

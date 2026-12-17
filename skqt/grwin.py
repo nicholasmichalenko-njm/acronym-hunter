@@ -208,6 +208,8 @@ class ReviewWindow(QMainWindow):
         v.addAction("Fit", self.canvas.fit_always, QKeySequence("Ctrl+0"))
         v.addAction("Zoom in", lambda: self.canvas.zoom_by(1.25), QKeySequence.ZoomIn)
         v.addAction("Zoom out", lambda: self.canvas.zoom_by(1 / 1.25), QKeySequence.ZoomOut)
+        from . import grsize                          # 4.205.0 (WS2): View > Size, at the next start
+        grsize.add(self, v)
         v.addSeparator()
         self.filter_group = QActionGroup(self)
         for k, word in M.FILTERS:
@@ -220,6 +222,10 @@ class ReviewWindow(QMainWindow):
         h.addAction("Keyboard shortcuts", lambda: D.show_help(self, D.KEYS, "Keyboard shortcuts"))
         if self.version_text:
             a = h.addAction("Graphics Review " + self.version_text); a.setEnabled(False)
+
+    def closeEvent(self, e):                          # 4.205.0 (WS1): the window as it was closed, for the next start
+        __import__("skqt.grsize", fromlist=["x"]).keep_window(self)
+        super().closeEvent(e)
 
     def _grey_edit(self):
         self.a_undo.setEnabled(bool(self.undo_stack))

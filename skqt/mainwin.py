@@ -1265,6 +1265,7 @@ class MainWindow(QMainWindow):
         if not self.read_page.confirm_stop():         # 2.82.0: a read is running
             e.ignore()
             return
+        self.keep_window()                            # 4.205.0 (WS1): opens as it was closed, on this PC
         self.assign_page.save_notes()
         self.close_effort()
         from .readpage import _ORPHANS
@@ -1274,6 +1275,13 @@ class MainWindow(QMainWindow):
                 wk.wait(600000)
         self.finish_background()
         e.accept()
+
+    def keep_window(self):
+        try:
+            from . import modes, winfit
+            return modes.save(window=winfit.capture(self))["window"]
+        except Exception:                             # noqa: BLE001  the window is closing; never stop that
+            diag.swallowed()
 
     def finish_background(self, wait_ms=600000):
         """3.14.3: before the window closes, every background job ends: Office PDF copies stop at once (the Office they

@@ -1454,6 +1454,41 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
+  - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
+    first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use
+    and volumes). N0 written alone is still found and decided as usual.
+  - It holds on every page, every file and every later draft of this effort, customer documents included. Other
+    efforts are not changed.
+  - To set it: highlight Eb/N0 in a preview, right-click and choose Add selected as a term. The N0 finds inside it move
+    to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
+  - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
+  - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+ACRONYMS: USED ONCE (4.207.0)
+  - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
+    (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
+    contents and the volume's own Acronyms table.
+  - Write it out here: the place becomes the meaning alone, as a tracked change in the copy. Keep the acronym: a bare
+    one gets "Meaning (TERM)" there; one in a table, heading or caption is left as it is.
+  - Each place waits for your answer: Fix all of this kind is off for them. A single use in a picture is changed in
+    the graphic. The answers are kept for the volume and shared with Word as Fix and Leave as it is.
+ACRONYMS: THE LISTS AT THE FRONT OF A DRAFT GIVE NO FINDS (4.206.0)
+  - In our drafts, a table whose top row names Acronym or Abbreviation, or is a list's title (Units of Measure, List
+    of Symbols) or Unit, Symbol or Measurement before a meaning column, gives no finds, wherever it sits.
+  - Every such table is the volume's own list: Show: Differs checks them all, and their meanings are suggestions.
+  - Unit Price, Item | Unit | Qty and tables of other words are read as before. Customer documents keep reading their lists.
+  - Stationkeeper Macros 1.38.0: Word's Acronym Quick Check leaves the same tables out and reads DEV/Dev as forms.
+
+THE WINDOW AND THE APP'S SIZE (4.205.0)
+  - The window fits the screen it is on. The first start fills the room the taskbar leaves, and opens maximized on a
+    screen smaller than 1600 by 1000. After that it opens at the size, place and maximized state it was closed at,
+    kept on this PC. A place no longer on any screen (a monitor unplugged) is moved and shrunk onto the screen.
+  - No pop-up window opens bigger than the screen or partly off it.
+  - Settings > Appearance > Size: 90%, 100%, 110%, 125% or 150%. Text, buttons, panels and spacing grow together, on
+    top of the Windows display scale. A new size applies when Stationkeeper starts again; Restart now saves your work,
+    closes Stationkeeper and opens it again.
+  - Graphics Review does the same: View > Size, and its window kept as it was closed (window.json in its own folder).
+
 ACRONYMS: SEVERAL FORMS OF ONE ACRONYM IN ONE CELL (4.204.0)
   - A term cell typed DEV/Dev, DEV, Dev, DEV; Dev, DEV or Dev, or with a line break between them, is read as DEV with
     the form Dev when every piece has the same letters (capitals, periods, hyphens, ampersands and spaces set aside).
