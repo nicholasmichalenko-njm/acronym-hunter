@@ -44,9 +44,7 @@ def untag(op, f):
 
     def back():
         LT.put_back(s, was)
-        for t, fl in had.items():
-            if fl is not None:
-                AR.mark(ws, t, fl.get("note", ""), None)
+        AR.put_back(ws, [fl for fl in had.values() if fl is not None])
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     diag.activity("acronym_page_untag_review", n=len(terms))
     return op.decided("", undo=back, move=False, line=f"{words}: the Author Review tag is taken off.")

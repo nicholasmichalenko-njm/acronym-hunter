@@ -150,6 +150,19 @@ check("... and then the card says Remove tag for Author Review", f is not None a
       f.b_later.text() if f is not None else None)
 f.b_later.click(); pump(20)
 check("... a press takes the tag off", LT.reason_of(s, "QRV") is None)
+# a term in the list tagged Author review: the tag comes off, and Undo puts the same tag back (same id, sections, sends)
+import acrreview as AR
+s.add(["QRV"], "Quick Response Vehicle"); fl = AR.mark(w.ws, "QRV", "Quick Response Vehicle", s.results["QRV"]["locations"])
+AL.show(ap, None); pump(5)
+ap.table.cellClicked.emit(ap.terms.index("QRV"), 0); pump(30)
+f = ap.onpage.bar
+check("a tagged term in the list: the card says Remove tag for Author Review", f is not None and f.b_later.text() == "Remove tag for Author Review",
+      f.b_later.text() if f is not None else None)
+f.b_later.click(); pump(20)
+check("... a press takes its tag off", not AR.is_marked(w.ws, "QRV"))
+ap.onpage.undo_last(); pump(10)
+check("... and Undo puts the same tag back", AR.marked(w.ws).get("QRV", {}).get("id") == fl["id"], AR.marked(w.ws).get("QRV"))
+AL.pick_count(ap, "To decide"); pump(5)
 # ---- nothing left: still one view
 s.add(["QRV"], "Quick Response Vehicle"); ap.fill(); pump(20)
 check("with nothing left to decide, the list and page stay together", ap.tab_stack.currentIndex() == 0 and ap.table.isVisibleTo(w))
