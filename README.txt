@@ -1461,6 +1461,12 @@ ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
 ACRONYMS: EDIT A MEANING ON THE CARD (4.219.0)
   - Edit beside a meaning on the card for a find opens a box to correct it. A meaning from your database is corrected
     in the database (and in this effort's list where the list uses it); one in this effort's list is corrected there.
+ACRONYMS: PART OF A WORD (4.218.0)
+  - On a find's card, Not a term... > Part of a word... says the find was read inside a longer word (A in Adjudicate).
+  - It shows the word as read, to correct. A reading that split the word (A djudicate) is joined back.
+  - The find leaves this page. The term is never found inside that word again, in every effort on this PC, even where
+    the reading splits the word. Found on its own, it is still a find. Undo takes it back.
+  - The rule is listed in Finding rules, with Take off.
 ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
   - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
     first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use

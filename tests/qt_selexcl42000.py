@@ -113,7 +113,7 @@ b = pick("ZQPM"); MG.place(op); app.processEvents()
 b.b_not.click(); app.processEvents()
 words = [x.text() for x in b.why_w.findChildren(QAbstractButton) if x.isVisibleTo(b)]
 check("the reasons: Read wrong, then This page only and This effort, then Add to exclusion list, Back",
-      words == ["Read wrong", "This page only", "This document", "This effort", "Add to exclusion list", "Back"], words)
+      words == ["Read wrong", "This page only", "This document", "This effort", "Part of a word...", "Add to exclusion list", "Back"], words)
 heads = [x.text() for x in b.why_w.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
 check("... under two headings, Not a term here and Never a term", heads[1:] == ["<b>Not a term here</b>", "<b>Never a term</b>"], heads)
 order = [x.text() for x in b.why_w.findChildren(QWidget) if isinstance(x, (QAbstractButton, QLabel)) and x.isVisibleTo(b)]

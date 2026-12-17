@@ -101,8 +101,8 @@ MG.set_free(None); MG.set_size(None)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
 b.b_not.click(); app.processEvents()
 words = [x.text() for x in b.why_w.findChildren(QAbstractButton) if x.isVisibleTo(b)]
-check("the reasons: Read wrong, This page only, This document, This effort, Add to exclusion list, Back",
-      words == ["Read wrong", "This page only", "This document", "This effort", "Add to exclusion list", "Back"], words)
+check("the reasons: Read wrong, This page only, This document, This effort, Part of a word..., Add to exclusion list, Back",
+      words == ["Read wrong", "This page only", "This document", "This effort", "Part of a word...", "Add to exclusion list", "Back"], words)
 check("This document says what it does", "other documents" in b.why["doc"].toolTip(), b.why["doc"].toolTip())
 b.why["doc"].click(); app.processEvents()
 check("This document: ZQPM is gone from every place in the SOW, still found in the PWS",
