@@ -8,7 +8,11 @@ list....
 C24 (18:20 MT: "Need to be able to drag this right panel size small or wide and to collapse or open it"): the page beside
 the list drags wider or narrower, and Hide the page / Show the page folds it away and back.
 
-C9 (18:10 MT): a term added by hand that no scanned document holds says so in Found in. Plain Qt; no AI."""
+C9 (18:10 MT): a term added by hand that no scanned document holds says so in Found in.
+
+4.214.0 (DP1; his words 2026-12-17 12:16 MT: "I need to be able to see the acronyms by document", his card pick "Decide
+and Lists both"): a Document chooser at the end of the Volume row, All documents then each file, with how many listed
+terms each holds; it narrows the list with the volume picked. Plain Qt; no AI."""
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QPushButton, QWidget
 
 from . import design as D
@@ -30,6 +34,10 @@ def install(page, layout):
     page.vol_buttons, page.vol_pick = [], ALL
     page.vol_group.buttonClicked.connect(lambda b: _pick(page, b.property("vol")))
     h.addStretch(1)
+    from . import acrdocpick as DP                       # 4.214.0 (DP1): one document at a time
+    page.doc_box = DP.box("Only the terms found in one document")
+    page.doc_box.currentIndexChanged.connect(lambda _i: page.fill())
+    h.addWidget(DP.row(page.doc_box))
     layout.addWidget(page.vol_row)
     return page.vol_row
 
@@ -39,8 +47,13 @@ def _pick(page, vol):
     page.fill()
 
 
-def keep(page, row):
-    """The term shows under the picked volume."""
+def keep(page, row, term=None):
+    """The term shows under the picked volume (and the picked document)."""
+    box = getattr(page, "doc_box", None)
+    if term is not None and box is not None and box.currentData():
+        s = page.session
+        if not __import__("skqt.acrdocpick", fromlist=["x"]).keep(box.currentData(), ((s.results if s else {}) or {}).get(term)):
+            return False
     pick = getattr(page, "vol_pick", ALL)
     if pick == ALL:
         return True
@@ -66,6 +79,10 @@ def counts(page, rows):
         b.setChecked(k == page.vol_pick)
         page.vol_group.addButton(b); page.vol_box.insertWidget(1 + i, b)
         page.vol_buttons.append(b)
+    if getattr(page, "doc_box", None) is not None:      # 4.214.0 (DP1): each document with its listed terms
+        s = page.session
+        __import__("skqt.acrdocpick", fromlist=["x"]).fill(page.doc_box, (s.results if s else {}) or {},
+                                                          [t for t, r in rows.items() if page.status_of(r) != "Not a term"])
     page.vol_row.setVisible(len(want) > 2 or bool(listed))
     return want
 

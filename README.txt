@@ -1454,6 +1454,12 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: ONE DOCUMENT AT A TIME (4.214.0)
+  - Decide and Lists each have a Document chooser: All documents, then each file and each of our drafts, with counts.
+    Pick one to see only the terms found in it. On Decide the page beside the list shows only that document's pages; on
+    Lists it works together with the Volume row.
+  - Decide's term list opens wider and keeps the width you drag it to.
+
 ACRONYMS: LISTS (4.213.0)
   - The tab is Lists. The switch to Lists to submit, by volume is gone; Export the list... still makes one list per volume.
   - The Volume row: All volumes, each volume and In no volume, each with its count. The Volumes column says which

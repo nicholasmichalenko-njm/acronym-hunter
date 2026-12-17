@@ -136,7 +136,8 @@ check("Show brings the decided ones back", {"QRV", "KPO", "KGS"} <= set(ap.terms
 AL.pick_count(ap, "To decide"); pump()
 
 # ---- T7: Showing (4.212.0, AM3: gone from Decide; his comment C2, "Remove")
-check("Showing is not on Decide", not ap.showing_box.isVisibleTo(w) and DT.choice(ap) == "")
+check("Showing is not on Decide; the Document chooser opens on All documents (4.214.0, DP1)",
+      ap.showing_box.itemText(0).startswith("All documents") and DT.choice(ap) == "")
 check("Show Not a term is a visible tick, not a More entry", ap.show_not_box.text() == "Show Not a term" and not ap.on_bar.isVisibleTo(w))
 
 # ---- NT3: the line across the top

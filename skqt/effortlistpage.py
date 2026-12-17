@@ -226,7 +226,7 @@ class EffortListPage(QWidget):
                       and (not kind or str(rows[t].get("Type", "") or "").casefold().startswith(kind.casefold()))
                       and (use == 0 or unused is None or ((t in unused) == (use == 2)))
                       and (not q or q in t.casefold() or q in rows[t].get("Definition", "").casefold())
-                      and VOL.keep(self, rows[t])]
+                      and VOL.keep(self, rows[t], t)]
         if unused is None:
             self.p_unused.hide()
         else:

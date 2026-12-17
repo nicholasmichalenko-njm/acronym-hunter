@@ -18,7 +18,7 @@ passes(page, term, d) / pages(page, pgs) -> what Showing lets through, in the li
 read_again(page) -> "scan" while the customer's documents are read (the drafts follow), or the drafts' rows
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import QObject, Slot
-from PySide6.QtWidgets import QCheckBox, QComboBox
+from PySide6.QtWidgets import QCheckBox
 
 import diag
 from . import design as D
@@ -71,26 +71,25 @@ def pages(page, pgs):
 
 
 def fill_showing(page):
-    """Everything, the customer's documents (not for a program), our drafts, then each file by name."""
-    import acrpages as AG
-    import programs as PG
-    box = page.showing_box
-    s = page.session
+    """4.214.0 (DP1, his card 2026-12-17 "Decide and Lists both"): the Document chooser, All documents then each file
+    and each of our drafts, with how many terms each holds (was Showing, C2)."""
     if not page.read_said.text() or page.read_said.text().startswith("Scan again reads"):
         say_reads(page)
-    names = list(dict.fromkeys(p["name"] for p in (AG.pages(s.results) if s is not None else [])))
-    prog = getattr(page.host, "ws", None) is not None and PG.holds(page.host.ws)
-    want = [(EVERY, "")] + ([] if prog else [(CUST, CUST)]) + [(OURS, OURS)] + [(f"Showing: {n}", n) for n in names if not _from_drafts(n)]
-    if [(box.itemText(i), box.itemData(i)) for i in range(box.count())] == want:
-        return want
-    keep = box.currentData()
-    box.blockSignals(True)
-    box.clear()
-    for text, data in want:
-        box.addItem(text, data)
-    box.setCurrentIndex(max(0, box.findData(keep or "")))
-    box.blockSignals(False)
-    return want
+    return docs_again(page, force=True)
+
+
+def docs_again(page, force=False):
+    """The chooser's documents and counts again, when the finds changed (a decision leaves them as they are)."""
+    import acrpages as AG
+    from . import acrdocpick as DP
+    box = getattr(page, "showing_box", None)
+    s = page.session
+    res = s.results if s is not None else {}
+    key = (id(res), len(res), sum(len(d.get("locations") or ()) for d in res.values()))
+    if box is None or (not force and getattr(page, "_docs_key", None) == key):
+        return None
+    page._docs_key = key
+    return DP.fill(box, res, [t for t, d in res.items() if AG._real(t, d)])
 
 
 def _picked(page):
@@ -238,9 +237,9 @@ def install(page):
     page.decide_bar = bar
     head = page.head_w.layout()
     page.bars.setVisible(False)                            # the two older bars: their buttons stay for the tools
-    page.showing_box = QComboBox()                         # C2: Showing is gone; kept unseen at everything for the filters
-    page.showing_box.addItem(EVERY, "")
-    page.showing_box.setVisible(False)
+    from . import acrdocpick as DP                         # 4.214.0 (DP1): Showing came back as the Document chooser
+    page.showing_box = DP.box("Only the terms found in one document, and only its pages beside the list")
+    page.showing_box.currentIndexChanged.connect(lambda _i: _picked(page))
     from .adaptive import FlowLayout
     from PySide6.QtWidgets import QWidget
     page.decide_row = QWidget()                            # the bar, then what Scan again reads
@@ -293,6 +292,8 @@ def _together(page):
     op.hint.setVisible(False)
     page.decide_list = QWidget()
     lv = QVBoxLayout(page.decide_list); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["s"])
+    from . import acrdocpick as DP
+    lv.addWidget(DP.row(page.showing_box))                 # 4.214.0 (DP1): one document at a time
     top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
     for wd in (page.show_box, page.showing):
         page.counts_row.removeWidget(wd)
@@ -317,7 +318,8 @@ def _together(page):
     stack.removeWidget(op)
     page.decide_split.addWidget(page.decide_list); page.decide_split.addWidget(op)
     page.decide_split.setStretchFactor(1, 1)
-    page.decide_split.setSizes([380, 1000])
+    page.decide_split.setSizes([DP.list_width(), 1000])   # 4.214.0 (DP1): wider (was 380), and kept as dragged
+    DP.keep_width(page.decide_split)
     op.setVisible(True)                                    # the stack had hidden it while As a list showed
     stack.insertWidget(0, page.decide_split)
     stack.setCurrentIndex(0)

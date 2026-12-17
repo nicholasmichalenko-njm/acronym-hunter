@@ -122,7 +122,7 @@ check("Decide's bar is Scan again and Next to decide (main), nothing else", [b.t
       and bar.main.text() == "Next to decide", kids(bar))
 check("... no More, no Export", not bar.more_menu.actions() and not bar.export_menu.actions())
 # ---- C2, C13, C14: what goes
-check("Showing is gone", not ap.showing_box.isVisibleTo(w))
+check("Showing is gone; the Document chooser (4.214.0, DP1) is its one successor", ap.showing_box.itemText(0).startswith("All documents"))
 check("the On the page / As a list switch is gone", not ap.tabs.isVisibleTo(w))
 check("the pages list is gone", not ap.onpage.list.isVisibleTo(w) and not ap.onpage.doc_pick.isVisibleTo(w))
 check("the hint text is gone", not ap.onpage.hint.isVisibleTo(w))
