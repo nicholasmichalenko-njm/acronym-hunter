@@ -127,9 +127,21 @@ def outside(term, text):
     return [m.start() for m in rx.finditer(text or "")]
 
 
-def spans(text, loc, m, findings, record):
-    """The read: each held term written in the text is a find (record(findings, term, cat, loc, m)); returns its spans,
-    inside which no other pattern finds anything."""
+def record(findings, term, cat, loc, m):
+    """A held term found by its letters: known as the database knows it, else a find of the row's type (the effort list
+    then gives it its row)."""
+    import app_gui as A
+    if term in m["include_db"]:
+        A.record_included(findings, term, loc, m["include_db"])
+    elif term in m["exclude_db"]:
+        A.record_excluded(findings, term, loc, m["exclude_db"])
+    else:
+        A.record_candidate(findings, term, cat, loc)
+
+
+def spans(text, loc, m, findings):
+    """The read: each held term written in the text is a find (record); returns its spans, inside which no other
+    pattern finds anything."""
     rx = m.get("held_re")
     if rx is None:
         return []

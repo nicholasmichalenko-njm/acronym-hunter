@@ -1931,9 +1931,8 @@ def build_matcher():
         sorted_terms = sorted(all_terms, key=len, reverse=True)
         # (?<![^\W\d_]) = not preceded by a letter; digits may touch a unit (25°C, 10µm, 150psi)
         direct_pattern = re.compile(r'(?<![^\W\d_])(' + '|'.join([re.escape(t) for t in sorted_terms]) + r")(?:'?s)?(?!\w)")
-    held_re, held_cats = __import__("acrheld").pattern()      # PT-A: the effort list's terms hold their pieces
     return {
-        "held_re": held_re, "held_cats": held_cats,
+        **dict(zip(("held_re", "held_cats"), __import__("acrheld").pattern())),    # PT-A: list terms hold their pieces
         "include_db": include_db, "exclude_db": exclude_db, "exclude_upper": exclude_upper, "db_include": db_include,
         "ocr_fixes": load_ocr_fixes(), "direct_pattern": direct_pattern,
         "fuzzy_targets": {t: t for t in include_db.keys() if len(t) >= 3 and t.isupper()},
@@ -2211,7 +2210,7 @@ def match_chunks(findings, chunks, m):
             continue
         _HITS = hits = []
         J = __import__("acrjoined")
-        whole = __import__("acrheld").spans(text, loc_label, m, findings, record_held)   # PT-A: Eb/N0 holds its N0
+        whole = __import__("acrheld").spans(text, loc_label, m, findings)   # PT-A: Eb/N0 holds its N0
         held = whole + J.hold(text, loc_label, m, in_caps_run, whole)    # 4.30.8: joined runs, settled when every file is matched
         held = held + __import__("labelref").spans(text)      # 4.168.2 (LB1): Appendix F: the F is a label there, not a find
         in_held = lambda span: any(a < span[1] and span[0] < b for a, b in held)
@@ -2908,16 +2907,6 @@ def mark_heading_words(findings, m):
             d["excluded"] = True
             d["status"] = "EXCLUDED: heading word in capitals"
             d["selected_definition"] = "An ordinary word that only appears in all-capital headings"
-
-def record_held(findings, term, cat, loc, m):
-    """PT-A: a term on the effort list that holds its pieces, found by its letters: known as the database knows it,
-    else a find of the row's type (the effort list then gives it its row)."""
-    if term in m["include_db"]:
-        record_included(findings, term, loc, m["include_db"])
-    elif term in m["exclude_db"]:
-        record_excluded(findings, term, loc, m["exclude_db"])
-    else:
-        record_candidate(findings, term, cat, loc)
 
 def record_candidate(findings, term, cat, loc, caps_run=False):
     if _HITS is not None:
