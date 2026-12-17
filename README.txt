@@ -1454,6 +1454,16 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: WRITTEN OUT, OFF THE LIST (4.216.0)
+  - Write it out here on First use's Used once marks the term on the effort list: Used in volumes says Written out in
+    <volume>, and with no volume left that uses it as an acronym its status is Written out.
+  - A Written out term stays on the list, but is left out of the export (unless ticked), Lists to Submit and the checks.
+    The volume's Acronyms table check says to take it out of the table. The next draft does not ask again.
+  - Keep the acronym, Undo, the acronym used again in that volume (text or figure), or Put back in the list take the
+    mark off. Answers from Word's First Use window count when First use next reads the volume.
+  - First use (Excel): Used once: written out, acronym kept, or waiting.
+  - Stationkeeper Macros 1.41.0: Word's First Use window says Used once with Write it out here and Keep the acronym;
+    Acronym Quick Check marks each term used only once.
 ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
     (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
