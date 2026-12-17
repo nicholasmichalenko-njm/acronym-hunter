@@ -107,13 +107,32 @@ def _piece_at(whole, part):
     return out
 
 
+def _own_forms(term):
+    """The open session's writings that are the term itself: its forms (QVRA-8 of QVRA, FY27 of FY) and its row's other
+    writings. A use of one of them is a use of the term, so they never hold the term out."""
+    s = _session()
+    if s is None:
+        return set()
+    out = {f for f, base in (getattr(s, "forms", None) or {}).items() if base == term}
+    L = getattr(s, "effort", None)
+    r = ((getattr(L, "rows", None) or {}).get(term) or {}) if L is not None else {}
+    if r.get("Alt forms"):
+        try:
+            import app_gui as A
+            out.update(A.parse_alts(r.get("Alt forms", "")))
+        except Exception:                                         # noqa: BLE001  a row the list cannot parse
+            pass
+    return out
+
+
 def guard(term, held=None):
     """A regex prefix put before a term's own search: no match where the term is a piece of a held term around it
     ((?!(?<=Eb/)N0) for N0 in Eb/N0). "" when nothing holds it."""
     held = terms() if held is None else held
+    own = _own_forms(term)
     out = []
     for h in held:
-        if h == term or len(h) <= len(term):
+        if h == term or len(h) <= len(term) or h in own:     # QVRA-8 tied to QVRA is a use of QVRA, not a hold on it
             continue
         for a in _piece_at(h, term):
             before, after = h[:a], h[a:]

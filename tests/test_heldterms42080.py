@@ -151,6 +151,12 @@ s6.results = {"N0": {"count": 1, "locations": [L1]}}
 check("... with no text kept (the app restarted) nothing moves now; the next read holds it", H.hold_now(s6, "Eb/N0") == {}
       and s6.results["N0"]["count"] == 1)
 
+s7 = _S({"QVRA": row("Acronym"), "Eb/N0": row()}, forms={"QVRA-8": "QVRA"})
+H.use(s7)
+check("a form tied to a term (QVRA-8 of QVRA) is a use of that term, not a hold on it",
+      H.outside("QVRA", "QVRA-8 and QVRA-15 then QVRA") == [0, 11, 24] and H.outside("N0", "Eb/N0 and N0") == [10],
+      (H.outside("QVRA", "QVRA-8 and QVRA-15 then QVRA"), H.outside("N0", "Eb/N0 and N0")))
+
 H.use(None)
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
