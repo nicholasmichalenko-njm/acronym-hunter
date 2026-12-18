@@ -1486,6 +1486,11 @@ ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
     to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
   - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
   - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+ACRONYMS: LONG TERMS IN CAPITALS (4.223.0)
+  - A term of nine to fifteen capitals (TACSATCOM) is found beside another capital word, alone on its line, and
+    joined by a hyphen to a word (TACSATCOM-enabled), as a shorter term always was.
+  - An English word in a capital heading (SPACECRAFT, FRAMEWORK) still gives no find.
+
 ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
     (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
