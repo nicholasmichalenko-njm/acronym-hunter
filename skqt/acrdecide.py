@@ -12,7 +12,7 @@ import diag
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
          "not": ("Not a term...", "Fix and mark Not a term", "X"),   # 4.188.1: it asks why
          "skip": ("Skip", "Fix only: decide it after", "N"),     # SF8 (4.167.4): fix, not on the list
-         "later": ("Author review", "Fix and mark for author review", "R")}    # SF18 (4.168.1; his words 2026-12-09:
+         "later": ("Tag: Author Review", "Fix and mark for author review", "R")}   # 4.212.0 (AM3, C22)    # SF18 (4.168.1; his words 2026-12-09:
                                                                          # "I don't need Later Come back to it")
 ORDER = ("add", "not", "skip", "later")
 REVIEW_TIP = ("With a meaning picked or typed: adds it with the meaning picked and marks it Author review, for its author to "
@@ -21,6 +21,33 @@ HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
 SAVED_PC = " The corrected read is saved on this PC."
+
+
+UNTAG = "Remove tag for Author Review"       # 4.212.0 (AM3; his words C22, 2026-12-16 18:19 MT: "Once tagged for Author Review,
+                                              # this menu item changes to allow the user to Remove tag for Author Review")
+
+
+def tagged(s, ws, terms):
+    """Whether every term is tagged for author review: marked so while still to decide, or in the list with the mark."""
+    import acrreview as AR
+    return bool(terms) and all(LT.reason_of(s, t) == "author" or AR.is_marked(ws, t) for t in terms)
+
+
+def untag(op, f):
+    """Remove tag for Author Review: the mark comes off (still to decide, or in the list); Undo puts it back."""
+    import acrreview as AR
+    s, ws, terms = op.session, getattr(op.page.host, "ws", None), list(f.terms)
+    was = LT.unmark(s, terms)
+    had = {t: AR.marked(ws).get(t) for t in terms}
+    for t in terms:
+        AR.clear(ws, t)
+
+    def back():
+        LT.put_back(s, was)
+        AR.put_back(ws, [fl for fl in had.values() if fl is not None])
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    diag.activity("acronym_page_untag_review", n=len(terms))
+    return op.decided("", undo=back, move=False, line=f"{words}: the Author Review tag is taken off.")
 
 
 def label(kind, fixed=False):
@@ -44,7 +71,7 @@ def relabel(f):
     """The four buttons' words follow the Candidate box; this page only waits while a fix is typed (it takes no fix)."""
     fixed = bool(candidate(f))
     for k, b in getattr(f, "four", {}).items():
-        b.setText(label(k, fixed))
+        b.setText(UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed))
     if getattr(f, "b_here", None) is not None:
         f.b_here.setEnabled(not fixed)
         f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed

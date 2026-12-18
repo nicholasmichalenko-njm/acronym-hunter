@@ -69,6 +69,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 1016); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 op = ap.onpage
 
 
@@ -110,7 +111,7 @@ show("SCOPE")
 b = pick("ZQPM")
 labs = labels(b)
 check("CD1: the card is version A (4.188.1: Fix the reading first under Change the term)", b is not None and b.kind == "decide"
-      and "Fix the reading" in labs and labs.index("Fix the reading") > labs.index("Author review"), labs)
+      and "Fix the reading" in labs and labs.index("Fix the reading") > labs.index("Tag: Author Review"), labs)
 check("... one state line: to decide, in the text, where", any(x.text().startswith("To decide. Text") for x in b.findChildren(type(D.label(""))))
       , [x.text() for x in b.findChildren(type(D.label("")))][:6])
 check("... the meanings: round marks, the first picked, each with where it is from, all on the card (4.188.1: in a box that scrolls)",
@@ -119,7 +120,7 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Pick letters...", "Not a term...", "Author review",
+order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Pick letters...", "Not a term...", "Tag: Author Review",
          "Fix the reading"]                             # 4.188.1: Pick letters under Add; the rare ones under Not a term...
 check("... then It is on one line, Add, Not a term / Skip / Later in one row, Change the term with Keep part first, the rare ones last",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1

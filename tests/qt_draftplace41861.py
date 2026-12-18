@@ -88,6 +88,7 @@ def keep(vol, i, at, terms):
 
 w.go("acronyms"); pump()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 s = ap.session
 for t, m in (("KGS", "Kestrel Ground Segment"), ("KGONE", "Kestrel Gone Relay"), ("KSTAY", "Kestrel Stay Bus"),
              ("KMV", "Kestrel Mission Vehicle")):

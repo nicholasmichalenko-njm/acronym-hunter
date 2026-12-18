@@ -278,6 +278,7 @@ class AcronymPage(QWidget):
         self.show_bulk()
         from . import acrlayout as AL
         AL.fill_counts(self)
+        __import__("skqt.acrdecidetab", fromlist=["x"]).docs_again(self)   # 4.214.0 (DP1): the Document chooser
         self.empty.setVisible(not has and self.worker is None)
         self.table.setVisible(has or self.worker is not None)
         self.card_area.setVisible(has)

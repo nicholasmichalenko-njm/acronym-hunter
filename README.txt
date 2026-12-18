@@ -1132,7 +1132,7 @@ DECIDING A CHANGE ON CHANGES (4.180.0)
     definition, and the line says what the list now says.
   - First use moved: Open on First use.
   - A line's actions sit on a line of their own right under it, and on its right-click (or the Menu key) with
-    Open on List, Open on Decide or Open on Graphics.
+    Open on Lists, Open on Decide or Open on Graphics.
   - Nothing is ticked or marked done. A line shows its decision; the counts on the headings stay the counts of what
     changed.
 
@@ -1458,6 +1458,68 @@ ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
   - Acronyms > Select a file... lists every document in the effort's Documents that can be read: the customer's
     documents, then our drafts, then Other documents in this effort (a Reference, a file with no type, one of ours).
   - An other document ticked is read with the files read before, as a customer's document is.
+
+ACRONYMS: INCLUDE COMMENTS OR NOT (4.215.0)
+  - Decide and the Acronym Finder have an Include comments box beside Scan again. Unticked (the start), acronyms written
+    only in Word comments and Excel cell comments are not found. Tick it and the scan runs again with them counted.
+  - The choice is kept on this PC. The Word macros' Acronym Quick Check never reads comments.
+
+ACRONYMS: ONE DOCUMENT AT A TIME (4.214.0)
+  - Decide and Lists each have a Document chooser: All documents, then each file and each of our drafts, with counts.
+    Pick one to see only the terms found in it. On Decide the page beside the list shows only that document's pages; on
+    Lists it works together with the Volume row.
+  - Decide's term list opens wider and keeps the width you drag it to.
+
+ACRONYMS: LISTS (4.213.0)
+  - The tab is Lists. The switch to Lists to submit, by volume is gone; Export the list... still makes one list per volume.
+  - The Volume row: All volumes, each volume and In no volume, each with its count. The Volumes column says which
+    volumes use a term (from the drafts that use it).
+  - Each type tag has its colour: Acro blue, Abb teal, Unit amber, Sym purple. Filled: it has a definition. Outline: not yet.
+  - Double-click a term, or right-click > Edit..., for the Meanings window. The right-click menu: Edit..., Change type...,
+    Send back to Decide, Add to database (ticked when the term is in it), Tag: Author Review (or Remove tag for Author
+    Review) and Find in the documents.
+  - Add a term searches the scanned documents. A term they do not hold reads Added by hand. Not found in the scanned
+    documents in Found in. Find in the documents searches for every selected term and shows the first found beside the list.
+  - Hide the page and Show the page fold the page beside the list away and back; drag its edge to resize it.
+
+ACRONYMS: DECIDE IS ONLY ABOUT DECIDING (4.212.0)
+  - The Acronyms pages are titled Acronyms, Abbreviations, Measurements and Units, with no line under the title.
+  - Decide shows the list of terms to decide on the left and the page on the right. Click a term: its page opens at the
+    find, with the card. Drag the bar between them to widen either side. Show over the list picks what it lists.
+  - The bar is Scan again (was Read again) and Next to decide. Showing, the On the page / As a list switch, the list of
+    pages, Add a file..., Paste a picture and Add a term are gone from Decide: add files on Documents, terms on Lists.
+  - The card's Tag: Author Review tags a term for its author; on a tagged term it reads Remove tag for Author Review.
+ACRONYMS: WRITTEN OUT, OFF THE LIST (4.211.1)
+  - Write it out here on First use's Used once marks the term on the effort list: Used in volumes says Written out in
+    <volume>, and with no volume left that uses it as an acronym its status is Written out.
+  - A Written out term stays on the list, but is left out of the export (unless ticked), Lists to Submit and the checks.
+    The volume's Acronyms table check says to take it out of the table. The next draft does not ask again.
+  - Keep the acronym, Undo, the acronym used again in that volume (text or figure), or Put back in the list take the
+    mark off. Answers from Word's First Use window count when First use next reads the volume.
+  - First use (Excel): Used once: written out, acronym kept, or waiting.
+  - Stationkeeper Macros 1.41.0: Word's First Use window says Used once with Write it out here and Keep the acronym;
+    Acronym Quick Check marks each term used only once.
+ACRONYMS: FIRST USE CATCHES PLURALS, LINE BREAKS AND HYPHENS (4.211.0)
+  - A plural is a use: "the RFPs" before "Request for Proposal (RFP)" is RFP's first use, and its fix reads
+    "Request for Proposal (RFPs)". "Statements of Work (SOWs)" spells SOW out. When the plural is on the list as a
+    term of its own (KOT and KOTs), each is counted on its own.
+  - An acronym joined by a non-breaking hyphen (MRO-led) is found. A meaning broken by a line break (Shift+Enter) or
+    written with hyphens instead of spaces (commercial off-the-shelf) still counts as spelled out.
+  - An acronym on the list with no meaning yet is checked too, with the meaning the draft itself spells out.
+  - A sentence moved with Track Changes on is read once, in its new place.
+  - Goes with Stationkeeper Macros 1.40.0: the Word Acronym Quick Check counts plurals the same way.
+
+ACRONYMS: THE SCAN FINDS CONMON, NO-OP, POP AND OTHER MIXED-CASE TERMS (4.210.0)
+  - Short capitalised pieces joined are found, in brackets or not: ConMon, DevSecOps, NetOps, FedRAMP.
+  - PoP, SoW, DoE, DoN, DoT, MoD and DoS are found; they were dropped because they spell ordinary words.
+  - No-Op is found. Re-Do, Co-Op and Pre-Bid stay out as ordinary words with a prefix.
+  - PowerPoint, JavaScript and names such as McKay or DeVos are not found. Stationkeeper Macros 1.39.0 matches it.
+
+ACRONYMS: MEANINGS STILL TO BE CONFIRMED ARE GREEN IN THE EXPORT (4.209.0)
+  - A term marked Author review is a light green row in the exported lists: each Word list and the workbook's
+    Acronym list tab (Export the list...), Choose columns and volumes... (Word, Excel) and Every effort's list....
+  - The About this list tab says what green means. Clear Author review and the next export writes the row plain.
+  - No new column; a CSV export has no colours.
 
 ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
   - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest

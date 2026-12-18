@@ -81,7 +81,7 @@ def read(page, picked):
 def choose(page, run=True):
     got = files(page)
     if not got:
-        page.host.status("No documents in this effort yet: Add a file..., or add them on Documents.")
+        page.host.status("No documents in this effort yet: add them on Documents.")
         return None
     dlg = QDialog(page); dlg.setWindowTitle("Select a file")
     v = QVBoxLayout(dlg)

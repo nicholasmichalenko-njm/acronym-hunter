@@ -36,9 +36,14 @@ def scan_reads(session, term):
     other_case, near = set(), set()
     t_low = term.casefold()
     pat = re.compile(r"(?<![\w&])" + re.escape(term) + r"(?![\w&])")
+    import acrcomments as CM
+    skip_notes = not CM.reading()
     for entry in cache.values():
         for label, text in entry.get("chunks") or []:
             n = len(pat.findall(text or ""))
+            if skip_notes and CM.is_comment(label):     # 4.215.0 (CM1): read, but not counted while the box is off
+                read["comments"] = read.get("comments", 0) + n
+                continue
             read["picture" if _picture(label) else "typed"] += n
             for tok in re.findall(r"[\w&/-]+", text or ""):
                 if tok != term and tok.casefold() == t_low:
@@ -88,7 +93,10 @@ def why(session, term, shown=None):
         r.append(rule)
     read, other_case, near = scan_reads(session, term)
     out["read"], out["near"] = read, near
-    if read["typed"] or read["picture"]:
+    if read.get("comments") and not (read["typed"] or read["picture"]):
+        r.append(f"The last scan read {term} {read['comments']} time(s), only in comments, and comments are not counted. "
+                 "Tick Include comments beside Scan again to count them.")
+    elif read["typed"] or read["picture"]:
         r.append(f"The last scan read {term} {read['typed']} time(s) in typed text and {read['picture']} time(s) in pictures, "
                  "but the finding rules did not take it as a term (a common word, too short, or lower case). Add it by hand "
                  "to keep it.")

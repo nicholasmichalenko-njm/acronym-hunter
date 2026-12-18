@@ -251,7 +251,7 @@ def menu_items(page):
     if r is None:
         return []
     listed, _c = page._lists()
-    where = "Open on Graphics" if r["kind"] in FIGS else "Open on List" if r["term"] in listed else "Open on Decide"
+    where = "Open on Graphics" if r["kind"] in FIGS else "Open on Lists" if r["term"] in listed else "Open on Decide"
     return actions(page, r) + [(where, page.open_current)]
 
 

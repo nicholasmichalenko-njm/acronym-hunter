@@ -162,10 +162,11 @@ def flush(page):
 def light(page):
     """True when the list need not be built now: a decision was made on On the page (from_page, set by its decided()),
     which is what is showing, so only the counts and the page are drawn and the list is built when it is opened. Every
-    other fill (a search, a filter, a scan) builds the list as before."""
+    other fill (a search, a filter, a scan) builds the list as before. 4.212.0 (AM3): on Decide the list shows beside the
+    page, so it is always built."""
     watch(page)
     s = page.session
-    if (not getattr(page, "from_page", False) or getattr(page, "tool", False) or s is None or not s.results or page.worker is not None
+    if (not getattr(page, "from_page", False) or getattr(page, "tool", False) or getattr(page, "one_view", False) or s is None or not s.results or page.worker is not None
             or not getattr(page, "tab_set", False) or page.tabs.currentIndex() != 0 or not page.onpage.isVisible()):
         page.list_stale = False
         return False

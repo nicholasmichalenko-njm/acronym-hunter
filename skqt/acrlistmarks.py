@@ -72,8 +72,10 @@ def table_diffs(page):
         tab = rep.get("table") or {}
         if not tab.get("rows"):
             continue
+        L = getattr(page.session, "effort", None) if getattr(page, "session", None) is not None else None
         for t in tab.get("listed_not_used") or []:
-            out.setdefault(t, []).append(f"in {vol}'s Acronyms table, not used there")
+            out.setdefault(t, []).append(__import__("writtenout").table_words(L, vol, t)    # 4.211.1 (UO-B)
+                                         or f"in {vol}'s Acronyms table, not used there")
         for t in tab.get("used_not_listed") or []:
             out.setdefault(t, []).append(f"used in {vol}, not in its Acronyms table")
     return {t: "; ".join(v) for t, v in out.items()}
