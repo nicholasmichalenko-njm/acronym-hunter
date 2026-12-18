@@ -9,6 +9,7 @@ packet, once. A term found in no section of ours stays on the list and in the ex
 
 mark(ws, term, definition, places) -> the flag; marked(ws) -> {term: flag}; is_marked(ws, term); clear(ws, term) -> n
 for_author(ws, M, name, defs) -> [{"id", "term", "definition"}]; went(ws, ids, name)
+GREEN: RG-A (open item 183), the fill of a marked term's row in the exported lists (Excel's light "good" green).
 Rules only (No AI); nothing leaves the PC."""
 import datetime
 import uuid
@@ -17,6 +18,8 @@ import acrflags as FL
 
 KIND = "Author review"
 NONE = "No definition yet"
+GREEN = "C6EFCE"
+GREEN_SAYS = ("Green rows", "The meaning is marked Author review and not confirmed yet")
 
 
 def _mine(f):
@@ -25,6 +28,17 @@ def _mine(f):
 
 def marked(ws):
     return {f.get("term", ""): f for f in FL.flags(ws) if _mine(f)} if ws is not None else {}
+
+
+def green(ws):
+    """RG-A (his words 2026-12-16 10:58 MT: "Can I have select items highlighted in green upon exportn so they are
+    flagged as needing review"; cards RG1 to RG3): the terms whose whole row is green in an exported list."""
+    return set(marked(ws))
+
+
+def of_folder(folder):
+    """Another effort's marks, read from its app data folder without opening it (Every effort's list...)."""
+    return type("WS", (), {"root": folder})()
 
 
 def is_marked(ws, term):

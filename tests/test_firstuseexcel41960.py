@@ -54,12 +54,12 @@ check("used before it is spelled out, with its section and the sentence of its f
       by[("Volume I", "KPO")])
 check("spelled out at first use (the cover never counts)", by[("Volume I", "KGS")]["Status"] == "Spelled out at first use"
       and by[("Volume I", "KGS")]["Sentence"] == "The Kestrel Ground Station (KGS) is staffed all week.", by[("Volume I", "KGS")])
-check("spelled out, never used again", by[("Volume I", "QRV")]["Status"] == "Spelled out, never used again", by[("Volume I", "QRV")])
+check("spelled out, never used again: Used once (UO-A)", by[("Volume I", "QRV")]["Status"] == "Used once", by[("Volume I", "QRV")])
 check("spelled out again", by[("Volume I", "TLM")]["Status"] == "Spelled out again", by[("Volume I", "TLM")])
 check("used only outside the text (a table)", by[("Volume I", "ZNT")]["Status"] == "Used only outside the text"
       and by[("Volume I", "ZNT")]["Section"] == "", by[("Volume I", "ZNT")])
-check("each volume on its own: Volume II's KGS is used before it is spelled out", by[("Volume II", "KGS")]["Status"]
-      == "Used before it is spelled out" and by[("Volume II", "KPO")]["Status"] == "Spelled out at first use", by)
+check("each volume on its own: Volume II's KGS, used there once and bare, is Used once (UO-A)", by[("Volume II", "KGS")]["Status"]
+      == "Used once" and by[("Volume II", "KPO")]["Status"] == "Spelled out at first use", by)
 
 # the answers given on First use
 import acrfix as F, firstusefix as FX
@@ -70,7 +70,7 @@ answers["Volume I"] = {FX.key(kpo): FX.FIX, FX.key(qrv): FX.LEAVE}
 acr, units = X.build([("Volume I", v1, None)], LIST, TYPES, lambda v: answers.get(v, {}))
 by = {r["Term"]: r for r in acr}
 check("the answer joins the status: Fix waiting, Left as it is", by["KPO"]["Status"] == "Used before it is spelled out; Fix waiting"
-      and by["QRV"]["Status"] == "Spelled out, never used again; Left as it is", (by["KPO"]["Status"], by["QRV"]["Status"]))
+      and by["QRV"]["Status"] == "Used once; Left as it is", (by["KPO"]["Status"], by["QRV"]["Status"]))
 
 ub = {(r["Volume"], r["Term"]): r for r in units}
 check("units listed on their own tab: type, meaning, uses, first found, sentence", sorted(ub) == [("Volume I", "dBW"), ("Volume I", "kg")]

@@ -455,9 +455,9 @@ def _x(s):
     return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
 
 
-def write_docx(entries, path, title="Acronyms and Abbreviations"):
+def write_docx(entries, path, title="Acronyms and Abbreviations", fills=None):
     """A Word document with a two-column table (Term, Definition), built from the Office XML directly
-    (no add-in, no macros). entries: [(term, definition)]."""
+    (no add-in, no macros). entries: [(term, definition)]. fills (RG-A): one fill per row, None for plain."""
     import zipfile
     W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 
@@ -468,7 +468,9 @@ def write_docx(entries, path, title="Acronyms and Abbreviations"):
                 f'<w:p><w:pPr><w:spacing w:before="20" w:after="20"/></w:pPr><w:r>{rpr}<w:t xml:space="preserve">{_x(text)}</w:t></w:r></w:p></w:tc>')
 
     rows = ['<w:tr><w:trPr><w:tblHeader/></w:trPr>' + cell("Term", 2000, True, "D9E2F3") + cell("Definition", 7360, True, "D9E2F3") + "</w:tr>"]
-    rows += ["<w:tr><w:trPr><w:cantSplit/></w:trPr>" + cell(t, 2000) + cell(d, 7360) + "</w:tr>" for t, d in entries]
+    fills = list(fills or []) + [None] * len(entries)
+    rows += ["<w:tr><w:trPr><w:cantSplit/></w:trPr>" + cell(t, 2000, False, f) + cell(d, 7360, False, f) + "</w:tr>"
+             for (t, d), f in zip(entries, fills)]
     border = "".join(f'<w:{b} w:val="single" w:sz="4" w:space="0" w:color="808080"/>' for b in ("top", "left", "bottom", "right", "insideH", "insideV"))
     body = (f'<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>{_x(title)}</w:t></w:r></w:p>'
             f'<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders>{border}</w:tblBorders>'

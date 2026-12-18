@@ -11,7 +11,7 @@ from . import design as D
 
 def add_card(page, v):
     from .modes import settings
-    page.look_card = D.Card("Appearance", "Light or dark. The customer's pages and Word previews stay white in both. "
+    page.look_card = D.Card("Appearance", "Light or dark, the colors and the size. The customer's pages and Word previews stay white in both. "
                             "Yours alone, on this PC.")
     row = QHBoxLayout(); page.look_card.body.addLayout(row)
     page.look = QComboBox()
@@ -22,6 +22,7 @@ def add_card(page, v):
     row.addWidget(page.look); row.addStretch(1)
     page.look_note = page.look_card.add(D.label("", "muted"))
     add_colors(page)
+    add_size(page)
     v.addWidget(page.look_card)
     return page.look_card
 
@@ -142,3 +143,52 @@ def set_look(page, key):
     except Exception:                                # noqa: BLE001  the colors are set; a redraw must not stop that
         diag.swallowed()
     return dark
+
+
+def add_size(page):
+    """4.205.0 (WS2): Size, 90 to 150%: text, buttons, panels and spacing together, on top of the Windows display scale.
+    Kept on this PC (settings "ui_size") and used when Stationkeeper starts again; Restart now when it differs."""
+    from . import winfit as W
+    from .modes import settings
+    row = QHBoxLayout(); page.look_card.body.addLayout(row)
+    row.addWidget(D.label("Size", "label", wrap=False))
+    page.size = QComboBox()
+    for n in W.SIZES:
+        page.size.addItem(W.size_text(n), n)
+    page.size.setCurrentIndex(max(0, page.size.findData(W.clean_size((settings() or {}).get("ui_size")))))
+    page.size.currentIndexChanged.connect(lambda _i: set_size(page, page.size.currentData()))
+    row.addWidget(page.size)
+    page.size_restart = D.button("Restart now", "primary", lambda: restart(page),
+                                 "Saves your work, closes Stationkeeper and opens it again at the new size")
+    row.addWidget(page.size_restart); row.addStretch(1)
+    page.size_note = page.look_card.add(D.label("", "muted"))
+    show_size(page)
+
+
+def show_size(page):
+    """The line under Size: what it does, or that the new size waits for the next start (with Restart now)."""
+    from . import winfit as W
+    from .modes import settings
+    kept, now = W.clean_size((settings() or {}).get("ui_size")), W.running_size()
+    later = kept != now
+    page.size_restart.setVisible(later)
+    page.size_note.setText(f"Stationkeeper changes to {W.size_text(kept)} when it starts again." if later else
+                           "Text, buttons and panels grow together, on top of the Windows display scale.")
+    return later
+
+
+def set_size(page, n):
+    """A size picked: kept now, used at the next start. Returns True when it waits for a restart."""
+    from . import winfit as W
+    from .modes import save
+    save(ui_size=W.clean_size(n))
+    diag.activity("qt_size_set")
+    return show_size(page)
+
+
+def restart(page):
+    """Restart now: closes the window as closing does (the work is saved first), then opens it again."""
+    from . import winfit as W
+    host = getattr(page, "host", None)
+    win = host.window() if host is not None else page.window()
+    return W.restart(win)

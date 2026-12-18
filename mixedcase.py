@@ -24,17 +24,18 @@ def _known(tok, m):
     return tok in m['include_db'] or tok in m['exclude_db'] or tok.upper() in m['exclude_upper']
 
 
-def finds(text, m):
-    """The mixed-case candidates in one passage, in order (each use, so counts and first use hold)."""
+def finds(text, m, in_code=lambda span: False):
+    """The mixed-case candidates in one passage, in order (each use, so counts and first use hold). A find inside a code
+    or a held term (in_code: Eb/N0 holds N0, 4.208.0) is not one."""
     taken = set()
     for match in m['mixed_re'].finditer(text):
         tok = match.group(1)
         taken.add(match.span(1))
-        if not (_known(tok, m) or tok.isupper() or tok.lower() in SLIPS):
+        if not (in_code(match.span(1)) or _known(tok, m) or tok.isupper() or tok.lower() in SLIPS):
             yield tok
     for match in m['camel_re'].finditer(text):
         tok = match.group(1)
-        if not (match.span(1) in taken or _known(tok, m) or camel_name(tok)):   # DoDAF: one shape is enough
+        if not (match.span(1) in taken or in_code(match.span(1)) or _known(tok, m) or camel_name(tok)):   # DoDAF: one shape is enough
             yield tok
 
 
