@@ -21,7 +21,7 @@ WIDTHS = [14, 14, 42, 18, 14, 30, 50, 36, 14, 24, 30, 30, 44, 12, 12, 30, 22, 18
 # not a term; one in the list with a definition is ready (Lists to Submit, the database, the checks, the dictionary).
 # Format 3: Proposed, Needs author and Approved read as In the list, Rejected as Not a term; Approver and Approved on
 # move into the term's history. Format 2 (3.52.0) wrote Approver; format 1 (unnumbered) wrote SS Approver.
-# Format 5 (4.216.0, UO-B; his answer UO1 "Kept, marked Written out", 2026-12-16): a third status, Written out (a term
+# Format 5 (4.211.1, UO-B; his answer UO1 "Kept, marked Written out", 2026-12-16): a third status, Written out (a term
 # written out where it was used once, in every volume that used it); a format 4 list reads as it is (it has none).
 # Format 4 (4.183.0, ER3): the same sheets and columns, kept as the app's own copy in the effort's app data folder once
 # the effort is opened (retire); people read and type the Acronyms tab of the effort's workbook (effortbookacr). A
@@ -29,7 +29,7 @@ WIDTHS = [14, 14, 42, 18, 14, 30, 50, 36, 14, 24, 30, 30, 44, 12, 12, 30, 22, 18
 FORMAT = 5
 APP_COPY = "effort_list.xlsx"
 IN, NOT = "In the list", "Not a term"
-WRITTEN = "Written out"                  # 4.216.0 (UO-B): kept on the list, left out of the export and checks
+WRITTEN = "Written out"                  # 4.211.1 (UO-B): kept on the list, left out of the export and checks
 OLD_HEADINGS = {"SS Approver": "Approver"}     # 3.52.0: the column renamed; workbooks saved before read the same, the next save writes the new heading
 SCAN_NEW, SCAN_FOUND, SCAN_GONE = "New in this scan", "Found", "No longer found in"
 STATUSES = [IN, NOT, WRITTEN]
@@ -340,7 +340,7 @@ class EffortList:
             row = self.rows.get(t)
             if row is None:
                 continue
-            if status == IN and row.get("Status") == WRITTEN:    # 4.216.0 (UO-B): Put back in the list takes the marks off
+            if status == IN and row.get("Status") == WRITTEN:    # 4.211.1 (UO-B): Put back in the list takes the marks off
                 import writtenout as WO
                 row["Used in volumes"] = WO.without_marks(row.get("Used in volumes"))
             row["Status"] = status

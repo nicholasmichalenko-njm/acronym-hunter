@@ -109,7 +109,8 @@ class Doc:
             ppr = f"<w:pPr>{bd}" + (f'<w:ind w:left="{int(indent)}"/>' if indent else "") + "</w:pPr>"
         self.body.append("<w:p>" + ppr + _runs(parts) + "</w:p>")
 
-    def table(self, header, rows, widths):
+    def table(self, header, rows, widths, fills=None):
+        """fills (RG-A): one fill per row (None for plain); a filled row is shaded in every cell."""
         def cell(text, w, bold=False, shade=None):
             sh = f'<w:shd w:val="clear" w:color="auto" w:fill="{shade}"/>' if shade else ""
             return (f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{sh}</w:tcPr>'
@@ -118,7 +119,9 @@ class Doc:
         border = "".join(f'<w:{b} w:val="single" w:sz="4" w:space="0" w:color="808080"/>'
                          for b in ("top", "left", "bottom", "right", "insideH", "insideV"))
         trs = ['<w:tr><w:trPr><w:tblHeader/></w:trPr>' + "".join(cell(h, w, True, "D9E2F3") for h, w in zip(header, widths)) + "</w:tr>"]
-        trs += ["<w:tr><w:trPr><w:cantSplit/></w:trPr>" + "".join(cell(v, w) for v, w in zip(r, widths)) + "</w:tr>" for r in rows]
+        fills = list(fills or []) + [None] * len(rows)
+        trs += ["<w:tr><w:trPr><w:cantSplit/></w:trPr>" + "".join(cell(v, w, False, f) for v, w in zip(r, widths)) + "</w:tr>"
+                for r, f in zip(rows, fills)]
         grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
         self.body.append(f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/><w:tblBorders>{border}</w:tblBorders>'
                          f'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>' + "".join(trs) + "</w:tbl><w:p/>")

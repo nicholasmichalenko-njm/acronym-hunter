@@ -18,7 +18,7 @@ from . import design as D
 from .adaptive import FlowLayout
 
 COLS = ["Term", "Definition", "Type", "Status", "Found in", "Notes"]
-TONE = {"In the list": "ok", "Not a term": "faint", "Written out": "faint", "No definition yet": "warn"}   # 4.216.0: Written out
+TONE = {"In the list": "ok", "Not a term": "faint", "Written out": "faint", "No definition yet": "warn"}   # 4.211.1: Written out
 NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
 NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice

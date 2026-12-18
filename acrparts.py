@@ -65,15 +65,18 @@ def clear_part(s, part):
     return True
 
 
-def apply_parts(s):
+def apply_parts(s, after_read=False):
     """After every scan: the part's finds at the decided places move to the whole (made a term when the scan did not
     find it whole); the part keeps its other finds, or is tied to the whole when none are left."""
     parts = getattr(s, "parts", None) or {}
+    held = __import__("acrheld").held_of(s) if parts and after_read else {}   # PT-A: only a read holds by the list
     for part, rule in parts.items():
         d = s.results.get(part)
         whole, where = rule.get("whole", ""), set(rule.get("places", []))
         if d is None or not whole:
             continue
+        if whole in held:
+            continue           # PT-A: the whole is on the effort list, so the read held the part everywhere; a find left is alone
         locs = d.get("locations", [])
         moved = [l for l in locs if place(l) in where]
         if not moved:

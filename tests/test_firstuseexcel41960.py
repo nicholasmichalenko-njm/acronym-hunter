@@ -54,9 +54,9 @@ check("used before it is spelled out, with its section and the sentence of its f
       by[("Volume I", "KPO")])
 check("spelled out at first use (the cover never counts)", by[("Volume I", "KGS")]["Status"] == "Spelled out at first use"
       and by[("Volume I", "KGS")]["Sentence"] == "The Kestrel Ground Station (KGS) is staffed all week.", by[("Volume I", "KGS")])
-check("spelled out, never used again: Used once (UO-A)", by[("Volume I", "QRV")]["Status"] == "Used once: waiting", by[("Volume I", "QRV")])   # 4.216.0 (UO-B)
+check("spelled out, never used again: Used once (UO-A)", by[("Volume I", "QRV")]["Status"] == "Used once: waiting", by[("Volume I", "QRV")])   # 4.211.1 (UO-B)
 check("spelled out again", by[("Volume I", "TLM")]["Status"] == "Spelled out again", by[("Volume I", "TLM")])
-check("used only outside the text (a table), once: Used once there too (4.216.0)", by[("Volume I", "ZNT")]["Status"] == "Used only outside the text; Used once: waiting"
+check("used only outside the text (a table), once: Used once there too (4.211.1)", by[("Volume I", "ZNT")]["Status"] == "Used only outside the text; Used once: waiting"
       and by[("Volume I", "ZNT")]["Section"] == "", by[("Volume I", "ZNT")])
 check("each volume on its own: Volume II's KGS, used there once and bare, is Used once (UO-A)", by[("Volume II", "KGS")]["Status"]
       == "Used once: waiting" and by[("Volume II", "KPO")]["Status"] == "Spelled out at first use", by)

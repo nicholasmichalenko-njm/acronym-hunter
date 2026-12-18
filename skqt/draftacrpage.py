@@ -191,7 +191,7 @@ class DraftAcrPage(QWidget):
                 if j is not None:                                  # 4.176.0 (DC1): this version of the draft is read
                     DRD.mark(s.ws, j)
         back = 0
-        if s is not None and getattr(s, "effort", None) is not None:      # 4.216.0 (UO-B): a written-out term used again
+        if s is not None and getattr(s, "effort", None) is not None:      # 4.211.1 (UO-B): a written-out term used again
             import writtenout as WO
             for r in new:
                 if r["report"] is not None:

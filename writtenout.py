@@ -1,4 +1,4 @@
-"""Written out (4.216.0, UO-B of claude/stationkeeper-acronyms-direction.md, "Acronyms used only once", design 5 to 7).
+"""Written out (4.211.1, UO-B of claude/stationkeeper-acronyms-direction.md, "Acronyms used only once", design 5 to 7).
 
 His answer UO1, 2026-12-16 10:51 MT: "Kept, marked Written out". A term answered Write it out here on First use (Used
 once) is marked in its row's Used in volumes as "Written out in <volume>", in place of that volume. Once no volume uses
