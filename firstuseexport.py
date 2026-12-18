@@ -16,9 +16,17 @@ import re
 ACR_COLS = ("Term", "Meaning", "Volume", "Section", "Page", "Sentence", "Status")
 UNIT_COLS = ("Term", "Type", "Meaning", "Volume", "Uses", "First found", "Sentence")
 UNIT_TYPES = ("Unit", "Symbol")
-STATUS = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Spelled out, never used again"}
+STATUS = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once"}   # UO-A: spelled out or not
 SPELLED, OUTSIDE = "Spelled out at first use", "Used only outside the text"
 ANSWER = {"fix": "Fix waiting", "leave": "Left as it is", "fixed": "Fixed in Word"}   # 4.197.0 (FU4): fixed on the Word form
+ONCE = {"fix": "written out", "fixed": "written out", "leave": "acronym kept"}   # 4.211.1 (UO-B, design 8)
+
+
+def once_status(answer):
+    """4.211.1 (UO-B): Used once with its answer: written out, acronym kept, or waiting."""
+    return f"Used once: {ONCE.get(answer or '', 'waiting')}"
+
+
 _END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
 
 
@@ -78,8 +86,10 @@ def build(volumes, entries, types, answers_of=None):
             if not first.get("text"):
                 status = [OUTSIDE]
             else:
-                status = [STATUS[k] for k in ("before", "again", "once") if any(f["kind"] == k for f in fs)] or [SPELLED]
-            status += list(dict.fromkeys(ANSWER[got[FX.key(f)]] for f in fs if got.get(FX.key(f)) in ANSWER))
+                status = [STATUS[k] for k in ("before", "again") if any(f["kind"] == k for f in fs)] or ([] if any(
+                    f["kind"] == "once" for f in fs) else [SPELLED])
+            status += [once_status(got.get(FX.key(f))) for f in fs if f["kind"] == "once"]      # 4.211.1 (UO-B): its answer in it
+            status += list(dict.fromkeys(ANSWER[got[FX.key(f)]] for f in fs if got.get(FX.key(f)) in ANSWER and f["kind"] != "once"))
             f0 = next((f for f in fs if f["kind"] == "before"), None)
             if f0 is not None:               # the first use in the text is the finding's own place
                 words = sentence(lines[f0["first"][0]], term) if f0["first"][0] < len(lines) else words

@@ -22,7 +22,9 @@ NOT_FOUND = "Added by hand. Not found in the scanned documents"
 
 
 def vols_of(row):
-    return [v.strip() for v in str((row or {}).get("Used in volumes") or "").split(";") if v.strip()]
+    """The volumes that use the term; a "Written out in <volume>" mark (4.211.1, UO-B) is not a volume."""
+    return [v.strip() for v in str((row or {}).get("Used in volumes") or "").split(";")
+            if v.strip() and not v.strip().startswith("Written out in ")]
 
 
 def install(page, layout):

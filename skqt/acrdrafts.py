@@ -23,10 +23,13 @@ import acrpage as P
 import diag
 from . import design as D
 
-KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Never used again",
+KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
         "unlisted": "Not in the list"}
-COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Never used again")   # 4.169.0: Not in the list is on Decide
+COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Used once")   # 4.169.0: Not in the list is on Decide
 UNDO, FOLDER = "Undo the last fix", "Open the copy's folder"
+# UO-A (open item 177; his answer UO2, "Ask each place, no default"): a used-once finding's two answers, in place of
+# Fix and Leave as it is. Kept as Fix and Leave as it is (the Word form reads them so until Stationkeeper Macros M-UO)
+WRITE_OUT, KEEP = "Write it out here", "Keep the acronym"
 HERE, MOVE, BACK = "Count first use from here", "Count from another paragraph...", "Back to the first Heading 1"
 
 
@@ -36,6 +39,7 @@ class DraftsCheck(QWidget):
         self.page, self.host = page, page.host
         self.volume, self.kept = volume, 0                   # 4.155.0 (FU1): answers are kept per volume
         self.path, self.report, self.taken, self.left, self.filter = None, None, [], [], "To fix"
+        self.on_current = None                               # UO-A: the bar's words follow the finding shown
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
         self.where = D.label("Pick a volume above: its draft is read against the acronym list.", "muted"); v.addWidget(self.where)
         # 4.194.0 (FU2, his answer FUD2 "First Heading 1, shown and movable"): where first use is counted from
@@ -63,9 +67,16 @@ class DraftsCheck(QWidget):
         if path:
             self.load(path)
 
+    def words(self, f=None):
+        """UO-A: the two answers' words for a finding: (Write it out here, Keep the acronym) for Used once, else (Fix,
+        Leave as it is)."""
+        f = f if f is not None else self.current()
+        return (WRITE_OUT, KEEP) if f is not None and f.get("kind") == "once" else ("Fix", "Leave as it is")
+
     def row_actions(self):
         """What a finding's right-click offers: (words, what it does)."""
-        return [("Fix", self.take), ("Leave as it is", self.leave),
+        fix, leave = self.words()
+        return [(fix, self.take), (leave, self.leave),
                 ("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current())),
                 (HERE, lambda: self.start_here())]                  # 4.194.0 (FU2)
 
@@ -80,7 +91,9 @@ class DraftsCheck(QWidget):
         stem, _ext = os.path.splitext(self.path)
         return f"{stem} (fixes).docx"
 
-    def load(self, path):
+    def load(self, path, figures=None):
+        """figures (UO-A): the figures the page's reading found in this draft (draftfigs), so a term used again in a
+        figure is not Used once, and one used once only in a picture is."""
         s = self.page.session
         from .acrlayout import list_entries, first_use_terms
         try:
@@ -92,8 +105,17 @@ class DraftsCheck(QWidget):
             self.host.status("That draft does not read as a Word file.")
             return None
         self.path, self.taken, self.left = path, [], []
+        if figures is not None:
+            self.report["figures"] = figures
+            F.settle_once(self.report)
         self.report["findings"] = FX.ordered(self.report["findings"])            # 4.155.0 (FU1): in reading order
+        had = FX.answers(self._ws(), self.vol())
         self.from_word = FX.merge_word(self._ws(), getattr(self.host, "effort_path", ""), self.vol())   # 4.197.0 (FU4)
+        try:                                                   # 4.211.1 (UO-B): Word's new answers on Used once mark the list too
+            new = {k: a for k, a in FX.answers(self._ws(), self.vol()).items() if had.get(k) != a}
+            __import__("writtenout").from_answers(s, self.vol(), self.report["findings"], new, FX.key)
+        except Exception:                                      # noqa: BLE001  the answers stay kept for First use
+            diag.swallowed()
         self._kept(s)
         self._share()
         name = os.path.splitext(os.path.basename(path))[0]
@@ -137,7 +159,7 @@ class DraftsCheck(QWidget):
             elif a == FX.FIXED:
                 self.fixed.append(f)
         self.kept = len(self.taken) + len(self.left) + len(self.fixed)
-        if self.taken:
+        if self.taken or any(f["kind"] == "once" and f.get("bare") for f in self.left):
             try:
                 self.write()
             except Exception:                                  # noqa: BLE001  the copy open in Word: written at the next Fix
@@ -146,6 +168,11 @@ class DraftsCheck(QWidget):
     def _keep(self, f, what):
         FX.answer(self._ws(), self.vol(), f, what)
         self._share()
+        if f.get("kind") == "once":                            # 4.211.1 (UO-B): Written out on the effort list
+            try:
+                __import__("writtenout").answer(self.page.session, f["term"], self.vol(), what == FX.FIX)
+            except Exception:                                  # noqa: BLE001  the answer stays kept for First use
+                diag.swallowed()
 
     def _share(self):
         """4.197.0 (FU4): every finding and its answer, written for the Word form as answers change (no Save step)."""
@@ -265,6 +292,8 @@ class DraftsCheck(QWidget):
 
     def show_card(self):
         f = self.current()
+        if callable(self.on_current):
+            self.on_current(f)
         if f is None:
             self.card.setHtml("<p style='color:gray'>Nothing to fix here.</p>" if self.report else "")
             return
@@ -275,9 +304,7 @@ class DraftsCheck(QWidget):
                    + ("<p>Where it is spelled out later: <span style='color:{D.tokens()['crit']};text-decoration:line-through'>"
                       f"{dfn} (</span>{t}<span style='color:{D.tokens()['crit']};text-decoration:line-through'>)</span></p>" if f["spelled"] else ""))
         elif f["kind"] == "once":
-            fix = (f"<p>Spelled out at its first use (paragraph {f['para']}) and never used again. Fix writes it out with no "
-                   f"acronym: {dfn} <span style='color:{D.tokens()['crit']};text-decoration:line-through'>({t})</span>. "
-                   "Leave as it is keeps it.</p>")
+            fix = self._once_card(f, t, dfn)
         elif f["kind"] == "again":
             fix = ("".join(f"<p>Paragraph {i + 1}: <span style='color:{D.tokens()['crit']};text-decoration:line-through'>{dfn} (</span>{t}"
                            f"<span style='color:{D.tokens()['crit']};text-decoration:line-through'>)</span></p>" for i, _a, _b in f["spelled"]))
@@ -286,10 +313,33 @@ class DraftsCheck(QWidget):
         self.card.setHtml(f"<h2>{t}</h2><p><b>{KIND[f['kind']]}</b></p><p style='color:gray'>…{html.escape(f['where'])}…</p>"
                           f"<h3>The fix, in a copy</h3>{fix}<p style='color:gray'>Tracked changes: accept or reject them in Word.</p>")
 
+    def _once_card(self, f, t, dfn):
+        """UO-A: Used once: where it is and what each answer changes there."""
+        tk = D.tokens()
+        ins = f"<span style='color:{tk['accent']};text-decoration:underline'>"
+        dl = f"<span style='color:{tk['crit']};text-decoration:line-through'>"
+        dfn = html.escape(F.meanings(f["definition"])[0])
+        place = f"in {html.escape(f['figure'])}" if f.get("figure") else f"paragraph {f['para']}"
+        if f.get("figure"):
+            out = f"{WRITE_OUT}: {dl}{t}</span> {ins}{dfn}</span>. No change can reach a picture: change it in the graphic."
+        elif f.get("bare"):
+            out = f"{WRITE_OUT}: {dl}{t}</span>{ins}{dfn}</span>"
+        else:
+            out = f"{WRITE_OUT}: {dfn} {dl}({t})</span>"
+        if f.get("figure") or not f.get("bare"):
+            keep = f"{KEEP}: no change."
+        elif f.get("outside"):
+            keep = f"{KEEP}: no change (a table, heading or caption is never a first use)."
+        else:
+            keep = f"{KEEP}: {ins}{dfn} (</span>{t}{ins})</span>"
+        return (f"<p>{t} appears once in this volume ({place}), counting tables, figures, headings, headers and footers. "
+                f"Write it out there, or keep the acronym.</p><p>{out}</p><p>{keep}</p>")
+
     # ------------------------------------------------------------ fixes
     def write(self):
-        if self.taken:
-            F.fix(self.path, self.copy_path(), [f for f in self.taken])
+        kept = [dict(f, keep=True) for f in self.left if f["kind"] == "once" and f.get("bare")]   # UO-A: Keep the acronym
+        if self.taken or kept:
+            F.fix(self.path, self.copy_path(), list(self.taken) + kept)
         elif os.path.exists(self.copy_path()):
             os.remove(self.copy_path())
         return self.copy_path()
@@ -314,6 +364,8 @@ class DraftsCheck(QWidget):
         f = self.current()
         if f is None:
             return 0
+        if f["kind"] == "once":                              # UO-A (UO2): each used-once place is his to decide
+            return 0
         same = [x for x in self.rows if x["kind"] == f["kind"] and x["kind"] != "unlisted"]
         self.taken += same
         for x in same:
@@ -329,6 +381,12 @@ class DraftsCheck(QWidget):
             return None
         self.left.append(f)
         self._keep(f, FX.LEAVE)
+        if f["kind"] == "once" and f.get("bare"):            # UO-A: Keep the acronym spells it out in the copy
+            try:
+                self.write()
+            except Exception as e:                             # noqa: BLE001  the copy open in Word
+                diag.swallowed()
+                self.host.status(f"The copy was not written: {e}. Close it in Word if it is open.")
         self.fill()
         return f
 

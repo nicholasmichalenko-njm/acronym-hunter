@@ -1484,6 +1484,62 @@ ACRONYMS: DECIDE IS ONLY ABOUT DECIDING (4.212.0)
   - The bar is Scan again (was Read again) and Next to decide. Showing, the On the page / As a list switch, the list of
     pages, Add a file..., Paste a picture and Add a term are gone from Decide: add files on Documents, terms on Lists.
   - The card's Tag: Author Review tags a term for its author; on a tagged term it reads Remove tag for Author Review.
+ACRONYMS: WRITTEN OUT, OFF THE LIST (4.211.1)
+  - Write it out here on First use's Used once marks the term on the effort list: Used in volumes says Written out in
+    <volume>, and with no volume left that uses it as an acronym its status is Written out.
+  - A Written out term stays on the list, but is left out of the export (unless ticked), Lists to Submit and the checks.
+    The volume's Acronyms table check says to take it out of the table. The next draft does not ask again.
+  - Keep the acronym, Undo, the acronym used again in that volume (text or figure), or Put back in the list take the
+    mark off. Answers from Word's First Use window count when First use next reads the volume.
+  - First use (Excel): Used once: written out, acronym kept, or waiting.
+  - Stationkeeper Macros 1.41.0: Word's First Use window says Used once with Write it out here and Keep the acronym;
+    Acronym Quick Check marks each term used only once.
+ACRONYMS: FIRST USE CATCHES PLURALS, LINE BREAKS AND HYPHENS (4.211.0)
+  - A plural is a use: "the RFPs" before "Request for Proposal (RFP)" is RFP's first use, and its fix reads
+    "Request for Proposal (RFPs)". "Statements of Work (SOWs)" spells SOW out. When the plural is on the list as a
+    term of its own (KOT and KOTs), each is counted on its own.
+  - An acronym joined by a non-breaking hyphen (MRO-led) is found. A meaning broken by a line break (Shift+Enter) or
+    written with hyphens instead of spaces (commercial off-the-shelf) still counts as spelled out.
+  - An acronym on the list with no meaning yet is checked too, with the meaning the draft itself spells out.
+  - A sentence moved with Track Changes on is read once, in its new place.
+  - Goes with Stationkeeper Macros 1.40.0: the Word Acronym Quick Check counts plurals the same way.
+
+ACRONYMS: THE SCAN FINDS CONMON, NO-OP, POP AND OTHER MIXED-CASE TERMS (4.210.0)
+  - Short capitalised pieces joined are found, in brackets or not: ConMon, DevSecOps, NetOps, FedRAMP.
+  - PoP, SoW, DoE, DoN, DoT, MoD and DoS are found; they were dropped because they spell ordinary words.
+  - No-Op is found. Re-Do, Co-Op and Pre-Bid stay out as ordinary words with a prefix.
+  - PowerPoint, JavaScript and names such as McKay or DeVos are not found. Stationkeeper Macros 1.39.0 matches it.
+
+ACRONYMS: MEANINGS STILL TO BE CONFIRMED ARE GREEN IN THE EXPORT (4.209.0)
+  - A term marked Author review is a light green row in the exported lists: each Word list and the workbook's
+    Acronym list tab (Export the list...), Choose columns and volumes... (Word, Excel) and Every effort's list....
+  - The About this list tab says what green means. Clear Author review and the next export writes the row plain.
+  - No new column; a CSV export has no colours.
+
+ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
+  - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
+    first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use
+    and volumes). N0 written alone is still found and decided as usual.
+  - It holds on every page, every file and every later draft of this effort, customer documents included. Other
+    efforts are not changed.
+  - To set it: highlight Eb/N0 in a preview, right-click and choose Add selected as a term. The N0 finds inside it move
+    to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
+  - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
+  - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+ACRONYMS: USED ONCE (4.207.0)
+  - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
+    (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
+    contents and the volume's own Acronyms table.
+  - Write it out here: the place becomes the meaning alone, as a tracked change in the copy. Keep the acronym: a bare
+    one gets "Meaning (TERM)" there; one in a table, heading or caption is left as it is.
+  - Each place waits for your answer: Fix all of this kind is off for them. A single use in a picture is changed in
+    the graphic. The answers are kept for the volume and shared with Word as Fix and Leave as it is.
+ACRONYMS: THE LISTS AT THE FRONT OF A DRAFT GIVE NO FINDS (4.206.0)
+  - In our drafts, a table whose top row names Acronym or Abbreviation, or is a list's title (Units of Measure, List
+    of Symbols) or Unit, Symbol or Measurement before a meaning column, gives no finds, wherever it sits.
+  - Every such table is the volume's own list: Show: Differs checks them all, and their meanings are suggestions.
+  - Unit Price, Item | Unit | Qty and tables of other words are read as before. Customer documents keep reading their lists.
+  - Stationkeeper Macros 1.38.0: Word's Acronym Quick Check leaves the same tables out and reads DEV/Dev as forms.
 
 THE WINDOW AND THE APP'S SIZE (4.205.0)
   - The window fits the screen it is on. The first start fills the room the taskbar leaves, and opens maximized on a

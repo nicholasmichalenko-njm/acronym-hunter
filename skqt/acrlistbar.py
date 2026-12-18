@@ -96,7 +96,15 @@ def row_actions(page):
             ("Send back to Decide", lambda: back_to_decide(page)),
             ("Add to database", lambda: to_database(page, "mine")),
             (UNTAG if on else TAG, lambda: review(page, not on)),
-            ("Find in the documents", lambda: find(page))]
+            ("Find in the documents", lambda: find(page))] + (
+        [("Put back in the list", lambda: page.set_status("In the list"))] if written(page) else [])   # 4.211.1 (UO-B)
+
+
+def written(page, terms=None):
+    """4.211.1 (UO-B) merged with 4.213.0: a term marked Written out keeps Put back in the list on its row."""
+    import effort as E
+    L, terms = page.L, terms or page.selected()
+    return bool(terms) and L is not None and all((L.rows.get(t) or {}).get("Status") == E.WRITTEN for t in terms)
 
 
 def back_to_decide(page, terms=None):

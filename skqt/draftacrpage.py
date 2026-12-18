@@ -44,8 +44,9 @@ class DraftAcrPage(QWidget):
         # 4.197.0 (FU4, his answer FUD1): Save fixes for Word leaves the bar; every answer is written for Word at once
         self.b_fix = bar.primary("Fix", lambda: rv.take(), "This finding's fix: kept for the next draft, written for the Word "
                                  f"form ({MACRO}) at once, and shown as tracked changes in a copy (Enter)")
-        bar.add("Leave as it is", lambda: rv.leave(), "Kept for the next draft: it is not asked again (L)")
-        bar.add("Fix all of this kind", lambda: rv.take_all())
+        self.b_leave = bar.add("Leave as it is", lambda: rv.leave(), "Kept for the next draft: it is not asked again (L)")
+        self.b_all = bar.add("Fix all of this kind", lambda: rv.take_all())
+        rv.on_current = self._words
         bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order (N)")
         v.addWidget(bar)
         self.card = D.Card("Each volume's draft", VOL_SUB)
@@ -67,6 +68,13 @@ class DraftAcrPage(QWidget):
                                   "Volume folders...) is offered to it.",
                                   "Open Documents", lambda: self.host.go("library"))    # 4.176.0 (DC1): one way in
         v.addWidget(self.empty)
+
+    def _words(self, f):
+        """UO-A: on a used-once finding the bar says Write it out here and Keep the acronym, and Fix all of this kind is
+        off (his answer UO2: each place is his to decide)."""
+        fix, leave = self.review.words(f)
+        self.b_fix.setText(fix); self.b_leave.setText(leave)
+        self.b_all.setEnabled(f is None or f.get("kind") != "once")
 
     # ------------------------------------------------------------ state
     def M(self):
@@ -182,10 +190,20 @@ class DraftAcrPage(QWidget):
                 P.note(s.ws, f"{r['volume']} checked", to_fix=sum(1 for f in rep["findings"] if f["kind"] != "unlisted"))
                 if j is not None:                                  # 4.176.0 (DC1): this version of the draft is read
                     DRD.mark(s.ws, j)
+        back = 0
+        if s is not None and getattr(s, "effort", None) is not None:      # 4.211.1 (UO-B): a written-out term used again
+            import writtenout as WO
+            for r in new:
+                if r["report"] is not None:
+                    got = FX.answers(s.ws, r["volume"])
+                    back += WO.settle(s.effort, r["volume"], r["report"], [dict(term=f["term"], kind=f["kind"], answered=got.get(
+                        FX.key(f), "")) for f in r["report"]["findings"] if f.get("kind") == "once"])
         if s is not None and getattr(s, "effort", None) is not None:      # 4.174.0 (DH5): a term's volumes come from the drafts
             import draftoffer as DO
-            if DO.sync_volumes(s.effort, s.ws, [r["volume"] for r in new if r["report"] is not None]):
+            if DO.sync_volumes(s.effort, s.ws, [r["volume"] for r in new if r["report"] is not None]) or back:
                 s._save_effort_list()
+            if back:
+                s.apply_effort()
         got = sum(1 for r in self.rows if r["report"] is not None)
         n_pend = len(DV.pending(s)) if s is not None else 0   # WF5 (4.167.2): the count says what is listed below
         figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]
@@ -258,7 +276,7 @@ class DraftAcrPage(QWidget):
             return rv
         self.session()
         rv.page, rv.volume = self.host.acronym_page, (r or {}).get("volume", "")     # the session, and the volume its answers are kept for
-        rv.load(path)
+        rv.load(path, ((r or {}).get("report") or {}).get("figures"))    # UO-A: the figures read count toward used once
         if r is not None and r.get("report") is None and rv.report is not None:
             r["report"] = rv.report
             self.fill()
