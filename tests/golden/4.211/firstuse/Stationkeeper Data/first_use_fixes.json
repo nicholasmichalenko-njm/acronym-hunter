@@ -1,0 +1,31 @@
+{
+ "format": 2,
+ "volumes": {
+  "Technical Volume": {
+   "draft": "Kestrel Technical Volume.docx",
+   "checked": "2026-12-18 08:40",
+   "findings": [
+    {
+     "key": "before|KTV|the ktv flies at dawn",
+     "term": "KTV",
+     "definition": "Kestrel Test Vehicle",
+     "kind": "before",
+     "para": 3,
+     "where": "The KTV flies at dawn.",
+     "edits": [
+      {
+       "para": 3,
+       "context": "The KTV flies at dawn.",
+       "at": 4,
+       "find": "KTV",
+       "replace": "Kestrel Test Vehicle (KTV)"
+      }
+     ],
+     "answer": "fix",
+     "answered": "2026-12-18 08:40:13"
+    }
+   ]
+  }
+ },
+ "written": "2026-12-18 08:40"
+}
