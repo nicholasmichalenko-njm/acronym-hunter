@@ -781,23 +781,6 @@ WHATS_NEW = {
                "section and headers.",
                "Styles can be hidden text (Show/Hide), with their color. Table types set their width in percent or in "
                "inches, with column widths in inches; learning a file keeps inches as inches."],
-    "3.21.0": ["Excerpts and bins: every capture keeps the customer's exact words and where they sit (document, page, "
-               "paragraph, numbering, heading). In Review, Objective (O) and Key point (K) put the picked words in a bin; "
-               "Bins (B) holds Other submission detail, Written formatting rule, your own bins (Alt+1 to Alt+9) and Every "
-               "excerpt. Sentences that are not next to each other make one excerpt.",
-               "A sentence keeps one decision and can sit in any number of bins. Its card lists them to edit or take out.",
-               "Submission Rules show the customer's words under each rule, and list Other submission detail and written "
-               "formatting rules (a phrase check when they quote the words, else a Final Checks item).",
-               "Make a bin for the effort (a color, where it feeds) and Share with team: it travels in the team pack."],
-    "3.20.3": ["Review fits the window: the document scrolls, the right panel scrolls on its own with the decisions on top, "
-               "and the wheel glides. Drag across words and press Extract (Shift+S) to make them a sentence of their own; "
-               "Split with no word clicked asks exactly where.",
-               "A sentence's card lists what was captured from it, with its value to fix in place (a mistyped e-mail).",
-               "Effort Dashboard: every card fits half width (its buttons wrap), a tile's number shrinks rather than cut "
-               "off its words, and a Questions due tile shows the days left and the questions not yet submitted.",
-               "Meetings: room between the list and the meeting, a larger notes box, and Make a topic of the selection.",
-               "Library: right-click a document for everything you can do with it; Read it in Review never stops at the role.",
-               "Opportunity Number (Client Issued) and Internal A Number; Condense is an arrow and glides."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

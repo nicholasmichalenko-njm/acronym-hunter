@@ -159,6 +159,18 @@ app.processEvents()
 check("Find in the documents shows the places in the page beside the list", lp.where_view is not None and lp.where_view.isVisibleTo(w), said)
 check("... and says for each term what was found", "KQZ" in said and "ZQXV" in said, said)
 
+# ---- with 4.211.1 (UO-B): a Written out term keeps Put back in the list; its mark is not a volume
+s.effort.rows["KQZ"]["Status"] = E.WRITTEN; s.effort.rows["KQZ"]["Used in volumes"] = "Written out in Kestrel Technical"
+lp.f_status.setCurrentText("All statuses"); lp.fill(); app.processEvents()
+check("a Written out mark is not a volume on the Volume row", not any(b.text().startswith("Written out") for b in lp.vol_buttons),
+      [b.text() for b in lp.vol_buttons])
+lp.select(["KQZ"]); app.processEvents()
+check("a Written out term has Put back in the list on its row", "Put back in the list" in [x for x, _f in LB.row_actions(lp)])
+dict(LB.row_actions(lp))["Put back in the list"](); app.processEvents()
+check("... which puts it back", s.effort.rows["KQZ"]["Status"] == E.IN, s.effort.rows["KQZ"]["Status"])
+lp.select(["KGS"]); app.processEvents()
+check("... a term in the list has no Put back", "Put back in the list" not in [x for x, _f in LB.row_actions(lp)])
+
 # ---- C24: the page beside the list drags and collapses
 check("C24: the page beside the list can be dragged wider or narrower", lp.split.count() == 2 and lp.split.handle(1).isEnabled())
 b = lp.b_side
