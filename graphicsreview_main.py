@@ -88,6 +88,9 @@ def main(argv=None):
     argv = list(sys.argv if argv is None else argv)
     from PySide6.QtWidgets import QApplication, QInputDialog
     import grstore
+    from skqt import winfit                          # 4.205.0 (WS2): the Size chosen in View > Size, read before Qt starts
+    kept = winfit.review_read(grstore.home())
+    winfit.apply_size(kept["size"])
     app = QApplication(argv)
     app.setApplicationName(APP_NAME)
     dark(app)
@@ -102,13 +105,17 @@ def main(argv=None):
         if ok and name.strip():
             store.set_me(name)
     w = ReviewWindow(store, app_version())
+    winfit.place(w, kept["window"], (1440, 900))     # 4.205.0 (WS1): fits the screen; then as it was closed
+    winfit.install(app)                              # pop-ups never bigger than the screen
     w.show()
     for a in argv[1:]:
         if os.path.isfile(a) and a.lower().endswith(grstore.PACK_EXT):
             w.open_pack(a)
         elif os.path.isfile(a) and a.lower().endswith(".skreview"):
             w.open_old(a)
-    return app.exec()
+    rc = app.exec()
+    winfit.start_again()                             # Restart now (View > Size)
+    return rc
 
 
 if __name__ == "__main__":

@@ -117,7 +117,8 @@ d.save(golden)
 EXPECT = {                       # term: the findings it must give, in order of kind
     "KGS": [], "KPO": ["before"], "QRV": ["again"], "TLM": ["once"], "RFP": ["before"], "SOW": [], "MRO": ["before"],
     "ConMon": ["before"], "DoD": ["before"], "CDRL": [], "COTS": [], "NBS": ["before"], "IMS": ["before"], "ATO": [],
-    "PWS": [], "Kbps": [], "FSO": [], "OPS": [],
+    "PWS": ["once"], "Kbps": [],          # PWS: used once, in a table (UO-A, 4.207.0: every place counts)
+    "FSO": [], "OPS": [],
 }
 rep = F.check(golden, LIST, None, ACR)
 got = {}
