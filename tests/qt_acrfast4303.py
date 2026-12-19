@@ -59,7 +59,7 @@ m0 = os.path.getmtime(sess); built = []
 orig = pg.table.setItem
 pg.table.setItem = lambda *a: (built.append(1), orig(*a))
 SB.not_term(op, here, everywhere=True); app.processEvents()
-check("a decision on the page does not build the list behind it", built == [] and pg.list_stale is True, len(built))
+check("4.212.0 (AM3): on Decide the list shows beside the page, so a decision on the page brings it up to date at once", pg.list_stale is False and here[0] not in pg.terms, (pg.list_stale, here))
 check("... and does not write the session file there and then", os.path.getmtime(sess) == m0 and s.unsaved is True)
 check("... the decision itself is made, and the count on the page follows", (s.results[here[0]].get("excluded") or "Not a term" in str(s.results[here[0]].get("status")))
       and ("to decide" in op.progress_lab.text() or "Nothing to decide" in op.progress_lab.text()))     # 4.56.0: N to decide

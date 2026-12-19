@@ -24,7 +24,7 @@ SKIP_FILES = {"supportfile.py", "whatsnew.py", "whatsnew2.py", "trainerkit.py", 
 RULES = [
     ("review", "Shred (the page), the shred (its content)",
      r"\bReview\b|\bthe review\b",
-     r"Color Reviews?|Impact Review|Design Review|Graphics Review|Review packet|the review packet|Review > |Review (it |them|the |each |every |"
+     r"Color Reviews?|Author Review|Impact Review|Design Review|Graphics Review|Review packet|the review packet|Review > |Review (it |them|the |each |every |"
      r"missing|changes|by hand)|the review (dates|comments)"),
     ("library", "Documents (the page); the Library stays the name of the effort's folders on disk",
      r"\bLibrary\b",

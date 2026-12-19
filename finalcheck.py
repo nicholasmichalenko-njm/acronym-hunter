@@ -547,9 +547,9 @@ def acr_figure_lines(docx, ctx, volume=""):
     snap = _volume_check(ctx.get("acr_checks") or {}, docx, volume)
     if snap == "shared":
         return [_line("Acronyms", chk, HUMAN, "Two volumes have a Word file of this name; the check of this one could not "
-                      "be told apart. Give the drafts their own names, then Read again on Acronyms > Decide.", "draftacr")]
+                      "be told apart. Give the drafts their own names, then Scan again on Acronyms > Decide.", "draftacr")]
     if not snap:
-        return [_line("Acronyms", chk, HUMAN, "This Word file has not been read on Acronyms > Decide (Read again "
+        return [_line("Acronyms", chk, HUMAN, "This Word file has not been read on Acronyms > Decide (Scan again "
                       "reads its figures too).", "acronyms")]
     terms = snap.get("terms") or {}
     only = sorted((t for t, e in terms.items() if e.get("figures") and not e.get("text")), key=str.casefold)

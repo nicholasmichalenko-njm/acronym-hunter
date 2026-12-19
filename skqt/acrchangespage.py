@@ -338,16 +338,8 @@ class AcrChangesPage(QWidget):
         return self.fill()
 
     def open_decide(self):
-        """P5: the first draft's finds, on Decide with Showing set to our drafts."""
-        from . import acrdecidetab as DT
+        """P5: the first draft's finds, on Decide (4.212.0, AM3: no Showing; every find is there to decide)."""
         self.host.go("acronyms")
-        ap = self.host.acronym_page
-        box = getattr(ap, "showing_box", None)
-        if box is not None:
-            DT.fill_showing(ap)
-            i = box.findData(DT.OURS)
-            if i >= 0:
-                box.setCurrentIndex(i)
         return "acronyms"
 
     def open_current(self):
@@ -367,4 +359,7 @@ class AcrChangesPage(QWidget):
             lp.f_search.setText(r["term"]); lp.fill(); lp.select([r["term"]])
             return "acrlist"
         self.host.go("acronyms")                          # 4.169.0 (NT4): a term not in the list is decided on Decide
+        ap = self.host.acronym_page                       # 4.212.0 (AM3): opened at its find, with the card
+        if getattr(ap, "one_view", False) and r["term"] in ((ap.session.results if ap.session is not None else {}) or {}):
+            __import__("skqt.acrdecidetab", fromlist=["x"]).go_term(ap, r["term"])
         return "acronyms"

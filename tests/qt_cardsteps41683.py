@@ -58,6 +58,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 1016); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 op = ap.onpage
 
 
@@ -118,7 +119,7 @@ b = pick("KWBR")
 check("TX1: the meaning the text spells out is on the card, with its place", b.all_means and b.all_means[0]["definition"] == "Kestrel Wide Band Relay"
       and b.all_means[0]["src"] == "From the text, under 1. SCOPE", b.all_means[:1])
 check("... and it is the one picked as the card opens", b.picked == ["Kestrel Wide Band Relay"])
-check("AR1: the card still has one Author review button, key R (no second control)", [x for x in labels(b) if "Author review" in x] == ["Author review"], labels(b))
+check("AR1: the card still has one Author review button, key R (no second control; 4.212.0: Tag: Author Review)", [x for x in labels(b) if "Author Review" in x] == ["Tag: Author Review"], labels(b))
 check("... its hover says what a press does with a meaning picked", "adds it with the meaning picked" in b.b_later.toolTip(), b.b_later.toolTip())
 b.keys["R"](); app.processEvents()
 ws = w.ws
@@ -154,6 +155,37 @@ check("... and on the card", "Kestrel Hazard Plan" in [r.meaning for r in op.bar
 s.results["HZ27"].update(client_definitions=["Kestrel Hazard Zone"], client_sources=["Kestrel Acronym List.xlsx"])
 show("SCOPE"); b = pick("HZ27")
 check("the customer's meaning has no Edit: it is the customer's", next(r for r in b.mean_rows if r.meaning == "Kestrel Hazard Zone").edit is None)
+
+# 4.219.0: Edit pressed on the card itself (the box asks for the wording). In 4.207.0 the box for a meaning from my
+# database was given the card's helper in place of a window and Qt refused it: the error asking to continue or restart.
+from PySide6.QtWidgets import QDialog, QLineEdit
+_exec = QDialog.exec
+asked = []
+
+
+def answer(d, words):
+    asked.append(d.parent()); d.findChild(QLineEdit).setText(words)
+    return QDialog.Accepted
+
+
+s.results["HZ27"].update(client_definitions=[], client_sources=[])
+show("SCOPE"); b = pick("HZ27")
+QDialog.exec = lambda d: answer(d, "Kestrel Hazard Planning")
+fails = []
+_hook, sys.excepthook = sys.excepthook, lambda *a: fails.append(a[1])     # what the app shows as the error
+next(r for r in b.mean_rows if r.meaning == "Kestrel Hazard Plan").edit.click(); app.processEvents()
+crash = fails[0] if fails else None
+check("Edit on a meaning from my database opens the box and does not fail", crash is None and len(asked) == 1, crash)
+check("... the box belongs to the Acronyms page", bool(asked) and asked[-1] is not None, asked)
+check("... and the database takes the wording typed", "Kestrel Hazard Planning" in [r[2] for r in A.read_db_rows() if r[0] == "HZ27"], A.read_db_rows())
+b = op.bar
+next(r for r in b.mean_rows if r.meaning == "Kestrel Hazard Zone 27").edit.click(); app.processEvents()
+crash = fails[0] if fails else None
+check("Edit on a meaning in the effort's list opens the box too", crash is None and len(asked) == 2, crash)
+check("... and the list takes the wording typed", rows()["HZ27"]["Definition"].startswith("Kestrel Hazard Planning"), rows()["HZ27"])
+QDialog.exec = lambda d: QDialog.Rejected
+check("Cancel changes nothing", DD.edit(op, op.bar, op.bar.mean_rows[0]) is False)
+QDialog.exec = _exec; sys.excepthook = _hook
 n = sum(checks)
 print(f"QT CARDSTEPS 41683 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 hangguard.end(0 if n == len(checks) else 1)

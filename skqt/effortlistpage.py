@@ -17,8 +17,8 @@ from . import acrlistmarks as LM
 from . import design as D
 from .adaptive import FlowLayout
 
-COLS = ["Term", "Definition", "Type", "Status", "Found in", "Notes"]
-TONE = {"In the list": "ok", "Not a term": "faint", "No definition yet": "warn"}
+COLS = ["Term", "Definition", "Type", "Status", "Found in", "Volumes", "Notes"]   # 4.213.0 (AM4, C34): Volumes
+TONE = {"In the list": "ok", "Not a term": "faint", "Written out": "faint", "No definition yet": "warn"}   # 4.211.1: Written out
 NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
 NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice
@@ -40,7 +40,9 @@ class EffortListPage(QWidget):
         outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
         from PySide6.QtCore import Qt
         # 3.37.0: one page for the effort's list and the lists you submit (Lists to Submit folded in)
-        sw = QHBoxLayout(); sw.setSpacing(D.SPACE["xs"])
+        # 4.213.0 (AM4; C32, C33 "Remove."): no switch on the page. The submission's lists open only from a Submission
+        # check's Lists to submit (go("lists")), with this row to come back
+        self.switch_row = QWidget(); sw = QHBoxLayout(self.switch_row); sw.setContentsMargins(0, 0, 0, 0); sw.setSpacing(D.SPACE["xs"])
         sw.addWidget(D.label("Show", "label", wrap=False))
         self.view_group = QButtonGroup(self)
         self.b_list = QPushButton("The effort's list"); self.b_submit = QPushButton("Lists to submit, by volume")
@@ -51,7 +53,7 @@ class EffortListPage(QWidget):
         self.b_submit.setToolTip("The lists that go in the submission: only the terms each volume uses, from the latest Submission check")
         self.view_group.idClicked.connect(lambda i: self.show_view("submit" if i == 1 else "list"))
         sw.addStretch(1)
-        outer.addLayout(sw)
+        outer.addWidget(self.switch_row); self.switch_row.setVisible(False)
         self.views = QStackedWidget(); outer.addWidget(self.views, 1)
         self.list_view = QWidget(); self.views.addWidget(self.list_view)
         from .listspage import ListsPage
@@ -83,6 +85,7 @@ class EffortListPage(QWidget):
             pair = QWidget(); h_ = QHBoxLayout(pair); h_.setContentsMargins(0, 0, 0, 0); h_.setSpacing(4)
             h_.addWidget(sw); h_.addWidget(D.label(words, "muted", wrap=False)); top.addWidget(pair)
         top.addStretch(1)
+        __import__("skqt.listsvol", fromlist=["x"]).install(self, v)       # 4.213.0 (AM4, C34): the Volume row
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
         self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF, LM.TABLEDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
@@ -115,14 +118,15 @@ class EffortListPage(QWidget):
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
         self.table.setAlternatingRowColors(True)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
-        for i, wd in enumerate((140, 0, 110, 110, 260, 160)):     # 4.168.3 (VS1): the term has its tag before it
+        for i, wd in enumerate((140, 0, 110, 110, 260, 200, 160)):     # 4.168.3 (VS1): the term has its tag before it
             if i != 1:
                 self.table.setColumnWidth(i, wd)
-        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist", range(len(COLS) - 1))   # 4.187.9: Notes hidden; colors say it   # SF12: hide or show
+        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist2", range(len(COLS) - 1))   # 4.213.0: a new key (Volumes moved Notes); 4.187.9: Notes hidden; colors say it   # SF12: hide or show
         from . import acrtag as TG                                    # 4.168.3 (VS1): the type tag before the term
         self.table.setItemDelegateForColumn(0, TG.TagDelegate(self.table))
-        self.table.cellDoubleClicked.connect(lambda r, c: self.edit_definition() if c == 1 else self.fix_term() if c == 0
-                                             else __import__("skqt.acrtypeui", fromlist=["x"]).on_double(self, r, c))   # 4.168.3 (TY1)
+        # 4.213.0 (AM4, C15: "DOuble clicking should open the current meanings window"): anywhere on the row
+        self.table.cellDoubleClicked.connect(lambda r, c: __import__("skqt.meanpick", fromlist=["x"]).open_window(
+            self, self.terms[r] if r < len(self.terms) else None))
         __import__("skqt.acrlistbar", fromlist=["x"]).row_menu(self)          # 4.143.0 (TP2): the row's own commands
         # 4.29.2 (Nicholas 2026-11-13 answer 12): the customer's page where the selected term was found, beside the list
         from PySide6.QtWidgets import QSplitter, QWidget as _W
@@ -138,6 +142,7 @@ class EffortListPage(QWidget):
         from . import acrdefineui as DU                              # 4.168.3 (DF1): the define pass, its line above the list
         DU.install(self, v)
         self.table.itemSelectionChanged.connect(self.show_where)
+        __import__("skqt.listsvol", fromlist=["x"]).side_toggle(self, f)     # 4.213.0 (AM4, C24): drag and collapse
         v.addWidget(self.split, 1)
         self.empty = D.EmptyState("The acronym list is empty", "A term comes here when you add it on Decide, or with Add a term. "
                                                               "Each one keeps its definition and where it was found.")
@@ -156,6 +161,7 @@ class EffortListPage(QWidget):
         """3.37.0: the effort's list, or the lists you submit (by volume)."""
         sub = which == "submit"
         self.views.setCurrentWidget(self.submit if sub else self.list_view)
+        self.switch_row.setVisible(sub)                  # 4.213.0 (AM4): only to come back from the submission's lists
         (self.b_submit if sub else self.b_list).setChecked(True)
         if sub:
             self.submit.refresh()
@@ -196,7 +202,8 @@ class EffortListPage(QWidget):
         self.marks = mk = FD.marks(self.session, [t for t in (L.order if L is not None else []) if t in rows])
         flagged = __import__("acrflags").terms(self.host.ws) if st == FLAGGED else set()
         import acrreview as AR
-        from . import acrtag as TG
+        from . import acrtag as TG, listsvol as VOL
+        VOL.counts(self, rows)                              # 4.213.0 (AM4, C34)
         rev = AR.marked(self.host.ws)                       # 4.168.3 (AR1): the terms marked Author review
         since = LM.since(self.host.ws)                      # 4.169.0 (NT5; T4): New or Removed since the last draft
         tabd = LM.table_diffs(self) if st == LM.TABLEDIFF else {}   # T9: each volume's own Acronyms table
@@ -218,7 +225,8 @@ class EffortListPage(QWidget):
                                                     else self.status_of(rows[t]) == st))
                       and (not kind or str(rows[t].get("Type", "") or "").casefold().startswith(kind.casefold()))
                       and (use == 0 or unused is None or ((t in unused) == (use == 2)))
-                      and (not q or q in t.casefold() or q in rows[t].get("Definition", "").casefold())]
+                      and (not q or q in t.casefold() or q in rows[t].get("Definition", "").casefold())
+                      and VOL.keep(self, rows[t], t)]
         if unused is None:
             self.p_unused.hide()
         else:
@@ -237,7 +245,9 @@ class EffortListPage(QWidget):
                     val = "; ".join(x.strip() for x in val.split("\n") if x.strip())
                 files = ""
                 if col == "Found in":                    # 4.121.0 (AC1): Customer, Our text, Our figure; the files say where
-                    files, val = val, FD.label(m) or "not found in this effort's documents or drafts yet"   # 4.187.9: by document name
+                    files, val = val, FD.label(m) or VOL.not_found(self, t) or "not found in this effort's documents or drafts yet"   # 4.187.9: by document name; 4.213.0 (C9)
+                if col == "Volumes":                     # 4.213.0 (AM4, C34): the volumes that use it
+                    val = str(r.get("Used in volumes") or "")
                 sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
                 none = col == "Definition" and not val.strip() and not sug and self.status_of(r) == NODEF   # 4.168.3 (VS1)
                 if col == "Notes":                          # 4.168.3 (AR1): the mark on the row; 4.169.0: the drafts' marks
@@ -331,10 +341,16 @@ class EffortListPage(QWidget):
         return [self.terms[r] for r in rows if r < len(self.terms)]
 
     def select(self, terms):
+        """4.213.0: every term given stays selected (selectRow alone kept only the last)."""
+        from PySide6.QtCore import QItemSelectionModel as SM
         self.table.clearSelection()
-        for t in terms:
-            if t in self.terms:
-                self.table.selectRow(self.terms.index(t))
+        sm = self.table.selectionModel()
+        for i, t in enumerate(x for x in terms if x in self.terms):
+            r = self.terms.index(t)
+            if i == 0:
+                self.table.setCurrentCell(r, 0, SM.ClearAndSelect | SM.Rows)
+            else:
+                sm.select(self.table.model().index(r, 0), SM.Select | SM.Rows)
 
     # ------------------------------------------------------------ decisions
     def set_status(self, status, terms=None, approver=""):

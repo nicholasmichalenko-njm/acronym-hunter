@@ -54,6 +54,7 @@ ap.f_search.setText(""); ap.f_status.setCurrentText("To decide"); app.processEve
 check("the status filter: To decide holds the new candidates",
       ap.terms and any(A.status_kind(s.results[x]["status"]) == "candidate" for x in ap.terms))
 ap.f_status.setCurrentIndex(0); app.processEvents()
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 ap.select("SOW"); app.processEvents()
 check("the card shows the term", ap.card.title.text() == "SOW")
 ap.typed.setText("Statement of Work")
