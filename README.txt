@@ -1476,6 +1476,13 @@ ACRONYMS: A DRAFT CHECKED AGAINST THE EFFORT'S LIST (4.230.0)
     a draft does not use it. A term decided Not a term, or excluded, never turns green.
   - A meaning the draft writes another way is marked amber, with the draft's words in its tip.
   - The Changes tab is gone; the Lists tab counts green plus red. Reading a draft no longer takes a volume off a term.
+REDLINING LISTS EVERY DOCUMENT MARKED TO REDLINE (4.228.0)
+  - Redlining has a row for every document marked To redline, not only PDFs and pictures.
+  - A Word file's Prepare makes a dated working copy in the effort's Redlines folder, to mark up with Track Changes.
+    The file itself is not changed, and a copy you marked up is never written over. Check > Check the returned
+    redline works on that copy.
+  - A document whose file is not on this PC is listed and says so. Another kind of file has Open on its row.
+  - Choose a document... and Prepare for redline on Documents offer Word files too.
 ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
   - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
     takes the term out of every place in the document you are looking at, and later scans of that document leave it out

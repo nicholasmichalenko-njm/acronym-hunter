@@ -252,7 +252,7 @@ def row_menu(page, at=None, run=True):
     if _edited(page, d):
         m.addAction("Read it again (the file was edited)", lambda: DM.read_again(page, d))
     m.addAction("Show in folder", lambda: show_in_folder(page, d))
-    if __import__("redlineprep").kind(path_of(page, d)):          # 4.22.0: a PDF or a picture (4.8.0: a PDF)
+    if __import__("redlineprep").kind(path_of(page, d)):          # 4.22.0: a PDF or a picture (4.8.0: a PDF; 4.228.0: or a Word file)
         m.addAction("Prepare for redline", lambda: prepare_redline(page, d))
     __import__("skqt.docfocus", fromlist=["x"]).more_items(page, m, d)     # 4.6.0: what left the panel
     __import__("skqt.docclean", fromlist=["x"]).menu_item(page, m)      # 4.62.0: the panel on the right, when wanted
