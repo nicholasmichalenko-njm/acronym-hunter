@@ -103,7 +103,7 @@ class StepButton(QPushButton):
                                       "font-size:11px;font-weight:700;background:transparent;}")
         else:
             self.circle.setStyleSheet("QLabel#railStepNo{border-radius:12px;font-size:11px;font-weight:700;" + _circle(self.n, state, t) + "}")
-        col = {"done": t["rail_ok"], "now": t["rail_warn"]}.get(state, t["rail_dim"])
+        col = {"done": t["rail_ok"], "now": t["rail_go"]}.get(state, t["rail_dim"])    # 4.240.0: waiting on you, orange
         # 4.29.3 (Nicholas 2026-11-13 11:06): Documents carries no count in the menu (new files are said on Documents
         # itself), and a word that would run over the entry's name is left off; the entry's tip still says it.
         if self.key == "library" and badge != "done":

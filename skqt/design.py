@@ -18,29 +18,45 @@ from PySide6.QtWidgets import (QFrame, QGraphicsOpacityEffect, QHBoxLayout, QLab
 SPACE = {"xs": 4, "s": 8, "m": 12, "l": 16, "xl": 24, "xxl": 32}
 RADIUS = {"control": 6, "card": 10, "chip": 12}
 UI_FONT, MONO_FONT = "Segoe UI", "Cascadia Mono"
-TYPE = {"display": 20, "title": 12, "body": 10, "small": 9, "label": 8}   # points; 3.15.0: page 20, card 12, body 10
+# points; 3.15.0: page 20, card 12, body 10. 4.240.0 (LF1): the page title 22 bold (about 30 px), section 12 semibold
+# (16 px), body 10, caption 9 muted; at most three sizes in a view besides the page title.
+TYPE = {"display": 22, "title": 12, "body": 10, "small": 9, "label": 8}
+FONTS = ("Segoe UI Variable Text", "Segoe UI")        # 4.240.0: Windows 11's variable Segoe where the PC has it
 
+
+def pick_font(have):
+    """4.240.0: the first of FONTS this PC has (have: its font families), else Segoe UI."""
+    have = set(have or ())
+    return next((f for f in FONTS if f in have), FONTS[-1])
+
+# 4.240.0 (LF1, his card 2026-12-18 20:09 MT "B. Blue and signal"): pages and cards on a neutral ground (near-white in
+# light, charcoal in dark); the menu stays navy in both; blue (accent) marks where you are; orange (go) marks what to do
+# next: the main button, the menu's "waiting on you" dot (rail_go) and a small next-step mark (go_mark, call b: darker in
+# light so it reaches 3:1). Nothing else is orange. Direction page: claude/stationkeeper-look-and-feel-direction.md.
 LIGHT = {
-    "bg": "#EEF2F7", "surface": "#FFFFFF", "surface2": "#F6F8FB", "border": "#D3DBE6", "border_strong": "#AEB9C9",
-    "text": "#0E1A2B", "muted": "#4E5D71", "faint": "#66748A",
+    "bg": "#F3F4F6", "surface": "#FFFFFF", "surface2": "#F6F7F9", "border": "#DDE0E5", "border_strong": "#B4BAC3",
+    "text": "#14171C", "muted": "#5B6470", "faint": "#6B7480",
     "accent": "#1F5FAD", "accent_hover": "#184E90", "accent_fg": "#FFFFFF", "accent_soft": "#E2ECF8",
+    "go": "#F08C00", "go_hover": "#F59F26", "go_fg": "#1A1103", "go_mark": "#B86A00",
     "rail": "#0F1E33", "rail_text": "#C7D3E3", "rail_active": "#1F5FAD", "rail_active_text": "#FFFFFF",
     "rail_group": "#9FB1C9", "rail_rule": "#22344F", "rail_sel_bg": "#1C3A63", "rail_sel_bar": "#5B9BEB", "rail_card": "#13253F",
     "rail_done": "#187A40", "rail_done_text": "#FFFFFF", "rail_now_text": "#06101F", "rail_ring": "#3A4B66", "rail_dim": "#8796AB",
     "rail_ok": "#4ADE80", "rail_warn": "#FBBF24",        # 4.27.3: a step's state on the navy, the same in light and dark
+    "rail_go": "#F08C00",                                # 4.240.0: waiting on you (orange on the navy, 6.7:1)
     "ok": "#146C36", "ok_soft": "#DCF3E4", "warn": "#9A4508", "warn_soft": "#FCEFD9", "crit": "#B91C1C", "crit_soft": "#FBE2E2",
     "req": "#146C36", "req_soft": "#DCF3E4", "ctx": "#1D4ED8", "ctx_soft": "#DFE8FB", "cust": "#7E22CE", "cust_soft": "#EFE1FA", "cui": "#502B85", "cui_soft": "#EDE6F6",
-    "head": "#334155", "head_soft": "#E5E9EF", "focus": "#2E7BE0", "page": "#DCE3EC",
-    "border_soft": "#DCE2EA", "accent_line": "#9DB6D9", "accent_tint": "#F2F7FD",
+    "head": "#334155", "head_soft": "#E8EAEE", "focus": "#2E7BE0", "page": "#E4E6EA",
+    "border_soft": "#E5E7EB", "accent_line": "#9DB6D9", "accent_tint": "#F2F7FD",
 }
 DARK = {
-    "bg": "#0B1220", "surface": "#121B2C", "surface2": "#172235", "border": "#26344B", "border_strong": "#3A4B66",
-    "text": "#E6ECF5", "muted": "#A3B1C4", "faint": "#8796AB",
-    "accent": "#5B9BEB", "accent_hover": "#76ADF0", "accent_fg": "#06101F", "accent_soft": "#1A2C47",
+    "bg": "#14171C", "surface": "#1C2027", "surface2": "#232832", "border": "#2A303A", "border_strong": "#3D4450",
+    "text": "#ECEEF1", "muted": "#A0A7B1", "faint": "#8C939D",
+    "accent": "#5B9BEB", "accent_hover": "#76ADF0", "accent_fg": "#06101F", "accent_soft": "#1E2A3A",
+    "go": "#F08C00", "go_hover": "#F59F26", "go_fg": "#1A1103", "go_mark": "#F08C00",
     "ok": "#4ADE80", "ok_soft": "#123323", "warn": "#FBBF24", "warn_soft": "#3A2A0B", "crit": "#F87171", "crit_soft": "#3B1414",
     "req": "#4ADE80", "req_soft": "#133524", "ctx": "#7FA8F5", "ctx_soft": "#172A4D", "cust": "#C59AF5", "cust_soft": "#2C1A44", "cui": "#C4B0EC", "cui_soft": "#2A1D42",
-    "head": "#B3C0D2", "head_soft": "#1E293B", "focus": "#76ADF0", "page": "#1A2436",
-    "border_soft": "#243248", "accent_line": "#2E4F7C", "accent_tint": "#15233A",
+    "head": "#B9BFC8", "head_soft": "#262A31", "focus": "#76ADF0", "page": "#202329",
+    "border_soft": "#262B33", "accent_line": "#2E4F7C", "accent_tint": "#18212E",
 }
 DARK.update({k: v for k, v in LIGHT.items() if k.startswith("rail")})   # 4.27.3: the menu is one navy, light and dark
 # what each decision is called and how it is tagged in the page margin (colors come from the tokens)
@@ -145,7 +161,7 @@ QWidget {{ color: {t['text']}; }}
 QMainWindow, QDialog, QWidget#page {{ background: {t['bg']}; }}
 QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; border: none; }}
 QToolTip {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border']}; padding: 4px 6px; }}
-QLabel[role="display"] {{ font-size: {TYPE['display']}pt; font-weight: 600; }}
+QLabel[role="display"] {{ font-size: {TYPE['display']}pt; font-weight: 700; }}
 QLabel[role="title"] {{ font-size: {TYPE['title']}pt; font-weight: 600; }}
 QLabel[role="label"] {{ font-size: {TYPE['label']}pt; font-weight: 600; color: {t['muted']}; letter-spacing: 0.6px; }}
 QLabel[role="muted"] {{ color: {t['muted']}; }}
@@ -167,8 +183,10 @@ QPushButton {{ background: {t['surface']}; color: {t['text']}; border: 1px solid
 QPushButton:hover {{ border-color: {t['accent']}; }}
 QPushButton:focus {{ border: 2px solid {t['focus']}; }}
 QPushButton:disabled {{ color: {t['faint']}; border-color: {t['border']}; }}
-QPushButton[kind="primary"] {{ background: {t['accent']}; color: {t['accent_fg']}; border: 1px solid {t['accent']}; font-weight: 600; }}
-QPushButton[kind="primary"]:hover {{ background: {t['accent_hover']}; }}
+QPushButton[kind="primary"] {{ background: {t['go']}; color: {t['go_fg']}; border: 1px solid {t['go']}; font-weight: 600; }}
+QPushButton[kind="primary"]:hover {{ background: {t['go_hover']}; border-color: {t['go_hover']}; }}
+QPushButton[kind="primary"]:focus {{ border: 2px solid {t['text']}; }}
+QPushButton[kind="primary"]:disabled {{ background: {t['surface2']}; color: {t['faint']}; border: 1px solid {t['border']}; }}
 QPushButton[kind="ghost"] {{ background: transparent; border: 1px solid transparent; color: {t['accent']}; }}
 QPushButton[kind="ghost"]:hover {{ background: {t['accent_soft']}; }}
 QPushButton[kind="danger"] {{ color: {t['crit']}; border-color: {t['crit']}; }}
@@ -274,6 +292,12 @@ def apply(app, choice=None):
                       (QPalette.PlaceholderText, "faint"), (QPalette.Mid, "border")):
         pal.setColor(role, QColor(t[key]))
     app.setPalette(pal)
+    global UI_FONT
+    try:                                             # 4.240.0: Segoe UI Variable where Windows 11 has it
+        from PySide6.QtGui import QFontDatabase
+        UI_FONT = pick_font(QFontDatabase.families())
+    except Exception:                                # noqa: BLE001
+        UI_FONT = FONTS[-1]
     f = QFont(UI_FONT, TYPE["body"])
     app.setFont(f)
     app.setStyleSheet(qss(t))

@@ -31,14 +31,16 @@ class StepCard(ClickFrame):
 
     def set(self, s):
         t = D.tokens()
-        col = {"done": t["ok"], "now": t["accent"]}.get(s["state"], t["faint"])
-        soft = {"done": t["ok_soft"], "now": t["accent_soft"]}.get(s["state"], t["border"])
+        # 4.240.0 (LF1): the step you are on is outlined in the go orange (what to do next); its words stay plain ink
+        col = {"done": t["ok"], "now": t["go_mark"]}.get(s["state"], t["faint"])
+        soft = {"done": t["ok_soft"], "now": t["border"]}.get(s["state"], t["border"])
+        cap = t["text"] if s["state"] == "now" else col
         self.cap.setText(f"{s['n']}  {WORD[s['state']]}")
         self.bar.setValue(int(round(100 * s["progress"])))
         self.text.setText(s["summary"])
-        bd = f"2px solid {t['accent']}" if s["state"] == "now" else f"1px solid {t['border']}"
+        bd = f"2px solid {t['go_mark']}" if s["state"] == "now" else f"1px solid {t['border']}"
         self.setStyleSheet(f"QFrame#stepCard{{background:{t['surface']};border:{bd};border-radius:10px;}}"
-                           f"QLabel#cardCap{{color:{col};font-size:11px;font-weight:700;letter-spacing:1px;background:transparent;}}"
+                           f"QLabel#cardCap{{color:{cap};font-size:11px;font-weight:700;letter-spacing:1px;background:transparent;}}"
                            f"QLabel#cardName{{font-size:16px;font-weight:600;color:{t['text']};background:transparent;}}"
                            f"QLabel#cardText{{color:{t['muted']};background:transparent;}}"
                            f"QProgressBar{{background:{soft};border:none;border-radius:3px;}}"

@@ -8,7 +8,7 @@ from skqt.design import DARK as T
 
 NAVY = T["rail"]                     # the Files panel: Stationkeeper's left-hand menu
 NAVY_LINE = T["rail_rule"]
-ORANGE = "#f08c00"                   # the plus (Graphics Review's one accent of its own, from the try-out)
+ORANGE = T["go"]                     # the plus; 4.240.0: Stationkeeper's go color (LF1, the same orange in both apps)
 INK = T["text"]
 MUTED = T["muted"]
 PAGE = T["bg"]

@@ -1454,6 +1454,12 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+LOOK: A CALMER GROUND, ORANGE FOR WHAT TO DO NEXT (4.240.0)
+  - Pages and cards sit on a neutral gray (charcoal in dark, near-white in light). The menu stays navy.
+  - Blue marks where you are: the menu item, the tab and the step you have open, links.
+  - Orange marks what to do next: the main button on a page, the step you are on in Overview's path, and a step
+    waiting on you in the menu. A button that cannot be used yet is gray, never orange.
+  - Page titles are larger and bold. Graphics Review uses the same colors.
 ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
   - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
     takes the term out of every place in the document you are looking at, and later scans of that document leave it out
