@@ -79,7 +79,7 @@ a = Analysis(
           + [('assets/brand/' + f, 'assets/brand') for f in (sorted(os.listdir('assets/brand'))
              if os.path.isdir('assets/brand') else []) if f.startswith('logo_') and f.lower().endswith('.png')],   # 4.202.0: every look's file; branding keeps three logos
     hiddenimports=['skqt.grwin', 'skqt.grcanvas', 'skqt.grfiles', 'skqt.grthreads', 'skqt.grdialogs', 'skqt.grstyle',
-                   'skqt.logoplate', 'skqt.grsize', 'skqt.winfit', 'grmodel', 'grstore', 'skreviewfile', 'netguard', 'PySide6.QtSvg'],
+                   'skqt.logoplate', 'skqt.grsize', 'skqt.winfit', 'skqt.motion', 'grmodel', 'grstore', 'skreviewfile', 'netguard', 'PySide6.QtSvg'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

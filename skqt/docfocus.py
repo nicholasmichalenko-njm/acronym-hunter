@@ -188,8 +188,9 @@ def effort_line(page):
     except Exception:  # noqa: BLE001
         root = ""
     import html
-    page.folder_lbl.setText(f"Effort folder: <a href='open'>{html.escape(root)}</a>. A file you put in it is added here by "
-                            "itself; what you delete here goes to its Deleted folder." if root else "")
+    page.folder_lbl.setText(f"Effort folder: <a href='open'>{html.escape(root)}</a>" if root else "")   # 4.242.0 (LF3): the rest is its tooltip
+    page.folder_lbl.setToolTip("A file you put in it is added here by itself; what you delete here goes to its Deleted folder."
+                               if root else "")
     return root
 
 

@@ -1044,6 +1044,8 @@ class MainWindow(QMainWindow):
             self.page_title.setText(t)
             self.page_sub.setText(("In Preview: not turned on for this team" if why["kind"] == "preview" else
                                    f"For {', '.join(why['roles'])}") + (f"  ·  {self.effort_name}" if self.effort_name else ""))
+            self.page_sub.setVisible(True)             # 4.242.0: a page held by another role still says so
+            self.page_title.setToolTip("")
             diag.activity("qt_page_blocked")
             return False
         from . import noeffort as NE                 # 4.60.0: an effort's page with nothing open says so, with one way in
@@ -1072,7 +1074,8 @@ class MainWindow(QMainWindow):
         self.page_title.setText(t)
         self.beta_pill.setVisible(step in BETA)
         self.page_sub.setText(__import__("skqt.effortsetview", fromlist=["x"]).sub(self, step, sub))   # 4.32.0: which set a change goes to
-        self.page_sub.setVisible(step not in __import__("skqt.pagetitles", fromlist=["x"]).NO_SUB)   # 4.212.0 (AM3, C12)
+        self.page_sub.setVisible(False)            # 4.242.0 (LF3, his card L2): titles speak, the line is the title's tooltip
+        self.page_title.setToolTip(sub)
         try:
             self.refresh_access()                  # 3.13.0: a stage moved or a role changed shows in the menu
         except Exception:

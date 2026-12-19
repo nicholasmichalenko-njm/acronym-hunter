@@ -23,7 +23,7 @@ class GlobalPage(QWidget):
         v = QVBoxLayout(body); v.setContentsMargins(D.SPACE["l"], D.SPACE["l"], D.SPACE["l"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         GV.add_card(self, v)
         self.edit_card = D.Card("Change the Global Standards", "Each opens that part of the Global Standards as it is, to change. "
-                                "A change is saved as you make it; an open effort keeps its own standards and is not touched.")
+                                "A change is saved as you make it; an open effort keeps its own standards and is not touched.", say=True)
         row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["s"])
         self.edit_buttons = {}
         for step, text in EDITORS:

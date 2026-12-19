@@ -38,6 +38,7 @@ def build(hp):
     bar.export("Export all...", lambda: host.go("exportall"), "Every output of the effort in one dated folder")
     hp.move_btn = bar.primary("Move stage...", lambda: hp.move_dialog(),      # 3.82.0: the dashboard's main button
                               "Move the effort to its next stage")
+    hp.move_btn.setProperty("kind", "")     # 4.242.0 (LF3): Overview's one orange button is Your next step's
     return bar
 
 

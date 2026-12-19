@@ -77,6 +77,10 @@ class PathStrip(QFrame):
             b.setVisible(not self.compact)              # 3.96.0: the map above shows the steps
         self.note.setText(EP.TYPES[p["type"]]["note"] + ("" if self.compact else f"  Next: {nxt['label']}." if nxt else
                                                          "  Every step is done or not needed."))
+        self.note.setVisible(not self.compact)      # 4.242.0 (LF3): the type's how-to is its chooser's tooltip on Overview
+        if self.compact:
+            for wdg in self.findChildren(__import__("PySide6.QtWidgets", fromlist=["QComboBox"]).QComboBox):
+                wdg.setToolTip(self.note.text())
         return self.now
 
     def set_type(self, t):

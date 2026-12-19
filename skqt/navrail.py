@@ -51,6 +51,8 @@ class ClickFrame(QFrame):
     def __init__(self, name):
         super().__init__()
         self.setObjectName(name); self.setCursor(Qt.PointingHandCursor)
+        from .motion import lift                     # 4.241.0 (LF2): a card that opens something lifts on hover
+        lift(self)
 
     def mouseReleaseEvent(self, e):
         if e.button() == Qt.LeftButton and self.rect().contains(e.position().toPoint()):
@@ -103,7 +105,7 @@ class StepButton(QPushButton):
                                       "font-size:11px;font-weight:700;background:transparent;}")
         else:
             self.circle.setStyleSheet("QLabel#railStepNo{border-radius:12px;font-size:11px;font-weight:700;" + _circle(self.n, state, t) + "}")
-        col = {"done": t["rail_ok"], "now": t["rail_warn"]}.get(state, t["rail_dim"])
+        col = {"done": t["rail_ok"], "now": t["rail_go"]}.get(state, t["rail_dim"])    # 4.240.0: waiting on you, orange
         # 4.29.3 (Nicholas 2026-11-13 11:06): Documents carries no count in the menu (new files are said on Documents
         # itself), and a word that would run over the entry's name is left off; the entry's tip still says it.
         if self.key == "library" and badge != "done":
@@ -154,6 +156,8 @@ def build(w, rv, rail, beta):
     hint.setStyleSheet("QLabel#railHint{color:#8EA2BD;font-size:11px;padding:4px 10px;background:transparent;}")
     rv.addWidget(hint)
     w.rail_hint = hint
+    from .motion import rail_marker                 # 4.241.0 (LF2): the marker slides to the item picked
+    w.rail_marker = rail_marker(rv.parentWidget(), w.steps)
 
 
 NS_NUM = {k: i for i, (k, _n, _w) in enumerate(NS.STEPS, 1)}
