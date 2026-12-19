@@ -63,6 +63,24 @@ for i, t in enumerate(LINES):
         check(f"line {i + 1} {term}: one line tall", tall <= (want[3] - want[1]) + 6, (got, want))
         check(f"line {i + 1} {term}: on its own letters", all(abs(g - w) <= 6 for g, w in zip(got, want)), (got, want))
 
+# His case was a graphic (2026-12-18 17:51 MT: "It was on a graphic"): a label sitting on a connector line, a line close
+# under the words, and a reading whose box takes in the line. The box stays on the label's letters.
+G = font(22)
+label = "SEIT reviews IPT outputs"
+gim = Image.new("L", (900, 120), 255); gd = ImageDraw.Draw(gim)
+gd.text((120, 37), label, fill=0, font=G); gd.line((40, 60, 860, 60), fill=0, width=2)
+gg = np.array(gim)
+lb = gd.textbbox((120, 37), label, font=G)
+gbox = (lb[0], lb[1] - 1, lb[2], 63)                 # the reader's box reaches the line
+for term in ("SEIT", "IPT"):
+    k = label.index(term)
+    one = Image.new("L", (900, 120), 255); od = ImageDraw.Draw(one)
+    od.text((120 + od.textlength(label[:k], font=G), 37), term, fill=0, font=G)
+    want = ink_box(np.array(one))
+    got = IB.tighten(gg, gbox, label, k, k + len(term))
+    check(f"graphic, {term} on a connector line: the line is left out", got[3] <= want[3] + 2 and abs(got[1] - want[1]) <= 3, (got, want))
+    check(f"graphic, {term}: on its own letters", all(abs(g - w) <= 4 for g, w in zip(got, want)), (got, want))
+
 f = AG.line_finds(readings, ["KMU"], page)
 check("line_finds puts each KMU on its own line", len(f) == 2 and all(x["box"][3] - x["box"][1] < 40 for x in f),
       [x["box"] for x in f])
