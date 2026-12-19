@@ -145,7 +145,7 @@ check("NC1: the choices in order, This effort first: Not a term here (This effor
       "word...), Never a term (Ordinary word, Exclusion list: every effort)", words == ["This effort", "This document",
       "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort"], words)
 heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
-check("... under the two headings, before Change the term", heads[-3:] == ["<b>Not a term here</b>", "<b>Never a term</b>", "<b>Change the term</b>"], heads)
+check("... under the two headings, before Change the term", heads[-3:] == ["<b>Not a term here:</b>", "<b>Never a term:</b>", "<b>Change the term</b>"], heads)
 says = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and any(x.text() == SAYS for _w, SAYS in NW.SAYS.values())]
 check("NC1: no text under the buttons; what each does is its hover tip", not says and all(b.why[k].toolTip() for k in b.why), says)
 check("a text find has no Not text", "nottext" not in b.why and getattr(b, "b_nottext", None) is None)

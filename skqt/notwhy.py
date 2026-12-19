@@ -45,8 +45,8 @@ def _row(op, f, m, head, keys, fns):
     shown = [k for k in keys if fns.get(k) is not None]
     if not shown:
         return
-    m.addWidget(D.label(f"<b>{head}</b>", "muted", wrap=False))
     row = FlowLayout(); row.setSpacing(6)
+    row.addWidget(D.label(f"<b>{head}:</b>", "muted", wrap=False))   # on the row's own line (4.231.0: the card fits 700 px)
     for k in shown:
         words, says = SAYS[k]
         b = D.button(words, None, fns[k], says)

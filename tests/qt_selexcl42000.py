@@ -115,10 +115,10 @@ check("the choices: This effort first, then This document, This page only, Part 
       words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: this effort",
                 "Exclusion list: every effort"], words)
 heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
-check("... under two headings, Not a term here and Never a term", ["<b>Not a term here</b>", "<b>Never a term</b>"] == [h for h in heads if h in ("<b>Not a term here</b>", "<b>Never a term</b>")], heads)
+check("... under two headings, Not a term here and Never a term", ["<b>Not a term here:</b>", "<b>Never a term:</b>"] == [h for h in heads if h in ("<b>Not a term here:</b>", "<b>Never a term:</b>")], heads)
 order = [x.text() for x in b.middle.findChildren(QWidget) if isinstance(x, (QAbstractButton, QLabel)) and x.isVisibleTo(b)]
 check("... Not a term here before its choices, Never a term before the exclusion list",
-      order.index("<b>Not a term here</b>") < order.index("This page only") < order.index("<b>Never a term</b>")
+      order.index("<b>Not a term here:</b>") < order.index("This page only") < order.index("<b>Never a term:</b>")
       < order.index("Exclusion list: every effort"), order)
 check("... each choice still says what it does", all(b.why[k].toolTip() for k in b.why))
 
