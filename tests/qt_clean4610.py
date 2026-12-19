@@ -42,7 +42,7 @@ w.open_effort("Heron"); app.processEvents()
 effort = [k for k, _t in MW.RAIL[0][1]]
 check("Redlining is in the effort's list, after Deliverables", effort.index("redline") == effort.index("deliverables") + 1, effort)
 check("the last entry reads Submission Check", w.step_btns["finalcheck"].text() == "Submission Check" and TITLES["finalcheck"][0] == "Submission Check")
-foot = [k for k, _t in MW.RAIL[-1][1]]   # 4.227.0: Technical Editing added a group
+foot = [k for k, _t in MW.RAIL[-1][1]]   # 4.229.0: Technical Editing added a group
 check("the foot of the menu: Effort Activity, Effort Backup, Settings", foot == ["activity", "backup", "settings"], foot)
 
 w.rail_go("home"); app.processEvents()

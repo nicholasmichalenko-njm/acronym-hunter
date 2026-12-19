@@ -1,8 +1,8 @@
-"""The effort's style sheet for technical editing (4.227.0, TE1 of claude/stationkeeper-technical-editing-direction.md):
+"""The effort's style sheet for technical editing (4.229.0, TE1 of claude/stationkeeper-technical-editing-direction.md):
 one list that Copy review, the Style sheet page and Stationkeeper Macros in Word all read (his card of 2026-12-18
 19:10 MT, "App finds, Word fixes, one list").
 
-Kept in the effort's workspace under "techedit_sheet" (3.54.0) with two lists added in 4.227.0, both optional so an
+Kept in the effort's workspace under "techedit_sheet" (3.54.0) with two lists added in 4.229.0, both optional so an
 older effort reads the same:
     terms {written: write}, off [rule ids], skips [finding keys], words [known words], customer_terms {word: theirs},
     keep [{"text", "kind"}]   places Word keeps on one line (Keep together; the Chicago set is built into the macro),

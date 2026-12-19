@@ -1,4 +1,4 @@
-"""Readability (4.227.0, TE1 of claude/stationkeeper-technical-editing-direction.md; his card of 2026-12-18 19:15 MT,
+"""Readability (4.229.0, TE1 of claude/stationkeeper-technical-editing-direction.md; his card of 2026-12-18 19:15 MT,
 "Section with three pages"): how hard each section of a draft is to read, lifted out of Copy Review onto a page of its
 own under Technical Editing. Pick a draft (the same list Copy Review has) and Read: grade level (Flesch-Kincaid), words
 a sentence and the share of sentences in the passive, by section. The draft is only read. Rules only; nothing leaves

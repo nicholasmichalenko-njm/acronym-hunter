@@ -1,4 +1,4 @@
-"""4.227.0 (TE1 of claude/stationkeeper-technical-editing-direction.md): one rule list for the app and Word. The effort's
+"""4.229.0 (TE1 of claude/stationkeeper-technical-editing-direction.md): one rule list for the app and Word. The effort's
 style sheet reaches rules.json in the effort's Stationkeeper Data (his card of 2026-12-18 19:10 MT, "App finds, Word fixes,
 one list"): terms, words known, rules on or off, Keep together (with acronyms that hold a space or slash), proper nouns
 (the editor's and the acronym meanings'), and the house settings (numbered parts capitalized, % with numerals). Words
@@ -56,7 +56,7 @@ errs = MS.errors(dict(r, manifest_revision=1), schema)
 check("rules.json follows the shipped schema", not errs, errs)
 check("words known go into the effort's dictionary", "Kestrelnet" in ED.dictionary_words(cfg, LIST, ws))
 
-res = ED.publish(cfg, ws, LIST, "Kestrel", "4.227.0")
+res = ED.publish(cfg, ws, LIST, "Kestrel", "4.229.0")
 got = json.load(open(os.path.join(ED.folder(LIST), "rules", "rules.json"), encoding="utf-8"))
 check("published: the lists are in rules.json", any(k["text"] == "Kestrel Operations Plan" for k in got["keep_together"]) and res)
 
@@ -81,5 +81,5 @@ check("% throughout: nothing flagged", not [f for f in T.review(same) if f["rule
 f = [f for f in T.review(mixed) if f["rule"] == "percent"]
 check("% and percent mixed: the fewer way flagged, the other suggested", len(f) == 1 and f[0]["hit"] == "20 percent" and f[0]["fix"] == "20%", f)
 
-print(f"TE1 RULES 42270 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
+print(f"TE1 RULES 42290 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

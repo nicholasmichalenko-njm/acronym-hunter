@@ -2,7 +2,7 @@
 any Word file; Unfiled works the same), pick the level (Full copy review, Consistency and mechanics, Last look) and
 Review. Findings by group, level, section and status; the selected one shows its sentence with the words marked, the
 suggestion and why: Accept, Skip here, Skip in this effort, Add to the style sheet. Make the edited copy writes the
-accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). 4.227.0 (TE1): Copy
+accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). 4.229.0 (TE1): Copy
 review is the first page of the Technical Editing section; the style sheet and readability are pages of their own
 (stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. Rules only (techedit.py); nothing leaves the PC."""
 import html
@@ -204,7 +204,8 @@ class TechEditPage(QWidget):
         self.detail.setHtml(f"<p><b>{html.escape(f['title'])}</b> ({f['level']}, {html.escape(f['group'])})</p>"
                             f"<p style='color:gray'>{html.escape(f['section'])}</p><p>{sent}</p>"
                             f"<p><b>Suggested:</b> {html.escape(f['fix'] or '')}</p><p style='color:gray'>{html.escape(f['why'])}</p>")
-        self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms"))
+        self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
+        self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
 
     # ------------------------------------------------------------ decisions
     def mark(self, st, findings=None):
@@ -237,7 +238,13 @@ class TechEditPage(QWidget):
                 s["terms"][f["hit"].lower()] = f["fix"]
             elif f["rule"] == "customer_terms":
                 s["customer_terms"][f["hit"].lower()] = f["fix"]
+            elif f["rule"] == "capitals":                 # 4.229.0 (TE3): a name the rule did not know
+                TS.add_proper(s, [f["hit"]])
         self.save_sheet(s)
+        caps = {f["hit"].casefold() for f in fs if f["rule"] == "capitals"}
+        if caps:
+            self.found = [g for g in self.found if not (g["rule"] == "capitals" and g["hit"].casefold() in caps)]
+            self.fill()
         return s
 
     def make_copy(self, out=None):

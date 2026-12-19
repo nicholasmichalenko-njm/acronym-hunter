@@ -29,7 +29,7 @@ for _r, _ks in TOOLS.items():                       # 4.4.0: Drafts > Acronyms f
     if "drafts" in _ks:
         _ks.add("draftacr")
         _ks.add("acrchanges")                       # 4.123.0 (AC3): Acronyms > Changes follows Our drafts
-for _r, _ks in TOOLS.items():                       # 4.227.0 (TE1): the Technical Editing pages follow Copy review
+for _r, _ks in TOOLS.items():                       # 4.229.0 (TE1): the Technical Editing pages follow Copy review
     if "techedit" in _ks:
         _ks.update(("stylesheet", "readability"))
 for _r, _ks in TOOLS.items():                       # 4.3.0: Matrix & Outline's Place and Outline follow Shred and Setup

@@ -37,7 +37,7 @@ before = hashlib.sha256(open(draft, "rb").read()).hexdigest()
 
 from skqt import mainwin as MW
 te = dict(MW.RAIL)["Technical Editing"]
-check("4.227.0 (TE1): Copy review, Style sheet and Readability are the Technical Editing section, not a Drafts tab",
+check("4.229.0 (TE1): Copy review, Style sheet and Readability are the Technical Editing section, not a Drafts tab",
       te == [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability")]
       and "techedit" not in [k for k, _t in MW.TABS["drafts"]], te)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()

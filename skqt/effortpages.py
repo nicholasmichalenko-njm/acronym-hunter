@@ -23,7 +23,7 @@ def install(w):
     w.pages.update({"tplprofiles": w.templates_page, "templates": w.named_page})
     from .teamview import TeamCard                         # 4.28.2 (answer 12): Team defaults is on the Team page, not in Settings
     w.team_page.team_card = TeamCard(w); w.team_page.layout().insertWidget(w.team_page.layout().count() - 1, w.team_page.team_card)
-    from .stylesheetpage import StyleSheetPage             # 4.227.0 (TE1): Technical Editing's Style sheet and Readability
+    from .stylesheetpage import StyleSheetPage             # 4.229.0 (TE1): Technical Editing's Style sheet and Readability
     from .readabilitypage import ReadabilityPage
     w.stylesheet_page, w.readability_page = StyleSheetPage(w), ReadabilityPage(w)
     w.pages.update({"stylesheet": w.stylesheet_page, "readability": w.readability_page})

@@ -136,14 +136,14 @@ def rules(config_dir, ws, effort_path, std=None):
     acr, ign = _acronyms(effort_path)
     out["acronyms"], out["ignore"] = acr, ign
     out.update(technical_edit(ws, {a["acronym"]: a["definition"] for a in acr}))
-    out["settings"].update(NumberedPartsCapitalized=True, PercentStyle="%")   # 4.227.0 (TE1): his Q5 and Q6 of 2026-12-18
+    out["settings"].update(NumberedPartsCapitalized=True, PercentStyle="%")   # 4.229.0 (TE1): his Q5 and Q6 of 2026-12-18
     if limits:
         out["page_limits"] = limits
     return out
 
 
 def technical_edit(ws, acronyms):
-    """4.227.0 (TE1 of claude/stationkeeper-technical-editing-direction.md, "one list"): the effort's style sheet as the
+    """4.229.0 (TE1 of claude/stationkeeper-technical-editing-direction.md, "one list"): the effort's style sheet as the
     macros read it, one collection per sheet (Style Terms, Known Words, Edit Rules, Keep Together, Proper Nouns). A
     workbook sheet of the same name is the macros' fallback when no effort is linked."""
     import techedit as T
@@ -160,7 +160,7 @@ def technical_edit(ws, acronyms):
 
 
 def dictionary_words(config_dir, effort_path, ws=None):
-    """The team's custom dictionaries and the effort's acronyms (in the list), one word each, sorted. 4.227.0: and the
+    """The team's custom dictionaries and the effort's acronyms (in the list), one word each, sorted. 4.229.0: and the
     words the effort's style sheet knows."""
     import customdict as CD
     import techsheet as TS

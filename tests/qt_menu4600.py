@@ -28,7 +28,7 @@ def check(name, ok, info=""):
 
 
 MENU = ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check",
-        "Copy Review", "Style Sheet", "Readability",   # 4.227.0 (TE1): the Technical Editing section
+        "Copy Review", "Style Sheet", "Readability",   # 4.229.0 (TE1): the Technical Editing section
         "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
@@ -57,7 +57,7 @@ check("the menu, in order", menu() == MENU, menu())
 check("nothing is hidden with no effort open", w.ws is None and hidden() == [], hidden())
 check("no entry carries a number", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("no heading says the effort's path", not any("PATH" in (h.text() if h is not None else "") for h in w.group_heads.values()))
-check("Technical Editing (4.227.0) and Standards and Formatting are the headings", [h.text() for h in w.group_heads.values() if h is not None] == ["TECHNICAL EDITING", "STANDARDS AND FORMATTING"])
+check("Technical Editing (4.229.0) and Standards and Formatting are the headings", [h.text() for h in w.group_heads.values() if h is not None] == ["TECHNICAL EDITING", "STANDARDS AND FORMATTING"])
 check("no Team, Calendar or Tasks entry", not {"team", "calendar", "tasks"} & set(w.step_btns))
 
 w.go("assign"); app.processEvents()
@@ -68,7 +68,7 @@ check("... the entry stays lit and the page is named", w.step_btns["assign"].isC
 for k in NE.SAY:
     w.go(k); app.processEvents()
 check("every effort page but Overview says so with nothing open", all(NE.wanted(w, k) for k in NE.SAY) and not NE.wanted(w, "home")
-      and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home"}) | {"activity", "authors", "graphics", "stylesheet"})   # 4.227.0 (TE1): Style sheet
+      and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home"}) | {"activity", "authors", "graphics", "stylesheet"})   # 4.229.0 (TE1): Style sheet
 pg.btn.click(); app.processEvents()
 check("the button goes to the efforts", w.stack.currentWidget() is w.efforts_page)
 w.go("styles"); app.processEvents()

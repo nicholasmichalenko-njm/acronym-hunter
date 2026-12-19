@@ -141,6 +141,8 @@ def rules():
         ("numbers_large", "Chicago style", "10 and up spelled out (use numerals)", CHECK, "twelve engineers"),
         ("serial_comma", "Chicago style", "A list of three with no comma before and or or", CHECK, "power, thermal and data"),
         ("percent", "Chicago style", "% and percent both used in the draft (keep one way)", CHECK, "15% and 20 percent"),
+        ("capitals", "Chicago style", "A capital in running text on a word that is not a proper noun", CHECK, "our Program"),
+        ("keep_together", "Chicago style", "Places a line could break where it should not (Keep Together in Word)", CHECK, "10 kg, Section L.4"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
@@ -220,6 +222,7 @@ def review(source, level="full", sheet=None, refs=None):
     pct_minor = "" if not (n_sign and n_word) else ("percent" if n_sign >= n_word else "%")
     banned = [(it, __import__("banned").pattern(it["Phrase"])) for it in (refs.get("banned") or []) if it.get("Phrase")]
     others = [n for n in (refs.get("other_names") or []) if len(n) >= 4]
+    sec_of = {}
     for p in paras:
         t = p["text"]
         if not t.strip():
@@ -231,6 +234,7 @@ def review(source, level="full", sheet=None, refs=None):
         if p["heading"]:
             section = t.strip()
         sec = section
+        sec_of[p["i"]] = sec
         # mechanics
         if on("doubled"):
             for m in re.finditer(r"\b(\w+)(\s+)(\1)\b", t, re.I):
@@ -299,7 +303,7 @@ def review(source, level="full", sheet=None, refs=None):
                 if "," not in m.group(2):
                     i = m.start(3) - 1
                     _f(out, "serial_comma", p, m.start(2), m.start(3) - 1, m.group(2) + ",", "Chicago: a comma before and or or in a list of three or more.", section=sec)
-        if on("percent") and not p["table"] and pct_minor:        # 4.227.0 (Q6): % is fine; only mixing is flagged
+        if on("percent") and not p["table"] and pct_minor:        # 4.229.0 (Q6): % is fine; only mixing is flagged
             rx = r"(\d+(?:\.\d+)?)\s?%" if pct_minor == "%" else r"(\d+(?:\.\d+)?)\s+percent\b"
             for m in re.finditer(rx, t, re.I):
                 fix = f"{m.group(1)}%" if pct_minor == "percent" else f"{m.group(1)} percent"
@@ -364,11 +368,32 @@ def review(source, level="full", sheet=None, refs=None):
                     lvl = FIX if it.get("Level") == "Banned" else CHECK
                     _f(out, "banned", p, m.start(), m.end(), it.get("Use instead") or "Rewrite", it.get("Why") or "On the team's banned list.",
                        level=lvl, section=sec)
+    _caps_and_keep(out, paras, sheet, acr, words, on, sec_of)
     if on("file_left") and any(left.values()) and paras:
         what = ", ".join(f"{n} {k}" for k, n in (("tracked changes", left["tracked"]), ("comments", left["comments"]),
                                                    ("hidden text runs", left["hidden"])) if n)
         _f(out, "file_left", paras[0], 0, 0, "Accept or remove them before the copy goes out", what + " still in the file.", hit="")
     return [f for f in _no_overlap(out) if f["key"] not in skips]
+
+
+def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
+    """4.229.0 (TE3): capitals, and one Check per Keep Together group (Word joins them)."""
+    import techcaps as TC
+    import techsheet as TS
+    by = {p["i"]: p for p in paras}
+    if on("capitals"):
+        proper = TS.proper_nouns({"terms": sheet.get("terms") or {}, "proper": sheet.get("proper") or []}, acr)
+        for i, a, b, w, part in TC.capitals(paras, proper, acr, words):
+            _f(out, "capitals", by[i], a, b, w[0].lower() + w[1:],
+               ("A numbered part keeps its capital only with its number (Section L.4); here it is lower case. " if part else "") +
+               "Chicago 8.1: lower case unless a proper noun. A name? Add it to the style sheet as a proper noun.", section=sec_of.get(i, ""))
+    if on("keep_together"):
+        keeps = list(sheet.get("keep") or []) + [{"text": t, "kind": "Acronym"} for t in TS.acronym_keeps(acr)]
+        for g, places in TC.keep_places([p for p in paras if not p.get("table")], keeps).items():
+            i, a, b, span = places[0]
+            _f(out, "keep_together", by[i], a, b, "Keep Together in Word (Stationkeeper Macros, Technical Edit)",
+               f"{g}: {len(places)} place(s) with a plain space. Word's Keep Together lists them; tick and Join.",
+               section=sec_of.get(i, ""))
 
 
 # a finding covered by a stronger one on the same words is left out (a placeholder is not also a banned phrase)

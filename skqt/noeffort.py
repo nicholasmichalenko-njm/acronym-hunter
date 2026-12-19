@@ -24,7 +24,7 @@ SAY = {"library": "Documents holds an effort's files, each marked with what it i
                   "without an effort, use Tools > Make a Word file from a PDF....",
        "finalcheck": "Submission Check checks an effort's volumes before they go. To check one file, use Submission Check "
                      "of a file... on Drafts or on a program's Documents.",   # 4.108.0; 4.158.0 (QT2)
-       "stylesheet": "Style sheet keeps an effort's own editing decisions, read by Copy review and by Word.",   # 4.227.0 (TE1)
+       "stylesheet": "Style Sheet keeps an effort's own editing decisions, read by Copy Review and by Word.",   # 4.229.0 (TE1)
        "activity": "Effort Activity lists everything that happened in an effort, by day."}
 BUTTON = "Open or create an effort"
 ON = True        # a test of a page itself, with nothing open, turns this off

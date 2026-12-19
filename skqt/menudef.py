@@ -9,7 +9,7 @@ from .navrail import FORMATTING, TECH_EDIT
 RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "Shred"), ("matrix", "Matrix"), ("outline", "Outline"),
                     ("setups", "Setup"), ("drafts", "Drafts"), ("acronyms", "Acronyms"), ("deliverables", "Deliverables"),
                     ("redline", "Redlining"), ("finalcheck", "Submission Check")]),   # 4.126.0 (S1): two halves, navrail.HALVES
-        # 4.227.0 (TE1; his card of 2026-12-18 19:15 MT, "Section with three pages",
+        # 4.229.0 (TE1; his card of 2026-12-18 19:15 MT, "Section with three pages",
         # claude/stationkeeper-technical-editing-direction.md): Technical Edit leaves Drafts for a section of its own
         (TECH_EDIT, [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability")]),
         # 4.175.0 (RA1): no Global Standards entry (every standards page has the switch, skqt/stdbar.py); Formatting is an entry
@@ -28,7 +28,7 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         "outline": [("outline", "Outline"), ("structpass", "From the customer's document")],   # 4.115.0 (M1): Matrix has no tabs; 4.73.0: our structure is decided on Outline; 4.66.0 Assign; 4.67.0 Check (Coverage under its More); 4.69.0 the crosswalk under Matrix > More
         "redline": [("redline", "Prepare"), ("rcheck", "Check"), ("exceptions", "Exceptions")],   # 4.61.0: Redlining is an entry of its own again, with the effort's other work
         "setups": [("setups", "Setup"), ("effortfmt", "Effort Formatting"), ("studio", "Template Studio")],   # 4.29.1: it works on the open effort's volume
-        "drafts": [("drafts", "Status"), ("reviews", "Color Reviews"),   # 4.227.0 (TE1): Edit left for Technical Editing
+        "drafts": [("drafts", "Status"), ("reviews", "Color Reviews"),   # 4.229.0 (TE1): Edit left for Technical Editing
                      # 4.114.0: the acronyms left for their own menu item
                    ("truth", "Wall of Truth"), ("markups", "Reviewer markups"), ("graphics", "Graphics")],   # 4.118.0 (M4): Graphics, off the menu
         # 4.114.0 (his words of 2026-12-05: "I think I need the menu item on the left specifically for acronyms abbreviations and
@@ -61,7 +61,7 @@ MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "pro
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
 VIEWS = {}                     # 3.90.0 views of Review's maps; 4.3.0: place, crosswalk and prove are the Shred page (placemode)
 BETA = {"fixcopy", "applyword"}                                  # 3.16.0: tools still being proven, marked Beta in the menu and on the page
-STANDARDS = tuple(k for g, items in RAIL if g == FORMATTING for k, _t in items)   # 4.227.0: by name (Technical Editing comes first)
+STANDARDS = tuple(k for g, items in RAIL if g == FORMATTING for k, _t in items)   # 4.229.0: by name (Technical Editing comes first)
 TECH_PAGES = tuple(k for g, items in RAIL if g == TECH_EDIT for k, _t in items)
 GROUP_OF = {k: (FORMATTING if e in STANDARDS else TECH_EDIT if e in TECH_PAGES else "") for k, e in RAIL_OF.items()}   # 4.60.0: no step numbers; the group only for the standards
 GROUP_OF.update({"settings": "", "efforts": "", "mywork": "", "tools": "", "team": ""})

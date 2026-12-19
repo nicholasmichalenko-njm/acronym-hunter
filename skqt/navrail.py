@@ -13,7 +13,7 @@ import navsteps as NS
 from . import design as D
 
 RAIL_HEAD = "Effort"           # 4.50.0: the first group, under THE EFFORT'S PATH (THE PROGRAM while a program is open)
-TECH_EDIT = "Technical Editing"             # 4.227.0 (TE1): Copy review, Style sheet, Readability under their own heading
+TECH_EDIT = "Technical Editing"             # 4.229.0 (TE1): Copy review, Style sheet, Readability under their own heading
 FORMATTING = "Standards and Formatting"      # 4.46.0 (decision 71): the menu group that holds Templates, Page Layout, Styles, Quick Parts
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT, claude/stationkeeper-the-record-and-the-app-direction.md, 5a): the two
 # labels of 4.126.0 (The customer's ask, Our response) are gone. Documents sits under Overview; a thin line with no

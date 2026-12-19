@@ -1,4 +1,4 @@
-"""Style Sheet (4.227.0, TE1 of claude/stationkeeper-technical-editing-direction.md; his card of 2026-12-18 19:15 MT,
+"""Style Sheet (4.229.0, TE1 of claude/stationkeeper-technical-editing-direction.md; his card of 2026-12-18 19:15 MT,
 "Section with three pages"): the effort's own editing decisions on one page under Technical Editing. Terms, words known
 and rules on or off (once Technical Edit's second tab, 3.54.0), with Keep together and Proper nouns added. Copy Review
 reads it, and Stationkeeper Macros in Word reads the same list from the effort's data (effortdata.rules), so the app
