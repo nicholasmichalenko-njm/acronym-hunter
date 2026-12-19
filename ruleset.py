@@ -60,7 +60,7 @@ EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 c
 
 # The rule each starter check keeps, as one sentence (the check says what it finds; the rule says what we write)
 WRITING_TEXT = {
-    "doubled": "No word is written twice in a row.", "spaces": "One space between words and after a sentence.",
+    "doubled": "No word is written twice in a row.", "spaces": "One space between words, and one after a period.",
     "space_punct": "No space before a comma, period, colon or semicolon.",
     "unmatched": "Every parenthesis and quotation mark is closed.", "range_dash": "A range of numbers or years takes an en dash.",
     "spelling": "Every word is in a word list or a team dictionary.", "blank_paras": "Spacing comes from the style, never blank paragraphs.",
@@ -74,7 +74,7 @@ WRITING_TEXT = {
     "passive": "Active voice, unless who acted does not matter.", "wordy": "No wordy phrases (to, not in order to).",
     "nominal": "Verbs, not nouns made from verbs (decide, not make a decision).",
     "customer_terms": "The customer's own words for its things.", "shall": "shall is the customer's word; we write will.",
-    "claims": "A claim carries a number in its sentence.", "captions": "A caption states a benefit.",
+    "claims": "A claim carries a number beside it.", "captions": "A caption states a benefit.",
     "placeholders": "No placeholders or notes are left in.", "stale": "No other effort's name is left in from reused text.",
     "file_left": "No tracked changes, comments or hidden text are left in the file.",
     "acr_case": "An acronym is written as the acronym list writes it.", "acr_twice": "An acronym is spelled out once.",
@@ -147,7 +147,8 @@ def effort(ws):
 def save_effort(ws, e):
     if ws is None:
         return
-    body = {k: v for k, v in (("values", e.get("values")), ("on", e.get("on")), ("except", e.get("except"))) if v}
+    body = {k: v for k, v in dict(ws.get(EFFORT_KEY) or {}).items() if k not in ("values", "on", "except")}   # limits, page-limited
+    body.update({k: v for k, v in (("values", e.get("values")), ("on", e.get("on")), ("except", e.get("except"))) if v})
     ws.set(EFFORT_KEY, body)
     try:
         __import__("teamlib").mark_effort_dirty(ws)
@@ -225,14 +226,34 @@ def look(config_dir, ws=None):
                     "value": None, "choices": (), "on": on, "chicago": "", "kept": RB.KEPT_NAME.get(r["kept"], r["kept"]),
                     "where": RB.WHERE_NAME.get(r["where"][0], "") if r["where"][0] else "", "example": "", "customer": "",
                     "source": "This effort" if (r["on"] and not on) else "Global Standards", "label": r["label"],
-                    "own": r["own"]})
+                    "own": r["own"], "where_key": tuple(r["where"])})
+    import prodrules as PRL
+    data = PRL.load(config_dir)
+    pre = (preset_layer(config_dir, ws).get("variables") or {}) if ws is not None else {}
+    plain = None
+    if ws is not None:                                        # the Global Standards for this volume, without the effort type
+        _d, _eid, default, _v = EFM.ids(config_dir, ws, data)
+        plain = PRL.resolved_type(data, default, None)
     for key, group, label, path, kind in EFM.FIELDS:
+        extra = {}
         try:
             if ws is not None:
                 got = EFM.get(config_dir, ws, key)
-                v, src = got["shown"], ("This effort" if got["effort"] is not None else "Global Standards")
+                v = got["shown"]
+                if got["effort"] is not None:
+                    src = "This effort"
+                elif key in pre:
+                    src = "Page-limited"
+                elif EFM.value(plain, key) != got["team"]:
+                    src = "Effort type"
+                else:
+                    src = "Global Standards"
+                lim = limit_of(ws, key)
+                if lim:
+                    extra = {"limit": lim[0], "limit_said": lim[1], "limit_where": lim[2] if len(lim) > 2 else "",
+                             "breaks": EFM.breaks(v, key, {key: (lim[0], lim[1])}), "fit": lim[0]}
             else:
-                v, src = EFM.value(__import__("prodrules").load(config_dir)["company"], key), "Global Standards"
+                v, src = EFM.value(data["company"], key), "Global Standards"
         except Exception:  # noqa: BLE001
             diag.swallowed()
             v, src = None, "Global Standards"
@@ -240,7 +261,17 @@ def look(config_dir, ws=None):
                     "text": (LOOK_TEXT.get(key, label + ": {v}.").format(v=_show(v)) if _show(v) else f"{group}, {label}: not set."),
                     "value": v,
                     "choices": (), "on": True, "chicago": "", "kept": "Built into the styles and the template; Submission Check",
-                    "where": _where_of(path), "example": "", "customer": "", "source": src, "field": key, "reach": LOOK_REACH})
+                    "where": _where_of(path), "example": "", "customer": "", "source": src, "field": key, "reach": LOOK_REACH,
+                    "options": LOOK_CHOICES.get(kind, ()), **extra})
+    if ws is None:                                            # RU3: the page-limited preset, edited for every effort
+        for key, v in preset(config_dir).items():
+            out.append({"id": "P-" + key, "tab": LOOK, "group": "When an effort is page-limited", "kind": CHOICE,
+                        "text": PRESET_TEXT[key].format(v=_show(v)).replace(" pt pt", " pt").replace(f"{CUSTOMER_MIN} pt", CUSTOMER_MIN),
+                        "value": v, "choices": (), "on": True, "chicago": "", "where": "Rules (the page-limited preset)",
+                        "kept": "Applied to every effort marked page-limited (Shred or Effort Home); the effort's own values win",
+                        "example": "", "customer": "", "source": "Global Standards", "preset": key, "reach": LOOK_REACH,
+                        "options": (LOOK_CHOICES["spacing"] if key == "line_spacing" else
+                                    (CUSTOMER_MIN, 8, 9, 10) if key == "table_size" else (0, 3, 6))})
     return out
 
 
@@ -361,7 +392,11 @@ def read_rows(config_dir, rows, ws=None):
         r = have.get(rid)
         if r is None:
             continue
-        if r["kind"] == CHOICE and rid in VALUES:
+        if r.get("preset"):
+            typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
+            if typed and _show(r["value"]) != typed and set_preset(config_dir, r["preset"], typed) is not None:
+                changed.append(rid)
+        elif r["kind"] == CHOICE and rid in VALUES:
             typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
             if typed and str(_show(r["value"])) != typed:
                 set_value(config_dir, rid, typed, ws)
@@ -377,3 +412,174 @@ def read_rows(config_dir, rows, ws=None):
                 set_exception(ws, rid, where)
                 changed.append(rid)
     return changed
+
+
+# ------------------------------------------------------------------ look values (RU2): changed where they are kept
+LOOK_CHOICES = {"spacing": ("single", "1.15", "1.5", "double"), "position": ("above", "below"), "onoff": (YES, NO),
+                "paper": ("Letter", "A4", "Legal", "Tabloid"),
+                "font": ("Arial", "Calibri", "Cambria", "Garamond", "Georgia", "Times New Roman", "Verdana")}
+
+
+def look_choices(key):
+    import effortformat as EFM
+    return LOOK_CHOICES.get(EFM.FIELD[key][4], ())
+
+
+def typed_look(key, v):
+    """A look value as typed (a size, inches, On or Off) in the form the standard keeps; None when it cannot be read."""
+    import effortformat as EFM
+    kind = EFM.FIELD[key][4]
+    s = " ".join(str(v if v is not None else "").split())
+    if not s:
+        return None
+    if kind in ("size", "inches"):
+        try:
+            x = float(s.replace("pt", "").replace("in", "").strip())
+        except ValueError:
+            return None
+        return int(x) if x == int(x) and kind == "size" else x
+    if kind == "onoff":
+        return _yes(s)
+    if kind in ("spacing", "position"):
+        return s.lower() if s.lower() in LOOK_CHOICES[kind] else None
+    return s
+
+
+def set_look(config_dir, key, v, ws=None):
+    """A look value for every effort (ws None: the Global Standards, where Formatting keeps it) or for this effort (its
+    layer, as Effort Formatting keeps it). '' or None takes this effort's value off. Returns the value now in force."""
+    import effortformat as EFM
+    import prodrules as PRL
+    v = typed_look(key, v) if v not in (None, "") else None
+    if ws is not None:
+        EFM.set_value(config_dir, ws, key, v)
+        save_effort(ws, effort(ws))
+        return EFM.get(config_dir, ws, key)["shown"]
+    if v is None:
+        return None
+    f = EFM.FIELD[key]
+    data = PRL.load(config_dir)
+    c = data["company"]
+    if f[4] == "position":
+        for cap in c.get("captions") or []:
+            if cap.get("label") == f[3][1] and cap.get("part", "body") == "body":
+                cap["position"] = v
+    elif key == "heading_font":
+        for h in EFM.HEADINGS:
+            EFM._put(c, ("style_defs", h, "font"), v)
+    else:
+        EFM._put(c, f[3], v)
+    PRL.save(config_dir, data)
+    return EFM.value(PRL.load(config_dir)["company"], key)
+
+
+# ------------------------------------------------------------------ RU3: customer limits and presets
+# his card RQ4 (2026-12-18 20:32 MT, "A few tight values, editable"): marking an effort page-limited applies these
+CUSTOMER_MIN = "the customer's smallest"
+PAGE_LIMITED = {"line_spacing": "single", "space_after_body": 6, "table_size": CUSTOMER_MIN}
+PRESET_TEXT = {"line_spacing": "When page-limited, body text line spacing is {v}.",
+               "space_after_body": "When page-limited, body text has {v} pt after each paragraph.",
+               "table_size": "When page-limited, table text is {v} pt."}
+
+
+def preset(config_dir):
+    """The page-limited preset as the Global Standards keep it (his values unless changed on Rules)."""
+    import rulebook as RB
+    got = dict(PAGE_LIMITED)
+    got.update({k: v for k, v in ((RB.load_extra(config_dir).get("presets") or {}).get("page_limited") or {}).items() if k in got})
+    return got
+
+
+def set_preset(config_dir, key, v):
+    import rulebook as RB
+    if key not in PAGE_LIMITED:
+        return None
+    pr = dict(RB.load_extra(config_dir).get("presets") or {})
+    pl = dict(pr.get("page_limited") or {})
+    s = " ".join(str(v if v is not None else "").split())
+    if s.casefold() in ("", CUSTOMER_MIN.casefold()) and key == "table_size":
+        val = CUSTOMER_MIN
+    else:
+        val = typed_look(key, s)
+        if val is None:
+            return None
+    if val == PAGE_LIMITED[key]:
+        pl.pop(key, None)
+    else:
+        pl[key] = val
+    pr["page_limited"] = pl
+    RB.save_extra(config_dir, presets={k: x for k, x in pr.items() if x})
+    return preset(config_dir)[key]
+
+
+def preset_layer(config_dir, ws):
+    """The layer the page-limited preset adds for an effort marked page-limited (kept by sync_effort): the effort's own
+    values still win over it. Empty for any other effort."""
+    d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
+    if not d.get("page_limited"):
+        return {}
+    v = {}
+    for key, val in preset(config_dir).items():
+        if val == CUSTOMER_MIN:
+            lim = (d.get("limits") or {}).get(key)
+            if not lim:
+                continue
+            val = lim[0]
+        v[key] = val
+    return {"variables": v} if v else {}
+
+
+def customer_limits(rows):
+    """{look key: (value, what the customer says, where)} from Shred's submission requirements (Format rows)."""
+    import effortformat as EFM
+    import formatreq as FR
+    out = {}
+    where = {}
+    for r in rows or []:
+        if r.get("kind") == "Format":
+            where.setdefault(r.get("subject", ""), FR._where(r))
+    for key, (val, said) in EFM.rfp(rows or []).items():
+        out[key] = (val, said, where.get(said.split(":", 1)[0], ""))
+    return out
+
+
+def sync_effort(ws, rows, page_limited):
+    """What the customer requires and whether the effort is page-limited, kept on the effort so every reader (the
+    standard in force, the template, the macros) sees the same. Returns True when it changed."""
+    if ws is None:
+        return False
+    d = dict(ws.get(EFFORT_KEY) or {})
+    lim = {k: list(v) for k, v in customer_limits(rows).items()}
+    pl = page_limited is True
+    if (d.get("limits") or {}) == lim and bool(d.get("page_limited")) == pl:
+        return False
+    d["limits"] = lim
+    if pl:
+        d["page_limited"] = True
+    else:
+        d.pop("page_limited", None)
+    ws.set(EFFORT_KEY, {k: v for k, v in d.items() if v})
+    try:
+        __import__("teamlib").mark_effort_dirty(ws)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return True
+
+
+def limit_of(ws, key):
+    d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
+    lim = (d.get("limits") or {}).get(key)
+    return tuple(lim) if lim else None
+
+
+def fit_to(r):
+    """The nearest value that meets the customer's limit (his card RQ3: red, one click to fit), or None."""
+    return r.get("fit")
+
+
+def fit(config_dir, rid, ws):
+    """Fit to: this effort's value set to the nearest that meets the limit; nothing else changes."""
+    r = get(config_dir, rid, ws)
+    if r is None or not r.get("breaks") or r.get("fit") is None:
+        return None
+    return set_look(config_dir, r["field"], r["fit"], ws)

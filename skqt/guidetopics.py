@@ -596,13 +596,13 @@ TOPICS = [
   ["Making templates is on for everyone (4.29.1).",
    "Each template's name counts up a version every time it is made again."]),
  ("rules", "Team", "Rules",
-  "Every rule the app follows and checks, in one list: the production rules for our documents (Rule 1 to 13 and the "
-  "team's own) and the rules Shred's Suggest reads the customer's documents by.",
-  "To see which rules are on, how each is kept, and where to change a rule's values; to add a rule of your own.",
-  ["Show: Our documents, or Reading the customer's documents.",
-   "Each rule says how it is kept: checked by the app, checked with Word on this PC, or a checklist item for people.",
-   "Untick On for every effort to turn a rule off everywhere. An effort departs from a rule on Effort Formatting only.",
-   "Change it opens the page that holds the rule's values (Formatting, Effort Formatting, the Acronym List).",
+  "Every rule that shapes a document, in one list with two tabs: Writing (Chicago and our choices) and Look (Rule 1 to 13, "
+  "the team's own, and the formatting values), for the Global Standards or the open effort.",
+  "To see what each rule says, the value you can change, where it came from and how it is kept; to add a rule of your own.",
+  ["Show: Writing and look, or Reading the customer's documents. Rules for: the Global Standards or this effort.",
+   "Pick a rule: the panel shows its value, an example, where it comes from in order, what a change reaches, how it is kept.",
+   "Fixed rules have no switch; an effort sets one aside only where the customer asks. Our choice: Use this value.",
+   "Change it opens the page that holds a production rule's values (Formatting, the Acronym List).",
    "Add the rule adds one of your own (a checklist item). Phrase rules: a piece holding the phrase gets that suggestion.",
    "Field recipes: your field codes, written and changed here (name, where used, the code one field per line, the text "
    "between, the bookmark it needs and what it spans, the style it reads). The starters are yours to change or remove. "

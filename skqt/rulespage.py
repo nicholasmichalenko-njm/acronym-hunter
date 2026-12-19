@@ -9,7 +9,7 @@ Reading the customer's documents: the rules Review's Suggest follows (suggestrul
 words, and the phrase rules the team or this effort made, which can be added and removed here. Rules only, no AI."""
 import html, os
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                                QPushButton, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 import diag
 import rulebook as RB
@@ -48,12 +48,12 @@ class RulesPage(QWidget):
         self.host = host
         self._loading = False
         outer = QVBoxLayout(self); outer.setContentsMargins(0, 0, 0, 0); outer.setSpacing(D.SPACE["m"])
-        top = D.Card("Rules", "Every rule the app follows and checks, in one list. A rule's values live where they always "
-                     "have (Formatting, Effort Formatting, the Acronym List); each rule links there.")
+        top = D.Card("Rules", "Every rule that shapes a document: what it says, the value you can change, where the value "
+                     "came from and how it is kept.")
         self.summary = QLabel(""); self.summary.setTextFormat(Qt.RichText); self.summary.setWordWrap(True); top.add(self.summary)
         sw = QHBoxLayout(); sw.setSpacing(D.SPACE["s"])
         sw.addWidget(D.label("Show", "label", wrap=False))
-        self.b_ours = QPushButton("Our documents"); self.b_theirs = QPushButton("Reading the customer's documents")
+        self.b_ours = QPushButton("Writing and look"); self.b_theirs = QPushButton("Reading the customer's documents")
         self.b_recipes = QPushButton("Field recipes")                               # 3.66.0: the team's field codes
         self.b_checks = QPushButton("Fix a Copy's checks")                         # 3.69.0: from Production Standards
         for i, b in enumerate((self.b_ours, self.b_theirs, self.b_recipes, self.b_checks)):
@@ -71,21 +71,13 @@ class RulesPage(QWidget):
         self.checks_box = QWidget(); QVBoxLayout(self.checks_box).setContentsMargins(0, 0, 0, 0); self.stack.addWidget(self.checks_box)
         self.b_ours.setChecked(True)
 
-    # ------------------------------------------------------------ our documents
+    # ------------------------------------------------------------ our documents: writing and look (RU2, 4.244.0)
     def _build_ours(self):
+        from .rulesone import RulesView
         w = QWidget(); v = QVBoxLayout(w); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["m"])
-        c = D.Card("Rules for our documents", "Audit, Fix a Copy and Make templates follow and check these. Untick a rule to "
-                   "turn it off for every effort; an effort departs from one on Effort Formatting.")
-        self.t = QTableWidget(0, 5)
-        self.t.setHorizontalHeaderLabels(["Rule", "The rule", "Kept by", "On for every effort", "Its values"])
-        self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.t.setSelectionBehavior(QAbstractItemView.SelectRows); self.t.setWordWrap(True)
-        h = self.t.horizontalHeader()
-        h.setSectionResizeMode(0, QHeaderView.ResizeToContents); h.setSectionResizeMode(1, QHeaderView.Stretch)
-        for i in (2, 3, 4):
-            h.setSectionResizeMode(i, QHeaderView.ResizeToContents)
-        self.t.setMinimumHeight(360)
-        c.add(self.t)
+        self.view = RulesView(self.host)
+        self.t = self.view.t
+        v.addWidget(self.view, 1)
         add = QHBoxLayout(); add.setSpacing(D.SPACE["s"])
         self.new_text = QLineEdit(); self.new_text.setPlaceholderText("Add a rule of your own, in one sentence (a checklist item for people)")
         self.new_group = QComboBox()
@@ -97,40 +89,11 @@ class RulesPage(QWidget):
         self.b_remove = D.button("Remove the selected rule", "ghost", lambda: self.remove_own(),
                                  "Your own rules only; the built-in rules can be turned off but not removed")
         add.addWidget(self.b_remove)
-        c.body.addLayout(add)
-        v.addWidget(c)
+        v.addLayout(add)
         return w
 
     def fill_ours(self):
-        rs = RB.rules(self.host.config_dir)
-        mine = set(RB.effort_off(self.host.ws))
-        self._loading = True
-        self.t.setRowCount(0)
-        last = None
-        for r in rs:
-            if r["group"] != last:
-                last = r["group"]
-                i = self.t.rowCount(); self.t.insertRow(i)
-                g = QTableWidgetItem(last); f = g.font(); f.setBold(True); g.setFont(f); g.setFlags(Qt.ItemIsEnabled)
-                self.t.setItem(i, 0, g); self.t.setSpan(i, 0, 1, 5)
-            i = self.t.rowCount(); self.t.insertRow(i)
-            lab = QTableWidgetItem(r["label"]); lab.setData(Qt.UserRole, r["id"])
-            self.t.setItem(i, 0, lab)
-            txt = r["text"] + ("  (this effort departs from it)" if r["id"] in mine else "") + ("  (your own)" if r["own"] else "")
-            it = QTableWidgetItem(txt); it.setToolTip(r["text"])
-            self.t.setItem(i, 1, it)
-            self.t.setItem(i, 2, QTableWidgetItem(RB.KEPT_NAME[r["kept"]]))
-            cb = QCheckBox(); cb.setChecked(r["on"]); cb.setToolTip("Off: no effort follows or checks it")
-            cb.toggled.connect(lambda on, rid=r["id"]: self.set_on(rid, on))
-            box = QWidget(); bl = QHBoxLayout(box); bl.setContentsMargins(8, 0, 0, 0); bl.addWidget(cb); bl.addStretch(1)
-            self.t.setCellWidget(i, 3, box)
-            if r["where"][0]:
-                b = D.button("Change it: " + _where_text(r["where"]), "ghost", lambda _c=False, wh=r["where"]: self.open_where(wh))
-                self.t.setCellWidget(i, 4, b)
-            else:
-                self.t.setItem(i, 4, QTableWidgetItem(""))
-        self.t.resizeRowsToContents()
-        self._loading = False
+        self.view.refresh()
 
     def set_on(self, rid, on):
         if self._loading:
@@ -163,9 +126,8 @@ class RulesPage(QWidget):
         return rid
 
     def selected_rule(self):
-        row = self.t.currentRow()
-        it = self.t.item(row, 0) if row >= 0 else None
-        return it.data(Qt.UserRole) if it is not None else None
+        r = self.view.current
+        return r["id"][1:] if r is not None and r["tab"] == "Look" and r["id"].startswith("R") else None
 
     def remove_own(self):
         rid = self.selected_rule()
@@ -283,17 +245,18 @@ class RulesPage(QWidget):
         return self.checks
 
     def fill_summary(self):
-        sm = RB.summary(self.host.config_dir, self.host.ws)
-        rs = RB.rules(self.host.config_dir)
+        import ruleset as RS                                        # RU2 (4.244.0): one list, writing and look
+        rs = RS.rules(self.host.config_dir)
+        wr = [r for r in rs if r["tab"] == RS.WRITING]
+        parts = [f"<b>{len(wr)} writing rules</b> ({sum(1 for r in wr if r['kind'] == RS.FIXED)} fixed) and "
+                 f"<b>{len(rs) - len(wr)} look rules</b>."]
         every = sum(1 for r in rs if not r["on"])
-        mine = len(RB.effort_off(self.host.ws))
-        parts = [f"<b>{sm['n']} rules</b> for our documents: {sm['app']} checked by the app, {sm['word']} checked with Word, "
-                 f"{sm['people']} on the checklist for people."]
         if every:
             parts.append(f"{every} off for every effort.")
         if self.host.ws is not None:
-            parts.append(f"{self.host.effort_name} departs from {mine} (Effort Formatting)." if mine else
-                         f"{self.host.effort_name} follows every rule that is on.")
+            mine = sum(1 for r in RS.rules(self.host.config_dir, self.host.ws) if r["source"] in ("This effort", "Customer"))
+            parts.append(f"{self.host.effort_name} sets {mine} of its own." if mine else
+                         f"{self.host.effort_name} follows the Global Standards.")
         n = len(SR.all_rules(self.host.config_dir, self.host.ws))
         parts.append(f"{n} phrase rule{'' if n == 1 else 's'} for reading the customer's documents.")
         self.summary.setText(" ".join(parts))
