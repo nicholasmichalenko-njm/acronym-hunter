@@ -99,7 +99,7 @@ check("no effort open: the Word file is kept as quick work under its own name", 
       and QH.is_quick(w.efforts, NAME), (w.ws is not None and w.effort_name, msgs[-3:]))
 check("... nothing was asked", asked == [], asked)
 check("... Submission Check is open on it, not the page that says no effort is open", w.stack.currentWidget() is fp and vols() == [V1]
-      and w.page_title.text() == "Submission Check", (type(w.stack.currentWidget()).__name__, vols()))
+      and w.page_title.text() == "Submit", (type(w.stack.currentWidget()).__name__, vols()))   # MP1: Submit's Submission Check tab
 check("... it was checked at once: one report, for the volume", len(fp.reports) == 1 and fp.reports[0]["docx"] == V1, [r.get("volume") for r in fp.reports])
 check("... the report shows only what the file alone can tell: no compliance, acronyms, outline or template",
       fp.reports and secs(fp.reports) <= ONE and {"Leftovers", "Structure", "Markings"} <= secs(fp.reports), secs(fp.reports))

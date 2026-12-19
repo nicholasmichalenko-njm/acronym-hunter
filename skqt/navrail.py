@@ -13,12 +13,13 @@ import navsteps as NS
 from . import design as D
 
 RAIL_HEAD = "Effort"           # 4.50.0: the first group, under THE EFFORT'S PATH (THE PROGRAM while a program is open)
-TECH_EDIT = "Technical Editing"             # 4.229.0 (TE1): Copy review, Style sheet, Readability under their own heading
+TECH_EDIT = "Technical Editing"             # 4.229.0 (TE1); MP1: one Effort entry by this name, its three pages tabs
 FORMATTING = "Standards and Formatting"      # 4.46.0 (decision 71): the menu group that holds Templates, Page Layout, Styles, Quick Parts
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT, claude/stationkeeper-the-record-and-the-app-direction.md, 5a): the two
 # labels of 4.126.0 (The customer's ask, Our response) are gone. Documents sits under Overview; a thin line with no
-# words parts the two from the tools below
-LINE_AFTER = "library"
+# words parts the two from the tools below. MP1 (claude/stationkeeper-effort-menu-direction.md section 6, call b): the line
+# moved; it parts his pillars (Overview to Technical Editing) from Drafts, Redlining and Submit
+LINE_BEFORE = "drafts"
 
 # the Shred step's ways to see it: (page, label, the Shred page's own view or None). 4.0.0: the Matrix is Matrix & Outline's
 VIEWS = (("assign", "On the page", None), ("shredlist", "As a table", None))   # 4.54.0 (decision 62): one Shred, two views   # 4.3.0: placing, L to M and
@@ -32,7 +33,8 @@ STEP_TITLES = {"home": ("Overview", "Where the effort is, what is left, and your
                "assign": ("Shred", "What every piece of the customer's text is, and its acronyms"),
                "matrix": ("Matrix", "What we answer, and where in our structure"),
                "outline": ("Outline", "The structure of our response"),
-               "deliverables": ("Deliverables", "Everything that goes back to the customer, and whether it is ready"),
+               "techedit": (TECH_EDIT, "Copy review, the style sheet and readability, to Chicago style"),   # MP1
+               "deliverables": ("Submit", "Everything that goes back to the customer, checked before it goes, and after"),   # MP1
                "setups": ("Setup", "Who writes what, when and how long; the setup in Word"),
                "authors": ("Authors", "Who has what out, what is back and what is late"),
                "drafts": ("Drafts", "The team's drafts read back: where each section stands"),
@@ -133,7 +135,7 @@ def build(w, rv, rail, beta):
         th = None
         if group == RAIL_HEAD:
             _rule(rv); rv.addWidget(w.rail_effort)
-        elif group in (FORMATTING, TECH_EDIT):
+        elif group == FORMATTING:
             _rule(rv)
             th = QLabel(group.upper()); th.setObjectName("railPathHead")
             th.setStyleSheet(f"QLabel#railPathHead{{color:{D.tokens()['rail_group']};font-size:11px;letter-spacing:1px;padding:10px 6px 2px 6px;background:transparent;}}")
@@ -148,9 +150,9 @@ def build(w, rv, rail, beta):
                 b.setToolTip("Beta: still being proven on real documents")
             b.clicked.connect(lambda _=False, k=key: w.rail_go(k))
             w.steps.addButton(b); w.step_btns[key] = b
-            rv.addWidget(b); w.group_items[group].append(b)
-            if group == RAIL_HEAD and key == LINE_AFTER:
+            if group == RAIL_HEAD and key == LINE_BEFORE:
                 w.menu_line = _rule(rv)
+            rv.addWidget(b); w.group_items[group].append(b)
     hint = QLabel("Ctrl+K  Go to any page or tool"); hint.setObjectName("railHint")
     hint.setStyleSheet("QLabel#railHint{color:#8EA2BD;font-size:11px;padding:4px 10px;background:transparent;}")
     rv.addWidget(hint)
@@ -218,12 +220,12 @@ def refresh_access(w, rail_of, members):
         b.setVisible((ok or not hide) and key not in aside)
     if head is not None:                                            # 4.52.0: it sits above Overview; shown with any entry but it
         head.setVisible(any(not b.isHidden() for b in w.group_items.get(RAIL_HEAD, []) if b.key != "home"))
-    line = getattr(w, "menu_line", None)                            # 4.175.0: the line under Documents goes with either side of it
+    line = getattr(w, "menu_line", None)                            # 4.175.0: the line goes with either side of it (MP1: above Drafts)
     if line is not None:
         items = w.group_items.get(RAIL_HEAD, [])
-        at = next((i for i, b in enumerate(items) if b.key == LINE_AFTER), -1)
-        line.setVisible(at >= 0 and not items[at].isHidden() and any(not b.isHidden() for b in items[at + 1:]))
-    for grp in (FORMATTING, TECH_EDIT):                              # 4.28.0: a heading goes when none of its entries show
+        at = next((i for i, b in enumerate(items) if b.key == LINE_BEFORE), -1)
+        line.setVisible(at > 0 and any(not b.isHidden() for b in items[:at]) and any(not b.isHidden() for b in items[at:]))
+    for grp in (FORMATTING,):                                        # 4.28.0: a heading goes when none of its entries show (MP1: no Technical Editing heading)
         th = getattr(w, "group_heads", {}).get(grp)
         if th is not None:
             th.setVisible(any(not b.isHidden() for b in w.group_items[grp]))

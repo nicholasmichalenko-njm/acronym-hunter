@@ -36,7 +36,7 @@ from skqt import modes as _modes
 _modes.save(show_set_aside=False, hide_other_roles=False)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1440, 900); w.show(); app.processEvents()
 check("4.60.0: Quick tools, the effort's pages, Standards and Formatting, Settings", [b.text() for b in w.step_btns.values()] ==
-      ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Copy Review", "Style Sheet", "Readability", "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"],
+      ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Drafts", "Redlining", "Submit", "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"],
       [b.text() for b in w.step_btns.values()])
 check("4.60.0: no entry is numbered", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("No effort open"))
@@ -61,16 +61,17 @@ check("Text check opens Shred in Fix text (4.2.0)", w.step_btns["assign"].isChec
       and w.assign_page.fix_on)
 # Shred
 w.rail_go("assign"); app.processEvents()
-check("Shred: one page, no tabs and no stepper (4.112.0)", not w.stepper.isVisibleTo(w) and not w.page_tabs.isVisibleTo(w)
+check("Shred: one page, no stepper (4.112.0); MP1: its tab row Shred, Matrix, Outline, Setup", not w.stepper.isVisibleTo(w) and w.page_tabs.isVisibleTo(w)
+      and w._tab_keys == ["assign", "matrix", "outline", "setups"]
       and w.page_title.text() == "Shred" and w.page_crumb.text() == "")
 check("... the menu on the right", w.assign_page.menu_scroll.isVisibleTo(w))
 w.go("crosswalk"); app.processEvents()
 check("Crosswalk shows beside the page, in Matrix (4.3.0; 4.60.0)", w.stack.currentWidget() is w.assign_page
-      and w.assign_page.views.key == "lm" and w.step_btns["matrix"].isChecked() and "crosswalk" not in w._tab_keys)   # 4.69.0: under Matrix > More   # 4.67.0: after Assign, Check, Matrix
+      and w.assign_page.views.key == "lm" and w.step_btns["assign"].isChecked() and "crosswalk" not in w._tab_keys)   # 4.69.0: under Matrix > More   # 4.67.0: after Assign, Check, Matrix
 check("Sort and Accuracy light Shred (4.19.0; 4.158.0: rare tools under Tools)", __import__("skqt.mainwin", fromlist=["x"]).RAIL_OF["shredacc"] == "assign")
 # Matrix & Outline, Drafts, Submit
 w.rail_go("matrix"); app.processEvents()
-check("Matrix: one page, no tabs (4.115.0, M1: rewritten at his card answer)", w._tab_keys == [] and w.page_title.text() == "Matrix"
+check("Matrix: one page, Shred's tab (MP1; 4.115.0, M1)", w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Shred"
       and w.page_crumb.text() == "", (w._tab_keys, w.page_title.text()))
 w.rail_go("drafts"); app.processEvents()
 check("Drafts: Status and Edit (4.4.0; Color Reviews and Wall of Truth set aside); the acronyms are their own item (4.114.0); Graphics is its last tab (4.118.0)", w._tab_keys == ["drafts", "markups", "graphics"]
@@ -82,7 +83,7 @@ w.rail_go("matrix"); app.processEvents()
 check("4.29.1: no step has a bar at the bottom (answer 10 of 2026-11-13)", not w.next_bar.isVisibleTo(w))
 w.rail_go("finalcheck"); app.processEvents()
 check("Submit, the last step: its tabs, and no bar", not w.next_bar.isVisibleTo(w)
-      and w._tab_keys == ["finalcheck", "postsub", "keywords"])
+      and w._tab_keys == ["deliverables", "finalcheck", "postsub"])   # MP1: Submit's tabs
 # the Dashboard
 w.rail_go("home"); app.processEvents()
 check("4.27.0: the Overview entry opens the Overview", w.stack.currentWidget() is w.overview_page and w.step_btns["home"].isChecked())

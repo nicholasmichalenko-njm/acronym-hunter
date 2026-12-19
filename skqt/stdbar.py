@@ -78,6 +78,9 @@ class StdBar(QFrame):
         self.b_excel = D.button(EXCEL, None, lambda: self.open_excel())
         for b in (self.b_add, self.b_bring, self.b_excel):
             row.addWidget(b)
+        self.b_effortfmt = D.button("Effort Formatting...", None, lambda: self.host.go("effortfmt"),   # MP1: was a Setup tab
+                                    "This effort's formatting on top of its own standards: fonts, sizes, margins, parts and the RFP's rules")
+        row.addWidget(self.b_effortfmt)
         row.addSpacing(D.SPACE["m"])
         self.b_refused = QPushButton(""); self.b_refused.setObjectName("stdLink")
         self.b_refused.setToolTip("The cells of the workbook the app could not use, and what each accepts. No cell is changed.")
@@ -184,6 +187,7 @@ class StdBar(QFrame):
         self.b_add.setVisible(callable(self.actions.get("add")))
         self.b_add.setToolTip(self.actions.get("add_tip") or "A new one, or a copy of the one selected to change")
         self.b_bring.setVisible(callable(self.actions.get("bring")))
+        self.b_effortfmt.setVisible(self.step == "prodstd" and side == "effort")   # MP1: Formatting on This effort
         tabs = self.actions.get("tabs") or ()
         self.b_excel.setVisible(bool(tabs))
         self.b_excel.setToolTip(f"Opens {os.path.basename(self.book())}. This page's rows are on its "

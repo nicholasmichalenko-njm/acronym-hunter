@@ -42,9 +42,9 @@ while not (w.review is not None and w.stack.currentWidget() is w.assign_page) an
     app.processEvents(); time.sleep(0.02)
 M = w.review.M
 mp = w.matrix_page
-w.step_btns["matrix"].click(); app.processEvents()
-check("the Matrix entry opens the matrix itself, with no tab row", w.stack.currentWidget() is mp and w.page_title.text() == "Matrix"
-      and not w._tab_keys, w._tab_keys)
+w.rail_go("matrix"); app.processEvents()
+check("the Matrix tab opens the matrix itself, under Shred (MP1)", w.stack.currentWidget() is mp and w.page_title.text() == "Shred"
+      and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_tabs.currentIndex() == 1, w._tab_keys)
 check("the switch: By section, By requirement, Crosswalk", [b.text() for b in mp.layout_btns.values()] == ["By section", "By requirement", "Crosswalk"])
 check("the main button is Export to Excel...", mp.bar.main is not None and mp.bar.main.text() == "Export to Excel...")
 check("Place, Coverage and the crosswalk are not under More", all(mp.bar.action(t) is None for t in
@@ -110,8 +110,8 @@ check("an old way to Check opens Matrix, By requirement, on what is not assigned
       and g.show_box.currentData() == "unplaced")
 w.go("evalcrit"); app.processEvents()
 check("Evaluation Criteria (Shred) opens Matrix, By requirement", w.stack.currentWidget() is mp and mp.grids.currentWidget() is g)
-w.step_btns["matrix"].click(); app.processEvents()
-check("the menu entry lights while on the matrix", w.step_btns["matrix"].isChecked())
+w.rail_go("matrix"); app.processEvents()
+check("the menu entry lights while on the matrix", w.step_btns["assign"].isChecked())
 w.close()
 print(f"QT MATRIX 41150 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

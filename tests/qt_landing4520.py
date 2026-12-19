@@ -55,7 +55,7 @@ _status = w.status
 w.status = lambda t, *a, **k: (statuses.append(t), _status(t, *a, **k))
 docx = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")
 pdf = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Program_Manual.pdf")
-STEPS = ("library", "assign", "matrix", "setups", "drafts", "finalcheck")
+STEPS = ("library", "assign", "acronyms", "techedit", "drafts", "deliverables")   # MP1: the menu entries (Matrix, Setup and Submission Check are tabs)
 
 
 def shown(key):

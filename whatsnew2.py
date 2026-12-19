@@ -1,6 +1,19 @@
 """What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.22.0": ["Our data (Settings): one Stationkeeper Data file (.skdata) carries the team's foundational data: the master "
+               "acronym list, custom dictionaries, banned phrases, Production Standards with covers and Quick Parts, the "
+               "template library and the team lists. Import shows what each part adds, merges add-only, and Undo puts it "
+               "back. Nothing about one effort goes in it, and it never goes on GitHub.",
+               "Template library (Production Standards > Collect into the library): read any template, Word document or "
+               ".thmx theme, confirm what it carries card by card (styles, hidden text styles, pages, headers and footers, "
+               "numbering, tables, covers, Quick Parts, fonts, theme colors), open a sample in Word, and keep it on shelves. "
+               "New style, Edit, Rename, Use cases, and Use in this standard.",
+               "Production Standards > Quick Parts: the Quick Parts every template carries, all in Word's Quick Parts gallery "
+               "in your numbered categories. Their styles follow the template's, and landscape and tabloid pages keep their "
+               "section and headers.",
+               "Styles can be hidden text (Show/Hide), with their color. Table types set their width in percent or in "
+               "inches, with column widths in inches; learning a file keeps inches as inches."],
     "3.21.0": ["Excerpts and bins: every capture keeps the customer's exact words and where they sit (document, page, "
                "paragraph, numbering, heading). In Review, Objective (O) and Key point (K) put the picked words in a bin; "
                "Bins (B) holds Other submission detail, Written formatting rule, your own bins (Alt+1 to Alt+9) and Every "

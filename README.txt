@@ -1454,6 +1454,14 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+THE MENU AROUND YOUR PILLARS (4.237.0)
+  - The effort's menu reads Overview, Documents, Shred, Acronyms, Technical Editing, a thin line, then Drafts,
+    Redlining and Submit. Each entry's pages are tabs across the top.
+  - Shred's tabs: Shred, Matrix, Outline, Setup. Technical Editing's: Copy Review, Style Sheet, Readability.
+    Submit's: Deliverables, Submission Check, After Submission.
+  - Shred, Acronyms and Technical Editing open on the tab you last used in this effort.
+  - Moved to buttons: From the customer's document on Outline; Template Studio... on Setup (Effort Formatting...
+    under its More, and on Formatting when This effort is picked); Keywords... on Submission Check.
 TECHNICAL EDITING (4.229.0)
   - A Technical Editing section in the menu holds three pages: Copy Review, Style Sheet and Readability. Drafts no
     longer has an Edit tab.

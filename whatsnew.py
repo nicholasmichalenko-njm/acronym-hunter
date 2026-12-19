@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.237.0": ["The menu is built around your pillars (your four answers of 2026-12-18: \"One entry, its pages as tabs\", \"Shred, Matrix, Outline, Setup\", \"Drafts, Redlining, Submit\", \"Your pillars first, then the rest\"). The effort's menu reads Overview, Documents, Shred, Acronyms, Technical Editing, a thin line, then Drafts, Redlining and Submit: eight entries where there were fourteen. Shred's tabs are Shred, Matrix, Outline and Setup; Technical Editing's are Copy Review, Style Sheet and Readability; Submit's are Deliverables, Submission Check and After Submission. Shred, Acronyms and Technical Editing open on the tab you last used in this effort. Pages that were tabs of a tab are buttons now: From the customer's document on Outline, Template Studio... on Setup (Effort Formatting... is under Setup's More, and on Formatting when This effort is picked), and Keywords... on Submission Check. Links, reports and Ctrl+K open every page as before."],
     "4.229.0": ["Technical Editing has its own place in the menu, between the effort's pages and Standards and Formatting (your pick of 2026-12-18: \"Section with three pages\"). Copy Review is the editor's pass on a draft (it was Drafts > Edit; filter by kind). Style Sheet holds the effort's terms, words known, rules on or off, and two new lists: Keep together (words Word keeps on one line, such as a document's name; acronyms with a space or slash are added for you) and Proper nouns (always capitalized; the acronym list's meanings count too). Readability shows grade level, words a sentence and the passive share by section. Stationkeeper Macros in Word reads the same style sheet from the effort's data, so the app and Word judge the same way. Copy Review no longer flags 15%: % with numerals is fine in technical copy, and only a draft that writes both % and percent is flagged (your answer of 2026-12-18: \"% with numerals, kept consistent\").", "Copy Review checks capitals: a capital mid-sentence on an ordinary word that is not a proper noun is a Check (Section L.4 keeps its capital; \"the Section\" does not). Add as a proper noun puts a name on the Style Sheet. A second Check says where a line could break where it should not (10 kg, Section L.4, a document's name); Keep Together in Word joins them."],
     "4.228.0": ["Redlining lists every document marked To redline (your words of 2026-12-18: \"if I'm going to the redlines, it should be populating a list already from the document, for any document that's listed for redlines\"). It listed only PDFs and pictures, so a Word file marked To redline was left off and the page said no document was marked. Now each one is a row. A Word file's Prepare makes a dated working copy in the effort's Redlines folder to mark up with Track Changes; the file itself is not changed. A document whose file is not on this PC is listed and says so. Choose a document... and Prepare for redline on Documents offer Word files too."],
     "4.227.0": ["Acronyms: the Lists tab shows the terms in the same A to Z order as the exported list (your words of 2026-12-19: \"what I'm seeing is in alphabetical order, like it is in the application\"). Before, the tab sorted the plain way while Export the list... put a symbol under its meaning's first word (\u00b0 under degree), a Greek letter under its name (\u03b1 under alpha) and read e.g. and E-O without their periods and hyphens, so those rows stood in different places. The effort workbook's Acronyms tab follows the same order."],
@@ -781,19 +782,6 @@ WHATS_NEW = {
                "Templates have a name and a version (counting up), carried in the file; the effort records the one it used.",
                "Template library: kits (a named set of items to start a standard from) and previews (a style in its font, "
                "size and color; a font; a theme's colors)."],
-    "3.22.0": ["Our data (Settings): one Stationkeeper Data file (.skdata) carries the team's foundational data: the master "
-               "acronym list, custom dictionaries, banned phrases, Production Standards with covers and Quick Parts, the "
-               "template library and the team lists. Import shows what each part adds, merges add-only, and Undo puts it "
-               "back. Nothing about one effort goes in it, and it never goes on GitHub.",
-               "Template library (Production Standards > Collect into the library): read any template, Word document or "
-               ".thmx theme, confirm what it carries card by card (styles, hidden text styles, pages, headers and footers, "
-               "numbering, tables, covers, Quick Parts, fonts, theme colors), open a sample in Word, and keep it on shelves. "
-               "New style, Edit, Rename, Use cases, and Use in this standard.",
-               "Production Standards > Quick Parts: the Quick Parts every template carries, all in Word's Quick Parts gallery "
-               "in your numbered categories. Their styles follow the template's, and landscape and tabloid pages keep their "
-               "section and headers.",
-               "Styles can be hidden text (Show/Hide), with their color. Table types set their width in percent or in "
-               "inches, with column widths in inches; learning a file keeps inches as inches."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

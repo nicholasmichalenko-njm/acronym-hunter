@@ -68,7 +68,7 @@ w.go("assign"); app.processEvents()
 check("Shred types: no outline beside its page", not pg.place_mode and not pg.views.isVisibleTo(w))
 w.go("place"); app.processEvents()
 check("Place places: the Shred page with our outline, in Matrix & Outline", w.stack.currentWidget() is pg and pg.place_mode
-      and pg.views.isVisibleTo(w) and w.step_btns["matrix"].isChecked() and w.page_title.text() == "Place")   # 4.66.0: off the tabs, opened from Assign > More
+      and pg.views.isVisibleTo(w) and w.step_btns["assign"].isChecked() and w.page_title.text() == "Place")   # 4.66.0: off the tabs, opened from Assign > More
 by = lambda s: next(it for it in M.items if s in it["text"])          # noqa: E731
 ims, rep, ev = by("(IMS)"), by("monthly status"), by("realism")
 w.review.req([ims, rep, ev], "")
@@ -103,11 +103,11 @@ M.outline = []
 w.go("outline"); app.processEvents()
 op = w.outline_page
 check("Outline: an empty outline asks how it starts", w.stack.currentWidget() is op and op.start.isVisibleTo(w)
-      and w.step_btns["outline"].isChecked())
+      and w.step_btns["assign"].isChecked())
 op.prescribed(); app.processEvents()
 import setupdoc as SD
 check("... 4.73.0: the customer tells us opens the customer's document to mark; the answer kept", SD.setup_of(M).get("outline_from") == "prescribed"
-      and w.stack.currentWidget() is w.assign_page and w.assign_page.focus == "struct" and w.step_btns["outline"].isChecked())
+      and w.stack.currentWidget() is w.assign_page and w.assign_page.focus == "struct" and w.step_btns["assign"].isChecked())
 w.go("setups"); app.processEvents()
 check("Setup shows the same builder", w.setups_page.builder.parent() is w.setups_page)
 w.close()

@@ -48,6 +48,11 @@ def tabs_for(w, head, step, tabs):
     """The page tabs to show: none on a program's Overview, and none of an effort step's while a program is open."""
     if is_open(w) and (head == "home" or head in PG.OUT):
         return None
+    if is_open(w) and tabs:                                  # MP1 (call e): Submit's Submission Check stays out, as it was
+        tabs = [t for t in tabs if t[0] not in PG.OUT]
+        from .menudef import SHOWN_AS
+        here = any(k in (step, SHOWN_AS.get(step)) for k, _t in tabs)   # a page of a tab left out shows no row
+        return tabs if len(tabs) > 1 and here else None
     return tabs
 
 

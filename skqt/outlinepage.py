@@ -32,6 +32,8 @@ class OutlinePage(QWidget):
         self.b_volume = bar.add("+ Volume", lambda: self.builder().add_volume(), "A new volume at the end, numbered the volumes' way")
         self.b_elements = bar.add("Add elements...", lambda: self.builder().add_elements(),
                                   "Table of Contents, the lists, Acronyms and Abbreviations, the Appendices section and the rest")
+        self.b_custdoc = bar.add("From the customer's document", lambda: self.host.go("structpass"),   # MP1: was Outline's second tab
+                                 "Mark the volumes and headings in the customer's document, and the outline fills")
         self.b_place = bar.primary("Place requirements", lambda: self.host.go("place"),
                                    "The customer's page beside this outline: put each requirement in its section")
         bar.more("Edit as text / Start from", lambda: self.builder().show_text(not self.builder().text_panel.isVisible()),

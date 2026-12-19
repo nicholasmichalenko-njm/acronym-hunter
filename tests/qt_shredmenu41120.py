@@ -69,10 +69,10 @@ def bar():
 
 # ------------------------------------------------------------------ one page, one menu
 w.go("assign"); settle()
-check("Shred opens as one page: no tab row, no stepper, titled Shred, the menu on the right",
-      SM.active(pg) and not w.page_tabs.isVisibleTo(w) and not w.stepper.isVisibleTo(w) and w.page_title.text() == "Shred"
+check("Shred opens as one page: its tab row (MP1), no stepper, titled Shred, the menu on the right",
+      SM.active(pg) and w.page_tabs.isVisibleTo(w) and w._tab_keys == ["assign", "matrix", "outline", "setups"] and not w.stepper.isVisibleTo(w) and w.page_title.text() == "Shred"
       and pg.menu_scroll.isVisibleTo(w), (w.page_title.text(),))
-check("no tab list for Shred in the menu's map", "assign" not in MW.TABS)
+check("Shred's tab list in the menu's map holds no pass (MP1)", [k for k, _t in MW.TABS["assign"]] == ["assign", "matrix", "outline", "setups"])
 gone = [n for n in ("next_btn", "focus_more", "shred_check", "comp_state", "comp_none", "cds_btn", "queue_lbl", "done_btn")
         if getattr(pg, n, None) is not None and getattr(pg, n).isVisibleTo(pg)]
 check("above the page: no Next document, no More, no shredded tick, no state line, no Customer Doc Structure", not gone, gone)
@@ -196,7 +196,7 @@ w.go("evalcrit"); settle()
 check("Evaluation Criteria opens the one Matrix page now", w.stack.currentWidget() is w.matrix_page)
 w.go("requirements"); settle()
 check("the Submission Checklist's rules are read in the Submission Check", w.stack.currentWidget() is w.qa_page or
-      w.page_title.text() == "Submission Check", w.page_title.text())
+      w.page_title.text() == "Submit", w.page_title.text())   # MP1
 w.go("acronyms"); settle()
 check("the customer's acronyms are Acronyms > Head start (4.114.0), with no scan button", w.page_title.text() == "Acronyms, Abbreviations, Measurements and Units"
       and ("acronyms", "Decide") in MW.TABS["acronyms"] and not w.acronym_page.b_cust.isVisibleTo(w))

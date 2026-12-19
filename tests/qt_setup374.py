@@ -36,13 +36,14 @@ E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel")
-check("the menu: Setup in Plan, no Structure Builder of its own", [k for k, _t in MW.TABS["setups"]] == ["setups", "effortfmt", "studio"] and MW.RAIL_OF["storyboards"] == "setups")
+check("the menu: Setup in Plan, no Structure Builder of its own", ("setups", "Setup") in MW.TABS["assign"] and MW.SHOWN_AS["storyboards"] == MW.SHOWN_AS["effortfmt"] == MW.SHOWN_AS["studio"] == "setups")   # MP1
 w.go("structure"); app.processEvents()
 sp = w.setups_page
-check("the Structure Builder's links open Setup", w.stack.currentWidget() is sp and w.page_title.text() == "Setup")
+check("the Structure Builder's links open Setup", w.stack.currentWidget() is sp and w.page_title.text() == "Shred"
+      and w._tab_keys[w.page_tabs.currentIndex()] == "setups")   # MP1: Shred's Setup tab
 bar = sp.bar
 check("one command bar: Make the setup is the one main button, four more commands",
-      [b.text() for b in bar.commands] == ["Bring in an outline...", "Choose the Word template...", "Order under each heading...", "Make the setup"]
+      [b.text() for b in bar.commands] == ["Bring in an outline...", "Choose the Word template...", "Order under each heading...", "Template Studio...", "Make the setup"]
       and bar.main.text() == "Make the setup" and len(bar.commands) <= MAX, [b.text() for b in bar.commands])
 check("More holds the rest, Export every file", all(bar.action(t) for t in ("Edit as text / Start from", "Sort in document order",
       "Show what is placed", "What fills each section...", "Setup styles...", "Outline versions...", "Outline layouts..."))

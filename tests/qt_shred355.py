@@ -43,7 +43,7 @@ check("the draft compliance matrix: one row per requirement, the matrix's column
 
 from skqt import mainwin as MW
 check("the quick shred is no page of its own (4.54.0: Shred's table); the Matrix with Matrix & Outline", "shredreq" not in MW.RAIL_OF
-      and "shredlist" in MW.REVIEW_VIEWS and MW.RAIL_OF["matrix"] == "matrix")
+      and "shredlist" in MW.REVIEW_VIEWS and MW.RAIL_OF["matrix"] == "assign")   # MP1: Matrix is Shred's tab
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 check("... and no Quick shred page in the window", "shredreq" not in w.pages and not hasattr(w, "shred_page"))
 

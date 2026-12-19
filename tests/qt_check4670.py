@@ -76,7 +76,7 @@ while not (w.review is not None and w.stack.currentWidget() is w.assign_page) an
 M = w.review.M
 mp, ap = w.matrix_page, w.assignto_page
 w.go("linkcheck"); app.processEvents()
-check("with nothing kept: no count line", w.stack.currentWidget() is mp and w.step_btns["matrix"].isChecked() and not mp.counts.isVisibleTo(w))
+check("with nothing kept: no count line", w.stack.currentWidget() is mp and w.step_btns["assign"].isChecked() and not mp.counts.isVisibleTo(w))
 kept = [it for it in M.items if it.get("suggest") != "Drop"][:8]
 for it in kept:
     it["decision"] = "Keep"

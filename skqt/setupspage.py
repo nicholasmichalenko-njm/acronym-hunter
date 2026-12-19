@@ -41,12 +41,16 @@ class SetupsPage(QWidget):
                 "The look: your team's Word template, picked before or after the sections")
         bar.add("Order under each heading...", lambda: __import__("skqt.setuporderview", fromlist=["x"]).open_order(self),   # 4.63.0
                 "Which kind of text comes first under a heading: the RFP text, management guidance, notes and the rest")
+        self.b_studio = bar.add("Template Studio...", lambda: self.host.go("studio"),   # MP1: was Setup's third tab
+                                "One volume's template in one place: what it is made of, its sections and numbering, and your field recipes")
         # 4.63.0: Add elements... and + Volume are Outline's (4.3.0 hid them here); kept as buttons off the bar for the code that names them
         self.b_elements = D.button("Add elements...", None, lambda: self.builder.add_elements()); self.b_elements.setParent(self); self.b_elements.hide()
         self.b_volume = D.button("+ Volume", None, lambda: self.builder.add_volume()); self.b_volume.setParent(self); self.b_volume.hide()
         self.b_make = bar.primary("Make the setup", lambda: self.make(),
                                   "Each volume's template with the setup written on it: the customer's words and your notes in "
                                   "hidden reference styles")
+        self.a_effortfmt = bar.more("Effort Formatting...", lambda: self.host.go("effortfmt"),   # MP1: was Setup's second tab
+                                    "This effort's own standards and its formatting on top of them")
         bar.more("Exact preview in Word", lambda: self.exact_in_word(),          # 4.64.0
                  "Word on this PC lays the volume out: its own pages, from a dated copy of the template and the setup")
         bar.more("Templates for the volumes...", lambda: __import__("skqt.namedtplpage", fromlist=["x"]).volume_templates(self),
