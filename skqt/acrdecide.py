@@ -21,6 +21,7 @@ HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
 SAVED_PC = " The corrected read is saved on this PC."
+FIX_HINT = "Type it, or highlight it on the page. The corrected read is kept, and the decision is made on the corrected term."
 
 
 UNTAG = "Remove tag for Author Review"       # 4.212.0 (AM3; his words C22, 2026-12-16 18:19 MT: "Once tagged for Author Review,
@@ -67,16 +68,30 @@ def candidate(f):
     return right if right and right != f.terms[0] else ""
 
 
+def longer(term, right):
+    """4.221.0 (EF1): the find edited to a longer term that holds it as a piece (SDS to 18 SDS), not a misreading."""
+    import acrheld as H
+    return bool(term and right and right != term and H._piece_at(right, term))
+
+
 def relabel(f):
     """The four buttons' words follow the Candidate box; this page only waits while a fix is typed (it takes no fix)."""
     fixed = bool(candidate(f))
+    grow = fixed and longer(f.terms[0], candidate(f))     # EF1: a longer term is no fix of a reading: the plain words
     for k, b in getattr(f, "four", {}).items():
-        b.setText(UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed))
+        b.setText(UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed and not grow))
+    if getattr(f, "fix_add", None) is not None:
+        f.fix_add.setText(f"Add {candidate(f)} to effort list" if grow else label("add", True))
+    if getattr(f, "fix_hint", None) is not None:
+        f.fix_hint.setText(f"{f.terms[0]} inside {candidate(f)} is part of it everywhere in this effort; {f.terms[0]} "
+                           "written alone is still found." if grow else FIX_HINT)
+    if getattr(f, "b_doc", None) is not None:              # 4.220.0: this document takes no fix either
+        f.b_doc.setEnabled(not fixed)
     if getattr(f, "b_here", None) is not None:
         f.b_here.setEnabled(not fixed)
         f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
                             else "Only on this page. The term stays a find everywhere else in the effort")
-    return fixed
+    return fixed and not grow                             # EF1: True only for a fix of a reading
 
 
 # ------------------------------------------------------------------ the fix
@@ -94,8 +109,12 @@ def fix(op, term, right, box=None):
     d = s.results.get(term) or {}
     created = right not in s.results
     had_place = op.key in ((s.results.get(right) or {}).get("locations") or [])
+    grow = longer(term, right)
+    import copy
+    import acrheld as H
+    snap = {p: copy.deepcopy(v) for p, v in s.results.items() if grow and p != right and H._piece_at(right, p)}
     AM.add_manual(s, right, AG.type_of(d) or "Acronym", "", document=op.key, to=("results",))
-    if created and right in s.results:
+    if created and right in s.results and not grow:
         s.results[right]["locations"] = sorted(set(d.get("locations") or []) | {op.key})
         s.results[right]["count"] = d.get("count", 0)
     undo = []
@@ -104,7 +123,16 @@ def fix(op, term, right, box=None):
     elif not had_place:
         undo.append(lambda: (s.results.get(right) or {}).get("locations", []).remove(op.key)
                     if op.key in (s.results.get(right) or {}).get("locations", []) else None)
-    if term in right and APS.set_part(s, term, right):
+    if grow:                  # EF1 (4.221.0): only the finds inside the longer term move to it, never SDS written alone
+        undo.append(lambda: s.results.update(copy.deepcopy(snap)))
+        H.use(s)
+        if term not in H.hold_now(s, right):     # no text kept from the read (the app was started after it): this page
+            here = [l for l in d.get("locations", []) if AG.place_of(l) == op.key]
+            if here and APS.set_part(s, term, right, places=here):
+                undo.append(lambda: APS.clear_part(s, term))
+        said = (f" {term} inside {right} is part of it everywhere in this effort." if s.effort is not None and H.holds(right)
+                else f" {term} is part of {right} here.")
+    elif term in right and APS.set_part(s, term, right):
         undo.append(lambda: APS.clear_part(s, term))
         said = f" {term} is part of {right} here."
     else:
@@ -287,6 +315,23 @@ def here(op, terms):
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     diag.activity("acronym_page_not_term_here", n=len(terms))
     return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term on this page only.")
+
+
+def doc_name(op):
+    """The document of the page in view, or "" (4.220.0)."""
+    import acrplace as AP
+    key = getattr(op, "key", None)
+    return AP.doc_of(key) if key else ""
+
+
+def in_doc(op, terms):
+    """4.220.0: Not a term anywhere in this document (in later scans of it too); a find in the effort's other documents."""
+    import acrplace as AP
+    s, name = op.session, doc_name(op)
+    took = AP.not_in_doc(s, terms, name)
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    diag.activity("acronym_page_not_term_doc", n=len(terms))
+    return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term in {name.replace('From our drafts: ', '', 1)}.")
 
 
 def take_off(op, terms):

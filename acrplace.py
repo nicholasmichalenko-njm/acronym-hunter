@@ -38,6 +38,8 @@ def undo(s, was):
         if d is None:
             continue
         for l in locs:
+            if is_whole(l):                       # 4.220.0: the document's mark is not a place
+                continue
             if l not in d.setdefault("locations", []):
                 d["locations"].append(l)
                 d["count"] = int(d.get("count", 0)) + 1
@@ -52,6 +54,62 @@ def undo(s, was):
     s.ws.save_instance_excludes(ex)
     s.save()
     return n
+
+
+WHOLE = " (whole document)"     # 4.220.0: a mark for every place in one document, now and in later scans
+
+
+def doc_of(loc):
+    """The document a location names ('Section L.pdf (p.3)' -> 'Section L.pdf'; a draft's place keeps its volume's name)."""
+    from skqt.whereview import parse_loc
+    loc = str(loc or "")
+    if loc.endswith(WHOLE):
+        return loc[: -len(WHOLE)]
+    return parse_loc(place_of_loc(loc))[0]
+
+
+def place_of_loc(loc):
+    return str(loc or "").split(" [OCR fix", 1)[0].strip()
+
+
+def is_whole(loc):
+    return str(loc or "").endswith(WHOLE)
+
+
+def in_doc(s, term, name):
+    """The term's places in the document name."""
+    d = s.results.get(term) or {}
+    return [l for l in d.get("locations", []) if doc_of(l) == name]
+
+
+def not_in_doc(s, terms, name):
+    """4.220.0 (his words 2026-12-17 15:26 MT: "assign a candidate as not a term for this document as well as for the
+    whole effort"): each term is not a term anywhere in the document name. The places found now are taken out, and a
+    mark for the whole document is kept with the effort's places left out, so a later scan of the same document leaves
+    it out too; the effort's other documents still find it. Returns {term: [the places taken out]} for Undo."""
+    was = {}
+    if not name:
+        return was
+    mark = name + WHOLE
+    ex = s.ws.instance_excludes()
+    for t in terms:
+        took = [l for l in in_doc(s, t, name) if s.exclude_instance(t, l)]
+        ex = s.ws.instance_excludes()
+        if mark not in ex.setdefault(t, []):
+            ex[t].append(mark)
+            s.ws.save_instance_excludes(ex)
+            took.append(mark)
+        if took:
+            was[t] = took
+    if was:
+        s.save()
+    return was
+
+
+def whole_drop(d, mark, drop):
+    """After a scan: drop(d, loc) for each of the term's places in the document the mark names. Returns how many."""
+    name = mark[: -len(WHOLE)]
+    return sum(bool(drop(d, l)) for l in [l for l in d.get("locations", []) if doc_of(l) == name])
 
 
 def combined(items):

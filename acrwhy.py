@@ -82,8 +82,12 @@ def why(session, term, shown=None):
             ex = session.ws.instance_excludes().get(term) or []
         except Exception:  # noqa: BLE001  no effort folder
             ex = []
+        docs = [l[: -len(" (whole document)")] for l in ex if l.endswith(" (whole document)")]   # 4.220.0
+        ex = [l for l in ex if not l.endswith(" (whole document)")]
         if ex:
             r.append(f"{len(ex)} place(s) of {term} were excluded one by one in this effort.")
+        if docs:
+            r.append(f"{term} is Not a term in {', '.join(docs)}.")
         out["verdict"] = (f"{term} is listed." if not r else f"{term} was found and is held back.")
         out["read"] = {"typed": len([x for x in d.get("locations", []) if not _picture(x)]),
                        "picture": len([x for x in d.get("locations", []) if _picture(x)])}
