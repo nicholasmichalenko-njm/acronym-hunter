@@ -787,14 +787,6 @@ WHATS_NEW = {
                "section and headers.",
                "Styles can be hidden text (Show/Hide), with their color. Table types set their width in percent or in "
                "inches, with column widths in inches; learning a file keeps inches as inches."],
-    "3.21.0": ["Excerpts and bins: every capture keeps the customer's exact words and where they sit (document, page, "
-               "paragraph, numbering, heading). In Review, Objective (O) and Key point (K) put the picked words in a bin; "
-               "Bins (B) holds Other submission detail, Written formatting rule, your own bins (Alt+1 to Alt+9) and Every "
-               "excerpt. Sentences that are not next to each other make one excerpt.",
-               "A sentence keeps one decision and can sit in any number of bins. Its card lists them to edit or take out.",
-               "Submission Rules show the customer's words under each rule, and list Other submission detail and written "
-               "formatting rules (a phrase check when they quote the words, else a Final Checks item).",
-               "Make a bin for the effort (a color, where it feeds) and Share with team: it travels in the team pack."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
