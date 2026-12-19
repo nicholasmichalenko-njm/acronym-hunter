@@ -266,9 +266,9 @@ def install(page):
     page.f_status.blockSignals(False)
     page.empty.hide()
     from . import acrselect as SL                          # 4.187.7 (his words, 2026-12-14 10:55 MT): select a file
-    page.empty = D.EmptyState("Nothing to decide yet", "Select the effort's documents to read, the customer's or our "
-                              "drafts. Every acronym, abbreviation, unit and symbol found comes here to decide. Files are "
-                              "added on Documents.", "Select a file...", lambda: SL.choose(page))
+    page.empty = D.EmptyState("Nothing to decide yet", "Select the effort's documents to read: the customer's, our "
+                              "drafts or any other. Every acronym, abbreviation, unit and symbol found comes here to "
+                              "decide. Files are added on Documents.", "Select a file...", lambda: SL.choose(page))
     page.layout().addWidget(page.empty)
     return bar
 

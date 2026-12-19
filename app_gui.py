@@ -1938,7 +1938,8 @@ def build_matcher():
         "ocr_fixes": load_ocr_fixes(), "direct_pattern": direct_pattern,
         "fuzzy_targets": {t: t for t in include_db.keys() if len(t) >= 3 and t.isupper()},
         "acronym_re": re.compile(r'\b([A-Z][A-Z0-9/&]{1,7}s?)\b'),
-        "long_re": re.compile(r'(?<![\w/&.-])([A-Z][A-Z0-9]{8,14}s?)(?![\w/&-])'),     # 4.30.8
+        # 4.30.8; 4.223.0: a hyphen to a word in small letters may touch it (TACSATCOM-enabled, non-TACSATCOM)
+        "long_re": re.compile(r'(?<![\w/&.])(?<![A-Z0-9]-)([A-Z][A-Z0-9]{8,14}s?)(?![\w/&]|-[A-Z0-9])'),
         # Codes and designators kept whole: PCU-28V, MIL-STD-1553B, RS-422, PN 4521-003A, ST-200X, J1-P3, SN77X2
         "designator_re": re.compile(r'(?<![\w/-])((?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?![\w/-])'),
         # Mixed-case acronyms: DoD, DoE, IoT, MoU, PhD, DoDAF
@@ -2270,8 +2271,8 @@ def match_chunks(findings, chunks, m):
                 continue
             if cand in m['include_db'] or cand in m['exclude_db'] or cand.upper() in m['exclude_upper'] or cand.isdigit():
                 continue
-            if sum(1 for c in cand if c.isupper()) < 2:
-                continue
+            if sum(1 for c in cand if c.isupper()) < 2 or WPT.marked_at(text, match.start(1), match.start(1) + len(cand), cand, m.get('part_rules')):
+                continue                                    # 4.218.0 (PW2): a candidate keeps its Part of a word marks
             if any(ch in OCR_CONFUSIONS for ch in cand):
                 fixed = cand.translate(OCR_MAP)
                 if fixed in m['include_db']:
@@ -2285,7 +2286,8 @@ def match_chunks(findings, chunks, m):
             record_candidate(findings, cand, "Acronym (Candidate)", loc_label,
                              caps_run=cand.isalpha() and in_caps_run(text, match.start(1), match.end(1)))
 
-        J.hold_long(text, loc_label, m, lambda sp: in_held(sp) or in_code(sp) or in_caps_run(text, sp[0], sp[1]))   # 4.30.8
+        # 4.223.0: a long run beside other capitals is read like a short one, marked caps_run for the heading check
+        J.hold_long(text, loc_label, m, lambda sp: in_held(sp) or in_code(sp), lambda sp: in_caps_run(text, sp[0], sp[1]))
 
         # 4.23.3: one letter and digits given in brackets after the words; initials with periods; a small letter before capitals
         for key, kind in (("paren_short_re", "Acronym (Candidate)"), ("dotted_re", "Abbreviation (Candidate)"),
@@ -2546,7 +2548,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.215.0"            # keep in step with version_info.txt
+APP_VERSION = "4.225.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"
