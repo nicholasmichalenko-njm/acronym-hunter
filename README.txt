@@ -1556,6 +1556,11 @@ ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
     to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
   - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
   - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+ACRONYMS: BOXES ON A GRAPHIC'S LETTERS (4.226.0)
+  - On a picture, each find's box sits on its own letters: a label on or just above a line (a connector, a shape's
+    border, a table rule) is boxed without the line, and on a scan or photo turned a little a box keeps to one line.
+  - A find inside brackets or before a full stop, (KDLA) or IPT., is boxed more closely.
+
 ACRONYMS: RIGHT-CLICK ON A HIGHLIGHTED ACRONYM (4.225.0)
   - Highlight a found acronym on Decide's page, then right-click: it stays highlighted while its card opens, so Add
     selected as a term, Not a term here and Add to exclusion list can be clicked.
