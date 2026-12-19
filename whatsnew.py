@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.237.0": ["The menu is built around your pillars (your four answers of 2026-12-18: \"One entry, its pages as tabs\", \"Shred, Matrix, Outline, Setup\", \"Drafts, Redlining, Submit\", \"Your pillars first, then the rest\"). The effort's menu reads Overview, Documents, Shred, Acronyms, Technical Editing, a thin line, then Drafts, Redlining and Submit: eight entries where there were fourteen. Shred's tabs are Shred, Matrix, Outline and Setup; Technical Editing's are Copy Review, Style Sheet and Readability; Submit's are Deliverables, Submission Check and After Submission. Shred, Acronyms and Technical Editing open on the tab you last used in this effort. Pages that were tabs of a tab are buttons now: From the customer's document on Outline, Template Studio... on Setup (Effort Formatting... is under Setup's More, and on Formatting when This effort is picked), and Keywords... on Submission Check. Links, reports and Ctrl+K open every page as before."],
     "4.229.0": ["Technical Editing has its own place in the menu, between the effort's pages and Standards and Formatting (your pick of 2026-12-18: \"Section with three pages\"). Copy Review is the editor's pass on a draft (it was Drafts > Edit; filter by kind). Style Sheet holds the effort's terms, words known, rules on or off, and two new lists: Keep together (words Word keeps on one line, such as a document's name; acronyms with a space or slash are added for you) and Proper nouns (always capitalized; the acronym list's meanings count too). Readability shows grade level, words a sentence and the passive share by section. Stationkeeper Macros in Word reads the same style sheet from the effort's data, so the app and Word judge the same way. Copy Review no longer flags 15%: % with numerals is fine in technical copy, and only a draft that writes both % and percent is flagged (your answer of 2026-12-18: \"% with numerals, kept consistent\").", "Copy Review checks capitals: a capital mid-sentence on an ordinary word that is not a proper noun is a Check (Section L.4 keeps its capital; \"the Section\" does not). Add as a proper noun puts a name on the Style Sheet. A second Check says where a line could break where it should not (10 kg, Section L.4, a document's name); Keep Together in Word joins them."],
     "4.220.0": ["Acronyms: Not a term for this document (your words of 2026-12-17: \"assign a candidate as not a term for this document as well as for the whole effort\"). Not a term... on the card now lists This page only, This document and This effort under Not a term here. This document takes the term out of every place in the document you are looking at, and later scans of that document leave it out too; the effort's other documents still find it. Undo puts it back."],
     "4.219.0": ["Acronyms: Edit beside a meaning on the card for a find works again. In 4.207.0 and 4.208.0, Edit beside a meaning from your database showed an error that asked you to continue or restart; now it opens the box to correct the meaning, as it does in the List."],
@@ -773,27 +774,6 @@ WHATS_NEW = {
                "Templates have a name and a version (counting up), carried in the file; the effort records the one it used.",
                "Template library: kits (a named set of items to start a standard from) and previews (a style in its font, "
                "size and color; a font; a theme's colors)."],
-    "3.22.0": ["Our data (Settings): one Stationkeeper Data file (.skdata) carries the team's foundational data: the master "
-               "acronym list, custom dictionaries, banned phrases, Production Standards with covers and Quick Parts, the "
-               "template library and the team lists. Import shows what each part adds, merges add-only, and Undo puts it "
-               "back. Nothing about one effort goes in it, and it never goes on GitHub.",
-               "Template library (Production Standards > Collect into the library): read any template, Word document or "
-               ".thmx theme, confirm what it carries card by card (styles, hidden text styles, pages, headers and footers, "
-               "numbering, tables, covers, Quick Parts, fonts, theme colors), open a sample in Word, and keep it on shelves. "
-               "New style, Edit, Rename, Use cases, and Use in this standard.",
-               "Production Standards > Quick Parts: the Quick Parts every template carries, all in Word's Quick Parts gallery "
-               "in your numbered categories. Their styles follow the template's, and landscape and tabloid pages keep their "
-               "section and headers.",
-               "Styles can be hidden text (Show/Hide), with their color. Table types set their width in percent or in "
-               "inches, with column widths in inches; learning a file keeps inches as inches."],
-    "3.21.0": ["Excerpts and bins: every capture keeps the customer's exact words and where they sit (document, page, "
-               "paragraph, numbering, heading). In Review, Objective (O) and Key point (K) put the picked words in a bin; "
-               "Bins (B) holds Other submission detail, Written formatting rule, your own bins (Alt+1 to Alt+9) and Every "
-               "excerpt. Sentences that are not next to each other make one excerpt.",
-               "A sentence keeps one decision and can sit in any number of bins. Its card lists them to edit or take out.",
-               "Submission Rules show the customer's words under each rule, and list Other submission detail and written "
-               "formatting rules (a phrase check when they quote the words, else a Final Checks item).",
-               "Make a bin for the effort (a color, where it feeds) and Share with team: it travels in the team pack."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
