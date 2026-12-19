@@ -86,6 +86,7 @@ class AcronymSession(AcronymRules):
         self.rules_extra = {}                                # 3.92.0: {"hyphen_whole": bool} the effort's own reading rules
         self.first_use_set = {}                              # 3.51.0: {term: {file: place}} chosen first uses
         self.pictures = {}                                   # 4.29.2: {file: [[place, words read]]} every picture the reader saw
+        self.variants_auto, self.variant_no = {}, []          # 4.229.0 (VT1): ties acrvariants made, writings untied
         self._last_vc = None
         self.selected_term = None
         self.matrix = None                                   # the Qt edition sets the open compliance matrix (keyword asks)
@@ -206,6 +207,8 @@ class AcronymSession(AcronymRules):
         self.rules_extra = dict(s.get("rules_extra") or {})           # 3.92.0: letters joined by a hyphen are one term
         self.first_use_set = dict(s.get("first_use_set") or {})
         self.pictures = dict(s.get("pictures") or {})                 # 4.29.2: every picture the reader saw, by file
+        self.variants_auto = dict(s.get("variants_auto") or {})       # 4.229.0 (VT1): ties made by acrvariants
+        self.variant_no = list(s.get("variant_no") or [])             # ... and the writings he untied
         for t in self.omitted:                                        # results saved before 3.51.0 kept the flag only
             if t in self.results:
                 self.results[t]["excluded"] = True
@@ -315,6 +318,7 @@ class AcronymSession(AcronymRules):
                 "plurals": getattr(self, "plurals", {}), "forms": getattr(self, "forms", {}),
                 "omitted": getattr(self, "omitted", {}), "parts": getattr(self, "parts", {}), "rules_extra": getattr(self, "rules_extra", {}), "first_use_set": getattr(self, "first_use_set", {}),
                 "pictures": getattr(self, "pictures", {}),
+                "variants_auto": getattr(self, "variants_auto", {}), "variant_no": getattr(self, "variant_no", []),
                 "last_scan": {"paths": (self.last_scan or {}).get("paths", []), "folder": (self.last_scan or {}).get("folder")}
                 if self.last_scan else last_scan}
 
@@ -467,6 +471,7 @@ class AcronymSession(AcronymRules):
         base = fm.pop(term, None)
         if base is None:
             return False
+        __import__("acrvariants").untied(self, term)        # 4.229.0 (VT1): not tied again by itself
         self.forms = fm
         d = self.results.get(term)
         if d is not None:
@@ -503,6 +508,7 @@ class AcronymSession(AcronymRules):
         pl = dict(getattr(self, "plurals", {}) or {})
         if pl.pop(term, None) is None:
             return False
+        __import__("acrvariants").untied(self, term)        # 4.229.0 (VT1): not tied again by itself
         self.plurals = pl
         d = self.results.get(term)
         if d is not None:
