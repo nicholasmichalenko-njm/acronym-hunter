@@ -101,7 +101,7 @@ def build(volumes, entries, types, answers_of=None):
                          "Status": "; ".join(status), "_at": _at(lines, para, term) if first.get("text") else (10 ** 9, 0)})
         acr += sorted(mine, key=lambda r: (r["_at"], r["Term"].casefold()))
     units.sort(key=lambda r: (r["Volume"], r["_at"], r["Term"].casefold()))
-    order = {v: i for i, (v, _p, _s) in enumerate(volumes)}
+    order = {v[0]: i for i, v in enumerate(volumes)}
     units.sort(key=lambda r: order.get(r["Volume"], 0))
     return acr, units
 
