@@ -1454,6 +1454,18 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: A DROPPED DOCUMENT IS FILED IN DOCUMENTS (4.224.0)
+  - A file dropped on Stationkeeper and sent to Acronyms opens the effort's Add documents window first, in a new effort
+    named in the drop's window or the one open. Once added, Acronyms reads it by its type. A file already in Documents
+    is read at once.
+
+ACRONYMS: EDIT THE FIND (4.221.0)
+  - On a find's card, Edit the find... (F; it was Fix the reading) changes what was found. Highlight the longer term on
+    the page beside the card (18 SDS around a find of SDS), or type it in the box.
+  - A longer term that holds the find: the buttons read Add 18 SDS to effort list. 18 SDS goes on the effort list, the
+    SDS finds inside it move to it, and every later read of the effort finds 18 SDS as one term. SDS written alone is
+    still found and decided as usual.
+  - A misread (the reader saw QVRP for QVRB): type what it should say; the buttons read Fix and... as before.
 ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
   - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
     takes the term out of every place in the document you are looking at, and later scans of that document leave it out
@@ -1548,6 +1560,26 @@ ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
     to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
   - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
   - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+ACRONYMS: BOXES ON A GRAPHIC'S LETTERS (4.226.0)
+  - On a picture, each find's box sits on its own letters: a label on or just above a line (a connector, a shape's
+    border, a table rule) is boxed without the line, and on a scan or photo turned a little a box keeps to one line.
+  - A find inside brackets or before a full stop, (KDLA) or IPT., is boxed more closely.
+
+ACRONYMS: RIGHT-CLICK ON A HIGHLIGHTED ACRONYM (4.225.0)
+  - Highlight a found acronym on Decide's page, then right-click: it stays highlighted while its card opens, so Add
+    selected as a term, Not a term here and Add to exclusion list can be clicked.
+
+ACRONYMS: LONG TERMS IN CAPITALS (4.223.0)
+  - A term of nine to fifteen capitals (TACSATCOM) is found beside another capital word, alone on its line, and
+    joined by a hyphen to a word (TACSATCOM-enabled), as a shorter term always was.
+  - An English word in a capital heading (SPACECRAFT, FRAMEWORK) still gives no find.
+
+ACRONYMS: A DELETED DOCUMENT TAKES ITS ACRONYMS (4.222.0)
+  - Delete... on a document in Documents takes the acronym terms that only that document gave off Decide and off the
+    effort's acronym list, whatever was decided about them. A term another document still has stays, with only that
+    document's places. A term added by hand stays.
+  - Put back from the Trash brings the terms back, with their decisions and their rows on the list.
+
 ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
     (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of
