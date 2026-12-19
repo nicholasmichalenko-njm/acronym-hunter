@@ -43,7 +43,7 @@ def _WAU():
     return __import__("skqt.watchauto", fromlist=["x"])     # 4.25.1: the effort's own folder, watched
 
 
-from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, OWN_TITLE, RAIL, RAIL_OF, REVIEW_VIEWS, STANDARDS,
+from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, RAIL, RAIL_OF, REVIEW_VIEWS, SHOWN_AS, STANDARDS,
                       STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, VIEWS, members, remember)   # 4.175.0: the menu as data
 from .pagetitles import TITLES                    # 3.53.0: every page's title and line
 
@@ -1066,7 +1066,7 @@ class MainWindow(QMainWindow):
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
         from .navrail import STEP_TITLES                          # 3.96.0: a step's pages carry the step's name
         e = RAIL_OF.get(step, step)
-        if e in STEP_TITLES and step not in OWN_TITLE and (step in dict(TABS.get(e, [])) or e == "assign" or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
+        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or (e == "assign" and SHOWN_AS.get(step, "assign") == "assign") or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
         self.page_crumb.setText(GROUP_OF.get(step, ""))
         self.page_title.setText(t)

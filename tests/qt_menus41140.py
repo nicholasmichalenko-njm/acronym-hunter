@@ -77,7 +77,7 @@ check("several selected: Make these 2 deliverables...", "Make these 2 deliverabl
 
 # 2. Acronyms in the left-hand menu
 items = [t for _g, its in MW.RAIL for _k, t in its]
-check("Acronyms is a left-hand menu item, after Drafts", "Acronyms" in items and items.index("Acronyms") == items.index("Drafts") + 1, items)
+check("Acronyms is a left-hand menu item, after Shred (MP1)", "Acronyms" in items and items.index("Acronyms") == items.index("Shred") + 1, items)
 check("4.169.0 (NT1): its tabs: Decide, List, Changes, First use", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
       ("acrchanges", "Changes"), ("draftacr", "First use")])
 check("Drafts no longer holds them", not {"acronyms", "draftacr"} & {k for k, _t in MW.TABS["drafts"]}, MW.TABS["drafts"])

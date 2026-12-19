@@ -789,10 +789,10 @@ for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections i
             _t[5].append(_line)
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
 _ORDER = ("path tools shredacc sort acrtool firstuse fulltext audit applyword fixcopy home calendar tasks record meetings exportall library read compare "
-          "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors drafts "
-          "reviews truth acronyms acrlist lists deliverables redline rcheck exceptions "
-          "finalcheck qa checks postsub keywords techedit stylesheet readability globalstd styles prodstd formatstd layoutstd designs qpstd studio templates profiles rules refs "
-          "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.114.0: Acronyms after Drafts; 4.175.0: the standards' order
+          "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
+          "acronyms acrlist lists techedit stylesheet readability drafts reviews truth redline rcheck exceptions "
+          "deliverables finalcheck qa checks postsub keywords globalstd styles prodstd formatstd layoutstd designs qpstd studio templates profiles rules refs "
+          "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.175.0: the standards' order; MP1: the pillars, then Drafts, Redlining, Submit
 _pos, _last = {}, -1.0
 for _n, _t in enumerate(TOPICS):
     _last = float(_ORDER.index(_t[0])) if _t[0] in _ORDER else _last + 0.001

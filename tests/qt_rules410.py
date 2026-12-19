@@ -66,8 +66,8 @@ check("extracted", wait(lambda: w.review is not None and not w.read_page.running
 from skqt.mainwin import TABS, HEAD_OF
 from skqt import navrail as NR
 check("Shred has no tabs; the Submission Checklist is Submission Check's, Evaluation Criteria goes to Matrix",
-      "assign" not in TABS and HEAD_OF["requirements"] == "finalcheck" and "requirements" not in [k for k, _t in TABS["home"]]
-      and "matrix" not in TABS)
+      "requirements" not in dict(TABS["assign"]) and HEAD_OF["requirements"] == "deliverables" and "requirements" not in [k for k, _t in TABS["home"]]
+      and "matrix" not in TABS)   # MP1: Shred's tabs are Shred, Matrix, Outline, Setup; Submission Check is Submit's
 M = w.review.M
 pg = w.assign_page
 w.go("assign"); app.processEvents()
@@ -86,8 +86,8 @@ def key(s, k):
 key("12-point", "rule"); key("December 15", "date"); key("realism", "evaluation")
 w.go("requirements"); app.processEvents()
 rp = w.requirements_page
-check("Submission Checklist opens under Submission Check", w.stack.currentWidget() is rp and w.page_title.text() == "Submission Check"
-      and w.step_btns["finalcheck"].isChecked(), w.page_title.text())
+check("Submission Checklist opens under Submit (MP1)", w.stack.currentWidget() is rp and w.page_title.text() == "Submit"
+      and w.step_btns["deliverables"].isChecked(), w.page_title.text())
 tops = {rp.tree.topLevelItem(i).text(0): rp.tree.topLevelItem(i) for i in range(rp.tree.topLevelItemCount())}
 kids = [g.child(j) for g in tops.values() for j in range(g.childCount())]
 r = next((k for k in kids if "12-point" in k.text(1)), None)
@@ -102,7 +102,7 @@ check("... its card offers Show it on the page", btn and rp.card.title.text() ==
 btn[0].click(); app.processEvents()
 check("... which opens Shred at the piece", w.stack.currentWidget() is pg and by("12-point")["id"] in [it["id"] for it in pg.selected()])
 w.go("evalcrit"); app.processEvents()
-check("go('evalcrit') opens Matrix > Assign, where importance is set (4.112.0, SM5)", w.stack.currentWidget() is w.pages.get("assignto", None) or w.step_btns["matrix"].isChecked())
+check("go('evalcrit') opens Matrix > Assign, where importance is set (4.112.0, SM5)", w.stack.currentWidget() is w.pages.get("assignto", None) or w.step_btns["assign"].isChecked())
 ep = w.evalcrit_page
 # step 5: the Acro List folded into Acros & Abs
 bar = w.acronym_page.bar

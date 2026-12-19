@@ -40,8 +40,9 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 w.open_effort("Heron"); app.processEvents()
 
 effort = [k for k, _t in MW.RAIL[0][1]]
-check("Redlining is in the effort's list, after Deliverables", effort.index("redline") == effort.index("deliverables") + 1, effort)
-check("the last entry reads Submission Check", w.step_btns["finalcheck"].text() == "Submission Check" and TITLES["finalcheck"][0] == "Submission Check")
+check("Redlining is in the effort's list, before Submit (MP1)", effort.index("redline") + 1 == effort.index("deliverables"), effort)
+check("the last entry reads Submit; Submission Check is its tab (MP1)", w.step_btns["deliverables"].text().strip().startswith("Submit") and TITLES["finalcheck"][0] == "Submission Check"
+      and ("finalcheck", "Submission Check") in MW.TABS["deliverables"])
 foot = [k for k, _t in MW.RAIL[-1][1]]   # 4.229.0: Technical Editing added a group
 check("the foot of the menu: Effort Activity, Effort Backup, Settings", foot == ["activity", "backup", "settings"], foot)
 
@@ -79,7 +80,7 @@ check("the readable copy is no longer rewritten on a timer", "readable_tick" not
 w.go("redline"); app.processEvents()
 check("Redlining: its own entry and title", w.step_btns["redline"].isChecked() and w.page_title.text() == "Redlining" and w._tab_keys == [], w._tab_keys)
 w.go("deliverables"); app.processEvents()
-check("Deliverables is the list alone", w.step_btns["deliverables"].isChecked() and w._tab_keys == [])
+check("Deliverables is Submit's first tab (MP1)", w.step_btns["deliverables"].isChecked() and w._tab_keys == ["deliverables", "finalcheck", "postsub"])
 
 # a document added as a Redlined Deliverable
 check("the Add table's Purpose offers the deliverable purposes (4.83.0)", [k for k, _n in DV.ADD_USES] == ["matrix", "reference", "fill", "submit", "redline"])

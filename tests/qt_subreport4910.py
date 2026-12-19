@@ -46,9 +46,9 @@ f = w.home_page.start; f.name.setText("Kestrel"); f.saved.choose(tmp); f.create(
 fp = w.finalcheck_page
 
 # ---- the entry opens on the report; nothing to list yet
-w.step_btns["finalcheck"].click(); app.processEvents()
-check("the entry opens on the report; its tabs are Report, After Submission, Keywords",
-      w.stack.currentWidget() is fp and w._tab_keys == ["finalcheck", "postsub", "keywords"] and w.page_title.text() == "Submission Check")
+w.rail_go("finalcheck"); app.processEvents()
+check("the entry opens on the report; MP1: Submit's tabs are Deliverables, Submission Check, After Submission",
+      w.stack.currentWidget() is fp and w._tab_keys == ["deliverables", "finalcheck", "postsub"] and w.page_title.text() == "Submit")
 check("no volume yet: one sentence and one button, nothing else", fp.none.isVisibleTo(w) and not any(x.isVisibleTo(w) for x in (fp.top, fp.vcard, fp.rcard)))
 shot("sc_1_no_volumes_yet.png")
 
@@ -62,8 +62,8 @@ pdf = make_pdf(os.path.join(pkg, "Volume I Technical.pdf"), PAGES)
 fp.add_volumes([v1, v2]); app.processEvents()
 check("with volumes: the bar, the volumes and the report show; the sentence is gone",
       not fp.none.isVisibleTo(w) and all(x.isVisibleTo(w) for x in (fp.top, fp.vcard, fp.rcard)) and fp.vols.rowCount() == 2)
-check("one main button, Check now; Add volumes and Export are under More", fp.bar.main.text() == "Check now"
-      and [b.text() for b in fp.bar.visible_commands()] == ["Check now"]
+check("one main button, Check now, and Keywords... (MP1); Add volumes and Export are under More", fp.bar.main.text() == "Check now"
+      and [b.text() for b in fp.bar.visible_commands()] == ["Keywords...", "Check now"]
       and [a.text() for a in fp.bar.more_menu.actions()] == ["Add volumes...", "Export the report..."] and not fp.bar.b_export.isVisibleTo(w))
 check("not checked yet says so", fp.asof.text() == "Not checked yet." and fp.tree.topLevelItemCount() == 0)
 fp.set_pdf(pdf, v1)
@@ -101,16 +101,16 @@ lo = next(v2top.child(i).child(j) for i in range(v2top.childCount()) for j in ra
 check("a line names where it is fixed", lo.text(3) == "Checks in detail")
 fp.tree.itemDoubleClicked.emit(lo, 0); app.processEvents()
 check("double-click opens it, as a tab after the report while it is open", w.stack.currentWidget() is w.checks_page
-      and w._tab_keys == ["finalcheck", "checks", "postsub", "keywords"] and w.page_tabs.tabText(1) == "Checks in detail"
-      and w.page_title.text() == "Submission Check" and w.step_btns["finalcheck"].isChecked())
+      and w._tab_keys == ["deliverables", "finalcheck", "checks", "postsub"] and w.page_tabs.tabText(2) == "Checks in detail"
+      and w.page_title.text() == "Submit" and w.step_btns["deliverables"].isChecked())
 shot("sc_3_a_line_opened.png")
-w.page_tabs.setCurrentIndex(0); app.processEvents()
-check("the Report tab goes back, and the older page is not a tab again", w.stack.currentWidget() is fp and w._tab_keys == ["finalcheck", "postsub", "keywords"])
+w.page_tabs.setCurrentIndex(1); app.processEvents()
+check("the Submission Check tab goes back, and the older page is not a tab again", w.stack.currentWidget() is fp and w._tab_keys == ["deliverables", "finalcheck", "postsub"])
 ac = next(tops[1].child(i).child(0) for i in range(tops[1].childCount()) if tops[1].child(i).text(0) == "Acronyms")
 check("a line with nowhere to go opens nothing", fp.open_line(next(v2top.child(i).child(0) for i in range(v2top.childCount()) if v2top.child(i).text(0) == "Markings")) is False)
 w.go("qa"); app.processEvents()
-check("Acronyms in the volumes opens the same way", w.stack.currentWidget() is w.qa_page and w._tab_keys == ["finalcheck", "qa", "postsub", "keywords"]
-      and w.page_tabs.tabText(1) == "Acronyms in the volumes")
+check("Acronyms in the volumes opens the same way", w.stack.currentWidget() is w.qa_page and w._tab_keys == ["deliverables", "finalcheck", "qa", "postsub"]
+      and w.page_tabs.tabText(2) == "Acronyms in the volumes")
 w.go("finalcheck"); app.processEvents()
 
 # ---- the last check is kept, and a volume saved since is named

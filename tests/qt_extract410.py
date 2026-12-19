@@ -56,7 +56,7 @@ def wait(cond, secs=90):
     return cond()
 
 
-check("Shred's tabs: no Extract", "assign" not in TABS)
+check("Shred's tabs: no Extract (MP1: Shred, Matrix, Outline, Setup)", [k for k, _t in TABS["assign"]] == ["assign", "matrix", "outline", "setups"])
 w.open_effort("Kestrel"); app.processEvents()
 pg = w.assign_page
 check("an effort with nothing extracted opens on Shred", w.stack.currentWidget() is pg)

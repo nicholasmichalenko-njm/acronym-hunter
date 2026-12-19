@@ -46,13 +46,13 @@ HEAD_OF.update({k: "assign" for k in ("subpass", "comppass", "delivpass")})   # 
 GONE = {"evalcrit": "assignto"}               # 4.112.0 (SM5): Evaluation Criteria is set on Matrix > Assign's M rows
 ON_MATRIX = {"assignto": "all", "linkcheck": "unplaced"}   # 4.115.0 (M1): Assign and Check, once Matrix's tabs: Matrix, By requirement
 DETAIL = {"deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"requirements": "deliverables", "qa": "deliverables", "checks": "deliverables", "docs": "library", "impact": "library", "compare": "library", "dashboard": "home", "place": "assign", "prove": "assign", "crosswalk": "assign"})   # pages opened from inside another
-# MP1: a page that is no tab of its own lights the tab it opens from (its button or its mode), under that tab's pillar
+# MP1: a page that is no tab of its own lights the tab it opens from (its button or its mode), under that tab's pillar;
+# it keeps its own title, except Shred's passes and views, which are the Shred page itself
 SHOWN_AS = {"subpass": "assign", "comppass": "assign", "delivpass": "assign", "shredlist": "assign", "shredacc": "assign", "sort": "assign",
             "verify": "assign", "place": "matrix", "prove": "matrix", "crosswalk": "matrix", "structpass": "outline",
             "setup": "setups", "structure": "setups", "storyboards": "setups", "effortfmt": "setups", "studio": "setups",
             "keywords": "finalcheck", "qa": "finalcheck", "checks": "finalcheck", "requirements": "finalcheck"}
 HEAD_OF.update({k: HEAD_OF[t] for k, t in SHOWN_AS.items()})
-OWN_TITLE = {"effortfmt", "studio", "keywords"}   # MP1: pages a button opens keep their own title, not the pillar's
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools
 TOOL_PAGES = ("shredacc", "sort")
 TEAM, TEMPLATES = ("rules", "audit", "refs"), ("styles", "designs", "formatstd", "templates")   # 4.28.0: the standards have their own group

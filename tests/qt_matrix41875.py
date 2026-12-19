@@ -45,7 +45,7 @@ kept = [it for it in M.items if it.get("suggest") != "Drop"][:10]
 for it in kept:
     it["decision"] = "Keep"
 labs = SD.labels(M)
-w.step_btns["matrix"].click(); app.processEvents()
+w.rail_go("matrix"); app.processEvents()
 mp.show_counts()
 check("MX3 opened By section with no filter: no Show all", mp.layout_btns["outline"].isChecked() and "Show all" not in mp.counts.text(), mp.counts.text())
 mp.filter("unplaced"); app.processEvents()

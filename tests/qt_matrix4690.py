@@ -42,7 +42,8 @@ import matrixdesign as MD
 # has a third view, Crosswalk, on the page (off More); By requirement shows the grid where rows are assigned.
 check("Matrix has no tabs", "matrix" not in MW.TABS)
 w.go("matrix"); app.processEvents()
-check("the matrix is showing, with no tabs", w.stack.currentWidget() is pg and w._tab_keys == [])
+check("the matrix is showing, with no tabs of its own (MP1: Shred's tabs, Matrix lit)", w.stack.currentWidget() is pg and w._tab_keys == ["assign", "matrix", "outline", "setups"]
+      and w.page_tabs.currentIndex() == 1)
 check("the switch: By section, By requirement and Crosswalk, on the page with the design closed",
       [b.text() for b in pg.layout_btns.values()] == ["By section", "By requirement", "Crosswalk"] and all(b.isVisible() for b in pg.layout_btns.values())
       and not pg.design_w.isVisible())
@@ -66,7 +67,7 @@ check("More no longer has The L/M crosswalk...", "The L/M crosswalk..." not in n
 pg.layout_btns["lm"].click(); app.processEvents()
 import crosswalk as X
 check("Crosswalk on the switch shows the crosswalk whole: its rows, with Matrix lit and no tab", pg.grids.currentWidget() is pg.lm
-      and pg.lm.table.rowCount() == len(X.build(M)) and w.step_btns["matrix"].isChecked() and w._tab_keys == [], w._tab_keys)
+      and pg.lm.table.rowCount() == len(X.build(M)) and w.step_btns["assign"].isChecked() and w._tab_keys == ["assign", "matrix", "outline", "setups"], w._tab_keys)   # MP1: Shred's tabs
 w.go("matrix"); app.processEvents()
 check("back on Matrix", w.stack.currentWidget() is pg)
 w.close()

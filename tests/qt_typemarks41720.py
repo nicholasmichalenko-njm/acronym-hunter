@@ -59,8 +59,10 @@ check("each type feeds one tool, and Reference none", T.used_by(["customer"]) ==
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-check("every tool a type names is a page of the menu", all((p, n) in __import__("skqt.mainwin", fromlist=["RAIL"]).RAIL[0][1]
-      for ts in T.USED_BY.values() for n, p in ts), [p for ts in T.USED_BY.values() for _n, p in ts])
+_MW = __import__("skqt.mainwin", fromlist=["RAIL"])
+_pages = dict(_MW.RAIL[0][1]); _pages.update({k: t for tabs in _MW.TABS.values() for k, t in tabs})   # MP1: a menu entry or one of its tabs
+check("every tool a type names is a page of the menu", all(p in _pages for ts in T.USED_BY.values() for _n, p in ts),
+      [p for ts in T.USED_BY.values() for _n, p in ts])
 LIST = os.path.join(tmp, "Efforts", "Heron", "Heron_Effort_List.xlsx")
 w.settings_page.new_effort({"name": "Heron", "path": LIST, "first_use": "volume"}); app.processEvents()
 root = EF.root(w.effort_path)
