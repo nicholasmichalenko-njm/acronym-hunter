@@ -227,9 +227,13 @@ def exclude(session, terms, where, meanings=None):
     Add to exclusion list. where "effort": the Exclusion List tab of the effort's own workbook; "every": the shared
     Exclusion Lists workbook, Added from the effort's name, Meaning the term's meaning (LO3). Each term goes to the tab
     tab_for picks. Marked at once. Returns (the terms added, locked): locked when the workbook was open in Excel before
-    every term was written (the ones before it stay added). FileNotFoundError when the effort has no workbook yet."""
+    every term was written (the ones before it stay added). FileNotFoundError when the effort has no workbook yet.
+    4.229.0 (OW1; his card 2026-12-18 19:49 MT: "Own Ordinary Words list"): the exclusion lists take only what is put
+    there on purpose, on Acronyms, Abbreviations, Units (as written; the app no longer picks Terminology for a word);
+    where "ordinary" is Ordinary word: the shared Ordinary Words.xlsx, in any capitals."""
     L = getattr(session, "effort", None)
     book = XL.effort_book(session) if where == "effort" else None
+    tab = XL.TERMINOLOGY if where == "ordinary" else XL.ACRONYMS
     if where == "effort" and book is None:
         raise FileNotFoundError("no effort open")
     added, locked = [], False
@@ -240,7 +244,7 @@ def exclude(session, terms, where, meanings=None):
         item = {"term": key, "meaning": (meanings or {}).get(t, "") or (meanings or {}).get(key, ""),
                 "added_from": getattr(L, "name", "") or ""}
         try:
-            if XL.add(XL.tab_for(key), [item], book):
+            if XL.add(tab, [item], book):
                 added.append(key)
         except PermissionError:
             locked = True

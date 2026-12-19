@@ -9,8 +9,9 @@ warning and Not a term in three efforts only when they apply; the meanings (roun
 used yet with where each is from, then a box to type a new one; + Also keeps a meaning beside the ones picked); the It is
 switch on one line; Add to effort list as the one big button; Not a term... and Author review in one row (no Skip);
 Change the term: Fix the reading, Plural of..., A form of... (Pick letters... and the parts sit under Add, addparts); then,
-smaller, Take the mark off. Not a term... asks why in place (notwhy: Read wrong, Not text, An ordinary word, in this
-effort, on this page only). Every meaning is on the card, past three in a box that scrolls. Pick letters, Later, Fix the
+smaller, Take the mark off. 4.229.0 (NC1): no Not a term... step; its choices are two rows under Author review
+(notwhy: Not a term here: This effort, This document, This page only, Part of a word...; Never a term: Ordinary word,
+Exclusion list: this effort / every effort, Not text), one click each. Every meaning is on the card, past three in a box that scrolls. Pick letters, Later, Fix the
 reading and every meaning (M) open in place of the card's middle with Back (Esc); the card opens tall enough for all it holds. Rules only (No AI); nothing
 leaves the PC."""
 import html
@@ -32,7 +33,7 @@ CHANGE = "Change the term"
 DECIDED = "Decided in this effort"
 UNUSED = "Not used yet"
 NEW = "Type a new meaning"
-CARD_ROW = ("not", "later")     # his card (2026-12-15): Remove Skip. The row under Add is Not a term and Author review
+CARD_ROW = ("later",)           # his card (2026-12-15): Remove Skip. 4.229.0 (NC1): Not a term... is two rows of choices
 INLINE = 3                      # meanings shown on the card itself; the rest are one press away (M)
 
 
@@ -377,7 +378,6 @@ def build(op, host, items):
     from . import addparts as AP
     f.review_on = DC.tagged(s, getattr(op.page.host, "ws", None), terms)
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: AP.add(op, f)),     # 4.188.1: and the parts ticked
-           "not": lambda: NW.open_why(op, f),             # 4.188.1: Not a term... asks why (his card, 2026-12-15)
            "later": lambda: DC.untag(op, f) if f.review_on else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
     f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
     f.b_keep, f.parts, f.whole_box = None, {}, None
@@ -388,9 +388,9 @@ def build(op, host, items):
     for k in CARD_ROW:
         b = D.button(DC.UNTAG if k == "later" and f.review_on else DC.label(k), None, fns[k]); row.addWidget(b); f.four[k] = b
     m.addLayout(row)
-    f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], f.four["not"], f.four["later"], None
+    f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], None, f.four["later"], None
     f.b_later.setToolTip("Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "")
-    f.b_not.setToolTip(NW.TIP)
+    NW.build(op, f, m, picture_finds(items))              # 4.229.0 (NC1): every Not a term choice on the card, one click
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
         SB._say_combine(f)
@@ -398,7 +398,6 @@ def build(op, host, items):
     SB._later_row(op, f, v)
     if one:
         _fix_panel(op, f, v, terms[0])
-    NW.build(op, f, v, picture_finds(items))
     refresh(f)
     f.keys["enter"] = f.main.click
     f.keys["X"] = lambda: DC.press(op, f, "not")         # the key still marks it Not a term in this effort
@@ -436,10 +435,28 @@ def _head(op, f, v, terms, mk):
     if __import__("draftvols").plain_word(t):             # SF9 (4.167.4)
         f.caps_word = D.label(SB.CAPS_WORD, None)
         f.caps_word.setStyleSheet(f"color:{D.tokens()['warn']}"); v.addWidget(f.caps_word)
+    f.several = None
+    if several_known(s, t):                                # 4.229.0 (MM1; his card 2026-12-18 19:55 MT: "Decide once, warn on doubt")
+        f.several = D.label(SEVERAL, None)
+        f.several.setStyleSheet(f"color:{D.tokens()['warn']}"); f.several.setToolTip(SEVERAL_TIP); v.addWidget(f.several)
     from . import acrextras as AX                          # LR4 (4.167.0): Not a term in three efforts, asked once
     f.ask = AX.not_term_row(op.page, t, done=lambda text, yes: op.decided("", line=text, move=yes))
     if f.ask is not None:
         v.addLayout(f.ask)
+
+
+SEVERAL = "Several meanings known: check the sentence"
+SEVERAL_TIP = ("This PC's database knows more than one meaning for it. What you pick holds for the whole effort; "
+               "+ Also keeps a second meaning when the effort uses both.")
+
+
+def several_known(s, t):
+    """4.229.0 (MM1): the database knows two or more meanings for a term still to decide (a decided one says nothing)."""
+    d = (s.results or {}).get(t) or {}
+    if AG.state_of(d) != "decide":
+        return False
+    seen = {" ".join(str(x).split()).casefold() for x in d.get("definitions") or [] if str(x).strip()}
+    return len(seen) >= 2
 
 
 def state_line(op, t, mk):
@@ -494,7 +511,7 @@ def _change(op, f, m, terms, items, mk):
     from . import acrselbar as SB
     s = op.session
     f.b_more = None                    # SF18 (4.168.1; his words 2026-12-09: "I don't want a More menu. All.potential actions
-    f.choices, f.b_nottext, f.b_everywhere = [], None, None   # should be listed and available")
+    f.choices, f.b_everywhere = [], None   # should be listed and available"); 4.229.0: b_nottext is notwhy's
     if len(terms) != 1:
         _rare(op, f, m, terms, mk)
         return

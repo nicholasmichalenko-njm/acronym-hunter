@@ -9,74 +9,77 @@ exclusion list; 4.220.0 adds This document between them); then the heading Never
 item 157; his words 2026-12-17 15:04 MT: "I don't see a way to say that it's not a term because it's part of an existing
 word. For example, it detects A in the word Adjudicate"): Part of a word... under Not a term here, for one term: the word
 it was read in (guessed from the reading, a split one joined), kept as a rule (acrskip, every effort on this PC) and the
-find taken off this page; the term found anywhere else is decided as usual. Rules only (No AI); nothing leaves the PC."""
+find taken off this page; the term found anywhere else is decided as usual. 4.229.0 (NC1): the choices are rows on the
+card itself, one click each, with no text under them (below). Rules only (No AI); nothing leaves the PC."""
 import re
 from . import design as D
 import diag
 
-BUTTON = "Not a term..."
-TIP = "Say why it is not a term; each choice says what it does"
-ASK = "Why is it not a term?"
+# 4.229.0 (NC1; his card 2026-12-18 19:49 MT: "All on the card, one click"; his words that evening: "I have to click
+# 'not a term,' and then I have to ... read through all of this text that explains what each button does. It's in a weird
+# row in a list ... all the decisions and the subdecisions should live in the panel"): no Not a term... step and no text
+# under the buttons. Two short rows on the card itself, each choice one click, what it does in its hover tip. This effort
+# comes first (his words: "I'm almost always going to say for this effort"); Read wrong is Fix the reading on the card.
 HERE_HEAD = "Not a term here"          # 4.200.0 (XS-A): a real term, not used as one in this place
-NEVER_HEAD = "Never a term"            # the scan's mistake: only this goes on an exclusion list
+NEVER_HEAD = "Never a term"            # the scan's mistake: an ordinary word, the exclusion list, or no text at all
+TIP = "Not a term: one click, in the rows under Add"
 SAYS = {
-    "read": ("Read wrong", "Fix the reading: type what it should say, then decide on that."),
-    "nottext": ("Not text", "Only lines or marks in the picture. Not a term here, and never read again in a picture on "
-                            "this PC."),
-    "word": ("Add to exclusion list", "Never offered again. You pick: this effort only, or every effort."),   # 4.189.0 (EL2)
-    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of "
-                                            "this effort."),
-    "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
+    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of this effort (key X)."),
     "doc": ("This document", "Every place in this document, in later scans of it too. It stays a find in the effort's "
                              "other documents."),     # 4.220.0 (his words 2026-12-17 15:26 MT)
+    "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
     "inword": ("Part of a word...", "Read inside a longer word, like A in Adjudicate. Never found inside that word again, "
                                     "in every effort on this PC; found on its own, it is still a find."),
+    "ordinary": ("Ordinary word", "WILL, OF, CAUTION: on the shared Ordinary Words list, never offered again in any effort, "
+                                  "in any capitals. Not the exclusion list."),     # 4.229.0 (OW1)
+    "excl_effort": ("Exclusion list: this effort", "On purpose: the Exclusion List tab of this effort's workbook, as "
+                                                   "written. Its drafts skip it too."),
+    "excl_every": ("Exclusion list: every effort", "On purpose: the shared Exclusion Lists beside Global Standards, as "
+                                                   "written, for every effort and every PC that reads it."),
+    "nottext": ("Not text", "Only lines or marks in the picture. Never read again in a picture on this PC."),
 }
 
 
-def build(op, f, v, pictures):
-    """The list, hidden until Not a term... is pressed. pictures: the picture finds of the one term picked (Not text)."""
-    from . import decidecard as DD, acrdecide as DC, acrselbar as SB
-    w, col = DD._panel(f, v)
-    f.why_w, f.why = w, {}
-    col.addWidget(D.label(f"<b>{ASK}</b>", "muted"))
+def _row(op, f, m, head, keys, fns):
+    from .adaptive import FlowLayout
+    shown = [k for k in keys if fns.get(k) is not None]
+    if not shown:
+        return
+    m.addWidget(D.label(f"<b>{head}</b>", "muted", wrap=False))
+    row = FlowLayout(); row.setSpacing(6)
+    for k in shown:
+        words, says = SAYS[k]
+        b = D.button(words, None, fns[k], says)
+        row.addWidget(b)
+        f.why[k] = b
+    m.addLayout(row)
 
-    def add(key, fn):
-        words, says = SAYS[key]
-        b = D.button(words or DC.HERE, None, fn, says)
-        col.addWidget(b)
-        col.addWidget(D.label(says, "muted"))
-        f.why[key] = b
-        return b
-    if len(f.terms) == 1:
-        add("read", lambda: DD.open_fix(op, f))
-    col.addWidget(D.label(f"<b>{HERE_HEAD}</b>", "muted"))
-    f.b_here = add("here", lambda: DC.here(op, f.terms))
-    f.b_doc = add("doc", lambda: DC.in_doc(op, f.terms)) if DC.doc_name(op) else None
-    add("effort", lambda: DC.press(op, f, "not"))
-    if len(f.terms) == 1:
-        add("inword", lambda: part_word(op, f.terms[0]))
-    col.addWidget(D.label(f"<b>{NEVER_HEAD}</b>", "muted"))
-    from . import exclask as XA
-    XA.build(op, f, v)
-    f.b_always = add("word", lambda: XA.open_ask(op, f))
-    f.b_nottext = add("nottext", lambda: SB.not_text(op, pictures[0])) if pictures else None
-    DD._back_btn(op, f, col)
-    return w
+
+def build(op, f, m, pictures):
+    """The two rows, in the card's middle m (under Add and Author review). pictures: the picture finds of the one term
+    picked (Not text)."""
+    from . import acrdecide as DC, acrselbar as SB, exclask as XA
+    f.why = {}
+    one = len(f.terms) == 1
+    here = {"effort": lambda: DC.press(op, f, "not"),
+            "doc": (lambda: DC.in_doc(op, f.terms)) if DC.doc_name(op) else None,
+            "here": lambda: DC.here(op, f.terms),
+            "inword": (lambda: part_word(op, f.terms[0])) if one else None}
+    never = {"ordinary": lambda: DC.exclude(op, f, "ordinary"),
+             "excl_effort": (lambda: DC.exclude(op, f, "effort")) if XA.has_book(op.session) else None,
+             "excl_every": lambda: DC.exclude(op, f, "every"),
+             "nottext": (lambda: SB.not_text(op, pictures[0])) if pictures else None}
+    _row(op, f, m, HERE_HEAD, ("effort", "doc", "here", "inword"), here)
+    _row(op, f, m, NEVER_HEAD, ("ordinary", "excl_effort", "excl_every", "nottext"), never)
+    f.b_here, f.b_doc, f.b_nottext = f.why.get("here"), f.why.get("doc"), f.why.get("nottext")
+    f.excl = {k[5:]: f.why[k] for k in ("excl_effort", "excl_every") if k in f.why}
+    f.why_w = None
+    return f.why
 
 
 def open_why(op, f):
-    from . import decidecard as DD
-    if getattr(f, "why_w", None) is None:
-        return None
-    DD.show(op, f, f.why_w, {"enter": f.why["effort"].click, "X": f.why["effort"].click})
-    diag.activity("acronym_card_not_why", n=len(f.terms))
-    return f.why_w
-
-
-def close(op, f):
-    from . import decidecard as DD
-    return DD.back(op, f)
+    """Before 4.229.0 the reasons opened in place of the card; now they are on it. Kept for callers: nothing opens."""
+    return None
 
 
 def guess(op, term):

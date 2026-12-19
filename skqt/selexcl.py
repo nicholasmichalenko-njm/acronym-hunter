@@ -12,6 +12,8 @@ import diag
 
 HERE = "Not a term here"
 EXCL = "Add to exclusion list"
+ORDINARY = ("Ordinary word", "WILL, OF, CAUTION: on the shared Ordinary Words list, never offered again in any effort, in "
+                             "any capitals. Not the exclusion list.")     # 4.229.0 (OW1)
 PLACE = ("This place only", "A real term, not used as one here. It stays a find everywhere else in the effort.")
 EFFORT = ("This effort", "A real term, not used as one in this effort: hidden from To decide in every document of it. "
                          "Never on an exclusion list.")
@@ -44,7 +46,7 @@ class Side:
         return {"place": found and key is not None and bool(AP.here(s, t, key)),
                 "effort": found and s.effort is not None,
                 "book": bool(t) and s is not None and XA.has_book(s),
-                "every": bool(t) and s is not None}
+                "every": bool(t) and s is not None, "ordinary": bool(t) and s is not None}
 
     def not_here(self, text, where):
         """Not a term here: where "place" (this page only, acrplace) or "effort" (Not a term in this effort). Never an
@@ -71,7 +73,8 @@ class Side:
         return self.done(f"{t} marked Not a term in this effort. It is not on any exclusion list.", back)
 
     def exclude(self, text, where):
-        """Add to exclusion list: where "effort" (the effort's workbook) or "every" (the shared workbook)."""
+        """Add to exclusion list: where "effort" (the effort's workbook) or "every" (the shared workbook); 4.229.0: where
+        "ordinary" puts it on the shared Ordinary Words list."""
         import acrskip as SK
         from . import acrdecide as DC
         s, t = self.session, words(text)
@@ -83,13 +86,15 @@ class Side:
             return self.done(DC.locked_says(where), None)
         if where == "effort":
             diag.activity("preview_excluded_effort", n=len(added))
+        elif where == "ordinary":
+            diag.activity("preview_ordinary_word", n=len(added))
         else:
             diag.activity("preview_excluded_every", n=len(added))
         line = f"{t}: {DC.WHERE_SAYS[where]}" + ("" if t in s.results else NOT_FOUND)
 
         def back():
             try:
-                SK.unexclude(s, added, where)
+                SK.unexclude(s, added, "every" if where == "ordinary" else where)
             except PermissionError:
                 self.done(DC.locked_says(where), None)
         return self.done(line, back)

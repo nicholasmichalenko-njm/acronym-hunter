@@ -110,18 +110,17 @@ def no_rows():
 # ---- XS3: the card's list, grouped
 MG.set_free(None); MG.set_size(None)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
-b.b_not.click(); app.processEvents()
-words = [x.text() for x in b.why_w.findChildren(QAbstractButton) if x.isVisibleTo(b)]
-check("the reasons: Read wrong, then This page only and This effort, then Add to exclusion list, Back",
-      words == ["Read wrong", "This page only", "This document", "This effort", "Part of a word...", "Add to exclusion list", "Back"], words)
-heads = [x.text() for x in b.why_w.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
-check("... under two headings, Not a term here and Never a term", heads[1:] == ["<b>Not a term here</b>", "<b>Never a term</b>"], heads)
-order = [x.text() for x in b.why_w.findChildren(QWidget) if isinstance(x, (QAbstractButton, QLabel)) and x.isVisibleTo(b)]
-check("... Not a term here before its two, Never a term before Add to exclusion list",
+words = [b.why[k].text() for k in b.why]          # 4.229.0 (NC1): on the card, one click each
+check("the choices: This effort first, then This document, This page only, Part of a word..., Ordinary word, Exclusion list",
+      words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: this effort",
+                "Exclusion list: every effort"], words)
+heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
+check("... under two headings, Not a term here and Never a term", ["<b>Not a term here</b>", "<b>Never a term</b>"] == [h for h in heads if h in ("<b>Not a term here</b>", "<b>Never a term</b>")], heads)
+order = [x.text() for x in b.middle.findChildren(QWidget) if isinstance(x, (QAbstractButton, QLabel)) and x.isVisibleTo(b)]
+check("... Not a term here before its choices, Never a term before the exclusion list",
       order.index("<b>Not a term here</b>") < order.index("This page only") < order.index("<b>Never a term</b>")
-      < order.index("Add to exclusion list"), order)
+      < order.index("Exclusion list: every effort"), order)
 check("... each choice still says what it does", all(b.why[k].toolTip() for k in b.why))
-DD.back(op, b); app.processEvents()
 
 
 # ---- XS2: right-click on highlighted words
@@ -146,10 +145,10 @@ def acts(menu_):
 op.text.setTextCursor(QTextCursor(op.text.document())); app.processEvents()
 m = menu()
 names = [a.text() for a in m.actions() if a.text()]
-check("right-click: Not a term here and Add to exclusion list come after Add selected as a term",
-      len(names) >= 3 and names[0].startswith(AS.LABEL) and names[1].startswith("Not a term here")
-      and names[2].startswith("Add to exclusion list"), names)
-check("... greyed until words are selected", not any(a.isEnabled() for a in m.actions() if a.text().startswith(("Not a term here", "Add to exclusion"))))
+check("right-click: Not a term here, Ordinary word (4.229.0) and Add to exclusion list come after Add selected as a term",
+      len(names) >= 4 and names[0].startswith(AS.LABEL) and names[1].startswith("Not a term here")
+      and names[2] == "Ordinary word" and names[3].startswith("Add to exclusion list"), names)
+check("... greyed until words are selected", not any(a.isEnabled() for a in m.actions() if a.text().startswith(("Not a term here", "Add to exclusion", "Ordinary word"))))
 
 check("highlighted ZQPM", select_text("ZQPM"))
 m = menu()

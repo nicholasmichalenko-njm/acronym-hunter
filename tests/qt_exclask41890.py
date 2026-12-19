@@ -102,22 +102,18 @@ show("SCOPE")
 def open_ask(term):
     MG.set_free(None); MG.set_size(None)
     b = pick(term); MG.place(op); app.processEvents()
-    b.b_not.click(); app.processEvents()
-    b.why["word"].click(); app.processEvents()
-    return b
+    return b                                        # 4.229.0 (NC1): the choices are on the card, no step to open
 
 
 s.results["ZQPM"].update(in_db=True, definitions=["Kestrel Quick Power Module"])
 b = open_ask("ZQPM")
-check("Not a term... lists Add to exclusion list (Leave out always is gone)", b.why["word"].text() == "Add to exclusion list"
-      and not any(x.text() in ("Leave out always", "An ordinary word") for x in b.findChildren(QAbstractButton)))
-words = [x.text() for x in b.excl_w.findChildren(QAbstractButton) if x.isVisibleTo(b)]
-check("pressed, it asks: This effort first, then Every effort, then Back", b.excl_w.isVisibleTo(b) and not b.why_w.isVisibleTo(b)
-      and words == ["This effort", "Every effort", "Back"], words)
-check("... each says what it does", all(b.excl[k].toolTip() for k in ("effort", "every")))
-__import__("skqt.exclask", fromlist=["x"]).back(op, b); app.processEvents()
-check("Back: the Not a term... reasons again, not the card", b.why_w.isVisibleTo(b) and not b.excl_w.isVisibleTo(b))
-b.why["word"].click(); app.processEvents()
+check("NC1 (4.229.0): the card has Exclusion list: this effort and every effort, one click each (Leave out always is gone)",
+      b.excl["effort"].text() == "Exclusion list: this effort" and b.excl["every"].text() == "Exclusion list: every effort"
+      and b.excl["effort"].isVisibleTo(b) and not any(x.text() in ("Leave out always", "An ordinary word", "Add to exclusion list")
+                                                      for x in b.findChildren(QAbstractButton)))
+check("... this effort comes before every effort (his words: almost always this effort)",
+      list(b.excl) == ["effort", "every"] and list(b.why).index("excl_effort") < list(b.why).index("excl_every"))
+check("... each says what it does on hover", all(b.excl[k].toolTip() for k in ("effort", "every")))
 b.excl["effort"].click(); app.processEvents()
 got = XL.read(XL.effort_book(s))
 check("This effort: on the Exclusion List tab of the effort's workbook, not the shared one",
@@ -139,13 +135,21 @@ check("... off To decide at once", s.results["ZQPM"].get("skipped_always"), s.re
 op.undo_last(); app.processEvents()
 check("Undo: off the shared workbook", "ZQPM" not in SK.terms() and not s.results["ZQPM"].get("skipped_always"))
 
-check("an ordinary English word goes to Terminology, any other term to Acronyms, Abbreviations, Units",
-      XL.tab_for("HEREBY") == XL.TERMINOLOGY and XL.tab_for("ZQPM") == XL.ACRONYMS)
+s.results.setdefault("HEREBY", {"status": "NEW CANDIDATE", "locations": []})
+class _F: terms, picked = ["HEREBY"], []
+acrdecide.exclude(op, _F, "every"); app.processEvents()
+check("4.229.0 (OW1): the exclusion list takes what is put there as written, even an ordinary word (no Terminology guess)",
+      any(r["term"] == "HEREBY" for r in XL.read(None)[XL.ACRONYMS]) and not XL.on_tab(XL.TERMINOLOGY, "HEREBY"))
+op.undo_last(); app.processEvents()
+acrdecide.exclude(op, _F, "ordinary"); app.processEvents()
+check("Ordinary word: the shared Ordinary Words.xlsx, in any capitals, not the Exclusion Lists",
+      XL.on_tab(XL.TERMINOLOGY, "hereby") and not any(r["term"] == "HEREBY" for r in XL.read(None)[XL.ACRONYMS])
+      and os.path.isfile(XL.path(None, XL.TERMINOLOGY)) and s.results["HEREBY"].get("skipped_always") is not None)
+op.undo_last(); app.processEvents()
+check("... Undo takes it off Ordinary Words", not XL.on_tab(XL.TERMINOLOGY, "HEREBY"))
 os.remove(BOOK)
 b = open_ask("ZQPM")
-words = [x.text() for x in b.excl_w.findChildren(QAbstractButton) if x.isVisibleTo(b)]
-check("an effort with no workbook: only Every effort is offered", words == ["Every effort", "Back"], words)
-DD.back(op, b)
+check("an effort with no workbook: only Exclusion list: every effort is offered", list(b.excl) == ["every"], list(b.excl))
 MG.set_size(None); MG.set_free(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)
