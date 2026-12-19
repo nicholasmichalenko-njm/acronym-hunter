@@ -164,7 +164,7 @@ check("a draft's right-click has Draft of...", DOA.ITEM in acts, acts)
 OLD = "Volume I Technical"
 AK.add(w.ws, OLD, {"at": "2026-12-10T10:00:00", "file": "Kestrel Cost draft.docx", "terms": {"KCD": {}}}, doc=cost["id"], version=cost["versions"][0]["id"])
 FL.add(w.ws, "KCD", f"{DVL.FROM}: {OLD} | section '1', para 1", "Other", "", volume=OLD)
-ws_acts = dict(w.ws.get("acr_change_acts", {}) or {}); ws_acts[OLD] = {"kept": ["KCD"]}; w.ws.set("acr_change_acts", ws_acts)
+ws_acts = dict(w.ws.get("acr_list_keeps", {}) or {}); ws_acts[OLD] = {"kept": ["KCD"]}; w.ws.set("acr_list_keeps", ws_acts)
 sess = W.Workspace(w.ws.root).load_session() or {}
 sess.setdefault("results", {})["KCD"] = {"category": "Acronym", "count": 2, "locations": [f"{DVL.FROM}: {OLD} | section '1', para 1"],
                                          "from_drafts": [OLD], "draft_uses": {OLD: 2}, "from_figures": {OLD: "Figure 1"}}
@@ -178,7 +178,7 @@ k = sess["results"]["KCD"]
 check("Draft of... changes the volume", got == NEW and lib.doc(cost["id"])["volume"] == NEW, got)
 check("... its checks move to the new name", not AK.history(w.ws, OLD) and len(AK.history(w.ws, NEW)) == 1, AK.volumes(w.ws))
 check("... its flags too", [f["volume"] for f in FL.flags(w.ws)] == [NEW])
-check("... and what was kept on Changes", NEW in (w.ws.get("acr_change_acts", {}) or {}) and OLD not in (w.ws.get("acr_change_acts", {}) or {}))
+check("... and what was kept on Lists (4.229.0)", NEW in (w.ws.get("acr_list_keeps", {}) or {}) and OLD not in (w.ws.get("acr_list_keeps", {}) or {}))
 check("... and the terms it sent back: their volume, uses, figures and places", k["from_drafts"] == [NEW] and k["draft_uses"] == {NEW: 2}
       and k["from_figures"] == {NEW: "Figure 1"} and k["locations"] == [f"{DVL.FROM}: {NEW} | section '1', para 1"], k)
 check("picking the volume it already has changes nothing", DOA.change(pg, lib.doc(cost["id"]), answer=NEW) is None)

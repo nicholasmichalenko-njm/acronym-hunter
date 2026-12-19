@@ -214,8 +214,8 @@ class GraphicsPage(QWidget):
                 return True
             h.go("overview")
             return True
-        if g["kind"] == "figure":                   # 4.124.0: a figure in our drafts: what changed in it, on Acronyms > Changes
-            h.go("acrchanges")
+        if g["kind"] == "figure":                   # 4.124.0; 4.229.0 (DL1): a figure in our drafts: its terms against the list, on Acronyms > Lists
+            h.go("acrlist")
             return True
         if not g["page"]:
             h.status("The scan found no terms in it, so there is no page to show. Open the file to look at it.")

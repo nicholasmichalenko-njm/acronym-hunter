@@ -1454,6 +1454,20 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: A DRAFT CHECKED AGAINST THE EFFORT'S LIST (4.229.0)
+  - Each volume's newest draft is checked against that volume's part of the effort's list, not against the draft
+    before. The list is the memory.
+  - Lists shows three groups with counts: Not in the list yet (green), No longer found (red), In the list. The first
+    two open; In the list is folded while they hold anything. Click a heading to fold or open it. A line above names
+    each draft checked. Pick a volume on the Volume row to check only its draft.
+  - Green (found in the draft, not on the list): Add to the list (right-click, Enter or a double-click) opens the
+    Meanings window; the term goes on the list for that volume. Open on Decide goes to its find for Not a term.
+  - Red (on the volume's part of the list, found nowhere in its newest draft): Take out of this volume's list (a term
+    no volume holds leaves the list), or Keep, plain until that volume's next draft. Undo takes back either.
+  - A term found only in a figure counts as found. A term on the list for no volume (a customer's term) goes red when
+    a draft does not use it. A term decided Not a term, or excluded, never turns green.
+  - A meaning the draft writes another way is marked amber, with the draft's words in its tip.
+  - The Changes tab is gone; the Lists tab counts green plus red. Reading a draft no longer takes a volume off a term.
 ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
   - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
     takes the term out of every place in the document you are looking at, and later scans of that document leave it out

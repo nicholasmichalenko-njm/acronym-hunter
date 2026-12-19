@@ -1,6 +1,6 @@
 """The counts on the Acronyms tab names (4.179.0, step DC3; call 4 of the drafts design, as the 2026-12-09 sketch
-showed): Decide (finds to decide), Changes (the changes in each draft's newest comparison, added up), First use
-(findings to fix). List carries none.
+showed): Decide (finds to decide), Lists (4.229.0, DL1: each volume's newest draft against the list, green plus red; the
+Changes tab is gone), First use (findings to fix).
 
 of(main, key) -> the count for a tab when its row is built (0: no count shown)
 refresh(main, known=None) -> the tab names brought in step, without building the row again; known {key: n} from the
@@ -8,7 +8,7 @@ refresh(main, known=None) -> the tab names brought in step, without building the
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 import diag
 
-KEYS = ("acronyms", "acrchanges", "draftacr")
+KEYS = ("acronyms", "acrlist", "draftacr")
 
 
 def _decide(main):
@@ -17,16 +17,9 @@ def _decide(main):
     return int((c or {}).get("To decide", 0) or 0)
 
 
-def _changes(main):
-    cp = getattr(main, "acrchanges_page", None)
-    if cp is None or getattr(main, "ws", None) is None:
-        return 0
-    import acrbydraft as BD
-    listed, customer = cp._lists()
-    # 4.187.7 (his words, 2026-12-14: "how could there already be 21 changes if it's the first draft I've uploaded"): a
-    # draft read once has nothing to compare, so the tab counts nothing for it (its figures to check stay on Changes)
-    return sum(len([r for r in BD.rows(main.ws, v, listed=listed, customer=customer, custlist=cp._custlist()) if not r.get("first")])
-               for v in BD.drafts(main.ws))
+def _lists(main):
+    """4.229.0 (DL1): what is left to decide on Lists, each volume's newest draft against the list (green plus red)."""
+    return __import__("skqt.listgroups", fromlist=["x"]).count(main)
 
 
 def _first_use(main):
@@ -39,7 +32,7 @@ def of(main, key):
     if key not in KEYS or getattr(main, "ws", None) is None:
         return 0
     try:
-        return {"acronyms": _decide, "acrchanges": _changes, "draftacr": _first_use}[key](main)
+        return {"acronyms": _decide, "acrlist": _lists, "draftacr": _first_use}[key](main)
     except Exception:  # noqa: BLE001  a count that cannot be made is not shown
         diag.swallowed()
         return 0
@@ -47,7 +40,7 @@ def of(main, key):
 
 def refresh(main, known=None):
     keys, bar = (getattr(main, "_tab_keys", None) or []) if main is not None else [], getattr(main, "page_tabs", None)
-    if bar is None or "acrchanges" not in keys:
+    if bar is None or "acrlist" not in keys:
         return None
     from .menudef import TABS
     names = dict(TABS.get("acronyms") or [])

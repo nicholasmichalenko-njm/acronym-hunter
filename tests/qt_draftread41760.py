@@ -1,8 +1,9 @@
 """4.176.0 (step DC1 of the Acronyms drafts design; Nicholas 2026-12-11 11:14 MT, card P1: "Read it at once, one way
 in"), offscreen, on the fictional Kestrel effort: filing a draft on Documents reads it. Every way a draft lands there
 runs the same step; the read runs off the window's thread, one draft at a time; a line under the Acronyms tab row says
-what is being read and then what changed, with Open Changes; a read that fails says so with Read it again and the file
-stays filed. Check a new draft... is gone from Changes and from the empty states, which say File a draft on Documents.
+what is being read and then how it stands against the effort's list, with Open Lists (4.229.0, DL1: the Changes tab is
+gone); a read that fails says so with Read it again and the file stays filed. Check a new draft... is gone from the empty
+states, which say File a draft on Documents.
 An effort that closes while a draft is read keeps nothing of that reading. Fictional content only."""
 import os, shutil, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,20 +83,12 @@ F1 = os.path.join(tmp, "drafts folder"); os.makedirs(F1)
 w.open_effort("Kestrel"); pump()
 
 # ---- one way in: Check a new draft... is gone, and an effort with no draft says where a draft goes
-w.go("acrchanges"); pump()
-cp = w.acrchanges_page
-check("Changes bar: Go to next change (main) and Read this draft again (4.179.0); Check a new draft... is gone",
-      cp.bar.labels() == ["Go to next change", "Read this draft again"], cp.bar.labels())
-check("Changes with no draft: File a draft on Documents, with Open Documents, on a page that can be seen",
-      cp.empty.isVisibleTo(w) and buttons(cp.empty) == ["Open Documents"]
-      and "File a draft on Documents" in " ".join(x.text() for x in cp.empty.findChildren(type(cp.said))),
-      buttons(cp.empty))
-next(b for b in cp.empty.findChildren(QAbstractButton) if b.text() == "Open Documents").click(); pump()
-check("... Open Documents opens Documents", w.stack.currentWidget() is w.library_page)
 w.go("draftacr"); pump()
 fp = w.draftacr_page
-check("First use with no draft: the same way in, Open Documents", fp.empty.isVisibleTo(w) and buttons(fp.empty) == ["Open Documents"]
-      and "Documents" in " ".join(x.text() for x in fp.empty.findChildren(type(cp.said))), buttons(fp.empty))
+check("First use with no draft: File a draft on Documents, with Open Documents", fp.empty.isVisibleTo(w) and buttons(fp.empty) == ["Open Documents"]
+      and "Documents" in " ".join(x.text() for x in fp.empty.findChildren(type(fp.said))), buttons(fp.empty))
+next(b for b in fp.empty.findChildren(QAbstractButton) if b.text() == "Open Documents").click(); pump()
+check("... Open Documents opens Documents", w.stack.currentWidget() is w.library_page)
 try:
     from skqt import acrnewdraft  # noqa: F401
     gone = False
@@ -168,27 +161,26 @@ check("... and the page he was on did not change", w.stack.currentWidget() is lp
 d1 = DO.draft_named(lib(), TV)
 check("... the version read is kept with the effort", DR.read_of(w.ws, d1["id"]).get("version") == d1["versions"][-1]["id"])
 msg = w.toaster.text()
-check("a short message says what changed and offers Open Changes", "Draft 2 of Technical Volume" in msg and "Open Changes" in msg
-      and "1 new" in msg and "1 gone" in msg, msg)
+check("a short message says how the draft stands against the list and offers Open Lists (4.229.0, DL1)",
+      "Draft 2 of Technical Volume" in msg and "Open Lists" in msg and "not in the list yet" in msg, msg)
 
 # ---- the line under the tab row, on all four tabs
 seen = {}
-for key in ("acronyms", "acrlist", "acrchanges", "draftacr"):
+for key in ("acronyms", "acrlist", "draftacr"):
     w.go(key); pump()
     line = DRD.line_of(w)
     seen[key] = (line is not None and line.isVisibleTo(w) and line.height() >= 14 and line.say.isVisibleTo(w), line.say.text() if line else "")
-check("the line shows under the tab row on Decide, List, Changes and First use", all(v[0] for v in seen.values()), seen)
-check("... in Documents' words, with when it was read and what changed", all(v[1].startswith("Draft 2 of Technical Volume read today ")
-      and "1 new, 1 gone" in v[1] for v in seen.values()), seen["acronyms"][1])
+check("the line shows under the tab row on Decide, Lists and First use", all(v[0] for v in seen.values()), seen)
+check("... in Documents' words, with when it was read and how it stands against the list", all(v[1].startswith("Draft 2 of Technical Volume read today ")
+      and "not in the list yet" in v[1] for v in seen.values()), seen["acronyms"][1])
 check("... below the tabs, above the page", line.mapTo(w, line.rect().topLeft()).y() >= w.page_tabs.mapTo(w, w.page_tabs.rect().bottomLeft()).y() - 2
       and line.mapTo(w, line.rect().bottomLeft()).y() <= w.stack.mapTo(w, w.stack.rect().topLeft()).y() + 2)
 w.go("acronyms"); pump()
-check("... with one button, Open Changes, that can be seen", line.button.isVisibleTo(w) and line.button.text() == "Open Changes"
+check("... with one button, Open Lists, that can be seen", line.button.isVisibleTo(w) and line.button.text() == "Open Lists"
       and line.button.width() > 40)
 line.button.click(); pump()
-kinds = {(r["kind"], r["term"]) for r in cp.rows}
-check("Open Changes opens Changes on what changed: ZQXR New, SRR Gone", w.stack.currentWidget() is cp and ("New", "ZQXR") in kinds
-      and ("Gone", "SRR") in kinds, sorted(kinds)[:8])
+check("Open Lists opens Lists on the draft against the list: ZQXR not in the list yet", w.stack.currentWidget() is w.acrlist_page
+      and w.acrlist_page.groups.get("ZQXR") == "Not in the list yet", sorted(w.acrlist_page.groups.items())[:8])
 check("... where the line needs no button to the page it is on", not line.button.isVisibleTo(w))
 w.go("library"); pump()
 check("the line is the Acronyms pages' own: Documents does not show it", not line.isVisibleTo(w))
@@ -222,8 +214,8 @@ lp.fill(); pump()
 ok = until(lambda: "Management Volume" in AK.volumes(w.ws) and not rd.busy())
 check("given the type Draft, it is read (Draft 1)", ok and len(hist("Management Volume")) == 1, AK.volumes(w.ws))
 w.go("acronyms"); pump()
-check("... the line says it is the first draft, with its finds on Decide", "Draft 1 of Management Volume read today" in DRD.line_of(w).say.text()
-      and "first draft" in DRD.line_of(w).say.text(), DRD.line_of(w).say.text())
+check("... the line says how it stands against the list, with its finds on Decide (4.229.0: no draft before needed)",
+      "Draft 1 of Management Volume read today" in DRD.line_of(w).say.text() and "on Decide" in DRD.line_of(w).say.text(), DRD.line_of(w).say.text())
 w.go("library"); pump()
 cust = os.path.join(tmp, "Kestrel_Customer_Note.docx"); dd = docx.Document(); dd.add_paragraph("The Kestrel customer note names the Orbital Test Range (OTR)."); dd.save(cust)
 LB = DVS.Library(w.ws.p("documents")).load()
@@ -300,18 +292,18 @@ w.go("acronyms"); pump()
 ok = until(lambda: len(hist()) == 6 and not rd.busy())
 check("opened again, Acronyms reads the draft that was waiting", ok and hist()[-1]["file"] == "Technical Volume v7.docx", [x["file"] for x in hist()])
 
-# ---- the offer line on Changes
+# ---- the offer line (4.229.0: on First use; the Changes tab is gone)
 v8 = changed(v7, os.path.join(F1, "Technical Volume.docx"), "Mesa Uplink Gate (MUGX)", "North Vector Hub (NVHB)", "MUGX", "NVHB")
 os.utime(v8, (time.time() + 60, time.time() + 60))
-w.go("acrchanges"); pump()
-check("Changes shows the offer when the folder holds a newer file", cp.offer.isVisibleTo(w) and cp.offer.button.text() == "File as the next draft"
-      and cp.offer.button.isVisibleTo(w), cp.offer.say.text())
-n = cp.offer.file()
+w.go("draftacr"); pump(); fp.offer.refresh(); pump()
+check("First use shows the offer when the folder holds a newer file", fp.offer.isVisibleTo(w) and fp.offer.button.text() == "File as the next draft"
+      and fp.offer.button.isVisibleTo(w), fp.offer.say.text())
+n = fp.offer.file()
 ok = until(lambda: len(hist()) == 7 and not rd.busy())
-kinds = {(r["kind"], r["term"]) for r in cp.rows}
 check("... the read that failed is forgotten once its file is no longer the draft's newest", not rd.failed, rd.failed)
-check("filed from Changes: read, and Changes shows it without Read again", n == 1 and ok and ("New", "NVHB") in kinds and ("Gone", "MUGX") in kinds
-      and not cp.offer.isVisibleTo(w), (n, ok, [x["file"] for x in hist()], AK.volumes(w.ws), sorted(kinds)[:8], rd.failed))
+w.go("acrlist"); pump()
+check("filed: read, and Lists shows it against the list without Read again", n == 1 and ok and w.acrlist_page.groups.get("NVHB") == "Not in the list yet"
+      and not fp.offer.isVisibleTo(w), (n, ok, [x["file"] for x in hist()], AK.volumes(w.ws), sorted(w.acrlist_page.groups.items())[:8], rd.failed))
 
 # ---- 4.178.0 (DC2): one reading per draft
 n_h, last = len(hist()), hist()[-1]
@@ -322,17 +314,8 @@ w.draftacr_page.check(); pump()
 h = hist()
 check("Read again replaces the draft's reading: no check is added", len(h) == n_h and h[-1]["version"] == last["version"]
       and h[-1]["at"] >= last["at"], (len(h), n_h))
-w.go("acrchanges"); pump()
-cp.pick_draft(TV); pump()                                 # Read again read every draft; Changes opens on the one read last
-kinds2 = {(r["kind"], r["term"]) for r in cp.rows}
-check("... and Changes still compares it with the draft before", ("New", "NVHB") in kinds2 and ("Gone", "MUGX") in kinds2, sorted(kinds2)[:8])
-items = [cp.f_base.itemText(i) for i in range(cp.f_base.count())]
-check("Compare lists the draft with each draft before it as Documents names them, newest first (4.179.0, DC3)", cp.f_base.isVisibleTo(w)
-      and items[0] == "Draft 8 with Draft 7" and items[-1] == "Draft 8 with Draft 1" and not any("check " in s for s in items), items)
-cp.f_base.setCurrentIndex(len(items) - 1); pump()
-check("... and picking one compares with that draft", cp.f_base.currentText() == "Draft 8 with Draft 1" and cp.rows
-      and all(r["said"].startswith("In Draft 1,") for r in cp.rows if r["kind"] == "Gone"), [r["said"][:30] for r in cp.rows][:4])
-cp.f_base.setCurrentIndex(0); pump()
+w.go("acrlist"); pump()
+check("... and Lists still checks the draft against the list", w.acrlist_page.groups.get("NVHB") == "Not in the list yet", sorted(w.acrlist_page.groups.items())[:8])
 
 DR.read_one = _one
 w.close(); pump()

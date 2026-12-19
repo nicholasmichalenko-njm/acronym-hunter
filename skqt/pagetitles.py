@@ -1,6 +1,6 @@
 """Every page's title and one line on what it is for (3.53.0: kept apart from the main window so it stays small)."""
 ACR_TITLE = "Acronyms, Abbreviations, Measurements and Units"   # 4.212.0 (AM3; his comment C26, 2026-12-16)
-NO_SUB = frozenset({"acronyms", "acrlist", "acrchanges", "draftacr"})   # C12: no line under the title on the Acronyms tabs
+NO_SUB = frozenset({"acronyms", "acrlist", "draftacr"})   # C12: no line under the title on the Acronyms tabs
 TITLES = {"team": ("Team", "The team's own tools: what every effort is built from, shown to the roles that use them"),
           "efforts": ("All Efforts", "Every effort in progress, a new one, and work not filed yet"),
           "fixcopy": ("Fix a Copy", "Beta: check drafts against their profile; fixes go into a dated copy, never the original"),
@@ -33,7 +33,6 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "checks": ("Checks in detail", "The PDF package, leftovers, cross-references and numbering, and what changed between two drafts"),
           "truth": ("Wall of Truth", "The one approved way to state every fact and number, and the drafts checked against it"),
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),
-          "acrchanges": (ACR_TITLE, "What changed between two drafts: new, gone, meanings that differ, first use moved, only in a figure"),
           "draftacr": (ACR_TITLE, "Each acronym's first use in our drafts' text, and the fixes saved for Word"),
           "storyboards": ("Storyboards", "One sheet per section before the first draft: message, themes, approach, features and proof"),
           "authors": ("Authors", "Each author: what is out, what is back and what is late, late first"),

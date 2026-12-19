@@ -65,7 +65,7 @@ ap = w.acronym_page
 w.go("acronyms"); app.processEvents()
 s = ap.session
 vols = DV.volumes(M)
-ap, lp, fp, cp = w.acronym_page, w.acrlist_page, w.draftacr_page, w.acrchanges_page
+ap, lp, fp = w.acronym_page, w.acrlist_page, w.draftacr_page
 from skqt import mainwin as MW, pagetitles as PT, acrdecidetab as DT, acrtopline as TL, acrtag as TG, acrlistmarks as LM
 from PySide6.QtWidgets import QDialog, QPushButton
 
@@ -77,9 +77,9 @@ def pump(n=20):
 
 # ---- NT1: the tabs
 w.go("acronyms"); pump()
-check("the tabs are Decide, List, Changes, First use, in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
-      ("acrchanges", "Changes"), ("draftacr", "First use")] and [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]
-      == ["Decide", "Lists", "Changes", "First use"], [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
+check("the tabs are Decide, Lists, First use (4.229.0: Changes gone), in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
+      ("draftacr", "First use")] and [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]
+      == ["Decide", "Lists", "First use"], [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
 want = {"acronyms": "Finds still to decide", "acrlist": "The terms in this effort's list"}
 check("each tab has one line saying what it is for", all(PT.TITLES[k][1] == v for k, v in want.items())
       and all(PT.TITLES[k][1] and len(PT.TITLES[k][1]) < 130 for k, _t in MW.TABS["acronyms"]), [PT.TITLES[k] for k, _t in MW.TABS["acronyms"]])
@@ -186,14 +186,15 @@ draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.",
 file_drafts(); fp.check(); pump()
 s.add(["ZNT"], "Zenith Note Trail"); pump()
 w.go("acrlist"); pump(); lp.fill()
-notes = {t: lp.table.item(i, lp.table.columnCount() - 1).text() for i, t in enumerate(lp.terms)}
-check("List marks a term New since the last draft", LM.NEW in notes.get("ZNT", ""), notes)
-check("... and Removed since the last draft", LM.REMOVED in notes.get("QRV", ""), notes)
+notes = {t: lp.table.item(i, lp.table.columnCount() - 1).text() for i, t in enumerate(lp.slots) if t in lp.terms}
+from skqt import listgroups as LGD                    # 4.229.0 (DL1): the groups took the New / Removed marks' place
+check("Lists: a term the new draft uses is In the list", LGD.group_of(lp, "ZNT") == LGD.IN, LGD.group_of(lp, "ZNT"))
+check("... and one it dropped is No longer found", LGD.group_of(lp, "QRV") == LGD.RED, LGD.group_of(lp, "QRV"))
 check("... and leaves the others alone", notes.get("KPO") == "", notes)
 i = lp.f_status.findText(LM.TABLEDIFF)
 check("Show has Differs from the volume's Acronyms table", i >= 0)
 lp.f_status.setCurrentIndex(i); pump()
-notes = {t: lp.table.item(k, lp.table.columnCount() - 1).text() for k, t in enumerate(lp.terms)}
+notes = {t: lp.table.item(k, lp.table.columnCount() - 1).text() for k, t in enumerate(lp.slots) if t in lp.terms}
 check("... it lists the terms the volume uses and its table does not hold", "KGS" in lp.terms and "not in its Acronyms table" in notes.get("KGS", "")
       and "KPO" not in lp.terms, notes)
 lp.f_status.setCurrentIndex(0); pump()
@@ -222,10 +223,6 @@ data = json.load(open(path, encoding="utf-8")) if os.path.isfile(path) else {}
 check("Fix writes first_use_fixes.json at once, with the fix", [x["term"] for x in data["volumes"][vols[0]]["findings"]
                                                                   if x["answer"] == FX.FIX] == ["KGS"], data)
 
-# ---- the changes tab opens a term not in the list on Decide
-w.go("acrchanges"); pump()
-check("Changes: Go to next change (main) and Read this draft again (4.179.0, DC3)", cp.bar.main.text() == "Go to next change"
-      and [b.text() for b in cp.bar.commands if b is not cp.bar.main] == ["Read this draft again"] and not cp.bar.more_menu.actions())
 
 # ---- the tags and their legend (his words, 17:18 MT)
 check("the tags read Acro, Abb, Unit, Sym", [TG.tag_of(k) for k in ("Acronym", "Abbreviation", "Unit", "Symbol", "Acronym (Candidate)", "")]
