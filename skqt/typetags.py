@@ -166,7 +166,10 @@ def set_type(page, key, ids=None, answer=None, deliverable=None, volume=None, ta
     if n and before:
         try:
             from . import toolask
-            toolask.type_changed(page.host, ids, before, getattr(page, "tool_answer", None))
+            ans = getattr(page, "tool_answer", None)
+            if ans is None and answer is not None:          # an answer given for the type change answers this too
+                ans = toolask.REMOVE if answer else toolask.KEEP
+            toolask.type_changed(page.host, ids, before, ans)
         except Exception:  # noqa: BLE001
             diag.swallowed()
     return n
