@@ -308,6 +308,14 @@ def restore(page, eid):
                 it["id"] = ""
             M.items.append(it)
         C.assign_ids(M.items)
+        pl = got["payload"]                          # 4.236.0 (NR3): taken out of Shred, its sources and headings
+        have = {tuple(r) for r in M.sources}         # too, and the document back on Shred's list
+        M.sources += [list(r) for r in pl.get("sources", []) if tuple(r) not in have]
+        if pl.get("headings") and hasattr(M, "headings"):
+            M.headings = list(M.headings) + [h for h in pl["headings"] if h not in M.headings]
+        if pl.get("doc_id"):
+            import toollists as TL
+            TL.add(host.ws, "shred", [pl["doc_id"]])
         M.pending = True
     else:
         return None

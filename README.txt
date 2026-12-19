@@ -1454,6 +1454,11 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+TAKING A DOCUMENT OUT OF A TOOL (4.236.0)
+  - Right-click a document in Shred's or Acronyms' document list, or a Redlining row: Take out of ... asks first and
+    names what the tool holds of it (pieces of the shred, acronym finds). Remove them, Keep them or Cancel.
+  - Removed pieces go to the effort's Trash; Restore puts them back, and the document back on Shred's list.
+  - Changing a document's type on Documents asks the same for each tool it is in that its new type no longer suggests.
 EACH TOOL KEEPS ITS OWN LIST OF DOCUMENTS (4.235.0)
   - Shred, Acronyms and Redlining each work on the documents added there. A document can be on any number of them.
   - A document's type only suggests it (Customer document on Shred and Acronyms, Draft on Acronyms, To redline on

@@ -157,6 +157,22 @@ def _items(page, m, d, ids):
 
 
 def set_type(page, key, ids=None, answer=None, deliverable=None, volume=None, taken=None):
+    """4.236.0 (NR3, his card N2): a type change that leaves a tool's list asks what of that tool's results go
+    (skqt/toolask; page.tool_answer answers it in tests). The change itself is _set_type."""
+    lib = page.lib
+    ids = list(ids or page.selected_ids())
+    before = {i: list(T.of(lib, lib.doc(i))) for i in ids if lib is not None and lib.doc(i) is not None}
+    n = _set_type(page, key, ids, answer, deliverable, volume, taken)
+    if n and before:
+        try:
+            from . import toolask
+            toolask.type_changed(page.host, ids, before, getattr(page, "tool_answer", None))
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+    return n
+
+
+def _set_type(page, key, ids=None, answer=None, deliverable=None, volume=None, taken=None):
     """Tick or untick one type on the selected documents (ids: these ones). Customer document and Reference take each
     other's place; the others add to what a document has. Returns how many changed. 4.193.0 (DV2, his card V2): ticking
     Draft asks Draft of first (skqt/draftofask); Cancel leaves it unticked. volume, taken (tests): the answers."""

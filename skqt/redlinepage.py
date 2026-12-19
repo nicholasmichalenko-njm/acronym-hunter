@@ -183,6 +183,7 @@ class PreparePage(QWidget):
             if st["copy"]:
                 acts += [("Open the prepared file", lambda: _open(st["copy"])),
                          ("Show it in its folder", lambda: _open(os.path.dirname(st["copy"])))]
+            acts += self._out_act(row)
             if pick is not None:
                 return dict(acts)[pick]() if pick in dict(acts) else None
             if acts:
@@ -199,6 +200,7 @@ class PreparePage(QWidget):
         if st["copy"]:
             acts += [("Open the prepared file", lambda: _open(st["copy"])),
                      ("Show it in its folder", lambda: _open(os.path.dirname(st["copy"])))]
+        acts += self._out_act(row)
         if pick is not None:
             return dict(acts)[pick]()
         m = QMenu(self)
@@ -206,6 +208,13 @@ class PreparePage(QWidget):
             m.addAction(text, fn)
         m.exec(pos)
         return None
+
+    def _out_act(self, row):
+        """4.236.0 (NR3, call e): Take out of Redlining... on a row of the list (its prepared files stay)."""
+        if row[0] not in [x[0] for x in self.rows]:
+            return []
+        from . import toolask
+        return [("Take out of Redlining...", lambda: toolask.take_out(self.host, "redline", row[0], getattr(self, "tool_answer", None)))]
 
     def to_look_at(self, path):
         """Pages of the document the text check still wants looked at (0 when none, or not known)."""

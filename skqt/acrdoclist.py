@@ -136,3 +136,35 @@ def act(page, data):
         return SL.read(page, [(SL.DRAFT, vol, _path(lib, d))]) if vol else None
     return SL.read(page, [(SL.OTHER, d["name"], _path(lib, d))])
 
+
+def doc_of(page):
+    """4.236.0 (NR3): the document on Acronyms' list picked in the Document chooser (a file or one of our drafts)."""
+    if not _effort(page):
+        return None
+    box = getattr(page, "showing_box", None)
+    data = str(box.currentData() or "") if box is not None else ""
+    lib = _lib(page)
+    if not data or lib is None:
+        return None
+    mine = _mine(page)
+    if data.startswith(SCAN):
+        did = data[len(SCAN):]
+        return did if did in mine else None
+    import draftvols as DV
+    if data.startswith(DV.FROM + ": "):
+        vol = data[len(DV.FROM) + 2:]
+        fp = getattr(page.host, "draftacr_page", None)
+        try:
+            rows = DV.drafts(page.host.ws, fp.M() if fp is not None else None)
+        except Exception:  # noqa: BLE001
+            diag.swallowed(); rows = []
+        did = next((r.get("doc") for r in rows if r.get("volume") == vol), None)
+    else:
+        d = TL.doc_of_path(lib, data)
+        did = d["id"] if d else None
+    return did if did in mine else None
+
+
+def menu_on(page):
+    from . import toolask
+    toolask.menu_on(page.showing_box, page.host, TOOL, lambda: doc_of(page))

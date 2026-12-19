@@ -239,3 +239,23 @@ def open_after(page, f):
         page.files.setCurrentText(f)
     return f
 
+
+def doc_of(page):
+    """4.236.0 (NR3): the document on Shred's list picked in the document list, or None (Add, a suggestion, a separator)."""
+    import docversions as DV
+    import toollists as TL
+    h = page.host
+    if getattr(h, "ws", None) is None:
+        return None
+    lab = page.files.currentText()
+    lib = DV.Library(h.ws.p("documents")).load()
+    did = (getattr(page, "extract_entries", {}) or {}).get(lab)
+    if did is None:
+        d = TL.doc_of_path(lib, lab)
+        did = d["id"] if d else None
+    return did if did and did != ADD and TL.has(h.ws, "shred", did) else None
+
+
+def menu_on(page):
+    from . import toolask
+    toolask.menu_on(page.files, page.host, "shred", lambda: doc_of(page))

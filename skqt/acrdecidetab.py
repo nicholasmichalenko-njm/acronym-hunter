@@ -276,6 +276,7 @@ def install(page):
     from . import acrdocpick as DP                         # 4.214.0 (DP1): Showing came back as the Document chooser
     page.showing_box = DP.box("Only the terms found in one document, and only its pages beside the list")
     page.showing_box.currentIndexChanged.connect(lambda _i: _picked(page))
+    __import__("skqt.acrdoclist", fromlist=["x"]).menu_on(page)   # 4.236.0 (NR3): Take out of Acronyms...
     from .adaptive import FlowLayout
     from PySide6.QtWidgets import QWidget
     page.decide_row = QWidget()                            # the bar, then what Scan again reads
