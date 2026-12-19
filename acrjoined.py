@@ -156,17 +156,26 @@ def words_seen(text, m):
     m.setdefault("words_seen", set()).update(w.lower() for w in _WORD.findall(text))
 
 
+def _english(low):
+    """True when the word is in the offline spelling list (SCOWL), read only when a long run among capitals needs it."""
+    import techedit
+    w = techedit.word_list()
+    return low in w or (low.endswith("s") and low[:-1] in w)
+
+
 def settle_long(findings, m, A):
     """A run of nine to fifteen capitals is a term unless these files also write it in small letters, or it ends the
     way an ordinary word does and has no digit."""
     seen = m.get("words_seen") or set()
-    for cand, loc, text in m.pop("long", None) or []:
+    for cand, loc, text, caps in m.pop("long", None) or []:
         low = cand.lower()
         if low in seen or low + "s" in seen or (low.endswith("s") and low[:-1] in seen):
             continue
         if cand.isalpha() and cand.endswith(_ENDS):
             continue
-        A.record_candidate(findings, cand, "Acronym (Candidate)", loc)
+        if caps and cand.isalpha() and _english(low):
+            continue                       # 4.223.0: SPACECRAFT, FRAMEWORK in a capital heading are words, as before
+        A.record_candidate(findings, cand, "Acronym (Candidate)", loc, caps_run=caps and cand.isalpha())
         A.note_first_use(findings, [cand], loc, text)
 
 
@@ -192,16 +201,17 @@ def digit_led(findings, m, text, match, loc, A):
     return True
 
 
-def hold_long(text, loc, m, skip):
+def hold_long(text, loc, m, skip, caps=lambda span: False):
     """A run of nine to fifteen capitals was never read (the reader's pattern stops at eight). Held until every file
-    is matched (settle_long). skip(span): inside a joined term, a code, or a line of capitals."""
+    is matched (settle_long). skip(span): inside a joined term or a code. caps(span): among other capitals or alone on
+    its line; 4.223.0: marked, not dropped (the UHF TACSATCOM terminal), as a short find is; the heading check decides."""
     for match in m["long_re"].finditer(text):
         raw = match.group(1)
         cand = raw[:-1] if raw.endswith("s") else raw
         if skip(match.span(1)):
             continue
         if cand not in m["include_db"] and cand not in m["exclude_db"] and cand.upper() not in m["exclude_upper"]:
-            m.setdefault("long", []).append((cand, loc, text))
+            m.setdefault("long", []).append((cand, loc, text, bool(caps(match.span(1)))))
     words_seen(text, m)
 
 
