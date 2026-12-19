@@ -107,8 +107,8 @@ eid = DM.delete(pg, pg.lib.doc(SOW), answer=True); pump()
 check("Trash: a find only this document had leaves Decide", "KSOW" not in s.results, list(s.results))
 check("... a term another document has keeps that document's place only", s.results["KBOTH"]["locations"] == ["Kestrel_PWS.docx (p. 1)"],
       s.results["KBOTH"]["locations"])
-check("... a term on the list stays on the list, its place gone from Found in",
-      "KLIST" in s.effort.rows and s.results["KLIST"]["locations"] == [], s.results.get("KLIST"))
+check("... a term on the list only it gave leaves the list and Decide (4.222.0, his words 2026-12-17)",
+      "KLIST" not in s.effort.rows and "KLIST" not in s.results, s.results.get("KLIST"))
 e = T.entry(w.ws, eid)
 check("... the Trash keeps the document's finds with it", "KSOW" in ((e["payload"].get("acronyms") or {}).get("results") or {}),
       list(e["payload"]))
@@ -118,7 +118,8 @@ check("Put back: the find is back with its place and its meaning",
       and s.results["KSOW"]["selected_definition"] == "Kestrel Statement of Work", s.results.get("KSOW"))
 check("... the shared term has both places again", sorted(s.results["KBOTH"]["locations"]) == ["Kestrel_PWS.docx (p. 1)", "Kestrel_SOW.docx (p. 2)"],
       s.results["KBOTH"]["locations"])
-check("... the listed term's place is back in Found in", s.results["KLIST"]["locations"] == ["Kestrel_SOW.docx (p. 3)"])
+check("... the listed term is back on the list with its place in Found in", "KLIST" in s.effort.rows
+      and s.results["KLIST"]["locations"] == ["Kestrel_SOW.docx (p. 3)"])
 check("... a decision made stays made", AG.state_of(s.results["KNOT"]) == "not" and AG.state_of(s.results["KSOW"]) == "decide")
 
 eid = DM.delete(pg, pg.lib.doc(TVID), answer=True); pump()

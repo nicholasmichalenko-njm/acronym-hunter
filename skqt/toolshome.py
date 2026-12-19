@@ -23,7 +23,7 @@ OFFICE = (".docx", ".xlsx", ".pptx")
 USES = (("acrfinder", "Find acronyms (Acronym Finder, its own window)", None),
         ("acronyms", "Find acronyms in an effort or a program", None),
         ("firstuse", "Check first use (First Use Check)", (".docx",)),
-        ("copyreview", "Copy review (Technical Edit), in an effort", (".docx",)),
+        ("copyreview", "Copy Review (Technical Edit), in an effort", (".docx",)),
         ("fulltext", "Pull out all the text (Full Text)", None),
         ("shred", f"{DR.NAMES['shred']}: {DR.WHAT['shred']}", (".pdf", ".docx", ".pptx", ".xlsx")),   # 4.54.0: the door's own route
         ("library", "Add to Documents, in an effort or a program", None),
@@ -54,7 +54,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          "audit": ("Audit", "Files against every standard", "page"), "home": ("Overview", "Where the effort stands", "page"),
          "mywork": ("My Work", "Your work in every effort", "page"), "refs": ("Team References", "The lists the team keeps", "page"),
          "custqa": ("Customer Q&A", "Questions to the customer", "page"),
-         "techedit": ("Technical Edit", "Copy review of a draft", "page"),
+         "techedit": ("Technical Edit", "Copy Review of a draft", "page"),
          "shredacc": ("Shred accuracy", "How well the reader finds requirements, on answer keys", "page"),     # 4.19.0: off Shred
          "sort": ("Themes", "Cross-cutting themes on requirements, for filtering and assignments", "page"),
          # 4.60.0 (Nicholas 2026-11-23 11:39: "I want it on the page for quick tools"): a tool on a file, no effort needed
@@ -183,12 +183,27 @@ class UseDialog(QDialog):
         return self.where.picked() if self.asks(self.picked()) else None
 
 
+def _files_in_documents(h):
+    """4.224.0 (Nicholas 2026-12-18: a document dragged in before an effort was made, sent to Acronyms in the effort he
+    named, was scanned but "not at all in the doc menu for the effort"): in a real effort (not a program, quick work or
+    Unfiled) a file handed to Acronyms goes through Documents' Add documents window, like Acronyms' own Add a file."""
+    import programs as PG
+    import quickhomes as QH
+    import unfiled as UF
+    name = h.effort_name if h.ws is not None else ""
+    return bool(name) and name != UF.NAME and not PG.is_program(h.efforts, name) and not QH.is_quick(h.efforts, name) \
+        and not (h.efforts.get(name) or {}).get("unfiled") and getattr(h, "library_page", None) is not None
+
+
 def hand(h, use, paths, choices=None):
     """What a use that works in a home does once the home is open (Quick tools and the Overview's doors share it, 4.52.0).
     choices (tests): Documents' table answers for Shred to setup."""
     if use == "acronyms":
         import acrlists as AL
         h.go("acronyms")
+        if _files_in_documents(h):                      # 4.224.0: a drop on Acronyms is filed in the effort's Documents first
+            from . import acrbridge as AB
+            return AB.through_documents(h.acronym_page, paths)
         s = h.acronym_page.session
         last = ((s.last_scan or {}).get("paths") if s is not None else None) or []
         return h.acronym_page.scan(AL.add_files(last, paths))

@@ -57,14 +57,22 @@ def _split(runs, n):
     return out
 
 
-def _in_word(word_ink, letters, wa, wb, nchars):
+_WIDTH = {c: 0.45 for c in ".,;:'\"!|()[]{}iljI\u2019"}
+_WIDTH.update({c: 0.55 for c in "ftr-/"})
+
+
+def _in_word(word_ink, letters, wa, wb, nchars, word=None):
     """The columns of characters wa to wb of a word of nchars characters: by the letters' own ink when it has one run
     per character, else by their share of the word."""
     x0, x1 = word_ink
     if len(letters) == nchars:
         return letters[wa][0], letters[wb - 1][1]
-    per = (x1 - x0) / max(1, nchars)
-    return x0 + wa * per, x0 + wb * per
+    if word is None or len(word) != nchars:
+        per = (x1 - x0) / max(1, nchars)
+        return x0 + wa * per, x0 + wb * per
+    wt = [_WIDTH.get(ch, 1.25 if ch in "MWmw" else 0.85 if ch.islower() else 1.0) for ch in word]
+    per = (x1 - x0) / max(1e-6, sum(wt))      # 4.226.0: ( and . are narrow, so (KDLA) and IPT. are cut by letter widths
+    return x0 + sum(wt[:wa]) * per, x0 + sum(wt[:wb]) * per
 
 
 def _band(ink, top, bottom):
@@ -89,6 +97,61 @@ def _band(ink, top, bottom):
     return best if mine(best) > 0 else None
 
 
+def _line_only(ink, top, bottom):
+    """The ink of the one line the reading is about, found strip by strip across the line (4.226.0; his words
+    2026-12-18 17:38 MT: the boxes "are tall and appear wrong. They are not accurately over the text of the candidate").
+    On a page turned a little (a scan) a long line rises across the page, so the reading's box is taller than its
+    letters and the lines above and below reach into it: across the whole line the rows with ink run together, and a
+    box took in two lines. In a strip a few letters wide the lines stand apart again. Each strip's line is taken where
+    the line runs (a straight line through the strips' own choices), so a strip holding only the next line's letters
+    gives nothing. None when there is no ink."""
+    h, w = ink.shape
+    sw = max(24, int(1.5 * max(1, bottom - top)))
+    strips = []
+    for x in range(0, w, sw):
+        s = ink[:, x:x + sw]
+        band = _band(s, top, bottom)
+        rows = s.sum(axis=1)
+        runs = [r for r in _closed(s, top, bottom)]
+        strips.append((x, s, runs, band, int(rows[max(band[0], top):min(band[1], bottom)].sum()) if band else 0))
+    pts = [((x + sw / 2), (b[0] + b[1]) / 2, m) for x, _s, _r, b, m in strips if b and m > 0]
+    if not pts:
+        return None
+    xs, ys, ws = (np.array(v, float) for v in zip(*pts))
+    k, c = 0.0, float(np.average(ys, weights=ws))
+    for _ in range(3):                                    # a straight line through the strips, the stray ones left out
+        if len(xs) >= 2 and np.ptp(xs) > 0:
+            k, c = np.polyfit(xs, ys, 1, w=np.sqrt(ws))
+        keep = np.abs(ys - (k * xs + c)) <= max(2, (bottom - top) / 4)
+        if keep.all() or keep.sum() < 2:
+            break
+        xs, ys, ws = xs[keep], ys[keep], ws[keep]
+    half = max(2, (bottom - top) / 2)
+    out = np.zeros_like(ink)
+    for x, s, runs, _b, _m in strips:
+        mid = k * (x + sw / 2) + c
+        near = [r for r in runs if abs((r[0] + r[1]) / 2 - mid) <= half]
+        if near:
+            r = min(near, key=lambda r: abs((r[0] + r[1]) / 2 - mid))
+            r0, r1 = max(0, r[0] - 1), min(h, r[1] + 1)      # a row's thin edge of ink (a serif) stays
+            out[r0:r1, x:x + sw] = s[r0:r1]
+    return out if out.any() else None
+
+
+def _closed(ink, top, bottom):
+    """The runs of rows with ink, gaps of a row or two closed (as _band takes them)."""
+    rows = ink.sum(axis=1)
+    has = rows > max(1, ink.shape[1] // 400)
+    gap = max(1, (bottom - top) // 12)
+    runs = []
+    for a, e in _runs(has):
+        if runs and a - runs[-1][1] <= gap:
+            runs[-1] = (runs[-1][0], e)
+        else:
+            runs.append((a, e))
+    return runs
+
+
 def tighten(gray, box, text, a, b):
     """The box of text[a:b] in a reading of one line at box (x0, y0, x1, y1), put on the ink; the share-of-letters box
     when the ink cannot be matched to the reading."""
@@ -110,16 +173,19 @@ def tighten(gray, box, text, a, b):
         ink = crop < (lo + hi) / 2
         if ink.mean() > 0.5:                              # 4.187.9: light letters on a dark band (a title bar)
             ink = ~ink
-        band = _band(ink, int(y0) - Y0, int(round(y1)) - Y0)
-        if band is None:
+        ink = _line_only(ink, int(y0) - Y0, int(round(y1)) - Y0)   # 4.226.0: only the line the reading is about
+        if ink is None:
             return rough
-        ink = ink.copy(); ink[:band[0]] = False; ink[band[1]:] = False     # only the line the reading is about
         cols = ink.any(axis=0)
         runs = _runs(cols)
         words = [(m.start(), m.end()) for m in re.finditer(r"\S+", text)]
         segs = _split(runs, len(words))
         if segs is None:                                  # 4.187.9: the words cannot be told apart: at least on the line's rows
-            return (rough[0], Y0 + band[0], rough[2], Y0 + band[1])
+            wide = max(24, int(1.5 * (y1 - y0)))          # 4.226.0: the line's rows about the find, not across the page
+            ys = np.nonzero(ink[:, max(0, int(rough[0]) - X0 - wide):max(1, int(round(rough[2])) - X0 + wide)].any(axis=1))[0]
+            if not len(ys):
+                ys = np.nonzero(ink.any(axis=1))[0]
+            return (rough[0], Y0 + int(ys[0]), rough[2], Y0 + int(ys[-1]) + 1)
         first = next(i for i, (s, e) in enumerate(words) if e > a)
         last = next(i for i, (s, e) in reversed(list(enumerate(words))) if s < b)
         if last < first:
@@ -130,9 +196,9 @@ def tighten(gray, box, text, a, b):
             return [r for r in runs if r[0] >= s and r[1] <= e]
 
         ws, we = words[first]
-        left = _in_word(segs[first], letters(first), max(0, a - ws), max(0, a - ws) + 1, we - ws)[0]
+        left = _in_word(segs[first], letters(first), max(0, a - ws), max(0, a - ws) + 1, we - ws, text[ws:we])[0]
         ws, we = words[last]
-        right = _in_word(segs[last], letters(last), min(b, we) - ws - 1, min(b, we) - ws, we - ws)[1]
+        right = _in_word(segs[last], letters(last), min(b, we) - ws - 1, min(b, we) - ws, we - ws, text[ws:we])[1]
         lx, rx = int(left), int(round(right))
         rows = ink[:, max(0, lx):max(lx + 1, rx)].any(axis=1)
         ys = np.nonzero(rows)[0]

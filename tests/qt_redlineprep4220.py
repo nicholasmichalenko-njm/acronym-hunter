@@ -1,5 +1,5 @@
 """4.22.0 offscreen: Prepare for Redline in the window. Under Documents; every PDF and picture in Documents is a row
-with its state and one Prepare button (a Word file is not listed); no More menu; right-click for the other layout,
+with its state and one Prepare button (4.228.0: a Word file is listed too); no More menu; right-click for the other layout,
 a copy without the comments and where the file is; Put its comments into my Word file... writes a dated copy of the
 person's file; Check lists the comments; Quick tools prepares a file outside the effort beside it. Fictional content
 (the Kestrel program)."""
@@ -58,7 +58,7 @@ check("4.61.0: Redlining is an entry of the effort's list", "Prepare for Redline
 w.go("redline"); app.processEvents()
 pp = w.redline_page; pp.refresh(); app.processEvents()
 names = [pp.table.item(r, 0).text() for r in range(pp.table.rowCount())]
-check("every PDF and picture marked Redlined Deliverable is a row; a Word file is not", sorted(names) == ["A page as a picture", "Section L, reviewed"], names)
+check("every PDF and picture marked Redlined Deliverable is a row (4.228.0: and a Word file)", sorted(names) == ["A page as a picture", "Section L in Word", "Section L, reviewed"], names)
 check("each row says Not prepared and has its own Prepare button", all(pp.table.item(r, 2).text() == "Not prepared"
       and pp.table.cellWidget(r, 3).text() == "Prepare" for r in range(pp.table.rowCount())))
 check("no More menu and no main button in the bar: one command", not pp.bar.more_menu.actions() and pp.bar.main is None
@@ -104,7 +104,7 @@ acts = [a.text() for a in DS.row_menu(on, run=False).actions()]
 check("Documents: a picture's right-click offers Prepare for redline", "Prepare for redline" in acts, acts)
 lp.select(dW["id"]); app.processEvents()
 acts = [a.text() for a in DS.row_menu(lp, run=False).actions()]
-check("... a Word file's does not", acts and "Prepare for redline" not in acts, acts)
+check("... a Word file's too (4.228.0: it gets a working copy)", acts and "Prepare for redline" in acts, acts)
 # Quick tools: a file outside the effort
 loose = os.path.join(tmp, "loose"); os.makedirs(loose)
 other = os.path.join(loose, "Model contract.pdf"); shutil.copy2(BASE, other)

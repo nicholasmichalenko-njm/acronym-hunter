@@ -232,7 +232,8 @@ class EffortListPage(QWidget):
             self.p_unused.hide()
         else:
             self.p_unused.setText(f"{len(unused)} not used in the submission"); self.p_unused.show()
-        self.terms.sort(key=str.casefold)
+        import acrtypelists as ALT                          # 4.227.0: the exported list's own A to Z, never the plain one
+        self.terms.sort(key=lambda t: ALT.sort_key(t, rows[t].get("Definition", "")))
         from . import listgroups as LG                      # 4.230.0 (DL1; DL-Q5): three groups with counts
         self.slots = LG.arrange(self, self.terms, rows, q=q, show_all=plain_show and not kind and use == 0
                                 and self.f_found.currentIndex() == 0 and not (getattr(self, "doc_box", None) and self.doc_box.currentData()))
