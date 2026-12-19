@@ -1126,5 +1126,13 @@
     "why": "Readability page title: grammar sentence"
    }
   ]
+ },
+ "ruleset.py": {
+  "sentence": [
+   {
+    "s": "Sentences are at most",
+    "why": "grammar: the long sentence rule (sentences of prose)"
+   }
+  ]
  }
 }

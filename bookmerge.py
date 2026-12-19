@@ -18,7 +18,7 @@ import hashlib, json, os, shutil
 import diag
 
 IGNORE = ("ID", "Changed")                       # the app fills these; they never make a row "changed"
-KEYS = {"Phrases": "Phrase", "Suggestion rules": "Phrase", "Compliance words": "Word", "Piece types": "Key"}
+KEYS = {"Phrases": "Phrase", "Suggestion rules": "Phrase", "Compliance words": "Word", "Piece types": "Key", "Rules": "ID"}
 ALSO = {"Styles": ("Set",)}                      # 4.110.0 (FS4, U2): a Styles row is told apart by Name and Set
 APP_ONLY = ("About", "Columns", "Allowed values")                  # the app's own sheets: never merged row by row
 VOLUME = "Volume"

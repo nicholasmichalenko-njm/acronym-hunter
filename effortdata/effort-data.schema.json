@@ -78,6 +78,12 @@
       "%",
       "percent"
      ]
+    },
+    "LongSentenceWords": {
+     "type": "integer"
+    },
+    "RulesFrom": {
+     "type": "string"
     }
    },
    "required": [
@@ -375,6 +381,49 @@
     "required": [
      "word",
      "source"
+    ]
+   }
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "tab": {
+      "type": "string"
+     },
+     "group": {
+      "type": "string"
+     },
+     "rule": {
+      "type": "string"
+     },
+     "value": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "on": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "chicago": {
+      "type": "string"
+     },
+     "kept by": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "rule",
+     "on"
     ]
    }
   }

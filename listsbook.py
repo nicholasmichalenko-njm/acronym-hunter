@@ -12,6 +12,7 @@ when they change and written when the app changes them. Rules only (No AI); noth
 import os
 
 import diag
+import ruleset as RS
 
 # sheet: (columns, load(config_dir) -> rows, save(config_dir, rows))
 
@@ -176,8 +177,17 @@ def _rules_save(cfg, rows):
     return len(rules)
 
 
+def _ruleset_load(cfg):
+    return RS.sheet_rows(cfg)
+
+
+def _ruleset_save(cfg, rows):
+    return len(RS.read_rows(cfg, rows)) or False
+
+
 # 4.10.0: Suggestion rules (the shred's phrase rules, one growing team list); the counts are the app's, read only
-READ_ONLY = {"Suggestion rules": ("Times kept", "Times not right")}
+READ_ONLY = {"Suggestion rules": ("Times kept", "Times not right"),
+             "Rules": RS.READ_ONLY}                 # RU1 (4.243.0): only Value and On are typed
 
 SHEETS = {"Phrases": (("Phrase", "Level", "Use instead", "Why"), _phrases_load, _phrases_save),
           "Authors": (("Name", "Efforts", "Added", "Source"), _authors_load, _authors_save),
@@ -185,7 +195,8 @@ SHEETS = {"Phrases": (("Phrase", "Level", "Use instead", "Why"), _phrases_load, 
           "Piece types": (("Key", "Name", "Shortcut", "Color", "Shown"), _types_load, _types_save),
           "Document types": (("Name", "Initial", "Numbered", "Builds the matrix", "Words that find it"), _doctypes_load, _doctypes_save),
           "Suggestion rules": (("Phrase", "Suggests", "Why", "Status", "Added by", "Added", "Times kept", "Times not right"),
-                               _rules_load, _rules_save)}
+                               _rules_load, _rules_save),
+          "Rules": (RS.COLS, _ruleset_load, _ruleset_save)}      # RU1: one rule list, writing and look
 
 
 def load_all(config_dir):

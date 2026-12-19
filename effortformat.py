@@ -115,6 +115,10 @@ def team_std(config_dir, ws, tid=None, data=None):
     changes count as inherited too."""
     data, eid, default, _v = ids(config_dir, ws, data)
     std = PRL.resolved_type(data, tid or default, eid)
+    import ruleset as RS                                     # RU3 (4.245.0): the page-limited preset counts as inherited
+    pre = RS.preset_layer(config_dir, ws)
+    if pre:
+        std = PRL.merge(std, pre)
     if tid:
         std = PRL.merge(std, layer(ws))
     return std
