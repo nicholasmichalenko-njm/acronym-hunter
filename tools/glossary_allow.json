@@ -547,14 +547,6 @@
    }
   ]
  },
- "skqt/draftreader.py": {
-  "compare-page": [
-   {
-    "s": "Open Changes",
-    "why": "the Changes tab of Acronyms (4.169.0), not the retired compare page; his approved words for the line and message (2026-12-11, DC1)"
-   }
-  ]
- },
  "skqt/effortlistextras.py": {
   "acronyms-page": [
    {
