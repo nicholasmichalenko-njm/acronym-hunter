@@ -1471,6 +1471,19 @@ TECHNICAL EDITING (4.229.0)
   - Copy Review's Keep together check: one finding per kind (numbers and units, initials, Section L.4, document names
     and more) where a line could break where it should not. Keep Together in Word joins them.
 
+ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
+  - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
+    takes the term out of every place in the document you are looking at, and later scans of that document leave it out
+    too. The effort's other documents still find it. Undo puts it back.
+ACRONYMS: EDIT A MEANING ON THE CARD (4.219.0)
+  - Edit beside a meaning on the card for a find opens a box to correct it. A meaning from your database is corrected
+    in the database (and in this effort's list where the list uses it); one in this effort's list is corrected there.
+ACRONYMS: PART OF A WORD (4.218.0)
+  - On a find's card, Not a term... > Part of a word... says the find was read inside a longer word (A in Adjudicate).
+  - It shows the word as read, to correct. A reading that split the word (A djudicate) is joined back.
+  - The find leaves this page. The term is never found inside that word again, in every effort on this PC, even where
+    the reading splits the word. Found on its own, it is still a find. Undo takes it back.
+  - The rule is listed in Finding rules, with Take off.
 ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
   - Acronyms > Select a file... lists every document in the effort's Documents that can be read: the customer's
     documents, then our drafts, then Other documents in this effort (a Reference, a file with no type, one of ours).
