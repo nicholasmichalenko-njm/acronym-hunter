@@ -126,7 +126,7 @@ boxes = [x for x in b.findChildren(QCheckBox) if x.isVisibleTo(b)]
 check("under Add: the whole find ticked, then each piece unticked", [(x.text(), x.isChecked()) for x in boxes]
       == [("ZFT/ZOT", True), ("ZFT", False), ("ZOT", False)] and all(x.y() > b.main.y() for x in boxes), [(x.text(), x.isChecked()) for x in boxes])
 check("... and Pick letters... beside them; no Keep part under Change the term", b.b_keep is not None and b.b_keep.text() == "Pick letters..."
-      and b.b_keep not in b.choices and b.b_keep.y() > b.main.y() and b.b_keep.y() < b.four["not"].y(), b.b_keep.text() if b.b_keep else None)
+      and b.b_keep not in b.choices and b.b_keep.y() > b.main.y() and b.b_keep.y() < b.b_here.y(), b.b_keep.text() if b.b_keep else None)
 b.parts["ZFT"].setChecked(True); b.parts["ZOT"].setChecked(True); app.processEvents()
 check("Add says what it adds", b.main.text() == "Add 3 to effort list", b.main.text())
 b.main.click(); app.processEvents(); op.wait(); app.processEvents()

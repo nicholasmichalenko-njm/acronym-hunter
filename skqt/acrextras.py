@@ -214,8 +214,8 @@ def remove_manual(page, term):
 def exclusion_add(page, terms, reason=None):
     if reason is None:
         from PySide6.QtWidgets import QInputDialog
-        reason, ok = QInputDialog.getText(page, "Add to the Exclusion Lists", f"{len(terms)} term(s) go on the Terminology list "
-                                          "and are never shown to decide, in any effort. Why (optional, for example: a place name)?")
+        reason, ok = QInputDialog.getText(page, "Add to Ordinary words", f"{len(terms)} term(s) go on the shared Ordinary Words "
+                                          "list and are never shown to decide, in any effort. Why (optional)?")
         if not ok:
             return 0
     try:
@@ -223,20 +223,20 @@ def exclusion_add(page, terms, reason=None):
     except PermissionError:
         page.host.status(__import__("exclusionlists").LOCKED)
         return 0
-    page.host.toast(f"{n} term(s) on the Exclusion Lists (Terminology): never shown to decide, in any effort.")
+    page.host.toast(f"{n} term(s) on Ordinary words: never shown to decide, in any effort.")
     page.fill()
     return n
 
 
 def exclusion_window(page, run=True):
-    """The Exclusion Lists' Terminology tab (4.188.0, EL1): view it, take words off it, open the workbook. Returns the dialog."""
+    """Ordinary words (4.231.0, OW1; the Exclusion Lists' Terminology tab from 4.188.0, EL1): view them, take words off,
+    open the workbook. Returns the dialog."""
     import acrdb
     import exclusionlists as XL
-    dlg = QDialog(page); dlg.setWindowTitle("Exclusion Lists"); dlg.resize(640, 520)
+    dlg = QDialog(page); dlg.setWindowTitle("Ordinary words"); dlg.resize(640, 520)
     v = QVBoxLayout(dlg)
-    v.addWidget(D.label("Terminology: words never shown to decide, in any effort, in any capitals. Take one off and it comes back "
-                        "on the next scan. The real terms we never list are on the workbook's Acronyms, Abbreviations, Units "
-                        "tab. Open in Excel to see or edit both.", "muted"))
+    v.addWidget(D.label("Words never shown to decide, in any effort, in any capitals. Take one off and it comes back on the "
+                        "next scan.", "muted"))
     t = QTableWidget(0, 3); t.setHorizontalHeaderLabels(["Term", "Type", "Why"]); t.verticalHeader().setVisible(False)
     t.setEditTriggers(QTableWidget.NoEditTriggers); t.setSelectionBehavior(QTableWidget.SelectRows)
     t.horizontalHeader().setStretchLastSection(True)
@@ -262,7 +262,7 @@ def exclusion_window(page, run=True):
     dlg.table = t
     row = QHBoxLayout(); v.addLayout(row)
     row.addWidget(D.button("Take off the list", None, take_off))
-    row.addWidget(D.button("Open in Excel", None, lambda: XL.open_in_excel(), "Exclusion Lists.xlsx, beside Global Standards"))
+    row.addWidget(D.button("Open in Excel", None, lambda: XL.open_in_excel(ordinary=True), "Ordinary Words.xlsx, beside Global Standards"))
     row.addStretch(1)
     row.addWidget(D.button("Close", "ghost", dlg.accept))
     fill()
@@ -354,14 +354,14 @@ def not_term_row(page, t, done=None):
             diag.activity("not_term_everywhere")
         else:
             diag.activity("not_term_everywhere_no")
-        text = (f"{t} is on the Exclusion Lists (Terminology): it is left out of every effort." if yes
+        text = (f"{t} is on Ordinary words: it is left out of every effort." if yes
                 else f"{t} will not be asked about again.")
         if done is not None:
             done(text, yes)
         else:
             page.host.toast(text); page.fill()
     row.not_term_ask = say
-    row.addWidget(D.button("Yes, leave it out", None, lambda: say(True), "Puts it on the Exclusion Lists' Terminology, shared beside Global Standards"))
+    row.addWidget(D.button("Yes, leave it out", None, lambda: say(True), "Puts it on Ordinary words, shared beside Global Standards"))
     row.addWidget(D.button("No", "ghost", lambda: say(False), "Keeps deciding it in each effort; not asked again"))
     return row
 

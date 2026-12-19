@@ -443,9 +443,10 @@ class OnPage(QWidget):
         if not idx and self.keeps_card():                # SF18 (4.168.1): words to copy; the card stays on its find
             self.draw_boxes()
             return self.bar
-        if idx and not _mods() and longer_than_finds(words, [g["term"] for g in got]):
-            self.sel = []                                # SF7 (4.167.4): OC-N dragged around a find of OC: OC-N is the term
-            self.new_text, self.new_area, self.part_terms = words, box, sorted({g["term"] for g in got})
+        whole = AG.combined(words, [g["term"] for g in got]) if idx and not _mods() else ""
+        if whole:                                        # SF7 (4.167.4): OC-N dragged around a find of OC: OC-N is the term;
+            self.sel = []                                # CB1 (4.231.0): 18 SDS around SDS too (spaces), Make one term
+            self.new_text, self.new_area, self.part_terms = whole, box, sorted({g["term"] for g in got})
             self.new_boxes = [b for b, _t, _c in self.lines if AG.inside(b, box)]
             self.draw_boxes()
             return self.show_bar()
@@ -517,14 +518,18 @@ class OnPage(QWidget):
         cur = self.text.textCursor()
         if self.state != "text" or not cur.hasSelection():
             return None
+        if QApplication.mouseButtons() & Qt.LeftButton:  # CB1 (4.231.0): still selecting; a redraw now would undo it
+            self._sel_timer.start()
+            return None
         a, b = cur.selectionStart(), cur.selectionEnd()
         plain = self.text.toPlainText()
         idx = [i for i, x in enumerate(self.items) if self.visible(i) and self._pos(i) is not None and a <= self._pos(i) < b]
         if not idx and self.keeps_card():                # SF18 (4.168.1): words to copy; the card stays on its find
             return None
-        if idx and longer_than_finds(" ".join(plain[a:b].split()), [self.items[i]["term"] for i in idx]):
-            self.sel = []                                 # SF2 (4.167.4): OC-N selected around a find of OC: OC-N is the term
-            self.new_text, self.new_area = " ".join(plain[a:b].split()), None
+        whole = AG.combined(plain[a:b], [self.items[i]["term"] for i in idx]) if idx else ""
+        if whole:                                         # SF2 (4.167.4): OC-N selected around a find of OC: OC-N is the term;
+            self.sel = []                                 # CB1 (4.231.0): a find and the words around it, Make one term
+            self.new_text, self.new_area = whole, None
             self.part_terms = sorted({self.items[i]["term"] for i in idx})
             return self.show_bar()
         if idx:
@@ -750,14 +755,6 @@ def _none_here(view):
         return f"These finds are in the draft's figures ({', '.join(figs[:4])}{' and more' if len(figs) > 4 else ''}), not its text."
     return ("These finds are in the draft's figures, text boxes, headers or footers, not its sections. As a list shows each find."
             if vol else "This place cannot be shown here. As a list shows each find and where it was found.")
-
-
-def longer_than_finds(sel, terms):
-    """SF2 (4.167.4; his sign-off, "THe finder found OC but it was part of OC-N. I cant seem to select the full OC-N"):
-    the words selected are one longer term (no space) that holds each find inside it, not the finds alone."""
-    whole = AG.guess_term(sel)
-    return bool(whole) and " " not in sel and len(whole) <= 40 and all(
-        t != whole and t.casefold() in whole.casefold() for t in terms)
 
 
 def read_page(path, loader, key, terms):

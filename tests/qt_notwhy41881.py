@@ -136,32 +136,29 @@ b = card()
 check("no Part of a longer term on the card (his card, 2026-12-15: Remove it; Fix the reading types the whole term)",
       not any(x.text().startswith("Part of a longer term") for x in b.findChildren(QAbstractButton)))
 b = card()
-check("the card's button reads Not a term... (a list follows)", b.b_not.text() == "Not a term..." and b.b_not.toolTip(), b.b_not.text())
-check("before it is pressed, the reasons are not on the card", not b.why_w.isVisibleTo(b))
-b.b_not.click(); app.processEvents()
-check("pressed: the reasons show in place of the card's middle", b.why_w.isVisibleTo(b) and not b.middle.isVisibleTo(b))
-words = [x.text() for x in b.why_w.findChildren(QAbstractButton) if x.isVisibleTo(b)]
-check("the reasons, in order (4.200.0, XS-A: under Not a term here and Never a term; 4.218.0: Part of a word...): Read wrong, This page only, This document, This effort, Part of a word..., Add to exclusion list, Back",
-      words == ["Read wrong", "This page only", "This document", "This effort", "Part of a word...", "Add to exclusion list", "Back"], words)
-says = [x.text() for x in b.why_w.findChildren(QLabel) if x.isVisibleTo(b)]
-check("each reason says what it does, under it", len(says) >= 5 and all(b.why[k].toolTip() for k in b.why), says)
+# 4.231.0 (NC1; his card 2026-12-18 19:49 MT: "All on the card, one click"): no Not a term... step, no text under the buttons
+check("NC1: no Not a term... button; the choices are rows on the card's middle", b.b_not is None
+      and not any(x.text() == "Not a term..." for x in b.findChildren(QAbstractButton)) and b.why["effort"].isVisibleTo(b)
+      and b.middle.isAncestorOf(b.why["effort"]))
+words = [b.why[k].text() for k in b.why]
+check("NC1: the choices in order, This effort first: Not a term here (This effort, This document, This page only, Part of a "
+      "word...), Never a term (Ordinary word, Exclusion list: every effort)", words == ["This effort", "This document",
+      "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort"], words)
+heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
+check("... under the two headings, before Change the term", heads[-3:] == ["<b>Not a term here</b>", "<b>Never a term</b>", "<b>Change the term</b>"], heads)
+says = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and any(x.text() == SAYS for _w, SAYS in NW.SAYS.values())]
+check("NC1: no text under the buttons; what each does is its hover tip", not says and all(b.why[k].toolTip() for k in b.why), says)
 check("a text find has no Not text", "nottext" not in b.why and getattr(b, "b_nottext", None) is None)
-check("Leave out always is not on the card's middle any more (it is Add to exclusion list here)",
-      not any(x.text() == "Leave out always" for x in b.middle.findChildren(QAbstractButton)))
-check("Not a term on this page only is in the list, not on the card's middle",
-      b.b_here is b.why["here"] and not any(x.text() == "This page only" for x in b.middle.findChildren(QAbstractButton)))
-b.why["read"].click(); app.processEvents()
-check("Read wrong opens Fix the reading", b.fix_w.isVisibleTo(b) and not b.why_w.isVisibleTo(b))
-acrdecide_back = DD.back(op, b); app.processEvents()
-b.b_not.click(); app.processEvents()
-NW.close(op, b); app.processEvents()
-check("Back: the card again, nothing changed", b.middle.isVisibleTo(b) and (s.results["ZQPM"].get("effort") or "") != "Not a term")
-b.b_not.click(); app.processEvents()
+check("Read wrong is Fix the reading, on the card already (not repeated in the rows)", "read" not in b.why
+      and any(x.text() == DD.FIX for x in b.findChildren(QAbstractButton)))
+check("NC1 (4.231.0): ZQPM, with several meanings in the database, says check how it is used here", b.several is not None
+      and b.several.text() == DD.SEVERAL and b.several.isVisibleTo(b))
 b.why["effort"].click(); t0 = time.time()
 while time.time() - t0 < 5 and (s.results["ZQPM"].get("effort") or "") != "Not a term":
     app.processEvents(); time.sleep(0.05)
-check("Not a term in this effort marks it Not a term for the effort", s.results["ZQPM"].get("effort") == "Not a term"
+check("This effort, one click, marks it Not a term for the effort", s.results["ZQPM"].get("effort") == "Not a term"
       or s.results["ZQPM"].get("excluded"), s.results["ZQPM"].get("effort"))
+check("MM1: a term decided says nothing about several meanings", not DD.several_known(s, "ZQPM"))
 MG.set_size(None); MG.set_free(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

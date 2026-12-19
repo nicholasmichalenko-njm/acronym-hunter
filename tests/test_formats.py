@@ -179,7 +179,7 @@ import folderplan as FPL                                   # DF1: the folder pla
 FPL.save(cfg, FPL.default())
 _fp = json.load(open(os.path.join(cfg, FPL.FILE), encoding="utf-8"))
 check("folder plan", _fp["format"] == F.number("folder plan") == FPL.FORMAT and all("type" in t and "color" in t for t in _fp["tree"]), _fp.get("format"))
-check("every kind is checked here", len(F.FORMATS) == 50, len(F.FORMATS))   # 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+check("every kind is checked here", len(F.FORMATS) == 51, len(F.FORMATS))   # 4.231.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

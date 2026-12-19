@@ -19,6 +19,15 @@ Units; the database's Exclude rows go to Terminology. Each database term is carr
 beside the workbook, so every PC sharing it knows) and then not read as an exclusion, so a row deleted here stays deleted. Until a carry can be written (the
 workbook open in Excel), the old entries are still read, so nothing is let through meanwhile.
 
+4.231.0 (OW1; his card 2026-12-18 19:49 MT: "Own Ordinary Words list"; his words that evening: "I don't want to add them
+to our official exclusion list, because the exclusion list is for very specific things that we don't want"): the shared
+ordinary words (WILL, OF, CAUTION, WARNING) live in their own workbook, Ordinary Words.xlsx, beside this one (one tab,
+Ordinary Words; same columns; any capitals). For the code they are still the TERMINOLOGY list: read, add, remove and
+the checks take TERMINOLOGY from that workbook when the list is the shared one. The Terminology tab rows already in
+Exclusion Lists.xlsx move there once (carry_ordinary, at each load until it can write); until then they are still read.
+The Exclusion Lists keep only what is put there on purpose (Acronyms, Abbreviations, Units). An effort's own Exclusion
+List tab is as it was.
+
 openpyxl only. Rules only (No AI); nothing leaves the PC; no Qt."""
 import datetime, json, os
 
@@ -33,6 +42,10 @@ README = "Read me"
 COLS = ("Term", "Other forms", "Meaning", "Note", "Added from", "Added")
 KIND = "Exclusion Lists"
 LOCKED = "Exclusion Lists.xlsx is open in Excel, so nothing was written to it. Close it there and try again."
+ORDINARY_BOOK = "Ordinary Words.xlsx"           # 4.231.0 (OW1): formats.py "ordinary words workbook"
+ORDINARY = "Ordinary Words"                      # its one tab, and its name in the app
+ORDINARY_KIND = "Ordinary Words"
+ORDINARY_LOCKED = "Ordinary Words.xlsx is open in Excel, so nothing was written to it. Close it there and try again."
 CARRIED = "Exclusion Lists carried.json"         # formats.py "exclusion carried": the database terms carried once, beside it
 _cache = {}
 
@@ -70,7 +83,14 @@ def effort_book(session):
 
 
 def _sheet(tab, folder):
-    return folder.SHEET if isinstance(folder, EffortBook) else tab
+    if isinstance(folder, EffortBook):
+        return folder.SHEET
+    return ORDINARY if tab == TERMINOLOGY else tab
+
+
+def _ordinary(tab, folder):
+    """4.231.0 (OW1): the shared list's TERMINOLOGY is Ordinary Words.xlsx."""
+    return tab == TERMINOLOGY and not isinstance(folder, EffortBook)
 
 
 def _cols(folder):
@@ -81,14 +101,17 @@ def _list_of(v):
     return TERMINOLOGY if _cell(v).casefold().startswith("term") else ACRONYMS
 
 
-def path(folder=None):
-    """The workbook: in folder when one is given (a test's or a tool's own), else beside Global Standards.xlsx."""
+def path(folder=None, tab=None):
+    """The workbook: in folder when one is given (a test's or a tool's own), else beside Global Standards.xlsx. With tab
+    TERMINOLOGY on the shared list: Ordinary Words.xlsx beside it (4.231.0, OW1)."""
     if isinstance(folder, EffortBook):
         return folder.path
     if folder:
-        return os.path.join(folder, BOOK)
-    import teamlib
-    return os.path.join(teamlib.folder(_cfg()), BOOK)
+        base = folder
+    else:
+        import teamlib
+        base = teamlib.folder(_cfg())
+    return os.path.join(base, ORDINARY_BOOK if _ordinary(tab, folder) else BOOK)
 
 
 def twin(term):
@@ -144,32 +167,61 @@ def _rows_of(ws, cols=COLS):
     return out
 
 
-def read(folder=None):
-    """{tab: [{term, forms, meaning, note, added_from, added}]}, read again when the file changed. A workbook that cannot
-    be read keeps its last good reading (and is said once in the log)."""
-    p = path(folder)
+def _read_file(p, sheets, cols=COLS):
+    """{sheet: rows} of one workbook, read again when the file changed; a file that cannot be read keeps its last good
+    reading (and is said once in the log)."""
     st = _stamp(p)
     if st is None:
-        return {t: [] for t in TABS}
-    hit = _cache.get(p)
+        return {t: [] for t in sheets}
+    key = (p, sheets)
+    hit = _cache.get(key)
     if hit and hit[0] == st:
         return hit[1]
     try:
         import openpyxl
         wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
         try:
-            if isinstance(folder, EffortBook):
-                rows = _rows_of(wb[folder.SHEET], folder.COLS) if folder.SHEET in wb.sheetnames else []
-                got = {t: [r for r in rows if r["list"] == t] for t in TABS}
-            else:
-                got = {t: (_rows_of(wb[t]) if t in wb.sheetnames else []) for t in TABS}
+            got = {t: (_rows_of(wb[t], cols) if t in wb.sheetnames else []) for t in sheets}
         finally:
             wb.close()
     except Exception:  # noqa: BLE001  a half-written or foreign file: the last reading stays
         diag.swallowed()
-        return hit[1] if hit else {t: [] for t in TABS}
-    _cache[p] = (st, got)
+        return hit[1] if hit else {t: [] for t in sheets}
+    _cache[key] = (st, got)
     return got
+
+
+_composed = {}
+
+
+def read(folder=None):
+    """{tab: [{term, forms, meaning, note, added_from, added}]}. The shared list's TERMINOLOGY is Ordinary Words.xlsx
+    (4.231.0) and the Terminology rows not moved there yet. The same dict comes back while no file changed."""
+    if isinstance(folder, EffortBook):
+        rows = _read_file(folder.path, (folder.SHEET,), folder.COLS)[folder.SHEET]
+        key = ("effort", folder.path)
+        parts = (rows,)
+        got = _composed.get(key)
+        if got and got[0][0] is rows:
+            return got[1]
+        out = {t: [r for r in rows if r["list"] == t] for t in TABS}
+    else:
+        excl = _read_file(path(folder), TABS)
+        ordw = _read_file(path(folder, TERMINOLOGY), (ORDINARY,))[ORDINARY]
+        key, parts = ("every", path(folder)), (excl, ordw)
+        got = _composed.get(key)
+        if got and all(a is b for a, b in zip(got[0], parts)):
+            return got[1]
+        seen = {r["term"].upper() for r in ordw}
+        out = {ACRONYMS: excl[ACRONYMS],
+               TERMINOLOGY: list(ordw) + [r for r in excl[TERMINOLOGY] if r["term"].upper() not in seen]}
+    _composed[key] = (parts, out)
+    return out
+
+
+def _forget(p):
+    for k in [k for k in _cache if k[0] == p]:
+        _cache.pop(k, None)
 
 
 def acronym_writings(folder=None):
@@ -195,7 +247,8 @@ def _readme(ws):
     ws.append([])
     ws.append([ACRONYMS, "Real acronyms, abbreviations and units the team never lists. Matched as written, with its other "
                "forms and each with or without a final period."])
-    ws.append([TERMINOLOGY, "Ordinary words the acronym scan catches (a word in capitals). Matched in any capitals."])
+    ws.append([ORDINARY, "Ordinary words the acronym scan catches (WILL, OF, CAUTION) are not here: they are on their own "
+               "list, Ordinary Words.xlsx, beside this workbook."])
     ws.append([])
     ws.append(["How it works", "A term on a tab is still found, with where, but never comes to decide. Delete its row and it "
                "comes back to decide at the next scan. Add rows here or from Stationkeeper. Other forms: several, "
@@ -204,13 +257,27 @@ def _readme(ws):
     ws.column_dimensions["B"].width = 100
 
 
-def _new_book():
+def _ordinary_readme(ws):
+    ws.append(["This workbook is", ORDINARY_KIND])
+    ws.append(["Format", FORMAT])
+    ws.append([])
+    ws.append([ORDINARY, "Ordinary words the acronym scan catches (WILL, OF, CAUTION, WARNING): never shown to decide, in "
+               "any effort. Matched in any capitals. Not the Exclusion Lists, which hold only what the team puts there "
+               "on purpose."])
+    ws.append([])
+    ws.append(["How it works", "A word here is never offered to decide. Delete its row and it comes back to decide at the "
+               "next scan. Add rows here or from Stationkeeper (Ordinary word on the decision card)."])
+    ws.column_dimensions["A"].width = 32
+    ws.column_dimensions["B"].width = 100
+
+
+def _new_book(ordinary=False):
     import openpyxl
     from openpyxl.styles import Font
     wb = openpyxl.Workbook()
-    _readme(wb.active)
+    (_ordinary_readme if ordinary else _readme)(wb.active)
     wb.active.title = README
-    for t in TABS:
+    for t in ((ORDINARY,) if ordinary else (ACRONYMS,)):     # 4.231.0: no Terminology tab in a new Exclusion Lists
         ws = wb.create_sheet(t)
         ws.append(list(COLS))
         for c in ws[1]:
@@ -221,15 +288,16 @@ def _new_book():
     return wb
 
 
-def _open_for_write(p, folder=None):
+def _open_for_write(p, folder=None, tab=None):
     import openpyxl
     effort = isinstance(folder, EffortBook)
+    ordinary = _ordinary(tab, folder)
     if not os.path.isfile(p):
         if effort:                                     # the effort's workbook is the effort's to make (effortbookfile)
             raise FileNotFoundError(p)
-        return _new_book()
+        return _new_book(ordinary)
     wb = openpyxl.load_workbook(p)
-    for t in ((folder.SHEET,) if effort else TABS):    # a tab the person deleted is made again, at the end
+    for t in ((folder.SHEET,) if effort else (ORDINARY,) if ordinary else (tab or ACRONYMS,)):    # a tab deleted is made again
         if t not in wb.sheetnames:
             ws = wb.create_sheet(t)
             ws.append(list(_cols(folder)))
@@ -280,13 +348,14 @@ def _matches(tab, row, term):
 
 
 def _again(fn, *a):
-    """fn(*a, was=stamp) made again on the new file when another writer got there first (three tries, then as it is)."""
-    p = path(a[-1])
+    """fn(*a, was=stamp) made again on the new file when another writer got there first (three tries, then as it is).
+    a starts with the tab and ends with the folder."""
+    p = path(a[-1], a[0])
     for _ in range(3):
         try:
             return fn(*a, was=_stamp(p) or NONE)
         except Changed:
-            _cache.pop(p, None)
+            _forget(p)
     return fn(*a, was=None)
 
 
@@ -298,8 +367,8 @@ def add(tab, items, folder=None):
 
 def _add(tab, items, folder=None, was=None):
     if was is not None:
-        _cache.pop(path(folder), None)
-    have = list(read(folder)[tab])
+        _forget(path(folder, tab))
+    have = list(_read_file(path(folder, tab), (ORDINARY,))[ORDINARY] if _ordinary(tab, folder) else read(folder)[tab])
     new = []
     for it in items:
         term = " ".join(str(it.get("term") or "").split())
@@ -310,8 +379,8 @@ def _add(tab, items, folder=None, was=None):
                     "added": it.get("added") or datetime.date.today().isoformat()})
     if not new:
         return 0
-    p = path(folder)
-    wb = _open_for_write(p, folder)
+    p = path(folder, tab)
+    wb = _open_for_write(p, folder, tab)
     ws = wb[_sheet(tab, folder)]
     hd = _ensure_cols(ws, _cols(folder))
     for r in new:
@@ -325,16 +394,29 @@ def _add(tab, items, folder=None, was=None):
 
 
 def _edit(tab, term, change, folder=None):
-    """change(values row as list, heads) -> "delete", True (changed) or False, for the first row the term matches."""
-    return _again(_edit_once, tab, term, change, folder)
+    """change(values row as list, heads) -> "delete", True (changed) or False, for the first row the term matches. On the
+    shared Ordinary Words, a Terminology row not moved yet from Exclusion Lists.xlsx is changed too (4.231.0)."""
+    done = _again(_edit_once, tab, term, change, folder)
+    if _ordinary(tab, folder) and any(_matches(tab, r, term) for r in _read_file(path(folder), (TERMINOLOGY,))[TERMINOLOGY]):
+        done = _again(_edit_legacy, LEGACY, term, change, folder) or done
+    return done
 
 
-def _edit_once(tab, term, change, folder=None, was=None):
-    p = path(folder)
+LEGACY = "legacy"                                   # path(folder, LEGACY): Exclusion Lists.xlsx, for its old Terminology tab
+
+
+def _edit_legacy(_legacy, term, change, folder=None, was=None):
+    return _edit_once(TERMINOLOGY, term, change, folder, was, legacy=True)
+
+
+def _edit_once(tab, term, change, folder=None, was=None, legacy=False):
+    p = path(folder) if legacy else path(folder, tab)
     if not os.path.isfile(p):
         return False
-    wb = _open_for_write(p, folder)
-    ws = wb[_sheet(tab, folder)]
+    wb = openpyxl_load(p) if legacy else _open_for_write(p, folder, tab)
+    if legacy and TERMINOLOGY not in wb.sheetnames:
+        return False
+    ws = wb[TERMINOLOGY] if legacy else wb[_sheet(tab, folder)]
     hd = _ensure_cols(ws, _cols(folder))
     done = False
     effort = isinstance(folder, EffortBook)
@@ -390,6 +472,11 @@ def remove_form(term, form, folder=None):
     return _edit(ACRONYMS, term, change, folder)
 
 
+def openpyxl_load(p):
+    import openpyxl
+    return openpyxl.load_workbook(p)
+
+
 # ---------------------------------------------------------------- carried over once (design 7)
 def _carried_path(folder=None):
     """Beside the workbook, so every PC that shares it knows what was carried (a row deleted stays deleted)."""
@@ -436,6 +523,35 @@ def carry_database(rows, folder=None):
     return set()
 
 
+def carry_ordinary(folder=None):
+    """4.231.0 (OW1, his card "Own Ordinary Words list"): the Terminology tab rows of Exclusion Lists.xlsx move to
+    Ordinary Words.xlsx, once: added there first, then the tab taken out of Exclusion Lists.xlsx. Returns how many moved
+    (0 when none, or a workbook is open in Excel: they are still read where they are until the next load)."""
+    if READ_ONLY[0]:
+        return 0
+    rows = _read_file(path(folder), (TERMINOLOGY,))[TERMINOLOGY]
+    if not rows:
+        return 0
+    try:
+        add(TERMINOLOGY, [dict(r, added_from=r.get("added_from") or "Exclusion Lists, Terminology tab") for r in rows], folder)
+        have = {r["term"].upper() for r in _read_file(path(folder, TERMINOLOGY), (ORDINARY,))[ORDINARY]}
+        if any(r["term"].upper() not in have for r in rows):       # never take the old tab out before every row is there
+            return 0
+        _again(_drop_legacy, LEGACY, folder)
+    except Exception:  # noqa: BLE001  open in Excel, or a half-synced file: the rows are read where they are meanwhile
+        diag.swallowed()
+        return 0
+    return len(rows)
+
+
+def _drop_legacy(_legacy, folder=None, was=None):
+    p = path(folder)
+    wb = openpyxl_load(p)
+    if TERMINOLOGY in wb.sheetnames:
+        del wb[TERMINOLOGY]
+        _save(wb, p, was)
+
+
 def carry_skips(rows, folder=None):
     """The Left out always entries (acrskip's file) onto Acronyms, Abbreviations, Units. True when written."""
     if READ_ONLY[0]:
@@ -456,6 +572,7 @@ def merge(include_db, exclude_db, exclude_upper, db_excl, held, alts_of, fold, _
     deleted in the workbook stays deleted; a row that had meanings has them read again. Until a carry can be written
     (the workbook open in Excel) the database rows are excluded as before."""
     db_excl = [x for x in db_excl if x[0] not in include_db]   # a database meaning beat its own Exclude row: nothing to carry
+    carry_ordinary()                                     # 4.231.0 (OW1): the old Terminology tab to Ordinary Words.xlsx
     still = carry_database([(t, cell, d) for t, cell, d, _c in db_excl])
     for term, cell, defn, cat in db_excl:
         if term in still:
@@ -576,12 +693,13 @@ class _Out:
         return t in self.acr or str(t).upper() in self.words
 
 
-def open_in_excel(folder=None):
-    """Makes the workbook if there is none (so Excel has something to open) and opens it. Returns its path."""
+def open_in_excel(folder=None, ordinary=False):
+    """Makes the workbook if there is none (so Excel has something to open) and opens it. Returns its path. ordinary:
+    Ordinary Words.xlsx (4.231.0)."""
     import sys
-    p = path(folder)
+    p = path(folder, TERMINOLOGY if ordinary else None)
     if not os.path.isfile(p):
-        _save(_new_book(), p)
+        _save(_new_book(ordinary), p)
     if sys.platform.startswith("win"):
         os.startfile(p)                                   # noqa: S606  the team's own workbook
     return p

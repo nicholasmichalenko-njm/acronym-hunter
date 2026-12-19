@@ -285,6 +285,20 @@ def guess_term(text):
     return words[0] if words else ""
 
 
+COMBINE_WORDS, COMBINE_LEN = 6, 60
+
+
+def combined(sel, terms):
+    """CB1 (4.231.0; his card 2026-12-18 19:49 MT: "Select it, card offers Combine"; his words: "I'm unable to select
+    regular text plus the text that has been identified as found together"): the words selected or boxed hold every find
+    in them and more (18 SDS around SDS, OC-N around OC): that whole, as written with its spaces tidied, is one term; ""
+    when it is only the finds, or too long to be one term (over six words or 60 characters)."""
+    whole = " ".join(str(sel or "").replace("\u2029", " ").split()).strip(" ,;:()[]{}\"'")
+    if not whole or len(whole) > COMBINE_LEN or len(whole.split()) > COMBINE_WORDS or not terms:
+        return ""
+    return whole if all(t != whole and t.casefold() in whole.casefold() for t in terms) else ""
+
+
 # ------------------------------------------------------------------ the bar a selection gets
 def bar_kind(items, results, cutoff):
     """decide, partial (one term, inside a longer one), doubt (one find read with doubt) or new (words never found)."""

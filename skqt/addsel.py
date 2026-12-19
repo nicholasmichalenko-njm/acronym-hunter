@@ -34,10 +34,15 @@ def _ask(m, title, choices, fn, on):
 
 
 def excl_actions(m, t, excl):
-    """4.200.0 (XS-A; his card XS2: "Two items, one per kind"): Not a term here... and Add to exclusion list..."""
+    """4.200.0 (XS-A; his card XS2: "Two items, one per kind"): Not a term here... and Add to exclusion list...;
+    4.231.0 (OW1): Ordinary word, one click, apart from the exclusion list."""
     from . import selexcl as SX, exclask as XA
     on = excl.can(t) if t else {}
+    ow = QAction(SX.ORDINARY[0], m)
+    ow.setToolTip(SX.ORDINARY[1]); ow.setEnabled(bool(on.get("ordinary")))
+    ow.triggered.connect(lambda: excl.exclude(t, "ordinary"))
     return [_ask(m, SX.HERE, (("place", SX.PLACE), ("effort", SX.EFFORT)), lambda k: excl.not_here(t, k), on),
+            ow,
             _ask(m, SX.EXCL, (("book", XA.EFFORT), ("every", XA.EVERY)),
                  lambda k: excl.exclude(t, "effort" if k == "book" else "every"), on)]
 

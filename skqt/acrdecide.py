@@ -346,12 +346,14 @@ def exclude(op, f, where):
     words = ", ".join(added[:4]) + ("..." if len(added) > 4 else "")
     if where == "effort":
         diag.activity("acronym_page_excluded_effort", n=len(added))
+    elif where == "ordinary":
+        diag.activity("acronym_page_ordinary_word", n=len(added))
     else:
         diag.activity("acronym_page_excluded_every", n=len(added))
 
     def back():
         try:
-            SK.unexclude(s, added, where)
+            SK.unexclude(s, added, "every" if where == "ordinary" else where)
         except PermissionError:
             _say(op, locked_says(where))
     return op.decided("", undo=back, line=f"{words}: {WHERE_SAYS[where]}")
@@ -362,11 +364,12 @@ def locked_says(where):
     import exclusionlists as XL
     if where == "effort":
         return "The effort's workbook is open in Excel. Close it there, then try again."
-    return XL.LOCKED
+    return XL.ORDINARY_LOCKED if where == "ordinary" else XL.LOCKED
 
 
 WHERE_SAYS = {"effort": "on this effort's Exclusion List. Not offered again in this effort.",
-              "every": "on the shared Exclusion Lists. Not offered again, in any effort."}
+              "every": "on the shared Exclusion Lists. Not offered again, in any effort.",
+              "ordinary": "an ordinary word, on the shared Ordinary Words list. Not offered again, in any effort."}   # 4.231.0
 NO_BOOK = "This effort has no workbook yet, so it has no Exclusion List of its own. Use Every effort."
 
 
