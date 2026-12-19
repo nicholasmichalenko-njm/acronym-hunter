@@ -61,16 +61,28 @@ def state(page, rows=None, pick=None):
     except Exception:  # noqa: BLE001  the customer's lists could not be read: their meanings are not compared
         diag.swallowed()
     try:
-        skip = __import__("exclusionlists").leaves_out()
+        out = __import__("exclusionlists").leaves_out()
     except Exception:  # noqa: BLE001  the exclusion list could not be read
         diag.swallowed()
-        skip = set()
+        out = set()
+    import acrpages as AG                                # decided on Decide: Not a term, a plural, a form, part of a word
+    done = {t for t, d in res.items() if AG.state_of(d) in ("not", "tied")}
+    skip = _Skip(out, done)
     try:
         return DL.check(host.ws, rows, only=None if pick in (VOL.ALL, VOL.NONE) else [pick], listed=listed,
                         customer=customer, custlist=custlist, skip=skip)
     except Exception:  # noqa: BLE001  the readings could not be read: the list shows as it is
         diag.swallowed()
         return DL.check(None, {})
+
+
+class _Skip:
+    """`term in skip`: excluded, or already decided on Decide (never turns green)."""
+    def __init__(self, out, done):
+        self.out, self.done = out, done
+
+    def __contains__(self, t):
+        return t in self.done or t in self.out
 
 
 def count(main):

@@ -147,5 +147,9 @@ VOL._pick(lp, VOL.ALL); pump()
 LG.open_on_decide(lp, "KNEW"); pump()
 check("Open on Decide goes to Decide", w.stack.currentWidget() is ap)
 
+# A find decided on Decide (here: part of a longer term) never turns green
+s.results["KNEW"]["part_of"] = "KNEWER"; w.go("acrlist"); pump(); lp.fill()
+check("a find decided on Decide (part of a longer term) is not green", LG.group_of(lp, "KNEW") is None, LG.group_of(lp, "KNEW"))
+
 print(f"\n{sum(checks)}/{len(checks)} passed", flush=True)
 hangguard.end(0 if all(checks) else 1)
