@@ -527,8 +527,11 @@ class OnPage(QWidget):
             self.new_text, self.new_area = " ".join(plain[a:b].split()), None
             self.part_terms = sorted({self.items[i]["term"] for i in idx})
             return self.show_bar()
-        if idx:
-            return self.select(idx)
+        if idx:                                           # 4.224.0: the words stay highlighted for the right-click menu
+            got = self.select(idx)
+            c = self.text.textCursor(); c.setPosition(a); c.setPosition(b, QTextCursor.KeepAnchor)
+            self.text.blockSignals(True); self.text.setTextCursor(c); self.text.blockSignals(False); self._sel_timer.stop()
+            return got
         self.sel = []
         self.new_text, self.new_area = " ".join(plain[a:b].split()), None
         return self.show_bar()
