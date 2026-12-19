@@ -129,13 +129,72 @@ def meanings(definition):
 
 
 _GAP = r"[\s\-\u2010\u2011\u2012\u2013]+"
+# FT-A (his answer FT1, 2026-12-18 19:38 MT: "Loose match, flag real differences"): between a meaning's words the draft may
+# have spaces, a line break, hyphens or dashes, commas, full stops, colons, semicolons, quotes or slashes; "&" is "and".
+_SEP = "[\\s,.;:/'\"\u2018\u2019\u201c\u201d\\-\u2010-\u2014\x1e]"
+_MARKS = re.compile(r"[,.;:/'\"\u2018\u2019\u201c\u201d()\-\u2010-\u2014\x1e\x0b]")
+
+
+def _words(meaning):
+    """A meaning's words as the loose match reads them: capitals ignored, & as and, marks and hyphens as spaces."""
+    return _MARKS.sub(" ", str(meaning or "").casefold().replace("&", " and ")).split()
+
+
+def _stem(w):
+    return w[:-2] if w.endswith("es") and len(w) > 4 and w[-3] in "sxz" else (w[:-1] if w.endswith("s") and len(w) > 3
+                                                                                   and not w.endswith("ss") else w)
+
+
+def same_meaning(a, b):
+    """FT-A (FT1): two meanings are the same when only capitals, & and "and", commas and other marks, hyphens and each
+    word's plural ending differ. Small words still count: "Department Defense" is not "Department of Defense"."""
+    return [_stem(w) for w in _words(a)] == [_stem(w) for w in _words(b)] and bool(_words(a))
+
+
+def _loose(meaning):
+    """The regex of one meaning's words, loosely joined (FT-A)."""
+    ws = _words(meaning)
+    if not ws:
+        return None
+    rx = [r"(?:" + _SEP + r"+and" + _SEP + r"+|" + _SEP + r"*&" + _SEP + r"*)" if w == "and" else
+          re.escape(_stem(w)) + r"(?:e?s)?" for w in ws]
+    out = rx[0]
+    for prev, (w, r) in zip(ws, list(zip(ws, rx))[1:]):
+        out += r if (w == "and" or prev == "and") else _SEP + "+" + r
+    return out
 
 
 def _spelled_rx(term, definition):
     """ "Meaning (TERM)". 4.211.0: the meaning's words may be joined by spaces, a line break or hyphens (Commercial
-    off-the-shelf), each word may be plural (Statements of Work (SOWs)), and so may the term in the brackets."""
-    alts = [_GAP.join(re.escape(w) + "(?:e?s)?" for w in re.split(_GAP, m) if w) for m in meanings(definition)]
+    off-the-shelf), each word may be plural (Statements of Work (SOWs)), and so may the term in the brackets. FT-A
+    (FT1): and by commas and other marks, with "&" for "and", in any capitals."""
+    alts = [a for a in (_loose(m) for m in meanings(definition)) if a] or [re.escape(meanings(definition)[0])]
     return re.compile("(?:" + "|".join(alts) + r")\s*\(\s*" + re.escape(term) + r"s?\s*\)", re.I)
+
+
+def _differs(term, dfn, body, spelled, plural=True):
+    """FT-A (FT1): each "Words (TERM)" in the body text whose words are not the list's meaning, even loosely: (i, a, b,
+    words) with a at the words' start. Its place counts as spelled out, so the list's meaning is never written beside it."""
+    import app_gui as A
+    out = []
+    prx = re.compile(r"\(\s*" + re.escape(term) + (r"s?" if plural else "") + r"\s*\)")
+    for i, tx in enumerate(body):
+        if not tx or "(" not in tx:
+            continue
+        for m in prx.finditer(tx):
+            if any(s[0] == i and s[1] <= m.start() and m.end() <= s[2] for s in spelled):
+                continue
+            seen = show(tx)
+            lf = " ".join((A._long_form_before(term, seen, m.start()) or "").split())
+            if not lf:
+                continue
+            a = seen.rfind(lf.split()[0], 0, m.start())
+            while a > 0 and seen[a - 1] not in " \t\x0b(" :
+                a -= 1
+            if a < 0 or any(same_meaning(seen[a:m.start()].strip(), x) for x in meanings(dfn)):
+                continue
+            out.append((i, a, m.end(), seen[a:m.start()].strip()))
+    return out
 
 
 def _doc_meaning(term, texts):
@@ -151,13 +210,17 @@ def _doc_meaning(term, texts):
     return ""
 
 
-def check(path, entries, reads=None, acronyms=None, start=None):
+def check(path, entries, reads=None, acronyms=None, start=None, need=None):
     """reads (4.96.0, acrkeep.reads): gives the term a word reads as in this effort (OPGA for OPGA-8), or "". Such a
     word is a use of that term (the term's own search counts it already), so it is not said as unlisted itself.
     acronyms (4.150.0, FU0): the listed terms of Type Acronym. Only they are held to first use; an abbreviation, unit or
     symbol in the list is counted as used and listed, never said as used before it is spelled out. None = every term.
     start (4.194.0, FU2): the words of the paragraph first use is counted from, kept for the volume (firstusestart);
-    None = the first Heading 1. The report's "start" says where it counted from."""
+    None = the first Heading 1. The report's "start" says where it counted from.
+    need (FT-A, his answer FT3): the uses in the body text a term needs before it is held to first use (3 for a new
+    effort, firstusecount). Below it, a term used only in the body text is written out at each place ("once" for one
+    use, "few" for more); one also used in a table, picture, heading, caption or the cover needs no first use and is
+    named in the report's "no_first_use" {term: body uses}. None = 4.207.0's rule (Used once counts every place)."""
     import firstusestart as FS
     with zipfile.ZipFile(path) as z:
         root = etree.fromstring(z.read("word/document.xml"))
@@ -177,7 +240,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
     body = [("" if tx and (_in_table(p) or i < begin["para"] - 1 or kinds[i]) else tx)
             for i, (p, tx) in enumerate(zip(paras, texts))]
     listed = {t: (dfn or "") for t, dfn in entries if t}
-    findings, use, unused = [], {}, {}
+    findings, use, unused, no_first = [], {}, {}, {}
     # UO-A (open item 177): a use anywhere but the table of contents and the volume's Acronyms table counts toward used
     # once: the text, tables, headings, captions, the cover, text boxes, and the headers and footers
     elsewhere = _box_uses(paras, listed)
@@ -189,17 +252,30 @@ def check(path, entries, reads=None, acronyms=None, start=None):
             dfn = _doc_meaning(term, body)               # 4.211.0: no meaning listed yet: the draft's own
         held = bool(dfn.strip()) and (acronyms is None or term in acronyms)
         counted = [h for h in hits if kinds[h[0]] != "toc"]
-        if held and len(counted) == 1 and not elsewhere.get(term):          # UO-A: used once, every place counted
+        in_text = [h for h in hits if body[h[0]]]
+        if need is not None and held and in_text:            # FT-A (FT3): the body-use number
+            if len(in_text) < need:
+                use[term] = len(hits)
+                if len(counted) > len(in_text) or elsewhere.get(term):
+                    no_first[term] = len(in_text)             # on the list, no first use: a table, picture or heading has it
+                elif len(in_text) == 1:
+                    findings.append(_once(term, dfn, in_text[0], texts, body))
+                else:
+                    findings += [dict(_once(term, dfn, h, texts, body), kind="few") for h in in_text]
+                continue
+        elif held and len(counted) == 1 and not elsewhere.get(term):          # UO-A: used once, every place counted
             findings.append(_once(term, dfn, counted[0], texts, body))
         if not hits:
             if held and not elsewhere.get(term):
                 unused[term] = dfn                     # UO-A: may be used once in a picture (settle_once)
             continue
         use[term] = len(hits)
-        if not held or (len(counted) == 1 and not elsewhere.get(term)):
+        if not held or (len(counted) == 1 and not elsewhere.get(term) and (need is None or not in_text)):
             continue
         srx = _spelled_rx(term, dfn)
         spelled = [(i, m.start(), m.end()) for i, tx in enumerate(body) for m in srx.finditer(tx)]
+        other = _differs(term, dfn, body, spelled, term + "s" not in listed)            # FT-A (FT1): spelled out in other words
+        spelled = sorted(spelled + [(i, a, b) for i, a, b, _w in other])
         in_body = [h for h in hits if body[h[0]]]
         if not in_body:                                    # used only in tables: nothing to hold to first use
             continue
@@ -209,6 +285,11 @@ def check(path, entries, reads=None, acronyms=None, start=None):
         if not spelled or not inside(first, spelled[0]):
             findings.append({"term": term, "definition": dfn, "kind": "before", "first": first, "spelled": spelled[:1],
                              "where": where, "para": first[0] + 1})
+        kept = [o for o in other if spelled and (o[0], o[1], o[2]) == spelled[0]]
+        if kept:                                           # FT-A: the place kept as spelled out has other words
+            i, a, b, words = kept[0]
+            findings.append({"term": term, "definition": dfn, "kind": "differs", "first": first, "spelled": [(i, a, b)],
+                             "draft_words": words, "where": show(texts[i][max(0, a - 20): b + 20]).strip(), "para": i + 1})
         if len(spelled) > 1 or (spelled and not inside(first, spelled[0]) and len(spelled) > 1):
             extra = spelled[1:]
             if extra:
@@ -242,6 +323,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
         if f["kind"] == "once" and f["bare"]:            # UO-A: Keep the acronym spells it out there (running text only)
             f["keep_edits"] = edits_of(dict(f, kind="before", spelled=[]), texts) if body[f["first"][0]] else []
     return {"findings": findings, "table": tab, "use": use, "unlisted_use": unl, "start": begin, "not_in_text": unused,
+            "need": need, "no_first_use": no_first, "not_counted": _not_counted(paras, texts, kinds, begin, in_table, margins),
             **_where_first(paras, texts, use, seen, listed, body, FS.pages(paras))}
 
 
@@ -279,6 +361,14 @@ def settle_once(report):
     figs = report.get("figures") or {}
     fuse, where = figs.get("use") or {}, figs.get("where") or {}
     out = []
+    if report.get("need") is not None:                   # FT-A (FT3): below the number and in a figure: on the list, no first use
+        nf = report.setdefault("no_first_use", {})
+        for f in report.get("findings") or []:
+            if f.get("kind") in ("once", "few") and fuse.get(f["term"]) and not f.get("figure") and not f.get("outside"):
+                nf[f["term"]] = nf.get(f["term"], 0) + 1
+                continue
+            out.append(f)
+        report["findings"], out = out, []
     for f in report.get("findings") or []:
         if f.get("kind") == "once" and fuse.get(f["term"]) and not f.get("figure"):
             if f.get("bare") and not f.get("outside"):
@@ -295,6 +385,75 @@ def settle_once(report):
                         "edits": [], "keep_edits": []})
     report["findings"] = out
     return report
+
+
+PARTS = ("Cover and title pages", "Table of contents", "Acronyms list", "Headings", "Captions", "Tables",
+         "Pictures and text boxes", "Headers and footers")
+
+
+def _not_counted(paras, texts, kinds, begin, listed_paras, margins):
+    """FT-A (his answer FT2, "A Not counted list with Show links"): the parts of the volume first use leaves out, in the
+    order of PARTS, each {"part", "count", "paras": [index], "pages": (first, last) or None}; a part with none is left
+    out. Tables and the Acronyms list count tables; the other parts count paragraphs with words."""
+    import firstusestart as FS
+    pg = FS.pages(paras)
+    start = begin.get("para", 1) - 1
+    got = {k: [] for k in PARTS}
+    tables, lists = {}, {}
+    for i, p in enumerate(paras):
+        words = (_text(p) or "").strip()
+        tbl = next((a for a in p.iterancestors(_w("tbl"))), None)
+        if p in listed_paras:
+            lists.setdefault(id(tbl), []).append(i)
+        elif _in_figure(p):
+            if words:
+                got["Pictures and text boxes"].append(i)
+        elif tbl is not None:
+            tables.setdefault(id(tbl), []).append(i)
+        elif kinds[i] == "toc":
+            if words:
+                got["Table of contents"].append(i)
+        elif i < start:
+            if words:
+                got["Cover and title pages"].append(i)
+        elif kinds[i] in ("heading1", "heading") and i != start:
+            got["Headings"].append(i)
+        elif kinds[i] == "caption":
+            got["Captions"].append(i)
+    out = []
+    for part in PARTS:
+        if part == "Acronyms list":
+            groups = list(lists.values())
+        elif part == "Tables":
+            groups = list(tables.values())
+        elif part == "Headers and footers":
+            n = sum(1 for r in margins if any((_text(p) or "").strip() for p in r.iter(_w("p"))))
+            if n:
+                out.append({"part": part, "count": n, "paras": [], "pages": None})
+            continue
+        else:
+            groups = [[i] for i in got[part]]
+        if not groups:
+            continue
+        idx = [i for g in groups for i in g]
+        pages = [pg[i] for i in idx if pg[i] is not None]
+        out.append({"part": part, "count": len(groups), "paras": idx, "pages": (min(pages), max(pages)) if pages else None})
+    return out
+
+
+def not_counted_line(parts):
+    """ "Cover and title pages (pages 1 to 3)", "42 headings": each part as First use names it (FT-A)."""
+    out = []
+    for p in parts or []:
+        pg = p.get("pages")
+        where = "" if not pg else (f" (page {pg[0]})" if pg[0] == pg[1] else f" (pages {pg[0]} to {pg[1]})")
+        n, name = p["count"], p["part"]
+        if name in ("Headings", "Captions", "Tables", "Pictures and text boxes", "Headers and footers"):
+            words = {"Pictures and text boxes": "pictures and text boxes", "Headers and footers": "headers and footers"}
+            out.append(f"{n} {words.get(name, name.lower() if n != 1 else name.lower()[:-1])}{where}")
+        else:
+            out.append(f"{name}{where}")
+    return out
 
 
 def _margin_uses(margins, listed, use):
@@ -338,11 +497,15 @@ def edits_of(f, texts):
     elif f["kind"] == "again":
         for j, a2, b2 in f["spelled"]:
             one(j, a2, b2, form(j, a2, b2))
-    elif f["kind"] == "once" and f.get("spelled"):
+    elif f["kind"] == "differs":                            # FT-A: the list's words in place of the draft's
+        j, a2, b2 = f["spelled"][0]
+        n = len(f.get("draft_words") or "")
+        one(j, a2, a2 + n, dfn)
+    elif f["kind"] in ("once", "few") and f.get("spelled"):
         j, a2, b2 = f["spelled"][0]
         words = texts[j][a2:b2]
         one(j, a2, b2, words[:words.rfind("(")].rstrip() if "(" in words else words)
-    elif f["kind"] == "once" and not f.get("figure"):      # UO-A: a bare single use written out: the meaning alone
+    elif f["kind"] in ("once", "few") and not f.get("figure"):      # UO-A: a bare single use written out: the meaning alone
         i, a, b = f["first"]
         one(i, a, b, dfn)
     return out
@@ -497,6 +660,27 @@ def fix(path, out_path, findings, author="Stationkeeper"):
         elif f["kind"] == "again":
             for (j, a, b) in f["spelled"]:
                 edits += _strip_spelled(paras[j], j, a, b, term)
+        elif f["kind"] == "differs":                         # FT-A: the draft's words become the list's
+            j, a, _b = f["spelled"][0]
+            n = len(f.get("draft_words") or "")
+            edits.append((j, a + n, "ins", dfn))
+            edits.append((j, a, "del", a + n))
+        elif f["kind"] == "few" and f.get("keep"):           # FT-A: Keep the acronym below the number: left as it is
+            continue
+        elif f["kind"] == "few":                             # FT-A: written out like Used once
+            f = dict(f, kind="once")
+            if not f.get("spelled"):
+                i, s, e = f["first"]
+                edits.append((i, e, "ins", dfn))
+                edits.append((i, s, "del", e))
+            else:
+                for (j, a, b) in f["spelled"][:1]:
+                    tx = _text(paras[j])[a:b]
+                    k = tx.rfind("(")
+                    while k > 0 and tx[k - 1].isspace():
+                        k -= 1
+                    if k > 0:
+                        edits.append((j, a + k, "del", b))
         elif f["kind"] == "once" and f.get("figure"):         # UO-A: changed in the graphic, never in the copy
             continue
         elif f["kind"] == "once" and f.get("keep"):           # UO-A: Keep the acronym: a bare one spelled out there

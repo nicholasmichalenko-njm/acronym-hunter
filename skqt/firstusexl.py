@@ -13,14 +13,14 @@ TIP = "One workbook: each acronym's first use in each volume's draft, and the un
 
 
 def volumes(host):
-    """[(volume, draft, start words)] for each volume with a draft."""
+    """[(volume, draft, start words, body-use number)] for each volume with a draft (FT-A: the number)."""
     import draftvols as DV
     import firstusestart as FS
     ws = getattr(host, "ws", None)
     if ws is None:
         return []
     R = getattr(host, "review", None)
-    return [(d["volume"], d["file"], FS.get(ws, d["volume"])) for d in DV.drafts(ws, R.M if R is not None else None) if d.get("file")]
+    return [(d["volume"], d["file"], FS.get(ws, d["volume"]), FS.need(ws, d["volume"])) for d in DV.drafts(ws, R.M if R is not None else None) if d.get("file")]
 
 
 def export(page, path=None):

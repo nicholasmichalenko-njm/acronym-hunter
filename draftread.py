@@ -84,7 +84,8 @@ def jobs(ws, M, lib=None):
         if v is None:
             continue
         out.append({"doc": d["id"], "version": v["id"], "volume": r["volume"], "file": r["file"], "n": number(d, v["id"]), "first": "",
-                    "start": __import__("firstusestart").get(ws, r["volume"])})      # 4.194.0 (FU2)
+                    "start": __import__("firstusestart").get(ws, r["volume"]),       # 4.194.0 (FU2)
+                    "need": __import__("firstusestart").need(ws, r["volume"])})      # FT-A (FT3)
     return out
 
 
@@ -119,7 +120,7 @@ def read_one(job, entries, reads=None, acronyms=None, stop=None):
 
     def one(path):
         ask()
-        rep = F.check(path, entries, reads, acronyms, job.get("start"))    # 4.194.0 (FU2): where first use counts from
+        rep = F.check(path, entries, reads, acronyms, job.get("start"), need=job.get("need"))    # 4.194.0 (FU2), FT-A
         ask()
         return FG.add_to(rep, path, listed, reads, ask)
 

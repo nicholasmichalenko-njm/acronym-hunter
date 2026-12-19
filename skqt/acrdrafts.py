@@ -24,13 +24,16 @@ import diag
 from . import design as D
 
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
+        "few": "Below the first-use number", "differs": "Spelled out differently",       # FT-A (FT1, FT3)
         "unlisted": "Not in the list"}
+WRITE_KINDS = ("once", "few")                         # FT-A: written out at each place, below the number
 COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Used once")   # 4.169.0: Not in the list is on Decide
 UNDO, FOLDER = "Undo the last fix", "Open the copy's folder"
 # UO-A (open item 177; his answer UO2, "Ask each place, no default"): a used-once finding's two answers, in place of
 # Fix and Leave as it is. Kept as Fix and Leave as it is (the Word form reads them so until Stationkeeper Macros M-UO)
 WRITE_OUT, KEEP = "Write it out here", "Keep the acronym"
 HERE, MOVE, BACK = "Count first use from here", "Count from another paragraph...", "Back to the first Heading 1"
+NEED, SHOW = "Change the number...", "Show"                           # FT-A (FT3, FT2)
 
 
 class DraftsCheck(QWidget):
@@ -44,7 +47,11 @@ class DraftsCheck(QWidget):
         self.where = D.label("Pick a volume above: its draft is read against the acronym list.", "muted"); v.addWidget(self.where)
         # 4.194.0 (FU2, his answer FUD2 "First Heading 1, shown and movable"): where first use is counted from
         self.counted = D.label("", "muted"); self.counted.setTextFormat(Qt.RichText); v.addWidget(self.counted)
-        self.counted.linkActivated.connect(lambda h: self.move_start() if h == "move" else self.set_start(None))
+        self.counted.linkActivated.connect(self._counted_link)
+        # FT-A (his answer FT2, "A Not counted list with Show links"): the parts first use leaves out
+        self.not_counted = D.label("", "muted"); self.not_counted.setTextFormat(Qt.RichText); self.not_counted.setWordWrap(True)
+        self.not_counted.linkActivated.connect(lambda h: self.show_part(h[5:]) if h.startswith("show:") else None)
+        v.addWidget(self.not_counted)
         crow = QHBoxLayout(); v.addLayout(crow)
         self.count_btns = {}
         for name in COUNTS:
@@ -71,7 +78,7 @@ class DraftsCheck(QWidget):
         """UO-A: the two answers' words for a finding: (Write it out here, Keep the acronym) for Used once, else (Fix,
         Leave as it is)."""
         f = f if f is not None else self.current()
-        return (WRITE_OUT, KEEP) if f is not None and f.get("kind") == "once" else ("Fix", "Leave as it is")
+        return (WRITE_OUT, KEEP) if f is not None and f.get("kind") in WRITE_KINDS else ("Fix", "Leave as it is")
 
     def row_actions(self):
         """What a finding's right-click offers: (words, what it does)."""
@@ -99,7 +106,8 @@ class DraftsCheck(QWidget):
         try:
             self.report = F.check(path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
                                   first_use_terms(s) if s else None,                    # 4.150.0 (FU0): acronyms only
-                                  FS.get(self._ws(), self.volume or os.path.splitext(os.path.basename(path))[0]))   # 4.194.0 (FU2)
+                                  FS.get(self._ws(), self.volume or os.path.splitext(os.path.basename(path))[0]),   # 4.194.0 (FU2)
+                                  need=FS.need(self._ws(), self.volume or os.path.splitext(os.path.basename(path))[0]))   # FT-A
         except Exception:                                      # noqa: BLE001  not a Word file it can read
             diag.swallowed()
             self.host.status("That draft does not read as a Word file.")
@@ -168,6 +176,14 @@ class DraftsCheck(QWidget):
     def _keep(self, f, what):
         FX.answer(self._ws(), self.vol(), f, what)
         self._share()
+        if f.get("kind") == "few":                             # FT-A: Written out once every place of it is written out
+            got = FX.answers(self._ws(), self.vol())
+            places = [x for x in (self.report or {}).get("findings", []) if x.get("kind") == "few" and x["term"] == f["term"]]
+            try:
+                __import__("writtenout").answer(self.page.session, f["term"], self.vol(),
+                                                all(got.get(FX.key(x)) == FX.FIX for x in places))
+            except Exception:                                  # noqa: BLE001  the answer stays kept for First use
+                diag.swallowed()
         if f.get("kind") == "once":                            # 4.211.1 (UO-B): Written out on the effort list
             try:
                 __import__("writtenout").answer(self.page.session, f["term"], self.vol(), what == FX.FIX)
@@ -235,6 +251,85 @@ class DraftsCheck(QWidget):
         self.host.status(FS.line(st) + ".")
         return st
 
+    # ------------------------------------------------------------ FT-A: the number, and what is not counted
+    def _counted_link(self, h):
+        if h == "move":
+            return self.move_start()
+        if h == "need":
+            return self.ask_need()
+        return self.set_start(None)
+
+    def not_counted_html(self):
+        """FT-A (FT2): "Not counted: Cover and title pages (pages 1 to 3) Show · ..." and the terms on the list that need
+        no first use (below the number, also in a table, picture or heading)."""
+        rep = self.report or {}
+        parts = rep.get("not_counted") or []
+        out = ""
+        if parts:
+            names = F.not_counted_line(parts)
+            out = "Not counted: " + " &nbsp;·&nbsp; ".join(
+                f"{html.escape(n)} <a href='show:{html.escape(p['part'])}'>{SHOW}</a>" if p.get("paras") else html.escape(n)
+                for n, p in zip(names, parts))
+        nf = rep.get("no_first_use") or {}
+        if nf:
+            out += ("<br>" if out else "") + "On the list, no first use (in a table, picture or heading too): " + ", ".join(
+                f"{html.escape(t)} ({n} in the text)" for t, n in sorted(nf.items(), key=lambda x: x[0].casefold()))
+        return out
+
+    def part_lines(self, part):
+        """The paragraphs of one part left out, with their page when Word saved it: ["Page 2: Volume 1", ...]."""
+        p = next((x for x in (self.report or {}).get("not_counted") or [] if x["part"] == part), None)
+        if p is None or not self.path:
+            return []
+        lines = F.draft_text(self.path).split("\n")
+        return [F.show(lines[i]).strip() for i in p["paras"] if 0 <= i < len(lines) and lines[i].strip()]
+
+    def show_part(self, part):
+        """Show: the paragraphs of one part left out, in a window (First use has no page view of the draft)."""
+        got = self.part_lines(part)
+        if os.environ.get("AH_TEST"):
+            return got
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QListWidget as LW, QVBoxLayout as VB
+        d = QDialog(self); d.setWindowTitle(f"Not counted: {part}"); d.resize(640, 420)
+        v = VB(d); v.addWidget(D.label(f"First use does not look at these paragraphs of {html.escape(os.path.basename(self.path or ''))}. "
+                                       "A term in them is still counted as a use.", "muted"))
+        lw = LW(); lw.addItems(got or ["(none)"]); v.addWidget(lw, 1)
+        bb = QDialogButtonBox(QDialogButtonBox.Close); bb.rejected.connect(d.reject); v.addWidget(bb)
+        d.exec()
+        return got
+
+    def set_need(self, n, volume_only=False):
+        """FT-A (FT3): the body-use number for the effort, or this volume alone (None: back to the effort's), then the
+        draft is read again."""
+        ws = self._ws()
+        if ws is None:
+            return None
+        FS.put_need(ws, n, self.vol() if volume_only else "")
+        diag.activity("first_use_need_set", n=FS.need(ws, self.vol()))
+        if self.path:
+            self.load(self.path)
+        return FS.need(ws, self.vol())
+
+    def ask_need(self):
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QRadioButton, QSpinBox, QVBoxLayout as VB
+        ws = self._ws()
+        if ws is None:
+            return None
+        d = QDialog(self); d.setWindowTitle("First-use number")
+        v = VB(d)
+        v.addWidget(D.label("A term needs a first use when it is used at least this many times in the body text. "
+                            "Below it, each use is written out (tables, pictures and headings never count).", "muted"))
+        sp = QSpinBox(); sp.setRange(1, 9); sp.setValue(FS.need(ws, self.vol())); v.addWidget(sp)
+        eff = QRadioButton("For this effort"); vol = QRadioButton(f"For {self.vol()} only")
+        (vol if FS.own_need(ws, self.vol()) else eff).setChecked(True); v.addWidget(eff); v.addWidget(vol)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); v.addWidget(bb)
+        if d.exec() != QDialog.Accepted:
+            return None
+        if eff.isChecked() and FS.own_need(ws, self.vol()):
+            FS.put_need(ws, None, self.vol())                  # the volume goes back to the effort's number
+        return self.set_need(sp.value(), vol.isChecked())
+
     def next_one(self):
         n = self.list.count()
         if n:
@@ -279,7 +374,10 @@ class DraftsCheck(QWidget):
         self.counted.setVisible(st is not None)
         if st is not None:
             self.counted.setText(html.escape(FS.line(st), quote=False) + f" &nbsp; <a href='move'>{MOVE}</a>"
-                                 + (f" &nbsp; <a href='back'>{BACK}</a>" if st.get("how") in ("chosen",) else ""))
+                                 + (f" &nbsp; <a href='back'>{BACK}</a>" if st.get("how") in ("chosen",) else "")
+                                 + f"<br>{html.escape(FS.need_line(self._ws(), self.vol()))} &nbsp; <a href='need'>{NEED}</a>")
+        self.not_counted.setText(self.not_counted_html())
+        self.not_counted.setVisible(bool(self.not_counted.text()))
         self.copy_line.setText(f"The copy so far: {len(self.taken)} fix(es), {len(self.left)} left as is."
                                + (f" {len(self.fixed)} fixed in Word." if getattr(self, "fixed", None) else "")
                                + (f" {self.kept} answered on an earlier draft." if self.kept else "")
@@ -303,8 +401,14 @@ class DraftsCheck(QWidget):
                    f"{t}<span style='color:{D.tokens()['accent']};text-decoration:underline'>)</span></p>"
                    + ("<p>Where it is spelled out later: <span style='color:{D.tokens()['crit']};text-decoration:line-through'>"
                       f"{dfn} (</span>{t}<span style='color:{D.tokens()['crit']};text-decoration:line-through'>)</span></p>" if f["spelled"] else ""))
-        elif f["kind"] == "once":
+        elif f["kind"] in WRITE_KINDS:
             fix = self._once_card(f, t, dfn)
+        elif f["kind"] == "differs":                          # FT-A (FT1)
+            tk = D.tokens()
+            fix = (f"<p>The draft says <b>{html.escape(f.get('draft_words', ''))}</b>; the list says <b>{html.escape(F.meanings(f['definition'])[0])}</b>.</p>"
+                   f"<p>Fix: <span style='color:{tk['crit']};text-decoration:line-through'>{html.escape(f.get('draft_words', ''))}</span>"
+                   f"<span style='color:{tk['accent']};text-decoration:underline'>{html.escape(F.meanings(f['definition'])[0])}</span> ({t})</p>"
+                   f"<p>Leave as it is: the draft's words stay. Either way it counts as spelled out here.</p>")
         elif f["kind"] == "again":
             fix = ("".join(f"<p>Paragraph {i + 1}: <span style='color:{D.tokens()['crit']};text-decoration:line-through'>{dfn} (</span>{t}"
                            f"<span style='color:{D.tokens()['crit']};text-decoration:line-through'>)</span></p>" for i, _a, _b in f["spelled"]))
@@ -332,7 +436,13 @@ class DraftsCheck(QWidget):
             keep = f"{KEEP}: no change (a table, heading or caption is never a first use)."
         else:
             keep = f"{KEEP}: {ins}{dfn} (</span>{t}{ins})</span>"
-        return (f"<p>{t} appears once in this volume ({place}), counting tables, figures, headings, headers and footers. "
+        if f.get("kind") == "few":                           # FT-A (FT3): below the number
+            n = sum(1 for x in (self.report or {}).get("findings", []) if x.get("kind") == "few" and x["term"] == f["term"])
+            need = (self.report or {}).get("need") or FS.NEED
+            keep = f"{KEEP}: no change here."
+            return (f"<p>{t} is used {n} times in the body text of this volume ({place} is one), fewer than its first-use "
+                    f"number, {need}. Write it out at each place, or keep the acronym.</p><p>{out}</p><p>{keep}</p>")
+        return (f"<p>{t} appears once in this volume ({place}). "
                 f"Write it out there, or keep the acronym.</p><p>{out}</p><p>{keep}</p>")
 
     # ------------------------------------------------------------ fixes
@@ -364,7 +474,7 @@ class DraftsCheck(QWidget):
         f = self.current()
         if f is None:
             return 0
-        if f["kind"] == "once":                              # UO-A (UO2): each used-once place is his to decide
+        if f["kind"] in WRITE_KINDS or f["kind"] == "differs":   # UO-A (UO2), FT-A (FT1): each place is his to decide
             return 0
         same = [x for x in self.rows if x["kind"] == f["kind"] and x["kind"] != "unlisted"]
         self.taken += same

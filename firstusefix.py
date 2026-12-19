@@ -33,7 +33,7 @@ WORD_FILE = "first_use_word.json"
 FORMAT = 2
 FIX, LEAVE, FIXED = "fix", "leave", "fixed"
 WORDS = {FIX: "Fix", LEAVE: "Leave as it is", FIXED: "Fixed in Word"}
-KINDS = ("before", "again", "once")
+KINDS = ("before", "again", "once", "few", "differs")   # FT-A: below the number, spelled out differently
 
 
 def _norm(s):
