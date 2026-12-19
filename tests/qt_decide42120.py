@@ -65,7 +65,7 @@ ap = w.acronym_page
 w.go("acronyms"); app.processEvents()
 s = ap.session
 vols = DV.volumes(M)
-ap, lp, fp, cp = w.acronym_page, w.acrlist_page, w.draftacr_page, w.acrchanges_page
+ap, lp, fp = w.acronym_page, w.acrlist_page, w.draftacr_page
 from skqt import mainwin as MW, pagetitles as PT, acrdecidetab as DT, acrtopline as TL, acrtag as TG, acrlistmarks as LM
 from PySide6.QtWidgets import QDialog, QPushButton
 

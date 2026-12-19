@@ -1,6 +1,6 @@
 """Redlining's one way in when no document is marked (4.59.2; decision 226, claude/stationkeeper-ux-answers-2026-11-20-
 part-226-redlining-with-no-document-marked.md): Choose a document... lists the effort's documents a redline can be
-prepared from today (a PDF or a picture, redlineprep.kind) that are not marked yet. Picking one marks it Redlined
+prepared from today (a PDF, a picture or, from 4.228.0, a Word file: redlineprep.kind) that are not marked yet. Picking one marks it Redlined
 Deliverable, gives it its tile on Deliverables (as the right-click does) and lists it in Redlining. A file not yet in
 Documents is added there first (decision 183): Add a file goes to Documents. Rules only; nothing leaves the PC."""
 from PySide6.QtCore import Qt
@@ -53,7 +53,7 @@ class ChooseDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Choose a document"); self.setMinimumWidth(480)
         v = QVBoxLayout(self)
-        v.addWidget(D.label("The effort's PDFs and pictures. The one you pick is marked To redline.", "muted"))
+        v.addWidget(D.label("The effort's PDFs, pictures and Word files. The one you pick is marked To redline.", "muted"))
         self.list = QListWidget(); v.addWidget(self.list)
         for did, name, fname in rows:
             it = QListWidgetItem(f"{name}   ({fname})"); it.setData(Qt.UserRole, did); self.list.addItem(it)
@@ -85,7 +85,7 @@ def choose(page, pick=None):
     rows = candidates(host)
     if pick is None:
         if not rows:
-            host.status("No PDF or picture is in Documents yet. Add the file there first.")
+            host.status("No PDF, picture or Word file is in Documents yet. Add the file there first.")
             host.go("library")
             return None
         dlg = ChooseDialog(page, rows)

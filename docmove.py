@@ -160,7 +160,7 @@ def _finds(p, ddata, files, where):
 
 
 def _readings(p, tws, tdoc, ids):
-    """A draft's readings, which draft was read and what was kept on Changes, under the effort's own ids."""
+    """A draft's readings, which draft was read and what was kept on Lists, under the effort's own ids."""
     import acrchecks as AK
     vol = p.get("volume") or ""
     if not vol or tdoc is None:

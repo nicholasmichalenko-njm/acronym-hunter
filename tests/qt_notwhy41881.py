@@ -149,7 +149,7 @@ check("... under the two headings, before Change the term", heads[-3:] == ["<b>N
 says = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and any(x.text() == SAYS for _w, SAYS in NW.SAYS.values())]
 check("NC1: no text under the buttons; what each does is its hover tip", not says and all(b.why[k].toolTip() for k in b.why), says)
 check("a text find has no Not text", "nottext" not in b.why and getattr(b, "b_nottext", None) is None)
-check("Read wrong is Fix the reading, on the card already (not repeated in the rows)", "read" not in b.why
+check("Read wrong is Edit the find..., on the card already (not repeated in the rows)", "read" not in b.why
       and any(x.text() == DD.FIX for x in b.findChildren(QAbstractButton)))
 check("NC1 (4.231.0): ZQPM, with several meanings in the database, says check how it is used here", b.several is not None
       and b.several.text() == DD.SEVERAL and b.several.isVisibleTo(b))

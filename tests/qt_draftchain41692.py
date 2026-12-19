@@ -1,7 +1,8 @@
 """4.169.2: a draft's checks follow the document, and the first check is counted like the later ones. Nicholas,
 2026-12-10 10:41 MT: "I added the draft of the effort. Now how would I see the differences in finds across the drafts
 for acronyms". Two faults were found on 4.169.1. (1) A draft filed in Documents was named by its newest file, so a new
-version with another file name started a history of its own and Changes had nothing to compare. It is now named by the
+version with another file name started a history of its own and Changes had nothing to compare (4.230.0: Lists checks
+each draft against the list). It is now named by the
 document's first Word file, whatever later versions are called. (2) The first check saved from the Acronym Finder held
 every find of the scan, while a draft's check holds the list's terms and the terms not in the list, so the same file
 read twice showed terms as Gone. The Finder's check is now read again as a draft's check, from the file it was made
@@ -56,8 +57,9 @@ def read_again():
     from skqt import acrdecidetab as DT
     w.go("acronyms"); pump()
     DT.read_again(w.acronym_page); wait(w.acronym_page)
-    w.go("acrchanges"); pump()
-    return [(r["volume"], r["kind"], r["term"]) for r in w.acrchanges_page.rows]
+    w.go("acrlist"); pump()                               # 4.230.0 (DL1): the draft against the list, on Lists
+    w.acrlist_page.fill()
+    return dict(w.acrlist_page.groups)
 
 
 def rows():
@@ -78,11 +80,12 @@ h = AK.history(w.ws, STEM)
 check("the drafts read once: the Finder's check gives way to the draft's own reading, from its own file (4.178.0, DC2: one reading per draft)",
       len(h) == 1 and not FC.finder_made(h[0]) and h[0]["file"] == "Kestrel_Technical_Volume.docx" and any(e["para"] for e in h[0]["terms"].values())
       and h[0].get("version"), (len(h), h[0].get("by"), h[0].get("version")))
-check("... so the same file read twice shows no change (4.169.1 said about thirty were Gone)", [c for c in ch if c[1] in ("New", "Gone")] == [],
-      (ch[:6], n_finder, len(h[0]["terms"])))
+check("... so the same file read twice drops nothing (4.169.1 said about thirty were Gone)", [t for t, g in ch.items() if g == "No longer found"] == [],
+      (sorted(ch.items())[:6], n_finder, len(h[0]["terms"])))
 read_again()
 check("... and read a third time it is still one reading", len(AK.history(w.ws, STEM)) == 1)
-check("... and Changes says it is the first draft", "is the first draft of" in w.acrchanges_page.first_say.text(), w.acrchanges_page.first_say.text())
+check("... and Lists names the draft it checked", "Checked against Draft 1 of Kestrel_Technical_Volume" in w.acrlist_page.dl_line.text(), w.acrlist_page.dl_line.text())
+w.acronym_page.session.add(["SRR"], "System Requirements Review"); pump()      # SRR on the list, so its going shows
 
 # ---- fault 1: draft 2, a new version with another file name
 import docx
@@ -98,15 +101,12 @@ lib.add(v2, [], doc_id=lib.all[0]["id"]); lib.save()
 check("a new version with another file name: still the one draft, named as before, read from the new file",
       rows() == [(STEM, "Kestrel_Technical_Volume_v2 final.docx")], rows())
 ch = read_again()
-kinds = {(k, t) for v, k, t in ch if v == STEM}
 h = AK.history(w.ws, STEM)
 check("... its reading joins the document's history", len(h) == 2 and h[-1]["file"] == "Kestrel_Technical_Volume_v2 final.docx"
       and sorted(AK._load(w.ws)["volumes"]) == [STEM], (len(h), sorted(AK._load(w.ws)["volumes"])))
-check("... and Changes compares it with the draft before: ZQXR New, SRR Gone", ("New", "ZQXR") in kinds and ("Gone", "SRR") in kinds, sorted(kinds)[:12])
-check("... with nothing else Gone", [t for k, t in kinds if k == "Gone"] == ["SRR"], sorted(kinds)[:12])
-cp = w.acrchanges_page
-cp.f_base.setCurrentIndex(cp.f_base.count() - 1); pump()
-check("... Compare with the first draft shows the same two", {("New", "ZQXR"), ("Gone", "SRR")} <= {(r["kind"], r["term"]) for r in cp.rows}, [(r["kind"], r["term"]) for r in cp.rows][:8])
+check("... and Lists checks it against the list: ZQXR not in the list yet, SRR no longer found", ch.get("ZQXR") == "Not in the list yet"
+      and ch.get("SRR") == "No longer found", (ch.get("ZQXR"), ch.get("SRR")))
+check("... with nothing else no longer found", [t for t, g in ch.items() if g == "No longer found"] == ["SRR"], sorted(ch.items())[:12])
 
 # ---- draft 3, filed on Documents and read (4.176.0, DC1: Check a new draft... is gone; the filing is draftoffer's)
 from skqt import acrdecidetab as DT
@@ -137,18 +137,14 @@ check("the next draft filed: a new version of the draft, in Our Documents", got 
 ch = read_again()
 h = AK.history(w.ws, STEM)
 check("... read, its reading kept, one for each of the three drafts", len(h) == 3 and h[-1]["file"] == "Tech Vol draft 3.docx", (len(h), h[-1]["file"]))
-cp = w.acrchanges_page
-cp.f_base.setCurrentIndex(cp.f_base.findData(AK.BEFORE)); pump()
-kinds = {(r["kind"], r["term"]) for r in cp.rows}
-check("... against the draft before: WXYV New, ZQXR Gone, nothing else Gone", ("New", "WXYV") in kinds and [t for k, t in kinds if k == "Gone"] == ["ZQXR"], sorted(kinds)[:10])
+check("... against the list: WXYV not in the list yet; ZQXR, never on the list, is in no group", ch.get("WXYV") == "Not in the list yet"
+      and "ZQXR" not in ch, (ch.get("WXYV"), ch.get("ZQXR")))
 got = DO.file_draft(DV.Library(w.ws.p("documents")).load(), v3, "")
 check("the same file again is not copied again", got is not None and got[1] == "same"
       and len(DV.Library(w.ws.p("documents")).load().all[0]["versions"]) == 3)
 from PySide6.QtWidgets import QAbstractButton
-check("Changes' bar has two commands; First use and Changes say Open Documents when empty (Check a new draft... is gone, 4.176.0)",
-      cp.bar.labels() == ["Go to next change", "Read this draft again"]
-      and [b.text() for b in w.draftacr_page.empty.findChildren(QAbstractButton)] == ["Open Documents"]
-      and [b.text() for b in cp.empty.findChildren(QAbstractButton)] == ["Open Documents"], cp.bar.labels())
+check("First use says Open Documents when empty (Check a new draft... is gone, 4.176.0; Changes, 4.230.0)",
+      [b.text() for b in w.draftacr_page.empty.findChildren(QAbstractButton)] == ["Open Documents"])
 STEM_ROW = (STEM, "Tech Vol draft 3.docx")
 
 # ---- a second document is a draft of its own

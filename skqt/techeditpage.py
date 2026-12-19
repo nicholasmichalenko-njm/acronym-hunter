@@ -2,19 +2,19 @@
 any Word file; Unfiled works the same), pick the level (Full copy review, Consistency and mechanics, Last look) and
 Review. Findings by group, level, section and status; the selected one shows its sentence with the words marked, the
 suggestion and why: Accept, Skip here, Skip in this effort, Add to the style sheet. Make the edited copy writes the
-accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). Readability by section.
-The Style sheet tab holds the effort's own decisions and exports them for authors. Rules only (techedit.py); nothing
-leaves the PC."""
+accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). 4.229.0 (TE1): Copy
+review is the first page of the Technical Editing section; the style sheet and readability are pages of their own
+(stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. Rules only (techedit.py); nothing leaves the PC."""
 import html
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog,
-                               QListWidget, QListWidgetItem, QSplitter, QTabWidget, QTableWidget, QTableWidgetItem, QTextBrowser,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QSplitter, QTableWidget,
+                               QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget)
 
 import diag
 import techedit as T
+import techsheet as TS
 from . import design as D
 
 COLS = ["Level", "Found", "Words", "Suggested", "Section", "Status"]
@@ -29,11 +29,9 @@ class TechEditPage(QWidget):
         self.files, self.found, self.status, self.cur = [], [], {}, None      # status: {key: "Accepted" | "Skipped"}
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         outer.setSpacing(D.SPACE["m"])
-        outer.addWidget(D.label("Copy review: the editor's pass on the words. Every finding is a suggestion you accept or skip; "
+        outer.addWidget(D.label("Copy Review: the editor's pass on the words. Every finding is a suggestion you accept or skip; "
                                 "the edited copy holds the accepted ones as tracked changes, and the draft itself is never changed.", "muted"))
-        self.tabs = QTabWidget(); outer.addWidget(self.tabs, 1)
-        self.tabs.addTab(self._review_tab(), "Copy review")
-        self.tabs.addTab(self._sheet_tab(), "Style sheet")
+        outer.addWidget(self._review_tab(), 1)
 
     # ------------------------------------------------------------ building
     def _review_tab(self):
@@ -52,7 +50,7 @@ class TechEditPage(QWidget):
                                "each with a comment, in a dated copy beside the draft")
         top.addWidget(self.b_copy)
         flt = QHBoxLayout(); v.addLayout(flt)
-        self.f_group = QComboBox(); self.f_group.addItem("Every group"); self.f_group.addItems(list(T.GROUPS))
+        self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS))
         self.f_level = QComboBox(); self.f_level.addItems(["Fix and Check", T.FIX, T.CHECK])
         self.f_status = QComboBox(); self.f_status.addItems(list(STATUSES))
         for b in (self.f_group, self.f_level, self.f_status):
@@ -76,48 +74,15 @@ class TechEditPage(QWidget):
         self.b_sheet = D.button("Add to the style sheet", None, lambda: self.to_sheet())
         for b in (self.b_acc, self.b_skip, self.b_off, self.b_sheet):
             b1.addWidget(b)
-        stats = D.Card("Readability by section", "Grade level, words per sentence and the share of sentences in the passive.")
-        self.st = QTableWidget(0, 4); self.st.setHorizontalHeaderLabels(["Section", "Grade", "Words a sentence", "Passive"])
-        self.st.verticalHeader().setVisible(False); self.st.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.st.setMaximumHeight(170); stats.add(self.st); rv.addWidget(stats)
         split.addWidget(right); split.setSizes([700, 460])
-        return w
-
-    def _sheet_tab(self):
-        w = QWidget(); v = QVBoxLayout(w); v.setContentsMargins(0, D.SPACE["s"], 0, 0)
-        v.addWidget(D.label("The effort's own decisions, on top of the starter rules and the team's lists. They travel with the "
-                            "effort and go to authors with Export the style sheet....", "muted"))
-        row = QHBoxLayout(); v.addLayout(row)
-        terms = D.Card("Terms", "Written one way in this effort: the left form is flagged and the right one suggested.")
-        self.terms = QTableWidget(0, 2); self.terms.setHorizontalHeaderLabels(["Written", "Write"])
-        self.terms.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch); terms.add(self.terms)
-        tb = QHBoxLayout(); tw = QWidget(); tw.setLayout(tb)
-        tb.addWidget(D.button("Add a term...", None, lambda: self.add_term())); tb.addWidget(D.button("Remove", "ghost", lambda: self.remove_term()))
-        tb.addStretch(1); terms.add(tw)
-        row.addWidget(terms, 1)
-        rules = D.Card("Rules on in this effort", "Untick a rule to leave it out of this effort's reviews.")
-        self.rules = QListWidget(); rules.add(self.rules)
-        self.rules.itemChanged.connect(lambda it: self.rule_toggled(it))
-        row.addWidget(rules, 1)
-        words = D.Card("Words known in this effort", "Not flagged by the spelling check (program names, terms of art).")
-        self.words = QListWidget(); words.add(self.words)
-        wb = QHBoxLayout(); ww = QWidget(); ww.setLayout(wb)
-        wb.addWidget(D.button("Add words...", None, lambda: self.add_words())); wb.addWidget(D.button("Remove", "ghost", lambda: self.remove_words()))
-        wb.addStretch(1); words.add(ww)
-        row.addWidget(words, 1)
-        v.addWidget(D.button("Export the style sheet...", "primary", lambda: self.export_sheet()), 0, Qt.AlignLeft)
         return w
 
     # ------------------------------------------------------------ the effort's sheet and lists
     def sheet(self):
-        ws = self.host.ws
-        s = (ws.get("techedit_sheet") if ws is not None else None) or {}
-        return {"terms": dict(s.get("terms") or {}), "off": list(s.get("off") or []), "skips": list(s.get("skips") or []),
-                "words": list(s.get("words") or []), "customer_terms": dict(s.get("customer_terms") or {})}
+        return TS.sheet(self.host.ws)
 
     def save_sheet(self, s):
-        if self.host.ws is not None:
-            self.host.ws.set("techedit_sheet", s)
+        TS.save(self.host.ws, s)
 
     def refs(self):
         """What the review reads: the team's dictionaries and banned phrases, the acronym list, other efforts' names."""
@@ -157,7 +122,6 @@ class TechEditPage(QWidget):
             self.draft.addItem(os.path.basename(f), f)
         i = self.draft.findData(keep)
         self.draft.setCurrentIndex(max(0, i)); self.draft.blockSignals(False)
-        self.fill_sheet()
         self.fill()
 
     def add_files(self, paths=None, run=False):
@@ -168,6 +132,9 @@ class TechEditPage(QWidget):
             if p not in self.files:
                 self.files.append(p)
         self.refresh()
+        rp = getattr(self.host, "readability_page", None)
+        if rp is not None:
+            rp.refresh()
         if paths:
             self.draft.setCurrentIndex(self.draft.findData(paths[0]))
             if run:
@@ -183,7 +150,6 @@ class TechEditPage(QWidget):
         try:
             src = T.read(path)
             self.found = T.review(src, level, self.sheet(), self.refs())
-            stats = T.section_stats(src[0])
             from . import filewarn
             filewarn.say(self.host, [path])                  # 3.57.0
         except Exception as e:  # noqa: BLE001
@@ -192,11 +158,6 @@ class TechEditPage(QWidget):
             return []
         self.cur = path
         self.status = {k: v for k, v in self.status.items() if any(f["key"] == k for f in self.found)}
-        self.st.setRowCount(0)
-        for s in stats:
-            r = self.st.rowCount(); self.st.insertRow(r)
-            for c, v in enumerate((s["section"], f"{s['grade']:g}", f"{s['per_sentence']:g}", f"{round(s['passive_share'] * 100)}%")):
-                self.st.setItem(r, c, QTableWidgetItem(v))
         self.fill()
         diag.activity("techedit_reviewed", n=len(self.found))
         self.host.status(f"{len(self.found)} finding(s) in {os.path.basename(path)}.")
@@ -207,7 +168,7 @@ class TechEditPage(QWidget):
         out = []
         for f in self.found:
             s = self.status.get(f["key"], "To decide")
-            if (g == "Every group" or f["group"] == g) and (lv == "Fix and Check" or f["level"] == lv) and (st == STATUSES[0] or s == st):
+            if (g == "Every kind" or f["group"] == g) and (lv == "Fix and Check" or f["level"] == lv) and (st == STATUSES[0] or s == st):
                 out.append(f)
         return out
 
@@ -243,7 +204,8 @@ class TechEditPage(QWidget):
         self.detail.setHtml(f"<p><b>{html.escape(f['title'])}</b> ({f['level']}, {html.escape(f['group'])})</p>"
                             f"<p style='color:gray'>{html.escape(f['section'])}</p><p>{sent}</p>"
                             f"<p><b>Suggested:</b> {html.escape(f['fix'] or '')}</p><p style='color:gray'>{html.escape(f['why'])}</p>")
-        self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms"))
+        self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
+        self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
 
     # ------------------------------------------------------------ decisions
     def mark(self, st, findings=None):
@@ -261,7 +223,7 @@ class TechEditPage(QWidget):
             return []
         s = self.sheet(); s["off"] = sorted(set(s["off"]) | {f["rule"] for f in fs}); self.save_sheet(s)
         self.found = [f for f in self.found if f["rule"] not in s["off"]]
-        self.fill(); self.fill_sheet()
+        self.fill()
         return s["off"]
 
     def to_sheet(self, findings=None):
@@ -276,8 +238,13 @@ class TechEditPage(QWidget):
                 s["terms"][f["hit"].lower()] = f["fix"]
             elif f["rule"] == "customer_terms":
                 s["customer_terms"][f["hit"].lower()] = f["fix"]
+            elif f["rule"] == "capitals":                 # 4.229.0 (TE3): a name the rule did not know
+                TS.add_proper(s, [f["hit"]])
         self.save_sheet(s)
-        self.fill_sheet()
+        caps = {f["hit"].casefold() for f in fs if f["rule"] == "capitals"}
+        if caps:
+            self.found = [g for g in self.found if not (g["rule"] == "capitals" and g["hit"].casefold() in caps)]
+            self.fill()
         return s
 
     def make_copy(self, out=None):
@@ -296,73 +263,3 @@ class TechEditPage(QWidget):
         self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change(s), {got['comments']} comment(s)"
                         + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + ".")
         return out
-
-    # ------------------------------------------------------------ the style sheet tab
-    def fill_sheet(self):
-        s = self.sheet()
-        self.terms.setRowCount(0)
-        for a, b in sorted(s["terms"].items()):
-            r = self.terms.rowCount(); self.terms.insertRow(r)
-            self.terms.setItem(r, 0, QTableWidgetItem(a)); self.terms.setItem(r, 1, QTableWidgetItem(b))
-        self.rules.blockSignals(True); self.rules.clear()
-        for r_ in T.rules():
-            it = QListWidgetItem(f"{r_['group']}: {r_['finds']}"); it.setData(Qt.UserRole, r_["id"])
-            it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
-            it.setCheckState(Qt.Unchecked if r_["id"] in s["off"] else Qt.Checked)
-            self.rules.addItem(it)
-        self.rules.blockSignals(False)
-        self.words.clear(); self.words.addItems(s["words"])
-
-    def rule_toggled(self, it):
-        s = self.sheet(); rid = it.data(Qt.UserRole)
-        off = set(s["off"])
-        (off.discard if it.checkState() == Qt.Checked else off.add)(rid)
-        s["off"] = sorted(off); self.save_sheet(s)
-        return s["off"]
-
-    def add_term(self, written=None, write=None):
-        if written is None:
-            written, ok = QInputDialog.getText(self, "Add a term", "Written (flagged):")
-            if not ok or not written.strip():
-                return None
-            write, ok = QInputDialog.getText(self, "Add a term", f"Write instead of {written}:")
-            if not ok or not write.strip():
-                return None
-        s = self.sheet(); s["terms"][" ".join(written.split()).lower()] = " ".join(write.split()); self.save_sheet(s)
-        self.fill_sheet()
-        return s["terms"]
-
-    def remove_term(self):
-        s = self.sheet()
-        for i in sorted({x.row() for x in self.terms.selectedIndexes()}, reverse=True):
-            s["terms"].pop(self.terms.item(i, 0).text(), None)
-        self.save_sheet(s); self.fill_sheet()
-
-    def add_words(self, words=None):
-        if words is None:
-            text, ok = QInputDialog.getText(self, "Add words", "Words known in this effort (separated by spaces or commas):")
-            if not ok:
-                return None
-            words = [w for w in text.replace(",", " ").split() if w]
-        s = self.sheet(); s["words"] = sorted(set(s["words"]) | set(words)); self.save_sheet(s)
-        self.fill_sheet()
-        return s["words"]
-
-    def remove_words(self):
-        gone = {i.text() for i in self.words.selectedItems()}
-        s = self.sheet(); s["words"] = [w for w in s["words"] if w not in gone]; self.save_sheet(s); self.fill_sheet()
-
-    def export_sheet(self, path=None):
-        import volcheck as V
-        s = self.sheet()
-        rows = [(a, b) for a, b in sorted(s["terms"].items())] + [(w, "known word") for w in s["words"]]
-        rows += [(T.RULE[r]["finds"], "off in this effort") for r in s["off"] if r in T.RULE]
-        rows += [("Numbers", "one to nine spelled out; 10 and up as numerals; numerals with units"),
-                 ("Sentences", f"at most {T.SENTENCE_MAX} words"), ("Lists of three or more", "a comma before and or or")]
-        if path is None:
-            start = os.path.join(os.path.dirname(self.cur) if self.cur else os.path.expanduser("~"), "Style sheet.docx")
-            path, _ = QFileDialog.getSaveFileName(self, "Export the style sheet", start, "Word (*.docx)")
-            if not path:
-                return None
-        V.write_docx(rows, path)
-        return path

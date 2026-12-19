@@ -75,13 +75,13 @@ ctx = {"acr_checks": {"Tech.docx": snap}, "acr_listed": {"KDL": "Kestrel Data Li
 ln = FC.acr_figure_lines(docx, ctx)[0]
 check("Submission Check: terms only in figures and meanings that differ fail the line", ln["status"] == FC.FAIL
       and "1 term only in figures (KGS)" in ln["detail"] and "1 meaning differ (KDL)" in ln["detail"]
-      and "1 figure could not be read (Figure 1-3)" in ln["detail"] and ln["open"] == "acrchanges", ln)
+      and "1 figure could not be read (Figure 1-3)" in ln["detail"] and ln["open"] == "acrlist", ln)
 snap2 = AK.snapshot({"use": {"KDL": 1, "KGS": 1}, "first_at": {}, "figures": {"use": {"KGS": 1}, "where": {"KGS": ["Figure 1-2"]}}}, docx)
 ln = FC.acr_figure_lines(docx, dict(ctx, acr_checks={"Tech.docx": snap2}))[0]
 check("... every figure read, nothing only in a figure, no meaning differs: a pass", ln["status"] == FC.PASS, ln)
 ln = FC.acr_figure_lines(docx, dict(ctx, acr_checks={}))[0]
 check("... never a pass without a check of this file", ln["status"] == FC.HUMAN and ln["open"] == "acronyms", ln)   # 4.169.0: Read again is on Decide
-check("... each line says where it is fixed", FC.OPENS.get("acrchanges") == "Acronyms > Changes" and FC.OPENS.get("draftacr") == "Acronyms > First use" and FC.OPENS.get("acronyms") == "Acronyms > Decide")
+check("... each line says where it is fixed", FC.OPENS.get("acrlist") == "Acronyms > Lists" and FC.OPENS.get("draftacr") == "Acronyms > First use" and FC.OPENS.get("acronyms") == "Acronyms > Decide")
 w.close()
 n = sum(checks)
 print(f"QT ACRGRAPHIC 4125 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

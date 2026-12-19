@@ -19,7 +19,7 @@ import diag
 # 'not a term,' and then I have to ... read through all of this text that explains what each button does. It's in a weird
 # row in a list ... all the decisions and the subdecisions should live in the panel"): no Not a term... step and no text
 # under the buttons. Two short rows on the card itself, each choice one click, what it does in its hover tip. This effort
-# comes first (his words: "I'm almost always going to say for this effort"); Read wrong is Fix the reading on the card.
+# comes first (his words: "I'm almost always going to say for this effort"); Read wrong is Edit the find... on the card (4.221.0).
 HERE_HEAD = "Not a term here"          # 4.200.0 (XS-A): a real term, not used as one in this place
 NEVER_HEAD = "Never a term"            # the scan's mistake: an ordinary word, the exclusion list, or no text at all
 TIP = "Not a term: one click, in the rows under Add"

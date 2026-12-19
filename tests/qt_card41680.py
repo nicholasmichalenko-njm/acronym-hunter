@@ -111,7 +111,7 @@ show("SCOPE")
 b = pick("ZQPM")
 labs = labels(b)
 check("CD1: the card is version A (4.188.1: Fix the reading first under Change the term)", b is not None and b.kind == "decide"
-      and "Fix the reading" in labs and labs.index("Fix the reading") > labs.index("Tag: Author Review"), labs)
+      and "Edit the find..." in labs and labs.index("Edit the find...") > labs.index("Tag: Author Review"), labs)
 check("... one state line: to decide, in the text, where", any(x.text().startswith("To decide. Text") for x in b.findChildren(type(D.label(""))))
       , [x.text() for x in b.findChildren(type(D.label("")))][:6])
 check("... the meanings: round marks, the first picked, each with where it is from, all on the card (4.188.1: in a box that scrolls)",
@@ -121,7 +121,7 @@ check("... + Also on each meaning not picked, its hover text short", not b.inlin
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
 order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Pick letters...", "Tag: Author Review", "This effort",
-         "Ordinary word", "Fix the reading"]          # 4.231.0 (NC1): the Not a term choices on the card, under Author review
+         "Ordinary word", "Edit the find..."]          # 4.231.0 (NC1): the Not a term choices on the card, under Author review
 check("... then It is on one line, Add, Author review, the Not a term rows, then Change the term",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
       and b.four["later"].y() > b.main.y() and "not" not in b.four, labs)

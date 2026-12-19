@@ -260,7 +260,6 @@ class MainWindow(QMainWindow):
         self.drafts_page = DraftStatusPage(self)       # 3.43.0: read the setup back
         from .draftacrpage import DraftAcrPage
         self.draftacr_page = DraftAcrPage(self)        # 4.4.0: Drafts > Acronyms
-        self.acrchanges_page = __import__("skqt.acrchangespage", fromlist=["x"]).AcrChangesPage(self)   # 4.123.0 (AC3): Acronyms > Changes
         from .accuracypage import AccuracyPage
         self.accuracy_page = AccuracyPage(self)        # 3.59.0: the shred measured
         from .finalcheckpage import FinalCheckPage
@@ -276,7 +275,7 @@ class MainWindow(QMainWindow):
                       "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "globalstd": self.globalstd_page, "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
-                      "drafts": self.drafts_page, "draftacr": self.draftacr_page, "acrchanges": self.acrchanges_page, "formatstd": self.formatstd_page,
+                      "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
                       "profiles": self.profiles_page, "templates": self.templates_page,
                       "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}; __import__("skqt.effortpages", fromlist=["x"]).install(self)     # 4.27.1: Tasks, Calendar, Activity

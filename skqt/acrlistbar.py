@@ -89,9 +89,15 @@ def tagged(page, terms=None):
 
 
 def row_actions(page):
-    """The commands on a term's row, in order: (label, what it does)."""
+    """The commands on a term's row, in order: (label, what it does). 4.230.0 (DL1): a green row (not in the list yet)
+    has Add to the list and Open on Decide only; a red row (no longer found) has Take out of this volume's list and Keep
+    first."""
+    sel = page.selected()
+    dl = __import__("skqt.listgroups", fromlist=["x"]).actions(page, sel) if hasattr(page, "groups") else []
+    if sel and dl and all(page.groups.get(t) == "Not in the list yet" for t in sel):
+        return dl
     on = tagged(page)
-    return [("Edit...", lambda: __import__("skqt.meanpick", fromlist=["x"]).open_window(page)),
+    return dl + [("Edit...", lambda: __import__("skqt.meanpick", fromlist=["x"]).open_window(page)),
             ("Change type...", lambda: __import__("skqt.acrtypeui", fromlist=["x"]).ask(page)),   # 4.168.3 (TY1)
             ("Send back to Decide", lambda: back_to_decide(page)),
             ("Add to database", lambda: to_database(page, "mine")),
