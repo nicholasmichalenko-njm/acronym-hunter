@@ -228,12 +228,16 @@ class AcronymRules:
         except Exception:
             diag.swallowed()
             return 0
+        import acrplace as AP
         n = 0
         for term, locs in ex.items():
             d = self.results.get(term)
             if d:
                 for loc in locs:
-                    n += self._drop_instance(d, loc)
+                    if AP.is_whole(loc):          # 4.220.0: not a term anywhere in one document
+                        n += AP.whole_drop(d, loc, self._drop_instance)
+                    else:
+                        n += self._drop_instance(d, loc)
         return n
 
     def exclude_instance(self, term, loc):
