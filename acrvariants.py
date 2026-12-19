@@ -105,9 +105,8 @@ def apply(s):
 
 
 def untied(s, term):
-    """Untie of a tie made here: that writing is not tied again by itself."""
-    auto = s.__dict__.setdefault("variants_auto", {})
-    if auto.pop(term, None) is not None:
-        no = s.__dict__.setdefault("variant_no", [])
-        if term not in no:
-            no.append(term)
+    """Untie (Not a plural, Not a form), whoever tied it: that writing is not tied again by itself."""
+    s.__dict__.setdefault("variants_auto", {}).pop(term, None)
+    no = s.__dict__.setdefault("variant_no", [])
+    if term not in no:
+        no.append(term)

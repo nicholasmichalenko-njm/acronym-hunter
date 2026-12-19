@@ -471,7 +471,7 @@ class AcronymSession(AcronymRules):
         base = fm.pop(term, None)
         if base is None:
             return False
-        __import__("acrvariants").untied(self, term)        # 4.231.0 (VT1): not tied again by itself
+        import acrvariants; acrvariants.untied(self, term)        # 4.231.0 (VT1): not tied again by itself
         self.forms = fm
         d = self.results.get(term)
         if d is not None:
@@ -508,7 +508,7 @@ class AcronymSession(AcronymRules):
         pl = dict(getattr(self, "plurals", {}) or {})
         if pl.pop(term, None) is None:
             return False
-        __import__("acrvariants").untied(self, term)        # 4.231.0 (VT1): not tied again by itself
+        import acrvariants; acrvariants.untied(self, term)        # 4.231.0 (VT1): not tied again by itself
         self.plurals = pl
         d = self.results.get(term)
         if d is not None:
