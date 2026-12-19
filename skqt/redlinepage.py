@@ -64,6 +64,10 @@ def _open(path):
     return path
 
 
+WORD_TIP = ("A dated working copy of this Word file in the effort's Redlines folder, to mark up with Track Changes. "
+            "The file itself is not changed.")
+
+
 class PreparePage(QWidget):
     """4.22.0: Prepare for redline. Every PDF and picture in Documents is a row, with one Prepare button on it."""
     def __init__(self, host):
@@ -103,15 +107,24 @@ class PreparePage(QWidget):
         keep = self.table.currentRow()
         self.table.setRowCount(len(self.rows))
         done = 0
-        for r, (did, name, p, _k) in enumerate(self.rows):
-            st = RP.state(f, p)
+        for r, (did, name, p, k) in enumerate(self.rows):
+            st = RP.state(f, p) if k not in ("missing", "file") else RP.state("", "")
             done += bool(st["copy"])
-            for c, val in enumerate((name, os.path.basename(p), RP.said(st))):
+            said = {"missing": "The file is not on this PC: add it again in Documents",
+                    "file": "Not a PDF, picture or Word file: redline it in its own program"}.get(k) or RP.said(st)
+            for c, val in enumerate((name, os.path.basename(p) if p else "", said)):
                 it = QTableWidgetItem(val); it.setData(Qt.UserRole, did); self.table.setItem(r, c, it)
-            b = D.button("Prepare again" if st["copy"] else "Prepare", None if st["copy"] else "primary",
-                         lambda _=False, r=r: self.prepare(r), "A Word file of this document that reads like it: its pictures, "
-                         "headers and footers, fonts and tables, as text that flows. A reviewer's comments on the PDF come in "
-                         "where they were made, as tracked changes and Word comments.")
+            if k == "missing":
+                self.table.removeCellWidget(r, 3)
+                continue
+            if k == "file":
+                b = D.button("Open", None, lambda _=False, p=p: _open(p), "Opens the file in its own program")
+            else:
+                b = D.button("Prepare again" if st["copy"] else "Prepare", None if st["copy"] else "primary",
+                             lambda _=False, r=r: self.prepare(r), WORD_TIP if k == "word" else
+                             "A Word file of this document that reads like it: its pictures, headers and footers, fonts and "
+                             "tables, as text that flows. A reviewer's comments on the PDF come in where they were made, as "
+                             "tracked changes and Word comments.")
             self.table.setCellWidget(r, 3, b)
             if did == select:
                 self.table.selectRow(r)
@@ -139,6 +152,20 @@ class PreparePage(QWidget):
         if row is None:
             return None
         from PySide6.QtWidgets import QMenu
+        if row[3] in ("missing", "file", "word"):
+            st = RP.state(folder(self.host), row[2]) if row[3] == "word" else RP.state("", "")
+            acts = [("Open the file", lambda: _open(row[2]))] if row[2] else []
+            if st["copy"]:
+                acts += [("Open the prepared file", lambda: _open(st["copy"])),
+                         ("Show it in its folder", lambda: _open(os.path.dirname(st["copy"])))]
+            if pick is not None:
+                return dict(acts)[pick]() if pick in dict(acts) else None
+            if acts:
+                m = QMenu(self)
+                for text, fn in acts:
+                    m.addAction(text, fn)
+                m.exec(pos)
+            return None
         st = RP.state(folder(self.host), row[2])
         acts = [("Prepare it anyway (pages still to look at)", lambda: self.prepare(r, anyway=True)),
                 ("Prepare it as slides", lambda: self.prepare(r, layout="slides")),
@@ -177,7 +204,13 @@ class PreparePage(QWidget):
             if row is None:
                 return None
             path = row[2]
-            look = 0 if anyway else self.to_look_at(path)
+            if row[3] == "missing":
+                self.host.status(f"{row[1]}: its file is not on this PC. Add it again in Documents.")
+                return None
+            if row[3] == "file":
+                self.host.status(f"{row[1]} is not a PDF, picture or Word file: open it and redline it in its own program.")
+                return None
+            look = 0 if anyway or row[3] == "word" else self.to_look_at(path)
             if look:
                 self.host.status(f"{row[1]} has {look} page(s) to look at first: the Word file is made from that reading. "
                                  "Look at them in Shred (Fix text), or right-click the row: Prepare it anyway.")
@@ -189,6 +222,12 @@ class PreparePage(QWidget):
             f, cf = os.path.dirname(path), ""               # a file outside the effort (Quick tools): beside the file
         f = f or os.path.dirname(path)
         try:
+            if RP.kind(path) == "word":
+                res = RP.prepare(path, f, cf)
+                self.host.toast(f"Working copy made: {os.path.basename(res['path'])}. Mark it up in Word with Track Changes.")
+                diag.activity("redline_copy_made", n=res["paragraphs"])
+                self.refresh()
+                return res["path"]
             if RP.kind(path) == "picture" or RP.page_form(path, cf, make=False) == "":
                 self.host.status("Reading the words on its pages first...")
             from . import offthread as OT                  # 4.95.1 (E3): built off the window's thread, under a cover
@@ -217,6 +256,9 @@ class PreparePage(QWidget):
         import redlineprep as RP
         row = self._row(r)
         if row is None:
+            return None
+        if row[3] not in ("pdf", "picture"):
+            self.host.status("Pick a PDF: its comments go into your Word file.")
             return None
         if docx is None:
             docx, _f = QFileDialog.getOpenFileName(self, f"Your Word file of {row[1]}", "", "Word (*.docx)")
@@ -301,8 +343,8 @@ class CheckPage(QWidget):
         if self.host.ws is not None and name:
             import docversions as DV
             for _d, _n, p, _k in RP.sources(DV.Library(self.host.ws.p("documents")).load()):
-                if os.path.basename(p) == name:
-                    return RP.page_form(p, self.host.ws.p("page copies"), make=False)
+                if p and os.path.basename(p) == name:
+                    return p if _k in ("word", "file") else RP.page_form(p, self.host.ws.p("page copies"), make=False)
         cand = os.path.join(os.path.dirname(copy), name)
         return cand if name and os.path.isfile(cand) else ""
 
@@ -332,6 +374,9 @@ class CheckPage(QWidget):
         copy = copy or self.copy.currentData()
         if not copy:
             self.host.status("Prepare a document first.")
+            return None
+        if ((__import__("redlinecopy").sidecar(copy) or {}).get("layout")) == "word":
+            self.host.status("A working copy of a Word file holds every word of it. Check the returned redline instead.")
             return None
         pdf = self._source_of(copy)
         if not pdf:

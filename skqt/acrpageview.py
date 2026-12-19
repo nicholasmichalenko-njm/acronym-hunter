@@ -18,7 +18,7 @@ import app_gui as A
 import diag
 from . import acrmargin as MG
 from . import acrmove as MV
-from . import design as D
+from . import decidecard as _EF, design as D
 from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
 from .whereview import parse_loc
@@ -440,7 +440,7 @@ class OnPage(QWidget):
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]
         words = self.area_words()
-        if not idx and self.keeps_card():                # SF18 (4.168.1): words to copy; the card stays on its find
+        if _EF.take_selection(self, words) or (not idx and self.keeps_card()):   # EF1: into Edit the find's box; SF18
             self.draw_boxes()
             return self.bar
         if idx and not _mods() and longer_than_finds(words, [g["term"] for g in got]):
@@ -515,8 +515,8 @@ class OnPage(QWidget):
     def text_selected(self):
         """Words selected in typed text: the finds inside are selected; words with no find can be added."""
         cur = self.text.textCursor()
-        if self.state != "text" or not cur.hasSelection():
-            return None
+        if self.state != "text" or not cur.hasSelection() or _EF.take_selection(self, cur.selectedText()):
+            return None                                   # EF1 (4.221.0): with Edit the find open, the words go in its box
         a, b = cur.selectionStart(), cur.selectionEnd()
         plain = self.text.toPlainText()
         idx = [i for i, x in enumerate(self.items) if self.visible(i) and self._pos(i) is not None and a <= self._pos(i) < b]
@@ -527,8 +527,11 @@ class OnPage(QWidget):
             self.new_text, self.new_area = " ".join(plain[a:b].split()), None
             self.part_terms = sorted({self.items[i]["term"] for i in idx})
             return self.show_bar()
-        if idx:
-            return self.select(idx)
+        if idx:                                           # 4.225.0: the words stay highlighted for the right-click menu
+            got = self.select(idx)
+            c = self.text.textCursor(); c.setPosition(a); c.setPosition(b, QTextCursor.KeepAnchor)
+            self.text.blockSignals(True); self.text.setTextCursor(c); self.text.blockSignals(False); self._sel_timer.stop()
+            return got
         self.sel = []
         self.new_text, self.new_area = " ".join(plain[a:b].split()), None
         return self.show_bar()

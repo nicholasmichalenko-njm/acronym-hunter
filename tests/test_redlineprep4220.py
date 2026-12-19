@@ -126,7 +126,8 @@ import pypdfium2 as pdfium
 pic = os.path.join(tmp, "Section L page.png")
 pd = pdfium.PdfDocument(BASE); pd[1].render(scale=200 / 72).to_pil().save(pic); pd.close()
 pc = os.path.join(tmp, "page copies")
-check("a picture and a PDF are sources; a Word file is not", RP.kind(pic) == "picture" and RP.kind(BASE) == "pdf" and RP.kind(mine) == "")
+check("a picture and a PDF are sources; a Word file is one too (4.228.0)", RP.kind(pic) == "picture" and RP.kind(BASE) == "pdf" and RP.kind(mine) == "word"
+      and RP.kind("x.xlsx") == "")
 check("a picture not read yet has no page form until it is made", RP.page_form(pic, pc, make=False) == "")
 ocrpdf.make(pic, pc, lines_of=lambda img: [t + (1.0,) for t in ocrpdf.typed_lines(BASE, 1, 200 / 72)])   # the reader's lines
 rp = RP.prepare(pic, os.path.join(tmp, "six"), pc)
