@@ -140,7 +140,7 @@ def rules():
         ("numbers_small", "Chicago style", "1 to 9 as numerals in running text (spell out)", CHECK, "7 engineers"),
         ("numbers_large", "Chicago style", "10 and up spelled out (use numerals)", CHECK, "twelve engineers"),
         ("serial_comma", "Chicago style", "A list of three with no comma before and or or", CHECK, "power, thermal and data"),
-        ("percent", "Chicago style", "The % sign in running text (spell out percent)", CHECK, "15%"),
+        ("percent", "Chicago style", "% and percent both used in the draft (keep one way)", CHECK, "15% and 20 percent"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
@@ -215,6 +215,9 @@ def review(source, level="full", sheet=None, refs=None):
     terms = [(_word_re(k), v) for k, v in (sheet.get("terms") or {}).items() if k and v and k.lower() != v.lower()]
     extra |= {w.lower() for w in (sheet.get("words") or [])}
     gov_cap = len(re.findall(r"\bGovernment\b", alltext))
+    running = "\n".join(p["text"] for p in body if not p["table"])
+    n_sign, n_word = len(re.findall(r"\d\s?%", running)), len(re.findall(r"\d\s+percent\b", running, re.I))
+    pct_minor = "" if not (n_sign and n_word) else ("percent" if n_sign >= n_word else "%")
     banned = [(it, __import__("banned").pattern(it["Phrase"])) for it in (refs.get("banned") or []) if it.get("Phrase")]
     others = [n for n in (refs.get("other_names") or []) if len(n) >= 4]
     for p in paras:
@@ -296,9 +299,12 @@ def review(source, level="full", sheet=None, refs=None):
                 if "," not in m.group(2):
                     i = m.start(3) - 1
                     _f(out, "serial_comma", p, m.start(2), m.start(3) - 1, m.group(2) + ",", "Chicago: a comma before and or or in a list of three or more.", section=sec)
-        if on("percent") and not p["table"]:
-            for m in re.finditer(r"(\d+(?:\.\d+)?)\s?%", t):
-                _f(out, "percent", p, m.start(), m.end(), f"{m.group(1)} percent", "Chicago: percent spelled out in running text.", section=sec)
+        if on("percent") and not p["table"] and pct_minor:        # 4.227.0 (Q6): % is fine; only mixing is flagged
+            rx = r"(\d+(?:\.\d+)?)\s?%" if pct_minor == "%" else r"(\d+(?:\.\d+)?)\s+percent\b"
+            for m in re.finditer(rx, t, re.I):
+                fix = f"{m.group(1)}%" if pct_minor == "percent" else f"{m.group(1)} percent"
+                _f(out, "percent", p, m.start(), m.end(), fix, "The draft writes both % and percent; keep the way it uses more "
+                   "(CMOS 9.20: % in technical copy).", section=sec)
         # plain language
         if not p["heading"] and not p["table"]:
             for a, b in sentences(t):

@@ -135,15 +135,36 @@ def rules(config_dir, ws, effort_path, std=None):
         out["fonts"] = [{"font": f, "allowed": True} for f in fonts]
     acr, ign = _acronyms(effort_path)
     out["acronyms"], out["ignore"] = acr, ign
+    out.update(technical_edit(ws, {a["acronym"]: a["definition"] for a in acr}))
+    out["settings"].update(NumberedPartsCapitalized=True, PercentStyle="%")   # 4.227.0 (TE1): his Q5 and Q6 of 2026-12-18
     if limits:
         out["page_limits"] = limits
     return out
 
 
-def dictionary_words(config_dir, effort_path):
-    """The team's custom dictionaries and the effort's acronyms (in the list), one word each, sorted."""
+def technical_edit(ws, acronyms):
+    """4.227.0 (TE1 of claude/stationkeeper-technical-editing-direction.md, "one list"): the effort's style sheet as the
+    macros read it, one collection per sheet (Style Terms, Known Words, Edit Rules, Keep Together, Proper Nouns). A
+    workbook sheet of the same name is the macros' fallback when no effort is linked."""
+    import techedit as T
+    import techsheet as TS
+    s = TS.sheet(ws)
+    keep = [{"text": k["text"], "kind": k["kind"]} for k in s["keep"]]
+    have = {k["text"].casefold() for k in keep}
+    keep += [{"text": t, "kind": "Acronym"} for t in TS.acronym_keeps(acronyms) if t.casefold() not in have]
+    return {"style_terms": [{"written": a, "write": b} for a, b in sorted(s["terms"].items())],
+            "known_words": [{"word": w} for w in sorted(s["words"], key=str.casefold)],
+            "edit_rules": [{"rule": r["id"], "finds": r["finds"], "on": r["id"] not in s["off"]} for r in T.rules()],
+            "keep_together": keep,
+            "proper_nouns": [{"word": w, "source": f} for w, f in sorted(TS.proper_nouns(s, acronyms).items(), key=lambda x: x[0].casefold())]}
+
+
+def dictionary_words(config_dir, effort_path, ws=None):
+    """The team's custom dictionaries and the effort's acronyms (in the list), one word each, sorted. 4.227.0: and the
+    words the effort's style sheet knows."""
     import customdict as CD
-    words = set()
+    import techsheet as TS
+    words = set(TS.sheet(ws)["words"]) if ws is not None else set()
     try:
         for d in CD.Store(config_dir).dicts:
             words.update(d.get("words") or [])
@@ -257,7 +278,7 @@ def publish(config_dir, ws, effort_path, effort_name, app_version="", force=Fals
     have = bool(man)
     r = rules(config_dir, ws, effort_path, std)
     rhash = hashlib.sha256(json.dumps(r, sort_keys=True).encode()).hexdigest()
-    words = dictionary_words(config_dir, effort_path)
+    words = dictionary_words(config_dir, effort_path, ws)
     dhash = hashlib.sha256("\n".join(words).encode()).hexdigest()
     thash = template_inputs(std)
     parts_state = dict(st.get("parts") or {})

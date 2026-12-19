@@ -13,6 +13,7 @@ import navsteps as NS
 from . import design as D
 
 RAIL_HEAD = "Effort"           # 4.50.0: the first group, under THE EFFORT'S PATH (THE PROGRAM while a program is open)
+TECH_EDIT = "Technical Editing"             # 4.227.0 (TE1): Copy review, Style sheet, Readability under their own heading
 FORMATTING = "Standards and Formatting"      # 4.46.0 (decision 71): the menu group that holds Templates, Page Layout, Styles, Quick Parts
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT, claude/stationkeeper-the-record-and-the-app-direction.md, 5a): the two
 # labels of 4.126.0 (The customer's ask, Our response) are gone. Documents sits under Overview; a thin line with no
@@ -132,9 +133,9 @@ def build(w, rv, rail, beta):
         th = None
         if group == RAIL_HEAD:
             _rule(rv); rv.addWidget(w.rail_effort)
-        elif group == FORMATTING:
+        elif group in (FORMATTING, TECH_EDIT):
             _rule(rv)
-            th = QLabel(FORMATTING.upper()); th.setObjectName("railPathHead")
+            th = QLabel(group.upper()); th.setObjectName("railPathHead")
             th.setStyleSheet(f"QLabel#railPathHead{{color:{D.tokens()['rail_group']};font-size:11px;letter-spacing:1px;padding:10px 6px 2px 6px;background:transparent;}}")
             rv.addWidget(th)
         elif group == "Settings":
@@ -222,9 +223,10 @@ def refresh_access(w, rail_of, members):
         items = w.group_items.get(RAIL_HEAD, [])
         at = next((i for i, b in enumerate(items) if b.key == LINE_AFTER), -1)
         line.setVisible(at >= 0 and not items[at].isHidden() and any(not b.isHidden() for b in items[at + 1:]))
-    th = getattr(w, "group_heads", {}).get(FORMATTING)               # 4.28.0: its heading goes when none of its entries show
-    if th is not None:
-        th.setVisible(any(not b.isHidden() for b in w.group_items[FORMATTING]))
+    for grp in (FORMATTING, TECH_EDIT):                              # 4.28.0: a heading goes when none of its entries show
+        th = getattr(w, "group_heads", {}).get(grp)
+        if th is not None:
+            th.setVisible(any(not b.isHidden() for b in w.group_items[grp]))
     refresh_stage_tools(w, rail_of, prof)
     refresh_steps(w)
     return prof

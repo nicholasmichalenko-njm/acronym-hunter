@@ -29,6 +29,9 @@ for _r, _ks in TOOLS.items():                       # 4.4.0: Drafts > Acronyms f
     if "drafts" in _ks:
         _ks.add("draftacr")
         _ks.add("acrchanges")                       # 4.123.0 (AC3): Acronyms > Changes follows Our drafts
+for _r, _ks in TOOLS.items():                       # 4.227.0 (TE1): the Technical Editing pages follow Copy review
+    if "techedit" in _ks:
+        _ks.update(("stylesheet", "readability"))
 for _r, _ks in TOOLS.items():                       # 4.3.0: Matrix & Outline's Place and Outline follow Shred and Setup
     if _ks & {"assign", "matrix"}:
         _ks.add("place")
@@ -67,7 +70,7 @@ def profile_of(role_text):
 
 
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
-        "custqa", "structure", "outline", "shredacc", "assign", "place", "sort", "prove", "crosswalk", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "acrchanges", "truth", "acronyms", "acrlist", "techedit",
+        "custqa", "structure", "outline", "shredacc", "assign", "place", "sort", "prove", "crosswalk", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "acrchanges", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
         "keywords", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit", "studio", "applyword", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "rules", "refs", "exportall", "settings", "prodstd")
 
 
