@@ -22,6 +22,7 @@ def has_book(session):
 
 # ------------------------------------------------------------------ EL3: a term already excluded, on its card
 TAKE_OFF = "Take off exclusion list"
+TAKE_OFF_ORD = "Take off Ordinary words"         # 4.229.0 (OW1)
 EFFORT_LIST = "this effort's Exclusion List"
 SHARED = "the shared Exclusion Lists"
 MOVE = "Move to every effort"
@@ -32,7 +33,9 @@ def where_line(session, terms):
     out = []
     for t in terms:
         w = XL.where_left_out(t, session)
-        if w:
+        if w and w[0] == "every" and w[1] == XL.TERMINOLOGY:     # 4.229.0 (OW1): its own list
+            out.append(f"{t}: on Ordinary words")
+        elif w:
             name = EFFORT_LIST if w[0] == "effort" else SHARED
             out.append(f"{t}: on {name}, {w[1]} tab")
     return "; ".join(out[:3]) + ("..." if len(out) > 3 else "")
@@ -49,7 +52,9 @@ def rare(op, f, terms):
     if not on:
         return []
     out = [D.label(where_line(s, on), "muted")]
-    f.b_excl_off = D.button(TAKE_OFF, "ghost", lambda: DC.excl_off(op, f), "Back to deciding it: its row comes off the list")
+    ordinary = all(XL.where_left_out(t, s) == ("every", XL.TERMINOLOGY) for t in on)
+    f.b_excl_off = D.button(TAKE_OFF_ORD if ordinary else TAKE_OFF, "ghost", lambda: DC.excl_off(op, f),
+                            "Back to deciding it: its row comes off the list")
     out.append(f.b_excl_off)
     if any((XL.where_left_out(t, s) or ("",))[0] == "effort" for t in on):
         f.b_move = D.button(MOVE, "ghost", lambda: DC.move_every(op, f),
