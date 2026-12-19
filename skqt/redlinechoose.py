@@ -14,7 +14,8 @@ from . import design as D
 def listed(host):
     """Redlining lists a document (one is marked Redlined Deliverable); its parts show only then (226)."""
     try:
-        return bool(host.redline_page.rows) if host.ws is not None else False
+        rp = host.redline_page                     # 4.235.0 (NR2): on its list, or suggested there
+        return bool(rp.rows or getattr(rp, "sugg", None)) if host.ws is not None else False
     except Exception:  # noqa: BLE001
         return False
 

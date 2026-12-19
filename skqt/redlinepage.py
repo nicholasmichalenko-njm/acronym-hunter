@@ -88,7 +88,7 @@ class PreparePage(QWidget):
         self.table.customContextMenuRequested.connect(lambda pos: self.row_menu(self.table.rowAt(pos.y()), self.table.viewport().mapToGlobal(pos)))
         v.addWidget(self.table, 1)
         # 4.59.2 (decision 226): one line and one button; the how-to is in the Guide
-        self.empty = D.EmptyState("No document is on Redlining's list.", "", "Choose a document...",
+        self.empty = D.EmptyState("No document is on Redlining's list, and none is marked To redline.", "", "Choose a document...",
                                   lambda: __import__("skqt.redlinechoose", fromlist=["x"]).choose(self))
         v.addWidget(self.empty, 1); self.empty.hide()      # 4.62.0: in the middle of the page
         self.rows, self.sugg = [], []

@@ -99,7 +99,7 @@ draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.",
       table=[["Acronym", "Meaning"], ["KPO", "Kestrel Program Office"], ["ZZT", "Zenith Zone Table"]])
 DV.set_folder(w.ws, vols[0], F1)
 import acrchecks as AK
-file_drafts(); DT.read_again(ap); pump()
+file_drafts(); __import__("pickversion").all_on(ap.host.ws); DT.read_again(ap); pump()   # 4.235.0 (NR2): picked onto the list
 
 from skqt import acrlayout as AL
 import acrlater as LT

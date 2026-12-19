@@ -11,3 +11,11 @@ def picked(plan):
         if e.get("choice") == "new" and b and DV.Library.band(b[1]) == "strong":
             e["choice"], e["doc"] = "version", b[0]["id"]
     return plan
+
+
+def all_on(ws, tool="acronyms"):
+    """4.235.0 (NR2, his card N1): a tool reads only the documents on its own list. Older tests that read every
+    document its type suggests put them all on the list first, as he would by picking each."""
+    import toollists as TL
+    lib = DV.Library(ws.p("documents")).load()
+    return TL.add(ws, tool, [d["id"] for d in TL.suggested(ws, lib, tool)])

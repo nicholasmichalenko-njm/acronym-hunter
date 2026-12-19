@@ -17,6 +17,7 @@ os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import hangguard
+import pickversion as PV
 import app_gui as A
 import acrchecks as AK, docversions as DVS, draftvols as DV, draftoffer as DO, effort as E
 from PySide6.QtWidgets import QAbstractButton, QApplication, QMessageBox
@@ -117,6 +118,7 @@ n = lp.offer.file(); pump()
 check("filed with no reader: nothing is read", n == 1 and hist() == [], hist())
 from skqt import acrdecidetab as DT
 w.go("acronyms"); pump()
+PV.all_on(w.ws)                                            # 4.235.0 (NR2): the draft picked onto Acronyms' list
 DT.read_again(w.acronym_page); until(lambda: w.acronym_page.worker is None); pump(20)
 check("Read again reads it: one check kept", len(hist()) == 1 and hist()[0]["file"] == "Technical Volume.docx", hist())
 d1 = DO.draft_named(lib(), TV)

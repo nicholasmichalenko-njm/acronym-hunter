@@ -79,7 +79,10 @@ def take_out(host, tool, doc_id, answer=None):
     else:
         TL.take_out(ws, tool, doc_id)
         host.status(f"{info['name']} is off {TL.NAMES[tool]}'s list" + ("; what was found stays." if info["words"] else "."))
-    diag.activity("tool_take_out", tool=tool, how=got)
+    if got == REMOVE:
+        diag.activity("tool_take_out_removed")
+    else:
+        diag.activity("tool_take_out_kept")
     _after(host, tool)
     return got
 

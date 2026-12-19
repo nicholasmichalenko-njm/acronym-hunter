@@ -31,13 +31,11 @@ EXTS = (".docx", ".pdf", ".xlsx", ".pptx")
 
 
 def _seed(host, lib):
-    """call g (4.235.0): the first time, every document already in the shred goes on Shred's list."""
+    """call g (4.235.0): every document in the shred is on Shred's list (not one taken out)."""
     import toollists as TL
     ws = host.ws
-    if TL.seeded(ws, "shred"):
-        return
     have = {f.lower() for f in (host.review.files() if host.review is not None else [])}
-    TL.seed(ws, "shred", [d["id"] for d in lib.all if any(v.get("file", "").lower() in have for v in d.get("versions", []))])
+    TL.seed(ws, "shred", [d["id"] for d in lib.all if any(v.get("file", "").lower() in have for v in d.get("versions", []))], once=False)
 
 
 def _readable(lib, d):

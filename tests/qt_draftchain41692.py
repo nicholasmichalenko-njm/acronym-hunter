@@ -56,6 +56,7 @@ def wait(page):
 def read_again():
     from skqt import acrdecidetab as DT
     w.go("acronyms"); pump()
+    __import__("pickversion").all_on(w.ws)                # 4.235.0 (NR2): picked onto Acronyms' list
     DT.read_again(w.acronym_page); wait(w.acronym_page)
     w.go("acrlist"); pump()                               # 4.230.0 (DL1): the draft against the list, on Lists
     w.acrlist_page.fill()
@@ -114,7 +115,7 @@ import draftoffer as DO
 ap = w.acronym_page
 line, tip = DT.reads_line(ap)
 check("Decide says what Read again reads, by name: the files read before and each draft as Documents names it",
-      line.startswith("Scan again reads: 1 file(s) read before (Kestrel_Technical_Volume.docx); Draft 2 of Kestrel_Technical_Volume, read today ")
+      line.startswith("Scan again reads: Draft 2 of Kestrel_Technical_Volume, read today ")   # 4.235.0 (NR2): the draft is read as a draft
       and "Kestrel_Technical_Volume: Kestrel_Technical_Volume_v2 final.docx" in tip, (line, tip))
 w.go("acronyms"); pump()
 check("... and after a reading, when it was read, on a line that can be seen", ap.read_said.text().startswith("Read at ") and "Draft 2 of Kestrel_Technical_Volume" in ap.read_said.text()

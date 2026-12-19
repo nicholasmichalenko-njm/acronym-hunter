@@ -121,7 +121,7 @@ draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.",
       table=[["Acronym", "Meaning"], ["KPO", "Kestrel Program Office"], ["ZZT", "Zenith Zone Table"]])
 DV.set_folder(w.ws, vols[0], F1)
 import acrchecks as AK
-file_drafts(); got = DT.read_again(ap); pump()
+file_drafts(); __import__("pickversion").all_on(ap.host.ws); got = DT.read_again(ap); pump()   # 4.235.0 (NR2): picked onto the list
 check("Read again with no customer scan kept reads the drafts at once", isinstance(got, list) and any(r["report"] is not None for r in got), got)
 check("... and each reading is kept for Changes", len(AK.history(w.ws, vols[0])) == 1)
 check("... a term the draft uses that is not in the list is on Decide", "QRV" in s.results and "QRV" in ap.terms, ap.terms)
@@ -240,4 +240,5 @@ check("a tag is wide enough for its word at this size", TG.width(app.font()) >= 
 
 print(f"QT ACRTABS41690 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 import hangguard
+import pickversion as PV
 hangguard.end(0 if all(checks) else 1)

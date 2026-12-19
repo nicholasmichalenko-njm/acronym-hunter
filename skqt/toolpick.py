@@ -70,7 +70,7 @@ def choose(page, tool, pick=None):
     if not ids:
         return []
     TL.add(host.ws, tool, ids)
-    diag.activity("tool_list_added", tool=tool, n=len(ids))
+    diag.activity("tool_list_added", n=len(ids))
     host.status(f"{len(ids)} document{'' if len(ids) == 1 else 's'} added to {TL.NAMES[tool]}. Nothing is read until you pick "
                 + ("it" if len(ids) == 1 else "one") + " there.")
     try:

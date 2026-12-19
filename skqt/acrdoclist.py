@@ -5,7 +5,7 @@ The documents Acronyms works on are the ones added there (toollists, tool "acron
 (acrselect, Acronyms' Add from Documents), from the Document chooser on Decide, or with Check it on a new draft. A
 Customer document or a Draft that is not on the list is suggested in the chooser; nothing reads it until it is picked.
 Scan again reads every document on the list (Scan all); a document picked from the chooser is read alone. An effort
-from before keeps what Acronyms already read: the files of its last scan and every draft read go on the list once.
+from before keeps what Acronyms already read: the files of its last scan and every draft read are on the list.
 
 seed(page)                 paths(page) -> the files on the list (not drafts)     volumes(page) -> its drafts' volumes
 extras(page) -> [(words, data)] for the chooser: not read yet, suggested, Add from Documents...
@@ -38,9 +38,10 @@ def _path(lib, d):
 
 
 def seed(page):
-    """call g: once per effort, the documents Acronyms already read go on its list."""
+    """call g: the documents Acronyms has read (its last scan's files, every draft read) are on its list, however they
+    were read; one taken out stays out."""
     ws = page.host.ws
-    if not _effort(page) or TL.seeded(ws, TOOL):
+    if not _effort(page):
         return 0
     lib = _lib(page)
     if lib is None:
@@ -50,7 +51,7 @@ def seed(page):
     last = ((s.last_scan or {}).get("paths") or []) if s is not None else []
     ids = [d["id"] for d in (TL.doc_of_path(lib, p) for p in last) if d is not None]
     ids += [d["id"] for d in lib.all if d.get("draft") and DR.read_of(ws, d["id"])]
-    return TL.seed(ws, TOOL, ids)
+    return TL.seed(ws, TOOL, ids, once=False)
 
 
 def _mine(page):
@@ -66,7 +67,10 @@ def paths(page):
     if lib is None:
         return []
     mine = _mine(page)
-    return [p for p in (_path(lib, d) for d in lib.all if d["id"] in mine and not d.get("draft")) if p]
+    out = [p for p in (_path(lib, d) for d in lib.all if d["id"] in mine and not d.get("draft")) if p]
+    s = page.session                                   # a file read from outside Documents (dropped on Acronyms) has no
+    last = ((s.last_scan or {}).get("paths") or []) if s is not None else []      # document: its last scan keeps it
+    return out + [p for p in last if p not in out and os.path.isfile(p) and TL.doc_of_path(lib, p) is None]
 
 
 def volumes(page):

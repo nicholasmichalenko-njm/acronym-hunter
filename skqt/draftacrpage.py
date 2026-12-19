@@ -162,8 +162,8 @@ class DraftAcrPage(QWidget):
             of = DC.how(s)
         if new is not self.rows:                          # one draft, or a few: the other rows stay as they were read
             by, old = {r["volume"]: r for r in new}, {r["volume"]: r for r in self.rows}
-            self.rows = [by.get(d["volume"]) or (old[d["volume"]] if (old.get(d["volume"]) or {}).get("file") == d["file"]
-                                                 else dict(d, report=None, said="")) for d in DV.drafts(self.host.ws, M)]
+            self.rows = [by.get(d["volume"]) or (old[d["volume"]] if d["volume"] in old and old[d["volume"]].get("file") == d["file"]
+                                                 else dict(d, report=None, said="")) for d in DV.drafts(self.host.ws, M)]   # 4.235.0: a volume never read
             self.review.path = None
         if s is not None:
             import acrfirstcheck as FC

@@ -95,12 +95,14 @@ def seeded(ws, tool):
     return _one(ws, tool)["seeded"] if ws is not None else True
 
 
-def seed(ws, tool, ids):
-    """call g: once per effort and tool, every document the tool already read goes on its list. Returns how many."""
+def seed(ws, tool, ids, once=True):
+    """call g: every document the tool already holds goes on its list (not one taken out). once: only the first time
+    (Redlining: the documents marked To redline at its first look); otherwise every time, so a document a tool has
+    read is on its list however it was read. Returns how many."""
     if ws is None or tool not in TOOLS:
         return 0
     one = _one(ws, tool)
-    if one["seeded"]:
+    if once and one["seeded"]:
         return 0
     n = 0
     for i in ids or []:
