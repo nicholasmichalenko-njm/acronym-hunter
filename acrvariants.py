@@ -4,7 +4,7 @@ comes up throughout the document. Right now, I'm seeing that sometimes I'm confi
 
 A decision holds for one writing. Once a term is on the effort's list (In the list), a find still to decide that is only
 another writing of it is tied to it, with its meaning, and never asked: its plural (SDSs, SDSes, SDS's, and with the full
-stop that ends a sentence), the term with a final period (SDS.) or a period after each letter (S.D.S.), or the same letters in other capitals (Sds).
+stop that ends a sentence), the term with a final period (SDS.) or a period after each letter (S.D.S.), or the same letters in other capitals (Sds; never PoP for POP, nor an English word such as Its for ITS).
 Word text already folds a plural into its term when it reads; these writings come mostly from pictures and odd typing. A plural is
 tied as Plural of, the others as Form of (acrsession's plurals and forms), so Lists shows them under the term and they are
 never rows of their own. Untie (clear_plural, clear_form) is remembered: that writing is not tied again by itself. A tie
@@ -32,9 +32,25 @@ def base_of(term, decided, folded=None):
         return t.replace(".", ""), "form"
     folded = folded if folded is not None else _folded(decided)
     hit = folded.get(t.casefold())
-    if hit and len(hit) == 1 and any(c.isalpha() for c in t):
+    if hit and len(hit) == 1 and _plain_caps(t, hit[0]):
         return hit[0], "form"
     return None
+
+
+def _plain_caps(t, base):
+    """Other capitals tie only a plain writing of an all-capitals term (Sds or SDS for SDS), never a deliberate mixed
+    form (PoP is not POP: the Wall of Truth's right forms) nor an English word (Its is not ITS)."""
+    letters = [c for c in t if c.isalpha()]
+    if not letters or not all(c.isupper() for c in base if c.isalpha()):
+        return False
+    title = letters[0].isupper() and all(c.islower() for c in letters[1:])
+    if not (title or all(c.isupper() for c in letters)):
+        return False
+    try:
+        import app_gui
+        return t.lower() not in app_gui.common_words()
+    except Exception:  # noqa: BLE001  no word list: tie only all capitals
+        return all(c.isupper() for c in letters)
 
 
 def _folded(decided):

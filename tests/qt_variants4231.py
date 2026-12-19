@@ -119,5 +119,9 @@ s2 = type(s)(s.ws) if False else s
 s.effort.set_status(["SDS"], "Not a term"); s.apply_effort()
 check("SDS taken off the list (Not a term): the ties made go", not s.variants_auto and all(not s.results[t].get("plural_of")
       and not s.results[t].get("form_of") for t in others), s.variants_auto)
+import acrvariants as VV
+check("other capitals: never a deliberate mixed form or an English word (PoP is not POP, Its is not ITS)",
+      VV.base_of("PoP", {"POP"}) is None and VV.base_of("Its", {"ITS"}) is None and VV.base_of("Kqz", {"KQZ"}) == ("KQZ", "form"),
+      (VV.base_of("PoP", {"POP"}), VV.base_of("Its", {"ITS"}), VV.base_of("Kqz", {"KQZ"})))
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)
