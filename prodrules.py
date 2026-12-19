@@ -296,7 +296,11 @@ def for_effort(config_dir, ws=None, data=None, type_id=None):
     et = effort_type_of(data, eid)
     eff_default = eff.get("type") if eff.get("type") in ids else ((et or {}).get("default_profile") or data["default"])
     tid = type_id if type_id in ids else eff_default
-    std = merge(resolved_type(data, tid, eid), eff.get("over") or {})
+    try:                                                              # RU3 (4.245.0): the page-limited preset, under the effort's own
+        pre = __import__("ruleset").preset_layer(config_dir, ws)
+    except Exception:  # noqa: BLE001
+        pre = {}
+    std = merge(merge(resolved_type(data, tid, eid), pre), eff.get("over") or {})
     vol = (eff.get("over_vol") or {}).get(tid) or {}                  # 3.36.0: this effort's changes for one volume
     std = merge(std, vol)
     std["name"] = type_of(data, tid)["name"]
