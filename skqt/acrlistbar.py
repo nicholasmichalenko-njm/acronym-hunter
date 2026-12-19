@@ -89,7 +89,7 @@ def tagged(page, terms=None):
 
 
 def row_actions(page):
-    """The commands on a term's row, in order: (label, what it does). 4.229.0 (DL1): a green row (not in the list yet)
+    """The commands on a term's row, in order: (label, what it does). 4.230.0 (DL1): a green row (not in the list yet)
     has Add to the list and Open on Decide only; a red row (no longer found) has Take out of this volume's list and Keep
     first."""
     sel = page.selected()

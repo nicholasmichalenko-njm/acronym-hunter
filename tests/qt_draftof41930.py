@@ -178,7 +178,7 @@ k = sess["results"]["KCD"]
 check("Draft of... changes the volume", got == NEW and lib.doc(cost["id"])["volume"] == NEW, got)
 check("... its checks move to the new name", not AK.history(w.ws, OLD) and len(AK.history(w.ws, NEW)) == 1, AK.volumes(w.ws))
 check("... its flags too", [f["volume"] for f in FL.flags(w.ws)] == [NEW])
-check("... and what was kept on Lists (4.229.0)", NEW in (w.ws.get("acr_list_keeps", {}) or {}) and OLD not in (w.ws.get("acr_list_keeps", {}) or {}))
+check("... and what was kept on Lists (4.230.0)", NEW in (w.ws.get("acr_list_keeps", {}) or {}) and OLD not in (w.ws.get("acr_list_keeps", {}) or {}))
 check("... and the terms it sent back: their volume, uses, figures and places", k["from_drafts"] == [NEW] and k["draft_uses"] == {NEW: 2}
       and k["from_figures"] == {NEW: "Figure 1"} and k["locations"] == [f"{DVL.FROM}: {NEW} | section '1', para 1"], k)
 check("picking the volume it already has changes nothing", DOA.change(pg, lib.doc(cost["id"]), answer=NEW) is None)

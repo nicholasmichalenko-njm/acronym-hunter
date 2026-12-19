@@ -178,7 +178,7 @@ check("an older reading's term gets its places and count at the next reading", s
 
 # ---- Changes: nothing counted for a first draft
 from skqt import acrtabcount as TC
-from skqt import listgroups as LGD                    # 4.229.0 (DL1): Lists counts the draft against the list
+from skqt import listgroups as LGD                    # 4.230.0 (DL1): Lists counts the draft against the list
 check("a first draft: the Lists tab counts green plus red", TC.of(w, "acrlist") == LGD.count(w), (TC.of(w, "acrlist"), LGD.count(w)))
 w.grab().save(os.path.join(tmp, "decide.png"))
 

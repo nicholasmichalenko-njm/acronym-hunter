@@ -1,4 +1,4 @@
-"""4.229.0 (step DL1 of the acronyms direction; his cards DL-Q1 to DL-Q5, 2026-12-18 19:22 to 19:32 MT), offscreen, on
+"""4.230.0 (step DL1 of the acronyms direction; his cards DL-Q1 to DL-Q5, 2026-12-18 19:22 to 19:32 MT), offscreen, on
 the fictional Kestrel effort. Acronyms > Lists checks each volume's newest draft against that volume's part of the list,
 in three groups with counts: Not in the list yet (green), No longer found (red), In the list. The first two open, In the
 list folded; a line names the draft checked. Green: Add to the list (the Meanings window) and Open on Decide. Red: Take
@@ -21,7 +21,7 @@ QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
 
-hangguard.arm("QT DRAFT LIST 42290", 600)
+hangguard.arm("QT DRAFT LIST 42300", 600)
 checks = []
 
 

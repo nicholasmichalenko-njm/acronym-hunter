@@ -9,7 +9,7 @@ Read again reads them (text and figures), and each reading is kept on the window
 it (DraftAcrPage.took). The app stays usable; no window opens and the page he is on does not change (call 5).
 
 A line under the Acronyms tab row says "Reading Draft 3 of Technical Volume..." and then how it stands against the
-effort's list, with Open Lists (4.229.0, DL1: the Changes tab is gone); a short message says the same. A read that fails says so with Read it again; the file stays filed. An effort
+effort's list, with Open Lists (4.230.0, DL1: the Changes tab is gone); a short message says the same. A read that fails says so with Read it again; the file stays filed. An effort
 that closes while its draft is read keeps nothing of that reading (the reading is kept in one step, on the window's
 thread, only when the effort is still the one it was read for), and the draft is read when the effort is next open. A
 newer draft of the same document filed meanwhile is the one kept.
@@ -286,7 +286,7 @@ class Reader(QObject):
         return "read" if DR.last(ws) is not None else ""
 
     def open_changes(self):
-        self.host.go("acrlist")                        # 4.229.0 (DL1): the draft against the list, on Lists
+        self.host.go("acrlist")                        # 4.230.0 (DL1): the draft against the list, on Lists
         diag.activity("draft_read_open_lists")
 
     def _say_reading(self):

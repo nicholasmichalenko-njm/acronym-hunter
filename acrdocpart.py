@@ -11,7 +11,7 @@ import copy, os
 TERM_KEYS = ("manual_items", "session_decisions", "plurals", "forms", "omitted", "parts")     # kept by term
 PLACE_KEYS = ("pictures", "first_use_set")                                                    # kept by file or by term
 SETTINGS = ("acronym_later", "picked_definitions", "seen_terms")
-READS, ACTS = "draft_reads", "acr_list_keeps"     # 4.229.0 (DL1): Keep on Lists (was acr_change_acts, Changes)
+READS, ACTS = "draft_reads", "acr_list_keeps"     # 4.230.0 (DL1): Keep on Lists (was acr_change_acts, Changes)
 
 
 def names(lib, d, vs=None):

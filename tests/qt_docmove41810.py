@@ -250,7 +250,7 @@ check("Osprey's Decide holds the finds to decide", {"KSOW", "KBOTH", "KDRAFT"} <
       {t: AG.state_of(d) for t, d in s2.results.items()})
 import acrchecks as AKD
 ds = AKD.volumes(w.ws)
-check("Osprey keeps the draft's readings (4.229.0: checked on Lists against the list)", any(TV in str(x) for x in ds), ds)
+check("Osprey keeps the draft's readings (4.230.0: checked on Lists against the list)", any(TV in str(x) for x in ds), ds)
 w.go("library"); pump()
 check("Osprey's Documents lists both", {"Kestrel SOW", TV} <= {d["name"] for d in w.library_page.lib.all})
 

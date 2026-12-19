@@ -110,7 +110,7 @@ check("0, No meaning yet, writes nothing and moves on", not rows()["KQZ"].get("D
 check("a number past the meanings does nothing", DU.take(lp, 5) is False)
 from PySide6.QtGui import QShortcut
 keys = sorted(sc.key().toString() for sc in lp.table.findChildren(QShortcut))
-check("the keys 0 to 5 work while the list has the focus (and Enter, 4.229.0: Add to the list on a green row)",
+check("the keys 0 to 5 work while the list has the focus (and Enter, 4.230.0: Add to the list on a green row)",
       keys == ["0", "1", "2", "3", "4", "5", "Return"], keys)
 
 n = DU.fill_all(lp); app.processEvents()

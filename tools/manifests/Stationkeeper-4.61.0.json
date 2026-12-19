@@ -138,7 +138,7 @@
    "size": 54193
   },
   "_internal/base_library.zip": {
-   "sha256": "be345524ec377fa1ed5572fb7387157d9665d80cc258a626c2263f1342290adb",
+   "sha256": "be345524ec377fa1ed5572fb7387157d9665d80cc258a626c2263f1342300adb",
    "size": 1443565
   },
   "_internal/docs/CHECKSUM.txt": {
@@ -2050,7 +2050,7 @@
    "size": 345
   },
   "_internal/rapidfuzz/_feature_detector_cpp.cp311-win_amd64.pyd": {
-   "sha256": "930cb50706118d3f046c6fddc142290d58ee8b12a191fb6e61d7d6e0962c0096",
+   "sha256": "930cb50706118d3f046c6fddc142300d58ee8b12a191fb6e61d7d6e0962c0096",
    "size": 34304
   },
   "_internal/rapidfuzz/_utils.py": {

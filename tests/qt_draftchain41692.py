@@ -1,7 +1,7 @@
 """4.169.2: a draft's checks follow the document, and the first check is counted like the later ones. Nicholas,
 2026-12-10 10:41 MT: "I added the draft of the effort. Now how would I see the differences in finds across the drafts
 for acronyms". Two faults were found on 4.169.1. (1) A draft filed in Documents was named by its newest file, so a new
-version with another file name started a history of its own and Changes had nothing to compare (4.229.0: Lists checks
+version with another file name started a history of its own and Changes had nothing to compare (4.230.0: Lists checks
 each draft against the list). It is now named by the
 document's first Word file, whatever later versions are called. (2) The first check saved from the Acronym Finder held
 every find of the scan, while a draft's check holds the list's terms and the terms not in the list, so the same file
@@ -57,7 +57,7 @@ def read_again():
     from skqt import acrdecidetab as DT
     w.go("acronyms"); pump()
     DT.read_again(w.acronym_page); wait(w.acronym_page)
-    w.go("acrlist"); pump()                               # 4.229.0 (DL1): the draft against the list, on Lists
+    w.go("acrlist"); pump()                               # 4.230.0 (DL1): the draft against the list, on Lists
     w.acrlist_page.fill()
     return dict(w.acrlist_page.groups)
 
@@ -143,7 +143,7 @@ got = DO.file_draft(DV.Library(w.ws.p("documents")).load(), v3, "")
 check("the same file again is not copied again", got is not None and got[1] == "same"
       and len(DV.Library(w.ws.p("documents")).load().all[0]["versions"]) == 3)
 from PySide6.QtWidgets import QAbstractButton
-check("First use says Open Documents when empty (Check a new draft... is gone, 4.176.0; Changes, 4.229.0)",
+check("First use says Open Documents when empty (Check a new draft... is gone, 4.176.0; Changes, 4.230.0)",
       [b.text() for b in w.draftacr_page.empty.findChildren(QAbstractButton)] == ["Open Documents"])
 STEM_ROW = (STEM, "Tech Vol draft 3.docx")
 

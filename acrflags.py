@@ -13,7 +13,7 @@ volume_of(ws, file) -> the volume whose checked draft is that file, or ""; expor
 4.138.0 (FL2): each flag in our drafts goes to its section's writer (the Lead of the matrix section its heading names,
 else a Writer) as Fixes in your section at the top of their next author packet, once (for_author, went); the next
 check of that volume's draft says on Changes Fixed in this draft when the flagged words are gone, or Still there
-(recheck; 4.229.0: the Changes tab that listed them is gone, the flag says its state on First use). A flag on a customer find stays on The list and the export (where it goes is his to say).
+(recheck; 4.230.0: the Changes tab that listed them is gone, the flag says its state on First use). A flag on a customer find stays on The list and the export (where it goes is his to say).
 Rules only (No AI); nothing leaves the PC."""
 import datetime
 import os

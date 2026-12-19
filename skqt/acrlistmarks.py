@@ -1,4 +1,4 @@
-"""Acronyms > List: what the drafts' Acronyms tables say about each term (4.229.0, DL1: the New / Removed marks gave way
+"""Acronyms > List: what the drafts' Acronyms tables say about each term (4.230.0, DL1: the New / Removed marks gave way
 to the three groups of skqt/listgroups.py) (4.169.0, NT5 of claude/stationkeeper-acronyms-direction.md).
 
 His pick on the cards, 2026-12-09: T9 "On The list, as a Show choice" (Show: Differs from the volume's Acronyms table).

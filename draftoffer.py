@@ -12,7 +12,7 @@ file_all(ws, M, ask=None) -> how many were filed (DF1: ask gives each file's fol
 words(offers) -> the line a page shows, or ""
 plan_one / likely / file_draft: the filing itself (4.176.0: Check a new draft... is gone; a filed draft is read by
     skqt/draftreader.py)
-sync_volumes(L, ws, read): each listed term's Used in volumes, from the drafts that use it (the Volumes window is gone); 4.229.0: only added, never taken away
+sync_volumes(L, ws, read): each listed term's Used in volumes, from the drafts that use it (the Volumes window is gone); 4.230.0: only added, never taken away
 Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -194,7 +194,7 @@ def file_all(ws, M, ask=None):
 # ------------------------------------------------------------------ a term's volumes
 def sync_volumes(L, ws, read):
     """Used in volumes for every listed term: the drafts just read (read: their names) that use it, in the text or a
-    figure, added to the volumes it had. 4.229.0 (DL1): a draft that no longer uses a term does not take its volume away;
+    figure, added to the volumes it had. 4.230.0 (DL1): a draft that no longer uses a term does not take its volume away;
     the term shows red (No longer found) on Lists and he takes it out or keeps it. Returns how many rows changed."""
     import acrfound as AF
     if L is None or ws is None or not read:

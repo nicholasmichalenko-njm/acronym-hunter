@@ -33,7 +33,7 @@ WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
          "deliverables": "Deliverables", "setups": "Setup",
-         "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.229.0: Lists, the Changes tab is gone)
+         "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),

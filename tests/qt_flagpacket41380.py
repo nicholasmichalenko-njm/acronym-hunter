@@ -2,7 +2,7 @@
 
 Each flag in our drafts goes to the writer of the section its heading names (the Lead, else a Writer) as Fixes in your
 section at the top of their next author packet, once; a flag is a reason to send a packet; the next check of that
-volume's draft says Fixed in this draft when the flagged words are gone, or Still there (4.229.0: the Changes tab that listed them is gone).
+volume's draft says Fixed in this draft when the flagged words are gone, or Still there (4.230.0: the Changes tab that listed them is gone).
 A flag on a customer find goes to nobody's packet. The matrix is stood in for. Fictional (Kestrel) content."""
 import os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))

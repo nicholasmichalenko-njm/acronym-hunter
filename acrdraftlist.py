@@ -1,4 +1,4 @@
-"""A draft checked against the effort's list, not against the last draft (4.229.0, step DL1 of
+"""A draft checked against the effort's list, not against the last draft (4.230.0, step DL1 of
 claude/stationkeeper-acronyms-direction.md; his words 2026-12-18 19:21 MT: "it makes more sense for assigning something
 as a draft and having it compare against the existing effort list"; his cards DL-Q1 to DL-Q5, 19:22 to 19:32 MT).
 

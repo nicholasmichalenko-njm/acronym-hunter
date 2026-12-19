@@ -77,7 +77,7 @@ def pump(n=20):
 
 # ---- NT1: the tabs
 w.go("acronyms"); pump()
-check("the tabs are Decide, Lists, First use (4.229.0: Changes gone), in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
+check("the tabs are Decide, Lists, First use (4.230.0: Changes gone), in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
       ("draftacr", "First use")] and [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]
       == ["Decide", "Lists", "First use"], [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
 want = {"acronyms": "Finds still to decide", "acrlist": "The terms in this effort's list"}
@@ -187,7 +187,7 @@ file_drafts(); fp.check(); pump()
 s.add(["ZNT"], "Zenith Note Trail"); pump()
 w.go("acrlist"); pump(); lp.fill()
 notes = {t: lp.table.item(i, lp.table.columnCount() - 1).text() for i, t in enumerate(lp.slots) if t in lp.terms}
-from skqt import listgroups as LGD                    # 4.229.0 (DL1): the groups took the New / Removed marks' place
+from skqt import listgroups as LGD                    # 4.230.0 (DL1): the groups took the New / Removed marks' place
 check("Lists: a term the new draft uses is In the list", LGD.group_of(lp, "ZNT") == LGD.IN, LGD.group_of(lp, "ZNT"))
 check("... and one it dropped is No longer found", LGD.group_of(lp, "QRV") == LGD.RED, LGD.group_of(lp, "QRV"))
 check("... and leaves the others alone", notes.get("KPO") == "", notes)

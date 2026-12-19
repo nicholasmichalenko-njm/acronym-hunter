@@ -1,4 +1,4 @@
-"""Acronyms > Lists: each volume's newest draft checked against the effort's list, in three groups (4.229.0, step DL1 of
+"""Acronyms > Lists: each volume's newest draft checked against the effort's list, in three groups (4.230.0, step DL1 of
 the acronyms direction; his cards 2026-12-18: DL-Q1 "On Lists, Changes tab goes", DL-Q2 "Add on the row, Not a term on
 Decide", DL-Q3 "Take out, or Keep until next draft", DL-Q4 "Meaning differs as a mark; rest go", DL-Q5 "Three groups
 with counts").

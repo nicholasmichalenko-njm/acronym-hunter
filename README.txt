@@ -1454,7 +1454,7 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
-ACRONYMS: A DRAFT CHECKED AGAINST THE EFFORT'S LIST (4.229.0)
+ACRONYMS: A DRAFT CHECKED AGAINST THE EFFORT'S LIST (4.230.0)
   - Each volume's newest draft is checked against that volume's part of the effort's list, not against the draft
     before. The list is the memory.
   - Lists shows three groups with counts: Not in the list yet (green), No longer found (red), In the list. The first

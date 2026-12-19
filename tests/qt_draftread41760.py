@@ -1,7 +1,7 @@
 """4.176.0 (step DC1 of the Acronyms drafts design; Nicholas 2026-12-11 11:14 MT, card P1: "Read it at once, one way
 in"), offscreen, on the fictional Kestrel effort: filing a draft on Documents reads it. Every way a draft lands there
 runs the same step; the read runs off the window's thread, one draft at a time; a line under the Acronyms tab row says
-what is being read and then how it stands against the effort's list, with Open Lists (4.229.0, DL1: the Changes tab is
+what is being read and then how it stands against the effort's list, with Open Lists (4.230.0, DL1: the Changes tab is
 gone); a read that fails says so with Read it again and the file stays filed. Check a new draft... is gone from the empty
 states, which say File a draft on Documents.
 An effort that closes while a draft is read keeps nothing of that reading. Fictional content only."""
@@ -161,7 +161,7 @@ check("... and the page he was on did not change", w.stack.currentWidget() is lp
 d1 = DO.draft_named(lib(), TV)
 check("... the version read is kept with the effort", DR.read_of(w.ws, d1["id"]).get("version") == d1["versions"][-1]["id"])
 msg = w.toaster.text()
-check("a short message says how the draft stands against the list and offers Open Lists (4.229.0, DL1)",
+check("a short message says how the draft stands against the list and offers Open Lists (4.230.0, DL1)",
       "Draft 2 of Technical Volume" in msg and "Open Lists" in msg and "not in the list yet" in msg, msg)
 
 # ---- the line under the tab row, on all four tabs
@@ -214,7 +214,7 @@ lp.fill(); pump()
 ok = until(lambda: "Management Volume" in AK.volumes(w.ws) and not rd.busy())
 check("given the type Draft, it is read (Draft 1)", ok and len(hist("Management Volume")) == 1, AK.volumes(w.ws))
 w.go("acronyms"); pump()
-check("... the line says how it stands against the list, with its finds on Decide (4.229.0: no draft before needed)",
+check("... the line says how it stands against the list, with its finds on Decide (4.230.0: no draft before needed)",
       "Draft 1 of Management Volume read today" in DRD.line_of(w).say.text() and "on Decide" in DRD.line_of(w).say.text(), DRD.line_of(w).say.text())
 w.go("library"); pump()
 cust = os.path.join(tmp, "Kestrel_Customer_Note.docx"); dd = docx.Document(); dd.add_paragraph("The Kestrel customer note names the Orbital Test Range (OTR)."); dd.save(cust)
@@ -292,7 +292,7 @@ w.go("acronyms"); pump()
 ok = until(lambda: len(hist()) == 6 and not rd.busy())
 check("opened again, Acronyms reads the draft that was waiting", ok and hist()[-1]["file"] == "Technical Volume v7.docx", [x["file"] for x in hist()])
 
-# ---- the offer line (4.229.0: on First use; the Changes tab is gone)
+# ---- the offer line (4.230.0: on First use; the Changes tab is gone)
 v8 = changed(v7, os.path.join(F1, "Technical Volume.docx"), "Mesa Uplink Gate (MUGX)", "North Vector Hub (NVHB)", "MUGX", "NVHB")
 os.utime(v8, (time.time() + 60, time.time() + 60))
 w.go("draftacr"); pump(); fp.offer.refresh(); pump()

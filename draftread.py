@@ -138,7 +138,7 @@ def read_one(job, entries, reads=None, acronyms=None, stop=None):
 
 
 def against(ws, volume, rows=None, skip=None):
-    """4.229.0 (DL1): the volume's newest reading against its part of the effort's list, in a few words: "2 not in the
+    """4.230.0 (DL1): the volume's newest reading against its part of the effort's list, in a few words: "2 not in the
     list yet, 1 no longer found". "" when the draft and the list agree."""
     import acrdraftlist as DL
     got = DL.check(ws, rows or {}, only=[volume], skip=skip)
@@ -148,7 +148,7 @@ def against(ws, volume, rows=None, skip=None):
 
 def said(ws, m, rows=None, finds=None, skip=None):
     """The line for a reading kept (m: its mark): "Draft 3 of Technical Volume read today 11:02: 4 not in the list yet,
-    2 no longer found." (4.229.0, DL1: against the effort's list, not the draft before). finds: how many of the draft's
+    2 no longer found." (4.230.0, DL1: against the effort's list, not the draft before). finds: how many of the draft's
     finds wait on Decide, when known."""
     lead = f"{name(m)} read {when(m.get('at'))}"
     what = against(ws, m.get("volume", ""), rows, skip)

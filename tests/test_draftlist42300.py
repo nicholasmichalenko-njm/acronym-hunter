@@ -1,4 +1,4 @@
-"""4.229.0 (step DL1 of the acronyms direction; his cards DL-Q1 to DL-Q5, 2026-12-18 19:22 to 19:32 MT, and his words
+"""4.230.0 (step DL1 of the acronyms direction; his cards DL-Q1 to DL-Q5, 2026-12-18 19:22 to 19:32 MT, and his words
 19:21 MT: "it makes more sense for assigning something as a draft and having it compare against the existing effort
 list"): each volume's newest draft is checked against that volume's part of the effort list, not against the draft
 before. Found and in the list: plain. In the list, not found in this draft: red (No longer found). Found, not in the

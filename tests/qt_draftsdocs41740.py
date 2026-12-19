@@ -158,7 +158,7 @@ import acrfound as AF
 w.ws.set(AF.TEXT_KEY, {"SOW": {vols[0]: 2, vols[1]: 1}})
 w.ws.set(AF.FIG_KEY, {"ZZZ": {vols[1]: ["Figure 1"]}})
 ch = DO.sync_volumes(_L, w.ws, vols)
-check("Used in volumes is filled from the drafts that use the term; a volume is never taken away (4.229.0, DL1: Lists shows it red)", ch == 2
+check("Used in volumes is filled from the drafts that use the term; a volume is never taken away (4.230.0, DL1: Lists shows it red)", ch == 2
       and _L.rows["KXT"]["Used in volumes"] == "Old Volume; " + vols[0] and _L.rows["SOW"]["Used in volumes"] == "; ".join(vols)
       and _L.rows["ZZZ"]["Used in volumes"] == vols[1], _L.rows)
 w.go("acrlist"); app.processEvents()

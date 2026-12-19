@@ -214,7 +214,7 @@ class GraphicsPage(QWidget):
                 return True
             h.go("overview")
             return True
-        if g["kind"] == "figure":                   # 4.124.0; 4.229.0 (DL1): a figure in our drafts: its terms against the list, on Acronyms > Lists
+        if g["kind"] == "figure":                   # 4.124.0; 4.230.0 (DL1): a figure in our drafts: its terms against the list, on Acronyms > Lists
             h.go("acrlist")
             return True
         if not g["page"]:

@@ -1,5 +1,5 @@
 """The counts on the Acronyms tab names (4.179.0, step DC3; call 4 of the drafts design, as the 2026-12-09 sketch
-showed): Decide (finds to decide), Lists (4.229.0, DL1: each volume's newest draft against the list, green plus red; the
+showed): Decide (finds to decide), Lists (4.230.0, DL1: each volume's newest draft against the list, green plus red; the
 Changes tab is gone), First use (findings to fix).
 
 of(main, key) -> the count for a tab when its row is built (0: no count shown)
@@ -18,7 +18,7 @@ def _decide(main):
 
 
 def _lists(main):
-    """4.229.0 (DL1): what is left to decide on Lists, each volume's newest draft against the list (green plus red)."""
+    """4.230.0 (DL1): what is left to decide on Lists, each volume's newest draft against the list (green plus red)."""
     return __import__("skqt.listgroups", fromlist=["x"]).count(main)
 
 

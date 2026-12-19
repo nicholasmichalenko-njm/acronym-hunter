@@ -36,7 +36,7 @@ class EffortListPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.terms = []
-        self.slots = []         # 4.229.0 (DL1): the table's rows: a term, a green term not in the list, or None (a heading)
+        self.slots = []         # 4.230.0 (DL1): the table's rows: a term, a green term not in the list, or None (a heading)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
         from PySide6.QtCore import Qt
@@ -141,7 +141,7 @@ class EffortListPage(QWidget):
         self.split.setStretchFactor(0, 3); self.split.setStretchFactor(1, 2)
         from . import acrdefineui as DU                              # 4.168.3 (DF1): the define pass, its line above the list
         DU.install(self, v)
-        __import__("skqt.listgroups", fromlist=["x"]).install(self, v)    # 4.229.0 (DL1): the draft against the list
+        __import__("skqt.listgroups", fromlist=["x"]).install(self, v)    # 4.230.0 (DL1): the draft against the list
         self.table.itemSelectionChanged.connect(self.show_where)
         __import__("skqt.listsvol", fromlist=["x"]).side_toggle(self, f)     # 4.213.0 (AM4, C24): drag and collapse
         v.addWidget(self.split, 1)
@@ -194,7 +194,7 @@ class EffortListPage(QWidget):
         L = self.L
         rows = L.rows if L is not None else {}
         st, q = self.show_key(), self.f_search.text().strip().casefold()
-        plain_show = st in (ADDED, "All statuses")          # 4.229.0 (DL1): green rows show with the plain Show only
+        plain_show = st in (ADDED, "All statuses")          # 4.230.0 (DL1): green rows show with the plain Show only
         self.b_adddb.setVisible(st in (DBDIFF, NOTINDB))
         kind = self.f_kind.currentData() or ""
         keep = set(self.selected())
@@ -233,7 +233,7 @@ class EffortListPage(QWidget):
         else:
             self.p_unused.setText(f"{len(unused)} not used in the submission"); self.p_unused.show()
         self.terms.sort(key=str.casefold)
-        from . import listgroups as LG                      # 4.229.0 (DL1; DL-Q5): three groups with counts
+        from . import listgroups as LG                      # 4.230.0 (DL1; DL-Q5): three groups with counts
         self.slots = LG.arrange(self, self.terms, rows, q=q, show_all=plain_show and not kind and use == 0
                                 and self.f_found.currentIndex() == 0 and not (getattr(self, "doc_box", None) and self.doc_box.currentData()))
         self.table.clearSpans()
@@ -263,7 +263,7 @@ class EffortListPage(QWidget):
                 sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
                 none = col == "Definition" and not val.strip() and not sug and self.status_of(r) == NODEF   # 4.168.3 (VS1)
                 if col == "Notes":                          # 4.168.3 (AR1): the mark on the row; 4.169.0: the drafts' marks
-                    val = "; ".join(x for x in (tabd.get(t, ""), val) if x)   # 4.187.9: author review is the row's color; 4.229.0: New/Removed marks gave way to the groups
+                    val = "; ".join(x for x in (tabd.get(t, ""), val) if x)   # 4.187.9: author review is the row's color; 4.230.0: New/Removed marks gave way to the groups
                 it = QTableWidgetItem(W.shown(val) if col == "Status" else NODEF if none else
                                       ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
                 if col == "Term":

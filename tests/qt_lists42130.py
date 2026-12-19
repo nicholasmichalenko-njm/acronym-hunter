@@ -72,7 +72,7 @@ lp.fill(); app.processEvents()
 
 # ---- C1: the tab is Lists
 names = [w.page_tabs.tabText(i).split(" (")[0] for i in range(w.page_tabs.count())]
-check("C1: the tabs read Decide, Lists, First use (4.229.0: Changes gone)", names[:3] == ["Decide", "Lists", "First use"], names)
+check("C1: the tabs read Decide, Lists, First use (4.230.0: Changes gone)", names[:3] == ["Decide", "Lists", "First use"], names)
 
 # ---- C32, C33: no view switch
 check("C32, C33: no The effort's list / Lists to submit switch", not lp.b_list.isVisibleTo(w) and not lp.b_submit.isVisibleTo(w))
