@@ -1,4 +1,4 @@
-"""4.229.0 offscreen: VT1, variants of a decided term follow it (his card 2026-12-18 19:55 MT: "Yes, tie them
+"""4.231.0 offscreen: VT1, variants of a decided term follow it (his card 2026-12-18 19:55 MT: "Yes, tie them
 automatically"). SDS added to the effort list with its meaning: SDSs, SDS. and Sds found in the same effort are tied to it
 and never come to decide; Untie is remembered; taken off the list, the ties made go. Invented terms, fictional file."""
 import os, sys, tempfile, time

@@ -229,7 +229,7 @@ def exclusion_add(page, terms, reason=None):
 
 
 def exclusion_window(page, run=True):
-    """Ordinary words (4.229.0, OW1; the Exclusion Lists' Terminology tab from 4.188.0, EL1): view them, take words off,
+    """Ordinary words (4.231.0, OW1; the Exclusion Lists' Terminology tab from 4.188.0, EL1): view them, take words off,
     open the workbook. Returns the dialog."""
     import acrdb
     import exclusionlists as XL

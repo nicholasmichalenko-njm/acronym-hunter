@@ -123,7 +123,7 @@ class TeamReferencesPage(QWidget):
              "Acronyms, Acronym Finder", [("Open in Excel", lambda: __import__("exclusionlists").open_in_excel())]),
             ("ordinary", "Ordinary words", "Words the acronym scan catches that are not terms (WILL, OF, CAUTION), never "
              "offered to decide in any effort, in any capitals. Shared beside Global Standards; not the Exclusion Lists.",
-             "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion()),     # 4.229.0 (OW1)
+             "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion()),     # 4.231.0 (OW1)
                                           ("Open in Excel", lambda: __import__("exclusionlists").open_in_excel(ordinary=True))]),
             ("ocrfix", "Fixes for misread text", "When the reader misreads a word in a picture, the fix used every time a "
              "picture is read on this PC.", "Every space that reads pictures", [("Open...", lambda: self.open_fixes())]),

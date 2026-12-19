@@ -371,7 +371,7 @@ def new_bar(op, host):
     s = op.session
     f, v = _frame(op); f.kind = "new"; f.terms = []
     parts = list(getattr(op, "part_terms", None) or [])
-    f.combine = bool(parts)                               # CB1 (4.229.0): a find and the words around it, as one term
+    f.combine = bool(parts)                               # CB1 (4.231.0): a find and the words around it, as one term
     v.addWidget(D.label("<b>Make one term</b>" if f.combine else "<b>Not found before</b>"))
     f.seen = D.label("", None); f.seen.setTextFormat(Qt.RichText); v.addWidget(f.seen)
     _seen(f, op.new_text)
@@ -407,7 +407,7 @@ def new_bar(op, host):
 
 
 def combine_label(term):
-    """CB1 (4.229.0): the card's top button, Make one term: 18 SDS."""
+    """CB1 (4.231.0): the card's top button, Make one term: 18 SDS."""
     t = " ".join(str(term or "").split())
     return f"Make one term: {t}" if len(t) <= 24 else "Make one term"
 

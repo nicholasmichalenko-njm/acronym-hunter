@@ -2,7 +2,7 @@
 effort or every effort"; his words that evening: "Remove Leave out always. I think this is going to be replaced by my
 updated approach that includes the exclusion list"). Under Not a term..., in place of An ordinary word: it asks This
 effort (first, Enter takes it) or Every effort, each with what it does under it; Back. Rules only (No AI); nothing
-leaves the PC. 4.229.0 (NC1): the question is gone; Exclusion list: this effort and Exclusion list: every effort are
+leaves the PC. 4.231.0 (NC1): the question is gone; Exclusion list: this effort and Exclusion list: every effort are
 two buttons on the card itself (notwhy)."""
 import os
 
@@ -22,7 +22,7 @@ def has_book(session):
 
 # ------------------------------------------------------------------ EL3: a term already excluded, on its card
 TAKE_OFF = "Take off exclusion list"
-TAKE_OFF_ORD = "Take off Ordinary words"         # 4.229.0 (OW1)
+TAKE_OFF_ORD = "Take off Ordinary words"         # 4.231.0 (OW1)
 EFFORT_LIST = "this effort's Exclusion List"
 SHARED = "the shared Exclusion Lists"
 MOVE = "Move to every effort"
@@ -33,7 +33,7 @@ def where_line(session, terms):
     out = []
     for t in terms:
         w = XL.where_left_out(t, session)
-        if w and w[0] == "every" and w[1] == XL.TERMINOLOGY:     # 4.229.0 (OW1): its own list
+        if w and w[0] == "every" and w[1] == XL.TERMINOLOGY:     # 4.231.0 (OW1): its own list
             out.append(f"{t}: on Ordinary words")
         elif w:
             name = EFFORT_LIST if w[0] == "effort" else SHARED

@@ -1,4 +1,4 @@
-"""4.229.0 offscreen: CB1, Make one term (his card 2026-12-18 19:49 MT: "Select it, card offers Combine"; his words that
+"""4.231.0 offscreen: CB1, Make one term (his card 2026-12-18 19:49 MT: "Select it, card offers Combine"; his words that
 evening: "when I'm selecting a term in the text and what I select is part of a highlighted found item, it unselects
 everything ... What I'd like to be able to do is say combine"). Highlighting a find with the words around it, spaces
 and all (18 SDS around SDS), makes the card Make one term: 18 SDS; pressed, 18 SDS is on the effort list and holds SDS

@@ -31,7 +31,7 @@ def ask(page, terms, anchor=None, run=True):
         a.triggered.connect(lambda: skip(page, terms, where="effort"))
     a = m.addAction(XA.EVERY[0]); a.setToolTip(XA.EVERY[1])
     a.triggered.connect(lambda: skip(page, terms, where="every"))
-    from . import selexcl as SX                         # 4.229.0 (OW1): an ordinary word, apart from the exclusion lists
+    from . import selexcl as SX                         # 4.231.0 (OW1): an ordinary word, apart from the exclusion lists
     m.addSeparator()
     a = m.addAction(SX.ORDINARY[0]); a.setToolTip(SX.ORDINARY[1])
     a.triggered.connect(lambda: skip(page, terms, where="ordinary"))

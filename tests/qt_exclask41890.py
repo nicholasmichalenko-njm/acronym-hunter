@@ -102,12 +102,12 @@ show("SCOPE")
 def open_ask(term):
     MG.set_free(None); MG.set_size(None)
     b = pick(term); MG.place(op); app.processEvents()
-    return b                                        # 4.229.0 (NC1): the choices are on the card, no step to open
+    return b                                        # 4.231.0 (NC1): the choices are on the card, no step to open
 
 
 s.results["ZQPM"].update(in_db=True, definitions=["Kestrel Quick Power Module"])
 b = open_ask("ZQPM")
-check("NC1 (4.229.0): the card has Exclusion list: this effort and every effort, one click each (Leave out always is gone)",
+check("NC1 (4.231.0): the card has Exclusion list: this effort and every effort, one click each (Leave out always is gone)",
       b.excl["effort"].text() == "Exclusion list: this effort" and b.excl["every"].text() == "Exclusion list: every effort"
       and b.excl["effort"].isVisibleTo(b) and not any(x.text() in ("Leave out always", "An ordinary word", "Add to exclusion list")
                                                       for x in b.findChildren(QAbstractButton)))
@@ -138,7 +138,7 @@ check("Undo: off the shared workbook", "ZQPM" not in SK.terms() and not s.result
 s.results.setdefault("HEREBY", {"status": "NEW CANDIDATE", "locations": []})
 class _F: terms, picked = ["HEREBY"], []
 acrdecide.exclude(op, _F, "every"); app.processEvents()
-check("4.229.0 (OW1): the exclusion list takes what is put there as written, even an ordinary word (no Terminology guess)",
+check("4.231.0 (OW1): the exclusion list takes what is put there as written, even an ordinary word (no Terminology guess)",
       any(r["term"] == "HEREBY" for r in XL.read(None)[XL.ACRONYMS]) and not XL.on_tab(XL.TERMINOLOGY, "HEREBY"))
 op.undo_last(); app.processEvents()
 acrdecide.exclude(op, _F, "ordinary"); app.processEvents()

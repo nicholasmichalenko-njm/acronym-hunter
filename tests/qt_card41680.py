@@ -121,11 +121,11 @@ check("... + Also on each meaning not picked, its hover text short", not b.inlin
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
 order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Pick letters...", "Tag: Author Review", "This effort",
-         "Ordinary word", "Fix the reading"]          # 4.229.0 (NC1): the Not a term choices on the card, under Author review
+         "Ordinary word", "Fix the reading"]          # 4.231.0 (NC1): the Not a term choices on the card, under Author review
 check("... then It is on one line, Add, Author review, the Not a term rows, then Change the term",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
       and b.four["later"].y() > b.main.y() and "not" not in b.four, labs)
-check("SF18: no More menu; every action is on the card (4.229.0: no Not a term... step)", "More" not in labs and "Not a term..." not in labs
+check("SF18: no More menu; every action is on the card (4.231.0: no Not a term... step)", "More" not in labs and "Not a term..." not in labs
       and {"Exclusion list: every effort", "This page only", "Ordinary word"} <= set(labs))
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 # 4.169.0: the type tags' legend (his words of 2026-12-09 17:18 MT) adds one line above the page, about 22 px
