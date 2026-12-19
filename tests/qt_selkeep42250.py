@@ -1,4 +1,4 @@
-"""4.224.0 offscreen (fix). His words 2026-12-18 17:14 MT: "Right click menu for acronyms doest work. It appears but
+"""4.225.0 offscreen (fix). His words 2026-12-18 17:14 MT: "Right click menu for acronyms doest work. It appears but
 doesn't allow clicking drop-down menu options". Cause: highlighting a found acronym on Decide's page redrew the page
 (the find's card opened) and the highlight was lost, so the right-click menu came up with Add selected as a term, Not a
 term here and Add to exclusion list greyed. Now the words stay highlighted after the redraw. Fictional content (the
