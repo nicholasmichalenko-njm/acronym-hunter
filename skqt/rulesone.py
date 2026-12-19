@@ -108,21 +108,7 @@ class RulesView(QWidget):
 
     def sync(self):
         """RU3: what the customer requires and page-limited, from Shred's submission requirements, kept on the effort."""
-        ws = self.host.ws
-        if ws is None:
-            return False
-        try:
-            from .custdocs import Ctx
-            import formatreq as FR
-            c = Ctx(self.host)
-            rows = c.reg.rows()
-            pl = FR.for_effort(c.lib, getattr(c, "rec", None))["page_limited"] if getattr(c, "lib", None) is not None else None
-            if pl is None:
-                pl = FR.card(rows)["page_limited"]
-            return RS.sync_effort(ws, rows, pl)
-        except Exception:  # noqa: BLE001
-            diag.swallowed()
-            return False
+        return RS.refresh_effort(self.host.ws)
 
     def _ws(self):
         return self.host.ws if self.scope == "effort" else None
@@ -272,7 +258,7 @@ class RulesView(QWidget):
 
     # ------------------------------------------------------------ changes
     def _done(self, what):
-        diag.activity("rule_changed", what=what)
+        diag.activity("rule_changed")
         self.fill()
         rp = getattr(self.host, "rules_page", None)
         if rp is not None and getattr(rp, "view", None) is self:

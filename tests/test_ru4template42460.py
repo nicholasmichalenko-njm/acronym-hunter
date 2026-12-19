@@ -35,7 +35,8 @@ schema = json.load(open(ED.schema_path(), encoding="utf-8"))
 errs = MS.errors(dict(r, manifest_revision=1), schema)   # publish sets the revision
 check("... rules.json still follows its schema", not errs, errs[:3])
 
-RS.sync_effort(ws, [{"kind": "Format", "subject": "Font in tables and figures", "value": "9 point", "doc": "Kestrel RFP"}], True)
+import effortrec as R
+rec = R.Record(ws.root); rec.data["page_limited"] = "yes"; rec.save()     # marked page-limited on Effort Home
 EFM.set_value(cfg, ws, "body_size", 12)
 out = os.path.join(tmp, "templates"); os.makedirs(out)
 job = RS.make_template(cfg, ws, out, "Kestrel")
@@ -46,6 +47,42 @@ check("... the effort's 12 pt body text reaches the styles (24 half-points)", 'w
 check("... the page-limited preset's single spacing reaches them (line 240, auto)", 'w:line="240"' in styles)
 job2 = RS.make_template(cfg, None, out, "Global Standards")
 check("Make template for the Global Standards too", os.path.isfile(job2.copy) and job2.template_name == "Global Standards")
+
+check("... Make template reads the page-limited mark itself (no visit to Rules needed)", (ws.get(RS.EFFORT_KEY) or {}).get("page_limited") is True)
+
+# The code review's findings (4.246.0)
+import bookmerge as BM, techedit as T, techsheet as TS
+s = TS.sheet(ws); s["off"] = ["range_dash", "long_sentence", "capitals"]; TS.save(ws, s)
+off = TS.for_review(cfg, ws)["off"]
+check("Copy Review: an old style-sheet switch cannot keep a fixed or value rule off; a switch rule stays off",
+      "range_dash" not in off and "long_sentence" not in off and "capitals" in off, off)
+s["off"] = []; TS.save(ws, s)
+before = RS.get(cfg, "long_sentence", ws)["value"]
+check("A value that cannot be read is refused, nothing changes", RS.set_value(cfg, "long_sentence", "forty", ws) is None
+      and RS.set_value(cfg, "long_sentence", "40 words", None) is None and RS.get(cfg, "long_sentence", ws)["value"] == before)
+check("... a choice is read whatever its capitals", RS.readable("numbered_parts", "lower case") == "Lower case")
+written = RS.sheet_rows(cfg, ws)                          # the effort's workbook written: long sentences 30, inherited
+RS.set_global_value(cfg, "long_sentence", 35)             # then the Global Standards change
+changed = RS.read_rows(cfg, written, ws)
+check("The effort's workbook read back untouched keeps the Global change (an inherited value is not taken as the effort's)",
+      "long_sentence" not in changed and RS.get(cfg, "long_sentence", ws)["value"] == 35, changed)
+for x in written:
+    if x["ID"] == "long_sentence":
+        x["Value"] = 28
+changed = RS.read_rows(cfg, written, ws)
+check("... a value typed there is the effort's own", "long_sentence" in changed and RS.get(cfg, "long_sentence", ws)["value"] == 28, changed)
+RS.set_value(cfg, "long_sentence", "", ws); RS.set_global_value(cfg, "long_sentence", "")
+
+
+def para(i, text):
+    return {"i": i, "text": text, "style": "", "heading": False, "table": False, "outline": None}
+
+
+only_word = ([para(0, "Power margin is 20 percent at end of life.")], {"tracked": 0, "comments": 0, "hidden": 0})
+f = [x for x in T.review(only_word, sheet={"values": {"percent": "%"}}) if x["rule"] == "percent"]
+check("Rules says %: a draft that writes only percent is flagged", len(f) == 1 and f[0]["fix"] == "20%", f)
+check("... with no Rules value, one way kept throughout is fine", not [x for x in T.review(only_word) if x["rule"] == "percent"])
+check("Typed edits on the Rules tab are matched row by row in the workbook (by ID)", BM.KEYS.get("Rules") == "ID")
 
 print(f"\n{sum(checks)}/{len(checks)} checks passed")
 sys.exit(0 if all(checks) else 1)

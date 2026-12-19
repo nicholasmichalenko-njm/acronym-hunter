@@ -224,8 +224,8 @@ def review(source, level="full", sheet=None, refs=None):
     running = "\n".join(p["text"] for p in body if not p["table"])
     n_sign, n_word = len(re.findall(r"\d\s?%", running)), len(re.findall(r"\d\s+percent\b", running, re.I))
     pct_minor = "" if not (n_sign and n_word) else ("percent" if n_sign >= n_word else "%")
-    if pct_minor and pct_way in ("%", "percent"):        # RU1: when both are used, the way chosen on Rules stays
-        pct_minor = "percent" if pct_way == "%" else "%"
+    if pct_way in ("%", "percent"):                      # RU1: the way chosen on Rules stays; the other is flagged
+        pct_minor = ("percent" if n_word else "") if pct_way == "%" else ("%" if n_sign else "")
     banned = [(it, __import__("banned").pattern(it["Phrase"])) for it in (refs.get("banned") or []) if it.get("Phrase")]
     others = [n for n in (refs.get("other_names") or []) if len(n) >= 4]
     sec_of = {}

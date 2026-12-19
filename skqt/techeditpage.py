@@ -222,9 +222,10 @@ class TechEditPage(QWidget):
         if not fs:
             return []
         import ruleset as RS                           # RU2: a fixed rule has no switch (his card RQ2)
-        fixed = {rid for rid, m in RS.WRITING_META.items() if m[0] == RS.FIXED}
+        fixed = {rid for rid, m in RS.WRITING_META.items() if m[0] != RS.SWITCH}    # fixed, or a value chosen on Rules
         if any(f["rule"] in fixed for f in fs):
-            self.host.status("A fixed rule cannot be skipped. If the customer asks otherwise, set it aside on Rules.")
+            self.host.status("This rule cannot be skipped here. Change its value on Rules, or, if the customer asks "
+                             "otherwise, set it aside there.")
         s = self.sheet(); s["off"] = sorted(set(s["off"]) | {f["rule"] for f in fs if f["rule"] not in fixed}); self.save_sheet(s)
         self.found = [f for f in self.found if f["rule"] not in s["off"]]
         self.fill()

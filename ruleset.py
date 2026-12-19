@@ -127,8 +127,11 @@ def set_global_value(config_dir, rid, v):
     import rulebook as RB
     d = RB.load_extra(config_dir)
     vals = dict(d.get("values") or {})
-    v = None if v in (None, "") else value_of(rid, {rid: v})
-    if v is None or v == VALUES[rid][0]:
+    if v not in (None, ""):
+        v = readable(rid, v)
+        if v is None:
+            return None                                  # cannot be read: nothing changes
+    if v in (None, "") or v == VALUES[rid][0]:
         vals.pop(rid, None)
     else:
         vals[rid] = v
@@ -154,6 +157,24 @@ def save_effort(ws, e):
         __import__("teamlib").mark_effort_dirty(ws)
     except Exception:  # noqa: BLE001
         diag.swallowed()
+
+
+def readable(rid, v):
+    """A writing rule's value as typed, in the form kept; None when it cannot be read (it is refused, never defaulted)."""
+    if rid not in VALUES or v in (None, ""):
+        return None
+    _d, choices, _t = VALUES[rid]
+    if rid == "long_sentence":
+        try:
+            n = int(str(v).strip())
+        except (TypeError, ValueError):
+            return None
+        return n if 10 <= n <= 80 else None
+    t = str(v).strip()
+    for c in choices:
+        if str(c).casefold() == t.casefold() or str(_show(c)).casefold() == t.casefold():
+            return c
+    return None
 
 
 def value_of(rid, vals):
@@ -331,10 +352,14 @@ def set_value(config_dir, rid, v, ws=None):
         return set_global_value(config_dir, rid, v)
     e = effort(ws)
     inherited = value_of(rid, global_values(config_dir))
-    if v in (None, "") or value_of(rid, {rid: v}) == inherited:
+    if v not in (None, ""):
+        v = readable(rid, v)
+        if v is None:
+            return None                                  # cannot be read: nothing changes
+    if v in (None, "") or v == inherited:
         e["values"].pop(rid, None)
     else:
-        e["values"][rid] = value_of(rid, {rid: v})
+        e["values"][rid] = v
     save_effort(ws, e)
     return value_of(rid, dict(global_values(config_dir), **e["values"]))
 
@@ -375,6 +400,12 @@ def sheet_rows(config_dir, ws=None):
         if ws is not None:
             row["Customer asks (where)"] = r.get("customer", "")
         out.append(row)
+    if ws is not None:                                   # as written, so a value inherited then is not read as the effort's
+        d = dict(ws.get(EFFORT_KEY) or {})
+        written = {row["ID"]: [row["Value"], row["On"], row.get("Customer asks (where)", "")] for row in out}
+        if d.get("written") != written:
+            d["written"] = written
+            ws.set(EFFORT_KEY, d)
     return out
 
 
@@ -386,20 +417,24 @@ def read_rows(config_dir, rows, ws=None):
     """A Rules tab, as typed, back into the values (for every effort with ws None, else this effort). Look values and
     the read-only columns are left alone. Returns the rule ids changed."""
     have = {r["id"]: r for r in rules(config_dir, ws)}
+    written = dict(((ws.get(EFFORT_KEY) or {}).get("written") or {})) if ws is not None else {}
     changed = []
     for row in rows or []:
         rid = str(row.get("ID") or "").strip()
         r = have.get(rid)
         if r is None:
             continue
+        was = written.get(rid)
+        if was and [str(row.get(c) if row.get(c) is not None else "").strip() for c in ("Value", "On", "Customer asks (where)")] \
+                == [str(x or "").strip() for x in was]:
+            continue                                     # untouched since written: the values in force stand
         if r.get("preset"):
             typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
             if typed and _show(r["value"]) != typed and set_preset(config_dir, r["preset"], typed) is not None:
                 changed.append(rid)
         elif r["kind"] == CHOICE and rid in VALUES:
             typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
-            if typed and str(_show(r["value"])) != typed:
-                set_value(config_dir, rid, typed, ws)
+            if typed and str(_show(r["value"])) != typed and set_value(config_dir, rid, typed, ws) is not None:
                 changed.append(rid)
         elif r["kind"] == SWITCH and row.get("On") not in (None, ""):
             want = _yes(row.get("On"))
@@ -566,6 +601,24 @@ def sync_effort(ws, rows, page_limited):
     return True
 
 
+def refresh_effort(ws):
+    """sync_effort from the effort's own files (Shred's submission requirements and the page-limited mark), for the
+    places that change them or read them: opening the effort, Effort Home's save, Rules, Make template, the macros."""
+    if ws is None:
+        return False
+    try:
+        import docversions as DV
+        import effortrec as R
+        import formatreq as FR
+        import subreq as SR
+        lib = DV.Library(ws.p("documents")).load()
+        rows = SR.Register(lib).rows()
+        return sync_effort(ws, rows, FR.for_effort(lib, R.Record(ws.root))["page_limited"])
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return False
+
+
 def limit_of(ws, key):
     d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
     lim = (d.get("limits") or {}).get(key)
@@ -603,6 +656,7 @@ def make_template(config_dir, ws, folder, name, word=None):
     import prodrules as PRL
     import prodtemplate as PT
     import templatereg as TR
+    refresh_effort(ws)
     std = PRL.for_effort(config_dir, ws)
     name = TR.clean_name(name or std.get("name") or "Template") or "Template"
     ver = TR.next_version(config_dir, name)

@@ -42,7 +42,8 @@ def for_review(config_dir, ws):
     s = sheet(ws)
     try:
         import ruleset as RS
-        s["off"] = sorted(set(s["off"]) | set(RS.writing_off(config_dir, ws)))
+        kept = {rid for rid, m in RS.WRITING_META.items() if m[0] != RS.SWITCH}      # fixed and choice rules: no switch
+        s["off"] = sorted({x for x in s["off"] if x not in kept} | set(RS.writing_off(config_dir, ws)))
         s["values"] = RS.writing_values(config_dir, ws)
     except Exception:  # noqa: BLE001
         diag.swallowed()

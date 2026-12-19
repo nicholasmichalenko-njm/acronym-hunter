@@ -434,6 +434,7 @@ class MainWindow(QMainWindow):
         try:                                       # 2.90.0: a note in the effort's app data folder: the app's files
             import effortfolders as EF
             EF.note_app_data(ws.root); __import__("effortset").enter(self.config_dir, ws.root)   # 4.32.0: the effort's own standards
+            __import__("ruleset").refresh_effort(ws)                 # RU3 (4.245.0): customer limits, page-limited preset
         except Exception:
             diag.swallowed()
         if self.efforts.current != name:          # 2.84.0: the next start (after an update too) reopens this effort
