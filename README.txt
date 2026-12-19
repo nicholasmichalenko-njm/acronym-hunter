@@ -1458,6 +1458,10 @@ ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
   - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
     takes the term out of every place in the document you are looking at, and later scans of that document leave it out
     too. The effort's other documents still find it. Undo puts it back.
+ACRONYMS: ONE A TO Z FOR THE LIST AND ITS EXPORT (4.227.0)
+  - The Lists tab, Export the list... (Word and Excel) and the effort workbook's Acronyms tab hold the terms in one
+    order: letters only (case, periods, hyphens and spaces ignored), a Greek letter by its name, another symbol by its
+    meaning's first word.
 ACRONYMS: EDIT A MEANING ON THE CARD (4.219.0)
   - Edit beside a meaning on the card for a find opens a box to correct it. A meaning from your database is corrected
     in the database (and in this effort's list where the list uses it); one in this effort's list is corrected there.
