@@ -40,7 +40,7 @@ def pump():
 
 
 check("Quick tools is not in the menu or the switcher; the zones are four", "tools" not in w.step_btns
-      and "tools" not in dict(MW.SWITCHER) and [g for g, _i in MW.RAIL] == ["Effort", MW.FORMATTING, "Settings"]
+      and "tools" not in dict(MW.SWITCHER) and [g for g, _i in MW.RAIL] == ["Effort", "Technical Editing", MW.FORMATTING, "Settings"]
       and set(MW.STEP_KEYS) >= {"home", "library", "assign", "matrix", "setups", "drafts", "finalcheck"})
 check("... nor in Ctrl+K", not HC.page_now(w, "tools"))
 check("the top bar's Tools menu: the four loose-file tools, then Themes and Shred accuracy",
