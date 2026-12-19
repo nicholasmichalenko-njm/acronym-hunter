@@ -115,7 +115,8 @@ check("On the page is shown: the page keeps a right margin of 320 and a gap, on 
       and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin() and MG.CARD_W == 320,
       (op.view.viewportMargins().right(), MG.margin()))
 ap.tabs.setCurrentIndex(1); app.processEvents()
-check("... Everything found: the margin is given back", op.view.viewportMargins().right() == 0 and op.text.viewportMargins().right() == 0)
+check("... 4.212.0 (AM3): Decide is one view, so the page and its margin stay", ap.tab_stack.currentIndex() == 0
+      and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin())
 ap.tabs.setCurrentIndex(0); app.processEvents()
 check("... On the page again: the margin is back", op.view.viewportMargins().right() == MG.margin())
 show(pdf6)
@@ -133,8 +134,8 @@ op.view.verticalScrollBar().setValue(op.view.verticalScrollBar().value() + 40); 
 check("... and stays exactly there when the page scrolls", b.geometry().top() == y0, (b.geometry().top(), y0))
 order = labels(b)
 check("CD1 (4.168.0): Add first, then Not a term..., Author review in one row (SF18), then Not a term on this page only (4.188.1: in its list)",
-      [x for x in order if x in ("Add to effort list", "Not a term...", "Author review")][:3]
-      == ["Add to effort list", "Not a term...", "Author review"]
+      [x for x in order if x in ("Add to effort list", "Not a term...", "Tag: Author Review")][:3]
+      == ["Add to effort list", "Not a term...", "Tag: Author Review"]
       and b.four["not"].y() == b.four["later"].y() and b.four["not"].y() > b.main.y()
       and order.index("Author review") < order.index("This page only") and b.b_here is b.why["here"], order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
@@ -147,7 +148,7 @@ check("... the longest label fits the card", max(b.four[k].sizeHint().width() fo
 check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Edit the find..." in labels(b)
       and not b.b_here.isEnabled())
 b.cand.setText(b.terms[0]); app.processEvents()
-check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Not a term...", "Author review"]
+check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Not a term...", "Tag: Author Review"]
       and b.b_here.isEnabled())
 show(text_page)
 k0 = first_open()

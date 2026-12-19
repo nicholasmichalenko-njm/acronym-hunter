@@ -43,7 +43,7 @@ w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
 import acrsuggest as AS
 AS.differs_from_database = lambda results: {"KTV": ("Kestrel Test Vehicle", ["Kestrel Thermal Vacuum"])}   # the database's say
-check("the row's command reads Add to my database", "Add to my database" in LB.ROW and "Add to this PC's database..." not in LB.ROW)
+check("the row's command reads Add to database, with My database (this PC) in it (4.213.0, AM4 C21)", "Add to database" in LB.ROW and LB.DATABASES[0][1] == "My database (this PC)")
 check("Add to my database is not shown before the Show choice", not lp.b_adddb.isVisible())
 i = lp.f_status.findText(LP.DBDIFF)
 check("Show has Meanings not in my database", i >= 0)

@@ -141,8 +141,8 @@ check("before it is pressed, the reasons are not on the card", not b.why_w.isVis
 b.b_not.click(); app.processEvents()
 check("pressed: the reasons show in place of the card's middle", b.why_w.isVisibleTo(b) and not b.middle.isVisibleTo(b))
 words = [x.text() for x in b.why_w.findChildren(QAbstractButton) if x.isVisibleTo(b)]
-check("the reasons, in order (4.200.0, XS-A: under Not a term here and Never a term): Read wrong, This page only, This effort, Add to exclusion list, Back",
-      words == ["Read wrong", "This page only", "This effort", "Add to exclusion list", "Back"], words)
+check("the reasons, in order (4.200.0, XS-A: under Not a term here and Never a term; 4.218.0: Part of a word...): Read wrong, This page only, This document, This effort, Part of a word..., Add to exclusion list, Back",
+      words == ["Read wrong", "This page only", "This document", "This effort", "Part of a word...", "Add to exclusion list", "Back"], words)
 says = [x.text() for x in b.why_w.findChildren(QLabel) if x.isVisibleTo(b)]
 check("each reason says what it does, under it", len(says) >= 5 and all(b.why[k].toolTip() for k in b.why), says)
 check("a text find has no Not text", "nottext" not in b.why and getattr(b, "b_nottext", None) is None)

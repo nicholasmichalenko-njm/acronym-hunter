@@ -40,6 +40,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 980); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 check("QF3 (4.147.0): Head start's bar is Add a term (main), Scan again, Scan another file..., Paste a picture, Customer's lists...",
       ap.bar.main is ap.b_addterm and [b.text() for b in ap.bar.commands] == ["Add a term", "Scan again", "Scan another file...",
       "Paste a picture", "Customer's lists..."], [b.text() for b in ap.bar.commands])

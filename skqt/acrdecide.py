@@ -12,7 +12,7 @@ import diag
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
          "not": ("Not a term...", "Fix and mark Not a term", "X"),   # 4.188.1: it asks why
          "skip": ("Skip", "Fix only: decide it after", "N"),     # SF8 (4.167.4): fix, not on the list
-         "later": ("Author review", "Fix and mark for author review", "R")}    # SF18 (4.168.1; his words 2026-12-09:
+         "later": ("Tag: Author Review", "Fix and mark for author review", "R")}   # 4.212.0 (AM3, C22)    # SF18 (4.168.1; his words 2026-12-09:
                                                                          # "I don't need Later Come back to it")
 ORDER = ("add", "not", "skip", "later")
 REVIEW_TIP = ("With a meaning picked or typed: adds it with the meaning picked and marks it Author review, for its author to "
@@ -22,6 +22,33 @@ TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
 SAVED_PC = " The corrected read is saved on this PC."
 FIX_HINT = "Type it, or highlight it on the page. The corrected read is kept, and the decision is made on the corrected term."
+
+
+UNTAG = "Remove tag for Author Review"       # 4.212.0 (AM3; his words C22, 2026-12-16 18:19 MT: "Once tagged for Author Review,
+                                              # this menu item changes to allow the user to Remove tag for Author Review")
+
+
+def tagged(s, ws, terms):
+    """Whether every term is tagged for author review: marked so while still to decide, or in the list with the mark."""
+    import acrreview as AR
+    return bool(terms) and all(LT.reason_of(s, t) == "author" or AR.is_marked(ws, t) for t in terms)
+
+
+def untag(op, f):
+    """Remove tag for Author Review: the mark comes off (still to decide, or in the list); Undo puts it back."""
+    import acrreview as AR
+    s, ws, terms = op.session, getattr(op.page.host, "ws", None), list(f.terms)
+    was = LT.unmark(s, terms)
+    had = {t: AR.marked(ws).get(t) for t in terms}
+    for t in terms:
+        AR.clear(ws, t)
+
+    def back():
+        LT.put_back(s, was)
+        AR.put_back(ws, [fl for fl in had.values() if fl is not None])
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    diag.activity("acronym_page_untag_review", n=len(terms))
+    return op.decided("", undo=back, move=False, line=f"{words}: the Author Review tag is taken off.")
 
 
 def label(kind, fixed=False):
@@ -52,12 +79,14 @@ def relabel(f):
     fixed = bool(candidate(f))
     grow = fixed and longer(f.terms[0], candidate(f))     # EF1: a longer term is no fix of a reading: the plain words
     for k, b in getattr(f, "four", {}).items():
-        b.setText(label(k, fixed and not grow))
+        b.setText(UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed and not grow))
     if getattr(f, "fix_add", None) is not None:
         f.fix_add.setText(f"Add {candidate(f)} to effort list" if grow else label("add", True))
     if getattr(f, "fix_hint", None) is not None:
         f.fix_hint.setText(f"{f.terms[0]} inside {candidate(f)} is part of it everywhere in this effort; {f.terms[0]} "
                            "written alone is still found." if grow else FIX_HINT)
+    if getattr(f, "b_doc", None) is not None:              # 4.220.0: this document takes no fix either
+        f.b_doc.setEnabled(not fixed)
     if getattr(f, "b_here", None) is not None:
         f.b_here.setEnabled(not fixed)
         f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
@@ -286,6 +315,23 @@ def here(op, terms):
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     diag.activity("acronym_page_not_term_here", n=len(terms))
     return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term on this page only.")
+
+
+def doc_name(op):
+    """The document of the page in view, or "" (4.220.0)."""
+    import acrplace as AP
+    key = getattr(op, "key", None)
+    return AP.doc_of(key) if key else ""
+
+
+def in_doc(op, terms):
+    """4.220.0: Not a term anywhere in this document (in later scans of it too); a find in the effort's other documents."""
+    import acrplace as AP
+    s, name = op.session, doc_name(op)
+    took = AP.not_in_doc(s, terms, name)
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    diag.activity("acronym_page_not_term_doc", n=len(terms))
+    return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term in {name.replace('From our drafts: ', '', 1)}.")
 
 
 def take_off(op, terms):

@@ -31,7 +31,7 @@ TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"),
         # units back"): the customer's documents and our drafts, two tabs of one menu item, in the words of
         # claude/stationkeeper-acronyms-direction.md (its step AC1 adds Changes and The list, and takes Shred's group off)
         # 4.121.0 (AC1): The list is a tab of its own, with Found in (Customer, Our text, Our figure); 4.123.0 (AC3): Changes
-        "acronyms": [("acronyms", "Decide"), ("acrlist", "List"), ("acrchanges", "Changes"), ("draftacr", "First use")],   # 4.169.0 (NT1; T1, T5a, T6): the steps of the job   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
+        "acronyms": [("acronyms", "Decide"), ("acrlist", "Lists"), ("acrchanges", "Changes"), ("draftacr", "First use")],   # 4.169.0 (NT1; T1, T5a, T6): the steps of the job   # 4.25.3: a reviewer's commented PDF of a draft                # 4.4.0: Acronyms, each volume's draft against the list
         "finalcheck": [("finalcheck", "Report"), ("postsub", "After Submission"), ("keywords", "Keywords")],   # 4.91.0: the two older pages are where a report line opens (DETAIL)
         "templates": [("templates", "Templates"), ("tplprofiles", "From profiles"), ("profiles", "Effort Profiles")],   # 4.28.0, 4.28.2; 4.29.1: Template Studio is Setup's
         "audit": [("audit", "Audit"), ("applyword", "Apply in Word"), ("fixcopy", "Fix a Copy")]}   # 3.58.0  # 3.39.0: what the team needs from its own experts
