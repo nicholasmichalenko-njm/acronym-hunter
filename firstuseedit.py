@@ -16,7 +16,7 @@ def diff(before, now):
     q = 0
     while q < min(len(before), len(now)) - p and before[len(before) - 1 - q] == now[len(now) - 1 - q]:
         q += 1
-    while p > 0 and not before[p - 1].isspace():          # whole words: "KGS" becomes "Kestrel Ground Station (KGS)"
+    while p > 0 and not before[p - 1].isspace():          # whole words: "TERM" becomes "Its Meaning (TERM)"
         p -= 1
     while q > 0 and not before[len(before) - q].isspace():
         q -= 1
