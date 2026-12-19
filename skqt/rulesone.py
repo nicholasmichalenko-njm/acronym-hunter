@@ -31,7 +31,7 @@ class RulesView(QWidget):
         super().__init__()
         self.host = host
         self.tab = RS.WRITING
-        self.scope = "global"                                  # "global" | "effort"
+        self.scope = "standards"                                  # "standards" | "effort"
         self.rows = []
         self.current = None
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
@@ -44,6 +44,9 @@ class RulesView(QWidget):
         bar.addWidget(D.label("Rules for", "label", wrap=False))
         self.scope_box = QComboBox(); self.scope_box.currentIndexChanged.connect(lambda _i: self.set_scope(self.scope_box.currentData()))
         bar.addWidget(self.scope_box)
+        self.b_make = D.button("Make template", "primary", lambda: self.make_template(),
+                               "A Word template (.dotx) built from the rules in use")     # RU4 (4.246.0): Rules' main button
+        bar.addWidget(self.b_make)
         v.addLayout(bar)
         split = QSplitter(Qt.Horizontal); v.addWidget(split, 1)
         self.t = QTableWidget(0, 3)
@@ -69,7 +72,7 @@ class RulesView(QWidget):
         self.p_kind = D.label("", "muted"); p.addWidget(self.p_kind)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         self.p_value = QComboBox(); self.p_value.setEditable(True); self.p_value.setMinimumWidth(160)
-        self.b_set = D.button("Use this value", "primary", lambda: self.use_value())
+        self.b_set = D.button("Use this value", None, lambda: self.use_value())
         self.b_reset = D.button("Back to the Global Standards", "ghost", lambda: self.reset_value())
         row.addWidget(self.p_value, 1); row.addWidget(self.b_set); p.addLayout(row)
         p.addWidget(self.b_reset)
@@ -93,11 +96,11 @@ class RulesView(QWidget):
         ws = self.host.ws
         self.scope_box.blockSignals(True)
         self.scope_box.clear()
-        self.scope_box.addItem("Global Standards", "global")
+        self.scope_box.addItem("Global Standards", "standards")
         if ws is not None:
             self.scope_box.addItem(self.host.effort_name or "This effort", "effort")
         if self.scope == "effort" and ws is None:
-            self.scope = "global"
+            self.scope = "standards"
         self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
         self.scope_box.blockSignals(False)
         self.sync()
@@ -167,7 +170,7 @@ class RulesView(QWidget):
         self.fill()
 
     def set_scope(self, scope):
-        self.scope = scope or "global"
+        self.scope = scope or "standards"
         self.fill()
 
     def row_of(self, rid):
@@ -301,6 +304,37 @@ class RulesView(QWidget):
         got = RS.fit(self.host.config_dir, r["id"], self.host.ws)
         self._done("fit")
         return got
+
+    def make_template(self, folder=None, name=None, word=None):
+        """Make template: from the rules in use (the Global Standards, or this effort with its presets and own values)."""
+        import os, sys
+        rp = getattr(self.host, "prodstd_page", None)
+        if rp is not None and hasattr(rp, "template_ready") and not rp.template_ready():
+            return None
+        ws = self._ws()
+        if name is None:
+            name = (self.host.effort_name if ws is not None else "Global Standards") or "Template"
+        if folder is None:
+            folder = rp.template_folder() if rp is not None and hasattr(rp, "template_folder") else os.path.expanduser("~")
+        if word is None and sys.platform.startswith("win"):
+            import prodword
+            word = prodword.update_fields
+        self.host.status("Making the template...")
+        try:
+            job = RS.make_template(self.host.config_dir, ws, folder, name, word=word)
+        except Exception as e:  # noqa: BLE001
+            diag.swallowed()
+            self.host.status(f"The template was not made ({type(e).__name__}).")
+            return None
+        if ws is not None:
+            try:
+                import templatereg as TR
+                TR.note_on_effort(ws, job.template_name, TR.latest(self.host.config_dir, job.template_name))
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
+        diag.activity("rules_template_made")
+        self.host.status(f"Template made from the rules in use: {os.path.basename(job.copy)} in {os.path.dirname(job.copy)}.")
+        return job
 
     def reset_value(self):
         r = self.current

@@ -142,6 +142,8 @@ def rules(config_dir, ws, effort_path, std=None):
                            PercentStyle=vals.get("percent") or "%", LongSentenceWords=int(vals.get("long_sentence") or 30))
     if limits:
         out["page_limits"] = limits
+    out["rules"] = RS.for_macros(config_dir, ws)                # RU4 (4.246.0): the rules in use, as the Rules tab has them
+    out["settings"]["RulesFrom"] = "This effort"
     return out
 
 

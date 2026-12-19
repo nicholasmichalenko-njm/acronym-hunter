@@ -45,7 +45,7 @@ pg = w.rules_page
 check("the page opens on writing and look", w.stack.currentWidget() is pg and pg.stack.currentIndex() == 0 and pg.b_ours.isChecked())
 v = pg.view                                                      # 4.244.0 (RU2): Writing and Look, one row per rule
 ids = lambda: [pg.t.item(i, 0).data(Qt.UserRole) for i in range(pg.t.rowCount()) if pg.t.item(i, 0) is not None]   # noqa: E731
-check("it opens on Writing for the Global Standards", v.tab == "Writing" and v.scope == "global" and "serial_comma" in ids())
+check("it opens on Writing for the Global Standards", v.tab == "Writing" and v.scope == "standards" and "serial_comma" in ids())
 v.show_tab("Look"); app.processEvents()
 check("Look lists every production rule", all(f"R{i}" in ids() for i in range(1, 14)), ids()[:20])
 r7 = v.select("R7")

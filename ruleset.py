@@ -583,3 +583,36 @@ def fit(config_dir, rid, ws):
     if r is None or not r.get("breaks") or r.get("fit") is None:
         return None
     return set_look(config_dir, r["field"], r["fit"], ws)
+
+
+# ------------------------------------------------------------------ RU4: the macros' copy, and Make template
+def for_macros(config_dir, ws=None):
+    """The rules in use as rules.json's "rules" collection (the Rules tab's rows, keyed as the macros read a sheet: lower
+    case headers). "on" is Yes or No for every rule (a fixed rule set aside as the customer asks is No)."""
+    out = []
+    for row, r in zip(sheet_rows(config_dir, ws), rules(config_dir, ws)):
+        out.append({"id": row["ID"], "tab": row["Tab"], "group": row["Group"], "rule": row["Rule"], "value": row["Value"],
+                    "kind": row["Kind"], "on": YES if r["on"] else NO, "source": row["Source"], "chicago": row["Chicago"],
+                    "kept by": row["Kept by"]})
+    return out
+
+
+def make_template(config_dir, ws, folder, name, word=None):
+    """Make template (call e of the direction, Rules' main button): a .dotx built from the rules in use (the Global
+    Standards, the presets and, for an effort, its own values), named and versioned in the template list. Returns the job."""
+    import prodrules as PRL
+    import prodtemplate as PT
+    import templatereg as TR
+    std = PRL.for_effort(config_dir, ws)
+    name = TR.clean_name(name or std.get("name") or "Template") or "Template"
+    ver = TR.next_version(config_dir, name)
+    std["_template_name"], std["_template_version"], std["_standard"] = name, ver, std.get("name", "")
+    std["name"] = f"{name} v{ver}"
+    job = PT.make(std, folder, "", word=word, parts_dir=std.get("_parts_dir"))
+    try:
+        TR.record(config_dir, name, ver, job.copy, std["_standard"], getattr(job, "validation", None),
+                  (ws.name if ws is not None and hasattr(ws, "name") else ""))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    job.template_name, job.template_version = name, ver
+    return job
