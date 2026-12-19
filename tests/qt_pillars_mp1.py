@@ -145,6 +145,13 @@ if TE:
     w.go("home"); w.rail_go("techedit"); app.processEvents()
     check("... and the entry opens on the tab last used", lit() == "Readability")
     check("Copy Review left Drafts", "techedit" not in dict(MW.TABS["drafts"]))
+from skqt import programsview as PV
+_was = PV.is_open; PV.is_open = lambda _w: True          # a program in view (call e)
+w.go("deliverables"); app.processEvents()
+check("a program's Submit leaves Submission Check out", tabs() == ["Deliverables", "After Submission"], tabs())
+ok = w.go("finalcheck") is not False; app.processEvents()
+check("... and Submission Check of a file opens with no tab row, no error", ok and w.stack.currentWidget() is w.finalcheck_page and tabs() == [], tabs())
+PV.is_open = _was
 ok = all(k in MD.RAIL_OF for k in ("matrix", "outline", "setups", "finalcheck", "deliverables", "postsub", "keywords", "effortfmt", "studio"))
 check("every moved key lights an entry", ok and MD.RAIL_OF["matrix"] == MD.RAIL_OF["outline"] == MD.RAIL_OF["setups"] == "assign"
       and MD.RAIL_OF["finalcheck"] == MD.RAIL_OF["keywords"] == "deliverables")
