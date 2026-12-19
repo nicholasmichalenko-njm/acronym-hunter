@@ -43,8 +43,8 @@ def _WAU():
     return __import__("skqt.watchauto", fromlist=["x"])     # 4.25.1: the effort's own folder, watched
 
 
-from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, RAIL, RAIL_OF, REVIEW_VIEWS, STANDARDS,
-                      STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, VIEWS, members)   # 4.175.0: the menu as data
+from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, OWN_TITLE, RAIL, RAIL_OF, REVIEW_VIEWS, STANDARDS,
+                      STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, VIEWS, members, remember)   # 4.175.0: the menu as data
 from .pagetitles import TITLES                    # 3.53.0: every page's title and line
 
 
@@ -370,7 +370,7 @@ class MainWindow(QMainWindow):
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from
         3.53.0 to 4.50.0 it opened Unfiled; Unfiled takes no new work). NO_EFFORT: the pages that need none."""
-        return self.go({"home": "overview"}.get(key, key))      # 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
+        return self.go(__import__("skqt.menudef", fromlist=["x"]).last_tab(self, {"home": "overview"}.get(key, key)))      # MP1 (call c): the tab last used; 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
 
     def work_on(self, name):
         """3.53.0: the Working on box: an effort, or Unfiled (made when first used). The page you are on stays."""
@@ -1066,7 +1066,7 @@ class MainWindow(QMainWindow):
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
         from .navrail import STEP_TITLES                          # 3.96.0: a step's pages carry the step's name
         e = RAIL_OF.get(step, step)
-        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or e == "assign" or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
+        if e in STEP_TITLES and step not in OWN_TITLE and (step in dict(TABS.get(e, [])) or e == "assign" or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
         self.page_crumb.setText(GROUP_OF.get(step, ""))
         self.page_title.setText(t)
@@ -1102,7 +1102,8 @@ class MainWindow(QMainWindow):
             self._tab_keys = []
             self.page_tabs_box.setVisible(True)
             return []
-        tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, TABS.get(head) if step in dict(TABS.get(head, [])) else (TABS[head][:1] + [(step, TITLES[step][0])] + TABS[head][1:]) if step in DETAIL.get(head, ()) else None)   # 4.91.0 DETAIL: a page a report line opens is a tab only while it is open
+        tabs, lit = __import__("skqt.menudef", fromlist=["x"]).tabs_of(step, lambda k: TITLES[k][0])   # 4.91.0 DETAIL; MP1: SHOWN_AS
+        tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, tabs)
         if __import__("skqt.noeffort", fromlist=["x"]).wanted(self, step):   # 4.60.0: no parts until an effort is open
             tabs = []
         if tabs:                                                          # 3.57.0: set-aside tabs leave the bar
@@ -1121,7 +1122,7 @@ class MainWindow(QMainWindow):
                 n = (getattr(self, "path_facts", None) or {}).get("compare") if k == "compare" else __import__("skqt.acrtabcount", fromlist=["x"]).of(self, k)   # 4.6.0: Changes (3); 4.179.0 (DC3): the Acronyms tabs' counts
                 self.page_tabs.addTab((f"{label} ({n})" if n else label).replace("&", "&&")); self._tab_keys.append(k)   # 4.187.1: "Q&A", not "QA"
             if tabs:
-                self.page_tabs.setCurrentIndex(self._tab_keys.index(step))
+                self.page_tabs.setCurrentIndex(self._tab_keys.index(lit if lit in self._tab_keys else step)); remember(self, step, lit)
         finally:
             self._tab_sync = False
         self.page_tabs_box.setVisible(bool(tabs))
