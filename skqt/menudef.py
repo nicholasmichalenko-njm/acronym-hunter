@@ -11,7 +11,7 @@ RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "
                     ("redline", "Redlining"), ("finalcheck", "Submission Check")]),   # 4.126.0 (S1): two halves, navrail.HALVES
         # 4.227.0 (TE1; his card of 2026-12-18 19:15 MT, "Section with three pages",
         # claude/stationkeeper-technical-editing-direction.md): Technical Edit leaves Drafts for a section of its own
-        (TECH_EDIT, [("techedit", "Copy review"), ("stylesheet", "Style sheet"), ("readability", "Readability")]),
+        (TECH_EDIT, [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability")]),
         # 4.175.0 (RA1): no Global Standards entry (every standards page has the switch, skqt/stdbar.py); Formatting is an entry
         (FORMATTING, [("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"),
                       ("templates", "Templates"), ("rules", "Rules"), ("refs", "Team References")]),

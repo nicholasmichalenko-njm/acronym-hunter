@@ -598,7 +598,7 @@
  "skqt/guidetopics.py": {
   "sentence": [
    {
-    "s": "Copy review: the editor's pass on the words of a W",
+    "s": "Copy Review: the editor's pass on the words of a W",
     "why": "Technical Edit grammar: 30 words a sentence"
    },
    {
@@ -800,18 +800,6 @@
    {
     "s": "sentence",
     "why": "finding dict key (data)"
-   },
-   {
-    "s": "Grade level, words per sentence and the share of s",
-    "why": "Technical Edit readability: grammar sentence"
-   },
-   {
-    "s": "Words a sentence",
-    "why": "Technical Edit readability column: grammar sentence"
-   },
-   {
-    "s": "Sentences",
-    "why": "the sentence of our own draft around a finding (grammar), a table column"
    }
   ],
   "review": [
@@ -1100,6 +1088,34 @@
    {
     "s": "That file could not be opened as a Review Pack: ",
     "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   }
+  ]
+ },
+ "skqt/readabilitypage.py": {
+  "sentence": [
+   {
+    "s": "Words a sentence",
+    "why": "Readability column: grammar sentence"
+   },
+   {
+    "s": "Grade level, words a sentence and the share of s",
+    "why": "Readability: grammar sentence"
+   }
+  ]
+ },
+ "skqt/stylesheetpage.py": {
+  "sentence": [
+   {
+    "s": "Sentences",
+    "why": "the style sheet's rule row for sentence length (grammar)"
+   }
+  ]
+ },
+ "skqt/pagetitles.py": {
+  "sentence": [
+   {
+    "s": "How hard each section of a draft is to read: grade level, wo",
+    "why": "Readability page title: grammar sentence"
    }
   ]
  }

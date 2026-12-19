@@ -1455,15 +1455,15 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
 TECHNICAL EDITING (4.227.0)
-  - A Technical Editing section in the menu holds three pages: Copy review, Style sheet and Readability. Drafts no
+  - A Technical Editing section in the menu holds three pages: Copy Review, Style Sheet and Readability. Drafts no
     longer has an Edit tab.
-  - Copy review: pick a draft and a level, Review, then Accept or Skip each finding; Make the edited copy writes the
+  - Copy Review: pick a draft and a level, Review, then Accept or Skip each finding; Make the edited copy writes the
     accepted ones as tracked changes in a dated copy. Filter by kind.
-  - Style sheet: the effort's terms, words known, rules on or off, Keep together and Proper nouns. Stationkeeper Macros
+  - Style Sheet: the effort's terms, words known, rules on or off, Keep together and Proper nouns. Stationkeeper Macros
     in Word reads the same lists from the effort's data. A proper noun added in Word comes onto the list when the page
     opens. Export the style sheet... makes a Word file for authors.
   - Readability: grade level, words a sentence, passive share and words, for each section of a draft.
-  - % with numerals is fine (15%). Copy review flags it only when a draft writes both % and percent.
+  - % with numerals is fine (15%). Copy Review flags it only when a draft writes both % and percent.
 
 ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
   - Acronyms > Select a file... lists every document in the effort's Documents that can be read: the customer's

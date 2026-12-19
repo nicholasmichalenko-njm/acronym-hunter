@@ -58,8 +58,8 @@ def add_proper(s, words):
 
 
 def from_meanings(acronyms):
-    """Capitalized words of the acronym list's meanings ({term: meaning}): Kestrel Ground Station gives Kestrel, Ground,
-    Station. Small words (The, Of) are left out."""
+    """Capitalized words of the acronym list's meanings ({term: meaning}): Night Watch Office gives Night, Watch,
+    Office. Small words (The, Of) are left out."""
     out = set()
     for meaning in (acronyms or {}).values():
         for w in _CAP.findall(str(meaning or "")):

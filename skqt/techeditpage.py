@@ -29,7 +29,7 @@ class TechEditPage(QWidget):
         self.files, self.found, self.status, self.cur = [], [], {}, None      # status: {key: "Accepted" | "Skipped"}
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         outer.setSpacing(D.SPACE["m"])
-        outer.addWidget(D.label("Copy review: the editor's pass on the words. Every finding is a suggestion you accept or skip; "
+        outer.addWidget(D.label("Copy Review: the editor's pass on the words. Every finding is a suggestion you accept or skip; "
                                 "the edited copy holds the accepted ones as tracked changes, and the draft itself is never changed.", "muted"))
         outer.addWidget(self._review_tab(), 1)
 

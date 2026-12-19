@@ -28,7 +28,7 @@ def check(name, ok, info=""):
 
 
 MENU = ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check",
-        "Copy review", "Style sheet", "Readability",   # 4.227.0 (TE1): the Technical Editing section
+        "Copy Review", "Style Sheet", "Readability",   # 4.227.0 (TE1): the Technical Editing section
         "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)

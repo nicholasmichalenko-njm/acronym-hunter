@@ -1,6 +1,6 @@
 """Readability (4.227.0, TE1 of claude/stationkeeper-technical-editing-direction.md; his card of 2026-12-18 19:15 MT,
-"Section with three pages"): how hard each section of a draft is to read, lifted out of Copy review onto a page of its
-own under Technical Editing. Pick a draft (the same list Copy review has) and Read: grade level (Flesch-Kincaid), words
+"Section with three pages"): how hard each section of a draft is to read, lifted out of Copy Review onto a page of its
+own under Technical Editing. Pick a draft (the same list Copy Review has) and Read: grade level (Flesch-Kincaid), words
 a sentence and the share of sentences in the passive, by section. The draft is only read. Rules only; nothing leaves
 the PC."""
 import os
@@ -34,7 +34,7 @@ class ReadabilityPage(QWidget):
         v.addWidget(self.t, 1)
 
     def files(self):
-        """Copy review's drafts: the effort's Volumes folder and any added there."""
+        """Copy Review's drafts: the effort's Volumes folder and any added there."""
         te = getattr(self.host, "techedit_page", None)
         if te is None:
             return []
@@ -50,7 +50,7 @@ class ReadabilityPage(QWidget):
         self.draft.blockSignals(False)
         self.b_read.setEnabled(bool(fs))
         if not fs:
-            self.sum.setText("No draft yet: put drafts in the effort's Volumes folder, or Add files... on Copy review.")
+            self.sum.setText("No draft yet: put drafts in the effort's Volumes folder, or Add files... on Copy Review.")
 
     def read(self, path=None):
         path = path or self.draft.currentData()

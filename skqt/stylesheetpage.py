@@ -1,6 +1,6 @@
-"""Style sheet (4.227.0, TE1 of claude/stationkeeper-technical-editing-direction.md; his card of 2026-12-18 19:15 MT,
+"""Style Sheet (4.227.0, TE1 of claude/stationkeeper-technical-editing-direction.md; his card of 2026-12-18 19:15 MT,
 "Section with three pages"): the effort's own editing decisions on one page under Technical Editing. Terms, words known
-and rules on or off (once Technical Edit's second tab, 3.54.0), with Keep together and Proper nouns added. Copy review
+and rules on or off (once Technical Edit's second tab, 3.54.0), with Keep together and Proper nouns added. Copy Review
 reads it, and Stationkeeper Macros in Word reads the same list from the effort's data (effortdata.rules), so the app
 and Word judge the same way. Export the style sheet... gives authors a Word file. Rules only; nothing leaves the PC."""
 import os
@@ -22,7 +22,7 @@ class StyleSheetPage(QWidget):
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         v.setSpacing(D.SPACE["m"])
         top = QHBoxLayout(); v.addLayout(top)
-        top.addWidget(D.label("The effort's own decisions, on top of the starter rules and the team's lists. Copy review reads "
+        top.addWidget(D.label("The effort's own decisions, on top of the starter rules and the team's lists. Copy Review reads "
                               "them, and so do the Technical Edit tools in Word.", "muted"), 1)
         self.b_export = D.button("Export the style sheet...", "primary", lambda: self.export_sheet(),
                                  "A Word file of the effort's decisions, for authors")
