@@ -23,7 +23,7 @@ OFFICE = (".docx", ".xlsx", ".pptx")
 USES = (("acrfinder", "Find acronyms (Acronym Finder, its own window)", None),
         ("acronyms", "Find acronyms in an effort or a program", None),
         ("firstuse", "Check first use (First Use Check)", (".docx",)),
-        ("copyreview", "Copy review (Technical Edit), in an effort", (".docx",)),
+        ("copyreview", "Copy Review (Technical Edit), in an effort", (".docx",)),
         ("fulltext", "Pull out all the text (Full Text)", None),
         ("shred", f"{DR.NAMES['shred']}: {DR.WHAT['shred']}", (".pdf", ".docx", ".pptx", ".xlsx")),   # 4.54.0: the door's own route
         ("library", "Add to Documents, in an effort or a program", None),
@@ -54,7 +54,7 @@ TOOLS = {"acrfinder": ("Acronym Finder", "Scan any files for acronyms, apart fro
          "audit": ("Audit", "Files against every standard", "page"), "home": ("Overview", "Where the effort stands", "page"),
          "mywork": ("My Work", "Your work in every effort", "page"), "refs": ("Team References", "The lists the team keeps", "page"),
          "custqa": ("Customer Q&A", "Questions to the customer", "page"),
-         "techedit": ("Technical Edit", "Copy review of a draft", "page"),
+         "techedit": ("Technical Edit", "Copy Review of a draft", "page"),
          "shredacc": ("Shred accuracy", "How well the reader finds requirements, on answer keys", "page"),     # 4.19.0: off Shred
          "sort": ("Themes", "Cross-cutting themes on requirements, for filtering and assignments", "page"),
          # 4.60.0 (Nicholas 2026-11-23 11:39: "I want it on the page for quick tools"): a tool on a file, no effort needed

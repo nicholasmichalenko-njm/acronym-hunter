@@ -13,6 +13,7 @@ import navsteps as NS
 from . import design as D
 
 RAIL_HEAD = "Effort"           # 4.50.0: the first group, under THE EFFORT'S PATH (THE PROGRAM while a program is open)
+TECH_EDIT = "Technical Editing"             # 4.229.0 (TE1); MP1: one Effort entry by this name, its three pages tabs
 FORMATTING = "Standards and Formatting"      # 4.46.0 (decision 71): the menu group that holds Templates, Page Layout, Styles, Quick Parts
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT, claude/stationkeeper-the-record-and-the-app-direction.md, 5a): the two
 # labels of 4.126.0 (The customer's ask, Our response) are gone. Documents sits under Overview; a thin line with no
@@ -32,6 +33,7 @@ STEP_TITLES = {"home": ("Overview", "Where the effort is, what is left, and your
                "assign": ("Shred", "What every piece of the customer's text is, and its acronyms"),
                "matrix": ("Matrix", "What we answer, and where in our structure"),
                "outline": ("Outline", "The structure of our response"),
+               "techedit": (TECH_EDIT, "Copy review, the style sheet and readability, to Chicago style"),   # MP1
                "deliverables": ("Submit", "Everything that goes back to the customer, checked before it goes, and after"),   # MP1
                "setups": ("Setup", "Who writes what, when and how long; the setup in Word"),
                "authors": ("Authors", "Who has what out, what is back and what is late"),
@@ -135,7 +137,7 @@ def build(w, rv, rail, beta):
             _rule(rv); rv.addWidget(w.rail_effort)
         elif group == FORMATTING:
             _rule(rv)
-            th = QLabel(FORMATTING.upper()); th.setObjectName("railPathHead")
+            th = QLabel(group.upper()); th.setObjectName("railPathHead")
             th.setStyleSheet(f"QLabel#railPathHead{{color:{D.tokens()['rail_group']};font-size:11px;letter-spacing:1px;padding:10px 6px 2px 6px;background:transparent;}}")
             rv.addWidget(th)
         elif group == "Settings":
@@ -223,9 +225,10 @@ def refresh_access(w, rail_of, members):
         items = w.group_items.get(RAIL_HEAD, [])
         at = next((i for i, b in enumerate(items) if b.key == LINE_BEFORE), -1)
         line.setVisible(at > 0 and any(not b.isHidden() for b in items[:at]) and any(not b.isHidden() for b in items[at:]))
-    th = getattr(w, "group_heads", {}).get(FORMATTING)               # 4.28.0: its heading goes when none of its entries show
-    if th is not None:
-        th.setVisible(any(not b.isHidden() for b in w.group_items[FORMATTING]))
+    for grp in (FORMATTING,):                                        # 4.28.0: a heading goes when none of its entries show (MP1: no Technical Editing heading)
+        th = getattr(w, "group_heads", {}).get(grp)
+        if th is not None:
+            th.setVisible(any(not b.isHidden() for b in w.group_items[grp]))
     refresh_stage_tools(w, rail_of, prof)
     refresh_steps(w)
     return prof

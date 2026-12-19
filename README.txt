@@ -1454,6 +1454,23 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+TECHNICAL EDITING (4.229.0)
+  - A Technical Editing section in the menu holds three pages: Copy Review, Style Sheet and Readability. Drafts no
+    longer has an Edit tab.
+  - Copy Review: pick a draft and a level, Review, then Accept or Skip each finding; Make the edited copy writes the
+    accepted ones as tracked changes in a dated copy. Filter by kind.
+  - Style Sheet: the effort's terms, words known, rules on or off, Keep together and Proper nouns. Stationkeeper Macros
+    in Word reads the same lists from the effort's data. A proper noun added in Word comes onto the list when the page
+    opens. Export the style sheet... makes a Word file for authors.
+  - Readability: grade level, words a sentence, passive share and words, for each section of a draft.
+  - % with numerals is fine (15%). Copy Review flags it only when a draft writes both % and percent.
+  - Copy Review's Capitals check: a capital mid-sentence on an ordinary word that is not a proper noun (Chicago 8.1).
+    Section L.4, Volume II and Figure 3 keep their capital; "the Section" is lower case. Headings, captions, tables,
+    names of several capitalized words and a word the draft always capitalizes are left alone. Add as a proper noun
+    puts a name on the Style Sheet. Fix Capitals in Word (Stationkeeper Macros 1.43.0) uses the same rule.
+  - Copy Review's Keep together check: one finding per kind (numbers and units, initials, Section L.4, document names
+    and more) where a line could break where it should not. Keep Together in Word joins them.
+
 ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
   - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
     takes the term out of every place in the document you are looking at, and later scans of that document leave it out
