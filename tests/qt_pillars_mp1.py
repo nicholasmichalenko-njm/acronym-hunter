@@ -135,6 +135,16 @@ check("After Submission is Submit's third tab", lit() == "After Submission" and 
 w.rail_go("deliverables"); app.processEvents()
 check("Submit is no pillar: it opens on Deliverables each time", lit() == "Deliverables")
 
+if TE:
+    w.rail_go("techedit"); app.processEvents()
+    check("Technical Editing is one entry: Copy Review, Style Sheet, Readability as tabs",
+          tabs() == ["Copy Review", "Style Sheet", "Readability"] and lit() == "Copy Review" and w.page_title.text() == "Technical Editing"
+          and w.step_btns["techedit"].isChecked() and not {"stylesheet", "readability"} & set(w.step_btns), (tabs(), w.page_title.text()))
+    w.go("readability"); app.processEvents()
+    check("... the old key readability opens its tab", lit() == "Readability" and w.step_btns["techedit"].isChecked())
+    w.go("home"); w.rail_go("techedit"); app.processEvents()
+    check("... and the entry opens on the tab last used", lit() == "Readability")
+    check("Copy Review left Drafts", "techedit" not in dict(MW.TABS["drafts"]))
 ok = all(k in MD.RAIL_OF for k in ("matrix", "outline", "setups", "finalcheck", "deliverables", "postsub", "keywords", "effortfmt", "studio"))
 check("every moved key lights an entry", ok and MD.RAIL_OF["matrix"] == MD.RAIL_OF["outline"] == MD.RAIL_OF["setups"] == "assign"
       and MD.RAIL_OF["finalcheck"] == MD.RAIL_OF["keywords"] == "deliverables")
