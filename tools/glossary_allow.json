@@ -592,6 +592,14 @@
    {
     "s": "Read a draft... lists every banned or avoided phra",
     "why": "Apply in Word: the sentence of our draft around a banned phrase (grammar), not a shred piece"
+   },
+   {
+    "s": "How hard each section of a draft is to read: grade level, wo",
+    "why": "Readability Guide topic: grammar sentence"
+   },
+   {
+    "s": "Pick the draft and press Read. Each section is a row, in the",
+    "why": "Readability Guide topic: grammar sentence"
    }
   ]
  },
