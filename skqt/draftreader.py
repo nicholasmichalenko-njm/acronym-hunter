@@ -8,8 +8,8 @@ the drafts whose newest version was not read (draftread.waiting) are read one af
 Read again reads them (text and figures), and each reading is kept on the window's thread exactly as Read again keeps
 it (DraftAcrPage.took). The app stays usable; no window opens and the page he is on does not change (call 5).
 
-A line under the Acronyms tab row says "Reading Draft 3 of Technical Volume..." and then what changed, with Open
-Changes; a short message says the same. A read that fails says so with Read it again; the file stays filed. An effort
+A line under the Acronyms tab row says "Reading Draft 3 of Technical Volume..." and then how it stands against the
+effort's list, with Open Lists (4.230.0, DL1: the Changes tab is gone); a short message says the same. A read that fails says so with Read it again; the file stays filed. An effort
 that closes while its draft is read keeps nothing of that reading (the reading is kept in one step, on the window's
 thread, only when the effort is still the one it was read for), and the draft is read when the effort is next open. A
 newer draft of the same document filed meanwhile is the one kept.
@@ -28,8 +28,8 @@ import draftread as DR
 from . import design as D
 from . import progress as PR
 
-OPEN, AGAIN = "Open Changes", "Read it again"
-TIP_OPEN = "What this draft added, dropped and changed since the draft before"
+OPEN, AGAIN = "Open Lists", "Read it again"
+TIP_OPEN = "This draft against the effort's list: not in the list yet, and no longer found"
 TIP_AGAIN = "Reads the draft's file on Documents again"
 
 
@@ -214,7 +214,7 @@ class Reader(QObject):
             return self._failed(job, "the effort's list could not be opened")
         self.failed.pop(job["doc"], None)
         text = self.words(dict(DR.read_of(ws, job["doc"]), doc=job["doc"]))
-        for page in ("acrchanges_page", "acrlist_page"):          # the page he is on shows it without Read again
+        for page in ("acrlist_page",):          # the page he is on shows it without Read again
             p = getattr(host, page, None)
             try:
                 if p is not None and p.isVisible():
@@ -259,11 +259,11 @@ class Reader(QObject):
         m = m or DR.last(ws)
         if m is None:
             return ""
-        cp = getattr(host, "acrchanges_page", None)
-        listed, customer, custlist = {}, {}, {}
+        rows, skip = {}, set()
         try:
-            if cp is not None:
-                (listed, customer), custlist = cp._lists(), cp._custlist()
+            lp = getattr(host, "acrlist_page", None)
+            rows = dict(lp.L.rows) if lp is not None and lp.L is not None else {}
+            skip = __import__("exclusionlists").leaves_out()
         except Exception:  # noqa: BLE001
             diag.swallowed()
         finds = None
@@ -273,7 +273,7 @@ class Reader(QObject):
             finds = sum(1 for vols in DV.pending(s).values() if m.get("volume") in vols) if s is not None else None
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        return DR.said(ws, m, listed, customer, custlist, finds)
+        return DR.said(ws, m, rows, finds, skip)
 
     def state(self):
         ws = getattr(self.host, "ws", None)
@@ -286,8 +286,8 @@ class Reader(QObject):
         return "read" if DR.last(ws) is not None else ""
 
     def open_changes(self):
-        self.host.go("acrchanges")
-        diag.activity("draft_read_open_changes")
+        self.host.go("acrlist")                        # 4.230.0 (DL1): the draft against the list, on Lists
+        diag.activity("draft_read_open_lists")
 
     def _say_reading(self):
         show_line(self.host)
@@ -361,7 +361,7 @@ class Line(QFrame):
         self.button.setText(AGAIN if state == "failed" else OPEN)
         self.button.setToolTip(TIP_AGAIN if state == "failed" else TIP_OPEN)
         keys, i = getattr(self.host, "_tab_keys", None) or [], self.host.page_tabs.currentIndex()
-        on_changes = (keys[i] if 0 <= i < len(keys) else "") == "acrchanges"     # the tab picked (the page may not be up yet)
+        on_changes = (keys[i] if 0 <= i < len(keys) else "") == "acrlist"     # the tab picked (the page may not be up yet)
         self.button.setVisible(state == "failed" or (state == "read" and not on_changes))
         self.setVisible(bool(text))
         return text

@@ -1,6 +1,6 @@
 """Every page's title and one line on what it is for (3.53.0: kept apart from the main window so it stays small)."""
 ACR_TITLE = "Acronyms, Abbreviations, Measurements and Units"   # 4.212.0 (AM3; his comment C26, 2026-12-16)
-NO_SUB = frozenset({"acronyms", "acrlist", "acrchanges", "draftacr"})   # C12: no line under the title on the Acronyms tabs
+NO_SUB = frozenset({"acronyms", "acrlist", "draftacr"})   # C12: no line under the title on the Acronyms tabs
 TITLES = {"team": ("Team", "The team's own tools: what every effort is built from, shown to the roles that use them"),
           "efforts": ("All Efforts", "Every effort in progress, a new one, and work not filed yet"),
           "fixcopy": ("Fix a Copy", "Beta: check drafts against their profile; fixes go into a dated copy, never the original"),
@@ -13,7 +13,9 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "designs": ("Quick Parts", "Covers, CUI pages, title pages, front matter, back covers and Quick Parts, each kept whole as built in Word, with its versions and the part sets it is in"),
           "layoutstd": ("Layout", "Covers, title pages, back covers, headers and footers, sections, table looks, captions and the TOC, each with its picture and every value"),
           "shredlist": ("As a table", "Every piece of the shred as a row: sort by type, section or page, set a type, and export a draft compliance matrix"),
-          "techedit": ("Technical Edit", "Copy review: mechanics, consistency, Chicago style, plain language, the customer's words and leftovers, with the edited copy as tracked changes"),
+          "techedit": ("Copy Review", "The editor's pass on a draft: mechanics, consistency, Chicago style, plain language, the customer's words and leftovers, with the edited copy as tracked changes"),
+          "stylesheet": ("Style Sheet", "The effort's own editing decisions, read by Copy Review and by Stationkeeper Macros in Word: terms, words, rules, Keep together, Proper nouns"),
+          "readability": ("Readability", "How hard each section of a draft is to read: grade level, words a sentence and the share in the passive"),
           "tools": ("Quick tools", "Drop any file and pick what to do with it, your pinned tools, recent files and your efforts"),
           "refs": ("Team References", "The lists the team keeps, read by every space: dictionaries, banned phrases, the acronym database, the Exclusion Lists, fixes for misread text"),
           "profiles": ("Effort Profiles", "Each effort type's profiles, built by picking from the libraries, with the RFP's size limits checked as you pick"),
@@ -33,7 +35,6 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "checks": ("Checks in detail", "The PDF package, leftovers, cross-references and numbering, and what changed between two drafts"),
           "truth": ("Wall of Truth", "The one approved way to state every fact and number, and the drafts checked against it"),
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),
-          "acrchanges": (ACR_TITLE, "What changed between two drafts: new, gone, meanings that differ, first use moved, only in a figure"),
           "draftacr": (ACR_TITLE, "Each acronym's first use in our drafts' text, and the fixes saved for Word"),
           "storyboards": ("Storyboards", "One sheet per section before the first draft: message, themes, approach, features and proof"),
           "authors": ("Authors", "Each author: what is out, what is back and what is late, late first"),

@@ -60,7 +60,7 @@ check("plain language: wordy phrases and nouns from verbs", hits("wordy") == ["i
 check("a claim with no number, once (the banned list's entry wins)", len(by.get("claims", [])) + len(by.get("banned", [])) >= 1
       and hits("claims").count("world-class") <= 1)
 check("an en dash for year ranges", by["range_dash"][0]["fix"] == "2027–2029")
-check("Chicago: percent spelled out in running text", by["percent"][0]["fix"] == "15 percent", hits("percent"))
+check("4.229.0 (Q6): 15% with numerals is fine when the draft never writes percent", "percent" not in by, hits("percent"))
 check("a space between a number and its unit", by["unit_space"][0]["fix"] == "5 kg")
 check("serial comma", any(f["fix"] == "thermal," for f in by.get("serial_comma", [])), hits("serial_comma"))
 check("passive voice, as Check", "was validated" in hits("passive") and by["passive"][0]["level"] == "Check")

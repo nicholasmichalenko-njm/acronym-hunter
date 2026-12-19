@@ -81,7 +81,7 @@ DV.set_folder(w.ws, vols[0], F1); DV.set_folder(w.ws, vols[1], F2)
 
 w.go("draftacr"); app.processEvents()             # 4.142.0 (TP1): In our drafts left Head start; Our drafts is a tab
 pg = w.draftacr_page
-check("4.169.0 (NT4): Acronyms > First use opens", w.stack.currentWidget() is pg and w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"], w._tab_keys)
+check("4.169.0 (NT4): Acronyms > First use opens", w.stack.currentWidget() is pg and w._tab_keys == ["acronyms", "acrlist", "draftacr"], w._tab_keys)
 check("one main button, Fix (4.197.0, FU4); each volume's draft is listed", pg.bar.main is pg.b_fix and pg.table.rowCount() == 2
       and not hasattr(pg, "b_check"))
 file_drafts(); rows = pg.check(); app.processEvents()

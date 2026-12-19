@@ -68,6 +68,16 @@
       "integer",
       "null"
      ]
+    },
+    "NumberedPartsCapitalized": {
+     "type": "boolean"
+    },
+    "PercentStyle": {
+     "type": "string",
+     "enum": [
+      "%",
+      "percent"
+     ]
     }
    },
    "required": [
@@ -266,6 +276,105 @@
     "required": [
      "heading",
      "max_pages"
+    ]
+   }
+  },
+  "style_terms": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "written": {
+      "type": "string"
+     },
+     "write": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "written",
+     "write"
+    ]
+   }
+  },
+  "known_words": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "word": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "word"
+    ]
+   }
+  },
+  "edit_rules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "rule": {
+      "type": "string"
+     },
+     "finds": {
+      "type": "string"
+     },
+     "on": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "rule",
+     "on"
+    ]
+   }
+  },
+  "keep_together": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "Document name",
+       "Acronym",
+       "Term"
+      ]
+     }
+    },
+    "required": [
+     "text",
+     "kind"
+    ]
+   }
+  },
+  "proper_nouns": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "word": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "Acronym meaning",
+       "Style sheet",
+       "Added"
+      ]
+     }
+    },
+    "required": [
+     "word",
+     "source"
     ]
    }
   }

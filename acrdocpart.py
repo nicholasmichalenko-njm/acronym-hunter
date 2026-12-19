@@ -11,7 +11,7 @@ import copy, os
 TERM_KEYS = ("manual_items", "session_decisions", "plurals", "forms", "omitted", "parts")     # kept by term
 PLACE_KEYS = ("pictures", "first_use_set")                                                    # kept by file or by term
 SETTINGS = ("acronym_later", "picked_definitions", "seen_terms")
-READS, ACTS = "draft_reads", "acr_change_acts"
+READS, ACTS = "draft_reads", "acr_list_keeps"     # 4.230.0 (DL1): Keep on Lists (was acr_change_acts, Changes)
 
 
 def names(lib, d, vs=None):
@@ -59,7 +59,7 @@ def part(s, ws, files, vol="", doc="", versions=None, whole=True):
             continue
         c = copy.deepcopy(d)
         c["locations"] = locs
-        if not d.get("manual"):
+        if not d.get("manual") and len(locs) < len(d.get("locations") or []):   # 4.222.0: all its places, all its uses
             c["count"] = len(locs)
         if "from_drafts" in c:
             c["from_drafts"] = [dv] if drafts else []
@@ -106,7 +106,8 @@ def listed_alone(p):
 
 def take(s, ws, p):
     """The part leaves the open effort: places off each term; a term found nowhere else, not on the list and not added
-    by hand, goes; a draft's readings and which version was read go. Returns how many terms went."""
+    by hand, goes; a draft's readings and which version was read go. Returns how many terms went. drop_list(...) then takes
+    the terms on the list that only this part gave (a delete; a move asks which go)."""
     import acrchecks as AK
     files, vol, doc = p["names"], p["volume"], p["doc"]
     dv = vol if p["whole"] else ""
@@ -117,7 +118,10 @@ def take(s, ws, p):
         if d is None:
             continue
         was_draft = bool(dv) and dv in (d.get("from_drafts") or [])
-        d["locations"] = [x for x in d.get("locations") or [] if not mine(x)]
+        had = list(d.get("locations") or [])
+        d["locations"] = [x for x in had if not mine(x)]
+        if not d.get("manual") and len(d["locations"]) < len(had):      # 4.222.0: its count drops with the places (Put back adds them)
+            d["count"] = max(len(d["locations"]), int(d.get("count") or 0) - (len(had) - len(d["locations"])))
         for x in (d, s.manual_items.get(t)):
             if x is not None and was_draft:
                 x["from_drafts"] = [v for v in x.get("from_drafts") or [] if v != dv]
@@ -141,6 +145,53 @@ def take(s, ws, p):
         got = _settings(ws, ACTS); got.pop(vol, None); ws.set(ACTS, got)
     s.save()
     return gone
+
+
+def left_on_list(s, p):
+    """4.222.0 (Nicholas 2026-12-17: "I also ran acros on multiple docs and deleted some from the effort but the acronym
+    results remained. I need to have those removed upon deletion"): after take(), the terms of the part that are on the
+    effort's list, whatever was decided, with no place and no draft left in the effort. A term added by hand stays."""
+    L = getattr(s, "effort", None)
+    if L is None:
+        return []
+    return sorted(t for t in p.get("results") or {} if t in L.rows and t in s.results
+                  and not s.results[t].get("locations") and not s.results[t].get("from_drafts")
+                  and (p["results"][t].get("locations") or p["results"][t].get("from_drafts")))
+
+
+def drop_list(s, p):
+    """The terms only this part gave leave the effort's list and Decide; their rows are kept in the part (the Trash), so
+    Put back lays them on the list again. Returns the terms."""
+    gone = left_on_list(s, p)
+    if not gone:
+        return []
+    plain = (str, int, float, bool, type(None))
+    p["list_rows"] = {t: {k: (v if isinstance(v, plain) else str(v)) for k, v in s.effort.rows[t].items()} for t in gone}
+    s.list_remove(gone)
+    for t in gone:
+        s.results.pop(t, None)
+        s.manual_items.pop(t, None)
+    s.save()
+    return gone
+
+
+def put_list(s, p):
+    """The list rows a delete took (drop_list) back on the effort's list, unless the term is on it again. Returns the terms."""
+    rows, L = p.get("list_rows") or {}, getattr(s, "effort", None)
+    back = [t for t in rows if L is not None and t not in L.rows]
+    if not back:
+        return []
+    import effort as E
+    for t in back:
+        L.add_or_update(t, change_note="put back from the Trash with its document",
+                        **{k: v for k, v in rows[t].items() if k in E.COLUMNS and k != "Term"})
+    nots = [t for t in back if rows[t].get("Status") == "Not a term"]
+    if nots:
+        __import__("notterms").note(nots, L.name, on=True)
+    s._save_effort_list()
+    s.apply_effort()
+    s.save()
+    return back
 
 
 def put(s, ws, p):
