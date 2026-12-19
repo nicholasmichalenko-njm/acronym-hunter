@@ -523,8 +523,9 @@ class EmptyState(QFrame):
         self.body_text = body
         b = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(440)
         b.setMinimumHeight(b.heightForWidth(440) + 4)               # a wrapped line is never cut off
-        b.setVisible(bool(line))
         v.addWidget(b, 0, Qt.AlignCenter)
+        if not line:
+            b.hide()                                # never setVisible(True) before it has a parent: that is a window
         if action_text and on_action:
             v.addWidget(button(action_text, "primary", on_action), 0, Qt.AlignCenter)
 

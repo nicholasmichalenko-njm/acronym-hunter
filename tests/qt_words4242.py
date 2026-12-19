@@ -54,6 +54,10 @@ very.show(); app.processEvents()
 shown = [l for l in very.findChildren(QLabel) if l.isVisible()]
 check("... a first sentence too long for one line leaves the heading alone", len(shown) == 1 and "Click a section" in shown[0].toolTip())
 
+before = {id(x) for x in app.topLevelWidgets() if x.isVisible()}
+D.EmptyState("Nothing yet", "A short line.", "Add...", lambda: None)
+check("building an empty state opens no window of its own (its line is shown only inside it)",
+      not [x for x in app.topLevelWidgets() if x.isVisible() and id(x) not in before])
 from skqt.mainwin import MainWindow
 w = MainWindow(app, os.path.join(tmp, "config"), A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 seen, lined = 0, []
