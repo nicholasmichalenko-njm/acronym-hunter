@@ -48,6 +48,9 @@ class DraftAcrPage(QWidget):
         self.b_all = bar.add("Fix all of this kind", lambda: rv.take_all())
         rv.on_current = self._words
         bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order (N)")
+        # FT-B (his answer FT4, "Export copy button, opens in Word"): Fix writes no file; this writes the copy and opens it
+        bar.add("Export copy with first-use changes", lambda: rv.export_copy(),
+                "A copy of the draft with every Fix as tracked changes, beside the draft, opened in Word")
         v.addWidget(bar)
         self.card = D.Card("Each volume's draft", VOL_SUB)
         t = self.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)

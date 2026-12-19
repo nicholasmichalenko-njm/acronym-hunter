@@ -1519,6 +1519,26 @@ ACRONYMS: WRITTEN OUT, OFF THE LIST (4.211.1)
   - First use (Excel): Used once: written out, acronym kept, or waiting.
   - Stationkeeper Macros 1.41.0: Word's First Use window says Used once with Write it out here and Keep the acronym;
     Acronym Quick Check marks each term used only once.
+ACRONYMS: FIRST USE TIGHTENED (4.232.0)
+  - Small differences in a meaning are the same meaning: & and "and", commas, slashes, hyphens, capitals and plurals.
+    "Operations & Maintenance (O&M)" in the draft counts as spelling out "Operations and Maintenance". Other words before
+    (TERM) are a finding of their own, Spelled out differently: Fix puts the list's words in, Leave as it is keeps the
+    draft's. It is never fixed by Fix all.
+  - The first-use number: a term needs first use only when the running text uses it that many times (3 unless changed).
+    Below it, each use is Below the first-use number: Write it out here or Keep the acronym. A term below the number
+    that is also in a table, a heading, a caption or a picture stays on the list, with no first use. Change the number
+    for the effort or one volume with the link beside "Needs first use at 3 uses in the body text".
+  - Under Counted from, Not counted lists each part first use leaves out (cover and title pages, the table of contents,
+    the acronyms list, headings, captions, tables, pictures and text boxes, headers and footers), with how many places
+    and pages. Show lists its paragraphs.
+  - Each finding shows its words Now and After the fix (taken out in red, put in in green). Change the fix... lets you
+    type what the place should say; it is kept as Fix (changed) and Word's First Use window makes that change.
+    Back to the suggested fix undoes it.
+  - Fix and Leave as it is write no file. Export copy with first-use changes (on the bar) writes "<draft> (first
+    use).docx" beside the draft, with every Fix as tracked changes, and opens it in Word.
+  - Goes with Stationkeeper Macros 1.44.0 (the First Use window and Acronym Quick Check know the number and the new
+    findings).
+
 ACRONYMS: FIRST USE CATCHES PLURALS, LINE BREAKS AND HYPHENS (4.211.0)
   - A plural is a use: "the RFPs" before "Request for Proposal (RFP)" is RFP's first use, and its fix reads
     "Request for Proposal (RFPs)". "Statements of Work (SOWs)" spells SOW out. When the plural is on the list as a
