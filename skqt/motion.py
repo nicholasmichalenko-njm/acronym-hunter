@@ -74,6 +74,7 @@ class RailMarker(QWidget):
         self.setFixedWidth(3)
         self.anim = QPropertyAnimation(self, b"geometry", self)
         self.anim.setEasingCurve(curve())
+        self.anim.finished.connect(self.follow)       # a menu laid out again while it slid: land on the item as it is now
         self.hide()
         group.buttonToggled.connect(self._toggled)
 
