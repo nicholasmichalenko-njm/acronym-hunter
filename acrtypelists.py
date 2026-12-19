@@ -160,8 +160,9 @@ def export(sess, folder, scope=None, approved_only=False):
     import docxw
     import acrsay as SAY
     import datum as DT
+    import acrreview as AR
     from openpyxl import Workbook
-    from openpyxl.styles import Font
+    from openpyxl.styles import Font, PatternFill
     L = sess.effort
     if L is None or not folder:
         return None
@@ -173,12 +174,14 @@ def export(sess, folder, scope=None, approved_only=False):
     stamp = datetime.date.today().isoformat()
     stem = _safe(L.name).replace(" ", "_")
     made = []
+    green = AR.green(getattr(sess, "ws", None))          # RG-A: a term marked Author review is a green row
 
     def word(path, title, rs):
         d = docxw.Doc()
         d.props = {"StationkeeperEffort": L.name, "Client": L.client, "Solicitation": L.solicitation}
         d.heading(title, 1)
-        d.table(["Term", "Definition"], [[shown_term(sess, r), SAY.exported(r.get("Definition"))] for r in rs], [1800, 7560])
+        d.table(["Term", "Definition"], [[shown_term(sess, r), SAY.exported(r.get("Definition"))] for r in rs], [1800, 7560],
+                [AR.GREEN if r.get("Term") in green else None for r in rs])
         d.save(path); made.append(path)
 
     def each(where, label, rs):
@@ -210,6 +213,9 @@ def export(sess, folder, scope=None, approved_only=False):
     for r in rows:
         ws.append([fixed[c] if c in fixed else names_of(r, xs) if c == "List" else SAY.decision(r.get(c, "")) if c == "Status"
                    else SAY.exported(r.get(c)) if c == "Definition" else shown_term(sess, r) if c == "Term" else r.get(c, "") for c in cols])
+        if r.get("Term") in green:
+            for c in ws[ws.max_row]:
+                c.fill = PatternFill("solid", fgColor=AR.GREEN)
     from openpyxl.styles import Alignment
     for c in ws["B"][1:]:                                # 4.187.10: each meaning on its own line
         if "\n" in str(c.value or ""):
@@ -224,7 +230,7 @@ def export(sess, folder, scope=None, approved_only=False):
                  ("Last scan", max((str(r.get("Last found") or "") for r in rows), default="") or "not recorded"),
                  ("Working from", DT.line(DT.state(A.CONFIG_DIR))),   # 4.47.0: the Datum's number
                  ("Lists", "; ".join(f"{x['name']} ({', '.join(x['types'])})" for x in xs)),
-                 ("Files scanned", len(files))) + tuple(("", f) for f in files):
+                 AR.GREEN_SAYS, ("Files scanned", len(files))) + tuple(("", f) for f in files):
         about.append(list(line))
     about.column_dimensions["A"].width, about.column_dimensions["B"].width = 16, 70
     xp = os.path.join(folder, f"{stem}_Acronym_List_{stamp}.xlsx")

@@ -22,7 +22,7 @@ import alt_forms as AF
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
 XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
-_ACR = re.compile(r"(?<![A-Za-z0-9&-])([A-Z][A-Z0-9&]{1,7}(?:-[A-Z0-9&]{1,7})*)(?![A-Za-z0-9&])")
+_ACR = re.compile(r"(?<![A-Za-z0-9&-])([A-Z][A-Z0-9&]{1,7}(?:-[A-Z0-9&]{1,7})*)s?(?![A-Za-z0-9&])")   # 4.211.0: RFPs is RFP
 _SKIP = {"I", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "OK", "TBD", "NOTE", "AND", "OR", "THE", "SHALL", "WILL"}
 
 
@@ -31,28 +31,42 @@ def _w(t):
 
 
 # ---------------------------------------------------------------- reading
+# 4.211.0 (the first-use golden test): what Word writes between words besides text. A line break inside a run is
+# Word's character 11 and a non-breaking hyphen its character 30, as Word's own Range.Text gives them (so the macros'
+# edits find their words again); left out, "Contract Data<br/>Requirements" read as one word and "MRO-led" as "MROled",
+# and both hid a first use. Text moved away (Track Changes' moveFrom) is gone like deleted text: its new place is read.
+_CHARS = {"tab": "\t", "br": "\x0b", "cr": "\x0b", "noBreakHyphen": "\x1e"}
+_GONE = ("del", "moveFrom")
+
+
+def _atom_text(t):
+    return (t.text or "") if t.tag == _w("t") else _CHARS.get(etree.QName(t).localname, "")
+
+
 def _atoms(p):
-    """[(run, t element, start, end)] for the visible text of a paragraph (deleted text left out)."""
+    """[(run, t element, start, end)] for the visible text of a paragraph (deleted and moved-away text left out)."""
     out, pos = [], 0
     for r in p.iter(_w("r")):
-        if any(a.tag == _w("del") for a in r.iterancestors()):
+        if any(a.tag in (_w(g) for g in _GONE) for a in r.iterancestors()):
             continue
         if next(r.iterancestors(_w("p")), None) is not p:
             continue                       # 4.122.0: a text box's runs belong to its own paragraphs, not the one holding it
         for t in r:
-            if t.tag == _w("t"):
-                s = t.text or ""
-            elif t.tag == _w("tab"):
-                s = "\t"
-            else:
+            if t.tag != _w("t") and etree.QName(t).localname not in _CHARS:
                 continue
+            s = _atom_text(t)
             out.append((r, t, pos, pos + len(s)))
             pos += len(s)
     return out
 
 
 def _text(p):
-    return "".join(((t.text or "") if t.tag == _w("t") else "\t") for _r, t, _a, _b in _atoms(p))
+    return "".join(_atom_text(t) for _r, t, _a, _b in _atoms(p))
+
+
+def show(text):
+    """Text as a person reads it: Word's line break as a space, its non-breaking hyphen as a hyphen."""
+    return str(text or "").replace("\x0b", " ").replace("\x1e", "-")
 
 
 def _paras(root):
@@ -102,8 +116,11 @@ def _in_table(p):
     return any(a.tag == _w("tbl") for a in p.iterancestors())
 
 
-def _term_rx(term):
-    return re.compile(r"(?<![A-Za-z0-9&])" + __import__("acrheld").guard(term) + re.escape(term) + r"(?![A-Za-z0-9&])")   # PT-A
+def _term_rx(term, plural=True):
+    """A use of the term: alone, or 4.211.0 as a plural (RFPs) or possessive (DoD's), joined by any hyphen. plural
+    False when the plural is a listed term of its own."""
+    return re.compile(r"(?<![A-Za-z0-9&])" + __import__("acrheld").guard(term) + re.escape(term)    # PT-A
+                      + (r"s?" if plural else "") + r"(?![A-Za-z0-9&])")
 
 
 def meanings(definition):
@@ -111,9 +128,27 @@ def meanings(definition):
     return [m for m in (" ".join(x.split()) for x in re.split(r"\s*;\s*", str(definition or ""))) if m] or [""]
 
 
+_GAP = r"[\s\-\u2010\u2011\u2012\u2013]+"
+
+
 def _spelled_rx(term, definition):
-    alts = [r"\s+".join(re.escape(w) for w in m.split()) for m in meanings(definition)]
-    return re.compile("(?:" + "|".join(alts) + r")\s*\(\s*" + re.escape(term) + r"\s*\)", re.I)
+    """ "Meaning (TERM)". 4.211.0: the meaning's words may be joined by spaces, a line break or hyphens (Commercial
+    off-the-shelf), each word may be plural (Statements of Work (SOWs)), and so may the term in the brackets."""
+    alts = [_GAP.join(re.escape(w) + "(?:e?s)?" for w in re.split(_GAP, m) if w) for m in meanings(definition)]
+    return re.compile("(?:" + "|".join(alts) + r")\s*\(\s*" + re.escape(term) + r"s?\s*\)", re.I)
+
+
+def _doc_meaning(term, texts):
+    """4.211.0: a listed term with no meaning yet takes the one the draft itself spells out first ("Words (TERM)"), so
+    its first use is still checked; "" when the draft spells it out nowhere."""
+    import app_gui as A
+    prx = re.compile(r"\(\s*" + re.escape(term) + r"s?\s*\)")
+    for tx in texts:
+        for m in prx.finditer(tx):
+            lf = " ".join(show(A._long_form_before(term, show(tx), m.start()) or "").split())
+            if lf:
+                return lf
+    return ""
 
 
 def check(path, entries, reads=None, acronyms=None, start=None):
@@ -148,8 +183,10 @@ def check(path, entries, reads=None, acronyms=None, start=None):
     elsewhere = _box_uses(paras, listed)
     _margin_uses(margins, listed, elsewhere)
     for term, dfn in sorted(listed.items(), key=lambda x: x[0].casefold()):
-        rx = _term_rx(term)
+        rx = _term_rx(term, term + "s" not in listed)
         hits = [(i, m.start(), m.end()) for i, tx in enumerate(texts) for m in rx.finditer(tx)]
+        if hits and not dfn.strip() and (acronyms is None or term in acronyms):
+            dfn = _doc_meaning(term, body)               # 4.211.0: no meaning listed yet: the draft's own
         held = bool(dfn.strip()) and (acronyms is None or term in acronyms)
         counted = [h for h in hits if kinds[h[0]] != "toc"]
         if held and len(counted) == 1 and not elsewhere.get(term):          # UO-A: used once, every place counted
@@ -168,7 +205,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
             continue
         first = in_body[0]
         inside = lambda h, s: h[0] == s[0] and s[1] <= h[1] and h[2] <= s[2]
-        where = texts[first[0]][max(0, first[1] - 50): first[2] + 50].strip()
+        where = show(texts[first[0]][max(0, first[1] - 50): first[2] + 50]).strip()
         if not spelled or not inside(first, spelled[0]):
             findings.append({"term": term, "definition": dfn, "kind": "before", "first": first, "spelled": spelled[:1],
                              "where": where, "para": first[0] + 1})
@@ -176,7 +213,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
             extra = spelled[1:]
             if extra:
                 findings.append({"term": term, "definition": dfn, "kind": "again", "first": first, "spelled": extra,
-                                 "where": texts[extra[0][0]][max(0, extra[0][1] - 20): extra[0][2] + 20].strip(),
+                                 "where": show(texts[extra[0][0]][max(0, extra[0][1] - 20): extra[0][2] + 20]).strip(),
                                  "para": extra[0][0] + 1})
     seen, unl, skipped = {}, {}, __import__("exclusionlists").leaves_out()       # 4.139.0 (SK1): a term Left out always is not said as unlisted
     for i, tx in enumerate(texts):
@@ -189,7 +226,7 @@ def check(path, entries, reads=None, acronyms=None, start=None):
                 unl[t] = unl.get(t, 0) + 1             # WF5 (4.167.2): its uses, so Found in reads the draft once listed
     for t, at in sorted(seen.items()):
         findings.append({"term": t, "definition": "", "kind": "unlisted", "first": at, "spelled": [],
-                         "where": texts[at[0]][max(0, at[1] - 40): at[2] + 40].strip(), "para": at[0] + 1})
+                         "where": show(texts[at[0]][max(0, at[1] - 40): at[2] + 40]).strip(), "para": at[0] + 1})
     _margin_uses(margins, listed, use)
     tab = {"rows": table_rows, "listed_not_used": [], "used_not_listed": []}
     if table_rows:
@@ -268,7 +305,7 @@ def _margin_uses(margins, listed, use):
             tx = _text(p)
             for term in listed:
                 if term in tx:
-                    n = len(_term_rx(term).findall(tx))
+                    n = len(_term_rx(term, term + "s" not in listed).findall(tx))
                     if n:
                         use[term] = use.get(term, 0) + n
 
@@ -288,14 +325,19 @@ def edits_of(f, texts):
         tx = texts[i] if 0 <= i < len(texts) else ""
         ctx, at = _ctx(tx, a, b)
         out.append({"para": i + 1, "context": ctx, "at": at, "find": tx[a:b], "replace": new})
+    def form(j, a2, b2):                 # 4.211.0: the term as the brackets write it ("Statements of Work (SOWs)": SOWs)
+        tx = texts[j][a2:b2] if 0 <= j < len(texts) else ""
+        m = re.search(re.escape(term) + "s?", tx[tx.rfind("("):]) if "(" in tx else None
+        return m.group(0) if m else term
     if f["kind"] == "before":
         i, a, b = f["first"]
-        one(i, a, b, f"{dfn} ({term})")
+        tx = texts[i] if 0 <= i < len(texts) else ""
+        one(i, a, b, f"{dfn} ({tx[a:b] or term})")       # 4.211.0: a plural first use stays plural: (RFPs)
         for j, a2, b2 in f["spelled"]:
-            one(j, a2, b2, term)
+            one(j, a2, b2, form(j, a2, b2))
     elif f["kind"] == "again":
         for j, a2, b2 in f["spelled"]:
-            one(j, a2, b2, term)
+            one(j, a2, b2, form(j, a2, b2))
     elif f["kind"] == "once" and f.get("spelled"):
         j, a2, b2 = f["spelled"][0]
         words = texts[j][a2:b2]
@@ -319,7 +361,7 @@ def _where_first(paras, texts, use, seen, listed, body=None, pages=None):
         heads.append(head)
     first_at, spelled_as = {}, {}
     for t in list(use) + [x for x in seen if x not in use]:
-        rx = _term_rx(t)
+        rx = _term_rx(t, t + "s" not in listed)
         at = next(((i, m.start(), k) for k, src in enumerate((body or texts, texts)) for i, tx in enumerate(src)
                    for m in [rx.search(tx)] if m), None)   # 4.169.0: a paragraph before a table
         if at is not None:          # 4.196.0 (FU3): "text" (in the running text, or only outside it) and its page
@@ -364,6 +406,21 @@ def _split(p, at):
                 new.append(x)
             t.text = head; t.set(XML_SPACE, "preserve")
             r.addnext(new)
+            break
+    else:                                    # 4.211.0: at falls between two pieces of one run (text, then a line break
+        for r, t, a, _b in _atoms(p):        # or a non-breaking hyphen): the run is cut there, so a mark goes between
+            if a != at:
+                continue
+            kids = list(r)
+            k = kids.index(t)
+            if any(x.tag != _w("rPr") for x in kids[:k]):
+                new = etree.Element(_w("r"))
+                rpr = r.find("w:rPr", NS)
+                if rpr is not None:
+                    new.append(copy.deepcopy(rpr))
+                for x in kids[k:]:
+                    new.append(x)
+                r.addnext(new)
             break
     return _atoms(p)
 
@@ -481,11 +538,11 @@ def _strip_spelled(p, j, a, b, term):
     """The deletions that leave "TERM" from "Definition words (TERM)" between a and b."""
     tx = _text(p)[a:b]
     k = tx.rfind("(")
-    m = re.search(re.escape(term), tx[k:]) if k >= 0 else None
+    m = re.search(re.escape(term) + "s?", tx[k:]) if k >= 0 else None     # 4.211.0: (SOWs) keeps SOWs
     if k < 0 or m is None:
         return []
     ts = a + k + m.start()
-    te = ts + len(term)
+    te = a + k + m.end()
     return [(j, te, "del", b), (j, a, "del", ts)]
 
 

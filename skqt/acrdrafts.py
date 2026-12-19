@@ -109,7 +109,13 @@ class DraftsCheck(QWidget):
             self.report["figures"] = figures
             F.settle_once(self.report)
         self.report["findings"] = FX.ordered(self.report["findings"])            # 4.155.0 (FU1): in reading order
+        had = FX.answers(self._ws(), self.vol())
         self.from_word = FX.merge_word(self._ws(), getattr(self.host, "effort_path", ""), self.vol())   # 4.197.0 (FU4)
+        try:                                                   # 4.211.1 (UO-B): Word's new answers on Used once mark the list too
+            new = {k: a for k, a in FX.answers(self._ws(), self.vol()).items() if had.get(k) != a}
+            __import__("writtenout").from_answers(s, self.vol(), self.report["findings"], new, FX.key)
+        except Exception:                                      # noqa: BLE001  the answers stay kept for First use
+            diag.swallowed()
         self._kept(s)
         self._share()
         name = os.path.splitext(os.path.basename(path))[0]
@@ -162,6 +168,11 @@ class DraftsCheck(QWidget):
     def _keep(self, f, what):
         FX.answer(self._ws(), self.vol(), f, what)
         self._share()
+        if f.get("kind") == "once":                            # 4.211.1 (UO-B): Written out on the effort list
+            try:
+                __import__("writtenout").answer(self.page.session, f["term"], self.vol(), what == FX.FIX)
+            except Exception:                                  # noqa: BLE001  the answer stays kept for First use
+                diag.swallowed()
 
     def _share(self):
         """4.197.0 (FU4): every finding and its answer, written for the Word form as answers change (no Save step)."""

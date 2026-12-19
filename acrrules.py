@@ -581,8 +581,8 @@ class AcronymRules:
         out = []
         for t in L.order:
             r = L.rows[t]
-            if r["Status"] == "Not a term" or (r["Status"] != "In the list" and self.results.get(t, {}).get("known")):
-                continue                     # 4.141.2: every term added to the effort list is exported, known or not
+            if r["Status"] in ("Not a term", "Written out") or (r["Status"] != "In the list" and self.results.get(t, {}).get("known")):
+                continue                     # 4.141.2: every term added to the effort list is exported; 4.211.1: not Written out
             if approved_only and not SAY.exported(r.get("Definition")):
                 continue
             out.append(r)

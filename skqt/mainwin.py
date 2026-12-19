@@ -1072,6 +1072,7 @@ class MainWindow(QMainWindow):
         self.page_title.setText(t)
         self.beta_pill.setVisible(step in BETA)
         self.page_sub.setText(__import__("skqt.effortsetview", fromlist=["x"]).sub(self, step, sub))   # 4.32.0: which set a change goes to
+        self.page_sub.setVisible(step not in __import__("skqt.pagetitles", fromlist=["x"]).NO_SUB)   # 4.212.0 (AM3, C12)
         try:
             self.refresh_access()                  # 3.13.0: a stage moved or a role changed shows in the menu
         except Exception:

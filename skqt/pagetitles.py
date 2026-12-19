@@ -1,4 +1,6 @@
 """Every page's title and one line on what it is for (3.53.0: kept apart from the main window so it stays small)."""
+ACR_TITLE = "Acronyms, Abbreviations, Measurements and Units"   # 4.212.0 (AM3; his comment C26, 2026-12-16)
+NO_SUB = frozenset({"acronyms", "acrlist", "acrchanges", "draftacr"})   # C12: no line under the title on the Acronyms tabs
 TITLES = {"team": ("Team", "The team's own tools: what every effort is built from, shown to the roles that use them"),
           "efforts": ("All Efforts", "Every effort in progress, a new one, and work not filed yet"),
           "fixcopy": ("Fix a Copy", "Beta: check drafts against their profile; fixes go into a dated copy, never the original"),
@@ -31,8 +33,8 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "checks": ("Checks in detail", "The PDF package, leftovers, cross-references and numbering, and what changed between two drafts"),
           "truth": ("Wall of Truth", "The one approved way to state every fact and number, and the drafts checked against it"),
           "drafts": ("Draft Status", "Each volume's newest draft read back: each section against its page allocation, requirements removed, styles brought in"),
-          "acrchanges": ("Acronyms, Abbreviations and Units", "What changed between two drafts: new, gone, meanings that differ, first use moved, only in a figure"),
-          "draftacr": ("Acronyms, Abbreviations and Units", "Each acronym's first use in our drafts' text, and the fixes saved for Word"),
+          "acrchanges": (ACR_TITLE, "What changed between two drafts: new, gone, meanings that differ, first use moved, only in a figure"),
+          "draftacr": (ACR_TITLE, "Each acronym's first use in our drafts' text, and the fixes saved for Word"),
           "storyboards": ("Storyboards", "One sheet per section before the first draft: message, themes, approach, features and proof"),
           "authors": ("Authors", "Each author: what is out, what is back and what is late, late first"),
           "mywork": ("My Work", "One person's work in every effort, soonest first"),
@@ -60,8 +62,8 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "delivpass": ("Deliverables", "What the customer asks us to hand in: mark each and it is on the Deliverables list"),
           "comppass": ("Compliance", "What we must do, write and be judged on: mark each piece and it is a row of the matrix"),
           "evalcrit": ("Evaluation Criteria", "How the customer will judge the proposal: the factors, their importance and the deliverables they judge"),
-          "acronyms": ("Acronyms, Abbreviations and Units", "Finds still to decide"),   # 4.114.0
-          "acrlist": ("Acronyms, Abbreviations and Units", "The terms in this effort's list"),
+          "acronyms": (ACR_TITLE, "Finds still to decide"),   # 4.114.0
+          "acrlist": (ACR_TITLE, "The terms in this effort's list"),
           "qa": ("Acronyms in the volumes", "The volumes you will submit, against the effort list, banned words and page limits"),
           "lists": ("Lists to Submit", "The acronym lists for your volumes, built from what each one uses"),
           "keywords": ("Keywords", "After submission: the effort's keywords, suggestions with reasons, and the SharePoint export"),

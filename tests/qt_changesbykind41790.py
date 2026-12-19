@@ -153,14 +153,14 @@ check("a volume with one draft: it is the first draft, with Open on Decide", cp.
       and not cp.tree.isVisibleTo(w) and not cp.f_base.isVisibleTo(w), (cp.first_say.text(), buttons(cp.first)))
 cp.open_decide(); pump()
 ap = w.acronym_page
-check("Open on Decide opens Decide showing our drafts", w.stack.currentWidget() is ap and ap.showing_box.currentText() == "Showing: our drafts",
+check("Open on Decide opens Decide (4.212.0, AM3: every find; 4.214.0: on All documents)", w.stack.currentWidget() is ap and ap.showing_box.currentData() == "",
       ap.showing_box.currentText())
 
 # ---- the counts on the tab names
 w.go("acrchanges"); pump()
 tabs = [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]
 check("the tab names carry counts: Changes has the changes of every draft's newest comparison, added up",
-      "Changes (10)" in tabs and any(t == "List" for t in tabs), tabs)
+      "Changes (10)" in tabs and any(t == "Lists" for t in tabs), tabs)
 AM.add_manual(s, "KQZ", "Acronym", "", "From our drafts: Technical Volume", ("results",))
 w.go("acronyms"); pump(); w.acronym_page.fill(); pump()
 tabs2 = [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]

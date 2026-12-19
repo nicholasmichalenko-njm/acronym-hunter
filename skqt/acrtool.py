@@ -127,6 +127,9 @@ class AcronymToolWindow(QMainWindow):
                                       "rules and meanings apply")
         self.b_cust = self.inbar.add("Customer's lists...", lambda: self.page.client_lists(), "The customer's own "
                                      "acronym lists: their terms are found and their meanings come first")
+        from .acrcommentsbox import box as comments_box    # 4.215.0 (CM1): one setting with the effort's Decide
+        self.comments_box = comments_box(lambda: self.page, lambda: self.page.scan_again())
+        row.addWidget(self.comments_box)
         row.addStretch(1)
         self.outbar = CommandBar(self); row.addWidget(self.outbar)
         self.b_first = self.outbar.add("Check first use...", lambda: self.first_use(), "Your own Word files, in order: where "

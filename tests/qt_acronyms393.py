@@ -66,10 +66,9 @@ for t in ("TT8C", "DC", "DC-RVM"):                                   # the pictu
     if t not in s.results:
         AM.add_manual(s, t, "Acronym", "", document=PKEY, to=("results",))
 ap.fill(); app.processEvents()
-check("4.169.0 (NT1): Decide's two views, On the page and As a list (4.121.0: the effort's list is Acronyms > List)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
-      == ["On the page", "As a list"]
-      and ap.head_w.isVisible())
-check("it opens on On the page while finds are left to decide", ap.tabs.currentIndex() == 0 and ap.tab_stack.currentWidget() is op)
+check("4.212.0 (AM3): Decide is one view, the term list beside the page (no view switch)", not ap.tabs.isVisibleTo(w)
+      and ap.head_w.isVisible() and ap.table.isVisibleTo(w))
+check("it opens on the page while finds are left to decide", ap.tab_stack.currentWidget() is ap.decide_split and op.isVisibleTo(w))
 check("On the page has one main button, Next page with finds (4.56.0: Page done is gone), and at most five commands",
       ap.on_bar.main is ap.b_nextpage and ap.b_nextpage.text() == "Next page with finds" and not hasattr(ap, "b_pagedone")
       and len(ap.on_bar.commands) <= 5 and ap.bars.currentWidget() is ap.on_bar)
@@ -266,7 +265,8 @@ nxt = op.next_page(); op.wait(); app.processEvents()
 check("Next page with finds shows the next page with finds to decide; no page is marked", (nxt is None or (op.key == nxt and nxt != PKEY))
       and PKEY not in AG.done_set(s.ws), (op.key, nxt))
 
-# ---- The list
+# ---- The list (4.212.0: the list card as the Acronym Finder shows it)
+__import__("listcard").as_finder_list(ap)
 ap.tabs.setCurrentIndex(1); app.processEvents()
 check("The list: Add a term is its main button (4.23.0; In our drafts is in More)", ap.bars.currentWidget() is ap.bar and ap.bar.main is ap.b_addterm
       and len(ap.bar.commands) <= 5, ap.bar.labels())

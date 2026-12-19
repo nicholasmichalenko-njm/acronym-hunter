@@ -113,10 +113,10 @@ check("... the workbook's definition stays empty", not (E.EffortList(LIST).load(
 
 # ---- AR1
 acts = [t for t, _f in LB.row_actions(lp)]
-check("the row has Author review and Clear Author review", "Author review" in acts and "Clear Author review" in acts and acts == list(LB.ROW), acts)
+check("the row has Tag: Author Review (4.213.0, AM4 C22: one toggle)", "Tag: Author Review" in acts and acts == list(LB.ROW), acts)
 check("Show has Author review", ELP.REVIEW == "Author review" and lp.f_status.findText("Author review") >= 0)
 lp.select(["KGS"]); app.processEvents()
-dict(LB.row_actions(lp))["Author review"](); app.processEvents()
+dict(LB.row_actions(lp))["Tag: Author Review"](); app.processEvents()
 check("Author review on the row marks the term, with its definition", AR.is_marked(w.ws, "KGS") and AR.marked(w.ws)["KGS"]["note"] == "Kestrel Ground Station", AR.marked(w.ws))
 check("... the row says so by its color (4.187.9: purple, in the legend; was a word in Notes)",
       cell("KGS", 1).background().color().getRgb()[:3] == ELP.ROWFILL[ELP.REVIEW], cell("KGS", 1).background().color().getRgb())
@@ -135,7 +135,7 @@ check("ticked, a pick writes the definition and marks the term", E.EffortList(LI
 check("... the tick is off again for the next term", lp.others_view is None or not lp.others_view.findChild(QCheckBox).isChecked())
 lp.f_status.setCurrentText("All statuses"); app.processEvents()
 lp.select(["KGS"]); app.processEvents()
-dict(LB.row_actions(lp))["Clear Author review"](); app.processEvents()
+dict(LB.row_actions(lp))["Remove tag for Author Review"](); app.processEvents()
 check("Clear Author review on the row takes the mark off", not AR.is_marked(w.ws, "KGS") and AR.is_marked(w.ws, "KTV")
       and not cell("KGS", 5).text().startswith("Author review"))
 check("the exported list still includes a marked term", "KTV" in E.EffortList(LIST).load().rows)
