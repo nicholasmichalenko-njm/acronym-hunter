@@ -1132,7 +1132,7 @@ DECIDING A CHANGE ON CHANGES (4.180.0)
     definition, and the line says what the list now says.
   - First use moved: Open on First use.
   - A line's actions sit on a line of their own right under it, and on its right-click (or the Menu key) with
-    Open on List, Open on Decide or Open on Graphics.
+    Open on Lists, Open on Decide or Open on Graphics.
   - Nothing is ticked or marked done. A line shows its decision; the counts on the headings stay the counts of what
     changed.
 
@@ -1454,6 +1454,71 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: EDIT THE FIND (4.221.0)
+  - On a find's card, Edit the find... (F; it was Fix the reading) changes what was found. Highlight the longer term on
+    the page beside the card (18 SDS around a find of SDS), or type it in the box.
+  - A longer term that holds the find: the buttons read Add 18 SDS to effort list. 18 SDS goes on the effort list, the
+    SDS finds inside it move to it, and every later read of the effort finds 18 SDS as one term. SDS written alone is
+    still found and decided as usual.
+  - A misread (the reader saw QVRP for QVRB): type what it should say; the buttons read Fix and... as before.
+ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
+  - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
+    takes the term out of every place in the document you are looking at, and later scans of that document leave it out
+    too. The effort's other documents still find it. Undo puts it back.
+ACRONYMS: EDIT A MEANING ON THE CARD (4.219.0)
+  - Edit beside a meaning on the card for a find opens a box to correct it. A meaning from your database is corrected
+    in the database (and in this effort's list where the list uses it); one in this effort's list is corrected there.
+ACRONYMS: PART OF A WORD (4.218.0)
+  - On a find's card, Not a term... > Part of a word... says the find was read inside a longer word (A in Adjudicate).
+  - It shows the word as read, to correct. A reading that split the word (A djudicate) is joined back.
+  - The find leaves this page. The term is never found inside that word again, in every effort on this PC, even where
+    the reading splits the word. Found on its own, it is still a find. Undo takes it back.
+  - The rule is listed in Finding rules, with Take off.
+ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
+  - Acronyms > Select a file... lists every document in the effort's Documents that can be read: the customer's
+    documents, then our drafts, then Other documents in this effort (a Reference, a file with no type, one of ours).
+  - An other document ticked is read with the files read before, as a customer's document is.
+
+ACRONYMS: INCLUDE COMMENTS OR NOT (4.215.0)
+  - Decide and the Acronym Finder have an Include comments box beside Scan again. Unticked (the start), acronyms written
+    only in Word comments and Excel cell comments are not found. Tick it and the scan runs again with them counted.
+  - The choice is kept on this PC. The Word macros' Acronym Quick Check never reads comments.
+
+ACRONYMS: ONE DOCUMENT AT A TIME (4.214.0)
+  - Decide and Lists each have a Document chooser: All documents, then each file and each of our drafts, with counts.
+    Pick one to see only the terms found in it. On Decide the page beside the list shows only that document's pages; on
+    Lists it works together with the Volume row.
+  - Decide's term list opens wider and keeps the width you drag it to.
+
+ACRONYMS: LISTS (4.213.0)
+  - The tab is Lists. The switch to Lists to submit, by volume is gone; Export the list... still makes one list per volume.
+  - The Volume row: All volumes, each volume and In no volume, each with its count. The Volumes column says which
+    volumes use a term (from the drafts that use it).
+  - Each type tag has its colour: Acro blue, Abb teal, Unit amber, Sym purple. Filled: it has a definition. Outline: not yet.
+  - Double-click a term, or right-click > Edit..., for the Meanings window. The right-click menu: Edit..., Change type...,
+    Send back to Decide, Add to database (ticked when the term is in it), Tag: Author Review (or Remove tag for Author
+    Review) and Find in the documents.
+  - Add a term searches the scanned documents. A term they do not hold reads Added by hand. Not found in the scanned
+    documents in Found in. Find in the documents searches for every selected term and shows the first found beside the list.
+  - Hide the page and Show the page fold the page beside the list away and back; drag its edge to resize it.
+
+ACRONYMS: DECIDE IS ONLY ABOUT DECIDING (4.212.0)
+  - The Acronyms pages are titled Acronyms, Abbreviations, Measurements and Units, with no line under the title.
+  - Decide shows the list of terms to decide on the left and the page on the right. Click a term: its page opens at the
+    find, with the card. Drag the bar between them to widen either side. Show over the list picks what it lists.
+  - The bar is Scan again (was Read again) and Next to decide. Showing, the On the page / As a list switch, the list of
+    pages, Add a file..., Paste a picture and Add a term are gone from Decide: add files on Documents, terms on Lists.
+  - The card's Tag: Author Review tags a term for its author; on a tagged term it reads Remove tag for Author Review.
+ACRONYMS: WRITTEN OUT, OFF THE LIST (4.211.1)
+  - Write it out here on First use's Used once marks the term on the effort list: Used in volumes says Written out in
+    <volume>, and with no volume left that uses it as an acronym its status is Written out.
+  - A Written out term stays on the list, but is left out of the export (unless ticked), Lists to Submit and the checks.
+    The volume's Acronyms table check says to take it out of the table. The next draft does not ask again.
+  - Keep the acronym, Undo, the acronym used again in that volume (text or figure), or Put back in the list take the
+    mark off. Answers from Word's First Use window count when First use next reads the volume.
+  - First use (Excel): Used once: written out, acronym kept, or waiting.
+  - Stationkeeper Macros 1.41.0: Word's First Use window says Used once with Write it out here and Keep the acronym;
+    Acronym Quick Check marks each term used only once.
 ACRONYMS: FIRST USE CATCHES PLURALS, LINE BREAKS AND HYPHENS (4.211.0)
   - A plural is a use: "the RFPs" before "Request for Proposal (RFP)" is RFP's first use, and its fix reads
     "Request for Proposal (RFPs)". "Statements of Work (SOWs)" spells SOW out. When the plural is on the list as a
@@ -1490,6 +1555,12 @@ ACRONYMS: LONG TERMS IN CAPITALS (4.223.0)
   - A term of nine to fifteen capitals (TACSATCOM) is found beside another capital word, alone on its line, and
     joined by a hyphen to a word (TACSATCOM-enabled), as a shorter term always was.
   - An English word in a capital heading (SPACECRAFT, FRAMEWORK) still gives no find.
+
+ACRONYMS: A DELETED DOCUMENT TAKES ITS ACRONYMS (4.222.0)
+  - Delete... on a document in Documents takes the acronym terms that only that document gave off Decide and off the
+    effort's acronym list, whatever was decided about them. A term another document still has stays, with only that
+    document's places. A term added by hand stays.
+  - Put back from the Trash brings the terms back, with their decisions and their rows on the list.
 
 ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts

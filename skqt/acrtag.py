@@ -34,10 +34,29 @@ def tip(kind, defined):
     return f"{word}, {NODEF}" if word else NODEF[0].upper() + NODEF[1:]
 
 
-def colors(filled, dark=None):
-    """(letters, ground) of a filled tag; (outline and letters, the cell behind) of an outlined one."""
+# 4.213.0 (AM4, C35, his words 2026-12-16 18:24 MT: "Color code these types identifiers"): each type its own colour,
+# (light, dark). The shape still says filled or not; the colour says the type.
+TYPE_COLORS = {"Acro": ("#1F5FAD", "#5B9BEB"), "Abb": ("#0F766E", "#2DD4BF"), "Unit": ("#B45309", "#FBBF24"),
+               "Sym": ("#7E22CE", "#C59AF5")}
+
+
+def _dark(dark):
+    return D.tokens() is D.DARK if dark is None else bool(dark)
+
+
+def edge(text, filled=True, dark=None):
+    """The type's colour (the ground of a filled tag, the outline of an empty one); the head colour for no type."""
     t = (D.DARK if dark else D.LIGHT) if dark is not None else D.tokens()
-    return (t["surface"], t["head"]) if filled else (t["head"], t["surface"])
+    pair = TYPE_COLORS.get(text)
+    return pair[1 if _dark(dark) else 0] if pair else t["head"]
+
+
+def colors(filled, dark=None, text=None):
+    """(letters, ground) of a filled tag; (letters, the cell behind) of an outlined one, whose outline is edge()."""
+    t = (D.DARK if dark else D.LIGHT) if dark is not None else D.tokens()
+    if filled:
+        return t["surface"], edge(text, True, dark)
+    return t["head"], t["surface"]
 
 
 def _lum(c):
@@ -68,14 +87,14 @@ def paint(p, rect, text, filled, dark=None):
     draws it in the light colors whatever the theme (on a page, which is white)."""
     if not text:
         return
-    a, b = colors(filled, dark)
+    a, b = colors(filled, dark, text)
     p.save()
     p.setRenderHint(QPainter.Antialiasing, True)
     f = _font(p.font()); p.setFont(f)
     fm = QFontMetrics(f)
     w, h = fm.horizontalAdvance(WIDEST) + 10, min(rect.height() - 2, fm.height() + 2)
     r = QRect(rect.left(), rect.top() + (rect.height() - h) // 2, w, h)
-    edge = QColor(b if filled else a)
+    edge = QColor(globals()["edge"](text, filled, dark))
     p.setPen(QPen(edge, 1.4))
     p.setBrush(edge if filled else Qt.NoBrush)
     p.drawRoundedRect(r.adjusted(1, 1, -1, -1), 3, 3)

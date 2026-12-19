@@ -10,7 +10,7 @@ import os
 from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QPen, QTextCursor
 from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsRectItem, QHBoxLayout, QListWidget, QListWidgetItem, QStackedWidget,
-                               QTextBrowser, QVBoxLayout, QWidget)
+                               QVBoxLayout, QWidget)
 
 import acrlater as LT
 import acrpages as AG
@@ -18,8 +18,9 @@ import app_gui as A
 import diag
 from . import acrmargin as MG
 from . import acrmove as MV
-from . import design as D
+from . import decidecard as _EF, design as D
 from . import foundview as FV
+from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
 from .whereview import parse_loc
 
 _PICS = {}                                   # page key -> (QImage, lines, typed finds, note); the session's pages
@@ -30,23 +31,6 @@ TEXT_BG = {"decide": "#FCE7A1", "list": "#D9F2E1", "doubt": "#F9D3BF", "sel": "#
 
 def _mods():
     return bool(QApplication.keyboardModifiers() & (Qt.ControlModifier | Qt.ShiftModifier))
-
-
-class PageText(QTextBrowser):
-    """Typed text with every find as a link (a passage of a Word, PowerPoint or Excel file)."""
-    on_blank = None
-
-    def wheelEvent(self, e):
-        super().wheelEvent(e)
-        e.accept()
-
-    def mouseReleaseEvent(self, e):
-        """SF18 (4.168.1; his words 2026-12-09: "Clicking on the page or graphic without selecting a.candidate, selecting
-        text or dragging a box around something should make the selection menunpop up disappear")."""
-        super().mouseReleaseEvent(e)
-        if (e.button() == Qt.LeftButton and not self.textCursor().hasSelection() and not self.anchorAt(e.position().toPoint())
-                and self.on_blank is not None):
-            self.on_blank()
 
 
 EVERY_DOC = "Every document"
@@ -456,7 +440,7 @@ class OnPage(QWidget):
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]
         words = self.area_words()
-        if not idx and self.keeps_card():                # SF18 (4.168.1): words to copy; the card stays on its find
+        if _EF.take_selection(self, words) or (not idx and self.keeps_card()):   # EF1: into Edit the find's box; SF18
             self.draw_boxes()
             return self.bar
         if idx and not _mods() and longer_than_finds(words, [g["term"] for g in got]):
@@ -477,11 +461,14 @@ class OnPage(QWidget):
 
     # ------------------------------------------------------------ typed text
     def show_text(self, path):
-        chunks = dict(A.typed_chunks(path))
-        text = chunks.get(__import__("draftvols").chunk_label(path, self.key))     # 4.187.7: a draft's place, by its passage
+        try:                                                 # 4.187.7: a draft's place, by its passage
+            text = dict(A.typed_chunks(path)).get(__import__("draftvols").chunk_label(path, self.key))
+            why = _none_here(self) if text is None else ""
+        except Exception:  # noqa: BLE001  4.212.0: a file that cannot be read says so (Decide always shows the page now)
+            diag.swallowed(); text, why = None, "This file cannot be read here. Is it open in Word, moved or damaged?"
         if text is None:
             self.state = "none"
-            return self.show_empty(_none_here(self))
+            return self.show_empty(why)
         self.src_text = text
         self.items = AG.resolve(AG.all_spans(text, self.terms_here()), self.session.results)
         self.state = "text"
@@ -528,8 +515,8 @@ class OnPage(QWidget):
     def text_selected(self):
         """Words selected in typed text: the finds inside are selected; words with no find can be added."""
         cur = self.text.textCursor()
-        if self.state != "text" or not cur.hasSelection():
-            return None
+        if self.state != "text" or not cur.hasSelection() or _EF.take_selection(self, cur.selectedText()):
+            return None                                   # EF1 (4.221.0): with Edit the find open, the words go in its box
         a, b = cur.selectionStart(), cur.selectionEnd()
         plain = self.text.toPlainText()
         idx = [i for i, x in enumerate(self.items) if self.visible(i) and self._pos(i) is not None and a <= self._pos(i) < b]

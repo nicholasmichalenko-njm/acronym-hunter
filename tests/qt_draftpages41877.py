@@ -55,12 +55,13 @@ doc["draft"] = True
 lib.save()
 w.go("acronyms"); pump()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 from skqt import acrdecidetab as DT, acrselect as SL
 from PySide6.QtWidgets import QPushButton
 # ---- the empty page: Select a file and Add a file, not Read again (his words, 10:55 MT)
 pump(5)
 btns = [b.text() for b in ap.empty.findChildren(QPushButton)] if ap.empty.isVisibleTo(w) else None
-check("the empty Decide page offers Select a file and Add a file, not Read again", btns == ["Select a file...", "Add a file..."], btns)
+check("the empty Decide page offers Select a file, not Scan again (4.212.0, AM3: files are added on Documents)", btns == ["Select a file..."], btns)
 got = SL.files(ap)
 check("Select a file lists the effort's draft by its volume", [(k, n) for k, n, _p in got] == [(SL.DRAFT, NAME)], got)
 SL.choose(ap, run=False)

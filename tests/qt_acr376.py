@@ -42,6 +42,7 @@ w.go("acronyms"); app.processEvents()
 import branding as _BR, effortrec as _RR
 _BR.set_identity(_RR.Record(w.ws.root), sensitivity="CUI"); w.apply_marking()   # 4.159.0 (D27): samples are kept only for an effort at most CUI
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 files = [os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")]
 ap.scan(files)
 t0 = time.time()

@@ -94,7 +94,7 @@ def the_list(lst):
 
 
 # ------------------------------------------------------------------ the older Effort List is carried over once
-check("the list's saved format is 4", E.FORMAT == 4 and __import__("formats").number("effort acronym list") == 4)
+check("the list's saved format is 5 (4.211.1, UO-B: Written out; was 4 from 4.183.0)", E.FORMAT == 5 and __import__("formats").number("effort acronym list") == 5)
 ws, lst, name = effort("carry")
 book = EB.book_path(lst, name)
 check("before the effort is opened the Effort List is the workbook beside its folders", E.store(lst) == lst and os.path.isfile(lst))

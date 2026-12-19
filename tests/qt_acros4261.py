@@ -53,6 +53,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 980); w.show()
 w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
+__import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
 op = ap.onpage
 check("before a scan: one way in, no tabs", ap.empty.isVisible() and not ap.head_w.isVisible())
 S = os.path.join(A.BASE_DIR, "test_samples")
@@ -98,8 +99,7 @@ check("... in typed text, by what lies between", AP.combined([{"term": "U", "spa
       and AP.combined([{"term": "AB", "span": (0, 2)}, {"term": "CD", "span": (3, 5)}]) == "AB CD")
 
 # ---- the tabs and the words
-check("4.169.0 (NT1): two views, On the page and As a list (4.121.0: the effort's list is Acronyms > List)", [ap.tabs.tabText(i) for i in range(ap.tabs.count())]
-      == ["On the page", "As a list"])
+# 4.212.0 (AM3): Decide has no view switch; the list is beside the page (qt_decide42120). As a list is the Finder's here.
 # 4.140.0 (OL1, his words 2026-12-06 21:39 MT, "I just want one list I can sort"): rewritten as test code only, the chips are gone
 words = {ap.table.item(r, 5).text() for r in range(ap.table.rowCount()) if ap.table.item(r, 5)}
 check("one list: no chips; its Status column reads To decide, Added to effort list or Not a term (4.56.0: was Undecided)",
