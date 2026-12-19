@@ -4,13 +4,17 @@ yet)". Picking it extracts it at once, in the background, with no question: its 
 are suggested, a new matrix goes where Settings > Folders and file names puts it, and the structure starts the usual way.
 The extract's progress, Stop and how it ended show on Shred (the panel that was on the Extract tab), and the document
 opens when it is done. The Extract tab is gone; go("read") lands on Shred.
+4.234.0 (step NR1 of the Documents hub, his cards N1 and N4 of 2026-12-18): nothing is extracted by itself. The window's
+timer no longer extracts every Customer document nor scans them for acronyms (auto_tick and auto_scan are gone); a
+document is extracted when picked here, and a newer version or a replaced file of one already in the shred is listed
+here as new and read when picked (offers, take).
 
 Rules only (No AI); nothing leaves the PC."""
 import os
 import diag
 
 TAIL = " (not extracted yet)"
-HINT = "Each customer document is extracted when it is added. Pick one above to see its pages."
+HINT = "Nothing is extracted until you pick it. Pick a document above to extract it and see its pages."
 
 
 def _lib(host):
@@ -38,71 +42,35 @@ def pending(host, versions=False):
     return out
 
 
-def auto_on():
-    """Tests turn it on themselves (SK_AUTO_EXTRACT_TEST): most of them add documents and then read them by hand."""
-    return not os.environ.get("AH_TEST") or bool(os.environ.get("SK_AUTO_EXTRACT_TEST"))
+NEW = " (new version: pick to read it)"
 
 
-def auto_tick(host):
-    """4.2.0 (decision 2): adding a customer document extracts it. Run on the window's timer: when Documents' index
-    changed and documents wait, extract them all in the background (no page change, no question). Returns the worker."""
-    if host.ws is None or not auto_on() or host.read_page.running():
-        return None
-    if getattr(getattr(host, "acronym_page", None), "worker", None) is not None:
-        return None                                       # 4.6.0: one reader at a time (the acronym scan runs)
-    try:
-        idx = os.path.join(host.ws.p("documents"), "index.json")
-        st = (host.ws.root, os.path.getmtime(idx) if os.path.isfile(idx) else 0,
-              len(host.review.files()) if host.review is not None else -1)
-        if st == getattr(host, "_auto_seen", None):
-            return None
-        host._auto_seen = st
-        from . import docmanage as DM                     # 4.17.0: a replaced file is read again first
-        w = DM.reread(host)
-        if w is not None:
-            return w
-        waiting = pending(host)
-        if waiting:
-            return extract_paths(host, [p for _l, _d, p in waiting], go=False)
-        new = pending(host, versions=True)
-        if new:
-            import newversion as NV
-            return NV.extract(host, new[0][1])
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-    return None
+def offers(host):
+    """4.234.0 (NR1, his card N4 of 2026-12-18 20:10 MT: "Offer it, one click"): [(label, doc id)] for a document already
+    in the shred that has something new to read: a newer version (newversion) or its file replaced (docmanage.reread).
+    Nothing reads them by itself any more (the window's timer did, 4.2.0 to 4.233.0); each is listed on Shred and read
+    when picked."""
+    import docversions as DV
+    lib = _lib(host)
+    if lib is None:
+        return []
+    out = [(name[:-len(TAIL)], did) for name, did, _p in pending(host, versions=True)]
+    have = set(host.review.files()) if host.review is not None else set()
+    for d in lib.docs:
+        v = lib.latest(d)
+        if v is not None and v.get("reread") and v.get("file") in have and d["id"] not in {x for _n, x in out}:
+            out.append((d["name"], d["id"]))
+    return [(n + NEW, did) for n, did in out]
 
 
-def auto_scan(host):
-    """4.6.0 (steps decision 10; the UI audit, E): the customer's documents are scanned for acros and abs as soon as they
-    are in and extracted, on the same timer as extraction, so Acros & Abs never says "not scanned" with documents in.
-    Waits while an extraction or a scan runs; scans again only when the set of documents changed. Returns the worker."""
-    if host.ws is None or not auto_on() or host.read_page.running():
-        return None
-    try:
-        ap = getattr(host, "acronym_page", None)
-        if ap is None or ap.worker is not None or getattr(ap, "tool", False):
-            return None
-        if ap.session is None:
-            ap.load()
-        if ap.session is None:
-            return None
-        paths = ap.customer_paths()
-        key = (host.ws.root, tuple(sorted(paths)))
-        if not paths or key == getattr(host, "_acr_seen", None):
-            return None
-        host._acr_seen = key
-        last = sorted((ap.session.last_scan or {}).get("paths") or [])
-        if last and set(paths) <= set(last):
-            return None                                   # every document here was in the last scan
-        if pending(host):
-            host._acr_seen = None                         # extraction first; the scan follows on a later tick
-            return None
-        diag.activity("acronyms_auto_scan", files=len(paths))
-        return ap.scan(paths)
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-    return None
+def take(host, doc_id):
+    """Read what offers() offered for this document: its newer version, or its replaced file. Returns the worker."""
+    from . import docmanage as DM
+    w = DM.reread(host, doc_id)
+    if w is not None:
+        return w
+    import newversion as NV
+    return NV.extract(host, doc_id)
 
 
 def fill(page):
@@ -112,6 +80,10 @@ def fill(page):
     except Exception:
         diag.swallowed()
         ents = []
+    try:
+        ents = ents + [(lab, did, "") for lab, did in offers(page.host)]
+    except Exception:
+        diag.swallowed()
     page.extract_entries = {}
     if ents and page.files.count():
         page.files.insertSeparator(page.files.count())
@@ -137,6 +109,12 @@ def extract(page, doc_id, out=None):
         h.status("An extract is running. Wait for it to finish, or press Stop.")
         return None
     ent = next((e for e in pending(h) if e[1] == doc_id), None)
+    if ent is None and any(did == doc_id for _l, did in offers(h)):       # 4.234.0 (NR1): a new version, read when picked
+        w = take(h, doc_id)
+        if w is not None:
+            page.note.setText("Reading the new version. Text that stayed keeps its pieces; it opens here when it is done.")
+            diag.activity("shred_new_version_on_pick")
+        return w
     if ent is None:
         h.status("That document is extracted already, or it is left out.")
         return None

@@ -4,7 +4,10 @@ runs the same step; the read runs off the window's thread, one draft at a time; 
 what is being read and then how it stands against the effort's list, with Open Lists (4.230.0, DL1: the Changes tab is
 gone); a read that fails says so with Read it again and the file stays filed. Check a new draft... is gone from the empty
 states, which say File a draft on Documents.
-An effort that closes while a draft is read keeps nothing of that reading. Fictional content only."""
+An effort that closes while a draft is read keeps nothing of that reading.
+4.234.0 (step NR1 of the Documents hub; his card N4 of 2026-12-18 20:10 MT, "Offer it, one click"): filing a draft
+offers it; the line says "Draft 2 of Technical Volume is new." with Check it, and nothing is read until it is pressed.
+Fictional content only."""
 import os, shutil, sys, tempfile, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -150,8 +153,16 @@ os.utime(v2, (time.time() + 5, time.time() + 5))
 w.go("library"); pump()
 check("the newer file in the folder is offered", lp.offer.isVisibleTo(w))
 n = lp.offer.file()
-check("File as the next draft returns at once with the draft being read", n == 1 and rd.busy() and len(hist()) == 1, (n, rd.busy()))
+check("4.234.0 (NR1, N4): filed, the draft is offered and nothing is read", n == 1 and not rd.busy() and len(hist()) == 1
+      and len(rd.offered) == 1, (n, rd.busy(), rd.offered))
+w.go("acronyms"); pump()
 line = DRD.line_of(w)
+check("... the line under the tabs says it is new, with Check it", line.isVisibleTo(w) and line.say.text() == "Draft 2 of Technical Volume is new."
+      and line.button.text() == "Check it" and line.button.isVisibleTo(w), (line.say.text(), line.button.text()))
+check("... and it is still not read on its own", not rd.busy() and len(hist()) == 1)
+line.button.click(); pump()
+w.go("library"); pump()
+check("Check it reads it", rd.busy() or len(hist()) == 2)
 check("the message says it is being read", any("Draft 2 of Technical Volume" in s and "read" in s.lower() for s in said), said[-3:])
 ok = until(lambda: not rd.busy())
 h = hist()
@@ -196,9 +207,11 @@ v3 = changed(v2, os.path.join(tmp, "Technical Volume v3.docx"), "Zenith Quarterl
              "Wide Yaw Vector (WXYV)", "ZQXR", "WXYV")
 LB = DVS.Library(w.ws.p("documents")).load()
 LB.add(v3, [], doc_id=d1["id"]); LB.save()
-w.go("library"); pump(); lp.refresh()
+w.go("library"); pump(); lp.refresh(); pump(30)
+check("a new version added to a draft is offered when Documents shows it, not read", not rd.busy() and len(hist()) == 2 and len(rd.offered) == 1)
+rd.ask()
 ok = until(lambda: len(hist()) == 3 and not rd.busy())
-check("a new version added to a draft on Documents is read when Documents shows it", ok and hist()[-1]["file"] == "Technical Volume v3.docx",
+check("... and read once asked", ok and hist()[-1]["file"] == "Technical Volume v3.docx",
       [x["file"] for x in hist()])
 w.go("acronyms"); pump()
 check("... and the line is in step", "Draft 3 of Technical Volume read today" in DRD.line_of(w).say.text(), DRD.line_of(w).say.text())
@@ -210,9 +223,11 @@ lp.refresh(); pump(30)
 check("one of our documents that is not a draft is not read by itself", not rd.busy() and AK.volumes(w.ws) == [TV], AK.volumes(w.ws))
 LB = DVS.Library(w.ws.p("documents")).load()
 DV.set_draft(LB, LB.doc(dm["id"]), True)
-lp.fill(); pump()
+lp.fill(); pump(30)
+check("given the type Draft, it is offered", not rd.busy() and "Management Volume" not in AK.volumes(w.ws) and len(rd.offered) == 1)
+DRD.ask(w)
 ok = until(lambda: "Management Volume" in AK.volumes(w.ws) and not rd.busy())
-check("given the type Draft, it is read (Draft 1)", ok and len(hist("Management Volume")) == 1, AK.volumes(w.ws))
+check("... and read once asked (Draft 1)", ok and len(hist("Management Volume")) == 1, AK.volumes(w.ws))
 w.go("acronyms"); pump()
 check("... the line says how it stands against the list, with its finds on Decide (4.230.0: no draft before needed)",
       "Draft 1 of Management Volume read today" in DRD.line_of(w).say.text() and "on Decide" in DRD.line_of(w).say.text(), DRD.line_of(w).say.text())
@@ -231,6 +246,10 @@ mv2 = os.path.join(tmp, "Management Volume v2.docx"); dd = docx.Document(mv); dd
 LB = DVS.Library(w.ws.p("documents")).load()
 LB.add(v4, [], doc_id=d1["id"]); LB.add(mv2, [], doc_id=dm["id"]); LB.save()
 got = DRD.notice(w, now=True)
+w.go("acronyms"); pump()
+check("two drafts filed together: the line says both are new", DRD.line_of(w).say.text() == "Draft 4 of Technical Volume and 1 more draft are new."
+      or DRD.line_of(w).say.text() == "Draft 2 of Management Volume and 1 more draft are new.", DRD.line_of(w).say.text())
+rd.ask()
 ok = until(lambda: not rd.busy())
 spans = {}
 for v, t, at in ran:
@@ -246,10 +265,10 @@ check("... with one line for each draft", len(done) == 2 and any("Draft 4 of Tec
 v5 = changed(v4, os.path.join(tmp, "Technical Volume v5.docx"), "Quiet Jet Kernel (QJKV)", "Polar Orbit Xenon (POXN)", "QJKV", "POXN")
 v6 = changed(v5, os.path.join(tmp, "Technical Volume v6.docx"), "Polar Orbit Xenon (POXN)", "Lunar Relay Zone (LRZQ)", "POXN", "LRZQ")
 LB = DVS.Library(w.ws.p("documents")).load(); LB.add(v5, [], doc_id=d1["id"]); LB.save()
-DRD.notice(w, now=True)
+DRD.notice(w, now=True); rd.ask()
 busy5 = rd.busy()
 LB = DVS.Library(w.ws.p("documents")).load(); LB.add(v6, [], doc_id=d1["id"]); LB.save()
-DRD.notice(w, now=True)
+DRD.notice(w, now=True); rd.ask()
 ok = until(lambda: not rd.busy())
 h = hist()
 check("the draft overtaken while it was read keeps no reading; the newest is read", busy5 and ok and len(h) == 5
@@ -260,7 +279,7 @@ bad = os.path.join(tmp, "Management Volume v3.docx")
 with open(bad, "wb") as fh:
     fh.write(b"this is not a Word file")
 LB = DVS.Library(w.ws.p("documents")).load(); LB.add(bad, [], doc_id=dm["id"]); LB.save()
-DRD.notice(w, now=True); ok = until(lambda: not rd.busy())
+DRD.notice(w, now=True); rd.ask(); ok = until(lambda: not rd.busy())
 w.go("acronyms"); pump()
 line = DRD.line_of(w)
 check("a draft that cannot be read: the line says so", ok and "Draft 3 of Management Volume could not be read" in line.say.text()
@@ -278,7 +297,7 @@ dmm = LB.doc(dm["id"]); dmm["versions"] = dmm["versions"][:2]; LB.save()      # 
 # ---- the effort closes while a draft is read: nothing half kept; read when the effort is next open
 v7 = changed(v6, os.path.join(tmp, "Technical Volume v7.docx"), "Lunar Relay Zone (LRZQ)", "Mesa Uplink Gate (MUGX)", "LRZQ", "MUGX")
 LB = DVS.Library(w.ws.p("documents")).load(); LB.add(v7, [], doc_id=d1["id"]); LB.save()
-DRD.notice(w, now=True)
+DRD.notice(w, now=True); rd.ask()
 busy7 = rd.busy()
 root = w.ws.root
 w.close_effort(); pump()
@@ -288,9 +307,12 @@ h = AK.history(W.Workspace(root, "Kestrel"), TV)
 check("the effort closed while its draft was read: the reader ends cleanly and keeps nothing", busy7 and ok and len(h) == 5
       and "Technical Volume v7.docx" not in [x["file"] for x in h], [x["file"] for x in h])
 w.open_effort("Kestrel"); pump()
-w.go("acronyms"); pump()
+w.go("acronyms"); pump(30)
+check("opened again, Acronyms offers the draft that was waiting", not rd.busy() and len(hist()) == 5
+      and DRD.line_of(w).button.text() == "Check it", DRD.line_of(w).say.text())
+DRD.line_of(w).button.click()
 ok = until(lambda: len(hist()) == 6 and not rd.busy())
-check("opened again, Acronyms reads the draft that was waiting", ok and hist()[-1]["file"] == "Technical Volume v7.docx", [x["file"] for x in hist()])
+check("... and Check it reads it", ok and hist()[-1]["file"] == "Technical Volume v7.docx", [x["file"] for x in hist()])
 
 # ---- the offer line (4.230.0: on First use; the Changes tab is gone)
 v8 = changed(v7, os.path.join(F1, "Technical Volume.docx"), "Mesa Uplink Gate (MUGX)", "North Vector Hub (NVHB)", "MUGX", "NVHB")
@@ -298,7 +320,7 @@ os.utime(v8, (time.time() + 60, time.time() + 60))
 w.go("draftacr"); pump(); fp.offer.refresh(); pump()
 check("First use shows the offer when the folder holds a newer file", fp.offer.isVisibleTo(w) and fp.offer.button.text() == "File as the next draft"
       and fp.offer.button.isVisibleTo(w), fp.offer.say.text())
-n = fp.offer.file()
+n = fp.offer.file(); pump(); rd.ask()
 ok = until(lambda: len(hist()) == 7 and not rd.busy())
 check("... the read that failed is forgotten once its file is no longer the draft's newest", not rd.failed, rd.failed)
 w.go("acrlist"); pump()

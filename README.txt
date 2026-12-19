@@ -1454,6 +1454,14 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+NOTHING RUNS BY ITSELF (4.234.0)
+  - Adding a document starts no tool. Shred extracts a document when you pick it on its list; Acronyms scans the
+    documents you pick with Select a file.
+  - A new version of a document already in the shred is listed on Shred as new, and read when you pick it.
+  - A draft filed on Documents is offered under the Acronyms tabs ("Draft 4 of Technical Volume is new.") and read
+    only when you press Check it.
+  - Add documents starts on No type unless the folder gives one. A file is never given a type from its name. A file
+    that looks like a document already here says so, and is added as a new document unless you pick that version.
 ACRONYMS: A DRAFT CHECKED AGAINST THE EFFORT'S LIST (4.230.0)
   - Each volume's newest draft is checked against that volume's part of the effort's list, not against the draft
     before. The list is the memory.

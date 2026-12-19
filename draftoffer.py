@@ -83,10 +83,20 @@ def plan_one(lib, path, likeness=True):
     return got[0] if got else None
 
 
+def match(entry):
+    """The document the plan matched the file to: its version, else (4.234.0, NR1: the plan never makes a likeness a
+    version) the closest document when the match is strong. File as the next draft is his own pick, so the draft its
+    words match is still the one it is filed to."""
+    if entry.get("choice") == "version":
+        return entry.get("doc")
+    best = entry.get("best")
+    return best[0].get("id") if best and __import__("docversions").Library.band(best[1]) == "strong" else None
+
+
 def likely(lib, entry):
     """The draft the file most likely is: the one its words match, else the only one, else a new draft."""
     ids = [d["id"] for d in lib.all if d.get("draft")]
-    doc = entry.get("doc") if entry.get("choice") == "version" else None
+    doc = match(entry)
     if doc in ids:
         return doc
     return ids[0] if len(ids) == 1 else ""
@@ -162,7 +172,7 @@ def file_next(ws, offer, lib=None, place=None):
         return None
     doc_id = offer.get("doc") or ""
     if not doc_id and not offer.get("volume"):              # the drafts' folder: the draft its words match, when one does
-        m = entry.get("doc") if entry.get("choice") == "version" else None
+        m = match(entry)
         doc_id = m if m and (lib.doc(m) or {}).get("draft") else ""
     got = file_draft(lib, offer["path"], doc_id, entry)
     if got is None or got[1] == "other":

@@ -167,7 +167,7 @@ TOPICS = [
    "Press Add documents..., or drop files on the page or on a folder. The top line sets Put in (the folder) and Type for every file; the folder fills in the type. Each row says New document or a new version of one you have; click a row's Type or Folder to pick another for that file only.",
    "A double-click, or Enter, opens a document in its own program. A document with older versions has an arrow: they sit under it, newest first, and each has Compare with the version after it. A draft's older versions start open.",
    "New folder makes a folder inside the one that is open. Move to..., or a drag onto a folder, moves the selected documents and their files. Right-click a folder to rename, move or delete it.",
-   "A file you put into the effort's folder is added by itself, for reference, where it sits. A file in the customer's "
+   "A file you put into the effort's folder is added by itself, where it sits, with its folder's type or no type, and nothing reads it. A file in the customer's "
    "folder or a folder you watch shows at the top of Documents: Add to Documents... or Ignore.",
    "Type says what a document is, and so which tool reads it: click the tag on its row and tick Customer document, Draft, To redline, Form to fill in, File to submit, Effort outline, Effort template or Reference (a document may have several). Used by opens that tool. Show lists one type. "
    "Right-click a folder > Files here are... sets the type a file put there takes. A file that goes back says which deliverable it is, "
@@ -182,7 +182,7 @@ TOPICS = [
   "What happens when a customer document is added: every piece is cut out of the page, scans and pictures are read "
   "with OCR, and nothing is dropped. The document is then ready to shred.",
   "A new solicitation arrives with many files, or a document shows Not extracted yet.",
-  ["Add the documents in Documents: extraction starts by itself, and the progress panel shows each file and page.",
+  ["Add the documents in Documents, then pick each one on Shred to extract it; the progress panel shows each file and page.",
    "A document not extracted yet: select it and press Extract it. Open it in Shred when it is done."],
   ["Scanned pages and pictures are read by the OCR reader (AI and ML), on this PC.",
    "Every extraction runs the text check: Matrix & Outline > Coverage shows it file by file."]),
@@ -207,7 +207,7 @@ TOPICS = [
   ["Show: Overdue lists calls past their due date with no answer. The Author drafts gate can hold until every call is answered."]),
  ("assign", "Shred", "Shred",
   "The customer's document as it looks, every piece boxed. Say what each piece is (4.5.0: one job here; placing is "
-  "Matrix & Outline > Place). Every customer document is extracted when it is added.",
+  "Matrix & Outline > Place). A customer document is extracted when you pick it on the list; a new version is listed as new.",
   "From the first read until every piece is shredded, and again when a new version arrives.",
   ["Click a piece. The pane shows What it is: Requirement (R), Instruction (L), Rule (U), Date (D), Evaluation (E), "
    "Deliverable (V), Information (G) and Not applicable (X), as chips. A click or a key puts a type on; again takes it off.",
@@ -373,7 +373,7 @@ TOPICS = [
    "budget. Pages are counted from words: set Pages from words to your team's figure.",
    "Requirements removed or moved: placed requirements whose text is gone from the draft, or under another heading.",
    "Styles brought in: styles the setup's template did not have. Fix a Copy maps them onto the standard's styles.",
-   "A draft filed on Documents is read against the list by itself, in the background; a line under the Acronyms tabs says what changed. Each draft has one reading: Acronyms > Decide > Scan again reads every draft again and replaces its reading, and Changes shows one draft's changes by kind; pick a line there to see its place in the draft and decide it on the card beside the list.",
+   "A draft filed on Documents is offered under the Acronyms tabs (is new, with Check it) and read against the list in the background only when you press Check it; the line then says how it stands. Each draft has one reading: Acronyms > Decide > Scan again reads every draft again and replaces its reading, and Changes shows one draft's changes by kind; pick a line there to see its place in the draft and decide it on the card beside the list.",
    "My Work and Overview's Drafts and data calls card show the newest reads; the gate goal Every section drafted "
    "holds until every section read has words of its author's own."],
   ["The page allocation comes from Structure > Page Allocation. Word's own page count from the last save is in the summary line."]),

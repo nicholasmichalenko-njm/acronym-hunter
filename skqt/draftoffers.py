@@ -1,6 +1,6 @@
 """The line that offers a volume folder's Word file to Documents (4.174.0, DH5; his card D2, 2026-12-10: "Offered, one
 click to file it"). Shown on Documents, Drafts > Status, Acronyms > First use and (4.176.0) Acronyms > Changes while a
-file is offered, hidden otherwise. 4.176.0 (DC1): a draft filed is read at once in the background (skqt/draftreader.py). File as the next draft keeps a copy on Documents as the newest version of that volume's draft.
+file is offered, hidden otherwise. 4.176.0 (DC1): a draft filed is read in the background (skqt/draftreader.py); 4.234.0 (NR1): only once Check it is pressed. File as the next draft keeps a copy on Documents as the newest version of that volume's draft.
 
 Line(host, after=None): refresh() -> how many are offered; file() -> how many were filed (after() is then called)
 DF1 (Nicholas 2026-12-15: "I want to define that upon upload and should still have the flexibility to move if needed"):
@@ -86,11 +86,10 @@ class Line(QFrame):
                 self.host.library_page.refresh()
             except Exception:  # noqa: BLE001
                 diag.swallowed()
-            from . import draftreader as DRD             # 4.176.0 (DC1; his card P1): filing reads it
-            reading = DRD.notice(self.host, now=True)
-            self.host.toast(f"{n} draft{'' if n == 1 else 's'} filed on Documents. "
-                            + (f"{'It is' if n == 1 else 'They are'} being read; Acronyms shows what changed." if reading else
-                               f"Read the drafts to check {'it' if n == 1 else 'them'}."))
+            from . import draftreader as DRD             # 4.234.0 (NR1, his card N4): filing offers it, nothing is read
+            DRD.notice(self.host, now=True)
+            self.host.toast(f"{n} draft{'' if n == 1 else 's'} filed on Documents. Acronyms offers "
+                            f"{'it' if n == 1 else 'them'} to check: press Check it there.")
             diag.activity("draft_filed", n=n)
         self.refresh()
         if self.after is not None:

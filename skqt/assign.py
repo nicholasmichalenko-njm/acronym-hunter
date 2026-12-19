@@ -1032,6 +1032,9 @@ class AssignPage(QWidget):
                     self.lib_entries[lab] = did
         self.files.blockSignals(False)
 
+    def refresh(self):                          # 4.234.0 (NR1): shown again, the list has what Documents added (nothing
+        self.load_files_keep()                  # is extracted by itself, so a new document or version waits here)
+
     def load_files_keep(self):
         cur = self.files.currentText()
         self.fill_file_list()

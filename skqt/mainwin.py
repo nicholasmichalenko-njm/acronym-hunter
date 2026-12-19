@@ -308,9 +308,7 @@ class MainWindow(QMainWindow):
         self._rd_seen = self._rd_done = None                   # 2.92.0: the readable copy, kept current
         self._rd_thread = None
         self.rd_written = ""
-        self.rd_timer = QTimer(self, interval=3000, timeout=lambda: (self.watch_tick(),
-                                                                  __import__("skqt.shredpick", fromlist=["x"]).auto_tick(self),
-                                                                  __import__("skqt.shredpick", fromlist=["x"]).auto_scan(self),
+        self.rd_timer = QTimer(self, interval=3000, timeout=lambda: (self.watch_tick(),     # 4.234.0 (NR1): extracts and scans nothing
                                                                   __import__("effortdata").tick(self)))     # 4.9.0: the macros' data
         self.rd_timer.start()
         from .safety import Safety                 # 2.78.0: backups, recovery, where you were, the crash screen
