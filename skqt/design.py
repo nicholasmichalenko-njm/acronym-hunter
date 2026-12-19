@@ -180,11 +180,13 @@ QLabel[role="crumb"] {{ font-size: {TYPE['label']}pt; font-weight: 700; color: {
 QFrame[bar="true"] {{ background: {t['surface']}; border-bottom: 1px solid {t['border']}; }}
 QPushButton {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border_strong']}; border-radius: {r['control']}px;
               padding: 5px 12px; min-height: 18px; }}
-QPushButton:hover {{ border-color: {t['accent']}; }}
+QPushButton:hover {{ border-color: {t['accent']}; background: {t['surface2']}; }}
+QPushButton:pressed {{ padding: 6px 12px 4px 12px; background: {t['border_soft']}; }}
 QPushButton:focus {{ border: 2px solid {t['focus']}; }}
 QPushButton:disabled {{ color: {t['faint']}; border-color: {t['border']}; }}
 QPushButton[kind="primary"] {{ background: {t['go']}; color: {t['go_fg']}; border: 1px solid {t['go']}; font-weight: 600; }}
 QPushButton[kind="primary"]:hover {{ background: {t['go_hover']}; border-color: {t['go_hover']}; }}
+QPushButton[kind="primary"]:pressed {{ background: {t['go']}; }}
 QPushButton[kind="primary"]:focus {{ border: 2px solid {t['text']}; }}
 QPushButton[kind="primary"]:disabled {{ background: {t['surface2']}; color: {t['faint']}; border: 1px solid {t['border']}; }}
 QPushButton[kind="ghost"] {{ background: transparent; border: 1px solid transparent; color: {t['accent']}; }}
@@ -201,8 +203,7 @@ QPushButton[kind="cap"]:hover {{ background: rgba(219, 39, 119, 0.10); }}
 QPushButton#rail {{ background: transparent; color: {t['rail_text']}; border: none; border-radius: {r['control']}px; text-align: left;
                     padding: 7px 12px 7px 20px; font-weight: 400; }}
 QPushButton#rail:hover {{ background: rgba(255,255,255,0.06); color: {t['rail_active_text']}; }}
-QPushButton#rail:checked {{ background: {t['rail_sel_bg']}; color: {t['rail_active_text']}; font-weight: 600;
-                            border-left: 3px solid {t['rail_sel_bar']}; padding-left: 17px; }}
+QPushButton#rail:checked {{ background: {t['rail_sel_bg']}; color: {t['rail_active_text']}; font-weight: 600; }}
 QPushButton#rail:disabled {{ color: #5E6E84; }}
 QPushButton[sk_switch="true"]:checked {{ background: {t['accent']}; color: {t['accent_fg']}; border: 1px solid {t['accent']}; font-weight: 600; }}
 QPushButton#rail[offrole="true"] {{ color: #66768C; }}
@@ -240,6 +241,7 @@ QComboBox QAbstractItemView {{ background: {t['surface']}; color: {t['text']}; s
 QTreeWidget, QTreeView, QTableView, QListWidget {{ background: {t['surface']}; alternate-background-color: {t['surface2']};
        border: 1px solid {t['border']}; border-radius: {r['card']}px; selection-background-color: {t['accent_soft']};
        selection-color: {t['text']}; }}
+QTreeView::item:hover:!selected, QTableView::item:hover:!selected, QListView::item:hover:!selected {{ background: {t['accent_tint']}; }}
 QListWidget#sectionList {{ border: none; border-right: 1px solid {t['border']}; border-radius: 0; padding: 12px 8px; }}
 QListWidget#sectionList::item {{ padding: 8px 12px; border-radius: 6px; }}
 QHeaderView::section {{ background: {t['surface2']}; color: {t['muted']}; border: none; border-bottom: 1px solid {t['border']};
@@ -265,7 +267,9 @@ APPEARANCE = (("windows", "Follow Windows"), ("light", "Light"), ("dark", "Dark"
 def apply(app, choice=None):
     """Light or dark: the person's choice (Settings > Appearance, 3.91.0), else Windows; the palette and the style for
     the whole app. SK_THEME (tests, support) wins over both. Returns True for dark."""
-    app.setStyle("Fusion")
+    from .motion import style as _style     # 4.241.0 (LF2): Fusion, with tooltips that wait half a second
+    app._sk_style = _style()
+    app.setStyle(app._sk_style)
     import os
     want = os.environ.get("SK_THEME", "").lower() or str(choice or "").lower()    # light or dark by choice; else Windows decides
     dark = False
@@ -348,6 +352,9 @@ def button(text, kind=None, on_click=None, tip=""):
         b.clicked.connect(on_click)
     if tip:
         b.setToolTip(tip)
+    if text.startswith("+ "):                  # 4.241.0 (LF2): the plus turns a quarter on hover
+        from .motion import plus_turn
+        plus_turn(b)
     return _made_here(b, on_click)    # 4.104.0: the file and line it was made on, for a note that points at it; 4.105.0: its action
 
 
@@ -542,6 +549,8 @@ class Tile(QFrame):
         v.addWidget(self.value); v.addWidget(self.caption)
         if on_click:
             self.setCursor(Qt.PointingHandCursor)
+            from .motion import lift                 # 4.241.0 (LF2): a number that opens something lifts and shows its arrow
+            lift(self, self._hover)
         if tip:
             self.setToolTip(tip)
         self.set(value, caption, tone)
@@ -590,6 +599,15 @@ class Tile(QFrame):
         if self.on_click and e.button() == Qt.LeftButton:
             self.on_click()
         super().mouseReleaseEvent(e)
+
+    ARROW = "  \u2192"
+
+    def _hover(self, on):
+        """4.241.0: the caption shows an arrow while the pointer is on a number that opens something."""
+        txt = self.caption.text()
+        if txt.endswith(self.ARROW):
+            txt = txt[:-len(self.ARROW)]
+        self.caption.setText(txt + self.ARROW if on else txt)
 
 
 class StackBar(QWidget):

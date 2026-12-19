@@ -51,6 +51,8 @@ class ClickFrame(QFrame):
     def __init__(self, name):
         super().__init__()
         self.setObjectName(name); self.setCursor(Qt.PointingHandCursor)
+        from .motion import lift                     # 4.241.0 (LF2): a card that opens something lifts on hover
+        lift(self)
 
     def mouseReleaseEvent(self, e):
         if e.button() == Qt.LeftButton and self.rect().contains(e.position().toPoint()):
@@ -154,6 +156,8 @@ def build(w, rv, rail, beta):
     hint.setStyleSheet("QLabel#railHint{color:#8EA2BD;font-size:11px;padding:4px 10px;background:transparent;}")
     rv.addWidget(hint)
     w.rail_hint = hint
+    from .motion import rail_marker                 # 4.241.0 (LF2): the marker slides to the item picked
+    w.rail_marker = rail_marker(rv.parentWidget(), w.steps)
 
 
 NS_NUM = {k: i for i, (k, _n, _w) in enumerate(NS.STEPS, 1)}

@@ -1454,6 +1454,13 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+LOOK: SMALL MOTION ON WHAT YOU CAN CLICK (4.241.0)
+  - The menu's marker slides to the item you pick. A plus on a button turns a quarter when the pointer is on it.
+  - A card or a number that opens something lifts a little under the pointer; a number shows its arrow.
+  - Buttons press in when clicked, and rows in a list or table light under the pointer.
+  - Tooltips show after half a second.
+  - With Windows' animation effects off (Settings > Accessibility > Visual effects), nothing moves; every change shows
+    at once. Graphics Review follows the same setting.
 LOOK: A CALMER GROUND, ORANGE FOR WHAT TO DO NEXT (4.240.0)
   - Pages and cards sit on a neutral gray (charcoal in dark, near-white in light). The menu stays navy.
   - Blue marks where you are: the menu item, the tab and the step you have open, links.
