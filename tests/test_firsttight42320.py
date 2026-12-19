@@ -125,6 +125,14 @@ check("... named as on the list with no first use, with its body uses", rep.get(
       rep.get("no_first_use"))
 
 
+
+def table_only(d):                      # code review: his rule, "unless it appears in a graphic or a table"
+    d.add_heading("1 Approach", 1)
+    d.add_paragraph("The plan is signed each week.")
+    table(d, [["Office"], ["KPO"]])
+rep = acrfix.check(draft("tabonly.docx", table_only), LIST, None, ACR, need=3)
+check("used once, only in a table, number 3: no finding (it stays on the list)", kinds(rep, "KPO") == [], rep["findings"])
+
 def thrice(d):
     d.add_heading("1 Approach", 1)
     d.add_paragraph("The KPO signs. The KPO reviews. The KPO files.")

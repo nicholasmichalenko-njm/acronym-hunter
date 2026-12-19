@@ -263,7 +263,7 @@ def check(path, entries, reads=None, acronyms=None, start=None, need=None):
                 else:
                     findings += [dict(_once(term, dfn, h, texts, body), kind="few") for h in in_text]
                 continue
-        elif held and len(counted) == 1 and not elsewhere.get(term):          # UO-A: used once, every place counted
+        elif need is None and held and len(counted) == 1 and not elsewhere.get(term):   # UO-A (FT3: a table-only use stays listed)
             findings.append(_once(term, dfn, counted[0], texts, body))
         if not hits:
             if held and not elsewhere.get(term):
