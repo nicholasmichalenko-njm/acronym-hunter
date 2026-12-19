@@ -592,6 +592,14 @@
    {
     "s": "Read a draft... lists every banned or avoided phra",
     "why": "Apply in Word: the sentence of our draft around a banned phrase (grammar), not a shred piece"
+   },
+   {
+    "s": "How hard each section of a draft is to read",
+    "why": "grammar: words a sentence of prose (Readability, 4.229.0)"
+   },
+   {
+    "s": "Pick the draft and press Read",
+    "why": "grammar: words a sentence of prose (Readability, 4.229.0)"
    }
   ]
  },
@@ -1116,6 +1124,14 @@
    {
     "s": "How hard each section of a draft is to read: grade level, wo",
     "why": "Readability page title: grammar sentence"
+   }
+  ]
+ },
+ "ruleset.py": {
+  "sentence": [
+   {
+    "s": "Sentences are at most",
+    "why": "grammar: the long sentence rule (sentences of prose)"
    }
   ]
  }
