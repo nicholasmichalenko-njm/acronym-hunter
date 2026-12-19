@@ -90,7 +90,7 @@ check("the window is Add documents; its columns are File, This is, Type, Folder 
 check("the top line: Put in is the folder asked for, in words", dlg.put.currentData() == CUST + "/Amendment 0001"
       and dlg.put.currentText() == (CUST + " / Amendment 0001") and dlg.put.accessibleName() == "Put in", dlg.put.currentText())
 check("... and the folder filled in the type: Customer document", dlg.type.currentData() == "customer"
-      and [dlg.type.itemText(i) for i in range(dlg.type.count())] == [n for _k, n in T.TYPES])
+      and [dlg.type.itemText(i) for i in range(dlg.type.count())] == ["No type"] + [n for _k, n in T.TYPES])   # 4.234.0 (N3): No type first
 check("Part of and Arrived as show on the top line while a file is a Customer document", dlg.strip.isVisibleTo(dlg))
 rR, rV, rF, rN, rH = (row(dlg, p) for p in (P_RFP, P_VOL, P_FORM, P_NOTE, P_HERE))
 W = dlg.rows

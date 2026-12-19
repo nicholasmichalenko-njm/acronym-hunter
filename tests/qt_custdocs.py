@@ -62,9 +62,9 @@ check("the customer folder's files not added yet", len(un) == 2 and "(2)" in dp.
 made = dp.add(un, choices=[{}, {}])
 check("Add: both files become documents", len(made) == 2 and dp.tree.topLevelItemCount() == 2)
 plan = DI.plan(dp.ctx.lib, [AMD])
-check("the amendment is matched to its document (a strong match)", plan[0]["choice"] == "version" and plan[0]["best"][0]["name"].startswith("Kestrel"),
+check("the amendment is matched to its document (a strong match), shown and left to pick (4.234.0, call b)", plan[0]["choice"] == "new" and plan[0]["best"][0]["name"].startswith("Kestrel"),
       plan[0].get("best", [None])[0] and plan[0]["best"][0]["name"])
-made2 = dp.add([AMD], choices=[{}])
+made2 = dp.add([AMD], choices=[{"choice": "version"}])
 d, v = made2[0]
 check("added as Amendment 1 of the RFP", v["label"] == "Amendment 1" and len(d["versions"]) == 2, (v["label"], len(d["versions"])))
 check("the amendment shows its changes and is not reviewed yet", "to review" in dp.p_rev.text() and dp.p_rev.text().startswith("1"))

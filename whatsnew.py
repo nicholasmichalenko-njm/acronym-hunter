@@ -2,6 +2,7 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.235.0": ["Each tool keeps its own list of documents (your card of 2026-12-18: \"In each tool, suggested by type\"). Shred, Acronyms and Redlining each work on the documents added there, and a document can be on any number of them or on none. A document's type only suggests it: Shred and Acronyms show a Customer document as suggested, Acronyms a Draft too, and Redlining a document marked To redline. Nothing is read until you pick it in that tool.", "Add from Documents... at the end of Shred's document list and of the Document list on Acronyms' Decide tab puts any document of the effort on that tool's list, the suggested ones first. On Acronyms, Scan again reads every document on its list; a document picked in the Document list is read alone. On Redlining, a suggested document's row has Add.", "An effort from before keeps what its tools already read on their lists: the documents in the shred, the files of the last acronym scan and every draft read, and the documents marked To redline."],
     "4.234.0": ["Nothing runs by itself (your words of 2026-12-18: \"I don't want it to auto-run upon upload\"). Adding a document no longer extracts it for the shred or scans it for acronyms. On Shred, pick a document to extract it; on Acronyms, Select a file picks the documents to scan. A new version of a document already in the shred is listed on Shred as new and read when you pick it. A draft filed on Documents is offered under the Acronyms tabs (\"Draft 4 of Technical Volume is new.\") and read only when you press Check it. Add documents starts on No type unless the folder gives one, and never guesses a type from a file's name: a file that looks like a document already here says so, and is added as a new document unless you pick that version on its row."],
     "4.230.0": ["Acronyms: a draft is checked against the effort's list, not against the draft before (your words of 2026-12-18: \"it makes more sense for assigning something as a draft and having it compare against the existing effort list\"). Lists shows three groups with counts: Not in the list yet (green: found in the newest draft, not on the list), No longer found (red: on that volume's part of the list, found nowhere in its newest draft, text or figure) and In the list. The first two open; In the list is folded while they hold anything, and a heading folds or opens with a click. A line above names each draft checked.", "A green row: Add to the list opens the Meanings window (pick a known meaning or type one), and the term goes on the list for that volume; Open on Decide goes to its find, where Not a term and the rest are. A red row: Take out of this volume's list (when no volume holds it any more it leaves the list), or Keep, which holds it plain until that volume's next draft is read. Undo takes back either. A meaning the draft writes another way is marked amber; its tip has the draft's words.", "The Changes tab is gone. The Lists tab counts what is left to decide there (green plus red). Reading a draft no longer takes a volume off a term by itself: you decide on the red rows. The line under the tabs says how the draft stands against the list, with Open Lists."],
     "4.228.0": ["Redlining lists every document marked To redline (your words of 2026-12-18: \"if I'm going to the redlines, it should be populating a list already from the document, for any document that's listed for redlines\"). It listed only PDFs and pictures, so a Word file marked To redline was left off and the page said no document was marked. Now each one is a row. A Word file's Prepare makes a dated working copy in the effort's Redlines folder to mark up with Track Changes; the file itself is not changed. A document whose file is not on this PC is listed and says so. Choose a document... and Prepare for redline on Documents offer Word files too."],
@@ -752,50 +753,6 @@ WHATS_NEW = {
                "has its own Import for its items. Allowed styles are ticked from a list, sorted by type, group or use case.",
                "Headers and footers as a one-row table at inch widths, or from one of your Quick Parts kept as built.",
                "Fill-ins are Fields. Make templates shows each template in full before any file is written."],
-    "3.24.0": ["Response Setup > Make templates and setup: for each planned volume, its template from Production Standards "
-               "(named for the effort and the volume, the next version, the volume on its cover) and the setup written on "
-               "it: the template's styles, cover, pagination and TOC stay, its sample pages go, and the RFP's words, support, "
-               "the customer's sentences, library context, your direction and notes each go in their own style, hidden text "
-               "unless you say otherwise. Ready to make lists what is still open first.",
-               "Header and footer designs kept whole: collect them from any template or document and put one on a part; its "
-               "tables, tab stops, pictures and fields come in exactly as built.",
-               "Quick Parts with list numbering now come in, their list definitions renumbered.",
-               "Production Standards: heading and list numbering show the number as it will look (1.1.1, Section A), typed "
-               "the same way; Learn from a file is Import from a file; the .dotx button is Make a .dotx template; no default "
-               "profile or effort type (you pick each time you start an effort); Export for review is gone."],
-    "3.23.0": ["Fill-ins (Production Standards): type a value once and it shows everywhere: a cover style that headers, "
-               "footers and Quick Parts read through STYLEREF (as the team works today), or a document property (DOCPROPERTY). "
-               "Fields carry no MERGEFORMAT, so each takes the formatting where it sits.",
-               "Caption schemes: each caption rule numbers by sequence only or chapter then sequence, and shows its number "
-               "as 1, I, i, A or a.",
-               "Every template gets a validation report beside it (styles used but not defined, broken STYLEREF and "
-               "DOCPROPERTY fields, MERGEFORMAT, list numbers with no definition, direct formatting inside Quick Parts, "
-               "fonts not installed, hidden text styles) and, when Word is on the PC, Word's own check: each Quick Part put "
-               "in, its fields and styles confirmed.",
-               "Templates have a name and a version (counting up), carried in the file; the effort records the one it used.",
-               "Template library: kits (a named set of items to start a standard from) and previews (a style in its font, "
-               "size and color; a font; a theme's colors)."],
-    "3.22.0": ["Our data (Settings): one Stationkeeper Data file (.skdata) carries the team's foundational data: the master "
-               "acronym list, custom dictionaries, banned phrases, Production Standards with covers and Quick Parts, the "
-               "template library and the team lists. Import shows what each part adds, merges add-only, and Undo puts it "
-               "back. Nothing about one effort goes in it, and it never goes on GitHub.",
-               "Template library (Production Standards > Collect into the library): read any template, Word document or "
-               ".thmx theme, confirm what it carries card by card (styles, hidden text styles, pages, headers and footers, "
-               "numbering, tables, covers, Quick Parts, fonts, theme colors), open a sample in Word, and keep it on shelves. "
-               "New style, Edit, Rename, Use cases, and Use in this standard.",
-               "Production Standards > Quick Parts: the Quick Parts every template carries, all in Word's Quick Parts gallery "
-               "in your numbered categories. Their styles follow the template's, and landscape and tabloid pages keep their "
-               "section and headers.",
-               "Styles can be hidden text (Show/Hide), with their color. Table types set their width in percent or in "
-               "inches, with column widths in inches; learning a file keeps inches as inches."],
-    "3.21.0": ["Excerpts and bins: every capture keeps the customer's exact words and where they sit (document, page, "
-               "paragraph, numbering, heading). In Review, Objective (O) and Key point (K) put the picked words in a bin; "
-               "Bins (B) holds Other submission detail, Written formatting rule, your own bins (Alt+1 to Alt+9) and Every "
-               "excerpt. Sentences that are not next to each other make one excerpt.",
-               "A sentence keeps one decision and can sit in any number of bins. Its card lists them to edit or take out.",
-               "Submission Rules show the customer's words under each rule, and list Other submission detail and written "
-               "formatting rules (a phrase check when they quote the words, else a Final Checks item).",
-               "Make a bin for the effort (a color, where it feeds) and Share with team: it travels in the team pack."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

@@ -1,4 +1,5 @@
-"""Redlining's one way in when no document is marked (4.59.2; decision 226, claude/stationkeeper-ux-answers-2026-11-20-
+"""Redlining's one way in when no document is marked (4.235.0, NR2: Redlining's Add from Documents; what is picked goes
+on Redlining's own list, toollists) (4.59.2; decision 226, claude/stationkeeper-ux-answers-2026-11-20-
 part-226-redlining-with-no-document-marked.md): Choose a document... lists the effort's documents a redline can be
 prepared from today (a PDF, a picture or, from 4.228.0, a Word file: redlineprep.kind) that are not marked yet. Picking one marks it Redlined
 Deliverable, gives it its tile on Deliverables (as the right-click does) and lists it in Redlining. A file not yet in
@@ -26,8 +27,9 @@ def candidates(host):
     import docversions as DV
     import redlineprep as RP
     lib = DV.Library(host.ws.p("documents")).load()
-    return [(did, name, os.path.basename(p)) for did, name, p, _k in RP.sources(lib, marked=False)
-            if "redline" not in (lib.doc(did) or {}).get("returns", [])]
+    import toollists as TL
+    mine = set(TL.on(host.ws, "redline"))                 # 4.235.0 (NR2): not on Redlining's list yet
+    return [(did, name, os.path.basename(p)) for did, name, p, _k in RP.sources(lib, marked=False) if did not in mine]
 
 
 def mark(host, doc_id):
@@ -97,6 +99,7 @@ def choose(page, pick=None):
     if pick is None or not any(r[0] == pick for r in rows):
         return None
     mark(host, pick)
+    __import__("toollists").add(host.ws, "redline", [pick])      # 4.235.0 (NR2): on Redlining's list
     host.go("redline")
     page.select(pick)
     return pick

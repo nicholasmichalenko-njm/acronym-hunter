@@ -63,22 +63,22 @@ check("an effort with nothing extracted opens on Shred", w.stack.currentWidget()
 w.go("read"); app.processEvents()
 check("go('read') lands on Shred", w.stack.currentWidget() is pg)
 items = [pg.files.itemText(i) for i in range(pg.files.count()) if pg.files.itemText(i)]
-check("the document list names the customer documents not extracted yet", items == ["Section L" + SP.TAIL, "Second document" + SP.TAIL], items)
-check("... nothing is picked until you pick; the page says how", pg.files.currentIndex() == -1 and "Pick one above" in pg.note.text(),
+check("the document list names the customer documents not extracted yet", items == ["Section L" + SP.SUGG, "Second document" + SP.SUGG, SP.ADD], items)   # 4.235.0 (NR2): suggested
+check("... nothing is picked until you pick; the page says how", pg.files.currentIndex() == -1 and "Pick a document above" in pg.note.text(),
       (pg.files.currentIndex(), pg.note.text()))
-pg.files.setCurrentText("Section L" + SP.TAIL); app.processEvents()
+pg.files.setCurrentText("Section L" + SP.SUGG); app.processEvents()
 check("picking it extracts it at once, with no question", w.read_page.running() and not asked, asked)
 check("... its progress and Stop show on Shred", w.read_page.panel.parent() is not None and w.read_page.panel.isVisibleTo(pg)
       and "Extracting Section L" in pg.note.text(), pg.note.text())
 check("... and it opens in Shred when done", wait(lambda: w.review is not None and pg.file == "Section_L_print.pdf"), pg.file)
 check("... the matrix lives where Settings > Folders and file names puts it", os.path.isfile(w.review.M.path), w.review.M.path)
 items = [pg.files.itemText(i) for i in range(pg.files.count()) if pg.files.itemText(i)]
-check("... the list now holds it, and the other still to extract", "Section_L_print.pdf" in items and "Second document" + SP.TAIL in items, items)
+check("... the list now holds it, and the other still to extract", "Section_L_print.pdf" in items and "Second document" + SP.SUGG in items, items)
 check("the Shred button is Mark shredded", pg.done_btn.text() == "Mark shredded", pg.done_btn.text())
 pg.mark_reviewed(); app.processEvents()
 check("... marked: Shredded", pg.done_btn.text().startswith("Shredded"), pg.done_btn.text())
 n0 = len(w.review.M.items)
-pg.files.setCurrentText("Second document" + SP.TAIL); app.processEvents()
+pg.files.setCurrentText("Second document" + SP.SUGG); app.processEvents()
 check("picking a second one adds it to the matrix, every decision kept",
       wait(lambda: not w.read_page.running() and pg.file == os.path.basename(pM)) and len(w.review.M.items) > n0, pg.file)
 check("... nothing left to extract", not SP.pending(w))

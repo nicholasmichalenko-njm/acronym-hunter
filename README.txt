@@ -1454,6 +1454,13 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+EACH TOOL KEEPS ITS OWN LIST OF DOCUMENTS (4.235.0)
+  - Shred, Acronyms and Redlining each work on the documents added there. A document can be on any number of them.
+  - A document's type only suggests it (Customer document on Shred and Acronyms, Draft on Acronyms, To redline on
+    Redlining). Nothing is read until you pick it in the tool.
+  - Add from Documents... in Shred's document list and in Acronyms' Document list adds any document; Redlining's
+    suggested rows have Add. Scan again on Acronyms reads every document on its list.
+  - An effort from before keeps what its tools already read on their lists.
 NOTHING RUNS BY ITSELF (4.234.0)
   - Adding a document starts no tool. Shred extracts a document when you pick it on its list; Acronyms scans the
     documents you pick with Select a file.

@@ -66,7 +66,7 @@ def settle():
 
 w.open_effort("Osprey"); app.processEvents()
 w.go("library"); app.processEvents()
-SP.extract_paths(w, [p for _l, _d, p in SP.pending(w)], go=False)       # 4.234.0 (NR1): extracted when picked
+SP.extract_paths(w, [P1, PS], go=False)       # 4.234.0 (NR1): extracted when picked
 check("both documents are extracted", wait(lambda: w.review is not None and not w.read_page.running()
                                            and sorted(w.review.files()) == ["Osprey_SOW.pdf", "Osprey_Section_L.pdf"]),
       w.review.files() if w.review else None)

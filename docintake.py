@@ -81,8 +81,9 @@ def plan(lib, paths, reader=read, progress=None, stop=None, folders=None, catego
     document read before from that very file; text or a name like another document's never does. It is a new document.
     4.234.0 (step NR1 of the Documents hub; his card N3 of 2026-12-18 20:08 MT, "Folder sets it, else you pick", and call
     b): likeness never makes a file a version, in the add table either; the closest document stays in "best" and the
-    table says "looks like a version of". A file whose category was guessed from its name or folder gets no type (role
-    not_needed): a caller that names the category, or a folder with a type, gives one."""
+    table says "looks like a version of". A file added before from this very place is still its next version (that is
+    the same file, not a likeness). The add window and the watch give no type unless the folder has one (adddocs,
+    watchauto); the plan's role is only their suggestion."""
     out = []
     folders = folders or {}
     n = max(1, len(paths))
@@ -140,10 +141,10 @@ def plan(lib, paths, reader=read, progress=None, stop=None, folders=None, catego
             if last is not None and DV.same_path(lib.path_of(last), p):
                 same_file = came[0]["id"]
         dtype = DV.guess_type(os.path.basename(p))                  # 2.68.0: the person confirms the type and initial
-        role = DV.suggest_role(cat, dtype) if category else "not_needed"   # 4.234.0 (NR1, N3): a name never gives a type
+        role = DV.suggest_role(cat, dtype)
         taken = [e.get("initial", "") for e in out]
         out.append({"path": p, "sha": h, "sents": sents, "cands": cands, "best": best, "text_print": tp,
-                    "choice": "replace" if same_file and edited == "replace" else "version" if same_file or (came and not by_likeness) else "new",
+                    "choice": "replace" if same_file and edited == "replace" else "version" if same_file or came else "new",
                     "doc": same_file or (best[0]["id"] if best and by_likeness else came[0]["id"] if came else None), "replace_of": came[0]["id"] if came else None, "name": DV.display_name(p, getattr(lib, "numbers", ()) or ()), "label": "",
                     "type": dtype, "initial": lib.suggest_initial(dtype, taken) if cat == "customer" else "",
                     "category": cat, "folder": rel, "tags": DV.folder_tags(rel), "role": role,

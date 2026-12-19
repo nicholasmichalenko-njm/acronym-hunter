@@ -49,6 +49,21 @@ def sources(lib, marked=True):
     return out
 
 
+def rows_of(lib, ids):
+    """4.235.0 (NR2): the rows of the documents on Redlining's own list (toollists), in its order, as sources() makes
+    a marked document's row (a file not on this PC: path "", kind "missing")."""
+    out = []
+    for i in ids or []:
+        d = lib.doc(i)
+        if d is None or not d.get("versions"):
+            continue
+        p = lib.path_of(d["versions"][-1])
+        here = bool(p) and os.path.isfile(p)
+        k = kind(p) if here else ""
+        out.append((d["id"], d["name"], p if here else "", k or ("file" if here else "missing")))
+    return out
+
+
 def page_form(path, copies_folder="", make=True):
     """The PDF a file is read from: the PDF itself, or the page copy with words of a picture or a scanned PDF (made
     when missing and make is True). "" when there is none yet."""

@@ -66,7 +66,7 @@ w.go("library"); app.processEvents()
 for _ in range(3):
     w.rd_timer.timeout.emit(); app.processEvents()
 check("4.234.0 (NR1): the window's timer extracts nothing by itself", not w.read_page.running() and w.review is None)
-SP.extract_paths(w, [p for _l, _d, p in SP.pending(w)], go=False)
+SP.extract_paths(w, [P1], go=False)                    # 4.235.0 (NR2): picked on Shred (Section L)
 check("picked: the documents are extracted in the background, no page change", w.read_page.running()
       and w.stack.currentWidget() is w.library_page)
 check("4.25.2: ... the one marked For the shred (Section L); the SOW, marked Reference, waits for its mark",
@@ -77,9 +77,9 @@ _lib = _DV4252.Library(w.ws.p("documents")).load()
 _sow = _lib.doc_of_file("Osprey_SOW.pdf")
 _marked = _lib.set_role(_sow["id"], "matrix")
 w.rd_timer.timeout.emit(); app.processEvents()
-check("4.234.0 (NR1): marked For the shred, it waits on Shred's list and is not extracted by itself", _marked
-      and not w.read_page.running() and [d for _l, d, _p in SP.pending(w)] == [_sow["id"]])
-check("4.25.2: mark it For the shred and it is extracted when picked", SP.extract_paths(w, [p for _l, _d, p in SP.pending(w)], go=False) is not None
+check("4.234.0 (NR1): marked For the shred, it is suggested on Shred and is not extracted by itself", _marked
+      and not w.read_page.running() and [d for _l, d in SP.suggested(w)] == [_sow["id"]])
+check("4.25.2: mark it For the shred and it is extracted when picked", SP.extract_paths(w, [PS], go=False) is not None
       and wait(lambda: not w.read_page.running() and sorted(w.review.files()) == ["Osprey_SOW.pdf", "Osprey_Section_L.pdf"]),
       w.review.files() if w.review else None)
 check("... with no question asked", not asked, asked)

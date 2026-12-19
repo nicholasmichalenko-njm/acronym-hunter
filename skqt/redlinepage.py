@@ -88,10 +88,10 @@ class PreparePage(QWidget):
         self.table.customContextMenuRequested.connect(lambda pos: self.row_menu(self.table.rowAt(pos.y()), self.table.viewport().mapToGlobal(pos)))
         v.addWidget(self.table, 1)
         # 4.59.2 (decision 226): one line and one button; the how-to is in the Guide
-        self.empty = D.EmptyState("No document is marked To redline.", "", "Choose a document...",
+        self.empty = D.EmptyState("No document is on Redlining's list.", "", "Choose a document...",
                                   lambda: __import__("skqt.redlinechoose", fromlist=["x"]).choose(self))
         v.addWidget(self.empty, 1); self.empty.hide()      # 4.62.0: in the middle of the page
-        self.rows = []
+        self.rows, self.sugg = [], []
 
     def _folders(self):
         return folder(self.host), (self.host.ws.p("page copies") if self.host.ws is not None else "")
@@ -99,13 +99,26 @@ class PreparePage(QWidget):
     def refresh(self, select=None):
         import redlineprep as RP
         if self.host.ws is None:
-            self.rows = []
-        else:
+            self.rows, self.sugg = [], []
+        else:                                     # 4.235.0 (NR2, his card N1): Redlining's own list, To redline suggests
             import docversions as DV
-            self.rows = RP.sources(DV.Library(self.host.ws.p("documents")).load())
+            import toollists as TL
+            ws = self.host.ws
+            lib = DV.Library(ws.p("documents")).load()
+            marked = RP.sources(lib)
+            TL.seed(ws, "redline", [x[0] for x in marked])          # call g: what was listed before stays listed
+            mine, gone = TL.on(ws, "redline"), set(TL.out(ws, "redline"))
+            self.rows = RP.rows_of(lib, mine)
+            self.sugg = [x for x in marked if x[0] not in mine and x[0] not in gone]
         f = folder(self.host)
         keep = self.table.currentRow()
-        self.table.setRowCount(len(self.rows))
+        self.table.setRowCount(len(self.rows) + len(self.sugg))
+        for r, (did, name, p, _k) in enumerate(self.sugg, start=len(self.rows)):
+            for c, val in enumerate((name, os.path.basename(p) if p else "", "Suggested: marked To redline. Add puts it on this list")):
+                it = QTableWidgetItem(val); it.setData(Qt.UserRole, did); it.setFlags(it.flags() & ~Qt.ItemIsEnabled)
+                self.table.setItem(r, c, it)
+            self.table.setCellWidget(r, 3, D.button("Add", None, lambda _=False, did=did: self.take_in(did),
+                                                    "Puts it on Redlining's list. Nothing is prepared until you press Prepare"))
         done = 0
         for r, (did, name, p, k) in enumerate(self.rows):
             st = RP.state(f, p) if k not in ("missing", "file") else RP.state("", "")
@@ -130,11 +143,23 @@ class PreparePage(QWidget):
                 self.table.selectRow(r)
         if self.rows and select is None:
             self.table.selectRow(keep if 0 <= keep < len(self.rows) else 0)
-        self.table.setVisible(bool(self.rows)); self.empty.setVisible(not self.rows); self.bar.setVisible(bool(self.rows)); self.say.setVisible(bool(self.rows))
-        self.say.setText(f"{len(self.rows)} document(s) marked To redline, {done} prepared. Prepared files go to "
-                         "the effort's Redlines folder." if self.rows else "")
+        anyr = bool(self.rows or self.sugg)
+        self.table.setVisible(anyr); self.empty.setVisible(not anyr); self.bar.setVisible(anyr); self.say.setVisible(anyr)
+        self.say.setText(f"{len(self.rows)} document(s) on Redlining's list, {done} prepared. Prepared files go to "
+                         "the effort's Redlines folder." + (f" {len(self.sugg)} more marked To redline are suggested."
+                                                            if self.sugg else "") if anyr else "")
+
+    def take_in(self, doc_id):
+        """4.235.0 (NR2): a suggested document goes on Redlining's list (nothing is prepared)."""
+        import toollists as TL
+        TL.add(self.host.ws, "redline", [doc_id])
+        diag.activity("redline_list_added")
+        self.refresh(select=doc_id)
+        return True
 
     def select(self, doc_id):
+        if self.host.ws is not None and doc_id:          # 4.235.0 (NR2): sent here for this document: on the list
+            __import__("toollists").add(self.host.ws, "redline", [doc_id])
         self.refresh(select=doc_id)
         return any(r[0] == doc_id for r in self.rows)
 

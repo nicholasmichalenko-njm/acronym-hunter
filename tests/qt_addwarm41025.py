@@ -123,7 +123,8 @@ first_panel = panel()
 check("its status panel says where its text stands", any("text" in x.lower() for x in first_panel), first_panel)
 
 # ---- a new version of it
-add(V2, {"part_of": "Solicitation", "arrived_as": "Amendment 0001", "arrived_on": "2026-11-20", "initial": "L", "type": "Section L"})
+add(V2, {"part_of": "Solicitation", "arrived_as": "Amendment 0001", "arrived_on": "2026-11-20", "initial": "L", "type": "Section L",
+         "choice": "version"})   # 4.234.0 (call b): the version is his pick
 docs = lp.lib.docs
 check("the new version is added to the same document", len(docs) == 1 and len(docs[0]["versions"]) == 2, [(d["name"], len(d["versions"])) for d in docs])
 reads = [r for r in seen["reads"] if "Amendment" in r[0]]

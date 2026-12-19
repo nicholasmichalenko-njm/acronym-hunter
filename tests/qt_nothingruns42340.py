@@ -63,16 +63,16 @@ w.go("library"); app.processEvents()
 tick()
 ap = w.acronym_page
 check("N1: the window's timer extracts nothing (a Customer document waits)", not w.read_page.running() and w.review is None
-      and [d for _l, d, _p in SP.pending(w)] == [dL["id"]])
+      and dL["id"] in [d for _l, d, _p in SP.pending(w)] + [d for _l, d in getattr(SP, "suggested", lambda h: [])(w)])
 check("N1: ... and scans nothing for acronyms", ap.worker is None and not ((ap.session.last_scan or {}).get("paths") if ap.session else None))
 src = open(os.path.join(os.path.dirname(HERE), "skqt", "mainwin.py"), encoding="utf-8").read()
 check("... the timer calls neither the extract nor the scan", "auto_tick" not in src and "auto_scan" not in src
       and not hasattr(SP, "auto_tick") and not hasattr(SP, "auto_scan"))
 w.go("assign"); app.processEvents()
 pg = w.assign_page
-check("Shred lists it as not extracted yet, to pick", pg.files.findText("Section L" + SP.TAIL) >= 0,
-      [pg.files.itemText(i) for i in range(pg.files.count())])
-pg.files.setCurrentText("Section L" + SP.TAIL); app.processEvents()
+lab0 = "Section L" + getattr(SP, "SUGG", SP.TAIL)          # 4.235.0 (NR2): suggested until it is on Shred's list
+check("Shred lists it to pick", pg.files.findText(lab0) >= 0, [pg.files.itemText(i) for i in range(pg.files.count())])
+pg.files.setCurrentText(lab0); app.processEvents()
 check("picked, it is extracted", wait(lambda: w.review is not None and not w.read_page.running()
                                       and w.review.files() == ["Osprey_Section_L.pdf"]), w.review.files() if w.review else None)
 tick()
@@ -108,9 +108,8 @@ lib = DV.Library(ws.p("documents")).load()
 plan = DI.plan(lib, [LK, RF])
 check("call b: a file that looks like a document here is planned as a new document, the likeness kept",
       plan[0]["choice"] == "new" and plan[0]["best"] and plan[0]["best"][0]["id"] == dL["id"], (plan[0]["choice"], plan[0]["best"]))
-check("N3: a file whose name says RFP gets no type from its name", plan[1]["role"] == "not_needed" and plan[1]["category"] == "customer",
-      (plan[1]["role"], plan[1]["category"]))
-check("... a caller that names the category still gives its type", DI.plan(lib, [RF], category="customer")[0]["role"] == "matrix")
+check("... a file added before from this very place is still its next version (the same file, not a likeness)",
+      DI.plan(lib, [lib.path_of(lib.latest(dL))])[0]["choice"] in ("version", "skip", "replace"))
 from skqt import adddocs as AD
 lp = w.library_page
 T.set_folder_type(lib, "Customer documents", "customer")     # this fixture's customer folder, as Documents sets it

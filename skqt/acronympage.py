@@ -583,7 +583,14 @@ class AcronymPage(QWidget):
             self.scan(self.folder_files(folder), folder)
 
     def customer_paths(self):
-        """2.86.0: the newest version of every customer document in the Library that is on this PC."""
+        """2.86.0: the newest version of every customer document in the Library that is on this PC. 4.235.0 (NR2): the
+        documents on Acronyms' own list that are not drafts (acrdoclist)."""
+        if self.host.ws is None or getattr(self, "tool", False):
+            return []
+        return __import__("skqt.acrdoclist", fromlist=["x"]).paths(self)
+
+    def customer_files(self):
+        """Every customer document's newest file on this PC (Select a file's first group)."""
         if self.host.ws is None or getattr(self, "tool", False):
             return []
         import docversions as DV
@@ -599,7 +606,7 @@ class AcronymPage(QWidget):
     def scan_customer(self):
         paths = self.customer_paths()
         if not paths:
-            self.host.status("No customer documents on this PC yet: add them in Documents.")
+            self.host.status("No document is on Acronyms' list yet: Select a file... adds them from Documents.")
             return None
         diag.activity("customer_terms_scan", files=len(paths))
         return self.scan(paths)

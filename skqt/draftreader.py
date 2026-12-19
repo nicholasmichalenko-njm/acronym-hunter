@@ -104,6 +104,8 @@ class Reader(QObject):
             now = {(j["doc"], j["version"]) for j in every}
             self.failed = {k: v for k, v in self.failed.items() if (k, v[0]) in now}   # no longer the draft's newest: forgotten
             want = DR.waiting(ws, self._m(), {k: v[0] for k, v in self.failed.items()}, every)
+            gone = set(__import__("toollists").out(ws, "acronyms"))      # 4.235.0 (NR2): taken out of Acronyms, not offered
+            want = [j for j in want if j["doc"] not in gone]
         except Exception:  # noqa: BLE001  a look that fails is not worth a page that will not open
             diag.swallowed()
             return 0
@@ -126,6 +128,9 @@ class Reader(QObject):
     def ask(self):
         """Check it: the drafts offered are read, one after another. Returns how many are being read."""
         diag.activity("draft_read_asked")
+        ws = getattr(self.host, "ws", None)
+        if ws is not None and self.offered:               # 4.235.0 (NR2): on Acronyms' own list from then on
+            __import__("toollists").add(ws, "acronyms", [j["doc"] for j in self.offered])
         return self.look(go=True)
 
     def _mine(self):

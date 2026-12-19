@@ -56,7 +56,7 @@ w.review.req([pl], "1.1 Technical Approach"); w.changed(); w.save_now()
 w.go("docs"); app.processEvents()
 dp = w.docs_page
 dp.add(dp.ctx.unadded(), choices=[{}])
-d, v = dp.add([AMD], choices=[{}])[0]
+d, v = dp.add([AMD], choices=[{"choice": "version"}])[0]   # 4.234.0 (call b): the version is his pick
 # Compare
 w.go("compare"); app.processEvents()
 cp = w.compare_page
