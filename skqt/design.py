@@ -428,12 +428,15 @@ SHORT_LINE = 90          # 4.242.0 (LF3): the most an empty state's line holds; 
 
 
 def short_line(body):
-    """(the line shown, the tooltip): the first sentence of body when it fits SHORT_LINE, else nothing shown."""
+    """(the line shown, the tooltip): the first sentence of body (or its first clause, before a colon) when it fits
+    SHORT_LINE, else nothing shown."""
     body = (body or "").strip()
     if len(body) <= SHORT_LINE:
         return body, ""
     import re
     first = re.split(r"(?<=[.!?])\s+", body, maxsplit=1)[0]
+    if len(first) > SHORT_LINE:                      # a long sentence: its first clause, when that says it alone
+        first = re.split(r"[:;]\s", first, maxsplit=1)[0].rstrip(".") + "."
     return (first if len(first) <= SHORT_LINE else ""), body
 
 
