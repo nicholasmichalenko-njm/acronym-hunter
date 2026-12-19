@@ -1454,6 +1454,11 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: A DROPPED DOCUMENT IS FILED IN DOCUMENTS (4.224.0)
+  - A file dropped on Stationkeeper and sent to Acronyms opens the effort's Add documents window first, in a new effort
+    named in the drop's window or the one open. Once added, Acronyms reads it by its type. A file already in Documents
+    is read at once.
+
 ACRONYMS: INCLUDE COMMENTS OR NOT (4.215.0)
   - Decide and the Acronym Finder have an Include comments box beside Scan again. Unticked (the start), acronyms written
     only in Word comments and Excel cell comments are not found. Tick it and the scan runs again with them counted.

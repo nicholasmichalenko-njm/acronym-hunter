@@ -20,6 +20,10 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as D, programsview as PV, doorsview as DV
 from skqt.mainwin import MainWindow
+from PySide6.QtWidgets import QDialog
+from skqt import adddocs as AD, librarypage as LP
+AD.AddDialog.exec = lambda self: QDialog.Accepted     # 4.224.0: a file sent to Acronyms in an effort is filed in Documents first
+LP.IntakeDialog.exec = lambda self: QDialog.Accepted
 
 checks = []
 
