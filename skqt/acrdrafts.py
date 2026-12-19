@@ -28,7 +28,8 @@ KIND = {"before": "Used before it is spelled out", "again": "Spelled out again",
         "unlisted": "Not in the list"}
 WRITE_KINDS = ("once", "few")                         # FT-A: written out at each place, below the number
 COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Used once")   # 4.169.0: Not in the list is on Decide
-UNDO, FOLDER = "Undo the last fix", "Open the copy's folder"
+UNDO = "Undo the last fix"
+EXPORT, CHANGE, SUGGESTED = "Export copy with first-use changes", "Change the fix...", "Back to the suggested fix"   # FT-B
 # UO-A (open item 177; his answer UO2, "Ask each place, no default"): a used-once finding's two answers, in place of
 # Fix and Leave as it is. Kept as Fix and Leave as it is (the Word form reads them so until Stationkeeper Macros M-UO)
 WRITE_OUT, KEEP = "Write it out here", "Keep the acronym"
@@ -65,9 +66,10 @@ class DraftsCheck(QWidget):
         self.list.customContextMenuRequested.connect(lambda pos: self.row_menu().exec(self.list.viewport().mapToGlobal(pos)))
         body.addWidget(self.list, 1)
         self.card = QTextBrowser(); self.card.setOpenLinks(False)
+        self.card.anchorClicked.connect(self._card_link)     # FT-B: Change the fix..., Back to the suggested fix
         body.addWidget(self.card, 2)
         self.copy_line = D.label("", "muted"); self.copy_line.setTextFormat(Qt.RichText); v.addWidget(self.copy_line)
-        self.copy_line.linkActivated.connect(lambda h: self.undo() if h == "undo" else self.open_folder())
+        self.copy_line.linkActivated.connect(lambda h: self.undo() if h == "undo" else None)
         for seq, fn in ((Qt.Key_Return, self.take), (Qt.Key_Enter, self.take), ("X", self.leave), ("L", self.leave),
                         ("N", self.next_one)):
             sc = QShortcut(QKeySequence(seq), self); sc.setContext(Qt.WidgetWithChildrenShortcut); sc.activated.connect(fn)
@@ -83,7 +85,7 @@ class DraftsCheck(QWidget):
     def row_actions(self):
         """What a finding's right-click offers: (words, what it does)."""
         fix, leave = self.words()
-        return [(fix, self.take), (leave, self.leave),
+        return [(fix, self.take), (leave, self.leave), (CHANGE, lambda: self.change_fix()),    # FT-B (FT5)
                 ("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current())),
                 (HERE, lambda: self.start_here())]                  # 4.194.0 (FU2)
 
@@ -96,7 +98,7 @@ class DraftsCheck(QWidget):
     # ------------------------------------------------------------ the draft
     def copy_path(self):
         stem, _ext = os.path.splitext(self.path)
-        return f"{stem} (fixes).docx"
+        return f"{stem} (first use).docx"                 # FT-B (FT4): written by Export copy with first-use changes
 
     def load(self, path, figures=None):
         """figures (UO-A): the figures the page's reading found in this draft (draftfigs), so a term used again in a
@@ -117,6 +119,7 @@ class DraftsCheck(QWidget):
             self.report["figures"] = figures
             F.settle_once(self.report)
         self.report["findings"] = FX.ordered(self.report["findings"])            # 4.155.0 (FU1): in reading order
+        FX.apply_changed(self._ws(), self.vol(), self.report["findings"])          # FT-B (FT5): his changed fixes
         had = FX.answers(self._ws(), self.vol())
         self.from_word = FX.merge_word(self._ws(), getattr(self.host, "effort_path", ""), self.vol())   # 4.197.0 (FU4)
         try:                                                   # 4.211.1 (UO-B): Word's new answers on Used once mark the list too
@@ -134,8 +137,8 @@ class DraftsCheck(QWidget):
             s.ws.set("acronym_volume_use", use)
             P.note(s.ws, f"{name} checked", to_fix=len([f for f in self.report["findings"] if f["kind"] != "unlisted"]))
         diag.activity("acronym_drafts_checked", items=len(self.report["findings"]))
-        self.where.setText(f"{os.path.basename(path)}: checked against the list. Fixes go into "
-                           f"{os.path.basename(self.copy_path())} as tracked changes; the draft is not changed.")
+        self.where.setText(f"{os.path.basename(path)}: checked against the list. Export copy with first-use changes "
+                           f"writes your fixes into {os.path.basename(self.copy_path())} as tracked changes; the draft is not changed.")
         self.fill()
         return self.report
 
@@ -167,11 +170,6 @@ class DraftsCheck(QWidget):
             elif a == FX.FIXED:
                 self.fixed.append(f)
         self.kept = len(self.taken) + len(self.left) + len(self.fixed)
-        if self.taken or any(f["kind"] == "once" and f.get("bare") for f in self.left):
-            try:
-                self.write()
-            except Exception:                                  # noqa: BLE001  the copy open in Word: written at the next Fix
-                diag.swallowed()
 
     def _keep(self, f, what):
         FX.answer(self._ws(), self.vol(), f, what)
@@ -365,7 +363,8 @@ class DraftsCheck(QWidget):
         self.rows = self.shown()
         self.list.blockSignals(True); self.list.clear()
         for f in self.rows:
-            QListWidgetItem(f"{f['term']}   {KIND[f['kind']]} · paragraph {f['para']}", self.list)
+            QListWidgetItem(f"{f['term']}   {KIND[f['kind']]} · paragraph {f['para']}"
+                            + ("  · Fix (changed)" if f.get("changed") else ""), self.list)
         self.list.blockSignals(False)
         if self.rows:
             self.list.setCurrentRow(0)
@@ -378,11 +377,12 @@ class DraftsCheck(QWidget):
                                  + f"<br>{html.escape(FS.need_line(self._ws(), self.vol()))} &nbsp; <a href='need'>{NEED}</a>")
         self.not_counted.setText(self.not_counted_html())
         self.not_counted.setVisible(bool(self.not_counted.text()))
-        self.copy_line.setText(f"The copy so far: {len(self.taken)} fix(es), {len(self.left)} left as is."
+        ch = sum(1 for x in self.taken if x.get("changed"))   # FT-B (FT5): a changed fix says so once answered
+        self.copy_line.setText(f"Answered: {len(self.taken)} fix(es)" + (f" ({ch} Fix (changed))" if ch else "")
+                               + f", {len(self.left)} left as is."
                                + (f" {len(self.fixed)} fixed in Word." if getattr(self, "fixed", None) else "")
                                + (f" {self.kept} answered on an earlier draft." if self.kept else "")
-                               + (f" {html.escape(os.path.basename(self.copy_path()))} &nbsp; <a href='undo'>{UNDO}</a> &nbsp; "
-                                  f"<a href='folder'>{FOLDER}</a>" if self.taken else ""))
+                               + (f" &nbsp; <a href='undo'>{UNDO}</a>" if self.taken else ""))
 
     def current(self):
         i = self.list.currentRow()
@@ -414,8 +414,42 @@ class DraftsCheck(QWidget):
                            f"<span style='color:{D.tokens()['crit']};text-decoration:line-through'>)</span></p>" for i, _a, _b in f["spelled"]))
         else:
             fix = "<p>Not in the effort's list. Add it on the Acronyms page (select its words there), or leave it.</p>"
-        self.card.setHtml(f"<h2>{t}</h2><p><b>{KIND[f['kind']]}</b></p><p style='color:gray'>…{html.escape(f['where'])}…</p>"
-                          f"<h3>The fix, in a copy</h3>{fix}<p style='color:gray'>Tracked changes: accept or reject them in Word.</p>")
+        if f.get("edits") and f["kind"] in ("before", "again"):
+            fix = ""                                         # FT-B (FT5): the now and after below say it
+        self.card.setHtml(f"<h2>{t}</h2><p><b>{KIND[f['kind']]}</b>{' &nbsp; Fix (changed)' if f.get('changed') else ''}</p>"
+                          f"<p style='color:gray'>…{html.escape(f['where'])}…</p>"
+                          f"<h3>The fix</h3>{fix}{self.before_after(f)}"
+                          f"<p style='color:gray'>Export copy with first-use changes puts every Fix in a copy as tracked "
+                          f"changes: accept or reject them in Word.</p>")
+
+    def before_after(self, f):
+        """FT-B (his answer FT5): each place now and after the fix, words taken out red and struck through, words put
+        in green and underlined; Change the fix... (and Back to the suggested fix once changed)."""
+        if not f.get("edits"):
+            return ""
+        tk = D.tokens()
+        out = ""
+        for e in f["edits"]:
+            now, aft = F.show(e.get("context", "")), F.show(F.after(e))
+            parts = F.diff(now, aft)
+            was = "".join(html.escape(x) if k == "same" else
+                          f"<span style='color:{tk['crit']};text-decoration:line-through'>{html.escape(x)}</span>"
+                          for k, x in parts if k != "ins")
+            new = "".join(html.escape(x) if k == "same" else
+                          f"<span style='color:{tk['accent']};text-decoration:underline'>{html.escape(x)}</span>"
+                          for k, x in parts if k != "del")
+            out += (f"<p style='margin:2px 0'><b>Now</b> (paragraph {e.get('para', '')}): …{was}…</p>"
+                    f"<p style='margin:2px 0 8px 0'><b>After the fix</b>: …{new}…</p>")
+        links = f"<a href='change'>{CHANGE}</a>" + (f" &nbsp; <a href='suggested'>{SUGGESTED}</a>" if f.get("changed") else "")
+        return out + f"<p>{links}</p>"
+
+    def _card_link(self, url):
+        h = url.toString() if hasattr(url, "toString") else str(url)
+        if h == "change":
+            return self.change_fix()
+        if h == "suggested":
+            return self.back_to_suggested()
+        return None
 
     def _once_card(self, f, t, dfn):
         """UO-A: Used once: where it is and what each answer changes there."""
@@ -458,15 +492,9 @@ class DraftsCheck(QWidget):
         f = f or self.current()
         if f is None or f["kind"] == "unlisted":
             return None
-        self.taken.append(f)
-        self._keep(f, FX.FIX)
-        try:
-            self.write()
-        except Exception as e:                                 # noqa: BLE001  the copy open in Word
-            diag.swallowed()
-            self.taken.pop()
-            self.host.status(f"The copy was not written: {e}. Close it in Word if it is open.")
-            return None
+        if f not in self.taken:
+            self.taken.append(f)
+        self._keep(f, FX.FIX)                                # FT-B (FT4): no file is written until Export copy
         self.fill()
         return f
 
@@ -481,7 +509,6 @@ class DraftsCheck(QWidget):
         for x in same:
             FX.answer(self._ws(), self.vol(), x, FX.FIX)
         self._keep(f, FX.FIX)
-        self.write()
         self.fill()
         return len(same)
 
@@ -490,13 +517,7 @@ class DraftsCheck(QWidget):
         if f is None:
             return None
         self.left.append(f)
-        self._keep(f, FX.LEAVE)
-        if f["kind"] == "once" and f.get("bare"):            # UO-A: Keep the acronym spells it out in the copy
-            try:
-                self.write()
-            except Exception as e:                             # noqa: BLE001  the copy open in Word
-                diag.swallowed()
-                self.host.status(f"The copy was not written: {e}. Close it in Word if it is open.")
+        self._keep(f, FX.LEAVE)                              # UO-A: Keep the acronym spells it out in the copy, at Export
         self.fill()
         return f
 
@@ -505,9 +526,86 @@ class DraftsCheck(QWidget):
             return None
         f = self.taken.pop()
         self._keep(f, None)
-        self.write()
         self.fill()
         return f
+
+    # ------------------------------------------------------------ FT-B: the copy, and a changed fix
+    def export_copy(self):
+        """Export copy with first-use changes (his answer FT4): the copy with every Fix as tracked changes, written
+        beside the draft and opened in Word. Nothing answered Fix: nothing is written."""
+        if not self.path or self.report is None:
+            return None
+        kept = [f for f in self.left if f["kind"] == "once" and f.get("bare")]
+        if not self.taken and not kept:
+            self.host.status("Nothing is answered Fix yet, so there is no copy to export.")
+            return None
+        try:
+            out = self.write()
+        except PermissionError:
+            self.host.status(f"{os.path.basename(self.copy_path())} is open in Word. Close it, then export again.")
+            return None
+        except Exception as e:                                 # noqa: BLE001  a draft that does not read as Word
+            diag.swallowed()
+            self.host.status(f"The copy was not written: {e}")
+            return None
+        diag.activity("first_use_copy_exported", n=len(self.taken))
+        open_in_word(out)
+        self.host.status(f"{os.path.basename(out)}: {len(self.taken)} fix(es) as tracked changes, opened in Word.")
+        return out
+
+    def change_fix(self, f=None, typed=None):
+        """Change the fix... (his answer FT5): what he types at each place becomes the fix, kept for the volume by the
+        finding, answered Fix, and written for Word as its edits. typed: the after words, one per edit (None asks)."""
+        f = f or self.current()
+        if f is None or not f.get("edits"):
+            return None
+        if typed is None:
+            typed = ask_typed(self, f)
+            if typed is None:
+                return None
+        base = f.get("suggested") if f.get("changed") else f["edits"]
+        new = [F.edit_from(e, t) for e, t in zip(f["edits"], typed)]
+        FX.set_changed(self._ws(), self.vol(), f, new)
+        f["suggested"], f["edits"], f["changed"] = base, new, True
+        diag.activity("first_use_fix_changed", n=len(new))
+        return self.take(f)
+
+    def back_to_suggested(self, f=None):
+        f = f or self.current()
+        if f is None or not f.get("changed"):
+            return None
+        FX.set_changed(self._ws(), self.vol(), f, None)
+        f["edits"] = f.pop("suggested", f["edits"])
+        f.pop("changed", None)
+        self._share()
+        self.fill()
+        return f
+
+
+def open_in_word(path):
+    """The copy opened in Word (Windows); nothing in the tests."""
+    if os.name == "nt" and not os.environ.get("AH_TEST"):
+        try:
+            os.startfile(path)                                 # noqa: S606  the user's own file, opened in Word
+        except OSError:
+            diag.swallowed()
+
+
+def ask_typed(parent, f):
+    """Change the fix...: each place's words after the fix, to edit. None when he cancels."""
+    from PySide6.QtWidgets import QDialog, QDialogButtonBox, QPlainTextEdit
+    d = QDialog(parent); d.setWindowTitle(f"Change the fix: {f['term']}"); d.resize(640, 160 + 90 * len(f["edits"]))
+    v = QVBoxLayout(d)
+    v.addWidget(D.label("Type the words as they should read after the fix. What you type goes in the copy as tracked "
+                        "changes and is kept for this volume's next draft.", "muted"))
+    boxes = []
+    for e in f["edits"]:
+        b = QPlainTextEdit(F.show(F.after(e))); b.setMaximumHeight(80); v.addWidget(b); boxes.append(b)
+    bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+    bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); v.addWidget(bb)
+    if d.exec() != QDialog.Accepted:
+        return None
+    return [b.toPlainText().replace("\n", " ") for b in boxes]
 
 
 def open_drafts(page, path=None, volume=""):

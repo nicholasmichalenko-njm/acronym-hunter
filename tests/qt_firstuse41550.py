@@ -69,6 +69,7 @@ check("4.169.0 (NT4): a finding's commands, Fix and Leave as it is (the bar is t
 dw.list.setCurrentRow(0); dw.take(); app.processEvents()           # KSE: Fix (Enter)
 dw.list.setCurrentRow(0); dw.leave(); app.processEvents()          # TLE: Leave as it is (L)
 check("each answer moves on: one left", [f["term"] for f in dw.rows] == ["MOC"], [f["term"] for f in dw.rows])
+dw.export_copy()                                                  # 4.233.0 (FT4)
 with zipfile.ZipFile(dw.copy_path()) as z:
     xml = z.read("word/document.xml").decode()
 check("the fix is a tracked change in the copy; the draft is not changed", "<w:ins " in xml and open(v1, "rb").read() == raw)
@@ -87,6 +88,7 @@ dw2 = open_drafts(ap, v2, "Volume II"); app.processEvents()
 kinds2 = [(f["term"], f["kind"]) for f in dw2.rows]
 check("the next draft asks only what is new: KSE (fixed before) and TLE (now used again) are not asked; MOC still is",
       kinds2 == [("MOC", "again")], kinds2)
+dw2.export_copy()
 check("... the Fix answered before goes into the new copy again", dw2.kept == 1 and os.path.isfile(dw2.copy_path())
       and "w:ins" in zipfile.ZipFile(dw2.copy_path()).read("word/document.xml").decode(), dw2.kept)
 # 4.197.0 (FU4, his answer FUD1 "Either place, one set of answers"): an answer given on the Word form is read back

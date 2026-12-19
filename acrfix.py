@@ -638,6 +638,30 @@ def delete(p, a, b, ids, author, when):
     return len(runs)
 
 
+# ---------------------------------------------------------------- FT-B: a changed fix (its words: firstuseedit)
+from firstuseedit import after, diff, edit_from  # noqa: E402,F401  (F.after, F.diff, F.edit_from)
+
+
+def _changed_edits(paras, f):
+    """FT-B: a changed fix's edits as (para, at, kind, payload), each found by its words in its paragraph."""
+    out = []
+    for e in f.get("edits") or []:
+        i = int(e.get("para", 0) or 0) - 1
+        if not 0 <= i < len(paras):
+            continue
+        tx = _text(paras[i])
+        base = tx.find(e.get("context", ""))
+        if base < 0:
+            continue
+        a = base + int(e.get("at", 0) or 0)
+        n = len(e.get("find", ""))
+        if e.get("replace"):
+            out.append((i, a + n, "ins", e["replace"]))
+        if n:
+            out.append((i, a, "del", a + n))
+    return out
+
+
 def fix(path, out_path, findings, author="Stationkeeper"):
     """A copy of the draft with each finding's fix as tracked changes; the draft itself is only read."""
     with zipfile.ZipFile(path) as zin:
@@ -651,7 +675,9 @@ def fix(path, out_path, findings, author="Stationkeeper"):
     edits = []                                                   # (para, at, kind, payload), done right to left
     for f in findings:
         term, dfn = f["term"], meanings(f["definition"])[0]      # 4.167.5: two meanings: the first is spelled out
-        if f["kind"] == "before":
+        if f.get("changed"):                                     # FT-B (FT5): what he typed, in place of the suggestion
+            edits += _changed_edits(paras, f)
+        elif f["kind"] == "before":
             i, s, e = f["first"]
             edits.append((i, e, "ins", ")"))
             edits.append((i, s, "ins", f"{dfn} ("))
