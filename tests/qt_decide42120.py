@@ -113,7 +113,8 @@ for k, _t in MW.TABS["acronyms"]:
           w.page_title.text() == "Acronyms, Abbreviations, Measurements and Units" and not w.page_sub.isVisibleTo(w),
           (w.page_title.text(), w.page_sub.text()))
 w.go("drafts"); pump(3)
-check("another page keeps its line", w.page_sub.isVisibleTo(w))
+check("4.242.0 (LF3, his card L2): no page shows a line under its title; it is the title's tooltip",
+      not w.page_sub.isVisibleTo(w) and w.page_title.toolTip() != "")
 w.go("acronyms"); pump(10)
 
 # ---- C6, C10: the bar

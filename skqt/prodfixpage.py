@@ -44,7 +44,7 @@ class FixPage(QWidget):
         inner = QWidget(); inner.setObjectName("page"); sc.setWidget(inner)
         v = QVBoxLayout(inner); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.card = D.Card("Fix a Copy", "Stationkeeper never changes your file. It makes a dated copy in the output folder and "
-                           "fixes only the copy. A file someone has open is not copied.",
+                           "fixes only the copy. A file someone has open is not copied.", say=True,
                            actions=[D.button("Check", "primary", lambda: self.check()),
                                     D.button("Check every draft", None, lambda: self.check_all(), "Read every listed draft against "
                                              "its own volume and list what each one breaks, by area (only read; nothing is written)"),

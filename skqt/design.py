@@ -363,7 +363,9 @@ class Card(QFrame):
     3.15.0: the title sits in its own header row with a rule beneath, so the card's name reads apart from its content;
     key=True marks the one card that matters most on a page (a tinted header and a blue edge)."""
 
-    def __init__(self, title="", subtitle="", actions=(), key=False):
+    def __init__(self, title="", subtitle="", actions=(), key=False, say=False):
+        """4.242.0 (LF3, his card L2 "Titles speak, tooltips explain"): the subtitle is the title's tooltip, not a line on
+        the card; say=True keeps it on the card, for a line that says what a choice will change."""
         super().__init__()
         self.setProperty("card", True)
         if key:
@@ -387,7 +389,8 @@ class Card(QFrame):
                     fl.addWidget(a)
                 h.addWidget(self.acts, 0, Qt.AlignTop)
             if subtitle:
-                self.subtitle = label(subtitle, "muted"); hv.addWidget(self.subtitle)
+                tip = self.title if (title and not say) else None
+                self.subtitle = _Sub(subtitle, tip); hv.addWidget(self.subtitle)
             v.addWidget(self.head)
         self.body = QVBoxLayout()
         self.body.setSpacing(SPACE["s"])
@@ -397,6 +400,41 @@ class Card(QFrame):
     def add(self, w):
         self.body.addWidget(w)
         return w
+
+
+class _Sub(QLabel):
+    """4.242.0 (LF3): a card's line. With tip (the card's title) it is never shown: its words are the title's tooltip,
+    now and whenever they change."""
+
+    def __init__(self, text, tip=None):
+        super().__init__()
+        self.setProperty("role", "muted")
+        self.setWordWrap(True)
+        self.tip = tip
+        if tip is not None:
+            self.setVisible(False)
+        self.setText(text)
+
+    def setText(self, text):
+        super().setText(text)
+        if self.tip is not None:
+            self.tip.setToolTip(text)
+
+    def setVisible(self, on):
+        super().setVisible(on and self.tip is None)
+
+
+SHORT_LINE = 90          # 4.242.0 (LF3): the most an empty state's line holds; the rest is the heading's tooltip
+
+
+def short_line(body):
+    """(the line shown, the tooltip): the first sentence of body when it fits SHORT_LINE, else nothing shown."""
+    body = (body or "").strip()
+    if len(body) <= SHORT_LINE:
+        return body, ""
+    import re
+    first = re.split(r"(?<=[.!?])\s+", body, maxsplit=1)[0]
+    return (first if len(first) <= SHORT_LINE else ""), body
 
 
 class Pill(QLabel):
@@ -479,8 +517,13 @@ class EmptyState(QFrame):
         v.setAlignment(Qt.AlignCenter)
         v.setSpacing(SPACE["s"])
         t = label(title, "title", wrap=False); t.setAlignment(Qt.AlignCenter); v.addWidget(t)
-        b = label(body, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(440)
+        line, tip = short_line(body)                # 4.242.0 (LF3): one heading, at most one short line, one button
+        if tip:
+            t.setToolTip(tip)
+        self.body_text = body
+        b = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(440)
         b.setMinimumHeight(b.heightForWidth(440) + 4)               # a wrapped line is never cut off
+        b.setVisible(bool(line))
         v.addWidget(b, 0, Qt.AlignCenter)
         if action_text and on_action:
             v.addWidget(button(action_text, "primary", on_action), 0, Qt.AlignCenter)

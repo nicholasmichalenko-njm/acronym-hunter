@@ -91,6 +91,7 @@ class PathMap(QWidget):
             self.cards[s["key"]].set(s)
         n = self.next_now = NS.next_step(sts, f)
         self.next_title.setText(n["title"]); self.next_why.setText(n["why"])
+        self.next_why.setVisible(False); self.next_title.setToolTip(n["why"])   # 4.242.0 (LF3): why is the title's tooltip
         self.next_btn.setText(n["button"] + "  →"); self.next_then.setText(n["then"])
         self.fill_week()
         return n
@@ -141,5 +142,5 @@ class PathMap(QWidget):
                 r.addWidget(D.button(MN.mark(self.page.rec, eid) or "Notes", "ghost",
                                      lambda _=False, i=eid: MN.open_notes(self.page, self.page.rec, i)), 0, Qt.AlignTop)
             self.week_box.addLayout(r)
-        self.week_box.addWidget(D.label("Deliverables, the Effort Record and Meetings are tabs of this page.", "muted"))
+        self.week.title.setToolTip("Deliverables, the Effort Record and Meetings are tabs of this page.")   # 4.242.0 (LF3)
         return rows

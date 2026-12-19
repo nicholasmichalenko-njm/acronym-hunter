@@ -1454,6 +1454,14 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
+  - No page has a line under its title: rest the pointer on the title to read what the page is for.
+  - A card's explanation is its title's tooltip. A card that says what a choice will change keeps its line.
+  - An empty page shows a heading, at most one short line and its button; the rest is the heading's tooltip.
+  - Overview: why your next step matters is its tooltip; the effort type's note is its chooser's tooltip; Move stage
+    is a plain button, so Your next step's button is the one orange button.
+  - Documents: Effort folder names the folder as a link; what happens to files in it is its tooltip.
+  - A page another role holds still says so under its title.
 LOOK: SMALL MOTION ON WHAT YOU CAN CLICK (4.241.0)
   - The menu's marker slides to the item you pick. A plus on a button turns a quarter when the pointer is on it.
   - A card or a number that opens something lifts a little under the pointer; a number shows its arrow.
