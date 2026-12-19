@@ -36,6 +36,19 @@ def sheet(ws):
             "word_at": str(s.get("word_at") or "")}
 
 
+def for_review(config_dir, ws):
+    """RU1 (4.243.0): the sheet as Copy Review and the macros use it: the rules off are every rule not in force (off for
+    every effort, off here, or set aside as the customer asks) and the writing rules' values (ruleset)."""
+    s = sheet(ws)
+    try:
+        import ruleset as RS
+        s["off"] = sorted(set(s["off"]) | set(RS.writing_off(config_dir, ws)))
+        s["values"] = RS.writing_values(config_dir, ws)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return s
+
+
 def save(ws, s):
     if ws is not None:
         ws.set("techedit_sheet", s)

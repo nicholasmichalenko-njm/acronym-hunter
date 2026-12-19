@@ -149,7 +149,7 @@ class TechEditPage(QWidget):
         level = level or self.level.currentData()
         try:
             src = T.read(path)
-            self.found = T.review(src, level, self.sheet(), self.refs())
+            self.found = T.review(src, level, TS.for_review(self.host.config_dir, self.host.ws), self.refs())   # RU1
             from . import filewarn
             filewarn.say(self.host, [path])                  # 3.57.0
         except Exception as e:  # noqa: BLE001
