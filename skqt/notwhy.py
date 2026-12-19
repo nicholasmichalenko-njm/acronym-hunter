@@ -20,7 +20,7 @@ ASK = "Why is it not a term?"
 HERE_HEAD = "Not a term here"          # 4.200.0 (XS-A): a real term, not used as one in this place
 NEVER_HEAD = "Never a term"            # the scan's mistake: only this goes on an exclusion list
 SAYS = {
-    "read": ("Read wrong", "Fix the reading: type what it should say, then decide on that."),
+    "read": ("Read wrong", "Edit the find: type what it should say, then decide on that."),
     "nottext": ("Not text", "Only lines or marks in the picture. Not a term here, and never read again in a picture on "
                             "this PC."),
     "word": ("Add to exclusion list", "Never offered again. You pick: this effort only, or every effort."),   # 4.189.0 (EL2)

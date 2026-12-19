@@ -68,7 +68,8 @@ check("... and keeps the share of the line without it (as before)", f0 and f0[0]
 blank = np.full((80, 1400), 255, np.uint8)
 check("no ink there (a reading the picture does not show): the box is left as it was",
       IB.tighten(blank, box, line, 5, 9) == (box[0] + 5 * (box[2] - box[0]) / len(line), box[1], box[0] + 9 * (box[2] - box[0]) / len(line), box[3]))
-check("a reading with more words than the ink has: left as it was", IB.tighten(g, box, line + " and more words here", 0, 4)[1] == box[1])
+more = IB.tighten(g, box, line + " and more words here", 0, 4)     # 4.226.0: on the line's rows about the find (Wide: W's top)
+check("a reading with more words than the ink has: on its line's rows", abs(more[1] - box[1]) <= 2 and abs(more[3] - box[3]) <= 2, more)
 from PySide6.QtGui import QImage
 q = QImage(g.tobytes(), g.shape[1], g.shape[0], g.shape[1], QImage.Format_Grayscale8).copy()
 check("gray_of reads a picture as grey levels", np.array_equal(IB.gray_of(q), g))
