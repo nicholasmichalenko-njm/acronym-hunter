@@ -445,7 +445,7 @@ def _head(op, f, v, terms, mk):
         v.addLayout(f.ask)
 
 
-SEVERAL = "Several meanings known: check the sentence"
+SEVERAL = "Several meanings known: check how it is used here"
 SEVERAL_TIP = ("This PC's database knows more than one meaning for it. What you pick holds for the whole effort; "
                "+ Also keeps a second meaning when the effort uses both.")
 

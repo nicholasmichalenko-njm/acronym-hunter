@@ -151,7 +151,7 @@ check("NC1: no text under the buttons; what each does is its hover tip", not say
 check("a text find has no Not text", "nottext" not in b.why and getattr(b, "b_nottext", None) is None)
 check("Read wrong is Fix the reading, on the card already (not repeated in the rows)", "read" not in b.why
       and any(x.text() == DD.FIX for x in b.findChildren(QAbstractButton)))
-check("NC1 (4.231.0): ZQPM, with several meanings in the database, says check the sentence", b.several is not None
+check("NC1 (4.231.0): ZQPM, with several meanings in the database, says check how it is used here", b.several is not None
       and b.several.text() == DD.SEVERAL and b.several.isVisibleTo(b))
 b.why["effort"].click(); t0 = time.time()
 while time.time() - t0 < 5 and (s.results["ZQPM"].get("effort") or "") != "Not a term":

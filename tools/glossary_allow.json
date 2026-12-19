@@ -1102,5 +1102,13 @@
     "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
    }
   ]
+ },
+ "acrvariants.py": {
+  "review": [
+   {
+    "s": "Needs Review",
+    "why": "acronym status value, saved and compared (acrsession.py)"
+   }
+  ]
  }
 }

@@ -1547,7 +1547,7 @@ ACRONYMS: FEWER CLICKS TO DECIDE (4.231.0)
     everywhere in the effort. Up to six words.
   - Once a term is on the effort list, its other writings (SDSs, SDS., S.D.S., Sds) found later are tied to it with its
     meaning and not asked. Untie on Lists undoes one for good.
-  - A term the database knows several meanings for says Several meanings known: check the sentence.
+  - A term the database knows several meanings for says Several meanings known: check how it is used here.
 ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
   - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
     first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use

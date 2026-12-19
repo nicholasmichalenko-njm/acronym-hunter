@@ -142,7 +142,7 @@ class TeamReferencesPage(QWidget):
                 "truth": _count(lambda: len(__import__("walloftruth").team_load(self.host.config_dir)))}
 
     def refresh(self):
-        words = {"banned": "phrase(s)", "database": "term(s)", "exclusion": "term(s)", "ocrfix": "fix(es)", "truth": "fact(s)"}
+        words = {"banned": "phrase(s)", "database": "term(s)", "exclusion": "term(s)", "ordinary": "word(s)", "ocrfix": "fix(es)", "truth": "fact(s)"}
         for k, n in self.counts().items():
             self.cards[k].count.setText("" if n is None else f"{n} {words[k]}")
         try:
