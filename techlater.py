@@ -8,7 +8,8 @@ Keep Together (techedit._caps_and_keep):
                    "Closed em dash (Chicago)", 6.91), a capital after a colon when a full sentence follows (6.67),
                    e.g. and i.e. with a comma (6.51), periods and commas inside quotation marks (6.9), US or U.S. as
                    Rules allows (10.33; his card G6-2: "Both allowed, one per draft").
-    4.263.0 (TE6)  prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py).
+    4.263.0 (TE6)  prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py; his cards G7 "Closed
+                   (Chicago), with exceptions" 14:58 MT and G8 "Chicago: period only on sentences" 15:00 MT).
     4.264.0 (TE7)  heading case per level, G2 (techheads.py).
 
 review(paras, sheet, acronyms, on, add): add(rule id, paragraph i, start, end, fix, why, level=None, hit=None) for each
@@ -87,11 +88,13 @@ def numbers(p, on, add):
             if not m:
                 continue
             x = m.group(1).replace(",", "")
-            if _year(x) or (a == 0 and re.match(r"\s*\d+(?:\.\d+)*[.)]\s", t)):     # a year may; a typed list number
-                continue
+            if _year(x) or (a == 0 and re.match(r"\s*\d+(?:\.\d+)*[.)]?\s", t) and "." in t[:m.end(1) + 2]):
+                continue                                           # a year may; a typed list or section number (2.3.4, 1.)
+            if not re.match(r"[ \u00a0]+[a-z(]", t[a + m.end(1):]):
+                continue                                           # a label or a note mark (1 Fully burdened), not prose
             s = a + m.start(1)
-            add("num_start", p["i"], s, a + m.end(1), "Reword so the sentence starts with a word, or spell the number out",
-                "Chicago 9.5: a numeral never starts a sentence (a year may).")
+            add("num_start", p["i"], s, a + m.end(1), "",
+                "Chicago 9.5: a numeral never starts a sentence (a year may). Reword it, or spell the number out.")
     if running and on("num_category"):
         for a, b in _sentences(t):
             sent = t[a:b]
@@ -127,7 +130,7 @@ def _forms(v):
 
 def punctuation(p, on, add, values, us):
     t = p["text"]
-    if on("dash_break") and not p.get("table"):
+    if on("dash_break") and not p.get("table") and not p.get("heading") and not t.isupper():   # a title's separator is left
         way = values.get("dash_break") or "Closed em dash"
         if way == "Spaced en dash":
             want, why = f" {EN} ", "Rules: a spaced en dash for a break (ours, changed from Chicago 6.91)."
@@ -196,3 +199,5 @@ def review(paras, sheet, acronyms, on, add):
     for p in body:
         numbers(p, on, add)
         punctuation(p, on, add, values, us)
+    import techforms                                           # 4.263.0 (TE6)
+    techforms.review(paras, sheet, acronyms, on, add)

@@ -53,6 +53,18 @@ WRITING_META = {
     "eg_comma": (FIXED, "6.51", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
     "quote_punct": (FIXED, "6.9", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
     "us_form": (CHOICE, "10.33", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    # 4.263.0 (TE6, his cards G7 14:58 and G8 15:00 MT): prefixes and compounds, vertical lists, units (G7 to G9)
+    "prefix_closed": (CHOICE, "7.96", "Copy Review fixes it; Word: Fix Dashes and Numbers (Hyphens)"),
+    "ly_hyphen": (FIXED, "7.93", "Copy Review fixes it; Word: Fix Dashes and Numbers (Hyphens)"),
+    "compound_mod": (FIXED, "7.89", "Copy Review fixes it; Word: Fix Dashes and Numbers (Hyphens)"),
+    "list_punct": (CHOICE, "6.142", "Copy Review fixes it; Word: Fix List Punctuation"),
+    "list_caps": (FIXED, "6.142", "Copy Review fixes it; Word: Fix List Punctuation"),
+    "list_lead": (FIXED, "6.140", "Copy Review checks it; Word: Fix List Punctuation"),
+    "list_parallel": (FIXED, "6.140", "Copy Review checks it"),
+    "unit_symbol": (FIXED, "10.49", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
+    "unit_numeral": (FIXED, "9.13", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
+    "unit_mixed": (FIXED, "10.49", "Copy Review checks it"),
+    "data_rate": (CHOICE, "", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
@@ -63,10 +75,15 @@ VALUES = {
     "dash_break": ("Closed em dash", ("Closed em dash", "Spaced en dash"),
                    "A break in a sentence takes {w}."),
     "us_form": ("US", ("US", "U.S.", "US; U.S."), "The United States, as a modifier, is written {w}."),
+    "prefix_closed": ("Closed", ("Closed", "Hyphenated"),
+                      "Words with prefixes such as non, re, multi, pre and co are {w}."),
+    "list_punct": ("Period only on sentences", ("Period only on sentences", "Period on every item", "No end marks"),
+                   "Items in a vertical list start with a capital and end {w}."),
+    "data_rate": ("Mbps", ("Mbps", "Mb/s", "Mbps; Mb/s"), "Data rates are written {w}."),
 }
 # 4.262.0 (TE5, his words of 2026-12-20 14:55 MT): a choice rule may allow more than one form ("US; U.S."); either is
 # fine, and a draft that mixes them is flagged (his card G6-2, "Both allowed, one per draft").
-FORMS = ("percent", "us_form")
+FORMS = ("percent", "us_form", "data_rate")
 # What Chicago itself says for a choice rule: (Chicago's value, in words). A value in force that differs, or that allows
 # more than one form, reads "Ours, changed from Chicago"; the side panel still says what Chicago says.
 CHICAGO_SAYS = {
@@ -74,13 +91,20 @@ CHICAGO_SAYS = {
     "numbered_parts": ("Lower case", "lower case in running text (chapter 5, figure 2)"),
     "dash_break": ("Closed em dash", "an em dash, closed up (the bus\u2014not the car\u2014left)"),
     "us_form": ("US", "US, with no periods"),
+    "prefix_closed": ("Closed", "prefixes closed up (noncompliant, reuse), with a hyphen before a capital or a numeral"),
+    "list_punct": ("Period only on sentences", "a period only after items that are sentences; if any item is one, every item"),
 }
 CHANGED = "Ours, changed from Chicago"
 PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)",
              "%; percent": "% or percent, one way through the draft"}
 FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car\u2014left)",
               "Spaced en dash": "an en dash with a space each side (the bus \u2013 not the car \u2013 left)",
-              "US": "US", "U.S.": "U.S.", "US; U.S.": "US or U.S., one way through the draft"}
+              "US": "US", "U.S.": "U.S.", "US; U.S.": "US or U.S., one way through the draft",
+              "Closed": "closed up, with a hyphen before a capital or a numeral (noncompliant, non-US)",
+              "Hyphenated": "hyphenated (non-compliant)",
+              "Period only on sentences": "with a period only when they are sentences (if one is, every item takes one)",
+              "Period on every item": "with a period on every item", "No end marks": "with no end mark",
+              "Mbps": "Mbps and Gbps", "Mb/s": "Mb/s and Gb/s", "Mbps; Mb/s": "Mbps or Mb/s, one way through the draft"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
 EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
@@ -114,6 +138,15 @@ WRITING_TEXT = {
     "colon_cap": "A full sentence after a colon starts with a capital.",
     "eg_comma": "e.g. and i.e. are followed by a comma.",
     "quote_punct": "Periods and commas go inside the closing quotation mark.",
+    # 4.263.0 (TE6): hyphens, lists and units
+    "ly_hyphen": "An adverb ending in -ly is never hyphenated (highly reliable).",
+    "compound_mod": "A compound is hyphenated before its noun and open after it (real-time data; data in real time).",
+    "list_caps": "Each item in a vertical list starts with a capital.",
+    "list_lead": "A full-sentence lead-in to a vertical list ends with a colon.",
+    "list_parallel": "Items in a vertical list start the same way.",
+    "unit_symbol": "A unit symbol keeps its case, is never plural and takes no period (kHz, kg).",
+    "unit_numeral": "A number with a unit symbol is a numeral (5 kg).",
+    "unit_mixed": "One unit is written one way through the draft (km or kilometers).",
 }
 
 # Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force

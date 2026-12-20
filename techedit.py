@@ -161,6 +161,18 @@ def rules():
         ("eg_comma", "Punctuation", "e.g. or i.e. with no comma after it", FIX, "e.g. a sensor"),
         ("quote_punct", "Punctuation", "A period or comma outside the closing quotation mark", FIX, "\u201cready\u201d."),
         ("us_form", "Punctuation", "US or U.S. written another way than Rules says", FIX, "U.S. for US"),
+        # 4.263.0 (TE6): prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py)
+        ("prefix_closed", "Hyphens", "A prefix written another way than Rules says", FIX, "non-linear"),
+        ("ly_hyphen", "Hyphens", "An adverb ending in -ly hyphenated to the next word", FIX, "highly-reliable"),
+        ("compound_mod", "Hyphens", "A compound hyphenated after its noun, or open before it", FIX, "data in real-time"),
+        ("list_punct", "Lists", "A list item's end mark another way than Rules says", FIX, "fragments with periods"),
+        ("list_caps", "Lists", "A list item that starts in lower case", FIX, "\u2022 provide reports"),
+        ("list_lead", "Lists", "A full-sentence lead-in to a list that ends with a period", CHECK, "The team does three things."),
+        ("list_parallel", "Lists", "A list item that starts another way than the others", CHECK, "Testing, Training, Reports"),
+        ("unit_symbol", "Units", "A unit symbol in the wrong case, plural or with a period", FIX, "10 KHZ, 5 kgs"),
+        ("unit_numeral", "Units", "A number spelled out before a unit symbol", FIX, "five kg"),
+        ("unit_mixed", "Units", "One unit written both as a symbol and in words", CHECK, "km and kilometers"),
+        ("data_rate", "Units", "A data rate written another way than Rules says", FIX, "Mb/s for Mbps"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
@@ -432,7 +444,7 @@ def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
 
 
 # a finding covered by a stronger one on the same words is left out (a placeholder is not also a banned phrase)
-STRONGER = {"banned": ("placeholders", "stale"), "claims": ("banned", "placeholders"), "spelling": ("placeholders", "stale", "acr_case"),
+STRONGER = {"hyphen_forms": ("prefix_closed", "ly_hyphen", "compound_mod"), "banned": ("placeholders", "stale"), "claims": ("banned", "placeholders"), "spelling": ("placeholders", "stale", "acr_case"),
             "passive": (), "acr_case": ("acr_twice",)}
 
 
