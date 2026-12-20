@@ -1,6 +1,7 @@
 """3.3.0 Deliver > Wall of Truth, offscreen: + Truth adds one to the table; changing its value keeps the old one; Check
 the drafts reads the Volumes folder and lists findings with volume, section and sentence; Right as written leaves one
-out; Save to the Global facts and Add the Global facts carry a fact to another effort; Export the wall and the findings."""
+out; Put on the Global Wall (4.260.0, WT4) and Add the Global facts carry a fact to another effort through the Global Wall
+of Truth workbook; this PC's old Global facts move into it once; Export the wall and the findings."""
 import os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -10,7 +11,7 @@ os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
-import effortrec as RR, walloftruth as WT, docxw, effortfolders as EF
+import effortrec as RR, walloftruth as WT, docxw, effortfolders as EF, teamsheet as TSH
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
@@ -24,6 +25,7 @@ def check(name, ok, info=""):
 
 
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
+WT.team_save(cfg, [{"label": "Sites", "value": "4", "kind": "Number", "context": ["sites"], "wrong": []}])   # before 4.260.0
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.go("home"); app.processEvents()
@@ -31,6 +33,11 @@ f = w.home_page.start; f.name.setText("Osprey"); f.saved.choose(tmp); f.create()
 check("Wall of Truth sits in Drafts (4.0.0)", "truth" in dict(__import__("skqt.mainwin", fromlist=["x"]).TABS["drafts"]))
 w.go("truth"); app.processEvents()
 pg = w.truth_page
+check("this PC's old Global facts moved into the Global Wall of Truth when the page opened",
+      [f["label"] for f in TSH.facts()] == ["Sites"] and not os.path.isfile(os.path.join(cfg, WT.TEAM_FILE))
+      and os.path.isfile(os.path.join(cfg, TSH.MOVED)), TSH.facts())
+check("the bar says Put on the Global Wall", any(b.text() == "Put on the Global Wall" for b in pg.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QPushButton))
+      and not any("Save to the Global facts" == b.text() for b in pg.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QPushButton)))
 check("an empty wall says how to start", pg.table.rowCount() == 0 and "+ Truth" in pg.note.text())
 a = pg.truth_dialog(None, {"label": "Cleared staff", "kind": "Number", "value": "142", "context": "cleared staff, cleared employees",
                            "wrong": "", "owner": "", "source": "HR", "notes": ""})
@@ -53,16 +60,25 @@ check("Export... the findings", os.path.isfile(x))
 y = pg.export_wall(os.path.join(tmp, "wall.docx"))
 check("Export the wall... a Word page", "Cleared staff" in zipfile.ZipFile(y).read("word/document.xml").decode("utf-8"))
 pg.table.selectRow(0)
-check("Save to the Global facts", pg.to_team() == 1 and WT.team_load(cfg)[0]["label"] == "Cleared staff")
+check("Put on the Global Wall: a number goes to the Facts tab", pg.to_global() == 1
+      and [f["label"] for f in TSH.facts()] == ["Sites", "Cleared staff"], TSH.facts())
+pg.table.clearSelection(); pg.table.selectRow(1)
+check("... a term goes to the Terms tab", pg.to_global() == 1 and TSH.find("the Government")["wrong"] == ["the client"])
+pg.b_side_team.click(); app.processEvents()
+check("the Global side lists the Global Wall's terms and facts", pg.team_table.rowCount() == len(TSH.rows()) + len(TSH.facts()) == 3,
+      pg.team_table.rowCount())
+pg.b_side_effort.click(); app.processEvents()
+pg.table.clearSelection(); pg.table.selectRow(0)
 check("Confirm dates the selected truth today", pg.confirm() == 1)
 w.go("home"); app.processEvents()
 w.close_effort(); w.go("home"); app.processEvents()
 f.name.setText("Falcon"); f.saved.choose(tmp); f.create(); app.processEvents()
 w.go("truth"); app.processEvents()
-check("another effort is told the Global facts have a fact for it", "1 more" in pg.note.text(), pg.note.text())
-check("Add the Global facts brings it in", pg.add_team() == 1 and pg.table.item(0, 1).text() == "Cleared staff")
+check("another effort is told the Global facts have facts for it", "2 more" in pg.note.text(), pg.note.text())
+check("Add the Global facts brings them in (not the term: terms come when found)", pg.add_team() == 2
+      and sorted(pg.table.item(i, 1).text() for i in range(2)) == ["Cleared staff", "Sites"] and pg.table.rowCount() == 2)
 pg.table.selectRow(0)
-check("Remove", pg.remove() == 1 and pg.table.rowCount() == 0)
+check("Remove", pg.remove() == 1 and pg.table.rowCount() == 1)
 w.close()
 n = sum(checks)
 print(f"QT TRUTH {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

@@ -1257,7 +1257,7 @@ THE EFFORT'S WORKBOOK: THE REST OF OVERVIEW (4.187.0)
     app's), Question, RFP text, Document, Section, Page, Paragraph, Category, Status, Owner, Answer, Answer came in,
     Note. Deliverables: Name, Kind, Owner, Status, Due, Format, Page limit, Done (%), Notes. Wall of Truth: What,
     Value, Kind, Appears beside, Wrong forms, Owner, Source, Notes, Last confirmed (the app's). Only the effort's
-    own truths; the Global facts stay in the app.
+    own truths; the Global facts stay on the Global Wall of Truth.
   - Enough for a row: a name (people, team, deliverables), what we need (a data call), a question or the customer's
     wording (Customer Q&A), what and its value (a truth). The app fills the code, the number and the status.
   - Customer and Solicitation number on the Effort tab are now read too: a change there goes into the effort's
@@ -1453,6 +1453,15 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
     Compare with (a new version of a customer document).
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
+
+PUT ON THE GLOBAL WALL (4.260.0)
+  - The Wall of Truth's Put on the Global Wall puts the selected truths on the Global Wall of Truth: a number or fact on
+    its Facts tab, a term or name on its Terms tab. Every effort on every PC that reads the Global Standards folder reads
+    it. Add the Global facts brings the facts an effort lacks into it; a term goes on an effort's wall once found there.
+  - Global Wall of Truth.xlsx has a Facts tab: What, Kind, Write it as, Beside these words, Never write, Source, Notes,
+    Confirmed, Added from. The Wall of Truth page's Global side lists terms and facts together.
+  - The Global facts that were kept on this PC move into the workbook the first time the Wall of Truth page opens; a fact
+    the workbook already has keeps the workbook's value. The old file stays beside as wall_of_truth.moved.json.
 
 RIGHT FORMS: SUGGESTED ON THE CARD, PLACES TO FIX (4.249.0)
   - A find written like a term on the effort list with other capitals, one letter off or two letters swapped: its
@@ -3079,7 +3088,7 @@ SPACES AND YOUR TOOLS (3.53.0)
   - Working on (top right) says what every space works on: an effort, or Unfiled. Unfiled is always in the list; loose
     work is kept there until you file it to an effort.
   - Team References gathers the lists the team keeps: banned phrases (now editable here), this PC's acronym database,
-    the Exclusion List, fixes for misread text, the team's Wall of Truth and the custom dictionaries for Word.
+    the Exclusion List, fixes for misread text, the Global Wall of Truth and the custom dictionaries for Word.
   - Acronyms: Paste a picture (Ctrl+V; a screenshot or copied figure, read with the files already scanned) and the
     Found in pictures filter.
   - The Acronym Finder button at the foot of the menu is gone: the tools in their own windows are on Your Tools.
@@ -3870,8 +3879,8 @@ THE WALL OF TRUTH (3.3.0)
   - Check the drafts reads the Word files in the Volumes folder sentence by sentence: every number beside a truth's
     words that does not match, every old value still in use, and every wrong form, with the volume, section and
     sentence. Right as written leaves a finding out next time. Export... gives the editors a workbook.
-  - The Global facts: Save to the Global facts shares a company fact; Add the Global facts brings the ones an effort
-    lacks into it. Export the wall... makes the page to post in the war room and hand to writers. The readable copy
+  - The Global facts: Put on the Global Wall shares a company fact (4.260.0: on the Global Wall of Truth); Add the
+    Global facts brings the ones an effort lacks into it. Export the wall... makes the page to post in the war room and hand to writers. The readable copy
     has Wall of Truth.csv.
 
 WRITING SUPPORT: WIN THEMES, STORYBOARDS (3.2.0)

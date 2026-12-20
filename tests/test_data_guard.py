@@ -10,7 +10,7 @@ import os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BAD_EXT = (".skdata", ".skteam", ".sklib", ".skknow", ".sktrain", ".skgs", ".skupdate")
 BAD_NAMES = ("custom_dictionaries.json", "production_standards.json", "Company Standards.xlsx", "Global Standards.xlsx", "global_standards.json", "global_notice.json", "team_library_state.json", "team_bins.json", "banned_words.csv", "author_list.json",
-             "wall_of_truth.json", "suggestion_rules.json", "acronym_database.csv", "datum_values.json",
+             "wall_of_truth.json", "wall_of_truth.moved.json", "Global Wall of Truth.xlsx", "suggestion_rules.json", "acronym_database.csv", "datum_values.json",
              "acronym_not_terms.json", "acronym_history.csv")
 BAD_DIRS = ("production_parts/", "template_library/", "data_backups/", "team_backups/", "knowledge_backups/", "Team library/")
 BAD_WORDS = ("production datum", "global standards version")      # 2026-12-14: a Datum's file or folder, by its name

@@ -1,6 +1,6 @@
 """Team References (3.53.0, plan decision 7: one space): every list the team keeps and the spaces read, in one place.
 Custom dictionaries (Word's, built here), banned phrases (Submission Check now, Technical Edit from 3.54.0), this PC's
-acronym database, the Exclusion List, fixes for misread text (every picture read on this PC) and the team's Wall of
+acronym database, the Exclusion List, fixes for misread text (every picture read on this PC) and the Global Wall of
 Truth. Each card says what the list is, how many it holds, who reads it, and opens it. The lists stay where they are
 kept; nothing moves on disk. Rules only; nothing leaves the PC."""
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QHBoxLayout, QHeaderView, QScrollArea, QTableWidget,
@@ -126,7 +126,8 @@ class TeamReferencesPage(QWidget):
              "Acronyms, Acronym Finder", [("Open...", lambda: self.open_exclusion())]),     # 4.233.0 (OW1); Open in Excel is in its window
             ("ocrfix", "Fixes for misread text", "When the reader misreads a word in a picture, the fix used every time a "
              "picture is read on this PC.", "Every space that reads pictures", [("Open...", lambda: self.open_fixes())]),
-            ("truth", "The team's Wall of Truth", "The company facts every effort can add: one approved way to write each.",
+            ("truth", "The Global Wall of Truth", "Facts and right forms every effort reads: one approved way to write each "
+             "(Global Wall of Truth.xlsx beside Global Standards).",
              "Wall of Truth in each effort", [("Open the Wall of Truth", lambda: h.go("truth"))]),
         )
 
@@ -138,10 +139,11 @@ class TeamReferencesPage(QWidget):
         return {"banned": _count(lambda: len(BN.load())), "database": _count(lambda: len(A.read_db_rows())),
                 "exclusion": _count(lambda: len(__import__("exclusionlists").read()[__import__("exclusionlists").ACRONYMS])),
                 "ordinary": _count(lambda: len(__import__("exclusionlists").read()[__import__("exclusionlists").TERMINOLOGY])), "ocrfix": _count(lambda: len(OF.rows())),
-                "truth": _count(lambda: len(__import__("walloftruth").team_load(self.host.config_dir)))}
+                "truth": _count(lambda: (lambda T: (T.move_pc_facts(self.host.config_dir), len(T.rows()) + len(T.facts()))[1])(
+                    __import__("teamsheet")))}                    # 4.260.0 (WT4): the workbook's terms and facts
 
     def refresh(self):
-        words = {"banned": "phrase(s)", "database": "term(s)", "exclusion": "term(s)", "ordinary": "word(s)", "ocrfix": "fix(es)", "truth": "fact(s)"}
+        words = {"banned": "phrase(s)", "database": "term(s)", "exclusion": "term(s)", "ordinary": "word(s)", "ocrfix": "fix(es)", "truth": "row(s)"}
         for k, n in self.counts().items():
             self.cards[k].count.setText("" if n is None else f"{n} {words[k]}")
         try:

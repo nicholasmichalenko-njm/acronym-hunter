@@ -3,7 +3,7 @@ years supporting the customer, facility square footage, contract values, team si
 and terms. Each truth has the words it appears beside in a draft; Check the drafts reads the Word drafts sentence by
 sentence and lists every number beside those words that does not match, every old value still in use after the
 truth changed, and every wrong form written, with the volume and section. The Global facts (company facts for every
-effort) lives with the app; each effort's wall lives in its record. Rules only: no AI and no ML."""
+effort) live on the Global Wall of Truth (teamsheet.py, 4.260.0); each effort's wall lives in its record. Rules only: no AI and no ML."""
 import datetime, getpass, hashlib, json, os, re, uuid, zipfile
 
 KINDS = ("Number", "Fact", "Name", "Term")
@@ -131,7 +131,9 @@ def stale(t, days=30, today=None):
     return ((today or datetime.date.today()) - d).days > days
 
 
-# ------------------------------------------------------------------ the Global facts (this PC)
+# ------------------------------------------------------------------ the Global facts (this PC, before 4.260.0)
+# 4.260.0 (WT4): the Global facts live on the Global Wall of Truth's Facts tab (teamsheet.py); this PC's file is read
+# only to move it there once (teamsheet.move_pc_facts).
 def team_load(config_dir):
     try:
         with open(os.path.join(config_dir, TEAM_FILE), encoding="utf-8") as f:
