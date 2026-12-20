@@ -1,7 +1,7 @@
 """4.28.0 offscreen: Templates is its own menu group (answer 21; the recording at 06:25: Team does not make sense for
 standards). Styles, Quick Parts, Page Layout, Template sit under the effort's steps. Formatting and Layout are one Page
 Layout screen with one list at the left; one Save on its face and a right-click for the rest. Parts reads Quick Parts.
-Team keeps Rules, Check a Draft and Team References. Fictional (Osprey)."""
+Team keeps Rules, Check a Draft and Global References. Fictional (Osprey)."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -30,7 +30,7 @@ check("the menu's groups (4.60.0): Effort, Standards and Formatting, Settings (4
 check("4.175.0 (RA1): Styles, Formatting, Page Layout, Quick Parts, then Templates", dict(MW.RAIL)["Standards and Formatting"][:5] == [
     ("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"), ("templates", "Templates")])
 check("Template holds Templates, From profiles (4.28.2) and Effort Profiles (4.29.1: Template Studio is Setup's)", [k for k, _t in MW.TABS["templates"]] == ["templates", "tplprofiles", "profiles"])
-check("4.60.0: Rules and Team References are menu entries (4.126.0: Check a Draft is a Quick tool)", {"rules", "refs"} <= {k for k, _t in dict(MW.RAIL)["Standards and Formatting"]})
+check("4.60.0: Rules and Global References are menu entries (4.126.0: Check a Draft is a Quick tool)", {"rules", "refs"} <= {k for k, _t in dict(MW.RAIL)["Standards and Formatting"]})
 check("each of the pages says it is in Templates", all(MW.GROUP_OF.get(k) == "Standards and Formatting" for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")),
       {k: MW.GROUP_OF.get(k) for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")})
 check("the titles: Page Layout and Quick Parts", TITLES["formatstd"][0] == "Page Layout" and TITLES["designs"][0] == "Quick Parts")

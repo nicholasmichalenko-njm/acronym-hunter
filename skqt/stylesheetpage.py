@@ -22,7 +22,7 @@ class StyleSheetPage(QWidget):
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         v.setSpacing(D.SPACE["m"])
         top = QHBoxLayout(); v.addLayout(top)
-        top.addWidget(D.label("The effort's own decisions, on top of the starter rules and the team's lists. Copy Review reads "
+        top.addWidget(D.label("The effort's own decisions, on top of the starter rules and the Global lists. Copy Review reads "
                               "them, and so do the Technical Edit tools in Word.", "muted"), 1)
         self.b_export = D.button("Export the style sheet...", "primary", lambda: self.export_sheet(),
                                  "A Word file of the effort's decisions, for authors")

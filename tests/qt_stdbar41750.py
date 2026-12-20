@@ -77,7 +77,7 @@ check("... the bar names the Global Standards workbook", "Global Standards.xlsx"
 w.go("formatstd"); app.processEvents()
 check("the side stays while moving between standards pages", ES.viewing_global() and bar.step == "formatstd" and bar.b_global.isChecked())
 w.go("refs"); app.processEvents()
-check("Team References is the team's one set: no This effort there", vis(bar) and not vis(bar.b_effort) and bar.side() == "shared")
+check("Global References is the team's one set: no This effort there", vis(bar) and not vis(bar.b_effort) and bar.side() == "shared")
 w.go("rules"); app.processEvents()
 bar.b_effort.click(); app.processEvents()
 check("This effort on the switch puts the effort's own back", not ES.viewing_global() and bar.side() == "effort" and bar.b_effort.isChecked())

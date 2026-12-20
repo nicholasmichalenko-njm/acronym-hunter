@@ -607,7 +607,7 @@ class AssignPage(QWidget):
                                    "Accept every suggestion shown in this document")
         self.sg_check_btn = D.button("Select unchecked", "ghost", lambda: self.select_unchecked(),
                                      "The pieces decided from a suggestion that nobody has checked yet")
-        self.sg_rules_btn = D.button("Rules...", "ghost", lambda: self.rules_dialog(), "The team's and this effort's suggestion rules")
+        self.sg_rules_btn = D.button("Rules...", "ghost", lambda: self.rules_dialog(), "The Global and this effort's suggestion rules")
         for b in (self.sg_clear_btn, self.sg_all_btn, self.sg_check_btn, self.sg_rules_btn):
             sh.addWidget(b)
         self.sg_strip.setVisible(False); v.addWidget(self.sg_strip)
@@ -3806,7 +3806,7 @@ class AssignPage(QWidget):
             for k, t in SR.CATS:
                 cb.addItem(t, k)
             cb.setCurrentIndex(max(0, cb.findData(cur if cur in SR.CAT_NAME else "L"))); f.addRow("Such pieces are", cb)
-            sc = QComboBox(); sc.addItem("The team (every effort; the team library shares it with every PC)", "team")
+            sc = QComboBox(); sc.addItem("Global (every effort; the Global Standards folder shares it with every PC)", "team")
             sc.addItem("This effort only", "effort"); f.addRow("For", sc)
             bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.button(QDialogButtonBox.Ok).setText("Make the rule")
             bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)

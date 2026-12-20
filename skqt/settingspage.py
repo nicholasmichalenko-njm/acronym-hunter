@@ -73,7 +73,7 @@ class SettingsPage(QWidget):
         from .doctypesview import DocTypesCard           # 2.94.0: customer document types and their initials
         self.doctypes_card = DocTypesCard(host)
         v.addWidget(self.doctypes_card)
-        # 3.77.0: the custom dictionaries and the master database live in Team References (one home per function)
+        # 3.77.0: the custom dictionaries and the master database live in Global References (one home per function)
         from .brandcard import BrandingCard              # 2.88.0: the company logos at the top of the menu
         self.branding_card = BrandingCard(host)
         v.addWidget(self.branding_card)
@@ -89,7 +89,7 @@ class SettingsPage(QWidget):
         v.addWidget(self.tl_card)
         self.ourdata = D.Card("Our data (the team's data file)", "One file with the team's foundational data, used the same way in "  # 3.22.0
                               "every effort: the acronym database, custom dictionaries, banned and avoided phrases, Production "
-                              "Standards with their covers and Quick Parts, the template library, and the team's lists. Nothing "
+                              "Standards with their covers and Quick Parts, the template library, and the Global lists. Nothing "
                               "about one effort goes in it (an effort travels as an effort package). It is the team's data, not "
                               "part of the program: never put it on GitHub; share it through the approved SharePoint folder.",
                               actions=[D.button("Export our data...", None, lambda: self.export_data(), "Write the team's data to one "
@@ -108,7 +108,7 @@ class SettingsPage(QWidget):
         self.db = D.Card("Acronym database", "The company's acronyms, abbreviations, units and symbols, shared by every effort on this PC.",
                          actions=[D.button("Load a new version...", None, lambda: self.load_master())])
         self.db_text = self.db.add(D.label("", "muted"))
-        self.db.hide()                                   # 3.77.0: shown in Team References; load_master stays here
+        self.db.hide()                                   # 3.77.0: shown in Global References; load_master stays here
         self.ri_card = D.Card("Shred: decisions and captures", "Every decision (L, M, SOW, Interest, Support, Customer's, "   # 3.29.0
                               "Ignore) and every capture in Shred: its name, key, color, whether it shows and where; which "
                               "decisions an effort type hides (an RFI hides L, M and SOW and shows Interest); the team's own captures.",
@@ -630,7 +630,7 @@ class SettingsPage(QWidget):
         return d
 
     def units(self, run=True):
-        """3.31.0: Units of measurement (4.153.0: opened from Team References' acronym database card; kept in the database)."""
+        """3.31.0: Units of measurement (4.153.0: opened from Global References' acronym database card; kept in the database)."""
         from .unitsview import UnitsDialog
         d = UnitsDialog(self, self.host)
         if run:

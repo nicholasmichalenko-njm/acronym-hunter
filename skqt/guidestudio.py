@@ -47,7 +47,7 @@ FORMATSTD = \
 
 APPLYWORD = \
 ("applyword", "Team", "Apply in Word (Beta)",
-  "Beta: the live step is still being proven in real Word. The team's banned phrases put into a draft as tracked "
+  "Beta: the live step is still being proven in real Word. The Global banned phrases put into a draft as tracked "
   "changes, each with a comment naming the rule, so the author accepts or rejects them in Word.",
   "Before a color review, or when an author asks for the banned phrases fixed in their draft.",
   ["Read a draft... lists every banned or avoided phrase with its sentence. A phrase whose Use instead is a few plain "
@@ -60,7 +60,7 @@ APPLYWORD = \
    "it was read is skipped. Every change is listed under Changes made live in Word.",
    "A fixed copy as tracked changes...: pick a draft and its fixed copy from Fix a Copy; Word compares them and the "
    "fixes reach the author as tracked changes."],
-  ["The list is Team References > Banned phrases.", "Allow lasts until Stationkeeper closes."])
+  ["The list is Global References > Banned phrases.", "Allow lasts until Stationkeeper closes."])
 
 
 CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
@@ -174,17 +174,17 @@ PATH = ("path", "Getting started", "The effort's path",
   ["Nothing is locked: open any step in any order. A step is done when what it counts is done."])
 
 TEAM = ("team", "Team", "Team",
-  "The team's own tools on one page of tiles: Standards, Effort Profiles, Template Studio, Rules, Check a Draft and Team "
+  "The team's own tools on one page of tiles: Standards, Effort Profiles, Template Studio, Rules, Check a Draft and Global "
   "References, shown to the roles that use them.",
   "When you change what every effort is built from, or check a draft against it.",
   ["Click a tile to open the tool. Its own tabs are under its title, as before."],
   ["A tool for another role is not shown; the page shown in its place says who it is for."])
 
-TEAMLIB = ("teamlib", "Team", "Team library: the standards as files",
+TEAMLIB = ("teamlib", "Team", "Global Standards folder: the standards as files",
   "The Global Standards as files you can edit outside the app: their values in Global Standards.xlsx, and the "
   "Word files beside it (covers, title pages, Quick Parts). The app reads what changed and writes what it changes.",
   "When you add a style, a Quick Part or a cover between releases, or the team keeps its standards on SharePoint.",
-  ["Settings > The team > Team library: where the files are (the Global Standards folder beside Stationkeeper unless you point it at a "
+  ["Settings > The team > Global Standards folder: where the files are (the Global Standards folder beside Stationkeeper unless you point it at a "
    "SharePoint library synced to each PC), Change..., Open the folder, Open the workbook.",
    "Edit a value in Excel and save: the app reads it within two minutes and the status line says how many changed. Change it "
    "in the app: the workbook follows. While Excel has it open, the app waits.",

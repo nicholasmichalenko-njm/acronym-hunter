@@ -28,7 +28,7 @@ def check(name, ok, info=""):
 
 
 MENU = ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Drafts", "Redlining", "Submit",   # MP1: the pillars first
-        "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
+        "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Global References", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Kestrel"); CD = os.path.join(ED, "Customer documents"); os.makedirs(CD)

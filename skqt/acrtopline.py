@@ -6,7 +6,7 @@ same thing and adding that in the acronym process is connected to the effort, no
 the card (T2, 10:24 MT): "A line across the top, always shown".
 
 Customer's lists: N (this effort), with Add a file, saved with the effort (the same lists window the page had a button
-for). My database: N terms (this PC), with Add a file, which runs the loader Team References runs and fills the same
+for). My database: N terms (this PC), with Add a file, which runs the loader Global References runs and fills the same
 file. Each says in brackets where it applies. A program has no customer, so it shows only My database.
 
 fit(main) -> the line says less when the row is too narrow for the tabs and the line (4.179.0)
@@ -62,11 +62,11 @@ def add_customer(main, paths=None):
 
 
 def add_database(main, path=None):
-    """Add a file beside My database: the loader Team References runs, into the same file."""
+    """Add a file beside My database: the loader Global References runs, into the same file."""
     info = main.settings_page.load_master(path)
     refresh(main)
     if info:
-        main.toast(f"My database: {info['added']} new, {info['removed']} removed. Team References shows it too.")
+        main.toast(f"My database: {info['added']} new, {info['removed']} removed. Global References shows it too.")
     return info
 
 
@@ -126,7 +126,7 @@ def _build(main):
                             "Word, PDF or a picture). Kept with this effort only")
     box.db = D.label("", None, wrap=False)
     box.db_add = D.button("Add a file", None, lambda: add_database(main), "Your acronym database file. It fills the same "
-                          "database Team References shows, for every effort on this PC")
+                          "database Global References shows, for every effort on this PC")
     for w in (box.cust, box.cust_add):
         h.addWidget(w)
     h.addSpacing(D.SPACE["xl"])

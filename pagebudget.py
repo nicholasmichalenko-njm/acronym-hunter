@@ -19,7 +19,7 @@ def _b(M):
 
 # 3.18.2: who set a section's pages: the customer (a page limit the RFP sets for that section) or the team (a guideline
 # for the authors). A number with no source is the team's guideline.
-SOURCES = (("team", "Team guideline"), ("rfp", "RFP limit"))
+SOURCES = (("team", "Global guideline"), ("rfp", "RFP limit"))
 SOURCE_NAME = dict(SOURCES)
 SHORT = {"team": "guide", "rfp": "RFP"}
 

@@ -84,12 +84,12 @@ def _authors_save(cfg, rows):
         if not name:
             continue
         eff = str(r.get("Efforts") or "").strip()
-        p = dict(old.get(name.casefold()) or {"added": r.get("Added") or "", "source": r.get("Source") or "the team library"})
+        p = dict(old.get(name.casefold()) or {"added": r.get("Added") or "", "source": r.get("Source") or "the Global Standards folder"})
         p["name"] = name
         p["efforts"] = AL.ALL if eff in ("", "Every effort", AL.ALL) else [e.strip() for e in eff.split(",") if e.strip()]
         people.append(p)
     lst.people = people
-    lst._log("read from the team library", added=len(people))
+    lst._log("read from the Global Standards folder", added=len(people))
     lst.save()
     return len(people)
 
@@ -163,7 +163,7 @@ def _rules_save(cfg, rows):
         cat = by_word.get(" ".join(str(r.get("Suggests") or "").split()).casefold())
         if len(ph) < 3 or not cat:
             continue
-        x = dict(old.get(SR.norm(ph)) or {"who": str(r.get("Added by") or "the team library"), "added": str(r.get("Added") or "")})
+        x = dict(old.get(SR.norm(ph)) or {"who": str(r.get("Added by") or "the Global Standards folder"), "added": str(r.get("Added") or "")})
         x.update(phrase=ph, cat=cat, why=str(r.get("Why") or "").strip())
         if str(r.get("Status") or "").strip().casefold() == "retired":
             x["retired"] = True

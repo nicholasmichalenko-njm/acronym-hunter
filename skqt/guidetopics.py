@@ -10,7 +10,7 @@ TOPICS = [
    "effort needed. Then the effort's pages, in the usual order of the work and with no numbers: Overview, then The "
    "customer's ask (Documents, Shred, Matrix, Outline), then Our response (Setup, Drafts, Acronyms, Deliverables, "
    "Redlining, Submission Check). Any of them can be used at any point. With no effort open, such a page says what it is for and offers Open or create an effort.",
-   "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Team References, Templates, "
+   "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Global References, Templates, "
    "Page Layout, Styles and Quick Parts. Settings is last. Check a Draft is a Quick tool and a button on Drafts. A page's "
    "parts are tabs under its title: Calendar and Tasks are tabs of Overview.",
    "The effort's name at the top opens All Efforts and My Work.",
@@ -392,7 +392,7 @@ TOPICS = [
  ("acronyms", "Acronyms", "Decide, List, Changes, First use",
   "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts: pick the draft and the draft to compare it with; the changes sit under New, Gone, Meaning differs, First use moved, In a figure and Flags sent to authors) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",
   "At the start (the customer's documents), throughout (each new draft: file it on Documents, decide what is new), and at the end (first use, and the lists you submit).",
-  ["The line across the top of every tab: Customer's lists (this effort) and My database (this PC), each with Add a file. My database fills the same database Team References shows. The effort's list is the Acronyms tab of the effort's workbook (a term typed under its last row is in the list a few seconds after you save); each customer's list is a tab named Customer list ..., which the app reads and does not change.",
+  ["The line across the top of every tab: Customer's lists (this effort) and My database (this PC), each with Add a file. My database fills the same database Global References shows. The effort's list is the Acronyms tab of the effort's workbook (a term typed under its last row is in the list a few seconds after you save); each customer's list is a tab named Customer list ..., which the app reads and does not change.",
    "Decide's bar: Next to decide, Read again (the customer's documents and each volume's newest draft), Add a file... (a file not in Documents, read with the files already read; a file with the name of one read before asks if it is a new version), Paste a picture and Add a term. No More. Showing narrows the finds to the customer's documents, our drafts or one file. Show opens on To decide: a find leaves the list when it is decided, and Show brings the decided ones back.",
    "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
    "First use: pick a volume; its findings are in reading order. Fix or Leave as it is, here or on the First Use form in Word: one set of answers, each kept at once for the other side Each finding shows its words now and after the fix; Change the fix... types your own. Export copy with first-use changes writes the copy with every Fix as tracked changes and opens it in Word. A term needs first use only at the first-use number of uses in the running text (3 unless changed); Not counted lists the parts left out. First use is judged in paragraphs only: never a picture, a text box or a table.",
@@ -402,7 +402,7 @@ TOPICS = [
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
    "More holds Plural of, A form of (it asks: the same term written differently, or the term plus a number or code), Part of a longer term, Add to my database and Remove "
-   "from the list. The Exclusion Lists (never to decide in any effort; Exclusion Lists.xlsx beside Global Standards) are in Team References.",
+   "from the list. The Exclusion Lists (never to decide in any effort; Exclusion Lists.xlsx beside Global Standards) are in Global References.",
    "Add to the database keeps the term and its meaning in this PC's acronym database, apart from the effort's list "
    "(usually after submission). Add a term... adds one by hand: to this scan, the effort list, the database, or all three.",
    "The card: the definition, then two lines. Candidate is the term: fix it there if it was read wrong, and the list gets what you type. Definition: pick one, type one, or leave it empty. "
@@ -495,7 +495,7 @@ TOPICS = [
    "Style Sheet (its own page): the effort's terms, words known, rules on, Keep together and Proper nouns, which Word reads "
    "too; Export the style sheet... gives authors a Word file. Readability: grade and passive share by section."],
   ["The draft itself is never changed.",
-   "Spelling uses an English word list and the team's custom dictionaries (Team References); banned phrases come from Team "
+   "Spelling uses an English word list and the Global custom dictionaries (Global References); banned phrases come from Global "
    "References; acronyms are read from the acronym list, and fixes to them stay in Acronyms.",
    "Drop a Word file on Quick tools and pick Copy Review to use it with no effort open."]),
  ("reviews", "Drafts", "Color Reviews",
@@ -654,8 +654,8 @@ TOPICS = [
    "version synced to this PC. Fix it when the writers are done.",
    "Each fix is one guarded change that may touch only what it declares; anything else is refused.",
    "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
- ("refs", "Team", "Team References",
-  "Every list the team keeps, in one place: banned phrases, this PC's acronym database, the Exclusion Lists, fixes for misread "
+ ("refs", "Team", "Global References",
+  "Every Global list, in one place: banned phrases, this PC's acronym database, the Exclusion Lists, fixes for misread "
   "text, the team's Wall of Truth and the custom dictionaries for Word.",
   "When a list needs a change that every effort and tool should use from then on.",
   ["Each card says what the list is, how many it holds and which spaces read it. Open... shows it.",
@@ -693,7 +693,7 @@ TOPICS = [
    "Our data (3.22.0): Export our data... writes the team's foundational data (acronyms, dictionaries, phrases, "
    "standards, the template library, team lists) to one file; Import our data... brings it in on another PC, add-only, "
    "with Undo. Nothing about one effort goes in it, and it never goes on GitHub.",
-   "Custom dictionaries keeps your team's words for Word: + Dictionary..., type words or Import a .dic..., Add the "
+   "Custom dictionaries keeps the Global words for Word: + Dictionary..., type words or Import a .dic..., Add the "
    "effort's acronyms, then Export for Word... and add the file in Word (File > Options > Proofing > Custom Dictionaries).",
    "Appearance > Colors: Station navy, Slate and teal, or My colors (an accent, a menu and a page color as hex values). A line says what would be hard to read; Reset goes back. Branding shows the built-in logos.",
    "Install a team pack... takes your team's stages, document types, folders and author list in one step.",

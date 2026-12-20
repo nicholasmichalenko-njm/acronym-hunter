@@ -78,7 +78,7 @@ check("Found in pictures: only the terms read from a picture", pics == {"KGS", "
 page.f_pics.setChecked(False)
 tw.close()
 
-# ---- the spaces, Home (Quick tools) and Team References
+# ---- the spaces, Home (Quick tools) and Global References
 from skqt import mainwin as MW
 from skqt import toolshome as TH
 heads = [g for g, _i in MW.RAIL]
@@ -121,7 +121,7 @@ got = home.files_in([docx], use="library", home=("new_effort", "Kestrel", tmp))
 check("4.51.0 Add to Documents: where is asked in the same step (a new effort here)", got == "library" and w.effort_name == "Kestrel" and added == [[docx]])
 w.go("refs"); app.processEvents()
 refs = w.refs_page
-check("Team References: one space with every shared list", w.stack.currentWidget() is refs
+check("Global References: one space with every shared list", w.stack.currentWidget() is refs
       and set(refs.cards) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "truth"} and refs.dict_card is not None)
 check("... each says how many it holds", refs.cards["banned"].count.text().endswith("phrase(s)"), refs.cards["banned"].count.text())
 dlg = refs.open_banned(run=False)

@@ -16,11 +16,11 @@ def _db_rule(term):
     except Exception:  # noqa: BLE001  a locked or missing database: say nothing about it
         return None
     if A.fold(term) in exc:
-        return (f"{term} is on Ordinary words, so no effort shows it to decide. Team References > Ordinary words takes it "
+        return (f"{term} is on Ordinary words, so no effort shows it to decide. Global References > Ordinary words takes it "
                 f"off.")
     if term.upper() in exc_up:
         hit = next((k for k in exc if k.upper() == term.upper()), term.upper())
-        return (f"Ordinary words has {hit}, and words there match in any capitals, so {term} is left out too. Team "
+        return (f"Ordinary words has {hit}, and words there match in any capitals, so {term} is left out too. Global "
                 f"References > Ordinary words takes it off.")
     return None
 

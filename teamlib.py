@@ -556,7 +556,7 @@ def tick(config_dir, settings=None):
     try:
         if not os.path.isfile(p):
             if write_book(config_dir, settings) == "written":
-                said.append("The Global Standards workbook was written in the team library.")
+                said.append("The Global Standards workbook was written in the Global Standards folder.")
         elif state(config_dir).get("dirty"):
             got = write_book(config_dir, settings)
             if got == "waiting" and state(config_dir).get("waiting"):
@@ -572,15 +572,15 @@ def tick(config_dir, settings=None):
                 said.append(pr)
             said += __import__("bookguard").said(res.get("refused"), "The Global Standards workbook")   # 4.175.0
             if res.get("conflicts"):
-                said.append("A copy of the workbook from another PC is in the team library: " + ", ".join(res["conflicts"])
+                said.append("A copy of the workbook from another PC is in the Global Standards folder: " + ", ".join(res["conflicts"])
                             + ". It was not read; keep the one you want.")
         said += take_said()
         ls = sync_lists(config_dir, settings)                   # 4.7.1
         if ls["in"] or ls["dics"]:
-            said.append("Read from the team library's lists: " + ", ".join([os.path.basename(x) for x in ls["in"]] + ls["dics"]) + ".")
+            said.append("Read from the Global lists: " + ", ".join([os.path.basename(x) for x in ls["in"]] + ls["dics"]) + ".")
         c = sync_content(config_dir, settings)
         if c["in"]:
-            said.append(f"{len(c['in'])} Word file(s) changed in the team library were brought in.")
+            said.append(f"{len(c['in'])} Word file(s) changed in the Global Standards folder were brought in.")
         if c["both"]:
             said.append("Changed in both places, the newer kept: " + ", ".join(c["both"][:3]))
     except Exception:  # noqa: BLE001  the window must never stop over the library

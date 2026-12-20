@@ -144,7 +144,7 @@ FIXES = [
          rules=("R0", "R6", "RU8"), kind="tables"),
     _fix("list_numbering", "lists", "Set list numbering from the volume standard (bullets and numbers by level)", LN.op_list_numbering,
          LN.LIST_ALLOWED, lambda std, plan: {"std": std}, rules=("L9",)),
-    _fix("lists", "lists", "Turn typed bullets and numbers into the team's list styles", L.op_lists, L.LISTS_ALLOWED,
+    _fix("lists", "lists", "Turn typed bullets and numbers into the Global list styles", L.op_lists, L.LISTS_ALLOWED,
          lambda std, plan: {"std": std, "answers": plan.get("list_answers") or None}, rules=("L1", "L2", "L3", "L4", "L5", "L6")),
     _fix("caption_typed", "captions", "Turn typed caption numbers into fields", X2.op_caption_typed, X2.CAPTION_TYPED_ALLOWED,
          lambda std, plan: {"std": std}, rules=("C1",)),

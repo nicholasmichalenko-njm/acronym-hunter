@@ -40,7 +40,7 @@ SECTIONS = [
     ("part_backer", "Back cover", (), "A view of the values in Sections in order, Headers and footers and Page setups; Layout > Back covers; Layout > Sections and section designs", MOVED, ""),
     ("pages", "Sections in order", ("pagination", "page_parts"), "Formatting Standards > Pagination schemes; Layout > "
      "Sections; Template Studio > Sections and numbering", MOVED, ""),
-    ("terms", "Words to avoid and fix", ("terms",), "Rules > Fix a Copy's checks; Team References > Banned phrases", MOVED, ""),
+    ("terms", "Words to avoid and fix", ("terms",), "Rules > Fix a Copy's checks; Global References > Banned phrases", MOVED, ""),
     ("graphics", "Graphics", ("graphics",), "Rules > Fix a Copy's checks", MOVED, ""),
     ("office", "Excel and PowerPoint", ("office",), "Rules > Fix a Copy's checks", MOVED, ""),
     ("tlibrary", "Template library", (), "Formatting Standards, Quick Parts and Layout (the three libraries)", MOVED, ""),

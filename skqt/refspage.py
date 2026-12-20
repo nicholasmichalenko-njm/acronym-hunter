@@ -1,4 +1,4 @@
-"""Team References (3.53.0, plan decision 7: one space): every list the team keeps and the spaces read, in one place.
+"""Global References (3.53.0, plan decision 7: one space): every list the team keeps and the spaces read, in one place.
 Custom dictionaries (Word's, built here), banned phrases (Submission Check now, Technical Edit from 3.54.0), this PC's
 acronym database, the Exclusion List, fixes for misread text (every picture read on this PC) and the team's Wall of
 Truth. Each card says what the list is, how many it holds, who reads it, and opens it. The lists stay where they are
@@ -84,7 +84,7 @@ class TeamReferencesPage(QWidget):
         sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QScrollArea.NoFrame); outer.addWidget(sc)
         body = QWidget(); sc.setWidget(body)
         v = QVBoxLayout(body); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        v.addWidget(D.label("The lists the team keeps, read by every space that needs them. Change one here and every effort and "
+        v.addWidget(D.label("The Global lists, read by every space that needs them. Change one here and every effort and "
                             "tool uses it from then on.", "muted"))
         self.cards = {}
         grid = FlowLayout(); grid.setSpacing(D.SPACE["m"]); v.addLayout(grid)
@@ -118,7 +118,7 @@ class TeamReferencesPage(QWidget):
              [("Load a database...", lambda: h.settings_page.load_master()), ("Open in Excel", lambda: self.open_db()),
               ("Save a copy as...", lambda: self.save_db_as()),         # 4.168.3: his database with what he added, as a file
               ("Units...", lambda: h.settings_page.units())]),           # 4.153.0 (LT2): units are in the database
-            ("exclusion", "Exclusion Lists", "What the team keeps out of every effort's acronym decisions on purpose, shared "
+            ("exclusion", "Exclusion Lists", "What is kept out of every effort's acronym decisions on purpose, shared "
              "beside Global Standards: real terms we never list, matched as written.",
              "Acronyms, Acronym Finder", [("Open in Excel", lambda: __import__("exclusionlists").open_in_excel())]),
             ("ordinary", "Ordinary words", "Words the acronym scan catches that are not terms (WILL, OF, CAUTION), never "

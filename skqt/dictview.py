@@ -15,7 +15,7 @@ from . import design as D
 class DictionariesCard(D.Card):
     def __init__(self, host):
         super().__init__("Custom dictionaries",
-                         "Your team's words for Word's spelling check: acronyms, product and program names. Export one as a "
+                         "The Global words for Word's spelling check: acronyms, product and program names. Export one as a "
                          ".dic file and add it in Word (File > Options > Proofing > Custom Dictionaries).",
                          actions=[D.button("+ Dictionary...", None, lambda: self.new_dict()),
                                   D.button("Export for Word...", "primary", lambda: self.export())])
@@ -99,7 +99,7 @@ class DictionariesCard(D.Card):
     # ------------------------------------------------------------ dictionaries
     def new_dict(self, name=None):
         if name is None:
-            name, ok = QInputDialog.getText(self, "New dictionary", "Its name (for example: Team Custom):")
+            name, ok = QInputDialog.getText(self, "New dictionary", "Its name (for example: Global Custom):")
             if not ok:
                 return ""
         did = self.store.add(name)

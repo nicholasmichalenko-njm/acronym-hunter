@@ -21,7 +21,7 @@ class ApplyWordPage(QWidget):
         self.host = host
         self.changes, self.source, self.live_doc, self.live_text = [], "", "", ""
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
-        v.addWidget(D.label("Put the team's banned phrases into a draft as tracked changes, each with a comment naming the "
+        v.addWidget(D.label("Put the Global banned phrases into a draft as tracked changes, each with a comment naming the "
                             "rule, so the author accepts or rejects them in Word. Review every change first. By default "
                             "the changes go into a dated copy beside the draft; the draft itself is only read.", "muted"))
         top = QHBoxLayout(); top.setSpacing(D.SPACE["s"]); v.addLayout(top)

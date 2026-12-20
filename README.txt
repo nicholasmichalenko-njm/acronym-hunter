@@ -76,7 +76,7 @@ TEMPLATES IN THE MENU (4.28.0)
   - Quick Parts is the page that was Parts: covers, marking pages, title pages, front matter, back covers and
     Quick Parts.
   - Template holds Templates, Effort Profiles and Template Studio as tabs.
-  - Team keeps Rules, Check a Draft and Team References.
+  - Team keeps Rules, Check a Draft and Global References.
 
 APPEARANCE AND PEOPLE (4.27.3)
   - Light and dark, everywhere at once. Settings > Appearance changes every page the moment you pick. No restart, and
@@ -348,7 +348,7 @@ ACRONYMS, 4.168.2
   New effort...); it replaces the button Save to an effort.... Added as One of our drafts, the job is that draft's first
   check in the effort, so the next draft is compared with it. Inside an effort the row reads In: the effort's name.
 - 4.168.3: on Head start's page each boxed find carries its type tag at the box's top left corner, hollow until defined.
-  Team References, This PC's acronym database: Save a copy as... writes the whole database, with the terms added in
+  Global References, This PC's acronym database: Save a copy as... writes the whole database, with the terms added in
   the app, to a CSV (UTF-8, read by Excel as it is). This PC's database itself is not changed.
 - 4.168.4: Head start's list opens on Term, Count and Definition. The definition is the one the term was decided
   with; a term not decided yet shows none. Right-click a heading for the other columns.
@@ -499,7 +499,7 @@ ACRONYMS: NOT IN MY DATABASE (4.154.0)
 
 UNITS: ONE HOME, THE ACRONYM DATABASE (4.153.0)
 - Units are the database's Type Unit rows (Always listed, System). Settings > Units of measurement moved in by itself;
-  Units... is on Team References' database card. A unit captured in Shred joins the effort's list as Type Unit.
+  Units... is on Global References' database card. A unit captured in Shred joins the effort's list as Type Unit.
 - Make templates: each list fills its own table; one list puts the units in the Acronyms table.
 
 ACRONYMS: LISTS BY TYPE (4.152.0)
@@ -793,7 +793,7 @@ ACRONYMS: THE LIST AND WHERE EACH TERM IS FOUND (4.121.0)
 - Shred's menu no longer has the acronym marks. Drafts > Status > More > Acronyms in the drafts opens Our drafts.
 
 ACRONYMS: CHECKED AGAINST YOUR DATABASE (4.120.0)
-- Load your acronym database once: Team References > Load a database... A CSV keeps symbols and units (µm, Ω,
+- Load your acronym database once: Global References > Load a database... A CSV keeps symbols and units (µm, Ω,
   °C, ±); save it from Excel as "CSV UTF-8 (Comma delimited)". Scan again to use it.
 - Under the filters on the acronym page, a line says "Add N with one meaning in your database" and names them: the
   terms still to decide that your database holds exactly one meaning for, that the customer does not spell out
@@ -1408,7 +1408,7 @@ FILING A DRAFT READS IT (4.176.0)
 THE MENU, ONE BAR ON EVERY STANDARDS PAGE, AND WORKBOOKS THAT REFUSE WHAT THE TOOLS CANNOT USE (4.175.0)
   - The menu: Overview, Documents, a thin line, then Shred, Matrix, Outline, Setup, Drafts, Acronyms, Deliverables,
     Redlining, Submission Check. The labels The customer's ask and Our response are gone.
-  - Standards and Formatting: Styles, Formatting, Page Layout, Quick Parts, Templates, Rules, Team References.
+  - Standards and Formatting: Styles, Formatting, Page Layout, Quick Parts, Templates, Rules, Global References.
     Formatting is the page that was Production Standards. Global Standards is not a menu entry any more.
   - Every standards page has one bar at its top. The switch, Global Standards or This effort, names the workbook a
     change goes to. With an effort open a page starts on This effort; with none only Global Standards shows. The
@@ -1420,7 +1420,7 @@ THE MENU, ONE BAR ON EVERY STANDARDS PAGE, AND WORKBOOKS THAT REFUSE WHAT THE TO
     the page does it. Add... makes a new one, or a copy of the one selected to change. On Page Layout a new one with
     nothing selected starts from the Global Standards' values and is a Draft. On Quick Parts, Add... opens a blank
     Word file: build the part, save it and close it, and what it holds is offered to keep. Open in Excel is on the
-    pages whose rows are in the workbook today: Styles, Formatting and Team References.
+    pages whose rows are in the workbook today: Styles, Formatting and Global References.
   - The Global Standards workbook and an effort's workbook: a cell with a list, a TRUE or FALSE, or a number with a
     limit refuses anything else as it is typed, and the message says what the cell accepts. A new tab, Allowed
     values, lists every choice and limit by tab and column. A number cell also takes a name from the Settings tab
@@ -1663,7 +1663,7 @@ ACRONYMS: FEWER CLICKS TO DECIDE (4.233.0)
     Not a term here: This effort (key X), This document, This page only, Part of a word... Never a term: Ordinary
     word, Exclusion list: this effort, Exclusion list: every effort, Not text (a picture find).
   - Ordinary word (card, right-click of highlighted words, the page bar) puts the word on the shared Ordinary Words list,
-    Ordinary Words.xlsx beside Global Standards: never offered again, in any effort, in any capitals. Team References >
+    Ordinary Words.xlsx beside Global Standards: never offered again, in any effort, in any capitals. Global References >
     Ordinary words lists them. The Exclusion Lists hold only what is put there on purpose, matched as written. Words
     on the Exclusion Lists' old Terminology tab move to Ordinary Words once, at the next scan.
   - Make one term: highlight a find with the words around it (18 SDS around SDS), or box them on a picture; the card's
@@ -2337,7 +2337,7 @@ THE MENU IS THE EFFORT'S PATH (3.96.0)
   - Every page in a step ends with a bar: what is left on this step, and the button to the next step.
   - The Dashboard is the map: five cards, one per step, with how far along each is; Your next step, large, with one
     button; and this week's dates, each meeting with its notes.
-  - Team is one page of tiles: Standards, Effort Profiles, Template Studio, Rules, Check a Draft and Team References,
+  - Team is one page of tiles: Standards, Effort Profiles, Template Studio, Rules, Check a Draft and Global References,
     shown to the roles that use them.
 
 PARTS: ONE LIBRARY OF PAGES AND QUICK PARTS, WITH SETS (3.95.0)
@@ -2670,7 +2670,7 @@ THE EFFORT LIBRARY (3.78.0)
 FEWER CONTROLS PER SCREEN, PART TWO (3.77.0)
   - Settings is in sections, one shown at a time: This effort, You, The team, Review and responses, Our data and
     backups, Training, Updates and help. Pick a section in the list on the left.
-  - The custom dictionaries and this PC's acronym database have one home: Team References.
+  - The custom dictionaries and this PC's acronym database have one home: Global References.
   - Production Standards has no door left in Settings. Its values live in Rules, Standards and Effort Profiles; Effort
     Formatting's Every setting... still opens its full editor on the effort's own values.
   - Matrix, Compare (Any two files) and Customer Q&A have one bar each: one main button, More, and every export in Export.
@@ -2684,7 +2684,7 @@ ACRONYM REVIEW WITHOUT APPROVAL (3.76.0)
     writing, Part of a longer term, Add to this PC's database and Remove from the list. Read here shows the line the
     term was read in; Use as the definition takes the words selected in the preview.
   - Omit and the Exclusion List are off the Acronyms page. A term omitted in an effort becomes Not a term in its list.
-    The Exclusion List stays in Team References.
+    The Exclusion List stays in Global References.
   - Part of a longer term (VW in MOC-VW): the whole term takes the row and the part's finds there count for it; a VW
     found on its own elsewhere still shows. It holds on every later scan of the effort.
   - Acronym List > Import a list...: any Excel or CSV list. The columns are guessed from the headings and confirmed
@@ -3046,14 +3046,14 @@ TECHNICAL EDIT (3.54.0)
 
 SPACES AND YOUR TOOLS (3.53.0)
   - The menu is spaces named for the job: Home, Effort, Customer Documents, Shred, Compare, Plan, Write, Acronyms,
-    Reviews, Check and Submit, Production, Team References, After Submission, Effort files, Advanced. Each page sits in
+    Reviews, Check and Submit, Production, Global References, After Submission, Effort files, Advanced. Each page sits in
     one space only; Ctrl+K still finds anything.
   - Home > Your Tools is the first screen. Drop any file (or Choose files...) and pick what to do with it from the tools
     that take that kind of file: find acronyms, check first use, pull out all the text, add to the Library, audit.
     Pinned tools (a starting set by role; Edit pins... to change), recent files and your efforts sit beside it.
   - Working on (top right) says what every space works on: an effort, or Unfiled. Unfiled is always in the list; loose
     work is kept there until you file it to an effort.
-  - Team References gathers the lists the team keeps: banned phrases (now editable here), this PC's acronym database,
+  - Global References gathers the lists the team keeps: banned phrases (now editable here), this PC's acronym database,
     the Exclusion List, fixes for misread text, the team's Wall of Truth and the custom dictionaries for Word.
   - Acronyms: Paste a picture (Ctrl+V; a screenshot or copied figure, read with the files already scanned) and the
     Found in pictures filter.
@@ -5380,5 +5380,5 @@ EXCLUSION LISTS (4.188.0)
   - SHOW: EXCLUDED (4.192.0; was Show: Left out always): on Decide, every find either list leaves out, in place. The
     card says which list and tab, with Take off exclusion list, and Move to every effort for a term on the effort's own
     list (its row goes to the shared workbook with its forms and meaning). The Status column reads Excluded.
-  - Left out always and the old Exclusion List were moved into the workbook once. Team References > Exclusion Lists
+  - Left out always and the old Exclusion List were moved into the workbook once. Global References > Exclusion Lists
     and Skipped and corrected terms have Open in Excel.

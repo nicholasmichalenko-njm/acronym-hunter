@@ -156,7 +156,7 @@ def rules():
         ("file_left", "Leftovers", "Tracked changes, comments or hidden text still in the file", FIX, "3 comments"),
         ("acr_case", "Acronyms", "An acronym written another way than the acronym list", CHECK, "DOD for DoD"),
         ("acr_twice", "Acronyms", "An acronym spelled out more than once", CHECK, "(SOW) twice"),
-        ("banned", "Banned phrases", "The team's banned phrases (Team References)", FIX, "utilize"))]
+        ("banned", "Banned phrases", "The Global banned phrases (Global References)", FIX, "utilize"))]
 
 
 RULE = {r["id"]: r for r in rules()}
@@ -258,7 +258,7 @@ def review(source, level="full", sheet=None, refs=None):
                     continue
                 if not _known(w, words, extra):
                     _f(out, "spelling", p, m.start(), m.end(), "Check the spelling, or add it to a dictionary",
-                       "Not in the word list or the team's dictionaries.", section=sec)
+                       "Not in the word list or the Global dictionaries.", section=sec)
         # consistency
         if on("variants"):
             for (a, b), (na, nb) in variant_seen.items():

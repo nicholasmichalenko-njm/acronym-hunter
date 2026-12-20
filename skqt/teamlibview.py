@@ -98,7 +98,7 @@ def card(page):
     """The Settings card. Returns it."""
     from PySide6.QtWidgets import QHBoxLayout
     import teamlib as T
-    c = D.Card("Team library", "The Global Standards as files: the values in one Excel workbook (Global "
+    c = D.Card("Global Standards folder", "The Global Standards as files: the values in one Excel workbook (Global "
                "Standards.xlsx) and the Word files beside it (covers, title pages, Quick Parts). Edit them in Excel and Word "
                "or here: the app reads what changed and writes what it changes. Point it at a SharePoint library synced "
                "to each PC so the team shares one.")
@@ -121,7 +121,7 @@ def read_now(page):
     """4.10.0: the two-minute check, now. Says what it read, or that nothing changed."""
     said = tick(page.host)
     if not said:
-        page.host.status("The team library has no changes since it was last read.")
+        page.host.status("The Global Standards folder has no changes since it was last read.")
     fill(page)
     return said
 
@@ -147,7 +147,7 @@ def change(page, path=None):
     import app_gui as A
     if path is None:
         from PySide6.QtWidgets import QFileDialog
-        path = QFileDialog.getExistingDirectory(page, "The team library's folder", "")
+        path = QFileDialog.getExistingDirectory(page, "The Global Standards folder", "")
         if not path:
             return None
     s = A.load_settings()
