@@ -84,6 +84,9 @@ check("a full sentence after a colon takes a capital; a list of words does not",
 check("e.g. takes a comma; i.e., with one is left", [x[:2] for x in of(f, "eg_comma")] == [("e.g.", "e.g.,")], of(f, "eg_comma"))
 check("a period or comma outside the closing quote moves inside", [x[1] for x in of(f, "quote_punct")] == [".\u201d", ",\u201d"],
       of(f, "quote_punct"))
+fq = run(['The dish is 12". Set it to "high", then "low".'])
+check("... a straight quote after a numeral is an inch mark and is left; after a word it moves", [x[0] for x in of(fq, "quote_punct")] == ['",', '".'],
+      of(fq, "quote_punct"))
 check("US (Chicago 10.33): every U.S. is fixed to US, keeping a sentence's own period", [x[1] for x in of(f, "us_form")] == ["US", "US", "US."],
       of(f, "us_form"))
 f2 = run(["US forces met U.S. teams. The U.S. Army helped."], values={"us_form": "US; U.S."})

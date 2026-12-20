@@ -93,6 +93,9 @@ check("unit symbols: case, no plural, no period mid-sentence", us == [("KHZ", "k
 check("a spelled-out number before a symbol becomes a numeral (9.13)", [x[1] for x in of(f, "unit_numeral")] == ["5", "2"], of(f, "unit_numeral"))
 check("one unit one way: km is used more, kilometers is a Check", [(x[0], x[1], x[2]) for x in of(f, "unit_mixed")] ==
       [("kilometers", "km", "Check")], of(f, "unit_mixed"))
+f4 = run(["The Phase 2 CM plan cost $5 MM and holds 3 DB servers; the mast is 4 KM high."])
+check("capitals read as acronyms are left: 2 CM (configuration management), 5 MM (millions), 3 DB, 4 KM",
+      of(f4, "unit_symbol") == [], of(f4, "unit_symbol"))
 f2 = run(["Links run at 20 Mb/s and 1 Gbps."])
 check("data rates: Mbps on Rules turns Mb/s into Mbps", [(x[0], x[1]) for x in of(f2, "data_rate")] == [("Mb/s", "Mbps")], of(f2, "data_rate"))
 f3 = run(["Links run at 20 Mb/s and 1 Gb/s and 3 Mbps."], values={"data_rate": "Mbps; Mb/s"})

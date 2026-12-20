@@ -244,6 +244,8 @@ def units(p, on, add, minors, rate, rate_value=""):
             tok, dot = m.group(3), m.group(4)
             low = tok.lower()
             right = SYMBOL_CASE.get(low)
+            if right and tok.isupper() and tok not in CAPS_SYMBOLS:
+                continue                                           # 2 CM, 5 MM, 3 DB: read as acronyms (millions, a database)
             if right and tok != right:
                 add("unit_symbol", p["i"], m.start(3), m.end(3), right, f"Chicago 10.49: the symbol is written {right}.")
             elif low in PLURAL and tok not in ("Mins",):
@@ -270,6 +272,10 @@ def units(p, on, add, minors, rate, rate_value=""):
             add("data_rate", p["i"], m.start(1), m.end(1), fix, f"Rules: data rates are written {fix} here"
                 + (", one way through the draft." if ";" in str(rate_value) else "."))
 
+
+# symbols written in capitals that are never an acronym, so their case is fixed (5 KG to 5 kg); CM, MM, KM, DB, KW and KV
+# are left, since a draft writes them for configuration management, millions, a database and the like
+CAPS_SYMBOLS = {"KHZ", "MHZ", "GHZ", "THZ", "HZ", "KG", "KWH", "MBPS", "GBPS", "KBPS", "DBM", "DBI", "DBW", "KPA", "MPA"}
 
 WORDS_FOR_PLAIN = {"km": "kilometers", "kg": "kilograms", "cm": "centimeters", "mm": "millimeters", "kHz": "kilohertz",
                    "MHz": "megahertz", "GHz": "gigahertz", "dB": "decibels", "kW": "kilowatts", "ms": "milliseconds",

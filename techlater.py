@@ -157,7 +157,7 @@ def punctuation(p, on, add, values, us):
         for m in re.finditer(r"\b(e\.g\.|i\.e\.)(?=[ \u00a0]+[\w(“\"])", t, re.I):
             add("eg_comma", p["i"], m.start(1), m.end(1), m.group(1) + ",", "Chicago 6.51: e.g. and i.e. take a comma after them.")
     if on("quote_punct"):
-        for m in re.finditer(r"(?<=[\w.!?])([”\"])([.,])", t):
+        for m in re.finditer(r"(?<=[A-Za-z.!?%)])([”\"])([.,])", t):
             add("quote_punct", p["i"], m.start(), m.end(), m.group(2) + m.group(1),
                 "Chicago 6.9: periods and commas go inside the closing quotation mark.")
     if on("us_form") and us[0] and not t.isupper():           # a line in capitals may say "US" for "us"
