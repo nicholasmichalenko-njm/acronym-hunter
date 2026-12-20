@@ -105,7 +105,7 @@ def prefixes(p, on, add, way, words, kept):
         for m in re.finditer(r"\b((?i:" + "|".join(HYPHEN_MODE) + r"))([a-z]{4,})\b", t):
             if m.group(2).lower() in words and m.group(0).casefold() not in kept:
                 add("prefix_closed", p["i"], m.start(), m.end(), f"{m.group(1)}-{m.group(2)}",
-                    "Rules: prefixes hyphenated (ours, changed from Chicago 7.96).", level=CHECK)
+                    "Rules: prefixes hyphenated (ours).", level=CHECK)
 
 
 def compounds(p, on, add, kept):
@@ -190,7 +190,7 @@ def lists(paras, on, add, way):
                 + ("Chicago 6.142: when any item is a sentence, every item ends with a period." if any(kinds) and way not in
                    ("Period on every item", "No end marks") else
                    "Chicago 6.142: items that are not sentences take no end mark." if way not in ("Period on every item", "No end marks")
-                   else f"Rules: {way.lower()} (ours, changed from Chicago 6.142)."))
+                   else f"Rules: {way.lower()} (ours)."))
         for p, (off, body), w in zip(items, bodies, want):
             t = p["text"]
             core = body.rstrip()

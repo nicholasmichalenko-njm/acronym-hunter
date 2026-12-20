@@ -91,7 +91,8 @@ VALUES = {
 # fine, and a draft that mixes them is flagged (his card G6-2, "Both allowed, one per draft").
 FORMS = ("percent", "us_form", "data_rate")
 # What Chicago itself says for a choice rule: (Chicago's value, in words). A value in force that differs, or that allows
-# more than one form, reads "Ours, changed from Chicago"; the side panel still says what Chicago says.
+# more than one form, is ours and reads "Ours" (his words of 2026-12-20 16:25 MT: "Chicago Ones say Chicgo. Ours say Ours",
+# no label that says a rule departs from Chicago).
 CHICAGO_SAYS = {
     "percent": ("%", "% with numerals in scientific and technical copy (15%)"),
     "numbered_parts": ("Lower case", "lower case in running text (chapter 5, figure 2)"),
@@ -100,7 +101,7 @@ CHICAGO_SAYS = {
     "prefix_closed": ("Closed", "prefixes closed up (noncompliant, reuse), with a hyphen before a capital or a numeral"),
     "list_punct": ("Period only on sentences", "a period only after items that are sentences; if any item is one, every item"),
 }
-CHANGED = "Ours, changed from Chicago"
+OURS = "Ours"
 PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)",
              "%; percent": "% or percent, one way through the draft"}
 FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car\u2014left)",
@@ -284,14 +285,15 @@ def forms(v):
 
 
 def shown_source(r):
-    """What the Source column says (TE5, his words of 2026-12-20 14:55 MT): "Chicago 9.20" when the value is Chicago's,
-    "Ours, changed from Chicago" when our value differs from Chicago's or allows more than one form; an effort's own
-    value, a customer exception and a look rule keep their own source."""
-    if r.get("tab") != WRITING or r["source"] not in ("Chicago", "Global Standards") or not r.get("chicago"):
+    """What the Source column says: what the rule belongs to (his words of 2026-12-20 14:55 and 16:25 MT, "Chicago Ones
+    say Chicgo. Ours say Ours"). "Chicago 9.20" for a rule from Chicago with Chicago's value; "Ours" for our own rule
+    and for a choice whose value we chose (another value, or more than one form). An effort's own value, a customer
+    exception and a look rule keep their own source."""
+    if r.get("tab") != WRITING or r["source"] not in ("Chicago", "Global Standards"):
         return r["source"]
     says = CHICAGO_SAYS.get(r["id"])
-    if r["kind"] == CHOICE and says and r.get("value") != says[0]:
-        return CHANGED
+    if not r.get("chicago") or (r["kind"] == CHOICE and says and r.get("value") != says[0]):
+        return OURS
     return "Chicago " + r["chicago"]
 
 
@@ -338,7 +340,6 @@ def writing(config_dir, ws=None):
         if ws is not None and kind == FIXED and rid in e["except"]:
             r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
         r["shown"] = shown_source(r)
-        r["chicago_says"] = (CHICAGO_SAYS.get(rid) or ("", ""))[1]
         out.append(r)
     return out
 

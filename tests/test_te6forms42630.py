@@ -38,7 +38,7 @@ check("the new rules are on Rules with their Chicago paragraph and filter by kin
       and rs["list_punct"]["chicago"] == "6.142" and rs["unit_numeral"]["chicago"] == "9.13" and T.RULE["unit_mixed"]["group"] == "Units"
       and T.RULE["list_caps"]["group"] == "Lists" and T.RULE["ly_hyphen"]["group"] == "Hyphens")
 check("closed prefixes and period only on sentences are Chicago's own; data rates are ours", rs["prefix_closed"]["shown"] == "Chicago 7.96"
-      and rs["list_punct"]["shown"] == "Chicago 6.142" and rs["data_rate"]["shown"] == "Global Standards", (rs["data_rate"]["shown"],))
+      and rs["list_punct"]["shown"] == "Chicago 6.142" and rs["data_rate"]["shown"] == RS.OURS, (rs["data_rate"]["shown"],))
 
 # ---- G7 prefixes and compounds
 f = run(["The non-linear model is non-compliant with the re-use plan and multi-mission goals.",

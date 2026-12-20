@@ -1,5 +1,5 @@
 """4.262.0 (TE5 of claude/stationkeeper-technical-editing-direction.md, "Later groups"): every writing rule from Chicago
-says so on Rules with its paragraph, a changed one reads "Ours, changed from Chicago" (his words of 2026-12-20 14:55 MT),
+says so on Rules with its paragraph, one we chose reads "Ours" (his words of 2026-12-20 14:55 and 16:25 MT, no label that says it departs),
 a choice rule may allow more than one form and a draft that mixes them is flagged (his card G6-2, "Both allowed, one
 per draft"); Copy Review's numbers and dashes checks, G4 and G6 (his card G6-1, "Closed em dash (Chicago)").
 Fictional (Kestrel)."""
@@ -41,17 +41,17 @@ check("every new rule is on Rules with its Chicago paragraph", all(rs[k]["chicag
       {k: rs.get(k, {}).get("chicago") for k in ("num_start", "us_form")})
 check("a rule from Chicago shows Chicago and its paragraph as its source", rs["serial_comma"]["shown"] == "Chicago 6.19"
       and rs["us_form"]["shown"] == "Chicago 10.33" and rs["dash_break"]["shown"] == "Chicago 6.91", rs["serial_comma"]["shown"])
-check("Section L.4 capitalized is ours, changed from Chicago (8.180 says lower case); the panel keeps what Chicago says",
-      rs["numbered_parts"]["shown"] == RS.CHANGED and "lower case" in rs["numbered_parts"]["chicago_says"])
-check("a rule that is ours alone keeps its own source", rs["long_sentence"]["shown"] == "Global Standards")
+check("Section L.4 capitalized is our choice, so it reads Ours", rs["numbered_parts"]["shown"] == RS.OURS)
+check("no label says a rule departs from Chicago", not any("changed from" in str(x.get("shown", "")).lower() for x in rs.values()))
+check("a rule that is ours alone reads Ours", rs["long_sentence"]["shown"] == RS.OURS, rs["long_sentence"]["shown"])
 check("US and U.S. may both be allowed, typed in any order", RS.readable("us_form", "u.s.; US") == "US; U.S."
       and RS.readable("us_form", "U.S.") == "U.S." and RS.readable("us_form", "USA") is None)
 RS.set_value(cfg, "us_form", "US; U.S.")
 r = RS.get(cfg, "us_form")
-check("... then it reads Ours, changed from Chicago, and says one way through the draft", r["shown"] == RS.CHANGED
+check("... then it reads Ours, and says one way through the draft", r["shown"] == RS.OURS
       and r["value"] == "US; U.S." and "one way through the draft" in r["text"], (r["shown"], r["text"]))
 row = next(x for x in RS.sheet_rows(cfg) if x["ID"] == "us_form")
-check("... the Rules tab the macros read says the same", row["Source"] == RS.CHANGED and row["Value"] == "US; U.S.", row)
+check("... the Rules tab the macros read says the same", row["Source"] == RS.OURS and row["Value"] == "US; U.S.", row)
 RS.set_value(cfg, "us_form", "US")
 check("% and percent may both be allowed too", RS.readable("percent", "percent; %") == "%; percent")
 

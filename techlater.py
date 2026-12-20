@@ -133,7 +133,7 @@ def punctuation(p, on, add, values, us):
     if on("dash_break") and not p.get("table") and not p.get("heading") and not t.isupper():   # a title's separator is left
         way = values.get("dash_break") or "Closed em dash"
         if way == "Spaced en dash":
-            want, why = f" {EN} ", "Rules: a spaced en dash for a break (ours, changed from Chicago 6.91)."
+            want, why = f" {EN} ", "Rules: a spaced en dash for a break (ours)."
             rx = r"(?<=[A-Za-z,)’'”])(?:\s*--\s*|\s+-\s+|\s*" + EM + r"\s*)(?=[A-Za-z(“‘'\"])"
         else:
             want, why = EM, "Chicago 6.91: an em dash, closed up, for a break."
@@ -169,7 +169,7 @@ def punctuation(p, on, add, values, us):
         elif fix == "US":
             why = "Chicago 10.33: US, with no periods."
         else:
-            why = "Rules: U.S. (ours, changed from Chicago 10.33)."
+            why = "Rules: U.S. (ours)."
         for m in re.finditer(rx, t):
             nxt = re.match(r"\s+[“\"]?([A-Z][a-z]*)", t[m.end():])      # "in the U.S. The team" ends a sentence
             ends = minor == "U.S." and (not t[m.end():].strip() or (nxt and nxt.group(1).lower() in STARTERS))
