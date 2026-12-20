@@ -150,7 +150,9 @@ def restore(rec, n, who=None):
     r = rec.data[REMOVED][rows[n]["n"]]
     tab, x = r["tab"], dict(r["item"])
     lst = rec.data.setdefault(_BACK[tab], [])
-    if any(isinstance(v, dict) and v.get("id") == x["id"] for v in lst):
+    if any(isinstance(v, dict) and v.get("id") == x["id"] for v in lst):   # already back (another copy put it back): no second one
+        del rec.data[REMOVED][rows[n]["n"]]
+        rec.save()
         return False
     if tab == "Data calls":
         if any(isinstance(v, dict) and v.get("num") == x.get("num") for v in lst):

@@ -114,6 +114,12 @@ check("and none of them is held as deleted again", EH.held(rec) == [], EH.held(r
 check("a data call put back keeps one row (no second copy)",
       column("Data calls", "What we need").count("Three past performance write-ups") == 1)
 check("an answer to a row not on the list does nothing", not EH.restore(rec, 7))
+rec = R.Record(ws.root)
+rec.data.setdefault(EH.REMOVED, []).append({"tab": "Data calls", "at": "2026-12-20T10:00", "by": "R. Diaz", "item": dict(DC.get(rec, dc2))})
+rec.save()
+rec = R.Record(ws.root)
+check("a removed row already back in the effort is not made twice, and leaves the list",
+      not EH.restore(rec, 0) and EH.removed(R.Record(ws.root)) == [] and len([c for c in DC.items(R.Record(ws.root)) if c["id"] == dc2]) == 1)
 
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)

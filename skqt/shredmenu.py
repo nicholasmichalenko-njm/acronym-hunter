@@ -208,11 +208,12 @@ def key_pressed(page, key):
     from PySide6.QtWidgets import QApplication
     fw = QApplication.focusWidget()
     k = key_of(key)
-    if isinstance(fw, (QLineEdit, QPlainTextEdit)) and "ctrl+" not in k.casefold() and "alt+" not in k.casefold():
+    from PySide6.QtWidgets import QTextEdit
+    if isinstance(fw, (QLineEdit, QPlainTextEdit, QTextEdit)) and "ctrl+" not in k.casefold() and "alt+" not in k.casefold():
         ch = k.split("+")[-1]
         if len(ch) == 1:
             ch = ch.upper() if k.casefold().startswith("shift+") else ch.lower()
-            (fw.insert if isinstance(fw, QLineEdit) else fw.insertPlainText)(ch)
+            (fw.insert if isinstance(fw, QLineEdit) else fw.insertPlainText)(ch)   # QPlainTextEdit and QTextEdit alike
             return "typed"
         return ""
     b = (getattr(getattr(page, "sel_bar", None), "options", None) or {}).get(key)

@@ -1454,6 +1454,13 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
+  - Overview > More > Rows removed in Excel...: a data call, question, truth or customer person deleted in the
+    workbook and then removed can be put back by the proposal manager; it is written into the workbook again.
+  - Settings > Keyboard shortcuts lists Shred's menu options with no key. A key set there marks the selected piece on
+    Shred and shows in the option's hover and its ? card.
+  - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
+    log, Send training data and the reader trainer.
 LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
   - No page has a line under its title: rest the pointer on the title to read what the page is for.
   - A card's explanation is its title's tooltip. A card that says what a choice will change keeps its line.
