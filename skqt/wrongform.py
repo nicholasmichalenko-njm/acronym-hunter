@@ -141,7 +141,7 @@ def apply(page, term, right, team, db):
             page.host.status(A.DB_LOCKED_MSG)
     WR.apply(s)
     s.save()
-    diag.activity("acronym_wrong_form", team=bool(team), db=db_was is not None, listed=bool(listed))
+    diag.activity("acronym_wrong_form", n=1, rows=int(bool(listed)), added=int(bool(team)), terms=int(db_was is not None))
 
     def undo():
         r2 = R.Record(s.ws.root)
