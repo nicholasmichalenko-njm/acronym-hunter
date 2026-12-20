@@ -350,6 +350,7 @@ class GraphicsPage(QWidget):
             for f in figs:                                  # one picture: named as its row is
                 if f.get("para") is None and len(figs) == 1:
                     f["label"] = g["name"]
+                f["para"] = None                            # not a place in the draft Copy Review has open
             return te.figure_findings(path, sheet, refs, figs=figs) if te is not None else []
         except Exception:  # noqa: BLE001  the acronym check stands on its own
             diag.swallowed()

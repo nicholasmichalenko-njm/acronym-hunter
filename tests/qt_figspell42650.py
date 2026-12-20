@@ -132,6 +132,9 @@ got = gp.check_list(); app.processEvents()
 check("a picture's Check says its spelling", asked and "Spelling: 1 word(s) to check." in asked[-1], asked)
 check("... and shows the words in Copy Review", w.stack.currentWidget() is pg and [f["hit"] for f in pg.found if f["rule"] == FSP.RULE] == ["Uplnk"]
       and got["spelling"][0]["fix"] == "Uplink", [f["hit"] for f in pg.found])
+for f in pg.found:
+    pg.status[f["key"]] = "Accepted"
+check("a graphic file's word is never written into a draft's edited copy", pg.make_copy(os.path.join(tmp, "edited2.docx")) is None)
 w.close()
 n = sum(checks)
 print(f"QT FIGSPELL 4265 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

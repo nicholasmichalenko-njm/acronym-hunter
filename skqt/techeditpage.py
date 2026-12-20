@@ -179,9 +179,14 @@ class TechEditPage(QWidget):
         """GS1 (4.265.0): the figures' spelling finds as Copy Review findings (sure first, then Check by eye), places
         skipped before left out."""
         from . import offthread
-        if figs is None:
-            figs = offthread.run(self.host, "Reading the figures", os.path.basename(path), lambda: FSP.figures(path))
-        finds = FSP.check(figs, FSP.known_words(refs, sheet), FSP.sure_level(sheet.get("values")))
+        known, sure = FSP.known_words(refs, sheet), FSP.sure_level(sheet.get("values"))
+        try:                                                # reading and checking pictures off the window's thread
+            finds = offthread.run(self.host, "Reading the figures", os.path.basename(path),
+                                  lambda: FSP.check(FSP.figures(path) if figs is None else figs, known, sure))
+        except Exception as e:  # noqa: BLE001  the text's findings stand on their own
+            diag.swallowed()
+            self.host.status(f"The figures could not be read ({type(e).__name__}); the text was reviewed.")
+            return []
         skips = set(sheet.get("skips") or [])
         out = [f for f in FSP.findings(finds) if f["key"] not in skips]
         return sorted(out, key=lambda f: not f["sure"])
@@ -393,7 +398,8 @@ class TechEditPage(QWidget):
 
     def make_copy(self, out=None):
         import techeditdocx as TD
-        acc = [f for f in self.found if self.status.get(f["key"]) == "Accepted"]
+        acc = [f for f in self.found if self.status.get(f["key"]) == "Accepted"
+               and not (f["rule"] == FSP.RULE and f.get("para", -1) < 0)]   # GS1: a graphic file's word has no place here
         if not acc or not self.cur:
             self.host.status("Accept findings first: the copy holds the accepted ones.")
             return None
