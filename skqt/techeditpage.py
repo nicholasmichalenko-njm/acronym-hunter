@@ -101,8 +101,13 @@ class TechEditPage(QWidget):
         if s is not None and s.effort is not None:
             acr = {t: r.get("Definition", "") for t, r in s.effort.rows.items()}
         others = [n for n in h.efforts.names() if n not in (h.effort_name, UF.NAME)]
+        company = ""
+        try:                                                   # 4.267.0 (V1): the company's short name (Folder plan)
+            company = __import__("folderplan").load(h.config_dir).get("company") or ""
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         return {"dictionaries": words, "acronyms": acr, "banned": BN.load(), "other_names": others,
-                "customer_terms": self.sheet()["customer_terms"]}
+                "customer_terms": self.sheet()["customer_terms"], "company": company}
 
     # ------------------------------------------------------------ drafts and the review
     def volumes(self):

@@ -44,6 +44,19 @@ WRITING_META = {
     "capitals": (SWITCH, "8.1", "Copy Review checks it; Word: Technical Edit capitals"),
     "keep_together": (SWITCH, "6.121", "Copy Review lists the places; Word: Keep Together joins them"),
     "long_sentence": (CHOICE, "", "Copy Review checks it"),
+    # 4.267.0 (V1, his cards of 2026-12-20 16:15 to 16:20 MT): voice, flag only; Chicago sets none of these
+    "voice_person": (CHOICE, "", "Copy Review checks it; the author rewrites"),
+    "voice_tense": (SWITCH, "", "Copy Review checks it; the author rewrites"),
+    "voice_weak": (SWITCH, "", "Copy Review checks it against the Style Sheet's weak words; the author rewrites"),
+}
+# What a rule belongs to when Chicago does not set it (his words 2026-12-20 16:25 MT: "Chicago Ones say Chicgo. Ours say
+# Ours."): the Source column says Ours; the side panel says what it rests on.
+OURS = "Ours"
+BASIS = {
+    "voice_person": "Ours. Chicago sets no rule for how a proposal names its writer.",
+    "voice_tense": "Ours, resting on plain language: the Federal Plain Language Guidelines ask for the simplest verb form. "
+                   "One tense per section is ours.",
+    "voice_weak": "Ours. Chicago sets no rule for promises.",
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
@@ -51,7 +64,10 @@ VALUES = {
     "percent": ("%", ("%", "percent"), "A number with a percentage is written with {w}, the same way through the draft."),
     "numbered_parts": ("Capitalized", ("Capitalized", "Lower case"),
                        "A numbered part is {w} with its number (Section L.4, Figure 3)."),
+    "voice_person": ("Not set", ("Not set", "We", "The company name"), "We write of ourselves {w}, one way through the draft."),
 }
+PERSON_WORDS = {"Not set": "as the draft does most (we or the company name)", "We": "as we",
+                "The company name": "by the company name"}
 PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
@@ -79,6 +95,8 @@ WRITING_TEXT = {
     "file_left": "No tracked changes, comments or hidden text are left in the file.",
     "acr_case": "An acronym is written as the acronym list writes it.", "acr_twice": "An acronym is spelled out once.",
     "banned": "No banned phrases; use what the team's list says instead.",
+    "voice_tense": "In each section, what we do is told in one tense (will + verb or the present); past performance in the past.",
+    "voice_weak": "Where we promise, we say what we will do, not what we may, could or strive to do.",
 }
 
 # Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force
@@ -191,7 +209,7 @@ def value_of(rid, vals):
 
 def _text(rid, v):
     t = VALUES[rid][2]
-    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or v)
+    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or PERSON_WORDS.get(v) or v)
 
 
 # ------------------------------------------------------------------ the list
@@ -232,6 +250,8 @@ def writing(config_dir, ws=None):
             r["on"] = on
         if ws is not None and kind == FIXED and rid in e["except"]:
             r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
+        r["basis"] = BASIS.get(rid, "")                          # 4.267.0: Ours, by what the rule belongs to
+        r["shown"] = OURS if r["basis"] and r["source"] == "Global Standards" else r["source"]
         out.append(r)
     return out
 
@@ -395,7 +415,7 @@ def sheet_rows(config_dir, ws=None):
         row = {"ID": r["id"], "Tab": r["tab"], "Group": r["group"], "Rule": r["text"],
                "Value": _show(r["value"]) if r["kind"] == CHOICE else "",
                "Choices": "; ".join(_show(c) for c in r["choices"]), "Kind": KIND_WORD[r["kind"]],
-               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r["source"],
+               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r.get("shown") or r["source"],
                "Chicago": ("CMOS " + r["chicago"]) if r["chicago"] else "", "Kept by": r["kept"], "Where it is kept": r["where"]}
         if ws is not None:
             row["Customer asks (where)"] = r.get("customer", "")

@@ -12,8 +12,8 @@ import os, re, zipfile
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 FIX, CHECK = "Fix", "Check"
-GROUPS = ("Mechanics", "Consistency", "Chicago style", "Plain language", "Customer language", "Persuasion", "Leftovers",
-          "Acronyms", "Banned phrases")
+GROUPS = ("Mechanics", "Consistency", "Chicago style", "Plain language", "Voice", "Customer language", "Persuasion",
+          "Leftovers", "Acronyms", "Banned phrases")
 LEVELS = {"full": ("Full copy review", GROUPS),
           "consistency": ("Consistency and mechanics", ("Mechanics", "Consistency", "Chicago style", "Acronyms", "Leftovers", "Banned phrases")),
           "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale"))}
@@ -48,6 +48,16 @@ PLACEHOLDER = re.compile(r"\[(?:insert|tbd|tbr|add|placeholder|customer|company|
                          r"\bX\.X\b|\blorem ipsum\b|<\s*(?:customer|company|insert)[^>]*>|\bCompany Name\b", re.I)
 NUMBERED_PART = re.compile(r"\b(Section|Volume|Figure|Table|Attachment|Appendix|Exhibit|Chapter) (?=[A-Z0-9]+\b)")
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]+")
+# 4.267.0 (V1, the direction page's "Voice"): words after is or are that read as a state, not a passive (is based)
+STATE_WORDS = {"based", "located", "interested", "involved", "committed", "dedicated", "experienced", "qualified", "pleased",
+               "focused", "aligned", "equipped", "positioned"}
+BY_WHOM = re.compile(r"\s+by\s+((?:[\w'’-]+\s+){0,5}?[\w'’-]+)(?=\s*[,.;:()]|\s+(?:to|in|for|with|at|on|and|from|during|"
+                     r"when|which|that|so|after|before|under)\b|\s*$)")
+
+
+def passive_finds(text):
+    """The passive matches in a text, state words left out (4.267.0)."""
+    return [m for m in PASSIVE.finditer(text) if m.group(2).lower() not in STATE_WORDS]
 
 
 # ------------------------------------------------------------------ reading
@@ -146,6 +156,10 @@ def rules():
         ("keep_together", "Chicago style", "Places a line could break where it should not (Keep Together in Word)", CHECK, "10 kg, Section L.4"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
+        # 4.267.0 (V1): voice held steady, flag only (techvoice.py)
+        ("voice_person", "Voice", "We and the company name both used for us", CHECK, "we deliver ... Kestrel tests"),
+        ("voice_tense", "Voice", "What we do told in another tense than the section's usual one", CHECK, "we will deliver ... we track"),
+        ("voice_weak", "Voice", "A weak word where we promise something", CHECK, "we will strive to"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
         ("nominal", "Plain language", "Nouns made from verbs", CHECK, "make a decision"),
         ("customer_terms", "Customer language", "Generic words for the customer's terms", CHECK, "client"),
@@ -322,8 +336,10 @@ def review(source, level="full", sheet=None, refs=None):
                 if n > most and on("long_sentence"):
                     _f(out, "long_sentence", p, a, b, "Split it", f"{n} words; the limit is {most}.", hit=t[a:b], section=sec)
             if on("passive"):
-                for m in PASSIVE.finditer(t):
-                    _f(out, "passive", p, m.start(), m.end(), "Say who does it", "Plain language: active voice.", section=sec)
+                for m in passive_finds(t):
+                    by = BY_WHOM.match(t, m.end())
+                    _f(out, "passive", p, m.start(), m.end(), "Say who does it" + (f": {by.group(1)}" if by else ""),
+                       "Plain language: active voice.", section=sec)
         for rid, table in (("wordy", WORDY), ("nominal", NOMINAL)):
             if on(rid):
                 for phrase, better in table.items():
@@ -375,6 +391,8 @@ def review(source, level="full", sheet=None, refs=None):
                     _f(out, "banned", p, m.start(), m.end(), it.get("Use instead") or "Rewrite", it.get("Why") or "On the team's banned list.",
                        level=lvl, section=sec)
     _caps_and_keep(out, paras, sheet, acr, words, on, sec_of)
+    import techvoice as TV                                     # 4.267.0 (V1): person, tense and promises
+    TV.review(paras, sheet, refs, on, lambda rid, p, a, b, fix, why, sec: _f(out, rid, p, a, b, fix, why, section=sec))
     if on("file_left") and any(left.values()) and paras:
         what = ", ".join(f"{n} {k}" for k, n in (("tracked changes", left["tracked"]), ("comments", left["comments"]),
                                                    ("hidden text runs", left["hidden"])) if n)
@@ -413,7 +431,7 @@ def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
 
 # a finding covered by a stronger one on the same words is left out (a placeholder is not also a banned phrase)
 STRONGER = {"banned": ("placeholders", "stale"), "claims": ("banned", "placeholders"), "spelling": ("placeholders", "stale", "acr_case"),
-            "passive": (), "acr_case": ("acr_twice",)}
+            "passive": (), "acr_case": ("acr_twice",), "voice_weak": ("banned",)}
 
 
 def _no_overlap(out):
@@ -457,7 +475,7 @@ def section_stats(paras):
             ws = _WORD.findall(text)
             out.append({"section": cur or "(before the first heading)", "words": len(ws), "sentences": len(sents),
                         "per_sentence": round(len(ws) / max(1, len(sents)), 1), "grade": grade(text),
-                        "passive_share": round(sum(1 for s in sents if PASSIVE.search(s)) / max(1, len(sents)), 2)})
+                        "passive_share": round(sum(1 for s in sents if passive_finds(s)) / max(1, len(sents)), 2)})
     for p in paras:
         if p["heading"] and p["text"].strip():
             close(); cur, buf = p["text"].strip(), []

@@ -59,7 +59,12 @@ class StyleSheetPage(QWidget):
         self.proper.verticalHeader().setVisible(False)
         self.proper.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch); proper.add(self.proper)
         proper.add(self._pair("Add proper nouns...", self.add_proper, self.remove_proper))
-        g.addWidget(proper, 1, 1, 1, 2)
+        g.addWidget(proper, 1, 1)
+        weak = D.Card("Weak promise words", "Flagged by Copy Review's voice check where we or the company promises "
+                      "something (we may provide). The author rewrites.")      # 4.267.0 (V1)
+        self.weak = QListWidget(); self.weak.setSelectionMode(QListWidget.ExtendedSelection); weak.add(self.weak)
+        weak.add(self._pair("Add words...", self.add_weak, self.remove_weak))
+        g.addWidget(weak, 1, 2)
 
     def _pair(self, add_text, add, remove):
         w = QWidget(); h = QHBoxLayout(w); h.setContentsMargins(0, 0, 0, 0)
@@ -111,6 +116,7 @@ class StyleSheetPage(QWidget):
         except Exception:  # noqa: BLE001
             self.rules_said.setText("")
         self.words.clear(); self.words.addItems(s["words"])
+        self.weak.clear(); self.weak.addItems(s["weak"])
         acr = self.acronyms()
         rows = [(k["text"], k["kind"], True) for k in s["keep"]]
         rows += [(t, "Acronym (from the list)", False) for t in TS.acronym_keeps(acr)
@@ -174,6 +180,25 @@ class StyleSheetPage(QWidget):
         gone = {i.text() for i in self.words.selectedItems()}
         s = self.sheet(); s["words"] = [w for w in s["words"] if w not in gone]; self.save_sheet(s); self.fill_sheet()
 
+    def add_weak(self, words=None):
+        """Weak promise words for this effort (4.267.0): a word or a short phrase per line, separated by commas."""
+        if words is None:
+            text, ok = QInputDialog.getText(self, "Weak promise words", "Words or phrases flagged where we promise "
+                                            "(separated by commas, such as aim to, may):")
+            if not ok:
+                return None
+            words = [w for w in text.split(",") if w.strip()]
+        s = self.sheet()
+        have = {w.casefold() for w in s["weak"]}
+        s["weak"] = s["weak"] + [" ".join(w.split()).lower() for w in words if " ".join(w.split()).casefold() not in have]
+        self.save_sheet(s); self.fill_sheet()
+        return s["weak"]
+
+    def remove_weak(self, words=None):
+        gone = set(words) if words is not None else {i.text() for i in self.weak.selectedItems()}
+        s = self.sheet(); s["weak"] = [w for w in s["weak"] if w not in gone]; self.save_sheet(s); self.fill_sheet()
+        return s["weak"]
+
     def add_keep(self, text=None, kind=None):
         if text is None:
             text, ok = QInputDialog.getText(self, "Keep together", "Words Word keeps on one line (a document name, a term):")
@@ -210,6 +235,7 @@ class StyleSheetPage(QWidget):
         rows = [(a, b) for a, b in sorted(s["terms"].items())] + [(w, "known word") for w in s["words"]]
         rows += [(k["text"], "kept together on one line") for k in s["keep"]]
         rows += [(w, "proper noun: capitalized") for w in s["proper"]]
+        rows += [(w, "weak promise word: say what we will do") for w in s["weak"]]
         import ruleset as RS                               # RU2: the rules and values in use, from the Rules page
         off = RS.writing_off(self.host.config_dir, self.host.ws)
         vals = RS.writing_values(self.host.config_dir, self.host.ws)
@@ -219,6 +245,8 @@ class StyleSheetPage(QWidget):
                  ("Percent", ("15%" if vals.get("percent", "%") == "%" else "15 percent") + ", the same way throughout"),
                  ("Numbered parts", "Section L.4, Volume II, Figure 3 capitalized; the section, this figure in lower case" if caps
                   else "section L.4, volume II, figure 3 in lower case"),
+                 *([("Writing of ourselves", RS.PERSON_WORDS[vals["voice_person"]][3:])]          # 4.267.0
+                   if vals.get("voice_person") in ("We", "The company name") else []),
                  ("Sentences", f"at most {vals.get('long_sentence', T.SENTENCE_MAX)} words"), ("Lists of three or more", "a comma before and or or")]
         if path is None:
             cur = getattr(getattr(self.host, "techedit_page", None), "cur", None)
