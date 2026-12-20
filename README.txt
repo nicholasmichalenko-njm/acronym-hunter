@@ -1454,6 +1454,18 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: FIRST USE, ACCEPT OR DENY, AND UNDO (4.250.0)
+  - First use answers Accept or Deny (were Fix and Leave as it is), here and on the First Use window in Word.
+  - The findings are grouped by kind, each with a heading row: Missing first use (used, never spelled out in the
+    volume) first, then Used before it is spelled out, Spelled out differently, Spelled out again, Below the
+    first-use number and Used once. Each group is in reading order.
+  - To decide, Accepted and Denied above the list show each state with its count. Accept or Deny on a decided
+    finding moves it.
+  - Undo the last decision (on the Answered line, or Ctrl+Z) takes back the last Accept, Deny or Accept all.
+  - A finding's right-click is Accept, Deny and Change the fix.... Count first use from here and Flag for the
+    author... are gone from it; move the start with Count from another paragraph... on the Counted from line.
+  - First use (Excel) says Missing first use, Accepted and Denied the same way.
+
 LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
   - No page has a line under its title: rest the pointer on the title to read what the page is for.
   - A card's explanation is its title's tooltip. A card that says what a choice will change keeps its line.

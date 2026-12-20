@@ -59,8 +59,8 @@ pg = DraftAcrPage(w)
 rv = pg.review
 rv.page, rv.volume = ap, "Volume II"
 rv.load(v1); app.processEvents()
-rv.list.setCurrentRow(0); app.processEvents()
-check("the first finding is KPO, Used once", rv.current()["term"] == "KPO" and rv.current()["kind"] == "once", rv.current())
+rv.select(next(i for i, f in enumerate(rv.rows) if f["term"] == "KPO")); app.processEvents()   # 4.250.0 (AM5): grouped by kind
+check("KPO is Used once", rv.current()["term"] == "KPO" and rv.current()["kind"] == "once", rv.current())
 rv.take(); app.processEvents()                                     # Write it out here
 check("Write it out here: KPO is Written out on the effort list", L.rows["KPO"]["Status"] == E.WRITTEN
       and L.rows["KPO"]["Used in volumes"] == "Written out in Volume II", L.rows["KPO"])
@@ -75,7 +75,7 @@ check("... and its volumes list has no 'Written out in'", not any(v.startswith("
 rv.undo(); app.processEvents()
 check("Undo the last fix: KPO is In the list again, used in Volume II", L.rows["KPO"]["Status"] == E.IN
       and L.rows["KPO"]["Used in volumes"] == "Volume II", L.rows["KPO"])
-rv.list.setCurrentRow(0); rv.take(); app.processEvents()
+rv.select(next(i for i, f in enumerate(rv.rows) if f["term"] == "KPO")); rv.take(); app.processEvents()
 rv.load(v1); app.processEvents()
 check("the next reading of the same draft does not ask again", "KPO" not in [f["term"] for f in rv.rows], [f["term"] for f in rv.rows])
 

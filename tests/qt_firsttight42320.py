@@ -65,13 +65,13 @@ check("Not counted names the cover and the headings, each with Show", "Cover and
       and "Show" in nc, nc)
 check("Show lists the cover's paragraphs", rv.part_lines("Cover and title pages") == ["Kestrel Proposal"],
       rv.part_lines("Cover and title pages"))
-rv.list.setCurrentRow(next(i for i, f in enumerate(rv.rows) if f["kind"] == "few")); app.processEvents()
+rv.select(next(i for i, f in enumerate(rv.rows) if f["kind"] == "few")); app.processEvents()
 check("a Below the first-use number finding: Write it out here and Keep the acronym, no Fix all",
       pg.b_fix.text() == "Write it out here" and pg.b_leave.text() == "Keep the acronym" and rv.take_all() == 0,
       (pg.b_fix.text(), pg.b_leave.text()))
 card = rv.card.toPlainText()
 check("... its card says how many uses and the number", "used 2 times in the body text" in card and "3" in card, card)
-rv.list.setCurrentRow(next(i for i, f in enumerate(rv.rows) if f["kind"] == "differs")); app.processEvents()
+rv.select(next(i for i, f in enumerate(rv.rows) if f["kind"] == "differs")); app.processEvents()
 card = rv.card.toPlainText()
 check("a Spelled out differently finding names both meanings", "Kestrel Ground Site" in card and "Kestrel Ground Station" in card, card)
 check("... Fix all of this kind does nothing on it", rv.take_all() == 0)

@@ -96,8 +96,8 @@ wb = openpyxl.load_workbook(out) if got else None
 check("one workbook, two tabs", wb is not None and wb.sheetnames == ["Acronyms", "Units and symbols"], got)
 rows = [[c.value for c in r] for r in wb["Acronyms"].iter_rows(min_row=2)] if wb else []
 kpo = [r for r in rows if r[0] == "KPO"]
-check("KPO in the volume: used before it is spelled out (the cover never counts), the answer Fix waiting, its sentence",
-      len(kpo) == 1 and kpo[0][2] == vols[0] and kpo[0][6] == "Used before it is spelled out; Fix waiting"
+check("KPO in the volume: used before it is spelled out (the cover never counts), the answer Accepted, its sentence",
+      len(kpo) == 1 and kpo[0][2] == vols[0] and kpo[0][6] == "Used before it is spelled out; Accepted"
       and kpo[0][5] == "The KPO reviews each design at 3 dBW.", rows)
 units = [[c.value for c in r] for r in wb["Units and symbols"].iter_rows(min_row=2)] if wb else []
 check("dBW on Units and symbols, never held to first use", [u[:5] for u in units] == [["dBW", "Unit", "decibel watts", vols[0], 1]]
