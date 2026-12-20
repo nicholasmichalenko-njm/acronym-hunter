@@ -1,4 +1,4 @@
-"""4.249.0 offscreen (WT3 and TF-B): the card offers Wrong letter case of PoP? and Misspelling of KQDR? as one press when PoP and KQDR are on the list; POP read from a picture says May read as POP: check the picture; the exported Excel list gets a Places to fix tab with each wrong form in our drafts (TF-B). Built from the 4.248.0: WT2 and TF-A with the team Style Sheet (his card 2026-12-20 09:31 MT: "A team-level Style Sheet").
+"""4.249.0 offscreen (WT3 and TF-B): the card offers Wrong letter case of PoP? and Misspelling of KQDR? (the window opens filled in) when PoP and KQDR are on the list; POP read from a picture says May read as POP: check the picture; the exported Excel list gets a Places to fix tab with each wrong form in our drafts (TF-B). Built from the 4.248.0: WT2 and TF-A with the team Style Sheet (his card 2026-12-20 09:31 MT: "A team-level Style Sheet").
 A draft writes PoP and POP: Wrong form of... on POP's card ties POP to PoP (never a row, never to decide), puts the rule on
 the effort's Wall of Truth and the team Style Sheet, and Lists' Flagged says where and why. A team row found in a later
 scan goes on the wall by itself. Correct the term... on Lists renames LEOPs to LEOps in the list and in his database.
@@ -90,10 +90,16 @@ check("POP's card offers Wrong letter case of PoP?", [x[0] for x in q] == ["Wron
 q2 = WF.quick(o, "KDQR")
 check("KDQR's card offers Misspelling of KQDR?", [x[0] for x in q2] == ["Misspelling of KQDR?"], q2)
 check("a term already on the list is offered nothing", WF.quick(o, "PoP") == [])
+seen = []
+_exec = WF.QDialog.exec
+WF.QDialog.exec = lambda self: (seen.append((self.right.text(), self.team.isChecked())), WF.QDialog.Accepted)[1]
 said = q[0][1]()
-check("one press: tied to PoP, on the wall and the team sheet", s.results["POP"].get("wrong_of") == "PoP"
+check("the press opens Wrong form of... with PoP filled in (code review: a guess is looked at before Save)",
+      seen and seen[0][0] == "PoP", seen)
+check("Save: tied to PoP, on the wall and the team sheet", s.results["POP"].get("wrong_of") == "PoP"
       and TSH.find("PoP") is not None and "Wall of Truth" in (o.lines[-1] or ""), o.lines)
 q2[0][1]()
+WF.QDialog.exec = _exec
 check("... and KDQR tied to KQDR as a misspelling", s.results["KDQR"].get("wrong_of") == "KQDR")
 # a picture's reading of POP
 loc = "Kestrel_Schedule.docx (section '1. SCHEDULE', image 2)"

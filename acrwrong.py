@@ -67,6 +67,7 @@ def from_sheet(s):
     if rec is None or not getattr(s, "results", None):
         return []
     try:
+        TSH.off_wall(rec)                                 # 4.249.0: a row gone from the sheet ends its rule here too
         return TSH.onto_wall(rec, TSH.found_rows(s.results.keys()))
     except Exception:  # noqa: BLE001  the sheet unreadable: the wall keeps what it has
         __import__("diag").swallowed()
@@ -93,6 +94,11 @@ def apply(s):
                 for k in ("form_of", "alt_of", "wrong_of"):
                     d.pop(k, None)
                 d["status"] = "Needs Review"
+            if right not in fm.values():                 # 4.249.0: a right form made only from its wrong forms goes too
+                bd = s.results.get(right)
+                if bd is not None and bd.get("from_forms"):
+                    s.results.pop(right, None)
+                    (getattr(s, "manual_items", None) or {}).pop(right, None)
             changed = True
     new = []
     va = s.__dict__.setdefault("variants_auto", {})
@@ -135,7 +141,7 @@ def places(s, right=None):
             why = reason(t, r)
             if _from_picture(loc) and LK.lookalike(t, r):          # 4.249.0 (WT3, design 7): c, o, p, s, v, w, x, z
                 why = LK.may_read(t, r)
-            out.append({"right": r, "found": t, "reason": why, "place": loc, "ours": kind != "customer"})
+            out.append({"right": r, "found": t, "reason": why, "place": loc, "ours": kind == "ours"})
     return out
 
 
@@ -174,6 +180,10 @@ def mark(rec, right, wrong, team=False, kind="Term", added_from=""):
     """Wrong form of...: the rule on the effort's wall, and on the team Style Sheet when team. Returns a line to say, or
     raises PermissionError when the team sheet is open in Excel (the wall is written first)."""
     TSH.add_to_wall(rec, right, [wrong], source="Wrong form of...")
+    t = TSH.wall_truth(rec, right)
+    if t is not None and not team and t.get("source") == TSH.FROM_SHEET:     # this effort's own now: kept if the row goes
+        import walloftruth as WT
+        WT.update(rec, t["id"], source="Wrong form of...")
     said = f"{wrong} is a wrong form of {right} ({reason(wrong, right).lower()}): on this effort's Wall of Truth"
     if team:
         TSH.add(right, [wrong], kind=kind, added_from=added_from)

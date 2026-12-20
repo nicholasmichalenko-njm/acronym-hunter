@@ -1456,7 +1456,10 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
 
 RIGHT FORMS: SUGGESTED ON THE CARD, PLACES TO FIX (4.249.0)
   - A find written like a term on the effort list with other capitals, one letter off or two letters swapped: its
-    card shows Wrong letter case of PoP? or Misspelling of CDRL?, one press.
+    card shows Wrong letter case of PoP? or Misspelling of CDRL?; it opens Wrong form of... filled in. A plural is
+    never a misspelling.
+  - A row taken off the team Style Sheet leaves each effort's Wall of Truth at its next scan (unless the effort added to
+    it).
   - From a picture, a wrong form that differs only in c, o, p, s, v, w, x or z is "May read as POP: check the picture".
   - Export the list... (Excel): a Places to fix tab lists every wrong form in our drafts and graphics. The Word lists
     show only the right form.

@@ -135,6 +135,41 @@ check("... the list row keeps its meaning", s.effort.rows["LEOps"].get("Definiti
 check("... the old letters are a wrong form now", s.results["LEOPs"].get("wrong_of") == "LEOps")
 undo()
 check("Undo puts the row and the database back", "LEOPs" in s.effort.rows and any(r[0] == "LEOPs" for r in A.read_db_rows()))
+# 4.249.0 (code review): Undo puts back exactly what was there, when the right form already had rows of its own
+s.effort.add_or_update("GSe", Definition="Ground Sup. Equip.", Status=E.IN)
+s.effort.add_or_update("GSE", Definition="Ground Support Equipment", Status=E.IN); s.effort.save()
+open(A.DB_FILE, "a", encoding="utf-8").write("GSe,Acronym,Ground Support Equipment,Include\nGSE,Acronym,Ground Support Equipment,Include\n")
+order0, db0 = list(s.effort.order), sorted(tuple(r[:4]) for r in A.read_db_rows())
+line, undo = WF.ask(ap, "GSe", WF.CORRECT, right="GSE", team=False, db=True)
+check("a right form already listed: the old row goes, the database rows merge", "GSe" not in s.effort.rows
+      and [r[0] for r in A.read_db_rows()].count("GSE") == 1 and not any(r[0] == "GSe" for r in A.read_db_rows()), line)
+undo()
+check("Undo: both list rows back as they were, in their order", s.effort.order == order0 and s.effort.rows["GSe"]["Definition"] == "Ground Sup. Equip."
+      and s.effort.rows["GSE"]["Definition"] == "Ground Support Equipment", (s.effort.order, order0))
+gse = next(r for r in A.read_db_rows() if r[0] == "GSE")
+check("Undo: both database rows back, the right one with no Term corrected from", sorted(tuple(r[:4]) for r in A.read_db_rows()) == db0
+      and not (gse[4] if len(gse) > 4 and isinstance(gse[4], dict) else {}).get("Term corrected from"), A.read_db_rows())
+# the effort list open in Excel: nothing changes
+_save = s.effort.save
+def _locked():
+    raise E.ListLocked(LIST)
+s.effort.save = _locked
+walls = len(WT.items(R.Record(w.ws.root)))
+got = WF.ask(ap, "GSe", WF.CORRECT, right="GSE", team=False, db=True)
+s.effort.save = _save
+check("the list open in Excel: nothing changes, it says so", got is None and "GSe" in s.effort.rows and s.effort.order == order0
+      and len(WT.items(R.Record(w.ws.root))) == walls and any(r[0] == "GSe" for r in A.read_db_rows()))
+# the ties are kept with the session
+s.save_now()
+st = w.ws.load_session() or {}
+check("the wrong-form ties are saved with the session", (st.get("wrong_auto") or {}).get("POP") == "PoP", st.get("wrong_auto"))
+s.wrong_auto = {}
+s.restore()
+check("... and read back when it is opened again", s.wrong_auto.get("POP") == "PoP", s.wrong_auto)
+# a document of unknown kind is never flagged as ours
+s.doc_kinds = lambda: {}
+check("a document the effort does not know is not flagged as ours (code review)", WR.flagged(s) == {}, WR.flagged(s))
+s.doc_kinds = kinds
 # the Style Sheet page's Team side
 w.go("stylesheet"); app.processEvents()
 sp = w.findChild(type(w), "") if False else None

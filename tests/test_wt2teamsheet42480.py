@@ -56,6 +56,37 @@ check("Wrong form of...: on the wall and the team sheet", "team Style Sheet" in 
       and ("CDRL", ["CDLR"]) in WR.rules(rec), said)
 WR.mark(rec, "SoW", "SOW")
 check("... or this effort's wall only", TSH.find("SoW") is None and ("SoW", ["SOW"]) in WR.rules(rec))
+# 4.249.0 (code review): a row taken off the team sheet ends its rule on the wall; this effort's own rule stays
+WR.mark(rec, "LEOps", "LEOPs")                          # LEOps was not on this wall: this effort's own, not the sheet's
+TSH.onto_wall(rec, TSH.found_rows({"Kestrel Thermal System"}))
+check("off the sheet: nothing goes while the rows are there", TSH.off_wall(rec) == [])
+TSH.remove("PoP"); TSH.remove("Kestrel Thermal Subsystem"); TSH.remove("LEOps")
+check("a row removed from the team sheet ends its rule on the wall (the Read me: Delete a row to end the rule)",
+      sorted(TSH.off_wall(rec)) == ["Kestrel Thermal Subsystem", "PoP"] and not any(r[0] == "PoP" for r in WR.rules(rec)), WR.rules(rec))
+check("... this effort's own rules stay", {"SoW", "LEOps"} <= {r[0] for r in WR.rules(rec)}, WR.rules(rec))
+TSH.add("PoP", ["POP"]); TSH.onto_wall(rec, TSH.found_rows({"POP"}))
+WR.mark(rec, "PoP", "Pop")                               # this effort adds its own wrong form to the sheet's rule
+TSH.remove("PoP")
+check("... a sheet rule this effort added to is its own then: kept", TSH.off_wall(rec) == [] and ("PoP", ["POP", "Pop"]) in WR.rules(rec), WR.rules(rec))
+# a right form made only from its wrong forms goes when the rule goes (code review: no lasting phantom row)
+import acrsession, types
+ses = types.SimpleNamespace(FORM="Form of", results={"ZQPP": {"count": 2, "locations": ["Kestrel Vol 1.docx (p. 2)"], "status": "Needs Review"}},
+                            forms={}, manual_items={}, ws=types.SimpleNamespace(root=os.path.join(tmp, "e2")))
+os.makedirs(ses.ws.root)
+ses.apply_forms = types.MethodType(acrsession.AcronymSession.apply_forms, ses)
+r2 = R.Record(ses.ws.root)
+WR.mark(r2, "ZQP", "ZQPP")
+WR.apply(ses)
+check("a wrong form found alone: its right form is a row made from it", ses.results["ZQPP"].get("wrong_of") == "ZQP"
+      and ses.results.get("ZQP", {}).get("from_forms") and "ZQP" in ses.manual_items)
+WT.remove(r2, next(t["id"] for t in WT.items(r2) if t["value"] == "ZQP"))
+WR.apply(ses)
+check("... the rule gone: untied, and the made row goes too", ses.results["ZQPP"].get("wrong_of") is None
+      and "ZQP" not in ses.results and "ZQP" not in ses.manual_items and ses.wrong_auto == {}, sorted(ses.results))
+_tp = TSH.path
+TSH.path = lambda folder=None: os.path.join(tmp, "nowhere", "Style Sheet.xlsx")
+check("... a missing sheet takes nothing off", TSH.off_wall(rec) == [])
+TSH.path = _tp
 TSH.path = TSH_path
 # his database: LEOPs corrected to LEOps
 A.DB_FILE = os.path.join(tmp, "db.csv")

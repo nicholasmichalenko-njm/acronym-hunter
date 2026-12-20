@@ -101,6 +101,14 @@ def rows(folder=None):
     return got
 
 
+def read_ok(folder=None):
+    """True when the sheet is there and its reading is this file's (not a last good reading of a file now unreadable)."""
+    p = path(folder)
+    rows(folder)
+    hit = _cache.get(p)
+    return bool(hit) and hit[0] == _stamp(p)
+
+
 def find(right, folder=None):
     return next((r for r in rows(folder) if r["right"] == right), None)
 
@@ -240,6 +248,22 @@ def onto_wall(rec, found_rows_):
     for r in found_rows_:
         if add_to_wall(rec, r["right"], r["wrong"], source=FROM_SHEET, label=r.get("note") or ""):
             out.append(r["right"])
+    return out
+
+
+def off_wall(rec, folder=None):
+    """4.249.0 (code review): a row taken off the team Style Sheet ends its rule (the Read me: "Delete a row to end the
+    rule"). The wall's truths that came from the sheet (From: Team Style Sheet) whose row is gone leave the wall. Only
+    when the sheet was read: a missing or unreadable sheet takes nothing off. Returns the rights taken off."""
+    import walloftruth as WT
+    if not read_ok(folder):
+        return []
+    have = {r["right"] for r in rows(folder)}
+    out = []
+    for t in list(WT.items(rec)):
+        if t.get("source") == FROM_SHEET and t.get("kind") in ("Term", "Name") and t.get("value") not in have:
+            WT.remove(rec, t["id"])
+            out.append(t.get("value"))
     return out
 
 

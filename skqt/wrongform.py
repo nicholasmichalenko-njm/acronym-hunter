@@ -78,7 +78,7 @@ def dialog(page, term, mode=WRONG):
     return dlg
 
 
-def ask(page, term, mode=WRONG, right=None, team=None, db=None):
+def ask(page, term, mode=WRONG, right=None, team=None, db=None, suggested=None):
     """The window (or its answers given). Returns (line, undo) when done, else None."""
     s = page.session
     if s is None or not term or s.ws is None:
@@ -87,6 +87,8 @@ def ask(page, term, mode=WRONG, right=None, team=None, db=None):
         return None
     if right is None:
         dlg = dialog(page, term, mode)
+        if suggested:
+            dlg.right.setText(suggested)
         if dlg.exec() != QDialog.Accepted:
             return None
         right, team = dlg.right.text(), dlg.team.isChecked()
@@ -98,8 +100,26 @@ def ask(page, term, mode=WRONG, right=None, team=None, db=None):
 
 
 def apply(page, term, right, team, db):
-    import acrdb, effortrec as R, walloftruth as WT
+    """Saves the effort list first (nothing else changes when Excel holds it), then the wall, the team sheet and the
+    database. The undo puts back exactly what was there: the list's two rows and order, the database's rows of both
+    writings, the wall's truths."""
+    import copy
+    import acrdb, effort as E, effortrec as R, walloftruth as WT
     s = page.session
+    L = s.effort
+    listed = L is not None and term in L.rows
+    if listed:
+        was_rows = {k: copy.deepcopy(L.rows[k]) for k in (term, right) if k in L.rows}
+        was_order = list(L.order)
+        L.rename(term, right)
+        try:
+            L.save()
+        except (E.ListLocked, PermissionError):
+            L.rows.pop(right, None)
+            L.rows.update(was_rows)
+            L.order[:] = was_order
+            page.host.status(f"{L.name}'s acronym list is open in Excel. Close it there and try again: nothing was changed.")
+            return None
     rec = R.Record(s.ws.root)
     before = [dict(t) for t in WT.items(rec)]
     try:
@@ -109,29 +129,34 @@ def apply(page, term, right, team, db):
         line = f"{term} is a wrong form of {right}: on this effort's Wall of Truth (the team Style Sheet is open in Excel)"
     db_was = None
     if db:
+        import app_gui as A
+        fo, fn = A.fold(term), A.fold(right)
         try:
+            snap = [copy.deepcopy(r) for r in A.read_db_rows() if A.fold(r[0]) in (fo, fn)]
             got = acrdb.correct_term(term, right)
             if got in ("changed", "merged"):
-                db_was = term
+                db_was = snap
                 line += f"; {term} is {right} in your database"
         except PermissionError:
-            page.host.status(__import__("app_gui").DB_LOCKED_MSG)
-    L = s.effort
-    listed = L is not None and term in L.rows and L.rename(term, right)
-    if listed:
-        L.save()
+            page.host.status(A.DB_LOCKED_MSG)
     WR.apply(s)
     s.save()
-    diag.activity("acronym_wrong_form", team=bool(team), db=bool(db_was), listed=bool(listed))
+    diag.activity("acronym_wrong_form", team=bool(team), db=db_was is not None, listed=bool(listed))
 
     def undo():
         r2 = R.Record(s.ws.root)
         r2.data["truths"] = before
         r2.save()
-        if db_was:
-            acrdb.correct_term(right, term)
-        if listed and right in L.rows:
-            L.rename(right, term); L.save()
+        if db_was is not None:
+            import app_gui as A
+            rows = [r for r in A.read_db_rows() if A.fold(r[0]) not in (A.fold(term), A.fold(right))]
+            A.write_db_rows(rows + db_was)
+        if listed:
+            L.rows.pop(right, None)
+            L.rows.update(copy.deepcopy(was_rows))
+            L.order[:] = was_order + [t for t in L.order if t not in was_order]
+            L.order[:] = [t for t in L.order if t in L.rows]
+            L.save()
         WR.apply(s)
         s.save()
     return line + ".", undo
@@ -171,12 +196,9 @@ def quick(op, term):
     right = got[0]
 
     def press():
-        import acrdb
-        try:
-            db = acrdb.has_term(term)
-        except Exception:  # noqa: BLE001
-            db = False
-        done = ask(op.page, term, WRONG, right=right, team=TEAM_ON, db=db)
+        # 4.249.0 (code review): the window opens with the suggestion filled in, so a guess never changes the team
+        # sheet or the database without a look; Save is the second press.
+        done = ask(op.page, term, WRONG, suggested=right)
         return op.decided("", undo=done[1], line=done[0]) if done else ""
     return [(acrlook.label(term, right), press)]
 

@@ -34,6 +34,14 @@ def _swapped(a, b):
     return len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]]
 
 
+def _plural(a, b):
+    """True when one is the other with s or es on the end (CDRLs and CDRL): a plural, never a misspelling."""
+    a, b = a.casefold(), b.casefold()
+    if len(a) < len(b):
+        a, b = b, a
+    return a in (b + "s", b + "es")
+
+
 def suggest(term, listed):
     term = str(term or "")
     listed = [t for t in (listed or []) if t and any(c.isupper() for c in t)]     # a term, never a plain word
@@ -41,7 +49,7 @@ def suggest(term, listed):
         return []
     case = [t for t in listed if t != term and t.casefold() == term.casefold()]
     spell = [t for t in listed if len(t) >= MIN and t not in case and (_one_off(term, t) or _swapped(term, t))
-             and any(c.isupper() for c in t)]
+             and any(c.isupper() for c in t) and not _plural(term, t)]
     return case + sorted(spell, key=lambda t: (not _swapped(term, t), t.casefold()))
 
 

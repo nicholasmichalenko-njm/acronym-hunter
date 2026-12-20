@@ -19,6 +19,8 @@ check("one letter off: changed, more or less", LK.suggest("CDRK", listed) == ["C
       and LK.suggest("KQD", listed) == ["KQDR"] and LK.suggest("KQDRR", listed) == ["KQDR"])
 check("a term on the list gets none; short or far ones neither", LK.suggest("CDRL", listed) == [] and LK.suggest("SD", listed) == []
       and LK.suggest("ZZZZ", listed) == [])
+check("a plural is never a misspelling of its singular (code review): CDRLs, SOWs, Kestrel CDRLes", LK.suggest("CDRLs", ["CDRL"]) == []
+      and LK.suggest("CDRL", ["CDRLs"]) == [] and LK.suggest("SOWes", ["SOW"]) == [] and LK.suggest("CDRK", ["CDRL"]) == ["CDRL"])
 check("never against a lower-case word on the list", LK.suggest("ANDE", ["and", "ande"]) == [])
 check("the words", LK.label("POP", "PoP") == "Wrong letter case of PoP?" and LK.label("CDLR", "CDRL") == "Misspelling of CDRL?")
 check("look-alike letters: POP for PoP (p), SOW for SoW (o), not LEOPS for LEOps (p, s) ... all look-alike",
