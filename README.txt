@@ -3054,7 +3054,7 @@ SPACES AND YOUR TOOLS (3.53.0)
   - Working on (top right) says what every space works on: an effort, or Unfiled. Unfiled is always in the list; loose
     work is kept there until you file it to an effort.
   - Global References gathers the lists the team keeps: banned phrases (now editable here), this PC's acronym database,
-    the Exclusion List, fixes for misread text, the team's Wall of Truth and the custom dictionaries for Word.
+    the Exclusion List, fixes for misread text, the Global facts and the custom dictionaries for Word.
   - Acronyms: Paste a picture (Ctrl+V; a screenshot or copied figure, read with the files already scanned) and the
     Found in pictures filter.
   - The Acronym Finder button at the foot of the menu is gone: the tools in their own windows are on Your Tools.

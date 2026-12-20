@@ -31,8 +31,14 @@ RULES = [
      r"(Effort|Team|[Tt]emplate|Production|Styles|Parts|Bidders|SK) Library|Library (folders?|files|item|content|Context|moves|parts)"),
     ("production-menu", "Team > ...", r"Production > ", r"$^"),
     ("global", "Global Standards (the foundation, its column, its value; Nicholas 2026-11-13 13:51 and 2026-11-14), beside "
-     "Effort Standards; no other use of the word",
-     r"\b[Gg]lobal(ly)?\b", r"Global Standards"),
+     "Effort Standards; 4.257.0: Global (capital G) also names a list every effort shares (his rule 2026-12-20: \"Any list "
+     "named with Team is incorrect. They are either Global of Effort\"); never lower-case global, globally or Make it global",
+     r"\b[Gg]lobally\b|\bglobal\b|Global value|Make it [Gg]lobal", r"$^"),
+    ("team-lists", "Global (a list or workbook every effort shares) or Effort (one effort's); his rule 2026-12-20: \"Any list "
+     "named with Team is incorrect. They are either Global of Effort\"",
+     r"Team References|Team library|team library'?s?\b|Team Custom|Team guideline|Team (List|Styles|Dictionaries|meaning)\b|"
+     r"\bteam (list|lists|meaning|standards workbook|dictionaries)\b|the team's (lists|banned phrases|custom dictionaries|dictionaries|"
+     r"list styles|suggestion rules)\b|[Yy]our team's words|lists the team keeps", r"$^"),
     ("company-standards", "Global Standards (4.31.0: one name for the foundation)", r"Company Standards", r"$^"),
     ("publish-standards", "update (Update Global Standards; Nicholas 2026-11-14: publish reads as going live to the public)",
      r"[Pp]ublish(ed|ing|es)? (the |a |to the )?(Global Standards|version)", r"$^"),

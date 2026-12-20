@@ -90,7 +90,7 @@ class TeamCard(D.Card):
         self.host = host
         self.state = self.add(D.label("", None))
         row = QHBoxLayout(); self.body.addLayout(row)
-        self.topics_btn = D.button("Team topics...", None, lambda: self.edit_topics(), "Offered as one-click tags when context is taken")
+        self.topics_btn = D.button("Global topics...", None, lambda: self.edit_topics(), "Offered as one-click tags when context is taken")
         self.marks_btn = D.button("Sensitivity markings...", None, lambda: self.edit_markings(), "Offered in Effort Home > Edit details")
         row.addWidget(self.topics_btn); row.addWidget(self.marks_btn); row.addStretch(1)
         self.refresh()
@@ -180,7 +180,7 @@ class TeamCard(D.Card):
 
     def edit_topics(self, answer=None):
         if answer is None:
-            dlg = ListDialog(self, "Team topics", "One topic per line. They are offered as one-click tags when context is taken "
+            dlg = ListDialog(self, "Global topics", "One topic per line. They are offered as one-click tags when context is taken "
                              "from a library document, and a team pack carries them.", TP.topics(self.cfg))
             if dlg.exec() != QDialog.Accepted:
                 return None

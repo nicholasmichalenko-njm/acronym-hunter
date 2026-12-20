@@ -1114,5 +1114,21 @@
     "why": "Readability page title: grammar sentence"
    }
   ]
+ },
+ "homefolders.py": {
+  "team-lists": [
+   {
+    "s": "Team library",
+    "why": "the old folder's name on disk (before 4.184.0), read once to move it to Global Standards"
+   }
+  ]
+ },
+ "keepsafe.py": {
+  "team-lists": [
+   {
+    "s": "Stationkeeper settings and team lists",
+    "why": "the backup zip's name before 4.257.0, still found and pruned"
+   }
+  ]
  }
 }

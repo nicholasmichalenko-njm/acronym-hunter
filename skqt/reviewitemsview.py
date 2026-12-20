@@ -62,7 +62,7 @@ class ReviewItemsDialog(QDialog):
         oh = QHBoxLayout(); cv.addLayout(oh)
         oh.addWidget(D.button("Up", "ghost", lambda: self.move(-1))); oh.addWidget(D.button("Down", "ghost", lambda: self.move(1)))
         oh.addStretch(1)
-        cv.addWidget(D.label("The team's own captures (every effort on this PC; a team pack carries them)", "label"))
+        cv.addWidget(D.label("The Global captures (every effort on this PC; a team pack carries them)", "label"))
         self.team = QListWidget(); self.team.setMaximumHeight(140); cv.addWidget(self.team)
         th = QHBoxLayout(); cv.addLayout(th)
         th.addWidget(D.button("+ Capture...", None, lambda: self.add_team()))

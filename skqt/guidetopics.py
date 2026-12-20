@@ -691,7 +691,7 @@ TOPICS = [
    "Efforts > Folders and file names: the folders a new effort gets (eleven numbered ones unless you set your own).",
    "Document types: each type's initial is its short name (RFP, Sec L); Add a type... is the first line of every type box.",
    "Our data (3.22.0): Export our data... writes the team's foundational data (acronyms, dictionaries, phrases, "
-   "standards, the template library, team lists) to one file; Import our data... brings it in on another PC, add-only, "
+   "standards, the template library, Global lists) to one file; Import our data... brings it in on another PC, add-only, "
    "with Undo. Nothing about one effort goes in it, and it never goes on GitHub.",
    "Custom dictionaries keeps the Global words for Word: + Dictionary..., type words or Import a .dic..., Add the "
    "effort's acronyms, then Export for Word... and add the file in Word (File > Options > Proofing > Custom Dictionaries).",

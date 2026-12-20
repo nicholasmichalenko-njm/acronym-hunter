@@ -84,7 +84,7 @@ def run():
     assert open(os.path.join(bdir, "READ ME.txt")).read().startswith("Stationkeeper backups")
     with zipfile.ZipFile(out["settings"]) as z:
         names = z.namelist()
-    assert os.path.basename(out["settings"]) == "Stationkeeper settings and team lists 2026-10-27.zip"
+    assert os.path.basename(out["settings"]) == "Stationkeeper settings and Global lists 2026-10-27.zip"
     assert "banned_words.json" in names and "app settings/settings.json" in names and not any(n.startswith("logs") for n in names), names
     assert not any(f.endswith(".tmp") for f in os.listdir(bdir) + os.listdir(root))
     with zipfile.ZipFile(out["latest"]) as z:

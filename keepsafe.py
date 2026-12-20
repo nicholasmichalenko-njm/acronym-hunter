@@ -10,7 +10,7 @@
      changes and when the effort closes;
    - "<effort> <date>.skpkg": one per day, kept 30 days;
    - "Readable copy" and "Exports": mirrors of the effort's readable copy and its dated exports;
-   - beside the effort folders, "Stationkeeper settings and team lists <date>.zip": the app's config folder (master
+   - beside the effort folders, "Stationkeeper settings and Global lists <date>.zip": the app's config folder (master
      database, banned words, keyword knowledge, settings), one per day, kept 30 days.
 """
 import datetime, os, re, shutil, time, zipfile
@@ -243,6 +243,10 @@ def _mirror(src, dst):
     return n
 
 
+SETTINGS_ZIP = "Stationkeeper settings and Global lists"     # 4.257.0 (his rule 2026-12-20: no list named Team)
+OLD_SETTINGS_ZIP = "Stationkeeper settings and team lists"   # before 4.257.0: still found and pruned
+
+
 README = """Stationkeeper backups
 
 Written by Stationkeeper to a folder you picked (File > Backup location), so the work survives if the app's folder
@@ -259,7 +263,7 @@ or an effort's folder is deleted or damaged. One folder per effort:
   Exports\\                    Every export made from the effort, dated.
 
 Beside the effort folders:
-  Stationkeeper settings and team lists <date>.zip
+  Stationkeeper settings and Global lists <date>.zip
                               The app's config folder: the acronym database (acronyms, abbreviations, units and symbols),
                               banned words, keyword knowledge and settings. To restore, unzip it into the app's config
                               folder (next to Stationkeeper.exe) while the app is closed, or use File > Restore from a backup folder...
@@ -292,7 +296,7 @@ def backup_effort(backup_dir, effort_name, list_path, data_dir, matrix_path="", 
     out["readable"] = _mirror(readable_dir, os.path.join(root, "Readable copy")) if readable_dir else 0
     out["exports"] = _mirror(exports_dir, os.path.join(root, "Exports")) if exports_dir else 0
     if config_dir and os.path.isdir(config_dir):
-        z = os.path.join(backup_dir, f"Stationkeeper settings and team lists {when:%Y-%m-%d}.zip")
+        z = os.path.join(backup_dir, f"{SETTINGS_ZIP} {when:%Y-%m-%d}.zip")
         tmp = z + ".tmp"
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
             for dp, dns, fns in os.walk(config_dir):
@@ -304,7 +308,8 @@ def backup_effort(backup_dir, effort_name, list_path, data_dir, matrix_path="", 
             if settings_file and os.path.isfile(settings_file):
                 zf.write(settings_file, "app settings/" + os.path.basename(settings_file))
         os.replace(tmp, z)
-        _prune(backup_dir, "Stationkeeper settings and team lists", ".zip", when.date())
+        for stem in (SETTINGS_ZIP, OLD_SETTINGS_ZIP):     # 4.257.0: the old name's dated copies age out the same way
+            _prune(backup_dir, stem, ".zip", when.date())
         out["settings"] = z
     return out
 
@@ -339,11 +344,12 @@ def find_backups(backup_dir):
 
 
 def latest_settings(backup_dir):
-    """The newest 'Stationkeeper settings and team lists <date>.zip' in a backup folder, or ''."""
+    """The newest 'Stationkeeper settings and Global lists <date>.zip' (or the old team lists name) in a backup folder, or ''."""
     if not backup_dir or not os.path.isdir(backup_dir):
         return ""
-    z = sorted(f for f in os.listdir(backup_dir) if f.startswith("Stationkeeper settings and team lists ") and f.endswith(".zip"))
-    return os.path.join(backup_dir, z[-1]) if z else ""
+    z = sorted((f[-14:], f) for f in os.listdir(backup_dir)              # newest by its date, under either name
+               if f.startswith((SETTINGS_ZIP + " ", OLD_SETTINGS_ZIP + " ")) and f.endswith(".zip"))
+    return os.path.join(backup_dir, z[-1][1]) if z else ""
 
 
 def restore_settings(zip_path, config_dir, settings_file=""):

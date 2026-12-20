@@ -26,7 +26,7 @@ MANIFEST = "stationkeeper_data.json"
 README = "README - TEAM DATA, NOT FOR GITHUB.txt"
 MAX_BYTES = 64 * 1024 * 1024
 BACKUPS = "data_backups"
-LABEL = ("Stationkeeper Data: the team's own data (acronyms, dictionaries, phrases, standards, templates and team lists). "
+LABEL = ("Stationkeeper Data: the team's own data (acronyms, dictionaries, phrases, standards, templates and Global lists). "
          "Not part of the program. Never put it on GitHub. Share it only through the approved SharePoint folder.")
 TEAM_PARTS = ("authors", "design", "goals", "process", "doctypes", "folders", "logos", "roles", "markings", "topics",
               "postsub", "access", "suggest", "bins")

@@ -28,7 +28,7 @@ PARTS = ("authors", "design", "banned", "goals", "process", "doctypes", "folders
          "access", "suggest", "bins")
 PART_NAMES = {"authors": "Author list", "design": "Matrix design", "banned": "Banned words and phrases", "goals": "Default gate goals",
               "logos": "Company logos", "roles": "Effort Home layouts by role", "markings": "Sensitivity markings",
-              "topics": "Team topics", "postsub": "Post-submission checklist", "process": "Stages, gates and roles",
+              "topics": "Global topics", "postsub": "Post-submission checklist", "process": "Stages, gates and roles",
               "doctypes": "Document types", "folders": "Folders and file names", "access": "Preview tools turned on", "suggest": "Suggestion rules",
               "bins": "Shred bins"}
 LOCKABLE = ("design", "logos", "roles", "goals", "markings", "postsub", "process", "doctypes", "folders", "access")

@@ -32,6 +32,8 @@ templates, and checks. One person builds it, with Claude. Keep this file under t
   **shared at once** with every PC that reads the linked folder (`globalfolder.share`); no Update step, no Put back.
   **Effort Standards**: an effort's own set (`effortset.py`), in use while the effort is open. **Effort Formatting**:
   one effort's formatting on top of its set.
+- **Global** or **Effort**, never **Team**, in a list's or workbook's name (his rule 2026-12-20: "Any list named with Team is
+  incorrect. They are either Global of Effort"; `tools/glossary.py` rule `team-lists`).
 - **Rule N**: the production rules (Rules page, `rulebook.py`; check codes RU1 to RU8). **house rules**: this file's list.
 - **effort**, **volume**, **section**, **response structure**, **Used on** (a style's family, set by the user, never
   guessed from its name).
