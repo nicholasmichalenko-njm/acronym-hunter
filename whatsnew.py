@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.262.0": ["Rules labels every writing rule that comes from Chicago with its paragraph, such as Chicago 6.91 (your words of 2026-12-20: \"I want to have each Chicago item to labeled as a Chicago standard but still allow for addiotions and modifications\"). A rule where we chose differently reads Ours, changed from Chicago, and the panel beside it still says what Chicago says. A rule may allow more than one form: US and U.S., or % and percent. Either is fine, and a draft that mixes them is flagged (your answer: \"Both allowed, one per draft\").",
+                "Copy Review checks numbers and dashes, with two new kinds to filter by, Numbers and Punctuation. A sentence that starts with a numeral (a year may), eight beside 12 in one sentence, from 10-20 (from 10 to 20), a hyphen in any number range (an en dash; FAR 52.212-4 and part numbers are left alone), a break written -- or with spaced hyphens (a closed em dash, your answer: \"Closed em dash (Chicago)\"), a full sentence after a colon in lower case, e.g. with no comma, a period outside a closing quotation mark, and U.S. where Rules says US. In Word, Stationkeeper Macros' Fix Dashes and Numbers makes the same fixes."],
     "4.246.0": ["Rules has a Make template button (your ask of 2026-12-18: \"It needs us to allow me to create a template\"). It writes a Word template from the rules in use for this effort, or for the Global Standards: fonts, sizes, spacing and margins from the Look tab, page-limited and customer values included, with a new version number each time and the file listed under Templates. Word reads the same rules: the effort's data now carries the Rules list, and Stationkeeper Macros 1.45.0 adds Rules in Use, a report of each rule, its value, whether it is on and where it came from. A rule turned off on Rules is off in Word too, and Fix Capitals says where to turn it on."],
     "4.245.0": ["Rules reads what the customer requires from Shred's submission requirements (your pick of 2026-12-18: \"Red, one click to fit\"). A look value that breaks the customer's limit, such as 11 pt body text when the RFP asks for 12 pt or larger, shows red with where the RFP says it, and Fit to 12 sets this effort's value to the nearest that meets it; nothing changes until you click. An effort marked page-limited takes a few tight values (your pick: \"A few tight values, editable\"): single spacing, 6 pt after body text, and tables at the customer's smallest allowed size, tagged Page-limited on each rule. The effort's own values still win, and the preset is yours to change on Rules for the Global Standards (or on the workbook's Rules tab). Values that come from the effort type are tagged Effort type."],
     "4.244.0": ["Rules is one page with two tabs, Writing and Look, for the Global Standards or the open effort (your pick of 2026-12-18: \"One Rules page, two tabs\"). Pick a rule and the panel beside the list shows its value, an example, where the value comes from in order (Chicago, the Global Standards, the effort type and page-limited, the customer, this effort), what a change reaches and how the rule is kept. Fixed rules show Fixed and have no switch; for an effort, Set aside as the customer asks... records where the customer asks for it. Our choices (a long sentence's limit, % or percent, Section L.4) and the formatting values (fonts, sizes, spacing, margins) are changed right there, for every effort or this one. Style Sheet keeps the effort's word lists and sends rules on or off to Rules, and Copy Review's Skip in this effort no longer turns off a fixed rule."],
@@ -749,44 +751,6 @@ WHATS_NEW = {
                "Abbreviations, Units of Measurement, the Appendices section and your own, with kits by effort type; Add "
                "elements puts them into a volume in one tick list.",
                "Fixed: a capture made after another one opened the problem window. The problem window has Save a report..."],
-    "3.29.1": ["Review: every capture can sit in a section of the structure: Into the target section, and one click to move it "
-               "(the card, a right-click, the Captured list). Captures follow their section when it is renamed or renumbered.",
-               "The menus across the top stand out: a blue band, the page you are on solid blue."],
-    "3.29.0": ["Settings > Review: decisions and captures: name, key, color and showing of every decision and capture, the "
-               "bar or More..., the order, what each effort type hides (an RFI shows Interest), and the team's own captures.",
-               "Review: one capture bar (bins are captures now), More... for the rest, and the Captured list as its own button."],
-    "3.28.1": ["Review: drag over words across sentences to pick them; Extract (Shift+S) makes them one sentence, split from "
-               "where they were. Rename a volume and number the volumes I, II, III; 1, 2, 3; or A, B, C.",
-               "Settings > Stages, gates and roles: Put back the built-in ones is gone."],
-    "3.28.0": ["Review: topics and Sort mode (keys 1 to 9), topics from the RFP's headings, a topic mapped to a section takes "
-               "its requirements there; RFI efforts open in Sort mode with Customer interest (I) and RFI suggestions.",
-               "Everything Review takes flows out: matrix columns (Topic, Customer objective, Key points, Source excerpt), the "
-               "setup per section, the Wall of Truth, Final Checks' written rules and the dashboard."],
-    "3.27.0": ["Document parts > Cover and Back cover > Edit the layout: move and resize the pictures, text boxes and tables "
-               "of a kept page in inches, and set which field each line of text shows; saved as a new copy.",
-               "Make templates: each volume can continue the page and chapter numbers of the volume before, suggested "
-               "from its draft."],
-    "3.26.0": ["Production Standards > Document parts: Cover, Front matter, Response, Appendices and Back cover, each with "
-               "what applies to it (numbering, header and footer, its page, TOC or captions, what it shares) over the same "
-               "values as the other menus, a drawn preview, and Save this part as a design to use on any part."],
-    "3.25.0": ["Production Standards: a menu across the top in the order a document is built (Pages, Styles, Numbering, "
-               "Tables, Content, Check), plain names, and the checks inside the sections they check.",
-               "Editing is two boxes, Effort type and Volume (a profile is now a volume), and This effort only.",
-               "One Import from a file: take one item, some or all, into what you are editing and the library; each section "
-               "has its own Import for its items. Allowed styles are ticked from a list, sorted by type, group or use case.",
-               "Headers and footers as a one-row table at inch widths, or from one of your Quick Parts kept as built.",
-               "Fill-ins are Fields. Make templates shows each template in full before any file is written."],
-    "3.24.0": ["Response Setup > Make templates and setup: for each planned volume, its template from Production Standards "
-               "(named for the effort and the volume, the next version, the volume on its cover) and the setup written on "
-               "it: the template's styles, cover, pagination and TOC stay, its sample pages go, and the RFP's words, support, "
-               "the customer's sentences, library context, your direction and notes each go in their own style, hidden text "
-               "unless you say otherwise. Ready to make lists what is still open first.",
-               "Header and footer designs kept whole: collect them from any template or document and put one on a part; its "
-               "tables, tab stops, pictures and fields come in exactly as built.",
-               "Quick Parts with list numbering now come in, their list definitions renumbered.",
-               "Production Standards: heading and list numbering show the number as it will look (1.1.1, Section A), typed "
-               "the same way; Learn from a file is Import from a file; the .dotx button is Make a .dotx template; no default "
-               "profile or effort type (you pick each time you start an effort); Export for review is gone."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

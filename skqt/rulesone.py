@@ -137,7 +137,7 @@ class RulesView(QWidget):
             if r.get("breaks"):                                  # RU3 (his card RQ3): red, one click to fit
                 vc.setForeground(D.color("crit")); vc.setToolTip(f"The customer requires {r.get('limit_said') or r.get('limit')}")
             self.t.setItem(i, 1, vc)
-            self.t.setItem(i, 2, QTableWidgetItem(r["source"]))
+            self.t.setItem(i, 2, QTableWidgetItem(r.get("shown") or r["source"]))     # TE5: "Chicago 9.20" or "Ours, changed from Chicago"
             if r["id"] == keep:
                 pick = i
         self.t.resizeRowsToContents()
@@ -248,6 +248,9 @@ class RulesView(QWidget):
                 say = ""
             src.append(f"{mark}{e(s)}{(': ' + say) if say else ''}")
         parts.append("<p><b>Where the value comes from, in order</b><br>" + "<br>".join(src) + "</p>")
+        if r.get("chicago_says"):                                 # TE5: what Chicago says, beside ours
+            parts.append(f"<p><b>Chicago says</b><br>{e(r['chicago_says'])} (CMOS {e(r['chicago'])})"
+                         + (f"<br>{e(RS.CHANGED)}: {e(RS._show(r['value']))}" if r.get("shown") == RS.CHANGED else "") + "</p>")
         reach = r.get("reach") or ("Copy Review and the Technical Edit macros in Word, which read this one list"
                                    if r["tab"] == RS.WRITING else "Audit, Fix a Copy and the template")
         parts.append(f"<p><b>A change reaches</b><br>{e(reach)}</p>")

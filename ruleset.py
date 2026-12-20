@@ -33,26 +33,54 @@ WRITING_META = {
     "spaces": (FIXED, "6.11", "Copy Review fixes it; Word: Technical Edit"),
     "space_punct": (FIXED, "", "Copy Review fixes it; Word: Technical Edit"),
     "unmatched": (FIXED, "", "Copy Review checks it"),
-    "range_dash": (FIXED, "6.83", "Copy Review fixes it; Word: Technical Edit"),
+    "range_dash": (FIXED, "6.83", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
     "serial_comma": (FIXED, "6.19", "Copy Review checks it; Word: Technical Edit"),
     "unit_space": (FIXED, "", "Copy Review fixes it; Word: Keep Together"),
     "placeholders": (FIXED, "", "Copy Review and Submission Check"),
     "file_left": (FIXED, "", "Copy Review and Submission Check"),
     "numbers_small": (FIXED, "9.3", "Copy Review checks it; Word: Technical Edit"),
     "numbers_large": (FIXED, "9.3", "Copy Review checks it; Word: Technical Edit"),
-    "percent": (CHOICE, "9.20", "Copy Review checks it; Word: Technical Edit"),
+    "percent": (CHOICE, "9.20", "Copy Review checks it; Word: Fix Dashes and Numbers"),
     "capitals": (SWITCH, "8.1", "Copy Review checks it; Word: Technical Edit capitals"),
     "keep_together": (SWITCH, "6.121", "Copy Review lists the places; Word: Keep Together joins them"),
     "long_sentence": (CHOICE, "", "Copy Review checks it"),
+    # 4.262.0 (TE5, his cards of 2026-12-20 14:50 to 15:02 MT): numbers and dashes (G4, G6)
+    "num_start": (FIXED, "9.5", "Copy Review checks it"),
+    "num_category": (FIXED, "9.7", "Copy Review checks it"),
+    "range_from": (FIXED, "9.62", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "dash_break": (CHOICE, "6.91", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "colon_cap": (FIXED, "6.67", "Copy Review checks it"),
+    "eg_comma": (FIXED, "6.51", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "quote_punct": (FIXED, "6.9", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "us_form": (CHOICE, "10.33", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
     "long_sentence": (30, (20, 25, 30, 35, 40), "Sentences are at most {v} words."),
-    "percent": ("%", ("%", "percent"), "A number with a percentage is written with {w}, the same way through the draft."),
+    "percent": ("%", ("%", "percent", "%; percent"), "A number with a percentage is written with {w}, the same way through the draft."),
     "numbered_parts": ("Capitalized", ("Capitalized", "Lower case"),
                        "A numbered part is {w} with its number (Section L.4, Figure 3)."),
+    "dash_break": ("Closed em dash", ("Closed em dash", "Spaced en dash"),
+                   "A break in a sentence takes {w}."),
+    "us_form": ("US", ("US", "U.S.", "US; U.S."), "The United States, as a modifier, is written {w}."),
 }
-PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)"}
+# 4.262.0 (TE5, his words of 2026-12-20 14:55 MT): a choice rule may allow more than one form ("US; U.S."); either is
+# fine, and a draft that mixes them is flagged (his card G6-2, "Both allowed, one per draft").
+FORMS = ("percent", "us_form")
+# What Chicago itself says for a choice rule: (Chicago's value, in words). A value in force that differs, or that allows
+# more than one form, reads "Ours, changed from Chicago"; the side panel still says what Chicago says.
+CHICAGO_SAYS = {
+    "percent": ("%", "% with numerals in scientific and technical copy (15%)"),
+    "numbered_parts": ("Lower case", "lower case in running text (chapter 5, figure 2)"),
+    "dash_break": ("Closed em dash", "an em dash, closed up (the bus\u2014not the car\u2014left)"),
+    "us_form": ("US", "US, with no periods"),
+}
+CHANGED = "Ours, changed from Chicago"
+PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)",
+             "%; percent": "% or percent, one way through the draft"}
+FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car\u2014left)",
+              "Spaced en dash": "an en dash with a space each side (the bus \u2013 not the car \u2013 left)",
+              "US": "US", "U.S.": "U.S.", "US; U.S.": "US or U.S., one way through the draft"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
 EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
@@ -79,6 +107,13 @@ WRITING_TEXT = {
     "file_left": "No tracked changes, comments or hidden text are left in the file.",
     "acr_case": "An acronym is written as the acronym list writes it.", "acr_twice": "An acronym is spelled out once.",
     "banned": "No banned phrases; use what the team's list says instead.",
+    # 4.262.0 (TE5): numbers and dashes
+    "num_start": "A numeral never starts a sentence (a year may).",
+    "num_category": "Numbers of one kind in a sentence are all numerals when one is 10 or more (8 to 12 sensors).",
+    "range_from": "from and between take words, not a dash (from 10 to 20, between 10 and 20).",
+    "colon_cap": "A full sentence after a colon starts with a capital.",
+    "eg_comma": "e.g. and i.e. are followed by a comma.",
+    "quote_punct": "Periods and commas go inside the closing quotation mark.",
 }
 
 # Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force
@@ -171,6 +206,11 @@ def readable(rid, v):
             return None
         return n if 10 <= n <= 80 else None
     t = str(v).strip()
+    if rid in FORMS and ";" in t:                        # more than one allowed form, typed in any order
+        got = [readable(rid, x) for x in t.split(";") if x.strip()]
+        if None in got or not got:
+            return None
+        t = "; ".join(c for c in choices if c in got and ";" not in str(c))
     for c in choices:
         if str(c).casefold() == t.casefold() or str(_show(c)).casefold() == t.casefold():
             return c
@@ -191,7 +231,24 @@ def value_of(rid, vals):
 
 def _text(rid, v):
     t = VALUES[rid][2]
-    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or v)
+    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or FORM_WORDS.get(v) or v)
+
+
+def forms(v):
+    """The allowed forms of a choice rule's value ("US; U.S." -> ["US", "U.S."])."""
+    return [x.strip() for x in str(v if v is not None else "").split(";") if x.strip()]
+
+
+def shown_source(r):
+    """What the Source column says (TE5, his words of 2026-12-20 14:55 MT): "Chicago 9.20" when the value is Chicago's,
+    "Ours, changed from Chicago" when our value differs from Chicago's or allows more than one form; an effort's own
+    value, a customer exception and a look rule keep their own source."""
+    if r.get("tab") != WRITING or r["source"] not in ("Chicago", "Global Standards") or not r.get("chicago"):
+        return r["source"]
+    says = CHICAGO_SAYS.get(r["id"])
+    if r["kind"] == CHOICE and says and r.get("value") != says[0]:
+        return CHANGED
+    return "Chicago " + r["chicago"]
 
 
 # ------------------------------------------------------------------ the list
@@ -232,6 +289,8 @@ def writing(config_dir, ws=None):
             r["on"] = on
         if ws is not None and kind == FIXED and rid in e["except"]:
             r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
+        r["shown"] = shown_source(r)
+        r["chicago_says"] = (CHICAGO_SAYS.get(rid) or ("", ""))[1]
         out.append(r)
     return out
 
@@ -395,7 +454,7 @@ def sheet_rows(config_dir, ws=None):
         row = {"ID": r["id"], "Tab": r["tab"], "Group": r["group"], "Rule": r["text"],
                "Value": _show(r["value"]) if r["kind"] == CHOICE else "",
                "Choices": "; ".join(_show(c) for c in r["choices"]), "Kind": KIND_WORD[r["kind"]],
-               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r["source"],
+               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r.get("shown") or r["source"],
                "Chicago": ("CMOS " + r["chicago"]) if r["chicago"] else "", "Kept by": r["kept"], "Where it is kept": r["where"]}
         if ws is not None:
             row["Customer asks (where)"] = r.get("customer", "")

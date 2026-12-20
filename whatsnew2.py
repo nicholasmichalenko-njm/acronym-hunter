@@ -1,4 +1,4 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
     "3.23.0": ["Fill-ins (Production Standards): type a value once and it shows everywhere: a cover style that headers, "
@@ -407,4 +407,42 @@ OLDER = {
     "2.78.0": ["Automatic backups, a recovery copy after a crash, Effort record > Restore, and each effort reopens where you were."],
     "2.77.0": ["One author list in Settings for every name, with the efforts each name shows in."],
     "2.76.0": ["Update packs: install once, then update with one signed file."],
+    "3.29.1": ["Review: every capture can sit in a section of the structure: Into the target section, and one click to move it "
+               "(the card, a right-click, the Captured list). Captures follow their section when it is renamed or renumbered.",
+               "The menus across the top stand out: a blue band, the page you are on solid blue."],
+    "3.29.0": ["Settings > Review: decisions and captures: name, key, color and showing of every decision and capture, the "
+               "bar or More..., the order, what each effort type hides (an RFI shows Interest), and the team's own captures.",
+               "Review: one capture bar (bins are captures now), More... for the rest, and the Captured list as its own button."],
+    "3.28.1": ["Review: drag over words across sentences to pick them; Extract (Shift+S) makes them one sentence, split from "
+               "where they were. Rename a volume and number the volumes I, II, III; 1, 2, 3; or A, B, C.",
+               "Settings > Stages, gates and roles: Put back the built-in ones is gone."],
+    "3.28.0": ["Review: topics and Sort mode (keys 1 to 9), topics from the RFP's headings, a topic mapped to a section takes "
+               "its requirements there; RFI efforts open in Sort mode with Customer interest (I) and RFI suggestions.",
+               "Everything Review takes flows out: matrix columns (Topic, Customer objective, Key points, Source excerpt), the "
+               "setup per section, the Wall of Truth, Final Checks' written rules and the dashboard."],
+    "3.27.0": ["Document parts > Cover and Back cover > Edit the layout: move and resize the pictures, text boxes and tables "
+               "of a kept page in inches, and set which field each line of text shows; saved as a new copy.",
+               "Make templates: each volume can continue the page and chapter numbers of the volume before, suggested "
+               "from its draft."],
+    "3.26.0": ["Production Standards > Document parts: Cover, Front matter, Response, Appendices and Back cover, each with "
+               "what applies to it (numbering, header and footer, its page, TOC or captions, what it shares) over the same "
+               "values as the other menus, a drawn preview, and Save this part as a design to use on any part."],
+    "3.25.0": ["Production Standards: a menu across the top in the order a document is built (Pages, Styles, Numbering, "
+               "Tables, Content, Check), plain names, and the checks inside the sections they check.",
+               "Editing is two boxes, Effort type and Volume (a profile is now a volume), and This effort only.",
+               "One Import from a file: take one item, some or all, into what you are editing and the library; each section "
+               "has its own Import for its items. Allowed styles are ticked from a list, sorted by type, group or use case.",
+               "Headers and footers as a one-row table at inch widths, or from one of your Quick Parts kept as built.",
+               "Fill-ins are Fields. Make templates shows each template in full before any file is written."],
+    "3.24.0": ["Response Setup > Make templates and setup: for each planned volume, its template from Production Standards "
+               "(named for the effort and the volume, the next version, the volume on its cover) and the setup written on "
+               "it: the template's styles, cover, pagination and TOC stay, its sample pages go, and the RFP's words, support, "
+               "the customer's sentences, library context, your direction and notes each go in their own style, hidden text "
+               "unless you say otherwise. Ready to make lists what is still open first.",
+               "Header and footer designs kept whole: collect them from any template or document and put one on a part; its "
+               "tables, tab stops, pictures and fields come in exactly as built.",
+               "Quick Parts with list numbering now come in, their list definitions renumbered.",
+               "Production Standards: heading and list numbering show the number as it will look (1.1.1, Section A), typed "
+               "the same way; Learn from a file is Import from a file; the .dotx button is Make a .dotx template; no default "
+               "profile or effort type (you pick each time you start an effort); Export for review is gone."],
 }
