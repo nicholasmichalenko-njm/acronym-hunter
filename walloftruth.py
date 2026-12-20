@@ -4,7 +4,7 @@ and terms. Each truth has the words it appears beside in a draft; Check the draf
 sentence and lists every number beside those words that does not match, every old value still in use after the
 truth changed, and every wrong form written, with the volume and section. The team's wall (company facts for every
 effort) lives with the app; each effort's wall lives in its record. Rules only: no AI and no ML."""
-import datetime, getpass, hashlib, json, os, re, uuid
+import datetime, getpass, hashlib, json, os, re, uuid, zipfile
 
 KINDS = ("Number", "Fact", "Name", "Term")
 TEAM_FILE = "wall_of_truth.json"
@@ -211,17 +211,57 @@ def _key(tid, vol, sentence):
     return hashlib.sha1(f"{tid}|{vol}|{sentence}".encode("utf-8")).hexdigest()[:12]
 
 
-def check(rec, drafts, labels=()):
+def case_only(wrong, right):
+    """4.247.0 (WT1): True when a Never write form differs from the right one only by capitals (POP for PoP); such a form
+    is matched as written, so the right one is never flagged."""
+    return bool(wrong) and wrong != right and wrong.casefold() == (right or "").casefold()
+
+
+def _wrong_hit(w, right, text):
+    if case_only(w, right):
+        return re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", text) is not None
+    return re.search(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", text.lower()) is not None
+
+
+def picture_texts(path, kept=None):
+    """4.247.0 (WT1): [(name, text)] for the pictures of a Word draft whose text the reader kept (picture_text.json, read
+    by the acronym scan); a picture never read gives nothing. kept(key) -> text or None (default: picpool.kept)."""
+    import picreadings as PRD
+    if kept is None:
+        import picpool
+        kept = picpool.kept
+    out = []
+    try:
+        with zipfile.ZipFile(path) as z:
+            names = sorted(n for n in z.namelist() if n.startswith("word/media/"))
+            for i, n in enumerate(names, 1):
+                key = PRD.key_of_bytes(z.read(n))
+                text = kept(key) if key else None
+                if text and str(text).strip():
+                    out.append((f"Picture {i}", " ".join(str(text).split())))
+    except (OSError, zipfile.BadZipFile, KeyError):
+        return []
+    except Exception:                                   # noqa: BLE001  no reader signature here: no picture text
+        import diag
+        diag.swallowed()
+    return out
+
+
+def check(rec, drafts, labels=(), pictures=None):
     """Every place a draft disagrees with the wall. drafts: [(volume, .docx path)]. Returns [{"id", "label", "value",
-    "volume", "section", "sentence", "problem", "found", "key"}], the ignored ones left out."""
+    "volume", "section", "sentence", "problem", "found", "key"}], the ignored ones left out. 4.247.0 (WT1): a case-only
+    wrong form counts capitals, and the text kept for each draft's pictures is checked for wrong forms too ("picture":
+    True); pictures: {path: [(name, text)]} given, else read with picture_texts."""
     import themes as TH
     ignored = set(rec.data.get("truth_ignored", []))
-    parts = []
+    parts, pics = [], []
     for vol, path in drafts:
         try:
             parts.append((vol, TH.draft_sections(path, list(labels))))
         except Exception:
             continue
+        got = pictures.get(path, []) if isinstance(pictures, dict) else picture_texts(path)
+        pics += [(vol, name, text) for name, text in got]
     out = []
     for t in items(rec):
         want = norm_number(t["value"]) if t.get("kind") in ("Number", "Fact") else ""
@@ -233,8 +273,8 @@ def check(rec, drafts, labels=()):
                     probs = []
                     low = s.lower()
                     for w in t.get("wrong", []):
-                        if re.search(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", low):
-                            probs.append((f"says “{w}”; the wall says “{t['value']}”", w))
+                        if _wrong_hit(w, t["value"], s):
+                            probs.append((_says(w, t["value"]), w))
                     for w in old_text:
                         if re.search(r"(?<!\w)" + re.escape(w.lower()) + r"(?!\w)", low):
                             probs.append((f"old wording “{w}”; now “{t['value']}”", w))
@@ -252,7 +292,21 @@ def check(rec, drafts, labels=()):
                             continue
                         out.append({"id": t["id"], "label": t["label"], "value": t["value"], "volume": vol, "section": sec,
                                     "sentence": s[:600], "problem": p, "found": w, "key": k})
+        for vol, name, text in pics:                    # 4.247.0 (WT1): wrong forms in our drafts' pictures
+            for w in t.get("wrong", []):
+                if not _wrong_hit(w, t["value"], text):
+                    continue
+                k = _key(t["id"], vol, f"{name}|{text}")
+                if k not in ignored:
+                    out.append({"id": t["id"], "label": t["label"], "value": t["value"], "volume": vol, "section": name,
+                                "sentence": text[:600], "problem": "in a picture: " + _says(w, t["value"]), "found": w,
+                                "key": k, "picture": True})
     return out
+
+
+def _says(w, right):
+    why = "; incorrect letter case" if case_only(w, right) else ""
+    return f"says “{w}”; the wall says “{right}”{why}"
 
 
 def ignore(rec, key, on=True):

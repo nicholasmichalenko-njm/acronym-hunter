@@ -1454,6 +1454,11 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+WALL OF TRUTH: CAPITALS COUNT, PICTURES READ (4.247.0)
+  - A Never write form that differs from the right one only by capitals (POP for PoP) is matched as written: POP is
+    flagged, PoP is not. Other wrong forms still match in any capitals.
+  - Check the drafts also reads the text the acronym scan kept for the pictures in our drafts; a wrong form there is
+    listed with its picture and "in a picture".
 LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
   - No page has a line under its title: rest the pointer on the title to read what the page is for.
   - A card's explanation is its title's tooltip. A card that says what a choice will change keeps its line.
