@@ -65,6 +65,8 @@ WRITING_META = {
     "unit_numeral": (FIXED, "9.13", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
     "unit_mixed": (FIXED, "10.49", "Copy Review checks it"),
     "data_rate": (CHOICE, "", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
+    # 4.264.0 (TE7, his card G2 15:02 MT "Title case 1-3, sentence below"): the check; each level's case is a value below
+    "heading_case": (SWITCH, "2.65", "Copy Review fixes it; Word: Fix Heading Case (tracked, with a comment)"),
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
@@ -80,6 +82,10 @@ VALUES = {
     "list_punct": ("Period only on sentences", ("Period only on sentences", "Period on every item", "No end marks"),
                    "Items in a vertical list start with a capital and end {w}."),
     "data_rate": ("Mbps", ("Mbps", "Mb/s", "Mbps; Mb/s"), "Data rates are written {w}."),
+    "heading_case_1": ("Title case", ("Title case", "Sentence case"), "Heading 1 is in {w}."),
+    "heading_case_2": ("Title case", ("Title case", "Sentence case"), "Heading 2 is in {w}."),
+    "heading_case_3": ("Title case", ("Title case", "Sentence case"), "Heading 3 is in {w}."),
+    "heading_case_4": ("Sentence case", ("Title case", "Sentence case"), "Heading 4 and lower are in {w}."),
 }
 # 4.262.0 (TE5, his words of 2026-12-20 14:55 MT): a choice rule may allow more than one form ("US; U.S."); either is
 # fine, and a draft that mixes them is flagged (his card G6-2, "Both allowed, one per draft").
@@ -104,11 +110,15 @@ FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car
               "Hyphenated": "hyphenated (non-compliant)",
               "Period only on sentences": "with a period only when they are sentences (if one is, every item takes one)",
               "Period on every item": "with a period on every item", "No end marks": "with no end mark",
+              "Title case": "title case (Chicago 8.159: Plan for the Ground Segment)",
+              "Sentence case": "sentence case (Plan for the ground segment)",
               "Mbps": "Mbps and Gbps", "Mb/s": "Mb/s and Gb/s", "Mbps; Mb/s": "Mbps or Mb/s, one way through the draft"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
 EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
-                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),)
+                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),) + tuple(
+    (f"heading_case_{n}", "Headings", f"The case of Heading {n}" + (" and lower" if n == 4 else ""), CHOICE, "2.65",
+     "Copy Review headings check; Word: Fix Heading Case", "System Overview / System overview") for n in (1, 2, 3, 4))
 
 # The rule each starter check keeps, as one sentence (the check says what it finds; the rule says what we write)
 WRITING_TEXT = {
@@ -147,6 +157,7 @@ WRITING_TEXT = {
     "unit_symbol": "A unit symbol keeps its case, is never plural and takes no period (kHz, kg).",
     "unit_numeral": "A number with a unit symbol is a numeral (5 kg).",
     "unit_mixed": "One unit is written one way through the draft (km or kilometers).",
+    "heading_case": "Each heading level keeps one case, as Rules sets it for the level.",
 }
 
 # Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force
@@ -298,6 +309,10 @@ def writing(config_dir, ws=None):
              WRITING_META.get(rid, (SWITCH, "", ""))[1], WRITING_META.get(rid, (SWITCH, "", "Copy Review checks it"))[2], ex)
             for rid, g, f, ex in starter]
     rows += list(EXTRA_WRITING)
+    order = {}
+    for x in rows:
+        order.setdefault(x[1], len(order))
+    rows.sort(key=lambda x: order[x[1]])                     # 4.264.0: one group's rules together (a value row beside its check)
     for rid, group, finds, kind, cmos, kept, ex in rows:
         r = {"id": rid, "tab": WRITING, "group": group, "kind": kind, "chicago": cmos, "kept": kept, "example": ex,
              "where": "Rules", "choices": (), "value": None, "on": True, "customer": "",

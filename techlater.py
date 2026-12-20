@@ -10,7 +10,7 @@ Keep Together (techedit._caps_and_keep):
                    Rules allows (10.33; his card G6-2: "Both allowed, one per draft").
     4.263.0 (TE6)  prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py; his cards G7 "Closed
                    (Chicago), with exceptions" 14:58 MT and G8 "Chicago: period only on sentences" 15:00 MT).
-    4.264.0 (TE7)  heading case per level, G2 (techheads.py).
+    4.264.0 (TE7)  heading case per level, G2 (techheads.py; his card G2 "Title case 1-3, sentence below" 15:02 MT).
 
 review(paras, sheet, acronyms, on, add): add(rule id, paragraph i, start, end, fix, why, level=None, hit=None) for each
 finding. Running text only (no headings or tables) unless a check says otherwise. The same rules as the Technical Edit
@@ -201,3 +201,5 @@ def review(paras, sheet, acronyms, on, add):
         punctuation(p, on, add, values, us)
     import techforms                                           # 4.263.0 (TE6)
     techforms.review(paras, sheet, acronyms, on, add)
+    import techheads                                           # 4.264.0 (TE7)
+    techheads.review(paras, sheet, acronyms, on, add)

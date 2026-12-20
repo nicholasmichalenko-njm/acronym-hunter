@@ -173,6 +173,8 @@ def rules():
         ("unit_numeral", "Units", "A number spelled out before a unit symbol", FIX, "five kg"),
         ("unit_mixed", "Units", "One unit written both as a symbol and in words", CHECK, "km and kilometers"),
         ("data_rate", "Units", "A data rate written another way than Rules says", FIX, "Mb/s for Mbps"),
+        # 4.264.0 (TE7): heading case per level, G2 (techheads.py)
+        ("heading_case", "Headings", "A heading in another case than Rules says for its level", FIX, "System overview in Heading 1"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
