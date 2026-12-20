@@ -352,7 +352,7 @@ class TechEditPage(QWidget):
             except OSError:
                 diag.swallowed()
                 word = " The cross-reference fixes could not be written for Word."
-        diag.activity("techedit_copy_made", n=got["changes"] + got["comments"], refs=len(refs))
+        diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
         self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change(s), {got['comments']} comment(s)"
                         + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + "." + word)
         return out
