@@ -33,7 +33,7 @@ RULES = [
     ("global", "Global Standards (the foundation, its column, its value; Nicholas 2026-11-13 13:51 and 2026-11-14), beside "
      "Effort Standards; and the Global Wall of Truth with its Global facts (his card 2026-12-20 10:56 MT; his words 10:57 MT: "
      "a list is Global or Effort, never Team); no other use of the word",
-     r"\b[Gg]lobal(ly)?\b", r"Global (Standards|Wall of Truth|facts)"),
+     r"\b[Gg]lobal(ly)?\b", r"Global (Standards|Wall( of Truth)?|facts)"),   # 4.260.0: Put on the Global Wall (design 8)
     ("company-standards", "Global Standards (4.31.0: one name for the foundation)", r"Company Standards", r"$^"),
     ("publish-standards", "update (Update Global Standards; Nicholas 2026-11-14: publish reads as going live to the public)",
      r"[Pp]ublish(ed|ing|es)? (the |a |to the )?(Global Standards|version)", r"$^"),
