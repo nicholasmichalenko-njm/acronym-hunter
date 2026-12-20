@@ -27,7 +27,9 @@ def dark(app):
     from PySide6.QtGui import QColor, QFont, QPalette
     from skqt import design as D
     t = D.DARK
-    app.setStyle("Fusion")
+    from skqt import motion as MO                    # 4.241.0 (LF2): tooltips wait half a second, as in Stationkeeper
+    app._sk_style = MO.style()
+    app.setStyle(app._sk_style)
     pal = QPalette()
     for role, key in ((QPalette.Window, "bg"), (QPalette.WindowText, "text"), (QPalette.Base, "surface"),
                       (QPalette.AlternateBase, "surface2"), (QPalette.Text, "text"), (QPalette.Button, "surface"),
@@ -36,6 +38,8 @@ def dark(app):
                       (QPalette.PlaceholderText, "faint"), (QPalette.Mid, "border")):
         pal.setColor(role, QColor(t[key]))
     app.setPalette(pal)
+    from PySide6.QtGui import QFontDatabase
+    D.UI_FONT = D.pick_font(QFontDatabase.families())   # 4.240.0 (LF1): Segoe UI Variable where Windows has it
     app.setFont(QFont(D.UI_FONT, D.TYPE["body"]))
     app.setStyleSheet(D.qss(t))
     D._current.update(t=t, dark=True)

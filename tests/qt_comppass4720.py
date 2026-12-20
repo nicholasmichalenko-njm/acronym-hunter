@@ -60,7 +60,7 @@ def fresh():
 
 
 SM = __import__("skqt.shredmenu", fromlist=["x"])
-check("Shred has no tabs: the passes' keys open the one page", "assign" not in MW.TABS)
+check("the passes' keys open the one page, lighting Shred's Shred tab (MP1: Shred has tabs)", all(MW.HEAD_OF[k] == "assign" and MW.SHOWN_AS[k] == "assign" for k in ("subpass", "comppass", "delivpass")))
 M.outline[:] = C.parse_outline("Volume I Technical\n1 Technical Approach\n1.1 Thermal Design\n2 Management")
 w.go("comppass"); app.processEvents()
 check("the old tab's key opens the Shred page with its menu, titled Shred", w.stack.currentWidget() is pg and pg.focus == "comp" and SM.active(pg)

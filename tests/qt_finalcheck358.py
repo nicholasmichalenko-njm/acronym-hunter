@@ -26,17 +26,17 @@ def check(name, ok, info=""):
 app = QApplication([]); theme.apply(app)
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 from skqt import mainwin as MW
-check("Submit holds Final Check (3.75.0: nine groups)", ("finalcheck", "Submission Check") in dict(MW.RAIL)["Effort"])   # 4.61.0
-check("4.91.0: the two older pages are no longer its tabs", [k for k, _t in MW.TABS["finalcheck"]] == ["finalcheck", "postsub", "keywords"])
+check("Submit holds Submission Check (MP1)", ("deliverables", "Submit") in dict(MW.RAIL)["Effort"] and ("finalcheck", "Submission Check") in MW.TABS["deliverables"])   # 4.61.0
+check("4.91.0: the two older pages are no longer its tabs; MP1: Submit's tabs", [k for k, _t in MW.TABS["deliverables"]] == ["deliverables", "finalcheck", "postsub"])
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 import unfiled as UF
 w.work_on(UF.NAME); app.processEvents()
-w.step_btns["finalcheck"].click(); app.processEvents()
+w.rail_go("finalcheck"); app.processEvents()
 fp = w.finalcheck_page
-check("the menu item opens the report, with its tabs", w.stack.currentWidget() is fp and w._tab_keys == ["finalcheck", "postsub", "keywords"])
+check("the menu item opens the report, with its tabs", w.stack.currentWidget() is fp and w._tab_keys == ["deliverables", "finalcheck", "postsub"])
 w.go("checks"); app.processEvents()
-check("4.91.0: Checks in detail is a tab only while it is open, after the report", w.stack.currentWidget() is w.checks_page and w._tab_keys == ["finalcheck", "checks", "postsub", "keywords"]
-      and w.step_btns["finalcheck"].isChecked())
+check("4.91.0: Checks in detail is a tab only while it is open, after the report", w.stack.currentWidget() is w.checks_page and w._tab_keys == ["deliverables", "finalcheck", "checks", "postsub"]
+      and w.step_btns["deliverables"].isChecked())
 w.go("finalcheck"); app.processEvents()
 check("no volumes yet: one sentence and one button (4.91.0)", fp.check() == [] and fp.none.isVisibleTo(w) and not fp.rcard.isVisibleTo(w) and not fp.top.isVisibleTo(w))
 

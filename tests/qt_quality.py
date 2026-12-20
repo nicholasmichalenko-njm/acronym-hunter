@@ -35,7 +35,7 @@ VDIR = os.path.join(tmp, "volumes"); os.makedirs(VDIR)
 VOL = shutil.copy2(os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx"), VDIR)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-check("the rail: Final Check (Submission Check is its tab, 3.58.0), After Submission (Keywords its tab), Settings (3.75.0)", all(k in w.step_btns for k in ("finalcheck", "settings")) and "postsub" in dict(__import__("skqt.mainwin", fromlist=["x"]).TABS["finalcheck"]))
+check("the rail: Final Check (Submission Check is its tab, 3.58.0), After Submission (Keywords its tab), Settings (3.75.0)", all(k in w.step_btns for k in ("deliverables", "settings")) and "postsub" in dict(__import__("skqt.mainwin", fromlist=["x"]).TABS["deliverables"]))   # MP1: Submit
 # a new effort from Settings
 w.go("settings"); app.processEvents()
 sp = w.settings_page
@@ -71,7 +71,7 @@ p = qp.export(os.path.join(tmp, "qa.xlsx")); made = qp.lists(os.path.join(tmp, "
 check("export the report and the volume's acronym list", p and os.path.isfile(p) and made and made[0].endswith("_Acronym_List.docx"))
 # 2.86.0 response quality: submission volumes marked once, the lists to submit leave out what no volume uses
 w.go("qa"); app.processEvents()
-check("the page says which end it serves", "END" in qp.where.text() and "Submission Check" == w.page_title.text() and w._tab_keys[w.page_tabs.currentIndex()] == "qa")
+check("the page says which end it serves", "END" in qp.where.text() and "Submit" == w.page_title.text() and w._tab_keys[w.page_tabs.currentIndex()] == "qa")
 check("submission volumes are marked once and saved", qp.add_volumes([VOL]) == 1 and qp.add_volumes([VOL]) == 0
       and qp.vol_list.count() == 1 and w.ws.get("submission_volumes") == [VOL])
 qp.check_volumes()
@@ -131,8 +131,9 @@ import docversions as DV
 cdoc = os.path.join(CDIR, "Kestrel_RFP_Sections_C_L_M.docx")
 DV.Library(w.ws.p("documents")).load().add(cdoc, [{"x": "The Offeror shall comply.", "l": "1"}], doc_name="Kestrel RFP")
 DV.Library(w.ws.p("documents")).load().add(VOL, [{"x": "Our approach.", "l": "1"}], doc_name="Our volume", category="ours")
+__import__("pickversion").all_on(w.ws)                   # 4.235.0 (NR2): the suggested ones picked onto Acronyms' list
 w.go("acronyms"); app.processEvents()
-check("Customer terms scans the Library's customer documents, not ours", w.acronym_page.customer_paths() == [cdoc]
+check("Customer terms scans the Library's customer documents on Acronyms' list, not ours", w.acronym_page.customer_paths() == [cdoc]
       and "START" in w.acronym_page.where.text(), w.acronym_page.customer_paths())
 # keywords
 w.go("keywords"); app.processEvents()

@@ -69,7 +69,7 @@ def exclusion_list():
     import exclusionlists as XL
     A.load_database()                                   # an Exclude row not carried yet reaches the workbook first
     rows = sorted(XL.read()[XL.TERMINOLOGY], key=lambda r: r["term"].casefold())
-    return [(r["term"], "Terminology", r["note"]) for r in rows]
+    return [(r["term"], "Ordinary word", r["note"]) for r in rows]
 
 
 def on_exclusion_list(term):

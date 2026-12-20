@@ -12,16 +12,27 @@ import datetime, json, os, shutil
 import redlinecopy as RC
 
 
+WORD = (".docx", ".docm")
+
+
 def kind(path):
+    """"pdf", "picture", "word" (4.228.0), or "" for a file Redlining cannot prepare."""
     import ocrpdf
     low = (path or "").lower()
-    return "pdf" if low.endswith(".pdf") else ("picture" if ocrpdf.is_image(low) else "")
+    if low.endswith(".pdf"):
+        return "pdf"
+    if ocrpdf.is_image(low):
+        return "picture"
+    return "word" if low.endswith(WORD) else ""
 
 
 def sources(lib, marked=True):
-    """[(doc id, name, path, kind)] of every document whose latest version is a PDF or a picture on this PC. 4.25.3
-    (answer 25: "I only run redlines on things we mark as a Redlined Deliverable"): only those marked Redlined
-    Deliverable, unless marked is False."""
+    """[(doc id, name, path, kind)]. 4.25.3 (answer 25: "I only run redlines on things we mark as a Redlined
+    Deliverable"): only those marked To redline, unless marked is False. 4.228.0 (Nicholas 2026-12-18: "it should be
+    populating a list already from the document, for any document that's listed for redlines"): every marked document
+    is a row, whatever its file: a PDF or a picture is prepared as before, a Word file gets a working copy, another file
+    has kind "file", and one whose file is not on this PC has path "" and kind "missing". With marked False (the
+    documents that could be marked), only the files Redlining can prepare."""
     out = []
     for d in lib.all:
         if not d.get("versions"):
@@ -29,8 +40,27 @@ def sources(lib, marked=True):
         if marked and "redline" not in (d.get("returns") or []):
             continue
         p = lib.path_of(d["versions"][-1])
-        if p and kind(p) and os.path.isfile(p):
-            out.append((d["id"], d["name"], p, kind(p)))
+        here = bool(p) and os.path.isfile(p)
+        k = kind(p) if here else ""
+        if k:
+            out.append((d["id"], d["name"], p, k))
+        elif marked:
+            out.append((d["id"], d["name"], p if here else "", "file" if here else "missing"))
+    return out
+
+
+def rows_of(lib, ids):
+    """4.235.0 (NR2): the rows of the documents on Redlining's own list (toollists), in its order, as sources() makes
+    a marked document's row (a file not on this PC: path "", kind "missing")."""
+    out = []
+    for i in ids or []:
+        d = lib.doc(i)
+        if d is None or not d.get("versions"):
+            continue
+        p = lib.path_of(d["versions"][-1])
+        here = bool(p) and os.path.isfile(p)
+        k = kind(p) if here else ""
+        out.append((d["id"], d["name"], p if here else "", k or ("file" if here else "missing")))
     return out
 
 
@@ -101,10 +131,34 @@ def _side_update(copy, **more):
     return side
 
 
+def word_copy(path, folder):
+    """4.228.0: a Word file marked To redline is redlined in a dated working copy in folder (the file itself is never
+    changed), with the sidecar the checks read. Returns the same keys as redlinecopy.build."""
+    import redlinecheck as CK
+    os.makedirs(folder, exist_ok=True)
+    out = os.path.join(folder, RC.copy_name(path))
+    if os.path.abspath(out) == os.path.abspath(path):
+        raise ValueError("This Word file is already today's working copy.")
+    n = 2
+    while os.path.exists(out):                     # a copy marked up today is never written over: Prepare again adds (2)
+        out = os.path.join(folder, RC.copy_name(path)[:-5] + f" ({n}).docx"); n += 1
+    shutil.copyfile(path, out)
+    paras = [p for p in CK.docx_paragraphs(out, reject=True) if p["text"].strip()]
+    side = {"format": RC.FORMAT, "layout": "word", "source": os.path.basename(path), "source_sha256": RC._sha(path),
+            "made": datetime.datetime.now().isoformat(timespec="microseconds"), "paragraphs": paras, "set_aside": []}
+    with open(out + RC.SIDE, "w", encoding="utf-8") as f:
+        json.dump(side, f, indent=1, ensure_ascii=False)
+    return {"path": out, "paragraphs": len(paras), "headings": 0, "tables": 0, "set_aside": 0, "pictures": 0,
+            "word": True}
+
+
 def prepare(path, folder, copies_folder="", layout=None, comments=True):
     """Routes 1 and 2: the Word copy of a PDF or a picture, in folder, with the PDF's comments placed. Returns
-    redlinecopy.build's result. Raises ValueError when the file has no words to read."""
+    redlinecopy.build's result. Raises ValueError when the file has no words to read. 4.228.0: a Word file gets its
+    working copy (word_copy)."""
     import ocrpdf
+    if kind(path) == "word":
+        return word_copy(path, folder)
     if not copies_folder and ocrpdf.needs_copy(path):       # a file outside any effort: its page copy is not kept
         import tempfile
         copies_folder = tempfile.mkdtemp(prefix="sk_redline_")

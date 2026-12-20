@@ -1,21 +1,24 @@
-"""A draft filed on Documents is read in the background (4.176.0, step DC1 of the Acronyms drafts design; his card P1,
-2026-12-11 11:14 MT: "Read it at once, one way in").
+"""A draft filed on Documents is offered, and read in the background when he says so (4.176.0, step DC1 of the
+Acronyms drafts design, read it at once; 4.234.0, step NR1 of the Documents hub, his card N4 of 2026-12-18 20:10 MT:
+"Offer it, one click": nothing is read until he presses Check it).
 
 One step behind every way a draft lands on Documents: File as the next draft, File all, Add documents with the type
 Draft, a new version added to a draft, a file dropped on a folder that gives the type Draft, a document given the type
 Draft, and a draft carried in from the Acronym Finder. Each ends with Documents shown again, which calls notice():
-the drafts whose newest version was not read (draftread.waiting) are read one after another on a worker thread, as
+the drafts whose newest version was not read (draftread.waiting) are offered on the line ("Draft 4 of Technical Volume
+is new.", with Check it); once pressed (ask) they are read one after another on a worker thread, as
 Read again reads them (text and figures), and each reading is kept on the window's thread exactly as Read again keeps
 it (DraftAcrPage.took). The app stays usable; no window opens and the page he is on does not change (call 5).
 
-A line under the Acronyms tab row says "Reading Draft 3 of Technical Volume..." and then what changed, with Open
-Changes; a short message says the same. A read that fails says so with Read it again; the file stays filed. An effort
+A line under the Acronyms tab row says "Reading Draft 3 of Technical Volume..." and then how it stands against the
+effort's list, with Open Lists (4.230.0, DL1: the Changes tab is gone); a short message says the same. A read that fails says so with Read it again; the file stays filed. An effort
 that closes while its draft is read keeps nothing of that reading (the reading is kept in one step, on the window's
 thread, only when the effort is still the one it was read for), and the draft is read when the effort is next open. A
 newer draft of the same document filed meanwhile is the one kept.
 
 install(host) -> the window's Reader (the app starts it, skqt_main; a window without one reads nothing by itself)
-of(host) -> its Reader or None; notice(host, now=False) -> how many drafts wait (now: started at once, not on a timer)
+of(host) -> its Reader or None; notice(host, now=False) -> how many drafts wait (now: looked at once, not on a timer;
+nothing is read); ask(host) -> how many are being read (Check it)
 line_of(host) / show_line(host, on): the line under the tab row, on the four Acronyms tabs
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 import gc
@@ -28,9 +31,10 @@ import draftread as DR
 from . import design as D
 from . import progress as PR
 
-OPEN, AGAIN = "Open Changes", "Read it again"
-TIP_OPEN = "What this draft added, dropped and changed since the draft before"
+OPEN, AGAIN, CHECK = "Open Lists", "Read it again", "Check it"
+TIP_OPEN = "This draft against the effort's list: not in the list yet, and no longer found"
 TIP_AGAIN = "Reads the draft's file on Documents again"
+TIP_CHECK = "Reads the new draft against the effort's list, in the background. Nothing is read until you press it"
 
 
 class _Read(QThread):
@@ -64,6 +68,7 @@ class Reader(QObject):
         super().__init__(host)
         self.host = host
         self.queue, self.worker, self.root = [], None, None
+        self.offered = []                                 # 4.234.0 (NR1, N4): drafts waiting for Check it, never read by themselves
         self.failed = {}                                  # {doc id: (version id, the job, why)}: not tried again by itself
         self.timer = QTimer(self); self.timer.setSingleShot(True); self.timer.setInterval(300)
         self.timer.timeout.connect(self.look)
@@ -85,19 +90,22 @@ class Reader(QObject):
         self.timer.start()
 
     @Slot()
-    def look(self):
-        """The drafts not read yet join the queue. Returns how many wait, the one being read included."""
+    def look(self, go=False):
+        """The drafts not read yet are offered (4.234.0, NR1); go (Check it): they join the queue and are read. Returns
+        how many wait, the one being read included."""
         self.timer.stop()
         ws = getattr(self.host, "ws", None)
         if ws is None:
             return 0
         if self.root != ws.root:                          # another effort: what waited for the last one is dropped
-            self.queue, self.failed, self.root = [], {}, ws.root
+            self.queue, self.failed, self.root, self.offered = [], {}, ws.root, []
         try:
             every = DR.jobs(ws, self._m())
             now = {(j["doc"], j["version"]) for j in every}
             self.failed = {k: v for k, v in self.failed.items() if (k, v[0]) in now}   # no longer the draft's newest: forgotten
             want = DR.waiting(ws, self._m(), {k: v[0] for k, v in self.failed.items()}, every)
+            gone = set(__import__("toollists").out(ws, "acronyms"))      # 4.235.0 (NR2): taken out of Acronyms, not offered
+            want = [j for j in want if j["doc"] not in gone]
         except Exception:  # noqa: BLE001  a look that fails is not worth a page that will not open
             diag.swallowed()
             return 0
@@ -105,11 +113,25 @@ class Reader(QObject):
         have = {(j["doc"], j["version"]) for j in self.queue} | ({(cur["doc"], cur["version"])} if cur and self._mine() else set())
         self.queue = [j for j in self.queue if any(j["doc"] == x["doc"] and j["version"] == x["version"] for x in want)]
         new = [j for j in want if (j["doc"], j["version"]) not in have]
+        if not go:                                        # offered only: the line says so; only what was asked is read
+            self.offered = new
+            self._next()
+            show_line(self.host)
+            return len(new) + len(self.queue) + (1 if self.worker is not None and self._mine() else 0)
+        self.offered = []
         self.queue += new
         if new and self.worker is not None:
             self._say_reading()
         self._next()
         return len(self.queue) + (1 if self.worker is not None and self._mine() else 0)
+
+    def ask(self):
+        """Check it: the drafts offered are read, one after another. Returns how many are being read."""
+        diag.activity("draft_read_asked")
+        ws = getattr(self.host, "ws", None)
+        if ws is not None and self.offered:               # 4.235.0 (NR2): on Acronyms' own list from then on
+            __import__("toollists").add(ws, "acronyms", [j["doc"] for j in self.offered])
+        return self.look(go=True)
 
     def _mine(self):
         ws = getattr(self.host, "ws", None)
@@ -118,7 +140,7 @@ class Reader(QObject):
     def again(self):
         """Read it again: the drafts that could not be read are tried once more."""
         self.failed = {}
-        return self.look()
+        return self.look(go=True)
 
     # ------------------------------------------------------------ one read
     def _next(self):
@@ -214,7 +236,7 @@ class Reader(QObject):
             return self._failed(job, "the effort's list could not be opened")
         self.failed.pop(job["doc"], None)
         text = self.words(dict(DR.read_of(ws, job["doc"]), doc=job["doc"]))
-        for page in ("acrchanges_page", "acrlist_page"):          # the page he is on shows it without Read again
+        for page in ("acrlist_page",):          # the page he is on shows it without Read again
             p = getattr(host, page, None)
             try:
                 if p is not None and p.isVisible():
@@ -253,17 +275,21 @@ class Reader(QObject):
         if cur is not None:
             n = len(self.queue)
             return f"Reading {DR.name(cur)}..." + (f" {n} more wait{'s' if n == 1 else ''} their turn." if n else "")
+        if self.offered and self.root == ws.root and m is None:   # 4.234.0 (NR1, N4): offered, read only when asked
+            n = len(self.offered) - 1
+            return (f"{DR.name(self.offered[0])} is new." if not n else
+                    f"{DR.name(self.offered[0])} and {n} more draft{'s' if n > 1 else ''} are new.")
         if self.failed and self.root == ws.root and m is None:
             _v, job, why = list(self.failed.values())[-1]
             return self.fail_words(job, why)
         m = m or DR.last(ws)
         if m is None:
             return ""
-        cp = getattr(host, "acrchanges_page", None)
-        listed, customer, custlist = {}, {}, {}
+        rows, skip = {}, set()
         try:
-            if cp is not None:
-                (listed, customer), custlist = cp._lists(), cp._custlist()
+            lp = getattr(host, "acrlist_page", None)
+            rows = dict(lp.L.rows) if lp is not None and lp.L is not None else {}
+            skip = __import__("exclusionlists").leaves_out()
         except Exception:  # noqa: BLE001
             diag.swallowed()
         finds = None
@@ -273,7 +299,7 @@ class Reader(QObject):
             finds = sum(1 for vols in DV.pending(s).values() if m.get("volume") in vols) if s is not None else None
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        return DR.said(ws, m, listed, customer, custlist, finds)
+        return DR.said(ws, m, rows, finds, skip)
 
     def state(self):
         ws = getattr(self.host, "ws", None)
@@ -281,13 +307,15 @@ class Reader(QObject):
             return ""
         if self.reading() is not None and self._mine():
             return "reading"
+        if self.offered and self.root == ws.root:
+            return "offered"
         if self.failed and self.root == ws.root:
             return "failed"
         return "read" if DR.last(ws) is not None else ""
 
     def open_changes(self):
-        self.host.go("acrchanges")
-        diag.activity("draft_read_open_changes")
+        self.host.go("acrlist")                        # 4.230.0 (DL1): the draft against the list, on Lists
+        diag.activity("draft_read_open_lists")
 
     def _say_reading(self):
         show_line(self.host)
@@ -295,7 +323,7 @@ class Reader(QObject):
     def drop(self):
         """The window is closing, or the effort: what waits is forgotten and the read under way is asked to stop."""
         self.timer.stop()
-        self.queue = []
+        self.queue, self.offered = [], []
         if self.worker is not None:
             self.worker.stop_asked = True
 
@@ -313,7 +341,8 @@ def install(host):
 
 
 def notice(host, now=False):
-    """Documents may hold a draft that was not read. Returns how many wait (0 on a timer: it looks in a moment)."""
+    """Documents may hold a draft that was not read: it is offered, not read (4.234.0, NR1). Returns how many wait (0 on
+    a timer: it looks in a moment)."""
     rd = of(host)
     if rd is None:
         return 0
@@ -321,6 +350,12 @@ def notice(host, now=False):
         return rd.look()
     rd.soon()
     return 0
+
+
+def ask(host):
+    """Check it (4.234.0, NR1): the drafts offered are read. Returns how many are being read."""
+    rd = of(host)
+    return rd.ask() if rd is not None else 0
 
 
 def closing(host):
@@ -351,6 +386,8 @@ class Line(QFrame):
             return None
         if self.button.text() == AGAIN:
             return rd.again()
+        if self.button.text() == CHECK:
+            return rd.ask()
         return rd.open_changes()
 
     def refresh(self, on=True):
@@ -358,11 +395,11 @@ class Line(QFrame):
         text = rd.words() if rd is not None and on else ""
         state = rd.state() if rd is not None else ""
         self.say.setText(text)
-        self.button.setText(AGAIN if state == "failed" else OPEN)
-        self.button.setToolTip(TIP_AGAIN if state == "failed" else TIP_OPEN)
+        self.button.setText(AGAIN if state == "failed" else CHECK if state == "offered" else OPEN)
+        self.button.setToolTip(TIP_AGAIN if state == "failed" else TIP_CHECK if state == "offered" else TIP_OPEN)
         keys, i = getattr(self.host, "_tab_keys", None) or [], self.host.page_tabs.currentIndex()
-        on_changes = (keys[i] if 0 <= i < len(keys) else "") == "acrchanges"     # the tab picked (the page may not be up yet)
-        self.button.setVisible(state == "failed" or (state == "read" and not on_changes))
+        on_changes = (keys[i] if 0 <= i < len(keys) else "") == "acrlist"     # the tab picked (the page may not be up yet)
+        self.button.setVisible(state in ("failed", "offered") or (state == "read" and not on_changes))
         self.setVisible(bool(text))
         return text
 

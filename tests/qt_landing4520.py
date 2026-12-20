@@ -55,7 +55,7 @@ _status = w.status
 w.status = lambda t, *a, **k: (statuses.append(t), _status(t, *a, **k))
 docx = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Technical_Volume.docx")
 pdf = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Program_Manual.pdf")
-STEPS = ("library", "assign", "matrix", "setups", "drafts", "finalcheck")
+STEPS = ("library", "assign", "acronyms", "techedit", "drafts", "deliverables")   # MP1: the menu entries (Matrix, Setup and Submission Check are tabs)
 
 
 def shown(key):
@@ -96,10 +96,20 @@ check("a file no door reads: refused with a plain sentence", DVW.ask(w, [os.path
 # ---- 2. Acronyms, into a new effort
 scans = []
 w.acronym_page.scan = lambda paths, folder=None: scans.append(list(paths)) or "scan"
+from PySide6.QtWidgets import QDialog
+from skqt import adddocs as ADD, librarypage as LPG
+ADD.AddDialog.exec = lambda self: QDialog.Accepted    # 4.224.0: the file is filed in the effort's Documents first
+LPG.IntakeDialog.exec = lambda self: QDialog.Accepted
 got = DVW.ask(w, [docx], answer=("acronyms", ("new_effort", "Kestrel bid", tmp)))
+pump()
+t0 = time.time()
+while (w.library_page.running() or not scans) and time.time() - t0 < 120:
+    app.processEvents(); time.sleep(0.02)
 pump()
 check("Acronyms with a new effort: made, opened, and it lands on Acronyms scanning the file", got == "Kestrel bid" and w.effort_name == "Kestrel bid"
       and w.stack.currentWidget() is w.acronym_page and scans and docx in scans[-1], (got, w.effort_name, scans))
+check("... the file is in the effort's Documents (4.224.0)", any(x["name"].startswith("Kestrel Technical Volume")
+      for x in w.library_page.lib.all), [x["name"] for x in w.library_page.lib.all])
 check("the menu shows the steps, as it did before (4.60.0)", all(shown(k) for k in STEPS))
 w.go("overview"); pump()
 check("the Overview: the next step, and the doors' row with three doors under it", ov.body.isVisibleTo(w) and ov.next_card.isVisibleTo(w)

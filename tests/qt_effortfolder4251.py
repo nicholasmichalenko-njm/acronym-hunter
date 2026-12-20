@@ -65,13 +65,13 @@ check("a file put into the effort's folder is added by itself: a line says what 
 lib = DV.Library(w.ws.p("documents")).load()
 names = sorted(d["name"] for d in lib.all)
 da = next((d for d in lib.all if d["name"].startswith("Kestrel rates")), None)
-check("... as one of our own documents, for reference, where it sits", len(lib.all) == 2 and da is not None and da["category"] == "ours"
-      and lib.role_of(da) == "reference" and os.path.normcase(w.library_page.lib.path_of(da["versions"][-1])) == os.path.normcase(a)
+check("... as one of our own documents, with no type yet (4.234.0, N3), where it sits", len(lib.all) == 2 and da is not None and da["category"] == "ours"
+      and lib.role_of(da) == "not_needed" and os.path.normcase(w.library_page.lib.path_of(da["versions"][-1])) == os.path.normcase(a)
       and not os.path.isdir(os.path.join(root, "Library", "Our Documents")), names)
 check("... with the folder it is in", da is not None and da["folder"] == "06_Cost and Pricing"
       and next(d for d in lib.all if d["name"].startswith("Kestrel gate"))["folder"] == "03_Briefings and Approvals/Gate")
 check("... shown under Internal, tinted, with no status", DF.set_side(lp, "ours") == "ours" and lp.table.rowCount() == 2
-      and lp.table.item(0, 2).text() == "Internal" and lp.table.item(0, 4).text() == "Reference" and lp.table.item(0, 5).text() == "")
+      and lp.table.item(0, 2).text() == "Internal" and lp.table.item(0, 4).text() == "No type" and lp.table.item(0, 5).text() == "")
 DF.set_side(lp, "all")
 f2 = w.watch_now()
 check("checked again: nothing more comes in, nothing offered", not f2["auto"] and not f2["new"] and len(DV.Library(w.ws.p("documents")).load().all) == 2, f2)
@@ -100,11 +100,11 @@ n0 = len(DV.Library(w.ws.p("documents")).load().all)
 lp.package_answer = None
 g = put(os.path.join(cd, "Heron Amendment 2.txt"), "AMENDMENT 2. Section L.3 is replaced. Volume I shall not exceed 40 pages.")
 f5 = w.watch_now()
-check("... a line says what came in and what it is for", "1 file(s) came into the customer's folder and was added to Documents for the shred" in w.last_came_in
+check("... a line says what came in and what it is for", "1 file(s) came into the customer's folder and was added to Documents as the customer's documents" in w.last_came_in
       and "Heron Amendment 2.txt" in w.last_came_in and wait(lambda: not lp.running()), w.last_came_in)
 lib = DV.Library(w.ws.p("documents")).load()
 dg = next((d for d in lib.all if d["category"] == "customer"), None)
-check("... as the customer's, For the shred", len(lib.all) == n0 + 1 and dg is not None and dg["category"] == "customer" and lib.role_of(dg) == "matrix",
+check("... as the customer's, a Customer document (nothing extracted)", len(lib.all) == n0 + 1 and dg is not None and dg["category"] == "customer" and lib.role_of(dg) == "matrix",
       (n0, [(d["name"], d["category"], lib.role_of(d)) for d in lib.all], lp.panel.title.text(), [x.text() for x in lp.panel.findChildren(type(lp.panel.title))][:6]))
 f6 = w.watch_now()
 check("... once: checked again, nothing more comes in", not f6["auto"] and not any(os.path.basename(p) == "Heron Amendment 2.txt" for p, _c in f6["new"]), f6)

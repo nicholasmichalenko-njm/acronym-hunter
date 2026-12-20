@@ -84,7 +84,8 @@ w.go("efforts"); app.processEvents()
 check("and in All Efforts", "Osprey" in w.efforts_page.cards)
 check("every page opens on the new effort", not visit() and not errors, errors[-1:] if errors else "")
 ap = w.assign_page
-check("Review shows nothing of Kestrel: no page, no files, no queue", w.review is None and not ap.view.boxes and ap.files.count() == 0
+check("Review shows nothing of Kestrel: no page, no files, no queue", w.review is None and not ap.view.boxes
+      and [ap.files.itemText(i) for i in range(ap.files.count())] in ([], ["Add from Documents..."])   # 4.235.0 (NR2)
       and not ap.queue_lbl.text() and not ap.file)
 check("Structure Builder, Matrix and L/M Crosswalk show nothing of Kestrel", w.structure_page.btree.topLevelItemCount() == 0
       and w.matrix_page.model.rowCount() == 0 and w.crosswalk_page.table.rowCount() == 0)

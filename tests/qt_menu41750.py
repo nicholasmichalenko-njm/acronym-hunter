@@ -35,17 +35,17 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 
 effort = [t for _k, t in MW.RAIL[0][1]]
-check("the Effort group: Overview, Documents, then the tools", effort == ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts",
-                                                                      "Acronyms", "Deliverables", "Redlining", "Submission Check"], effort)
+check("the Effort group: Overview, Documents, then the tools (MP1: the pillars, a line, the rest)", effort == ["Overview", "Documents", "Shred", "Acronyms",
+                                                                      "Technical Editing", "Drafts", "Redlining", "Submit"], effort)
 lay = w.step_btns["home"].parentWidget().layout()
 pos = {lay.itemAt(i).widget(): i for i in range(lay.count()) if lay.itemAt(i).widget() is not None}
 said = [x.text() for x in pos if isinstance(x, QLabel)]
 check("no label says The customer's ask or Our response", not any(t in ("The customer's ask", "Our response") for t in said)
       and not hasattr(NR, "HALVES"), said)
 line = getattr(w, "menu_line", None)
-check("a thin line with no words sits just under Documents, above Shred",
+check("a thin line with no words (MP1: above Drafts, under Technical Editing)",
       line is not None and not isinstance(line, QLabel) and line.height() <= 2
-      and pos[w.step_btns["library"]] + 1 == pos[line] == pos[w.step_btns["assign"]] - 1)
+      and pos[w.step_btns["techedit"]] + 1 == pos[line] == pos[w.step_btns["drafts"]] - 1)
 check("... Overview and Documents are above it, next to each other", pos[w.step_btns["home"]] + 1 == pos[w.step_btns["library"]])
 check("... it shows with nothing open", not line.isHidden())
 
@@ -56,8 +56,8 @@ check("Standards and Formatting in the direction's order",
 check("Global Standards is no entry in the menu", "globalstd" not in w.step_btns
       and all(t != "Global Standards" for _g, items in MW.RAIL for _k, t in items))
 check("Settings is as it was", [t for _k, t in MW.RAIL[-1][1]] == ["Effort Activity", "Effort Backup", "Settings"])
-check("the group headings: Technical Editing (4.229.0) and Standards and Formatting",
-      [h.text() for h in w.group_heads.values() if h is not None] == ["TECHNICAL EDITING", "STANDARDS AND FORMATTING"])
+check("the one group heading: Standards and Formatting (MP1: Technical Editing is an Effort entry)",
+      [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
 
 w.go("prodstd"); app.processEvents()
 check("Formatting is a page of its own, by that name", w.page_title.text() == "Formatting" and w.step_btns["prodstd"].isChecked()
@@ -74,7 +74,7 @@ w.go("formatstd"); app.processEvents()
 check("... they stay in view on the next standards page", ES.viewing_global() and w.stack.currentWidget() is w.formatstd_page)
 w.go("home"); app.processEvents()
 check("... and leave view on any other page", not ES.viewing_global())
-check("the line under Documents still shows with an effort open", not line.isHidden())
+check("the line above Drafts still shows with an effort open", not line.isHidden())
 
 from skqt import programsview as PV
 saved = PV.is_open

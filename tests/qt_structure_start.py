@@ -59,7 +59,7 @@ M = w.review.M
 w.assign_page.start_btn.click(); app.processEvents()
 sp = w.structure_page
 check("... Start from... opens Setup, the sections' text and Start from showing (3.30.0; 3.74.0 one page)", w.stack.currentWidget() is w.setups_page
-      and sp.text_panel.isVisibleTo(w) and w.page_title.text() == "Setup")
+      and sp.text_panel.isVisibleTo(w) and w.page_title.text() == "Shred" and w._tab_keys[w.page_tabs.currentIndex()] == "setups")   # MP1: Shred's Setup tab
 txt = sp.text.toPlainText()
 check("it shows what the RFP prescribes: three volumes and the sections under them", "Volume I Technical" in txt
       and "Volume III Cost" in txt and "    1 Technical Approach" in txt, txt)

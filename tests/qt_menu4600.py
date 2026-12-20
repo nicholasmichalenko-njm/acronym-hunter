@@ -27,8 +27,7 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-MENU = ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check",
-        "Copy Review", "Style Sheet", "Readability",   # 4.229.0 (TE1): the Technical Editing section
+MENU = ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Drafts", "Redlining", "Submit",   # MP1: the pillars first
         "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
@@ -57,7 +56,7 @@ check("the menu, in order", menu() == MENU, menu())
 check("nothing is hidden with no effort open", w.ws is None and hidden() == [], hidden())
 check("no entry carries a number", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("no heading says the effort's path", not any("PATH" in (h.text() if h is not None else "") for h in w.group_heads.values()))
-check("Technical Editing (4.229.0) and Standards and Formatting are the headings", [h.text() for h in w.group_heads.values() if h is not None] == ["TECHNICAL EDITING", "STANDARDS AND FORMATTING"])
+check("Standards and Formatting is the one heading (MP1)", [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
 check("no Team, Calendar or Tasks entry", not {"team", "calendar", "tasks"} & set(w.step_btns))
 
 w.go("assign"); app.processEvents()
@@ -68,7 +67,8 @@ check("... the entry stays lit and the page is named", w.step_btns["assign"].isC
 for k in NE.SAY:
     w.go(k); app.processEvents()
 check("every effort page but Overview says so with nothing open", all(NE.wanted(w, k) for k in NE.SAY) and not NE.wanted(w, "home")
-      and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home"}) | {"activity", "authors", "graphics", "stylesheet"})   # 4.229.0 (TE1): Style sheet
+      and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home", "techedit"}) | {"activity", "authors", "graphics", "stylesheet",
+                                                                   "matrix", "outline", "setups", "finalcheck"})   # 4.229.0 (TE1): Style sheet; MP1: tabs now
 pg.btn.click(); app.processEvents()
 check("the button goes to the efforts", w.stack.currentWidget() is w.efforts_page)
 w.go("styles"); app.processEvents()
@@ -83,15 +83,16 @@ check("Calendar and Tasks are tabs of Overview", w._tab_keys == ["overview", "cu
 w.go("calendar"); app.processEvents()
 check("... and Calendar lights Overview", w.step_btns["home"].isChecked() and w.page_title.text() == "Overview", w.page_title.text())
 w.go("matrix"); app.processEvents()
-check("Matrix: no tabs, no Outline (4.115.0, M1: rewritten at his card answer)", w._tab_keys == [] and w.page_title.text() == "Matrix", w._tab_keys)   # 4.66.0: Assign first, Place under its More
+check("Matrix: Shred's tab (MP1; 4.115.0, M1: no tabs of its own)", w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Shred", w._tab_keys)   # 4.66.0: Assign first, Place under its More
 w.go("outline"); app.processEvents()
-check("Outline is an entry of its own (4.73.0: with the marking as its second tab)", w.step_btns["outline"].isChecked() and w._tab_keys == ["outline", "structpass"] and w.page_title.text() == "Outline", (w._tab_keys, w.page_title.text()))
+check("Outline is Shred's tab (MP1; the marking is a button on it)", w.step_btns["assign"].isChecked() and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_title.text() == "Shred", (w._tab_keys, w.page_title.text()))
 w.go("deliverables"); app.processEvents()
-check("Deliverables is the list alone (4.61.0)", w.step_btns["deliverables"].isChecked() and w._tab_keys == [], w._tab_keys)
+check("Deliverables is Submit's first tab (MP1)", w.step_btns["deliverables"].isChecked() and w._tab_keys == ["deliverables", "finalcheck", "postsub"], w._tab_keys)
 w.go("redline"); app.processEvents()
 check("Redlining is its own entry (4.61.0)", w.step_btns["redline"].isChecked() and w.stack.currentWidget() is w.redline_page and w._tab_keys == [], w._tab_keys)
 for d in DV.Library(ws.p("documents")).load().all:
     DV.Library(ws.p("documents")).load().set_returns(d["id"], ["redline"])
+    __import__("toollists").add(ws, "redline", [d["id"]])      # 4.235.0 (NR2): marked, then added on Redlining's list
 w.go("redline"); app.processEvents()
 check("a document marked: Check and Exceptions show", w._tab_keys == ["redline", "rcheck", "exceptions"], w._tab_keys)
 w.go("settings"); app.processEvents()
@@ -122,7 +123,7 @@ open(other, "wb").write(b"not the same bytes")
 like = lambda p: sents + [{"x": "One more line the customer added."}]          # noqa: E731
 e1 = DI.plan(lib, [other], like)[0]
 e2 = DI.plan(lib, [other], like, by_likeness=False)[0]
-check("Add files still offers a file like a document as its new version", e1["choice"] == "version" and e1["doc"], e1["choice"])
+check("Add files shows a file like a document, the version left to his pick (4.234.0, call b)", e1["choice"] == "new" and e1["doc"] and e1["best"], e1["choice"])
 check("a file the watch adds by itself is a document of its own", e2["choice"] == "new" and not e2["doc"], (e2["choice"], e2["doc"]))
 copy = os.path.join(ED, RC.copy_name(P))
 open(copy, "wb").write(b"a prepared copy")

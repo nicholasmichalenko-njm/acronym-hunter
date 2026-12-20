@@ -41,7 +41,7 @@ def install(page):
     # the next term by themselves); In our drafts and the report are in More
     # 4.23.2: a file handed over (a deliverable, a draft) is scanned from the bar, not from More
     # 4.142.0 (TP1; Nicholas 2026-12-06 23:01 MT: "too many options ... Scan files (why?) ... a lot of items in More"):
-    # the bar serves deciding: Add a term (main) and Scan again. The customer documents are scanned as they arrive, so a
+    # the bar serves deciding: Add a term (main) and Scan again. (4.234.0: nothing is scanned as it arrives.) So a
     # file from anywhere else is Scan another file... in More; export lives on The list (one home); the tabs are tabs
     page.b_addterm = bar.primary("Add a term", lambda: __import__("skqt.acrextras", fromlist=["x"]).add_term(page),
                                  "A term the scan did not find: select its words on the page, or type it")

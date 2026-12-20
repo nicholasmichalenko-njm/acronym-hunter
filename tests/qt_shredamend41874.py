@@ -10,7 +10,6 @@ sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
-os.environ["SK_AUTO_EXTRACT_TEST"] = "1"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
@@ -67,7 +66,7 @@ def settle():
 
 w.open_effort("Osprey"); app.processEvents()
 w.go("library"); app.processEvents()
-SP.auto_tick(w)
+SP.extract_paths(w, [P1, PS], go=False)       # 4.234.0 (NR1): extracted when picked
 check("both documents are extracted", wait(lambda: w.review is not None and not w.read_page.running()
                                            and sorted(w.review.files()) == ["Osprey_SOW.pdf", "Osprey_Section_L.pdf"]),
       w.review.files() if w.review else None)
@@ -89,7 +88,7 @@ check("SH4: ... and Section L's again when it opens", "2 Response Instruction (L
 # ------------------------------------------------------------------ SH6: a reworded sentence is named on the new version
 lib = DV.Library(ws.p("documents")).load()
 lib.add(P2, DI.read(P2), doc_id=dL["id"], label="Amendment 1")
-SP.auto_tick(w)
+SP.take(w, dL["id"])                                                       # 4.234.0 (NR1): offered on Shred, read when picked
 check("the amendment is extracted", wait(lambda: not w.read_page.running() and "Osprey_Section_L_Amd1.pdf" in w.review.files()),
       w.review.files())
 w.go("assign"); settle()

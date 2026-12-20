@@ -50,6 +50,8 @@ class FinalCheckPage(QWidget):
         self.asof = D.label("Not checked yet.", "muted", wrap=False); top.addWidget(self.asof)
         top.addStretch(1)
         self.bar = CommandBar(); top.addWidget(self.bar)
+        self.b_keywords = self.bar.add("Keywords...", lambda: self.host.go("keywords"),   # MP1: was Submission Check's third tab
+                                       "After submission: the effort's keywords and the SharePoint export")
         self.bar.more("Add volumes...", lambda: self.add_volumes(), "Word files you will submit")
         self.bar.more("Export the report...", lambda: self.export(), "The report as an Excel file, recorded in the effort record")
         self.b_check = self.bar.primary("Check now", lambda: self.check(), "Reads every volume as it stands. Nothing is changed")

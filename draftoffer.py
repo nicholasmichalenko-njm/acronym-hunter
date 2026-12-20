@@ -12,7 +12,7 @@ file_all(ws, M, ask=None) -> how many were filed (DF1: ask gives each file's fol
 words(offers) -> the line a page shows, or ""
 plan_one / likely / file_draft: the filing itself (4.176.0: Check a new draft... is gone; a filed draft is read by
     skqt/draftreader.py)
-sync_volumes(L, ws, read): each listed term's Used in volumes, from the drafts that use it (the Volumes window is gone)
+sync_volumes(L, ws, read): each listed term's Used in volumes, from the drafts that use it (the Volumes window is gone); 4.230.0: only added, never taken away
 Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -83,10 +83,20 @@ def plan_one(lib, path, likeness=True):
     return got[0] if got else None
 
 
+def match(entry):
+    """The document the plan matched the file to: its version, else (4.234.0, NR1: the plan never makes a likeness a
+    version) the closest document when the match is strong. File as the next draft is his own pick, so the draft its
+    words match is still the one it is filed to."""
+    if entry.get("choice") == "version":
+        return entry.get("doc")
+    best = entry.get("best")
+    return best[0].get("id") if best and __import__("docversions").Library.band(best[1]) == "strong" else None
+
+
 def likely(lib, entry):
     """The draft the file most likely is: the one its words match, else the only one, else a new draft."""
     ids = [d["id"] for d in lib.all if d.get("draft")]
-    doc = entry.get("doc") if entry.get("choice") == "version" else None
+    doc = match(entry)
     if doc in ids:
         return doc
     return ids[0] if len(ids) == 1 else ""
@@ -162,7 +172,7 @@ def file_next(ws, offer, lib=None, place=None):
         return None
     doc_id = offer.get("doc") or ""
     if not doc_id and not offer.get("volume"):              # the drafts' folder: the draft its words match, when one does
-        m = entry.get("doc") if entry.get("choice") == "version" else None
+        m = match(entry)
         doc_id = m if m and (lib.doc(m) or {}).get("draft") else ""
     got = file_draft(lib, offer["path"], doc_id, entry)
     if got is None or got[1] == "other":
@@ -194,7 +204,8 @@ def file_all(ws, M, ask=None):
 # ------------------------------------------------------------------ a term's volumes
 def sync_volumes(L, ws, read):
     """Used in volumes for every listed term: the drafts just read (read: their names) that use it, in the text or a
-    figure, with any volume it was given before that was not read now. Returns how many rows changed."""
+    figure, added to the volumes it had. 4.230.0 (DL1): a draft that no longer uses a term does not take its volume away;
+    the term shows red (No longer found) on Lists and he takes it out or keeps it. Returns how many rows changed."""
     import acrfound as AF
     if L is None or ws is None or not read:
         return 0
@@ -203,7 +214,7 @@ def sync_volumes(L, ws, read):
     for t, row in L.rows.items():
         old = [v.strip() for v in str(row.get("Used in volumes") or "").split(";") if v.strip()]
         uses = set(text.get(t) or {}) | set(figs.get(t) or {})
-        new = [v for v in old if v not in read] + [v for v in read if v in uses]
+        new = old + [v for v in read if v in uses and v not in old]
         if new != old:
             row["Used in volumes"] = "; ".join(new)
             n += 1

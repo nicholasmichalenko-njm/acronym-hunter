@@ -1,6 +1,7 @@
-"""Redlining's one way in when no document is marked (4.59.2; decision 226, claude/stationkeeper-ux-answers-2026-11-20-
+"""Redlining's one way in when no document is marked (4.235.0, NR2: Redlining's Add from Documents; what is picked goes
+on Redlining's own list, toollists) (4.59.2; decision 226, claude/stationkeeper-ux-answers-2026-11-20-
 part-226-redlining-with-no-document-marked.md): Choose a document... lists the effort's documents a redline can be
-prepared from today (a PDF or a picture, redlineprep.kind) that are not marked yet. Picking one marks it Redlined
+prepared from today (a PDF, a picture or, from 4.228.0, a Word file: redlineprep.kind) that are not marked yet. Picking one marks it Redlined
 Deliverable, gives it its tile on Deliverables (as the right-click does) and lists it in Redlining. A file not yet in
 Documents is added there first (decision 183): Add a file goes to Documents. Rules only; nothing leaves the PC."""
 from PySide6.QtCore import Qt
@@ -13,7 +14,8 @@ from . import design as D
 def listed(host):
     """Redlining lists a document (one is marked Redlined Deliverable); its parts show only then (226)."""
     try:
-        return bool(host.redline_page.rows) if host.ws is not None else False
+        rp = host.redline_page                     # 4.235.0 (NR2): on its list, or suggested there
+        return bool(rp.rows or getattr(rp, "sugg", None)) if host.ws is not None else False
     except Exception:  # noqa: BLE001
         return False
 
@@ -26,8 +28,9 @@ def candidates(host):
     import docversions as DV
     import redlineprep as RP
     lib = DV.Library(host.ws.p("documents")).load()
-    return [(did, name, os.path.basename(p)) for did, name, p, _k in RP.sources(lib, marked=False)
-            if "redline" not in (lib.doc(did) or {}).get("returns", [])]
+    import toollists as TL
+    mine = set(TL.on(host.ws, "redline"))                 # 4.235.0 (NR2): not on Redlining's list yet
+    return [(did, name, os.path.basename(p)) for did, name, p, _k in RP.sources(lib, marked=False) if did not in mine]
 
 
 def mark(host, doc_id):
@@ -53,7 +56,7 @@ class ChooseDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Choose a document"); self.setMinimumWidth(480)
         v = QVBoxLayout(self)
-        v.addWidget(D.label("The effort's PDFs and pictures. The one you pick is marked To redline.", "muted"))
+        v.addWidget(D.label("The effort's PDFs, pictures and Word files. The one you pick is marked To redline.", "muted"))
         self.list = QListWidget(); v.addWidget(self.list)
         for did, name, fname in rows:
             it = QListWidgetItem(f"{name}   ({fname})"); it.setData(Qt.UserRole, did); self.list.addItem(it)
@@ -85,7 +88,7 @@ def choose(page, pick=None):
     rows = candidates(host)
     if pick is None:
         if not rows:
-            host.status("No PDF or picture is in Documents yet. Add the file there first.")
+            host.status("No PDF, picture or Word file is in Documents yet. Add the file there first.")
             host.go("library")
             return None
         dlg = ChooseDialog(page, rows)
@@ -97,6 +100,7 @@ def choose(page, pick=None):
     if pick is None or not any(r[0] == pick for r in rows):
         return None
     mark(host, pick)
+    __import__("toollists").add(host.ws, "redline", [pick])      # 4.235.0 (NR2): on Redlining's list
     host.go("redline")
     page.select(pick)
     return pick

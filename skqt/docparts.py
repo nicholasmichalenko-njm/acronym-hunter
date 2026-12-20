@@ -337,7 +337,7 @@ def build(page, v, section):
         nh.addStretch(1); c3.body.addLayout(nh)
     if key == "cover":                                     # 3.34.0: the title page, the cover's companion
         c5 = D.Card("The title page", "A page of its own after the cover, built like a cover: a background picture and text "
-                    "blocks that show the volume's fields. The structure's Title page element is replaced by it in Make the setup.")
+                    "blocks that show the volume's fields. The structure's Title page element is replaced by it in Make the setup.", say=True)
         left.addWidget(c5)
         st["title_lab"] = D.label("", None); c5.body.addWidget(st["title_lab"])
         th = QHBoxLayout()

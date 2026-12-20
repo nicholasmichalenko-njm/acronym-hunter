@@ -44,6 +44,8 @@ class PlusButton(QToolButton):
 
     def _go(self, to):
         self._anim.stop()
+        from .motion import ms                       # 4.241.0 (LF2): no turn when Windows' animation effects are off
+        self._anim.setDuration(ms(220))
         self._anim.setStartValue(self._t)
         self._anim.setEndValue(to)
         self._anim.start()

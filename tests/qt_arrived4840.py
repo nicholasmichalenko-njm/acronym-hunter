@@ -11,6 +11,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
+import pickversion as PV   # 4.234.0 (call b): his pick of the version
 import docintake as DI, docpackages as DP, docversions as DV, effort as E, workspace as W, pdfmini
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox
@@ -133,7 +134,7 @@ F_ATT = pdf("Heron_Wage_Determination.pdf", ["WAGE DETERMINATION", "Rates by lab
 lib = DV.Library(ws.p("documents")).load()
 lp.lib = lib
 lib.numbers = DP.numbers(lib, "W912DY-24-R-0001")
-plan = DI.plan(lib, [F_L2, F_ATT], DI.read)
+plan = PV.picked(DI.plan(lib, [F_L2, F_ATT], DI.read))
 dlg = IntakeDialog(lp, plan, lib, lp.effort_rec())
 dlg.show(); app.processEvents()
 st = dlg.strip

@@ -33,7 +33,7 @@ def add_card(page, v):
     from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableWidget
     page.es_card = D.Card("Effort Standards", "This effort's own standards. Each row is something that differs from the Global "
                           "Standards. The effort's own value is the one in use; choose Global Standards on a row to use their "
-                          "value there, and This effort to go back. Neither value is lost.")
+                          "value there, and This effort to go back. Neither value is lost.", say=True)
     page.es_line = page.es_card.add(D.label("", None)); page.es_line.setWordWrap(True)
     page.es_count = page.es_card.add(D.label("", "muted")); page.es_count.setWordWrap(True)
     t = QTableWidget(0, 6); t.setHorizontalHeaderLabels(["Part", "What", "", "This effort", "Global Standards", "In use"])

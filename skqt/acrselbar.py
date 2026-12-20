@@ -370,10 +370,16 @@ def new_bar(op, host):
     import acrsuggest as AS
     s = op.session
     f, v = _frame(op); f.kind = "new"; f.terms = []
-    v.addWidget(D.label("<b>Not found before</b>"))
+    parts = list(getattr(op, "part_terms", None) or [])
+    f.combine = bool(parts)                               # CB1 (4.233.0): a find and the words around it, as one term
+    v.addWidget(D.label("<b>Make one term</b>" if f.combine else "<b>Not found before</b>"))
     f.seen = D.label("", None); f.seen.setTextFormat(Qt.RichText); v.addWidget(f.seen)
     _seen(f, op.new_text)
-    f.term = QLineEdit(AG.guess_term(op.new_text)); f.term.setPlaceholderText("The term, as written")
+    if f.combine:
+        f.seen.setText(f"<span style='color:gray'>{html.escape(', '.join(parts))} was found; the whole is one term, held "
+                       "as one everywhere in this effort.</span>")
+    f.term = QLineEdit(op.new_text if f.combine else AG.guess_term(op.new_text))
+    f.term.setPlaceholderText("The term, as written")
     f.dfn = QLineEdit(); f.dfn.setPlaceholderText("Its definition (type it)")
     known = s.results.get(f.term.text()) or {}
     sg = AS.suggestions(known) if known else []
@@ -382,7 +388,7 @@ def new_bar(op, host):
     for lab, w in (("Term", f.term), ("Definition", f.dfn)):
         r = QHBoxLayout(); r.addWidget(D.label(lab, "muted", wrap=False)); r.addWidget(w, 1); v.addLayout(r)
     _chips(f, v, "Acronym")
-    spec = [("Add as a term", "primary", lambda: add_new(op, f))]
+    spec = [(combine_label(f.term.text()) if f.combine else "Add as a term", "primary", lambda: add_new(op, f))]
     if op.state == "picture" and op.new_area is not None:
         spec.append(("Read this area again", None, lambda: read_again(op, f, op.new_area)))
         spec.append(("Not text", None, lambda: area_not_text(op)))
@@ -391,10 +397,19 @@ def new_bar(op, host):
     f.b_again = got[1] if len(got) > 1 else None
     f.b_nottext = got[2] if len(got) > 2 else None
     f.keys["enter"] = f.main.click
+    if f.combine:
+        f.main.setToolTip("The finds inside become part of it, here and everywhere else in this effort")
+        f.term.textChanged.connect(lambda t: f.main.setText(combine_label(t)))
     if f.b_again is not None and not (op.new_text or "").strip():      # SF18 (4.168.1; his words 2026-12-09: "Why does the
         from PySide6.QtCore import QTimer                              # reader not see anything in a box I made"): the scan's
         QTimer.singleShot(0, lambda: _auto_read(op, f))                # readings count only when a whole line sits in the box,
     return f                                                           # so a box with none of its own is read at once
+
+
+def combine_label(term):
+    """CB1 (4.233.0): the card's top button, Make one term: 18 SDS."""
+    t = " ".join(str(term or "").split())
+    return f"Make one term: {t}" if len(t) <= 24 else "Make one term"
 
 
 def area_not_text(op):

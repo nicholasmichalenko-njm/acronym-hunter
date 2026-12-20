@@ -118,12 +118,12 @@ def came_in(win, found):
     names = ", ".join(os.path.basename(p) for p in paths[:4]) + ("..." if len(paths) > 4 else "")
     win.last_came_in = (f"{len(paths)} file(s) came into the " + ("customer's" if cust else "effort's") + " folder and "
                         + ("was" if len(paths) == 1 else "were") + " added to Documents "
-                        + ("for the shred" if cust else "for reference") + f": {names}")
+                        + ("as the customer's documents" if cust else "with no type yet") + f": {names}")   # 4.234.0 (NR1): nothing runs
     win.status(win.last_came_in)
     diag.activity("qt_watch_came_in", n=len(paths))
     page._land_auto = True                               # 4.172.0 (DH3): it came in by itself, so it takes its folder's type
     got = page.add(paths, folders=rel, category=WA.CUSTOMER if cust else WA.AUTO,
-                   choices=_Same(role="matrix" if cust else "reference"), edited="version", by_likeness=False)   # 4.59.3
+                   choices=_Same(role="matrix" if cust else "not_needed"), edited="version", by_likeness=False)   # 4.59.3; 4.234.0 (N3)
     if got is None:
         page._land_auto = False
     return paths if got is not None else []
