@@ -1464,7 +1464,7 @@ TECHNICAL EDITING: CROSS-REFERENCES IN COPY REVIEW (4.253.0)
   - Accept: an out-of-date one is updated, a typed one with its target found is linked. A broken one asks for its
     target first. Choose target... (on the row) lists the draft's headings and captions, the closest first.
   - Make the edited copy writes the accepted cross-references for Word. Open the copy (or the draft) in Word and run
-    Apply Cross-reference Fixes (Stationkeeper Macros 1.47.0, Technical Edit): it updates, re-points and links them
+    Apply Cross-reference Fixes (Stationkeeper Macros 1.48.0, Technical Edit): it updates, re-points and links them
     with tracked changes on and lists each one with its page. The draft itself is never changed by the app.
   - Skip here and Skip in this effort work as for every Copy Review check.
 LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
