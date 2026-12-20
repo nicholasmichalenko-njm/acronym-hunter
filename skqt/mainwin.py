@@ -108,6 +108,8 @@ class MainWindow(QMainWindow):
         rcv = QVBoxLayout(rail_col); rcv.setContentsMargins(0, 0, 0, D.SPACE["m"]); rcv.setSpacing(0)
         rcv.addWidget(self.rail_brand); rcv.addWidget(rail_scroll, 1); rcv.addWidget(self.rail_footer)   # 3.53.0: the tools are on Home
         rh.addWidget(rail_col)
+        from . import railsize                                             # 4.258.0 (AM1): collapse, and drag to resize
+        railsize.install(self, rail, rail_scroll, rail_col, rh)
         col = QWidget(); cv = QVBoxLayout(col); cv.setContentsMargins(0, 0, 0, 0); cv.setSpacing(0)
         # the top bar: where you are, the effort, search, and whether everything is saved
         bar = QFrame(); bar.setProperty("bar", True)
