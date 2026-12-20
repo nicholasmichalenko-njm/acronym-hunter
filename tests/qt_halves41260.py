@@ -33,16 +33,16 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 
 effort = [k for k, _t in MW.RAIL[0][1]]
-check("the Effort group in the direction's order", effort == ["home", "library", "assign", "matrix", "outline", "setups", "drafts",
-                                                              "acronyms", "deliverables", "redline", "finalcheck"], effort)
+check("the Effort group in the direction's order (MP1)", effort == ["home", "library", "assign", "acronyms", "techedit", "drafts",
+                                                                    "redline", "deliverables"], effort)
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT): the two labels are gone; Documents sits under Overview with a thin
 # line below it (tests/qt_menu41750.py holds the new menu). What is left here: the order, and Check a Draft's home
-check("4.175.0: no halves and no labels; a thin line under Documents", not hasattr(NR, "HALVES") and not hasattr(w, "half_heads")
+check("4.175.0: no halves and no labels; a thin line (MP1: above Drafts)", not hasattr(NR, "HALVES") and not hasattr(w, "half_heads")
       and w.menu_line is not None and not w.menu_line.isHidden())
-check("the one group heading is Standards and Formatting",
+check("the one group heading is Standards and Formatting (MP1: Technical Editing is an Effort entry)",
       [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
 
-standards = [k for k, _t in MW.RAIL[1][1]]
+standards = list(MW.STANDARDS)   # 4.229.0: Technical Editing is RAIL[1]
 check("Check a Draft is off Standards and Formatting", "audit" not in standards and "audit" not in w.step_btns, standards)
 check("... it is still a Quick tool", any(u[0] == "audit" for u in TH.USES))
 check("... its pages light Drafts (4.158.0: Quick tools retired) and carry no Standards crumb",

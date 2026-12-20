@@ -43,8 +43,8 @@ def _WAU():
     return __import__("skqt.watchauto", fromlist=["x"])     # 4.25.1: the effort's own folder, watched
 
 
-from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, RAIL, RAIL_OF, REVIEW_VIEWS, STANDARDS,
-                      STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, VIEWS, members)   # 4.175.0: the menu as data
+from .menudef import (BETA, DETAIL, ENTRIES, GONE, GROUP_OF, HEAD_OF, MATRIX_UNDO, ON_MATRIX, RAIL, RAIL_OF, REVIEW_VIEWS, SHOWN_AS, STANDARDS,
+                      STEP_KEYS, SWITCHER, TABS, TEAM, TEMPLATES, TOOL_PAGES, VIEWS, members, remember)   # 4.175.0: the menu as data
 from .pagetitles import TITLES                    # 3.53.0: every page's title and line
 
 
@@ -260,7 +260,6 @@ class MainWindow(QMainWindow):
         self.drafts_page = DraftStatusPage(self)       # 3.43.0: read the setup back
         from .draftacrpage import DraftAcrPage
         self.draftacr_page = DraftAcrPage(self)        # 4.4.0: Drafts > Acronyms
-        self.acrchanges_page = __import__("skqt.acrchangespage", fromlist=["x"]).AcrChangesPage(self)   # 4.123.0 (AC3): Acronyms > Changes
         from .accuracypage import AccuracyPage
         self.accuracy_page = AccuracyPage(self)        # 3.59.0: the shred measured
         from .finalcheckpage import FinalCheckPage
@@ -276,7 +275,7 @@ class MainWindow(QMainWindow):
                       "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
                       "effortfmt": self.effortfmt_page, "globalstd": self.globalstd_page, "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
-                      "drafts": self.drafts_page, "draftacr": self.draftacr_page, "acrchanges": self.acrchanges_page, "formatstd": self.formatstd_page,
+                      "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
                       "profiles": self.profiles_page, "templates": self.templates_page,
                       "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}; __import__("skqt.effortpages", fromlist=["x"]).install(self)     # 4.27.1: Tasks, Calendar, Activity
@@ -309,9 +308,7 @@ class MainWindow(QMainWindow):
         self._rd_seen = self._rd_done = None                   # 2.92.0: the readable copy, kept current
         self._rd_thread = None
         self.rd_written = ""
-        self.rd_timer = QTimer(self, interval=3000, timeout=lambda: (self.watch_tick(),
-                                                                  __import__("skqt.shredpick", fromlist=["x"]).auto_tick(self),
-                                                                  __import__("skqt.shredpick", fromlist=["x"]).auto_scan(self),
+        self.rd_timer = QTimer(self, interval=3000, timeout=lambda: (self.watch_tick(),     # 4.234.0 (NR1): extracts and scans nothing
                                                                   __import__("effortdata").tick(self)))     # 4.9.0: the macros' data
         self.rd_timer.start()
         from .safety import Safety                 # 2.78.0: backups, recovery, where you were, the crash screen
@@ -370,7 +367,7 @@ class MainWindow(QMainWindow):
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from
         3.53.0 to 4.50.0 it opened Unfiled; Unfiled takes no new work). NO_EFFORT: the pages that need none."""
-        return self.go({"home": "overview"}.get(key, key))      # 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
+        return self.go(__import__("skqt.menudef", fromlist=["x"]).last_tab(self, {"home": "overview"}.get(key, key)))      # MP1 (call c): the tab last used; 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
 
     def work_on(self, name):
         """3.53.0: the Working on box: an effort, or Unfiled (made when first used). The page you are on stays."""
@@ -1068,7 +1065,7 @@ class MainWindow(QMainWindow):
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
         from .navrail import STEP_TITLES                          # 3.96.0: a step's pages carry the step's name
         e = RAIL_OF.get(step, step)
-        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or e == "assign" or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
+        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or (e == "assign" and SHOWN_AS.get(step, "assign") == "assign") or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
         self.page_crumb.setText(GROUP_OF.get(step, ""))
         self.page_title.setText(t)
@@ -1105,7 +1102,8 @@ class MainWindow(QMainWindow):
             self._tab_keys = []
             self.page_tabs_box.setVisible(True)
             return []
-        tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, TABS.get(head) if step in dict(TABS.get(head, [])) else (TABS[head][:1] + [(step, TITLES[step][0])] + TABS[head][1:]) if step in DETAIL.get(head, ()) else None)   # 4.91.0 DETAIL: a page a report line opens is a tab only while it is open
+        tabs, lit = __import__("skqt.menudef", fromlist=["x"]).tabs_of(step, lambda k: TITLES[k][0])   # 4.91.0 DETAIL; MP1: SHOWN_AS
+        tabs = __import__("skqt.programsview", fromlist=["x"]).tabs_for(self, head, step, tabs)
         if __import__("skqt.noeffort", fromlist=["x"]).wanted(self, step):   # 4.60.0: no parts until an effort is open
             tabs = []
         if tabs:                                                          # 3.57.0: set-aside tabs leave the bar
@@ -1124,7 +1122,7 @@ class MainWindow(QMainWindow):
                 n = (getattr(self, "path_facts", None) or {}).get("compare") if k == "compare" else __import__("skqt.acrtabcount", fromlist=["x"]).of(self, k)   # 4.6.0: Changes (3); 4.179.0 (DC3): the Acronyms tabs' counts
                 self.page_tabs.addTab((f"{label} ({n})" if n else label).replace("&", "&&")); self._tab_keys.append(k)   # 4.187.1: "Q&A", not "QA"
             if tabs:
-                self.page_tabs.setCurrentIndex(self._tab_keys.index(step))
+                self.page_tabs.setCurrentIndex(self._tab_keys.index(lit if lit in self._tab_keys else step)); remember(self, step, lit)
         finally:
             self._tab_sync = False
         self.page_tabs_box.setVisible(bool(tabs))

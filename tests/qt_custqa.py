@@ -135,7 +135,7 @@ hp = w.home_page
 check("Effort Home: the Customer Q&A card", "custqa" in hp.shown and hp.qa_now.get("Submitted") == 2)
 # an amendment: what changed, at once
 w.go("docs"); app.processEvents()
-made = w.docs_page.add([P2], choices=[{}])
+made = w.docs_page.add([P2], choices=[{"choice": "version"}])   # 4.234.0 (call b): the version is his pick
 check("the amendment is added as Amendment 1", made and made[0][1]["label"] == "Amendment 1")
 s = (w.last_changes or [None])[0]
 check("what changed is said at once", s and s["title"].startswith("What changed in Amendment 1") and s["changed"] == 2 and s["added"] == 1

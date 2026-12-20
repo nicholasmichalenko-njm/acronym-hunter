@@ -36,9 +36,10 @@ draft = os.path.join(tmp, "Kestrel Volume II.docx"); d.save(draft)
 before = hashlib.sha256(open(draft, "rb").read()).hexdigest()
 
 from skqt import mainwin as MW
-_write = [k for k, _t in MW.TABS["drafts"]]
-check("Technical Edit is the Drafts step's Edit, after Status (4.4.0; 4.114.0: the acronyms are their own item)", _write.index("techedit") == _write.index("drafts") + 1
-      and _write.index("drafts") == 0 and "draftacr" not in _write)   # 4.112.0: Customer's acronyms after Acronyms   # 4.65.0: Acronyms, Status, Edit
+te = MW.TABS["techedit"]   # MP1: one Effort entry, Technical Editing, its three pages tabs
+check("4.229.0 (TE1): Copy review, Style sheet and Readability are Technical Editing's (MP1: its tabs), not a Drafts tab",
+      te == [("techedit", "Copy Review"), ("stylesheet", "Style Sheet"), ("readability", "Readability")]
+      and "techedit" not in [k for k, _t in MW.TABS["drafts"]] and ("techedit", "Technical Editing") in dict(MW.RAIL)["Effort"], te)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show(); app.processEvents()
 w.rail_go("techedit"); app.processEvents()
 pg = w.techedit_page
@@ -49,7 +50,11 @@ found = pg.add_files([draft], run=True)
 rules = {f["rule"] for f in found}
 check("Review: findings for the draft", {"doubled", "numbers_small", "variants", "passive", "customer_terms", "spelling"} <= rules, rules)
 check("... the table lists them, Fix and Check", pg.t.rowCount() == len(found) and "Fix" in pg.sum.text())
-check("readability by section", pg.st.rowCount() == 1 and pg.st.item(0, 0).text() == "2.1 Kestrel Operations")
+w.rail_go("readability"); app.processEvents()
+rp = w.readability_page
+check("Readability, its own page: the draft offered, read by section", rp.draft.findData(draft) >= 0 and rp.read(draft)
+      and rp.t.rowCount() == 1 and rp.t.item(0, 0).text() == "2.1 Kestrel Operations" and "1 section" in rp.sum.text())
+w.rail_go("techedit"); app.processEvents()
 pg.f_level.setCurrentText("Fix")
 check("filter: Fix only", pg.t.rowCount() == sum(1 for f in found if f["level"] == "Fix") and pg.t.rowCount() > 0)
 pg.f_level.setCurrentText("Fix and Check")
@@ -88,8 +93,9 @@ z = zipfile.ZipFile(out)
 doc = z.read("word/document.xml").decode("utf-8")
 check("Make the edited copy: tracked changes and comments", out and "<w:del " in doc and "<w:ins " in doc and "word/comments.xml" in z.namelist())
 check("... the draft is unchanged", hashlib.sha256(open(draft, "rb").read()).hexdigest() == before)
-pg.tabs.setCurrentIndex(1); pg.fill_sheet(); app.processEvents()
-check("Style sheet: terms, rules and words", pg.terms.rowCount() == 1 and pg.words.count() == 1
+w.rail_go("stylesheet"); app.processEvents()
+pg = w.stylesheet_page
+check("Style sheet, its own page: terms, rules and words", w.stack.currentWidget() is pg and pg.terms.rowCount() == 1 and pg.words.count() == 1
       and any(pg.rules.item(i).checkState() == __import__("PySide6.QtCore", fromlist=["Qt"]).Qt.Unchecked for i in range(pg.rules.count())))
 pg.add_term("Kestrel bus", "Kestrel spacecraft bus")
 check("... Add a term", pg.sheet()["terms"].get("kestrel bus") == "Kestrel spacecraft bus" and pg.terms.rowCount() == 2)
@@ -105,6 +111,7 @@ from skqt import toolshome as TH
 check("Copy review is offered for a Word file on Quick tools", "copyreview" in {k for k, _t in TH.uses_for([draft])}
       and "copyreview" not in {k for k, _t in TH.uses_for([os.path.join(tmp, "x.pdf")])})
 w.go("tools"); app.processEvents()
+pg = w.techedit_page
 pg.found = []
 check("... and runs Technical Edit on it", w.tools_page.files_in([draft], use="copyreview", home=("new_effort", "Kestrel review", tmp)) == "copyreview"
       and w.stack.currentWidget() is pg and pg.found)

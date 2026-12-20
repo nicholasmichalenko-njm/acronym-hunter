@@ -44,7 +44,8 @@ op = w.outline_page
 St = SDZ.setup_of(M)
 M.outline[:] = []; St.pop("outline_from", None); St.pop("outline_auto", None)
 w.go("outline"); app.processEvents()
-check("Outline has two tabs: Outline, From the customer's document", w._tab_keys == ["outline", "structpass"] and w.page_title.text() == "Outline", w._tab_keys)
+check("Outline is Shred's tab, From the customer's document a button on it (MP1)", w._tab_keys == ["assign", "matrix", "outline", "setups"]
+      and w.page_tabs.currentIndex() == 2 and op.b_custdoc in op.bar.commands, w._tab_keys)
 check("with no outline the page asks the one question", op.start.isVisibleTo(op) and op.start.title.text() == OP.QUESTION if hasattr(op.start, "title")
       else op.start.isVisibleTo(op))
 check("... with three answers and nothing else to press", [b.text() for b in (op.b_pres, op.b_ours, op.b_file)] ==
@@ -68,7 +69,7 @@ check("More > Change how the outline starts... asks again", op.start.isVisibleTo
 op.b_pres.click(); app.processEvents()
 pg = w.assign_page
 check("The customer tells us: the customer's document opens beside the outline, in the marking", St.get("outline_from") == "prescribed"
-      and w.stack.currentWidget() is pg and pg.focus == "struct" and pg.struct_panel.isVisibleTo(pg) and w.step_btns["outline"].isChecked()
+      and w.stack.currentWidget() is pg and pg.focus == "struct" and pg.struct_panel.isVisibleTo(pg) and w.step_btns["assign"].isChecked()
       and w.page_title.text() == "Outline", (pg.focus, w.page_title.text()))
 w.go("outline"); app.processEvents()
 check("back on the Outline tab with nothing marked: one sentence and one way in", op.wait.isVisibleTo(op) and not op.builder().isVisibleTo(op)
@@ -90,7 +91,7 @@ op.answer("ours"); app.processEvents()
 check("... a marked heading keeps Required by under We build it", St.get("outline_from") == "ours" and M.outline[0].get("req") == rows[0]["id"])
 w.go("comppass"); app.processEvents()
 check("Shred is about the customer's documents: its passes (4.82.0: Submission Formatting Requirements first), no Response Structure", w.page_title.text() == "Shred" and pg.focus == "comp"
-      and "assign" not in MW.TABS)
+      and w.page_tabs.currentIndex() == 0)   # MP1: Shred's own tab
 w.close()
 print(f"QT OUTLINE START 4730 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

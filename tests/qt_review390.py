@@ -51,7 +51,7 @@ def wait(cond, secs=60):
     return cond()
 
 
-check("4.1.0: Shred's tabs start Requirements (no Extract); Text check and Changes are Documents'", "assign" not in TABS
+check("4.1.0: Shred's tabs start Requirements (no Extract); Text check and Changes are Documents'", TABS["assign"][0] == ("assign", "Shred")   # MP1
       and "library" not in TABS and __import__("skqt.mainwin", fromlist=["x"]).HEAD_OF["compare"] == "library")   # 4.170.0 (DH1): What changed opens from a version's row   # 4.6.0: Customer, Ours, Changes
 w.open_effort("Kestrel")
 w.go("docs"); app.processEvents()
@@ -73,7 +73,7 @@ check("Review opens on Our structure", pg.views.current() == "structure" and pg.
 # L to M is a view of Review, not a page
 w.go("crosswalk"); app.processEvents()
 check("go(crosswalk): Review with the Crosswalk view", w.stack.currentWidget() is pg and pg.views.current() == "lm"
-      and w.crosswalk_page.isVisibleTo(pg) and w.step_btns["matrix"].isChecked())          # 4.3.0: Matrix & Outline's
+      and w.crosswalk_page.isVisibleTo(pg) and w.step_btns["assign"].isChecked())          # 4.3.0: Matrix & Outline's
 cw = w.crosswalk_page
 row = next(i for i, r in enumerate(cw.rows) if r["num"] == "L.4")
 cw.table.selectRow(row); app.processEvents()

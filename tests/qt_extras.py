@@ -60,7 +60,7 @@ w.review.req([pl], "1.1 Technical Approach"); SD.set_people(M, "1.1 Technical Ap
 w.go("docs"); app.processEvents()
 dp = w.docs_page
 dp.add(dp.ctx.unadded(), choices=[{}])
-d, v = dp.add([AMD], choices=[{}])[0]
+d, v = dp.add([AMD], choices=[{"choice": "version"}])[0]   # 4.234.0 (call b): the version is his pick
 w.go("impact"); app.processEvents()
 ip = w.impact_page
 ip.show(v["id"])

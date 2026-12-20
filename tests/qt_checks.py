@@ -34,7 +34,7 @@ w.go("record"); app.processEvents(); w.record_page.sol.setText("FA8810-26-R-0042
 rec = RR.Record(w.ws.root)
 DL.add(rec, "Volume I Technical", kind="Volume"); DL.add(rec, "SF 33", kind="Form")
 check("4.91.0: Checks in detail opens from the Submission Check's report, no longer a tab beside it",
-      "finalcheck" in dict(dict(RAIL)["Effort"]) and [k for k, _t in MW_TABS["finalcheck"]] == ["finalcheck", "postsub", "keywords"])   # 3.75.0: Submit
+      "deliverables" in dict(dict(RAIL)["Effort"]) and [k for k, _t in MW_TABS["deliverables"]] == ["deliverables", "finalcheck", "postsub"])   # 3.75.0: Submit; MP1: Submit's tabs
 vdir = EF.folder(w.effort_path, "volumes")
 d = docxw.Doc(); d.heading("1.1 Approach", 2); d.para("See Figure 2."); d.para("Figure 1. The bus")
 d.save(os.path.join(vdir, "Volume I Technical v1.docx"))

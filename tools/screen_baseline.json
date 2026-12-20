@@ -3,7 +3,6 @@
  "assignto": 9,
  "backup": 5,
  "linkcheck": 6,
- "acrchanges": 3,
  "acrlist": 7,
  "acronyms": 1,
  "applyword": 8,
@@ -27,7 +26,7 @@
  "evalcrit": 10,
  "exceptions": 2,
  "exportall": 11,
- "finalcheck": 4,
+ "finalcheck": 5,
  "formatstd": 15,
  "home": 24,
  "impact": 6,
@@ -39,7 +38,7 @@
  "mywork": 3,
  "ours": 5,
  "overview": 16,
- "outline": 8,
+ "outline": 9,
  "postsub": 4,
  "prodstd": 59,
  "profiles": 26,
@@ -56,7 +55,7 @@
  "globalstd": 0,
  "settings": 1,
  "setup": 0,
- "setups": 7,
+ "setups": 8,
  "shredacc": 3,
  "shredlist": 7,
  "sort": 14,
@@ -72,5 +71,7 @@
  "truth": 9,
  "verify": 0,
  "graphics": 4,
- "markups": 2
+ "markups": 2,
+ "stylesheet": 9,
+ "readability": 2
 }

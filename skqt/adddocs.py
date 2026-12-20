@@ -14,6 +14,10 @@ A file already in the effort's folder stays where it is. A new version keeps its
 at its document's folder (a chooser when that is not Put in), and the document is from then on where its newest file is.
 After the add, finish() puts each new document's file in its folder and sets the marks the saved role cannot carry
 (draft, outline, template, volume). The plan it returns is the one docintake.apply always took.
+4.234.0 (step NR1 of the Documents hub; his card N3 of 2026-12-18 20:08 MT, "Folder sets it, else you pick", and call
+b): Type starts on No type unless the folder gives one; it is never guessed from a file's name or from looking like
+another document. A file that looks like a document here says "New document, looks like a version of <name>" and is
+added as a new document unless its row is set to that version. No type adds the file with no mark (no tool reads it).
 Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -37,6 +41,12 @@ COLS = ["File", "This is", "Type", "Folder", "Asked for this file", ""]
 C_FILE, C_WHAT, C_TYPE, C_FOLDER, C_ASK, C_OUT = range(len(COLS))
 WHOLE, NEW_VOLUME = DO.WHOLE, "*new"              # 4.193.0 (DV2): the whole response is its own answer (it was "")
 TOP = "Same as the top line"
+NO_TYPE = "No type"
+TYPE_ITEMS = [(NO_TYPE, "")] + [(n, k) for k, n in T.TYPES]   # 4.234.0 (NR1, N3): a file can be added with no type
+
+
+def type_words(k):
+    return T.NAMES.get(k or "", NO_TYPE)
 
 
 def place_words(place):
@@ -139,7 +149,7 @@ class AddDialog(QDialog):
         top.addWidget(D.label("Type", "label", wrap=False))
         self.type = QComboBox(); self.type.setAccessibleName("Type")
         self.type.setToolTip("What the files are, which decides the tool that reads them. The folder fills it in.")
-        for k, n in T.TYPES:
+        for n, k in TYPE_ITEMS:
             self.type.addItem(n, k)
         top.addWidget(self.type)
         top.addSpacing(12)
@@ -175,14 +185,10 @@ class AddDialog(QDialog):
 
     # ------------------------------------------------------------ the top line
     def _first_place(self, put_in):
-        """The folder asked for (the open folder, a drop on a folder); else the customer's folder when most files look
-        like the customer's, else Our Documents where the effort has it, else the effort's folder."""
+        """The folder asked for (the open folder, a drop on a folder); else Our Documents where the effort has it, else the
+        effort's folder (4.234.0: never the customer's folder because the files' names look like the customer's)."""
         if put_in is not None and put_in in self.places:
             return put_in
-        new = [e for e in self.plan if not e.get("dup")]
-        cust = sum(1 for e in new if e.get("category", "customer") == "customer")
-        if self.cust and new and cust * 2 >= len(new):
-            return self.cust[0]
         try:
             ours = F.rel(self.lib, DI.library_dir(self.lib, "ours", ""))
         except Exception:  # noqa: BLE001
@@ -190,7 +196,7 @@ class AddDialog(QDialog):
         return ours if ours in self.places else ""
 
     def _first_type(self, place):
-        return T.gives(self.lib, place) or ("customer" if place in self.cust else "reference")
+        return T.gives(self.lib, place)                     # 4.234.0 (NR1, N3): the folder's type, else No type
 
     def place_for(self, kind):
         """DF1 (call e): the folder a type starts in: Draft, the folder that gives Draft, else the volumes' folder
@@ -204,7 +210,7 @@ class AddDialog(QDialog):
         """The Type picked: Put in moves to that type's folder, unless the folder already gives it."""
         k = self.type.currentData()
         here = self.put.currentData() or ""
-        want = self.place_for(k) if T.gives(self.lib, here) != k else None
+        want = self.place_for(k) if k and T.gives(self.lib, here) != k else None    # No type moves nothing
         if want is not None and want != here:
             self.put.blockSignals(True)
             self.put.setCurrentIndex(max(0, self.put.findData(want)))
@@ -237,7 +243,10 @@ class AddDialog(QDialog):
                 what.addItem(f"New version of {e['dup'][0]['name']}", ("version", e["dup"][0]["id"]))
         else:
             back = e.get("back") or {}                       # 4.187.8: a deleted document come back
-            what.addItem(f"Comes back: {back['name']}, with what was decided" if back else "New document", ("new", None))
+            like = (e.get("best") or (None,))[0] if not back else None       # 4.234.0 (NR1, call b): said, never chosen
+            what.addItem(f"Comes back: {back['name']}, with what was decided" if back else
+                         f"New document, looks like a version of {like['name']}" if like and not str(like.get("id", "")).startswith("batch:") else
+                         "New document", ("new", None))
             if e.get("replace_of"):
                 rd = lib.doc(e["replace_of"])
                 if rd is not None:
@@ -246,7 +255,7 @@ class AddDialog(QDialog):
                 what.addItem(f"New version of {d['name']}  ({how})", ("version", d["id"]))
             if e["choice"] in ("version", "replace") and e.get("doc"):
                 what.setCurrentIndex(max(0, next((k for k in range(what.count()) if what.itemData(k) == (e["choice"], e["doc"])), 0)))
-        typ = Differs([(n, k) for k, n in T.TYPES], "type")
+        typ = Differs(TYPE_ITEMS, "type")
         fol = Differs([(place_words(p), p) for p in self.places], "folder")
         ini = QLineEdit(e.get("initial", "")); ini.setMaxLength(6); ini.setFixedWidth(64); ini.setPlaceholderText("Initial")
         ini.setAccessibleName("Initial"); ini.setToolTip("Starts each requirement's reference (RFP-L-4.2.1)")
@@ -278,7 +287,7 @@ class AddDialog(QDialog):
         if here is None and (e.get("back") or {}).get("place") in self.places:
             fol.preset(e["back"]["place"])                   # 4.187.8: back to the folder it was in
         if here is not None and e["choice"] == "new":        # it stays where it is, and takes that folder's type
-            k = T.gives(lib, here) or ("customer" if e.get("category") == "customer" else "")
+            k = T.gives(lib, here)                           # 4.234.0 (NR1, N3): its folder's type, never its category
             if k and k != self.type.currentData():
                 typ.pick(k)
         elif e["choice"] == "new" and DV.use_key(e.get("role") or "") in DD.DOOR_MARKS:     # asked for by a deliverable (preset)
@@ -308,7 +317,8 @@ class AddDialog(QDialog):
         """The row's type: its own, else the top line's. None for a new version (it keeps its document's)."""
         if self.kind(r) != "new":
             return None
-        return self.rows[r]["typ"].value() or self.type.currentData()
+        v = self.rows[r]["typ"].value()
+        return v if v is not None else (self.type.currentData() or "")
 
     def place_of(self, r):
         """Where the row's file goes: where it already is, its own folder, else Put in. None when it is not added."""
@@ -395,7 +405,7 @@ class AddDialog(QDialog):
         kind, d = self.kind(r), self.doc_of(r)
         typ, fol = w["typ"], w["fol"]
         if kind == "new":
-            typ.free("type"); typ.say(T.NAMES[self.type.currentData()])
+            typ.free("type"); typ.say(type_words(self.type.currentData()))
             if w["here"] is not None:
                 fol.fix(place_words(w["here"]), "This file is already in the effort's folder and stays where it is. Move to... moves it later.")
             else:
@@ -509,7 +519,7 @@ class AddDialog(QDialog):
                 continue
             k = self.type_of(r)
             e["category"] = self.category(r)
-            e["role"] = {"customer": "matrix"}.get(k, k if k in DD.DOOR_MARKS else "reference")
+            e["role"] = {"customer": "matrix", "": "not_needed"}.get(k, k if k in DD.DOOR_MARKS else "reference")
             e["suggested_role"] = ""                      # picked in this window, so it reads as confirmed
             e["initial"] = DV.clean_initial(w["ini"].text()) if k == "customer" else ""
             e["type"] = w["ty"].currentText() if k == "customer" else ""

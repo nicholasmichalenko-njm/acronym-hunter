@@ -16,7 +16,8 @@ import re
 ACR_COLS = ("Term", "Meaning", "Volume", "Section", "Page", "Sentence", "Status")
 UNIT_COLS = ("Term", "Type", "Meaning", "Volume", "Uses", "First found", "Sentence")
 UNIT_TYPES = ("Unit", "Symbol")
-STATUS = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once"}   # UO-A: spelled out or not
+STATUS = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
+          "differs": "Spelled out differently", "few": "Below the first-use number"}   # FT-A   # UO-A: spelled out or not
 SPELLED, OUTSIDE = "Spelled out at first use", "Used only outside the text"
 ANSWER = {"fix": "Fix waiting", "leave": "Left as it is", "fixed": "Fixed in Word"}   # 4.197.0 (FU4): fixed on the Word form
 ONCE = {"fix": "written out", "fixed": "written out", "leave": "acronym kept"}   # 4.211.1 (UO-B, design 8)
@@ -58,10 +59,10 @@ def build(volumes, entries, types, answers_of=None):
     meaning = {t: (d or "") for t, d in entries if t}
     acronyms = {t for t in meaning if _type(types, t) == "Acronym"}
     acr, units = [], []
-    for volume, path, start in volumes:
+    for volume, path, start, *more in volumes:          # FT-A: (volume, path, start, need)
         if not path:
             continue
-        rep = F.check(path, entries, None, acronyms, start)
+        rep = F.check(path, entries, None, acronyms, start, need=more[0] if more else None)
         lines = F.draft_text(path).split("\n")
         got = answers_of(volume) if answers_of else {}
         per = {}
@@ -86,8 +87,9 @@ def build(volumes, entries, types, answers_of=None):
             if not first.get("text"):
                 status = [OUTSIDE]
             else:
-                status = [STATUS[k] for k in ("before", "again") if any(f["kind"] == k for f in fs)] or ([] if any(
-                    f["kind"] == "once" for f in fs) else [SPELLED])
+                status = [STATUS[k] for k in ("before", "again", "differs", "few") if any(f["kind"] == k for f in fs)] or (
+                    [] if any(f["kind"] == "once" for f in fs) else
+                    ["On the list, no first use"] if term in (rep.get("no_first_use") or {}) else [SPELLED])   # FT-A
             status += [once_status(got.get(FX.key(f))) for f in fs if f["kind"] == "once"]      # 4.211.1 (UO-B): its answer in it
             status += list(dict.fromkeys(ANSWER[got[FX.key(f)]] for f in fs if got.get(FX.key(f)) in ANSWER and f["kind"] != "once"))
             f0 = next((f for f in fs if f["kind"] == "before"), None)
@@ -99,7 +101,7 @@ def build(volumes, entries, types, answers_of=None):
                          "Status": "; ".join(status), "_at": _at(lines, para, term) if first.get("text") else (10 ** 9, 0)})
         acr += sorted(mine, key=lambda r: (r["_at"], r["Term"].casefold()))
     units.sort(key=lambda r: (r["Volume"], r["_at"], r["Term"].casefold()))
-    order = {v: i for i, (v, _p, _s) in enumerate(volumes)}
+    order = {v[0]: i for i, v in enumerate(volumes)}
     units.sort(key=lambda r: order.get(r["Volume"], 0))
     return acr, units
 

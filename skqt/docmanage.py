@@ -191,6 +191,8 @@ def delete(page, d, vid=None, answer=None, moved=""):
         import doctrash as T
         if part is not None:
             P.take(ap.session, host.ws, part)
+            if not moved:                            # 4.222.0: a decided term only it gave leaves the list too
+                P.drop_list(ap.session, part)
             T.note(host.ws, eid, "acronyms", part)
             ap.fill()
         if moved:
@@ -308,6 +310,14 @@ def restore(page, eid):
                 it["id"] = ""
             M.items.append(it)
         C.assign_ids(M.items)
+        pl = got["payload"]                          # 4.236.0 (NR3): taken out of Shred, its sources and headings
+        have = {tuple(r) for r in M.sources}         # too, and the document back on Shred's list
+        M.sources += [list(r) for r in pl.get("sources", []) if tuple(r) not in have]
+        if pl.get("headings") and hasattr(M, "headings"):
+            M.headings = list(M.headings) + [h for h in pl["headings"] if h not in M.headings]
+        if pl.get("doc_id"):
+            import toollists as TL
+            TL.add(host.ws, "shred", [pl["doc_id"]])
         M.pending = True
     else:
         return None
@@ -319,6 +329,7 @@ def restore(page, eid):
         if part and ap is not None and ap.session is not None:
             import acrdocpart as P
             P.put(ap.session, host.ws, part)
+            P.put_list(ap.session, part)             # 4.222.0: and its terms on the list
             ap.fill()
     except Exception:  # noqa: BLE001
         diag.swallowed()

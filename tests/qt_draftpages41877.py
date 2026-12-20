@@ -178,7 +178,8 @@ check("an older reading's term gets its places and count at the next reading", s
 
 # ---- Changes: nothing counted for a first draft
 from skqt import acrtabcount as TC
-check("a first draft: the Changes tab counts no change", TC.of(w, "acrchanges") == 0, TC.of(w, "acrchanges"))
+from skqt import listgroups as LGD                    # 4.230.0 (DL1): Lists counts the draft against the list
+check("a first draft: the Lists tab counts green plus red", TC.of(w, "acrlist") == LGD.count(w), (TC.of(w, "acrlist"), LGD.count(w)))
 w.grab().save(os.path.join(tmp, "decide.png"))
 
 # ---- List with nothing in it yet: its rows stay together (his words, 10:31 MT: "spacing and nav is weird on the List tab")

@@ -87,7 +87,7 @@ check("its card in the Programs view", list(hp.cards) == ["Kestrel Fleet"] and h
       and hp.show_prog.text() == "Programs (1)" and hp.cards["Kestrel Fleet"].more is None)
 hp.open("Heron"); pump()
 vis = {k for k, b in w.step_btns.items() if not b.isHidden()}
-check("an effort opened afterwards brings the steps and the effort's words back", {"assign", "matrix", "outline", "deliverables"} <= vis
+check("an effort opened afterwards brings the steps and the effort's words back", {"assign", "acronyms", "techedit", "deliverables"} <= vis
       and w.group_heads["Effort"] is None
       and w.rail_effort.cap.text() == "Effort" and not PV.is_open(w), vis)
 box = [w.effort_box.itemText(i) for i in range(w.effort_box.count())]

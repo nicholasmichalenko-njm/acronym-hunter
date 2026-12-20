@@ -91,7 +91,7 @@ check("Meeting notes up front: near the top of the dashboard, with the latest me
 # evaluation criteria
 w.go("evalcrit"); app.processEvents()
 check("4.112.0 (SM5): Evaluation Criteria opens the matrix By requirement, where importance is set on the M rows (4.115.0: rewritten at his card answer)",
-      w.stack.currentWidget() is w.matrix_page and w.step_btns["matrix"].isChecked())
+      w.stack.currentWidget() is w.matrix_page and w.step_btns["assign"].isChecked())
 _r = RR.Record(ws0.root)
 f1 = F.add_factor(_r, "Technical Approach", "", "Significantly more important")
 f2 = F.add_factor(_r, "Network Operations", f1)

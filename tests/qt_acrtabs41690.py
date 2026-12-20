@@ -57,6 +57,7 @@ def wait(cond, secs=60):
 
 
 w.open_effort("Kestrel")
+__import__("firstusestart").put_need(w.ws, 2)   # FT-A (4.232.0): this test holds a term used twice to first use, as before
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page)
 M = w.review.M
@@ -65,7 +66,7 @@ ap = w.acronym_page
 w.go("acronyms"); app.processEvents()
 s = ap.session
 vols = DV.volumes(M)
-ap, lp, fp, cp = w.acronym_page, w.acrlist_page, w.draftacr_page, w.acrchanges_page
+ap, lp, fp = w.acronym_page, w.acrlist_page, w.draftacr_page
 from skqt import mainwin as MW, pagetitles as PT, acrdecidetab as DT, acrtopline as TL, acrtag as TG, acrlistmarks as LM
 from PySide6.QtWidgets import QDialog, QPushButton
 
@@ -77,9 +78,9 @@ def pump(n=20):
 
 # ---- NT1: the tabs
 w.go("acronyms"); pump()
-check("the tabs are Decide, List, Changes, First use, in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
-      ("acrchanges", "Changes"), ("draftacr", "First use")] and [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]
-      == ["Decide", "Lists", "Changes", "First use"], [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
+check("the tabs are Decide, Lists, First use (4.230.0: Changes gone), in that order", MW.TABS["acronyms"] == [("acronyms", "Decide"), ("acrlist", "Lists"),
+      ("draftacr", "First use")] and [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())]
+      == ["Decide", "Lists", "First use"], [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
 want = {"acronyms": "Finds still to decide", "acrlist": "The terms in this effort's list"}
 check("each tab has one line saying what it is for", all(PT.TITLES[k][1] == v for k, v in want.items())
       and all(PT.TITLES[k][1] and len(PT.TITLES[k][1]) < 130 for k, _t in MW.TABS["acronyms"]), [PT.TITLES[k] for k, _t in MW.TABS["acronyms"]])
@@ -121,7 +122,7 @@ draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.",
       table=[["Acronym", "Meaning"], ["KPO", "Kestrel Program Office"], ["ZZT", "Zenith Zone Table"]])
 DV.set_folder(w.ws, vols[0], F1)
 import acrchecks as AK
-file_drafts(); got = DT.read_again(ap); pump()
+file_drafts(); __import__("pickversion").all_on(ap.host.ws); got = DT.read_again(ap); pump()   # 4.235.0 (NR2): picked onto the list
 check("Read again with no customer scan kept reads the drafts at once", isinstance(got, list) and any(r["report"] is not None for r in got), got)
 check("... and each reading is kept for Changes", len(AK.history(w.ws, vols[0])) == 1)
 check("... a term the draft uses that is not in the list is on Decide", "QRV" in s.results and "QRV" in ap.terms, ap.terms)
@@ -186,14 +187,15 @@ draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.",
 file_drafts(); fp.check(); pump()
 s.add(["ZNT"], "Zenith Note Trail"); pump()
 w.go("acrlist"); pump(); lp.fill()
-notes = {t: lp.table.item(i, lp.table.columnCount() - 1).text() for i, t in enumerate(lp.terms)}
-check("List marks a term New since the last draft", LM.NEW in notes.get("ZNT", ""), notes)
-check("... and Removed since the last draft", LM.REMOVED in notes.get("QRV", ""), notes)
+notes = {t: lp.table.item(i, lp.table.columnCount() - 1).text() for i, t in enumerate(lp.slots) if t in lp.terms}
+from skqt import listgroups as LGD                    # 4.230.0 (DL1): the groups took the New / Removed marks' place
+check("Lists: a term the new draft uses is In the list", LGD.group_of(lp, "ZNT") == LGD.IN, LGD.group_of(lp, "ZNT"))
+check("... and one it dropped is No longer found", LGD.group_of(lp, "QRV") == LGD.RED, LGD.group_of(lp, "QRV"))
 check("... and leaves the others alone", notes.get("KPO") == "", notes)
 i = lp.f_status.findText(LM.TABLEDIFF)
 check("Show has Differs from the volume's Acronyms table", i >= 0)
 lp.f_status.setCurrentIndex(i); pump()
-notes = {t: lp.table.item(k, lp.table.columnCount() - 1).text() for k, t in enumerate(lp.terms)}
+notes = {t: lp.table.item(k, lp.table.columnCount() - 1).text() for k, t in enumerate(lp.slots) if t in lp.terms}
 check("... it lists the terms the volume uses and its table does not hold", "KGS" in lp.terms and "not in its Acronyms table" in notes.get("KGS", "")
       and "KPO" not in lp.terms, notes)
 lp.f_status.setCurrentIndex(0); pump()
@@ -205,27 +207,24 @@ check("First use opens as a tab, with the volume's draft read", w.stack.currentW
 # UO-A (4.207.0): KGS, the first finding, is used once, so the bar's two answers say Write it out here and Keep the acronym
 check("its bar (4.197.0, FU4: Save fixes for Word is gone): the main answer, the other answer, Fix all of this kind, Next first use",
       fp.bar.main.text() == "Write it out here"
-      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Keep the acronym", "Fix all of this kind", "Next first use"]
+      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Keep the acronym", "Fix all of this kind", "Next first use",
+                                                                         "Export copy with first-use changes"]   # 4.233.0 (FT4)
       and not fp.bar.more_menu.actions(), [b.text() for b in fp.bar.commands])
 rv = fp.review
 check("the findings, in reading order: KGS and ZNT are used once (UO-A); nothing says Not in the list here", [f["term"] for f in rv.rows] == ["KGS", "ZNT"]
       and "Not in the list" not in rv.count_btns, [(f["term"], f["kind"]) for f in rv.rows])
 # 4.194.0 (FU2, design 2 OK'd 2026-12-14 21:24 MT): Count first use from here joins the right-click, last
 check("a finding's right-click: its two answers, Flag for the author..., Count first use from here", [t for t, _f in rv.row_actions()]
-      == ["Write it out here", "Keep the acronym", "Flag for the author...", "Count first use from here"])
+      == ["Write it out here", "Keep the acronym", "Change the fix...", "Flag for the author...", "Count first use from here"])   # 4.233.0 (FT5)
 rv.take(); pump()
-check("Fix writes the copy and says so, with Undo the last fix and Open the copy's folder on the line", os.path.isfile(rv.copy_path())
-      and "Undo the last fix" in rv.copy_line.text() and "Open the copy's folder" in rv.copy_line.text(), rv.copy_line.text())
+check("4.233.0 (FT4): Fix writes no file; the line says so with Undo the last fix", not os.path.isfile(rv.copy_path())
+      and "Undo the last fix" in rv.copy_line.text(), rv.copy_line.text())
 import firstusefix as FX, json
 path = FX.path(w.effort_path)                                       # 4.197.0 (FU4): written at once, no Save step
 data = json.load(open(path, encoding="utf-8")) if os.path.isfile(path) else {}
 check("Fix writes first_use_fixes.json at once, with the fix", [x["term"] for x in data["volumes"][vols[0]]["findings"]
                                                                   if x["answer"] == FX.FIX] == ["KGS"], data)
 
-# ---- the changes tab opens a term not in the list on Decide
-w.go("acrchanges"); pump()
-check("Changes: Go to next change (main) and Read this draft again (4.179.0, DC3)", cp.bar.main.text() == "Go to next change"
-      and [b.text() for b in cp.bar.commands if b is not cp.bar.main] == ["Read this draft again"] and not cp.bar.more_menu.actions())
 
 # ---- the tags and their legend (his words, 17:18 MT)
 check("the tags read Acro, Abb, Unit, Sym", [TG.tag_of(k) for k in ("Acronym", "Abbreviation", "Unit", "Symbol", "Acronym (Candidate)", "")]
@@ -243,4 +242,5 @@ check("a tag is wide enough for its word at this size", TG.width(app.font()) >= 
 
 print(f"QT ACRTABS41690 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 import hangguard
+import pickversion as PV
 hangguard.end(0 if all(checks) else 1)

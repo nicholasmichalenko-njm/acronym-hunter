@@ -59,8 +59,10 @@ check("each type feeds one tool, and Reference none", T.used_by(["customer"]) ==
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-check("every tool a type names is a page of the menu", all((p, n) in __import__("skqt.mainwin", fromlist=["RAIL"]).RAIL[0][1]
-      for ts in T.USED_BY.values() for n, p in ts), [p for ts in T.USED_BY.values() for _n, p in ts])
+_MW = __import__("skqt.mainwin", fromlist=["RAIL"])
+_pages = dict(_MW.RAIL[0][1]); _pages.update({k: t for tabs in _MW.TABS.values() for k, t in tabs})   # MP1: a menu entry or one of its tabs
+check("every tool a type names is a page of the menu", all(p in _pages for ts in T.USED_BY.values() for _n, p in ts),
+      [p for ts in T.USED_BY.values() for _n, p in ts])
 LIST = os.path.join(tmp, "Efforts", "Heron", "Heron_Effort_List.xlsx")
 w.settings_page.new_effort({"name": "Heron", "path": LIST, "first_use": "volume"}); app.processEvents()
 root = EF.root(w.effort_path)
@@ -106,7 +108,7 @@ def types(name):
 check("... each took its folder's type", types("Heron Volume I") == ["draft"] and types("Heron teaming") == ["redline"]
       and types("Heron rep") == ["submit"] and types("Relay handbook") == ["reference"],
       [(d["name"], T.of(lib, d)) for d in lib.all])
-check("... and a file in a folder with no type is Reference, as before", types("Heron rates") == ["reference"], types("Heron rates"))
+check("... and a file in a folder with no type has no type (4.234.0, N3)", types("Heron rates") == [], types("Heron rates"))
 import effortrec as RR, docreturn as DR
 rec = RR.Record(w.ws.root)
 check("... the file to submit and the one to redline have their deliverables, as when a person ticks the type",
@@ -134,6 +136,7 @@ um = DTY.used(pg, row(doc("Heron Volume I")), run=False)
 check("... a type read by two tools offers the two", um is not None and [a.text() for a in um.actions()] == ["Open Acronyms", "Open Drafts"])
 
 # ------------------------------------------------------------------ the tag's menu
+DTY.set_type(pg, "reference", [doc("Heron rates")["id"]]); app.processEvents()   # 4.234.0 (N3): it came in with no type
 m = DTY.tag_menu(pg, row(doc("Heron rates")), run=False)
 acts = {a.text(): a for a in m.actions() if a.text()}
 check("a click on the tag lists the eight types, the document's ticked", list(acts) == [n for _k, n in T.TYPES]
@@ -166,7 +169,7 @@ check("Draft is the saved word it was (draft): unticked, then ticked again", off
       and __import__("draftvols").can_mark(pg.lib, doc("Heron Volume I")))
 dt = doc("Heron teaming")
 DTY.set_type(pg, "redline", [dt["id"]], answer=True); app.processEvents()
-check("unticking To redline takes its deliverable away, as before", T.of(pg.lib, doc("Heron teaming")) == ["reference"]
+check("unticking To redline takes its deliverable away, and leaves No type (4.234.0, N3)", T.of(pg.lib, doc("Heron teaming")) == []
       and DR.tile_of(RR.Record(w.ws.root), dt["id"], "redline") is None, T.of(pg.lib, doc("Heron teaming")))
 DTY.set_type(pg, "redline", [dt["id"]], deliverable="new"); app.processEvents()
 check("... and ticking it makes one", T.of(pg.lib, doc("Heron teaming")) == ["redline"] and DR.tile_of(RR.Record(w.ws.root), dt["id"], "redline") is not None)

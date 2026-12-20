@@ -36,6 +36,7 @@ class EffortListPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.terms = []
+        self.slots = []         # 4.230.0 (DL1): the table's rows: a term, a green term not in the list, or None (a heading)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
         from PySide6.QtCore import Qt
@@ -125,8 +126,7 @@ class EffortListPage(QWidget):
         from . import acrtag as TG                                    # 4.168.3 (VS1): the type tag before the term
         self.table.setItemDelegateForColumn(0, TG.TagDelegate(self.table))
         # 4.213.0 (AM4, C15: "DOuble clicking should open the current meanings window"): anywhere on the row
-        self.table.cellDoubleClicked.connect(lambda r, c: __import__("skqt.meanpick", fromlist=["x"]).open_window(
-            self, self.terms[r] if r < len(self.terms) else None))
+        self.table.cellDoubleClicked.connect(lambda r, c: self.open_row(r))
         __import__("skqt.acrlistbar", fromlist=["x"]).row_menu(self)          # 4.143.0 (TP2): the row's own commands
         # 4.29.2 (Nicholas 2026-11-13 answer 12): the customer's page where the selected term was found, beside the list
         from PySide6.QtWidgets import QSplitter, QWidget as _W
@@ -141,6 +141,7 @@ class EffortListPage(QWidget):
         self.split.setStretchFactor(0, 3); self.split.setStretchFactor(1, 2)
         from . import acrdefineui as DU                              # 4.168.3 (DF1): the define pass, its line above the list
         DU.install(self, v)
+        __import__("skqt.listgroups", fromlist=["x"]).install(self, v)    # 4.230.0 (DL1): the draft against the list
         self.table.itemSelectionChanged.connect(self.show_where)
         __import__("skqt.listsvol", fromlist=["x"]).side_toggle(self, f)     # 4.213.0 (AM4, C24): drag and collapse
         v.addWidget(self.split, 1)
@@ -193,6 +194,7 @@ class EffortListPage(QWidget):
         L = self.L
         rows = L.rows if L is not None else {}
         st, q = self.show_key(), self.f_search.text().strip().casefold()
+        plain_show = st in (ADDED, "All statuses")          # 4.230.0 (DL1): green rows show with the plain Show only
         self.b_adddb.setVisible(st in (DBDIFF, NOTINDB))
         kind = self.f_kind.currentData() or ""
         keep = set(self.selected())
@@ -205,7 +207,6 @@ class EffortListPage(QWidget):
         from . import acrtag as TG, listsvol as VOL
         VOL.counts(self, rows)                              # 4.213.0 (AM4, C34)
         rev = AR.marked(self.host.ws)                       # 4.168.3 (AR1): the terms marked Author review
-        since = LM.since(self.host.ws)                      # 4.169.0 (NT5; T4): New or Removed since the last draft
         tabd = LM.table_diffs(self) if st == LM.TABLEDIFF else {}   # T9: each volume's own Acronyms table
         if st == LM.TABLEDIFF:
             st, flagged = FLAGGED, set(tabd)
@@ -231,10 +232,22 @@ class EffortListPage(QWidget):
             self.p_unused.hide()
         else:
             self.p_unused.setText(f"{len(unused)} not used in the submission"); self.p_unused.show()
-        self.terms.sort(key=str.casefold)
+        import acrtypelists as ALT                          # 4.227.0: the exported list's own A to Z, never the plain one
+        self.terms.sort(key=lambda t: ALT.sort_key(t, rows[t].get("Definition", "")))
+        from . import listgroups as LG                      # 4.230.0 (DL1; DL-Q5): three groups with counts
+        self.slots = LG.arrange(self, self.terms, rows, q=q, show_all=plain_show and not kind and use == 0
+                                and self.f_found.currentIndex() == 0 and not (getattr(self, "doc_box", None) and self.doc_box.currentData()))
+        self.table.clearSpans()
         self.empty.setVisible(not rows); self.table.setVisible(bool(rows)); self.split.setVisible(bool(rows))
-        self.table.setRowCount(len(self.terms))
-        for i, t in enumerate(self.terms):
+        self.terms = [t for t in self.slots if t is not None and t in rows]     # the listed terms, as shown
+        self.table.setRowCount(len(self.slots))
+        for i, t in enumerate(self.slots):
+            if t is None:
+                LG.heading(self, i, self.heads[i])
+                continue
+            if t not in rows:
+                LG.green_row(self, i, t, COLS)
+                continue
             r = rows[t]
             m = mk.get(t)
             grey = FD.known(m) and self.status_of(r) != "Not a term"
@@ -251,7 +264,7 @@ class EffortListPage(QWidget):
                 sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
                 none = col == "Definition" and not val.strip() and not sug and self.status_of(r) == NODEF   # 4.168.3 (VS1)
                 if col == "Notes":                          # 4.168.3 (AR1): the mark on the row; 4.169.0: the drafts' marks
-                    val = "; ".join(x for x in (since.get(t, ""), tabd.get(t, ""), val) if x)   # 4.187.9: author review is the row's color
+                    val = "; ".join(x for x in (tabd.get(t, ""), val) if x)   # 4.187.9: author review is the row's color; 4.230.0: New/Removed marks gave way to the groups
                 it = QTableWidgetItem(W.shown(val) if col == "Status" else NODEF if none else
                                       ("Suggested: " + "; ".join(x["definition"] for x in ox)) if sug else val)
                 if col == "Term":
@@ -272,12 +285,15 @@ class EffortListPage(QWidget):
                 if (fk := REVIEW if t in rev else NODEF if self.status_of(r) == NODEF else None) is not None:
                     it.setBackground(QColor(*ROWFILL[fk], ROWALPHA))     # 4.187.9 (his words 14:26 MT): a color, in the legend
                 self.table.setItem(i, c, it)
+            LG.dress(self, i, t, COLS)
             if t in keep:
                 self.table.selectRow(i)
         for k, p in self.pills.items():
             n = sum(1 for r in rows.values() if (self.status_of(r) == k or (k == E.IN and r["Status"] == E.IN)))
             p.setText(f"{n} {W.shown(k).lower()}")
         __import__("skqt.acrdefineui", fromlist=["x"]).line(self)       # 4.168.3 (DF1)
+        LG.folds(self)
+        LG.tab_count(self)
 
     def show_key(self):
         """The status Show stands on: a kind, a place found or the submission choice is the terms added, narrowed."""
@@ -338,15 +354,29 @@ class EffortListPage(QWidget):
 
     def selected(self):
         rows = sorted({ix.row() for ix in self.table.selectedIndexes()})
-        return [self.terms[r] for r in rows if r < len(self.terms)]
+        return [self.slots[r] for r in rows if r < len(self.slots) and self.slots[r] is not None]
+
+    def row_of(self, term):
+        """The table row that shows the term (listed or green), or -1."""
+        return self.slots.index(term) if term in self.slots else -1
+
+    def open_row(self, r):
+        """A double-click: a green row (not in the list yet) is added; a listed term opens its Meanings window."""
+        t = self.slots[r] if 0 <= r < len(self.slots) else None
+        if t is None:
+            return None
+        from . import listgroups as LG
+        if LG.group_of(self, t) == LG.GREEN:
+            return LG.add(self, t)
+        return __import__("skqt.meanpick", fromlist=["x"]).open_window(self, t)
 
     def select(self, terms):
         """4.213.0: every term given stays selected (selectRow alone kept only the last)."""
         from PySide6.QtCore import QItemSelectionModel as SM
         self.table.clearSelection()
         sm = self.table.selectionModel()
-        for i, t in enumerate(x for x in terms if x in self.terms):
-            r = self.terms.index(t)
+        for i, t in enumerate(x for x in terms if x in self.slots):
+            r = self.slots.index(t)
             if i == 0:
                 self.table.setCurrentCell(r, 0, SM.ClearAndSelect | SM.Rows)
             else:

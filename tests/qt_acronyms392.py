@@ -38,6 +38,7 @@ E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 980); w.show()
 w.open_effort("Kestrel")
+__import__("firstusestart").put_need(w.ws, 2)   # FT-A (4.232.0): this test holds a term used twice to first use, as before
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
 __import__("listcard").as_finder_list(ap)   # 4.212.0 (AM3): the list card as the Acronym Finder shows it
@@ -120,6 +121,7 @@ check("In our drafts finds the term used before it is spelled out", any(f["term"
       [(f["term"], f["kind"]) for f in dw.rows])
 f0 = next(f for f in dw.rows if f["term"] == cand)
 dw.list.setCurrentRow(dw.rows.index(f0)); dw.take(); app.processEvents()
+dw.export_copy()                                   # 4.233.0 (FT4): the copy is written by Export copy
 with zipfile.ZipFile(dw.copy_path()) as z:
     xml = z.read("word/document.xml").decode()
 check("Fix in the copy writes tracked changes into a copy; the draft is not changed", "<w:ins " in xml and "<w:del " in xml
@@ -130,7 +132,7 @@ check("4.137.0: Flag for the author... keeps the draft's finding with its paragr
       and fl["place"].startswith("Kestrel_VolII_draft_v4.docx (para ") and fl["term"] == cand and fl["words"]
       and "Flag for the author..." in [t for t, _f in dw.row_actions()], fl)   # 4.169.0 (NT4): a finding's right-click
 dw.undo(); app.processEvents()
-check("Undo takes the fix back out of the copy", not dw.taken and not os.path.exists(dw.copy_path()))
+check("Undo takes the fix back (the next Export copy leaves it out)", not dw.taken)
 dw.close()
 print(f"QT ACRONYMS 392 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

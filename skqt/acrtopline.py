@@ -154,7 +154,7 @@ def refresh(main):
 
 def show(main, head):
     on = head == "acronyms" and getattr(main, "ws", None) is not None and bool(getattr(main, "_tab_keys", None))
-    from . import draftreader as DRD                     # 4.176.0 (DC1): the line under the tab row; a draft not read yet is read
+    from . import draftreader as DRD                     # 4.176.0 (DC1): the line under the tab row; 4.234.0 (NR1): a draft not read yet is offered
     DRD.show_line(main, on)
     if on:
         DRD.notice(main)

@@ -12,7 +12,8 @@ others come last, under "Other documents in this effort".
 
 files(page) -> [(kind, name, path)]: kind "Customer", "Draft" (a draft's name is its volume) or "Other"
 read(page, picked) -> what the reading started: the customer's and the other documents are read with the files read
-    before, each draft picked is read as a draft (First use and Changes keep its reading)
+    before, each draft picked is read as a draft (First use and Changes keep its reading). 4.235.0 (NR2): what is
+    picked goes on Acronyms' own list (toollists); this window is Acronyms' Add from Documents
 choose(page, run=True) -> the dialog; run False (tests) leaves it open as page._select_dialog
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 import os
@@ -53,12 +54,26 @@ def files(page):
     except Exception:  # noqa: BLE001  the customer's documents can still be picked
         diag.swallowed(); drafts = []
     ours = {os.path.normcase(p) for _k, _n, p in drafts}
-    cust = [(CUSTOMER, os.path.basename(p), p) for p in page.customer_paths() if os.path.normcase(p) not in ours]
+    cust = [(CUSTOMER, os.path.basename(p), p) for p in page.customer_files() if os.path.normcase(p) not in ours]
     seen = ours | {os.path.normcase(p) for _k, _n, p in cust}
     return cust + drafts + _others(page, seen)
 
 
+def _on_list(page, picked):
+    """4.235.0 (NR2): what is picked here is on Acronyms' own list from then on (Scan again reads it)."""
+    try:
+        import toollists as TL
+        from . import acrdoclist as AD
+        lib = AD._lib(page)
+        ids = [d["id"] for d in (TL.doc_of_path(lib, p) for _k, _n, p in picked) if d is not None]
+        TL.add(page.host.ws, AD.TOOL, ids)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
 def read(page, picked):
+    if not getattr(page, "tool", False) and getattr(page.host, "ws", None) is not None:
+        _on_list(page, picked)
     cust = [p for k, _n, p in picked if k in (CUSTOMER, OTHER)]
     vols = [n for k, n, _p in picked if k == DRAFT]
     diag.activity("acronym_select_files", files=len(cust), items=len(vols))

@@ -44,7 +44,7 @@ M = w.review.M
 pg = w.assignto_page
 w.go("assignto"); app.processEvents()
 check("Assign opens the matrix, By requirement", w.stack.currentWidget() is w.matrix_page and w.matrix_page.grids.currentWidget() is pg
-      and w.step_btns["matrix"].isChecked() and w.page_title.text() == "Matrix", w._tab_keys)
+      and w.step_btns["assign"].isChecked() and w.page_title.text() == "Shred" and w.page_tabs.tabText(w.page_tabs.currentIndex()) == "Matrix", w._tab_keys)   # MP1: Shred's Matrix tab
 check("with nothing kept in Shred: one sentence and Open Shred, no bar", pg.none.isVisibleTo(w) and not pg.bar.isVisibleTo(w) and not pg.body.isVisibleTo(w)
       and [b.text() for b in pg.none.findChildren(QPushButton) if b.isVisibleTo(w)] == ["Open Shred"])
 kept = [it for it in M.items if it.get("suggest") != "Drop"][:10]

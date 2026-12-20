@@ -52,11 +52,11 @@ w = MainWindow(app, os.path.join(tmp, "config"), A.APP_VERSION); w.resize(1400, 
 rail = [b.text() for b in w.findChildren(type(w.step_btns["home"])) if b.objectName() == "rail"]
 steps = [b.text() for k, b in w.step_btns.items()]
 check("the rail: the effort's path, Redlining (4.59.2), then Team and Settings (4.0.0: six steps)", rail[:len(steps)] == steps
-      and steps == ["Overview", "Documents", "Shred", "Matrix", "Outline", "Setup", "Drafts", "Acronyms", "Deliverables", "Redlining", "Submission Check", "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"], rail)
+      and steps == ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Drafts", "Redlining", "Submit", "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Team References", "Effort Activity", "Effort Backup", "Settings"], rail)
 w.go("prove"); app.processEvents()
 check("the top bar names the page: Coverage opens under Matrix, off its tabs (4.67.0)", w.page_title.text() == "Coverage"
       and w.stack.currentWidget() is w.assign_page and not w.stepper.isVisibleTo(w)
-      and w._tab_keys == [] and w.step_btns["matrix"].isChecked())
+      and w._tab_keys == ["assign", "matrix", "outline", "setups"] and w.page_tabs.currentIndex() == 1 and w.step_btns["assign"].isChecked())   # MP1: Shred's Matrix tab
 check("no effort: the saved state says so", w.saved.text() == "No matrix")
 # 3.15.0: visual hierarchy: three type sizes, card headers, status pills that never stretch, the page's group above it
 check("3.15.0: three sizes: page title > card title > body", D.TYPE["display"] > D.TYPE["title"] > D.TYPE["body"] and D.TYPE["display"] - D.TYPE["title"] >= 6)

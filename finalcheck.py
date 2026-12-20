@@ -33,7 +33,7 @@ WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
          "deliverables": "Deliverables", "setups": "Setup",
-         "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrchanges": "Acronyms > Changes"}   # where a line is fixed (4.125.0: the last two)
+         "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
 EXCLUDE = (("cover", "The cover"), ("toc", "The table of contents"), ("acronyms", "The acronym list"),
@@ -558,10 +558,10 @@ def acr_figure_lines(docx, ctx, volume=""):
     bits = ([f"{len(only)} term{'s' if len(only) != 1 else ''} only in figures ({', '.join(only[:6])})"] if only else []) + \
            ([f"{len(differ)} meaning{'s' if len(differ) != 1 else ''} differ ({', '.join(differ[:6])})"] if differ else []) + \
            ([f"{len(unread)} figure{'s' if len(unread) != 1 else ''} could not be read ({', '.join(unread[:4])})"] if unread else [])
-    when = f" As of the check of {snap.get('at', '')[:16].replace('T', ' ')}; Acronyms > Changes lists each."
+    when = f" As of the check of {snap.get('at', '')[:16].replace('T', ' ')}; Acronyms > Lists marks each meaning that differs, First use each term only in a figure."
     status = FAIL if only or differ else (HUMAN if unread else PASS)
     return [_line("Acronyms", chk, status, ("; ".join(bits) + "." if bits else "Every figure read; no term only in a figure; "
-                  "no meaning differs.") + when, "acrchanges")]
+                  "no meaning differs.") + when, "acrlist")]
 
 
 def _volume_check(checks, docx, volume):

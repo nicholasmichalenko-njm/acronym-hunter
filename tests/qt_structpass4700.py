@@ -54,13 +54,14 @@ def labels():
     return [C.outline_label(o) for o in M.outline]
 
 
-check("4.73.0: the marking is Outline's second tab; Shred's tabs no longer hold it", [k for k, _t in MW.TABS["outline"]] == ["outline", "structpass"]
-      and "assign" not in MW.TABS and "structpass" not in w.stepper.chips)
+check("4.73.0: the marking is Outline's (MP1: a button on Outline, lighting Outline)", MW.SHOWN_AS["structpass"] == "outline"
+      and "structpass" not in dict(MW.TABS["assign"]) and "structpass" not in w.stepper.chips)
 check("on Requirements the pass's pane is not there", not getattr(pg, "struct_panel", None) or not pg.struct_panel.isVisibleTo(pg))
 before_outline = labels()
 w.go("structpass"); app.processEvents()
 check("the tab opens the customer's document in the marking, titled Outline, with Outline lit and its two tabs", w.stack.currentWidget() is pg
-      and pg.focus == "struct" and w.page_title.text() == "Outline" and w.step_btns["outline"].isChecked() and w._tab_keys == ["outline", "structpass"]
+      and pg.focus == "struct" and w.page_title.text() == "Outline" and w.step_btns["assign"].isChecked() and w._tab_keys == ["assign", "matrix", "outline", "setups"]
+      and w.page_tabs.currentIndex() == 2
       and not w.stepper.isVisibleTo(w), (pg.focus, w.page_title.text(), w._tab_keys))
 check("the outline is beside the page as a tree; the piece pane and This document is shredded are not", pg.struct_panel.isVisibleTo(pg)
       and not pg.page_side.isVisibleTo(pg) and not pg.shred_check.isVisibleTo(pg))

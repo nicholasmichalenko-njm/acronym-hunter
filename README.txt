@@ -1475,10 +1475,93 @@ LOOK: A CALMER GROUND, ORANGE FOR WHAT TO DO NEXT (4.240.0)
   - Orange marks what to do next: the main button on a page, the step you are on in Overview's path, and a step
     waiting on you in the menu. A button that cannot be used yet is gray, never orange.
   - Page titles are larger and bold. Graphics Review uses the same colors.
+THE MENU AROUND YOUR PILLARS (4.237.0)
+  - The effort's menu reads Overview, Documents, Shred, Acronyms, Technical Editing, a thin line, then Drafts,
+    Redlining and Submit. Each entry's pages are tabs across the top.
+  - Shred's tabs: Shred, Matrix, Outline, Setup. Technical Editing's: Copy Review, Style Sheet, Readability.
+    Submit's: Deliverables, Submission Check, After Submission.
+  - Shred, Acronyms and Technical Editing open on the tab you last used in this effort.
+  - Moved to buttons: From the customer's document on Outline; Template Studio... on Setup (Effort Formatting...
+    under its More, and on Formatting when This effort is picked); Keywords... on Submission Check.
+TAKING A DOCUMENT OUT OF A TOOL (4.236.0)
+  - Right-click a document in Shred's or Acronyms' document list, or a Redlining row: Take out of ... asks first and
+    names what the tool holds of it (pieces of the shred, acronym finds). Remove them, Keep them or Cancel.
+  - Removed pieces go to the effort's Trash; Restore puts them back, and the document back on Shred's list.
+  - Changing a document's type on Documents asks the same for each tool it is in that its new type no longer suggests.
+EACH TOOL KEEPS ITS OWN LIST OF DOCUMENTS (4.235.0)
+  - Shred, Acronyms and Redlining each work on the documents added there. A document can be on any number of them.
+  - A document's type only suggests it (Customer document on Shred and Acronyms, Draft on Acronyms, To redline on
+    Redlining). Nothing is read until you pick it in the tool.
+  - Add from Documents... in Shred's document list and in Acronyms' Document list adds any document; Redlining's
+    suggested rows have Add. Scan again on Acronyms reads every document on its list.
+  - An effort from before keeps what its tools already read on their lists.
+NOTHING RUNS BY ITSELF (4.234.0)
+  - Adding a document starts no tool. Shred extracts a document when you pick it on its list; Acronyms scans the
+    documents you pick with Select a file.
+  - A new version of a document already in the shred is listed on Shred as new, and read when you pick it.
+  - A draft filed on Documents is offered under the Acronyms tabs ("Draft 4 of Technical Volume is new.") and read
+    only when you press Check it.
+  - Add documents starts on No type unless the folder gives one. A file is never given a type from its name. A file
+    that looks like a document already here says so, and is added as a new document unless you pick that version.
+ACRONYMS: A DRAFT CHECKED AGAINST THE EFFORT'S LIST (4.230.0)
+  - Each volume's newest draft is checked against that volume's part of the effort's list, not against the draft
+    before. The list is the memory.
+  - Lists shows three groups with counts: Not in the list yet (green), No longer found (red), In the list. The first
+    two open; In the list is folded while they hold anything. Click a heading to fold or open it. A line above names
+    each draft checked. Pick a volume on the Volume row to check only its draft.
+  - Green (found in the draft, not on the list): Add to the list (right-click, Enter or a double-click) opens the
+    Meanings window; the term goes on the list for that volume. Open on Decide goes to its find for Not a term.
+  - Red (on the volume's part of the list, found nowhere in its newest draft): Take out of this volume's list (a term
+    no volume holds leaves the list), or Keep, plain until that volume's next draft. Undo takes back either.
+  - A term found only in a figure counts as found. A term on the list for no volume (a customer's term) goes red when
+    a draft does not use it. A term decided Not a term, or excluded, never turns green.
+  - A meaning the draft writes another way is marked amber, with the draft's words in its tip.
+  - The Changes tab is gone; the Lists tab counts green plus red. Reading a draft no longer takes a volume off a term.
+
+TECHNICAL EDITING (4.229.0)
+  - A Technical Editing section in the menu holds three pages: Copy Review, Style Sheet and Readability. Drafts no
+    longer has an Edit tab.
+  - Copy Review: pick a draft and a level, Review, then Accept or Skip each finding; Make the edited copy writes the
+    accepted ones as tracked changes in a dated copy. Filter by kind.
+  - Style Sheet: the effort's terms, words known, rules on or off, Keep together and Proper nouns. Stationkeeper Macros
+    in Word reads the same lists from the effort's data. A proper noun added in Word comes onto the list when the page
+    opens. Export the style sheet... makes a Word file for authors.
+  - Readability: grade level, words a sentence, passive share and words, for each section of a draft.
+  - % with numerals is fine (15%). Copy Review flags it only when a draft writes both % and percent.
+  - Copy Review's Capitals check: a capital mid-sentence on an ordinary word that is not a proper noun (Chicago 8.1).
+    Section L.4, Volume II and Figure 3 keep their capital; "the Section" is lower case. Headings, captions, tables,
+    names of several capitalized words and a word the draft always capitalizes are left alone. Add as a proper noun
+    puts a name on the Style Sheet. Fix Capitals in Word (Stationkeeper Macros 1.43.0) uses the same rule.
+  - Copy Review's Keep together check: one finding per kind (numbers and units, initials, Section L.4, document names
+    and more) where a line could break where it should not. Keep Together in Word joins them.
+
+REDLINING LISTS EVERY DOCUMENT MARKED TO REDLINE (4.228.0)
+  - Redlining has a row for every document marked To redline, not only PDFs and pictures.
+  - A Word file's Prepare makes a dated working copy in the effort's Redlines folder, to mark up with Track Changes.
+    The file itself is not changed, and a copy you marked up is never written over. Check > Check the returned
+    redline works on that copy.
+  - A document whose file is not on this PC is listed and says so. Another kind of file has Open on its row.
+  - Choose a document... and Prepare for redline on Documents offer Word files too.
+ACRONYMS: A DROPPED DOCUMENT IS FILED IN DOCUMENTS (4.224.0)
+  - A file dropped on Stationkeeper and sent to Acronyms opens the effort's Add documents window first, in a new effort
+    named in the drop's window or the one open. Once added, Acronyms reads it by its type. A file already in Documents
+    is read at once.
+
+ACRONYMS: EDIT THE FIND (4.221.0)
+  - On a find's card, Edit the find... (F; it was Fix the reading) changes what was found. Highlight the longer term on
+    the page beside the card (18 SDS around a find of SDS), or type it in the box.
+  - A longer term that holds the find: the buttons read Add 18 SDS to effort list. 18 SDS goes on the effort list, the
+    SDS finds inside it move to it, and every later read of the effort finds 18 SDS as one term. SDS written alone is
+    still found and decided as usual.
+  - A misread (the reader saw QVRP for QVRB): type what it should say; the buttons read Fix and... as before.
 ACRONYMS: NOT A TERM IN THIS DOCUMENT (4.220.0)
   - Not a term... on the card lists This page only, This document and This effort under Not a term here. This document
     takes the term out of every place in the document you are looking at, and later scans of that document leave it out
     too. The effort's other documents still find it. Undo puts it back.
+ACRONYMS: ONE A TO Z FOR THE LIST AND ITS EXPORT (4.227.0)
+  - The Lists tab, Export the list... (Word and Excel) and the effort workbook's Acronyms tab hold the terms in one
+    order: letters only (case, periods, hyphens and spaces ignored), a Greek letter by its name, another symbol by its
+    meaning's first word.
 ACRONYMS: EDIT A MEANING ON THE CARD (4.219.0)
   - Edit beside a meaning on the card for a find opens a box to correct it. A meaning from your database is corrected
     in the database (and in this effort's list where the list uses it); one in this effort's list is corrected there.
@@ -1533,6 +1616,26 @@ ACRONYMS: WRITTEN OUT, OFF THE LIST (4.211.1)
   - First use (Excel): Used once: written out, acronym kept, or waiting.
   - Stationkeeper Macros 1.41.0: Word's First Use window says Used once with Write it out here and Keep the acronym;
     Acronym Quick Check marks each term used only once.
+ACRONYMS: FIRST USE TIGHTENED (4.232.0)
+  - Small differences in a meaning are the same meaning: & and "and", commas, slashes, hyphens, capitals and plurals.
+    "Operations & Maintenance (O&M)" in the draft counts as spelling out "Operations and Maintenance". Other words before
+    (TERM) are a finding of their own, Spelled out differently: Fix puts the list's words in, Leave as it is keeps the
+    draft's. It is never fixed by Fix all.
+  - The first-use number: a term needs first use only when the running text uses it that many times (3 unless changed).
+    Below it, each use is Below the first-use number: Write it out here or Keep the acronym. A term below the number
+    that is also in a table, a heading, a caption or a picture stays on the list, with no first use. Change the number
+    for the effort or one volume with the link beside "Needs first use at 3 uses in the body text".
+  - Under Counted from, Not counted lists each part first use leaves out (cover and title pages, the table of contents,
+    the acronyms list, headings, captions, tables, pictures and text boxes, headers and footers), with how many places
+    and pages. Show lists its paragraphs.
+  - Each finding shows its words Now and After the fix (taken out in red, put in in green). Change the fix... lets you
+    type what the place should say; it is kept as Fix (changed) and Word's First Use window makes that change.
+    Back to the suggested fix undoes it.
+  - Fix and Leave as it is write no file. Export copy with first-use changes (on the bar) writes "<draft> (first
+    use).docx" beside the draft, with every Fix as tracked changes, and opens it in Word.
+  - Goes with Stationkeeper Macros 1.44.0 (the First Use window and Acronym Quick Check know the number and the new
+    findings).
+
 ACRONYMS: FIRST USE CATCHES PLURALS, LINE BREAKS AND HYPHENS (4.211.0)
   - A plural is a use: "the RFPs" before "Request for Proposal (RFP)" is RFP's first use, and its fix reads
     "Request for Proposal (RFPs)". "Statements of Work (SOWs)" spells SOW out. When the plural is on the list as a
@@ -1555,6 +1658,20 @@ ACRONYMS: MEANINGS STILL TO BE CONFIRMED ARE GREEN IN THE EXPORT (4.209.0)
   - The About this list tab says what green means. Clear Author review and the next export writes the row plain.
   - No new column; a CSV export has no colours.
 
+ACRONYMS: FEWER CLICKS TO DECIDE (4.233.0)
+  - No Not a term... step: its choices are two rows on the card, one click each, with what each does on hover.
+    Not a term here: This effort (key X), This document, This page only, Part of a word... Never a term: Ordinary
+    word, Exclusion list: this effort, Exclusion list: every effort, Not text (a picture find).
+  - Ordinary word (card, right-click of highlighted words, the page bar) puts the word on the shared Ordinary Words list,
+    Ordinary Words.xlsx beside Global Standards: never offered again, in any effort, in any capitals. Team References >
+    Ordinary words lists them. The Exclusion Lists hold only what is put there on purpose, matched as written. Words
+    on the Exclusion Lists' old Terminology tab move to Ordinary Words once, at the next scan.
+  - Make one term: highlight a find with the words around it (18 SDS around SDS), or box them on a picture; the card's
+    top button reads Make one term: 18 SDS. Pressed, the term goes on the effort list and holds the find inside it
+    everywhere in the effort. Up to six words.
+  - Once a term is on the effort list, its other writings (SDSs, SDS., S.D.S., Sds) found later are tied to it with its
+    meaning and not asked. Untie on Lists undoes one for good.
+  - A term the database knows several meanings for says Several meanings known: check how it is used here.
 ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
   - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
     first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use
@@ -1565,6 +1682,26 @@ ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
     to it at once (after a read in this session; otherwise at the next read). Pick its type (Unit) on its card.
   - The term is matched as written, letter case included. Another writing (Eb/No) is held once it is a form of it.
   - To take it back: remove the term from the list, or mark it Not a term. The next read finds N0 inside it again.
+ACRONYMS: BOXES ON A GRAPHIC'S LETTERS (4.226.0)
+  - On a picture, each find's box sits on its own letters: a label on or just above a line (a connector, a shape's
+    border, a table rule) is boxed without the line, and on a scan or photo turned a little a box keeps to one line.
+  - A find inside brackets or before a full stop, (KDLA) or IPT., is boxed more closely.
+
+ACRONYMS: RIGHT-CLICK ON A HIGHLIGHTED ACRONYM (4.225.0)
+  - Highlight a found acronym on Decide's page, then right-click: it stays highlighted while its card opens, so Add
+    selected as a term, Not a term here and Add to exclusion list can be clicked.
+
+ACRONYMS: LONG TERMS IN CAPITALS (4.223.0)
+  - A term of nine to fifteen capitals (TACSATCOM) is found beside another capital word, alone on its line, and
+    joined by a hyphen to a word (TACSATCOM-enabled), as a shorter term always was.
+  - An English word in a capital heading (SPACECRAFT, FRAMEWORK) still gives no find.
+
+ACRONYMS: A DELETED DOCUMENT TAKES ITS ACRONYMS (4.222.0)
+  - Delete... on a document in Documents takes the acronym terms that only that document gave off Decide and off the
+    effort's acronym list, whatever was decided about them. A term another document still has stays, with only that
+    document's places. A term added by hand stays.
+  - Put back from the Trash brings the terms back, with their decisions and their rows on the list.
+
 ACRONYMS: USED ONCE (4.207.0)
   - Acronyms > First use > Show: Used once lists every acronym that appears once in the volume. Every place counts
     (text, tables, figures and text boxes, headings, captions, headers and footers, the cover) except the table of

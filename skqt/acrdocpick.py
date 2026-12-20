@@ -73,11 +73,13 @@ def row(b):
     return w
 
 
-def fill(b, results, terms=None):
-    """All documents (n), then each document (n); the pick kept while its document is still there."""
+def fill(b, results, terms=None, more=()):
+    """All documents (n), then each document (n); the pick kept while its document is still there. more (4.235.0, NR2):
+    [(words, data)] after them: Acronyms' documents not read yet, the suggested ones and Add from Documents...; data
+    starts with "+" (acrdoclist.act)."""
     n = counts(results or {}, terms)
     total = sum(1 for t in (results if terms is None else terms) if docs_of((results or {}).get(t)))
-    want = [(f"{ALL} ({total})", "")] + [(f"{shown(k)} ({v})", k) for k, v in n.items()]
+    want = [(f"{ALL} ({total})", "")] + [(f"{shown(k)} ({v})", k) for k, v in n.items()] + list(more or ())
     if [(b.itemText(i), b.itemData(i)) for i in range(b.count())] == want:
         return want
     keep_ = b.currentData()
