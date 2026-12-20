@@ -1130,5 +1130,13 @@
     "why": "the Wall of Truth page's switch, This effort | Global (his card 2026-12-20 10:56 MT, Global Wall of Truth)"
    }
   ]
+ },
+ "ruleset.py": {
+  "sentence": [
+   {
+    "s": "Sentences are at most",
+    "why": "grammar: the long sentence rule (sentences of prose)"
+   }
+  ]
  }
 }

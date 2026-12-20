@@ -95,14 +95,17 @@ check("Make the edited copy: tracked changes and comments", out and "<w:del " in
 check("... the draft is unchanged", hashlib.sha256(open(draft, "rb").read()).hexdigest() == before)
 w.rail_go("stylesheet"); app.processEvents()
 pg = w.stylesheet_page
-check("Style sheet, its own page: terms, rules and words", w.stack.currentWidget() is pg and pg.terms.rowCount() == 1 and pg.words.count() == 1
-      and any(pg.rules.item(i).checkState() == __import__("PySide6.QtCore", fromlist=["Qt"]).Qt.Unchecked for i in range(pg.rules.count())))
+check("Style sheet, its own page: terms and words; rules on or off say how many and open Rules (4.244.0, RU2)",
+      w.stack.currentWidget() is pg and pg.terms.rowCount() == 1 and pg.words.count() == 1 and "off in this effort" in pg.rules_said.text(),
+      pg.rules_said.text())
 pg.add_term("Kestrel bus", "Kestrel spacecraft bus")
 check("... Add a term", pg.sheet()["terms"].get("kestrel bus") == "Kestrel spacecraft bus" and pg.terms.rowCount() == 2)
-it = next(pg.rules.item(i) for i in range(pg.rules.count()) if pg.rules.item(i).data(0x0100) == "customer_terms")
-from PySide6.QtCore import Qt
-it.setCheckState(Qt.Checked)
-check("... ticking a rule turns it back on", "customer_terms" not in pg.sheet()["off"])
+rp = pg.open_rules(); app.processEvents()
+check("... Open Rules: the Writing tab for this effort", w.stack.currentWidget() is w.rules_page and rp.view.scope == "effort"
+      and rp.view.tab == "Writing")
+rp.view.select("customer_terms"); rp.view.switch(True)
+check("... a rule turned back on there is on in the style sheet", "customer_terms" not in pg.sheet()["off"])
+w.rail_go("stylesheet"); app.processEvents()
 sp = pg.export_sheet(os.path.join(tmp, "Style sheet.docx"))
 txt = zipfile.ZipFile(sp).read("word/document.xml").decode("utf-8")
 check("Export the style sheet: a Word file for authors", "Kestrel spacecraft bus" in txt and "one to nine spelled out" in txt)
