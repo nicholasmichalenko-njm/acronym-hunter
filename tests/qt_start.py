@@ -133,7 +133,7 @@ check("Files and sources: Acronym sources names the acronym database, and says n
       rp.sources.acr.text() == "Acronym database, read for every effort" and "No program" in rp.sources.acr_note.text()
       and rp.sources.open_db.text() == "Open")
 rp.sources.open_db.click(); app.processEvents()
-check("... Open goes to Global References", w.stack.currentWidget() is w.refs_page)
+check("... Open goes to Global Lists", w.stack.currentWidget() is w.refs_page)
 n = sum(checks)
 print(f"QT START {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

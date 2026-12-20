@@ -14,7 +14,7 @@ RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "
                     ("deliverables", "Submit")]),   # MP1: the line is above Drafts (navrail.LINE_BEFORE)
         # 4.175.0 (RA1): no Global Standards entry (every standards page has the switch, skqt/stdbar.py); Formatting is an entry
         (FORMATTING, [("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"),
-                      ("templates", "Templates"), ("rules", "Rules"), ("refs", "Global References")]),
+                      ("templates", "Templates"), ("rules", "Rules"), ("refs", "Global Lists")]),
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
 STEP_KEYS = ("home", "library", "assign", "matrix", "setups", "drafts", "finalcheck")   # the six steps navsteps counts, after Overview (MP1: not all entries now)
 SWITCHER = [("efforts", "All Efforts"), ("mywork", "My Work")]

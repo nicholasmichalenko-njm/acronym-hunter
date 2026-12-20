@@ -1,5 +1,5 @@
 """Team (3.96.0; canvas "Navigation", board 3): the team's own tools on one page of tiles, shown to the roles that use
-them: Rules, Check a Draft, Global References (4.28.0: the standards and templates are the menu's Templates group). Each tile says what it is for
+them: Rules, Check a Draft, Global Lists (4.28.0: the standards and templates are the menu's Templates group). Each tile says what it is for
 and opens it. Nothing leaves the PC."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QLabel, QVBoxLayout, QWidget
@@ -9,7 +9,7 @@ from .navrail import ClickFrame
 
 TILES = (("rules", "Rules", "Every production rule in one list"),
          ("audit", "Check a Draft", "Check files against every standard that applies to them: read only"),
-         ("refs", "Global References", "The Global lists: dictionaries, banned phrases, the acronym database"))
+         ("refs", "Global Lists", "The Global lists: dictionaries, banned phrases, the acronym database"))
 
 
 class TeamPage(QWidget):

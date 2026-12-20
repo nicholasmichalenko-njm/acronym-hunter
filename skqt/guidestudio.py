@@ -60,7 +60,7 @@ APPLYWORD = \
    "it was read is skipped. Every change is listed under Changes made live in Word.",
    "A fixed copy as tracked changes...: pick a draft and its fixed copy from Fix a Copy; Word compares them and the "
    "fixes reach the author as tracked changes."],
-  ["The list is Global References > Banned phrases.", "Allow lasts until Stationkeeper closes."])
+  ["The list is Global Lists > Banned phrases.", "Allow lasts until Stationkeeper closes."])
 
 
 CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
@@ -175,7 +175,7 @@ PATH = ("path", "Getting started", "The effort's path",
 
 TEAM = ("team", "Team", "Team",
   "The team's own tools on one page of tiles: Standards, Effort Profiles, Template Studio, Rules, Check a Draft and Global "
-  "References, shown to the roles that use them.",
+  "Lists, shown to the roles that use them.",
   "When you change what every effort is built from, or check a draft against it.",
   ["Click a tile to open the tool. Its own tabs are under its title, as before."],
   ["A tool for another role is not shown; the page shown in its place says who it is for."])

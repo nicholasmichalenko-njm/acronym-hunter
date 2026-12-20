@@ -2,7 +2,7 @@
 2026-12-10 16:07 MT: Documents "underneath Overview and separate", no "the customers ask" and "our response" text, no
 Global Standards item "if managing those is doable from the styles quickparts, page layout, etc."; his card answer of
 16:45 MT, "Its own menu entry, Formatting"). The Effort group has no labels: Overview, Documents, a thin line, then the
-tools. Standards and Formatting reads Styles, Formatting, Page Layout, Quick Parts, Templates, Rules, Global References.
+tools. Standards and Formatting reads Styles, Formatting, Page Layout, Quick Parts, Templates, Rules, Global Lists.
 Global Standards is no entry: its old key opens Styles with the Global Standards in view. Fictional (Kestrel)."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +52,7 @@ check("... it shows with nothing open", not line.isHidden())
 std = list(dict(MW.RAIL)["Standards and Formatting"])   # 4.229.0: Technical Editing comes before it
 check("Standards and Formatting in the direction's order",
       std == [("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"),
-              ("templates", "Templates"), ("rules", "Rules"), ("refs", "Global References")], std)
+              ("templates", "Templates"), ("rules", "Rules"), ("refs", "Global Lists")], std)
 check("Global Standards is no entry in the menu", "globalstd" not in w.step_btns
       and all(t != "Global Standards" for _g, items in MW.RAIL for _k, t in items))
 check("Settings is as it was", [t for _k, t in MW.RAIL[-1][1]] == ["Effort Activity", "Effort Backup", "Settings"])

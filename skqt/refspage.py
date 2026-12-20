@@ -1,4 +1,4 @@
-"""Global References (3.53.0, plan decision 7: one space): every list the team keeps and the spaces read, in one place.
+"""Global Lists (3.53.0, plan decision 7: one space): every list the team keeps and the spaces read, in one place.
 Custom dictionaries (Word's, built here), banned phrases (Submission Check now, Technical Edit from 3.54.0), this PC's
 acronym database, the Exclusion List, fixes for misread text (every picture read on this PC) and the team's Wall of
 Truth. Each card says what the list is, how many it holds, who reads it, and opens it. The lists stay where they are

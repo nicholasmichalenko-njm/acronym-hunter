@@ -1,7 +1,7 @@
 """4.168.3 offscreen: Add to my database, end to end (Nicholas 2026-12-09 11:49 MT: "does adding them to the database, add
 them to the database file uploaded in team references?.if so, when and how is it pushed? Confirm adding to the database
 works"). The answer the app gives, held here: the term and its meaning are written at once into this PC's database
-(acronym_database.csv in the Stationkeeper Data folder), the file Global References > Load a database... fills. The file
+(acronym_database.csv in the Stationkeeper Data folder), the file Global Lists > Load a database... fills. The file
 he loaded is never changed. Loading his file again keeps what he added by hand. Fictional content (Kestrel)."""
 import csv, hashlib, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,7 +52,7 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel")
 info = w.settings_page.load_master(mine)
-check("Global References > Load a database... fills this PC's database", info and ("KGS", "Kestrel Ground Station") in db() and ("µV", "microvolt") in db(), db())
+check("Global Lists > Load a database... fills this PC's database", info and ("KGS", "Kestrel Ground Station") in db() and ("µV", "microvolt") in db(), db())
 check("... which is acronym_database.csv in the Stationkeeper Data folder, not his file", os.path.dirname(A.DB_FILE) == os.environ["SK_DATA_DIR"]
       and os.path.basename(A.DB_FILE) == "acronym_database.csv" and os.path.abspath(A.DB_FILE) != os.path.abspath(mine))
 w.go("acronyms"); app.processEvents()
@@ -77,7 +77,7 @@ check("... and keeps the term he added by hand", ("KQZ", "Kestrel Quartz Zone °
 import acrdb
 rp = w.refs_page
 acts = dict([x for x in rp.catalog() if x[0] == "database"][0][4])
-check("Global References: the database has Save a copy as...", "Save a copy as..." in acts, list(acts))
+check("Global Lists: the database has Save a copy as...", "Save a copy as..." in acts, list(acts))
 out = os.path.join(tmp, "out", "My database copy")
 os.makedirs(os.path.dirname(out))
 said = []
