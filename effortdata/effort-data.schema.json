@@ -377,6 +377,27 @@
      "source"
     ]
    }
+  },
+  "right_forms": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "write": {
+      "type": "string"
+     },
+     "never": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "write",
+     "never"
+    ]
+   }
   }
  }
 }

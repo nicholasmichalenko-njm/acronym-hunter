@@ -136,6 +136,7 @@ def rules(config_dir, ws, effort_path, std=None):
     acr, ign = _acronyms(effort_path)
     out["acronyms"], out["ignore"] = acr, ign
     out.update(technical_edit(ws, {a["acronym"]: a["definition"] for a in acr}))
+    out["right_forms"] = right_forms(ws)                                     # 4.249.0 (M-TF)
     out["settings"].update(NumberedPartsCapitalized=True, PercentStyle="%")   # 4.229.0 (TE1): his Q5 and Q6 of 2026-12-18
     if limits:
         out["page_limits"] = limits
@@ -157,6 +158,25 @@ def technical_edit(ws, acronyms):
             "edit_rules": [{"rule": r["id"], "finds": r["finds"], "on": r["id"] not in s["off"]} for r in T.rules()],
             "keep_together": keep,
             "proper_nouns": [{"word": w, "source": f} for w, f in sorted(TS.proper_nouns(s, acronyms).items(), key=lambda x: x[0].casefold())]}
+
+
+def right_forms(ws):
+    """4.249.0 (M-TF of claude/stationkeeper-acronyms-direction.md): the effort's Wall of Truth right forms for the Word
+    macro that comments each Never write form in a draft (his card of 2026-12-17, "Yes, a comment on each"). Each Term
+    or Name truth with wrong forms: write (the right form), never (its wrong forms, comma-separated), kind."""
+    out = []
+    try:
+        import acrwrong as WR
+        import effortrec as R
+        import walloftruth as WT
+        if ws is None or not getattr(ws, "root", None):
+            return out
+        kinds = {t["value"]: t.get("kind") for t in WT.items(R.Record(ws.root))}
+        for right, wrongs in WR.rules(R.Record(ws.root)):
+            out.append({"write": right, "never": ", ".join(wrongs), "kind": kinds.get(right) or "Term"})
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return sorted(out, key=lambda x: x["write"].casefold())
 
 
 def dictionary_words(config_dir, effort_path, ws=None):
@@ -361,7 +381,8 @@ def _inputs_stamp(w):
     import app_gui as A
     paths = [w.effort_path, os.path.join(w.config_dir, "production_standards.json"), os.path.join(w.config_dir, "banned_words.csv"),
              os.path.join(A.CONFIG_DIR, "banned_words.csv"), os.path.join(w.config_dir, "custom_dictionaries.json"),
-             os.path.join(w.ws.p("documents"), "index.json"), os.path.join(folder(w.effort_path), "manifest.json")]
+             os.path.join(w.ws.p("documents"), "index.json"), os.path.join(folder(w.effort_path), "manifest.json"),
+             os.path.join(w.ws.root, "record.json")]                   # 4.249.0 (M-TF): the Wall of Truth's right forms
     out = []
     for p in paths:
         try:

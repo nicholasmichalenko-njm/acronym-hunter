@@ -1460,6 +1460,8 @@ RIGHT FORMS: SUGGESTED ON THE CARD, PLACES TO FIX (4.249.0)
   - From a picture, a wrong form that differs only in c, o, p, s, v, w, x or z is "May read as POP: check the picture".
   - Export the list... (Excel): a Places to fix tab lists every wrong form in our drafts and graphics. The Word lists
     show only the right form.
+  - Word (Stationkeeper Macros 1.46.0): Mark Wrong Forms comments each wrong form from the effort's Wall of Truth
+    ("Write PoP: incorrect letter case."). It changes no text. The wall's right forms reach Word with the effort's rules.
 RIGHT FORMS: THE TEAM STYLE SHEET, WRONG FORM OF..., CORRECT THE TERM... (4.248.0)
   - Style Sheet.xlsx beside Global Standards holds the team's right forms (Write it as, Never write, Kind). The Style
     Sheet page's Team side lists them, with Add..., Remove and Open in Excel. Every effort reads it.
