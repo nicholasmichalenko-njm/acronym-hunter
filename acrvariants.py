@@ -1,4 +1,4 @@
-"""Variants of a decided term follow it (4.231.0, VT1; his card 2026-12-18 19:55 MT: "Yes, tie them automatically"; his
+"""Variants of a decided term follow it (4.233.0, VT1; his card 2026-12-18 19:55 MT: "Yes, tie them automatically"; his
 words that evening: "If I say that this found item is this definition, I don't want to have to reconfirm that each time it
 comes up throughout the document. Right now, I'm seeing that sometimes I'm confirming the same thing over and over").
 

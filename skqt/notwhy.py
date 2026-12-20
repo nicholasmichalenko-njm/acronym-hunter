@@ -9,13 +9,13 @@ exclusion list; 4.220.0 adds This document between them); then the heading Never
 item 157; his words 2026-12-17 15:04 MT: "I don't see a way to say that it's not a term because it's part of an existing
 word. For example, it detects A in the word Adjudicate"): Part of a word... under Not a term here, for one term: the word
 it was read in (guessed from the reading, a split one joined), kept as a rule (acrskip, every effort on this PC) and the
-find taken off this page; the term found anywhere else is decided as usual. 4.231.0 (NC1): the choices are rows on the
+find taken off this page; the term found anywhere else is decided as usual. 4.233.0 (NC1): the choices are rows on the
 card itself, one click each, with no text under them (below). Rules only (No AI); nothing leaves the PC."""
 import re
 from . import design as D
 import diag
 
-# 4.231.0 (NC1; his card 2026-12-18 19:49 MT: "All on the card, one click"; his words that evening: "I have to click
+# 4.233.0 (NC1; his card 2026-12-18 19:49 MT: "All on the card, one click"; his words that evening: "I have to click
 # 'not a term,' and then I have to ... read through all of this text that explains what each button does. It's in a weird
 # row in a list ... all the decisions and the subdecisions should live in the panel"): no Not a term... step and no text
 # under the buttons. Two short rows on the card itself, each choice one click, what it does in its hover tip. This effort
@@ -31,7 +31,7 @@ SAYS = {
     "inword": ("Part of a word...", "Read inside a longer word, like A in Adjudicate. Never found inside that word again, "
                                     "in every effort on this PC; found on its own, it is still a find."),
     "ordinary": ("Ordinary word", "WILL, OF, CAUTION: on the shared Ordinary Words list, never offered again in any effort, "
-                                  "in any capitals. Not the exclusion list."),     # 4.231.0 (OW1)
+                                  "in any capitals. Not the exclusion list."),     # 4.233.0 (OW1)
     "excl_effort": ("Exclusion list: this effort", "On purpose: the Exclusion List tab of this effort's workbook, as "
                                                    "written. Its drafts skip it too."),
     "excl_every": ("Exclusion list: every effort", "On purpose: the shared Exclusion Lists beside Global Standards, as "
@@ -46,7 +46,7 @@ def _row(op, f, m, head, keys, fns):
     if not shown:
         return
     row = FlowLayout(); row.setSpacing(6)
-    row.addWidget(D.label(f"<b>{head}:</b>", "muted", wrap=False))   # on the row's own line (4.231.0: the card fits 700 px)
+    row.addWidget(D.label(f"<b>{head}:</b>", "muted", wrap=False))   # on the row's own line (4.233.0: the card fits 700 px)
     for k in shown:
         words, says = SAYS[k]
         b = D.button(words, None, fns[k], says)
@@ -78,7 +78,7 @@ def build(op, f, m, pictures):
 
 
 def open_why(op, f):
-    """Before 4.231.0 the reasons opened in place of the card; now they are on it. Kept for callers: nothing opens."""
+    """Before 4.233.0 the reasons opened in place of the card; now they are on it. Kept for callers: nothing opens."""
     return None
 
 

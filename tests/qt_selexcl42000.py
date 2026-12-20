@@ -110,7 +110,7 @@ def no_rows():
 # ---- XS3: the card's list, grouped
 MG.set_free(None); MG.set_size(None)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
-words = [b.why[k].text() for k in b.why]          # 4.231.0 (NC1): on the card, one click each
+words = [b.why[k].text() for k in b.why]          # 4.233.0 (NC1): on the card, one click each
 check("the choices: This effort first, then This document, This page only, Part of a word..., Ordinary word, Exclusion list",
       words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: this effort",
                 "Exclusion list: every effort"], words)
@@ -145,7 +145,7 @@ def acts(menu_):
 op.text.setTextCursor(QTextCursor(op.text.document())); app.processEvents()
 m = menu()
 names = [a.text() for a in m.actions() if a.text()]
-check("right-click: Not a term here, Ordinary word (4.231.0) and Add to exclusion list come after Add selected as a term",
+check("right-click: Not a term here, Ordinary word (4.233.0) and Add to exclusion list come after Add selected as a term",
       len(names) >= 4 and names[0].startswith(AS.LABEL) and names[1].startswith("Not a term here")
       and names[2] == "Ordinary word" and names[3].startswith("Add to exclusion list"), names)
 check("... greyed until words are selected", not any(a.isEnabled() for a in m.actions() if a.text().startswith(("Not a term here", "Add to exclusion", "Ordinary word"))))

@@ -228,7 +228,7 @@ def exclude(session, terms, where, meanings=None):
     Exclusion Lists workbook, Added from the effort's name, Meaning the term's meaning (LO3). Each term goes to the tab
     tab_for picks. Marked at once. Returns (the terms added, locked): locked when the workbook was open in Excel before
     every term was written (the ones before it stay added). FileNotFoundError when the effort has no workbook yet.
-    4.231.0 (OW1; his card 2026-12-18 19:49 MT: "Own Ordinary Words list"): the exclusion lists take only what is put
+    4.233.0 (OW1; his card 2026-12-18 19:49 MT: "Own Ordinary Words list"): the exclusion lists take only what is put
     there on purpose, on Acronyms, Abbreviations, Units (as written; the app no longer picks Terminology for a word);
     where "ordinary" is Ordinary word: the shared Ordinary Words.xlsx, in any capitals."""
     L = getattr(session, "effort", None)

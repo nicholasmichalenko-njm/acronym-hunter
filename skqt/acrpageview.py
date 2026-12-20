@@ -445,7 +445,7 @@ class OnPage(QWidget):
             return self.bar
         whole = AG.combined(words, [g["term"] for g in got]) if idx and not _mods() else ""
         if whole:                                        # SF7 (4.167.4): OC-N dragged around a find of OC: OC-N is the term;
-            self.sel = []                                # CB1 (4.231.0): 18 SDS around SDS too (spaces), Make one term
+            self.sel = []                                # CB1 (4.233.0): 18 SDS around SDS too (spaces), Make one term
             self.new_text, self.new_area, self.part_terms = whole, box, sorted({g["term"] for g in got})
             self.new_boxes = [b for b, _t, _c in self.lines if AG.inside(b, box)]
             self.draw_boxes()
@@ -518,7 +518,7 @@ class OnPage(QWidget):
         cur = self.text.textCursor()
         if self.state != "text" or not cur.hasSelection() or _EF.take_selection(self, cur.selectedText()):
             return None                                   # EF1 (4.221.0): with Edit the find open, the words go in its box
-        if QApplication.mouseButtons() & Qt.LeftButton:  # CB1 (4.231.0): still selecting; a redraw now would undo it
+        if QApplication.mouseButtons() & Qt.LeftButton:  # CB1 (4.233.0): still selecting; a redraw now would undo it
             self._sel_timer.start()
             return None
         a, b = cur.selectionStart(), cur.selectionEnd()
@@ -528,7 +528,7 @@ class OnPage(QWidget):
             return None
         whole = AG.combined(plain[a:b], [self.items[i]["term"] for i in idx]) if idx else ""
         if whole:                                         # SF2 (4.167.4): OC-N selected around a find of OC: OC-N is the term;
-            self.sel = []                                 # CB1 (4.231.0): a find and the words around it, Make one term
+            self.sel = []                                 # CB1 (4.233.0): a find and the words around it, Make one term
             self.new_text, self.new_area = whole, None
             self.part_terms = sorted({self.items[i]["term"] for i in idx})
             return self.show_bar()

@@ -133,14 +133,14 @@ y0 = b.geometry().top()
 op.view.verticalScrollBar().setValue(op.view.verticalScrollBar().value() + 40); app.processEvents()
 check("... and stays exactly there when the page scrolls", b.geometry().top() == y0, (b.geometry().top(), y0))
 order = labels(b)
-check("CD1 (4.168.0): Add first, then Author review, then the Not a term rows (4.231.0, NC1: on the card, This effort first)",
+check("CD1 (4.168.0): Add first, then Author review, then the Not a term rows (4.233.0, NC1: on the card, This effort first)",
       [x for x in order if x in ("Add to effort list", "Tag: Author Review", "This effort", "This page only")][:4]
       == ["Add to effort list", "Tag: Author Review", "This effort", "This page only"]
       and b.four["later"].y() > b.main.y() and b.why["effort"].y() > b.four["later"].y() and b.b_here is b.why["here"], order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in b.four]
-check("the Candidate differs: the two read Fix and... (4.231.0: Not a term is the This effort row)", fixed == ["Fix and add to effort list",
+check("the Candidate differs: the two read Fix and... (4.233.0: Not a term is the This effort row)", fixed == ["Fix and add to effort list",
                                                                      "Fix and mark for author review"], fixed)
 check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in b.four) <= MG.room() + 2,
       (max(b.four[k].sizeHint().width() for k in b.four), MG.room()))

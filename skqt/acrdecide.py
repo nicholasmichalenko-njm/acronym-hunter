@@ -395,7 +395,7 @@ def locked_says(where):
 
 WHERE_SAYS = {"effort": "on this effort's Exclusion List. Not offered again in this effort.",
               "every": "on the shared Exclusion Lists. Not offered again, in any effort.",
-              "ordinary": "an ordinary word, on the shared Ordinary Words list. Not offered again, in any effort."}   # 4.231.0
+              "ordinary": "an ordinary word, on the shared Ordinary Words list. Not offered again, in any effort."}   # 4.233.0
 NO_BOOK = "This effort has no workbook yet, so it has no Exclusion List of its own. Use Every effort."
 
 

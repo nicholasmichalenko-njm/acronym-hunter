@@ -99,7 +99,7 @@ key = show("Kestrel_Doc_SOW")
 check("the page in view is in the SOW", DC.doc_name(op) == "Kestrel_Doc_SOW.docx", DC.doc_name(op))
 MG.set_free(None); MG.set_size(None)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
-words = [b.why[k].text() for k in b.why]          # 4.231.0 (NC1): on the card, This effort first
+words = [b.why[k].text() for k in b.why]          # 4.233.0 (NC1): on the card, This effort first
 check("the choices: This effort, This document, This page only, Part of a word..., Ordinary word, Exclusion list",
       words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort"], words)
 check("This document says what it does", "other documents" in b.why["doc"].toolTip(), b.why["doc"].toolTip())

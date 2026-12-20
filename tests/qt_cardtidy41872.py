@@ -124,13 +124,13 @@ state = next(x for x in b.findChildren(QLabel) if x.text().startswith("To decide
 moved = drag(state, QPoint(1, 1))
 check("a click on the card's words (no drag) leaves it pinned where it was", moved.x() == 0 and moved.y() == 0
       and MG.free_at() is None, (moved.x(), moved.y(), MG.free_at()))
-moved = drag(state, QPoint(-60, 12))   # 4.231.0: the card is taller (Not a term rows), little room up or down offscreen
+moved = drag(state, QPoint(-60, 12))   # 4.233.0: the card is taller (Not a term rows), little room up or down offscreen
 check("the card moves when dragged by its text (the state line)", moved.x() < -30 and moved.y() > 8, (moved.x(), moved.y()))
 check("... and is then where it was put (not pinned)", MG.free_at() is not None)
 moved = drag(b.inner, QPoint(-40, -12))
 check("... and by an empty spot of the card", moved.x() < -20 and moved.y() < -8, (moved.x(), moved.y()))
 before_picked = list(b.picked)
-moved = drag(b.b_here)   # 4.231.0: Not a term... is now This effort on the card
+moved = drag(b.b_here)   # 4.233.0: Not a term... is now This effort on the card
 check("... never by a control: a press on a button moves nothing", moved.x() == 0 and moved.y() == 0, (moved.x(), moved.y()))
 b = card()
 moved = drag(b.typed)
@@ -154,7 +154,7 @@ cut = [x.text() for x in b.fix_w.findChildren(QAbstractButton) if x.isVisibleTo(
 check("narrowest: Fix the reading's buttons are not cut off either", not cut, cut)
 b.keys["Escape"](); app.processEvents()
 main_y = b.main.mapTo(b.scroll.widget(), QPoint(0, 0)).y() + b.main.height()
-check("narrowest: the main button is in view with no scrolling (4.231.0: the Not a term rows below it may scroll)",
+check("narrowest: the main button is in view with no scrolling (4.233.0: the Not a term rows below it may scroll)",
       b.scroll.verticalScrollBar().value() == 0 and main_y <= b.scroll.viewport().height(),
       (b.scroll.verticalScrollBar().maximum(), main_y, b.scroll.viewport().height()))
 
@@ -166,7 +166,7 @@ gap = state.mapTo(b, QPoint(0, 0)).y() - (title.mapTo(b, QPoint(0, 0)).y() + tit
 check("stretched tall: the controls stay together (the room goes below them)", gap < 16, gap)
 last = max((x for x in b.findChildren(QAbstractButton) if x.isVisibleTo(b)), key=lambda x: x.mapTo(b, QPoint(0, 0)).y())
 room = b.height() - (last.mapTo(b, QPoint(0, 0)).y() + last.height())
-check("... and below the last control there is the room", room >= 0, (room, b.height()))   # 4.231.0: the taller card fills the page offscreen; any room is below
+check("... and below the last control there is the room", room >= 0, (room, b.height()))   # 4.233.0: the taller card fills the page offscreen; any room is below
 check("quieter: the term is no bigger than 12 pt", "14pt" not in title.styleSheet(), title.styleSheet())
 check("quieter: a soft shadow", b.graphicsEffect() is None or b.graphicsEffect().blurRadius() <= 12)
 check("no button on the card names a key", not [x.text() for x in b.findChildren(QAbstractButton)

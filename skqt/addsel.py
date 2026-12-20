@@ -35,7 +35,7 @@ def _ask(m, title, choices, fn, on):
 
 def excl_actions(m, t, excl):
     """4.200.0 (XS-A; his card XS2: "Two items, one per kind"): Not a term here... and Add to exclusion list...;
-    4.231.0 (OW1): Ordinary word, one click, apart from the exclusion list."""
+    4.233.0 (OW1): Ordinary word, one click, apart from the exclusion list."""
     from . import selexcl as SX, exclask as XA
     on = excl.can(t) if t else {}
     ow = QAction(SX.ORDINARY[0], m)

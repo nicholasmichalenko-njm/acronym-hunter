@@ -92,7 +92,7 @@ check("the split reading gives A as a find on two pages (as his document did)", 
 scope = show("SCOPE")
 MG.set_free(None); MG.set_size(None)
 b = pick("A"); MG.place(op); app.processEvents()
-btn = b.why.get("inword")                          # 4.231.0 (NC1): on the card, no step to open
+btn = b.why.get("inword")                          # 4.233.0 (NC1): on the card, no step to open
 check("the card offers Part of a word... under Not a term here", btn is not None and btn.isVisibleTo(b) and btn.text() == "Part of a word...")
 check("... saying what it does", "Adjudicate" in NW.SAYS["inword"][1] and "every effort" in NW.SAYS["inword"][1])
 asked = []

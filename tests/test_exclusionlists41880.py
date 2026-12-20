@@ -38,10 +38,10 @@ check("deleting its row (any capitals) brings it back, with the meaning it had",
       and inc.get("KQV", {}).get("definitions") == ["Kestrel Quality Vane"], inc.get("KQV"))
 check("... and it is not carried again", [r["term"] for r in XL.read()[XL.TERMINOLOGY]] == ["ZORBLE"])
 
-# typed straight into Excel with no app open: read live (4.231.0: ordinary words in Ordinary Words.xlsx)
+# typed straight into Excel with no app open: read live (4.233.0: ordinary words in Ordinary Words.xlsx)
 import openpyxl
 obook = XL.path(None, XL.TERMINOLOGY)
-check("4.231.0: carried words go to Ordinary Words.xlsx beside it; no Exclusion Lists made for them",
+check("4.233.0: carried words go to Ordinary Words.xlsx beside it; no Exclusion Lists made for them",
       os.path.basename(obook) == "Ordinary Words.xlsx" and os.path.isfile(obook) and not os.path.isfile(book))
 XL.open_in_excel()                                 # makes the Exclusion Lists (no Excel here)
 wb = openpyxl.load_workbook(obook)
@@ -111,7 +111,7 @@ inc, exc, up = A.load_database()
 check("with no database file the Terminology words still hold", "WARNING" in up)
 bad = tempfile.mkdtemp()
 open(XL.path(bad), "w").write("not a workbook")
-open(XL.path(bad, XL.TERMINOLOGY), "w").write("not a workbook")   # 4.231.0: the carry's target
+open(XL.path(bad, XL.TERMINOLOGY), "w").write("not a workbook")   # 4.233.0: the carry's target
 check("a half-synced workbook does not stop a carry from returning (the old rows hold)", XL.carry_database([("KQZ", "KQZ", "")], bad) == {"KQZ"}
       and SK.load(bad) == [])
 two = tempfile.mkdtemp()
@@ -131,7 +131,7 @@ inc, exc, up = A.load_database()
 check("an Exclude row its own database meaning always beat is not carried (it never left the term out)", "KGVX" in inc
       and not XL.on_tab(XL.TERMINOLOGY, "KGVX"))
 
-# 4.231.0 (OW1): an Exclusion Lists made before keeps its Terminology rows until they move to Ordinary Words, once
+# 4.233.0 (OW1): an Exclusion Lists made before keeps its Terminology rows until they move to Ordinary Words, once
 old = tempfile.mkdtemp()
 wb = XL._new_book()
 ws = wb.create_sheet(XL.TERMINOLOGY); ws.append(list(XL.COLS)); ws.append(["Caution", "", "", "a label", "Kestrel", "2026-12-15"])

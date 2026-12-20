@@ -67,7 +67,7 @@ check("4.189.0 (EL2): the card has Add to exclusion list beside Not a term (it w
       len(b) == 1 and b[0].toolTip().startswith("Never offered again"), [x.text() for x in ap.card_area.findChildren(QPushButton)])
 m = SU.ask(ap, [t0], b[0], run=False)
 acts = [a.text() for a in m.actions()]
-check("... it asks which list: Every effort only, when the effort has no workbook of its own; then Ordinary word (4.231.0)",
+check("... it asks which list: Every effort only, when the effort has no workbook of its own; then Ordinary word (4.233.0)",
       acts == ["Every effort", "", "Ordinary word"], acts)
 next(a for a in m.actions() if a.text() == "Every effort").trigger(); settle()
 check("the term is on the list, kept in Exclusion Lists.xlsx (4.188.0)", t0 in SK.terms() and os.path.isfile(__import__("exclusionlists").path()))

@@ -13,7 +13,7 @@ import diag
 HERE = "Not a term here"
 EXCL = "Add to exclusion list"
 ORDINARY = ("Ordinary word", "WILL, OF, CAUTION: on the shared Ordinary Words list, never offered again in any effort, in "
-                             "any capitals. Not the exclusion list.")     # 4.231.0 (OW1)
+                             "any capitals. Not the exclusion list.")     # 4.233.0 (OW1)
 PLACE = ("This place only", "A real term, not used as one here. It stays a find everywhere else in the effort.")
 EFFORT = ("This effort", "A real term, not used as one in this effort: hidden from To decide in every document of it. "
                          "Never on an exclusion list.")
@@ -73,7 +73,7 @@ class Side:
         return self.done(f"{t} marked Not a term in this effort. It is not on any exclusion list.", back)
 
     def exclude(self, text, where):
-        """Add to exclusion list: where "effort" (the effort's workbook) or "every" (the shared workbook); 4.231.0: where
+        """Add to exclusion list: where "effort" (the effort's workbook) or "every" (the shared workbook); 4.233.0: where
         "ordinary" puts it on the shared Ordinary Words list."""
         import acrskip as SK
         from . import acrdecide as DC
