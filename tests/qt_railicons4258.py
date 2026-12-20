@@ -32,6 +32,8 @@ cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Kestrel"); os.makedirs(ED)
 LIST = os.path.join(ED, "Kestrel_Effort_List.xlsx"); L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
 E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
+from skqt import modes as MO
+MO.save(rail_width=None, rail_mini=False)            # this PC's menu as it starts, whatever an earlier run kept
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 w.open_effort("Kestrel"); app.processEvents(); w.refresh_steps(force=True) if hasattr(w, "refresh_steps") else None
@@ -112,6 +114,7 @@ check("next start: still collapsed", w2.rail_col.width() <= 64 and w2.step_btns[
 QTest.mouseClick(w2.rail_fold, Qt.LeftButton); app.processEvents()
 check("next start: opens at the width dragged to", w2.rail_col.width() == 280, w2.rail_col.width())
 w2.close()
+MO.save(rail_width=None, rail_mini=False)            # leave the menu as the other tests expect it
 
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
