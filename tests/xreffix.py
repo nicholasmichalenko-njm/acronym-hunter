@@ -27,7 +27,7 @@ def make(path):
     x = b.p("The staffing in ")
     b.field(x, "REF _Ref200000002 \\h", "Table 2-1")                           # Mismatch (points to a figure)
     x.add_run(" covers three shifts.")
-    b.p("Operators work as described in Section 2.1 and Figure 2-1. Proposals follow Section L.4 of the request.")   # 2 typed
+    b.p("Operators work as described in Section 2.1 and Figure 2-1. Proposals follow Section L.4 of the request and Section 2.1 of the SOW; Section 7.4 is not ours.")   # 2 typed
     x = b.p("The roster in ")
     b.field(x, "REF _Ref200000003 \\h", "Error! Reference source not found.")  # Shows an error (the target is there)
     x.add_run(" is weekly.")

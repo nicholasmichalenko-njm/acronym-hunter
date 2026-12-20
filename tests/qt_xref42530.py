@@ -64,7 +64,7 @@ check("its row button reads Choose target...", pg.b_sheet.text() == "Choose targ
 pg.mark("Accepted"); app.processEvents()
 check("Accept on an out-of-date one: accepted", pg.status.get(f["key"]) == "Accepted")
 f = select("OK", "Figure 1-1")
-check("a fine one: nothing to accept or choose", not pg.b_acc.isEnabled() and not pg.b_sheet.isEnabled())
+check("a fine one: nothing to accept, skip or choose", not pg.b_acc.isEnabled() and not pg.b_sheet.isEnabled() and not pg.b_skip.isEnabled() and not pg.b_off.isEnabled())
 pg.mark("Accepted", [f])
 check("... and Accept leaves it alone", f["key"] not in pg.status)
 f = select("Broken", "Table 2-9")

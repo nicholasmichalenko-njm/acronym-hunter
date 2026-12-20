@@ -234,7 +234,7 @@ class TechEditPage(QWidget):
                             f"<p><b>Suggested:</b> {html.escape(f['fix'] or '')}</p><p style='color:gray'>{html.escape(f['why'])}</p>")
         self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
         self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
-        self.b_acc.setEnabled(True)
+        self.b_acc.setEnabled(True); self.b_skip.setEnabled(True); self.b_off.setEnabled(True)
 
     def _show_xref(self, f):
         """4.253.0 (XR1): where it is, what it points to, what it shows now and will show."""
@@ -253,7 +253,8 @@ class TechEditPage(QWidget):
                             + f"<p style='color:gray'>{html.escape(f['why'])}</p>")
         self.b_sheet.setText("Choose target...")
         self.b_sheet.setEnabled(f["level"] != XR.OK and x.get("do") in ("relink", "link"))
-        self.b_acc.setEnabled(f["level"] != XR.OK)
+        for b in (self.b_acc, self.b_skip, self.b_off):          # a fine one has nothing to decide
+            b.setEnabled(f["level"] != XR.OK)
 
     def choose_target(self, findings=None, target=None):
         """Choose target... on a cross-reference: the draft's headings and captions, closest first. Choosing accepts it."""
@@ -263,7 +264,11 @@ class TechEditPage(QWidget):
         f = fs[0]
         if target is None:
             from PySide6.QtWidgets import QInputDialog
-            tg = XR.closest(XR.targets(self.cur, self.standard()), f)
+            try:
+                tg = XR.closest(XR.targets(self.cur, self.standard()), f)
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
+                tg = []
             if not tg:
                 self.host.status("This draft has no headings or captions to point to.")
                 return None
@@ -277,6 +282,7 @@ class TechEditPage(QWidget):
         self.status[f["key"]] = "Accepted"
         self.fill()
         return g
+
     # ------------------------------------------------------------ decisions
     def mark(self, st, findings=None):
         fs = findings if findings is not None else self.selected()

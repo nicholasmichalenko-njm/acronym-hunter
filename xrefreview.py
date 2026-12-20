@@ -306,10 +306,9 @@ def findings(path, std=None):
             if any(fa < b and a < fb for fa, fb, _i in fields):
                 continue
             word, num = m.group(1).capitalize(), _norm_num(m.group(2))
-            if word == "Section" and "." not in num and "-" not in num and not any(t["number"] == num for t in tg
-                                                                                   if t["kind"] == "heading"):
-                continue                                              # "section 3" of a law, a contract: not ours
             hits = nums.get((word, num), [])
+            if word == "Section" and (not hits or re.match(r"\s*(?:of|in)\b", text[b:b + 6])):
+                continue                     # another document's section ("Section 3.2 of the SOW"), or none of ours
             t = hits[0] if len(hits) == 1 else None
             info = {"field": "", "kind": "", "old": "", "shows": m.group(0), "points": t["text"] if t else "(no target found)",
                     "will": m.group(0), "as": "label_number" if word != "Section" else "number", "words": word,

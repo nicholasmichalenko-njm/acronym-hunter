@@ -381,7 +381,11 @@ def review(source, level="full", sheet=None, refs=None, path=None):
     xpath = source if isinstance(source, str) else path
     if xpath and "Cross-references" in groups:            # 4.253.0 (XR1 to XR3): every reference, fine ones as OK
         import xrefreview as XR
-        out += [f for f in XR.findings(xpath, refs.get("standard")) if f["rule"] == "xref_ok" or on(f["rule"])]
+        try:
+            out += [f for f in XR.findings(xpath, refs.get("standard")) if f["rule"] == "xref_ok" or on(f["rule"])]
+        except Exception:  # noqa: BLE001  (a file the field reader refuses: the rest of the review stands)
+            import diag
+            diag.swallowed()
     if on("file_left") and any(left.values()) and paras:
         what = ", ".join(f"{n} {k}" for k, n in (("tracked changes", left["tracked"]), ("comments", left["comments"]),
                                                    ("hidden text runs", left["hidden"])) if n)

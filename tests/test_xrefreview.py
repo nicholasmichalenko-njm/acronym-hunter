@@ -44,7 +44,8 @@ check("typed Section 2.1 found the heading counted by level", ty["xref"]["target
       and ty["xref"]["do"] == "link" and ty["xref"]["typed"] == "2.1", ty["xref"])
 ty2 = by[("Typed", "Figure 2-1")]
 check("typed Figure 2-1 found its caption", ty2["xref"]["target"]["label"] == "Figure" and ty2["xref"]["target"]["number"] == "2-1")
-check("Section L.4 (the customer's) is not a typed reference", not any("L.4" in f["hit"] for f in fs))
+check("Section L.4, Section 2.1 of the SOW and a section we do not have are not typed references",
+      not any(f["hit"] in ("Section L.4", "Section 7.4") for f in fs) and sum(f["hit"] == "Section 2.1" for f in fs) == 1)
 er = by[("Shows an error", "Error! Reference source not found.")]
 check("shows an error: the target is there, an update fixes it", er["xref"]["will"] == "Table 2-1" and er["xref"]["do"] == "update",
       er["xref"])
