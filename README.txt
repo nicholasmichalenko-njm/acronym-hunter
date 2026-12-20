@@ -1454,6 +1454,11 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+THE MENU: ICONS, FOLD AND WIDTH (4.258.0)
+  - Every entry in the menu on the left has an icon. The button with two arrows at the menu's top folds it to its
+    icons; rest the pointer on an icon for its name. The same button opens it again.
+  - Drag the menu's right edge to make it wider or narrower. The fold and the width are kept for the next start.
+  - An entry shows its icon and name only. What is left on it is in its hover; the effort's stage is in the effort's.
 LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
   - No page has a line under its title: rest the pointer on the title to read what the page is for.
   - A card's explanation is its title's tooltip. A card that says what a choice will change keeps its line.
