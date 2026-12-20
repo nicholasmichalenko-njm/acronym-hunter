@@ -89,10 +89,22 @@ def docs_again(page, force=False):
     if box is None or (not force and getattr(page, "_docs_key", None) == key):
         return None
     page._docs_key = key
-    return DP.fill(box, res, [t for t, d in res.items() if AG._real(t, d)])
+    try:
+        more = __import__("skqt.acrdoclist", fromlist=["x"]).extras(page)     # 4.235.0 (NR2): the list's other documents
+    except Exception:  # noqa: BLE001
+        diag.swallowed(); more = []
+    return DP.fill(box, res, [t for t, d in res.items() if AG._real(t, d)], more)
 
 
 def _picked(page):
+    data = choice(page)
+    if str(data or "").startswith("+"):                    # 4.235.0 (NR2): read a document, or Add from Documents
+        box = page.showing_box
+        box.blockSignals(True); box.setCurrentIndex(0); box.blockSignals(False)
+        got = __import__("skqt.acrdoclist", fromlist=["x"]).act(page, data)
+        page._docs_key = None
+        docs_again(page, force=True)
+        return got
     from . import acrmove as MV
     MV.clear_pass(page.onpage)
     page.onpage.fill(keep=False)
@@ -123,6 +135,11 @@ class _After(QObject):
 
     def drafts(self):
         only, self.page._select_after = getattr(self.page, "_select_after", None), None   # 4.187.7: Select a file's drafts
+        if only is None and not getattr(self.page, "tool", False):        # 4.235.0 (NR2): the drafts on Acronyms' list
+            only = __import__("skqt.acrdoclist", fromlist=["x"]).volumes(self.page)
+        if only is not None and not only:
+            show_left(self.page)
+            return None
         return read_drafts(self.page, only)
 
 
@@ -133,8 +150,13 @@ def what_reads(page):
     import draftvols as DV
     s, fp = page.session, getattr(page.host, "draftacr_page", None)
     cust = [os.path.basename(p) for p in ((getattr(s, "last_scan", None) or {}).get("paths") or [])]
+    mine = None
+    if not getattr(page, "tool", False) and getattr(page.host, "ws", None) is not None:     # 4.235.0 (NR2): Acronyms' list
+        from . import acrdoclist as AD
+        cust, mine = [os.path.basename(p) for p in AD.paths(page)], set(AD.volumes(page))
     try:
-        drafts = [(d["volume"], os.path.basename(d["file"])) for d in DV.drafts(page.host.ws, fp.M()) if d["file"]] if fp is not None else []
+        drafts = [(d["volume"], os.path.basename(d["file"])) for d in DV.drafts(page.host.ws, fp.M()) if d["file"]
+                  and (mine is None or d["volume"] in mine)] if fp is not None else []
     except Exception:  # noqa: BLE001
         diag.swallowed(); drafts = []
     return cust, drafts
@@ -217,6 +239,20 @@ def read_again(page):
     if s is None or page.worker is not None:
         return None
     diag.activity("acronym_read_again")
+    if not getattr(page, "tool", False) and getattr(page.host, "ws", None) is not None:    # 4.235.0 (NR2): Scan all, the list
+        from . import acrdoclist as AD
+        paths, vols = AD.paths(page), AD.volumes(page)
+        if paths:
+            w = page.scan(paths)
+            if w is not None:
+                page._select_after = vols
+                w.finished_ok.connect(page._after_read.scanned)
+                return "scan"
+            return None
+        if vols:
+            return read_drafts(page, vols)
+        page.host.status("No document is on Acronyms' list yet. Pick one in the Document list, or Select a file... adds them from Documents.")
+        return None
     if (s.last_scan or {}).get("paths") or (s.last_scan or {}).get("folder"):
         w = page.scan_again()
         if w is not None:
@@ -240,6 +276,7 @@ def install(page):
     from . import acrdocpick as DP                         # 4.214.0 (DP1): Showing came back as the Document chooser
     page.showing_box = DP.box("Only the terms found in one document, and only its pages beside the list")
     page.showing_box.currentIndexChanged.connect(lambda _i: _picked(page))
+    __import__("skqt.acrdoclist", fromlist=["x"]).menu_on(page)   # 4.236.0 (NR3): Take out of Acronyms...
     from .adaptive import FlowLayout
     from PySide6.QtWidgets import QWidget
     page.decide_row = QWidget()                            # the bar, then what Scan again reads

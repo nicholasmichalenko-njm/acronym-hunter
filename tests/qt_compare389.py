@@ -83,7 +83,7 @@ HS.map_heading(M, "L.4", "1.2 Risk Management")
 w.changed(); w.save_now()
 # the amendment comes in: decision 6 at once
 w.go("docs"); app.processEvents()
-d, v = w.docs_page.add([P2], choices=[{}])[0]
+d, v = w.docs_page.add([P2], choices=[{"choice": "version"}])[0]   # 4.234.0 (call b): the version is his pick
 fl = AF.flags(w)
 check("adding the amendment flags the placed sentences it touches, before Compare is opened",
       fl.get(pages50["id"], [{}])[0].get("text") == "Changed in Amendment 1" and fl.get(burn["id"], [{}])[0].get("text") == "Removed in Amendment 1", fl)

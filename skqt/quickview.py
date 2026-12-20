@@ -117,7 +117,7 @@ def land(host, docs, total, copies, doc_id="", markups=False, vols=0):
     if copies and not total:
         h.go("redline")
         try:
-            rows = h.redline_page.rows
+            rows = h.redline_page.rows + list(getattr(h.redline_page, "sugg", []))     # 4.235.0: suggested rows too
             h.redline_page.select(doc_id if any(r[0] == doc_id for r in rows) else (rows[0][0] if rows else ""))
         except Exception:  # noqa: BLE001
             diag.swallowed()

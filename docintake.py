@@ -78,7 +78,12 @@ def plan(lib, paths, reader=read, progress=None, stop=None, folders=None, catego
     file saved over the old) as its next version. Both are in the add table's choices.
     4.59.3 (Nicholas 2026-11-23: a file put in the folder is not to be searched against another copy or version):
     by_likeness False (a file the watch adds by itself, with no table to look at) makes a file a version only of the
-    document read before from that very file; text or a name like another document's never does. It is a new document."""
+    document read before from that very file; text or a name like another document's never does. It is a new document.
+    4.234.0 (step NR1 of the Documents hub; his card N3 of 2026-12-18 20:08 MT, "Folder sets it, else you pick", and call
+    b): likeness never makes a file a version, in the add table either; the closest document stays in "best" and the
+    table says "looks like a version of". A file added before from this very place is still its next version (that is
+    the same file, not a likeness). The add window and the watch give no type unless the folder has one (adddocs,
+    watchauto); the plan's role is only their suggestion."""
     out = []
     folders = folders or {}
     n = max(1, len(paths))
@@ -136,13 +141,14 @@ def plan(lib, paths, reader=read, progress=None, stop=None, folders=None, catego
             if last is not None and DV.same_path(lib.path_of(last), p):
                 same_file = came[0]["id"]
         dtype = DV.guess_type(os.path.basename(p))                  # 2.68.0: the person confirms the type and initial
+        role = DV.suggest_role(cat, dtype)
         taken = [e.get("initial", "") for e in out]
         out.append({"path": p, "sha": h, "sents": sents, "cands": cands, "best": best, "text_print": tp,
-                    "choice": "replace" if same_file and edited == "replace" else "version" if (by_likeness and best and DV.Library.band(best[1]) == "strong") or same_file or (came and not by_likeness) else "new",
+                    "choice": "replace" if same_file and edited == "replace" else "version" if same_file or came else "new",
                     "doc": same_file or (best[0]["id"] if best and by_likeness else came[0]["id"] if came else None), "replace_of": came[0]["id"] if came else None, "name": DV.display_name(p, getattr(lib, "numbers", ()) or ()), "label": "",
                     "type": dtype, "initial": lib.suggest_initial(dtype, taken) if cat == "customer" else "",
-                    "category": cat, "folder": rel, "tags": DV.folder_tags(rel), "role": DV.suggest_role(cat, dtype),
-                    "suggested_role": DV.suggest_role(cat, dtype), "sensitivity": level,
+                    "category": cat, "folder": rel, "tags": DV.folder_tags(rel), "role": role,
+                    "suggested_role": role, "sensitivity": level,
                     "under": (lib.base_for_orders() or {}).get("id", "") if dtype in DV.ORDER_TYPES else ""})
     if progress is not None:
         progress(1.0, "Read")

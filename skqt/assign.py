@@ -547,6 +547,7 @@ class AssignPage(QWidget):
         bar.addWidget(QLabel("Document:"))
         self.files = QComboBox(); self.files.setMinimumWidth(240); self.files.currentTextChanged.connect(self.open_file)
         bar.addWidget(self.files)
+        __import__("skqt.shredpick", fromlist=["x"]).menu_on(self)   # 4.236.0 (NR3): Take out of Shred...
         self.queue_lbl = D.label("", "muted", wrap=False); bar.addWidget(self.queue_lbl)       # 2.96.0: the documents as a queue
         self.done_btn = D.button("Mark shredded", None, lambda: self.mark_reviewed(), "Every piece of this document is looked at")
         self.next_btn = D.button("Next document \u203a", None, lambda: self.next_file(), "The next document not shredded yet")
@@ -1031,6 +1032,9 @@ class AssignPage(QWidget):
                     self.files.addItem(lab)
                     self.lib_entries[lab] = did
         self.files.blockSignals(False)
+
+    def refresh(self):                          # 4.234.0 (NR1): shown again, the list has what Documents added (nothing
+        self.load_files_keep()                  # is extracted by itself, so a new document or version waits here)
 
     def load_files_keep(self):
         cur = self.files.currentText()

@@ -100,8 +100,8 @@ os.makedirs(os.path.dirname(A.DB_FILE), exist_ok=True)
 s.results["ZQPM"].update(in_db=True, definitions=["Kestrel Quick Power Module", "Kestrel Quality Process Manual"])
 show("SCOPE")
 b = pick("ZQPM")
-check("LO1 (4.189.0, EL2): leaving a word out is Add to exclusion list, under Not a term...", b.b_always.text() == "Add to exclusion list"
-      and b.b_always is b.why["word"] and "Skip always" not in labels(b), labels(b))
+check("LO1 (4.189.0, EL2; 4.233.0 NC1): leaving a word out is Exclusion list: every effort, on the card",
+      b.excl["every"].text() == "Exclusion list: every effort" and "Skip always" not in labels(b), labels(b))
 check("NM1: a No meaning yet row closes the meanings (4.187.11: no key shown)", b.none_row.text.text() == "No meaning yet" and not hasattr(b.none_row, "key")
       and b.none_row.isVisibleTo(b), labels(b))
 check("... the first meaning is still picked as the card opens, so the row is not marked", b.picked == ["Kestrel Quick Power Module"] and not b.none_row.mark.isChecked())

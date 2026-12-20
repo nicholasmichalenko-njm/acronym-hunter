@@ -2,14 +2,16 @@
 3, 4, 9, 10). Every customer document not left out is extracted in the background, whatever its role, with no page
 change and no question; the matrix saves itself and keeps the day's copy in Matrix history; a new version is extracted
 at once: the same sentences keep their pieces and decisions (moved onto its pages), new sentences arrive as new pieces,
-changed ones wait for Changes, nothing appears twice. Fictional (an Osprey Section L)."""
+changed ones wait for Changes, nothing appears twice. Fictional (an Osprey Section L).
+4.234.0 (NR1, his cards N1 and N4 of 2026-12-18): nothing is extracted by itself any more. The window's timer leaves the
+documents alone; extracting is a person's pick (Shred's list, here extract_paths), and a new version is offered on Shred
+(offers) and read when picked (take)."""
 import datetime, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
-os.environ["SK_AUTO_EXTRACT_TEST"] = "1"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
@@ -61,8 +63,11 @@ def wait(cond, secs=90):
 
 w.open_effort("Osprey"); app.processEvents()
 w.go("library"); app.processEvents()
-SP.auto_tick(w)
-check("adding starts the shred: the documents are extracted in the background, no page change", w.read_page.running()
+for _ in range(3):
+    w.rd_timer.timeout.emit(); app.processEvents()
+check("4.234.0 (NR1): the window's timer extracts nothing by itself", not w.read_page.running() and w.review is None)
+SP.extract_paths(w, [P1], go=False)                    # 4.235.0 (NR2): picked on Shred (Section L)
+check("picked: the documents are extracted in the background, no page change", w.read_page.running()
       and w.stack.currentWidget() is w.library_page)
 check("4.25.2: ... the one marked For the shred (Section L); the SOW, marked Reference, waits for its mark",
       wait(lambda: w.review is not None and not w.read_page.running())
@@ -70,11 +75,15 @@ check("4.25.2: ... the one marked For the shred (Section L); the SOW, marked Ref
 import docversions as _DV4252
 _lib = _DV4252.Library(w.ws.p("documents")).load()
 _sow = _lib.doc_of_file("Osprey_SOW.pdf")
-check("4.25.2: mark it For the shred and it is extracted too", _lib.set_role(_sow["id"], "matrix") and SP.auto_tick(w) is not None
+_marked = _lib.set_role(_sow["id"], "matrix")
+w.rd_timer.timeout.emit(); app.processEvents()
+check("4.234.0 (NR1): marked For the shred, it is suggested on Shred and is not extracted by itself", _marked
+      and not w.read_page.running() and [d for _l, d in SP.suggested(w)] == [_sow["id"]])
+check("4.25.2: mark it For the shred and it is extracted when picked", SP.extract_paths(w, [PS], go=False) is not None
       and wait(lambda: not w.read_page.running() and sorted(w.review.files()) == ["Osprey_SOW.pdf", "Osprey_Section_L.pdf"]),
       w.review.files() if w.review else None)
 check("... with no question asked", not asked, asked)
-check("nothing is extracted twice", SP.auto_tick(w) is None and not SP.pending(w))
+check("nothing is extracted twice", not SP.pending(w) and not SP.offers(w))
 M = w.review.M
 by = lambda s, f="Osprey_Section_L.pdf": [it for it in M.items if s in it["text"] and it["file"] == f]       # noqa: E731
 owner, pages50 = by("owner for each")[0], by("50 pages")[0]
@@ -89,8 +98,14 @@ check("the matrix saved itself, and the day's copy is in Matrix history, named a
 # a new version comes in
 lib = DV.Library(ws.p("documents")).load()
 lib.add(P2, DI.read(P2), doc_id=dL["id"], label="Amendment 1")
-SP.auto_tick(w)
-check("a new version is extracted at once", wait(lambda: not w.read_page.running() and "Osprey_Section_L_Amd1.pdf" in w.review.files()),
+w.rd_timer.timeout.emit(); app.processEvents()
+check("4.234.0 (NR1, N4): a new version is offered on Shred, not read by itself", not w.read_page.running()
+      and SP.offers(w) == [("Section L" + SP.NEW, dL["id"])] and "Osprey_Section_L_Amd1.pdf" not in w.review.files(), SP.offers(w))
+w.go("assign"); app.processEvents()
+check("... Shred's document list shows it as new", w.assign_page.files.findText("Section L" + SP.NEW) >= 0,
+      [w.assign_page.files.itemText(i) for i in range(w.assign_page.files.count())])
+w.assign_page.files.setCurrentText("Section L" + SP.NEW); app.processEvents()
+check("picked, the new version is extracted", wait(lambda: not w.read_page.running() and "Osprey_Section_L_Amd1.pdf" in w.review.files()),
       w.review.files())
 M = w.review.M
 new_file = "Osprey_Section_L_Amd1.pdf"

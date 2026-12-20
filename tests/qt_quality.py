@@ -131,8 +131,9 @@ import docversions as DV
 cdoc = os.path.join(CDIR, "Kestrel_RFP_Sections_C_L_M.docx")
 DV.Library(w.ws.p("documents")).load().add(cdoc, [{"x": "The Offeror shall comply.", "l": "1"}], doc_name="Kestrel RFP")
 DV.Library(w.ws.p("documents")).load().add(VOL, [{"x": "Our approach.", "l": "1"}], doc_name="Our volume", category="ours")
+__import__("pickversion").all_on(w.ws)                   # 4.235.0 (NR2): the suggested ones picked onto Acronyms' list
 w.go("acronyms"); app.processEvents()
-check("Customer terms scans the Library's customer documents, not ours", w.acronym_page.customer_paths() == [cdoc]
+check("Customer terms scans the Library's customer documents on Acronyms' list, not ours", w.acronym_page.customer_paths() == [cdoc]
       and "START" in w.acronym_page.where.text(), w.acronym_page.customer_paths())
 # keywords
 w.go("keywords"); app.processEvents()

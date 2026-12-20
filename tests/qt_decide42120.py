@@ -65,7 +65,7 @@ ap = w.acronym_page
 w.go("acronyms"); app.processEvents()
 s = ap.session
 vols = DV.volumes(M)
-ap, lp, fp, cp = w.acronym_page, w.acrlist_page, w.draftacr_page, w.acrchanges_page
+ap, lp, fp = w.acronym_page, w.acrlist_page, w.draftacr_page
 from skqt import mainwin as MW, pagetitles as PT, acrdecidetab as DT, acrtopline as TL, acrtag as TG, acrlistmarks as LM
 from PySide6.QtWidgets import QDialog, QPushButton
 
@@ -99,7 +99,7 @@ draft(["The Kestrel Program Office (KPO) leads the work. The KPO meets weekly.",
       table=[["Acronym", "Meaning"], ["KPO", "Kestrel Program Office"], ["ZZT", "Zenith Zone Table"]])
 DV.set_folder(w.ws, vols[0], F1)
 import acrchecks as AK
-file_drafts(); DT.read_again(ap); pump()
+file_drafts(); __import__("pickversion").all_on(ap.host.ws); DT.read_again(ap); pump()   # 4.235.0 (NR2): picked onto the list
 
 from skqt import acrlayout as AL
 import acrlater as LT

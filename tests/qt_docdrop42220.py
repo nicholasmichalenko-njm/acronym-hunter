@@ -68,6 +68,7 @@ check("(three customer documents in Documents)", sorted(x["name"] for x in DVL._
 
 w.go("acronyms"); pump()
 ap = w.acronym_page
+__import__("pickversion").all_on(w.ws)                     # 4.235.0 (NR2): picked onto Acronyms' list
 ap.scan_customer()
 wait(lambda: ap.worker is None); pump(30)
 s = ap.session

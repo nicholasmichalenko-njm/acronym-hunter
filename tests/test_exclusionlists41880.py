@@ -38,10 +38,17 @@ check("deleting its row (any capitals) brings it back, with the meaning it had",
       and inc.get("KQV", {}).get("definitions") == ["Kestrel Quality Vane"], inc.get("KQV"))
 check("... and it is not carried again", [r["term"] for r in XL.read()[XL.TERMINOLOGY]] == ["ZORBLE"])
 
-# typed straight into Excel with no app open: read live
+# typed straight into Excel with no app open: read live (4.233.0: ordinary words in Ordinary Words.xlsx)
 import openpyxl
+obook = XL.path(None, XL.TERMINOLOGY)
+check("4.233.0: carried words go to Ordinary Words.xlsx beside it; no Exclusion Lists made for them",
+      os.path.basename(obook) == "Ordinary Words.xlsx" and os.path.isfile(obook) and not os.path.isfile(book))
+XL.open_in_excel()                                 # makes the Exclusion Lists (no Excel here)
+wb = openpyxl.load_workbook(obook)
+wb[XL.ORDINARY].append(["Warning", "", "", "a heading word", "By hand", "2026-12-15"])
+time.sleep(0.05); wb.save(obook)
 wb = openpyxl.load_workbook(book)
-wb[XL.TERMINOLOGY].append(["Warning", "", "", "a heading word", "By hand", "2026-12-15"])
+check("... a new Exclusion Lists has no Terminology tab", XL.TERMINOLOGY not in wb.sheetnames, wb.sheetnames)
 wb[XL.ACRONYMS].append(["PoQ", "Pq", "", "", "By hand", "2026-12-15"])
 time.sleep(0.05); wb.save(book)
 inc, exc, up = A.load_database()
@@ -73,15 +80,16 @@ check("a Part of a word rule stays in this PC's file", json.load(open(SK.path(),
       and not XL.on_tab(XL.ACRONYMS, "RE"))
 
 # a tab and a column of his own are kept
-wb = openpyxl.load_workbook(book)
+wb = openpyxl.load_workbook(obook)
 wb.create_sheet("My notes").append(["keep me"])
-wb[XL.TERMINOLOGY].cell(row=1, column=7, value="Seen in")
-wb.save(book)
+wb[XL.ORDINARY].cell(row=1, column=7, value="Seen in")
+wb.save(obook)
 acrdb.exclusion_add([("Thereof", "", "")])
-wb = openpyxl.load_workbook(book)
+wb = openpyxl.load_workbook(obook)
 check("a tab and a column of his own are kept when the app writes", "My notes" in wb.sheetnames
-      and wb[XL.TERMINOLOGY].cell(row=1, column=7).value == "Seen in", wb.sheetnames)
-check("the Read me tab says what the workbook is", wb[XL.README]["B1"].value == "Exclusion Lists")
+      and wb[XL.ORDINARY].cell(row=1, column=7).value == "Seen in", wb.sheetnames)
+check("the Read me tabs say what each workbook is", wb[XL.README]["B1"].value == "Ordinary Words"
+      and openpyxl.load_workbook(book)[XL.README]["B1"].value == "Exclusion Lists")
 
 
 # what the review found
@@ -103,6 +111,7 @@ inc, exc, up = A.load_database()
 check("with no database file the Terminology words still hold", "WARNING" in up)
 bad = tempfile.mkdtemp()
 open(XL.path(bad), "w").write("not a workbook")
+open(XL.path(bad, XL.TERMINOLOGY), "w").write("not a workbook")   # 4.233.0: the carry's target
 check("a half-synced workbook does not stop a carry from returning (the old rows hold)", XL.carry_database([("KQZ", "KQZ", "")], bad) == {"KQZ"}
       and SK.load(bad) == [])
 two = tempfile.mkdtemp()
@@ -110,7 +119,7 @@ XL.add(XL.TERMINOLOGY, [{"term": "First"}], two)
 real_save = XL._save
 def racing(wb, p, was=None):                       # another PC writes between this PC's read and its write, once
     XL._save = real_save
-    other = openpyxl.load_workbook(p); other[XL.TERMINOLOGY].append(["Other PC"]); time.sleep(0.05); other.save(p)
+    other = openpyxl.load_workbook(p); other[XL.ORDINARY].append(["Other PC"]); time.sleep(0.05); other.save(p)
     return real_save(wb, p, was)
 XL._save = racing
 XL.add(XL.TERMINOLOGY, [{"term": "Second"}], two)
@@ -121,6 +130,22 @@ A.write_db_rows([["KGVX", "Unit", "Kestrel Gauge", "Include", {}], ["KGVX", "Uni
 inc, exc, up = A.load_database()
 check("an Exclude row its own database meaning always beat is not carried (it never left the term out)", "KGVX" in inc
       and not XL.on_tab(XL.TERMINOLOGY, "KGVX"))
+
+# 4.233.0 (OW1): an Exclusion Lists made before keeps its Terminology rows until they move to Ordinary Words, once
+old = tempfile.mkdtemp()
+wb = XL._new_book()
+ws = wb.create_sheet(XL.TERMINOLOGY); ws.append(list(XL.COLS)); ws.append(["Caution", "", "", "a label", "Kestrel", "2026-12-15"])
+wb.save(XL.path(old))
+check("an old Terminology row is still read before it moves", XL.on_tab(XL.TERMINOLOGY, "CAUTION", old))
+check("... it moves to Ordinary Words once, the old tab taken out", XL.carry_ordinary(old) == 1 and XL.carry_ordinary(old) == 0
+      and XL.TERMINOLOGY not in openpyxl.load_workbook(XL.path(old)).sheetnames
+      and [r["term"] for r in XL.read(old)[XL.TERMINOLOGY]] == ["Caution"]
+      and XL.read(old)[XL.TERMINOLOGY][0]["note"] == "a label")
+wb = XL._new_book()
+ws = wb.create_sheet(XL.TERMINOLOGY); ws.append(list(XL.COLS)); ws.append(["Notice"])
+wb.save(XL.path(old))
+check("taking a word off clears it from an old tab not moved yet too", XL.remove(XL.TERMINOLOGY, ["NOTICE"], old) == 1
+      and not XL.on_tab(XL.TERMINOLOGY, "Notice", old))
 
 n = sum(checks)
 print(f"TEST EXCLUSIONLISTS 41880 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

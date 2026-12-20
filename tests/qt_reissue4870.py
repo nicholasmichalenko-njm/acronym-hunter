@@ -21,6 +21,7 @@ from skqt.intakedialog import IntakeDialog
 from skqt.releasestrip import ReleaseStrip
 from skqt.mainwin import MainWindow
 import hangguard
+import pickversion as PV   # 4.234.0 (call b): his pick of the version
 
 checks = []
 
@@ -150,8 +151,9 @@ check("Part of no longer offers the Solicitation; the re-issue is guessed, as it
 F_L2 = pdf("Section_L_reissue_W912DY-25-R-0007.pdf", SEC_L[:3] + ["Volume I shall not exceed 40 pages."] + SEC_L[4:])
 lib.numbers = DP.numbers(lib, "W912DY-25-R-0007")
 plan = DI.plan(lib, [F_L2], DI.read)
-check("the re-issued Section L is offered as a New version of the cancelled one", plan[0]["choice"] == "version" and plan[0]["doc"] == dL["id"],
+check("the re-issued Section L is shown as like the cancelled one, a New version his pick (4.234.0, call b)", plan[0]["choice"] == "new" and plan[0]["doc"] == dL["id"],
       (plan[0]["choice"], plan[0].get("doc")))
+PV.picked(plan)
 dlgA = IntakeDialog(lp, plan, lib, lp.effort_rec()); dlgA.show(); app.processEvents()
 check("... Add documents' line names the re-issue", dlgA.strip.part_name() == "Solicitation (re-issued)", dlgA.strip.part_name())
 check("... its Purpose is the one Section L had, Customer document", dlgA.rows[0]["role"].currentData() == DV.use_key("matrix"),

@@ -53,6 +53,7 @@ def wait(cond, secs=60):
 
 
 w.open_effort("Kestrel")
+__import__("firstusestart").put_need(w.ws, 2)   # FT-A (4.232.0): this test holds a term used twice to first use, as before
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page)
 M = w.review.M

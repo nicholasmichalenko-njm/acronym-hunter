@@ -92,6 +92,7 @@ w.go("redline"); app.processEvents()
 check("Redlining is its own entry (4.61.0)", w.step_btns["redline"].isChecked() and w.stack.currentWidget() is w.redline_page and w._tab_keys == [], w._tab_keys)
 for d in DV.Library(ws.p("documents")).load().all:
     DV.Library(ws.p("documents")).load().set_returns(d["id"], ["redline"])
+    __import__("toollists").add(ws, "redline", [d["id"]])      # 4.235.0 (NR2): marked, then added on Redlining's list
 w.go("redline"); app.processEvents()
 check("a document marked: Check and Exceptions show", w._tab_keys == ["redline", "rcheck", "exceptions"], w._tab_keys)
 w.go("settings"); app.processEvents()
@@ -122,7 +123,7 @@ open(other, "wb").write(b"not the same bytes")
 like = lambda p: sents + [{"x": "One more line the customer added."}]          # noqa: E731
 e1 = DI.plan(lib, [other], like)[0]
 e2 = DI.plan(lib, [other], like, by_likeness=False)[0]
-check("Add files still offers a file like a document as its new version", e1["choice"] == "version" and e1["doc"], e1["choice"])
+check("Add files shows a file like a document, the version left to his pick (4.234.0, call b)", e1["choice"] == "new" and e1["doc"] and e1["best"], e1["choice"])
 check("a file the watch adds by itself is a document of its own", e2["choice"] == "new" and not e2["doc"], (e2["choice"], e2["doc"]))
 copy = os.path.join(ED, RC.copy_name(P))
 open(copy, "wb").write(b"a prepared copy")

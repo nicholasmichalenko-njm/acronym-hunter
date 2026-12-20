@@ -93,7 +93,7 @@ file_drafts(); rows = pg.check(); app.processEvents()
 FD.record(w.ws, vols[1], {"use": {}, "figures": {"use": {"KDL": 2}, "where": {"KDL": ["Figure 2-1"]}}})
 w.go("acrlist"); app.processEvents()
 lp = w.acrlist_page
-check("4.169.0 (NT1): Acronyms: Decide, List, Changes, First use", w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"]
+check("4.169.0 (NT1): Acronyms: Decide, List, Changes, First use", w._tab_keys == ["acronyms", "acrlist", "draftacr"]
       and w.stack.currentWidget() is lp,
       w._tab_keys)
 check("The list's main button is Export the list... (4.143.0, TP2; was In our drafts)", lp.bar.main is not None and lp.bar.main.text() == "Export the list...",
@@ -101,7 +101,7 @@ check("The list's main button is Export the list... (4.143.0, TP2; was In our dr
 lp.fill(); app.processEvents()
 col = FD_COL = lp.table.horizontalHeader().model().headerData(4, __import__("PySide6.QtCore", fromlist=["Qt"]).Qt.Horizontal)
 def found(t):
-    return lp.table.item(lp.terms.index(t), 4).text() if t in lp.terms else None
+    return lp.table.item(lp.row_of(t), 4).text() if t in lp.terms else None
 DOCS = lambda t: ", ".join(FD.docs_of(s, t)) or "Customer"      # 4.187.9: the customer's documents by name
 check("4.187.9: Found in names the customer's documents, not Customer", all(n.endswith(".pdf") for n in FD.docs_of(s, "KPO"))
       and FD.docs_of(s, "KPO") and not found("KPO").startswith("Customer"), (FD.docs_of(s, "KPO"), found("KPO")))
@@ -110,8 +110,8 @@ check("... Our figure, with the figure's name", found("KDL") == f"{DOCS('KDL')} 
 check("... a head-start term our drafts do not use: its documents only", found("KHS") == DOCS("KHS"), found("KHS"))
 from skqt import design as D
 grey = D.color("faint").name()
-check("a known meaning is grey", lp.table.item(lp.terms.index("KHS"), 1).foreground().color().name() == grey
-      and lp.table.item(lp.terms.index("KPO"), 1).foreground().color().name() != grey)
+check("a known meaning is grey", lp.table.item(lp.row_of("KHS"), 1).foreground().color().name() == grey
+      and lp.table.item(lp.row_of("KPO"), 1).foreground().color().name() != grey)
 lp.f_found.setCurrentText("Only in the customer's documents"); app.processEvents()
 check("filter: Only in the customer's documents", lp.terms == ["KHS"], lp.terms)
 lp.f_found.setCurrentText("Only in figures"); app.processEvents()
@@ -132,7 +132,7 @@ lp.f_status.setCurrentIndex(1); app.processEvents()
 nodef = [t for t in lp.terms if lp.status_of(lp.L.rows[t]) == ELP.NODEF]
 withdef = [t for t in lp.terms if lp.status_of(lp.L.rows[t]) != ELP.NODEF and lp.L.rows[t]["Status"] == "In the list"]
 AR.mark(w.ws, withdef[0], "check"); lp.fill(); app.processEvents()
-bg = lambda t: lp.table.item(lp.terms.index(t), 1).background().color()
+bg = lambda t: lp.table.item(lp.row_of(t), 1).background().color()
 check("a row with no definition yet is yellow", nodef and bg(nodef[0]).getRgb()[:3] == ELP.ROWFILL[ELP.NODEF], (nodef, nodef and bg(nodef[0]).getRgb()))
 check("a row for author review is purple", bg(withdef[0]).getRgb()[:3] == ELP.ROWFILL[ELP.REVIEW], bg(withdef[0]).getRgb())
 plain = [t for t in withdef[1:] if t not in AR.marked(w.ws)]

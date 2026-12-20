@@ -2,7 +2,7 @@
 
 Each flag in our drafts goes to the writer of the section its heading names (the Lead, else a Writer) as Fixes in your
 section at the top of their next author packet, once; a flag is a reason to send a packet; the next check of that
-volume's draft says Fixed in this draft when the flagged words are gone, or Still there, and the Changes tab lists them.
+volume's draft says Fixed in this draft when the flagged words are gone, or Still there (4.230.0: the Changes tab that listed them is gone).
 A flag on a customer find goes to nobody's packet. The matrix is stood in for. Fictional (Kestrel) content."""
 import os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,22 +77,5 @@ check("the next check of the volume's draft: Fixed in this draft when the flagge
       FL.recheck(ws, "Volume I", v5) == 1 and FL.of_term(ws, "KGS")[0]["state"] == FL.FIXED)
 FL.recheck(ws, "Volume I", v4)
 check("... Still there when they are not", FL.of_term(ws, "KGS")[0]["state"] == FL.STILL)
-rows = FL.change_rows(ws)
-check("the Changes tab's line: volume, Still there, the term, what was wrong and who it went to", rows == [{"volume": "Volume I", "kind": FL.STILL,
-      "term": "KGS", "said": "Not spelled out at first use: Spell it out here (sent to Dana Ruiz)"}], rows)
-
-from PySide6.QtWidgets import QApplication
-app = QApplication([])
-from skqt import acrchangespage as CP
-host = type("H", (), {"ws": ws, "draftacr_page": None})()
-pg = CP.AcrChangesPage(host)
-import acrchecks as AK
-AK.add(ws, "Volume I", AK.snapshot({"use": {"KGS": 2}}, v4))
-AK.add(ws, "Volume I", dict(AK.snapshot({"use": {"KGS": 2}}, v5), at="2099-01-01T00:00:00"))      # the draft the flag was looked for in
-pg.fill()
-heads = [pg.tree.topLevelItem(i).text(0) for i in range(pg.tree.topLevelItemCount())]
-check("Changes lists the flag's line under Flags sent to authors (4.179.0: headings by kind, no filter)",
-      any(r["kind"] == FL.STILL and r["term"] == "KGS" and r["head"] == "Flags sent to authors" for r in pg.rows)
-      and any(h.startswith("Flags sent to authors (") for h in heads) and not hasattr(pg, "f_kind"), (pg.rows, heads))
 print(f"QT FLAGPACKET 41380 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

@@ -84,7 +84,8 @@ def jobs(ws, M, lib=None):
         if v is None:
             continue
         out.append({"doc": d["id"], "version": v["id"], "volume": r["volume"], "file": r["file"], "n": number(d, v["id"]), "first": "",
-                    "start": __import__("firstusestart").get(ws, r["volume"])})      # 4.194.0 (FU2)
+                    "start": __import__("firstusestart").get(ws, r["volume"]),       # 4.194.0 (FU2)
+                    "need": __import__("firstusestart").need(ws, r["volume"])})      # FT-A (FT3)
     return out
 
 
@@ -119,7 +120,7 @@ def read_one(job, entries, reads=None, acronyms=None, stop=None):
 
     def one(path):
         ask()
-        rep = F.check(path, entries, reads, acronyms, job.get("start"))    # 4.194.0 (FU2): where first use counts from
+        rep = F.check(path, entries, reads, acronyms, job.get("start"), need=job.get("need"))    # 4.194.0 (FU2), FT-A
         ask()
         return FG.add_to(rep, path, listed, reads, ask)
 
@@ -137,32 +138,20 @@ def read_one(job, entries, reads=None, acronyms=None, stop=None):
     return rep, first
 
 
-KIND_WORDS = (("New", "new"), ("Gone", "gone"), ("Meanings differ", "meaning differs", "meanings differ"),
-              ("First use moved", "first use moved", "first uses moved"), ("Only in a figure now", "only in a figure now"),
-              ("Changed in a figure", "changed in a figure"), ("Could not read", "figure could not be read", "figures could not be read"))
+def against(ws, volume, rows=None, skip=None):
+    """4.230.0 (DL1): the volume's newest reading against its part of the effort's list, in a few words: "2 not in the
+    list yet, 1 no longer found". "" when the draft and the list agree."""
+    import acrdraftlist as DL
+    got = DL.check(ws, rows or {}, only=[volume], skip=skip)
+    g, r = len(got["green"]), len(got["red"])
+    return ", ".join(([f"{g} not in the list yet"] if g else []) + ([f"{r} no longer found"] if r else []))
 
 
-def changed(ws, volume, listed=None, customer=None, custlist=None):
-    """What the volume's newest check changed from the one before, in a few words. None when it is the first."""
-    import acrchecks as AK
-    if len(AK.history(ws, volume)) < 2:
-        return None
-    counts = {}
-    for r in AK.compare(ws, listed, customer, only=[volume], custlist=custlist):
-        counts[r["kind"]] = counts.get(r["kind"], 0) + 1
-    bits = []
-    for k, one, *many in KIND_WORDS:
-        if counts.get(k):
-            bits.append(f"{counts[k]} {one if counts[k] == 1 or not many else many[0]}")
-    return ", ".join(bits)
-
-
-def said(ws, m, listed=None, customer=None, custlist=None, finds=None):
-    """The line for a reading kept (m: its mark): "Draft 3 of Technical Volume read today 11:02: 4 new, 2 gone."
-    finds: how many of a first draft's finds wait on Decide, when known."""
+def said(ws, m, rows=None, finds=None, skip=None):
+    """The line for a reading kept (m: its mark): "Draft 3 of Technical Volume read today 11:02: 4 not in the list yet,
+    2 no longer found." (4.230.0, DL1: against the effort's list, not the draft before). finds: how many of the draft's
+    finds wait on Decide, when known."""
     lead = f"{name(m)} read {when(m.get('at'))}"
-    what = changed(ws, m.get("volume", ""), listed, customer, custlist)
-    if what is None:
-        return lead + ". It is the first draft, so there is nothing to compare yet" + (
-            f"; its {finds} find{'' if finds == 1 else 's'} to decide {'is' if finds == 1 else 'are'} on Decide." if finds else ".")
-    return lead + (f": {what}." if what else ": nothing changed since the draft before.")
+    what = against(ws, m.get("volume", ""), rows, skip)
+    return lead + (f": {what}, on Lists." if what else ": it agrees with the effort's list.") + (
+        f" {finds} find{'' if finds == 1 else 's'} to decide {'is' if finds == 1 else 'are'} on Decide." if finds else "")

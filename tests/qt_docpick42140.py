@@ -64,8 +64,8 @@ box = ap.showing_box
 DT.fill_showing(ap); app.processEvents()
 items = [(box.itemText(i), box.itemData(i)) for i in range(box.count())]
 check("Decide: the Document chooser shows", box.isVisibleTo(w), items)
-check("Decide: All documents first, then each file", [d for _t, d in items] == ["", "Kestrel_alpha.docx", "Kestrel_bravo.docx"], items)
-check("Decide: each item says how many terms", all(t.endswith(")") and "(" in t for t, _d in items), items)
+check("Decide: All documents first, then each file (then Add from Documents..., 4.235.0)", [d for _t, d in items] == ["", "Kestrel_alpha.docx", "Kestrel_bravo.docx", "+add"], items)
+check("Decide: each item says how many terms", all(t.endswith(")") and "(" in t for t, d in items if d != "+add"), items)
 check("Decide: the chooser sits over the term list", ap.decide_list.isAncestorOf(box))
 ap.f_status.setCurrentText(__import__("skqt.acrwords", fromlist=["x"]).shown("All statuses")) if ap.f_status.findText("All statuses") >= 0 else None
 box.setCurrentIndex(box.findData("Kestrel_alpha.docx")); app.processEvents()

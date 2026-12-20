@@ -249,9 +249,9 @@ check("the Acronyms tab row says In: and the effort's name, nothing more", w.eff
 s2 = w.acronym_page.session
 check("Osprey's Decide holds the finds to decide", {"KSOW", "KBOTH", "KDRAFT"} <= {t for t, d in s2.results.items() if AG.state_of(d) == "decide"},
       {t: AG.state_of(d) for t, d in s2.results.items()})
-import acrbydraft as BD
-ds = BD.drafts(w.ws)
-check("Osprey's Changes has the draft, Draft 2 with Draft 1", any(TV in str(x) for x in ds), ds)
+import acrchecks as AKD
+ds = AKD.volumes(w.ws)
+check("Osprey keeps the draft's readings (4.230.0: checked on Lists against the list)", any(TV in str(x) for x in ds), ds)
 w.go("library"); pump()
 check("Osprey's Documents lists both", {"Kestrel SOW", TV} <= {d["name"] for d in w.library_page.lib.all})
 

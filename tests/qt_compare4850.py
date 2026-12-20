@@ -20,6 +20,7 @@ from skqt import design as theme, docgroups as DG, intakesummary as IS
 from skqt.intakedialog import IntakeDialog, COLS, C_COMPARE, C_ARRIVED
 from skqt.mainwin import MainWindow
 import hangguard
+import pickversion as PV   # 4.234.0 (call b): his pick of the version
 
 checks = []
 
@@ -75,7 +76,7 @@ dP = next(d for d in lib.all if d["name"] == "PWS")
 F_L2 = pdf("Section_L_Amd_0001.pdf", SEC_L[:3] + ["Volume I shall not exceed 40 pages."] + SEC_L[4:])
 F_ATT = pdf("Wage_Determination.pdf", ["WAGE DETERMINATION", "Rates by labor category for the site."])
 lib.numbers = DP.numbers(lib, "W912DY-24-R-0001")
-plan = DI.plan(lib, [F_L2, F_ATT, F_SOW], DI.read)
+plan = PV.picked(DI.plan(lib, [F_L2, F_ATT, F_SOW], DI.read))
 dlg = IntakeDialog(lp, plan, lib, lp.effort_rec())
 dlg.show(); app.processEvents()
 names = [os.path.basename(e["path"]) for e in plan]
@@ -93,7 +94,7 @@ check("... and comes back with New version of", not dlg.table.isColumnHidden(C_C
 dlg.grab().save(os.path.join(tmp, "add.png"))
 out = dlg.result_plan()
 check("Add carries the tick", out[r2].get("compare") is True and out[rA].get("compare") is False, (out[r2].get("compare"), out[rA].get("compare")))
-plan_p = DI.plan(lib, [F_L2], DI.read)
+plan_p = PV.picked(DI.plan(lib, [F_L2], DI.read))
 dlg_p = IntakeDialog(lp, plan_p, lib, None)
 check("in a program (no effort record): no Compare with", dlg_p.table.isColumnHidden(C_COMPARE) and dlg_p.result_plan()[0].get("compare") is False)
 dlg.reject(); dlg_p.reject()

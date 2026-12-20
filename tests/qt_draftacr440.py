@@ -57,6 +57,7 @@ def wait(cond, secs=60):
 
 
 w.open_effort("Kestrel")
+__import__("firstusestart").put_need(w.ws, 2)   # FT-A (4.232.0): this test holds a term used twice to first use, as before
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page)
 M = w.review.M
@@ -80,7 +81,7 @@ DV.set_folder(w.ws, vols[0], F1); DV.set_folder(w.ws, vols[1], F2)
 
 w.go("draftacr"); app.processEvents()             # 4.142.0 (TP1): In our drafts left Head start; Our drafts is a tab
 pg = w.draftacr_page
-check("4.169.0 (NT4): Acronyms > First use opens", w.stack.currentWidget() is pg and w._tab_keys == ["acronyms", "acrlist", "acrchanges", "draftacr"], w._tab_keys)
+check("4.169.0 (NT4): Acronyms > First use opens", w.stack.currentWidget() is pg and w._tab_keys == ["acronyms", "acrlist", "draftacr"], w._tab_keys)
 check("one main button, Fix (4.197.0, FU4); each volume's draft is listed", pg.bar.main is pg.b_fix and pg.table.rowCount() == 2
       and not hasattr(pg, "b_check"))
 file_drafts(); rows = pg.check(); app.processEvents()
@@ -106,8 +107,8 @@ file_drafts(); pg.check()
 check("checking again adds nothing twice; the count says what is listed (WF5)", len([t for t in s.results if t == "ZQX"]) == 1
       and "2 term(s) not in the list are on Decide" in pg.said.text(), pg.said.text())
 # 4.169.0 (NT1): a term from our drafts is decided on Decide like any other find (the list of them on this tab is gone)
-check("4.197.0 (FU4): First use's bar is four commands with no More", pg.bar.labels() == ["Fix", "Leave as it is",
-      "Fix all of this kind", "Next first use"] and not pg.bar.more_menu.actions(), pg.bar.labels())
+check("4.233.0 (FT4): First use's bar is five commands with no More", pg.bar.labels() == ["Fix", "Leave as it is",
+      "Fix all of this kind", "Next first use", "Export copy with first-use changes"] and not pg.bar.more_menu.actions(), pg.bar.labels())
 s.add(["WVR"], "Wide View Radiometer"); app.processEvents()
 check("Added on Decide: in the list with its meaning, no longer waiting", s.effort.rows["WVR"]["Status"] == "In the list"
       and s.effort.rows["WVR"]["Definition"] == "Wide View Radiometer" and sorted(DV.pending(s)) == ["ZQX"], s.effort.rows.get("WVR"))

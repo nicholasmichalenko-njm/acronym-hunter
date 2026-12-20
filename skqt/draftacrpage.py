@@ -48,6 +48,9 @@ class DraftAcrPage(QWidget):
         self.b_all = bar.add("Fix all of this kind", lambda: rv.take_all())
         rv.on_current = self._words
         bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order (N)")
+        # FT-B (his answer FT4, "Export copy button, opens in Word"): Fix writes no file; this writes the copy and opens it
+        bar.add("Export copy with first-use changes", lambda: rv.export_copy(),
+                "A copy of the draft with every Fix as tracked changes, beside the draft, opened in Word")
         v.addWidget(bar)
         self.card = D.Card("Each volume's draft", VOL_SUB)
         t = self.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)
@@ -162,8 +165,8 @@ class DraftAcrPage(QWidget):
             of = DC.how(s)
         if new is not self.rows:                          # one draft, or a few: the other rows stay as they were read
             by, old = {r["volume"]: r for r in new}, {r["volume"]: r for r in self.rows}
-            self.rows = [by.get(d["volume"]) or (old[d["volume"]] if (old.get(d["volume"]) or {}).get("file") == d["file"]
-                                                 else dict(d, report=None, said="")) for d in DV.drafts(self.host.ws, M)]
+            self.rows = [by.get(d["volume"]) or (old[d["volume"]] if d["volume"] in old and old[d["volume"]].get("file") == d["file"]
+                                                 else dict(d, report=None, said="")) for d in DV.drafts(self.host.ws, M)]   # 4.235.0: a volume never read
             self.review.path = None
         if s is not None:
             import acrfirstcheck as FC

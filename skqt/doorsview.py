@@ -74,6 +74,8 @@ def shred(host, name, paths, choices=None):
                        + ": nothing was added again. Shred opens on it.")
         files = [os.path.splitext(os.path.basename(str((v or {}).get("file") or (d or {}).get("name") or "")))[0].casefold()
                  for d, v in (made or [])]
+        if host.ws is not None and host.effort_name == name and made:    # 4.235.0 (NR2): picked for Shred, so on its list
+            __import__("toollists").add(host.ws, "shred", [d["id"] for d, _v in made if d])
         if host.ws is not None and host.effort_name == name and (not made or any(any(f.startswith(s) for s in stems) for f in files)):
             host.go("assign")
     host.go("library")

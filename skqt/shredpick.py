@@ -4,13 +4,20 @@ yet)". Picking it extracts it at once, in the background, with no question: its 
 are suggested, a new matrix goes where Settings > Folders and file names puts it, and the structure starts the usual way.
 The extract's progress, Stop and how it ended show on Shred (the panel that was on the Extract tab), and the document
 opens when it is done. The Extract tab is gone; go("read") lands on Shred.
+4.234.0 (step NR1 of the Documents hub, his cards N1 and N4 of 2026-12-18): nothing is extracted by itself. The window's
+timer no longer extracts every Customer document nor scans them for acronyms (auto_tick and auto_scan are gone); a
+document is extracted when picked here, and a newer version or a replaced file of one already in the shred is listed
+here as new and read when picked (offers, take).
+4.235.0 (step NR2, his card N1 "In each tool, suggested by type"; calls c, d, g): the list is Shred's own (toollists):
+the documents added there, then the Customer documents not on it as suggested (picked: added and extracted), then Add
+from Documents... for any other document. An effort from before keeps what is already in the shred on the list.
 
 Rules only (No AI); nothing leaves the PC."""
 import os
 import diag
 
 TAIL = " (not extracted yet)"
-HINT = "Each customer document is extracted when it is added. Pick one above to see its pages."
+HINT = "Nothing is extracted until you pick it. Pick a document above to extract it and see its pages."
 
 
 def _lib(host):
@@ -18,91 +25,89 @@ def _lib(host):
     return DV.Library(host.ws.p("documents")).load() if host.ws is not None else None
 
 
+SUGG = " (suggested: Customer document)"
+ADD = "Add from Documents..."
+EXTS = (".docx", ".pdf", ".xlsx", ".pptx")
+
+
+def _seed(host, lib):
+    """call g (4.235.0): every document in the shred is on Shred's list (not one taken out)."""
+    import toollists as TL
+    ws = host.ws
+    have = {f.lower() for f in (host.review.files() if host.review is not None else [])}
+    TL.seed(ws, "shred", [d["id"] for d in lib.all if any(v.get("file", "").lower() in have for v in d.get("versions", []))], once=False)
+
+
+def _readable(lib, d):
+    v = d["versions"][-1] if d.get("versions") else None
+    p = (v or {}).get("path", "") or (lib.path_of(v) if v else "")
+    return p if p and os.path.isfile(p) and p.lower().endswith(EXTS) else ""
+
+
 def pending(host, versions=False):
-    """[(label, doc id, path)]: the customer documents not extracted yet (4.2.0: every one not left out, whatever its
-    role; decision 2). A newer version of a document already extracted is not one of them: it comes in through
-    newversion (decision 9), so its unchanged sentences never appear twice. versions=True: only those newer versions."""
-    import compliance_read as CR
+    """[(label, doc id, path)]: the documents on Shred's list not extracted yet (4.235.0, NR2: Shred's own list; it was
+    every customer document marked For the shred, 4.25.2). A newer version of a document already extracted is not one
+    of them: it comes in through newversion (decision 9), so its unchanged sentences never appear twice. versions=True:
+    only those newer versions."""
+    import toollists as TL
     lib = _lib(host)
     if lib is None:
         return []
+    _seed(host, lib)
     have = set(host.review.files()) if host.review is not None else set()
+    mine = set(TL.on(host.ws, "shred"))
     out = []
-    for name, _label, path in CR.effort_docs(host.ws):
-        d = lib.doc_of_file(os.path.basename(path))
-        if d is None or lib.role_of(d) != "matrix" or os.path.basename(path) in have:     # 4.25.2: only what is marked For the shred
+    for d in lib.all:
+        if d["id"] not in mine:
+            continue
+        path = _readable(lib, d)
+        if not path or os.path.basename(path) in have:
             continue
         older = any(v.get("file") in have for v in d.get("versions", [])[:-1])
         if older == versions:
-            out.append((name + TAIL, d["id"], path))
+            out.append((d["name"] + TAIL, d["id"], path))
     return out
 
 
-def auto_on():
-    """Tests turn it on themselves (SK_AUTO_EXTRACT_TEST): most of them add documents and then read them by hand."""
-    return not os.environ.get("AH_TEST") or bool(os.environ.get("SK_AUTO_EXTRACT_TEST"))
+def suggested(host):
+    """[(label, doc id)]: Customer documents not on Shred's list (shown as suggested; picked, added and extracted)."""
+    import toollists as TL
+    lib = _lib(host)
+    if lib is None:
+        return []
+    _seed(host, lib)
+    return [(d["name"] + SUGG, d["id"]) for d in TL.suggested(host.ws, lib, "shred") if _readable(lib, d)]
 
 
-def auto_tick(host):
-    """4.2.0 (decision 2): adding a customer document extracts it. Run on the window's timer: when Documents' index
-    changed and documents wait, extract them all in the background (no page change, no question). Returns the worker."""
-    if host.ws is None or not auto_on() or host.read_page.running():
-        return None
-    if getattr(getattr(host, "acronym_page", None), "worker", None) is not None:
-        return None                                       # 4.6.0: one reader at a time (the acronym scan runs)
-    try:
-        idx = os.path.join(host.ws.p("documents"), "index.json")
-        st = (host.ws.root, os.path.getmtime(idx) if os.path.isfile(idx) else 0,
-              len(host.review.files()) if host.review is not None else -1)
-        if st == getattr(host, "_auto_seen", None):
-            return None
-        host._auto_seen = st
-        from . import docmanage as DM                     # 4.17.0: a replaced file is read again first
-        w = DM.reread(host)
-        if w is not None:
-            return w
-        waiting = pending(host)
-        if waiting:
-            return extract_paths(host, [p for _l, _d, p in waiting], go=False)
-        new = pending(host, versions=True)
-        if new:
-            import newversion as NV
-            return NV.extract(host, new[0][1])
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-    return None
+NEW = " (new version: pick to read it)"
 
 
-def auto_scan(host):
-    """4.6.0 (steps decision 10; the UI audit, E): the customer's documents are scanned for acros and abs as soon as they
-    are in and extracted, on the same timer as extraction, so Acros & Abs never says "not scanned" with documents in.
-    Waits while an extraction or a scan runs; scans again only when the set of documents changed. Returns the worker."""
-    if host.ws is None or not auto_on() or host.read_page.running():
-        return None
-    try:
-        ap = getattr(host, "acronym_page", None)
-        if ap is None or ap.worker is not None or getattr(ap, "tool", False):
-            return None
-        if ap.session is None:
-            ap.load()
-        if ap.session is None:
-            return None
-        paths = ap.customer_paths()
-        key = (host.ws.root, tuple(sorted(paths)))
-        if not paths or key == getattr(host, "_acr_seen", None):
-            return None
-        host._acr_seen = key
-        last = sorted((ap.session.last_scan or {}).get("paths") or [])
-        if last and set(paths) <= set(last):
-            return None                                   # every document here was in the last scan
-        if pending(host):
-            host._acr_seen = None                         # extraction first; the scan follows on a later tick
-            return None
-        diag.activity("acronyms_auto_scan", files=len(paths))
-        return ap.scan(paths)
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-    return None
+def offers(host):
+    """4.234.0 (NR1, his card N4 of 2026-12-18 20:10 MT: "Offer it, one click"): [(label, doc id)] for a document already
+    in the shred that has something new to read: a newer version (newversion) or its file replaced (docmanage.reread).
+    Nothing reads them by itself any more (the window's timer did, 4.2.0 to 4.233.0); each is listed on Shred and read
+    when picked."""
+    import docversions as DV
+    lib = _lib(host)
+    if lib is None:
+        return []
+    out = [(name[:-len(TAIL)], did) for name, did, _p in pending(host, versions=True)]
+    have = set(host.review.files()) if host.review is not None else set()
+    for d in lib.docs:
+        v = lib.latest(d)
+        if v is not None and v.get("reread") and v.get("file") in have and d["id"] not in {x for _n, x in out}:
+            out.append((d["name"], d["id"]))
+    return [(n + NEW, did) for n, did in out]
+
+
+def take(host, doc_id):
+    """Read what offers() offered for this document: its newer version, or its replaced file. Returns the worker."""
+    from . import docmanage as DM
+    w = DM.reread(host, doc_id)
+    if w is not None:
+        return w
+    import newversion as NV
+    return NV.extract(host, doc_id)
 
 
 def fill(page):
@@ -112,6 +117,12 @@ def fill(page):
     except Exception:
         diag.swallowed()
         ents = []
+    try:
+        ents = ents + [(lab, did, "") for lab, did in offers(page.host)] + [(lab, did, "") for lab, did in suggested(page.host)]
+    except Exception:
+        diag.swallowed()
+    if page.host.ws is not None:
+        ents = ents + [(ADD, ADD, "")]                     # 4.235.0 (NR2, call c): any document, from Documents
     page.extract_entries = {}
     if ents and page.files.count():
         page.files.insertSeparator(page.files.count())
@@ -120,8 +131,10 @@ def fill(page):
         page.extract_entries[lab] = did
     if page.R is None:                          # nothing extracted: the list asks for a pick, the page says how
         page.files.setCurrentIndex(-1)
-        page.files.setPlaceholderText("Pick a document to shred" if ents else "No customer documents yet")
-        page.note.setText(HINT if ents else "Add the customer's documents in Documents. They are listed here to shred.")
+        real = [e for e in ents if e[1] != ADD]
+        page.files.setPlaceholderText("Pick a document to shred" if real else "No documents on Shred yet")
+        page.note.setText(HINT if real else "Pick Add from Documents... in the list above to choose the documents to shred. "
+                          "Customer documents are suggested here.")
     else:                                       # 4.94.0: a matrix is open, so the list shows its document, never an earlier
         page.files.setPlaceholderText("")       # effort's "No customer documents yet" (Qt picks no row while a placeholder is set)
         if page.files.currentIndex() < 0 and page.files.count():
@@ -136,7 +149,20 @@ def extract(page, doc_id, out=None):
     if rp.running():
         h.status("An extract is running. Wait for it to finish, or press Stop.")
         return None
+    if doc_id == ADD:                                     # 4.235.0 (NR2, call c)
+        from . import toolpick as TP
+        page.files.blockSignals(True); page.files.setCurrentIndex(-1 if page.R is None else 0); page.files.blockSignals(False)
+        return TP.choose(page, "shred")
+    import toollists as TL
+    if any(did == doc_id for _l, did in suggested(h)):    # suggested: on Shred's list once picked, then extracted
+        TL.add(h.ws, "shred", [doc_id])
     ent = next((e for e in pending(h) if e[1] == doc_id), None)
+    if ent is None and any(did == doc_id for _l, did in offers(h)):       # 4.234.0 (NR1): a new version, read when picked
+        w = take(h, doc_id)
+        if w is not None:
+            page.note.setText("Reading the new version. Text that stayed keeps its pieces; it opens here when it is done.")
+            diag.activity("shred_new_version_on_pick")
+        return w
     if ent is None:
         h.status("That document is extracted already, or it is left out.")
         return None
@@ -158,7 +184,14 @@ def extract(page, doc_id, out=None):
 
 
 def extract_paths(host, paths, then_file="", out=None, go=True):
-    """Extract several documents (Documents' Open in Shred, before any matrix): no question, the first opens after."""
+    """Extract several documents (Documents' Open in Shred, before any matrix): no question, the first opens after.
+    4.235.0 (NR2): sent to Shred, so on Shred's list."""
+    try:
+        import toollists as TL
+        lib = _lib(host)
+        TL.add(host.ws, "shred", [d["id"] for d in (TL.doc_of_path(lib, p) for p in paths) if d is not None])
+    except Exception:
+        diag.swallowed()
     rp = host.read_page
     if rp.running():
         host.status("An extract is running. Wait for it to finish, or press Stop.")
@@ -203,3 +236,24 @@ def open_after(page, f):
     if page.R is not None and f in page.R.files():
         page.files.setCurrentText(f)
     return f
+
+
+def doc_of(page):
+    """4.236.0 (NR3): the document on Shred's list picked in the document list, or None (Add, a suggestion, a separator)."""
+    import docversions as DV
+    import toollists as TL
+    h = page.host
+    if getattr(h, "ws", None) is None:
+        return None
+    lab = page.files.currentText()
+    lib = DV.Library(h.ws.p("documents")).load()
+    did = (getattr(page, "extract_entries", {}) or {}).get(lab)
+    if did is None:
+        d = TL.doc_of_path(lib, lab)
+        did = d["id"] if d else None
+    return did if did and did != ADD and TL.has(h.ws, "shred", did) else None
+
+
+def menu_on(page):
+    from . import toolask
+    toolask.menu_on(page.files, page.host, "shred", lambda: doc_of(page))

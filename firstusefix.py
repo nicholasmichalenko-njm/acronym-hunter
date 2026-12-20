@@ -33,7 +33,7 @@ WORD_FILE = "first_use_word.json"
 FORMAT = 2
 FIX, LEAVE, FIXED = "fix", "leave", "fixed"
 WORDS = {FIX: "Fix", LEAVE: "Leave as it is", FIXED: "Fixed in Word"}
-KINDS = ("before", "again", "once")
+KINDS = ("before", "again", "once", "few", "differs")   # FT-A: below the number, spelled out differently
 
 
 def _norm(s):
@@ -82,6 +82,43 @@ def answer(ws, volume, f, what):
         return None
     _put(ws, volume, key(f), what, _now())
     return what
+
+
+CHANGED = "first_use_changed"            # FT-B (FT5): {volume: {key: [edit]}}, a fix he changed
+
+
+def changed(ws, volume):
+    return dict(((ws.get(CHANGED, {}) if ws is not None else {}) or {}).get(volume or "", {}) or {})
+
+
+def set_changed(ws, volume, f, edits):
+    """Change the fix...: his edits for the finding (kept by its key, so by its sentence); None: the suggested fix again."""
+    if ws is None:
+        return None
+    allv = dict(ws.get(CHANGED, {}) or {})
+    mine = dict(allv.get(volume or "", {}) or {})
+    if edits:
+        mine[key(f)] = [dict(e) for e in edits]
+    else:
+        mine.pop(key(f), None)
+    allv[volume or ""] = mine
+    ws.set(CHANGED, allv)
+    return edits
+
+
+def apply_changed(ws, volume, findings):
+    """The findings with each changed fix in place: edits his, "changed" True, "suggested" the app's own."""
+    got = changed(ws, volume)
+    for f in findings:
+        mine = got.get(key(f))
+        if mine and f.get("kind") in KINDS:
+            if not f.get("changed"):
+                f["suggested"] = f.get("edits") or []
+            f["edits"], f["changed"] = [dict(e) for e in mine], True
+        elif f.get("changed"):
+            f["edits"] = f.pop("suggested", f.get("edits"))
+            f.pop("changed", None)
+    return findings
 
 
 def word_path(effort_path):
