@@ -123,6 +123,8 @@ check("passive: state words no longer flag", not of(run(st), "passive"), of(run(
 by = of(run(paras("The antenna was tested by the Kestrel lab team, in March.")), "passive")
 check("passive: by X names who does it", by and "the Kestrel lab team" in by[0]["fix"], by)
 check("... still advice, never written as a change", by and not TD.replaces(by[0]), by)
+when = of(run(paras("The antenna was tested by March 2027.")), "passive")
+check("passive: by a date says when, not who", when and when[0]["fix"] == "Say who does it", when)
 plain = of(run(paras("The antenna was tested in March.")), "passive")
 check("passive: a real passive with no by still flags", plain and plain[0]["fix"] == "Say who does it", plain)
 check("readability's passive share skips state words too", T.section_stats(st)[0]["passive_share"] == 0, T.section_stats(st))

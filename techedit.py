@@ -55,6 +55,10 @@ BY_WHOM = re.compile(r"\s+by\s+((?:[\w'’-]+\s+){0,5}?[\w'’-]+)(?=\s*[,.;:()]
                      r"when|which|that|so|after|before|under)\b|\s*$)")
 
 
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
+          "December", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Q[1-4]", "FY", "CY", "then", "now")
+
+
 def passive_finds(text):
     """The passive matches in a text, state words left out (4.267.0)."""
     return [m for m in PASSIVE.finditer(text) if m.group(2).lower() not in STATE_WORDS]
@@ -157,7 +161,7 @@ def rules():
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         # 4.267.0 (V1): voice held steady, flag only (techvoice.py)
-        ("voice_person", "Voice", "We and the company name both used for us", CHECK, "we deliver ... Kestrel tests"),
+        ("voice_person", "Voice", "We and the company name both used for us", CHECK, "we deliver ... the company tests"),
         ("voice_tense", "Voice", "What we do told in another tense than the section's usual one", CHECK, "we will deliver ... we track"),
         ("voice_weak", "Voice", "A weak word where we promise something", CHECK, "we will strive to"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
@@ -338,6 +342,8 @@ def review(source, level="full", sheet=None, refs=None):
             if on("passive"):
                 for m in passive_finds(t):
                     by = BY_WHOM.match(t, m.end())
+                    if by and re.match(r"(?:\d|(?:the\s+)?(?:end|start|close)\b|" + "|".join(MONTHS) + r")", by.group(1), re.I):
+                        by = None                              # by a date (by March 2027) says when, not who
                     _f(out, "passive", p, m.start(), m.end(), "Say who does it" + (f": {by.group(1)}" if by else ""),
                        "Plain language: active voice.", section=sec)
         for rid, table in (("wordy", WORDY), ("nominal", NOMINAL)):

@@ -38,7 +38,7 @@ def _mask(t):
 
 
 def _company_rx(name):
-    """The company name, with its possessive, when it is not the start of a longer name (Kestrel Relay)."""
+    """The company name, with its possessive, when it is not the start of a longer name (the name then Relay)."""
     if not name or not name.strip():
         return None
     return re.compile(r"(?<![\w-])" + re.escape(name.strip()) + r"(?:['’]s)?(?![\w-])(?!\s+[A-Z][a-z])")
