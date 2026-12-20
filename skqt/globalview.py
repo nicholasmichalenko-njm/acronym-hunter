@@ -55,8 +55,22 @@ def add_link(page, v):
     return page.gsl_card
 
 
+def _scif_warning(folder):
+    import workmode as WM
+    try:
+        return WM.datum_warning(__import__("app_gui").load_settings() or {}, folder)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return ""
+
+
 def folder_words(cfg, folder):
-    """How this PC is connected, in one sentence."""
+    """How this PC is connected, in one sentence (and, in SCIF-ready, the warning for a synced folder: SR2)."""
+    warn = _scif_warning(folder) if folder else ""
+    return _folder_words(cfg, folder) + (" " + warn if warn else "")
+
+
+def _folder_words(cfg, folder):
     if not folder:
         return NOT_CONNECTED if not GS.state(cfg)["version"] else "This PC is not connected to a folder. It keeps the Production Datum it was given as a file."
     if not os.path.isdir(folder):
@@ -146,6 +160,12 @@ def link(page, path=None):
             return None
     GF.set_folder(path)
     diag.activity("global_standards_linked")
+    warn = _scif_warning(path)                       # 4.256.0 (SR2): a synced folder in SCIF-ready, said, never refused
+    if warn:
+        try:
+            page.host.status(warn)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
     show(page)
     return path
 
