@@ -285,18 +285,79 @@ def forms(v):
 
 
 def shown_source(r):
-    """What the Source column says: what the rule belongs to (his words of 2026-12-20 14:55 and 16:25 MT, "Chicago Ones
-    say Chicgo. Ours say Ours"). "Chicago 9.20" for a rule from Chicago with Chicago's value; "Ours" for our own rule
-    and for a choice whose value we chose (another value, or more than one form). An effort's own value, a customer
-    exception and a look rule from elsewhere keep their own source; a look rule of ours reads Ours."""
+    """What the From column says: what the rule belongs to (his words of 2026-12-20 14:55 and 16:25 MT, "Chicago Ones
+    say Chicgo. Ours say Ours"; 16:34 MT, "all the rules set as ours and chicago are the efforts rules"). "Chicago 9.20"
+    for a rule from Chicago with Chicago's value; "Ours" for our own rules (writing and look) and for a choice whose
+    standard value we chose (another value, or more than one form). Read from the standard value, so a value set for
+    one effort never changes what a rule belongs to: that is the Set for effort mark (RF1, open item 213)."""
     if r.get("tab") != WRITING:
-        return OURS if r["source"] == "Global Standards" else r["source"]     # a look rule of ours (coordinator, same words)
-    if r["source"] not in ("Chicago", "Global Standards"):
-        return r["source"]
+        return OURS
     says = CHICAGO_SAYS.get(r["id"])
-    if not r.get("chicago") or (r["kind"] == CHOICE and says and r.get("value") != says[0]):
+    std = r.get("std_value", r.get("value"))
+    if not r.get("chicago") or (r["kind"] == CHOICE and says and std != says[0]):
         return OURS
     return "Chicago " + r["chicago"]
+
+
+# RF1 (open item 213, his card of 2026-12-20 16:35 MT): what a rule affects, from how it is kept; a Show menu on Rules
+COPY_REVIEW, WORD_MACROS, TEMPLATE, SUBMISSION, PEOPLE = ("Copy Review", "Word macros", "Styles and template",
+                                                          "Submission Check", "Checklist for people")
+AFFECTS = (COPY_REVIEW, WORD_MACROS, TEMPLATE, SUBMISSION, PEOPLE)
+# Where a value set for one effort came from (a confirmed change, a customer exception): the Set for effort mark.
+# Presets that follow from the effort (its type, page-limited) are the standards' own and carry no mark.
+SET_SOURCES = ("This effort", "Customer")
+SET_FOR_EFFORT = "Set for effort"
+
+
+def affects(r):
+    """The tools and outputs a rule reaches, in AFFECTS order: from its "kept" words (writing), and for the look rules
+    from rulebook's kept (checked by the app or with Word: Submission Check; a checklist item: people) or, for a
+    formatting value, the styles and template it is built into."""
+    k = r.get("kept") or ""
+    got = set()
+    if "Copy Review" in k:
+        got.add(COPY_REVIEW)
+    if "Word:" in k:
+        got.add(WORD_MACROS)
+    if "Submission Check" in k or "Checked by the app" in k or "Checked with Word" in k:
+        got.add(SUBMISSION)
+    if "Checklist for people" in k:
+        got.add(PEOPLE)
+    if "template" in k.lower() or "styles" in k.lower() or r.get("preset"):     # a preset sets look values
+        got.add(TEMPLATE)
+    return [a for a in AFFECTS if a in got]
+
+
+def is_set(r):
+    """True when the effort's value departs from the standard rule (a confirmed change on Rules, Fit to, a switch for
+    this effort, a fixed rule set aside as the customer asks)."""
+    return r.get("source") in SET_SOURCES
+
+
+def standard_text(r):
+    """The standard value in words, as the confirm, the panel and the macros say it."""
+    if r["kind"] == SWITCH:
+        return "On" if r.get("std_on", r["on"]) else "Off"
+    if r["kind"] == FIXED:
+        return "Followed"
+    return _show(r.get("std_value", r.get("value"))) or "not set"
+
+
+def effort_text(r):
+    """The value in force for the effort, in words."""
+    if r["kind"] == SWITCH:
+        return "On" if r["on"] else "Off"
+    if r["kind"] == FIXED:
+        return ("Set aside as the customer asks" + (f" ({r['customer']})" if r.get("customer") else "")) if not r["on"] else "Followed"
+    return _show(r.get("value")) or "not set"
+
+
+def set_for_effort(config_dir, ws):
+    """The rules whose value is set for this effort (none without an effort): the Set for effort filter shows only
+    while this is not empty."""
+    if ws is None:
+        return []
+    return [r for r in rules(config_dir, ws) if r.get("set")]
 
 
 # ------------------------------------------------------------------ the list
@@ -323,6 +384,7 @@ def writing(config_dir, ws=None):
              "source": "Chicago" if cmos else "Global Standards"}
         if kind == CHOICE:
             v = value_of(rid, gvals)
+            r["std_value"] = v                            # RF1: the standard value, before the effort's own
             r["choices"] = VALUES[rid][1]
             if rid in gvals:
                 r["source"] = "Global Standards"
@@ -333,6 +395,7 @@ def writing(config_dir, ws=None):
             r["text"] = WRITING_TEXT.get(rid, finds)
         if kind == SWITCH:
             on = rid not in goff
+            r["std_on"] = on
             if ws is not None:
                 if rid in soff:
                     on, r["source"] = False, "This effort"
@@ -342,6 +405,7 @@ def writing(config_dir, ws=None):
         if ws is not None and kind == FIXED and rid in e["except"]:
             r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
         r["shown"] = shown_source(r)
+        r["affects"], r["set"] = affects(r), ws is not None and is_set(r)
         out.append(r)
     return out
 
@@ -357,7 +421,7 @@ def look(config_dir, ws=None):
                     "value": None, "choices": (), "on": on, "chicago": "", "kept": RB.KEPT_NAME.get(r["kept"], r["kept"]),
                     "where": RB.WHERE_NAME.get(r["where"][0], "") if r["where"][0] else "", "example": "", "customer": "",
                     "source": "This effort" if (r["on"] and not on) else "Global Standards", "label": r["label"],
-                    "own": r["own"], "where_key": tuple(r["where"])})
+                    "own": r["own"], "where_key": tuple(r["where"]), "std_on": r["on"]})
     import prodrules as PRL
     data = PRL.load(config_dir)
     pre = (preset_layer(config_dir, ws).get("variables") or {}) if ws is not None else {}
@@ -371,6 +435,7 @@ def look(config_dir, ws=None):
             if ws is not None:
                 got = EFM.get(config_dir, ws, key)
                 v = got["shown"]
+                extra["std_value"] = got["team"]                # RF1: the standard value, before the effort's own
                 if got["effort"] is not None:
                     src = "This effort"
                 elif key in pre:
@@ -381,7 +446,7 @@ def look(config_dir, ws=None):
                     src = "Global Standards"
                 lim = limit_of(ws, key)
                 if lim:
-                    extra = {"limit": lim[0], "limit_said": lim[1], "limit_where": lim[2] if len(lim) > 2 else "",
+                    extra = {"std_value": got["team"], "limit": lim[0], "limit_said": lim[1], "limit_where": lim[2] if len(lim) > 2 else "",
                              "breaks": EFM.breaks(v, key, {key: (lim[0], lim[1])}), "fit": lim[0]}
             else:
                 v, src = EFM.value(data["company"], key), "Global Standards"
@@ -405,6 +470,7 @@ def look(config_dir, ws=None):
                                     (CUSTOMER_MIN, 8, 9, 10) if key == "table_size" else (0, 3, 6))})
     for r in out:
         r["shown"] = shown_source(r)                          # a look rule of ours reads Ours (his words 2026-12-20 16:25 MT)
+        r["affects"], r["set"] = affects(r), ws is not None and is_set(r)
     return out
 
 
@@ -493,7 +559,7 @@ def set_exception(ws, rid, where):
 
 # ------------------------------------------------------------------ the Rules tab of the workbooks
 COLS = ("ID", "Tab", "Group", "Rule", "Value", "Choices", "Kind", "On", "Source", "Chicago", "Kept by", "Where it is kept")
-EFFORT_COLS = COLS[:9] + ("Customer asks (where)",) + COLS[9:]
+EFFORT_COLS = COLS[:9] + (SET_FOR_EFFORT, "Customer asks (where)") + COLS[9:]   # RF1: Set for effort (read only)
 EDITABLE = ("Value", "On")
 EFFORT_EDITABLE = ("Value", "On", "Customer asks (where)")
 READ_ONLY = tuple(c for c in COLS if c not in EDITABLE)
@@ -510,6 +576,7 @@ def sheet_rows(config_dir, ws=None):
                "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r.get("shown") or r["source"],
                "Chicago": ("CMOS " + r["chicago"]) if r["chicago"] else "", "Kept by": r["kept"], "Where it is kept": r["where"]}
         if ws is not None:
+            row[SET_FOR_EFFORT] = YES if r.get("set") else ""
             row["Customer asks (where)"] = r.get("customer", "")
         out.append(row)
     if ws is not None:                                   # as written, so a value inherited then is not read as the effort's
@@ -758,7 +825,10 @@ def for_macros(config_dir, ws=None):
     for row, r in zip(sheet_rows(config_dir, ws), rules(config_dir, ws)):
         out.append({"id": row["ID"], "tab": row["Tab"], "group": row["Group"], "rule": row["Rule"], "value": row["Value"],
                     "kind": row["Kind"], "on": YES if r["on"] else NO, "source": row["Source"], "chicago": row["Chicago"],
-                    "kept by": row["Kept by"]})
+                    "kept by": row["Kept by"],
+                    # RF1 (his card 2026-12-20 16:35 MT, "Yes, macros flag on every run"): every macro run names these
+                    "set for effort": YES if r.get("set") else "", "standard": standard_text(r) if r.get("set") else "",
+                    "effort value": effort_text(r) if r.get("set") else ""})
     return out
 
 

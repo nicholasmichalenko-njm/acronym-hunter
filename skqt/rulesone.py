@@ -3,18 +3,26 @@ page, two tabs"). Writing and Look, for the Global Standards or this effort; one
 a lock or a switch, where the value came from); a side panel on the selected rule: the value to change, an example,
 the sources in order, what a change reaches and how the rule is kept. Fixed rules have no switch; an effort sets one
 aside only as the customer asks, saying where (RQ2). The values live in ruleset (and, for look values, where Formatting
-and Effort Formatting keep them). Rules only; nothing leaves the PC."""
+and Effort Formatting keep them). Rules only; nothing leaves the PC.
+
+RF1 (open item 213, his card of 2026-12-20 16:35 MT, "Yes, macros flag on every run"): Show menus above the list, From
+(Chicago or Ours: what a rule belongs to), Category (a heading) and Affects (the tools a rule reaches), and an Affects
+column. A value changed for an effort is confirmed first and marks the row Set for effort; the Set for effort filter is
+there only while at least one rule is set for the effort, and goes when every one is back to the standard."""
 import html
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFrame, QHBoxLayout, QHeaderView, QInputDialog,
-                               QLabel, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+                               QLabel, QMessageBox, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout,
+                               QWidget)
 
 import diag
 import ruleset as RS
 from . import design as D
 
 LOCK = "Fixed"
+ALL_FROM, ALL_CATS, ALL_AFFECTS = "From: all", "Category: all", "Affects: all"
+FROM_CHOICES = ("Chicago", RS.OURS)
 
 
 def value_cell(r):
@@ -48,19 +56,91 @@ class RulesView(QWidget):
                                "A Word template (.dotx) built from the rules in use")     # RU4 (4.246.0): Rules' main button
         bar.addWidget(self.b_make)
         v.addLayout(bar)
+        v.addLayout(self._build_show())
         split = QSplitter(Qt.Horizontal); v.addWidget(split, 1)
-        self.t = QTableWidget(0, 3)
-        self.t.setHorizontalHeaderLabels(["Rule", "Value", "From"])
+        self.t = QTableWidget(0, 4)
+        self.t.setHorizontalHeaderLabels(["Rule", "Value", "From", "Affects"])
         self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.t.setSelectionBehavior(QAbstractItemView.SelectRows); self.t.setSelectionMode(QAbstractItemView.SingleSelection)
         self.t.setWordWrap(True)
         h = self.t.horizontalHeader(); h.setSectionResizeMode(0, QHeaderView.Stretch)
         h.setSectionResizeMode(1, QHeaderView.ResizeToContents); h.setSectionResizeMode(2, QHeaderView.ResizeToContents)
+        h.setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.t.currentCellChanged.connect(lambda r, _c, _pr, _pc: self.pick_row(r))
         split.addWidget(self.t)
         split.addWidget(self._build_panel())
         split.setSizes([640, 380])
         self.b_writing.setChecked(True)
+
+    # ------------------------------------------------------------ RF1: the Show menus
+    def _build_show(self):
+        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
+        row.addWidget(D.label("Show", "label", wrap=False))
+        self.f_from = QComboBox(); self.f_from.addItem(ALL_FROM, "")
+        for x in FROM_CHOICES:
+            self.f_from.addItem(x, x)
+        self.f_from.setToolTip("What a rule belongs to: Chicago or Ours")
+        self.f_cat = QComboBox(); self.f_cat.addItem(ALL_CATS, "")
+        self.f_cat.setToolTip("One heading of the list")
+        self.f_aff = QComboBox(); self.f_aff.addItem(ALL_AFFECTS, "")
+        for x in RS.AFFECTS:
+            self.f_aff.addItem(x, x)
+        self.f_aff.setToolTip("The tools and outputs a rule reaches")
+        for b in (self.f_from, self.f_cat, self.f_aff):
+            b.currentIndexChanged.connect(lambda _i: self.fill())
+            row.addWidget(b)
+        self.f_set = QCheckBox(RS.SET_FOR_EFFORT)
+        self.f_set.setToolTip("Only the rules whose value is set for this effort")
+        self.f_set.toggled.connect(lambda _on: self.fill())
+        self.f_set.setVisible(False)
+        row.addWidget(self.f_set)
+        row.addStretch(1)
+        return row
+
+    def _cats(self, rows):
+        """Category: the headings of this tab, in list order; the one chosen stays while it is there."""
+        keep = self.f_cat.currentData() or ""
+        names = []
+        for r in rows:
+            if r["group"] not in names:
+                names.append(r["group"])
+        if [self.f_cat.itemData(i) for i in range(1, self.f_cat.count())] != names:
+            self.f_cat.blockSignals(True)
+            self.f_cat.clear(); self.f_cat.addItem(ALL_CATS, "")
+            for n in names:
+                self.f_cat.addItem(n, n)
+            self.f_cat.setCurrentIndex(max(0, self.f_cat.findData(keep)))
+            self.f_cat.blockSignals(False)
+
+    def _set_count(self):
+        """The Set for effort filter shows only while at least one rule is set for this effort (his words of
+        2026-12-20 16:34 MT: "If the vlue is reset, the effort filter goes away")."""
+        n = 0
+        if self.scope == "effort":
+            try:
+                n = len(RS.set_for_effort(self.host.config_dir, self.host.ws))
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
+        self.f_set.blockSignals(True)
+        if n == 0:
+            self.f_set.setChecked(False)
+        self.f_set.setText(f"{RS.SET_FOR_EFFORT} ({n})")
+        self.f_set.setVisible(n > 0)
+        self.f_set.blockSignals(False)
+        return n
+
+    def shown(self, r):
+        """True when a rule passes the Show menus."""
+        frm, cat, aff = self.f_from.currentData() or "", self.f_cat.currentData() or "", self.f_aff.currentData() or ""
+        if frm and not (r.get("shown") or "").startswith(frm):
+            return False
+        if cat and r["group"] != cat:
+            return False
+        if aff and aff not in (r.get("affects") or ()):
+            return False
+        if self.f_set.isChecked() and not r.get("set"):
+            return False
+        return True
 
     # ------------------------------------------------------------ the side panel
     def _build_panel(self):
@@ -120,26 +200,39 @@ class RulesView(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
             self.rows = []
+        self._cats(self.rows)
+        self._set_count()
         self.t.blockSignals(True)
+        self.t.clearSpans()
         self.t.setRowCount(0)
         last, pick = None, -1
         for r in self.rows:
+            if not self.shown(r):
+                continue
             if r["group"] != last:
                 last = r["group"]
                 i = self.t.rowCount(); self.t.insertRow(i)
                 g = QTableWidgetItem(last); f = g.font(); f.setBold(True); g.setFont(f); g.setFlags(Qt.ItemIsEnabled)
-                self.t.setItem(i, 0, g); self.t.setSpan(i, 0, 1, 3)
+                self.t.setItem(i, 0, g); self.t.setSpan(i, 0, 1, 4)
             i = self.t.rowCount(); self.t.insertRow(i)
             a = QTableWidgetItem(r["text"]); a.setData(Qt.UserRole, r["id"])
             a.setToolTip((r["label"] + ": " if r.get("label") and r["id"].startswith("R") else "") + r["text"])
             self.t.setItem(i, 0, a)
-            vc = QTableWidgetItem(value_cell(r))
+            vc = QTableWidgetItem(value_cell(r) + (f"  ({RS.SET_FOR_EFFORT.lower()})" if r.get("set") else ""))
+            if r.get("set"):                                     # RF1: the mark, and the standard it departs from
+                f = vc.font(); f.setBold(True); vc.setFont(f)
+                vc.setToolTip(f"Set for this effort. The standard: {RS.standard_text(r)}.")
             if r.get("breaks"):                                  # RU3 (his card RQ3): red, one click to fit
                 vc.setForeground(D.color("crit")); vc.setToolTip(f"The customer requires {r.get('limit_said') or r.get('limit')}")
             self.t.setItem(i, 1, vc)
             self.t.setItem(i, 2, QTableWidgetItem(r.get("shown") or r["source"]))     # TE5: what it belongs to, "Chicago 9.20" or "Ours"
+            self.t.setItem(i, 3, QTableWidgetItem(", ".join(r.get("affects") or ())))   # RF1
             if r["id"] == keep:
                 pick = i
+        if self.t.rowCount() == 0 and self.rows:
+            self.t.insertRow(0)
+            e = QTableWidgetItem("No rules match what Show is set to."); e.setFlags(Qt.ItemIsEnabled)
+            self.t.setItem(0, 0, e); self.t.setSpan(0, 0, 1, 4)
         self.t.resizeRowsToContents()
         self.t.blockSignals(False)
         if pick >= 0:
@@ -174,10 +267,19 @@ class RulesView(QWidget):
         if r["tab"] != self.tab:
             self.show_tab(r["tab"])
         i = self.row_of(rid)
+        if i < 0:                                                # RF1: a rule Show hides is shown with every rule
+            self.clear_show()
+            i = self.row_of(rid)
         if i >= 0:
             self.t.setCurrentCell(i, 0)
             self.pick_row(i)
         return self.current
+
+    def clear_show(self):
+        for b in (self.f_from, self.f_cat, self.f_aff):
+            b.blockSignals(True); b.setCurrentIndex(0); b.blockSignals(False)
+        self.f_set.blockSignals(True); self.f_set.setChecked(False); self.f_set.blockSignals(False)
+        self.fill()
 
     def pick_row(self, i):
         it = self.t.item(i, 0) if i >= 0 else None
@@ -193,7 +295,8 @@ class RulesView(QWidget):
             self.p_text.setText("Select a rule to see its value, where it came from and how it is kept.")
             self.p_kind.setText(""); self.p_info.setText("")
             return
-        self.p_text.setText(r["text"])
+        self.p_text.setText(r["text"] + (f"\n{RS.SET_FOR_EFFORT}: {RS.effort_text(r)}. The standard: {RS.standard_text(r)}."
+                                         if r.get("set") else ""))
         kinds = {RS.FIXED: "Fixed: no switch, for anyone. " + ("An effort sets it aside only where the customer asks." if not eff else ""),
                  RS.CHOICE: "Our choice: one value, changed here.", RS.SWITCH: "On or off."}
         self.p_kind.setText(kinds[r["kind"]])
@@ -238,6 +341,7 @@ class RulesView(QWidget):
         src = []
         for s in RS.SOURCES:
             mark = "&#9654; " if s == r["source"] else ""
+            name = RS.SET_FOR_EFFORT if s == "This effort" else s          # RF1: the effort's own value is Set for effort
             if s == "Chicago":
                 say = ("CMOS " + r["chicago"]) if r["chicago"] else "says nothing here"
             elif s == "Customer" and r.get("limit") is not None:
@@ -246,7 +350,7 @@ class RulesView(QWidget):
                 say = "in use" + (f": {e(r['customer'])}" if s == "Customer" and r.get("customer") else "")
             else:
                 say = ""
-            src.append(f"{mark}{e(s)}{(': ' + say) if say else ''}")
+            src.append(f"{mark}{e(name)}{(': ' + say) if say else ''}")
         parts.append("<p><b>Where the value comes from, in order</b><br>" + "<br>".join(src) + "</p>")
         reach = r.get("reach") or ("Copy Review and the Technical Edit macros in Word, which read this one list"
                                    if r["tab"] == RS.WRITING else "Audit, Fix a Copy and the template")
@@ -268,11 +372,33 @@ class RulesView(QWidget):
         except Exception:  # noqa: BLE001
             pass
 
+    def confirm_set(self, r, new):
+        """RF1 (his words of 2026-12-20 16:34 MT: "If the value is changed for the effort, the app needs to cnfirm
+        this"): a value that departs from the standard for this effort is asked first. True to go ahead."""
+        name = self.host.effort_name or "this effort"
+        msg = (f"{r['text']}\n\nThe standard ({r.get('shown') or RS.OURS}): {RS.standard_text(r)}\nFor {name}: {new}\n\n"
+               f"Only {name} changes; every other effort keeps the standard. The rule shows {RS.SET_FOR_EFFORT} until "
+               "you put it back, and the Word macros name it on every run.")
+        b = QMessageBox.question(self, f"{RS.SET_FOR_EFFORT}?", msg, QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
+        return b == QMessageBox.Yes
+
+    def _departs(self, r, v):
+        """The value typed, as kept, when it differs from the standard for an effort (asked first); None otherwise."""
+        if self.scope != "effort" or r.get("preset"):
+            return None
+        got = RS.typed_look(r["field"], v) if r["tab"] == RS.LOOK else RS.readable(r["id"], v)
+        if got is None or got == r.get("std_value"):
+            return None
+        return got
+
     def use_value(self, text=None):
         r = self.current
         if r is None or r["kind"] != RS.CHOICE:
             return None
         v = self.p_value.currentText() if text is None else text
+        new = self._departs(r, v)
+        if new is not None and RS._show(new) != RS._show(r.get("value")) and not self.confirm_set(r, RS._show(new)):
+            return None
         if r.get("preset"):
             got = RS.set_preset(self.host.config_dir, r["preset"], v)
         elif r["tab"] == RS.LOOK:
@@ -286,6 +412,8 @@ class RulesView(QWidget):
         """Fit to: this effort's value set to the nearest that meets the customer's limit (nothing else changes)."""
         r = self.current
         if r is None or not r.get("breaks") or self.scope != "effort":
+            return None
+        if r.get("fit") != r.get("std_value") and not self.confirm_set(r, RS._show(r.get("fit"))):
             return None
         got = RS.fit(self.host.config_dir, r["id"], self.host.ws)
         self._done("fit")
@@ -337,6 +465,9 @@ class RulesView(QWidget):
         r = self.current
         if r is None or r["kind"] != RS.SWITCH:
             return None
+        if self.scope == "effort" and on != r.get("std_on", r["on"]) and not self.confirm_set(r, "On" if on else "Off"):
+            self.p_on.blockSignals(True); self.p_on.setChecked(r["on"]); self.p_on.blockSignals(False)
+            return None
         got = RS.set_on(self.host.config_dir, r["id"], on, self._ws())
         self._done("switch")
         return got
@@ -348,8 +479,11 @@ class RulesView(QWidget):
         if r["source"] == "Customer":
             where = ""
         elif where is None:
-            where, ok = QInputDialog.getText(self, "Set aside as the customer asks",
-                                             "Where does the customer ask for this? (document, section, page)")
+            name = self.host.effort_name or "this effort"
+            where, ok = QInputDialog.getText(self, f"{RS.SET_FOR_EFFORT}: set aside as the customer asks",
+                                             f"{r['text']}\nThe standard: followed. For {name}: set aside, and every "
+                                             "other effort keeps it.\n\nWhere does the customer ask for this? "
+                                             "(document, section, page)")
             if not ok or not where.strip():
                 return False
         RS.set_exception(self.host.ws, r["id"], where)

@@ -254,8 +254,8 @@ class RulesPage(QWidget):
         if every:
             parts.append(f"{every} off for every effort.")
         if self.host.ws is not None:
-            mine = sum(1 for r in RS.rules(self.host.config_dir, self.host.ws) if r["source"] in ("This effort", "Customer"))
-            parts.append(f"{self.host.effort_name} sets {mine} of its own." if mine else
+            mine = len(RS.set_for_effort(self.host.config_dir, self.host.ws))      # RF1: the Set for effort rules
+            parts.append(f"{self.host.effort_name}: {mine} rule(s) set for effort." if mine else
                          f"{self.host.effort_name} follows the Global Standards.")
         n = len(SR.all_rules(self.host.config_dir, self.host.ws))
         parts.append(f"{n} phrase rule{'' if n == 1 else 's'} for reading the customer's documents.")

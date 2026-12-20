@@ -17,6 +17,7 @@ A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.j
 import effort as E, prodrules as PRL, roleaccess as RA, rulebook as RB, suggestrules as SR
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
+QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)   # RF1 (4.268.0): a change for an effort is confirmed
 from skqt import design as theme
 import skqt.mainwin as MW
 from skqt.mainwin import MainWindow
@@ -53,8 +54,9 @@ check("... the panel says where the value comes from, in order, and what it reac
       and "Copy Review and the Technical Edit macros" in v.p_info.text())
 v.scope_box.setCurrentIndex(v.scope_box.findData("effort")); app.processEvents()
 v.select("long_sentence"); v.use_value("35"); app.processEvents()
-check("for this effort: 35, This effort as the source, Back to the Global Standards offered", RS.get(cfg, "long_sentence", w.ws)["value"] == 35
-      and v.t.item(v.row_of("long_sentence"), 2).text() == "This effort" and v.b_reset.isVisibleTo(v)
+check("for this effort: 35, This effort as the source, set for effort, Back to the Global Standards offered", RS.get(cfg, "long_sentence", w.ws)["value"] == 35
+      and RS.get(cfg, "long_sentence", w.ws)["source"] == "This effort" and v.t.item(v.row_of("long_sentence"), 2).text() == "Ours"
+      and "set for effort" in v.t.item(v.row_of("long_sentence"), 1).text() and v.b_reset.isVisibleTo(v)
       and RS.get(cfg, "long_sentence")["value"] == 25)
 v.reset_value(); app.processEvents()
 check("... back to 25", RS.get(cfg, "long_sentence", w.ws)["value"] == 25)
@@ -62,7 +64,7 @@ v.select("range_dash")
 check("a fixed rule for an effort offers Set aside as the customer asks", v.b_except.isVisibleTo(v) and "customer asks" in v.b_except.text())
 v.ask_exception("RFP Section L.3, p. 4"); app.processEvents()
 check("... set aside: Customer, and where it asks", RS.get(cfg, "range_dash", w.ws)["source"] == "Customer"
-      and "RFP Section L.3" in v.p_info.text() and v.t.item(v.row_of("range_dash"), 1).text() == "Set aside (customer)")
+      and "RFP Section L.3" in v.p_info.text() and v.t.item(v.row_of("range_dash"), 1).text().startswith("Set aside (customer)"))
 v.ask_exception(); app.processEvents()
 check("... Follow the rule again", RS.get(cfg, "range_dash", w.ws)["on"])
 v.show_tab("Look"); app.processEvents()
@@ -70,7 +72,7 @@ r = v.select("L-body_size")
 check("Look: a formatting value, kept in Settings", r is not None and "Settings: body_size" in v.p_info.text() and v.p_value.isVisibleTo(v))
 v.use_value("12"); app.processEvents()
 check("... changed for this effort: Effort Formatting's layer holds it", EFM.get(cfg, w.ws, "body_size")["effort"] == 12
-      and v.t.item(v.row_of("L-body_size"), 2).text() == "This effort")
+      and v.t.item(v.row_of("L-body_size"), 2).text() == "Ours" and RS.get(cfg, "L-body_size", w.ws)["set"])
 v.reset_value(); app.processEvents()
 check("... and back", EFM.get(cfg, w.ws, "body_size")["effort"] is None)
 
