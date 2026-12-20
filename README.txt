@@ -1454,6 +1454,14 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: THE CUSTOMER'S DOCUMENTS BESIDE OURS ON LISTS (4.251.0)
+  - Select one term on Lists: a line beside it says how the customer's documents use it and spell it out, and
+    whether our meaning matches ("Ours matches.", or both meanings and "they differ"). A term the customer uses but
+    never spells out says so; a term only in our drafts says it is not in the customer's documents.
+  - Small differences do not count, the same way as First use: capitals, & for and, commas, hyphens and plurals.
+  - Show > Differs from the customer's documents lists the terms whose meaning the customer's text spells out
+    another way. Meanings that differ from the customer's list still compares with the customer's own acronym lists.
+
 ACRONYMS: FIRST USE, ACCEPT OR DENY, AND UNDO (4.250.0)
   - First use answers Accept or Deny (were Fix and Leave as it is), here and on the First Use window in Word.
   - The findings are grouped by kind, each with a heading row: Missing first use (used, never spelled out in the

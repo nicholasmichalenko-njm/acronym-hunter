@@ -24,6 +24,7 @@ FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag o
 NEWSCAN = "New in the last scan"            # 4.143.0 (TP2): was in More; now a Show choice
 DBDIFF = "Meanings not in my database"      # QF5 (4.149.0): was the "N meanings differ from your database" line on Head start
 CUSTDIFF = "Meanings that differ from the customer's list"   # 4.167.4 (SF3): decided before the list was added
+CUSTUSE = "Differs from the customer's documents"           # 4.251.0 (AM6, C39): spelled out another way in their text
 NOTINDB = "Not in my database"              # 4.154.0 (DB1): terms the database does not hold at all
 REVIEW = "Author review"                 # 4.168.3 (AR1): terms marked for the author to confirm
 ADDED = "Added to effort list"            # 4.26.1: the Effort list tab holds what was added; Not a term is a filter away
@@ -88,7 +89,7 @@ class EffortListPage(QWidget):
         top.addStretch(1)
         __import__("skqt.listsvol", fromlist=["x"]).install(self, v)       # 4.213.0 (AM4, C34): the Volume row
         f = FlowLayout(); f.setSpacing(D.SPACE["s"]); v.addLayout(f)
-        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF, LM.TABLEDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
+        self.f_status = QComboBox(); self.f_status.addItems([ADDED, "All statuses"] + E.STATUSES + [NODEF, FLAGGED, REVIEW, NEWSCAN, NOTINDB, DBDIFF, CUSTDIFF, CUSTUSE, LM.TABLEDIFF]); W.relabel(self.f_status)   # 4.26.1: opens on what was added; 4.137.0: Flagged
         self.f_kind = QComboBox(); self.f_kind.addItem("All kinds", "")                      # 3.37.0: by kind
         for k in ("Acronym", "Abbreviation", "Unit", "Symbol"):
             self.f_kind.addItem(k + "s", k)
@@ -134,6 +135,9 @@ class EffortListPage(QWidget):
         self.split = QSplitter(_Qt.Horizontal)
         self.side = _W(); self.side_box = QVBoxLayout(self.side); self.side_box.setContentsMargins(D.SPACE["s"], 0, 0, 0)
         self.side_hint = D.label("Select a term: the customer's page where it was found shows here.", "muted")
+        # 4.251.0 (AM6, his C39): how the customer's documents use and spell out the one term selected, and whether ours matches
+        self.cust_line = D.label("", "muted"); self.cust_line.setWordWrap(True); self.cust_line.setVisible(False)
+        self.side_box.addWidget(self.cust_line)
         self.side_box.addWidget(self.side_hint); self.side_box.addStretch(1)
         self.where_view = None
         self.others_view = None
@@ -218,6 +222,8 @@ class EffortListPage(QWidget):
             st, flagged = FLAGGED, set(__import__("acrsuggest").differs_from_database(self.session.results)) if self.session else set()
         elif st == CUSTDIFF:                                # SF3: Use this beside the row takes the customer's meaning
             st, flagged = FLAGGED, set(__import__("acrcustlist").differs(self.session.results, rows)) if self.session else set()
+        elif st == CUSTUSE:                                 # 4.251.0 (AM6): the customer's text spells it out another way
+            st, flagged = FLAGGED, set(__import__("acrcustuse").differs(self.session.results, rows)) if self.session else set()
         elif st == NOTINDB:                                 # 4.154.0 (DB1): never by itself; Add to my database on the selection
             st, flagged = FLAGGED, set(MN.not_in_database(self.session, [t for t in rows if self.status_of(rows[t]) != "Not a term"])) if self.session else set()
         self.terms = [t for t in (L.order if L is not None else []) if t in rows
@@ -323,11 +329,15 @@ class EffortListPage(QWidget):
         s = self.session
         if self.others_view is not None:                 # 4.127.0: every other meaning we know, as suggestions
             self.others_view.setParent(None); self.others_view.deleteLater(); self.others_view = None
+        self.cust_line.setVisible(False)
         if len(sel) == 1:
             from . import acrothers as AO, acrdefineui as DU     # 4.168.3 (DF1): in the define pass, the meanings to pick
             self.others_view = (DU.panel if DU.on(self) else AO.panel)(self, sel[0])
             if self.others_view is not None:
                 self.side_box.insertWidget(0, self.others_view)
+            row = (self.L.rows if self.L is not None else {}).get(sel[0]) or {}
+            got = __import__("acrcustuse").of(((s.results if s is not None else {}) or {}).get(sel[0]), row.get("Definition", ""))
+            self.cust_line.setText(got["line"]); self.cust_line.setVisible(True)
         d = ((s.results if s is not None else {}) or {}).get(sel[0]) if len(sel) == 1 else None
         locs = (d or {}).get("locations") or []
         ap = getattr(self.host, "acronym_page", None)
