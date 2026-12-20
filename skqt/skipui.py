@@ -31,6 +31,10 @@ def ask(page, terms, anchor=None, run=True):
         a.triggered.connect(lambda: skip(page, terms, where="effort"))
     a = m.addAction(XA.EVERY[0]); a.setToolTip(XA.EVERY[1])
     a.triggered.connect(lambda: skip(page, terms, where="every"))
+    from . import selexcl as SX                         # 4.233.0 (OW1): an ordinary word, apart from the exclusion lists
+    m.addSeparator()
+    a = m.addAction(SX.ORDINARY[0]); a.setToolTip(SX.ORDINARY[1])
+    a.triggered.connect(lambda: skip(page, terms, where="ordinary"))
     m.setToolTipsVisible(True)
     if run:
         m.exec((anchor or page).mapToGlobal((anchor or page).rect().bottomLeft()))
@@ -61,6 +65,8 @@ def skip(page, terms, move=True, where="every"):
     n = len(added)
     if where == "effort":
         diag.activity("acronym_excluded_effort", n=n)
+    elif where == "ordinary":
+        diag.activity("acronym_ordinary_word", n=n)
     else:
         diag.activity("acronym_excluded_every", n=n)
     if locked and not added:

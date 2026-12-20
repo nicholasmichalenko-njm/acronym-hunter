@@ -1629,6 +1629,20 @@ ACRONYMS: MEANINGS STILL TO BE CONFIRMED ARE GREEN IN THE EXPORT (4.209.0)
   - The About this list tab says what green means. Clear Author review and the next export writes the row plain.
   - No new column; a CSV export has no colours.
 
+ACRONYMS: FEWER CLICKS TO DECIDE (4.233.0)
+  - No Not a term... step: its choices are two rows on the card, one click each, with what each does on hover.
+    Not a term here: This effort (key X), This document, This page only, Part of a word... Never a term: Ordinary
+    word, Exclusion list: this effort, Exclusion list: every effort, Not text (a picture find).
+  - Ordinary word (card, right-click of highlighted words, the page bar) puts the word on the shared Ordinary Words list,
+    Ordinary Words.xlsx beside Global Standards: never offered again, in any effort, in any capitals. Team References >
+    Ordinary words lists them. The Exclusion Lists hold only what is put there on purpose, matched as written. Words
+    on the Exclusion Lists' old Terminology tab move to Ordinary Words once, at the next scan.
+  - Make one term: highlight a find with the words around it (18 SDS around SDS), or box them on a picture; the card's
+    top button reads Make one term: 18 SDS. Pressed, the term goes on the effort list and holds the find inside it
+    everywhere in the effort. Up to six words.
+  - Once a term is on the effort list, its other writings (SDSs, SDS., S.D.S., Sds) found later are tied to it with its
+    meaning and not asked. Untie on Lists undoes one for good.
+  - A term the database knows several meanings for says Several meanings known: check how it is used here.
 ACRONYMS: A TERM THAT HOLDS ITS PIECES (4.208.0)
   - A term on the effort list with pieces in it (Eb/N0, C/N0, OC-N) is looked for in every read of the effort, longest
     first. Where it is written, its pieces are not finds: N0 inside Eb/N0 counts for Eb/N0 only (its count, first use

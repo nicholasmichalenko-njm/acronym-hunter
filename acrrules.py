@@ -458,6 +458,8 @@ class AcronymRules:
                 d["status"] = f"Effort list: {st}" + ("" if (row["Definition"] or "").strip() else ", no definition yet")
                 d["selected_definition"] = row["Definition"] or pre[1]
             d["list_definition"] = row.get("Definition", "")          # 3.76.0: No definition yet is the list's own
+        if hasattr(self, "variants_auto"):                  # 4.233.0 (VT1): SDSs, SDS. and Sds follow a decided SDS
+            import acrvariants; acrvariants.apply(self)
         if hasattr(self, "tree"):
             self.populate_table()
         if hasattr(self, "session_changed"):

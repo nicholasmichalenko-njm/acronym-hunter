@@ -1079,6 +1079,14 @@
    }
   ]
  },
+ "acrvariants.py": {
+  "review": [
+   {
+    "s": "Needs Review",
+    "why": "acronym status value, saved and compared (acrsession.py)"
+   }
+  ]
+ },
  "skqt/readabilitypage.py": {
   "sentence": [
    {
