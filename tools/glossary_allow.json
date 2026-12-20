@@ -1122,5 +1122,13 @@
     "why": "dict key of a Copy Review finding (techedit's shape), read by the page"
    }
   ]
+ },
+ "xrefchanges.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a Copy Review finding (techedit's shape), read to match a reference across drafts"
+   }
+  ]
  }
 }

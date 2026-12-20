@@ -1454,6 +1454,16 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+CROSS-REFERENCES: CHANGES SINCE THE LAST DRAFT (4.254.0)
+  - With the kind Cross-references picked, Copy Review compares the draft with the earlier version of the same draft
+    on Documents (checking Draft 3 compares with Draft 2). A line above the list names the draft compared.
+  - The list is in four groups, each with a count: New since Draft 2 (problems this draft has that Draft 2 did not),
+    Still there (problems in both), Fixed since Draft 2 (fixed, or the reference was taken out; read only) and OK.
+    Click a group's heading to fold or open it. Fixed since and OK start folded.
+  - A reference is matched by its sentence and what it points to, not by where it sits. A reworded sentence counts as
+    new. One you skipped on Draft 2 stays Skipped. One accepted on Draft 2 that is still a problem says so.
+  - A draft with no earlier version, or one picked with Add files that is not on Documents, shows the list as before.
+    Other kinds are not grouped.
 TECHNICAL EDITING: CROSS-REFERENCES IN COPY REVIEW (4.253.0)
   - Copy Review checks every cross-reference in the draft. Pick the kind Cross-references to see them all, fine ones
     too (marked OK); under Every kind only the ones to look at are listed.
