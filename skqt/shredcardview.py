@@ -91,6 +91,9 @@ def _frame(page):
 def show(page, key, pinned=False):
     """The card for one option, over the menu under its option. Returns the card, or None when the option has none."""
     rows = SC.lines(key)
+    k = __import__("skqt.shredmenu", fromlist=["x"]).key_of(key)
+    if rows and k:                                    # 4.256.0 (H3): the key he set for it
+        rows = list(rows) + [("Key", k)]
     f = getattr(page, "sel_bar", None)
     row = (getattr(f, "rows", None) or {}).get(key) if f is not None else None
     if not rows or row is None:
