@@ -7,7 +7,7 @@ the scan and the effort record (graphiclog). Rules only (No AI); nothing leaves 
 entry; it is the Graphics tab of Drafts, since our figures are read inside our drafts. It also lists the graphic ideas
 authors wrote in their packets ("A graphic idea"), each under its section.
 GS1 (4.265.0): a file's Check also checks its spelling (figspell); its report says "Spelling: N word(s) to check", and
-Show the words opens them in Copy Review."""
+Show the words opens them in Copy Review. GS2 (4.266.0): Send its misspelled words to Graphics Review... on the row."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
@@ -346,10 +346,22 @@ class GraphicsPage(QWidget):
         try:
             te = getattr(h, "techedit_page", None)
             refs = te.refs() if te is not None else {}
-            return te.figure_findings(path, sheet, refs, figs=FSP.one_file(path)) if te is not None else []
+            figs = FSP.one_file(path)
+            for f in figs:                                  # one picture: named as its row is
+                if f.get("para") is None and len(figs) == 1:
+                    f["label"] = g["name"]
+            return te.figure_findings(path, sheet, refs, figs=figs) if te is not None else []
         except Exception:  # noqa: BLE001  the acronym check stands on its own
             diag.swallowed()
             return None
+
+    def send_spelling(self, g=None, path=None):
+        """GS2 (4.266.0): this graphic's words marked Misspelled in Copy Review, boxed, in a Review Pack."""
+        g = g or self.current()
+        te = getattr(self.host, "techedit_page", None)
+        if g is None or te is None or not g.get("file"):
+            return None
+        return te.send_to_review(path, figure=(g["name"], os.path.basename(g["file"])))
 
     def show_spelling(self, findings, name=""):
         """The Graphics tab's spelling finds, in Copy Review's list with its answers."""
@@ -381,6 +393,7 @@ class GraphicsPage(QWidget):
                 m.addSeparator()
                 m.addAction("Find acronyms in it now", lambda: self.scan())
                 m.addAction("Check it against the acronym list", lambda: self.check_list())   # 4.125.0 (AC5)
+                m.addAction("Send its misspelled words to Graphics Review...", lambda: self.send_spelling())   # GS2 (4.266.0)
         m.addSeparator()
         if g.get("need") or g["kind"] != "need":
             self._link_menu(m, g)

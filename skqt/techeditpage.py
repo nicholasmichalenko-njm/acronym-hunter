@@ -7,7 +7,9 @@ review is the first page of the Technical Editing section; the style sheet and r
 (stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. Rules only (techedit.py); nothing leaves the PC.
 GS1 (4.265.0, open item 211): Review also checks the draft's figures for spelling (figspell, rule fig_spelling); a find
 shows the cut-out of the picture with the word boxed, and its answers are Misspelled, Skip here, Scan misread... and
-Right word. Words the reader was not sure of sit in the Check by eye group. The Graphics tab's Check shows its finds here."""
+Right word. Words the reader was not sure of sit in the Check by eye group. The Graphics tab's Check shows its finds here.
+GS2 (4.266.0): right-click a figure's word, Send to Graphics Review...: the words marked Misspelled, boxed on their
+pictures, in a Review Pack (grsend)."""
 import html
 import os
 
@@ -68,6 +70,8 @@ class TechEditPage(QWidget):
         for i, wd in ((0, 60), (2, 150), (3, 150), (4, 150), (5, 80)):
             self.t.setColumnWidth(i, wd)
         self.t.itemSelectionChanged.connect(self.show_one)
+        self.t.setContextMenuPolicy(Qt.CustomContextMenu)          # GS2 (4.266.0): act on the row
+        self.t.customContextMenuRequested.connect(lambda pos: self.row_menu(pos))
         split.addWidget(self.t)
         right = QWidget(); rv = QVBoxLayout(right); rv.setContentsMargins(0, 0, 0, 0)
         self.detail = QTextBrowser(); rv.addWidget(self.detail, 1)
@@ -266,6 +270,49 @@ class TechEditPage(QWidget):
                             f"<p style='color:gray'>{html.escape(f['figure'])}</p><p><b>{html.escape(f['hit'])}</b></p>{pic}"
                             + (f"<p>Did you mean <b>{html.escape(f['fix'])}</b>?</p>" if f["fix"] else "")
                             + f"<p style='color:gray'>{html.escape(sure)} {html.escape(f['why'])}</p>")
+
+    def row_menu(self, pos=None):
+        """GS2 (4.266.0): right-click a figure's word: Send to Graphics Review (house rule 8: act on the row; the page has
+        no More menu, and its count of controls stays)."""
+        from PySide6.QtWidgets import QMenu
+        sel = self.selected()
+        if not sel or sel[0]["rule"] != FSP.RULE:
+            return None
+        m = QMenu(self)
+        a = m.addAction("Send to Graphics Review...", lambda: self.send_to_review())
+        a.setEnabled(any(self.status.get(f["key"]) == "Accepted" and f.get("data") for f in self.found if f["rule"] == FSP.RULE))
+        a.setToolTip("The words marked Misspelled, boxed on their pictures, in a Review Pack for the designer")
+        if pos is not None:
+            m.exec(self.t.viewport().mapToGlobal(pos))
+        return m
+
+    def send_to_review(self, path=None, figure=None):
+        """GS2 (4.266.0): the pictures' words marked Misspelled, each boxed with a comment, in a Review Pack named for the
+        effort (grsend). The designer opens it in Graphics Review with File > Open a Review Pack."""
+        import grsend
+        fs = [f for f in self.found if f["rule"] == FSP.RULE and self.status.get(f["key"]) == "Accepted"
+              and (figure is None or f.get("figure") in (figure if isinstance(figure, tuple) else (figure,)))]
+        pics = [f for f in fs if f.get("data") and f.get("boxes")]
+        if not pics:
+            self.host.status("Mark a picture's words Misspelled first: the pack holds those, boxed on their pictures.")
+            return None
+        effort = getattr(self.host, "effort_name", "") or "Stationkeeper"
+        if path is None:
+            folder = os.path.dirname(self.cur) if self.cur else os.path.expanduser("~")
+            path, _ = QFileDialog.getSaveFileName(self, "Send to Graphics Review", grsend.pack_path(folder, effort),
+                                                  "Review Pack (*.skrpack)")
+            if not path:
+                return None
+        try:
+            got = grsend.write(effort, fs, path)
+        except PermissionError:
+            self.host.status("That pack is open in another program. Close it, then send again.")
+            return None
+        diag.activity("figspell_sent_to_review", n=got["marks"])
+        self.host.toast(f"{os.path.basename(path)}: {got['marks']} word(s) boxed on {got['pictures']} picture(s)"
+                        + (f"; {got['left_out']} in charts or SmartArt are in the edited copy's comments only" if got["left_out"] else "")
+                        + ". The designer opens it in Graphics Review: File > Open a Review Pack.")
+        return got
 
     # ------------------------------------------------------------ decisions
     def third(self):
