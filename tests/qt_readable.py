@@ -52,7 +52,7 @@ folder = w.open_readable(open_it=False)
 names = set(os.listdir(folder)) if folder else set()
 check("Open the readable copy writes it beside the effort list", folder == RD.folder_for(L, "Kestrel") and "READ ME FIRST.txt" in names, sorted(names))
 want = {"Effort summary.txt", "Effort details.csv", "Calendar.xlsx", "Calendar.csv", "Calendar.ics", "Post-submission checklist.xlsx",
-        "Post-submission checklist.csv", "Library documents.csv", "Compliance assignments.csv", "Tasks.csv", "Team.csv", "Effort overview.docx"}
+        "Post-submission checklist.csv", "Library documents.csv", "Compliance assignments.csv", "Tasks.csv", "Effort Response Team.csv", "Effort overview.docx"}
 check("everything newer is in it, in Excel, Word, CSV and Outlook files", want <= names, sorted(want - names))
 det = open(os.path.join(folder, "Effort details.csv"), encoding="utf-8-sig").read()
 check("the banner's details and the submission's time zone", "Dana Ruiz" in det and "CUI" in det and "ET" in det and "Sam Ortiz" in det)

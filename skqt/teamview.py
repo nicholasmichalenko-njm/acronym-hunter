@@ -1,4 +1,4 @@
-"""Team defaults in Qt (2.89.0): Settings > Team defaults. Make a team pack (tick what it carries and what the team
+"""Team defaults in Qt (2.89.0): Settings > Global defaults. Make a team pack (tick what it carries and what the team
 locks), install one (a preview of what changes, then Install), undo the last install, and the team's topics and
 sensitivity markings. The rules are teampack's. Rules only (No AI); nothing leaves the PC."""
 import os
@@ -13,13 +13,13 @@ from . import design as D
 class MakeDialog(QDialog):
     def __init__(self, parent, config_dir):
         super().__init__(parent)
-        self.setWindowTitle("Make a team pack")
+        self.setWindowTitle("Make a Global defaults file")
         self.setMinimumWidth(620)
         v = QVBoxLayout(self)
         v.addWidget(D.label("Tick what the pack carries. A locked part replaces each PC's own and stays as the team set it until "
                             "the pack is undone; everything else only adds what a PC does not have.", "muted"))
         f = QFormLayout(); v.addLayout(f)
-        self.name = QLineEdit("Team defaults"); f.addRow("Pack name", self.name)
+        self.name = QLineEdit("Global defaults"); f.addRow("Pack name", self.name)
         self.notes = QPlainTextEdit(); self.notes.setMaximumHeight(70); self.notes.setPlaceholderText("What changed in this version")
         f.addRow("Notes", self.notes)
         g = QGridLayout(); v.addLayout(g)
@@ -47,7 +47,7 @@ class MakeDialog(QDialog):
 class InstallDialog(QDialog):
     def __init__(self, parent, info, said):
         super().__init__(parent)
-        self.setWindowTitle("Install the team pack")
+        self.setWindowTitle("Install the Global defaults file")
         self.setMinimumWidth(600)
         v = QVBoxLayout(self)
         v.addWidget(D.label(f"<b>{info.get('name')}</b>  version {info.get('version')}, made by {info.get('created_by')} on "
@@ -58,7 +58,7 @@ class InstallDialog(QDialog):
             row = QHBoxLayout(); v.addLayout(row)
             row.addWidget(D.Pill("Locked" if part in info["locks"] else "Adds", "warn" if part in info["locks"] else "ok"))
             row.addWidget(D.label(f"<b>{TP.PART_NAMES[part]}</b>: {text}", None), 1)
-        v.addWidget(D.label("Settings > Team defaults > Undo puts back everything this changes.", "muted"))
+        v.addWidget(D.label("Settings > Global defaults > Undo puts back everything this changes.", "muted"))
         bb = QDialogButtonBox(QDialogButtonBox.Cancel)
         bb.addButton("Install", QDialogButtonBox.AcceptRole)
         bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
@@ -81,10 +81,10 @@ class ListDialog(QDialog):
 
 class TeamCard(D.Card):
     def __init__(self, host):
-        self.make_btn = D.button("Make a team pack...", None, lambda: self.make())
-        self.inst_btn = D.button("Install a team pack...", "primary", lambda: self.install())
-        self.undo_btn = D.button("Undo", "ghost", lambda: self.undo(), "Put back everything the last team pack changed")
-        super().__init__("Team defaults", "One file sets up every PC the same way: the author list, matrix design, banned words, "
+        self.make_btn = D.button("Make a Global defaults file...", None, lambda: self.make())
+        self.inst_btn = D.button("Install a Global defaults file...", "primary", lambda: self.install())
+        self.undo_btn = D.button("Undo", "ghost", lambda: self.undo(), "Put back everything the last Global defaults file changed")
+        super().__init__("Global defaults", "One file sets up every PC the same way: the author list, matrix design, banned words, "
                          "default gate goals, stages, gates and roles, company logos, Effort Home layouts by role, sensitivity markings, team topics and the post-submission checklist.",
                          actions=[self.make_btn, self.inst_btn, self.undo_btn])
         self.host = host
@@ -106,10 +106,10 @@ class TeamCard(D.Card):
             self.state.setText(f"Installed: <b>{i.get('name')}</b> version {i.get('version')} (from {i.get('created_by')}), on "
                                f"{i.get('installed')}." + (f" Locked by the team: {', '.join(TP.PART_NAMES[p] for p in lk)}." if lk else ""))
         else:
-            self.state.setText("No team pack installed on this PC.")
+            self.state.setText("No Global defaults file installed on this PC.")
         self.undo_btn.setVisible(TP.can_undo(self.cfg))
         self.marks_btn.setEnabled("markings" not in lk)
-        self.marks_btn.setToolTip("The team pack set the markings" if "markings" in lk else "Offered in Effort Home > Edit details")
+        self.marks_btn.setToolTip("The Global defaults set the markings" if "markings" in lk else "Offered in Effort Home > Edit details")
 
     def make(self, path=None, answer=None):
         if answer is None:
@@ -121,26 +121,26 @@ class TeamCard(D.Card):
             self.host.status("Tick at least one part for the pack.")
             return None
         if path is None:
-            path, _ = QFileDialog.getSaveFileName(self, "Save the team pack", f"{answer['name'] or 'Team defaults'}{TP.EXT}",
-                                                  f"Team pack (*{TP.EXT})")
+            path, _ = QFileDialog.getSaveFileName(self, "Save the Global defaults file", f"{answer['name'] or 'Global defaults'}{TP.EXT}",
+                                                  f"Global defaults file (*{TP.EXT})")
         if not path:
             return None
         info = TP.make(self.cfg, path, answer["parts"], answer["lock"], answer["name"], answer["notes"])
         diag.activity("qt_team_pack_made", n=len(info["parts"]))
-        self.host.toast("Team pack saved. Put it on the approved SharePoint folder for the team.")
+        self.host.toast("Global defaults file saved. Put it on the approved SharePoint folder for the team.")
         return info
 
     def install(self, path=None, confirm=None):
         """confirm (tests): True installs without the preview, False only looks."""
         if path is None:
-            path, _ = QFileDialog.getOpenFileName(self, "Install a team pack", "", f"Team pack (*{TP.EXT})")
+            path, _ = QFileDialog.getOpenFileName(self, "Install a Global defaults file", "", f"Global defaults file (*{TP.EXT})")
         if not path:
             return None
         try:
             info, data = TP.read(path)
         except Exception as e:
             diag.swallowed()
-            self.host.status(f"That is not a sound team pack: {e}." if isinstance(e, ValueError) else "That file could not be read as a team pack.")
+            self.host.status(f"That is not a sound Global defaults file: {e}." if isinstance(e, ValueError) else "That file could not be read as a Global defaults file.")
             return None
         said = TP.preview(self.cfg, info, data)
         self.last_preview = said
@@ -152,7 +152,7 @@ class TeamCard(D.Card):
         TP.install(self.cfg, info, data)
         diag.activity("qt_team_pack_installed", n=len(info["parts"]))
         self.after()
-        self.host.toast(f"Team pack installed: {info.get('name')}")
+        self.host.toast(f"Global defaults file installed: {info.get('name')}")
         return said
 
     def undo(self):
@@ -160,7 +160,7 @@ class TeamCard(D.Card):
             return False
         diag.activity("qt_team_pack_undone")
         self.after()
-        self.host.toast("Team pack undone")
+        self.host.toast("Global defaults file undone")
         return True
 
     def after(self):
@@ -181,7 +181,7 @@ class TeamCard(D.Card):
     def edit_topics(self, answer=None):
         if answer is None:
             dlg = ListDialog(self, "Global topics", "One topic per line. They are offered as one-click tags when context is taken "
-                             "from a library document, and a team pack carries them.", TP.topics(self.cfg))
+                             "from a library document, and the Global defaults carry them.", TP.topics(self.cfg))
             if dlg.exec() != QDialog.Accepted:
                 return None
             answer = dlg.values()

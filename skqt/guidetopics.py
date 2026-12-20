@@ -684,10 +684,10 @@ TOPICS = [
   ["Press Export all... and choose where the dated folder goes."],
   ["Every export is dated and kept in the effort's folder. Nothing is overwritten."]),
  ("settings", "Settings", "Settings",
-  "This PC's settings in sections: Appearance, General, Efforts, People, Document types, Shred and responses, Team data "
+  "This PC's settings in sections: Appearance, General, Efforts, People, Document types, Shred and responses, Global data "
   "and training, Updates and help.",
   "Setting up the app, joining a team, or installing an update.",
-  ["General > Team folder: with one, backups and packages go there; with none, everything stays on this PC.",
+  ["General > Global efforts folder: with one, backups and packages go there; with none, everything stays on this PC.",
    "Efforts > Folders and file names: the folders a new effort gets (eleven numbered ones unless you set your own).",
    "Document types: each type's initial is its short name (RFP, Sec L); Add a type... is the first line of every type box.",
    "Our data (3.22.0): Export our data... writes the team's foundational data (acronyms, dictionaries, phrases, "
@@ -696,7 +696,7 @@ TOPICS = [
    "Custom dictionaries keeps the Global words for Word: + Dictionary..., type words or Import a .dic..., Add the "
    "effort's acronyms, then Export for Word... and add the file in Word (File > Options > Proofing > Custom Dictionaries).",
    "Appearance > Colors: Station navy, Slate and teal, or My colors (an accent, a menu and a page color as hex values). A line says what would be hard to read; Reset goes back. Branding shows the built-in logos.",
-   "Install a team pack... takes your team's stages, document types, folders and author list in one step.",
+   "Install a Global defaults file... takes the Global stages, document types, folders and author list in one step.",
    "In Updates, Install update pack... installs a new version from its .skupdate file. Roll back the update goes back one step.",
    "Help and support opens this Guide, the shortcuts, what's new, Walk notes, and the support file.",
    "Note this (Ctrl+Shift+F on any page, once Help and support has it turned on): a small box opens where you are working. While it is open, click a control to point the note at it (the control is not pressed). Ctrl+Enter keeps the line as a thread, one note about several places: a strip stays at the foot of the window with Add this place and Close thread. "

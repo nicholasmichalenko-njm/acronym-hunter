@@ -34,7 +34,7 @@ class ReviewItemsDialog(QDialog):
         self.setWindowTitle("Shred: decisions and captures"); self.resize(1080, 680)
         v = QVBoxLayout(self)
         v.addWidget(D.label("What Shred offers and how it looks. A built-in still does what it always did (a contact goes to "
-                            "Customer information); its name, key, color and showing are yours. Saved on this PC; a team pack "
+                            "Customer information); its name, key, color and showing are yours. Saved on this PC; the Global defaults "
                             "carries the team's captures.", "muted"))
         self.tabs = QTabWidget(); v.addWidget(self.tabs, 1)
         # decisions
@@ -62,7 +62,7 @@ class ReviewItemsDialog(QDialog):
         oh = QHBoxLayout(); cv.addLayout(oh)
         oh.addWidget(D.button("Up", "ghost", lambda: self.move(-1))); oh.addWidget(D.button("Down", "ghost", lambda: self.move(1)))
         oh.addStretch(1)
-        cv.addWidget(D.label("The Global captures (every effort on this PC; a team pack carries them)", "label"))
+        cv.addWidget(D.label("The Global captures (every effort on this PC; the Global defaults carry them)", "label"))
         self.team = QListWidget(); self.team.setMaximumHeight(140); cv.addWidget(self.team)
         th = QHBoxLayout(); cv.addLayout(th)
         th.addWidget(D.button("+ Capture...", None, lambda: self.add_team()))

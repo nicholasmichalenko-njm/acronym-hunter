@@ -19,7 +19,7 @@ import re
 import acrparts as AP
 
 COUNTS = ("To decide", "Needs a choice", "No definition yet", "On pictures", "In the list", "Not a term")
-SOURCE_ORDER = ("Your decision", "The customer's list", "The customer's words", "The team database", "Earlier efforts")
+SOURCE_ORDER = ("Your decision", "The customer's list", "The customer's words", "Your database", "Earlier efforts")
 _HYPHEN = re.compile(r"^[A-Z0-9&]+(?:-[A-Z0-9&]+)+$")
 
 

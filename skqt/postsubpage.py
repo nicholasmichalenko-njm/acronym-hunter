@@ -230,7 +230,7 @@ class PostSubPage(QWidget):
             return 0
         import teampack as TP
         if TP.locked(self.host.config_dir, "postsub"):
-            self.host.status("The team pack set the default post-submission checklist.")
+            self.host.status("The Global defaults set the default post-submission checklist.")
             return 0
         n = PS.save_default(self.host.config_dir, PS.data(self.rec())["items"])
         diag.activity("qt_postsub_default_saved", n=n)

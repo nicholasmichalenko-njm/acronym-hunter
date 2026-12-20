@@ -45,7 +45,7 @@ class RecordPage(StageTableMixin, QWidget):
         self.bar.export("Effort status (Word)...", lambda: self.status_export(), "Where the effort stands, for leadership")
         self.bar.export("Effort summary (Word)...", lambda: self.status_export(final=True), "The effort with its complete history")
         self.bar.export("Save effort package...", lambda: self.save_package(), "The whole effort in one .skpkg file for a hand-off")
-        self.a_team = self.bar.export("Save to the team folder", lambda: self.save_to_team(),
+        self.a_team = self.bar.export("Save to the Global efforts folder", lambda: self.save_to_team(),
                                       "Connected mode: the package goes to the team's OneDrive-synced SharePoint folder")
         v.addWidget(self.bar)
         self.kept_note = D.label("Kept as you change it.", "muted")
@@ -435,7 +435,7 @@ class RecordPage(StageTableMixin, QWidget):
                 for i in range(t.rowCount())]
         new = self.rec.set_team(rows)
         diag.activity("qt_team_saved")
-        self.host.toast(f"Team roles saved: {len(new)} people")
+        self.host.toast(f"Effort Response Team roles saved: {len(new)} people")
         self.refresh()
         return new
 
@@ -683,7 +683,7 @@ class RecordPage(StageTableMixin, QWidget):
         from .modes import settings
         team = WM.team_dir(settings())
         if not team or self.host.ws is None:
-            self.host.status("Choose the team folder first (Settings > Where Stationkeeper is used).")
+            self.host.status("Choose the Global efforts folder first (Settings > Where Stationkeeper is used).")
             return None
         import getpass, effortpkg as P
         a_stage = self.rec.stage()["name"]

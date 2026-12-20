@@ -36,7 +36,7 @@ class NoticePage(QWidget):
             self.card.title.setText(f"{name} is in Preview")
             self.text.setText(f"It {what}. It is still being proven on real documents, so it is off for this team until the "
                               "proposal manager turns it on. Your files are not touched either way."
-                              + ("" if pm else " The proposal manager turns it on in Settings > Team defaults."))
+                              + ("" if pm else " The proposal manager turns it on in Settings > Global defaults."))
             self.act.setText("Turn it on for this team"); self.act.setVisible(pm)
         else:
             roles = ", ".join(why["roles"])
@@ -140,7 +140,7 @@ class RolesCard(D.Card):
         for key, cb in self.prev.items():
             cb.setChecked(RA.preview_on(self.host.config_dir, key))
             cb.setEnabled(prof == RA.PM and not locked)
-        self.prev_note.setText("Set by the team pack." if locked else
+        self.prev_note.setText("Set by the Global defaults." if locked else
                                ("Only the proposal manager turns Preview tools on or off." if prof != RA.PM else
-                                "A team pack (Team defaults) carries this choice to every PC."))
+                                "The Global defaults carry this choice to every PC."))
         self._filling = False

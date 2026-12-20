@@ -94,7 +94,7 @@ check("locked logos replace the PC's own, at the top of the menu", len(lg) == 2 
       and len(w.rail_brand.paths) == 2)
 bc = w.settings_page.branding_card
 check("locked logos cannot be changed on the PC", not bc.add_logo(pic("b2.png", (1, 2, 3))) and len(BR.logos(cfgB)) == 2
-      and "Set by the team pack Kestrel team" in bc.note.text())
+      and "Set by the Global defaults Kestrel team" in bc.note.text())
 check("the locked matrix design replaces the PC's", len(MD.load_team(cfgB)["columns"]) == 5)
 w.matrix_page.d = MD.default()
 check("and cannot be saved over", w.matrix_page.team_save() is None and len(MD.load_team(cfgB)["columns"]) == 5)

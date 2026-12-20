@@ -93,7 +93,7 @@ def folder_warning(settings, path):
                 "SCIF-ready mode use a local folder or your site's approved transfer location.")
     if m == OFFLINE and is_synced(path):
         return ("This folder is uploaded by OneDrive or another sync tool, so files saved here leave this PC. Use a "
-                "local folder, or set the team folder (Settings > General) for the team's SharePoint folder.")
+                "local folder, or set the Global efforts folder (Settings > General) for the team's SharePoint folder.")
     if m == CONNECTED and path and not is_synced(path):
         return ("This folder is not uploaded by OneDrive, so the team will not see what is saved here. Use the team's "
                 "OneDrive-synced SharePoint folder.")
@@ -119,10 +119,10 @@ def steps(mode):
                 "approved transfer location, and move them only through your site's approved transfer process.",
                 "Install update packs that arrive the same way; each one is checked before it changes anything."]
     if mode == CONNECTED:
-        return ["Stationkeeper never connects to a network; OneDrive uploads the files it saves to the team folder.",
-                "Backups and effort packages go to the team folder automatically, so progress is never only on this PC.",
+        return ["Stationkeeper never connects to a network; OneDrive uploads the files it saves to the Global efforts folder.",
+                "Backups and effort packages go to the Global efforts folder automatically, so progress is never only on this PC.",
                 "Before opening an effort, check who has it open; the app shows it and warns you.",
-                "To hand an effort over, save its package to the team folder; the other person opens it and continues where you were."]
+                "To hand an effort over, save its package to the Global efforts folder; the other person opens it and continues where you were."]
     return steps(OFFLINE)
 
 

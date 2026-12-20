@@ -64,7 +64,7 @@ def check(ws, list_path, matrix_path="", customer_dir="", volumes_dir=""):
         if WM.is_synced(os.path.dirname(os.path.abspath(list_path))):
             out.append(_issue("live_synced", "warn", "This effort's working files sit in a folder OneDrive uploads. Two PCs saving "
                               "at once can leave conflict copies. Keep the live effort on this PC and share it through packages "
-                              "and backups in the team folder.", "move_local"))
+                              "and backups in the Global efforts folder.", "move_local"))
     except Exception:
         pass
     longest = max([len(os.path.abspath(p)) for p in (list_path, matrix_path) if p] +

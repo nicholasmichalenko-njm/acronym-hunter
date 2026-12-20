@@ -97,7 +97,7 @@ w.go("redline"); app.processEvents()
 check("a document marked: Check and Exceptions show", w._tab_keys == ["redline", "rcheck", "exceptions"], w._tab_keys)
 w.go("settings"); app.processEvents()
 sp = w.settings_page
-check("Team defaults is on Settings", "team_card" in dict(sp.SECTIONS)["Team data and training"] and sp.MOVED == ())
+check("Team defaults is on Settings", "team_card" in dict(sp.SECTIONS)["Global data and training"] and sp.MOVED == ())
 
 # Quick tools
 check("Quick tools pins Redline a document for every role", all("redline" in p for p in TH.ROLE_PINS.values())

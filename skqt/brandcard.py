@@ -56,7 +56,7 @@ class BrandingCard(D.Card):
             if b.text() in ("<", ">", "Remove", "Add logo..."):
                 b.setEnabled(not lk)
         self.where.setText(where_text())
-        self.note.setText(f"Set by the team pack {lk}." if lk and not BR.baked_logos() else "")
+        self.note.setText(f"Set by the Global defaults {lk}." if lk and not BR.baked_logos() else "")
         self.note.setVisible(bool(self.note.text()))
 
     def changed(self):
@@ -66,7 +66,7 @@ class BrandingCard(D.Card):
     def add_logo(self, path=None):
         import teampack as TP
         if TP.locked(self.host.config_dir, "logos"):
-            self.host.status("The team pack set the logos. They change when the team sends a new pack.")
+            self.host.status("The Global defaults set the logos. They change when new Global defaults come.")
             return False
         if path is None:
             path, _ = QFileDialog.getOpenFileName(self, "Company logo", "", "Pictures (*.png *.jpg *.jpeg *.bmp *.gif)")

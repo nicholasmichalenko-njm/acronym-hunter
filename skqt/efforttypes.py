@@ -1,6 +1,6 @@
 """Effort types (3.18.2): add, rename, order and take out the team's effort types (RFP response, RFI response, white
 paper, ...), Opened from Start an effort and from Production Standards.
-Kept on this PC with the production standards (production_standards.json); a team pack carries them with the standards.
+Kept on this PC with the production standards (production_standards.json); the Global defaults carry them with the standards.
 An effort that used a type taken out keeps its own values."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QInputDialog, QListWidget, QListWidgetItem,

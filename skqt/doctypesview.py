@@ -66,7 +66,7 @@ class DocTypesCard(D.Card):
             self._row(x)
         import teampack as TP
         lk = TP.locked(self.host.config_dir, "doctypes")
-        self.lock_note.setText(f"Set by the team pack ({lk}). They change when the team sends a new pack." if lk else "")
+        self.lock_note.setText(f"Set by the Global defaults ({lk}). They change when new Global defaults come." if lk else "")
         self.lock_note.setVisible(bool(lk))
         self.table.setEnabled(not lk)
         self.say_new(None if lk else DT.missing_new(self.host.config_dir))
@@ -153,7 +153,7 @@ class DocTypesCard(D.Card):
     def save(self):
         import teampack as TP
         if TP.locked(self.host.config_dir, "doctypes"):
-            self.host.status("The team pack set the document types. They change when the team sends a new pack.")
+            self.host.status("The Global defaults set the document types. They change when new Global defaults come.")
             return False
         vals = self.values()
         why = DT.problems(vals)

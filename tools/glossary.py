@@ -38,7 +38,8 @@ RULES = [
      "named with Team is incorrect. They are either Global of Effort\"",
      r"Team References|Team library|team library'?s?\b|Team Custom|Team guideline|Team (List|Styles|Dictionaries|meaning)\b|"
      r"\bteam (list|lists|meaning|standards workbook|dictionaries)\b|the team's (lists|banned phrases|custom dictionaries|dictionaries|"
-     r"list styles|suggestion rules)\b|[Yy]our team's words|lists the team keeps", r"$^"),
+     r"list styles|suggestion rules)\b|[Yy]our team's words|lists the team keeps|Team defaults|\b[Tt]eam pack|\b[Tt]eam folder|Team data|"
+     r"Team terms|team database|Team topics", r"$^"),
     ("company-standards", "Global Standards (4.31.0: one name for the foundation)", r"Company Standards", r"$^"),
     ("publish-standards", "update (Update Global Standards; Nicholas 2026-11-14: publish reads as going live to the public)",
      r"[Pp]ublish(ed|ing|es)? (the |a |to the )?(Global Standards|version)", r"$^"),

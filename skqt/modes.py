@@ -43,7 +43,7 @@ def warn_open(host, effort, answer=None):
     since = other.get("since", "")[11:16]
     text = (f"{other.get('user', 'Someone')} has {effort} open on {other.get('computer', 'another PC')} since {since}. "
             "If you both change it, one of you will have to merge the other's work later. Open it anyway, or ask them to "
-            "save its package to the team folder first.")
+            "save its package to the Global efforts folder first.")
     host.status(text)
     if answer is None:
         box = QMessageBox(host); box.setWindowTitle("Someone has this effort open"); box.setText(text)
@@ -60,14 +60,14 @@ class ModeCard(D.Card):
     (the SCIF edition is its own build); a copy sealed before stays sealed."""
 
     def __init__(self, host):
-        super().__init__("Team folder", "The folder the team shares (a OneDrive-synced SharePoint folder). With one, "
+        super().__init__("Global efforts folder", "The folder the team shares (a OneDrive-synced SharePoint folder). With one, "
                          "backups and packages go there and Stationkeeper says who has an effort open. With none, "
                          "everything stays on this PC. Stationkeeper never connects to a network either way.")
         self.host = host
         self.locked = self.add(D.label("")); self.locked.setWordWrap(True)
         trow = QHBoxLayout()
         self.team_lbl = D.label(""); self.team_lbl.setWordWrap(True); trow.addWidget(self.team_lbl, 1)
-        self.team_btn = D.button("Choose the team folder...", None, lambda: self.choose_team()); trow.addWidget(self.team_btn)
+        self.team_btn = D.button("Choose the Global efforts folder...", None, lambda: self.choose_team()); trow.addWidget(self.team_btn)
         self.none_btn = D.button("Stop using it", None, lambda: self.no_team()); trow.addWidget(self.none_btn)
         self.body.addLayout(trow)
         self.working = self.add(D.label("", "muted")); self.working.setWordWrap(True)
@@ -85,11 +85,11 @@ class ModeCard(D.Card):
         self.team_btn.setVisible(not secure.ACTIVE); self.team_lbl.setVisible(not secure.ACTIVE)
         self.none_btn.setVisible(bool(team)); self.working.setVisible(bool(team))
         warn = WM.folder_warning(settings(), team) if team else ""
-        self.team_lbl.setText((f"Team folder: {team}" + (f"  {warn}" if warn else "")) if team else "Team folder: none")
+        self.team_lbl.setText((f"Global efforts folder: {team}" + (f"  {warn}" if warn else "")) if team else "Global efforts folder: none")
         if team:
             ws = WM.working(team)
             self.working.setText(("Open now: " + "; ".join(f"{w.get('effort')} ({w.get('user')}, since {w.get('since', '')[11:16]})"
-                                                          for w in ws)) if ws else "Nobody has an effort open from the team folder.")
+                                                          for w in ws)) if ws else "Nobody has an effort open from the Global efforts folder.")
 
     def _shown(self):
         self.fill()
@@ -104,7 +104,7 @@ class ModeCard(D.Card):
         save(team_dir="", work_mode=WM.OFFLINE)
         diag.activity("work_team_folder_cleared")
         self._shown()
-        self.host.status("No team folder. Backups and packages stay on this PC; the folder itself was not touched.")
+        self.host.status("No Global efforts folder. Backups and packages stay on this PC; the folder itself was not touched.")
         return True
 
     def choose_team(self, folder=None):
@@ -119,7 +119,7 @@ class ModeCard(D.Card):
         diag.activity("work_team_folder_set")
         warn = WM.folder_warning(settings(), folder)
         self._shown()
-        self.host.status(warn or "Team folder set. Backups and packages go there.")
+        self.host.status(warn or "Global efforts folder set. Backups and packages go there.")
         if self.host.ws is not None:
             self.host.safety.presence()
         return folder

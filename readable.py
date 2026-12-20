@@ -352,7 +352,7 @@ MORE_FILES = [
     ("Library documents.csv", "Every document in the effort's library (customer, bidders, Q&A, ours): category, folder, tags, role, versions and where each file is."),
     ("Taken from documents.csv", "Every piece taken from a library document and where it went: context for a section or requirement, a note, question or task."),
     ("Change decisions.csv", "What each new customer version changed and the decision made on it: who, when and why."),
-    ("Team.csv", "The people on the effort and their roles."),
+    ("Effort Response Team.csv", "The people on the effort and their roles."),
     ("Customer contacts.csv", "The customer's points of contact captured from the documents: name, title, organization, e-mail, phone, address, where found."),
     ("Evaluation factors.csv", "The evaluation factors and subfactors, their relative importance and the customer's words."),
     ("Hot buttons.csv", "What the customer's documents stress, with their words and where."),
@@ -375,7 +375,7 @@ def more(rec, lib, data_dir="", info=None):
                 ["Proposal due", rec.data.get("due", "").replace("T", " ")]]
         rows += [[f.get("label", ""), f.get("value", "")] for f in idt.get("fields", [])]
         out["Effort details.csv"] = (["Detail", "Value"], rows)
-        out["Team.csv"] = (["Name", "Role"], [[m.get("name", ""), m.get("role", "")] for m in rec.data.get("team", [])])
+        out["Effort Response Team.csv"] = (["Name", "Role"], [[m.get("name", ""), m.get("role", "")] for m in rec.data.get("team", [])])
         out["Customer contacts.csv"] = (["Name", "Title", "Organization", "E-mail", "Phone", "Address", "Other", "Found in"],   # 2.96.0
                                         [[c.get("name", ""), c.get("title", ""), c.get("org", "")] + [__import__("contactcard").joined(c, k) for k in ("email", "phone", "address")] + [
                                           "; ".join(f"{o['label']}: {o['value']}" for o in c.get("other", [])),

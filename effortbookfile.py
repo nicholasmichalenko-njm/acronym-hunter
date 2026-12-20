@@ -169,8 +169,13 @@ def cell(k, value):
 
 
 # ------------------------------------------------------------------ reading
-def _sheet(wb, name):
-    return next((wb[s] for s in wb.sheetnames if s.strip().casefold() == name.casefold()), None)
+def _sheet(wb, name, old=()):
+    """The tab by its name, else by a name it had before (4.257.0: Team became Effort Response Team)."""
+    for n in (name,) + tuple(old or ()):
+        got = next((wb[s] for s in wb.sheetnames if s.strip().casefold() == n.casefold()), None)
+        if got is not None:
+            return got
+    return None
 
 
 def _rows(ws):
@@ -218,7 +223,7 @@ def scan(wb, stages=()):
     _scan_calendar(_sheet(wb, CALENDAR), out)
     ctx = T.context([(n, n) for n in stages], by=out["saved_by"])
     for tab in tabs():                                   # 4.182.0 (ER2): Tasks, Meetings, Topics, Notes; 4.183.0: Acronyms, Decisions
-        got = out["tabs"][tab.key] = T.scan_tab(_sheet(wb, tab.name), tab, ctx)
+        got = out["tabs"][tab.key] = T.scan_tab(_sheet(wb, tab.name, getattr(tab, "old", ())), tab, ctx)
         out["refused"] += got.pop("refused")
     out["customer"] = __import__("effortbookacr").read_customer(wb)      # 4.183.0 (ER3): the customer's own lists
     return out
@@ -347,9 +352,9 @@ def read(path, stages=()):
 
 
 # ------------------------------------------------------------------ writing
-def _fresh(wb, name, index=None):
-    """The app's own tab, written new in the place it had."""
-    old = _sheet(wb, name)
+def _fresh(wb, name, index=None, was=()):
+    """The app's own tab, written new in the place it had (under its old name too: was)."""
+    old = _sheet(wb, name, was)
     if old is not None:
         i = wb.sheetnames.index(old.title)
         wb.remove(old)
@@ -625,7 +630,7 @@ def write(path, state, owner, stages=(), typed=(), made_by="Stationkeeper", repl
         c = get_column_letter(tab.cols.index(col) + 2)
         _rule(sheets[tab.key], f"{c}2:{c}{LAST}", k, col, says, refs.get((tab.name, col)), strict)
 
-    order = [s for s in (README, EFFORT, CALENDAR) + tuple(t.name for t in tabs()) if _sheet(wb, s) is not None]
+    order = [s for s in (README, EFFORT, CALENDAR) + tuple(t.name for t in tabs()) if _sheet(wb, s) is not None]   # after _fresh: new names
     order += [s.title for s in wb.worksheets if BA.is_customer(s.title)]
     if not os.path.isfile(path):                         # a new workbook: Read me, Effort, Calendar, the four tabs, Allowed values
         wb._sheets = [_sheet(wb, s) for s in order] + [s for s in wb._sheets if s.title not in order]

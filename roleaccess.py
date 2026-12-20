@@ -10,7 +10,7 @@ proposal manager (Edit details). With no effort open, or a person the effort doe
 choice (Customize... on the Effort Dashboard).
 
 Preview tools are still being proven on real documents. They stay off for the whole team until the proposal manager
-turns them on (Settings > Team defaults); a team pack carries the choice so every PC agrees.
+turns them on (Settings > Global defaults); a team pack carries the choice so every PC agrees.
 Rules only; nothing leaves the PC."""
 import json, os
 

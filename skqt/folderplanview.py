@@ -101,7 +101,7 @@ class FolderPlanCard(D.Card):
         self.refresh_places()
         import teampack as TP
         lk = TP.locked(self.host.config_dir, "folders")
-        self.lock_note.setText(f"Set by the team pack ({lk}). They change when the team sends a new pack." if lk else "")
+        self.lock_note.setText(f"Set by the Global defaults ({lk}). They change when new Global defaults come." if lk else "")
         self.lock_note.setVisible(bool(lk))
         self.tabs.setEnabled(not lk)
 
@@ -302,7 +302,7 @@ class FolderPlanCard(D.Card):
     def save(self):
         import teampack as TP
         if TP.locked(self.host.config_dir, "folders"):
-            self.host.status("The team pack set the folders and file names. They change when the team sends a new pack.")
+            self.host.status("The Global defaults set the folders and file names. They change when new Global defaults come.")
             return False
         v = self.values()
         missing = [FP.ROLE_NAMES[r] for r in FP.NEEDED if not any(t["role"] == r for t in v["tree"])]

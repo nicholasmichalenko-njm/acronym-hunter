@@ -101,7 +101,7 @@ class NewBinDialog(QDialog):
         f.addRow("Feeds", fw)
         self.about = QLineEdit((b or {}).get("about", "")); self.about.setPlaceholderText("What goes in it (optional)")
         f.addRow("About", self.about)
-        self.share = QCheckBox("Share with team (it travels in the next team pack)"); self.share.setChecked(bool((b or {}).get("shared")))
+        self.share = QCheckBox("Share as Global (it travels in the next Global defaults file)"); self.share.setChecked(bool((b or {}).get("shared")))
         f.addRow(self.share)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         f.addRow(bb)
@@ -288,7 +288,7 @@ class BinsDialog(QDialog):
         self.resize(640, 420)
         v = QVBoxLayout(self)
         v.addWidget(D.label("Your own captures. The built-in ones are named, colored and shown in Settings > Shred: decisions and captures. Captures of this effort get the keys Alt+1 to Alt+9; one shared with the "
-                            "team shows in every effort on this PC and travels in the next team pack.", "muted"))
+                            "team shows in every effort on this PC and travels in the next Global defaults file.", "muted"))
         self.list = QListWidget(); v.addWidget(self.list, 1)
         row = QHBoxLayout(); v.addLayout(row)
         row.addWidget(D.button("+ Capture...", None, lambda: self.add()))

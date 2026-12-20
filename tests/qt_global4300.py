@@ -29,7 +29,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 w.go("styles"); app.processEvents()
 sp = w.std_bar.open_version(run=False).page                 # 4.175.0 (RA1): no page of its own; the version line opens the card
 check("the version line on a standards page opens the Global Standards card (4.175.0; Settings keeps the setup)", sp.gs_card.title.text() == "Global Standards"
-      and "gsl_card" in dict(w.settings_page.SECTIONS)["Team data and training"])
+      and "gsl_card" in dict(w.settings_page.SECTIONS)["Global data and training"])
 check("a PC that has taken no version: not a version yet", sp.gs_text.text().startswith("Global Standards: not a version yet."), sp.gs_text.text())
 GS.take(cfg, 3, GS.LINKED, by="A. Publisher", when=datetime.datetime(2026, 11, 13, 9, 0))
 sp.refresh(); app.processEvents()

@@ -20,7 +20,7 @@ BUILT_IN = (
     ("Plan for orals: team, dates and rehearsal schedule", "Capture", 5),
     ("Hold the lessons-learned meeting and record what to keep and change", "Proposal Manager", 7),
     ("Update the boilerplate and the past-performance library with what was written", "Production", 14),
-    ("Clean up the team folder: drafts, duplicates and access", "Production", 14),
+    ("Clean up the Global efforts folder: drafts, duplicates and access", "Production", 14),
     ("Request a debrief when the award is announced", "Capture", 30),
 )
 

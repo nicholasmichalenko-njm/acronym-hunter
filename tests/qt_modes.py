@@ -51,7 +51,7 @@ E.Registry(os.path.join(cfgA, "efforts.json")).put("Heron", path=LIST, customer_
 app = QApplication([]); D.apply(app)
 a = MainWindow(app, cfgA, A.APP_VERSION); a.resize(1500, 950); a.show()
 check("4.24.0: nothing is asked: a PC with no team folder is Offline, and the title says so", MO.mode() == WM.OFFLINE
-      and "Offline" in a.windowTitle() and not hasattr(MO, "ask_mode") and a.settings_page.mode.team_lbl.text() == "Team folder: none"
+      and "Offline" in a.windowTitle() and not hasattr(MO, "ask_mode") and a.settings_page.mode.team_lbl.text() == "Global efforts folder: none"
       and a.settings_page.mode.none_btn.isHidden())
 check("4.24.0: the card has no mode choice and no SCIF-ready switch", not a.settings_page.mode.findChildren(__import__("PySide6.QtWidgets", fromlist=["QRadioButton"]).QRadioButton)
       and not hasattr(MO, "seal_dialog"))

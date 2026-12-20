@@ -540,7 +540,7 @@ class MatrixPage(QWidget):
     def team_save(self):
         import teampack as TP
         if TP.locked(self.host.config_dir, "design"):              # 2.89.0: the team pack set it
-            self.host.status("The team pack set the team matrix design. It changes when the team sends a new pack.")
+            self.host.status("The Global defaults set the Global matrix design. It changes when new Global defaults come.")
             return None
         p = MD.save_team(self.host.config_dir, self.d)
         diag.activity("matrix_design_team_saved")
@@ -557,7 +557,7 @@ class MatrixPage(QWidget):
         self.host.changed()
         self.show_design()
         self.preview()
-        self.host.toast("The team default design is in use")
+        self.host.toast("The Global default design is in use")
         return t
 
     def _effort_name(self):

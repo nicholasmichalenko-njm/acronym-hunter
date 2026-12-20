@@ -122,7 +122,7 @@ def available(config_dir):
     except Exception:
         pass
     if os.path.isfile(os.path.join(config_dir, FILES["design"])):
-        out["design"] = "the team matrix design saved on this PC"
+        out["design"] = "the Global matrix design saved on this PC"
     p = os.path.join(config_dir, FILES["banned"])
     if os.path.isfile(p):
         with open(p, encoding="utf-8-sig") as f:
@@ -199,7 +199,7 @@ def make(config_dir, out_path, parts, lock=(), name="", notes="", role_layouts=N
         members[FILES["bins"]] = json.dumps(EX.team_bins(config_dir), indent=1, ensure_ascii=False).encode("utf-8")
     import app_gui
     now = datetime.datetime.now()
-    info = {"format": FORMAT, "name": " ".join((name or "Team defaults").split())[:80], "version": now.strftime("%Y.%m.%d-%H%M"),
+    info = {"format": FORMAT, "name": " ".join((name or "Global defaults").split())[:80], "version": now.strftime("%Y.%m.%d-%H%M"),
             "created": now.strftime("%Y-%m-%d %H:%M"), "created_by": getpass.getuser(), "computer": platform.node(),
             "app_version": app_gui.APP_VERSION, "notes": (notes or "").strip()[:2000], "parts": parts,
             "locks": [p for p in PARTS if p in lock and p in parts and p in LOCKABLE],
@@ -230,10 +230,10 @@ def read(path):
             if e.file_size > MAX_BYTES:
                 raise ValueError(f"{e.filename} is too large")
         if INFO not in names:
-            raise ValueError("Not a team pack (team_pack.json is missing)")
+            raise ValueError("Not a Global defaults file (team_pack.json is missing)")
         info = json.loads(z.read(INFO).decode("utf-8"))
         if info.get("format") != FORMAT:
-            raise ValueError("Not a Stationkeeper team pack")
+            raise ValueError("Not a Stationkeeper Global defaults file")
         data = {}
         for n, meta in (info.get("files") or {}).items():
             if n not in _allowed() or n not in names:
@@ -387,8 +387,8 @@ def install(config_dir, info, data, who=None):
         for x in theirs:
             eff = x.get("efforts", AL.ALL)
             eff = AL.ALL if eff == AL.ALL else [e for e in (eff or []) if isinstance(e, str)]
-            added += bool(lst.add(x.get("name", ""), eff, source="team pack", save=False))
-        lst._log("team pack", added=added, kept=len(lst.people) - added)
+            added += bool(lst.add(x.get("name", ""), eff, source="Global defaults", save=False))
+        lst._log("Global defaults", added=added, kept=len(lst.people) - added)
         lst.save()
     if FILES["design"] in data:
         p = os.path.join(config_dir, FILES["design"])
@@ -488,7 +488,7 @@ def install(config_dir, info, data, who=None):
         FP.apply(config_dir)
     cur = locks(config_dir)
     for p in lk:
-        cur[p] = info.get("name", "Team defaults")
+        cur[p] = info.get("name", "Global defaults")
     _write(os.path.join(config_dir, LOCKS), cur)
     _write(os.path.join(config_dir, INSTALLED), {"name": info.get("name"), "version": info.get("version"), "created_by": info.get("created_by"),
                                                   "installed": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "by": who or getpass.getuser(),

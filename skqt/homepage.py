@@ -1135,7 +1135,7 @@ class HomePage(QWidget):
             return None
         import teampack as TP
         if TP.locked(self.host.config_dir, "goals"):               # 2.89.0: the team pack set them
-            self.host.status("The team pack set the default gate goals. They change when the team sends a new pack.")
+            self.host.status("The Global defaults set the default gate goals. They change when new Global defaults come.")
             return None
         s = r.stage()
         if answer is None:

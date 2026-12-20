@@ -71,8 +71,8 @@ def build_terms(ed, v):
                                              ("case", "Case", ("enum", [("match", "Match"), ("exact", "Exact")])),
                                              ("when", "When", ("enum", [("", "Every use"), ("first", "First use")])),
                                              ("superscript", "Mark in superscript", "bool"), ("why", "Why", "text")])
-    f, _c = ed.form(v, "Word lists", "Team terms, names and acronyms Word should accept (exported as custom dictionaries).")
-    ed.row(f, "Team terms (comma)", QLineEdit(), ("terms", "lists", "team_terms"), "list")
+    f, _c = ed.form(v, "Word lists", "Global terms, names and acronyms Word should accept (exported as custom dictionaries).")
+    ed.row(f, "Global terms (comma)", QLineEdit(), ("terms", "lists", "team_terms"), "list")
     ed.row(f, "Employee names (comma)", QLineEdit(), ("terms", "lists", "employee_names"), "list")
     ed.row(f, "Acronyms (comma)", QLineEdit(), ("terms", "lists", "acronyms"), "list")
     ed.row(f, "Flag names one letter off", QCheckBox(), ("terms", "name_check"), "bool")

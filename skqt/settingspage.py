@@ -122,7 +122,7 @@ class SettingsPage(QWidget):
         v.addWidget(self.re_card)
         self.sg_card = D.Card("Suggestion rules", "Shred's Suggest uses rules you can read, not AI: who acts, the verb and the RFP "
                               "section, then the team's and each effort's own rules, made from corrections (Make a rule... on a "
-                              "piece's card). A team pack shares the team's.",                        # 3.18.0
+                              "piece's card). The Global defaults share the Global ones.",                        # 3.18.0
                               actions=[D.button("Suggestion rules...", None, lambda: self.host.assign_page.rules_dialog())])
         self.sg_text = self.sg_card.add(D.label("", "muted"))
         v.addWidget(self.sg_card)
@@ -194,7 +194,7 @@ class SettingsPage(QWidget):
                 ("People", ("authors",)),
                 ("Document types", ("doctypes_card",)),
                 ("Shred and responses", ("ri_card", "re_card", "sg_card")),
-                ("Team data and training", ("team_card", "gsl_card", "tl_card", "ourdata", "tr")),   # 4.60.0: Team defaults is here again (the Team entry is gone)
+                ("Global data and training", ("team_card", "gsl_card", "tl_card", "ourdata", "tr")),   # 4.60.0: Team defaults is here again (the Team entry is gone)
                 ("Updates and help", ("up", "sec", "help")))
     MOVED = ()                                   # 4.60.0: Team defaults came back from the Team page
     SET_ASIDE = ("process_card", "roles_card")   # 4.24.0: not shown for now; the code, the saved values and the tests stay
@@ -375,7 +375,7 @@ class SettingsPage(QWidget):
                 QFileDialog.getSaveFileName(dlg, "Where should the effort list live?", path.text(), "Excel (*.xlsx)")[0])))
             rule = QComboBox(); [rule.addItem(lab, k) for k, lab in E.FIRST_USE_RULES.items()]
             form.addRow("Effort name", name); form.addRow("List file", pr)
-            form.addRow("", D.label("Efforts work best on this PC. Share them through packages and backups in the team "
+            form.addRow("", D.label("Efforts work best on this PC. Share them through packages and backups in the Global efforts "
                                     "folder: a live effort in a OneDrive folder can collide with the sync.", "muted"))
             form.addRow("First use", rule)
             cust.setPlaceholderText("Blank: the effort's own Customer Documents folder")

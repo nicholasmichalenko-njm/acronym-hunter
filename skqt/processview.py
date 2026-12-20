@@ -82,7 +82,7 @@ class ProcessCard(D.Card):
             self._role(r)
         import teampack as TP
         lk = TP.locked(self.host.config_dir, "process")
-        self.lock_note.setText(f"Set by the team pack ({lk}). They change when the team sends a new pack." if lk else "")
+        self.lock_note.setText(f"Set by the Global defaults ({lk}). They change when new Global defaults come." if lk else "")
         self.lock_note.setVisible(bool(lk))
         for x in (self.st, self.gt, self.rl):
             x.setEnabled(not lk)
@@ -205,7 +205,7 @@ class ProcessCard(D.Card):
     def save(self):
         import teampack as TP
         if TP.locked(self.host.config_dir, "process"):
-            self.host.status("The team pack set these. They change when the team sends a new pack.")
+            self.host.status("The Global defaults set these. They change when new Global defaults come.")
             return False
         stages, gates, roles = self.values()
         if not [n for n, _g in stages if n.strip()]:

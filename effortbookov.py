@@ -221,7 +221,8 @@ class _People(_Row):
 
 # ------------------------------------------------------------------ Team
 class _Team(_Row):
-    name, key, table, one = "Team", "team", "EffortTeam", "person"
+    name, key, table, one = "Effort Response Team", "team", "EffortTeam", "person"
+    old = ("Team",)              # 4.257.0 (his words 2026-12-20 "Actually Effort Response Team"): a Team tab is still read
     cols = ("Name", "Role")
     fields = ("name", "role")
 
@@ -708,7 +709,7 @@ README = (
     "Customer tab: one row a fact about the customer and the buy. Type in Value; From and Where to look are the app's. "
     "Customer, Solicitation number and the due date are on the Effort tab. In the app: Overview, Customer information.",
     "Customer people tab: one row a person at the customer. A name, or an e-mail or phone, is enough; pick a role or type your own.",
-    "Team tab: one row a person on our team, with their role on this effort. A name is enough.",
+    "Effort Response Team tab: one row a person on our team, with their role on this effort. A name is enough.",
     "Data calls tab: one row a data call. What we need is enough; the app fills the code (DC-1, DC-2 ...) and a Draft status.",
     "Customer Q&A tab: one row a question for the customer, in the order they will be sent. A question, or the customer's "
     "wording in RFP text, is enough; the app fills the number.",

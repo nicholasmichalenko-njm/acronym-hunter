@@ -747,10 +747,10 @@ class CustomizeDialog(QDialog):
         row.addWidget(D.button("Reset to the role", "ghost", lambda: self.use_role()))
         import teampack as TP
         self.team_btn = D.button("Save as the team's layout for this role", "ghost", lambda: self.save_team(),
-                                 "Kept on this PC; a team pack carries it to everyone (Settings > Team defaults)")
+                                 "Kept on this PC; the Global defaults carry it to everyone (Settings > Global defaults)")
         self.team_btn.setEnabled(bool(config_dir) and not TP.locked(config_dir, "roles"))
         if config_dir and TP.locked(config_dir, "roles"):
-            self.team_btn.setToolTip("The team pack set the role layouts")
+            self.team_btn.setToolTip("The Global defaults set the role layouts")
         row.addWidget(self.team_btn)
         bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)
         v.addWidget(bb)

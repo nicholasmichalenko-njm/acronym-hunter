@@ -676,7 +676,7 @@ def write_tab(wb, tab, items, old, ctx, index=None):
     """Write the tab new from the app's rows. A column of the person's own keeps its cells; a row the app could not
     use is left as it was typed, at the bottom. Returns the sheet."""
     import effortbookfile as F
-    ws = F._fresh(wb, tab.name, index)
+    ws = F._fresh(wb, tab.name, index, getattr(tab, "old", ()))
     header = ["ID"] + list(tab.cols) + list(old["own"])
     ws.append(header)
     by_id, loose = {}, []

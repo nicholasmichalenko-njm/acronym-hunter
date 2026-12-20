@@ -798,7 +798,7 @@ class Record:
         if any(m["name"].casefold() == name.casefold() for m in lst):
             return False
         lst.append({"name": name, "role": _clean(role)})
-        self.log("assign", f"Team: {name} added" + (f" ({_clean(role)})" if role else ""), who=who)
+        self.log("assign", f"Effort Response Team: {name} added" + (f" ({_clean(role)})" if role else ""), who=who)
         self.save()
         return True
 
@@ -833,7 +833,7 @@ class Record:
         old = [m["name"] for m in self.data.get("team", [])]
         self.data["team"] = new
         if old != [m["name"] for m in new]:
-            self.log("assign", f"Team: {len(new)} people", who=who)
+            self.log("assign", f"Effort Response Team: {len(new)} people", who=who)
         self.save()
         return new
 

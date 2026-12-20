@@ -3848,7 +3848,7 @@ class AssignPage(QWidget):
             t.setRowCount(0)
             for r in rs:
                 k = t.rowCount(); t.insertRow(k)
-                for c, v in enumerate((r["phrase"], SR.CAT_NAME.get(r["cat"], r["cat"]), "This effort" if r["scope"] == "effort" else "Team",
+                for c, v in enumerate((r["phrase"], SR.CAT_NAME.get(r["cat"], r["cat"]), "This effort" if r["scope"] == "effort" else "Global",
                                        r.get("who", ""), r.get("added", ""))):
                     t.setItem(k, c, QTableWidgetItem(v))
                 t.item(k, 0).setData(Qt.UserRole, (r["phrase"], r["scope"]))

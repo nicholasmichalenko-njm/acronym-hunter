@@ -35,7 +35,7 @@ check("DC is found inside DC-RVM in 3 of 3 places", lg == {"whole": "DC-RVM", "s
 check("a term that stands alone has no longer term", P.longer(R, "MOC") is None)
 src = P.sources(R["TT&C"], chosen="Telemetry, Tracking and Command")
 check("sources, highest first: the customer's list, the customer's words, the team database",
-      [r["source"] for r in src] == ["The customer's list", "The customer's words", "The team database"]
+      [r["source"] for r in src] == ["The customer's list", "The customer's words", "Your database"]
       and [r["against"] for r in src] == ["Agrees", "Agrees", "Differs"], src)
 check("a differing team database does not send it back to decide", not P.differs(src))
 src2 = P.sources(R["MOC"], team_db=["Memorandum of Clarification"])

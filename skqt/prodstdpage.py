@@ -1204,8 +1204,8 @@ class StandardsPage(QWidget):
                           ("case", "Case", ("enum", [("match", "Match"), ("exact", "Exact")])),
                           ("when", "When", ("enum", [("", "Every use"), ("first", "First use"), ("every", "Every use")])),
                           ("superscript", "Mark in superscript", "bool"), ("why", "Why", "text")])
-        f, _c = self.form(v, "Word lists", "Team terms, names and acronyms Word should accept (exported as custom dictionaries).")
-        self.row(f, "Team terms (comma)", QLineEdit(), ("terms", "lists", "team_terms"), "list")
+        f, _c = self.form(v, "Word lists", "Global terms, names and acronyms Word should accept (exported as custom dictionaries).")
+        self.row(f, "Global terms (comma)", QLineEdit(), ("terms", "lists", "team_terms"), "list")
         self.row(f, "Employee names (comma)", QLineEdit(), ("terms", "lists", "employee_names"), "list")
         self.row(f, "Acronyms (comma)", QLineEdit(), ("terms", "lists", "acronyms"), "list")
         self.row(f, "Flag names one letter off", QCheckBox(), ("terms", "name_check"), "bool")
