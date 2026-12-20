@@ -509,7 +509,7 @@ def _change(op, f, m, terms, items, mk):
     """Change the term: Fix the reading, Plural of, A form of (4.188.1: Keep part is Pick letters... under Add; Part of a
     longer term gone; Not text under Not a term...)."""
     from .adaptive import FlowLayout
-    from . import acrselbar as SB
+    from . import acrselbar as SB, wrongform as WF
     s = op.session
     f.b_more = None                    # SF18 (4.168.1; his words 2026-12-09: "I don't want a More menu. All.potential actions
     f.choices, f.b_everywhere = [], None   # should be listed and available"); 4.233.0: b_nottext is notwhy's
@@ -523,7 +523,8 @@ def _change(op, f, m, terms, items, mk):
     flow.addWidget(f.b_fix); f.choices.append(f.b_fix)    # his note (2026-12-15): down with the other buttons
     g = s.singular_guess(t)                                # SF15 (4.167.4)
     for text, fn in ((SB.plural_label(t, g), lambda: (op.page.plural(t, g or None), op.decided())),
-                     ("A form of...", lambda: (op.page.form(t), op.decided()))):     # 4.188.1: no Part of a longer
+                     ("A form of...", lambda: (op.page.form(t), op.decided())),     # 4.188.1: no Part of a longer
+                     (WF.WRONG, lambda: WF.on_card(op, t))):                         # 4.248.0 (WT2): POP for PoP
         b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b)    # term (his card: Fix the reading does it)
     m.addLayout(flow)                                      # 4.188.1: Not text is under Not a term... (picture finds only)
     _rare(op, f, m, terms, mk)

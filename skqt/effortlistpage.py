@@ -17,7 +17,7 @@ from . import acrlistmarks as LM
 from . import design as D
 from .adaptive import FlowLayout
 
-COLS = ["Term", "Definition", "Type", "Status", "Found in", "Volumes", "Notes"]   # 4.213.0 (AM4, C34): Volumes
+COLS = ["Term", "Definition", "Type", "Status", "Found in", "Volumes", "Flagged", "Notes"]   # 4.248.0 (WT2): Flagged   # 4.213.0 (AM4, C34): Volumes
 TONE = {"In the list": "ok", "Not a term": "faint", "Written out": "faint", "No definition yet": "warn"}   # 4.211.1: Written out
 NODEF = "No definition yet"
 FLAGGED = "Flagged"                         # 4.137.0 (FL1): terms with a flag on one of their places
@@ -122,7 +122,7 @@ class EffortListPage(QWidget):
         for i, wd in enumerate((140, 0, 110, 110, 260, 200, 160)):     # 4.168.3 (VS1): the term has its tag before it
             if i != 1:
                 self.table.setColumnWidth(i, wd)
-        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist2", range(len(COLS) - 1))   # 4.213.0: a new key (Volumes moved Notes); 4.187.9: Notes hidden; colors say it   # SF12: hide or show
+        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist3", range(len(COLS) - 1))   # 4.213.0: a new key (Volumes moved Notes); 4.187.9: Notes hidden; colors say it   # SF12: hide or show
         from . import acrtag as TG                                    # 4.168.3 (VS1): the type tag before the term
         self.table.setItemDelegateForColumn(0, TG.TagDelegate(self.table))
         # 4.213.0 (AM4, C15: "DOuble clicking should open the current meanings window"): anywhere on the row
@@ -202,7 +202,8 @@ class EffortListPage(QWidget):
         use = self.f_use.currentIndex()
         found = self.f_found.currentText()
         self.marks = mk = FD.marks(self.session, [t for t in (L.order if L is not None else []) if t in rows])
-        flagged = __import__("acrflags").terms(self.host.ws) if st == FLAGGED else set()
+        flagged = (__import__("acrflags").terms(self.host.ws) | set(__import__("acrwrong").flagged(self.session) if self.session else ())
+                   if st == FLAGGED else set())                 # 4.248.0 (WT2): a wrong form in our drafts flags its term
         import acrreview as AR
         from . import acrtag as TG, listsvol as VOL
         VOL.counts(self, rows)                              # 4.213.0 (AM4, C34)
@@ -261,6 +262,9 @@ class EffortListPage(QWidget):
                     files, val = val, FD.label(m) or VOL.not_found(self, t) or "not found in this effort's documents or drafts yet"   # 4.187.9: by document name; 4.213.0 (C9)
                 if col == "Volumes":                     # 4.213.0 (AM4, C34): the volumes that use it
                     val = str(r.get("Used in volumes") or "")
+                ftip = ""
+                if col == "Flagged":                     # 4.248.0 (WT2): wrong forms found, where and why
+                    val, ftip = __import__("acrwrong").cell(self.session, t) if self.session else ("", "")
                 sug = col == "Definition" and not val.strip() and bool(ox)   # 4.127.0: every known meaning, grey
                 none = col == "Definition" and not val.strip() and not sug and self.status_of(r) == NODEF   # 4.168.3 (VS1)
                 if col == "Notes":                          # 4.168.3 (AR1): the mark on the row; 4.169.0: the drafts' marks
@@ -278,6 +282,8 @@ class EffortListPage(QWidget):
                 if col == "Found in":
                     it.setToolTip((("Files: " + files) if files else val)
                                   + ("\nA known meaning: not in our drafts yet, so in no final table" if grey else ""))
+                if ftip:
+                    it.setToolTip(ftip); it.setForeground(D.color("crit"))
                 if col == "Status":
                     it.setForeground(D.color(TONE.get(val, "accent")))
                 elif grey and not sug:

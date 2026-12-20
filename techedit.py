@@ -215,6 +215,15 @@ def review(source, level="full", sheet=None, refs=None):
     for a, b in VARIANTS:
         variant_seen[(a, b)] = (len(_word_re(a).findall(alltext)), len(_word_re(b).findall(alltext)))
     terms = [(_word_re(k), v) for k, v in (sheet.get("terms") or {}).items() if k and v and k.lower() != v.lower()]
+    own = {k.casefold() for k in (sheet.get("terms") or {})}
+    for right, wrongs in refs.get("team_terms") or []:               # 4.248.0: the team Style Sheet; the effort's own wins
+        for w in wrongs:
+            if not w or w == right or w.casefold() in own:
+                continue
+            if w.casefold() == right.casefold():                       # only capitals apart: matched as written
+                terms.append((re.compile(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])"), right, "The team Style Sheet: incorrect letter case."))
+            else:
+                terms.append((_word_re(w), right, "The team Style Sheet."))
     extra |= {w.lower() for w in (sheet.get("words") or [])}
     gov_cap = len(re.findall(r"\bGovernment\b", alltext))
     running = "\n".join(p["text"] for p in body if not p["table"])
@@ -268,9 +277,12 @@ def review(source, level="full", sheet=None, refs=None):
                         _f(out, "variants", p, m.start(), m.end(), _matches_case(m.group(0), major),
                            f"The draft writes both; {major} is used more (or set in the style sheet).", section=sec)
         if on("variants"):                               # the effort's style sheet: the written form is always flagged
-            for rx, right in terms:
+            for rx, right, *why in terms:
                 for m in rx.finditer(t):
-                    _f(out, "variants", p, m.start(), m.end(), _matches_case(m.group(0), right), "The effort's style sheet.", section=sec)
+                    if m.group(0) == right:
+                        continue
+                    fix = right if why else _matches_case(m.group(0), right)
+                    _f(out, "variants", p, m.start(), m.end(), fix, why[0] if why else "The effort's style sheet.", section=sec)
         if on("hyphen_forms"):
             for m in re.finditer(r"\b([a-z]{2,})-([a-z]{2,})\b", t):
                 closed = m.group(1) + m.group(2)

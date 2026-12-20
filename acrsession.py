@@ -376,6 +376,8 @@ class AcronymSession(AcronymRules):
         self.apply_plurals()
         __import__("acrkeep").apply(self)                       # 4.96.0: a kept part's pattern (OPGA-15 reads as OPGA)
         self.apply_forms()                                      # 3.34.1
+        import acrwrong                                         # 4.248.0 (WT2): the team sheet's rules found go on the wall;
+        acrwrong.from_sheet(self); acrwrong.apply(self)         # a wrong form (POP) is tied to its right one (PoP)
         self.apply_omitted()                                    # 3.51.0: Omit holds on every scan
         acrskip.apply(self.results)                             # 4.139.0 (SK1): Left out always, on every scan
         XL = __import__("exclusionlists")

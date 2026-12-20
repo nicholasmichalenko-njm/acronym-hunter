@@ -220,6 +220,13 @@ class WallPage(QWidget):
             self.summary.setText("No drafts yet: put the volumes' Word files in the effort's Volumes folder.")
             return []
         labels = self.host.review.labels() if self.host.review is not None else []
+        try:                                               # 4.248.0: the team Style Sheet's rows found in the drafts
+            import teamsheet as TSH, themes as TH
+            text = "\n".join(t for _v, p in drafts for t in TH.draft_sections(p, list(labels)).values())
+            if TSH.onto_wall(r, TSH.found_in_text(text)):
+                self.refresh()
+        except Exception:  # noqa: BLE001  the sheet unreadable: the wall keeps what it has
+            diag.swallowed()
         self.findings = WT.check(r, drafts, labels)
         self.show_findings(len(drafts))
         diag.activity("truth_checked", n=len(self.findings))

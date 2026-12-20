@@ -101,8 +101,13 @@ class TechEditPage(QWidget):
         if s is not None and s.effort is not None:
             acr = {t: r.get("Definition", "") for t, r in s.effort.rows.items()}
         others = [n for n in h.efforts.names() if n not in (h.effort_name, UF.NAME)]
+        team = []
+        try:                                                      # 4.248.0: the team Style Sheet's right forms
+            team = [(r["right"], r["wrong"]) for r in __import__("teamsheet").rows()]
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         return {"dictionaries": words, "acronyms": acr, "banned": BN.load(), "other_names": others,
-                "customer_terms": self.sheet()["customer_terms"]}
+                "customer_terms": self.sheet()["customer_terms"], "team_terms": team}
 
     # ------------------------------------------------------------ drafts and the review
     def volumes(self):

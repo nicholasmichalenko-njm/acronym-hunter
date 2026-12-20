@@ -1454,6 +1454,15 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+RIGHT FORMS: THE TEAM STYLE SHEET, WRONG FORM OF..., CORRECT THE TERM... (4.248.0)
+  - Style Sheet.xlsx beside Global Standards holds the team's right forms (Write it as, Never write, Kind). The Style
+    Sheet page's Team side lists them, with Add..., Remove and Open in Excel. Every effort reads it.
+  - A row goes on an effort's Wall of Truth once its right form or a wrong form is found in that effort's documents
+    (at each acronym scan, and at Check the drafts on the Wall of Truth).
+  - Acronyms, a find's card: Wrong form of... ties the find to its right form, with the reason (Incorrect letter case or
+    Misspelling), the rule on this effort's wall and, ticked, on the team Style Sheet. Lists' Flagged column says where.
+  - Lists, a row's right-click: Correct the term... renames the row and, ticked, the database row (kept on reload).
+  - Copy Review flags the team's wrong forms; the effort's own style sheet wins where both have a term.
 WALL OF TRUTH: CAPITALS COUNT, PICTURES READ (4.247.0)
   - A Never write form that differs from the right one only by capitals (POP for PoP) is matched as written: POP is
     flagged, PoP is not. Other wrong forms still match in any capitals.
