@@ -59,8 +59,6 @@ class StyleSheetPage(QWidget):
         self.proper.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch); proper.add(self.proper)
         proper.add(self._pair("Add proper nouns...", self.add_proper, self.remove_proper))
         g.addWidget(proper, 1, 1, 1, 2)
-        from . import teamsheetview as TV                  # 4.248.0: This effort | Team (the team Style Sheet)
-        TV.install(self, v, self.body)
 
     def _pair(self, add_text, add, remove):
         w = QWidget(); h = QHBoxLayout(w); h.setContentsMargins(0, 0, 0, 0)
@@ -83,8 +81,7 @@ class StyleSheetPage(QWidget):
 
     def refresh(self):
         has = self.host.ws is not None
-        self.b_export.setEnabled(has)
-        __import__("skqt.teamsheetview", fromlist=["x"]).show(self)
+        self.none.setVisible(not has); self.body.setVisible(has); self.b_export.setEnabled(has)
         if has:
             self.take_in_word()
             self.fill_sheet()

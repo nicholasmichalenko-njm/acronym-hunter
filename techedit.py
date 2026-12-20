@@ -216,14 +216,14 @@ def review(source, level="full", sheet=None, refs=None):
         variant_seen[(a, b)] = (len(_word_re(a).findall(alltext)), len(_word_re(b).findall(alltext)))
     terms = [(_word_re(k), v) for k, v in (sheet.get("terms") or {}).items() if k and v and k.lower() != v.lower()]
     own = {k.casefold() for k in (sheet.get("terms") or {})}
-    for right, wrongs in refs.get("team_terms") or []:               # 4.248.0: the team Style Sheet; the effort's own wins
+    for right, wrongs in refs.get("team_terms") or []:               # 4.248.0: the Global Wall of Truth; the effort's own wins
         for w in wrongs:
             if not w or w == right or w.casefold() in own:
                 continue
             if w.casefold() == right.casefold():                       # only capitals apart: matched as written
-                terms.append((re.compile(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])"), right, "The team Style Sheet: incorrect letter case."))
+                terms.append((re.compile(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])"), right, "The Global Wall of Truth: incorrect letter case."))
             else:
-                terms.append((_word_re(w), right, "The team Style Sheet."))
+                terms.append((_word_re(w), right, "The Global Wall of Truth."))
     extra |= {w.lower() for w in (sheet.get("words") or [])}
     gov_cap = len(re.findall(r"\bGovernment\b", alltext))
     running = "\n".join(p["text"] for p in body if not p["table"])

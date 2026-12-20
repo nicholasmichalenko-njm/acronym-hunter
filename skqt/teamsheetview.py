@@ -1,8 +1,9 @@
-"""The Style Sheet page's switch, This effort | Team (4.248.0; his card 2026-12-20 09:31 MT: "A team-level Style Sheet").
+"""The Wall of Truth page's switch, This effort | Global (4.248.0; his card 2026-12-20 09:31 MT: "A team-level Style
+Sheet"; named the Global Wall of Truth by his card of 10:56 MT, and so on the Wall of Truth page, not the Style Sheet's).
 
-This effort is the page as it was (the effort's own decisions). Team shows the team Style Sheet's Terms, Style
-Sheet.xlsx beside Global Standards (teamsheet.py): Write it as, Never write, Kind. Add... and Remove change the workbook,
-Open in Excel opens it. Every effort reads it, and a row reaches an effort's Wall of Truth once found there.
+This effort is the page as it was. Global shows the Global Wall of Truth's Terms, Global Wall of Truth.xlsx beside
+Global Standards (teamsheet.py): Write it as, Never write, Kind. Add... and Remove change the workbook, Open in Excel
+opens it. Every effort reads it, and a row reaches an effort's Wall of Truth once found there.
 Rules only (No AI); nothing leaves the PC."""
 import os, sys
 
@@ -14,11 +15,12 @@ import diag
 import teamsheet as TSH
 from . import design as D
 
-EFFORT, TEAM = "This effort", "Team"
+EFFORT, TEAM = "This effort", "Global"
 
 
-def install(page, v, body):
-    """Puts the switch at the top of the page (v: its layout) and the team's card after body. Returns the switch row."""
+def install(page, v):
+    """Puts the switch at the top of the page (v: its layout; page.body: the effort's side) and the Global card after it.
+    Returns the switch row."""
     top = QHBoxLayout(); top.setSpacing(0)
     D.themed(page, lambda t: f"QPushButton#sheetSide{{border:1px solid {t['border_strong']};padding:4px 12px;"
                              f"background:{t['surface']};color:{t['text']};border-radius:0;min-height:22px}}"
@@ -27,13 +29,13 @@ def install(page, v, body):
     for b, side in ((page.b_side_effort, EFFORT), (page.b_side_team, TEAM)):
         b.setObjectName("sheetSide"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(lambda _c=False, s=side: pick(page, s)); top.addWidget(b)
-    page.b_side_effort.setToolTip("This effort's own style sheet")
-    page.b_side_team.setToolTip("The team's right forms (Style Sheet.xlsx beside Global Standards): every effort reads them")
+    page.b_side_effort.setToolTip("This effort's own Wall of Truth")
+    page.b_side_team.setToolTip("The Global Wall of Truth (Global Wall of Truth.xlsx beside Global Standards): every effort reads it")
     top.addStretch(1)
     v.insertLayout(0, top)
     page.team = QWidget(); tv = QVBoxLayout(page.team); tv.setContentsMargins(0, 0, 0, 0)
-    card = D.Card("The team's right forms", "Written one way in every effort. A row goes on an effort's Wall of Truth once its "
-                  "right form or a wrong form is found in that effort's documents.")
+    card = D.Card("Right forms in every effort", "Written one way in every effort. A row goes on an effort's Wall of Truth once "
+                  "its right form or a wrong form is found in that effort's documents.")
     page.team_table = QTableWidget(0, 3); page.team_table.setHorizontalHeaderLabels(["Write it as", "Never write", "Kind"])
     page.team_table.verticalHeader().setVisible(False)
     page.team_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -62,8 +64,11 @@ def show(page):
     page.b_side_effort.setChecked(not team); page.b_side_team.setChecked(team)
     page.team.setVisible(team)
     has = page.host.ws is not None
-    page.body.setVisible(has and not team); page.none.setVisible(not has and not team)
-    page.b_export.setVisible(not team)
+    page.body.setVisible(has and not team)
+    if getattr(page, "none", None) is not None:
+        page.none.setVisible(not has and not team)
+    if getattr(page, "b_export", None) is not None:
+        page.b_export.setVisible(not team)
     if team:
         fill(page)
 
@@ -85,7 +90,7 @@ def fill(page):
 
 def add(page, right=None, wrong=None, kind="Term"):
     if right is None:
-        dlg = QDialog(page); dlg.setWindowTitle("Add a right form")
+        dlg = QDialog(page); dlg.setWindowTitle("Add to the Global Wall of Truth")
         v = QVBoxLayout(dlg)
         v.addWidget(D.label("Write it as", "label")); e_right = QLineEdit(); v.addWidget(e_right)
         v.addWidget(D.label("Never write (several with a semicolon between)", "label")); e_wrong = QLineEdit(); v.addWidget(e_wrong)

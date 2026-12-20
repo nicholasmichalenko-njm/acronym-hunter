@@ -51,12 +51,12 @@ check("... the right value is left alone", not any("145 cleared" in f["sentence"
 check("... five findings in all", len(found) == 5, probs)
 k = next(f["key"] for f in found if "says 30" in f["problem"])
 check("right as written leaves it out next time", WT.ignore(rec, k) and len(WT.check(rec, [("Volume I", p)], ["1.1 Staffing", "1.2 Facilities"])) == 4)
-# the team's wall
-check("save to the team's wall; saving the same again changes nothing", WT.to_team(cfg, WT.get(rec, a)) and not WT.to_team(cfg, WT.get(rec, a)))
+# the Global facts
+check("save to the Global facts; saving the same again changes nothing", WT.to_team(cfg, WT.get(rec, a)) and not WT.to_team(cfg, WT.get(rec, a)))
 WT.to_team(cfg, {"label": "Employees", "value": "1,800", "kind": "Number", "context": ["employees"], "wrong": []})
 rec2 = R.Record(os.path.join(tmp, "e2")); os.makedirs(rec2.folder)
 WT.add(rec2, "Employees", "1,750")
-check("add the team's facts: only those the effort lacks", WT.from_team(rec2, cfg) == 1 and sorted(t["label"] for t in WT.items(rec2)) == ["Cleared staff", "Employees"]
+check("add the Global facts: only those the effort lacks", WT.from_team(rec2, cfg) == 1 and sorted(t["label"] for t in WT.items(rec2)) == ["Cleared staff", "Employees"]
       and next(t for t in WT.items(rec2) if t["label"] == "Employees")["value"] == "1,750")
 # outputs
 out = WT.export_word(os.path.join(tmp, "wall.docx"), rec, "Kestrel", ("CUI", "502B85"))

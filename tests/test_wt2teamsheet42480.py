@@ -20,14 +20,14 @@ def check(name, ok, info=""):
 lib = os.path.join(tmp, "lib"); os.makedirs(lib)
 check("no workbook yet: no rows", TSH.rows(lib) == [])
 check("add a right form with its wrong form", TSH.add("PoP", ["POP"], "Acronym", added_from="Kestrel", folder=lib) == "added")
-check("the workbook is beside the others, with a Read me", os.path.isfile(os.path.join(lib, "Style Sheet.xlsx")))
+check("the workbook is beside the others, with a Read me", os.path.isfile(os.path.join(lib, "Global Wall of Truth.xlsx")))
 check("adding the same again changes nothing", TSH.add("PoP", ["POP"], folder=lib) == "same")
 check("another wrong form goes on the same row", TSH.add("PoP", ["P.O.P."], folder=lib) == "changed"
       and TSH.find("PoP", lib)["wrong"] == ["POP", "P.O.P."], TSH.rows(lib))
 TSH.add("LEOps", ["LEOPs"], folder=lib); TSH.add("Kestrel Thermal Subsystem", ["Kestrel Thermal System"], "Name", folder=lib)
 check("three rows, read back", [r["right"] for r in TSH.rows(lib)] == ["PoP", "LEOps", "Kestrel Thermal Subsystem"])
 import openpyxl
-p = os.path.join(lib, "Style Sheet.xlsx"); wb = openpyxl.load_workbook(p); ws = wb["Terms"]
+p = os.path.join(lib, "Global Wall of Truth.xlsx"); wb = openpyxl.load_workbook(p); ws = wb["Terms"]
 ws.append(["CDRL", "CDLR", "Acronym", "typed in Excel", "", ""]); wb.save(p)
 os.utime(p, (os.path.getmtime(p) + 5, os.path.getmtime(p) + 5))
 check("a row typed in Excel is read at once", TSH.find("CDRL", lib) is not None and TSH.find("CDRL", lib)["wrong"] == ["CDLR"])
@@ -40,7 +40,7 @@ check("found in a draft's text, whole words", [r["right"] for r in TSH.found_in_
       == ["PoP", "Kestrel Thermal Subsystem"] and TSH.found_in_text("PoPcorn", lib) == [])
 rec = R.Record(os.path.join(tmp, "e")); os.makedirs(rec.folder)
 check("onto the wall only what was found", TSH.onto_wall(rec, TSH.found_rows({"POP"}, lib)) == ["PoP"]
-      and [(t["value"], t["wrong"], t["kind"], t["source"]) for t in WT.items(rec)] == [("PoP", ["POP", "P.O.P."], "Term", "Team Style Sheet")])
+      and [(t["value"], t["wrong"], t["kind"], t["source"]) for t in WT.items(rec)] == [("PoP", ["POP", "P.O.P."], "Term", "Global Wall of Truth")])
 check("found again: the wall is not changed", TSH.onto_wall(rec, TSH.found_rows({"POP", "PoP"}, lib)) == [] and len(WT.items(rec)) == 1)
 # the rules and the reason
 check("reason: letter case or misspelling", WR.reason("POP", "PoP") == WR.CASE and WR.reason("CDLR", "CDRL") == WR.SPELL)
@@ -52,7 +52,7 @@ said = WR.mark(rec, "CDRL", "CDLR", team=True, kind="Acronym", added_from="Kestr
 TSH_path = TSH.path
 TSH.path = lambda folder=None: TSH_path(folder or lib)
 said = WR.mark(rec, "CDRL", "CDLR", team=True, kind="Acronym", added_from="Kestrel")
-check("Wrong form of...: on the wall and the team sheet", "team Style Sheet" in said and TSH.find("CDRL") is not None
+check("Wrong form of...: on the wall and the team sheet", "Global Wall of Truth" in said and TSH.find("CDRL") is not None
       and ("CDRL", ["CDLR"]) in WR.rules(rec), said)
 WR.mark(rec, "SoW", "SOW")
 check("... or this effort's wall only", TSH.find("SoW") is None and ("SoW", ["SOW"]) in WR.rules(rec))

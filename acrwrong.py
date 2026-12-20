@@ -3,7 +3,7 @@ wrong forms flagged, and part of a word"; his words 2026-12-14 12:00 MT: "I need
 to the acronym list and in another column says where it is and why it was flagged. Incorrect letter case use for
 example"; his card W5: "One button, reason worked out").
 
-The rules are the effort's Wall of Truth Term and Name truths (Write it as, Never write). The team Style Sheet's rows reach
+The rules are the effort's Wall of Truth Term and Name truths (Write it as, Never write). The Global Wall of Truth's rows reach
 the wall when found (teamsheet.onto_wall, at every scan). At each scan a find that is a Never write form (POP for PoP)
 is tied to its right form like a form (never a row of its own, never in the exported list; its uses count for the right
 one) and marked wrong_of. Its places in our drafts and graphics are flagged on the right term's row (Flagged); in the
@@ -62,7 +62,7 @@ def is_wrong(s, term):
 
 
 def from_sheet(s):
-    """The team Style Sheet's rows found among this scan's finds go on the effort's wall (design 3). Returns the rights."""
+    """The Global Wall of Truth's rows found among this scan's finds go on the effort's wall (design 3). Returns the rights."""
     rec = _rec(s)
     if rec is None or not getattr(s, "results", None):
         return []
@@ -177,8 +177,8 @@ def cell(s, right):
 
 
 def mark(rec, right, wrong, team=False, kind="Term", added_from=""):
-    """Wrong form of...: the rule on the effort's wall, and on the team Style Sheet when team. Returns a line to say, or
-    raises PermissionError when the team sheet is open in Excel (the wall is written first)."""
+    """Wrong form of...: the rule on the effort's wall, and on the Global Wall of Truth when team. Returns a line to say, or
+    raises PermissionError when the Global Wall of Truth is open in Excel (the wall is written first)."""
     TSH.add_to_wall(rec, right, [wrong], source="Wrong form of...")
     t = TSH.wall_truth(rec, right)
     if t is not None and not team and t.get("source") == TSH.FROM_SHEET:     # this effort's own now: kept if the row goes
@@ -187,7 +187,7 @@ def mark(rec, right, wrong, team=False, kind="Term", added_from=""):
     said = f"{wrong} is a wrong form of {right} ({reason(wrong, right).lower()}): on this effort's Wall of Truth"
     if team:
         TSH.add(right, [wrong], kind=kind, added_from=added_from)
-        said += " and the team Style Sheet"
+        said += " and the Global Wall of Truth"
     return said
 
 

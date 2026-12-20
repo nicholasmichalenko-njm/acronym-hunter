@@ -85,7 +85,7 @@ dlg.right.setText("POP")
 check("... Save waits for a right form that differs", not dlg.ok.isEnabled())
 dlg.deleteLater()
 line, undo = WF.ask(ap, "POP", WF.WRONG, right="PoP", team=True, db=False)
-check("Save says where the rule went", "Wall of Truth" in line and "team Style Sheet" in line, line)
+check("Save says where the rule went", "Wall of Truth" in line and "Global Wall of Truth" in line, line)
 rec = R.Record(w.ws.root)
 check("the rule is on the effort's wall", ("PoP", ["POP"]) in WR.rules(rec), WR.rules(rec))
 check("... and on the team Style Sheet", TSH.find("PoP") is not None and TSH.find("PoP")["wrong"] == ["POP"], TSH.rows())
@@ -112,7 +112,7 @@ check("a later scan: the team row is found, so it goes on the wall by itself and
       ("PoP", ["POP"]) in WR.rules(R.Record(w.ws.root)) and s.results["POP"].get("wrong_of") == "PoP",
       (WR.rules(R.Record(w.ws.root)), s.results["POP"].get("status")))
 t = next(x for x in WT.items(R.Record(w.ws.root)) if x["value"] == "PoP")
-check("... marked as from the team Style Sheet", t["source"] == "Team Style Sheet", t)
+check("... marked as from the team Style Sheet", t["source"] == "Global Wall of Truth", t)
 # a misspelling, this effort only
 s.results["KQDR"]["selected_definition"] = "Kestrel Quarterly Data Report"
 s.set_status(["KQDR"], "In the list"); s.apply_effort()
@@ -171,13 +171,12 @@ s.doc_kinds = lambda: {}
 check("a document the effort does not know is not flagged as ours (code review)", WR.flagged(s) == {}, WR.flagged(s))
 s.doc_kinds = kinds
 # the Style Sheet page's Team side
-w.go("stylesheet"); app.processEvents()
-sp = w.findChild(type(w), "") if False else None
-from skqt.stylesheetpage import StyleSheetPage
-sp = next(x for x in w.findChildren(StyleSheetPage))
+w.go("truth"); app.processEvents()
+from skqt.wallpage import WallPage
+sp = next(x for x in w.findChildren(WallPage))
 from skqt import teamsheetview as TV
 TV.pick(sp, TV.TEAM); app.processEvents()
-check("Team shows the team's rows; the effort's cards hide", sp.team.isVisibleTo(sp) and not sp.body.isVisibleTo(sp)
+check("the Wall of Truth page: Global shows the Global Wall of Truth's rows; the effort's cards hide (his card 10:56 MT)", sp.team.isVisibleTo(sp) and not sp.body.isVisibleTo(sp)
       and sp.team_table.rowCount() == len(TSH.rows()) >= 2, sp.team_table.rowCount())
 TV.add(sp, "SoW", ["SOW"], "Acronym")
 check("Add... puts a row on the team sheet", TSH.find("SoW") is not None and sp.team_table.rowCount() == len(TSH.rows()))

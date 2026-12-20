@@ -111,7 +111,7 @@ check("exclusion lists workbook", _rm.get("Format") == F.number("exclusion lists
 import teamsheet as TSHT                                     # 4.248.0: the team Style Sheet
 TSHT.add("PoP", ["POP"], folder=cfg)
 _rm = {r[0].value: r[1].value for r in _OX.load_workbook(TSHT.path(cfg))[TSHT.README].iter_rows(min_row=1, max_row=5)}
-check("team style sheet workbook", _rm.get("Format") == F.number("team style sheet workbook") == TSHT.FORMAT, _rm)
+check("global wall of truth workbook", _rm.get("Format") == F.number("global wall of truth workbook") == TSHT.FORMAT, _rm)
 XLS.carry_database([("KQX", "KQX", "")], folder=cfg)
 check("exclusion carried", json.load(open(os.path.join(cfg, XLS.CARRIED), encoding="utf-8"))["format"] == F.number("exclusion carried") == 1)
 import notterms as NTM                                        # 4.167.0: Not a term across efforts (LR4)

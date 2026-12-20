@@ -1,10 +1,11 @@
-"""The team Style Sheet (4.248.0; his words 2026-12-20 08:39 MT: "the wall of truth for the effort can't include everything
+"""The Global Wall of Truth's terms (4.248.0 as the Global Wall of Truth; named by his card 2026-12-20 10:56 MT, "Global Wall
+of Truth", the workbook of decision 272; his words 2026-12-20 08:39 MT: "the wall of truth for the effort can't include everything
 from our master database of proper ways to write things, just those that are used and specific to the effort. So i want
 it on the wall of truth if it is found in the document and it should exist on the style sheet I think"; his card 09:31
-MT: "A team-level Style Sheet"). claude/stationkeeper-acronyms-direction.md, "The team Style Sheet and where a right
+MT: "A team-level Style Sheet"). claude/stationkeeper-acronyms-direction.md, "The Global Wall of Truth and where a right
 form lives".
 
-One workbook, Style Sheet.xlsx, beside Global Standards.xlsx in the Global Standards folder (the linked folder when
+One workbook, Global Wall of Truth.xlsx, beside Global Standards.xlsx in the Global Standards folder (the linked folder when
 Settings names one), like Exclusion Lists.xlsx: every effort on every PC that reads the folder reads it. One Terms tab:
 
     Write it as | Never write | Kind | Note | Added from | Added
@@ -19,15 +20,15 @@ import datetime, os, re
 
 import diag
 
-BOOK = "Style Sheet.xlsx"
-FORMAT = 1                                       # formats.py "team style sheet workbook"
+BOOK = "Global Wall of Truth.xlsx"                # his card 2026-12-20 10:56 MT: "Global Wall of Truth"
+FORMAT = 1                                       # formats.py "global wall of truth workbook"
 TAB = "Terms"
 README = "Read me"
 COLS = ("Write it as", "Never write", "Kind", "Note", "Added from", "Added")
 KINDS = ("Acronym", "Term", "Name")
-KIND = "Team Style Sheet"
-LOCKED = "Style Sheet.xlsx is open in Excel, so nothing was written to it. Close it there and try again."
-FROM_SHEET = "Team Style Sheet"                 # a wall truth's source when this sheet put it there
+KIND = "Global Wall of Truth"
+LOCKED = "Global Wall of Truth.xlsx is open in Excel, so nothing was written to it. Close it there and try again."
+FROM_SHEET = "Global Wall of Truth"                 # a wall truth's source when this sheet put it there
 _cache = {}
 
 
@@ -117,7 +118,7 @@ def _readme(ws):
     ws.append(["This workbook is", KIND])
     ws.append(["Format", FORMAT])
     ws.append([])
-    ws.append([TAB, "The team's right forms: how a term, acronym or name is written in every effort (PoP, never POP). "
+    ws.append([TAB, "How a term, acronym or name is written in every effort (PoP, never POP). "
                "Never write: the wrong forms, with a semicolon between."])
     ws.append([])
     ws.append(["How it works", "Every effort reads this list. A row goes on an effort's Wall of Truth once its right form or "
@@ -241,7 +242,7 @@ def found_in_text(text, folder=None, sheet=None):
 
 
 def onto_wall(rec, found_rows_):
-    """Puts each row on the effort's Wall of Truth as a Term truth (Write it as, Never write, From: Team Style Sheet), or
+    """Puts each row on the effort's Wall of Truth as a Term truth (Write it as, Never write, From: Global Wall of Truth), or
     adds its wrong forms to the truth already there. Returns the rights put on or changed."""
     import walloftruth as WT
     out = []
@@ -252,8 +253,8 @@ def onto_wall(rec, found_rows_):
 
 
 def off_wall(rec, folder=None):
-    """4.249.0 (code review): a row taken off the team Style Sheet ends its rule (the Read me: "Delete a row to end the
-    rule"). The wall's truths that came from the sheet (From: Team Style Sheet) whose row is gone leave the wall. Only
+    """4.249.0 (code review): a row taken off the Global Wall of Truth ends its rule (the Read me: "Delete a row to end the
+    rule"). The wall's truths that came from the sheet (From: Global Wall of Truth) whose row is gone leave the wall. Only
     when the sheet was read: a missing or unreadable sheet takes nothing off. Returns the rights taken off."""
     import walloftruth as WT
     if not read_ok(folder):

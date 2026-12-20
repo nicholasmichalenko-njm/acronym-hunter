@@ -1122,5 +1122,13 @@
     "why": "status value saved and compared (startswith/==)"
    }
   ]
+ },
+ "skqt/teamsheetview.py": {
+  "global": [
+   {
+    "s": "Global",
+    "why": "the Wall of Truth page's switch, This effort | Global (his card 2026-12-20 10:56 MT, Global Wall of Truth)"
+   }
+  ]
  }
 }

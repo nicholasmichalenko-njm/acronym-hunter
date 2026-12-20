@@ -1,6 +1,6 @@
 """Deliver > Wall of Truth (3.3.0): the effort's approved facts, numbers, names and terms in one table, and the check of
 the drafts against them. + Truth... adds one (what it is, the approved value, the words it appears beside in a draft,
-the wrong forms, its owner); Add the team's facts brings in the company facts every effort shares; Check the drafts
+the wrong forms, its owner); Add the Global facts brings in the company facts every effort shares; Check the drafts
 reads the Word files in the Volumes folder and lists every disagreement with its volume, section and sentence.
 Export the wall makes the page to post and hand to writers."""
 from PySide6.QtCore import Qt
@@ -33,11 +33,14 @@ class WallPage(QWidget):
         sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QScrollArea.NoFrame); outer.addWidget(sc)
         inner = QWidget(); inner.setObjectName("page"); sc.setWidget(inner)
         v = QVBoxLayout(inner); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
+        page_v = v
+        self.body = QWidget(); v = QVBoxLayout(self.body); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["m"])
+        page_v.addWidget(self.body)
         self.wall = D.Card("The wall", "One approved way to state each fact. Double-click a row to change it; a new value keeps the "
                            "old one, so the check finds it still in a draft.",
                            actions=[D.button("+ Truth...", "primary", lambda: self.truth_dialog()),
-                                    D.button("Add the team's facts", None, lambda: self.add_team(),
-                                             "The company facts on the team's wall that this effort does not have yet"),
+                                    D.button("Add the Global facts", None, lambda: self.add_team(),
+                                             "The Global facts (company facts every effort shares) that this effort does not have yet"),
                                     D.button("Export the wall...", None, lambda: self.export_wall(), "A page or two in Word to post and hand to writers")])
         self.table = _table(["Kind", "What", "Write it as", "Beside these words", "Not", "Owner", "Confirmed"],
                             [80, 190, 160, 0, 170, 110, 100], 3)
@@ -46,7 +49,7 @@ class WallPage(QWidget):
         self.wall.add(self.table)
         row = QHBoxLayout()
         for text, fn, tip in (("Confirm", lambda: self.confirm(), "The selected truths are still right: date them today"),
-                              ("Save to the team's wall", lambda: self.to_team(), "Every effort can add it with Add the team's facts"),
+                              ("Save to the Global facts", lambda: self.to_team(), "Every effort can add it with Add the Global facts"),
                               ("Remove", lambda: self.remove(), "")):
             row.addWidget(D.button(text, "ghost" if text == "Remove" else None, fn, tip))
         row.addStretch(1)
@@ -66,7 +69,9 @@ class WallPage(QWidget):
         frow.addStretch(1)
         self.check_card.body.addLayout(frow)
         v.addWidget(self.check_card)
-        v.addStretch(1)
+        from . import teamsheetview as TV                  # 4.249.0: This effort | Global (the Global Wall of Truth's terms)
+        TV.install(self, page_v)
+        page_v.addStretch(1)
 
     # ------------------------------------------------------------ state
     def rec(self):
@@ -75,7 +80,8 @@ class WallPage(QWidget):
     def refresh(self):
         r = self.rec()
         self.setEnabled(r is not None)
-        keep = set(self.selected_ids())                  # the selection stays after Confirm or Save to the team's wall
+        __import__("skqt.teamsheetview", fromlist=["x"]).show(self)
+        keep = set(self.selected_ids())                  # the selection stays after Confirm or Save to the Global facts
         self.table.setRowCount(0)
         if r is None:
             return
@@ -101,7 +107,7 @@ class WallPage(QWidget):
         new = sum(1 for x in team if x["label"].casefold() not in have)
         n = self.table.rowCount()
         self.note.setText((f"{n} truth{'s' if n != 1 else ''}" if n else "No truths yet: + Truth... adds the first.")
-                          + (f"  ·  The team's wall has {new} more for this effort (Add the team's facts)." if new else "")
+                          + (f"  ·  The Global facts have {new} more for this effort (Add the Global facts)." if new else "")
                           + (f"  ·  {sum(1 for t in WT.items(r) if WT.stale(t))} not confirmed for 30 days" if any(WT.stale(t) for t in WT.items(r)) else ""))
 
     def row_id(self, r):
@@ -129,11 +135,11 @@ class WallPage(QWidget):
             f = QFormLayout(d)
             label = QLineEdit(t0["label"] if t0 else ""); label.setPlaceholderText("What the truth is about"); f.addRow("What", label)
             kind = QComboBox(); kind.addItems(list(WT.KINDS)); kind.setCurrentText(t0["kind"] if t0 else "Number"); f.addRow("Kind", kind)
-            value = QLineEdit(t0["value"] if t0 else ""); value.setPlaceholderText("The value, written the way the team writes it"); f.addRow("Write it as", value)
+            value = QLineEdit(t0["value"] if t0 else ""); value.setPlaceholderText("The value, written the way it must always be written"); f.addRow("Write it as", value)
             ctx = QLineEdit(", ".join(t0.get("context", [])) if t0 else ""); ctx.setPlaceholderText("Words that appear near it, with commas between them")
             ctx.setToolTip("The check looks for numbers within a few words of these")
             f.addRow("Beside these words", ctx)
-            wrong = QLineEdit(", ".join(t0.get("wrong", [])) if t0 else ""); wrong.setPlaceholderText("Forms the team must not use, with commas between them")
+            wrong = QLineEdit(", ".join(t0.get("wrong", [])) if t0 else ""); wrong.setPlaceholderText("Forms never to use, with commas between them")
             f.addRow("Never write", wrong)
             from .people import name_combo, combo_name
             own = name_combo(self.host, t0.get("owner", "") if t0 else ""); f.addRow("Owner (who confirms it)", own)
@@ -172,7 +178,7 @@ class WallPage(QWidget):
         n = sum(1 for i in (ids if ids is not None else self.selected_ids()) if i and WT.to_team(self.host.config_dir, WT.get(r, i)))
         if n:
             diag.activity("truth_to_team", n=n)
-            self.host.toast(f"{n} truth(s) on the team's wall: every effort can add them")
+            self.host.toast(f"{n} truth(s) saved to the Global facts: every effort can add them")
         self.refresh()
         return n
 
@@ -180,7 +186,7 @@ class WallPage(QWidget):
         r = self.rec()
         n = WT.from_team(r, self.host.config_dir) if r is not None else 0
         diag.activity("truth_from_team", n=n)
-        self.host.status(f"{n} truth(s) added from the team's wall." if n else "Nothing new on the team's wall for this effort.")
+        self.host.status(f"{n} truth(s) added from the Global facts." if n else "Nothing new in the Global facts for this effort.")
         self.refresh()
         return n
 
@@ -220,7 +226,7 @@ class WallPage(QWidget):
             self.summary.setText("No drafts yet: put the volumes' Word files in the effort's Volumes folder.")
             return []
         labels = self.host.review.labels() if self.host.review is not None else []
-        try:                                               # 4.248.0: the team Style Sheet's rows found in the drafts
+        try:                                               # 4.248.0: the Global Wall of Truth's rows found in the drafts
             import teamsheet as TSH, themes as TH
             text = "\n".join(t for _v, p in drafts for t in TH.draft_sections(p, list(labels)).values())
             if TSH.onto_wall(r, TSH.found_in_text(text)):

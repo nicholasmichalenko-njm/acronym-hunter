@@ -5,12 +5,12 @@ Sheet).
 One window, two ways in: Wrong form of... on the Decide card (a find written wrong: POP for PoP) and Correct the term...
 on Lists' right-click (a term already on the list: LEOPs to LEOps). He types or keeps the right form; the reason is
 worked out (Incorrect letter case, Misspelling). On Save:
-- the rule goes on this effort's Wall of Truth (it was found here) and, ticked, on the team Style Sheet;
+- the rule goes on this effort's Wall of Truth (it was found here) and, ticked, on the Global Wall of Truth;
 - ticked (shown only when his database holds the old letters), his database row is corrected in place;
 - the effort list's row of the old form, if any, becomes the right one;
 - the scan's finds are tied again (acrwrong.apply): the wrong form is never a row of its own, and its places in our
   drafts and graphics are Flagged on the right term's row.
-Undo takes the wall's rule, the list row and the database back; the team sheet's row stays (delete it there).
+Undo takes the wall's rule, the list row and the database back; the Global Wall of Truth's row stays (delete it there).
 Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLineEdit, QVBoxLayout
 
@@ -20,9 +20,9 @@ from . import design as D
 
 WRONG = "Wrong form of..."
 CORRECT = "Correct the term..."
-TEAM = "Also on the team Style Sheet"
-TEAM_TIP = "Every effort reads the team Style Sheet; the rule reaches an effort's Wall of Truth once it is found there"
-TEAM_ON = True                      # his card 2026-12-20 (the team sheet ticked by default)
+TEAM = "Also on the Global Wall of Truth"
+TEAM_TIP = "Every effort reads the Global Wall of Truth; the rule reaches an effort's Wall of Truth once it is found there"
+TEAM_ON = True                      # his card 2026-12-20 (the Global Wall of Truth ticked by default)
 
 
 def suggest(s, term):
@@ -100,7 +100,7 @@ def ask(page, term, mode=WRONG, right=None, team=None, db=None, suggested=None):
 
 
 def apply(page, term, right, team, db):
-    """Saves the effort list first (nothing else changes when Excel holds it), then the wall, the team sheet and the
+    """Saves the effort list first (nothing else changes when Excel holds it), then the wall, the Global Wall of Truth and the
     database. The undo puts back exactly what was there: the list's two rows and order, the database's rows of both
     writings, the wall's truths."""
     import copy
@@ -126,7 +126,7 @@ def apply(page, term, right, team, db):
         line = WR.mark(rec, right, term, team=team, kind=_kind(s, term), added_from=_effort_name(page))
     except PermissionError:
         page.host.status(__import__("teamsheet").LOCKED)
-        line = f"{term} is a wrong form of {right}: on this effort's Wall of Truth (the team Style Sheet is open in Excel)"
+        line = f"{term} is a wrong form of {right}: on this effort's Wall of Truth (the Global Wall of Truth is open in Excel)"
     db_was = None
     if db:
         import app_gui as A
@@ -196,7 +196,7 @@ def quick(op, term):
     right = got[0]
 
     def press():
-        # 4.249.0 (code review): the window opens with the suggestion filled in, so a guess never changes the team
+        # 4.249.0 (code review): the window opens with the suggestion filled in, so a guess never changes the Global Wall of Truth
         # sheet or the database without a look; Save is the second press.
         done = ask(op.page, term, WRONG, suggested=right)
         return op.decided("", undo=done[1], line=done[0]) if done else ""
