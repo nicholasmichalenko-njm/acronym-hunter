@@ -361,6 +361,26 @@ def refused(ws):
     return list((ws.get(KEY) or {}).get("refused") or []) if ws is not None else []
 
 
+def waiting_names(ws, most=3):
+    """OP2 (4.261.0): what waits for the proposal manager, named: "Proposal due, Current stage and 11 more" ('' when
+    nothing waits)."""
+    names = list(dict.fromkeys(w["fact"] for w in waiting(ws)))
+    if not names:
+        return ""
+    if len(names) <= most:
+        return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return ", ".join(names[:most]) + f" and {len(names) - most} more"
+
+
+def held_by_excel(ws):
+    """OP3 (4.261.0): True while the app has changes for the workbook and Excel holds it open, so nothing can be written
+    (the last try was refused; it is tried again at each tick and this goes False once it is written)."""
+    return bool((ws.get(KEY) or {}).get("told_open")) if ws is not None else False
+
+
+OPEN_WORDS = f"{WHAT} is open in Excel: your changes are written when it closes."
+
+
 def waiting_line(w):
     """One waiting change, in words."""
     typed = w["typed"] or "(cleared)"
@@ -416,7 +436,7 @@ def _write(ws, st, p, state, name, stages, wait, said, cust=None):
                 replace=lambda a, b: _replace(a, b), readme_more=st.get("readme") != README_SAYS, customer=cust)
     except PermissionError:
         if not st.get("told_open"):
-            said.append(f"{WHAT} is open in Excel: your changes are written when it closes.")
+            said.append(OPEN_WORDS)
         st.update(rewrite=True, told_open=True)
         ws.set(KEY, st)
         return "waiting"

@@ -72,10 +72,7 @@ def rows(M, show="unplaced", kind="", find=""):
             continue
         sug = ""
         if not secs:
-            try:
-                sug = C.suggest_map(it, M.outline)[0] or ""
-            except Exception:  # noqa: BLE001
-                sug = ""
+            sug = __import__("crossplace").section_for(M, it)   # MP3 (4.261.0): an M or work piece from the crosswalk
         out.append({"id": it["id"], "ref": ref_of(it), "text": text, "kind": k, "sections": secs, "suggested": sug, "mark": mark_name(it)})
     return out
 

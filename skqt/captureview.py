@@ -333,8 +333,11 @@ def graphic_dialog(parent, text, sections=(), people=(), section=""):
 # ------------------------------------------------------------------ filing (used by Assign; tests call these with answers)
 def file_contact(host, values, cid, source):
     import effortrec as R
+    import contactcard as CC
+    from . import sharedfacts as SF
     rec = R.Record(host.ws.root)
-    got = rec.save_contact(values, cid=cid, source=source)
+    cid = cid or CC.match(rec, (values or {}).get("name"), [(values or {}).get("email")])   # OP4 (4.261.0)
+    got = rec.save_contact(values, cid=cid, source=source, who=SF.who())
     if got:
         diag.activity("capture_contact")
         host.toast("Contact filed in Customer information")
@@ -382,7 +385,7 @@ def file_question(host, values, source):
     rec = R.Record(host.ws.root)
     qid = Q.add(rec, values.get("question", ""), values.get("quote", ""), doc=values.get("doc", ""), section=values.get("section", ""),
                 page=values.get("page", ""), para=values.get("para", ""), category=values.get("category", "Technical"),
-                owner=values.get("owner", ""), sid=source.get("sid", ""))
+                owner=values.get("owner", ""), sid=source.get("sid", ""), who=__import__("skqt.sharedfacts", fromlist=["x"]).who() or None)
     if qid:
         diag.activity("capture_question")
         host.toast(f"Question {Q.get(rec, qid)['n']} drafted in the Q&A log")

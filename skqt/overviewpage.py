@@ -84,6 +84,12 @@ class OverviewPage(QWidget):
         self.authors_line = QPushButton(""); self.authors_line.setObjectName("link"); self.authors_line.setFlat(True)   # 4.117.0 (M3)
         self.authors_line.setCursor(Qt.PointingHandCursor); self.authors_line.setToolTip("Open Authors: who has what out, back and late")
         self.authors_line.clicked.connect(lambda: host.go("authors")); left.addWidget(self.authors_line, 0, Qt.AlignLeft)
+        self.waiting_line = QPushButton(""); self.waiting_line.setObjectName("link"); self.waiting_line.setFlat(True)   # OP2 (4.261.0)
+        self.waiting_line.setCursor(Qt.PointingHandCursor)
+        self.waiting_line.setToolTip("Typed in the effort's workbook. Nothing changes until the proposal manager accepts it")
+        self.waiting_line.clicked.connect(lambda: __import__("skqt.effortbookview", fromlist=["x"]).open_waiting(host))
+        left.addWidget(self.waiting_line, 0, Qt.AlignLeft)
+        self.open_line = D.label("", "muted"); left.addWidget(self.open_line)                                       # OP3 (4.261.0)
         self.deliv = D.Card("Deliverables", actions=[D.button("Open the board", None, lambda: host.go("deliverables"), "Every deliverable, its owner and status")])
         self.deliv_box = QVBoxLayout(); self.deliv_box.setSpacing(2); self.deliv.body.addLayout(self.deliv_box)
         left.addWidget(self.deliv, 1)
@@ -246,6 +252,7 @@ class OverviewPage(QWidget):
         if not d["numbers"]:
             self.num_row.addWidget(D.label("Nothing is waiting on a count right now.", "muted"), 1)
         self.show_authors()
+        self.show_book()
         # deliverables
         _clear(self.deliv_box)
         rows = d["deliverables"]
@@ -317,6 +324,20 @@ class OverviewPage(QWidget):
         self.authors_line.setText(AO.line(rs) if rs else "")
         self.authors_line.setVisible(bool(rs))
         return self.authors_line.text()
+
+    def show_book(self):
+        """OP2 and OP3 (4.261.0): the changes typed in the effort's workbook that wait for the proposal manager, named
+        ("3 changes typed in Excel wait for the proposal manager: Proposal due, Current stage and Proposal manager"), which
+        opens the list; and, while Excel holds the workbook and the app cannot write it, a line that says so."""
+        import effortbook as EB
+        ws = self.host.ws
+        n, names = len(EB.waiting(ws)), EB.waiting_names(ws)
+        self.waiting_line.setText(f"{n} change{'s' if n != 1 else ''} typed in Excel wait{'' if n != 1 else 's'} for the proposal "
+                                  f"manager: {names}" if n else "")
+        self.waiting_line.setVisible(n > 0)
+        self.open_line.setText(EB.OPEN_WORDS if EB.held_by_excel(ws) else "")
+        self.open_line.setVisible(EB.held_by_excel(ws))
+        return self.waiting_line.text(), self.open_line.text()
 
     def open_next(self):
         d = self.data or {}

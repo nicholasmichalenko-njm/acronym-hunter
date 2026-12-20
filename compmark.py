@@ -41,10 +41,8 @@ def suggested_section(M, it):
     """The section of our outline the app suggests for a piece, or "" (no outline, or nothing alike)."""
     if not M.outline:
         return ""
-    try:
-        return C.suggest_map(it, M.outline)[0] or ""
-    except Exception:  # noqa: BLE001
-        return ""
+    import crossplace as XP                               # MP3 (4.261.0): an M or work piece from the crosswalk
+    return XP.section_for(M, it)
 
 
 def not_needed(M, it, on=True, key="comp_marks"):

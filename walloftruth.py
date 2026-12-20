@@ -33,6 +33,18 @@ def norm_number(text):
     return t
 
 
+def reads_as_number(text):
+    """OP6 (4.261.0): whether a value is a number a draft states ("142", "$1.2M", "15 percent", "142 cleared staff"), not a
+    fact written with digits: "24/7", "9:00 a.m.", "2026-12-15", "L.4.1", "5 of 7"."""
+    t = _clean(text)
+    m = _NUM.search(t)
+    if not m:
+        return False
+    if re.match(r"\s*[/:\-]\s*\d|\.\d", t[m.end():]) or re.search(r"\d\s*[/:\-.]\s*$|[A-Za-z]\.$", t[:m.start()]):
+        return False                                     # a ratio, a time, a date or a numbered reference
+    return not re.search(r"\d", t[:m.start()] + t[m.end():])   # one number only
+
+
 def _list(v):
     if isinstance(v, str):
         v = re.split(r"[,;\n]+", v)

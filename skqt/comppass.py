@@ -402,11 +402,6 @@ def fact(page, label, replace=None):
         return None
     rec = RR.Record(page.host.ws.root)
     value = CI.guess(label, text)
-    try:
-        import effort as E
-        who = E.user_name()
-    except Exception:  # noqa: BLE001
-        who = ""
     source = {"doc": (src or {}).get("doc", "") or page.file, "page": (src or {}).get("page", ""), "loc": (src or {}).get("loc", ""),
               "sid": (src or {}).get("sid", "")}
     from . import sharedfacts as SF                                     # 4.78.0: the shared three are one value

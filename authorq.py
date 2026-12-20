@@ -82,7 +82,7 @@ def about_text(rec, q):
     if a.startswith("DC-"):
         return f"Data call {a}" + (f", {q['label']}" if q.get("label") else "")
     if q.get("from") == "shred":                         # 4.112.0: asked in Shred, on a piece
-        return "Shred" + (f", {q['label']}" if q.get("label") else "")
+        return "Shred" + (f", {q['label']}" if q.get("label") else "") + (f", for {q['section']}" if q.get("section") else "")
     return GENERAL
 
 
@@ -222,24 +222,27 @@ def apply_questions(rec, got, who=None, file=""):
     return out
 
 
-def from_shred(rec, text, ref="", sid="", doc="", who=None):
+def from_shred(rec, text, ref="", sid="", doc="", who=None, author=None, section=""):
     """4.112.0 (SM1, his answer 9): a question for our team asked on a piece in Shred's menu. It joins the log as Open,
-    From the person on this PC, about the piece's customer reference. Returns its id ('' with no words)."""
+    From the person on this PC, about the piece's customer reference. SP3 (4.261.0): and the section of our response the
+    piece is placed in (section), shown in the log; author: the name in Settings (else the Windows login). Returns its id
+    ('' with no words)."""
     text = norm(text)
     if not text:
         return ""
-    try:
-        import effort as E
-        author = E.user_name() or ""
-    except Exception:  # noqa: BLE001
-        author = ""
+    if author is None:
+        try:
+            import effort as E
+            author = E.user_name() or ""
+        except Exception:  # noqa: BLE001
+            author = ""
     qs = _all(rec)
     if any(isinstance(q, dict) and q.get("sid") == sid and _same(q, author, "", text) for q in qs):
         return ""
     n = 1 + max([q.get("n", 0) for q in qs if isinstance(q, dict)] + [0])
     q = {"id": hashlib.sha256(f"{n}|{author}|shred|{sid}|{text}".encode("utf-8")).hexdigest()[:10], "n": n, "author": author,
          "about": "", "label": ref, "text": text[:LIMIT], "at": _now(), "file": doc, "status": "Open", "answer": "",
-         "everyone": False, "sent_to": [], "from": "shred", "sid": sid}
+         "everyone": False, "sent_to": [], "from": "shred", "sid": sid, "section": " ".join(str(section or "").split())[:200]}
     qs.append(q)
     rec.log("authors", f"Question for our team, from Shred: Q-{n}", who=who, save=True)
     return q["id"]

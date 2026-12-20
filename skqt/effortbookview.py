@@ -178,6 +178,12 @@ def refresh_lines(w):
             ln.fill()
         except RuntimeError:                             # its page is gone
             w.effort_book_lines.remove(ln)
+    ov = getattr(w, "overview_page", None)               # OP2, OP3 (4.261.0): Overview's lines follow too
+    if ov is not None and getattr(ov, "data", None) is not None:
+        try:
+            ov.show_book()
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
 
 
 def open_book(w, tab=""):
@@ -231,7 +237,10 @@ class BookLine(QFrame):
         self.b_held.setToolTip("Rows deleted in the effort's workbook. They stay in the effort until the proposal manager "
                                "removes them or puts them back.")
         self.b_held.clicked.connect(lambda _c=False: open_held(self.host))
-        h.addWidget(self.b_waiting); h.addWidget(self.b_held); h.addWidget(self.b_refused); h.addStretch(1)
+        self.l_open = D.label(EB.OPEN_WORDS, "muted")          # OP3 (4.261.0): said for as long as it holds, not once
+        self.l_open.setToolTip("Excel has the workbook open, so the app cannot write to it. Nothing is lost: the app "
+                               "writes your changes within a few seconds of Excel closing it.")
+        h.addWidget(self.l_open); h.addWidget(self.b_waiting); h.addWidget(self.b_held); h.addWidget(self.b_refused); h.addStretch(1)
         if not hasattr(host, "effort_book_lines"):
             host.effort_book_lines = []
         host.effort_book_lines.append(self)
@@ -246,7 +255,9 @@ class BookLine(QFrame):
         self.b_waiting.setVisible(n > 0)
         self.b_refused.setVisible(k > 0)
         self.b_held.setVisible(g > 0)
-        self.setVisible(n > 0 or k > 0 or g > 0)
+        held = EB.held_by_excel(ws)
+        self.l_open.setVisible(held)
+        self.setVisible(n > 0 or k > 0 or g > 0 or held)
 
 
 # ------------------------------------------------------------------ the lists

@@ -524,7 +524,9 @@ class _Deliverables(_Row):
             return None
         if isinstance(v, float) and 0 < f < 1:           # a cell formatted as a percent holds 0.4 for 40%
             f *= 100
-        return str(max(0, min(100, int(round(f)))))
+        if not 0 <= f <= 100:                            # OP6 (4.261.0): 150 is refused and listed, not cut to 100
+            return None
+        return str(int(round(f)))
 
     def parse(self, raw, ctx):
         import deliverables as DV
@@ -638,7 +640,7 @@ class _Truths(_Row):
             bad.append(("What", None, "what the fact is, such as Cleared staff"))
         if not value:
             bad.append(("Value", None, "its one approved value"))
-        kind = "Number" if WT.norm_number(value) else "Fact"
+        kind = "Number" if WT.reads_as_number(value) else "Fact"     # OP6 (4.261.0): "24/7" is a fact, not a number
         if not _blank(raw.get("Kind")):
             kind = _pick(raw.get("Kind"), WT.KINDS)
             if kind is None:

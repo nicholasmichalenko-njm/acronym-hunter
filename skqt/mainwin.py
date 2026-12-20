@@ -134,7 +134,7 @@ class MainWindow(QMainWindow):
         from . import toolsmenu as TMN                # 4.158.0 (QT2): the loose-file tools, once Quick tools'
         self.tools_btn = D.button("Tools", "ghost", None, "Make a Word file from a PDF, Full Text, Reviewer markups, What changed")
         self.tools_btn.setMenu(TMN.build(self)); bh.addWidget(self.tools_btn)
-        self.search = QLineEdit(); self.search.setPlaceholderText("Find a piece (words or ID)...")
+        self.search = QLineEdit(); self.search.setPlaceholderText("Find a piece or meeting (words or ID)...")
         self.search.setMinimumWidth(104); self.search.setClearButtonEnabled(True)   # 3.12.0: room for "Effort Dashboard" at 1280; 3.18.2: and Undo; 3.63.0: and Note
         self.search.returnPressed.connect(self.find_go)
         bh.addWidget(self.search)
@@ -330,9 +330,11 @@ class MainWindow(QMainWindow):
         self.search.setCompleter(comp)
 
     def find_go(self, text=None):
-        """Go to the sentence picked (or the first one whose ID or words match) in Review."""
+        """Go to the sentence picked (or the first one whose ID or words match) in Review; else a meeting (OP1)."""
         R = self.review
         q = (text if isinstance(text, str) and text else self.search.text()).strip()
+        if R is None and q:
+            return __import__("skqt.findmeet", fromlist=["x"]).go(self, q) or self.status(f"Nothing has \"{q}\".")
         if R is None or not q:
             return None
         iid = q.split("   ", 1)[0]
@@ -341,9 +343,8 @@ class MainWindow(QMainWindow):
             ql = q.casefold()
             it = next((x for x in R.M.items if ql == x["id"].casefold()), None) or \
                 next((x for x in R.M.items if ql in x["text"].casefold()), None)
-        if it is None:
-            self.status(f"No piece has \"{q}\".")
-            return None
+        if it is None:                                   # OP1 (4.261.0): meeting notes too
+            return __import__("skqt.findmeet", fromlist=["x"]).go(self, q) or self.status(f"No piece or meeting has \"{q}\".")
         self.go("assign")
         self.assign_page.select(it["id"])
         diag.activity("qt_find_sentence")
