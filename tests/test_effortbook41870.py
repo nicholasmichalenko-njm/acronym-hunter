@@ -105,7 +105,7 @@ def all_of(*fns):
     return fn
 
 
-NEW = ["Customer", "Customer people", "Team", "Data calls", "Customer Q&A", "Deliverables", "Wall of Truth"]
+NEW = ["Customer", "Customer people", "Effort Response Team", "Data calls", "Customer Q&A", "Deliverables", "Wall of Truth"]
 
 # ------------------------------------------------------------------ the first write
 ws, LST, NAME = effort("one")
@@ -139,7 +139,7 @@ wb.close()
 check("Customer: Fact, Value, From, Where to look", head(BOOK, "Customer") == ["ID", "Fact", "Value", "From", "Where to look"], head(BOOK, "Customer"))
 check("Customer people: Name, Role, Title, Organization, Email, Phone",
       head(BOOK, "Customer people") == ["ID", "Name", "Role", "Title", "Organization", "Email", "Phone"])
-check("Team: Name, Role", head(BOOK, "Team") == ["ID", "Name", "Role"])
+check("Team: Name, Role", head(BOOK, "Effort Response Team") == ["ID", "Name", "Role"])
 check("Data calls: Code, What we need, For section, Requirement, How much, Example, Owner, Due, Status, Answer, Note",
       head(BOOK, "Data calls") == ["ID", "Code", "What we need", "For section", "Requirement", "How much", "Example", "Owner", "Due",
                                    "Status", "Answer", "Note"], head(BOOK, "Data calls"))
@@ -163,7 +163,7 @@ P = tab(BOOK, "Customer people")
 P = [x for x in P if x["ID"] != c2]
 check("the customer's person is a row", len(P) == 1 and P[0]["ID"] == c1 and P[0]["Name"] == "Dana Ortiz" and P[0]["Role"] == "Contracting Officer"
       and P[0]["Email"] == "d.ortiz@kestrel.example" and P[0]["Phone"] == "555-0100" and P[0]["Organization"] == "KRO", P)
-TM = tab(BOOK, "Team")
+TM = tab(BOOK, "Effort Response Team")
 check("the team is a row a person", [(x["Name"], x["Role"]) for x in TM] == [("Pat Lee", "Proposal Manager"), ("J. Garcia", "Volume lead")], TM)
 D = tab(BOOK, "Data calls")
 check("the data call is a row with its code, a real due date and its status", len(D) == 1 and D[0]["ID"] == d1 and D[0]["Code"] == "DC-1"
@@ -191,7 +191,7 @@ check("a tick with nothing changed does nothing", settle(ws, LST, NAME) == 0 and
 # ------------------------------------------------------------------ adding in Excel: the fewest cells
 edit(BOOK, all_of(
     add_row("Customer people", Name="Lee Park", Role="Contract Specialist", Email="l.park@kestrel.example"),
-    add_row("Team", Name="Ana Ruiz"),
+    add_row("Effort Response Team", Name="Ana Ruiz"),
     add_row("Data calls", **{"What we need": "Org chart for the transition team"}),
     add_row("Customer Q&A", Question="May résumés be in an appendix?"),
     add_row("Deliverables", Name="Attachment J-2 Pricing"),
@@ -233,7 +233,7 @@ edit(BOOK, all_of(
     set_cell("Deliverables", "ID", v1, "Done (%)", 40),
     set_cell("Deliverables", "ID", v1, "Status", "Drafting"),
     set_cell("Wall of Truth", "ID", w1, "Value", "150"),
-    set_cell("Team", "Name", "J. Garcia", "Role", "Technical volume lead"),
+    set_cell("Effort Response Team", "Name", "J. Garcia", "Role", "Technical volume lead"),
     set_cell("Customer people", "ID", c1, "Phone", "555-0199"),
     set_cell("Effort", "Fact", EF.SOLICITATION, "Value", "KRO-26-R-0042 A1")), by="Ana Ruiz")
 tick(ws, LST, NAME)
@@ -267,18 +267,18 @@ check("a data call changed in the app is changed in the workbook", next(x for x 
 check("a question added in the app is a row, numbered 3", any(x["Question"] == "Is oral presentation required?" and x["No."] == 3 for x in tab(BOOK, "Customer Q&A")))
 check("a deliverable's owner changed in the app", next(x for x in tab(BOOK, "Deliverables") if x["ID"] == v1)["Owner"] == "Ana Ruiz")
 check("a truth and a team member added in the app", any(x["What"] == "Facility square footage" for x in tab(BOOK, "Wall of Truth"))
-      and any(x["Name"] == "B. Okafor" for x in tab(BOOK, "Team")))
+      and any(x["Name"] == "B. Okafor" for x in tab(BOOK, "Effort Response Team")))
 check("a customer fact typed in the app", next(x for x in tab(BOOK, "Customer") if x["Fact"] == "Set-aside")["Value"] == "Small business")
 
 # ------------------------------------------------------------------ a row taken out in Excel
 before_q = len(QA.items(R.Record(ws.root)))
 edit(BOOK, all_of(drop_row("Data calls", "ID", dc["id"]), drop_row("Customer Q&A", "ID", q1), drop_row("Deliverables", "ID", dv_["id"]),
-                  drop_row("Wall of Truth", "ID", wt["id"]), drop_row("Customer people", "Name", "Lee Park"), drop_row("Team", "Name", "Ana Ruiz"),
+                  drop_row("Wall of Truth", "ID", wt["id"]), drop_row("Customer people", "Name", "Lee Park"), drop_row("Effort Response Team", "Name", "Ana Ruiz"),
                   drop_row("Customer", "Fact", "NAICS")))
 tick(ws, LST, NAME)
 import effortbookhold as EH                              # 4.187.2 (OV4): held until the proposal manager removes them
 check("rows taken out in Excel are held, one each", sorted(h["tab"] for h in EH.held(R.Record(ws.root)))
-      == ["Customer Q&A", "Customer people", "Data calls", "Deliverables", "Team", "Wall of Truth"], EH.held(R.Record(ws.root)))
+      == ["Customer Q&A", "Customer people", "Data calls", "Deliverables", "Effort Response Team", "Wall of Truth"], EH.held(R.Record(ws.root)))
 while EH.held(R.Record(ws.root)):
     EH.remove(R.Record(ws.root), 0, EB.TABS)
 rec = R.Record(ws.root)
@@ -299,7 +299,7 @@ check("... and its row comes back", any(x["Fact"] == "NAICS" and x["Value"] == "
 before = json.dumps(R.Record(ws.root).data, sort_keys=True)
 edit(BOOK, all_of(
     add_row("Customer people", Role="Technical POC / COR"),                       # no name
-    add_row("Team", Role="Graphics"),                                            # no name
+    add_row("Effort Response Team", Role="Graphics"),                                            # no name
     add_row("Data calls", Owner="J. Garcia", Status="Someday"),                   # nothing asked, a status off the list
     add_row("Data calls", **{"What we need": "Résumés", "Due": "soon"}),          # a word for a day
     add_row("Customer Q&A", Category="Technical"),                                # no question, no RFP text
@@ -312,13 +312,13 @@ by_tab = {}
 for x in ref:
     by_tab.setdefault(x["tab"], []).append(x["column"])
 check("each row with less than it needs is listed with the column it lacks",
-      by_tab.get("Customer people") == ["Name"] and by_tab.get("Team") == ["Name"] and sorted(by_tab.get("Data calls", [])) == ["Due", "Status", "What we need"]
+      by_tab.get("Customer people") == ["Name"] and by_tab.get("Effort Response Team") == ["Name"] and sorted(by_tab.get("Data calls", [])) == ["Due", "Status", "What we need"]
       and by_tab.get("Customer Q&A") == ["Question"] and by_tab.get("Deliverables") == ["Name"] and by_tab.get("Wall of Truth") == ["Value"]
       and by_tab.get("Customer") == ["Fact"], by_tab)
 check("... nothing is made of them", json.dumps(R.Record(ws.root).data, sort_keys=True) == before)
 settle(ws, LST, NAME)
 check("... and each is kept in the workbook as it was typed", any(x["Status"] == "Someday" for x in tab(BOOK, "Data calls"))
-      and any(x["Fact"] == "Favourite colour" for x in tab(BOOK, "Customer")) and any(x["Role"] == "Graphics" for x in tab(BOOK, "Team")))
+      and any(x["Fact"] == "Favourite colour" for x in tab(BOOK, "Customer")) and any(x["Role"] == "Graphics" for x in tab(BOOK, "Effort Response Team")))
 
 # ------------------------------------------------------------------ a workbook of 4.186.0 (before these tabs) and its base
 ws2, LST2, NAME2 = effort("older")
@@ -343,12 +343,12 @@ wb = openpyxl.load_workbook(BOOK2)
 check("... and writes the new tabs before Allowed values", all(n in wb.sheetnames for n in NEW)
       and wb.sheetnames.index("Wall of Truth") < wb.sheetnames.index("Allowed values"), wb.sheetnames)
 rm_rows = [str(x[0] or "") for x in wb["Read me"].iter_rows(values_only=True)]
-check("... and the Read me gains their lines once", sum(1 for x in rm_rows if x.startswith("Team tab:")) == 1, rm_rows)
+check("... and the Read me gains their lines once", sum(1 for x in rm_rows if x.startswith("Effort Response Team tab:")) == 1, rm_rows)
 wb.close()
 DC.add(R.Record(ws2.root), "A second call")
 tick(ws2, LST2, NAME2)
 rm_rows = [str(x[0] or "") for x in openpyxl.load_workbook(BOOK2)["Read me"].iter_rows(values_only=True)]
-check("... and a later write does not add them again", sum(1 for x in rm_rows if x.startswith("Team tab:")) == 1)
+check("... and a later write does not add them again", sum(1 for x in rm_rows if x.startswith("Effort Response Team tab:")) == 1)
 
 # ------------------------------------------------------------------ the effort's list cannot take the customer now
 ws3, LST3, NAME3 = effort("locked")

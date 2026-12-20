@@ -39,7 +39,7 @@ BOOK = EB.book_path(LIST, "Kestrel")
 BV.tick(w); app.processEvents()
 names = openpyxl.load_workbook(BOOK).sheetnames
 check("the effort's workbook is written with the Overview tabs",
-      {"Customer", "Customer people", "Team", "Data calls", "Customer Q&A", "Deliverables", "Wall of Truth"} <= set(names), names)
+      {"Customer", "Customer people", "Effort Response Team", "Data calls", "Customer Q&A", "Deliverables", "Wall of Truth"} <= set(names), names)
 
 
 def edit(fn, by="Ana Ruiz"):

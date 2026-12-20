@@ -120,7 +120,7 @@ if z is not None:
     check("... a rule for this effort wins over the team's", pg.sg[z["id"]]["cat"] == "ignore" and "this effort rule" in pg.sg[z["id"]]["why"])
     d = pg.rules_dialog(run=False)
     t = d._api["table"]
-    check("Rules... lists both, with who and when", t.rowCount() == 2 and {t.item(i, 2).text() for i in range(2)} == {"Team", "This effort"})
+    check("Rules... lists both, with who and when", t.rowCount() == 2 and {t.item(i, 2).text() for i in range(2)} == {"Global", "This effort"})
     t.selectRow(0); d._api["take_out"]()
     check("... Take out removes one", t.rowCount() == 1 and not SR.effort_rules(w.ws))
 check("a rule needs a real phrase", pg.make_rule(M.items[0], answer=("ab", "L", "team")) is None)

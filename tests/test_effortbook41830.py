@@ -12,7 +12,7 @@ import app_gui as A  # noqa: F401
 import openpyxl
 import acrflags as FL, effort as E, effortbook as EB, effortbookacr as BA, effortbookfile as EF, workspace as W
 
-ER6 = ["Customer", "Customer people", "Team", "Data calls", "Customer Q&A", "Deliverables", "Wall of Truth"]   # 4.187.0 (ER6): the Overview tabs come after Decisions
+ER6 = ["Customer", "Customer people", "Effort Response Team", "Data calls", "Customer Q&A", "Deliverables", "Wall of Truth"]   # 4.187.0 (ER6): the Overview tabs come after Decisions
 checks = []
 
 

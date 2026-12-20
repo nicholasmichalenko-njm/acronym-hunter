@@ -86,7 +86,7 @@ check("the workbook is written with every row", any(x["ID"] == t1 for x in tab(B
       and any(x["Title"] == "Kickoff" for x in tab(BOOK, "Meetings")))
 
 # ------------------------------------------------------------------ rows deleted in Excel are held
-edit(BOOK, all_of(drop_rows("Tasks", "ID", t1, t2), drop_rows("Data calls", "ID", dc1), drop_rows("Team", "Name", "J. Garcia"),
+edit(BOOK, all_of(drop_rows("Tasks", "ID", t1, t2), drop_rows("Data calls", "ID", dc1), drop_rows("Effort Response Team", "Name", "J. Garcia"),
                   drop_rows("Meetings", "ID", m1), drop_rows("Topics", "ID", tp1), drop_rows("Calendar", "What", "Draft freeze"),
                   drop_rows("Deliverables", "ID", v1)))
 settle(ws, LST, NAME)
@@ -97,16 +97,16 @@ check("a task, a data call, a team member, a meeting with its topic, a calendar 
       and DV.get(rec, v1) is not None)
 H = EH.held(rec)
 check("each row deleted is held once, with its tab, what it was, and who saved the workbook",
-      sorted(h["tab"] for h in H) == ["Calendar", "Data calls", "Deliverables", "Meetings", "Tasks", "Tasks", "Team"]
+      sorted(h["tab"] for h in H) == ["Calendar", "Data calls", "Deliverables", "Effort Response Team", "Meetings", "Tasks", "Tasks"]
       and all(h["by"] == "R. Diaz" and h["label"] and h["at"] for h in H), H)
 check("... a meeting's topics are held with the meeting, not on their own", not any(h["id"] == tp1 for h in H))
 check("the timeline says rows were removed in Excel and are held",
       any("removed in Excel, held for the proposal manager" in e["text"] for e in rec.data["timeline"]), [e["text"] for e in rec.data["timeline"][-3:]])
 check("the rows deleted stay out of the workbook", not any(x["ID"] in (t1, t2) for x in tab(BOOK, "Tasks"))
-      and not any(x["ID"] == dc1 for x in tab(BOOK, "Data calls")) and not any(x["Name"] == "J. Garcia" for x in tab(BOOK, "Team"))
+      and not any(x["ID"] == dc1 for x in tab(BOOK, "Data calls")) and not any(x["Name"] == "J. Garcia" for x in tab(BOOK, "Effort Response Team"))
       and not any(x["Title"] == "Kickoff" for x in tab(BOOK, "Meetings")) and not any(x["What"] == "Draft freeze" for x in tab(BOOK, "Calendar"))
       and not any(x["ID"] == v1 for x in tab(BOOK, "Deliverables")))
-check("... and the rows still there are untouched", any(x["Name"] == "Pat Lee" for x in tab(BOOK, "Team")))
+check("... and the rows still there are untouched", any(x["Name"] == "Pat Lee" for x in tab(BOOK, "Effort Response Team")))
 edit(BOOK, lambda wb: None, by="R. Diaz")                # saved again with nothing changed
 settle(ws, LST, NAME)
 check("a later reading does not hold them twice", len(EH.held(R.Record(ws.root))) == 7, EH.held(R.Record(ws.root)))
@@ -135,7 +135,7 @@ rec = R.Record(ws.root)
 check("Remove: a deliverable goes to the removed list it can be put back from", EH.remove(rec, find("Deliverables", v1), EB.TABS, who="Pat Lee")
       and DV.get(R.Record(ws.root), v1) is None and any(x["id"] == v1 for x in DV.removed(R.Record(ws.root))))
 rec = R.Record(ws.root)
-check("Remove: a team member leaves the team", EH.remove(rec, find("Team", "J. Garcia"), EB.TABS, who="Pat Lee")
+check("Remove: a team member leaves the team", EH.remove(rec, find("Effort Response Team", "J. Garcia"), EB.TABS, who="Pat Lee")
       and not any(m["name"] == "J. Garcia" for m in R.Record(ws.root).team()))
 settle(ws, LST, NAME)
 rec = R.Record(ws.root)
