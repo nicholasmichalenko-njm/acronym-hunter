@@ -671,11 +671,11 @@ def send_training(self, out=None, areas=None, everything=False, text=False, ackn
     2.97.0: never in SCIF-ready; efforts above CUI or of unknown sensitivity are left out, and the dialog says which."""
     import app_gui
     import secure
-    import trainpack as TP
     from PySide6.QtWidgets import QCheckBox
-    if secure.ACTIVE:
+    if secure.ACTIVE or not __import__("scifbuild").has("trainpack"):     # 4.256.0 (SR3): not in the SCIF build
         self.host.status("SCIF-ready: Stationkeeper keeps no training data and sends none.")
         return None
+    import trainpack as TP
     hp = _helper(self.host)
     hp.tp_args()
     left = list(getattr(hp, "tp_left_out", []))

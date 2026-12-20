@@ -120,6 +120,9 @@ def teach_line(dlg, v, page=None):
     import os
     import app_gui
     import effort as E
+    if not __import__("scifbuild").has("trainerlink"):  # 4.256.0 (SR3): the SCIF build has no trainer hand-off
+        dlg.teach_cmd, dlg.teach_text = None, ""
+        return
     import trainerlink as TL
     from trainpack import TrainingGather
     g = type("Gather", (TrainingGather,), {})()

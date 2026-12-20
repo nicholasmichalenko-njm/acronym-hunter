@@ -39,9 +39,10 @@ def support_card(host):
                            "and decide who gets it.", "muted"))
     lab.setWordWrap(True)
     from PySide6.QtWidgets import QCheckBox
-    from . import notethis as NT                       # 4.103.0: Note this ships turned off
     card.note_on = card.add(QCheckBox("Note this: Ctrl+Shift+F on any page keeps one line about the app, on this PC"))
-    card.note_on.setChecked(NT.is_on()); card.note_on.toggled.connect(NT.set_on)
+    if __import__("scifbuild").has("skqt.notethis"):   # 4.256.0 (SR3): the SCIF build has no Note this
+        from . import notethis as NT                   # 4.103.0: Note this ships turned off
+        card.note_on.setChecked(NT.is_on()); card.note_on.toggled.connect(NT.set_on)
     import secure
     if secure.ACTIVE:                                  # 2.97.0: SCIF-ready keeps no logs, so there is nothing to send
         for b in card.findChildren(type(D.button("x", None, None))):

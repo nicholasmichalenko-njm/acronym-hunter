@@ -35,9 +35,16 @@ from PySide6.QtWidgets import (QAbstractButton, QAbstractItemView, QApplication,
                                QHeaderView, QLineEdit, QPlainTextEdit, QRadioButton, QTabBar, QTabWidget, QTextEdit, QWidget)
 
 import diag
-import walknotes as WN
 
 MADE = "sk_made"
+
+
+def _WN():
+    """walknotes, loaded when a note is written (4.256.0, SR3: the SCIF build leaves it out; design.button needs only made_here)."""
+    import walknotes
+    return walknotes
+
+
 NOT_HERE = {"design.py", "commandbar.py"}          # the helpers that make a button for a page: the page's own line is wanted
 MOUSE = (QEvent.MouseButtonPress, QEvent.MouseButtonRelease, QEvent.MouseButtonDblClick)
 POINT_MOD = Qt.AltModifier                        # 4.111.0: Alt+click points (Shift+click selects on many pages)
@@ -168,7 +175,7 @@ def _one(host, x, guard):
         name = _held_as(x, chain[1:])
     if not chain or chain[-1] is not host:
         return None                                 # not in the main window (a dialog's own button, or not placed yet)
-    said = WN.words(text)
+    said = _WN().words(text)
     if said:
         if guard is not None and guard.find(str(text)):
             out["words_left_out"] = True
@@ -254,7 +261,7 @@ def _held_as(widget, chain):
             elif isinstance(v, dict):
                 for i, x in list(v.items())[:200]:
                     if x is widget and isinstance(i, (str, int)):
-                        return f"{type(a).__name__}.{k}[{WN.words(i)}]"
+                        return f"{type(a).__name__}.{k}[{_WN().words(i)}]"
     return ""
 
 
@@ -299,7 +306,7 @@ def describe(host, widget, pos, guard=None):
         ctl, kind, text = _control(widget, pos)
         chain = _chain(ctl, host)
         out = {"kind": kind}
-        said = WN.words(text)
+        said = _WN().words(text)
         if said:
             if guard is not None and guard.find(str(text)):
                 out["words_left_out"] = True
@@ -307,7 +314,7 @@ def describe(host, widget, pos, guard=None):
                 out["words"] = said
         name = _held_as(ctl, chain[1:])
         if not name and ctl.objectName() and not ctl.objectName().startswith("qt_"):
-            name = WN.words(ctl.objectName())
+            name = _WN().words(ctl.objectName())
         if name and not (guard is not None and guard.find(name)):
             out["name"] = name
         made = ctl.property(MADE)
@@ -330,7 +337,7 @@ def describe(host, widget, pos, guard=None):
 
 def text_of(point):
     """One line for the box and for Walk notes (walknotes.point_text holds the words)."""
-    return WN.point_text(point) if point else ""
+    return _WN().point_text(point) if point else ""
 
 
 class Pointer(QObject):

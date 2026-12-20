@@ -151,13 +151,15 @@ if (Test-Path "$out\$qtExe.exe") {
     if ($Scif) {
         # 2.97.0: the SCIF build started SCIF-ready, sealed both folders, and wrote no logs, training data or bug reports
         if (-not ($qt -match 'SCIF-ready')) { throw "SCIF CHECK FAILED: the SCIF build did not start SCIF-ready: $qt" }
+        # 4.256.0 (SR3): the code that only logs, keeps training data or keeps notes about the app is not in the package
+        if (-not ($qt -match 'left out: all')) { throw "SCIF CHECK FAILED: the SCIF build still holds code it leaves out (scifbuild.py): $qt" }
         if (-not (Test-Path "$out\SCIF-READY.seal") -or -not (Test-Path "$scifData\SCIF-READY.seal")) { throw "SCIF CHECK FAILED: the seal was not written" }
         $kept = @('logs', 'training_data', 'feedback') | ForEach-Object { "$out\$_", "$scifData\$_" } | Where-Object { Test-Path $_ }
         if ($kept) { throw "SCIF CHECK FAILED: the SCIF build wrote $($kept -join ', ')" }
         $st = Get-Content "$out\_local_sandbox\selftest.txt" -Raw -ErrorAction SilentlyContinue
         if (-not ($st -match 'SELFTEST OK') -or $st -match 'Kestrel|RESULTS:|Reading Word') { throw "SCIF CHECK FAILED: the self test report is missing or holds content: $st" }
         Remove-Item -Force "$out\_local_sandbox\selftest.txt" -ErrorAction SilentlyContinue
-        "SCIF check: started SCIF-ready, sealed its program and data folders, read a sample file, wrote no logs, training data or bug reports, and kept no file names or terms"
+        "SCIF check: started SCIF-ready, left out the logging, notes and training code, sealed its program and data folders, read a sample file, wrote no logs, training data or bug reports, and kept no file names or terms"
         Remove-Item -Force "$out\SCIF-READY.seal"          # each install seals itself on its first start
         Remove-Item -Recurse -Force $scifData -ErrorAction SilentlyContinue
     }

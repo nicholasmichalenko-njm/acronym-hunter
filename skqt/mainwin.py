@@ -298,7 +298,8 @@ class MainWindow(QMainWindow):
         from . import guide as GD                    # 3.0.2: F1 opens the Guide at the page you are on
         K.make("guide", self, lambda: GD.open_guide(self))
         QShortcut(QKeySequence("Ctrl+Z"), self, activated=lambda: self.undo_here())    # 3.18.2: one Undo for the window
-        __import__("skqt.notethis", fromlist=["x"]).install(self)    # 4.103.0: Note this (Ctrl+Shift+F); Ctrl+Shift+I lists the notes
+        if __import__("scifbuild").has("skqt.notethis"):          # 4.256.0 (SR3): the SCIF build has no Note this
+            __import__("skqt.notethis", fromlist=["x"]).install(self)    # 4.103.0: Note this (Ctrl+Shift+F); Ctrl+Shift+I lists the notes
         self.save_timer = QTimer(self, singleShot=True, interval=2000, timeout=lambda: __import__("skqt.matrixsave", fromlist=["x"]).soon(self))
         __import__("skqt.frame", fromlist=["x"]).simplify(self)         # 3.75.0: a smaller bar on every screen
         self.lock_timer = QTimer(self, interval=60000, timeout=lambda: self.ws.refresh_lock() if self.ws else None)
@@ -1136,6 +1137,9 @@ class MainWindow(QMainWindow):
 
     def open_notes(self, run=True):
         """4.103.0: Walk notes, the list of the notes kept with Note this (was Issues and ideas, 3.9.0)."""
+        if not __import__("scifbuild").has("skqt.walkview"):     # 4.256.0 (SR3): not in the SCIF build
+            self.status("SCIF-ready: Stationkeeper keeps no notes about the app.")
+            return None
         from .walkview import open_notes
         diag.activity("walk_notes_opened")
         return open_notes(self, run)
