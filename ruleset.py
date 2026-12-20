@@ -51,19 +51,25 @@ VALUES = {
     "percent": ("%", ("%", "percent"), "A number with a percentage is written with {w}, the same way through the draft."),
     "numbered_parts": ("Capitalized", ("Capitalized", "Lower case"),
                        "A numbered part is {w} with its number (Section L.4, Figure 3)."),
+    "fig_sure": ("80%", ("60%", "70%", "80%", "90%"),          # GS1 (4.265.0): the graphics spelling check's sure level
+                 "A word read from a picture is a finding when the reader is at least {v} sure of it; below that it is "
+                 "Check by eye."),
 }
 PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
 EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
-                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),)
+                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),
+                 ("fig_sure", "Mechanics", "How sure the reader must be of a word in a picture for a graphics spelling finding",
+                  CHOICE, "", "Copy Review and the Graphics tab's Check; below it, Check by eye", "80%"))
 
 # The rule each starter check keeps, as one sentence (the check says what it finds; the rule says what we write)
 WRITING_TEXT = {
     "doubled": "No word is written twice in a row.", "spaces": "One space between words, and one after a period.",
     "space_punct": "No space before a comma, period, colon or semicolon.",
     "unmatched": "Every parenthesis and quotation mark is closed.", "range_dash": "A range of numbers or years takes an en dash.",
-    "spelling": "Every word is in a word list or a team dictionary.", "blank_paras": "Spacing comes from the style, never blank paragraphs.",
+    "spelling": "Every word is in a word list or a team dictionary.",
+    "fig_spelling": "Every word in a figure is in a word list, the Style Sheet or an acronym list.", "blank_paras": "Spacing comes from the style, never blank paragraphs.",
     "variants": "One term is written one way through the draft.", "hyphen_forms": "A word is hyphenated, closed or open one way only.",
     "government": "Government is capitalized when the draft uses it for the customer.",
     "unit_space": "A number and its unit have a space between them (5 kg).",

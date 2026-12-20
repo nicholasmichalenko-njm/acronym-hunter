@@ -133,6 +133,7 @@ def rules():
         ("unmatched", "Mechanics", "A parenthesis or quote left open", CHECK, "(no closing"),
         ("range_dash", "Mechanics", "A hyphen between years in a range (use an en dash)", FIX, "2027-2029"),
         ("spelling", "Mechanics", "Words in no word list and no team dictionary", CHECK, "telemtry"),
+        ("fig_spelling", "Mechanics", "A misspelled word in a figure", CHECK, "Telemtry in a diagram"),   # GS1 (4.265.0), figspell
         ("blank_paras", "Mechanics", "Blank paragraphs used for spacing", CHECK, "two empty paragraphs"),
         ("variants", "Consistency", "One term written two ways in the draft", CHECK, "website and web site"),
         ("hyphen_forms", "Consistency", "A hyphenated word also written closed or open", CHECK, "re-use and reuse"),
@@ -161,6 +162,13 @@ def rules():
 
 
 RULE = {r["id"]: r for r in rules()}
+
+
+def rule_on(rid, level="full", sheet=None):
+    """GS1 (4.265.0): whether a rule runs at this level with this sheet (as review's own test), for checks run beside it."""
+    g = RULE[rid]["group"]
+    groups = set(LEVELS.get(level, LEVELS["full"])[1])
+    return rid not in set((sheet or {}).get("off") or []) and (g in groups or f"{g}:{rid}" in groups)
 
 
 def _f(out, rid, p, start, end, fix, why="", level=None, hit=None, section=""):

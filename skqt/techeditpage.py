@@ -4,7 +4,10 @@ Review. Findings by group, level, section and status; the selected one shows its
 suggestion and why: Accept, Skip here, Skip in this effort, Add to the style sheet. Make the edited copy writes the
 accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). 4.229.0 (TE1): Copy
 review is the first page of the Technical Editing section; the style sheet and readability are pages of their own
-(stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. Rules only (techedit.py); nothing leaves the PC."""
+(stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. Rules only (techedit.py); nothing leaves the PC.
+GS1 (4.265.0, open item 211): Review also checks the draft's figures for spelling (figspell, rule fig_spelling); a find
+shows the cut-out of the picture with the word boxed, and its answers are Misspelled, Skip here, Scan misread... and
+Right word. Words the reader was not sure of sit in the Check by eye group. The Graphics tab's Check shows its finds here."""
 import html
 import os
 
@@ -13,6 +16,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
                                QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget)
 
 import diag
+import figspell as FSP
 import techedit as T
 import techsheet as TS
 from . import design as D
@@ -50,7 +54,7 @@ class TechEditPage(QWidget):
                                "each with a comment, in a dated copy beside the draft")
         top.addWidget(self.b_copy)
         flt = QHBoxLayout(); v.addLayout(flt)
-        self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS))
+        self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS) + [FSP.BY_EYE])
         self.f_level = QComboBox(); self.f_level.addItems(["Fix and Check", T.FIX, T.CHECK])
         self.f_status = QComboBox(); self.f_status.addItems(list(STATUSES))
         for b in (self.f_group, self.f_level, self.f_status):
@@ -70,7 +74,7 @@ class TechEditPage(QWidget):
         b1 = QHBoxLayout(); rv.addLayout(b1)
         self.b_acc = D.button("Accept", "primary", lambda: self.mark("Accepted"))
         self.b_skip = D.button("Skip here", None, lambda: self.mark("Skipped"))
-        self.b_off = D.button("Skip in this effort", None, lambda: self.rule_off(), "Turn this rule off for this effort")
+        self.b_off = D.button("Skip in this effort", None, lambda: self.third(), "Turn this rule off for this effort")
         self.b_sheet = D.button("Add to the style sheet", None, lambda: self.to_sheet())
         for b in (self.b_acc, self.b_skip, self.b_off, self.b_sheet):
             b1.addWidget(b)
@@ -149,7 +153,11 @@ class TechEditPage(QWidget):
         level = level or self.level.currentData()
         try:
             src = T.read(path)
-            self.found = T.review(src, level, TS.for_review(self.host.config_dir, self.host.ws), self.refs())   # RU1
+            sheet = TS.for_review(self.host.config_dir, self.host.ws)
+            refs = self.refs()
+            self.found = T.review(src, level, sheet, refs)   # RU1
+            if T.rule_on(FSP.RULE, level, sheet):           # GS1 (4.265.0): the draft's figures, with its text
+                self.found += self.figure_findings(path, sheet, refs)
             from . import filewarn
             filewarn.say(self.host, [path])                  # 3.57.0
         except Exception as e:  # noqa: BLE001
@@ -162,6 +170,25 @@ class TechEditPage(QWidget):
         diag.activity("techedit_reviewed", n=len(self.found))
         self.host.status(f"{len(self.found)} finding(s) in {os.path.basename(path)}.")
         return self.found
+
+    def figure_findings(self, path, sheet, refs, figs=None):
+        """GS1 (4.265.0): the figures' spelling finds as Copy Review findings (sure first, then Check by eye), places
+        skipped before left out."""
+        from . import offthread
+        if figs is None:
+            figs = offthread.run(self.host, "Reading the figures", os.path.basename(path), lambda: FSP.figures(path))
+        finds = FSP.check(figs, FSP.known_words(refs, sheet), FSP.sure_level(sheet.get("values")))
+        skips = set(sheet.get("skips") or [])
+        out = [f for f in FSP.findings(finds) if f["key"] not in skips]
+        return sorted(out, key=lambda f: not f["sure"])
+
+    def show_figure_findings(self, findings, name=""):
+        """GS1: the Graphics tab's Check shows its spelling finds here (the same list and answers)."""
+        self.found = [f for f in self.found if f["rule"] != FSP.RULE] + list(findings)
+        self.f_group.setCurrentIndex(0); self.f_status.setCurrentIndex(0)
+        self.fill()
+        self.host.status(f"{len(findings)} word(s) to check in {name or 'the graphic'}.")
+        return len(findings)
 
     def shown(self):
         g, lv, st = self.f_group.currentText(), self.f_level.currentText(), self.f_status.currentText()
@@ -177,7 +204,10 @@ class TechEditPage(QWidget):
         self.t.setRowCount(0)
         for f in rows:
             r = self.t.rowCount(); self.t.insertRow(r)
-            vals = (f["level"], f["title"], f["hit"][:60], f["fix"][:60], f["section"][:40], self.status.get(f["key"], ""))
+            st = self.status.get(f["key"], "")
+            if st == "Accepted" and f["rule"] == FSP.RULE:      # GS1: a figure's word is Misspelled, not changed
+                st = "Misspelled"
+            vals = (f["level"], f["title"], f["hit"][:60], f["fix"][:60], f["section"][:40], st)
             for c, v in enumerate(vals):
                 it = QTableWidgetItem(v); it.setData(Qt.UserRole, f["key"])
                 if c == 0:
@@ -198,6 +228,15 @@ class TechEditPage(QWidget):
             self.detail.setHtml("")
             return
         f = sel[0]
+        fig = f["rule"] == FSP.RULE
+        self.b_acc.setText("Misspelled" if fig else "Accept")              # GS1: the four answers on a figure's word
+        self.b_off.setText("Scan misread..." if fig else "Skip in this effort")
+        self.b_off.setEnabled(not fig or f.get("how") == "picture")       # words stored exactly are never misread
+        if fig:
+            self.show_figure(f)
+            self.b_sheet.setEnabled(True); self.b_sheet.setText("Right word")
+            return
+        self.b_off.setEnabled(True)
         sent = html.escape(f["sentence"])
         if f["hit"]:
             sent = sent.replace(html.escape(f["hit"]), f"<span style='background:{D.tokens()['warn_soft']}'>{html.escape(f['hit'])}</span>", 1)
@@ -207,7 +246,58 @@ class TechEditPage(QWidget):
         self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
         self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
 
+    def show_figure(self, f):
+        """GS1: the figure's name, the word, the cut-out with the word boxed, and the suggestion."""
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QImage, QTextDocument
+        cut = FSP.cutout(f.get("data"), f.get("boxes") or [])
+        pic = ""
+        if cut:
+            img = QImage.fromData(cut)
+            if img.width() > 440:
+                img = img.scaledToWidth(440, Qt.SmoothTransformation)
+            self.detail.document().addResource(QTextDocument.ImageResource, QUrl("figspell://cut"), img)
+            pic = "<p><img src='figspell://cut'></p>"
+        elif f.get("how") == "exact":
+            pic = f"<p style='color:gray'>Stored in the file as text: {html.escape(f['sentence'])}</p>"
+        sure = ("The reader was sure of it." if f.get("how") == "picture" else "") if f["sure"] else \
+            f"Check by eye: the reader was {int(round(100 * float(f.get('conf') or 0)))}% sure."
+        self.detail.setHtml(f"<p><b>{html.escape(f['title'])}</b> ({html.escape(f['group'])})</p>"
+                            f"<p style='color:gray'>{html.escape(f['figure'])}</p><p><b>{html.escape(f['hit'])}</b></p>{pic}"
+                            + (f"<p>Did you mean <b>{html.escape(f['fix'])}</b>?</p>" if f["fix"] else "")
+                            + f"<p style='color:gray'>{html.escape(sure)} {html.escape(f['why'])}</p>")
+
     # ------------------------------------------------------------ decisions
+    def third(self):
+        """The third answer: Scan misread... on a figure's word, else Skip in this effort."""
+        sel = self.selected()
+        if sel and sel[0]["rule"] == FSP.RULE:
+            return self.scan_misread(sel)
+        return self.rule_off()
+
+    def scan_misread(self, findings=None, right=None):
+        """GS1: the picture says something else. Asks what (the suggestion filled in), and adds misread > right to the
+        reader's fixes list, so it is not found again, at any read on this PC."""
+        fs = [f for f in (findings if findings is not None else self.selected()) if f["rule"] == FSP.RULE and f.get("how") == "picture"]
+        if not fs:
+            return None
+        f = fs[0]
+        if right is None:
+            from PySide6.QtWidgets import QInputDialog
+            right, ok = QInputDialog.getText(self, "Scan misread", f"What does the picture really say where it was read "
+                                             f"as {f['hit']}?", text=f["fix"] or f["hit"])
+            if not ok:
+                return None
+        right = " ".join(str(right or "").split())
+        if not right or right == f["hit"]:
+            return None
+        import ocrfixes
+        ocrfixes.add(f["hit"], right, "Graphics spelling")
+        self.found = [g for g in self.found if not (g["rule"] == FSP.RULE and g["hit"] == f["hit"])]
+        self.fill()
+        self.host.status(f"{f['hit']} is read as {right} from now on (the reader's fixes list).")
+        return right
+
     def mark(self, st, findings=None):
         fs = findings if findings is not None else self.selected()
         for f in fs:
@@ -237,7 +327,7 @@ class TechEditPage(QWidget):
         fs = findings if findings is not None else self.selected()
         s = self.sheet()
         for f in fs:
-            if f["rule"] == "spelling":
+            if f["rule"] in ("spelling", FSP.RULE):         # GS1: Right word, as for text
                 s["words"] = sorted(set(s["words"]) | {f["hit"]})
             elif f["rule"] in ("variants", "hyphen_forms") and f["fix"]:
                 s["terms"][f["hit"].lower()] = f["fix"]
@@ -247,8 +337,10 @@ class TechEditPage(QWidget):
                 TS.add_proper(s, [f["hit"]])
         self.save_sheet(s)
         caps = {f["hit"].casefold() for f in fs if f["rule"] == "capitals"}
-        if caps:
-            self.found = [g for g in self.found if not (g["rule"] == "capitals" and g["hit"].casefold() in caps)]
+        right = {f["hit"].casefold() for f in fs if f["rule"] == FSP.RULE}
+        if caps or right:
+            self.found = [g for g in self.found if not (g["rule"] == "capitals" and g["hit"].casefold() in caps)
+                          and not (g["rule"] == FSP.RULE and g["hit"].casefold() in right)]
             self.fill()
         return s
 

@@ -1,6 +1,7 @@
 """Technical Edit's edited copy (3.54.0, decision 5): the accepted findings written into a dated copy of the draft as tracked
 changes, each with a comment naming the rule, so the author accepts or rejects them in Word (Review > Accept). The
-original is only read. A finding with no replacement (a long sentence, a claim to prove) becomes a comment alone.
+original is only read. A finding with no replacement (a long sentence, a claim to prove) becomes a comment alone. GS1 (4.265.0): a misspelled
+word in a figure is a comment alone on the figure's caption (its own "note"), since a picture cannot be edited in Word.
 
 write(src, findings, out_path, author="Technical Edit", when=None) -> {"changes": n, "comments": n, "skipped": n}
 copy_path(src, when) -> "<name> - edited <date time>.docx" beside the source. Nothing leaves the PC."""
@@ -155,6 +156,8 @@ def write(src, findings, out_path, author="Technical Edit", when=None):
         note = f"{f.get('title', f['rule'])}. {f.get('why', '')}".strip()
         if not new and f.get("fix"):
             note += f" Suggested: {f['fix']}."
+        if f.get("note"):                              # GS1 (4.265.0): a word in a figure, said its own way
+            note = f["note"]
         ok = _change(p, f["start"], f["end"] if new else f["start"], new, rid, author, date, cid)
         if not ok:
             done["skipped"] += 1
