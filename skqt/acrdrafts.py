@@ -578,7 +578,8 @@ class DraftsCheck(QWidget):
         if f["kind"] in WRITE_KINDS or f["kind"] == "differs":   # UO-A (UO2), FT-A (FT1): each place is his to decide
             return 0
         g = self.group(f)
-        same = [x for x in self.rows if self.group(x) == g and x["kind"] != "unlisted"]
+        done = {id(x) for x in self.fixed}                   # fixed in Word stays so (review: never back to Accept)
+        same = [x for x in self.rows if self.group(x) == g and x["kind"] != "unlisted" and id(x) not in done]
         self._decide(same, FX.FIX)
         return len(same)
 

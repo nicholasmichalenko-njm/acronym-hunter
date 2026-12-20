@@ -120,6 +120,13 @@ check("Deny on an accepted one moves it to Denied, not both", FX.answers(rv._ws(
 rv.undo(); app.processEvents()
 check("Undo puts it back to Accepted", FX.answers(rv._ws(), "Volume I").get(FX.key(kpo)) == FX.FIX and kpo in rv.taken
       and kpo not in rv.left)
+kgs = next(f for f in rv.report["findings"] if f["term"] == "KGS" and f["kind"] == "again"); rv.fixed.append(kgs); rv._keep(kgs, FX.FIXED)   # as if fixed in Word
+rv.fill(); app.processEvents()
+rv.select(next(i for i, f in enumerate(rv.rows) if f is kgs))
+rv.take_all(); app.processEvents()
+check("Accept all never turns a finding fixed in Word back into Accept",
+      FX.answers(rv._ws(), "Volume I").get(FX.key(kgs)) == FX.FIXED and kgs in rv.fixed and kgs not in rv.taken)
+rv.undo(); app.processEvents()
 rv.set_filter("To decide"); app.processEvents()
 rv.list.setCurrentRow(0)
 f = rv.next_one()
