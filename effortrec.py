@@ -278,7 +278,7 @@ def short_date(iso):
 
 # ------------------------------------------------------------------ customer information (2.51.0)
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_PHONE_SAID = re.compile(r"\b(?:phone|telephone|tel|call|fax|cell|mobile)\b[^0-9.;]{0,20}?(\d{3}[-.]\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?)\b", re.I)
+_PHONE_SAID = re.compile(r"\b(?:phone|telephone|tel|call|fax|cell|mobile)\b[^0-9;\n]{0,20}?(\d{3}[-.]\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?)\b", re.I)
 _PHONE = re.compile(r"(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?")
 _ADDR = re.compile(r"\b\d{1,6}\s+(?:[A-Z][\w.]*\s+){1,5}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Way|Court|Ct|"
                    r"Place|Pl|Parkway|Pkwy|Circle|Highway|Hwy|Suite|Building|Bldg)\b[^;\n]*?(?:\b[A-Z]{2}\s+\d{5}(?:-\d{4})?|$)", re.I)
@@ -296,7 +296,7 @@ def info_pieces(text):
     for m in _PHONE_SAID.finditer(rest):                  # SP2 (4.261.0): "by phone at 555-0142", a number with no area code
         out.append(("Phone", m.group(1).strip(" ,;.")))
     rest = _PHONE_SAID.sub(lambda m: m.group(0).replace(m.group(1), " "), rest)
-    left = " ".join(re.sub(r"\b(?:e-?mail|phone|tel|telephone|fax|address|contact)\s*:?", " ", rest, flags=re.I).split()).strip(" ,;:.-")
+    left = " ".join(re.sub(r"\b(?:e-?mail|phone|tel|telephone|fax|address|contact)(?:\s+(?:no|number)\b)?\.?\s*:?", " ", rest, flags=re.I).split()).strip(" ,;:.-")
     if re.search(r"[A-Za-z]{2}", left):
         out.append(("Name or other", left))
     return out

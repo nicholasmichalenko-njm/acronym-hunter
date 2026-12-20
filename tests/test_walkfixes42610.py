@@ -27,6 +27,8 @@ D = OV._Deliverables()
 check("OP6: Done (%) 40 and 0.4 (a percent cell) read as 40", D._pct(40) == "40" and D._pct(0.4) == "40" and D._pct("40%") == "40")
 check("OP6: Done (%) 150 is refused (listed), not cut to 100", D._pct(150) is None and D._pct("150%") is None, D._pct(150))
 check("OP6: ... and below 0 too", D._pct(-5) is None)
+check("OP6 review: a percent cell with 150% (1.5) is refused, 7.5% (0.075) reads 8", D._pct(1.5) is None and D._pct(0.075) == "8"
+      and D._pct(40.0) == "40", (D._pct(1.5), D._pct(0.075)))
 got, bad = D.parse({"Name": "Volume I Technical", "Done (%)": 150}, {})
 check("OP6: the row with 150 is not added and says what the cell takes", got is None and bad and bad[0][0] == "Done (%)"
       and "0 to 100" in bad[0][2], (got, bad))
@@ -122,6 +124,11 @@ s = "This solicitation is issued by the Department of the Kestrel Range, Office 
 check("SP1: Department is trimmed to the department's name", CI.guess("Department", s) == "Department of the Kestrel Range", CI.guess("Department", s))
 check("SP1: 'Department: ...' takes what follows", CI.guess("Department", "Department: Kestrel Range Office. Agency: KRO.") == "Kestrel Range Office")
 check("SP1: other facts are as before", CI.guess("Paying office", s) == s)
+check("SP1 review: the name stops at the end of its sentence",
+      CI.department("The Department of the Navy. The Contracting Officer is here") == "Department of the Navy"
+      and CI.department("U.S. Department of the Kestrel Range will") == "U.S. Department of the Kestrel Range")
+check("SP2 review: 'Tel.' and 'phone no.' read the number", R.info_pieces("Tel. 555-0142") == [("Phone", "555-0142")]
+      and R.info_pieces("phone no. 555-0142") == [("Phone", "555-0142")], R.info_pieces("phone no. 555-0142"))
 c = CP.contact_guess("Questions shall be sent to Kim Reyes, Contracting Officer, at kim.reyes@kro.example or by phone at 555-0142.")
 check("SP2: the contact's phone is read from the sentence", c["phone"] == "555-0142" and c["email"] == "kim.reyes@kro.example"
       and c["name"] == "Kim Reyes", c)
@@ -168,6 +175,10 @@ mm.outline.append({"num": "L.4.1", "title": "Integrated Master Schedule", "level
 mm.items[0]["map"] = ""; SD.setup_of(mm)["copies"] = {}
 check("MP3: with its L not placed, the section the L's own number suggests",
       XP.section_for(mm, mm.items[1]) == C.outline_label(mm.outline[-1]), XP.section_for(mm, mm.items[1]))
+_k0 = XP._key(mm)
+mm.items[0]["section"] = mm.items[0]["section"] + "9"
+check("MP3 review: a piece's section changed (an amendment read again) makes the crosswalk be read again", XP._key(mm) != _k0)
+mm.items[0]["section"] = mm.items[0]["section"][:-1]
 check("MP3: an L piece is as before", XP.section_for(mm, mm.items[0]) == C.suggest_map(mm.items[0], mm.outline)[0])
 
 n = sum(checks)

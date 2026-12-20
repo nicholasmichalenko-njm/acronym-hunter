@@ -336,8 +336,17 @@ def file_contact(host, values, cid, source):
     import contactcard as CC
     from . import sharedfacts as SF
     rec = R.Record(host.ws.root)
-    cid = cid or CC.match(rec, (values or {}).get("name"), [(values or {}).get("email")])   # OP4 (4.261.0)
-    got = rec.save_contact(values, cid=cid, source=source, who=SF.who())
+    values = values or {}
+    same = None if cid else CC.match(rec, values.get("name"), [values.get("email")])   # OP4 (4.261.0)
+    if same:   # already on the list: add what is new to that contact, never write over what it holds
+        card = {f: values.get(f, "") for f in CC.SINGLE}
+        card.update({f: [{"value": values[f], "source": source}] for f in CC.MULTI if values.get(f)})
+        card["sources"] = {f: [source] for f in CC.SINGLE if values.get(f) and source}
+        got = CC.save_card(rec, card, cid=same, who=SF.who())
+        if values.get("other"):
+            rec.save_contact({"other": values["other"]}, cid=same, who=SF.who())
+    else:
+        got = rec.save_contact(values, cid=cid, source=source, who=SF.who())
     if got:
         diag.activity("capture_contact")
         host.toast("Contact filed in Customer information")

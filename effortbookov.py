@@ -522,7 +522,7 @@ class _Deliverables(_Row):
             f = float(str(v).strip().rstrip("%"))
         except ValueError:
             return None
-        if isinstance(v, float) and 0 < f < 1:           # a cell formatted as a percent holds 0.4 for 40%
+        if isinstance(v, float) and 0 < f <= 10 and not f.is_integer():   # a percent cell holds 0.4 for 40%, 1.5 for 150%
             f *= 100
         if not 0 <= f <= 100:                            # OP6 (4.261.0): 150 is refused and listed, not cut to 100
             return None

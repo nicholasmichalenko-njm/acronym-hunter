@@ -9,8 +9,12 @@ import setupdoc as SD
 
 
 def _key(M):
+    """What the crosswalk is built from: the pieces' sections, words and references, the headings and our own links."""
     own = repr(SD.setup_of(M).get("crosswalk") or {})
-    return (len(M.items), len(M.outline or []), len(M.headings or []), own)
+    pieces = hash(tuple((it.get("id"), it.get("section"), it.get("section_title"), it.get("text"), repr(it.get("xrefs")))
+                        for it in M.items))
+    heads = hash(repr(M.headings or []))
+    return (pieces, heads, len(M.outline or []), own)
 
 
 def links(M):

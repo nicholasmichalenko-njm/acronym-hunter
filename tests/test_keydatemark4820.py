@@ -59,16 +59,16 @@ v1 = KM.read(items[0]["text"])
 eid = KM.file_event(rec, M, items[0], "visit", v1, source=src)
 KM.mark(M, items[0], "visit", v1, eid=eid)
 e = next(x for x in rec.data["events"] if x["id"] == eid)
-check("a site visit is on the calendar, keeping the piece it came from", e["kind"] == "Meeting" and e["title"] == "Site visit or industry day"
+check("a site visit is on the calendar, keeping the piece it came from (its own words since OP7, 4.261.0)", e["kind"] == "Meeting" and e["title"] == "Site visit"
       and e["key_kind"] == "visit" and e["key_sid"] == "P1" and e["key_doc"] == "L.pdf" and e["key_page"] == "4" and e["start"] == "10:00"
       and "From L.pdf, page 4" in e["details"], e)
 check("the marked piece leaves the pass's next; the document has finds", [it["id"] for it in KM.open_rows(M, "L.pdf")] == ["P2", "P5"]
       and KM.docs(M)[0]["state"] == "Has finds (1)" and KM.count(M) == 1, KM.docs(M))
 cal = R.Record(tmp).calendar()
-check("on the calendar it says its kind, as a key date", ("key", "Site visit or industry day 10:00 a.m. CST") in cal.get(datetime.date(2027, 1, 20), []),
+check("on the calendar it says its kind, as a key date", ("key", "Site visit 10:00 a.m. CST") in cal.get(datetime.date(2027, 1, 20), []),
       cal.get(datetime.date(2027, 1, 20)))
 check("the calendar's way back names the piece", KM.sources_on(R.Record(tmp), datetime.date(2027, 1, 20)) ==
-      [{"text": "Site visit or industry day", "sid": "P1", "file": "L.pdf", "page": "4"}], KM.sources_on(R.Record(tmp), datetime.date(2027, 1, 20)))
+      [{"text": "Site visit", "sid": "P1", "file": "L.pdf", "page": "4"}], KM.sources_on(R.Record(tmp), datetime.date(2027, 1, 20)))
 check("several site visits: none is 'earlier' (more than one date of that kind)", KM.earlier(rec, "visit", "P9") is None)
 
 v2 = KM.read(items[1]["text"])

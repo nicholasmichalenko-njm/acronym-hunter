@@ -214,13 +214,13 @@ def filled(rec, effort=None):
     return sum(1 for r in rows(rec, effort) if r["value"])
 
 
-_CAP = r"[A-Z][\w&'-]*\.?"
+_CAP = r"[A-Z][\w&'-]*(?:\.(?=\S))?"                 # a point only inside a short form (U.S.), never a sentence's end
 _DEPT = re.compile(r"\b((?:U\.\s?S\.\s+)?Department\s+of\s+(?:the\s+)?" + _CAP + r"(?:(?:\s+(?:and|of|the|for|&))*\s+" + _CAP + r")*)")
 _DEPT_SAID = re.compile(r"\bDepartment\s*:\s*([^.;,()]{3,120})", re.I)
 
 
 def department(text):
-    """SP1 (4.261.0; Shred walk 1, item 5): the department's name in a sentence ("Department of the Kestrel Range"), or ''."""
+    """SP1 (4.261.0; Shred walk 1, item 5): the department's name in a sentence ("Department of Range Safety"), or ''."""
     t = _clean(text, 600)
     m = _DEPT_SAID.search(t)
     if m:

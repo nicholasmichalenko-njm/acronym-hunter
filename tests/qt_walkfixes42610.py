@@ -100,6 +100,15 @@ got = card.save(); settle()
 cs = rec().data.get("contacts", [])
 check("OP4: Sam Ortiz captured again joins the one on the list, not a second", got == first and len(cs) == 1, [c.get("name") for c in cs])
 check("OP4: ... and gains the phone", rec().contact(first)["phone"] == "555-0142", rec().contact(first))
+from types import SimpleNamespace as _NS  # noqa: E402
+from skqt import captureview as CV  # noqa: E402
+host = _NS(ws=w.ws, toast=lambda *a, **k: None)
+got = CV.file_contact(host, {"name": "Sam Ortiz", "phone": "555-0199", "title": "Program Analyst"}, None,
+                      {"doc": "Osprey", "loc": "p1", "text": "Sam Ortiz, Program Analyst, 555-0199"})
+sam = rec().contact(first)
+check("OP4 review: filed again from Assign, Sam Ortiz keeps the phone and title on the list and adds the new phone",
+      got == first and [x["value"] for x in CC.values(sam, "phone")] == ["555-0142", "555-0199"] and sam["title"] == "Contracting Officer"
+      and len(rec().data.get("contacts", [])) == 1, sam)
 
 # ------------------------------------------------------------------ OP1
 mid = MT.add_meeting(rec(), "Kickoff", "2026-12-01", notes="We agreed the thermal margin is ten degrees.")

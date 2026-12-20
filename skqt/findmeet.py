@@ -21,6 +21,14 @@ def find(rec, q):
     return [m for m in MT.meetings(rec) if any(ql in " ".join(f.split()).casefold() for f in _fields(m))]
 
 
+def _pick(pg, mid):
+    for i in range(pg.list.count()):
+        if pg.list.item(i).data(0x0100) == mid:          # Qt.UserRole
+            pg.list.setCurrentRow(i)
+            return True
+    return False
+
+
 def go(w, q):
     """Open the first meeting that holds q on Meetings, the words selected in its notes. Returns its id, or None."""
     if getattr(w, "ws", None) is None:
@@ -33,13 +41,11 @@ def go(w, q):
     w.go("meetings")
     pg = w.meetings_page
     pg.refresh()
-    for i in range(pg.list.count()):
-        if pg.list.item(i).data(0x0100) == m["id"]:      # Qt.UserRole
-            pg.list.setCurrentRow(i)
-            break
-    else:
-        pg.open_only.setChecked(False)
-        pg.show(m["id"])
+    if not _pick(pg, m["id"]):
+        pg.open_only.setChecked(False)                   # the filter hid it: show every meeting, then pick it in the list
+        pg.refresh()
+        if not _pick(pg, m["id"]):
+            pg.show(m["id"])
     pg.notes.moveCursor(pg.notes.textCursor().MoveOperation.Start)
     pg.notes.find(" ".join(q.split()))
     diag.activity("qt_find_meeting")
