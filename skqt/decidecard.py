@@ -526,6 +526,8 @@ def _change(op, f, m, terms, items, mk):
                      ("A form of...", lambda: (op.page.form(t), op.decided())),     # 4.188.1: no Part of a longer
                      (WF.WRONG, lambda: WF.on_card(op, t))):                         # 4.248.0 (WT2): POP for PoP
         b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b)    # term (his card: Fix the reading does it)
+    for text, fn in WF.quick(op, t):                       # 4.249.0 (WT3): Misspelling of CDRL? one press
+        b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b); f.b_quick = b
     m.addLayout(flow)                                      # 4.188.1: Not text is under Not a term... (picture finds only)
     _rare(op, f, m, terms, mk)
 

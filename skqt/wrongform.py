@@ -159,6 +159,28 @@ def on_card(op, term):
     return op.decided("", undo=undo, line=line)
 
 
+def quick(op, term):
+    """WT3 (design 3): the one-press choice on the card, "Misspelling of CDRL?" or "Wrong letter case of PoP?", when a
+    term on the effort list is one letter off, two letters swapped or the same letters in other capitals. [] or
+    [(label, press)]."""
+    import acrlook
+    rows = getattr(getattr(op.session, "effort", None), "rows", None) or {}
+    got = acrlook.suggest(term, list(rows))
+    if not got:
+        return []
+    right = got[0]
+
+    def press():
+        import acrdb
+        try:
+            db = acrdb.has_term(term)
+        except Exception:  # noqa: BLE001
+            db = False
+        done = ask(op.page, term, WRONG, right=right, team=TEAM_ON, db=db)
+        return op.decided("", undo=done[1], line=done[0]) if done else ""
+    return [(acrlook.label(term, right), press)]
+
+
 def on_list(page, term):
     """Correct the term... on Lists' right-click. page: the Lists page (its session is the acronym session)."""
     got = ask(page, term, CORRECT)

@@ -10,6 +10,7 @@ one) and marked wrong_of. Its places in our drafts and graphics are flagged on t
 customer's documents they are only noted ("The customer writes POP"). Worked out at each scan, nothing stored per place.
 
 The automatic tie of other capitals (VT1) never ties a wrong form. Rules only (No AI); nothing leaves the PC; no Qt."""
+import acrlook as LK
 import teamsheet as TSH
 
 CASE, SPELL = "Incorrect letter case", "Misspelling"
@@ -131,8 +132,16 @@ def places(s, right=None):
             continue
         for loc in d.get("locations", []) or []:
             kind = kinds.get(acrrules._file_of(loc).lower()) if kinds else None
-            out.append({"right": r, "found": t, "reason": reason(t, r), "place": loc, "ours": kind != "customer"})
+            why = reason(t, r)
+            if _from_picture(loc) and LK.lookalike(t, r):          # 4.249.0 (WT3, design 7): c, o, p, s, v, w, x, z
+                why = LK.may_read(t, r)
+            out.append({"right": r, "found": t, "reason": why, "place": loc, "ours": kind != "customer"})
     return out
+
+
+def _from_picture(loc):
+    import app_gui as A
+    return bool(A._OCR_LOC.search(str(loc or "")))
 
 
 def flagged(s):
@@ -152,9 +161,9 @@ def cell(s, right):
     ours = [p for p in ps if p["ours"]]
     theirs = sorted({p["found"] for p in ps if not p["ours"]})
     parts = []
-    for f in sorted({p["found"] for p in ours}):
-        n = sum(1 for p in ours if p["found"] == f)
-        parts.append(f"{f}: {n} place{'' if n == 1 else 's'}, {reason(f, right).lower()}")
+    for f, why in sorted({(p["found"], p["reason"]) for p in ours}):
+        n = sum(1 for p in ours if p["found"] == f and p["reason"] == why)
+        parts.append(f"{f}: {n} place{'' if n == 1 else 's'}, {why[0].lower() + why[1:]}")
     parts += [f"The customer writes {f}" for f in theirs]
     import acrwhere as AW
     tip = "\n".join(f"{p['found']} ({p['reason'].lower()}): {AW.line(p['place'])}" for p in ps)
@@ -170,3 +179,41 @@ def mark(rec, right, wrong, team=False, kind="Term", added_from=""):
         TSH.add(right, [wrong], kind=kind, added_from=added_from)
         said += " and the team Style Sheet"
     return said
+
+
+PLACES_COLS = ("Term as found", "Write it as", "Reason", "Volume", "Section", "Page", "The words around it", "Document")
+
+
+def places_to_fix(s):
+    """4.249.0 (TF-B, design 6; his card TF3 "Word clean, Excel adds a tab"): one row for each wrong form found in our
+    drafts and graphics, for the Excel export's Places to fix tab, in PLACES_COLS order."""
+    import os
+    import acrwhere as AW
+    paths = {os.path.basename(p).casefold(): p for p in (getattr(s, "last_scan", None) or {}).get("paths", []) or []}
+    ws = getattr(s, "ws", None)
+    out, seen = [], {}
+    for p in places(s):
+        if not p["ours"]:
+            continue
+        where = AW.parts(p["place"])
+        file = where.get("file") or ""
+        words = ""
+        path = paths.get(os.path.basename(file).casefold(), "")
+        if path.lower().endswith((".docx", ".docm")):
+            nth = seen.get((path, p["found"]), 0)
+            seen[(path, p["found"])] = nth + 1
+            try:
+                import wordplace as WP
+                got = WP.place(path, p["place"], p["found"], 0)
+                words = (got or {}).get("find", "")
+            except Exception:  # noqa: BLE001  the row is kept without its words
+                __import__("diag").swallowed()
+        vol = ""
+        try:
+            import acrflags
+            vol = acrflags.volume_of(ws, file)
+        except Exception:  # noqa: BLE001
+            __import__("diag").swallowed()
+        out.append([p["found"], p["right"], p["reason"], vol, where.get("section", ""), where.get("page", ""), words,
+                    os.path.basename(file)])
+    return sorted(out, key=lambda r: (r[3].casefold(), r[7].casefold(), r[1].casefold()))

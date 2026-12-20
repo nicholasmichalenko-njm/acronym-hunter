@@ -1454,6 +1454,12 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+RIGHT FORMS: SUGGESTED ON THE CARD, PLACES TO FIX (4.249.0)
+  - A find written like a term on the effort list with other capitals, one letter off or two letters swapped: its
+    card shows Wrong letter case of PoP? or Misspelling of CDRL?, one press.
+  - From a picture, a wrong form that differs only in c, o, p, s, v, w, x or z is "May read as POP: check the picture".
+  - Export the list... (Excel): a Places to fix tab lists every wrong form in our drafts and graphics. The Word lists
+    show only the right form.
 RIGHT FORMS: THE TEAM STYLE SHEET, WRONG FORM OF..., CORRECT THE TERM... (4.248.0)
   - Style Sheet.xlsx beside Global Standards holds the team's right forms (Write it as, Never write, Kind). The Style
     Sheet page's Team side lists them, with Add..., Remove and Open in Excel. Every effort reads it.
