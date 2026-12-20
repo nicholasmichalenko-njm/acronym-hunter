@@ -288,8 +288,10 @@ def shown_source(r):
     """What the Source column says: what the rule belongs to (his words of 2026-12-20 14:55 and 16:25 MT, "Chicago Ones
     say Chicgo. Ours say Ours"). "Chicago 9.20" for a rule from Chicago with Chicago's value; "Ours" for our own rule
     and for a choice whose value we chose (another value, or more than one form). An effort's own value, a customer
-    exception and a look rule keep their own source."""
-    if r.get("tab") != WRITING or r["source"] not in ("Chicago", "Global Standards"):
+    exception and a look rule from elsewhere keep their own source; a look rule of ours reads Ours."""
+    if r.get("tab") != WRITING:
+        return OURS if r["source"] == "Global Standards" else r["source"]     # a look rule of ours (coordinator, same words)
+    if r["source"] not in ("Chicago", "Global Standards"):
         return r["source"]
     says = CHICAGO_SAYS.get(r["id"])
     if not r.get("chicago") or (r["kind"] == CHOICE and says and r.get("value") != says[0]):
@@ -401,6 +403,8 @@ def look(config_dir, ws=None):
                         "example": "", "customer": "", "source": "Global Standards", "preset": key, "reach": LOOK_REACH,
                         "options": (LOOK_CHOICES["spacing"] if key == "line_spacing" else
                                     (CUSTOMER_MIN, 8, 9, 10) if key == "table_size" else (0, 3, 6))})
+    for r in out:
+        r["shown"] = shown_source(r)                          # a look rule of ours reads Ours (his words 2026-12-20 16:25 MT)
     return out
 
 

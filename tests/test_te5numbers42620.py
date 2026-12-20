@@ -42,6 +42,7 @@ check("every new rule is on Rules with its Chicago paragraph", all(rs[k]["chicag
 check("a rule from Chicago shows Chicago and its paragraph as its source", rs["serial_comma"]["shown"] == "Chicago 6.19"
       and rs["us_form"]["shown"] == "Chicago 10.33" and rs["dash_break"]["shown"] == "Chicago 6.91", rs["serial_comma"]["shown"])
 check("Section L.4 capitalized is our choice, so it reads Ours", rs["numbered_parts"]["shown"] == RS.OURS)
+check("a look rule of ours reads Ours too", all(x["shown"] == RS.OURS for x in RS.look(cfg) if x["source"] == "Global Standards"))
 check("no label says a rule departs from Chicago", not any("changed from" in str(x.get("shown", "")).lower() for x in rs.values()))
 check("a rule that is ours alone reads Ours", rs["long_sentence"]["shown"] == RS.OURS, rs["long_sentence"]["shown"])
 check("US and U.S. may both be allowed, typed in any order", RS.readable("us_form", "u.s.; US") == "US; U.S."
