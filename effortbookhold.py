@@ -113,3 +113,55 @@ def remove(rec, n, tabs, who=None):
     _drop(rec, h)
     rec.log("effort", f"Removed, as it was in the effort's workbook: {h['tab']}: {h['label']}", who=who, save=True)
     return True
+
+
+# ------------------------------------------------------------------ 4.256.0: the rows removed, put back
+# Open item 150 c (open item 206, the small batch, his card answers of 2026-12-20): a data call, a question, a truth or a
+# customer person removed after it was deleted in Excel is kept whole in removed_in_excel (effortbookov); here it is
+# listed and put back. Put back returns it to the effort as it was; the next reading writes it into the workbook as a
+# row the app added. A question goes last in the order; a data call keeps its code unless another call has it now.
+REMOVED = "removed_in_excel"
+_BACK = {"Data calls": "data_calls", "Customer Q&A": "customer_qa", "Wall of Truth": "truths", "Customer people": "contacts"}   # the record's lists
+
+
+def _gone_label(tab, x):
+    if tab == "Wall of Truth":
+        return str(x.get("label") or "")
+    if tab == "Customer people":
+        return str(x.get("name") or x.get("email") or x.get("phone") or "")
+    return str(x.get("question") or x.get("quote") or "").split("\n")[0][:80]
+
+
+def removed(rec):
+    """The rows removed after they were deleted in Excel, that can be put back, oldest first:
+    [{"tab", "label", "by", "at", "n"}]; n is the place in the record's list (for restore)."""
+    out = []
+    for n, r in enumerate(rec.data.get(REMOVED, []) or []):
+        if isinstance(r, dict) and r.get("tab") in _BACK and isinstance(r.get("item"), dict) and r["item"].get("id"):
+            out.append({"tab": r["tab"], "label": _gone_label(r["tab"], r["item"]), "by": r.get("by") or "", "at": r.get("at") or "", "n": n})
+    return out
+
+
+def restore(rec, n, who=None):
+    """Put back the removed row n (its place in removed()). True when it is back in the effort."""
+    rows = removed(rec)
+    if not isinstance(n, int) or not 0 <= n < len(rows):
+        return False
+    r = rec.data[REMOVED][rows[n]["n"]]
+    tab, x = r["tab"], dict(r["item"])
+    lst = rec.data.setdefault(_BACK[tab], [])
+    if any(isinstance(v, dict) and v.get("id") == x["id"] for v in lst):
+        return False
+    if tab == "Data calls":
+        if any(isinstance(v, dict) and v.get("num") == x.get("num") for v in lst):
+            x["num"] = 1 + max([v.get("num", 0) for v in lst if isinstance(v, dict)] + [0])
+    elif tab == "Customer Q&A":
+        x["n"] = 1 + max([v.get("n", 0) for v in lst if isinstance(v, dict)] + [0])
+    elif tab == "Wall of Truth":
+        x["order"] = 1 + max([v.get("order", 0) for v in lst if isinstance(v, dict)] + [0])
+    lst.append(x)
+    if tab == "Customer Q&A":
+        __import__("custqa")._renumber(rec)
+    del rec.data[REMOVED][rows[n]["n"]]
+    rec.log("effort", f"Put back from the removed rows: {tab}: {rows[n]['label']}", who=who, save=True)
+    return True

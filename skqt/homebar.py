@@ -24,6 +24,8 @@ def build(hp):
     bar.more("People...", lambda: hp.banner.people_roles(), "Who works on this effort and in what role")
     bar.more("Open effort folder", lambda: host.open_effort_folder())
     bar.more("All overviews...", lambda: host.record_page.overviews_dialog(), "Every overview exported for this effort")
+    bar.more("Rows removed in Excel...", lambda: __import__("skqt.effortbookview", fromlist=["x"]).open_removed(host),   # 4.256.0
+             "Rows deleted in the effort's workbook and then removed: put one back")
     bar.more_sep()
     bar.more("Customize...", lambda: hp.customize(), "Your role's layout; show, hide, order and size the cards")
     bar.more("Add to this effort...", lambda: __import__("skqt.mergedialog", fromlist=["x"]).add_to_effort(host, host.effort_name),
