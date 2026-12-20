@@ -85,7 +85,8 @@ class _Acronyms(Tab):
         return [x.get(f) or None for f in self.fields] + [v or None for v in filled]
 
     def order(self, x):
-        return (x["term"].casefold(), x["term"])
+        import acrtypelists as AL                        # 4.227.0: the same A to Z as the Lists tab and the export
+        return (AL.sort_key(x["term"], x.get("definition", "")), x["term"])
 
     def match(self, x):
         return x["term"]

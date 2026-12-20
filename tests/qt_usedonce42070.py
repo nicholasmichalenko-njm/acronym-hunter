@@ -37,6 +37,7 @@ E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1400, 900); w.show()
 w.open_effort("Kestrel")
+__import__("firstusestart").put_need(w.ws, 2)   # FT-A (4.232.0): this test holds a term used twice to first use, as before
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
 s = ap.session
@@ -80,6 +81,7 @@ check("Fix all of this kind on a used-once finding does nothing", (rv.list.setCu
 
 rv.list.setCurrentRow(0); rv.take(); app.processEvents()          # KPO: Write it out here
 rv.list.setCurrentRow(0); rv.leave(); app.processEvents()         # QRV: Keep the acronym
+rv.export_copy()                                                  # 4.233.0 (FT4)
 xml = zipfile.ZipFile(rv.copy_path()).read("word/document.xml").decode()
 dels = "".join(re.findall(r"<w:delText[^>]*>([^<]*)</w:delText>", xml))
 check("Write it out here: KPO becomes Kestrel Program Office in the copy, tracked; the draft is not changed",
@@ -94,6 +96,7 @@ d.para("The KPO signs each plan.")
 v2 = os.path.join(EDIR, "Kestrel_VolII_draft_v1.docx"); d.save(v2)
 rv.volume = "Volume II"; rv.load(v2); app.processEvents()
 rv.list.setCurrentRow(0); rv.leave(); app.processEvents()
+rv.export_copy()                                                  # 4.233.0 (FT4)
 xml = zipfile.ZipFile(rv.copy_path()).read("word/document.xml").decode()
 check("Keep the acronym on a bare one: Kestrel Program Office ( ) inserted around KPO in the copy",
       "Kestrel Program Office (" in xml and "<w:delText" not in xml, xml[-800:])

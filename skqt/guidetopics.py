@@ -395,10 +395,10 @@ TOPICS = [
   ["The line across the top of every tab: Customer's lists (this effort) and My database (this PC), each with Add a file. My database fills the same database Team References shows. The effort's list is the Acronyms tab of the effort's workbook (a term typed under its last row is in the list a few seconds after you save); each customer's list is a tab named Customer list ..., which the app reads and does not change.",
    "Decide's bar: Next to decide, Read again (the customer's documents and each volume's newest draft), Add a file... (a file not in Documents, read with the files already read; a file with the name of one read before asks if it is a new version), Paste a picture and Add a term. No More. Showing narrows the finds to the customer's documents, our drafts or one file. Show opens on To decide: a find leaves the list when it is decided, and Show brings the decided ones back.",
    "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
-   "First use: pick a volume; its findings are in reading order. Fix or Leave as it is, here or on the First Use form in Word: one set of answers, each kept at once for the other side. First use is judged in paragraphs only: never a picture, a text box or a table.",
+   "First use: pick a volume; its findings are in reading order. Fix or Leave as it is, here or on the First Use form in Word: one set of answers, each kept at once for the other side Each finding shows its words now and after the fix; Change the fix... types your own. Export copy with first-use changes writes the copy with every Fix as tracked changes and opens it in Word. A term needs first use only at the first-use number of uses in the running text (3 unless changed); Not counted lists the parts left out. First use is judged in paragraphs only: never a picture, a text box or a table.",
    "The small tag before a term says its type: Acro, Abb, Unit or Sym. Filled, the term has a definition; an outline, it has none yet. The legend is above the page and above each list.",
    "Decide has two views: On the page and As a list. On the page the card opens in the margin to the right of the page, level with the find; drag it by any spot that is not a button or a box. Add to effort list, Not a term... and Author review each move to the next find to decide, then the next page with finds. "
-   "Not a term... asks why, each choice saying what it does: Read wrong (Fix the reading), Not text (a picture find), An ordinary word, Not a term in this effort, Not a term on this page only. Under Add to effort list, a find like FAT/OAT shows its pieces as tick boxes: Add adds every one ticked; with the whole unticked, the find is tied to its first piece. Pick letters... keeps any other part. Every meaning is on the card, in a box that scrolls. Fix the reading: type what it should read, and the decisions read Fix and add to effort list, Fix and mark Not a term, Fix only and Fix and mark for author review. Select finds side by side to combine them into one term.",
+   "Not a term... asks why, each choice saying what it does: Read wrong (Edit the find), Not text (a picture find), An ordinary word, Not a term in this effort, Not a term on this page only. Under Add to effort list, a find like FAT/OAT shows its pieces as tick boxes: Add adds every one ticked; with the whole unticked, the find is tied to its first piece. Pick letters... keeps any other part. Every meaning is on the card, in a box that scrolls. Edit the find... (F): highlight the longer term on the page (18 SDS around a find of SDS) or type it, and Add 18 SDS to effort list puts it on the list; only the SDS finds inside it move, and every later read finds it whole. Type what a misread should say, and the decisions read Fix and add to effort list, Fix and mark Not a term, Fix only and Fix and mark for author review. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
    "More holds Plural of, A form of (it asks: the same term written differently, or the term plus a number or code), Part of a longer term, Add to my database and Remove "
@@ -479,8 +479,8 @@ TOPICS = [
    "Save as one .txt..., Save one .txt per file... (each named after its file, with _fulltext), or Copy."],
   ["The text carries the same classification and markings as the source files. Save and handle it the same way.",
    "The same reader and sandbox as the scan; nothing leaves the PC."]),
- ("techedit", "Drafts", "Technical Edit",
-  "Copy review: the editor's pass on the words of a Word draft, by rules: mechanics, consistency across authors, Chicago "
+ ("techedit", "Technical Editing", "Copy Review",
+  "Copy Review: the editor's pass on the words of a Word draft, by rules: mechanics, consistency across authors, Chicago "
   "style (numbers one to nine spelled out), plain language (30 words a sentence, passive voice), the customer's words, "
   "claims without proof and leftovers from reused text. Every finding is a suggestion you accept or skip.",
   "Before a color review on a complete draft (Full copy review), after authors merge (Consistency and mechanics), and in "
@@ -492,12 +492,12 @@ TOPICS = [
    "turns the rule off for the effort. Add to the style sheet makes a term the effort's own, or a word known.",
    "Make the edited copy writes the accepted findings into a dated copy beside the draft, as tracked changes with a comment "
    "naming the rule. Open it in Word and use Review > Accept.",
-   "Style sheet: the effort's terms, the rules on in this effort and the words known; Export the style sheet... gives "
-   "authors a Word file."],
+   "Style Sheet (its own page): the effort's terms, words known, rules on, Keep together and Proper nouns, which Word reads "
+   "too; Export the style sheet... gives authors a Word file. Readability: grade and passive share by section."],
   ["The draft itself is never changed.",
    "Spelling uses an English word list and the team's custom dictionaries (Team References); banned phrases come from Team "
    "References; acronyms are read from the acronym list, and fixes to them stay in Acronyms.",
-   "Drop a Word file on Quick tools and pick Copy review to use it with no effort open."]),
+   "Drop a Word file on Quick tools and pick Copy Review to use it with no effort open."]),
  ("reviews", "Drafts", "Color Reviews",
   "Color team review packets: a Word file with every requirement under its section, for reviewers to give a verdict "
   "and comments, read back onto each requirement.",
@@ -780,8 +780,8 @@ TOPICS = [
   [], []),
 ]
 
-from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS      # 3.66.0: kept apart so this file stays under 800 lines
-TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS]     # 3.84.0: Verify; 3.96.0: Team, the path
+from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY      # 3.66.0: kept apart so this file stays under 800 lines
+TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY]     # 3.84.0: Verify; 3.96.0: Team, the path
 TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "fixcopy") + 1, APPLYWORD)   # 3.67.0
 for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections in their new homes
     for _t in TOPICS:
@@ -790,8 +790,8 @@ for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections i
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
 _ORDER = ("path tools shredacc sort acrtool firstuse fulltext audit applyword fixcopy home calendar tasks record meetings exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors drafts "
-          "techedit reviews truth acronyms acrlist lists deliverables redline rcheck exceptions "
-          "finalcheck qa checks postsub keywords globalstd styles prodstd formatstd layoutstd designs qpstd studio templates profiles rules refs "
+          "reviews truth acronyms acrlist lists deliverables redline rcheck exceptions "
+          "finalcheck qa checks postsub keywords techedit stylesheet readability globalstd styles prodstd formatstd layoutstd designs qpstd studio templates profiles rules refs "
           "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.114.0: Acronyms after Drafts; 4.175.0: the standards' order
 _pos, _last = {}, -1.0
 for _n, _t in enumerate(TOPICS):

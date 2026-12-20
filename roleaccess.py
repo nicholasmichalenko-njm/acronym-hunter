@@ -28,6 +28,9 @@ TOOLS = {
 for _r, _ks in TOOLS.items():                       # 4.4.0: Drafts > Acronyms follows Drafts
     if "drafts" in _ks:
         _ks.add("draftacr")
+for _r, _ks in TOOLS.items():                       # 4.229.0 (TE1): the Technical Editing pages follow Copy review
+    if "techedit" in _ks:
+        _ks.update(("stylesheet", "readability"))
 for _r, _ks in TOOLS.items():                       # 4.3.0: Matrix & Outline's Place and Outline follow Shred and Setup
     if _ks & {"assign", "matrix"}:
         _ks.add("place")
@@ -66,7 +69,7 @@ def profile_of(role_text):
 
 
 MENU = ("tools", "mywork", "efforts", "home", "deliverables", "evalcrit", "effortfmt", "record", "reviews", "postsub", "library", "ours", "read", "compare", "requirements",
-        "custqa", "structure", "outline", "shredacc", "assign", "place", "sort", "prove", "crosswalk", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit",
+        "custqa", "structure", "outline", "shredacc", "assign", "place", "sort", "prove", "crosswalk", "matrix", "setup", "setups", "storyboards", "drafts", "draftacr", "truth", "acronyms", "acrlist", "techedit", "stylesheet", "readability",
         "keywords", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit", "studio", "applyword", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "rules", "refs", "exportall", "settings", "prodstd")
 
 

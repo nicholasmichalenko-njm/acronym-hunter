@@ -1,29 +1,6 @@
 """What changed in the 2.x, 3.0.x to 3.14.0 and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
-    "3.24.0": ["Response Setup > Make templates and setup: for each planned volume, its template from Production Standards "
-               "(named for the effort and the volume, the next version, the volume on its cover) and the setup written on "
-               "it: the template's styles, cover, pagination and TOC stay, its sample pages go, and the RFP's words, support, "
-               "the customer's sentences, library context, your direction and notes each go in their own style, hidden text "
-               "unless you say otherwise. Ready to make lists what is still open first.",
-               "Header and footer designs kept whole: collect them from any template or document and put one on a part; its "
-               "tables, tab stops, pictures and fields come in exactly as built.",
-               "Quick Parts with list numbering now come in, their list definitions renumbered.",
-               "Production Standards: heading and list numbering show the number as it will look (1.1.1, Section A), typed "
-               "the same way; Learn from a file is Import from a file; the .dotx button is Make a .dotx template; no default "
-               "profile or effort type (you pick each time you start an effort); Export for review is gone."],
-    "3.23.0": ["Fill-ins (Production Standards): type a value once and it shows everywhere: a cover style that headers, "
-               "footers and Quick Parts read through STYLEREF (as the team works today), or a document property (DOCPROPERTY). "
-               "Fields carry no MERGEFORMAT, so each takes the formatting where it sits.",
-               "Caption schemes: each caption rule numbers by sequence only or chapter then sequence, and shows its number "
-               "as 1, I, i, A or a.",
-               "Every template gets a validation report beside it (styles used but not defined, broken STYLEREF and "
-               "DOCPROPERTY fields, MERGEFORMAT, list numbers with no definition, direct formatting inside Quick Parts, "
-               "fonts not installed, hidden text styles) and, when Word is on the PC, Word's own check: each Quick Part put "
-               "in, its fields and styles confirmed.",
-               "Templates have a name and a version (counting up), carried in the file; the effort records the one it used.",
-               "Template library: kits (a named set of items to start a standard from) and previews (a style in its font, "
-               "size and color; a font; a theme's colors)."],
     "3.22.0": ["Our data (Settings): one Stationkeeper Data file (.skdata) carries the team's foundational data: the master "
                "acronym list, custom dictionaries, banned phrases, Production Standards with covers and Quick Parts, the "
                "template library and the team lists. Import shows what each part adds, merges add-only, and Undo puts it "

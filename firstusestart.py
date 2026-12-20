@@ -224,3 +224,44 @@ def choices(path):
         if tx and kinds[i] != "toc" and not F._in_table(p) and not F._in_figure(p):
             out.append((i + 1, tx))
     return out
+
+
+# ---------------------------------------------------------------- FT-A: the body-use number (his answer FT3, 2026-12-18
+# 20:05 MT: "Effort setting, default 3, per volume"): the uses in the body text a term needs before it is held to first use
+NEED_KEY, NEED = "first_use_need", 3
+
+
+def need(ws, volume=""):
+    """The number for this volume: its own, else the effort's, else 3."""
+    allv = dict((ws.get(NEED_KEY, {}) if ws is not None else {}) or {})
+    for k in ((volume or "") , ""):
+        try:
+            n = int(allv.get(k) or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if 1 <= n <= 9:
+            return n
+    return NEED
+
+
+def put_need(ws, n, volume=""):
+    """volume "" sets the effort's number; a volume's own number None goes back to the effort's."""
+    if ws is None:
+        return None
+    allv = dict(ws.get(NEED_KEY, {}) or {})
+    if n is None:
+        allv.pop(volume or "", None)
+    else:
+        allv[volume or ""] = max(1, min(9, int(n)))
+    ws.set(NEED_KEY, allv)
+    return need(ws, volume)
+
+
+def own_need(ws, volume):
+    """True when this volume has its own number."""
+    return bool(volume) and str((dict((ws.get(NEED_KEY, {}) if ws is not None else {}) or {})).get(volume, "") or "") != ""
+
+
+def need_line(ws, volume=""):
+    n = need(ws, volume)
+    return f"Needs first use at {n} use{'s' if n != 1 else ''} in the body text" + (" (this volume)" if own_need(ws, volume) else "")

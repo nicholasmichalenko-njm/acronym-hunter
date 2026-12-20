@@ -2042,7 +2042,7 @@
    "size": 345
   },
   "_internal/rapidfuzz/_feature_detector_cpp.cp311-win_amd64.pyd": {
-   "sha256": "930cb50706118d3f046c6fddc142300d58ee8b12a191fb6e61d7d6e0962c0096",
+   "sha256": "930cb50706118d3f046c6fddc142290d58ee8b12a191fb6e61d7d6e0962c0096",
    "size": 34304
   },
   "_internal/rapidfuzz/_utils.py": {

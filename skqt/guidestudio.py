@@ -301,3 +301,23 @@ AUTHORS = ("authors", "Overview", "Authors",
    "To ask for a storyboard that is back again, double-click it under its author's row and press Ask for it again..."],
   ["An empty box, or a box that came back as it went out, changes nothing. The customer's words in a storyboard task "
    "are never read back, so a change to them changes nothing. An Approved storyboard is never changed by a file."])
+
+# 4.229.0 (TE1): the Technical Editing section's other two pages
+STYLESHEET = ("stylesheet", "Technical Editing", "Style Sheet",
+  "The effort's own style choices, which Copy Review and the Word macros both read: terms and how to write them, words "
+  "known, the rules on or off, the Keep together list and the proper nouns.",
+  "At the start of an effort, and whenever an editor settles a word, a name or a rule.",
+  ["Add or remove a row in each list, and tick the rules on or off; each change is kept with the effort and in the data "
+   "Word reads.",
+   "Proper nouns: names that keep their capitals. Copy Review's Capitals check and Fix Capitals in Word leave them alone. "
+   "A word added in Word with Add as a Proper Noun comes in when this page opens.",
+   "Keep together: names and phrases a line should not break inside; Keep Together in Word joins them.",
+   "Export the style sheet... gives authors a Word file of it."],
+  ["Rules turned off here are off in Copy Review and in Word."])
+READABILITY = ("readability", "Technical Editing", "Readability",
+  "How hard each section of a draft is to read: grade level, words per sentence and the share of passive voice.",
+  "On a full draft, before a color review, to see which sections need plain-language work.",
+  ["Pick the draft and press Read. Each section is a row, in the draft's order, with its grade level, words per "
+   "sentence, passive share and words.",
+   "A grade level over 14 is marked: that section is the first to make plainer."],
+  ["The draft itself is never changed."])

@@ -191,6 +191,8 @@ def delete(page, d, vid=None, answer=None, moved=""):
         import doctrash as T
         if part is not None:
             P.take(ap.session, host.ws, part)
+            if not moved:                            # 4.222.0: a decided term only it gave leaves the list too
+                P.drop_list(ap.session, part)
             T.note(host.ws, eid, "acronyms", part)
             ap.fill()
         if moved:
@@ -327,6 +329,7 @@ def restore(page, eid):
         if part and ap is not None and ap.session is not None:
             import acrdocpart as P
             P.put(ap.session, host.ws, part)
+            P.put_list(ap.session, part)             # 4.222.0: and its terms on the list
             ap.fill()
     except Exception:  # noqa: BLE001
         diag.swallowed()

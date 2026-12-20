@@ -71,5 +71,7 @@
  "truth": 9,
  "verify": 0,
  "graphics": 4,
- "markups": 2
+ "markups": 2,
+ "stylesheet": 9,
+ "readability": 2
 }
