@@ -486,12 +486,12 @@ TOPICS = [
   "Before a color review on a complete draft (Full copy review), after authors merge (Consistency and mechanics), and in "
   "the last hour before the PDFs (Last look).",
   ["Pick the draft (the effort's Volumes folder, or Add files... for any Word file) and the level, then press Review.",
-   "Filter by group, Fix or Check, and status. Select a finding: its sentence shows with the words marked, the suggestion "
-   "and why.",
+   "Filter by group, Fix or Check, and status. Select a finding: its sentence, the words marked, the suggestion and why.",
    "Accept puts the fix in the edited copy. Skip here leaves this place alone on every later review. Skip in this effort "
    "turns the rule off for the effort. Add to the style sheet makes a term the effort's own, or a word known.",
    "Make the edited copy writes the accepted findings into a dated copy beside the draft, as tracked changes with a comment "
    "naming the rule. Open it in Word and use Review > Accept.",
+   "Cross-references (pick that kind to see them all): where each is, what it points to, what it shows now and will show. Choose target... on the row; Word applies them (Apply Cross-reference Fixes).",
    "Style Sheet (its own page): the effort's terms, words known, rules on, Keep together and Proper nouns, which Word reads "
    "too; Export the style sheet... gives authors a Word file. Readability: grade and passive share by section."],
   ["The draft itself is never changed.",

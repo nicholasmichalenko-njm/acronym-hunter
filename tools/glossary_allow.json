@@ -1114,5 +1114,13 @@
     "why": "Readability page title: grammar sentence"
    }
   ]
+ },
+ "xrefreview.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a Copy Review finding (techedit's shape), read by the page"
+   }
+  ]
  }
 }

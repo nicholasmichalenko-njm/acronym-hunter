@@ -4,7 +4,10 @@ Review. Findings by group, level, section and status; the selected one shows its
 suggestion and why: Accept, Skip here, Skip in this effort, Add to the style sheet. Make the edited copy writes the
 accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). 4.229.0 (TE1): Copy
 review is the first page of the Technical Editing section; the style sheet and readability are pages of their own
-(stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. Rules only (techedit.py); nothing leaves the PC."""
+(stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. 4.253.0 (XR1 to XR3): the Cross-references kind
+lists every reference (fine ones too, as OK, when that kind is picked): where it is, what it points to, what it shows now
+and will show; Choose target... on the row; the accepted ones go to Word (xref_fixes.json, Apply Cross-reference Fixes)
+when the edited copy is made. Rules only (techedit.py, xrefreview.py); nothing leaves the PC."""
 import html
 import os
 
@@ -15,6 +18,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
 import diag
 import techedit as T
 import techsheet as TS
+import xrefreview as XR
 from . import design as D
 
 COLS = ["Level", "Found", "Words", "Suggested", "Section", "Status"]
@@ -47,7 +51,8 @@ class TechEditPage(QWidget):
         top.addWidget(self.level)
         self.b_run = D.button("Review", "primary", lambda: self.run()); top.addWidget(self.b_run)
         self.b_copy = D.button("Make the edited copy", None, lambda: self.make_copy(), "The accepted findings as tracked changes, "
-                               "each with a comment, in a dated copy beside the draft")
+                               "each with a comment, in a dated copy beside the draft; accepted cross-references go to Word's "
+                               "Apply Cross-reference Fixes")
         top.addWidget(self.b_copy)
         flt = QHBoxLayout(); v.addLayout(flt)
         self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS))
@@ -102,7 +107,19 @@ class TechEditPage(QWidget):
             acr = {t: r.get("Definition", "") for t, r in s.effort.rows.items()}
         others = [n for n in h.efforts.names() if n not in (h.effort_name, UF.NAME)]
         return {"dictionaries": words, "acronyms": acr, "banned": BN.load(), "other_names": others,
-                "customer_terms": self.sheet()["customer_terms"]}
+                "customer_terms": self.sheet()["customer_terms"], "standard": self.standard()}
+
+    def standard(self):
+        """The effort's standard (its caption labels, for cross-references); the team's default with no effort."""
+        h = self.host
+        if getattr(h, "ws", None) is None:
+            return None
+        try:
+            import effortformat as EFM
+            return EFM.effort_std(h.config_dir, h.ws)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return None
 
     # ------------------------------------------------------------ drafts and the review
     def volumes(self):
@@ -149,7 +166,7 @@ class TechEditPage(QWidget):
         level = level or self.level.currentData()
         try:
             src = T.read(path)
-            self.found = T.review(src, level, self.sheet(), self.refs())
+            self.found = T.review(src, level, self.sheet(), self.refs(), path=path)
             from . import filewarn
             filewarn.say(self.host, [path])                  # 3.57.0
         except Exception as e:  # noqa: BLE001
@@ -168,6 +185,8 @@ class TechEditPage(QWidget):
         out = []
         for f in self.found:
             s = self.status.get(f["key"], "To decide")
+            if f["level"] == XR.OK and g != XR.GROUP:          # a fine reference shows with its own kind only
+                continue
             if (g == "Every kind" or f["group"] == g) and (lv == "Fix and Check" or f["level"] == lv) and (st == STATUSES[0] or s == st):
                 out.append(f)
         return out
@@ -177,15 +196,22 @@ class TechEditPage(QWidget):
         self.t.setRowCount(0)
         for f in rows:
             r = self.t.rowCount(); self.t.insertRow(r)
-            vals = (f["level"], f["title"], f["hit"][:60], f["fix"][:60], f["section"][:40], self.status.get(f["key"], ""))
+            x = f.get("xref")
+            title = next((k for k, v in XR.STATES.items() if v[0] == f["rule"]), f["title"]) if x else f["title"]
+            vals = (f["level"], title, f["hit"][:60], f["fix"][:60], f["section"][:40], self.status.get(f["key"], ""))
             for c, v in enumerate(vals):
                 it = QTableWidgetItem(v); it.setData(Qt.UserRole, f["key"])
                 if c == 0:
-                    it.setForeground(D.color("crit" if f["level"] == T.FIX else "warn"))
+                    it.setForeground(D.color("crit" if f["level"] == T.FIX else ("muted" if f["level"] == XR.OK else "warn")))
+                if c == 1 and x:
+                    it.setToolTip(f["title"])
                 self.t.setItem(r, c, it)
         n_fix = sum(1 for f in self.found if f["level"] == T.FIX)
+        n_chk = sum(1 for f in self.found if f["level"] == T.CHECK)
+        n_ref = sum(1 for f in self.found if f["group"] == XR.GROUP)
         acc = sum(1 for v in self.status.values() if v == "Accepted")
-        self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {len(self.found) - n_fix} Check · {acc} accepted" if self.found else "")
+        self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {n_chk} Check · {acc} accepted"
+                         + (f" · {n_ref} cross-reference(s)" if n_ref else "") if self.found else "")
         self.b_copy.setEnabled(acc > 0)
 
     def selected(self):
@@ -198,6 +224,8 @@ class TechEditPage(QWidget):
             self.detail.setHtml("")
             return
         f = sel[0]
+        if f.get("xref"):
+            return self._show_xref(f)
         sent = html.escape(f["sentence"])
         if f["hit"]:
             sent = sent.replace(html.escape(f["hit"]), f"<span style='background:{D.tokens()['warn_soft']}'>{html.escape(f['hit'])}</span>", 1)
@@ -206,10 +234,56 @@ class TechEditPage(QWidget):
                             f"<p><b>Suggested:</b> {html.escape(f['fix'] or '')}</p><p style='color:gray'>{html.escape(f['why'])}</p>")
         self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
         self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
+        self.b_acc.setEnabled(True)
 
+    def _show_xref(self, f):
+        """4.253.0 (XR1): where it is, what it points to, what it shows now and will show."""
+        x = f["xref"]
+        state = next((k for k, v in XR.STATES.items() if v[0] == f["rule"]), "")
+        sent = html.escape(f["sentence"])
+        if f["hit"]:
+            sent = sent.replace(html.escape(f["hit"]), f"<span style='background:{D.tokens()['warn_soft']}'>{html.escape(f['hit'])}</span>", 1)
+        will = x.get("will") or ""
+        shows = html.escape(x.get("shows") or "") + ("" if will == x.get("shows") else f" &rarr; {html.escape(will)}")
+        self.detail.setHtml(f"<p><b>{html.escape(state)}</b> ({f['level']})</p>"
+                            f"<p style='color:gray'>{html.escape(f['section'])}</p><p>{sent}</p>"
+                            f"<p><b>Points to:</b> {html.escape(x.get('points') or '')}</p>"
+                            f"<p><b>Shows:</b> {shows}</p>"
+                            + (f"<p><b>Suggested:</b> {html.escape(f['fix'])}</p>" if f["fix"] else "")
+                            + f"<p style='color:gray'>{html.escape(f['why'])}</p>")
+        self.b_sheet.setText("Choose target...")
+        self.b_sheet.setEnabled(f["level"] != XR.OK and x.get("do") in ("relink", "link"))
+        self.b_acc.setEnabled(f["level"] != XR.OK)
+
+    def choose_target(self, findings=None, target=None):
+        """Choose target... on a cross-reference: the draft's headings and captions, closest first. Choosing accepts it."""
+        fs = [f for f in (findings if findings is not None else self.selected()) if f.get("xref")]
+        if not fs or not self.cur:
+            return None
+        f = fs[0]
+        if target is None:
+            from PySide6.QtWidgets import QInputDialog
+            tg = XR.closest(XR.targets(self.cur, self.standard()), f)
+            if not tg:
+                self.host.status("This draft has no headings or captions to point to.")
+                return None
+            names = [t["text"][:90] for t in tg]
+            pick, ok = QInputDialog.getItem(self, "Choose target", f"What should \"{f['hit'][:50]}\" point to?", names, 0, False)
+            if not ok:
+                return None
+            target = tg[names.index(pick)]
+        g = XR.choose(f, target)
+        self.found = [g if h["key"] == f["key"] else h for h in self.found]
+        self.status[f["key"]] = "Accepted"
+        self.fill()
+        return g
     # ------------------------------------------------------------ decisions
     def mark(self, st, findings=None):
         fs = findings if findings is not None else self.selected()
+        if st == "Accepted" and findings is None and len(fs) == 1 and fs[0].get("xref") and XR.fix_of(fs[0]) is None:
+            return 1 if self.choose_target(fs) else 0           # a broken one needs its target first
+        if st == "Accepted":
+            fs = [f for f in fs if f["level"] != XR.OK]
         for f in fs:
             self.status[f["key"]] = st
         if st == "Skipped" and fs:                        # skipped places stay skipped on the next review
@@ -230,6 +304,8 @@ class TechEditPage(QWidget):
         """A term the editor chose becomes the effort's: the written form flagged, the right one suggested; a word the
         spelling check did not know becomes known."""
         fs = findings if findings is not None else self.selected()
+        if fs and fs[0].get("xref"):
+            return self.choose_target(fs)
         s = self.sheet()
         for f in fs:
             if f["rule"] == "spelling":
@@ -253,13 +329,32 @@ class TechEditPage(QWidget):
         if not acc or not self.cur:
             self.host.status("Accept findings first: the copy holds the accepted ones.")
             return None
+        refs = [f for f in acc if f.get("xref")]
         out = out or TD.copy_path(self.cur)
         try:
-            got = TD.write(self.cur, acc, out)
+            got = TD.write(self.cur, [f for f in acc if not f.get("xref")], out)
         except PermissionError:
             self.host.status("That copy is open in Word. Close it, then make it again.")
             return None
-        diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
+        word = ""
+        if refs:                                           # 4.253.0 (XR3): Word re-points, links and updates them
+            try:
+                n = len([r for r in map(XR.fix_of, refs) if r])
+                XR.write_fixes(self.fixes_folder(), self.cur, out, refs)
+                word = (f" {n} cross-reference fix(es) for Word: open the copy in Word and run Apply Cross-reference Fixes "
+                        "(Stationkeeper Macros, Technical Edit).")
+            except OSError:
+                diag.swallowed()
+                word = " The cross-reference fixes could not be written for Word."
+        diag.activity("techedit_copy_made", n=got["changes"] + got["comments"], refs=len(refs))
         self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change(s), {got['comments']} comment(s)"
-                        + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + ".")
+                        + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + "." + word)
         return out
+
+    def fixes_folder(self):
+        """Where Word finds xref_fixes.json: the effort's Stationkeeper Data folder, else one beside the draft."""
+        ep = getattr(self.host, "effort_path", None)
+        if ep:
+            import effortdata as ED
+            return ED.folder(ep)
+        return os.path.join(os.path.dirname(self.cur), "Stationkeeper Data")

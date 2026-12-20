@@ -1454,6 +1454,19 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+TECHNICAL EDITING: CROSS-REFERENCES IN COPY REVIEW (4.253.0)
+  - Copy Review checks every cross-reference in the draft. Pick the kind Cross-references to see them all, fine ones
+    too (marked OK); under Every kind only the ones to look at are listed.
+  - Each row says its state: Broken (its target is gone), Shows an error, Out of date (it shows an old number or a
+    heading's old words), Mismatch (the words say Table and it points to a figure) or Typed (typed by hand, not
+    linked, such as "see Section 2.3"). The customer's Section L.4 is never listed.
+  - Select one: where it is (the section and its sentence), what it points to, and what it shows now and will show.
+  - Accept: an out-of-date one is updated, a typed one with its target found is linked. A broken one asks for its
+    target first. Choose target... (on the row) lists the draft's headings and captions, the closest first.
+  - Make the edited copy writes the accepted cross-references for Word. Open the copy (or the draft) in Word and run
+    Apply Cross-reference Fixes (Stationkeeper Macros 1.47.0, Technical Edit): it updates, re-points and links them
+    with tracked changes on and lists each one with its page. The draft itself is never changed by the app.
+  - Skip here and Skip in this effort work as for every Copy Review check.
 LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
   - No page has a line under its title: rest the pointer on the title to read what the page is for.
   - A card's explanation is its title's tooltip. A card that says what a choice will change keeps its line.

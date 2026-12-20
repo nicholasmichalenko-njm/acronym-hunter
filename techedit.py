@@ -13,10 +13,11 @@ import os, re, zipfile
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 FIX, CHECK = "Fix", "Check"
 GROUPS = ("Mechanics", "Consistency", "Chicago style", "Plain language", "Customer language", "Persuasion", "Leftovers",
-          "Acronyms", "Banned phrases")
+          "Acronyms", "Banned phrases", "Cross-references")
 LEVELS = {"full": ("Full copy review", GROUPS),
-          "consistency": ("Consistency and mechanics", ("Mechanics", "Consistency", "Chicago style", "Acronyms", "Leftovers", "Banned phrases")),
-          "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale"))}
+          "consistency": ("Consistency and mechanics", ("Mechanics", "Consistency", "Chicago style", "Acronyms", "Leftovers", "Banned phrases",
+                                                         "Cross-references")),
+          "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale", "Cross-references"))}
 SENTENCE_MAX = 30                                   # decision 2
 NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 TENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
@@ -156,7 +157,13 @@ def rules():
         ("file_left", "Leftovers", "Tracked changes, comments or hidden text still in the file", FIX, "3 comments"),
         ("acr_case", "Acronyms", "An acronym written another way than the acronym list", CHECK, "DOD for DoD"),
         ("acr_twice", "Acronyms", "An acronym spelled out more than once", CHECK, "(SOW) twice"),
-        ("banned", "Banned phrases", "The team's banned phrases (Team References)", FIX, "utilize"))]
+        ("banned", "Banned phrases", "The team's banned phrases (Team References)", FIX, "utilize"),
+        # 4.253.0 (XR1 to XR3): cross-references, read by xrefreview.py; Word fixes them (Apply Cross-reference Fixes)
+        ("xref_broken", "Cross-references", "A cross-reference whose target is gone", FIX, "Error! Reference source not found."),
+        ("xref_error", "Cross-references", "A cross-reference that shows an error", FIX, "Error! Bookmark not defined."),
+        ("xref_stale", "Cross-references", "A cross-reference that shows an old number", FIX, "Figure 3 for Figure 4"),
+        ("xref_mismatch", "Cross-references", "A cross-reference whose words name another kind than its target", CHECK, "Table 2 to a figure"),
+        ("xref_typed", "Cross-references", "A reference typed by hand, not linked", CHECK, "see Section 2.3"))]
 
 
 RULE = {r["id"]: r for r in rules()}
@@ -184,10 +191,12 @@ def _matches_case(src, new):
 
 
 # ------------------------------------------------------------------ the review
-def review(source, level="full", sheet=None, refs=None):
+def review(source, level="full", sheet=None, refs=None, path=None):
     """Findings for one draft. source: a .docx path or (paragraphs, leftovers) from read(). sheet: the effort's style sheet
     {"terms": {written: right}, "off": [rule ids], "skips": [keys]}. refs: {"dictionaries": set of words, "acronyms":
-    {term: definition}, "banned": [items], "other_names": [names of other efforts], "customer_terms": {word: theirs}}."""
+    {term: definition}, "banned": [items], "other_names": [names of other efforts], "customer_terms": {word: theirs},
+    "standard": the effort's standard (caption labels for cross-references)}. path: the .docx when source is read()'s (cross-
+    references need the file)."""
     paras, left = read(source) if isinstance(source, str) else source
     sheet, refs = sheet or {}, refs or {}
     groups = set(LEVELS.get(level, LEVELS["full"])[1])
@@ -369,6 +378,10 @@ def review(source, level="full", sheet=None, refs=None):
                     _f(out, "banned", p, m.start(), m.end(), it.get("Use instead") or "Rewrite", it.get("Why") or "On the team's banned list.",
                        level=lvl, section=sec)
     _caps_and_keep(out, paras, sheet, acr, words, on, sec_of)
+    xpath = source if isinstance(source, str) else path
+    if xpath and "Cross-references" in groups:            # 4.253.0 (XR1 to XR3): every reference, fine ones as OK
+        import xrefreview as XR
+        out += [f for f in XR.findings(xpath, refs.get("standard")) if f["rule"] == "xref_ok" or on(f["rule"])]
     if on("file_left") and any(left.values()) and paras:
         what = ", ".join(f"{n} {k}" for k, n in (("tracked changes", left["tracked"]), ("comments", left["comments"]),
                                                    ("hidden text runs", left["hidden"])) if n)
