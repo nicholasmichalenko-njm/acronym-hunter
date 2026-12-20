@@ -147,19 +147,21 @@ check("the line across the top shows on every Acronyms tab", all((w.go(k), pump(
 w.go("drafts"); pump(3)
 check("... and not on another page", not line.isVisibleTo(w))
 w.go("acronyms"); pump(3)
-check("it says Customer's lists: 0 (this effort) and My database: N terms (this PC)", line.cust.text() == "Customer's lists: 0 (this effort)"
-      and line.db.text().startswith("My database: ") and line.db.text().endswith("terms (this PC)"), (line.cust.text(), line.db.text()))
-check("... each with Add a file", line.cust_add.text() == "Add a file" and line.db_add.text() == "Add a file" and line.cust_add.isVisibleTo(w))
+check("it says Customer's lists: 0 of 0 in use (this effort) and Databases: N of M in use (this PC) (4.252.0, AM2)",
+      line.cust.text() == "Customer's lists: 0 of 0 in use (this effort)"
+      and line.db.text().startswith("Databases: ") and line.db.text().endswith("in use (this PC)"), (line.cust.text(), line.db.text()))
+check("... each a dropdown, no Add a file (AM2, C8, C36)", line.cust.menu() is not None and line.db.menu() is not None
+      and not hasattr(line, "cust_add"))
 cl = os.path.join(tmp, "Kestrel_customer_list.csv")
 open(cl, "w", encoding="utf-8").write("Acronym,Definition\nKTS,Kestrel Test Stand\nKPO,Kestrel Program Office\n")
 TL.add_customer(w, [cl]); pump()
 check("Add a file beside Customer's lists keeps the list with the effort", len(w.ws.get("client_lists", [])) == 1
-      and line.cust.text() == "Customer's lists: 1 (this effort)", (w.ws.get("client_lists", []), line.cust.text()))
+      and line.cust.text() == "Customer's lists: 1 of 1 in use (this effort)", (w.ws.get("client_lists", []), line.cust.text()))
 db = os.path.join(tmp, "my_database.csv")
 open(db, "w", encoding="utf-8").write("Term,Category,Definition,Action\nKXV,Acronym,Kestrel Crossing Vehicle,Include\nKXW,Acronym,Kestrel Crossing Wing,Include\n")
 info = TL.add_database(w, db); pump()
 check("Add a file beside My database runs the loader Team References runs, into the same database", bool(info) and info["rows"] == 2 and TL.db_terms() >= 2
-      and {"KXV", "KXW"} <= {r[0] for r in A.read_db_rows()} and f"{TL.db_terms():,} terms" in line.db.text(), (info, line.db.text()))
+      and {"KXV", "KXW"} <= {r[0] for r in A.read_db_rows()}, (info, line.db.text()))
 
 # ---- NT5, NT5a: List
 w.go("acrlist"); pump()

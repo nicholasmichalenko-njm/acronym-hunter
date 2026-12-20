@@ -107,7 +107,11 @@ class AcronymSession(AcronymRules):
     # ------------------------------------------------------------ what the window would have done
     def set_client_lists(self, lists):
         self.client_lists = lists
-        A.set_client_lists(lists)
+        try:                                                 # 4.252.0 (AM2, C11): only the lists ticked for this effort
+            off = set(self.ws.get("client_lists_off", []) or []) if self.ws is not None else set()
+        except Exception:  # noqa: BLE001  a workspace without the key
+            diag.swallowed(); off = set()
+        A.set_client_lists([x for x in lists or [] if x.get("name") not in off])
 
     def session_changed(self):
         pass

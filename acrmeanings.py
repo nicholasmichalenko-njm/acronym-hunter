@@ -10,7 +10,6 @@ others(s, term, definition) -> [{"definition", "source", "why"}]: every meaning 
 words(source) -> where a suggestion comes from, in plain words; said(x) -> the same for one suggestion, with its place
 tip(xs) -> the lines a tooltip shows
 Rules only (No AI); nothing leaves the PC."""
-import os
 import re
 
 import acrsuggest as AS
@@ -28,10 +27,7 @@ def _norm(x):
 def _database():
     """This PC's database, read once and again only when its file changes."""
     import app_gui as A
-    try:
-        key = (A.DB_FILE, os.path.getmtime(A.DB_FILE))
-    except OSError:
-        return {}
+    key = __import__("acrdbs").stamp()                          # 4.252.0 (AM2): every ticked database, and the ticks
     if _DB["key"] != key:
         try:
             _DB["include"] = A.load_database()[0]

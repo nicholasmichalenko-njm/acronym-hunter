@@ -594,14 +594,14 @@ def load_database():
     exclude_db = {}
     exclude_upper = set()
 
-    if not os.path.exists(DB_FILE):
+    rows = __import__("acrdbs").raw_rows()             # 4.252.0 (AM2, C7): every ticked database, My database first
+    if not rows:
         _exclusion_lists(include_db, exclude_db, exclude_upper, [], [], {})   # 4.188.0: the workbook holds with no database
         return include_db, exclude_db, exclude_upper
-
     import alt_forms
     alts_of = {}                                       # 2.26.0: primary -> its alternate forms
     db_excl, held = [], []
-    for raw_row in read_csv_rows(DB_FILE):
+    for raw_row in rows:
         row = db_row(raw_row)
         cell, cell_alts = alt_forms.split_term(row.get("Term", ""))
         term = fold(cell)
@@ -2548,7 +2548,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.251.0"            # keep in step with version_info.txt
+APP_VERSION = "4.252.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"

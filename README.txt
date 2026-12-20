@@ -1454,6 +1454,18 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+ACRONYMS: SEVERAL DATABASES, EACH TICKED ON OR OFF (4.252.0)
+  Settings has Acronym databases: My database (this PC) and any other acronym
+  database files you add (Excel or CSV, the database's columns, or a two-column
+  list). Add a database..., Remove and Remove all. Each has a tick: the scan runs
+  only against the ticked ones. An added database is read where it is and never
+  changed; Add to database still writes to My database (this PC).
+  The line across the top of the Acronyms tabs says Customer's lists: N of M in
+  use (this effort) and Databases: N of M in use (this PC). Each opens a list
+  with a tick for each one, the same ticks as Settings. A customer's list
+  ticked off is kept with the effort, but its meanings are not used. Add a file
+  is gone from that line: customer's lists come in through Documents.
+
 ACRONYMS: THE CUSTOMER'S DOCUMENTS BESIDE OURS ON LISTS (4.251.0)
   - Select one term on Lists: a line beside it says how the customer's documents use it and spell it out, and
     whether our meaning matches ("Ours matches.", or both meanings and "they differ"). A term the customer uses but

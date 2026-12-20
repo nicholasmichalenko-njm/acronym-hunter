@@ -109,6 +109,7 @@ class SettingsPage(QWidget):
                          actions=[D.button("Load a new version...", None, lambda: self.load_master())])
         self.db_text = self.db.add(D.label("", "muted"))
         self.db.hide()                                   # 3.77.0: shown in Team References; load_master stays here
+        __import__("skqt.settingsdbs", fromlist=["x"]).install(self, v)   # 4.252.0 (AM2, C8): several databases, ticked
         self.ri_card = D.Card("Shred: decisions and captures", "Every decision (L, M, SOW, Interest, Support, Customer's, "   # 3.29.0
                               "Ignore) and every capture in Shred: its name, key, color, whether it shows and where; which "
                               "decisions an effort type hides (an RFI hides L, M and SOW and shows Interest); the team's own captures.",
