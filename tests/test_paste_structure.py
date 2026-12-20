@@ -31,9 +31,9 @@ def run():
     C.extract(fc, heads)
     res = S.suggest(fc, heads)
     lines = res["text"].splitlines()
-    assert lines[0] == "Volume I Technical" and "    1.1 Technical Approach [L.4.1]" in lines and "    1.2 Management Approach [L.4.2]" in lines, lines
+    assert lines[0] == "Volume I Technical" and "    1.1 Technical Approach [L.8.1]" in lines and "    1.2 Management Approach [L.8.2]" in lines, lines
     assert "Volume II Management" in lines and "Volume III Cost" in lines and res["volumes"] == 3, lines
-    assert any("Past Performance [L.3]" in l for l in lines), "a Section L heading with no volume is listed last to place"
+    assert any("Past Performance [L.7]" in l for l in lines), "a Section L heading with no volume is listed last to place"
     assert res["total_pages"] == "50" and any("50 pages" in n for n in res["notes"]), res["notes"]
     assert not any("General Instructions" in l for l in lines), "instruction-only headings are not sections"
     vols = S.find_volumes([("x", "Volume I - Technical Proposal (not to exceed 25 pages). Volume II: Cost Volume, 10 pages.")])
@@ -41,7 +41,7 @@ def run():
     none = S.suggest([("memo.docx", [("memo.docx (para 1-1)", "Nothing about the proposal here.")])], [])
     assert none["text"] == "" and "Type the structure" in none["notes"][-1]
     outline = C.parse_outline(res["text"])
-    lab, score = C.suggest_map({"section": "L.4.1", "text": "Describe the thermal approach.", "lead": ""}, outline)
+    lab, score = C.suggest_map({"section": "L.8.1", "text": "Describe the thermal approach.", "lead": ""}, outline)
     assert lab.startswith("1.1 Technical Approach") and score >= 2.5, (lab, score)
     print("paste and structure ok")
 

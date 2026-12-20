@@ -1,6 +1,8 @@
 """Fictional RFP test samples for the compliance matrix (2.8.0): test_samples/rfp/.
 Word file with real Heading styles (Sections C, L, M) and a PDF of Section L whose lines wrap mid-sentence.
-The PDF needs reportlab (a development tool, not shipped): python -m pip install reportlab."""
+The PDF needs reportlab (a development tool, not shipped): python -m pip install reportlab.
+4.261.0 (MP4 of open item 209): Section L is numbered L.1, L.6, L.7 and L.8 here, so no number clashes with the walk's
+own Section L in test_samples/rfp_walk (L.1 to L.5; tests/test_kestrelnumbers42610.py)."""
 import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -22,12 +24,12 @@ RFP = [
     ("p", "Proposals shall not exceed 50 pages, excluding the cover page and table of contents."),
     ("p", "Text shall be 12-point Times New Roman with 1-inch margins on 8.5 x 11 inch pages."),
     ("p", "Proposals are due no later than 2:00 p.m. Mountain Time on December 15, 2026."),
-    ("h", 2, "L.4 TECHNICAL VOLUME"),
-    ("h", 3, "L.4.1 Technical Approach"),
+    ("h", 2, "L.8 TECHNICAL VOLUME"),
+    ("h", 3, "L.8.1 Technical Approach"),
     ("p", "The Offeror shall describe its approach to the thermal design required by C.2.1, including analysis methods and margins."),
     ("p", "The offeror shall: (a) identify the five highest technical risks; (b) describe mitigation plans for each risk; and (c) provide a risk register as Attachment J-3."),
     ("p", "Describe the verification approach for each requirement in Section C."),
-    ("h", 3, "L.4.2 Management Approach"),
+    ("h", 3, "L.8.2 Management Approach"),
     ("p", "The Offeror must provide an Integrated Master Schedule (IMS) as Attachment J-2."),
     ("p", "The Offeror may include resumes of key personnel. Resumes do not count toward the page limit."),
     ("h", 1, "SECTION M - EVALUATION FACTORS FOR AWARD"),
@@ -40,13 +42,13 @@ RFP = [
 
 L_PDF = """SECTION L - INSTRUCTIONS TO OFFERORS
 This document is a fictional test sample.
-L.2 VOLUME ORGANIZATION
-L.2.1 The Offeror shall organize the proposal into three volumes: Volume I Technical, Volume II
+L.6 VOLUME ORGANIZATION
+L.6.1 The Offeror shall organize the proposal into three volumes: Volume I Technical, Volume II
 Management, and Volume III Cost. Each volume shall begin with a table of contents.
 The Government will not evaluate information submitted outside the designated volume.
-L.2.2 Electronic copies shall be submitted as searchable PDF files. File names shall follow
+L.6.2 Electronic copies shall be submitted as searchable PDF files. File names shall follow
 the convention Offeror_Volume_Number.pdf.
-L.3 PAST PERFORMANCE
+L.7 PAST PERFORMANCE
 The Offeror shall provide no more than three past performance references for contracts
 performed within the last five years. For each reference, the Offeror shall:
 (a) state the contract number and value;
@@ -76,7 +78,7 @@ def main():
     c.setFont("Helvetica", 11)
     y = 740
     for i, line in enumerate(L_PDF.splitlines()):
-        if i == 9:                                   # page break inside L.3 (mid-paragraph)
+        if i == 9:                                   # page break inside L.7 (mid-paragraph)
             c.showPage(); c.setFont("Helvetica", 11); y = 740
         c.drawString(72, y, line); y -= 16
     c.save()

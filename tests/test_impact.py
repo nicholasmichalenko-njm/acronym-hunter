@@ -19,7 +19,7 @@ def run():
     amd = amend(src, os.path.join(d, "Kestrel_RFP_Amd1.docx"), [
         ("December 15, 2026", "December 22, 2026"),
         ("exceed 50 pages", "exceed 40 pages"),
-        ("L.4.2 Management Approach", "L.4.2 Management and Schedule Approach"),
+        ("L.8.2 Management Approach", "L.8.2 Management and Schedule Approach"),
         ("an Integrated Master Schedule (IMS) as Attachment J-2.",
          "an Integrated Master Schedule (IMS) as Attachment J-2. The Offeror shall provide a Small Business Participation Plan (SBPP) "
          "as Attachment J-7. The SBPP shall describe verification by analysis and test. Verification by analysis and test applies "
@@ -75,7 +75,7 @@ def run():
     assert [(x["owner"], x["map"]) for x in c["removed"]] == [("J. Smith", "1.1 Management Approach")]
     assert len(c["added"]) == 3 and all(not a["id"] and not a["decision"] for a in c["added"])
     # structure, acronyms, keywords
-    assert r["structure"] == [{"num": "L.4.2", "change": "renamed", "was": "Management Approach", "now": "Management and Schedule Approach",
+    assert r["structure"] == [{"num": "L.8.2", "change": "renamed", "was": "Management Approach", "now": "Management and Schedule Approach",
                                "ours": "1.1 Management Approach"}], r["structure"]
     acr = {x["term"]: x for x in r["acronyms"]["new"]}
     assert set(acr) == {"SBPP", "TRL"} and acr["SBPP"]["count"] == 2 and acr["TRL"]["in_master"] and not acr["SBPP"]["in_list"]
