@@ -87,6 +87,7 @@ class AcronymSession(AcronymRules):
         self.first_use_set = {}                              # 3.51.0: {term: {file: place}} chosen first uses
         self.pictures = {}                                   # 4.29.2: {file: [[place, words read]]} every picture the reader saw
         self.variants_auto, self.variant_no = {}, []          # 4.233.0 (VT1): ties acrvariants made, writings untied
+        self.wrong_auto = {}                                   # 4.249.0: ties acrwrong made (wrong form -> right)
         self._last_vc = None
         self.selected_term = None
         self.matrix = None                                   # the Qt edition sets the open compliance matrix (keyword asks)
@@ -213,6 +214,7 @@ class AcronymSession(AcronymRules):
         self.pictures = dict(s.get("pictures") or {})                 # 4.29.2: every picture the reader saw, by file
         self.variants_auto = dict(s.get("variants_auto") or {})       # 4.233.0 (VT1): ties made by acrvariants
         self.variant_no = list(s.get("variant_no") or [])             # ... and the writings he untied
+        self.wrong_auto = dict(s.get("wrong_auto") or {})             # 4.249.0: ties acrwrong made (wrong form -> right)
         for t in self.omitted:                                        # results saved before 3.51.0 kept the flag only
             if t in self.results:
                 self.results[t]["excluded"] = True
@@ -323,6 +325,7 @@ class AcronymSession(AcronymRules):
                 "omitted": getattr(self, "omitted", {}), "parts": getattr(self, "parts", {}), "rules_extra": getattr(self, "rules_extra", {}), "first_use_set": getattr(self, "first_use_set", {}),
                 "pictures": getattr(self, "pictures", {}),
                 "variants_auto": getattr(self, "variants_auto", {}), "variant_no": getattr(self, "variant_no", []),
+                "wrong_auto": getattr(self, "wrong_auto", {}),
                 "last_scan": {"paths": (self.last_scan or {}).get("paths", []), "folder": (self.last_scan or {}).get("folder")}
                 if self.last_scan else last_scan}
 
@@ -380,6 +383,8 @@ class AcronymSession(AcronymRules):
         self.apply_plurals()
         __import__("acrkeep").apply(self)                       # 4.96.0: a kept part's pattern (OPGA-15 reads as OPGA)
         self.apply_forms()                                      # 3.34.1
+        import acrwrong                                         # 4.248.0 (WT2): the team sheet's rules found go on the wall;
+        acrwrong.from_sheet(self); acrwrong.apply(self)         # a wrong form (POP) is tied to its right one (PoP)
         self.apply_omitted()                                    # 3.51.0: Omit holds on every scan
         acrskip.apply(self.results)                             # 4.139.0 (SK1): Left out always, on every scan
         XL = __import__("exclusionlists")

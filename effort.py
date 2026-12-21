@@ -389,6 +389,23 @@ class EffortList:
             return True
         return False
 
+    def rename(self, old, new):
+        """4.248.0 (TF-A, design 3): the row of old becomes new, keeping its decision, meaning, flags and first use.
+        With a row for new already, old's row goes and new's keeps its own. Returns True when the list changed."""
+        new = " ".join(str(new or "").split())
+        if old not in self.rows or not new or new == old:
+            return False
+        row = self.rows.pop(old)
+        i = self.order.index(old)
+        if new in self.rows:
+            self.order.remove(old)
+        else:
+            row["Term"] = new
+            self.rows[new] = row
+            self.order[i] = new
+        self._hist(new, f"corrected from {old}")
+        return True
+
     # ------------------------------------------------------------ keywords (2.16.0)
     def keyword(self, text):
         k = " ".join((text or "").split()).casefold()

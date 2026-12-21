@@ -1257,7 +1257,7 @@ THE EFFORT'S WORKBOOK: THE REST OF OVERVIEW (4.187.0)
     app's), Question, RFP text, Document, Section, Page, Paragraph, Category, Status, Owner, Answer, Answer came in,
     Note. Deliverables: Name, Kind, Owner, Status, Due, Format, Page limit, Done (%), Notes. Wall of Truth: What,
     Value, Kind, Appears beside, Wrong forms, Owner, Source, Notes, Last confirmed (the app's). Only the effort's
-    own truths; the team's wall stays in the app.
+    own truths; the Global facts stay in the app.
   - Enough for a row: a name (people, team, deliverables), what we need (a data call), a question or the customer's
     wording (Customer Q&A), what and its value (a truth). The app fills the code, the number and the status.
   - Customer and Solicitation number on the Effort tab are now read too: a change there goes into the effort's
@@ -1486,6 +1486,31 @@ ACRONYMS: FIRST USE, ACCEPT OR DENY, AND UNDO (4.250.0)
     author... are gone from it; move the start with Count from another paragraph... on the Counted from line.
   - First use (Excel) says Missing first use, Accepted and Denied the same way.
 
+RIGHT FORMS: SUGGESTED ON THE CARD, PLACES TO FIX (4.249.0)
+  - A find written like a term on the effort list with other capitals, one letter off or two letters swapped: its
+    card shows Wrong letter case of PoP? or Misspelling of CDRL?; it opens Wrong form of... filled in. A plural is
+    never a misspelling.
+  - A row taken off the Global Wall of Truth leaves each effort's Wall of Truth at its next scan (unless the effort added to
+    it).
+  - From a picture, a wrong form that differs only in c, o, p, s, v, w, x or z is "May read as POP: check the picture".
+  - Export the list... (Excel): a Places to fix tab lists every wrong form in our drafts and graphics. The Word lists
+    show only the right form.
+  - Word (Stationkeeper Macros 1.46.0): Mark Wrong Forms comments each wrong form from the effort's Wall of Truth
+    ("Write PoP: incorrect letter case."). It changes no text. The wall's right forms reach Word with the effort's rules.
+RIGHT FORMS: THE GLOBAL WALL OF TRUTH, WRONG FORM OF..., CORRECT THE TERM... (4.248.0)
+  - Global Wall of Truth.xlsx beside Global Standards holds the right forms every effort reads (Write it as, Never write, Kind). The Wall
+    of Truth page's Global side lists them, with Add..., Remove and Open in Excel. Every effort reads it.
+  - A row goes on an effort's Wall of Truth once its right form or a wrong form is found in that effort's documents
+    (at each acronym scan, and at Check the drafts on the Wall of Truth).
+  - Acronyms, a find's card: Wrong form of... ties the find to its right form, with the reason (Incorrect letter case or
+    Misspelling), the rule on this effort's wall and, ticked, on the Global Wall of Truth. Lists' Flagged column says where.
+  - Lists, a row's right-click: Correct the term... renames the row and, ticked, the database row (kept on reload).
+  - Copy Review flags the team's wrong forms; the effort's own style sheet wins where both have a term.
+WALL OF TRUTH: CAPITALS COUNT, PICTURES READ (4.247.0)
+  - A Never write form that differs from the right one only by capitals (POP for PoP) is matched as written: POP is
+    flagged, PoP is not. Other wrong forms still match in any capitals.
+  - Check the drafts also reads the text the acronym scan kept for the pictures in our drafts; a wrong form there is
+    listed with its picture and "in a picture".
 LOOK: TITLES SPEAK, TOOLTIPS EXPLAIN (4.242.0)
   - No page has a line under its title: rest the pointer on the title to read what the page is for.
   - A card's explanation is its title's tooltip. A card that says what a choice will change keeps its line.
@@ -3877,7 +3902,7 @@ THE WALL OF TRUTH (3.3.0)
   - Check the drafts reads the Word files in the Volumes folder sentence by sentence: every number beside a truth's
     words that does not match, every old value still in use, and every wrong form, with the volume, section and
     sentence. Right as written leaves a finding out next time. Export... gives the editors a workbook.
-  - The team's wall: Save to the team's wall shares a company fact; Add the team's facts brings the ones an effort
+  - The Global facts: Save to the Global facts shares a company fact; Add the Global facts brings the ones an effort
     lacks into it. Export the wall... makes the page to post in the war room and hand to writers. The readable copy
     has Wall of Truth.csv.
 

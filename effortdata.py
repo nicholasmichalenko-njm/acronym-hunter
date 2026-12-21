@@ -135,20 +135,27 @@ def rules(config_dir, ws, effort_path, std=None):
         out["fonts"] = [{"font": f, "allowed": True} for f in fonts]
     acr, ign = _acronyms(effort_path)
     out["acronyms"], out["ignore"] = acr, ign
-    out.update(technical_edit(ws, {a["acronym"]: a["definition"] for a in acr}))
-    out["settings"].update(NumberedPartsCapitalized=True, PercentStyle="%")   # 4.229.0 (TE1): his Q5 and Q6 of 2026-12-18
+    out.update(technical_edit(ws, {a["acronym"]: a["definition"] for a in acr}, config_dir))
+    out["right_forms"] = right_forms(ws)                                     # 4.249.0 (M-TF)
+    import ruleset as RS                                       # RU1 (4.243.0): the values on Rules (his Q5 and Q6 the default)
+    vals = RS.writing_values(config_dir, ws)
+    out["settings"].update(NumberedPartsCapitalized=vals.get("numbered_parts") != "Lower case",
+                           PercentStyle=vals.get("percent") or "%", LongSentenceWords=int(vals.get("long_sentence") or 30))
     if limits:
         out["page_limits"] = limits
+    RS.refresh_effort(ws)
+    out["rules"] = RS.for_macros(config_dir, ws)                # RU4 (4.246.0): the rules in use, as the Rules tab has them
+    out["settings"]["RulesFrom"] = "This effort"
     return out
 
 
-def technical_edit(ws, acronyms):
+def technical_edit(ws, acronyms, config_dir=None):
     """4.229.0 (TE1 of claude/stationkeeper-technical-editing-direction.md, "one list"): the effort's style sheet as the
     macros read it, one collection per sheet (Style Terms, Known Words, Edit Rules, Keep Together, Proper Nouns). A
     workbook sheet of the same name is the macros' fallback when no effort is linked."""
     import techedit as T
     import techsheet as TS
-    s = TS.sheet(ws)
+    s = TS.for_review(config_dir, ws) if config_dir else TS.sheet(ws)   # RU1: every rule not in force is off
     keep = [{"text": k["text"], "kind": k["kind"]} for k in s["keep"]]
     have = {k["text"].casefold() for k in keep}
     keep += [{"text": t, "kind": "Acronym"} for t in TS.acronym_keeps(acronyms) if t.casefold() not in have]
@@ -157,6 +164,25 @@ def technical_edit(ws, acronyms):
             "edit_rules": [{"rule": r["id"], "finds": r["finds"], "on": r["id"] not in s["off"]} for r in T.rules()],
             "keep_together": keep,
             "proper_nouns": [{"word": w, "source": f} for w, f in sorted(TS.proper_nouns(s, acronyms).items(), key=lambda x: x[0].casefold())]}
+
+
+def right_forms(ws):
+    """4.249.0 (M-TF of claude/stationkeeper-acronyms-direction.md): the effort's Wall of Truth right forms for the Word
+    macro that comments each Never write form in a draft (his card of 2026-12-17, "Yes, a comment on each"). Each Term
+    or Name truth with wrong forms: write (the right form), never (its wrong forms, comma-separated), kind."""
+    out = []
+    try:
+        import acrwrong as WR
+        import effortrec as R
+        import walloftruth as WT
+        if ws is None or not getattr(ws, "root", None):
+            return out
+        kinds = {t["value"]: t.get("kind") for t in WT.items(R.Record(ws.root))}
+        for right, wrongs in WR.rules(R.Record(ws.root)):
+            out.append({"write": right, "never": ", ".join(wrongs), "kind": kinds.get(right) or "Term"})
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return sorted(out, key=lambda x: x["write"].casefold())
 
 
 def dictionary_words(config_dir, effort_path, ws=None):
@@ -361,7 +387,8 @@ def _inputs_stamp(w):
     import app_gui as A
     paths = [w.effort_path, os.path.join(w.config_dir, "production_standards.json"), os.path.join(w.config_dir, "banned_words.csv"),
              os.path.join(A.CONFIG_DIR, "banned_words.csv"), os.path.join(w.config_dir, "custom_dictionaries.json"),
-             os.path.join(w.ws.p("documents"), "index.json"), os.path.join(folder(w.effort_path), "manifest.json")]
+             os.path.join(w.ws.p("documents"), "index.json"), os.path.join(folder(w.effort_path), "manifest.json"),
+             os.path.join(w.ws.root, "record.json")]                   # 4.249.0 (M-TF): the Wall of Truth's right forms
     out = []
     for p in paths:
         try:

@@ -108,6 +108,10 @@ ASK.add("Dr.", folder=cfg)
 import openpyxl as _OX
 _rm = {r[0].value: r[1].value for r in _OX.load_workbook(XLS.path(cfg))[XLS.README].iter_rows(min_row=1, max_row=5)}
 check("exclusion lists workbook", _rm.get("Format") == F.number("exclusion lists workbook") == XLS.FORMAT, _rm)
+import teamsheet as TSHT                                     # 4.248.0: the team Style Sheet
+TSHT.add("PoP", ["POP"], folder=cfg)
+_rm = {r[0].value: r[1].value for r in _OX.load_workbook(TSHT.path(cfg))[TSHT.README].iter_rows(min_row=1, max_row=5)}
+check("global wall of truth workbook", _rm.get("Format") == F.number("global wall of truth workbook") == TSHT.FORMAT, _rm)
 XLS.carry_database([("KQX", "KQX", "")], folder=cfg)
 check("exclusion carried", json.load(open(os.path.join(cfg, XLS.CARRIED), encoding="utf-8"))["format"] == F.number("exclusion carried") == 1)
 import notterms as NTM                                        # 4.167.0: Not a term across efforts (LR4)
@@ -183,7 +187,7 @@ import acrdbs as ADB                                     # 4.252.0 (AM2): the ac
 ADB.PATH = os.path.join(cfg, "acronym_databases.json"); ADB.add([os.path.join(cfg, "Kestrel team database.csv")])
 _ad = json.load(open(ADB.PATH, encoding="utf-8"))
 check("acronym databases", _ad["format"] == F.number("acronym databases") == ADB.FORMAT and _ad["mine"] is True and len(_ad["more"]) == 1, _ad)
-check("every kind is checked here", len(F.FORMATS) == 52, len(F.FORMATS))   # 4.252.0: the acronym databases; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+check("every kind is checked here", len(F.FORMATS) == 53, len(F.FORMATS))   # 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
