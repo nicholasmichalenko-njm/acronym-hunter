@@ -2,7 +2,7 @@
 Word file with real Heading styles (Sections C, L, M) and a PDF of Section L whose lines wrap mid-sentence.
 The PDF needs reportlab (a development tool, not shipped): python -m pip install reportlab.
 4.261.0 (MP4 of open item 209): Section L is numbered L.1, L.6, L.7 and L.8 here, so no number clashes with the walk's
-own Section L in test_samples/rfp_walk (L.1 to L.5; tests/test_kestrelnumbers42610.py)."""
+own Section L in test_samples/rfp_walk (L.1 to L.5; tests/test_samplenumbers42610.py)."""
 import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
