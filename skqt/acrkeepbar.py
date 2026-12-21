@@ -104,6 +104,9 @@ def open_pieces(op, f, find):
     col.addWidget(f.keep_typed)
     f.keep_main = D.button("", "primary", lambda: _keep_picked(op, f, find))
     col.addWidget(f.keep_main)
+    f.keep_each = D.button("", None, lambda: _keep_each(op, f, find),           # KE1 (2026-12-21): two parts, each its own
+                           f"Each picked part is its own find to decide; {find} is not kept as one term")
+    col.addWidget(f.keep_each)
     f.keep_says = D.label("", "muted"); col.addWidget(f.keep_says)
     col.addWidget(D.button("Back", "ghost", lambda: close(op, f), "Close this without changing anything"))
     f.keys["enter"] = f.keep_main.click
@@ -119,22 +122,69 @@ def picked(f, find):
     return KP.part_of(find, [i for i, b in getattr(f, "piece_btns", {}).items() if b.isChecked()])
 
 
+def picked_each(f, find):
+    """KE1: the picked pieces as separate parts (LH and MLG of LH MLG), or [] (typed, or fewer than two)."""
+    typed = getattr(f, "keep_typed", None)
+    if typed is not None and typed.text().strip():
+        return []
+    return KP.parts_each(find, [i for i, b in getattr(f, "piece_btns", {}).items() if b.isChecked()])
+
+
+def each_label(parts):
+    return "Keep " + (" and ".join(parts) if len(parts) == 2 else ", ".join(parts[:-1]) + " and " + parts[-1]) + " on their own"
+
+
 def _say_part(f, find):
     part = picked(f, find)
+    each = picked_each(f, find)
+    b = getattr(f, "keep_each", None)
+    if b is not None:
+        b.setText(each_label(each) if each else "")
+        b.setVisible(bool(each and part))                  # the whole picked: the main button keeps them on their own
+    if each and not part:
+        f.keep_main.setText(each_label(each)); f.keep_main.setEnabled(True)
+        f.keep_says.setText(f"{' and '.join(each)} are each a find to decide. {find} is not kept as one term and is not "
+                            "offered again in this effort.")
+        return each
     f.keep_main.setText(f"Keep {part}" if part else "Keep")
     f.keep_main.setEnabled(bool(part))
     f.keep_says.setText(f"{part} is the term. {find} stays found as written, counts for {part}, and is not offered again "
                         "in this effort." if part else (f"{f.keep_typed.text().strip()} is not a part of {find} as written: type it as it is in {find}."
                                 if getattr(f, "keep_typed", None) is not None and f.keep_typed.text().strip()
-                                else f"Pick the part of {find} that is the term."))
+                                else f"Pick the part of {find} that is the term, or two parts to keep each on its own."))
     return part
 
 
 def _keep_picked(op, f, find):
     part = picked(f, find)
     if not part:
-        return None
+        return _keep_each(op, f, find)
     return run(op, f, find, part)
+
+
+def _keep_each(op, f, find):
+    """KE1: every picked part its own find to decide; the find as written is not kept as one term. One line with Undo."""
+    each = picked_each(f, find)
+    if not each:
+        return None
+    from . import acrmove as MV
+    s = op.session
+    after = MV.handled(op)
+    kept, back = KP.keep_each(s, find, each)
+    if not kept:
+        op.page.host.status(f"{find} could not be kept as {' and '.join(each)}.")
+        return None
+    diag.activity("acronym_parts_kept_each", n=len(kept))
+    line = f"{' and '.join(kept)} are kept from {find}, each on its own. {find} is not offered again in this effort."
+    open_ = [p for p in kept if AG.state_of(s.results.get(p) or {}) == "decide"]
+    op.decided("", undo=back, line=line, move=not open_)
+    if open_:                                        # the first part still to decide, where the find was
+        idx = [i for i, x in enumerate(op.items) if x.get("term") in open_ and op.visible(i) and not x.get("behind")]
+        same = [i for i in idx if after is not None and MV.order_of(op.items[i])[:2] == after[:2]]
+        if same or idx:
+            op.force_decide = True
+            op.select((same or idx)[:1])
+    return line
 
 
 # ------------------------------------------------------------------ the question, asked once
