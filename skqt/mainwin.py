@@ -2,7 +2,7 @@
 the tkinter edition), the steps of Compliance that are in Qt so far (Read RFP, Review), the status line, and autosave
 of the compliance matrix two seconds after each change."""
 import os
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QButtonGroup, QComboBox, QCompleter, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow,
                                QMessageBox, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
@@ -1052,6 +1052,7 @@ class MainWindow(QMainWindow):
         else:
             pg = self.pages[step]
             __import__("skqt.stdbar", fromlist=["x"]).entering(self, step)   # 4.175.0: the side in view, before the page reads
+            __import__("skqt.macrotake", fromlist=["x"]).run(self)          # 4.269.0 (MC1): the macros' captures come in
             if hasattr(pg, "refresh"):
                 pg.refresh()
         self.stack.setCurrentWidget(pg)
@@ -1263,6 +1264,11 @@ class MainWindow(QMainWindow):
         except Exception:
             diag.swallowed()
             return ""
+
+    def changeEvent(self, e):
+        super().changeEvent(e)
+        if e.type() == QEvent.Type.ActivationChange and self.isActiveWindow():   # 4.269.0 (MC1): back at the front
+            __import__("skqt.macrotake", fromlist=["x"]).run(self)
 
     def closeEvent(self, e):
         if not self.read_page.confirm_stop():         # 2.82.0: a read is running
