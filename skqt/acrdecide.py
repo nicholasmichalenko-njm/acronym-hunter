@@ -92,6 +92,10 @@ def relabel(f):
         if k in WAIT_FOR_FIX:                              # call d): nor Misread, Ordinary word or the Exclusion lists,
             b.setEnabled(not fixed)                        # which would put the misread itself on a shared list
             b.setToolTip(FIX_FIRST if fixed else NW.SAYS[k][1])
+    from . import exclask as XA
+    for k, b in (getattr(f, "fix_excl", None) or {}).items():    # WX-A (4.277.0): only for a longer term, never a misread
+        b.setVisible(bool(grow) and (k == "every" or XA.has_book(getattr(getattr(f, "op", None), "session", None))))
+        b.setToolTip(EXCL_TIP[k].format(right=candidate(f), term=f.terms[0]) if grow else "")
     if getattr(f, "b_here", None) is not None:
         f.b_here.setEnabled(not fixed)
         f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
@@ -430,6 +434,44 @@ def exclude(op, f, where):
         except PermissionError:
             _say(op, locked_says(where))
     return op.decided("", undo=back, line=f"{words}: {WHERE_SAYS[where]}")
+
+
+EXCL_LONGER = {"effort": "Exclusion list: this effort", "every": "Exclusion list: every effort"}
+EXCL_TIP = {"effort": "{right} on this effort's Exclusion List, not offered again here. {term} inside it is part of it; "
+                      "{term} alone is still found.",
+            "every": "{right} on the shared Exclusion Lists, not offered again in any effort. {term} inside it is part of "
+                     "it; {term} alone is still found."}
+
+
+def excl_longer(op, f, where):
+    """WX-A (4.277.0; his words 2026-12-21 16:06 MT: "grab the whole EX- and the numbers, tell it that this is the read
+    and send it to the Exclusion list of my choice"; his card 16:09 MT: "In the Edit the find panel"): the find made part
+    of the longer term in Edit the find, and the longer term, not the find, put on the exclusion list picked. The find
+    written alone stays a find. Undo takes both back."""
+    import acrskip as SK
+    s = op.session
+    term, right = (f.terms or [""])[0], candidate(f)
+    if not longer(term, right):
+        return None
+    x = op.selected()[0] if op.selected() else {}
+    said, back_fix = fix(op, term, right, x.get("box"))
+    try:
+        added, locked = SK.exclude(s, [right], where, {})
+    except FileNotFoundError:                                 # the effort has no workbook yet
+        back_fix(); _say(op, NO_BOOK)
+        return None
+    if locked and not added:
+        back_fix(); _say(op, locked_says(where))
+        return None
+    diag.activity("acronym_page_excluded_longer", n=len(added))
+
+    def back():
+        try:
+            SK.unexclude(s, added, where)
+        except PermissionError:
+            _say(op, locked_says(where))
+        back_fix()
+    return op.decided("", undo=back, line=f"{right}: {WHERE_SAYS[where]}{said}")
 
 
 def locked_says(where):

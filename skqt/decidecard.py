@@ -625,6 +625,13 @@ def _fix_panel(op, f, v, t):
         b.setToolTip(DC.label(k, True).split("  ")[0]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         r.addWidget(b); f.fix_btns[k] = b
     col.addLayout(r)
+    r = QHBoxLayout(); r.setSpacing(6)            # WX-A (4.277.0; his card 2026-12-21 16:09 MT): a longer term typed or
+    f.fix_excl = {}                               # highlighted goes whole to the exclusion list he picks (relabel shows them)
+    for k in ("effort", "every"):
+        b = D.button(DC.EXCL_LONGER[k], None, lambda _c=False, k=k: DC.excl_longer(op, f, k))
+        b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.setVisible(False)
+        r.addWidget(b); f.fix_excl[k] = b
+    col.addLayout(r)
     b = D.button("Back", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
     col.addWidget(b, 0, Qt.AlignLeft)
 
