@@ -125,7 +125,16 @@ class TechEditPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         return {"dictionaries": words, "acronyms": acr, "banned": BN.load(), "other_names": others,
-                "customer_terms": self.sheet()["customer_terms"], "global_terms": team, "standard": self.standard()}
+                "customer_terms": self.sheet()["customer_terms"], "global_terms": team, "standard": self.standard(),
+                "company": self.company()}
+
+    def company(self):
+        """4.267.0 (V1): the company's short name (Folder plan)."""
+        try:
+            return __import__("folderplan").load(self.host.config_dir).get("company") or ""
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return ""
 
     def standard(self):
         """The effort's standard (its caption labels, for cross-references); the team's default with no effort."""

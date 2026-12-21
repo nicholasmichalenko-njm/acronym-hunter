@@ -31,7 +31,9 @@ def copy_path(src, when=None):
 
 def replaces(f):
     """True when a finding carries replacement words (not advice)."""
-    return bool(f.get("fix")) and f["fix"] not in NO_FIX and f.get("end", 0) > f.get("start", 0)
+    fix = f.get("fix") or ""
+    return (bool(fix) and fix not in NO_FIX and not any(fix.startswith(x + ":") for x in NO_FIX)   # 4.267.0: "Rewrite: we"
+            and f.get("end", 0) > f.get("start", 0))
 
 
 def _runs_text(p):

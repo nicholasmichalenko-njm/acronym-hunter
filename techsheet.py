@@ -7,7 +7,8 @@ older effort reads the same:
     terms {written: write}, off [rule ids], skips [finding keys], words [known words], customer_terms {word: theirs},
     keep [{"text", "kind"}]   places Word keeps on one line (Keep together; the Chicago set is built into the macro),
     proper [words]            proper nouns the capitals check leaves alone, added by an editor,
-    word_at                   the time of the last word taken in from Word.
+    word_at                   the time of the last word taken in from Word,
+    weak [words]              4.267.0: weak promise words the voice check flags (none kept: the starter list).
 Proper nouns also come from the acronym list's meanings (each capitalized word of a meaning) and the style sheet's
 terms; nothing is guessed from a word's look alone.
 
@@ -33,7 +34,10 @@ def sheet(ws):
     return {"terms": dict(s.get("terms") or {}), "off": list(s.get("off") or []), "skips": list(s.get("skips") or []),
             "words": list(s.get("words") or []), "customer_terms": dict(s.get("customer_terms") or {}),
             "keep": keep, "proper": sorted({str(w).strip() for w in s.get("proper") or [] if str(w).strip()}, key=str.casefold),
-            "word_at": str(s.get("word_at") or "")}
+            "word_at": str(s.get("word_at") or ""),
+            # 4.267.0 (V1): weak promise words, the effort's own list once edited (the starter list until then)
+            "weak": [str(w).strip() for w in s["weak"] if str(w).strip()] if isinstance(s.get("weak"), list)
+            else list(__import__("techvoice").WEAK)}
 
 
 def for_review(config_dir, ws):

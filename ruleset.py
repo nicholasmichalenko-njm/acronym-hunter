@@ -67,6 +67,19 @@ WRITING_META = {
     "data_rate": (CHOICE, "", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
     # 4.264.0 (TE7, his card G2 15:02 MT "Title case 1-3, sentence below"): the check; each level's case is a value below
     "heading_case": (SWITCH, "2.65", "Copy Review fixes it; Word: Fix Heading Case (tracked, with a comment)"),
+    # 4.267.0 (V1, his cards of 2026-12-20 16:15 to 16:20 MT): voice, flag only; Chicago sets none of these
+    "voice_person": (CHOICE, "", "Copy Review checks it; the author rewrites"),
+    "voice_tense": (SWITCH, "", "Copy Review checks it; the author rewrites"),
+    "voice_weak": (SWITCH, "", "Copy Review checks it against the Style Sheet's weak words; the author rewrites"),
+}
+# What a rule belongs to when Chicago does not set it (his words 2026-12-20 16:25 MT: "Chicago Ones say Chicgo. Ours say
+# Ours."): the Source column says Ours; the side panel says what it rests on.
+OURS = "Ours"
+BASIS = {
+    "voice_person": "Ours. Chicago sets no rule for how a proposal names its writer.",
+    "voice_tense": "Ours, resting on plain language: the Federal Plain Language Guidelines ask for the simplest verb form. "
+                   "One tense per section is ours.",
+    "voice_weak": "Ours. Chicago sets no rule for promises.",
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
@@ -89,6 +102,7 @@ VALUES = {
     "fig_sure": ("80%", ("60%", "70%", "80%", "90%"),          # GS1 (4.265.0): the graphics spelling check's sure level
                  "A word read from a picture is a finding when the reader is at least {v} sure of it; below that it is "
                  "Check by eye."),
+    "voice_person": ("Not set", ("Not set", "We", "The company name"), "We write of ourselves {w}, one way through the draft."),
 }
 # 4.262.0 (TE5, his words of 2026-12-20 14:55 MT): a choice rule may allow more than one form ("US; U.S."); either is
 # fine, and a draft that mixes them is flagged (his card G6-2, "Both allowed, one per draft").
@@ -104,7 +118,6 @@ CHICAGO_SAYS = {
     "prefix_closed": ("Closed", "prefixes closed up (noncompliant, reuse), with a hyphen before a capital or a numeral"),
     "list_punct": ("Period only on sentences", "a period only after items that are sentences; if any item is one, every item"),
 }
-OURS = "Ours"
 PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)",
              "%; percent": "% or percent, one way through the draft"}
 FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car\u2014left)",
@@ -117,6 +130,8 @@ FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car
               "Title case": "title case (Chicago 8.159: Plan for the Ground Segment)",
               "Sentence case": "sentence case (Plan for the ground segment)",
               "Mbps": "Mbps and Gbps", "Mb/s": "Mb/s and Gb/s", "Mbps; Mb/s": "Mbps or Mb/s, one way through the draft"}
+PERSON_WORDS = {"Not set": "as the draft does most (we or the company name)", "We": "as we",
+                "The company name": "by the company name"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
 EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
@@ -171,6 +186,8 @@ WRITING_TEXT = {
     "unit_numeral": "A number with a unit symbol is a numeral (5 kg).",
     "unit_mixed": "One unit is written one way through the draft (km or kilometers).",
     "heading_case": "Each heading level keeps one case, as Rules sets it for the level.",
+    "voice_tense": "In each section, what we do is told in one tense (will + verb or the present); past performance in the past.",
+    "voice_weak": "Where we promise, we say what we will do, not what we may, could or strive to do.",
 }
 
 # Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force
@@ -288,7 +305,7 @@ def value_of(rid, vals):
 
 def _text(rid, v):
     t = VALUES[rid][2]
-    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or FORM_WORDS.get(v) or v)
+    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or FORM_WORDS.get(v) or PERSON_WORDS.get(v) or v)
 
 
 def forms(v):
@@ -353,6 +370,7 @@ def writing(config_dir, ws=None):
             r["on"] = on
         if ws is not None and kind == FIXED and rid in e["except"]:
             r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
+        r["basis"] = BASIS.get(rid, "")                          # 4.267.0: what a rule of ours rests on
         r["shown"] = shown_source(r)
         out.append(r)
     return out
