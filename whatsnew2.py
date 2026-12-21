@@ -1,6 +1,28 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.32.0": ["Structure Builder > Preview > Exact preview in Word: Word lays out a dated copy of the volume's template and "
+               "setup and shows its own pages with the true page count. Click a page to select its section.",
+               "Quick Parts measure their pages (Word on this PC) or take pages you type; the page plan, the page budget and "
+               "a prepaginated setup use them. Final Checks > Response elements: what the RFP names that a volume lacks, "
+               "and the RFP's order."],
+    "3.31.0": ["The Structure Builder's Preview tab: the volume's pages as they will run, each part numbered its way, with "
+               "headers, footers and the marking, element pages with their entries, landscape pages turned. Click a page to "
+               "select its section.",
+               "Elements take their pages into the page budget and keep them when a limit is spread. Settings > Units of "
+               "measurement and a Unit capture fill the Units of Measurement table."],
+    "3.30.1": ["Make templates builds what you set in the Structure Builder: the TOC, List of Figures, Tables and Appendices "
+               "as fields, Acronyms and Abbreviations filled from the effort's approved acronyms, the compliance matrix, "
+               "divider and placeholder pages, unnumbered headings, landscape Word sections and placed Quick Parts.",
+               "Appendices go on their own heading styles (Appendix Heading 1 to 9), so the response keeps all nine levels."],
+    "3.30.0": ["The Structure Builder: its own place under Compliance. Volume tabs; the structure with a tag on each section (H1 "
+               "to H9 and deeper, unnumbered, divider, placeholder, element, Word section); a toolbar like Word's style buttons; "
+               "Enter, Tab and Shift+Tab; drag a section to move it; library items placed in a section; everything in each "
+               "section in order (Response Setup lives here now); what is not placed yet.",
+               "Settings > Response elements: Table of Contents, the lists of figures, tables and appendices, Acronyms and "
+               "Abbreviations, Units of Measurement, the Appendices section and your own, with kits by effort type; Add "
+               "elements puts them into a volume in one tick list.",
+               "Fixed: a capture made after another one opened the problem window. The problem window has Save a report..."],
     "3.23.0": ["Fill-ins (Production Standards): type a value once and it shows everywhere: a cover style that headers, "
                "footers and Quick Parts read through STYLEREF (as the team works today), or a document property (DOCPROPERTY). "
                "Fields carry no MERGEFORMAT, so each takes the formatting where it sits.",
