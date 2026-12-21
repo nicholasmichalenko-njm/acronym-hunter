@@ -62,7 +62,7 @@ check("... and back to the start keeps nothing", "S-file_name" not in ((RG._guar
 ro = os.path.join(tmp, "readonly_folder"); os.makedirs(ro); os.chmod(ro, 0o555)
 check("Required is ticked only on a PC that keeps the Global Standards: none linked, yes",  RG.can_keep({}))
 check("... linked to a folder this PC cannot write, no", not RG.can_keep({"global_standards_folder": os.path.join(tmp, "nowhere")})
-      and (os.geteuid() == 0 or not RG.can_keep({"global_standards_folder": ro})))
+      and (os.name == "nt" or os.geteuid() == 0 or not RG.can_keep({"global_standards_folder": ro})))
 check("... and the workbook carries no Required column (only the app changes it)", not any("equired" in k for k in RS.sheet_rows(cfg)[0]))
 
 # graphics values
