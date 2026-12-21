@@ -105,8 +105,8 @@ check("... an outline (no definition yet) is drawn in the type's colour",
 # ---- C15 to C23: the row's menu
 lp.select(["KQZ"]); app.processEvents()
 acts = [x for x, _f in LB.row_actions(lp)]
-check("the row's menu: Edit..., Change type..., Send back to Decide, Add to database, Tag: Author Review, Find in the documents",
-      acts == ["Edit...", "Change type...", "Send back to Decide", "Add to database", "Tag: Author Review", "Find in the documents"], acts)
+check("the row's menu: Edit..., Change type..., Correct the term... (4.248.0, TF-A), Send back to Decide, Add to database, Tag: Author Review, Find in the documents",
+      acts == ["Edit...", "Change type...", "Correct the term...", "Send back to Decide", "Add to database", "Tag: Author Review", "Find in the documents"], acts)
 m = LB.build_menu(lp)
 sub = next((a.menu() for a in m.actions() if a.text() == "Add to database"), None)
 check("C21: Add to database opens a menu with a tick box for each database", sub is not None

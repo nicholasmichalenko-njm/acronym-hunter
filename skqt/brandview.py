@@ -494,6 +494,7 @@ class EffortBanner(QFrame):
             import formatreq as FR
             rec.data["page_limited"] = v["page_limited"] or ""
             rec.log("effort", f"Page-limited: {FR.SETTINGS.get(rec.data['page_limited'], '').lower()}", save=True)
+            __import__("ruleset").refresh_effort(h.ws)               # RU3: the page-limited preset follows at once
         if "client" in v or "solicitation" in v:
             L = h.record_page.effort_list()
             if L is not None:

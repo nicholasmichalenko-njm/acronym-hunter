@@ -47,6 +47,7 @@ PASSIVE = re.compile(r"\b(am|is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(\w+e
                      r"drawn|grown|thrown|begun|sold|sought|taught|thought|understood|withheld)\b", re.I)
 PLACEHOLDER = re.compile(r"\[(?:insert|tbd|tbr|add|placeholder|customer|company|name|xx+)[^\]]*\]|\bTBD\b|\bTBR\b|\bX{2,}\b|"
                          r"\bX\.X\b|\blorem ipsum\b|<\s*(?:customer|company|insert)[^>]*>|\bCompany Name\b", re.I)
+NUMBERED_PART = re.compile(r"\b(Section|Volume|Figure|Table|Attachment|Appendix|Exhibit|Chapter) (?=[A-Z0-9]+\b)")
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]+")
 
 
@@ -201,6 +202,9 @@ def review(source, level="full", sheet=None, refs=None, path=None):
     sheet, refs = sheet or {}, refs or {}
     groups = set(LEVELS.get(level, LEVELS["full"])[1])
     off, skips = set(sheet.get("off") or []), set(sheet.get("skips") or [])
+    vals = sheet.get("values") or {}                    # RU1 (4.243.0): the writing rules' values (ruleset)
+    most = int(vals.get("long_sentence") or SENTENCE_MAX)
+    pct_way = vals.get("percent") or ""
 
     def on(rid):
         g = RULE[rid]["group"]
@@ -224,11 +228,22 @@ def review(source, level="full", sheet=None, refs=None, path=None):
     for a, b in VARIANTS:
         variant_seen[(a, b)] = (len(_word_re(a).findall(alltext)), len(_word_re(b).findall(alltext)))
     terms = [(_word_re(k), v) for k, v in (sheet.get("terms") or {}).items() if k and v and k.lower() != v.lower()]
+    own = {k.casefold() for k in (sheet.get("terms") or {})}
+    for right, wrongs in refs.get("global_terms") or []:               # 4.248.0: the Global Wall of Truth; the effort's own wins
+        for w in wrongs:
+            if not w or w == right or w.casefold() in own:
+                continue
+            if w.casefold() == right.casefold():                       # only capitals apart: matched as written
+                terms.append((re.compile(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])"), right, "The Global Wall of Truth: incorrect letter case."))
+            else:
+                terms.append((_word_re(w), right, "The Global Wall of Truth."))
     extra |= {w.lower() for w in (sheet.get("words") or [])}
     gov_cap = len(re.findall(r"\bGovernment\b", alltext))
     running = "\n".join(p["text"] for p in body if not p["table"])
     n_sign, n_word = len(re.findall(r"\d\s?%", running)), len(re.findall(r"\d\s+percent\b", running, re.I))
     pct_minor = "" if not (n_sign and n_word) else ("percent" if n_sign >= n_word else "%")
+    if pct_way in ("%", "percent"):                      # RU1: the way chosen on Rules stays; the other is flagged
+        pct_minor = ("percent" if n_word else "") if pct_way == "%" else ("%" if n_sign else "")
     banned = [(it, __import__("banned").pattern(it["Phrase"])) for it in (refs.get("banned") or []) if it.get("Phrase")]
     others = [n for n in (refs.get("other_names") or []) if len(n) >= 4]
     sec_of = {}
@@ -277,9 +292,12 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                         _f(out, "variants", p, m.start(), m.end(), _matches_case(m.group(0), major),
                            f"The draft writes both; {major} is used more (or set in the style sheet).", section=sec)
         if on("variants"):                               # the effort's style sheet: the written form is always flagged
-            for rx, right in terms:
+            for rx, right, *why in terms:
                 for m in rx.finditer(t):
-                    _f(out, "variants", p, m.start(), m.end(), _matches_case(m.group(0), right), "The effort's style sheet.", section=sec)
+                    if m.group(0) == right:
+                        continue
+                    fix = right if why else _matches_case(m.group(0), right)
+                    _f(out, "variants", p, m.start(), m.end(), fix, why[0] if why else "The effort's style sheet.", section=sec)
         if on("hyphen_forms"):
             for m in re.finditer(r"\b([a-z]{2,})-([a-z]{2,})\b", t):
                 closed = m.group(1) + m.group(2)
@@ -316,14 +334,14 @@ def review(source, level="full", sheet=None, refs=None, path=None):
             rx = r"(\d+(?:\.\d+)?)\s?%" if pct_minor == "%" else r"(\d+(?:\.\d+)?)\s+percent\b"
             for m in re.finditer(rx, t, re.I):
                 fix = f"{m.group(1)}%" if pct_minor == "percent" else f"{m.group(1)} percent"
-                _f(out, "percent", p, m.start(), m.end(), fix, "The draft writes both % and percent; keep the way it uses more "
-                   "(CMOS 9.20: % in technical copy).", section=sec)
+                _f(out, "percent", p, m.start(), m.end(), fix, "The draft writes both % and percent; keep "
+                   + (f"the way Rules says ({pct_way})" if pct_way else "the way it uses more") + " (CMOS 9.20: % in technical copy).", section=sec)
         # plain language
         if not p["heading"] and not p["table"]:
             for a, b in sentences(t):
                 n = len(t[a:b].split())
-                if n > SENTENCE_MAX and on("long_sentence"):
-                    _f(out, "long_sentence", p, a, b, "Split it", f"{n} words; the limit is {SENTENCE_MAX}.", hit=t[a:b], section=sec)
+                if n > most and on("long_sentence"):
+                    _f(out, "long_sentence", p, a, b, "Split it", f"{n} words; the limit is {most}.", hit=t[a:b], section=sec)
             if on("passive"):
                 for m in PASSIVE.finditer(t):
                     _f(out, "passive", p, m.start(), m.end(), "Say who does it", "Plain language: active voice.", section=sec)
@@ -404,6 +422,15 @@ def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
             _f(out, "capitals", by[i], a, b, w[0].lower() + w[1:],
                ("A numbered part keeps its capital only with its number (Section L.4); here it is lower case. " if part else "") +
                "Chicago 8.1: lower case unless a proper noun. A name? Add it to the style sheet as a proper noun.", section=sec_of.get(i, ""))
+    if on("capitals") and (sheet.get("values") or {}).get("numbered_parts") == "Lower case":   # RU1: Rules says lower case
+        for p in paras:
+            if p.get("heading") or p.get("table"):
+                continue
+            for m in NUMBERED_PART.finditer(p["text"]):
+                pre = p["text"][:m.start()].rstrip()
+                if pre and pre[-1] not in ".!?:":
+                    _f(out, "capitals", p, m.start(1), m.end(1), m.group(1).lower(),
+                       "Rules: a numbered part is lower case with its number (CMOS 8.180).", section=sec_of.get(p["i"], ""))
     if on("keep_together"):
         keeps = list(sheet.get("keep") or []) + [{"text": t, "kind": "Acronym"} for t in TS.acronym_keeps(acr)]
         for g, places in TC.keep_places([p for p in paras if not p.get("table")], keeps).items():

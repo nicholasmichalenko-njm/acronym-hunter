@@ -84,7 +84,7 @@ def apply(s):
             changed = True
     folded, new = _folded(decided), []
     for t, d in s.results.items():
-        if t in no or t in pl or t in fm or AG.state_of(d) != "decide" or d.get("effort"):
+        if t in no or t in pl or t in fm or AG.state_of(d) != "decide" or d.get("effort") or d.get("wrong_of"):   # 4.248.0: never a wrong form
             continue
         got = base_of(t, decided, folded)
         if got is None:

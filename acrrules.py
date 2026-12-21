@@ -515,10 +515,7 @@ class AcronymRules:
     def db_terms(self, refresh=False):
         """Folded terms the database knows (include and omit rows), read again when the file changes."""
         eng = _eng()
-        try:
-            mt = os.path.getmtime(eng.DB_FILE)
-        except OSError:
-            mt = 0
+        mt = __import__("acrdbs").stamp()                    # 4.252.0 (AM2): every ticked database, and the ticks
         if refresh or getattr(self, "_db_terms_mt", None) != (eng.DB_FILE, mt):
             try:
                 self._db_terms = set(eng.load_database()[0])

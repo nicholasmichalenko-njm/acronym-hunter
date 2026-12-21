@@ -111,8 +111,13 @@ class TechEditPage(QWidget):
         if s is not None and s.effort is not None:
             acr = {t: r.get("Definition", "") for t, r in s.effort.rows.items()}
         others = [n for n in h.efforts.names() if n not in (h.effort_name, UF.NAME)]
+        team = []
+        try:                                                      # 4.248.0: the Global Wall of Truth's right forms
+            team = [(r["right"], r["wrong"]) for r in __import__("teamsheet").rows()]
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         return {"dictionaries": words, "acronyms": acr, "banned": BN.load(), "other_names": others,
-                "customer_terms": self.sheet()["customer_terms"], "standard": self.standard()}
+                "customer_terms": self.sheet()["customer_terms"], "global_terms": team, "standard": self.standard()}
 
     def standard(self):
         """The effort's standard (its caption labels, for cross-references); the team's default with no effort."""
@@ -171,7 +176,7 @@ class TechEditPage(QWidget):
         level = level or self.level.currentData()
         try:
             src = T.read(path)
-            self.found = T.review(src, level, self.sheet(), self.refs(), path=path)
+            self.found = T.review(src, level, TS.for_review(self.host.config_dir, self.host.ws), self.refs(), path=path)   # RU1
             from . import filewarn
             filewarn.say(self.host, [path])                  # 3.57.0
         except Exception as e:  # noqa: BLE001
@@ -395,7 +400,12 @@ class TechEditPage(QWidget):
         fs = findings if findings is not None else self.selected()
         if not fs:
             return []
-        s = self.sheet(); s["off"] = sorted(set(s["off"]) | {f["rule"] for f in fs}); self.save_sheet(s)
+        import ruleset as RS                           # RU2: a fixed rule has no switch (his card RQ2)
+        fixed = {rid for rid, m in RS.WRITING_META.items() if m[0] != RS.SWITCH}    # fixed, or a value chosen on Rules
+        if any(f["rule"] in fixed for f in fs):
+            self.host.status("This rule cannot be skipped here. Change its value on Rules, or, if the customer asks "
+                             "otherwise, set it aside there.")
+        s = self.sheet(); s["off"] = sorted(set(s["off"]) | {f["rule"] for f in fs if f["rule"] not in fixed}); self.save_sheet(s)
         self.found = [f for f in self.found if f["rule"] not in s["off"]]
         self.fill()
         return s["off"]

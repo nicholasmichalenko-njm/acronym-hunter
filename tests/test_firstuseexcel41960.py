@@ -69,7 +69,7 @@ qrv = next(f for f in rep["findings"] if f["term"] == "QRV")
 answers["Volume I"] = {FX.key(kpo): FX.FIX, FX.key(qrv): FX.LEAVE}
 acr, units = X.build([("Volume I", v1, None)], LIST, TYPES, lambda v: answers.get(v, {}))
 by = {r["Term"]: r for r in acr}
-check("the answer joins the status: Fix waiting, Left as it is", by["KPO"]["Status"] == "Used before it is spelled out; Fix waiting"
+check("the answer joins the status: Accepted, Denied", by["KPO"]["Status"] == "Used before it is spelled out; Accepted"
       and by["QRV"]["Status"] == "Used once: acronym kept", (by["KPO"]["Status"], by["QRV"]["Status"]))
 
 ub = {(r["Volume"], r["Term"]): r for r in units}

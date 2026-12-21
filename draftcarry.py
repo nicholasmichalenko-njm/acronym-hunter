@@ -39,6 +39,8 @@ def how(s):
         d = res.get(term) or {}
         if d.get("plural_of"):
             return f"Plural of {d['plural_of']}"
+        if d.get("wrong_of"):                          # 4.248.0 (WT2)
+            return f"Wrong form of {d['wrong_of']}"
         if term in forms or d.get("form_of"):
             return f"Kept as {forms.get(term) or d.get('form_of')}"
         if d.get("part_of"):

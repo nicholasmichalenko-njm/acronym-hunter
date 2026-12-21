@@ -62,15 +62,34 @@ def load(config_dir):
     except (OSError, ValueError):
         d = {}
     own = [r for r in d.get("own", []) if isinstance(r, dict) and r.get("id") and r.get("text")]
-    return {"off": [str(x) for x in d.get("off", [])], "own": own}
+    return {"off": [str(x) for x in d.get("off", [])], "own": own, "values": dict(d.get("values") or {}),   # RU1 (4.243.0)
+            "presets": dict(d.get("presets") or {})}
+
+
+def load_extra(config_dir):
+    """RU1 (4.243.0, ruleset): the writing rules' values and the presets, kept in the same file."""
+    d = load(config_dir)
+    return {"values": d["values"], "presets": d["presets"]}
+
+
+def save_extra(config_dir, **parts):
+    d = load(config_dir)
+    d.update({k: v for k, v in parts.items() if k in ("values", "presets")})
+    save(config_dir, d)
 
 
 def save(config_dir, data):
     os.makedirs(config_dir, exist_ok=True)
     p = _path(config_dir)
     with open(p + ".tmp", "w", encoding="utf-8") as f:
-        json.dump({"format": FORMAT, "off": data.get("off", []), "own": data.get("own", [])}, f, indent=1, ensure_ascii=False)
+        body = {"format": FORMAT, "off": data.get("off", []), "own": data.get("own", [])}
+        body.update({k: data[k] for k in ("values", "presets") if data.get(k)})      # RU1: kept only when set
+        json.dump(body, f, indent=1, ensure_ascii=False)
     os.replace(p + ".tmp", p)
+    try:                                               # RU1: the Rules tab of the Global Standards workbook follows
+        __import__("teamlib").mark_dirty(config_dir)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def rules(config_dir):
