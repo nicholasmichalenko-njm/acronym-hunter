@@ -412,7 +412,7 @@ class BuilderPage(QWidget):
         if M is None:
             return
         import pagebudget as PB
-        import setupmake as SM
+        import setupmake as SM; from . import leadcell as LC  # noqa: E702
         reqs, caps = self._counts()
         show = set(O.in_volume(M, self.volume))
         heads = O.volume_heads(M)
@@ -429,7 +429,7 @@ class BuilderPage(QWidget):
             hl = O.heading_level(M, lab)
             node = QTreeWidgetItem([lab, "VOL" if lab in heads else RE.tag(o, hl), str(reqs.get(lab, "") or ""),
                                     str(caps.get(lab, "") or ""), PB.tag(M, lab), SM.people(M, lab)[0], SM.due(M, lab)])
-            node.setData(0, Qt.UserRole, lab)
+            node.setData(0, Qt.UserRole, lab); LC.inherited(node, 5, M, lab)   # MP5 (4.261.0): a lead from the parent, in grey
             part = SP.part_of(o)
             node.setForeground(1, QColor(PART_COLOR.get(part, "#2E7D5B")))
             f = node.font(1); f.setBold(True); node.setFont(1, f)

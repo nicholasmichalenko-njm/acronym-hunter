@@ -52,14 +52,14 @@ def run():
     vol = by_text(items, "The Offeror shall organize the proposal into three volumes")
     assert "Volume III Cost" in vol["text"] and vol["page"] == 1
     poc = by_text(items, "identify a point of contact")
-    assert poc["page"] == 2 and poc["lead"].startswith("For each reference, the Offeror shall") and poc["section"] == "L.3"
+    assert poc["page"] == 2 and poc["lead"].startswith("For each reference, the Offeror shall") and poc["section"] == "L.7"
     leads = [it for it in items if it["text"].endswith(":")]
     assert any(it["text"].startswith("For each reference, the Offeror shall") for it in leads), "2.70.0: a lead-in is a sentence"
     assert all(it["lead"] == "" for it in leads), "a lead-in carries no lead of its own"
     assert by_text(items, "The Government will not evaluate")["suggest"] == "Drop"
     # Section M (evaluation) linked back to the instructions
     m21 = by_text(items, "The Government will evaluate the offeror's thermal design")
-    assert m21["type"] == "Evaluation" and m21["suggest"] == "Keep" and m21["links"] == "L.4.1-01"
+    assert m21["type"] == "Evaluation" and m21["suggest"] == "Keep" and m21["links"] == "L.8.1-01"
     # split a compound requirement
     parts = C.split_text(icd["text"])
     assert parts == ["The Contractor shall deliver the Interface Control Document (CDRL A003).",
@@ -69,10 +69,10 @@ def run():
         it["decision"] = it["suggest"] if it["suggest"] != "Review" else ""
     outline = C.outline_from_headings(heads, "L")
     labels = [(C.outline_label(o), o["level"]) for o in outline]
-    assert labels == [("L.1 GENERAL INSTRUCTIONS", 1), ("L.2 VOLUME ORGANIZATION", 1), ("L.3 PAST PERFORMANCE", 1),
-                      ("L.4 TECHNICAL VOLUME", 1), ("L.4.1 Technical Approach", 2), ("L.4.2 Management Approach", 2)], labels
+    assert labels == [("L.1 GENERAL INSTRUCTIONS", 1), ("L.6 VOLUME ORGANIZATION", 1), ("L.7 PAST PERFORMANCE", 1),
+                      ("L.8 TECHNICAL VOLUME", 1), ("L.8.1 Technical Approach", 2), ("L.8.2 Management Approach", 2)], labels
     stats = C.word_df(items)
-    assert C.suggest_map(th, outline, stats)[0] == "L.4.1 Technical Approach"
+    assert C.suggest_map(th, outline, stats)[0] == "L.8.1 Technical Approach"
     typed = C.parse_outline("Volume I - Technical\n1.0 Technical Approach\n    1.1 Thermal Design\n1.2 Risk Management\nVolume II Management")
     assert [(o["num"], o["title"], o["level"]) for o in typed] == [("Volume I", "Technical", 1), ("1.0", "Technical Approach", 2),
                                                                    ("1.1", "Thermal Design", 2), ("1.2", "Risk Management", 2), ("Volume II", "Management", 1)], typed
@@ -85,12 +85,12 @@ def run():
     d = tempfile.mkdtemp()
     M = C.Matrix(os.path.join(d, "Kestrel_Compliance.xlsx"), "Kestrel")
     M.items, M.outline, M.headings = items, outline, heads
-    th["map"], th["owner"] = "L.4.1 Technical Approach", "J. Smith"
+    th["map"], th["owner"] = "L.8.1 Technical Approach", "J. Smith"
     M.log(th["id"], "mapped"); M.save()
     N = C.Matrix(M.path).load()
     assert len(N.items) == len(items) and N.name == "Kestrel" and len(N.outline) == len(outline) and len(N.headings) == len(heads)
     t2 = [it for it in N.items if it["id"] == th["id"]][0]
-    assert t2["map"] == "L.4.1 Technical Approach" and t2["owner"] == "J. Smith" and t2["decision"] == "Keep"
+    assert t2["map"] == "L.8.1 Technical Approach" and t2["owner"] == "J. Smith" and t2["decision"] == "Keep"
     assert [it for it in N.items if it["id"] == icd["id"]][0]["compound"] is True
     from openpyxl import load_workbook
     wb = load_workbook(M.path)
@@ -106,7 +106,7 @@ def run():
     changed = [x for x in new if x["text"].startswith("Proposals shall not exceed 50 pages")][0]
     changed["text"] = changed["text"].replace("50 pages", "40 pages"); changed["key"] = C.text_key(changed["text"])
     merged = C.merge_reread(N.items, new)
-    assert [x for x in merged if x["id"] == th["id"]][0]["map"] == "L.4.1 Technical Approach"
+    assert [x for x in merged if x["id"] == th["id"]][0]["map"] == "L.8.1 Technical Approach"
     assert any(x["new"] == "New in latest read" and "40 pages" in x["text"] for x in merged)
     assert any(x["new"] == "Not in the latest read" and "50 pages" in x["text"] for x in merged)
     assert len({x["id"] for x in merged}) == len(merged)

@@ -26,6 +26,14 @@ def _put(host):
 
 
 def who():
+    """OP5 (4.261.0; Overview walk 1, item 8): the name in Settings (Your name), else the Windows login."""
+    try:
+        from .modes import settings
+        mine = " ".join(str((settings() or {}).get("my_name") or "").split())
+        if mine:
+            return mine
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     try:
         import effort as E
         return E.user_name()

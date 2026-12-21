@@ -47,29 +47,29 @@ while w.review is None and time.time() - t < 60:
 M = w.review.M
 # the crosswalk
 rows = {r["num"]: r for r in X.build(M)}
-check("L.4.1 is evaluated by M.2 (same words) and points at C.2 (its cross-reference)",
-      [n for n, _t, _h in rows["L.4.1"]["m"]] == ["M.2"] and "C.2" in [n for n, _t, _h in rows["L.4.1"]["c"]]
-      and any(h == "cross-reference in the RFP" for _n, _t, h in rows["L.4.1"]["c"]), rows["L.4.1"])
-check("Management Approach: no factor evaluates it (a gap)", not rows["L.4.2"]["m"] and rows["L.4.2"]["gaps"])
-check("a numbered paragraph under the same heading is not a row of its own", "L.2.1" not in rows and "L.2" in rows)
+check("L.8.1 is evaluated by M.2 (same words) and points at C.2 (its cross-reference)",
+      [n for n, _t, _h in rows["L.8.1"]["m"]] == ["M.2"] and "C.2" in [n for n, _t, _h in rows["L.8.1"]["c"]]
+      and any(h == "cross-reference in the RFP" for _n, _t, h in rows["L.8.1"]["c"]), rows["L.8.1"])
+check("Management Approach: no factor evaluates it (a gap)", not rows["L.8.2"]["m"] and rows["L.8.2"]["gaps"])
+check("a numbered paragraph under the same heading is not a row of its own", "L.6.1" not in rows and "L.6" in rows)
 w.go("crosswalk"); app.processEvents()
 cp = w.crosswalk_page
 check("the crosswalk page: one row per instruction, gaps counted", cp.table.rowCount() == len(X.build(M)) and "not evaluated" in cp.p_noeval.text())
-cp.select("L.4.2"); app.processEvents()
-cp.link("L.4.2", "M.1", True); app.processEvents()
-r = {x["num"]: x for x in X.build(M)}["L.4.2"]
+cp.select("L.8.2"); app.processEvents()
+cp.link("L.8.2", "M.1", True); app.processEvents()
+r = {x["num"]: x for x in X.build(M)}["L.8.2"]
 check("+ factor: the person's own link", [(n, h) for n, _t, h in r["m"]] == [("M.1", "added by you")] and not r["gaps"])
-cp.link("L.4.1", "M.2", False)
-r = {x["num"]: x for x in X.build(M)}["L.4.1"]
+cp.link("L.8.1", "M.2", False)
+r = {x["num"]: x for x in X.build(M)}["L.8.1"]
 check("x on a found link takes it out and it stays out", not r["m"] and r["gaps"])
 w.save_now()
 M2 = C.Matrix(M.path).load()
-check("the person's links are kept with the matrix", {x["num"]: x for x in X.build(M2)}["L.4.2"]["m"][0][0] == "M.1")
+check("the person's links are kept with the matrix", {x["num"]: x for x in X.build(M2)}["L.8.2"]["m"][0][0] == "M.1")
 res = cp.export(os.path.join(tmp, "x.xlsx"))
 ws = load_workbook(res["path"]).active
-check("the crosswalk exports to Excel", ws["A4"].value == "Section L" and any(c.value == "L.4.2" for c in ws["A"]))
+check("the crosswalk exports to Excel", ws["A4"].value == "Section L" and any(c.value == "L.8.2" for c in ws["A"]))
 import matrixdesign as MDZ, setupdoc as SDZ
-itL = next(it for it in M.items if (it.get("section") or "").startswith("L.4.2"))
+itL = next(it for it in M.items if (it.get("section") or "").startswith("L.8.2"))
 check("3.16.0: the matrix column Evaluated by (Section M) comes from the crosswalk", "evaluated_by" in MDZ.COLUMNS
       and MDZ._value(M, itL, "evaluated_by", SDZ.inherited_lm(M) if hasattr(SDZ, "inherited_lm") else {}, {}).startswith("M.1"),
       MDZ._value(M, itL, "evaluated_by", {}, {}))

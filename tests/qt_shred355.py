@@ -31,7 +31,7 @@ res = SQ.shred(rfp)
 c = res["counts"]
 check("the quick shred finds each kind", c["Requirement"] >= 3 and c["Instruction (L)"] >= 5 and c["Evaluation (M)"] >= 2, c)
 k = {r["id"]: r["kind"] for r in res["rows"]}
-check("... by where each sits and its words", k.get("C.1-01") == "Requirement" and k.get("L.4.1-01") == "Instruction (L)"
+check("... by where each sits and its words", k.get("C.1-01") == "Requirement" and k.get("L.8.1-01") == "Instruction (L)"
       and k.get("M.2-01") == "Evaluation (M)" and k.get("L.1-01") == "Instruction (L)", k)
 check("... information the Government gives is not a requirement", "C.2.2-02" not in k)
 xl = os.path.join(tmp, "draft.xlsx")

@@ -12,11 +12,14 @@ import diag
 import outlineversions as OV
 from . import design as D
 
+KEPT = ("Row left out of the workbook",)                 # MP6 (4.261.0): listed only; the effort keeps the row
+
+
 class ChangesTable(QTableWidget):
     def __init__(self, changes, picks=True, on_change=None):
         super().__init__(0, 5 if picks else 4)
         self.changes, self.combos, self.on_change = changes, {}, on_change
-        self.values = {c["i"]: (None if c["both"] else "theirs") for c in changes}
+        self.values = {c["i"]: (None if c["both"] else "ours" if c["kind"] in KEPT else "theirs") for c in changes}
         self.setHorizontalHeaderLabels(["Change", "Section", "Was", "Now"] + (["Take"] if picks else []))
         self.verticalHeader().setVisible(False)
         self.verticalHeader().setSectionResizeMode(QHeaderView.Fixed)
@@ -44,6 +47,9 @@ class ChangesTable(QTableWidget):
                 cb = QComboBox()
                 if c["kind"] == "Not taken":
                     cb.addItem("Not taken", "ours"); cb.setEnabled(False)
+                elif c["kind"] in KEPT:                       # MP6 (4.261.0): never applied, so nothing to take
+                    cb.addItem("Kept in the effort", "ours"); cb.setEnabled(False)
+                    cb.setToolTip("A row left out of the workbook is not taken out of the effort. Take it out on Matrix if it should go")
                 elif c["both"]:
                     cb.addItem("Pick...", None)
                     cb.addItem("Keep ours", "ours"); cb.addItem("Use theirs", "theirs")

@@ -17,7 +17,7 @@ def run():
     src = amend(orig, os.path.join(d, "Kestrel_RFP.docx"), [("Proposals shall not exceed 50 pages", "Volume I shall not exceed 50 pages")])
     amd = amend(src, os.path.join(d, "Kestrel_RFP_Amd1.docx"), [
         ("December 15, 2026", "December 22, 2026"), ("exceed 50 pages", "exceed 40 pages"), ("the five highest", "the ten highest"),
-        ("L.4.2 Management Approach", "L.4.2 Management and Schedule Approach"),
+        ("L.8.2 Management Approach", "L.8.2 Management and Schedule Approach"),
         ("an Integrated Master Schedule (IMS) as Attachment J-2.",
          "an Integrated Master Schedule (IMS) as Attachment J-2. The IMS shall show every gate review."),
         ("The Contractor should use flight-proven components where practical.", "")])
@@ -51,8 +51,8 @@ def run():
     assert bs["K. Ito"]["sections"] == js["sections"], "a contributor gets the section's changes too"
     rd = bs["R. Diaz"]["sections"]["1.2 Management Approach"]
     assert any(x.startswith("Removed (") and "flight-proven" in x for x in rd), rd
-    assert any(x.startswith("New in RFP L.4.2, which this section answers") and "every gate review" in x for x in rd), rd
-    assert any(x.startswith("RFP heading L.4.2 is now \"Management and Schedule Approach\"") for x in rd), rd
+    assert any(x.startswith("New in RFP L.8.2, which this section answers") and "every gate review" in x for x in rd), rd
+    assert any(x.startswith("RFP heading L.8.2 is now \"Management and Schedule Approach\"") for x in rd), rd
     assert bs["B. Chen"]["deliverables"] and bs["B. Chen"]["deliverables"][0].startswith("Volume I Technical: Page limit was 50 pages, now 40 pages")
     ev = bs[B.EVERYONE]["everyone"]
     assert any(x.startswith("Due, Proposal: was December 15, 2026") for x in ev) and any(x == "Page limit, Volume I: was 50 pages, now 40 pages" for x in ev), ev

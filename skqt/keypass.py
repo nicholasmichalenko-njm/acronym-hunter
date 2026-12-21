@@ -20,12 +20,9 @@ NUMBER = 4                       # Key Date's place among the pass's four button
 
 
 def _who():
-    try:
-        import effort as E
-        return E.user_name()
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-        return None
+    """OP5 (4.261.0): the name in Settings, else the Windows login."""
+    from . import sharedfacts as SF
+    return SF.who() or None
 
 
 def _later(page):

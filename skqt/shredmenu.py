@@ -586,8 +586,11 @@ def ask_take(page, to, text=None):
         return None
     M = _M(page)
     rows = [x for x in page.selected() if x["id"] in a["ids"]] or page.selected()
+    if not rows and M is not None:                        # SP3 (4.261.0): the piece asked about, if the selection went
+        by = {it.get("id"): it for it in M.items}
+        rows = [by[i] for i in a["ids"] if i in by]
     quote, src = page.capture_source()
-    ref = CS.ref_of(M, rows[0]) if rows and M is not None else ""
+    ref = (CS.ref_of(M, rows[0]) or __import__("assignlinks").ref_of(rows[0])) if rows and M is not None else ""
     rec = _rec(page)
     if to == "customer":
         from . import captureview as CV
@@ -597,7 +600,10 @@ def ask_take(page, to, text=None):
         msg = "Kept in the Q&A log, for the customer (Overview > Customer Q&A)."
     else:
         import authorq as AQ
-        out = AQ.from_shred(rec, text, ref, rows[0]["id"] if rows else "", page.file)
+        from . import sharedfacts as SF
+        import setupdoc as SD
+        ours = ", ".join(SD.item_sections(M, rows[0])) if rows and M is not None else ""     # SP3: the section we answer it in
+        out = AQ.from_shred(rec, text, ref, rows[0]["id"] if rows else "", page.file, author=SF.who(), section=ours)
         msg = "Kept in the Question log on Authors, for our team."
     page._q_ask = None
     diag.activity("shred_question_kept")

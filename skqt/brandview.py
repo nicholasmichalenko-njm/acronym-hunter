@@ -152,7 +152,7 @@ class EffortBanner(QFrame):
         self.due_head = QLabel("DUE IN"); self.due_head.setObjectName("cdHead"); rv.addWidget(self.due_head, 0, Qt.AlignRight)
         self.days = QLabel(""); self.days.setObjectName("cdDays"); rv.addWidget(self.days, 0, Qt.AlignRight)
         self.clock = QLabel(""); self.clock.setObjectName("cdClock"); rv.addWidget(self.clock, 0, Qt.AlignRight)
-        self.due = QLabel(""); self.due.setObjectName("cdDue"); self.due.setWordWrap(True); self.due.setMaximumWidth(240)
+        self.due = QLabel(""); self.due.setObjectName("cdDue")   # OP8 (4.261.0): one line each, never wrapped or cut
         self.due.setAlignment(Qt.AlignRight); rv.addWidget(self.due, 0, Qt.AlignRight)
         self.right = right
         # 3.12.0: the condensed line: name, due in days, client, sensitivity, stage

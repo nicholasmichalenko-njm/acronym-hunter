@@ -14,6 +14,21 @@ def lead_of(M, label):
     return SD.section_people(M, label).get("lead", "") if (M is not None and label) else ""
 
 
+def inherited(node, col, M, label):
+    """MP5 (4.261.0; Matrix walk 1, item 7): a tree row whose section has no lead of its own shows its parent's, in grey,
+    with where it comes from. Returns the name shown ('' when the row has its own or there is none)."""
+    if node.text(col) or M is None:
+        return ""
+    got = SD.section_people(M, label)
+    if not got.get("lead") or got.get("from") == label:
+        return ""
+    from PySide6.QtGui import QColor
+    from . import design as D
+    node.setText(col, got["lead"]); node.setForeground(col, QColor(D.tokens()["muted"]))
+    node.setToolTip(col, f"Leads it through {got['from']}. Set a lead on this section to give it its own.")
+    return got["lead"]
+
+
 def set_lead(M, label, lead):
     """The section's own lead becomes lead (its contributors kept). Returns True when it changed."""
     if M is None or not label:

@@ -124,6 +124,29 @@ def _key(v):
     return "".join(str(v or "").split()).casefold()
 
 
+def _name_key(v):
+    """'Dr. Kim  Reyes,' and 'kim reyes' read as one name: titles, dots and commas set aside."""
+    import re
+    words = [w for w in re.findall(r"[A-Za-z0-9'-]+", str(v or "").casefold()) if w not in ("dr", "mr", "mrs", "ms", "miss", "jr", "sr")]
+    return " ".join(words)
+
+
+def match(rec, name="", emails=()):
+    """OP4 (4.261.0; Overview walk 1, item 8): the id of a contact already filed that is the same person, by the same
+    name (case, titles and spacing aside) or one of the same e-mail addresses; None when there is none."""
+    nk = _name_key(name)
+    ek = {_key(e) for e in emails if _key(e)}
+    if not nk and not ek:
+        return None
+    for c in rec.data.get("contacts", []) or []:
+        if ek and ek & {_key(v["value"]) for v in values(c, "email")}:
+            return c.get("id")
+    for c in rec.data.get("contacts", []) or []:
+        if nk and _name_key(c.get("name")) == nk:
+            return c.get("id")
+    return None
+
+
 def edit_value(rec, cid, field, i, value=None, label=None, who=None):
     """Change one value of a list field (its words or its label). An empty value takes it out."""
     c = rec.contact(cid)

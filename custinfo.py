@@ -16,6 +16,7 @@ rest of the app already reads it (the effort list's client and solicitation; the
 customer_facts entry keeps only who typed or captured it and from where. Pass the effort list as effort= to read and
 write the two that live in it; without it they read as before."""
 import datetime
+import re
 
 GROUPS = (
     ("Who the customer is", (
@@ -213,9 +214,27 @@ def filled(rec, effort=None):
     return sum(1 for r in rows(rec, effort) if r["value"])
 
 
+_CAP = r"[A-Z][\w&'-]*(?:\.(?=\S))?"                 # a point only inside a short form (U.S.), never a sentence's end
+_DEPT = re.compile(r"\b((?:U\.\s?S\.\s+)?Department\s+of\s+(?:the\s+)?" + _CAP + r"(?:(?:\s+(?:and|of|the|for|&))*\s+" + _CAP + r")*)")
+_DEPT_SAID = re.compile(r"\bDepartment\s*:\s*([^.;,()]{3,120})", re.I)
+
+
+def department(text):
+    """SP1 (4.261.0; Shred walk 1, item 5): the department's name in a sentence ("Department of Range Safety"), or ''."""
+    t = _clean(text, 600)
+    m = _DEPT_SAID.search(t)
+    if m:
+        return m.group(1).strip()
+    m = _DEPT.search(t)
+    return m.group(1).rstrip(".") if m else ""
+
+
 def guess(label, text):
-    """The value a piece's words give for a fact: the older detail reading where it knows the label, else the words."""
+    """The value a piece's words give for a fact: the older detail reading where it knows the label, else the words.
+    SP1 (4.261.0): Department is trimmed to the department's name when the words name one."""
     text = _clean(text, 600)
+    if label == "Department" and department(text):
+        return department(text)
     try:
         import custfocus as F
         lab, val = F.detail_guess(text)

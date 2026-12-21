@@ -262,16 +262,19 @@ class CaptureCard(QFrame):
         if self.kind == "contact":
             card = dict(vals, sources=self.sources)
             cid = self.cid()
+            from . import sharedfacts as SF
+            same = None if cid else CC.match(rec, card.get("name"), [v.get("value") for v in card.get("email") or []])
             if cid:
-                CC.set_card(rec, cid, card)
+                CC.set_card(rec, cid, card, who=SF.who())
                 got = cid
-            else:
-                got = CC.save_card(rec, card)
+            else:                                         # OP4 (4.261.0): the same person already on the list takes the card
+                got = CC.save_card(rec, card, cid=same, who=SF.who())
             if not got:
                 self.host.status("The card is empty: take or type at least one value.")
                 return None
             diag.activity("capture_contact_card")
-            self.host.toast("Contact filed in Customer information")
+            self.host.toast("Contact filed in Customer information" + (f", with {CC.summary(rec.contact(same))} already there"
+                                                                         if same else ""))
         else:
             from . import captureview as CV
             got = (CV.file_key_date if self.kind == "keydate" else CV.file_detail)(self.host, vals, src)

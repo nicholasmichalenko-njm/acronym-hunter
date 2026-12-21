@@ -54,6 +54,22 @@ def kind_read(text):
     return ""
 
 
+_OWN = {"visit": re.compile(r"\b(?:(?:mandatory|optional|government|on-?site)\s+)?(?:site\s+(?:visit|survey)s?|industry\s+day|"
+                           r"pre-?proposal\s+conference|pre-?bid\s+conference|bidders'?\s+conference)\b", re.I)}
+
+
+def own_title(text, key):
+    """OP7 (4.261.0; Overview walk 1, item 5): what the customer's own words call a site visit ("Site visit", "Industry
+    Day", "Pre-proposal conference"), first letter raised and the rest as written; '' when the words name none (the
+    kind's name is used then)."""
+    rx = _OWN.get(key)
+    m = rx.search(_clean(text, 2000)) if rx else None
+    if not m:
+        return ""
+    t = " ".join(m.group(0).split())
+    return t[:1].upper() + t[1:]
+
+
 def when_of(text):
     """{"date", "start" ('' when no time is written), "zone"} read from the words, or None without a date."""
     import captures as CP
@@ -146,7 +162,7 @@ def file_event(rec, M, it, key, v, name="", source=None, replace=None, who=None)
     amendment). Returns the entry id, or "" when the date cannot be read."""
     import effortcal as EC
     src = source or {}
-    title = _clean(name, 120) if key == "other" and name else NAME[key]
+    title = _clean(name, 120) if key == "other" and name else (own_title(it.get("text"), key) or NAME[key])
     where = ", ".join(x for x in (src.get("doc", ""), ("page " + str(src["page"])) if src.get("page") else "") if x)
     eid = EC.add_entry(rec, who=who, kind=CAL_KIND[key], date=v.get("date", ""), start=v.get("start", ""), zone=v.get("zone", ""),
                        title=title, details=(f"From {where}: " if where else "") + _clean(it.get("text"), 600))
