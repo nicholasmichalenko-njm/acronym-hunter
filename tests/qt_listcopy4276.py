@@ -104,6 +104,16 @@ check("... the status line says the dated copy was not made and is tried again",
 check("... and nothing was copied yet", len(w.ws.backups("effort")) == 0)
 w.safety.tick()
 check("the next tick makes the dated copy", len(w.ws.backups("effort")) == 1, w.ws.backups("effort"))
+# Put back an effort list copy: it goes to the list the app reads (the app's copy), not the old Effort List's place
+w.close_effort(); E.retire(LIST); w.open_effort("Kestrel")
+w.ws._backup_times.clear(); w.ws.backup(E.store(LIST), "effort", force=True)        # holds "Kestrel Space Command"
+time.sleep(1.1)
+L3 = E.EffortList(LIST).load(); L3.client = "Changed later"; L3.pending = True; L3.save()
+pt = [p for p in w.safety.points() if p["kind"] == "effort"][0]
+w.safety.restore(pt)
+check("put back an effort list copy: the list the app reads is put back", E.EffortList(LIST).load().client == "Kestrel Space Command",
+      E.EffortList(LIST).load().client)
+check("... and no stray workbook appears at the old Effort List's place", not os.path.isfile(LIST))
 w.close()
 n = sum(checks)
 print(f"QT LISTCOPY PASS ({n}/{len(checks)})" if n == len(checks) else f"QT LISTCOPY FAIL ({n}/{len(checks)})")

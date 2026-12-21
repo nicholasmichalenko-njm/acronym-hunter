@@ -606,7 +606,9 @@ class Safety:
                 shutil.rmtree(tmp, ignore_errors=True)
             ok = bool(got)
         else:
-            target = h.ws.get("compliance_path", "") if point["kind"] == "matrix" else h.effort_path
+            # 4.276.0: an effort list copy goes back to the file that holds the list now (the app's copy since 4.183.0),
+            # not to the old Effort List's place, where it made a stray workbook and changed nothing
+            target = h.ws.get("compliance_path", "") if point["kind"] == "matrix" else __import__("effort").store(h.effort_path)
             if not target:
                 return False
             h.save_now()
