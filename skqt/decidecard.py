@@ -74,6 +74,20 @@ def picked_text(f):
     return "; ".join(got)
 
 
+def chosen_text(f, decided=True):
+    """4.277.0 (his card 2026-12-21 16:20 MT: "Yes, and nothing pre-picked"): the meaning the card's Exclusion list
+    buttons save: what was clicked, + Also'd or typed on this card, as picked_text gives it. The first known meaning the
+    card opens with is a guess, not a choice, and is not saved; a meaning already decided in the effort is, unless
+    decided is False (a longer term from Edit the find is not the term that meaning was decided for)."""
+    if getattr(f, "chose", False):
+        return picked_text(f)
+    return "; ".join(getattr(f, "decided_means", []) or []) if decided else ""
+
+
+def _chose(f):
+    f.chose = True
+
+
 def count(f):
     return len([m for m in picked_text(f).split("; ") if m])
 
@@ -84,6 +98,7 @@ def pick(f, k):
     if k and 0 < k <= len(xs):
         return choose(f, xs[k - 1]["definition"])
     f.picked = []
+    _chose(f)
     refresh(f)
     return 0
 
@@ -93,6 +108,7 @@ def choose(f, m):
     f.picked = [m]
     if getattr(f, "typed", None) is not None:
         f.typed.clear()
+    _chose(f)
     refresh(f)
     return m
 
@@ -101,6 +117,7 @@ def also(f, m):
     """+ Also: this meaning beside the ones picked."""
     if m not in f.picked:
         f.picked.append(m)
+    _chose(f)
     refresh(f)
     diag.activity("acronym_meaning_also")
     return list(f.picked)
@@ -122,6 +139,7 @@ def none(f):
     f.picked = []
     if getattr(f, "typed", None) is not None:
         f.typed.clear()
+    _chose(f)
     refresh(f)
     return 0
 
@@ -332,7 +350,7 @@ def _typed_row(f, col):
     r = QHBoxLayout(); r.setContentsMargins(6, 4, 6, 4); r.setSpacing(4)
     f.typed = QLineEdit(); f.typed.setPlaceholderText(NEW if f.all_means else "No meaning found: type one")
     f.typed.setToolTip("Right-click for subscript, superscript and symbols. With a meaning picked, + Also keeps both")
-    f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, _chose(f), refresh(f)))
     r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed))
     col.addLayout(r)
 
@@ -346,6 +364,7 @@ def build(op, host, items):
     f, v = SB._frame(op); f.kind = "decide"
     f.terms, f.items = terms, items
     f.sugs, f.picked, f.all_means, f.mean_rows, f.cand = [], [], [], [], None
+    f.chose, f.decided_means = False, []                 # 4.277.0: nothing chosen yet; the effort's decided meanings
     f.panels, f.op, f.none_row = [], op, None
     mk = LT.marks(s)
     one = len(terms) == 1
@@ -357,6 +376,7 @@ def build(op, host, items):
         f.sugs = f.all_means[:INLINE]
         dec = [x["definition"] for x in f.all_means if x["decided"]]
         f.picked = dec or ([f.all_means[0]["definition"]] if f.all_means else [])
+        f.decided_means = list(dec)
         box, col = _box()
         f.inline_rows, f.mean_scroll, f.b_all = _scrolled(f, col), None, None    # 4.188.1: every meaning, here
         f.mean_scroll = getattr(f, "_scroll", None)
@@ -673,7 +693,8 @@ def open_all(op, f):
     box, inner = _box()
     rows = _list(f, inner, f.all_means)
     typed = QLineEdit(f.typed.text()); typed.setPlaceholderText(NEW)
-    typed.textEdited.connect(lambda txt: (f.typed.setText(txt), setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    typed.textEdited.connect(lambda txt: (f.typed.setText(txt), setattr(f, "picked", []) if txt.strip() else None, _chose(f),
+                                          refresh(f)))
     tr = QHBoxLayout(); tr.setContentsMargins(6, 4, 6, 4); tr.addWidget(typed, 1); inner.addLayout(tr)
     col.addWidget(box)
 

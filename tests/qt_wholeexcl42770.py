@@ -125,5 +125,27 @@ check("every effort: the whole number on the shared Exclusion Lists", (XL.where_
 check("... KX not on it", "KX" not in SK.terms())
 op.undo_last(); app.processEvents()
 check("Undo: off the shared workbook", "KX-4410027" not in SK.terms() and XL.where_left_out("KX-4410027", s) is None)
+# 4.277.0 (his card 16:20 MT: "Yes, and nothing pre-picked"): a meaning typed on the card goes with the longer term
+from PySide6.QtTest import QTest
+show("SCOPE")
+idx = [i for i, x in enumerate(op.items) if x.get("term") == "KX" and op.visible(i) and not x.get("behind")]
+op.select(idx[:1]); app.processEvents()
+if op.bar is not None and op.bar.kind != "decide":
+    SB.keep_part(op); app.processEvents()
+b = op.bar
+if getattr(b, "typed", None) is not None:
+    b.typed.setFocus(); QTest.keyClicks(b.typed, "Kestrel rack tag number"); app.processEvents()
+SB.key(op, "F"); app.processEvents()
+highlight("KX-4410027")
+b.fix_excl["effort"].click(); app.processEvents()
+row = next((r for r in XL.read(XL.effort_book(s))[XL.ACRONYMS] if r["term"] == "KX-4410027"), None)
+check("a meaning typed on the card goes with the whole number", row is not None and row["meaning"] == "Kestrel rack tag number", row)
+op.undo_last(); app.processEvents()
+b = open_kx()
+highlight("KX-4410027")
+b.fix_excl["effort"].click(); app.processEvents()
+row = next((r for r in XL.read(XL.effort_book(s))[XL.ACRONYMS] if r["term"] == "KX-4410027"), None)
+check("... none typed or clicked: no meaning", row is not None and row["meaning"] == "", row)
+op.undo_last(); app.processEvents()
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

@@ -403,14 +403,17 @@ def _say(op, text):
 def exclude(op, f, where):
     """4.189.0 (EL2; his card EX5, 2026-12-14 18:02 MT: "One button, effort or every effort"; his words 20:58 MT:
     "Remove Leave out always. I think this is going to be replaced by my updated approach that includes the exclusion
-    list"): Add to exclusion list on the card. where "effort" (the effort's own list) or "every" (the shared workbook,
-    with the meaning picked). The move goes on to the next find; Undo takes them off again."""
+    list"): Add to exclusion list on the card. where "effort" (the effort's own list) or "every" (the shared workbook),
+    with the meaning chosen on the card (4.277.0, his card 2026-12-21 16:20 MT: "Yes, and nothing pre-picked": clicked,
+    + Also'd or typed; the first known meaning the card opens with is not saved unless clicked). The move goes on to the
+    next find; Undo takes them off again."""
     import acrskip as SK
     import exclusionlists as XL
     s = op.session
     terms = list(f.terms)
-    picked = [m for m in (getattr(f, "picked", None) or []) if m]
-    meanings = {terms[0]: "\n".join(picked)} if len(terms) == 1 and picked else {}
+    from . import decidecard as DD
+    said = DD.chosen_text(f)                                 # 4.277.0: clicked, + Also'd or typed; never a first guess
+    meanings = {terms[0]: said} if len(terms) == 1 and said else {}
     try:
         added, locked = SK.exclude(s, terms, where, meanings)
     except FileNotFoundError:                                 # the effort has no workbook yet
@@ -456,7 +459,9 @@ def excl_longer(op, f, where):
     x = op.selected()[0] if op.selected() else {}
     said, back_fix = fix(op, term, right, x.get("box"))
     try:
-        added, locked = SK.exclude(s, [right], where, {})
+        from . import decidecard as DD
+        mean = DD.chosen_text(f, decided=False)              # 4.277.0: a meaning chosen on this card goes with it
+        added, locked = SK.exclude(s, [right], where, {right: mean} if mean else {})
     except FileNotFoundError:                                 # the effort has no workbook yet
         back_fix(); _say(op, NO_BOOK)
         return None
