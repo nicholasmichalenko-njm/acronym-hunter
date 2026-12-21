@@ -785,17 +785,6 @@ WHATS_NEW = {
                "has its own Import for its items. Allowed styles are ticked from a list, sorted by type, group or use case.",
                "Headers and footers as a one-row table at inch widths, or from one of your Quick Parts kept as built.",
                "Fill-ins are Fields. Make templates shows each template in full before any file is written."],
-    "3.24.0": ["Response Setup > Make templates and setup: for each planned volume, its template from Production Standards "
-               "(named for the effort and the volume, the next version, the volume on its cover) and the setup written on "
-               "it: the template's styles, cover, pagination and TOC stay, its sample pages go, and the RFP's words, support, "
-               "the customer's sentences, library context, your direction and notes each go in their own style, hidden text "
-               "unless you say otherwise. Ready to make lists what is still open first.",
-               "Header and footer designs kept whole: collect them from any template or document and put one on a part; its "
-               "tables, tab stops, pictures and fields come in exactly as built.",
-               "Quick Parts with list numbering now come in, their list definitions renumbered.",
-               "Production Standards: heading and list numbering show the number as it will look (1.1.1, Section A), typed "
-               "the same way; Learn from a file is Import from a file; the .dotx button is Make a .dotx template; no default "
-               "profile or effort type (you pick each time you start an effort); Export for review is gone."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
