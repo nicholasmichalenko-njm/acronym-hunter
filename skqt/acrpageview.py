@@ -548,8 +548,7 @@ class OnPage(QWidget):
         """4.135.0: every reading inside the last box dragged, top to bottom, finds included (a longer term)."""
         if self.drag_box is None or self.state != "picture":
             return ""
-        got = sorted((b, t) for b, t, _c in self.lines if AG.inside(b, self.drag_box))
-        return " ".join(t for _b, t in sorted(got, key=lambda r: (round(r[0][1] / 12), r[0][0])))
+        return AG.area_text(self.lines, self.drag_box)    # 4.276.0: a long reading's words inside the box count too
 
     def add_selected(self, words, box=None):
         """4.135.0: the words selected, as a term at this page, in the effort's list (acrselbar.add_words)."""

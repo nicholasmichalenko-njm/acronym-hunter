@@ -231,7 +231,7 @@ if pi:
     pi = [i for i, x_ in enumerate(op.items) if x_.get("conf") is not None and op.visible(i)]
     x = op.items[pi[0]]; bx = x["box"]
     area = (bx[0] - 6, bx[1] - 6, bx[2] + 6, bx[3] + 6)
-    op.lines = [(b, t_, c_) for b, t_, c_ in op.lines if not AG.inside(b, area)] + [(bx, x["term"] + "-9", 0.99)]
+    op.lines = [(b, t_, c_) for b, t_, c_ in op.lines if not AG.line_part(b, t_, area)] + [(bx, x["term"] + "-9", 0.99)]   # 4.276.0: none left in the box
     x["line"] = x["term"] + "-9"
     op.dragged(area); app.processEvents()
     check("SF7: a box around a reading longer than its find offers the whole reading", not op.sel and op.bar is not None
