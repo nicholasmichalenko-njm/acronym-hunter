@@ -388,8 +388,10 @@ def build(op, host, items):
         import acrplace as AP
         f.whole = QLineEdit(AP.combined(items)); f.whole.setPlaceholderText("The one term these spell")
         m.addWidget(D.label("Combine into", "muted", wrap=False)); m.addWidget(f.whole)
+        from . import symbols as SYM      # 4.277.0 (his words 2026-12-21 16:31 MT): the symbol tools here too
+        row, f.whole_tools = SYM.tools(f.whole); m.addLayout(row)
         f.typed = QLineEdit(); f.typed.setPlaceholderText("Its definition (type it, or leave it empty for now)")
-        m.addWidget(f.typed)
+        r = QHBoxLayout(); r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed)); m.addLayout(r)
         f.says = D.label("", "muted"); m.addWidget(f.says)
         f.whole.textChanged.connect(lambda _t: SB._say_combine(f))
     types = {AG.type_of(s.results.get(t) or {}) for t in terms}
@@ -647,8 +649,8 @@ def _fix_panel(op, f, v, t):
     col.addLayout(r)
     r = QHBoxLayout(); r.setSpacing(6)            # WX-A (4.277.0; his card 2026-12-21 16:09 MT): a longer term typed or
     f.fix_excl = {}                               # highlighted goes whole to the exclusion list he picks (relabel shows them)
-    for k in ("effort", "every"):
-        b = D.button(DC.EXCL_LONGER[k], None, lambda _c=False, k=k: DC.excl_longer(op, f, k))
+    for k in ("ordinary", "effort", "every"):     # his words 16:28 MT: a fixed read too, and Ordinary word
+        b = D.button(DC.EXCL_FIXED[k], None, lambda _c=False, k=k: DC.excl_fixed(op, f, k))
         b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.setVisible(False)
         r.addWidget(b); f.fix_excl[k] = b
     col.addLayout(r)

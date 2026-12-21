@@ -91,15 +91,17 @@ check("... no exclusion choice while the box holds the find as read",
 highlight("KX-4410027")
 check("highlighting the whole number puts it in the box", b.cand.text() == "KX-4410027", b.cand.text())
 check("... the panel offers both exclusion lists, in his words",
-      [x.text() for x in b.fix_excl.values() if x.isVisibleTo(b)] == ["Exclusion list: this effort",
+      [x.text() for x in b.fix_excl.values() if x.isVisibleTo(b)] == ["Ordinary word", "Exclusion list: this effort",
                                                                      "Exclusion list: every effort"],
       [x.text() for x in b.fix_excl.values()])
 check("... each says on hover that KX alone is still found", "KX alone" in b.fix_excl["effort"].toolTip()
       and "any effort" in b.fix_excl["every"].toolTip(), b.fix_excl["effort"].toolTip())
 check("... beside Add KX-4410027 to effort list (adding is still a choice)", b.fix_add.text() == "Add KX-4410027 to effort list")
 b.cand.setText("KQ"); app.processEvents()
-check("a misreading typed instead (KQ): no exclusion choice in the panel",
-      not any(x.isVisibleTo(b) for x in b.fix_excl.values()))
+check("a misreading fixed instead (KQ; his words 16:28 MT: \"I need to be able to fix a read too and mark it as an "
+      "ordinary word, add to exclusion list\"): the three choices stay, for the corrected read",
+      all(x.isVisibleTo(b) for x in b.fix_excl.values()) and "read as KQ" in b.fix_excl["every"].toolTip(),
+      b.fix_excl["every"].toolTip())
 b.cand.setText("KX-4410027"); app.processEvents()
 
 b.fix_excl["effort"].click(); app.processEvents()
@@ -147,5 +149,42 @@ b.fix_excl["effort"].click(); app.processEvents()
 row = next((r for r in XL.read(XL.effort_book(s))[XL.ACRONYMS] if r["term"] == "KX-4410027"), None)
 check("... none typed or clicked: no meaning", row is not None and row["meaning"] == "", row)
 op.undo_last(); app.processEvents()
+
+# a fixed read: the corrected text goes on the list picked, the misread is Not a term here as any fix
+b = open_kx()
+b.cand.setText("KQ"); app.processEvents()
+b.fix_excl["effort"].click(); app.processEvents()
+check("a fixed read to this effort's list: KQ on it, not KX", (XL.where_left_out("KQ", s) or ("",))[0] == "effort"
+      and XL.where_left_out("KX", s) is None, (XL.where_left_out("KQ", s), XL.where_left_out("KX", s)))
+check("... KX is Not a term in this effort, as any fixed read", (s.effort.rows.get("KX") or {}).get("Status") == E.NOT,
+      s.effort.rows.get("KX"))
+line = op.undo["line"] if op.undo else ""
+check("... the line says both", line.startswith("KQ: on this effort's") and "KX is read as KQ" in line, line)
+op.undo_last(); app.processEvents()
+check("Undo: KQ off the list and KX to decide again", XL.where_left_out("KQ", s) is None
+      and (s.effort.rows.get("KX") or {}).get("Status") != E.NOT, (XL.where_left_out("KQ", s), s.effort.rows.get("KX")))
+b = open_kx()
+b.cand.setText("KEY"); app.processEvents()
+b.fix_excl["ordinary"].click(); app.processEvents()
+got = XL.where_left_out("KEY", s)
+check("a read fixed to an ordinary word: KEY on the shared Ordinary Words list", got is not None
+      and got[1] == XL.TERMINOLOGY, got)
+op.undo_last(); app.processEvents()
+check("Undo: off Ordinary Words", XL.where_left_out("KEY", s) is None, XL.where_left_out("KEY", s))
+
+# his words 16:31 MT: "make sure fixing the find and selecting to make a term has the subscript superscript and such tooling"
+b = open_kx()
+check("Edit the find has Symbols, Subscript, Superscript and Normal", sorted(getattr(b, "cand_tools", {})) ==
+      ["normal", "sub", "sup", "symbols"] and all(x.isVisibleTo(b) for x in b.cand_tools.values()))
+DC_ = __import__("skqt.decidecard", fromlist=["x"])
+DC_.back(op, b); app.processEvents()
+op.select([]); app.processEvents()
+highlight("black")
+nb = op.bar
+check("text highlighted to make a term: its Term box has the same four tools", nb is not None
+      and sorted(getattr(nb, "term_tools", {})) == ["normal", "sub", "sup", "symbols"]
+      and all(x.isVisibleTo(nb) for x in nb.term_tools.values()), getattr(nb, "kind", None))
+check("... and the Definition box a Symbols button and the right-click menu", nb is not None
+      and getattr(nb.dfn, "_sk_symbols", False) and getattr(nb.term, "_sk_symbols", False))
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

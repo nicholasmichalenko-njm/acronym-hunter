@@ -93,9 +93,10 @@ def relabel(f):
             b.setEnabled(not fixed)                        # which would put the misread itself on a shared list
             b.setToolTip(FIX_FIRST if fixed else NW.SAYS[k][1])
     from . import exclask as XA
-    for k, b in (getattr(f, "fix_excl", None) or {}).items():    # WX-A (4.277.0): only for a longer term, never a misread
-        b.setVisible(bool(grow) and (k == "every" or XA.has_book(getattr(getattr(f, "op", None), "session", None))))
-        b.setToolTip(EXCL_TIP[k].format(right=candidate(f), term=f.terms[0]) if grow else "")
+    for k, b in (getattr(f, "fix_excl", None) or {}).items():    # WX-A (4.277.0): the corrected or longer term
+        b.setVisible(fixed and (k != "effort" or XA.has_book(getattr(getattr(f, "op", None), "session", None))))
+        b.setToolTip((EXCL_TIP[k] + (GROW_TIP if grow else READ_TIP)).format(right=candidate(f), term=f.terms[0])
+                     if fixed else "")
     if getattr(f, "b_here", None) is not None:
         f.b_here.setEnabled(not fixed)
         f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
@@ -439,22 +440,25 @@ def exclude(op, f, where):
     return op.decided("", undo=back, line=f"{words}: {WHERE_SAYS[where]}")
 
 
-EXCL_LONGER = {"effort": "Exclusion list: this effort", "every": "Exclusion list: every effort"}
-EXCL_TIP = {"effort": "{right} on this effort's Exclusion List, not offered again here. {term} inside it is part of it; "
-                      "{term} alone is still found.",
-            "every": "{right} on the shared Exclusion Lists, not offered again in any effort. {term} inside it is part of "
-                     "it; {term} alone is still found."}
+EXCL_FIXED = {"ordinary": "Ordinary word", "effort": "Exclusion list: this effort", "every": "Exclusion list: every effort"}
+EXCL_TIP = {"ordinary": "{right} on the shared Ordinary Words list, never offered again in any effort.",
+            "effort": "{right} on this effort's Exclusion List, not offered again here.",
+            "every": "{right} on the shared Exclusion Lists, not offered again in any effort."}
+GROW_TIP = " {term} inside it is part of it; {term} alone is still found."
+READ_TIP = " {term} is read as {right}, and Not a term in this effort, as with any fixed read."
 
 
-def excl_longer(op, f, where):
+def excl_fixed(op, f, where):
     """WX-A (4.277.0; his words 2026-12-21 16:06 MT: "grab the whole EX- and the numbers, tell it that this is the read
-    and send it to the Exclusion list of my choice"; his card 16:09 MT: "In the Edit the find panel"): the find made part
-    of the longer term in Edit the find, and the longer term, not the find, put on the exclusion list picked. The find
-    written alone stays a find. Undo takes both back."""
+    and send it to the Exclusion list of my choice"; his card 16:09 MT: "In the Edit the find panel"; his words 16:28 MT:
+    "I need to be able to fix a read too and mark it as an ordinary word, add to exclusion list"): what Edit the find
+    holds, a longer term or a fixed read, goes on the list picked (where "ordinary", "effort" or "every") after the fix:
+    a longer term holds the find as a part (the find alone stays a find); a fixed read leaves the misread Not a term in
+    the effort, as any fix. Undo takes both back."""
     import acrskip as SK
     s = op.session
     term, right = (f.terms or [""])[0], candidate(f)
-    if not longer(term, right):
+    if not right:
         return None
     x = op.selected()[0] if op.selected() else {}
     said, back_fix = fix(op, term, right, x.get("box"))
@@ -468,11 +472,11 @@ def excl_longer(op, f, where):
     if locked and not added:
         back_fix(); _say(op, locked_says(where))
         return None
-    diag.activity("acronym_page_excluded_longer", n=len(added))
+    diag.activity("acronym_page_excluded_fixed", n=len(added))
 
     def back():
         try:
-            SK.unexclude(s, added, where)
+            SK.unexclude(s, added, "every" if where == "ordinary" else where)
         except PermissionError:
             _say(op, locked_says(where))
         back_fix()
