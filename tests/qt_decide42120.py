@@ -170,5 +170,5 @@ check("with nothing left to decide, the list and page stay together", ap.tab_sta
 check("the empty page has no Add a file", not getattr(ap, "b_empty_add", None) or not ap.b_empty_add.isVisibleTo(w))
 
 print(f"{sum(checks)}/{len(checks)} checks passed")
-import os as _os
-_os._exit(0 if all(checks) else 1)
+import hangguard   # 4.257.0: TerminateProcess on Windows; os._exit still ran the unload that crashed on close (accepted 4.217.0)
+hangguard.end(0 if all(checks) else 1)
