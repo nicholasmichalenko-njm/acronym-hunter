@@ -222,7 +222,10 @@ check("a draft that writes QVRA-8 before QVRA is spelled out: QVRA is used befor
 check("... QVRA-8 and QVRA-15 are not said as terms missing from the list; MRTV-2 still is", ("QVRA-8", "unlisted") not in kinds and ("QVRA-15", "unlisted") not in kinds
       and ("MRTV-2", "unlisted") in kinds, kinds)
 rep0 = F.check(draft, [("QVRA", "Quarter Vane Relay Assembly")])
-check("... without the effort's answers the check is as it was", ("QVRA-8", "unlisted") in {(x["term"], x["kind"]) for x in rep0["findings"]})
+k0 = {(x["term"], x["kind"]) for x in rep0["findings"]}
+check("... without the effort's answers: QVRA# (written when QVRA was added, 4.275.0 DN-A) leaves QVRA-8 out; MRTV-2 still said",
+      "QVRA#" in {r["term"] for r in __import__("exclusionlists").read()["Acronyms, Abbreviations, Units"]}
+      and ("QVRA-8", "unlisted") not in k0 and ("MRTV-2", "unlisted") in k0, k0)
 
 # ---- 7. kept with the effort across a close and reopen
 s.save()

@@ -108,9 +108,12 @@ def hold(text, loc, m, findings, held):
     return held + out
 
 
-def guard(term):
-    """A regex prefix that keeps a term's own search out of its numbers ((?!KF-?\\d) for KF with a rule)."""
-    return f"(?!{re.escape(term)}-?\\d)" if term in letters_now() else ""
+def guard(term, own=()):
+    """A regex prefix that keeps a term's own search out of its numbers ((?!KF-?\\d) for KF with a rule). A number the
+    effort tied to the term as its form (Keep part of it: KF-8 of KF) is a use of it: then nothing is kept out."""
+    if term not in letters_now() or any(letters_of(f) == term for f in own or ()):
+        return ""
+    return f"(?!{re.escape(term)}-?\\d)"
 
 
 def count(results, letters):
@@ -126,7 +129,7 @@ def hold_now(s, letters):
     cache = ((getattr(s, "last_scan", None) or {}).get("cache") or {})
     if d is None or not cache:
         return {}
-    was = {letters: copy.deepcopy(d)}
+    was = {letters: {k: copy.deepcopy(d[k]) for k in ("count", "locations") if k in d}}   # only what moves here
     nrx = compile_for({letters})
     lrx = re.compile(r"(?<![A-Za-z0-9])" + re.escape(letters) + r"(?:'?s)?(?![A-Za-z0-9])")
     for entry in cache.values():
@@ -151,7 +154,7 @@ def put_back(s, was):
     res = getattr(s, "results", None)
     for t, d in (was or {}).items():
         if res is not None and t in res:
-            res[t].clear(); res[t].update(d)
+            res[t].update(d)
 
 
 def says(n, letters, where):
