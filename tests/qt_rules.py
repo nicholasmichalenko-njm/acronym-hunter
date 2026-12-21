@@ -55,7 +55,7 @@ check("each rule says how it is kept", r7 is not None and r7["kept"] == "Checked
 check("the summary counts the rules", "Technical Editing" in pg.summary.text() and "Kestrel follows the Global Standards" in pg.summary.text(), pg.summary.text())
 v.select("R7"); v.switch(False); app.processEvents()
 check("turning a rule off for every effort", not RB.get(cfg, 7)["on"] and "7" in PRL.for_effort(cfg, w.ws)["_rules_off"]
-      and "1 off for every effort" in pg.summary.text(), pg.summary.text())
+      and "4 off for every effort" in pg.summary.text(), pg.summary.text())   # 4.271.0: and the 3 rules no guide holds
 v.select("R7"); v.switch(True); app.processEvents()
 check("and on again", RB.get(cfg, 7)["on"])
 

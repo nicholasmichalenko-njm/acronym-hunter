@@ -74,7 +74,7 @@ check("spelling: a misspelling found; a word in the team's dictionary is not", "
 check("... ordinary words are known (the SCOWL list)", not {"program", "manager", "reliability", "validated", "engineers", "payload"} & set(hits("spelling")),
       hits("spelling"))
 long_ = by.get("long_sentence", [])
-check("a sentence over 30 words, with its count", len(long_) == 1 and "words; the limit is 30" in long_[0]["why"], [f["why"] for f in long_])
+check("a sentence over 25 words (4.271.0: STE 6.3), with its count", len(long_) == 1 and "words; the limit is 25" in long_[0]["why"], [f["why"] for f in long_])
 check("each finding names its section", by["captions"][0]["section"] == "1.2 Kestrel Schedule" and by["doubled"][0]["section"] == "1.1 Kestrel Approach")
 
 # levels and the style sheet

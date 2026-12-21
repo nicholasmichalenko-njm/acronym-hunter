@@ -19,10 +19,12 @@ def check(name, ok, info=""):
 
 cfg = A.CONFIG_DIR
 rs = RS.rules(cfg)
-check("From is only Chicago N.NN or Ours, on both tabs", all(r["shown"] == RS.OURS or r["shown"].startswith("Chicago ") for r in rs),
-      sorted({r["shown"] for r in rs if not (r["shown"] == RS.OURS or r["shown"].startswith("Chicago "))}))
+OK_FROM = ("Chicago ", "Plain Language", "STE ", "NIST ", "GPO ", "Shipley")    # 4.271.0: each rule names its guide
+check("From is a guide (Chicago N.NN, Plain Language, STE, NIST, GPO, Shipley) or Ours, on both tabs",
+      all(r["shown"] == RS.OURS or r["shown"].startswith(OK_FROM) for r in rs),
+      sorted({r["shown"] for r in rs if not (r["shown"] == RS.OURS or r["shown"].startswith(OK_FROM))}))
 check("... a Chicago rule says Chicago with its paragraph; our own and every look rule say Ours",
-      RS.get(cfg, "serial_comma")["shown"] == "Chicago 6.19" and RS.get(cfg, "long_sentence")["shown"] == RS.OURS
+      RS.get(cfg, "serial_comma")["shown"] == "Chicago 6.19" and RS.get(cfg, "doubled")["shown"] == RS.OURS
       and all(r["shown"] == RS.OURS for r in rs if r["tab"] == RS.LOOK))
 check("... nothing says a rule departs from Chicago", not any("changed" in r["shown"].lower() for r in rs))
 check("every rule affects something, named from the five", all(r["affects"] and set(r["affects"]) <= set(RS.AFFECTS) for r in rs),

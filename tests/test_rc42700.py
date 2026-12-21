@@ -38,7 +38,8 @@ check("... Graphics holds the graphics rules (types, ppi, text size, caption, al
       [r["id"] for r in secs["Graphics"]])
 check("... Submission holds the page budget, files and package",
       {"S-pages", "S-left_out", "S-file_size", "S-file_name", "S-text", "S-meta", "S-all"} <= {r["id"] for r in secs["Submission"]})
-check("every rule's From is Chicago or Ours only", all(r["shown"] == RS.OURS or r["shown"].startswith("Chicago ") for r in rs))
+check("every rule's From is Chicago, another guide or Ours (4.271.0, his card 2026-12-20 22:37 MT)",
+      all(F.values(r, "from")[0] in F.FROM and (r["shown"] == RS.OURS or r["shown"].split(" ")[0] in ("Chicago", "Plain", "STE", "NIST", "GPO", "Shipley")) for r in rs))
 check("... no Customer label anywhere", not any("customer" == (r.get("shown") or "").casefold() for r in rs))
 check("no ids are repeated", len({r["id"] for r in rs}) == len(rs))
 check("the page-limited preset rows are folded into their rules", not any(r.get("preset") for r in rs))

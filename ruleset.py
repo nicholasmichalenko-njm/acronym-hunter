@@ -85,7 +85,7 @@ WRITING_META = {
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
-    "long_sentence": (30, (20, 25, 30, 35, 40), "Sentences are at most {v} words."),
+    "long_sentence": (25, (20, 25, 30, 35, 40), "Sentences are at most {v} words."),   # 4.271.0: STE 6.3, 25 words
     "percent": ("%", ("%", "percent", "%; percent"), "A number with a percentage is written with {w}, the same way through the draft."),
     "numbered_parts": ("Capitalized", ("Capitalized", "Lower case"),
                        "A numbered part is {w} with its number (Section L.4, Figure 3)."),
@@ -239,17 +239,20 @@ def set_global_value(config_dir, rid, v):
 
 def effort(ws):
     """The effort's own rule settings: {"values": {id: v}, "on": [ids on here though off for every effort],
+    "off": [rules with a value, off here though on for every effort (4.271.0; a switch's Off is on the style sheet)],
     "except": {id: where the customer asks}}."""
     d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
     return {"values": dict(d.get("values") or {}), "on": [str(x) for x in d.get("on") or []],
+            "off": [str(x) for x in d.get("off") or []],
             "except": {str(k): str(v) for k, v in (d.get("except") or {}).items() if str(v).strip()}}
 
 
 def save_effort(ws, e):
     if ws is None:
         return
-    body = {k: v for k, v in dict(ws.get(EFFORT_KEY) or {}).items() if k not in ("values", "on", "except")}   # limits, page-limited
-    body.update({k: v for k, v in (("values", e.get("values")), ("on", e.get("on")), ("except", e.get("except"))) if v})
+    body = {k: v for k, v in dict(ws.get(EFFORT_KEY) or {}).items() if k not in ("values", "on", "off", "except")}   # limits, page-limited
+    body.update({k: v for k, v in (("values", e.get("values")), ("on", e.get("on")), ("off", e.get("off")),
+                                   ("except", e.get("except"))) if v})
     ws.set(EFFORT_KEY, body)
     try:
         __import__("teamlib").mark_effort_dirty(ws)
@@ -302,6 +305,35 @@ def forms(v):
     return [x.strip() for x in str(v if v is not None else "").split(";") if x.strip()]
 
 
+# 4.271.0 (his card 2026-12-20 22:37 MT, "Name the guide, every rule On/Off"; open item 216): the guide behind each rule
+# that Chicago does not hold. (name, its rule, the values it backs or None for any). Mapping on
+# claude/stationkeeper-rules-direction.md, "Every rule names its guide and has On/Off".
+PLAIN, STE, NIST, GPO, SHIPLEY = "Plain Language", "STE", "NIST", "GPO", "Shipley"
+GUIDES = {PLAIN: "Federal Plain Language Guidelines (plainlanguage.gov)",
+          STE: "ASD-STE100 Simplified Technical English, Issue 9",
+          NIST: "NIST Guide to the SI (SP 811)", GPO: "GPO Style Manual (2016)",
+          SHIPLEY: "Shipley Proposal Guide", "Chicago": "The Chicago Manual of Style"}
+GUIDE = {
+    "long_sentence": (STE, "6.3", lambda v: int(v) <= 25),      # 25 words at most in a description
+    "passive": (PLAIN, "", None), "nominal": (PLAIN, "", None), "wordy": (PLAIN, "", None), "shall": (PLAIN, "", None),
+    "variants": (PLAIN, "", None), "acr_twice": (PLAIN, "", None),
+    "unit_space": (NIST, "7.2", None),
+    "government": (GPO, "3.21", None),
+    "hyphen_forms": ("Chicago", "7.89", None),
+    "customer_terms": (SHIPLEY, "", None), "claims": (SHIPLEY, "", None), "captions": (SHIPLEY, "", None),
+}
+# Rules no guide backs: they start Off for every effort until someone turns them on (his same card). Mistake checks and
+# the Formatting, Graphics and Submission settings stay Ours and On (his card 22:53 MT, "Yes, they stay On as Ours").
+START_OFF = ("short_last", "data_rate", "numbered_parts")
+
+
+def global_off(config_dir):
+    """The rule ids off for every effort: turned off on Rules, and a rule with no guide not yet turned on."""
+    import rulebook as RB
+    d = RB.load(config_dir)
+    return set(d["off"]) | (set(START_OFF) - set(d.get("on") or []))
+
+
 def shown_source(r):
     """What the From column says: what the rule belongs to (his words of 2026-12-20 14:55 and 16:25 MT, "Chicago Ones
     say Chicgo. Ours say Ours"; 16:34 MT, "all the rules set as ours and chicago are the efforts rules"). "Chicago 9.20"
@@ -312,9 +344,16 @@ def shown_source(r):
         return OURS
     says = CHICAGO_SAYS.get(r["id"])
     std = r.get("std_value", r.get("value"))
-    if not r.get("chicago") or (r["kind"] == CHOICE and says and std != says[0]):
+    if r.get("chicago") and not (r["kind"] == CHOICE and says and std != says[0]):
+        return "Chicago " + r["chicago"]
+    g = GUIDE.get(r["id"])                                  # 4.271.0: another guide, when it backs the standard value
+    if g is None:
         return OURS
-    return "Chicago " + r["chicago"]
+    try:
+        backs = g[2] is None or g[2](std)
+    except (TypeError, ValueError):
+        backs = False
+    return (g[0] + (" " + g[1] if g[1] else "")) if backs else OURS
 
 
 # RF1 (open item 213): what a rule affects and the Set for effort mark live in rulemarks (kept apart for size)
@@ -327,7 +366,7 @@ def writing(config_dir, ws=None):
     import rulebook as RB
     import techedit as T
     import techsheet as TS
-    gvals, goff = global_values(config_dir), set(RB.load(config_dir)["off"])
+    gvals, goff = global_values(config_dir), global_off(config_dir)
     e = effort(ws)
     soff = set(TS.sheet(ws)["off"]) if ws is not None else set()
     out = []
@@ -355,15 +394,14 @@ def writing(config_dir, ws=None):
             r["value"], r["text"] = v, _text(rid, v)
         else:
             r["text"] = WRITING_TEXT.get(rid, finds)
-        if kind == SWITCH:
-            on = rid not in goff
-            r["std_on"] = on
-            if ws is not None:
-                if rid in soff:
-                    on, r["source"] = False, "This effort"
-                elif rid in e["on"] and not on:
-                    on, r["source"] = True, "This effort"
-            r["on"] = on
+        on = rid not in goff                              # 4.271.0: every writing rule is on or off
+        r["std_on"] = on
+        if ws is not None and kind != FIXED:
+            if rid in (soff if kind == SWITCH else e["off"]) and on:     # an old style sheet's Off counts for a switch only
+                on, r["source"] = False, "This effort"
+            elif rid in e["on"] and not on:
+                on, r["source"] = True, "This effort"
+        r["on"] = on
         if ws is not None and kind == FIXED and rid in e["except"]:
             r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
         r["shown"] = shown_source(r)
@@ -460,10 +498,11 @@ def writing_values(config_dir, ws=None):
 
 # ------------------------------------------------------------------ changes
 def set_on(config_dir, rid, on, ws=None):
-    """A switch on or off: for every effort (ws None) or for this effort. A fixed rule has no switch."""
+    """A rule on or off: for every effort (ws None) or for this effort. 4.271.0: every writing rule has On/Off for every
+    effort; an effort sets a fixed rule aside only as the customer asks (set_exception)."""
     import rulebook as RB
     r = get(config_dir, rid, None)
-    if r is None or r["kind"] != SWITCH:
+    if r is None or (r["kind"] != SWITCH and (r["tab"] != WRITING or (ws is not None and r["kind"] == FIXED))):
         return None
     if r["tab"] == LOOK:
         if ws is None:
@@ -473,16 +512,19 @@ def set_on(config_dir, rid, on, ws=None):
         return on
     if ws is None:
         d = RB.load(config_dir)
-        off = [x for x in d["off"] if x != rid] + ([] if on else [rid])
-        d["off"] = off
+        d["off"] = [x for x in d["off"] if x != rid] + ([] if on or rid in START_OFF else [rid])
+        d["on"] = [x for x in d.get("on") or [] if x != rid] + ([rid] if on and rid in START_OFF else [])
         RB.save(config_dir, d)
         return on
-    import techsheet as TS
-    s = TS.sheet(ws)
-    s["off"] = [x for x in s["off"] if x != rid] + ([] if on else [rid])
-    TS.save(ws, s)
     e = effort(ws)
-    e["on"] = [x for x in e["on"] if x != rid] + ([rid] if on and rid in RB.load(config_dir)["off"] else [])
+    if r["kind"] == SWITCH:
+        import techsheet as TS
+        s = TS.sheet(ws)
+        s["off"] = [x for x in s["off"] if x != rid] + ([] if on else [rid])
+        TS.save(ws, s)
+    else:
+        e["off"] = [x for x in e["off"] if x != rid] + ([] if on or rid in global_off(config_dir) else [rid])
+    e["on"] = [x for x in e["on"] if x != rid] + ([rid] if on and rid in global_off(config_dir) else [])
     save_effort(ws, e)
     return on
 
@@ -538,7 +580,7 @@ def sheet_rows(config_dir, ws=None):
         row = {"ID": r["id"], "Tab": section(r), "Group": r["group"], "Rule": r["text"],
                "Value": _show(r["value"]) if r["kind"] == CHOICE else "",
                "Choices": "; ".join(_show(c) for c in r["choices"]), "Kind": KIND_WORD[r["kind"]],
-               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r.get("shown") or r["source"],
+               "On": (YES if r["on"] else NO) if _has_on(r, ws) else "", "Source": r.get("shown") or r["source"],
                "Chicago": ("CMOS " + r["chicago"]) if r["chicago"] else "", "Kept by": r["kept"], "Where it is kept": r["where"]}
         if ws is not None:
             row[SET_FOR_EFFORT] = YES if r.get("set") else ""
@@ -551,6 +593,11 @@ def sheet_rows(config_dir, ws=None):
             d["written"] = written
             ws.set(EFFORT_KEY, d)
     return out
+
+
+def _has_on(r, ws=None):
+    """A switch, and (4.271.0) every writing rule but a fixed one on an effort (its customer exception instead)."""
+    return r["kind"] == SWITCH or (r["tab"] == WRITING and not (ws is not None and r["kind"] == FIXED))
 
 
 def _yes(v):
@@ -572,6 +619,9 @@ def read_rows(config_dir, rows, ws=None):
         if was and [str(row.get(c) if row.get(c) is not None else "").strip() for c in ("Value", "On", "Customer asks (where)")] \
                 == [str(x or "").strip() for x in was]:
             continue                                     # untouched since written: the values in force stand
+        if r["kind"] != SWITCH and _has_on(r, ws) and row.get("On") not in (None, "") and _yes(row.get("On")) != r["on"]:
+            if set_on(config_dir, rid, _yes(row.get("On")), ws) is not None:     # 4.271.0: a writing rule typed on or off
+                changed.append(rid)
         if r.get("preset"):
             typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
             if typed and _show(r["value"]) != typed and set_preset(config_dir, r["preset"], typed) is not None:
@@ -590,7 +640,7 @@ def read_rows(config_dir, rows, ws=None):
             if where != (r.get("customer") or ""):
                 set_exception(ws, rid, where)
                 changed.append(rid)
-    return changed
+    return list(dict.fromkeys(changed))
 
 
 # ------------------------------------------------------------------ look values (RU2): changed where they are kept

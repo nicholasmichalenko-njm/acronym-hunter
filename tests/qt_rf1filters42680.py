@@ -71,10 +71,11 @@ def set_count():
 # 4.270.0 (RC1, his card "Views, sections, search, chips"): RF1's Show menus are replaced; its From labels, confirm and
 # Set for effort mark stay. The Affects column moved to the panel and the Filter.
 check("five columns: Rule, Value, From, Applies, Required", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Required"])
-check("Filter's From offers Chicago and Ours only", [x for k, _n, vals in F.FACETS if k == "from" for x in vals] == ["Chicago", "Ours"])
+check("Filter's From offers each guide and Ours (4.271.0, his card 2026-12-20 22:37 MT)", [x for k, _n, vals in F.FACETS if k == "from" for x in vals] == list(F.FROM))
 check("Filter's Affects offers the five", [x for k, _n, vals in F.FACETS if k == "affects" for x in vals] == list(RS.AFFECTS))
 v.set_scope("standards"); v.show_tab("Technical Editing"); app.processEvents()
-check("From reads Chicago or Ours on every row", froms() and all(f == "Ours" or f.startswith("Chicago ") for f in froms()), froms())
+check("From reads a guide or Ours on every row (4.271.0)", froms() and all(f == "Ours" or f.startswith(("Chicago ", "Plain Language", "STE ", "NIST ", "GPO ", "Shipley"))
+      for f in froms()), froms())
 everything = len(ids())
 v.toggle("from", "Chicago"); app.processEvents()
 check("From: Chicago shows only Chicago rules", ids() and all(f.startswith("Chicago ") for f in froms()) and len(ids()) < everything, froms())

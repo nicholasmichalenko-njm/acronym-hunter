@@ -17,7 +17,7 @@ GROUPS = ("Mechanics", "Consistency", "Chicago style", "Plain language", "Custom
 LEVELS = {"full": ("Full copy review", GROUPS),
           "consistency": ("Consistency and mechanics", ("Mechanics", "Consistency", "Chicago style", "Acronyms", "Leftovers", "Banned phrases")),
           "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale"))}
-SENTENCE_MAX = 30                                   # decision 2
+SENTENCE_MAX = 25                                   # decision 2; 4.271.0: STE 6.3 (his card 2026-12-20 22:37 MT)
 NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 TENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
         "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,

@@ -39,7 +39,9 @@ def value_cell(r):
     if not r.get("in_force", True):
         return RG.NOT_IN_FORCE
     if r["kind"] == RS.FIXED:
-        return LOCK if r["on"] else "Set aside (customer)"
+        return LOCK if r["on"] else ("Set aside (customer)" if r.get("source") == "Customer" else "Off")
+    if r.get("tab") == RS.WRITING and not r["on"]:              # 4.271.0: every writing rule is on or off
+        return "Off"
     if r["kind"] == RS.SWITCH:
         return "On" if r["on"] else "Off"
     if r["kind"] == RG.READ:
@@ -132,6 +134,8 @@ class RulesView(QWidget):
         self.p_kind = D.label("", "muted"); p.addWidget(self.p_kind)
         self.p_val_label = D.label("", "label"); p.addWidget(self.p_val_label)
         self.p_opts = QHBoxLayout(); self.p_opts.setSpacing(D.SPACE["xs"]); p.addLayout(self.p_opts)
+        self.p_on_label = D.label("", "label"); p.addWidget(self.p_on_label)        # 4.271.0: On/Off, every writing rule
+        self.p_on = QHBoxLayout(); self.p_on.setSpacing(D.SPACE["xs"]); p.addLayout(self.p_on)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         self.p_value = QComboBox(); self.p_value.setEditable(True); self.p_value.setMinimumWidth(140)
         self.b_set = D.button("Use this value", None, lambda: self.use_value())
@@ -155,7 +159,7 @@ class RulesView(QWidget):
         self.p_info.setAlignment(Qt.AlignTop | Qt.AlignLeft)
         p.addWidget(self.p_info)
         p.addStretch(1)
-        self.opt_buttons, self.pl_buttons = [], []
+        self.opt_buttons, self.pl_buttons, self.on_buttons = [], [], []
         return self.panel
 
     def _choices(self, lay, have, values, now, on_pick):
@@ -383,9 +387,10 @@ class RulesView(QWidget):
         eff = self.scope == "effort"
         name = self.host.effort_name or "this effort"
         for w in (self.p_value, self.b_set, self.b_reset, self.b_except, self.b_where, self.p_limit, self.b_fit,
-                  self.p_read, self.p_set, self.p_val_label, self.p_pl_label):
+                  self.p_read, self.p_set, self.p_val_label, self.p_pl_label, self.p_on_label):
             w.setVisible(False)
         self._choices(self.p_opts, self.opt_buttons, (), None, None)
+        self._choices(self.p_on, self.on_buttons, (), None, None)
         self._choices(self.p_pl, self.pl_buttons, (), None, None)
         if r is None:
             self.p_where.setText(""); self.p_text.setText("Select a rule to see and change its value.")
@@ -398,7 +403,7 @@ class RulesView(QWidget):
             self.p_kind.setText(f"{RG.NOT_IN_FORCE} for {name}: it applies " + {RG.PL: "only when an effort is page-limited.",
                                 RG.CUI: "only when an effort is CUI."}.get(r["applies"], "elsewhere."))
         elif r["kind"] == RS.FIXED:
-            self.p_kind.setText("Always followed. Nothing to change." + ("" if not eff else " An effort sets it aside only where the customer asks."))
+            self.p_kind.setText("Followed while it is On." + ("" if not eff else " An effort sets it aside only where the customer asks."))
         elif r["kind"] == RG.READ:
             self.p_kind.setText("")
         else:
@@ -417,6 +422,10 @@ class RulesView(QWidget):
                     self.p_value.blockSignals(True); self.p_value.clear()
                     self.p_value.setCurrentText(RS._show(r["value"])); self.p_value.blockSignals(False)
                     self.p_value.setVisible(True); self.b_set.setVisible(True)
+        if self.has_onoff(r):
+            self.p_on_label.setText(f"On or off for {name}" if eff else "On or off for every effort")
+            self.p_on_label.setVisible(True)
+            self._choices(self.p_on, self.on_buttons, ("On", "Off"), "On" if r["on"] else "Off", lambda v: self.switch(v == "On"))
         if r["kind"] == RG.READ:
             self.p_read.setText(f"<b>{html.escape(value_cell(r) if eff else r.get('shown_value') or '')}</b><br>"
                                 f"Read from {html.escape(r.get('read_from') or 'elsewhere')}. Change it there.")
@@ -477,7 +486,10 @@ class RulesView(QWidget):
             when = f"Always. When an effort is page-limited: {RS._show(r.get('pl_value'))}."
         else:
             when = "Always."
-        rows = [("From", r.get("shown") or RS.OURS), ("Applies", when),
+        shown = r.get("shown") or RS.OURS
+        guide = RS.GUIDES.get(shown.split(" ")[0] if not shown.startswith(RS.PLAIN) else RS.PLAIN)
+        rows = [("From", shown + (f": {guide}" if guide else "") + ("" if shown != RS.OURS or r["tab"] != RS.WRITING else
+                 ": no guide holds it" + ("; it starts Off" if r["id"] in RS.START_OFF else ""))), ("Applies", when),
                 ("Required", RG.STRENGTH_TEXT.get(r.get("strength"), "")),
                 ("Affects", ", ".join(r.get("affects") or ()) or "Nothing checks it yet"), ("Kept by", r.get("kept") or "")]
         parts = [f"<p><b>{e(k)}</b><br>{e(v)}</p>" for k, v in rows if v]
@@ -620,14 +632,23 @@ class RulesView(QWidget):
             got = RS.set_look(self.host.config_dir, r["field"], None, self._ws())
         else:
             got = RS.set_value(self.host.config_dir, r["id"], None, self._ws())
+            if r["tab"] == RS.WRITING and r["on"] != r.get("std_on", r["on"]):     # 4.271.0: and its On/Off
+                RS.set_on(self.host.config_dir, r["id"], r["std_on"], self._ws())
         self._done("reset", "Back to the standard.")
         return got
 
+    def has_onoff(self, r):
+        """4.271.0 (his card 2026-12-20 22:37 MT): a writing rule with a value, or a fixed one on the Global side, has its
+        own On/Off (a switch's value is already On or Off; an effort sets a fixed rule aside only as the customer asks)."""
+        return (r is not None and r.get("tab") == RS.WRITING and r["kind"] in (RS.CHOICE, RS.FIXED)
+                and not (self.scope == "effort" and r["kind"] == RS.FIXED) and r.get("source") != "Customer")
+
     def switch(self, on):
         r = self.current
-        if r is None or r["kind"] != RS.SWITCH:
+        if r is None or (r["kind"] != RS.SWITCH and not self.has_onoff(r)):
             return None
-        if self.scope == "effort" and on != r.get("std_on", r["on"]) and not self.confirm_set(r, "On" if on else "Off"):
+        if self.scope == "effort" and on != r.get("std_on", r["on"]) and \
+                not self.confirm_set(dict(r, kind=RS.SWITCH), "On" if on else "Off"):
             self.show_rule(r)
             return None
         got = RG.set_switch(self.host.config_dir, r["id"], on, self._ws())

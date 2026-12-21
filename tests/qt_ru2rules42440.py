@@ -48,16 +48,16 @@ check("a fixed rule: the lock, its Chicago paragraph, no switch and no value", r
       and not v.opt_buttons and v.value_shown() is None and not v.b_except.isVisibleTo(v)
       and v.t.item(v.row_of("serial_comma"), 1).text() == "Followed")
 r = v.select("long_sentence")
-check("our choice: the value and its choices, used for every effort", v.value_shown() == "30")
-v.use_value("25"); app.processEvents()
-check("... changed: every effort reads 25", RS.get(cfg, "long_sentence")["value"] == 25 and RS.get(cfg, "long_sentence", w.ws)["value"] == 25
-      and v.t.item(v.row_of("long_sentence"), 1).text() == "25")
+check("our choice: the value and its choices, used for every effort (4.271.0: 25, STE 6.3)", v.value_shown() == "25")
+v.use_value("30"); app.processEvents()
+check("... changed: every effort reads 30", RS.get(cfg, "long_sentence")["value"] == 30 and RS.get(cfg, "long_sentence", w.ws)["value"] == 30
+      and v.t.item(v.row_of("long_sentence"), 1).text() == "30")
 check("... the panel says where the value comes from, in order, and what it reaches", "Where the value comes from" in v.p_info.text()
       and "Copy Review and the Technical Edit macros" in v.p_info.text())
 v.set_scope("effort"); app.processEvents()
 v.select("long_sentence"); v.use_value("35"); app.processEvents()
 check("for this effort: 35, This effort as the source, set for effort, Back to the Global Standards offered", RS.get(cfg, "long_sentence", w.ws)["value"] == 35
-      and RS.get(cfg, "long_sentence", w.ws)["source"] == "This effort" and v.t.item(v.row_of("long_sentence"), 2).text() == "Ours"
+      and RS.get(cfg, "long_sentence", w.ws)["source"] == "This effort" and v.t.item(v.row_of("long_sentence"), 2).text() == RS.get(cfg, "long_sentence", w.ws)["shown"]   # From: the standard's guide (4.271.0)
       and "Set for" in (v.t.item(v.row_of("long_sentence"), 1).data(SUB) or "") and v.b_reset.isVisibleTo(v)
       and RS.get(cfg, "long_sentence")["value"] != 35)     # 4.270.0: the effort's set stays as it was
 v.reset_value(); app.processEvents()

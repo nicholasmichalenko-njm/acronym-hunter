@@ -139,7 +139,7 @@ def rules(config_dir, ws, effort_path, std=None):
     import ruleset as RS                                       # RU1 (4.243.0): the values on Rules (his Q5 and Q6 the default)
     vals = RS.writing_values(config_dir, ws)
     out["settings"].update(NumberedPartsCapitalized=vals.get("numbered_parts") != "Lower case",
-                           PercentStyle=vals.get("percent") or "%", LongSentenceWords=int(vals.get("long_sentence") or 30))
+                           PercentStyle=vals.get("percent") or "%", LongSentenceWords=int(vals.get("long_sentence") or 25))
     if limits:
         out["page_limits"] = limits
     RS.refresh_effort(ws)

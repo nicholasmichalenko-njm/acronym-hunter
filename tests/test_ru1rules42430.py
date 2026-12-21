@@ -30,10 +30,11 @@ check("... every rule is one sentence ending in a period", all(r["text"].strip()
 fixed = {r["id"]: r for r in rs if r["kind"] == RS.FIXED}
 check("fixed rules: serial comma, en dash ranges, doubled words, with their Chicago paragraph", fixed.get("serial_comma", {}).get("chicago") == "6.19"
       and fixed.get("range_dash", {}).get("chicago") == "6.83" and "doubled" in fixed)
-check("... a fixed rule has no switch for every effort or for an effort", RS.set_on(cfg, "serial_comma", False) is None
-      and RS.get(cfg, "serial_comma")["on"])
+check("... 4.271.0: a fixed rule is on or off for every effort (his card 2026-12-20 22:37 MT), never for an effort",
+      RS.set_on(cfg, "serial_comma", False) is False and not RS.get(cfg, "serial_comma")["on"]
+      and RS.set_on(cfg, "serial_comma", True) is True and RS.get(cfg, "serial_comma")["on"])
 ls = RS.get(cfg, "long_sentence")
-check("our choice: long sentences at 30 words, from the choices", ls["value"] == 30 and 30 in ls["choices"] and "30 words" in ls["text"])
+check("a value: long sentences at 25 words (4.271.0: STE 6.3), from the choices", ls["value"] == 25 and 30 in ls["choices"] and "25 words" in ls["text"])
 check("look values read from where they are kept (Settings), never a second copy",
       RS.get(cfg, "L-body_font")["where"] == "Settings: body_font" and RS.get(cfg, "L-body_font")["value"] == EFM.value(
           __import__("prodrules").load(cfg)["company"], "body_font"))
@@ -47,33 +48,34 @@ check("the Global Standards workbook has a Rules tab, one row per rule", len(row
       ["ID", "Tab", "Group", "Rule", "Value"], (len(rows), got["headers"].get("Rules")))
 for r in rows:
     if r["ID"] == "long_sentence":
-        r["Value"] = 25
+        r["Value"] = 30
     if r["ID"] == "passive":
         r["On"] = "No"
     if r["ID"] == "serial_comma":
-        r["On"] = "No"                                     # a fixed rule: typed off, still on
+        r["On"] = "No"                                     # 4.271.0: a fixed rule typed off, off for every effort
     if r["ID"] == "L-body_font":
         r["Value"] = "Comic Sans MS"                       # a look value: changed on Settings, not here
 got["sheets"]["Rules"] = rows
 saved = LB.apply(cfg, got)
-check("... typed Value and On are read back for every effort", "Rules" in saved and RS.get(cfg, "long_sentence")["value"] == 25
+check("... typed Value and On are read back for every effort", "Rules" in saved and RS.get(cfg, "long_sentence")["value"] == 30
       and not RS.get(cfg, "passive")["on"], saved)
-check("... a fixed rule typed off stays on; a look value typed here is not taken", RS.get(cfg, "serial_comma")["on"]
+check("... a fixed rule typed off is off (4.271.0); a look value typed here is not taken", not RS.get(cfg, "serial_comma")["on"]
       and RS.get(cfg, "L-body_font")["value"] != "Comic Sans MS")
-check("... kept in rules.json with the rules off", RB.load(cfg)["values"].get("long_sentence") == 25 and "passive" in RB.load(cfg)["off"])
+check("... kept in rules.json with the rules off", RB.load(cfg)["values"].get("long_sentence") == 30 and "passive" in RB.load(cfg)["off"])
+RS.set_on(cfg, "serial_comma", True)                       # back on: the effort's exception below needs it in force
 
 # an effort
 D = os.path.join(tmp, "Kestrel"); os.makedirs(D)
 LIST = os.path.join(D, "Kestrel_Effort_List.xlsx")
 L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
 ws = W.Workspace(W.data_dir_for(LIST), "Kestrel")
-check("an effort inherits: 25 words from the Global Standards", RS.get(cfg, "long_sentence", ws)["value"] == 25
+check("an effort inherits: 30 words from the Global Standards", RS.get(cfg, "long_sentence", ws)["value"] == 30
       and RS.get(cfg, "long_sentence", ws)["source"] == "Global Standards")
 RS.set_value(cfg, "long_sentence", 35, ws)
 RS.set_on(cfg, "passive", True, ws)
 check("... this effort's own value and switch, with This effort as the source", RS.get(cfg, "long_sentence", ws)["value"] == 35
       and RS.get(cfg, "passive", ws)["on"] and RS.get(cfg, "passive", ws)["source"] == "This effort"
-      and RS.get(cfg, "long_sentence")["value"] == 25)
+      and RS.get(cfg, "long_sentence")["value"] == 30)
 check("... a fixed rule set aside only as the customer asks, saying where", RS.set_exception(ws, "serial_comma", "RFP Section L.2, p. 4")
       and not RS.get(cfg, "serial_comma", ws)["on"] and RS.get(cfg, "serial_comma", ws)["source"] == "Customer"
       and not RS.set_exception(ws, "passive", "anywhere"))
@@ -104,7 +106,7 @@ eb["sheets"]["Rules"] = erows
 changed, _p, _o = TL._apply_effort(ws, eb, cfg)
 check("... read back: the exception taken off, percent chosen for this effort", RS.get(cfg, "serial_comma", ws)["on"]
       and RS.get(cfg, "percent", ws)["value"] == "percent" and ("Rules", "percent") in changed, changed)
-check("an effort with no rule settings reads as the Global Standards", RS.effort(None) == {"values": {}, "on": [], "except": {}})
+check("an effort with no rule settings reads as the Global Standards", RS.effort(None) == {"values": {}, "on": [], "off": [], "except": {}})
 
 print(f"\n{sum(checks)}/{len(checks)} checks passed")
 sys.exit(0 if all(checks) else 1)

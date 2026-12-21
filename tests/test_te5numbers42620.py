@@ -44,7 +44,7 @@ check("a rule from Chicago shows Chicago and its paragraph as its source", rs["s
 check("Section L.4 capitalized is our choice, so it reads Ours", rs["numbered_parts"]["shown"] == RS.OURS)
 check("a look rule of ours reads Ours too", all(x["shown"] == RS.OURS for x in RS.look(cfg) if x["source"] == "Global Standards"))
 check("no label says a rule departs from Chicago", not any("changed from" in str(x.get("shown", "")).lower() for x in rs.values()))
-check("a rule that is ours alone reads Ours", rs["long_sentence"]["shown"] == RS.OURS, rs["long_sentence"]["shown"])
+check("a rule that is ours alone reads Ours", rs["doubled"]["shown"] == RS.OURS, rs["doubled"]["shown"])
 check("US and U.S. may both be allowed, typed in any order", RS.readable("us_form", "u.s.; US") == "US; U.S."
       and RS.readable("us_form", "U.S.") == "U.S." and RS.readable("us_form", "USA") is None)
 RS.set_value(cfg, "us_form", "US; U.S.")

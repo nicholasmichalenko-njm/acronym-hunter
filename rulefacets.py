@@ -9,7 +9,8 @@ import ruleset as RS
 ALL, SET, BREAKS, PLV = "all", "set", "breaks", "pl"
 VIEWS = ((ALL, "All rules"), (SET, "Set for {effort}"), (BREAKS, "Breaks a customer limit"), (PLV, "Page-limited"))
 STD_VIEWS = (ALL, PLV)                                  # the Global Standards: no effort to set or break a limit
-FACETS = (("from", "From", ("Chicago", RS.OURS)), ("applies", "Applies", RG.APPLIES),
+FROM = ("Chicago", RS.PLAIN, RS.STE, RS.NIST, RS.GPO, RS.SHIPLEY, RS.OURS)   # 4.271.0: each rule names its guide
+FACETS = (("from", "From", FROM), ("applies", "Applies", RG.APPLIES),
           ("affects", "Affects", RS.AFFECTS), ("strength", "Required", RG.STRENGTHS))
 FACET_NAME = {k: n for k, n, _v in FACETS}
 NAV_ALL = "all"
@@ -26,7 +27,8 @@ def applies_tag(r):
 
 def values(r, key):
     if key == "from":
-        return ["Chicago" if (r.get("shown") or "").startswith("Chicago") else RS.OURS]
+        sh = r.get("shown") or ""
+        return [next((g for g in FROM if g != RS.OURS and sh.startswith(g)), RS.OURS)]
     if key == "applies":
         return [applies_tag(r)]
     if key == "affects":

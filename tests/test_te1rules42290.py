@@ -33,8 +33,9 @@ ws = W.Workspace(W.data_dir_for(LIST), "Kestrel")
 r0 = ED.rules(cfg, ws, LIST)
 check("an effort with no style sheet: the lists are there and empty of the editor's own", r0["style_terms"] == [] and r0["known_words"] == []
       and r0["proper_nouns"] and all(p["source"] == "Acronym meaning" for p in r0["proper_nouns"]), r0.get("proper_nouns"))
-check("... rules on or off: every starter rule, all on (4.270.0: but a page-limited-only one in an effort that is not)",
-      len(r0["edit_rules"]) == len(T.rules()) and all(x["on"] or x["rule"] in __import__("ruleguard").PL_ONLY for x in r0["edit_rules"]),
+check("... rules on or off: every starter rule, all on (4.270.0: but a page-limited-only one in an effort that is not; 4.271.0: and a rule no guide holds)",
+      len(r0["edit_rules"]) == len(T.rules()) and all(x["on"] or x["rule"] in __import__("ruleguard").PL_ONLY
+      or x["rule"] in __import__("ruleset").START_OFF for x in r0["edit_rules"]),
       [x["rule"] for x in r0["edit_rules"] if not x["on"]])
 
 s = TS.sheet(ws)
