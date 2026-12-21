@@ -46,16 +46,17 @@ pg = w.rules_page
 check("the page opens on writing and look", w.stack.currentWidget() is pg and pg.stack.currentIndex() == 0 and pg.b_ours.isChecked())
 v = pg.view                                                      # 4.244.0 (RU2): Writing and Look, one row per rule
 ids = lambda: [pg.t.item(i, 0).data(Qt.UserRole) for i in range(pg.t.rowCount()) if pg.t.item(i, 0) is not None]   # noqa: E731
-check("it opens on Writing for the Global Standards", v.tab == "Writing" and v.scope == "standards" and "serial_comma" in ids())
+v.set_scope("standards"); app.processEvents()                 # 4.270.0: the page follows the standards bar
+check("it opens on every section for the Global Standards", v.tab == "" and v.scope == "standards" and "serial_comma" in ids())
 v.show_tab("Look"); app.processEvents()
 check("Look lists every production rule", all(f"R{i}" in ids() for i in range(1, 14)), ids()[:20])
 r7 = v.select("R7")
 check("each rule says how it is kept", r7 is not None and r7["kept"] == "Checked by the app" and v.select("R13")["kept"] == "Checklist for people")
-check("the summary counts the rules", "writing rules" in pg.summary.text() and "Kestrel follows the Global Standards" in pg.summary.text(), pg.summary.text())
-v.select("R7"); v.p_on.setChecked(False); app.processEvents()
+check("the summary counts the rules", "Technical Editing" in pg.summary.text() and "Kestrel follows the Global Standards" in pg.summary.text(), pg.summary.text())
+v.select("R7"); v.switch(False); app.processEvents()
 check("turning a rule off for every effort", not RB.get(cfg, 7)["on"] and "7" in PRL.for_effort(cfg, w.ws)["_rules_off"]
       and "1 off for every effort" in pg.summary.text(), pg.summary.text())
-v.select("R7"); v.p_on.setChecked(True); app.processEvents()
+v.select("R7"); v.switch(True); app.processEvents()
 check("and on again", RB.get(cfg, 7)["on"])
 
 pg.new_text.setText("Every graphic has a callout in the text before it appears.")
@@ -69,13 +70,13 @@ check("a built-in rule cannot be removed", pg.remove_own() is False and RB.get(c
 v.select("R14"); app.processEvents()
 check("your own rule can be removed", pg.remove_own() is True and RB.get(cfg, "14") is None)
 
-v.scope_box.setCurrentIndex(v.scope_box.findData("effort")); app.processEvents()
-v.select("R2"); v.p_on.setChecked(False); app.processEvents()
+v.set_scope("effort"); app.processEvents()
+v.select("R2"); v.switch(False); app.processEvents()
 check("this effort departs from a rule: the row says This effort, the summary counts it", v.select("R2")["source"] == "This effort"
       and not v.select("R2")["on"] and "Kestrel: 1 rule(s) set for effort" in pg.summary.text(),
       pg.summary.text())
 RB.set_effort_on(w.ws, 2, True)
-v.scope_box.setCurrentIndex(0); app.processEvents()
+v.set_scope("standards"); app.processEvents()
 
 v.select("R6"); app.processEvents()
 check("Change it names where the rule's values live", v.b_where.isVisibleTo(v) and "Heading numbering" in v.b_where.text(), v.b_where.text())

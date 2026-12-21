@@ -21,6 +21,21 @@ effort data the macros read (effortdata). Rules only; nothing leaves the PC."""
 import diag
 
 WRITING, LOOK = "Writing", "Look"
+# 4.270.0 (his card 2026-12-20 20:35 MT, "Split Writing in two"): the sections Rules shows. A rule keeps its tab (Writing
+# or Look, as stored); its section is read from its tab and group. Claude's calls on which group goes where are listed on
+# claude/stationkeeper-rules-direction.md.
+TECH, STYLE, FORMATTING = "Technical Editing", "Style and Voice", "Formatting"
+STYLE_GROUPS = {"Plain language", "Voice", "Customer language", "Persuasion", "Banned phrases"}
+
+
+def section(r):
+    """The Rules section a rule shows in: Technical Editing, Style and Voice, Formatting, or its own (Graphics, Submission)."""
+    tab = r.get("tab")
+    if tab == LOOK:
+        return FORMATTING
+    if tab == WRITING:
+        return STYLE if r.get("group") in STYLE_GROUPS else TECH
+    return tab or TECH
 FIXED, CHOICE, SWITCH = "fixed", "choice", "switch"
 KIND_WORD = {FIXED: "Fixed", CHOICE: "Our choice", SWITCH: "On or off"}
 SOURCES = ("Chicago", "Global Standards", "Effort type", "Page-limited", "Customer", "This effort")
@@ -520,7 +535,7 @@ def sheet_rows(config_dir, ws=None):
     a look rule's value is shown from where it is kept and is changed there (Settings or Styles), never here."""
     out = []
     for r in rules(config_dir, ws):
-        row = {"ID": r["id"], "Tab": r["tab"], "Group": r["group"], "Rule": r["text"],
+        row = {"ID": r["id"], "Tab": section(r), "Group": r["group"], "Rule": r["text"],
                "Value": _show(r["value"]) if r["kind"] == CHOICE else "",
                "Choices": "; ".join(_show(c) for c in r["choices"]), "Kind": KIND_WORD[r["kind"]],
                "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r.get("shown") or r["source"],

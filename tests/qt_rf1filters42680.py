@@ -70,10 +70,10 @@ def set_count():
 
 # 4.270.0 (RC1, his card "Views, sections, search, chips"): RF1's Show menus are replaced; its From labels, confirm and
 # Set for effort mark stay. The Affects column moved to the panel and the Filter.
-check("five columns: Rule, Value, From, Applies, Must", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Must"])
+check("five columns: Rule, Value, From, Applies, Required", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Required"])
 check("Filter's From offers Chicago and Ours only", [x for k, _n, vals in F.FACETS if k == "from" for x in vals] == ["Chicago", "Ours"])
 check("Filter's Affects offers the five", [x for k, _n, vals in F.FACETS if k == "affects" for x in vals] == list(RS.AFFECTS))
-v.set_scope("standards"); v.show_tab("Writing"); app.processEvents()
+v.set_scope("standards"); v.show_tab("Technical Editing"); app.processEvents()
 check("From reads Chicago or Ours on every row", froms() and all(f == "Ours" or f.startswith("Chicago ") for f in froms()), froms())
 everything = len(ids())
 v.toggle("from", "Chicago"); app.processEvents()
@@ -87,7 +87,7 @@ r = v.select("serial_comma")
 check("selecting a rule shows it", r is not None and v.row_of("serial_comma") >= 0)
 
 check("Global Standards: no Set for effort view", "set" not in views())
-v.set_scope("effort"); v.show_tab("Writing"); app.processEvents()
+v.set_scope("effort"); v.show_tab("Technical Editing"); app.processEvents()
 check("this effort, nothing changed: no Set for effort view", "set" not in views(), views())
 v.select("dash_break")
 ANSWER[0] = QMessageBox.Cancel

@@ -23,7 +23,7 @@ QMessageBox.exec = lambda self: (HELD.append(self.text()), QMessageBox.Cancel)[1
 from skqt import design as theme
 from skqt.mainwin import MainWindow
 import ruleguard as RG, rulefacets as F, ruleset as RS, submithold as SH
-from skqt.rulecells import COL_APPLIES, COL_MUST
+from skqt.rulecells import COL_APPLIES, COL_MUST, EDITABLE
 
 checks = []
 
@@ -64,11 +64,11 @@ v.set_scope("effort"); app.processEvents()
 check("this effort: All rules, Breaks a customer limit, Page-limited (Set for effort only while one is set)",
       views() == [F.ALL, F.BREAKS, F.PLV], views())
 nav = [v.nav.topLevelItem(i).text(0) for i in range(v.nav.topLevelItemCount())]
-check("sections down the left: All sections, Writing, Look, Graphics, Submission", nav[:5] == ["All sections", "Writing", "Look", "Graphics", "Submission"], nav)
+check("five sections down the left (his card \"Split Writing in two\")", nav[:6] == ["All sections", "Technical Editing", "Style and Voice", "Formatting", "Graphics", "Submission"], nav)
 v.show_tab("Graphics"); app.processEvents()
 check("a section opens its rules, with its categories under it", ids() and all(i.startswith("G-") for i in ids())
-      and v.nav.topLevelItem(3).childCount() > 0 if v.nav.topLevelItem(3) else False)
-v.show_tab("Writing"); app.processEvents()
+      and v.nav.topLevelItem(4).childCount() > 0 if v.nav.topLevelItem(4) else False)
+v.show_tab("Technical Editing"); app.processEvents()
 n_all = len(ids())
 v.bar.search.setText("comma before"); app.processEvents()
 check("one search box narrows the list as you type", 0 < len(ids()) < n_all and "serial_comma" in ids(), ids()[:5])
@@ -86,10 +86,10 @@ v.remove_chip("strength"); app.processEvents()
 check("taking the chip off shows every rule again", len(ids()) == n_all and not v.bar.chips)
 
 # columns: Applies and Must
-check("columns Rule, Value, From, Applies, Must", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Must"])
+check("columns Rule, Value, From, Applies, Required", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Required"])
 v.show_tab("Submission"); app.processEvents()
 i = v.row_of("S-pages")
-check("a page-limited rule carries its Applies tag; a Must its mark", v.t.item(i, COL_APPLIES).text() == RG.PL
+check("a page-limited rule carries its Applies tag; a Required rule its ticked box", v.t.item(i, COL_APPLIES).text() == RG.PL
       and v.t.item(i, COL_MUST).data(Qt.UserRole) is True)
 r = v.select("S-file_size")
 check("a value read from Shred says so, with Change it: Shred", v.p_read.isVisibleTo(v) and "Read from Shred" in v.p_read.text()
@@ -98,16 +98,30 @@ check("a value read from Shred says so, with Change it: Shred", v.p_read.isVisib
 # Graphics value and the page-limited value on the Global Standards
 v.set_scope("standards"); v.show_tab("Graphics"); app.processEvents()
 v.select("G-min_text_pt"); app.processEvents()
-check("Global Standards: the value by choice buttons, the page-limited value and strength under it",
-      [b.text() for b in v.opt_buttons][:2] == ["6", "7"] and v.pl_buttons and [b.text() for b in v.str_buttons] == ["Must", "Should"])
+check("Global Standards: the value by choice buttons, the page-limited value under it",
+      [b.text() for b in v.opt_buttons][:2] == ["6", "7"] and bool(v.pl_buttons))
 v.use_value("9"); app.processEvents()
 check("a graphics value changed for every effort", RG.by_id(RG.graphics(cfg))["G-min_text_pt"]["value"] in (9, "9"))
-v.set_strength(RG.MUST); app.processEvents()
-check("a strength changed on the Global Standards", RG.strength_of(cfg, "G-min_text_pt") == RG.MUST
-      and v.t.item(v.row_of("G-min_text_pt"), COL_MUST).data(Qt.UserRole) is True)
-v.set_strength(RG.SHOULD); app.processEvents()
+i = v.row_of("G-min_text_pt")
+check("Global Standards, a PC that keeps them: the Required box can be ticked", v.t.item(i, COL_MUST).data(EDITABLE) is True
+      and v.t.item(i, COL_MUST).data(Qt.UserRole) is False)
+v._clicked(i, COL_MUST); app.processEvents()
+i = v.row_of("G-min_text_pt")
+check("... ticking it makes the rule Required for every effort", RG.strength_of(cfg, "G-min_text_pt") == RG.MUST
+      and v.t.item(i, COL_MUST).data(Qt.UserRole) is True)
+v._clicked(i, COL_MUST); app.processEvents()
+check("... unticking it puts it back", RG.strength_of(cfg, "G-min_text_pt") == RG.SHOULD)
+real_keep = RG.can_keep
+RG.can_keep = lambda settings=None: False                  # a PC that only reads the shared Global Standards folder
+v.fill(); i = v.row_of("G-min_text_pt")
+v._clicked(i, COL_MUST); app.processEvents()
+check("a PC that cannot update the shared folder sees the box greyed, and a click changes nothing",
+      v.t.item(i, COL_MUST).data(EDITABLE) is False and RG.strength_of(cfg, "G-min_text_pt") == RG.SHOULD)
+RG.can_keep = real_keep
 v.set_scope("effort"); v.select("G-min_text_pt"); app.processEvents()
-check("this effort: no strength or page-limited buttons", not v.str_buttons and not v.pl_buttons)
+i = v.row_of("G-min_text_pt")
+check("this effort: the Required box is greyed (set on the Global Standards) and no page-limited buttons",
+      v.t.item(i, COL_MUST).data(EDITABLE) is False and not v.pl_buttons)
 
 # Make template is on Templates, not Rules
 check("Rules has no Make template", not any("template" in t.lower() for t in texts(pg)), [t for t in texts(pg) if "emplate" in t])
@@ -122,7 +136,7 @@ rep = [{"volume": "Volume 1", "docx": "", "pdf": "", "counts": {"Pass": 0, "Fail
                   {"section": "Format rules", "check": "Page size", "status": "Fail", "detail": "A4", "open": ""}]}]
 SH.mark(cfg, w.ws, rep)
 fc.reports = rep; fc.last = {"at": "", "files": {}, "reports": rep}; fc.fill(); app.processEvents()
-check("Submission Check says Submit is held, with the count", fc.hold.isVisibleTo(fc) or fc.hold.text().startswith("Submit is held: 1 Must"),
+check("Submission Check says Submit is held, with the count", fc.hold.isVisibleTo(fc) or fc.hold.text().startswith("Submit is held: 1 Required"),
       fc.hold.text())
 w.ws.set("final_last", fc.last)
 ps = w.postsub_page

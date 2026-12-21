@@ -23,9 +23,16 @@ os.makedirs(cfg, exist_ok=True)
 
 # ------------------------------------------------------------------ RC-B: every rule, four sections
 rs = RG.every(cfg)
-secs = {s: [r for r in rs if r["tab"] == s] for s in RG.SECTIONS}
-check("four sections: Writing, Look, Graphics, Submission", RG.SECTIONS == ("Writing", "Look", "Graphics", "Submission")
+secs = {s: [r for r in rs if r["section"] == s] for s in RG.SECTIONS}
+by0 = RG.by_id(rs)
+check("five sections: Technical Editing, Style and Voice, Formatting, Graphics, Submission (his card 2026-12-20 20:35 MT)",
+      RG.SECTIONS == ("Technical Editing", "Style and Voice", "Formatting", "Graphics", "Submission")
       and all(secs[s] for s in RG.SECTIONS), {s: len(v) for s, v in secs.items()})
+check("... Chicago mechanics in Technical Editing, plain language and banned phrases in Style and Voice",
+      by0["serial_comma"]["section"] == RS.TECH and by0["dash_break"]["section"] == RS.TECH and by0["long_sentence"]["section"] == RS.STYLE
+      and by0["banned"]["section"] == RS.STYLE and by0["L-body_size"]["section"] == RS.FORMATTING)
+check("... the workbook's Rules tab names the section", {row["ID"]: row["Tab"] for row in RS.sheet_rows(cfg)}.get("banned") == RS.STYLE)
+check("Required and Not required, not Must and Should", RG.STRENGTHS == ("Required", "Not required"))
 check("... Graphics holds the graphics rules (types, ppi, text size, caption, alt text)",
       {"G-types", "G-min_ppi", "G-min_text_pt", "G-caption", "G-alt_text"} <= {r["id"] for r in secs["Graphics"]},
       [r["id"] for r in secs["Graphics"]])
@@ -37,7 +44,7 @@ check("no ids are repeated", len({r["id"] for r in rs}) == len(rs))
 check("the page-limited preset rows are folded into their rules", not any(r.get("preset") for r in rs))
 check("every rule has Applies and strength", all(r["applies"] in RG.APPLIES and r["strength"] in RG.STRENGTHS for r in rs))
 by = RG.by_id(rs)
-check("the CUI banner rule sits in Look and applies When CUI", by["C-cui_banner"]["tab"] == RS.LOOK and by["C-cui_banner"]["applies"] == RG.CUI)
+check("the CUI banner rule sits in Formatting and applies When CUI", by["C-cui_banner"]["section"] == RS.FORMATTING and by["C-cui_banner"]["applies"] == RG.CUI)
 check("... Must from the start, like markings, placeholders and page limits",
       all(by[i]["strength"] == RG.MUST for i in ("C-cui_banner", "R3", "placeholders", "S-pages", "S-meta")))
 check("... a judgment rule starts Should", by["S-file_name"]["strength"] == RG.SHOULD)
@@ -50,6 +57,12 @@ RG.set_strength(cfg, "S-file_name", RG.MUST)
 check("a strength set is kept", RG.strength_of(cfg, "S-file_name") == RG.MUST and RG.by_id(RG.every(cfg))["S-file_name"]["strength"] == RG.MUST)
 RG.set_strength(cfg, "S-file_name", RG.SHOULD)
 check("... and back to the start keeps nothing", "S-file_name" not in ((RG._guard(cfg).get("strength")) or {}))
+
+ro = os.path.join(tmp, "readonly_folder"); os.makedirs(ro); os.chmod(ro, 0o555)
+check("Required is ticked only on a PC that keeps the Global Standards: none linked, yes",  RG.can_keep({}))
+check("... linked to a folder this PC cannot write, no", not RG.can_keep({"global_standards_folder": os.path.join(tmp, "nowhere")})
+      and (os.geteuid() == 0 or not RG.can_keep({"global_standards_folder": ro})))
+check("... and the workbook carries no Required column (only the app changes it)", not any("equired" in k for k in RS.sheet_rows(cfg)[0]))
 
 # graphics values
 RG.set_graphics(cfg, "min_ppi", "200")
@@ -125,7 +138,7 @@ check("... a passed Must line holds nothing", L[3]["strength"] == RG.MUST and no
 check("... the PDF's problems are read by the rule each breaks (file name: Should)", L[4]["rules"] == ["S-file_name"] and not L[4]["holds"])
 check("... over the page limit is the page limit rule", SH.problem_rule("40 pages, over the 30-page limit (check which pages)") == "S-pages"
       and SH.problem_rule("fonts not embedded: Arial") == "S-text" and SH.problem_rule("30.2 MB, over the 25 MB limit") == "S-file_size")
-check("held() and the line the page shows", len(SH.held(rep)) == 1 and SH.say(1).startswith("Submit is held: 1 Must finding "))
+check("held() and the line the page shows", len(SH.held(rep)) == 1 and SH.say(1).startswith("Submit is held: 1 Required finding "))
 check("... nothing held says nothing", SH.say(0) == "")
 
 # set for the effort: the rule turned off there holds nothing

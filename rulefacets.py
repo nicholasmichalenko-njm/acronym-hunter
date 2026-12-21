@@ -1,6 +1,6 @@
 """How the Rules page narrows its list (RC1 of claude/stationkeeper-rules-direction.md, his card of 2026-12-20 18:36 MT,
 "Views, sections, search, chips"): view tabs with counts, sections and their categories down the left, one search, one
-Filter (From, Applies, Affects, Strength) whose values show counts and grey out at zero, and the filters applied shown
+Filter (From, Applies, Affects, Required) whose values show counts and grey out at zero, and the filters applied shown
 as removable chips. OR inside a group, AND across groups. The page (skqt/rulesone.py) holds a state; everything here is
 plain data so the counts can be checked without a window. Rules only; nothing leaves the PC."""
 import ruleguard as RG
@@ -10,7 +10,7 @@ ALL, SET, BREAKS, PLV = "all", "set", "breaks", "pl"
 VIEWS = ((ALL, "All rules"), (SET, "Set for {effort}"), (BREAKS, "Breaks a customer limit"), (PLV, "Page-limited"))
 STD_VIEWS = (ALL, PLV)                                  # the Global Standards: no effort to set or break a limit
 FACETS = (("from", "From", ("Chicago", RS.OURS)), ("applies", "Applies", RG.APPLIES),
-          ("affects", "Affects", RS.AFFECTS), ("strength", "Strength", RG.STRENGTHS))
+          ("affects", "Affects", RS.AFFECTS), ("strength", "Required", RG.STRENGTHS))
 FACET_NAME = {k: n for k, n, _v in FACETS}
 NAV_ALL = "all"
 
@@ -47,9 +47,10 @@ def in_view(r, view):
 def in_nav(r, nav):
     if nav == NAV_ALL:
         return True
+    sec = r.get("section") or RS.section(r)
     if nav.startswith("s:"):
-        return r["tab"] == nav[2:]
-    return nav == f"c:{r['tab']}/{r['group']}"
+        return sec == nav[2:]
+    return nav == f"c:{sec}/{r['group']}"
 
 
 def _found(r, q):
@@ -88,12 +89,12 @@ def nav_rows(rules, st):
     out = [(NAV_ALL, "All sections", len(matched), True)]
     nav = st["nav"]
     for sec in RG.SECTIONS:
-        inside = [r for r in matched if r["tab"] == sec]
+        inside = [r for r in matched if (r.get("section") or RS.section(r)) == sec]
         out.append(("s:" + sec, sec, len(inside), True))
         if nav == "s:" + sec or nav.startswith(f"c:{sec}/"):
             groups = []
             for r in rules:
-                if r["tab"] == sec and r["group"] not in groups:
+                if (r.get("section") or RS.section(r)) == sec and r["group"] not in groups:
                     groups.append(r["group"])
             out += [(f"c:{sec}/{g}", g, sum(1 for r in inside if r["group"] == g), False) for g in groups]
     return out

@@ -6,12 +6,12 @@ the central place for standards and guardrails, RC-A to RC-C, open item 215, his
   effort, Breaks a customer limit, Page-limited (the Global Standards: All rules and Page-limited).
 - Left: the sections Writing, Look, Graphics and Submission, the open one showing its categories, each with a count that
   follows the view, the search and the filters (rulefacets).
-- Above the list: one search box and one Filter button (From, Applies, Affects, Strength), the filters in use as
+- Above the list: one search box and one Filter button (From, Applies, Affects, Required), the filters in use as
   removable chips, Clear all and "N of M rules" (skqt/rulesfilter.py).
-- The list: Rule, Value, From, Applies, Must. A value the page-limited preset tightens is written under its rule; a rule
+- The list: Rule, Value, From, Applies, Required (a check box, ticked on the Global Standards by a PC that keeps them). A value the page-limited preset tightens is written under its rule; a rule
   that does not apply to the effort reads Not in force (skqt/rulecells.py draws the rows).
 - The side panel: the rule, its value changed by its choice buttons (an effort's change is confirmed and marked Set for
-  effort, RF1), the page-limited value (Global Standards), when it applies, its strength (Must or Should, changed on the
+  effort, RF1), the page-limited value (Global Standards), when it applies, whether it is Required (ticked in the list on the
   Global Standards), what it affects, how it is kept and where its value comes from.
 Make template left Rules for Templates (Claude's call 1, his to change). Rules only; nothing leaves the PC."""
 import html
@@ -27,11 +27,11 @@ import rulefacets as F
 import ruleguard as RG
 import ruleset as RS
 from . import design as D
-from .rulecells import COL_APPLIES, COL_MUST, GROUP, SUB, SUB_TONE, TONE, RuleCells
+from .rulecells import COL_APPLIES, COL_MUST, EDITABLE, GROUP, SUB, SUB_TONE, TONE, RuleCells
 from .rulesfilter import FilterBar, FilterPanel, SectionNav
 
 LOCK = "Followed"
-COLS = ["Rule", "Value", "From", "Applies", "Must"]
+COLS = ["Rule", "Value", "From", "Applies", "Required"]   # his words 2026-12-20 20:36 MT: "Must column should be Required"
 
 
 def value_cell(r):
@@ -102,10 +102,11 @@ class RulesView(QWidget):
         self.t.setItemDelegate(RuleCells(self.t))
         h = self.t.horizontalHeader(); h.setSectionResizeMode(0, QHeaderView.Stretch)
         h.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        for c, w in ((1, 150), (2, 100), (3, 120), (4, 52)):
+        for c, w in ((1, 150), (2, 100), (3, 120), (4, 76)):
             h.setSectionResizeMode(c, QHeaderView.Interactive); self.t.setColumnWidth(c, w)
         h.sectionResized.connect(lambda *_a: self.t.resizeRowsToContents())
         self.t.currentCellChanged.connect(lambda r, _c, _pr, _pc: self.pick_row(r))
+        self.t.cellClicked.connect(self._clicked)
         mv.addWidget(self.t, 1)
         self.empty = QWidget(); ev = QHBoxLayout(self.empty); ev.setContentsMargins(0, D.SPACE["l"], 0, 0)
         ev.addWidget(D.label("No rule matches.", "muted", wrap=False))
@@ -115,7 +116,7 @@ class RulesView(QWidget):
         split.addWidget(mid)
         split.addWidget(self._build_panel())
         split.setStretchFactor(1, 1)
-        split.setSizes([230, 640, 360])
+        split.setSizes([262, 610, 360])
 
     # ------------------------------------------------------------ the side panel
     def _build_panel(self):
@@ -148,15 +149,13 @@ class RulesView(QWidget):
         p.addWidget(self.b_fit)
         self.p_pl_label = D.label("When an effort is page-limited", "label"); p.addWidget(self.p_pl_label)
         self.p_pl = QHBoxLayout(); self.p_pl.setSpacing(D.SPACE["xs"]); p.addLayout(self.p_pl)
-        self.p_str_label = D.label("Strength", "label"); p.addWidget(self.p_str_label)
-        self.p_str = QHBoxLayout(); self.p_str.setSpacing(D.SPACE["xs"]); p.addLayout(self.p_str)
         self.b_where = D.button("Change it", "ghost", lambda: self.open_where())
         p.addWidget(self.b_where)
         self.p_info = QLabel(""); self.p_info.setTextFormat(Qt.RichText); self.p_info.setWordWrap(True)
         self.p_info.setAlignment(Qt.AlignTop | Qt.AlignLeft)
         p.addWidget(self.p_info)
         p.addStretch(1)
-        self.opt_buttons, self.pl_buttons, self.str_buttons = [], [], []
+        self.opt_buttons, self.pl_buttons = [], []
         return self.panel
 
     def _choices(self, lay, have, values, now, on_pick):
@@ -230,17 +229,18 @@ class RulesView(QWidget):
         if self.filter_panel.isVisible():
             self.filter_panel.show_counts(self.st, F.facet_counts(self.every, self.st))
         eff = self.host.effort_name or "this effort"
+        tick = self.can_tick()
         self.t.blockSignals(True)
         self.t.clearSpans()
         self.t.setRowCount(0)
         last, pick = None, -1
         for r in self.rows:
-            key = (r["tab"], r["group"])
+            key = (r["section"], r["group"])
             if key != last:
                 last = key
                 i = self.t.rowCount(); self.t.insertRow(i)
                 head = r["group"] if self.st["nav"].startswith("c:") else (
-                    f"{r['tab']}  \u00b7  {r['group']}" if self.st["nav"] == F.NAV_ALL else r["group"])
+                    f"{r['section']}  \u00b7  {r['group']}" if self.st["nav"] == F.NAV_ALL else r["group"])
                 g = QTableWidgetItem("" if self.st["nav"].startswith("c:") else head); g.setData(GROUP, True)
                 g.setFlags(Qt.ItemIsEnabled)
                 self.t.setItem(i, 0, g); self.t.setSpan(i, 0, 1, len(COLS))
@@ -265,9 +265,10 @@ class RulesView(QWidget):
             ap = QTableWidgetItem("" if tag == RG.ALWAYS else tag)
             ap.setData(TONE, "faint" if not r.get("in_force", True) else "head")
             self.t.setItem(i, COL_APPLIES, ap)
-            mu = QTableWidgetItem(RG.MUST if r.get("strength") == RG.MUST else "")
+            mu = QTableWidgetItem("")                            # a check box: ticked when Required
             mu.setData(Qt.UserRole, r.get("strength") == RG.MUST)
-            mu.setToolTip(RG.STRENGTH_TEXT.get(r.get("strength"), ""))
+            mu.setData(EDITABLE, tick)
+            mu.setToolTip(RG.STRENGTH_TEXT.get(r.get("strength"), "") + ("" if tick else " " + self.why_locked()))
             self.t.setItem(i, COL_MUST, mu)
             if r["id"] == keep:
                 pick = i
@@ -334,7 +335,9 @@ class RulesView(QWidget):
         return self.p_value.currentText() if self.p_value.isVisibleTo(self) else None
 
     def show_tab(self, tab):
-        """Open one section (Writing, Look, Graphics or Submission)."""
+        """Open one section (Technical Editing, Style and Voice, Formatting, Graphics or Submission; Writing and Look,
+        the names before, open Technical Editing and Formatting)."""
+        tab = RG.OLD_SECTION.get(tab, tab)
         self.st["nav"] = "s:" + tab
         self.current = None
         self.fill()
@@ -380,16 +383,15 @@ class RulesView(QWidget):
         eff = self.scope == "effort"
         name = self.host.effort_name or "this effort"
         for w in (self.p_value, self.b_set, self.b_reset, self.b_except, self.b_where, self.p_limit, self.b_fit,
-                  self.p_read, self.p_set, self.p_val_label, self.p_pl_label, self.p_str_label):
+                  self.p_read, self.p_set, self.p_val_label, self.p_pl_label):
             w.setVisible(False)
         self._choices(self.p_opts, self.opt_buttons, (), None, None)
         self._choices(self.p_pl, self.pl_buttons, (), None, None)
-        self._choices(self.p_str, self.str_buttons, (), None, None)
         if r is None:
             self.p_where.setText(""); self.p_text.setText("Select a rule to see and change its value.")
             self.p_kind.setText(""); self.p_info.setText("")
             return
-        self.p_where.setText(f"{r['tab']}  \u00b7  {r['group']}")
+        self.p_where.setText(f"{r['section']}  \u00b7  {r['group']}")
         self.p_text.setText(r["text"])
         off = not r.get("in_force", True)
         if off:
@@ -435,9 +437,6 @@ class RulesView(QWidget):
             self.p_pl_label.setVisible(True)
             self._choices(self.p_pl, self.pl_buttons, r.get("pl_options") or (), r.get("pl_value"),
                           lambda v: self.use_preset(r["pl_key"], v))
-        if not eff:                                              # RC4: strength, on the Global Standards only
-            self.p_str_label.setVisible(True)
-            self._choices(self.p_str, self.str_buttons, RG.STRENGTHS, r.get("strength"), lambda v: self.set_strength(v))
         where = self._where(r)
         if where:
             self.b_where.setText("Change it: " + where[0])
@@ -479,7 +478,7 @@ class RulesView(QWidget):
         else:
             when = "Always."
         rows = [("From", r.get("shown") or RS.OURS), ("Applies", when),
-                ("Strength", RG.STRENGTH_TEXT.get(r.get("strength"), "")),
+                ("Required", RG.STRENGTH_TEXT.get(r.get("strength"), "")),
                 ("Affects", ", ".join(r.get("affects") or ()) or "Nothing checks it yet"), ("Kept by", r.get("kept") or "")]
         parts = [f"<p><b>{e(k)}</b><br>{e(v)}</p>" for k, v in rows if v]
         if r.get("example"):
@@ -566,10 +565,32 @@ class RulesView(QWidget):
         self._done("preset", "Saved. Every page-limited effort reads it now.")
         return got
 
+    def can_tick(self):
+        """The Required box is ticked on the Global Standards only, on a PC that keeps them (ruleguard.can_keep)."""
+        return self.scope == "standards" and RG.can_keep()
+
+    def why_locked(self):
+        if self.scope != "standards":
+            return "Required is set on the Global Standards, for every effort."
+        return "Only a PC that can update the shared Global Standards folder changes it."
+
+    def _clicked(self, row, col):
+        if col != COL_MUST:
+            return None
+        it = self.t.item(row, col)
+        rid = self.t.item(row, 0).data(Qt.UserRole) if self.t.item(row, 0) is not None else None
+        if it is None or not rid:
+            return None
+        if not it.data(EDITABLE):
+            self.host.status(self.why_locked())
+            return None
+        self.select(rid)
+        return self.set_strength(RG.SHOULD if it.data(Qt.UserRole) else RG.MUST)
+
     def set_strength(self, strength):
-        """RC4: Must or Should, for every effort."""
+        """RC4: Required or not, for every effort; only where can_tick()."""
         r = self.current
-        if r is None or self.scope != "standards":
+        if r is None or not self.can_tick():
             return None
         got = RG.set_strength(self.host.config_dir, r["id"], strength, r.get("strength_std"))
         self._done("strength", f"Saved. {strength} for every effort.")

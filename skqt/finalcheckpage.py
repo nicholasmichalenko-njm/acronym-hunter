@@ -24,8 +24,8 @@ from .commandbar import CommandBar
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
 NOTHING = "Nothing to fix, as of the last check"
-RG_TEXT = {"Must": "Must: a fail holds Submit until it is fixed or the rule is set for the effort on Rules.",
-           "Should": "Should: a fail is flagged; Submit goes ahead."}
+RG_TEXT = {"Required": "Required: a fail holds Submit until it is fixed or the rule is set for the effort on Rules.",
+           "Not required": "Not required: a fail is flagged; Submit goes ahead."}
 QUICK_LINE = ("Checked as one file: what the file alone shows. The deliverables, the outline, the template, the compliance "
               "matrix and the acronym list are checked too once it is moved to an effort.")
 
@@ -51,7 +51,7 @@ class FinalCheckPage(QWidget):
             top.addWidget(p)
         self.asof = D.label("Not checked yet.", "muted", wrap=False); top.addWidget(self.asof)
         self.hold = D.label("", "crit", wrap=False); self.hold.setObjectName("submitHold"); self.hold.setVisible(False)
-        top.addWidget(self.hold)                                     # 4.270.0 (RC-C): "Submit is held: N Must findings..." 
+        top.addWidget(self.hold)                                     # 4.270.0 (RC-C): "Submit is held: N Required findings..." 
         top.addStretch(1)
         self.bar = CommandBar(); top.addWidget(self.bar)
         self.b_keywords = self.bar.add("Keywords...", lambda: self.host.go("keywords"),   # MP1: was Submission Check's third tab
@@ -392,7 +392,7 @@ class FinalCheckPage(QWidget):
                 if s_it is None:
                     s_it = secs[x["section"]] = QTreeWidgetItem([x["section"], "", ""]); top.addChild(s_it)
                 key = x.get("open") or ""
-                res = x["status"] + (" (Must: holds Submit)" if x.get("holds") else "")
+                res = x["status"] + (" (Required: holds Submit)" if x.get("holds") else "")
                 it = QTreeWidgetItem([x["check"], res, x["detail"], FC.OPENS.get(key, "")])
                 if x.get("strength"):
                     it.setToolTip(1, RG_TEXT.get(x["strength"], ""))

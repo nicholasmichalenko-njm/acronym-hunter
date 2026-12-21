@@ -53,7 +53,7 @@ class RulesPage(QWidget):
         self.summary = QLabel(""); self.summary.setTextFormat(Qt.RichText); self.summary.setWordWrap(True); top.add(self.summary)
         sw = QHBoxLayout(); sw.setSpacing(D.SPACE["s"])
         sw.addWidget(D.label("Show", "label", wrap=False))
-        self.b_ours = QPushButton("Writing and look"); self.b_theirs = QPushButton("Reading the customer's documents")
+        self.b_ours = QPushButton("Standards and guardrails"); self.b_theirs = QPushButton("Reading the customer's documents")
         self.b_recipes = QPushButton("Field recipes")                               # 3.66.0: the team's field codes
         self.b_checks = QPushButton("Fix a Copy's checks")                         # 3.69.0: from Production Standards
         for i, b in enumerate((self.b_ours, self.b_theirs, self.b_recipes, self.b_checks)):
@@ -245,13 +245,13 @@ class RulesPage(QWidget):
         return self.checks
 
     def fill_summary(self):
-        import ruleguard as RG                                      # RC-A (4.270.0): four sections, Must and Should
+        import ruleguard as RG                                      # RC-A (4.270.0): five sections, Required
         import ruleset as RS
         rs = RG.every(self.host.config_dir, None, [])
-        n = {sec: sum(1 for r in rs if r["tab"] == sec) for sec in RG.SECTIONS}
-        parts = [f"<b>{len(rs)} rules</b>: {n[RS.WRITING]} writing, {n[RS.LOOK]} look, {n[RG.GRAPHICS]} graphics and "
-                 f"{n[RG.SUBMISSION]} submission; {sum(1 for r in rs if r['strength'] == RG.MUST)} hold Submit (Must)."]
-        every = sum(1 for r in rs if not r["on"])
+        n = {sec: sum(1 for r in rs if r["section"] == sec) for sec in RG.SECTIONS}
+        parts = [f"<b>{len(rs)} rules</b>: " + ", ".join(f"{n[sec]} {sec}" for sec in RG.SECTIONS)
+                 + f"; {sum(1 for r in rs if r['strength'] == RG.MUST)} Required (they hold Submit)."]
+        every = sum(1 for r in rs if not r["on"] and r["tab"] in (RS.WRITING, RS.LOOK))   # a rule turned off, not one that starts off
         if every:
             parts.append(f"{every} off for every effort.")
         if self.host.ws is not None:

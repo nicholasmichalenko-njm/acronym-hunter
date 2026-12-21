@@ -87,7 +87,7 @@ def held_last(ws):
 def say(n):
     if not n:
         return ""
-    return f"Submit is held: {n} Must finding{'s' if n != 1 else ''} to fix, or set the rule for the effort on Rules."
+    return f"Submit is held: {n} Required finding{'s' if n != 1 else ''} to fix, or set the rule for the effort on Rules."
 
 
 # ------------------------------------------------------------------ Claude's call 2: the two new checks

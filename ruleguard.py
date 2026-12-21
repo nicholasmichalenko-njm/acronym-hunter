@@ -7,9 +7,11 @@ open item 215, his cards RC1 to RC5 of 2026-12-20 18:36 to 20:08 MT). On top of 
 - Graphics and Submission (RC3, "Yes, as Graphics and Submission"): the graphics rules G1 to G10 (prodgraphics, kept in
   the standards' "graphics" values, never a second copy) and the final package rules (finalcheck, pkgcheck), with the
   values Shred finds read in and changed there.
-- Strength (RC4, "Must holds Submit, Should flags"): every rule is Must or Should. A Must finding holds Submit until it is
-  fixed or the rule is set for the effort; a Should finding is flagged and Submit goes ahead. Edited on the Global
-  Standards only (rules.json "guard").
+- Strength (RC4, "Must holds Submit, Should flags"; named Required and Not required at his word of 2026-12-20 20:36 MT):
+  every rule is Required or not. A Required finding holds Submit until it is
+  fixed or the rule is set for the effort; any other finding is flagged and Submit goes ahead. Ticked on the Global
+  Standards only, and only on a PC that keeps them (can_keep: it can write to the linked Global Standards folder, or no
+  folder is linked); kept in rules.json "guard", never in the workbook.
 - Two new rules (Claude's call 2, his to change): the CUI banner and block on every page when the effort is CUI, and no
   author names, company paths or template names in a file's properties.
 
@@ -18,16 +20,17 @@ import diag
 import ruleset as RS
 
 GRAPHICS, SUBMISSION = "Graphics", "Submission"
-SECTIONS = (RS.WRITING, RS.LOOK, GRAPHICS, SUBMISSION)
+SECTIONS = (RS.TECH, RS.STYLE, RS.FORMATTING, GRAPHICS, SUBMISSION)   # his card 2026-12-20 20:35 MT, "Split Writing in two"
+OLD_SECTION = {RS.WRITING: RS.TECH, RS.LOOK: RS.FORMATTING}       # the names before, for a caller that still says them
 READ = "read"                                  # a value read from where it is set (Shred, Formatting, Checks)
 KIND_WORD = dict(RS.KIND_WORD, **{READ: "Read from elsewhere"})
 ALWAYS, PL, TYPE, CUI = "Always", "Page-limited", "By effort type", "When CUI"
 APPLIES = (ALWAYS, PL, TYPE, CUI)
-MUST, SHOULD = "Must", "Should"
+MUST, SHOULD = "Required", "Not required"            # his words 2026-12-20 20:36 MT: "Must column should be Required"
 STRENGTHS = (MUST, SHOULD)
 NOT_IN_FORCE = "Not in force"
-STRENGTH_TEXT = {MUST: "Must. A finding holds Submit until it is fixed or the rule is set for the effort.",
-                 SHOULD: "Should. A finding is flagged; Submit goes ahead."}
+STRENGTH_TEXT = {MUST: "Required. A finding holds Submit until it is fixed or the rule is set for the effort.",
+                 SHOULD: "Not required. A finding is flagged; Submit goes ahead."}
 
 # Claude's call 3 (his to change on the Global Standards): the rules that start as Must. Fixed Chicago rules are Must too.
 MUST_START = {"placeholders", "file_left", "R3", "R9", "L-body_font", "L-body_size", "L-marking", "C-cui_banner",
@@ -52,6 +55,14 @@ def _save_guard(config_dir, g):
     d = RB.load(config_dir)
     d["guard"] = {k: v for k, v in g.items() if v}
     RB.save(config_dir, d)
+
+
+def can_keep(settings=None):
+    """True when this PC may tick Required: it can write to the linked Global Standards folder (the folder's own lock,
+    as for every Global update), or it is linked to none (its standards are its own)."""
+    import globalfolder as GF
+    folder = GF.folder(settings)
+    return not folder or GF.can_update(folder)
 
 
 def default_strength(r):
@@ -290,7 +301,7 @@ def submission(config_dir, ws=None, rows=None):
         r = {"id": rid, "tab": SUBMISSION, "group": group, "kind": kind, "text": text, "chicago": "", "customer": "",
              "kept": f"Checked by Submission Check ({sec})" + ("; the page limits come from Shred" if rid == "S-pages" else ""),
              "where": "Shred" if kind == READ and rid != "S-left_out" else "", "example": "", "source": "Global Standards",
-             "choices": (), "options": (), "on": True, "value": None, "reach": "Submission Check, which holds Submit on a Must",
+             "choices": (), "options": (), "on": True, "value": None, "reach": "Submission Check, which holds Submit on a Required rule",
              "set": False}
         if kind == READ:
             r["shown_value"] = _from_shred(rid, rows, config_dir, ws) if ws is not None else "Each effort's own, read from Shred"
@@ -364,6 +375,7 @@ def annotate(config_dir, rules, ws=None, presets=None):
         else:
             a = ALWAYS
         r["applies"] = a
+        r["section"] = RS.section(r)
         r["in_force"] = ws is None or (a != PL or pl) and (a != CUI or cui)
         r["strength_std"] = default_strength(r)
         r["strength"] = strengths.get(rid, r["strength_std"])

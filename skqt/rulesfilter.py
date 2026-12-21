@@ -1,11 +1,11 @@
 """The Rules page's narrowing controls (RC1 of claude/stationkeeper-rules-direction.md, his card of 2026-12-20 18:36 MT,
 "Views, sections, search, chips"; research behind it on that page: Baymard on applied filters, NN/g on filter values and
 data tables). One search box and one Filter button above the list; the Filter opens a panel of four groups (From,
-Applies, Affects, Strength), each value with how many rules it would show, greyed at zero; the filters in use show
+Applies, Affects, Required), each value with how many rules it would show, greyed at zero; the filters in use show
 beside it as chips that take one group off, with Clear all and "N of M rules". The left side lists the sections and
 the open one's categories with counts. The state and the counts are rulefacets'; this file only draws them."""
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+from PySide6.QtWidgets import (QCheckBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 import rulefacets as F
@@ -65,7 +65,7 @@ class FilterBar(QWidget):
         self.search.setMaximumWidth(280)
         self.search.textChanged.connect(self.search_changed.emit)
         h.addWidget(self.search)
-        self.b_filter = QPushButton("Filter"); self.b_filter.setToolTip("Narrow the list by From, Applies, Affects and Strength")
+        self.b_filter = QPushButton("Filter"); self.b_filter.setToolTip("Narrow the list by From, Applies, Affects and Required")
         self.b_filter.clicked.connect(self.open_filter.emit)
         h.addWidget(self.b_filter)
         self.chip_row = QHBoxLayout(); self.chip_row.setSpacing(D.SPACE["xs"])
@@ -100,8 +100,10 @@ class SectionNav(QTreeWidget):
     def __init__(self):
         super().__init__()
         self.setColumnCount(2); self.setHeaderHidden(True); self.setRootIsDecorated(False); self.setIndentation(14)
-        self.setFocusPolicy(Qt.StrongFocus); self.setMinimumWidth(210); self.setMaximumWidth(280)
+        self.setFocusPolicy(Qt.StrongFocus); self.setMinimumWidth(236); self.setMaximumWidth(300)
         self.setFrameShape(QFrame.NoFrame); self.setObjectName("rulesNav")
+        hh = self.header(); hh.setStretchLastSection(False)                # the name takes the room, the count its own
+        hh.setSectionResizeMode(0, QHeaderView.Stretch); hh.setSectionResizeMode(1, QHeaderView.ResizeToContents)
         D.themed(self, lambda t: f"QTreeWidget#rulesNav{{background:transparent;border:0;}}"
                  f"QTreeWidget#rulesNav::item{{padding:5px 4px;border-radius:5px;}}"
                  f"QTreeWidget#rulesNav::item:selected{{background:{t['accent_soft']};color:{t['accent_hover']};}}")
@@ -131,8 +133,6 @@ class SectionNav(QTreeWidget):
             if nid == nav:
                 pick = it
         self.expandAll()
-        self.resizeColumnToContents(1)
-        self.setColumnWidth(0, max(120, self.viewport().width() - self.columnWidth(1) - 8))
         if pick is not None:
             self.setCurrentItem(pick)
         self.blockSignals(False)

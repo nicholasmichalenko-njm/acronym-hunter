@@ -92,7 +92,7 @@ check("... Fit to sets this effort's value", EFM.get(cfg, w.ws, "body_size")["ef
 w.rail_go("stylesheet"); app.processEvents()
 sp = w.stylesheet_page
 rp = sp.open_rules(); app.processEvents()
-check("Style Sheet: Open Rules goes to Writing for this effort", w.stack.currentWidget() is pg and v.tab == "Writing" and v.scope == "effort")
+check("Style Sheet: Open Rules goes to Writing for this effort", w.stack.currentWidget() is pg and v.tab == "Technical Editing" and v.scope == "effort")
 te = w.techedit_page
 te.found = [{"rule": "serial_comma", "key": "k1"}, {"rule": "passive", "key": "k2"}]
 te.fill = lambda: None
