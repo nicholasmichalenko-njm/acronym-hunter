@@ -4,7 +4,12 @@ Review. Findings by group, level, section and status; the selected one shows its
 suggestion and why: Accept, Skip here, Skip in this effort, Add to the style sheet. Make the edited copy writes the
 accepted ones as tracked changes with a comment each into a dated copy (the draft is only read). 4.229.0 (TE1): Copy
 review is the first page of the Technical Editing section; the style sheet and readability are pages of their own
-(stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. Rules only (techedit.py); nothing leaves the PC."""
+(stylesheetpage.py, readabilitypage.py), and the sheet is techsheet.py's. 4.253.0 (XR1 to XR3): the Cross-references kind
+lists every reference (fine ones too, as OK, when that kind is picked): where it is, what it points to, what it shows now
+and will show; Choose target... on the row; the accepted ones go to Word (xref_fixes.json, Apply Cross-reference Fixes)
+when the edited copy is made. 4.254.0 (XR4): with that kind picked, the list is compared with the earlier version of the
+same draft on Documents and split into New since Draft N, Still there, Fixed since Draft N (folded, read only) and OK
+(folded), each with a count (xrefchanges.py). Rules only (techedit.py, xrefreview.py); nothing leaves the PC."""
 import html
 import os
 
@@ -15,6 +20,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
 import diag
 import techedit as T
 import techsheet as TS
+import xrefchanges as XC
+import xrefreview as XR
 from . import design as D
 
 COLS = ["Level", "Found", "Words", "Suggested", "Section", "Status"]
@@ -27,6 +34,7 @@ class TechEditPage(QWidget):
         self.setObjectName("page")
         self.host = host
         self.files, self.found, self.status, self.cur = [], [], {}, None      # status: {key: "Accepted" | "Skipped"}
+        self.cmp, self.was, self.folded = None, None, {XC.FIXED: True, XC.OK: True}   # 4.254.0 (XR4)
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         outer.setSpacing(D.SPACE["m"])
         outer.addWidget(D.label("Copy Review: the editor's pass on the words. Every finding is a suggestion you accept or skip; "
@@ -47,7 +55,8 @@ class TechEditPage(QWidget):
         top.addWidget(self.level)
         self.b_run = D.button("Review", "primary", lambda: self.run()); top.addWidget(self.b_run)
         self.b_copy = D.button("Make the edited copy", None, lambda: self.make_copy(), "The accepted findings as tracked changes, "
-                               "each with a comment, in a dated copy beside the draft")
+                               "each with a comment, in a dated copy beside the draft; accepted cross-references go to Word's "
+                               "Apply Cross-reference Fixes")
         top.addWidget(self.b_copy)
         flt = QHBoxLayout(); v.addLayout(flt)
         self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS))
@@ -64,6 +73,7 @@ class TechEditPage(QWidget):
         for i, wd in ((0, 60), (2, 150), (3, 150), (4, 150), (5, 80)):
             self.t.setColumnWidth(i, wd)
         self.t.itemSelectionChanged.connect(self.show_one)
+        self.t.cellClicked.connect(self.fold)                 # 4.254.0 (XR4): a group's heading folds and opens it
         split.addWidget(self.t)
         right = QWidget(); rv = QVBoxLayout(right); rv.setContentsMargins(0, 0, 0, 0)
         self.detail = QTextBrowser(); rv.addWidget(self.detail, 1)
@@ -101,8 +111,25 @@ class TechEditPage(QWidget):
         if s is not None and s.effort is not None:
             acr = {t: r.get("Definition", "") for t, r in s.effort.rows.items()}
         others = [n for n in h.efforts.names() if n not in (h.effort_name, UF.NAME)]
+        team = []
+        try:                                                      # 4.248.0: the Global Wall of Truth's right forms
+            team = [(r["right"], r["wrong"]) for r in __import__("teamsheet").rows()]
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         return {"dictionaries": words, "acronyms": acr, "banned": BN.load(), "other_names": others,
-                "customer_terms": self.sheet()["customer_terms"]}
+                "customer_terms": self.sheet()["customer_terms"], "global_terms": team, "standard": self.standard()}
+
+    def standard(self):
+        """The effort's standard (its caption labels, for cross-references); the team's default with no effort."""
+        h = self.host
+        if getattr(h, "ws", None) is None:
+            return None
+        try:
+            import effortformat as EFM
+            return EFM.effort_std(h.config_dir, h.ws)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return None
 
     # ------------------------------------------------------------ drafts and the review
     def volumes(self):
@@ -149,7 +176,7 @@ class TechEditPage(QWidget):
         level = level or self.level.currentData()
         try:
             src = T.read(path)
-            self.found = T.review(src, level, self.sheet(), self.refs())
+            self.found = T.review(src, level, TS.for_review(self.host.config_dir, self.host.ws), self.refs(), path=path)   # RU1
             from . import filewarn
             filewarn.say(self.host, [path])                  # 3.57.0
         except Exception as e:  # noqa: BLE001
@@ -158,46 +185,146 @@ class TechEditPage(QWidget):
             return []
         self.cur = path
         self.status = {k: v for k, v in self.status.items() if any(f["key"] == k for f in self.found)}
+        self.compare_earlier(path)
         self.fill()
         diag.activity("techedit_reviewed", n=len(self.found))
         self.host.status(f"{len(self.found)} finding(s) in {os.path.basename(path)}.")
         return self.found
+
+    def compare_earlier(self, path):
+        """4.254.0 (XR4): the cross-references compared with the earlier version of this draft on Documents, read now
+        (nothing runs by itself). None with no earlier version, or a file not on Documents."""
+        self.cmp = self.was = None
+        refs = [f for f in self.found if f.get("xref")]
+        if not refs:
+            return None
+        try:
+            was = XC.earlier(getattr(self.host, "ws", None), path)
+            if was is None:
+                return None
+            std, sheet = self.standard(), self.sheet()
+            old = XR.findings(was["path"], std)
+            have = {f["key"] for f in refs}               # a place skipped before is left out of the review: it is
+            back = [f for f in (XR.findings(path, std) if sheet["skips"] else []) if f["key"] not in have   # listed
+                    and f["key"] in sheet["skips"]
+                    and f["rule"] not in sheet["off"] and f["level"] != XR.OK]                    # as Skipped
+            self.found += back
+            refs = sorted(refs + back, key=lambda f: (f["para"], f["start"]))
+            self.cmp = XC.compare(refs, old, sheet["skips"], XC.accepted_keys(self.fixes_folder(), was["path"]))
+            self.was = was
+            for k in self.cmp["skipped"] | {f["key"] for f in back}:   # skipped on the earlier draft stays skipped
+                self.status.setdefault(k, "Skipped")
+        except Exception:  # noqa: BLE001  the earlier draft could not be read: the list shows as it is
+            diag.swallowed()
+            self.cmp = self.was = None
+        return self.cmp
+
+    def grouped(self):
+        return self.cmp is not None and self.f_group.currentText() == XR.GROUP
+
+    def fold(self, row, _col=0):
+        it = self.t.item(row, 0)
+        g = it.data(Qt.UserRole + 1) if it is not None else None
+        if g:
+            self.folded[g] = not self.folded.get(g, False)
+            self.fill()
+        return g
 
     def shown(self):
         g, lv, st = self.f_group.currentText(), self.f_level.currentText(), self.f_status.currentText()
         out = []
         for f in self.found:
             s = self.status.get(f["key"], "To decide")
+            if f["level"] == XR.OK and g != XR.GROUP:          # a fine reference shows with its own kind only
+                continue
             if (g == "Every kind" or f["group"] == g) and (lv == "Fix and Check" or f["level"] == lv) and (st == STATUSES[0] or s == st):
                 out.append(f)
         return out
 
     def fill(self):
         rows = self.shown()
-        self.t.setRowCount(0)
-        for f in rows:
-            r = self.t.rowCount(); self.t.insertRow(r)
-            vals = (f["level"], f["title"], f["hit"][:60], f["fix"][:60], f["section"][:40], self.status.get(f["key"], ""))
-            for c, v in enumerate(vals):
-                it = QTableWidgetItem(v); it.setData(Qt.UserRole, f["key"])
-                if c == 0:
-                    it.setForeground(D.color("crit" if f["level"] == T.FIX else "warn"))
-                self.t.setItem(r, c, it)
+        self.t.clearSpans(); self.t.setRowCount(0)
+        if self.grouped():
+            self._fill_groups(rows)
+        else:
+            for f in rows:
+                self._row(f)
         n_fix = sum(1 for f in self.found if f["level"] == T.FIX)
+        n_chk = sum(1 for f in self.found if f["level"] == T.CHECK)
+        n_ref = sum(1 for f in self.found if f["group"] == XR.GROUP)
         acc = sum(1 for v in self.status.values() if v == "Accepted")
-        self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {len(self.found) - n_fix} Check · {acc} accepted" if self.found else "")
+        if self.grouped():                                  # 4.254.0 (XR4): the draft compared and the counts
+            w = self.was
+            self.sum.setText(f"Compared with {w['label']}" + (f" of {w['doc']}" if w["doc"] else "")
+                             + (f", filed {w['filed']}" if w["filed"] else "") + " · " + XC.summary(self.cmp, w["label"])
+                             + f" · {acc} accepted")
+        else:
+            self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {n_chk} Check · {acc} accepted"
+                             + (f" · {n_ref} cross-reference(s)" if n_ref else "") if self.found else "")
         self.b_copy.setEnabled(acc > 0)
 
+    def _row(self, f, fixed=""):
+        r = self.t.rowCount(); self.t.insertRow(r)
+        x = f.get("xref")
+        title = next((k for k, v in XR.STATES.items() if v[0] == f["rule"]), f["title"]) if x else f["title"]
+        st = fixed.capitalize() if fixed else self.status.get(f["key"], "")
+        vals = (f["level"], title, f["hit"][:60], f["fix"][:60], f["section"][:40], st)
+        before = self.cmp is not None and f["key"] in self.cmp["accepted_before"] and not fixed
+        for c, v in enumerate(vals):
+            it = QTableWidgetItem(v); it.setData(Qt.UserRole, ("was|" + f["key"]) if fixed else f["key"])
+            if c == 0:
+                it.setForeground(D.color("muted" if fixed or f["level"] == XR.OK else ("crit" if f["level"] == T.FIX else "warn")))
+            if c == 1 and x:
+                it.setToolTip(f["title"] + (f". Accepted on {self.was['label']}; the fix did not land." if before else ""))
+            if fixed:
+                it.setForeground(D.color("muted"))
+            self.t.setItem(r, c, it)
+
+    def _fill_groups(self, rows):
+        """New since Draft N and Still there open; Fixed since Draft N (read only) and OK folded; each with a count."""
+        keep = {f["key"] for f in rows}
+        lv, st = self.f_level.currentText(), self.f_status.currentText()
+        for g in XC.ORDER:
+            if g == XC.FIXED:
+                fs = [f for f in self.cmp["groups"][g] if (lv == "Fix and Check" or f["level"] == lv) and st == STATUSES[0]]
+            else:
+                fs = [f for f in self.cmp["groups"][g] if f["key"] in keep]
+            r = self.t.rowCount(); self.t.insertRow(r)
+            it = QTableWidgetItem(f"{XC.heading(g, self.was['label'])} ({len(fs)})")
+            it.setData(Qt.UserRole + 1, g); f0 = it.font(); f0.setBold(True); it.setFont(f0)
+            it.setToolTip("Click to fold or open")
+            self.t.setItem(r, 0, it); self.t.setSpan(r, 0, 1, len(COLS))
+            if not self.folded.get(g, False):
+                for f in fs:
+                    self._row(f, fixed=self.cmp["how"].get(f["key"], "") if g == XC.FIXED else "")
+
     def selected(self):
-        keys = {self.t.item(i.row(), 0).data(Qt.UserRole) for i in self.t.selectedIndexes()}
+        keys = {self.t.item(i.row(), 0).data(Qt.UserRole) for i in self.t.selectedIndexes() if self.t.item(i.row(), 0)}
         return [f for f in self.found if f["key"] in keys]
+
+    def selected_fixed(self):
+        """4.254.0 (XR4): a row of Fixed since Draft N (the earlier draft's, read only)."""
+        if self.cmp is None:
+            return []
+        keys = {str(self.t.item(i.row(), 0).data(Qt.UserRole) or "")[4:] for i in self.t.selectedIndexes() if self.t.item(i.row(), 0)}
+        return [f for f in self.cmp["groups"][XC.FIXED] if f["key"] in keys]
 
     def show_one(self):
         sel = self.selected()
         if not sel:
+            old = self.selected_fixed()
             self.detail.setHtml("")
+            if old:                                       # read only: nothing to accept on a fixed one
+                self._show_xref(old[0])
+                how = self.cmp["how"].get(old[0]["key"], "fixed")
+                self.detail.append(f"<p><b>{'Fixed' if how == 'fixed' else 'Taken out'} since {html.escape(self.was['label'])}.</b> "
+                                   + ("This draft has it right." if how == "fixed" else "This draft no longer has this reference.") + "</p>")
+                for b in (self.b_acc, self.b_skip, self.b_off, self.b_sheet):
+                    b.setEnabled(False)
             return
         f = sel[0]
+        if f.get("xref"):
+            return self._show_xref(f)
         sent = html.escape(f["sentence"])
         if f["hit"]:
             sent = sent.replace(html.escape(f["hit"]), f"<span style='background:{D.tokens()['warn_soft']}'>{html.escape(f['hit'])}</span>", 1)
@@ -206,10 +333,62 @@ class TechEditPage(QWidget):
                             f"<p><b>Suggested:</b> {html.escape(f['fix'] or '')}</p><p style='color:gray'>{html.escape(f['why'])}</p>")
         self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
         self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
+        self.b_acc.setEnabled(True); self.b_skip.setEnabled(True); self.b_off.setEnabled(True)
+
+    def _show_xref(self, f):
+        """4.253.0 (XR1): where it is, what it points to, what it shows now and will show."""
+        x = f["xref"]
+        state = next((k for k, v in XR.STATES.items() if v[0] == f["rule"]), "")
+        sent = html.escape(f["sentence"])
+        if f["hit"]:
+            sent = sent.replace(html.escape(f["hit"]), f"<span style='background:{D.tokens()['warn_soft']}'>{html.escape(f['hit'])}</span>", 1)
+        will = x.get("will") or ""
+        shows = html.escape(x.get("shows") or "") + ("" if will == x.get("shows") else f" &rarr; {html.escape(will)}")
+        self.detail.setHtml(f"<p><b>{html.escape(state)}</b> ({f['level']})</p>"
+                            f"<p style='color:gray'>{html.escape(f['section'])}</p><p>{sent}</p>"
+                            f"<p><b>Points to:</b> {html.escape(x.get('points') or '')}</p>"
+                            f"<p><b>Shows:</b> {shows}</p>"
+                            + (f"<p><b>Suggested:</b> {html.escape(f['fix'])}</p>" if f["fix"] else "")
+                            + f"<p style='color:gray'>{html.escape(f['why'])}</p>")
+        self.b_sheet.setText("Choose target...")
+        self.b_sheet.setEnabled(f["level"] != XR.OK and x.get("do") in ("relink", "link"))
+        for b in (self.b_acc, self.b_skip, self.b_off):          # a fine one has nothing to decide
+            b.setEnabled(f["level"] != XR.OK)
+
+    def choose_target(self, findings=None, target=None):
+        """Choose target... on a cross-reference: the draft's headings and captions, closest first. Choosing accepts it."""
+        fs = [f for f in (findings if findings is not None else self.selected()) if f.get("xref")]
+        if not fs or not self.cur:
+            return None
+        f = fs[0]
+        if target is None:
+            from PySide6.QtWidgets import QInputDialog
+            try:
+                tg = XR.closest(XR.targets(self.cur, self.standard()), f)
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
+                tg = []
+            if not tg:
+                self.host.status("This draft has no headings or captions to point to.")
+                return None
+            names = [t["text"][:90] for t in tg]
+            pick, ok = QInputDialog.getItem(self, "Choose target", f"What should \"{f['hit'][:50]}\" point to?", names, 0, False)
+            if not ok:
+                return None
+            target = tg[names.index(pick)]
+        g = XR.choose(f, target)
+        self.found = [g if h["key"] == f["key"] else h for h in self.found]
+        self.status[f["key"]] = "Accepted"
+        self.fill()
+        return g
 
     # ------------------------------------------------------------ decisions
     def mark(self, st, findings=None):
         fs = findings if findings is not None else self.selected()
+        if st == "Accepted" and findings is None and len(fs) == 1 and fs[0].get("xref") and XR.fix_of(fs[0]) is None:
+            return 1 if self.choose_target(fs) else 0           # a broken one needs its target first
+        if st == "Accepted":
+            fs = [f for f in fs if f["level"] != XR.OK]
         for f in fs:
             self.status[f["key"]] = st
         if st == "Skipped" and fs:                        # skipped places stay skipped on the next review
@@ -221,7 +400,12 @@ class TechEditPage(QWidget):
         fs = findings if findings is not None else self.selected()
         if not fs:
             return []
-        s = self.sheet(); s["off"] = sorted(set(s["off"]) | {f["rule"] for f in fs}); self.save_sheet(s)
+        import ruleset as RS                           # RU2: a fixed rule has no switch (his card RQ2)
+        fixed = {rid for rid, m in RS.WRITING_META.items() if m[0] != RS.SWITCH}    # fixed, or a value chosen on Rules
+        if any(f["rule"] in fixed for f in fs):
+            self.host.status("This rule cannot be skipped here. Change its value on Rules, or, if the customer asks "
+                             "otherwise, set it aside there.")
+        s = self.sheet(); s["off"] = sorted(set(s["off"]) | {f["rule"] for f in fs if f["rule"] not in fixed}); self.save_sheet(s)
         self.found = [f for f in self.found if f["rule"] not in s["off"]]
         self.fill()
         return s["off"]
@@ -230,6 +414,8 @@ class TechEditPage(QWidget):
         """A term the editor chose becomes the effort's: the written form flagged, the right one suggested; a word the
         spelling check did not know becomes known."""
         fs = findings if findings is not None else self.selected()
+        if fs and fs[0].get("xref"):
+            return self.choose_target(fs)
         s = self.sheet()
         for f in fs:
             if f["rule"] == "spelling":
@@ -253,13 +439,32 @@ class TechEditPage(QWidget):
         if not acc or not self.cur:
             self.host.status("Accept findings first: the copy holds the accepted ones.")
             return None
+        refs = [f for f in acc if f.get("xref")]
         out = out or TD.copy_path(self.cur)
         try:
-            got = TD.write(self.cur, acc, out)
+            got = TD.write(self.cur, [f for f in acc if not f.get("xref")], out)
         except PermissionError:
             self.host.status("That copy is open in Word. Close it, then make it again.")
             return None
+        word = ""
+        if refs:                                           # 4.253.0 (XR3): Word re-points, links and updates them
+            try:
+                n = len([r for r in map(XR.fix_of, refs) if r])
+                XR.write_fixes(self.fixes_folder(), self.cur, out, refs)
+                word = (f" {n} cross-reference fix(es) for Word: open the copy in Word and run Apply Cross-reference Fixes "
+                        "(Stationkeeper Macros, Technical Edit).")
+            except OSError:
+                diag.swallowed()
+                word = " The cross-reference fixes could not be written for Word."
         diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
         self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change(s), {got['comments']} comment(s)"
-                        + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + ".")
+                        + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + "." + word)
         return out
+
+    def fixes_folder(self):
+        """Where Word finds xref_fixes.json: the effort's Stationkeeper Data folder, else one beside the draft."""
+        ep = getattr(self.host, "effort_path", None)
+        if ep:
+            import effortdata as ED
+            return ED.folder(ep)
+        return os.path.join(os.path.dirname(self.cur), "Stationkeeper Data")

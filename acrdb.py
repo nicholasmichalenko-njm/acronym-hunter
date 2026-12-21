@@ -63,6 +63,49 @@ def edit_meaning(term, old, new):
     return "changed"
 
 
+TERM_FROM_COL = "Term corrected from"   # 4.248.0 (TF-A): the letters a corrected term had (LEOPs for LEOps)
+
+
+def has_term(term):
+    """True when his database holds the term as written (not an Exclude row)."""
+    ft = A.fold(term or "")
+    return any(A.fold(r[0]) == ft and A._action_kind(r[3]) != "exclude" for r in A.read_db_rows())
+
+
+def correct_term(old, new):
+    """4.248.0 (TF-A, design 2): his database's rows of old get new's letters in place, keeping their meanings, type,
+    Alt forms and use history; Term corrected from keeps old, so loading his file again keeps new (master_db). A row
+    of new with the same meaning already there takes the other's Corrected from and the old row goes. Returns
+    "changed", "merged", "same" or "missing"."""
+    new = " ".join(str(new or "").split())
+    rows = A.read_db_rows()
+    fo, fn = A.fold(old or ""), A.fold(new)
+    if not new or fo == fn:
+        return "same"
+    mine = [r for r in rows if A.fold(r[0]) == fo and A._action_kind(r[3]) != "exclude"]
+    if not mine:
+        return "missing"
+    merged = False
+    for r in mine:
+        if len(r) < 5 or not isinstance(r[4], dict):
+            r[:] = list(r[:4]) + [{}]
+        had = [x for x in str(r[4].get(TERM_FROM_COL) or "").split(" | ") if x]
+        r[4][TERM_FROM_COL] = " | ".join(had + [old] if old not in had else had)
+        twin = next((x for x in rows if x is not r and A.fold(x[0]) == fn and A.norm_def(x[2]) == A.norm_def(r[2])
+                     and A._action_kind(x[3]) != "exclude"), None)
+        if twin is not None:
+            if len(twin) < 5 or not isinstance(twin[4], dict):
+                twin[:] = list(twin[:4]) + [{}]
+            was = [x for x in str(twin[4].get(TERM_FROM_COL) or "").split(" | ") if x]
+            twin[4][TERM_FROM_COL] = " | ".join(was + [x for x in r[4][TERM_FROM_COL].split(" | ") if x not in was])
+            rows.remove(r)
+            merged = True
+        else:
+            r[0] = new
+    A.write_db_rows(rows)
+    return "merged" if merged else "changed"
+
+
 def exclusion_list():
     """[(term, category, reason)] on the Exclusion Lists' Terminology tab (4.188.0, EL1; database Exclude rows before,
     carried there once), sorted."""

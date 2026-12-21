@@ -57,7 +57,7 @@ rv.page, rv.volume = ap, "Volume I"
 rv.load(v1); app.processEvents()
 bar = [b.text() for b in pg.bar.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QPushButton) if b.isVisible() or True]
 check("the bar ends with Export copy with first-use changes (five commands)", "Export copy with first-use changes" in bar, bar)
-rv.list.setCurrentRow(0); app.processEvents()
+rv.select(0); app.processEvents()
 card = rv.card.toPlainText()
 check("the card shows the place now and after the fix", "Now" in card and "After the fix" in card
       and "Kestrel Ground Station (KGS)" in card, card)
@@ -67,7 +67,7 @@ check("Fix writes no file now", not os.path.exists(rv.copy_path()), rv.copy_path
 check("the copy is named (first use)", rv.copy_path().endswith("Kestrel_VolI_draft_v1 (first use).docx"), rv.copy_path())
 
 # Change the fix
-rv.list.setCurrentRow(0); app.processEvents()
+rv.select(0); app.processEvents()
 f = next(x for x in rv.report["findings"] if x["term"] == "KSE")
 typed = [AD.F.after(e).replace("Kestrel Space Element (KSE)", "space element (KSE)", 1) if i == 0 else AD.F.after(e)
          for i, e in enumerate(f["edits"])]
@@ -85,7 +85,7 @@ got = rv.export_copy(); app.processEvents()
 xml = zipfile.ZipFile(got).read("word/document.xml").decode() if got else ""
 check("Export copy writes the copy with every Fix and opens it in Word", got and opened == [got]
       and "Kestrel Ground Station" in xml and "space element" in xml, (got, opened))
-rv.list.setCurrentRow(0)
+rv.select(0)
 rv.back_to_suggested(f); app.processEvents()
 check("Back to the suggested fix", not f.get("changed"), f)
 w.close()

@@ -61,13 +61,13 @@ v1 = draft("Kestrel_VolII_draft_v1.docx")
 raw = open(v1, "rb").read()
 dw = open_drafts(ap, v1, "Volume II"); app.processEvents()
 kinds = [(f["term"], f["kind"]) for f in dw.rows]
-check("the findings in reading order: KSE used before it is spelled out (para 1), TLE never used again (para 2), MOC "
-      "spelled out again (para 3)", kinds == [("KSE", "before"), ("TLE", "once"), ("MOC", "again")], kinds)
+check("the findings by group (4.250.0, AM5), each in reading order: KSE used before it is spelled out, MOC spelled out "
+      "again, TLE never used again", kinds == [("KSE", "before"), ("MOC", "again"), ("TLE", "once")], kinds)
 check("a unit is never a first-use finding", not any(t == "dBW" for t, _k in kinds))
-check("4.169.0 (NT4): a finding's commands, Fix and Leave as it is (the bar is the First use tab's)", [t for t, _f in dw.row_actions()][:2] == ["Fix", "Leave as it is"]
+check("4.169.0 (NT4): a finding's commands, Accept and Deny (4.250.0; the bar is the First use tab's)", [t for t, _f in dw.row_actions()][:2] == ["Accept", "Deny"]
       and not hasattr(dw, "bar"), [t for t, _f in dw.row_actions()])
-dw.list.setCurrentRow(0); dw.take(); app.processEvents()           # KSE: Fix (Enter)
-dw.list.setCurrentRow(0); dw.leave(); app.processEvents()          # TLE: Leave as it is (L)
+dw.select(0); dw.take(); app.processEvents()           # KSE: Accept (Enter)
+dw.select(1); dw.leave(); app.processEvents()          # TLE: Deny
 check("each answer moves on: one left", [f["term"] for f in dw.rows] == ["MOC"], [f["term"] for f in dw.rows])
 dw.export_copy()                                                  # 4.233.0 (FT4)
 with zipfile.ZipFile(dw.copy_path()) as z:

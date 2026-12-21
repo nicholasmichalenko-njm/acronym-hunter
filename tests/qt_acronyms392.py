@@ -120,7 +120,7 @@ dw = open_drafts(ap, draft); app.processEvents()
 check("In our drafts finds the term used before it is spelled out", any(f["term"] == cand and f["kind"] == "before" for f in dw.rows),
       [(f["term"], f["kind"]) for f in dw.rows])
 f0 = next(f for f in dw.rows if f["term"] == cand)
-dw.list.setCurrentRow(dw.rows.index(f0)); dw.take(); app.processEvents()
+dw.select(dw.rows.index(f0)); dw.take(); app.processEvents()
 dw.export_copy()                                   # 4.233.0 (FT4): the copy is written by Export copy
 with zipfile.ZipFile(dw.copy_path()) as z:
     xml = z.read("word/document.xml").decode()
@@ -130,7 +130,7 @@ check("the volume's uses are kept for Where it goes", (s.ws.get("acronym_volume_
 fl = __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(dw, f0, kind="Not spelled out at first use", note="spell it out in 2.1")
 check("4.137.0: Flag for the author... keeps the draft's finding with its paragraph and words", fl is not None
       and fl["place"].startswith("Kestrel_VolII_draft_v4.docx (para ") and fl["term"] == cand and fl["words"]
-      and "Flag for the author..." in [t for t, _f in dw.row_actions()], fl)   # 4.169.0 (NT4): a finding's right-click
+      and "Flag for the author..." not in [t for t, _f in dw.row_actions()], fl)   # 4.250.0 (AM5, his C42): off a finding's right-click; the flag itself still works
 dw.undo(); app.processEvents()
 check("Undo takes the fix back (the next Export copy leaves it out)", not dw.taken)
 dw.close()

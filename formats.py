@@ -29,8 +29,10 @@ FORMATS = {
     "acronym flags": ("acrflags.add -> acronym_flags.json in the effort's working folder", "format", 1),   # 4.137.0 (FL1)
     "acronym skips": ("acrskip.add -> acronym_skips.json in the Stationkeeper Data folder (this PC)", "format", 3),   # 4.139.0 (SK1); 2 in 4.168.2 (LO2): each entry has its forms, and a term and the term with a final period are one entry (a format 1 file is read by acrskip.load); 3 in 4.188.0 (EL1): Part of a word rules only, the whole-term entries of a format 1 or 2 file moved once to Exclusion Lists.xlsx (acrskip.load), the file as it was kept as acronym_skips.before-4.188.0.json
     "exclusion lists workbook": ("exclusionlists.add -> Exclusion Lists.xlsx in the Global Standards folder; the Read me tab", "Format", 1),   # 4.188.0 (EL1): tabs Acronyms, Abbreviations, Units and Terminology
+    "global wall of truth workbook": ("teamsheet.add -> Global Wall of Truth.xlsx in the Global Standards folder; the Read me tab", "Format", 1),   # 4.248.0: one tab, Terms (Write it as, Never write, Kind, Note, Added from, Added)
     "ordinary words workbook": ("exclusionlists.add(TERMINOLOGY) -> Ordinary Words.xlsx beside Exclusion Lists.xlsx; the Read me tab", "Format", 1),   # 4.233.0 (OW1): one tab, Ordinary Words; the Terminology tab of Exclusion Lists.xlsx moved there once (carry_ordinary)
     "exclusion carried": ("exclusionlists.carry_database -> Exclusion Lists carried.json beside Exclusion Lists.xlsx", "format", 1),   # 4.188.0 (EL1): the database's Exclude terms carried once to Terminology, known to every PC that shares the folder
+    "acronym databases": ("acrdbs._save -> acronym_databases.json in the Stationkeeper Data folder (this PC)", "format", 1),   # 4.252.0 (AM2): My database ticked or not, and the databases added (read where they are), each ticked
     "acronym not terms": ("notterms.note -> acronym_not_terms.json in the Stationkeeper Data folder (this PC)", "format", 1),   # 4.167.0 (LR4)
     "verify": ("verifystate.Store.save -> verify.json in the effort's working folder", "format", 1),   # 3.84.0
     "verify menu": ("verifyroles.save_team -> verify_menu.json in the config folder", "format", 1),   # 3.84.0
@@ -57,6 +59,8 @@ FORMATS = {
     "global standards version": ("globalfolder.update -> vNNNN\\manifest.json and current.json in the Global Standards folder", "format", 2),   # 4.31.0; 4.34.0: 2, each file once in files\\ (a version of format 1 is still read)
     "first use answers": ("firstusefix.write_shared -> Stationkeeper Data\\first_use_fixes.json in the effort's folder (Stationkeeper Macros reads it)",
                           "format", 2),   # 4.155.0 (FU1) 1: the fixes answered Fix; 2 in 4.197.0 (FU4): every finding with its key, answer and time (a format 1 file is read by firstusefix._read). The Word form writes first_use_word.json beside it (format 1, read by firstusefix.merge_word)
+    "cross-reference fixes": ("xrefreview.write_fixes -> Stationkeeper Data\\xref_fixes.json in the effort's folder, or beside the draft "
+                              "with no effort (Stationkeeper Macros' Apply Cross-reference Fixes reads it)", "format", 1),   # 4.253.0 (XR3): by draft, the accepted fixes: update, relink or link, each with its sentence, old bookmark and target
     "effort standards": ("effortset.start -> effort_standards\\set.json in the effort's working folder", "format", 1),   # 4.32.0: the effort's own set
     "datum values": ("datumvalues.keep -> datum_values.json in the config folder", "format", 1),   # 4.48.0: the values the code carried, kept in the Production Datum
     "global standards notice": ("globalfile.take -> global_notice.json in the config folder", "format", 1),   # 4.33.0: what a version changed on this PC

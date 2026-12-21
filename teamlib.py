@@ -622,7 +622,9 @@ def _effort_write(ws, p, config_dir=None, kind=None, owner=None):
     names = _volume_names(config_dir)
     ov = EFM.eff_of(ws).get("over_vol") or {}
     vols = sorted(((names.get(t, t), EFM.layer(ws, t)) for t in ov), key=lambda x: x[0].casefold())
-    return SB.write(p, lay, None, (ws.get("effort_book") or {}).get("own_cols") or {}, volumes=vols,
+    import ruleset as RS                                   # RU1 (4.243.0): the rules in use, on a Rules tab
+    rules = {"Rules": (list(RS.EFFORT_COLS), RS.sheet_rows(_effort_cfg(config_dir), ws))}
+    return SB.write(p, lay, None, (ws.get("effort_book") or {}).get("own_cols") or {}, lists=rules, volumes=vols,
                     keep_dir=_effort_cfg(config_dir),      # 4.58.0: a copy first, before the plain names
                     kind=kind, owner=owner, refused=(ws.get("effort_book") or {}).get("refused"))   # 4.175.0
 
@@ -700,6 +702,10 @@ def _apply_effort(ws, book, config_dir=None):
             changed += [(sh, f"{n} ({lab})" if lab else n) for sh, n in res["changed"]]
             problems += [x for x in res["problems"] if x not in problems]
             own = own or res["own_cols"]
+        rows = (book.get("sheets") or {}).get("Rules")         # RU1 (4.243.0): Value, On and Customer asks, typed
+        if rows:
+            import ruleset as RS
+            changed += [("Rules", rid) for rid in RS.read_rows(_effort_cfg(config_dir), rows, ws)]
     finally:
         _reading = False
     return changed, problems, own

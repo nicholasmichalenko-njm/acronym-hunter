@@ -88,7 +88,7 @@ check("the cover's spelled-out KPO does not count: the body's first KPO is used 
 check("Counted from: the first Heading 1, on the line above the findings", rv.counted.isVisibleTo(w)
       and f'Counted from: "{vols[0]}"' in rv.counted.text() and "Count from another paragraph..." in rv.counted.text()
       and "Back to the first Heading 1" not in rv.counted.text(), rv.counted.text())
-check("a finding's right-click offers Count first use from here", "Count first use from here" in [a for a, _f in rv.row_actions()])
+check("4.250.0 (AM5, his C40): a finding's right-click no longer offers Count first use from here", "Count first use from here" not in [a for a, _f in rv.row_actions()])
 cover = next(i for i, (_n, t) in enumerate(FS.choices(p1)) if t.startswith("Prepared for"))
 rv.move_start(pick=cover); app.processEvents()
 check("Count from another paragraph...: kept for the volume by its words", FS.get(w.ws, vols[0]) == "Prepared for the Kestrel Program Office (KPO)"
@@ -102,7 +102,7 @@ check("... the line says so and offers the way back", 'Counted from: "Prepared f
 rv.set_start(None); app.processEvents()
 check("Back to the first Heading 1", FS.get(w.ws, vols[0]) is None and kinds() == ["before"]
       and rv.report["start"]["how"] == "heading1", rv.report["start"])
-rv.list.setCurrentRow(0); f = rv.current()
+rv.select(0); f = rv.current()
 rv.start_here(); app.processEvents()
 check("Count first use from here: the finding's paragraph", FS.get(w.ws, vols[0]) == "The KPO reviews each design."
       and rv.report["start"]["words"] == "The KPO reviews each design.", (f, FS.get(w.ws, vols[0])))

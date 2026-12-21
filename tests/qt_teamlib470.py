@@ -37,6 +37,8 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel"); app.processEvents()
 check("the window ticks the team library every two minutes", w.team_timer.interval() == 120000 and w.team_timer.isActive())
+if os.path.isfile(T.book_path(cfg)):   # 4.249.0: a window slower than 4 s to start ran its own first tick (teamlibview's
+    os.remove(T.book_path(cfg))        # singleShot) inside processEvents; start the tick under test from the first run
 said = TV.tick(w)
 book = T.book_path(cfg)
 check("the tick writes Global Standards.xlsx in Stationkeeper Data\\Team library and says so", os.path.isfile(book)

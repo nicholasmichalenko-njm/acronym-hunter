@@ -19,7 +19,8 @@ UNIT_TYPES = ("Unit", "Symbol")
 STATUS = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
           "differs": "Spelled out differently", "few": "Below the first-use number"}   # FT-A   # UO-A: spelled out or not
 SPELLED, OUTSIDE = "Spelled out at first use", "Used only outside the text"
-ANSWER = {"fix": "Fix waiting", "leave": "Left as it is", "fixed": "Fixed in Word"}   # 4.197.0 (FU4): fixed on the Word form
+ANSWER = {"fix": "Accepted", "leave": "Denied", "fixed": "Fixed in Word"}   # 4.197.0 (FU4): fixed on the Word form; 4.250.0 (AM5, C41)
+MISSING = "Missing first use"          # 4.250.0 (AM5, C43): used, never spelled out in the volume
 ONCE = {"fix": "written out", "fixed": "written out", "leave": "acronym kept"}   # 4.211.1 (UO-B, design 8)
 
 
@@ -87,7 +88,8 @@ def build(volumes, entries, types, answers_of=None):
             if not first.get("text"):
                 status = [OUTSIDE]
             else:
-                status = [STATUS[k] for k in ("before", "again", "differs", "few") if any(f["kind"] == k for f in fs)] or (
+                status = [(MISSING if k == "before" and not any(f.get("spelled") for f in fs if f["kind"] == k) else STATUS[k])
+                          for k in ("before", "again", "differs", "few") if any(f["kind"] == k for f in fs)] or (
                     [] if any(f["kind"] == "once" for f in fs) else
                     ["On the list, no first use"] if term in (rep.get("no_first_use") or {}) else [SPELLED])   # FT-A
             status += [once_status(got.get(FX.key(f))) for f in fs if f["kind"] == "once"]      # 4.211.1 (UO-B): its answer in it

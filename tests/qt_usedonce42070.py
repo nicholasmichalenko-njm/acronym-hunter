@@ -58,14 +58,19 @@ rv = pg.review
 rv.page, rv.volume = ap, "Volume I"
 rv.load(v1); app.processEvents()
 kinds = [(f["term"], f["kind"]) for f in rv.rows]
-check("the findings in reading order: KPO used once, QRV used once, KSE used before it is spelled out",
-      kinds == [("KPO", "once"), ("QRV", "once"), ("KSE", "before")], kinds)
-chips = [b.text() for b in rv.count_btns.values()]
-check("First use's Show has Used once with its count", "Used once 2" in chips, chips)
-rv.set_filter("Used once"); app.processEvents()
-check("... and shows only them", [f["term"] for f in rv.rows] == ["KPO", "QRV"], [f["term"] for f in rv.rows])
-rv.set_filter("To fix"); app.processEvents()
-rv.list.setCurrentRow(0); app.processEvents()
+# 4.250.0 (AM5): grouped by kind (Used once last), each group in reading order
+check("the findings by group: KSE used before it is spelled out, then KPO and QRV used once, in reading order",
+      kinds == [("KSE", "before"), ("KPO", "once"), ("QRV", "once")], kinds)
+
+
+def at(term):
+    return rv.select(next(i for i, f in enumerate(rv.rows) if f["term"] == term))
+
+
+items = [rv.list.item(i).text() for i in range(rv.list.count())]
+check("First use lists a Used once group with its count (4.250.0: a heading row in the list)", "Used once (2)" in items, items)
+check("... and holds only them", [f["term"] for f in rv.rows if rv.group(f) == "Used once"] == ["KPO", "QRV"], [f["term"] for f in rv.rows])
+at("KPO"); app.processEvents()
 check("on a used-once finding the bar says Write it out here and Keep the acronym", pg.b_fix.text() == "Write it out here"
       and pg.b_leave.text() == "Keep the acronym", (pg.b_fix.text(), pg.b_leave.text()))
 check("... Fix all of this kind is off (no bulk write out)", not pg.b_all.isEnabled())
@@ -74,13 +79,13 @@ check("... its right-click says the same", [t for t, _f in rv.row_actions()][:2]
 card = rv.card.toPlainText()
 check("... its card shows the sentence and both changes", "Used once" in card and "signs each plan" in card
       and "Kestrel Program Office" in card and "Kestrel Program Office (KPO)" in card, card)
-rv.list.setCurrentRow(2); app.processEvents()
-check("on any other finding the bar says Fix and Leave as it is, Fix all on", pg.b_fix.text() == "Fix"
-      and pg.b_leave.text() == "Leave as it is" and pg.b_all.isEnabled(), (pg.b_fix.text(), pg.b_leave.text()))
-check("Fix all of this kind on a used-once finding does nothing", (rv.list.setCurrentRow(0), rv.take_all())[1] == 0)
+at("KSE"); app.processEvents()
+check("on any other finding the bar says Accept and Deny (4.250.0), Accept all on", pg.b_fix.text() == "Accept"
+      and pg.b_leave.text() == "Deny" and pg.b_all.isEnabled(), (pg.b_fix.text(), pg.b_leave.text()))
+check("Accept all of this kind on a used-once finding does nothing", (at("KPO"), rv.take_all())[1] == 0)
 
-rv.list.setCurrentRow(0); rv.take(); app.processEvents()          # KPO: Write it out here
-rv.list.setCurrentRow(0); rv.leave(); app.processEvents()         # QRV: Keep the acronym
+at("KPO"); rv.take(); app.processEvents()          # KPO: Write it out here
+at("QRV"); rv.leave(); app.processEvents()         # QRV: Keep the acronym
 rv.export_copy()                                                  # 4.233.0 (FT4)
 xml = zipfile.ZipFile(rv.copy_path()).read("word/document.xml").decode()
 dels = "".join(re.findall(r"<w:delText[^>]*>([^<]*)</w:delText>", xml))
@@ -95,7 +100,7 @@ d = docxw.Doc()
 d.para("The KPO signs each plan.")
 v2 = os.path.join(EDIR, "Kestrel_VolII_draft_v1.docx"); d.save(v2)
 rv.volume = "Volume II"; rv.load(v2); app.processEvents()
-rv.list.setCurrentRow(0); rv.leave(); app.processEvents()
+rv.select(0); rv.leave(); app.processEvents()
 rv.export_copy()                                                  # 4.233.0 (FT4)
 xml = zipfile.ZipFile(rv.copy_path()).read("word/document.xml").decode()
 check("Keep the acronym on a bare one: Kestrel Program Office ( ) inserted around KPO in the copy",
