@@ -27,8 +27,9 @@ def put(kind, added):
         json.dump({"format": 1, "added": added}, f)
 
 
-put("phrases", [{"phrase": "game-changing", "level": "Avoid", "use_instead": "name the change", "why": "Vague",
-                 "document": "Kestrel Draft 2.docx", "at": "2026-12-21 09:00:00"}])
+GC = {"phrase": "game-changing", "level": "Avoid", "use_instead": "name the change", "why": "Vague",
+      "document": "Kestrel Draft 2.docx", "at": "2026-12-21 09:00:00"}      # the macros only add to a file: this one stays as it is
+put("phrases", [GC])
 check("with no effort open nothing is taken", MC.take_in(cfg, data, ws) == [] and not ws.get(MC.TAKEN))
 
 ES.enter(cfg, root)
@@ -47,7 +48,7 @@ d = PRL.load(cfg); d["company"]["terms"]["banned"] = [x for x in d["company"]["t
 check("a phrase removed in the app is not brought back", MC.take_in(cfg, data, ws) == []
       and not any(x["find"] == "game-changing" for x in PRL.load(cfg)["company"]["terms"]["banned"]))
 
-put("phrases", [{"phrase": "game-changing", "level": "Avoid", "at": "2026-12-21 09:00:00"},
+put("phrases", [GC,
                 {"phrase": "World-Class", "level": "Banned", "document": "Kestrel Draft 2.docx", "at": "2026-12-21 09:05:00"}])
 d = PRL.load(cfg); d["company"]["terms"]["banned"].append({"find": "world-class", "suggest": "", "why": "Unsupported claim"}); PRL.save(cfg, d)
 check("a phrase the effort already has is not added twice", MC.take_in(cfg, data, ws) == [], PRL.load(cfg)["company"]["terms"]["banned"])
@@ -77,6 +78,15 @@ check("... a style the effort has already is left as it is", sd["Normal"].get("f
 with ES.as_global():
     g = PRL.load(cfg)["company"]
     check("nothing Global changed", "ZZ Body" not in (g.get("style_defs") or {}) and not g["heading_numbering"].get("on"))
+
+# Code review: an effort folder can be shared, and another PC's clock may run behind. A capture made there after this
+# PC's was taken still comes in, and each capture is still taken once.
+put("phrases", [GC,
+                {"phrase": "World-Class", "level": "Banned", "document": "Kestrel Draft 2.docx", "at": "2026-12-21 09:05:00"},
+                {"phrase": "best-in-breed", "level": "Banned", "document": "Kestrel Draft 3.docx", "at": "2026-12-21 08:30:00"}])
+got = MC.take_in(cfg, data, ws)
+check("a capture stamped earlier by another PC's clock still comes in", got == [("phrases", "best-in-breed")], got)
+check("... once", MC.take_in(cfg, data, ws) == [])
 
 open(os.path.join(data, MC.FILES["styles"]), "w").write("{not json")
 check("a broken file is left alone", MC.take_in(cfg, data, ws) == [])

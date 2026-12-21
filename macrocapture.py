@@ -14,14 +14,16 @@ folder (never a file of the app's, so the app may be open):
                                                      cell}, "document", "at"}]}
 take_in() puts what is new onto the effort's own set (Effort Standards: Words to avoid and fix, Heading numbering,
 Styles), in use at once, each entry marked "Added from Macro, <document>, <date>". The window calls it when a page opens
-and when it comes back to the front. Each capture is taken once (workspace "macro_capture_at"); an entry removed in the
-app is not brought back. A broken file is left alone. Nothing Global is changed. Rules only; nothing leaves the PC."""
-import json, os
+and when it comes back to the front. Each capture is taken once: the workspace ("macro_capture_taken") remembers each
+one taken by what it holds, not by its time, since a shared effort folder may get captures from a PC whose clock runs
+behind. An entry removed in the app is not brought back. A broken file is left alone. Nothing Global is changed. Rules only; nothing leaves the PC."""
+import hashlib, json, os
 
 import diag
 
 FILES = {"phrases": "phrases_word.json", "headings": "headings_word.json", "styles": "styles_word.json"}
-TAKEN = "macro_capture_at"
+TAKEN = "macro_capture_taken"
+KEEP = 2000                     # captures remembered per file; far more than one effort makes
 SAYS = "Added from Macro"
 
 
@@ -119,14 +121,20 @@ def add_style(company, a):
 ADD = {"phrases": add_phrase, "headings": add_headings, "styles": add_style}
 
 
+def mark(a):
+    """A capture's own mark: the same capture always gives the same mark, another capture another."""
+    return hashlib.sha1(json.dumps(a, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
 def waiting(data_dir, ws):
     """{kind: [captures not taken yet]}."""
-    at = dict((ws.get(TAKEN) if ws is not None else None) or {})
+    taken = dict((ws.get(TAKEN) if ws is not None else None) or {})
     out = {}
     for kind in FILES:
-        later = [a for a in _read(data_dir, kind) if str(a.get("at") or "") > str(at.get(kind) or "")]
-        if later:
-            out[kind] = later
+        seen = set(taken.get(kind) or [])
+        new = [a for a in _read(data_dir, kind) if mark(a) not in seen]
+        if new:
+            out[kind] = new
     return out
 
 
@@ -149,10 +157,10 @@ def take_in(config_dir, data_dir, ws):
                 added.append((kind, n))
     if added:
         PRL.save(config_dir, data)
-    at = dict(ws.get(TAKEN) or {})
+    taken = dict(ws.get(TAKEN) or {})
     for kind, caps in new.items():
-        at[kind] = max(str(a.get("at") or "") for a in caps)
-    ws.set(TAKEN, at)
+        taken[kind] = (list(taken.get(kind) or []) + [mark(a) for a in caps])[-KEEP:]
+    ws.set(TAKEN, taken)
     diag.activity("macro_capture_taken", n=len(added))
     return added
 
