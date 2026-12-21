@@ -5503,3 +5503,7 @@ EXCLUSION LISTS (4.188.0)
     letters (KFX-12, AKF-1), a space after the letters (KF 2201) and other capitals (Kf-2201) are not touched; a number
     written in the database, a customer list or the effort list is read as it is there. Delete the row to decide the
     numbers again.
+  - UNIT POWERS (4.279.0): a unit with its power is one find (in³, ft², s⁻¹) with a meaning built from the unit
+    (cubic inch). A power written with ^ (in^3) is a wrong form of the raised one: Flagged and Places to fix list it in
+    your drafts. A power set Superscript in Word reads raised. Copy Review lists in^3, m^2 and s^-1 under Units (guide:
+    NIST SP 811); Word's Fix Dashes and Numbers sets them superscript (Unit powers).

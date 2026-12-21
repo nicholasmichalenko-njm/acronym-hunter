@@ -80,6 +80,8 @@ WRITING_META = {
     "unit_numeral": (FIXED, "9.13", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
     "unit_mixed": (FIXED, "10.49", "Copy Review checks it"),
     "data_rate": (CHOICE, "", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
+    # UP-A (his cards 2026-12-21 16:42 and 16:43 MT): a unit's power written with ^; Word sets it superscript
+    "unit_power": (FIXED, "", "Copy Review fixes it; Word: Fix Dashes and Numbers (Unit powers)"),
     # 4.264.0 (TE7, his card G2 15:02 MT "Title case 1-3, sentence below"): the check; each level's case is a value below
     "heading_case": (SWITCH, "2.65", "Copy Review fixes it; Word: Fix Heading Case (tracked, with a comment)"),
     # 4.267.0 (V1, his cards of 2026-12-20 16:15 to 16:20 MT): voice, flag only; Chicago sets none of these
@@ -201,6 +203,7 @@ WRITING_TEXT = {
     "unit_symbol": "A unit symbol keeps its case, is never plural and takes no period (kHz, kg).",
     "unit_numeral": "A number with a unit symbol is a numeral (5 kg).",
     "unit_mixed": "One unit is written one way through the draft (km or kilometers).",
+    "unit_power": "A unit's power is written raised, never with ^ (in\u00b3, not in^3).",
     "heading_case": "Each heading level keeps one case, as Rules sets it for the level.",
     "voice_tense": "In each section, what we do is told in one tense (will + verb or the present); past performance in the past.",
     "voice_weak": "Where we promise, we say what we will do, not what we may, could or strive to do.",
@@ -347,6 +350,7 @@ GUIDE = {
     "passive": (PLAIN, "", None), "nominal": (PLAIN, "", None), "wordy": (PLAIN, "", None), "shall": (PLAIN, "", None),
     "variants": (PLAIN, "", None), "acr_twice": (PLAIN, "", None),
     "unit_space": (NIST, "7.2", None),
+    "unit_power": (NIST, "", None),                             # UP-A (design: guide NIST SP 811, On by default)
     "government": (GPO, "3.21", None),
     "hyphen_forms": ("Chicago", "7.89", None),
     "customer_terms": (SHIPLEY, "", None), "claims": (SHIPLEY, "", None), "captions": (SHIPLEY, "", None),
