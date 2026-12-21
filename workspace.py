@@ -12,12 +12,13 @@ Folder (next to the Effort List, or config\\no_effort when no effort is open):
 Nothing here is shared between efforts. The folder holds customer content: keep it on this PC or SharePoint.
 Pure Python, no network.
 """
-import datetime, getpass, glob, hashlib, json, os, platform, shutil, time
+import datetime, getpass, hashlib, json, os, platform, shutil, time
 
 DATA_SUFFIX = " - app data"
 LOCK_STALE_HOURS = 12
 BACKUP_EVERY_S = 600          # at most one backup of a file every 10 minutes (saves happen every few seconds)
 KEEP_RECENT, KEEP_DAYS = 10, 14
+BACKUP_TRIES, BACKUP_RETRY_WAIT = 4, 0.25   # 4.276.0: a folder a sync tool is still making is waited out
 
 
 def replace_retry(src, dst, tries=8, wait=0.25):
@@ -267,26 +268,47 @@ class Workspace:
 
     # ------------------------------------------------------------ backups
     def backup(self, path, kind, force=False):
-        """Copy the saved workbook into backups\\ (throttled), then prune. Returns the backup path or None."""
-        if not os.path.isfile(path):
+        """Copy the saved workbook into backups\\ (throttled), then prune. Returns the backup path or None.
+        4.276.0: written in the long-path form (a deep Desktop or OneDrive folder passes Windows' 260-character limit
+        once the dated name is added, and Windows then says the path is not found), tried again a moment later when the
+        folder is not there yet (a sync tool still making it), and a copy refused every time raises OSError for the
+        caller to report without spending the 10-minute wait, so the next try makes it."""
+        if not os.path.isfile(long_path(path)):
             return None
         now = time.time()
         if not force and now - self._backup_times.get(path, 0) < BACKUP_EVERY_S:
             return None
-        self._backup_times[path] = now
         d = self.p("backups")
-        os.makedirs(d, exist_ok=True)
         stem = os.path.splitext(os.path.basename(path))[0]
         dest = os.path.join(d, f"{kind}__{stem}__{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}.xlsx")
-        shutil.copy2(path, dest)
+        for i in range(BACKUP_TRIES):
+            try:
+                os.makedirs(long_path(d), exist_ok=True)
+                shutil.copy2(long_path(path), long_path(dest))
+                break
+            except (FileNotFoundError, PermissionError):
+                if not os.path.isfile(long_path(path)):
+                    return None                        # the file itself went (renamed or replaced): nothing to copy
+                if i == BACKUP_TRIES - 1:
+                    raise
+                time.sleep(BACKUP_RETRY_WAIT)
+        self._backup_times[path] = now
         self.prune(kind, stem)
         return dest
 
     def backups(self, kind=None):
         """[(path, kind, stem, datetime)] newest first."""
         out = []
-        for f in glob.glob(self.p("backups", "*.xlsx")):
-            parts = os.path.basename(f)[:-5].split("__")
+        d = self.p("backups")
+        try:
+            names = os.listdir(long_path(d))           # 4.276.0: a folder past 260 characters is listed too
+        except OSError:
+            names = []
+        for n in names:
+            if not n.lower().endswith(".xlsx"):
+                continue
+            f = os.path.join(d, n)
+            parts = n[:-5].split("__")
             if len(parts) != 3 or (kind and parts[0] != kind):
                 continue
             try:
@@ -309,19 +331,19 @@ class Workspace:
         for r in rows:
             if r[0] not in keep:
                 try:
-                    os.remove(r[0])
+                    os.remove(long_path(r[0]))
                 except OSError:
                     pass
 
     def restore(self, backup_path, dest):
         """Put a backup back in place. The current file is backed up first, so a restore can be undone."""
         tmp = dest + ".restore.tmp"
-        shutil.copy2(backup_path, tmp)                 # first: keeping the current file may prune the chosen copy
+        shutil.copy2(long_path(backup_path), long_path(tmp))   # first: keeping the current file may prune the chosen copy
         try:
             if os.path.isfile(dest):
                 kind = os.path.basename(backup_path).split("__")[0]
                 self.backup(dest, kind, force=True)
-            os.replace(tmp, dest)
+            os.replace(long_path(tmp), long_path(dest))
         finally:
-            if os.path.exists(tmp):
-                os.remove(tmp)
+            if os.path.exists(long_path(tmp)):
+                os.remove(long_path(tmp))
