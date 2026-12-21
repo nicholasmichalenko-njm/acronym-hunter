@@ -474,7 +474,7 @@ class TesseractEngine:
             text, conf = c[11].strip(), float(c[10])
             if not text or conf < TESS_MIN_WORD_CONF:
                 continue
-            text = _TESS_LEAD_ONE.sub("I", text)   # "1CD-204" -> "ICD-204": a diagram line touching a capital I
+            text = __import__("ocrcase").word(img, c[6:10], _TESS_LEAD_ONE.sub("I", text))   # "1CD" -> "ICD"; 4.278.0: TWAs, not TWAS
             x, y, w, h = (int(v) - (12 if i < 2 else 0) for i, v in enumerate(c[6:10]))
             lines.setdefault((c[2], c[3], c[4]), []).append((x, y, x + w, y + h, text, conf))
         import eqlayout as EL           # 2.55.0: equations by position rules (sub- and superscripts, fractions)
