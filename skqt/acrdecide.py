@@ -209,6 +209,7 @@ def press(op, f, kind, reason=None, note=""):
     if right:
         x = op.selected()[0] if op.selected() else {}
         extra, back_fix = fix(op, terms[0], right, x.get("box"))
+        back_fix = _and(back_fix, __import__("acrfixbox").keep(op, right, x))   # the fixed term keeps the find's box
         terms = [right]
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     if kind == "skip":
