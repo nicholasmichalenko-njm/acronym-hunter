@@ -15,6 +15,7 @@ A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.j
 import effort as E, folderplan as FPL, ruleset as RS, techsheet as TS, techvoice as TV
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
+QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)   # 4.268.0: an effort's own value is asked first
 from skqt import design as theme
 from skqt.mainwin import MainWindow
 
@@ -45,8 +46,8 @@ for rid in ("voice_person", "voice_tense", "voice_weak"):
 v.select("voice_tense")
 check("Rules: the tense row says it rests on plain language", "plain language" in v.p_info.text().lower())
 v.select("voice_person")
-check("Rules: We or the company name offers its three choices", v.p_value.isVisibleTo(v)
-      and [v.p_value.itemText(i) for i in range(v.p_value.count())] == ["Not set", "We", "The company name"])
+check("Rules: We or the company name offers its three choices",           # 4.270.0: choices are a row of buttons
+      [b.text() for b in v.opt_buttons] == ["Not set", "We", "The company name"], [b.text() for b in v.opt_buttons])
 v.use_value("We"); app.processEvents()
 check("... picked for every effort, Copy Review reads it", RS.writing_values(cfg, w.ws)["voice_person"] == "We"
       and TS.for_review(cfg, w.ws)["values"]["voice_person"] == "We")
