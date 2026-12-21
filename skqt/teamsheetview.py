@@ -1,9 +1,10 @@
 """The Wall of Truth page's switch, This effort | Global (4.248.0; his card 2026-12-20 09:31 MT: "A team-level Style
 Sheet"; named the Global Wall of Truth by his card of 10:56 MT, and so on the Wall of Truth page, not the Style Sheet's).
 
-This effort is the page as it was. Global shows the Global Wall of Truth's Terms, Global Wall of Truth.xlsx beside
-Global Standards (teamsheet.py): Write it as, Never write, Kind. Add... and Remove change the workbook, Open in Excel
-opens it. Every effort reads it, and a row reaches an effort's Wall of Truth once found there.
+This effort is the page as it was. Global shows the Global Wall of Truth, Global Wall of Truth.xlsx beside Global
+Standards (teamsheet.py): its Terms and (4.260.0, WT4) its Facts in one table: Kind, Write it as, Never write, What.
+Add... and Remove change the workbook, Open in Excel opens it. Every effort reads it; a term reaches an effort's Wall of
+Truth once found there, a fact with Add the Global facts.
 Rules only (No AI); nothing leaves the PC."""
 import os, sys
 
@@ -34,9 +35,9 @@ def install(page, v):
     top.addStretch(1)
     v.insertLayout(0, top)
     page.team = QWidget(); tv = QVBoxLayout(page.team); tv.setContentsMargins(0, 0, 0, 0)
-    card = D.Card("Right forms in every effort", "Written one way in every effort. A row goes on an effort's Wall of Truth once "
-                  "its right form or a wrong form is found in that effort's documents.")
-    page.team_table = QTableWidget(0, 3); page.team_table.setHorizontalHeaderLabels(["Write it as", "Never write", "Kind"])
+    card = D.Card("The Global Wall of Truth", "Written one way in every effort. A term goes on an effort's Wall of Truth once "
+                  "it or a wrong form is found in that effort's documents; a fact with Add the Global facts.")
+    page.team_table = QTableWidget(0, 4); page.team_table.setHorizontalHeaderLabels(["Write it as", "Never write", "Kind", "What"])
     page.team_table.verticalHeader().setVisible(False)
     page.team_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
     page.team_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -81,11 +82,20 @@ def fill(page):
     except Exception:  # noqa: BLE001
         diag.swallowed()
         rows = []
-    for r in rows:
+    try:
+        facts = TSH.facts()
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        facts = []
+    for vals, key in ([((r["right"], "; ".join(r["wrong"]), r["kind"], r.get("note", "")), ("term", r["right"])) for r in rows]
+                      + [((f["value"], "; ".join(f["wrong"]), f["kind"], f["label"]), ("fact", f["label"])) for f in facts]):
         i = t.rowCount(); t.insertRow(i)
-        for c, val in enumerate((r["right"], "; ".join(r["wrong"]), r["kind"])):
-            t.setItem(i, c, QTableWidgetItem(val))
-    return len(rows)
+        for c, val in enumerate(vals):
+            it = QTableWidgetItem(val)
+            if c == 0:
+                it.setData(Qt.UserRole, key)
+            t.setItem(i, c, it)
+    return len(rows) + len(facts)
 
 
 def add(page, right=None, wrong=None, kind="Term"):
@@ -112,11 +122,11 @@ def add(page, right=None, wrong=None, kind="Term"):
 
 def remove(page):
     t = page.team_table
-    rights = [t.item(r, 0).text() for r in sorted({i.row() for i in t.selectedIndexes()})]
+    keys = [t.item(r, 0).data(Qt.UserRole) or ("term", t.item(r, 0).text()) for r in sorted({i.row() for i in t.selectedIndexes()})]
     n = 0
-    for right in rights:
+    for kind, name in keys:
         try:
-            n += bool(TSH.remove(right))
+            n += bool(TSH.remove_fact(name) if kind == "fact" else TSH.remove(name))
         except PermissionError:
             page.host.status(TSH.LOCKED)
             break

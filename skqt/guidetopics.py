@@ -656,7 +656,7 @@ TOPICS = [
    "Fix a Copy is a Preview tool: off for the team until the proposal manager turns it on. Making a template is on for everyone."]),
  ("refs", "Team", "Global Lists",
   "Every Global list, in one place: banned phrases, this PC's acronym database, the Exclusion Lists, fixes for misread "
-  "text, the team's Wall of Truth and the custom dictionaries for Word.",
+  "text, the Global Wall of Truth and the custom dictionaries for Word.",
   "When a list needs a change that every effort and tool should use from then on.",
   ["Each card says what the list is, how many it holds and which spaces read it. Open... shows it.",
    "Banned phrases: Banned is always fixed, Avoid is checked by a person; Add a phrase, Remove, Save.",

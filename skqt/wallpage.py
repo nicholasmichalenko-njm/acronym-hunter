@@ -1,6 +1,7 @@
 """Deliver > Wall of Truth (3.3.0): the effort's approved facts, numbers, names and terms in one table, and the check of
 the drafts against them. + Truth... adds one (what it is, the approved value, the words it appears beside in a draft,
-the wrong forms, its owner); Add the Global facts brings in the company facts every effort shares; Check the drafts
+the wrong forms, its owner); Add the Global facts brings in the company facts every effort shares, from the Global Wall of
+Truth's Facts tab, and Put on the Global Wall (4.260.0, WT4) puts a truth there (a term on its Terms tab); Check the drafts
 reads the Word files in the Volumes folder and lists every disagreement with its volume, section and sentence.
 Export the wall makes the page to post and hand to writers."""
 from PySide6.QtCore import Qt
@@ -8,6 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogBut
                                QHeaderView, QLineEdit, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 import diag
 import effortrec as R
+import teamsheet as TSH
 import walloftruth as WT
 from . import design as D
 
@@ -40,7 +42,7 @@ class WallPage(QWidget):
                            "old one, so the check finds it still in a draft.",
                            actions=[D.button("+ Truth...", "primary", lambda: self.truth_dialog()),
                                     D.button("Add the Global facts", None, lambda: self.add_team(),
-                                             "The Global facts (company facts every effort shares) that this effort does not have yet"),
+                                             "The Global facts (company facts every effort shares, on the Global Wall of Truth) that this effort does not have yet"),
                                     D.button("Export the wall...", None, lambda: self.export_wall(), "A page or two in Word to post and hand to writers")])
         self.table = _table(["Kind", "What", "Write it as", "Beside these words", "Not", "Owner", "Confirmed"],
                             [80, 190, 160, 0, 170, 110, 100], 3)
@@ -49,7 +51,8 @@ class WallPage(QWidget):
         self.wall.add(self.table)
         row = QHBoxLayout()
         for text, fn, tip in (("Confirm", lambda: self.confirm(), "The selected truths are still right: date them today"),
-                              ("Save to the Global facts", lambda: self.to_team(), "Every effort can add it with Add the Global facts"),
+                              ("Put on the Global Wall", lambda: self.to_global(), "On the Global Wall of Truth for every effort: a fact is added "
+                               "with Add the Global facts, a term goes on an effort's wall once found there"),
                               ("Remove", lambda: self.remove(), "")):
             row.addWidget(D.button(text, "ghost" if text == "Remove" else None, fn, tip))
         row.addStretch(1)
@@ -79,9 +82,13 @@ class WallPage(QWidget):
 
     def refresh(self):
         r = self.rec()
-        self.setEnabled(r is not None)
+        self.body.setEnabled(r is not None)           # the Global side works with no effort open (Global Lists opens it)
         __import__("skqt.teamsheetview", fromlist=["x"]).show(self)
-        keep = set(self.selected_ids())                  # the selection stays after Confirm or Save to the Global facts
+        try:                                             # 4.260.0 (WT4): this PC's old Global facts move to the workbook once
+            TSH.move_pc_facts(self.host.config_dir)
+        except Exception:  # noqa: BLE001  the folder unreachable: they stay on this PC and move next time
+            diag.swallowed()
+        keep = set(self.selected_ids())                  # the selection stays after Confirm or Put on the Global Wall
         self.table.setRowCount(0)
         if r is None:
             return
@@ -102,9 +109,11 @@ class WallPage(QWidget):
         for k in range(self.table.rowCount()):
             if self.row_id(k) in keep:
                 self.table.selectRow(k)
-        team = WT.team_load(self.host.config_dir)
-        have = {t["label"].casefold() for t in WT.items(r)}
-        new = sum(1 for x in team if x["label"].casefold() not in have)
+        try:
+            new = TSH.facts_new(r)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            new = 0
         n = self.table.rowCount()
         self.note.setText((f"{n} truth{'s' if n != 1 else ''}" if n else "No truths yet: + Truth... adds the first.")
                           + (f"  ·  The Global facts have {new} more for this effort (Add the Global facts)." if new else "")
@@ -173,18 +182,33 @@ class WallPage(QWidget):
         self.refresh()
         return n
 
-    def to_team(self, ids=None):
+    def to_global(self, ids=None):
+        """Put on the Global Wall (WT4, design 8): the selected truths go on the Global Wall of Truth. Returns how many
+        changed it."""
         r = self.rec()
-        n = sum(1 for i in (ids if ids is not None else self.selected_ids()) if i and WT.to_team(self.host.config_dir, WT.get(r, i)))
+        n = 0
+        try:
+            for i in (ids if ids is not None else self.selected_ids()):
+                if i and TSH.put(WT.get(r, i), getattr(self.host, "effort_name", "") or "") != "same":
+                    n += 1
+        except PermissionError:
+            self.host.status(TSH.LOCKED)
+        except OSError:
+            diag.swallowed()
+            self.host.status("The Global Wall of Truth could not be written: is the Global Standards folder reachable?")
         if n:
-            diag.activity("truth_to_team", n=n)
-            self.host.toast(f"{n} truth(s) saved to the Global facts: every effort can add them")
+            diag.activity("truth_to_global", n=n)
+            self.host.toast(f"{n} truth(s) put on the Global Wall: every effort reads them")
         self.refresh()
         return n
 
     def add_team(self):
         r = self.rec()
-        n = WT.from_team(r, self.host.config_dir) if r is not None else 0
+        try:
+            n = TSH.from_facts(r) if r is not None else 0
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            n = 0
         diag.activity("truth_from_team", n=n)
         self.host.status(f"{n} truth(s) added from the Global facts." if n else "Nothing new in the Global facts for this effort.")
         self.refresh()
