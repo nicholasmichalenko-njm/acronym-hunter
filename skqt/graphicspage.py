@@ -5,7 +5,9 @@ the picture in Acros & Abs with the words the reader found. Nothing is kept twic
 the scan and the effort record (graphiclog). Rules only (No AI); nothing leaves the PC.
 4.118.0 (M4 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT): no longer a menu
 entry; it is the Graphics tab of Drafts, since our figures are read inside our drafts. It also lists the graphic ideas
-authors wrote in their packets ("A graphic idea"), each under its section."""
+authors wrote in their packets ("A graphic idea"), each under its section.
+GS1 (4.265.0): a file's Check also checks its spelling (figspell); its report says "Spelling: N word(s) to check", and
+Show the words opens them in Copy Review. GS2 (4.266.0): Send its misspelled words to Graphics Review... on the row."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
@@ -313,13 +315,62 @@ class GraphicsPage(QWidget):
         AGR.keep(h.ws, r, g["id"], g.get("version"))
         diag.activity("graphic_checked_against_list", n=len(r["not_listed"]) + len(r["differ"]))
         self.fill()
+        spell = self.check_spelling(p, g)                        # GS1 (4.265.0): one spelling rule for both places
         from PySide6.QtWidgets import QMessageBox
         lines = [AGR.said(r) + "."]
         lines += [f"{t}: it writes {lf}; the list says {mine}." for t, lf, mine in r["differ"]]
         if r["not_listed"]:
             lines.append("Not in the list: " + ", ".join(r["not_listed"]) + ". Decide them on Acronyms > Decide.")
-        QMessageBox.information(self, f"{g['name']} against the acronym list", "\n".join(lines))
+        if spell is not None:
+            lines.append(f"Spelling: {len(spell)} word(s) to check." if spell else "Spelling: no words to check.")
+        r["spelling"] = spell or []
+        title = f"{g['name']} against the acronym list"
+        if spell:
+            lines.append("Show the words in Copy Review?")
+            if QMessageBox.question(self, title, "\n".join(lines)) == QMessageBox.Yes:
+                self.show_spelling(spell, g["name"])
+        else:
+            QMessageBox.information(self, title, "\n".join(lines))
         return r
+
+    def check_spelling(self, path, g):
+        """GS1 (4.265.0): the graphics spelling check on this one file (figspell), the same rule as Copy Review: the
+        words found, as Copy Review findings; None when the rule is off on Rules."""
+        import figspell as FSP
+        import techedit as T
+        import techsheet as TS
+        h = self.host
+        sheet = TS.for_review(h.config_dir, h.ws)
+        if not T.rule_on(FSP.RULE, "full", sheet):
+            return None
+        try:
+            te = getattr(h, "techedit_page", None)
+            refs = te.refs() if te is not None else {}
+            figs = FSP.one_file(path)
+            for f in figs:                                  # one picture: named as its row is
+                if f.get("para") is None and len(figs) == 1:
+                    f["label"] = g["name"]
+                f["para"] = None                            # not a place in the draft Copy Review has open
+            return te.figure_findings(path, sheet, refs, figs=figs) if te is not None else []
+        except Exception:  # noqa: BLE001  the acronym check stands on its own
+            diag.swallowed()
+            return None
+
+    def send_spelling(self, g=None, path=None):
+        """GS2 (4.266.0): this graphic's words marked Misspelled in Copy Review, boxed, in a Review Pack."""
+        g = g or self.current()
+        te = getattr(self.host, "techedit_page", None)
+        if g is None or te is None or not g.get("file"):
+            return None
+        return te.send_to_review(path, figure=(g["name"], os.path.basename(g["file"])))
+
+    def show_spelling(self, findings, name=""):
+        """The Graphics tab's spelling finds, in Copy Review's list with its answers."""
+        te = getattr(self.host, "techedit_page", None)
+        if te is None:
+            return 0
+        self.host.go("techedit")
+        return te.show_figure_findings(findings, name)
 
     def menu(self, pos):
         g = self.current()
@@ -343,6 +394,7 @@ class GraphicsPage(QWidget):
                 m.addSeparator()
                 m.addAction("Find acronyms in it now", lambda: self.scan())
                 m.addAction("Check it against the acronym list", lambda: self.check_list())   # 4.125.0 (AC5)
+                m.addAction("Send its misspelled words to Graphics Review...", lambda: self.send_spelling())   # GS2 (4.266.0)
         m.addSeparator()
         if g.get("need") or g["kind"] != "need":
             self._link_menu(m, g)

@@ -86,6 +86,9 @@ VALUES = {
     "heading_case_2": ("Title case", ("Title case", "Sentence case"), "Heading 2 is in {w}."),
     "heading_case_3": ("Title case", ("Title case", "Sentence case"), "Heading 3 is in {w}."),
     "heading_case_4": ("Sentence case", ("Title case", "Sentence case"), "Heading 4 and lower are in {w}."),
+    "fig_sure": ("80%", ("60%", "70%", "80%", "90%"),          # GS1 (4.265.0): the graphics spelling check's sure level
+                 "A word read from a picture is a finding when the reader is at least {v} sure of it; below that it is "
+                 "Check by eye."),
 }
 # 4.262.0 (TE5, his words of 2026-12-20 14:55 MT): a choice rule may allow more than one form ("US; U.S."); either is
 # fine, and a draft that mixes them is flagged (his card G6-2, "Both allowed, one per draft").
@@ -117,7 +120,9 @@ FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
 EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
-                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),) + tuple(
+                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),
+                 ("fig_sure", "Mechanics", "How sure the reader must be of a word in a picture for a graphics spelling finding",
+                  CHOICE, "", "Copy Review and the Graphics tab's Check; below it, Check by eye", "80%")) + tuple(
     (f"heading_case_{n}", "Headings", f"The case of Heading {n}" + (" and lower" if n == 4 else ""), CHOICE, "2.65",
      "Copy Review headings check; Word: Fix Heading Case", "System Overview / System overview") for n in (1, 2, 3, 4))
 
@@ -126,7 +131,8 @@ WRITING_TEXT = {
     "doubled": "No word is written twice in a row.", "spaces": "One space between words, and one after a period.",
     "space_punct": "No space before a comma, period, colon or semicolon.",
     "unmatched": "Every parenthesis and quotation mark is closed.", "range_dash": "A range of numbers or years takes an en dash.",
-    "spelling": "Every word is in a word list or a team dictionary.", "blank_paras": "Spacing comes from the style, never blank paragraphs.",
+    "spelling": "Every word is in a word list or a team dictionary.",
+    "fig_spelling": "Every word in a figure is in a word list, the Style Sheet or an acronym list.", "blank_paras": "Spacing comes from the style, never blank paragraphs.",
     "variants": "One term is written one way through the draft.", "hyphen_forms": "A word is hyphenated, closed or open one way only.",
     "government": "Government is capitalized when the draft uses it for the customer.",
     "unit_space": "A number and its unit have a space between them (5 kg).",

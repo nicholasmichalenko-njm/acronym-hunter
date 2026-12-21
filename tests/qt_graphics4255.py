@@ -125,6 +125,7 @@ m = gp.menu(None)
 check("right-click a graphic: open it, show its document, the two marks, scan it now, check it against the list (4.125.0)",
       [a.text() for a in m.actions() if a.text()] == ["Open it in Acronyms", "Show its document", "Words read: confirmed",
                                                       "Acronyms: swept", "Find acronyms in it now", "Check it against the acronym list",
+                                                      "Send its misspelled words to Graphics Review...",   # GS2 (4.266.0)
                                                       "Answers the need"], [a.text() for a in m.actions()])
 gp.set_words(True); gp.set_swept(True)
 g = gp.current()

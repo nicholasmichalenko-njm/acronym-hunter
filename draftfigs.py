@@ -59,6 +59,35 @@ def _gid(el, A):
     return ""
 
 
+def _caption_para(p, A):
+    """GS1 (4.265.0): the caption paragraph near a figure's paragraph p (as _caption_near looks), or p itself."""
+    W_P = A._q("w", "p")
+    near, nxt = [p], p.getnext()
+    while nxt is not None and len(near) < 3:
+        if nxt.tag == W_P:
+            near.append(nxt)
+        nxt = nxt.getnext()
+    prev = p.getprevious()
+    while prev is not None and prev.tag != W_P:
+        prev = prev.getprevious()
+    if prev is not None:
+        near.append(prev)
+    return next((q for q in near if _FIG.match(A._TC.w_text(q) or "")), p)
+
+
+def _anchor(el, A, index):
+    """GS1 (4.265.0): the place in document.xml (every w:p in order, as techedit.read counts) of the figure's caption, or of
+    the paragraph holding it when it has none; None when it sits in no paragraph. A comment on the figure goes there."""
+    if el is None:
+        return None
+    p = next(el.iterancestors(A._q("w", "p")), None)
+    while p is not None and next(p.iterancestors(A._q("w", "txbxContent")), None) is not None:
+        p = next(p.iterancestors(A._q("w", "p")), None)
+    if p is None:
+        return None
+    return index.get(_caption_para(p, A), index.get(p))
+
+
 def _name(el, A, k, kind):
     """A figure's name: its caption ("Figure 3-2"), else its name in Word, else "<kind> k"; with its Graphic ID."""
     p = next(el.iterancestors(A._q("w", "p")), None)
@@ -95,9 +124,11 @@ def _package_text(data, ext):
     return [x for x in out if x and x.strip()]
 
 
-def read(path, say=None):
-    """[{"label", "text", "how"}]: how "exact" (SmartArt, charts, text boxes and drawings, embedded files, a vector
-    picture's own words), "picture" (read by OCR) or "unread" (a figure whose words could not be read, 4.122.0)."""
+def read(path, say=None, keep=False):
+    """[{"label", "text", "how", "para"}]: how "exact" (SmartArt, charts, text boxes and drawings, embedded files, a vector
+    picture's own words), "picture" (read by OCR) or "unread" (a figure whose words could not be read, 4.122.0).
+    GS1 (4.265.0): para, the place of the figure's caption (or its own paragraph) for a comment on it; keep=True adds
+    "data", a picture's own bytes, and "ext", for the graphics spelling check's cut-outs."""
     import app_gui as A
     import picpool
     out = []
@@ -107,7 +138,14 @@ def read(path, say=None):
         body = A._xml(z, part)
         rels = A.zip_rels(z, part)
         W_P = A._q("w", "p")
-        for kind, target, external in rels.values():          # exact words: SmartArt and charts
+        paras = list(body.iter(W_P))                           # GS1: kept alive, so each paragraph is one object
+        index = {p: i for i, p in enumerate(paras)}
+        by_rid, r_ns = {}, "{%s}" % A.NS["r"]
+        for el in body.iter():
+            for k_, v_ in el.attrib.items():
+                if k_.startswith(r_ns):
+                    by_rid.setdefault(v_, el)
+        for rid_, (kind, target, external) in rels.items():   # exact words: SmartArt and charts
             if external or target not in names or kind not in ("diagramData", "chart"):
                 continue
             try:
@@ -118,14 +156,14 @@ def read(path, say=None):
                 continue
             if lines:
                 out.append({"label": ("Chart " if kind == "chart" else "SmartArt ") + posixpath.basename(target),
-                            "text": "\n".join(lines), "how": "exact"})
+                            "text": "\n".join(lines), "how": "exact", "para": _anchor(by_rid.get(rid_), A, index)})
         # 4.122.0 (AC2): a text box or a Word drawing's words are a figure's, never running text (acrfix leaves them out)
         for k, box in enumerate((b for b in body.iter(A._q("w", "txbxContent")) if not A._in_fallback(b)), start=1):
             if next(box.iterancestors(A._q("w", "txbxContent")), None) is not None:
                 continue                                        # a box inside a box is read with the outer one
             text = "\n".join(t for t in (A._TC.w_text(p) for p in box.iter(W_P)) if t.strip())
             if text:
-                out.append({"label": _name(box, A, k, "Text box"), "text": text, "how": "exact"})
+                out.append({"label": _name(box, A, k, "Text box"), "text": text, "how": "exact", "para": _anchor(box, A, index)})
         # 4.122.0 (AC2): an embedded PowerPoint, Visio, Excel or Word file: its stored words; else its picture in Word
         for k, obj in enumerate((o for o in body.iter(f"{{{_O}}}OLEObject") if not A._in_fallback(o)), start=1):
             rid = obj.get(A._q("r", "id"))
@@ -150,11 +188,12 @@ def read(path, say=None):
                     except Exception:                           # noqa: BLE001
                         diag.swallowed(); text, how = "", ""
                     if text.strip():
-                        out.append({"label": label, "text": text, "how": "picture" if how == "OCR" else "exact"})
+                        out.append({"label": label, "text": text, "how": "picture" if how == "OCR" else "exact",
+                                    "para": _anchor(obj, A, index)})
                         continue
-                out.append({"label": label, "text": "", "how": "unread"})
+                out.append({"label": label, "text": "", "how": "unread", "para": _anchor(obj, A, index)})
                 continue
-            out.append({"label": label, "text": "\n".join(lines), "how": "exact"})
+            out.append({"label": label, "text": "\n".join(lines), "how": "exact", "para": _anchor(obj, A, index)})
         pics, seen, k = [], set(), 0
         for blip in body.iter(A._q("a", "blip")):
             if A._in_fallback(blip):
@@ -176,21 +215,28 @@ def read(path, say=None):
                     text, how = A.read_vector(z.read(target), ext)
                 except Exception:                               # noqa: BLE001
                     diag.swallowed(); text, how = "", ""
-                out.append({"label": name, "text": text, "how": ("picture" if how == "OCR" else "exact") if text.strip() or how else "unread"})
+                f = {"label": name, "text": text, "how": ("picture" if how == "OCR" else "exact") if text.strip() or how else "unread",
+                     "para": _anchor(blip, A, index)}
+                if keep and f["how"] == "picture":
+                    f.update(data=z.read(target), ext=ext)
+                out.append(f)
                 continue
-            pics.append((name, z.read(target)))
+            pics.append((name, z.read(target), _anchor(blip, A, index), ext))
         if pics:
             r = picpool.Reader(say, "Reading the figures")
             try:
-                keys = [(name, r.submit(data)) for name, data in pics]
+                keys = [(name, r.submit(data), para, data, ext) for name, data, para, ext in pics]
                 r.finish()
             finally:
                 r.close()
-            for name, key in keys:
+            for name, key, para, data, ext in keys:
                 text = A._OCR_CACHE.get(key)
                 if text is None:                                # 4.176.0 (DC1): another read emptied the shared cache while this
                     text = picpool.kept(key) or ""             # draft was read in the background: the words kept with the effort
-                out.append({"label": name, "text": text, "how": "unread" if key in r.failed else "picture"})
+                f = {"label": name, "text": text, "how": "unread" if key in r.failed else "picture", "para": para}
+                if keep:
+                    f.update(data=data, ext=ext)
+                out.append(f)
             out.append({"label": "", "text": "", "how": "count", "n": len(pics), "read": r.n})
     return out
 
