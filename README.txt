@@ -5495,3 +5495,11 @@ EXCLUSION LISTS (4.188.0)
     list (its row goes to the shared workbook with its forms and meaning). The Status column reads Excluded.
   - Left out always and the old Exclusion List were moved into the workbook once. Global Lists > Exclusion Lists
     and Skipped and corrected terms have Open in Excel.
+  - DOCUMENT NUMBERS BY THEIR LETTERS (4.275.0): a row written with letters and # (KF#, note "KF, then a number")
+    leaves out every find made of those letters, then a number: KF-2201, KF4345, KF2201A, KF-0207/51190/316. KF
+    written alone is still found and decided; inside a number it is not a use of KF. Exclusion list on one number writes
+    the row from its letters (every effort, or the effort's own list for this effort); Add on the card of letters that
+    can have numbers writes it on the shared workbook too. The card line says how many numbers went, with Undo. Other
+    letters (KFX-12, AKF-1), a space after the letters (KF 2201) and other capitals (Kf-2201) are not touched; a number
+    written in the database, a customer list or the effort list is read as it is there. Delete the row to decide the
+    numbers again.

@@ -205,7 +205,7 @@ def press(op, f, kind, reason=None, note=""):
             AM.add_manual(s, terms[0], document=getattr(op, "key", "") or "", to=("results",))
     elif right == (terms[0] if terms else None):
         right = ""
-    extra, back_fix, reviewed = "", None, False
+    extra, back_fix, reviewed, back_num = "", None, False, None
     if right:
         x = op.selected()[0] if op.selected() else {}
         extra, back_fix = fix(op, terms[0], right, x.get("box"))
@@ -234,7 +234,8 @@ def press(op, f, kind, reason=None, note=""):
                 sg = AS.suggestions(s.results.get(t) or {})
                 s.add([t], sg[0]["definition"] if sg else "")
         diag.activity("acronym_page_added", n=len(terms))
-        line = f"{words} added to the effort list."
+        nline, back_num = __import__("docnumbers").on_add(s, terms, getattr(s.effort, "name", "") if s.effort else "")
+        line = f"{words} added to the effort list." + nline       # 4.275.0 (DN-A): and its numbers left out
         if alt and len(terms) == 1 and AM.make_alt(s, alt, terms[0]):
             line += f" {alt} is another way of writing it: lists show {terms[0]} ({alt})."
         if not right:
@@ -255,7 +256,8 @@ def press(op, f, kind, reason=None, note=""):
         LT.unmark(s, terms)
         reviewed = True
         diag.activity("acronym_page_author_review", n=1)
-        line = f"{words} added to the effort list as {dfn[:60]}, marked Author review."
+        nline, back_num = __import__("docnumbers").on_add(s, terms, getattr(s.effort, "name", "") if s.effort else "")
+        line = f"{words} added to the effort list as {dfn[:60]}, marked Author review." + nline
     else:
         reason = reason or LT.DEFAULT
         LT.mark(s, terms, reason, note)
@@ -272,6 +274,8 @@ def press(op, f, kind, reason=None, note=""):
         LT.put_back(s, was_mark)
         if back_fix is not None:
             back_fix()
+        if back_num is not None:
+            back_num()
         s.save()
     return op.decided("", undo=back, line=(line + extra).strip())
 
@@ -369,7 +373,11 @@ def exclude(op, f, where):
         _say(op, locked_says(where))
         if not added:
             return None
-    words = ", ".join(added[:4]) + ("..." if len(added) > 4 else "")
+    import docnumbers as DN                                   # 4.275.0 (DN-A): a number wrote its letters' rule, KF#
+    nums = [DN.rule_letters(a) for a in added if DN.rule_letters(a)]
+    kept = {n: DN.hold_now(s, n) for n in nums}
+    plain = [a for a in added if not DN.rule_letters(a)]
+    words = ", ".join(plain[:4]) + ("..." if len(plain) > 4 else "")
     if where == "effort":
         diag.activity("acronym_page_excluded_effort", n=len(added))
     elif where == "ordinary":
@@ -382,7 +390,10 @@ def exclude(op, f, where):
             SK.unexclude(s, added, "every" if where == "ordinary" else where)
         except PermissionError:
             _say(op, locked_says(where))
-    return op.decided("", undo=back, line=f"{words}: {WHERE_SAYS[where]}")
+        for was in kept.values():
+            DN.put_back(s, was)
+    line = " ".join(([f"{words}: {WHERE_SAYS[where]}"] if plain else []) + [DN.says(DN.count(s.results, n), n, where) for n in nums])
+    return op.decided("", undo=back, line=line or f"{', '.join(terms[:4])}: {WHERE_SAYS[where]}")
 
 
 def locked_says(where):

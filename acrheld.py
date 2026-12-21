@@ -137,7 +137,7 @@ def guard(term, held=None):
         for a in _piece_at(h, term):
             before, after = h[:a], h[a:]
             out.append("(?!" + (f"(?<={re.escape(before)})" if before else "") + re.escape(after) + ")")
-    return "".join(dict.fromkeys(out))
+    return "".join(dict.fromkeys(out)) + __import__("docnumbers").guard(term)   # 4.275.0 (DN-A): KF in KF-2201 is no use
 
 
 def outside(term, text):

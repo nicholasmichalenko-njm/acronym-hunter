@@ -340,6 +340,7 @@ class AcronymSession(AcronymRules):
         A.CANCEL.clear()
         __import__("acrjoined").prime(self)                     # 4.30.8: this effort's answers for joined terms
         __import__("acrheld").use(self)                         # PT-A: the effort list's terms hold their pieces
+        XL = __import__("exclusionlists"); XL.set_current(XL.effort_book(self))   # 4.275.0 (DN-A): this effort's KF# rules
         results = A.analyze_batch(list(paths), cb, capture=capture, ours=__import__("listtables").ours(self, paths))
         self.keep_pictures(capture)
         return self.after_scan(results)
