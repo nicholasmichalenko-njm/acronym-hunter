@@ -12,7 +12,7 @@ from PySide6.QtGui import QBrush, QColor, QPen, QTextCursor
 from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsRectItem, QHBoxLayout, QListWidget, QListWidgetItem, QStackedWidget,
                                QVBoxLayout, QWidget)
 
-import acrlater as LT
+import acrfixbox as _FB, acrlater as LT
 import acrpages as AG
 import app_gui as A
 import diag
@@ -473,7 +473,7 @@ class OnPage(QWidget):
             self.state = "none"
             return self.show_empty(why)
         self.src_text = text
-        self.items = AG.resolve(AG.all_spans(text, self.terms_here()), self.session.results)
+        self.items = AG.resolve(_FB.spans_of(self, text), self.session.results)
         self.state = "text"
         self.stack.setCurrentWidget(self.text)
         self.draw_text()
@@ -703,7 +703,7 @@ class OnPage(QWidget):
             self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
             self.draw_boxes()
         elif self.state == "text":
-            self.items = AG.resolve(AG.all_spans(self.src_text, self.terms_here()), self.session.results)
+            self.items = AG.resolve(_FB.spans_of(self, self.src_text), self.session.results)
             self.draw_text()
 
     def next_page(self):
