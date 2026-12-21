@@ -119,7 +119,6 @@ import subprocess
 import imgops as IO   # 3.47.0: picture steps in NumPy, Pillow and our own imgcore (OpenCV only in the legacy edition)
 import wordparts as WPT   # 4.141.0 (WD1): letters inside a plain word are not the term
 import mixedcase as MXC   # 4.210.0: mixed-case terms (DoD, PoP, ConMon, DevSecOps)
-import ocrcase as OCASE     # 4.278.0: a word read from a picture keeps its small letters (TWAs, not TWAS)
 import pypdfium2 as pdfium        # Google PDFium (BSD-3 / Apache-2.0): PDF text, pictures, page images
 import pypdfium2.raw as _pdfium_raw
 import pdflock as _PL
@@ -468,7 +467,6 @@ class TesseractEngine:
         if code != 0:
             raise RuntimeError("Tesseract failed: " + err.decode("utf-8", "replace").strip()[-300:])
         lines = {}
-        gray0 = img if img.ndim == 2 else IO.bgr2gray(img)
         for row in out.decode("utf-8", "replace").splitlines()[1:]:
             c = row.split("\t")
             if len(c) < 12 or c[0] != "5":
@@ -476,9 +474,8 @@ class TesseractEngine:
             text, conf = c[11].strip(), float(c[10])
             if not text or conf < TESS_MIN_WORD_CONF:
                 continue
-            text = _TESS_LEAD_ONE.sub("I", text)   # "1CD-204" -> "ICD-204": a diagram line touching a capital I
+            text = __import__("ocrcase").word(img, c[6:10], _TESS_LEAD_ONE.sub("I", text))   # "1CD" -> "ICD"; 4.278.0: TWAs, not TWAS
             x, y, w, h = (int(v) - (12 if i < 2 else 0) for i, v in enumerate(c[6:10]))
-            text = OCASE.fix(gray0[y + 12:y + 12 + h, x + 12:x + 12 + w], text)   # 4.278.0: TWAs, not TWAS (img is padded)
             lines.setdefault((c[2], c[3], c[4]), []).append((x, y, x + w, y + h, text, conf))
         import eqlayout as EL           # 2.55.0: equations by position rules (sub- and superscripts, fractions)
         flat = []

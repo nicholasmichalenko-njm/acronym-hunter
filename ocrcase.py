@@ -43,6 +43,12 @@ def _runs(ink):
     return out
 
 
+def word(img, box, text):
+    """text of one word the reader boxed at (left, top, width, height) in img (gray or color), its letters measured."""
+    x, y, w, h = (int(v) for v in box)
+    return fix(img[max(0, y):y + h, max(0, x):x + w], text)
+
+
 def fix(gray, text):
     """text with each same-shape capital put back small where the picture shows it short. Never raises."""
     try:
