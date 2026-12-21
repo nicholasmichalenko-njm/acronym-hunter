@@ -175,6 +175,9 @@ def on_add(s, terms, added_from=""):
         XL.add(XL.ACRONYMS, [row(t, added_from) for t in new])
     except PermissionError:
         return f" {XL.LOCKED}", None
+    except Exception:  # noqa: BLE001  the shared folder cannot be written: the term is still added
+        __import__("diag").swallowed()
+        return " The shared Exclusion Lists could not be written, so its numbers were not left out.", None
     kept = {t: hold_now(s, t) for t in new}
     SK.reapply(s)
     line = " ".join(says(count(s.results, t), t, "every") for t in new)

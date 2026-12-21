@@ -1941,7 +1941,7 @@ def build_matcher():
         # 4.30.8; 4.223.0: a hyphen to a word in small letters may touch it (TACSATCOM-enabled, non-TACSATCOM)
         "long_re": re.compile(r'(?<![\w/&.])(?<![A-Z0-9]-)([A-Z][A-Z0-9]{8,14}s?)(?![\w/&]|-[A-Z0-9])'),
         # Codes and designators kept whole: PCU-28V, MIL-STD-1553B, RS-422, PN 4521-003A, ST-200X, J1-P3, SN77X2
-        "designator_re": re.compile(r'(?<![\w/-])((?:(?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?:(?:/[A-Z0-9]+|\.[0-9][A-Z0-9]*)(?:-[A-Z0-9]+)*)*)(?![\w/-])'),   # DN-A: KF-0207/51190/316 whole
+        "designator_re": re.compile(r'(?<![\w/-])((?:(?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?:(?:/[0-9][A-Z0-9]*|\.[0-9][A-Z0-9]*)(?:-[A-Z0-9]+)*)*)(?![\w/-])'),   # DN-A: KF-0207/51190/316 whole
         # Mixed-case acronyms: DoD, DoE, IoT, MoU, PhD, DoDAF
         "mixed_re": re.compile(r'\b([A-Z][a-z]?[A-Z][A-Za-z]{0,2}[A-Z]|[A-Z][a-z][A-Z])\b'),
         # 4.210.0: short capitalised pieces joined: ConMon, DevSecOps, FedRAMP (PowerPoint, JavaScript: a piece too long)
