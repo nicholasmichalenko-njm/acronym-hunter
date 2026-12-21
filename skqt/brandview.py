@@ -681,15 +681,23 @@ class RailEffort(QFrame):
 
     def set(self, name, stage="", color=""):
         self.effort = name or ""
-        self.name.setText((__import__("homes").shown_name(self.host.efforts, name) or "No effort open") + "  ▾")   # 4.51.0
-        self.stage.setText(stage or "")
-        self.stage.setVisible(bool(stage))
+        self.stage.setText(stage or ""); self.stage_name = stage or ""     # 4.258.0 (AM1, his C28: "Remove Intake/label."):
+        self.stage.setVisible(False)                                        # the stage is said in the tip, not under the name
+        self.setToolTip(f"{self.effort or 'No effort open'}{', ' + stage if stage else ''}. Click for another effort, All Efforts or My Work.")
+        self.set_mini(getattr(self, "mini", False))
         c = QColor(color or "#5B9BEB")                      # rgba(): Qt reads an 8-digit hex as #AARRGGBB
         soft = f"rgba({c.red()},{c.green()},{c.blue()},0.30)"
         c = c.name()
         self.stage.setStyleSheet(f"QLabel#railEffortStage{{color:#FFFFFF;border:1px solid {c};background:{soft};"
                                  f"border-radius:9px;padding:1px 8px;font-size:{D.TYPE['small']}pt;font-weight:600;}}")
         self.setVisible(True)
+
+    def set_mini(self, on):
+        """4.258.0 (AM1): collapsed, the card shows the effort's first letters; its name is in the tip."""
+        self.mini = bool(on); self.cap.setVisible(not self.mini)
+        full = (__import__("homes").shown_name(self.host.efforts, getattr(self, "effort", "")) or "No effort open")
+        self.name.setText(((full[:2] if getattr(self, "effort", "") else "--") if self.mini else full + "  ▾"))
+        self.name.setAlignment(Qt.AlignHCenter if self.mini else Qt.AlignLeft)
 
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:                         # 3.96.0: another effort, All Efforts, My Work, Quick tools

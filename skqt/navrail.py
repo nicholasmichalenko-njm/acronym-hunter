@@ -4,7 +4,7 @@ each with what is left (done, a count, next, a date); Team and Settings at the f
 name. Inside the Shred step its tabs are a visual stepper with counts (4.0.0: Extract, Requirements, Acros & Abs, Acro List) and
 its other pages are ways to see it (Our structure, List, Sort, L to M, Coverage). Every page in a step ends with
 one next step (the bar at the bottom). navsteps holds the rules; nothing leaves the PC."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 import diag
@@ -78,10 +78,15 @@ SUB = {}   # 4.25.5: Graphics; 4.27.1           # 4.12.0: a menu entry that sits
 
 
 class StepButton(QPushButton):
-    """A menu entry: the step's number in a circle, its name, and what is left on the right."""
+    """A menu entry: its icon and its name (4.258.0, AM1: what is left is in its tip, not beside the name; collapsed, only
+    the icon shows and the name is in the tip)."""
     def __init__(self, key, text, n=None):
         super().__init__(text.replace("&", "&&"))
-        self.key, self.n = key, n
+        self.key, self.n, self.name, self.mini = key, n, text, False
+        self.left = self.role_tip = self.stage_tip = self.beta_tip = ""
+        from . import railicons as RI
+        t = D.tokens()
+        self.setIcon(RI.icon(key, t["rail_text"], t["rail_active_text"])); self.setIconSize(QSize(RI.SIZE, RI.SIZE))
         self.setObjectName("rail"); self.setCheckable(True)
         self.setProperty("path", n is not None)
         if n is not None:
@@ -100,6 +105,20 @@ class StepButton(QPushButton):
         h.addWidget(self.stage_dot, 0, Qt.AlignVCenter)
         self.set_state("later", "")
 
+    def set_mini(self, on):
+        """Collapsed to its icon (the name in its tip) or opened with its name."""
+        self.mini = bool(on)
+        self.setText("" if self.mini else self.name.replace("&", "&&"))
+        self.setProperty("mini", self.mini)
+        self.setStyleSheet("QPushButton#rail { padding: 7px 0px; text-align: center; }" if self.mini else "")
+        self.stage_dot.setVisible(not self.mini and bool(self.stage_tip))
+        self.tip()
+
+    def tip(self):
+        """The entry's tip: its name when collapsed, what is left on it, then why it is greyed or holds the stage's tools."""
+        head = (f"{self.name}: {self.left}" if self.left else self.name) if self.mini else self.left
+        self.setToolTip("\n".join(x for x in (head, self.beta_tip, self.role_tip, self.stage_tip) if x))
+
     def set_state(self, state, badge):
         t = D.tokens()
         self.state = state
@@ -113,12 +132,11 @@ class StepButton(QPushButton):
         # itself), and a word that would run over the entry's name is left off; the entry's tip still says it.
         if self.key == "library" and badge != "done":
             badge = ""
-        if badge:
-            room = (self.width() if self.width() > 120 else 214) - 42 - self.fontMetrics().horizontalAdvance(self.text().replace("&&", "&")) - 30
-            if self.badge.fontMetrics().horizontalAdvance(badge) > room:
-                self.setToolTip(badge); badge = ""
-        self.badge.setText(badge or "")
-        self.badge.setVisible(bool(badge))
+        # 4.258.0 (AM1, his C30 and C31 of 2026-12-16: "No other text in thes emenu items other than the menu label and
+        # its icon"): what is left goes to the entry's tip; the badge stays empty
+        self.left = badge or ""
+        self.badge.setText(""); self.badge.setVisible(False)
+        self.tip()
         self.badge.setStyleSheet(f"QLabel#railBadge{{color:{col};font-size:11px;background:transparent;}}")
 
 
@@ -149,7 +167,7 @@ def build(w, rv, rail, beta):
         for key, text in items:
             b = StepButton(key, text, None)
             if key in beta:
-                b.setToolTip("Beta: still being proven on real documents")
+                b.beta_tip = "Beta: still being proven on real documents"; b.tip()
             b.clicked.connect(lambda _=False, k=key: w.rail_go(k))
             w.steps.addButton(b); w.step_btns[key] = b
             if group == RAIL_HEAD and key == LINE_BEFORE:
@@ -220,7 +238,7 @@ def refresh_access(w, rail_of, members):
         ok = any(RA.allowed(prof, k) for k in members(key))
         b.setProperty("offrole", not ok)
         b.style().unpolish(b); b.style().polish(b)
-        b.setToolTip("" if ok else f"For {', '.join(RA.roles_for(key))}. Your role here: {prof}.")
+        b.role_tip = "" if ok else f"For {', '.join(RA.roles_for(key))}. Your role here: {prof}."; b.stage_tip = ""; b.tip()
         b.setVisible((ok or not hide) and key not in aside)
     if head is not None:                                            # 4.52.0: it sits above Overview; shown with any entry but it
         head.setVisible(any(not b.isHidden() for b in w.group_items.get(RAIL_HEAD, []) if b.key != "home"))
@@ -232,7 +250,8 @@ def refresh_access(w, rail_of, members):
     for grp in (FORMATTING,):                                        # 4.28.0: a heading goes when none of its entries show (MP1: no Technical Editing heading)
         th = getattr(w, "group_heads", {}).get(grp)
         if th is not None:
-            th.setVisible(any(not b.isHidden() for b in w.group_items[grp]))
+            th.setProperty("wanted", any(not b.isHidden() for b in w.group_items[grp]))
+            th.setVisible(th.property("wanted") and not getattr(w, "rail_mini", False))   # 4.258.0: no heading collapsed
     refresh_stage_tools(w, rail_of, prof)
     refresh_steps(w)
     return prof
@@ -275,10 +294,9 @@ def refresh_stage_tools(w, rail_of, prof=None):
     w.stage_tools_now = tools
     for k, b in w.step_btns.items():
         on = k in tools
-        b.stage_dot.setVisible(on)
+        b.stage_dot.setVisible(on and not b.mini)
         b.stage_dot.setStyleSheet(f"background:{color};border-radius:4px;" if on else "")
-        if on:
-            b.setToolTip(" ".join(x for x in (b.toolTip(), f"Tools for {name} are here.") if x))
+        b.stage_tip = f"Tools for {name} are here." if on else ""; b.tip()
     return tools
 
 

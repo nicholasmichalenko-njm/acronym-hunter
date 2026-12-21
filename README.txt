@@ -1454,6 +1454,11 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+THE MENU: ICONS, FOLD AND WIDTH (4.258.0)
+  - Every entry in the menu on the left has an icon. The button with two arrows at the menu's top folds it to its
+    icons; rest the pointer on an icon for its name. The same button opens it again.
+  - Drag the menu's right edge to make it wider or narrower. The fold and the width are kept for the next start.
+  - An entry shows its icon and name only. What is left on it is in its hover; the effort's stage is in the effort's.
 SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - Overview > More > Rows removed in Excel...: a data call, question, truth or customer person deleted in the
     workbook and then removed can be put back by the proposal manager; it is written into the workbook again.
