@@ -63,7 +63,7 @@ def load(config_dir):
         d = {}
     own = [r for r in d.get("own", []) if isinstance(r, dict) and r.get("id") and r.get("text")]
     return {"off": [str(x) for x in d.get("off", [])], "own": own, "values": dict(d.get("values") or {}),   # RU1 (4.243.0)
-            "presets": dict(d.get("presets") or {})}
+            "presets": dict(d.get("presets") or {}), "guard": dict(d.get("guard") or {})}      # RC4 (4.270.0): strengths
 
 
 def load_extra(config_dir):
@@ -83,7 +83,7 @@ def save(config_dir, data):
     p = _path(config_dir)
     with open(p + ".tmp", "w", encoding="utf-8") as f:
         body = {"format": FORMAT, "off": data.get("off", []), "own": data.get("own", [])}
-        body.update({k: data[k] for k in ("values", "presets") if data.get(k)})      # RU1: kept only when set
+        body.update({k: data[k] for k in ("values", "presets", "guard") if data.get(k)})   # RU1, RC4: kept only when set
         json.dump(body, f, indent=1, ensure_ascii=False)
     os.replace(p + ".tmp", p)
     try:                                               # RU1: the Rules tab of the Global Standards workbook follows

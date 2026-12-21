@@ -176,6 +176,7 @@ def rules():
         # 4.264.0 (TE7): heading case per level, G2 (techheads.py)
         ("heading_case", "Headings", "A heading in another case than Rules says for its level", FIX, "System overview in Heading 1"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
+        ("short_last", "Plain language", "A paragraph that ends on a line of one or two words (page-limited)", CHECK, "...of the system."),   # RC5
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
         ("nominal", "Plain language", "Nouns made from verbs", CHECK, "make a decision"),
@@ -352,6 +353,14 @@ def review(source, level="full", sheet=None, refs=None):
                 n = len(t[a:b].split())
                 if n > most and on("long_sentence"):
                     _f(out, "long_sentence", p, a, b, "Split it", f"{n} words; the limit is {most}.", hit=t[a:b], section=sec)
+            if on("short_last") and not p.get("list") and vals.get("line_chars"):    # RC5 (4.270.0): page-limited only
+                import shortline as SL
+                tail = SL.short(t, int(vals["line_chars"]))
+                if tail:
+                    a = len(t.rstrip()) - len(" ".join(tail))
+                    _f(out, "short_last", p, max(0, a), len(t.rstrip()), "Tighten the paragraph",
+                       f"About {vals['line_chars']} characters to a line: the last line holds only \u201c{' '.join(tail)}\u201d. "
+                       "An estimate; Word decides the lines.", section=sec)
             if on("passive"):
                 for m in PASSIVE.finditer(t):
                     _f(out, "passive", p, m.start(), m.end(), "Say who does it", "Plain language: active voice.", section=sec)

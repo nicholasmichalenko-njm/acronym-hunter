@@ -245,11 +245,12 @@ class RulesPage(QWidget):
         return self.checks
 
     def fill_summary(self):
-        import ruleset as RS                                        # RU2 (4.244.0): one list, writing and look
-        rs = RS.rules(self.host.config_dir)
-        wr = [r for r in rs if r["tab"] == RS.WRITING]
-        parts = [f"<b>{len(wr)} writing rules</b> ({sum(1 for r in wr if r['kind'] == RS.FIXED)} fixed) and "
-                 f"<b>{len(rs) - len(wr)} look rules</b>."]
+        import ruleguard as RG                                      # RC-A (4.270.0): four sections, Must and Should
+        import ruleset as RS
+        rs = RG.every(self.host.config_dir, None, [])
+        n = {sec: sum(1 for r in rs if r["tab"] == sec) for sec in RG.SECTIONS}
+        parts = [f"<b>{len(rs)} rules</b>: {n[RS.WRITING]} writing, {n[RS.LOOK]} look, {n[RG.GRAPHICS]} graphics and "
+                 f"{n[RG.SUBMISSION]} submission; {sum(1 for r in rs if r['strength'] == RG.MUST)} hold Submit (Must)."]
         every = sum(1 for r in rs if not r["on"])
         if every:
             parts.append(f"{every} off for every effort.")

@@ -24,6 +24,8 @@ from .commandbar import CommandBar
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
 NOTHING = "Nothing to fix, as of the last check"
+RG_TEXT = {"Must": "Must: a fail holds Submit until it is fixed or the rule is set for the effort on Rules.",
+           "Should": "Should: a fail is flagged; Submit goes ahead."}
 QUICK_LINE = ("Checked as one file: what the file alone shows. The deliverables, the outline, the template, the compliance "
               "matrix and the acronym list are checked too once it is moved to an effort.")
 
@@ -48,6 +50,8 @@ class FinalCheckPage(QWidget):
         for p in (self.p_fail, self.p_human, self.p_pdf, self.p_pass):
             top.addWidget(p)
         self.asof = D.label("Not checked yet.", "muted", wrap=False); top.addWidget(self.asof)
+        self.hold = D.label("", "crit", wrap=False); self.hold.setObjectName("submitHold"); self.hold.setVisible(False)
+        top.addWidget(self.hold)                                     # 4.270.0 (RC-C): "Submit is held: N Must findings..." 
         top.addStretch(1)
         self.bar = CommandBar(); top.addWidget(self.bar)
         self.b_keywords = self.bar.add("Keywords...", lambda: self.host.go("keywords"),   # MP1: was Submission Check's third tab
@@ -229,6 +233,11 @@ class FinalCheckPage(QWidget):
             ctx["recipes"] = FR.effective(h.config_dir, h.ws)
         except Exception:  # noqa: BLE001
             diag.swallowed()
+        try:                                                         # 4.270.0 (RC-C): the CUI banner is checked when the effort is CUI
+            import ruleguard as RG
+            ctx["cui"] = h.ws is not None and RG.is_cui(h.ws) and RG.cui_rule(h.config_dir, h.ws).get("on", True) is not False
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         ctx["n_volumes"] = len(vols)                                 # 4.92.0: Outline and Template (subsections.py)
         try:
             ctx["templates"] = self.templates()
@@ -349,6 +358,11 @@ class FinalCheckPage(QWidget):
                 out.append(self.deliverables(vols))                  # 4.92.0: what is owed leads the report
         finally:
             QApplication.restoreOverrideCursor()
+        try:                                                         # 4.270.0 (RC-C): a failed Must line holds Submit
+            import submithold as SH
+            SH.mark(self.host.config_dir, self._ws(), out)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
         self.reports = out
         self.last = FC.stamp(out)
         if self._ws() is not None:
@@ -378,7 +392,10 @@ class FinalCheckPage(QWidget):
                 if s_it is None:
                     s_it = secs[x["section"]] = QTreeWidgetItem([x["section"], "", ""]); top.addChild(s_it)
                 key = x.get("open") or ""
-                it = QTreeWidgetItem([x["check"], x["status"], x["detail"], FC.OPENS.get(key, "")])
+                res = x["status"] + (" (Must: holds Submit)" if x.get("holds") else "")
+                it = QTreeWidgetItem([x["check"], res, x["detail"], FC.OPENS.get(key, "")])
+                if x.get("strength"):
+                    it.setToolTip(1, RG_TEXT.get(x["strength"], ""))
                 it.setData(0, Qt.UserRole, key)
                 it.setForeground(1, D.color(TONE[x["status"]])); it.setToolTip(2, x["detail"])
                 if key:
@@ -402,6 +419,9 @@ class FinalCheckPage(QWidget):
         self.p_pdf.setText(f"{tot[FC.NEEDPDF]} need the PDF"); self.p_pdf.set_tone("accent" if tot[FC.NEEDPDF] else "ok")
         self.p_pdf.setVisible(bool(tot[FC.NEEDPDF]))
         self.p_pass.setText(f"{tot[FC.PASS]} pass")
+        import submithold as SH
+        n = len(SH.held(self.reports))
+        self.hold.setText(SH.say(n)); self.hold.setVisible(bool(n))
         self.say()
         self.fit()
 

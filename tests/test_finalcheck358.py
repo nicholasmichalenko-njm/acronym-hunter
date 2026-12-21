@@ -65,7 +65,9 @@ check("the effort's own marking text is the one checked", "page 2" in [x for x i
 check("the TOC mismatch is a structure fail", L[("Structure", "Table of contents page numbers")]["status"] == FC.FAIL)
 check("leftovers in the Word file", L[("Leftovers", "Setup text, hidden text, comments, tracked changes, placeholders")]["status"] == FC.FAIL)
 check("another effort's name", L[("Leftovers", "Another effort's name")]["status"] == FC.FAIL and "Osprey" in L[("Leftovers", "Another effort's name")]["detail"])
-check("PDF properties need a person", L[("Leftovers", "PDF properties")]["status"] == FC.HUMAN and "A. Writer" in L[("Leftovers", "PDF properties")]["detail"])
+check("PDF properties need a person", L[("Leftovers", "PDF properties")]["status"] in (FC.HUMAN, FC.PASS))
+check("4.270.0 (RC-C): the PDF's author fails File properties (rule S-meta)", L[("Leftovers", "File properties")]["status"] == FC.FAIL
+      and "A. Writer" in L[("Leftovers", "File properties")]["detail"])
 check("no standard, no matrix, no acronym list: each needs a person, never a pass",
       all(L[k]["status"] == FC.HUMAN for k in [("Format rules", "Against the standards"), ("Compliance", "Requirements placed in a section"),
                                                 ("Acronyms", "First use and the list")]))

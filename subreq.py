@@ -36,6 +36,8 @@ PAGESIZE = re.compile(r"\b8[.,]5\s*(?:x|by|×)\s*11\b|\bletter[- ]size\b|\bA4\b"
 SPACING = re.compile(r"\b(single|double|1\.5)[- ]spaced\b|\b(single|double)\s+spacing\b", re.I)
 FILEFMT = re.compile(r"\bsearchable\s+PDF\b|\b(?:in|as)\s+(?:a\s+)?(?:PDF|Adobe PDF|Microsoft Excel|Excel|Microsoft Word|Word)\b(?:\s+(?:format|files?))?|"
                      r"\.(?:pdf|xlsx|docx)\b", re.I)
+FILESIZE = re.compile(r"\b(?:files?|uploads?|attachments?|volumes?|PDFs?)\b[^.;]{0,60}?\b(?:not\s+(?:to\s+)?exceed|no\s+(?:larger|more|greater)\s+than|"
+                      r"limited\s+to|maximum(?:\s+size)?\s+(?:of|is)|under|less\s+than)\s+(\d+(?:\.\d+)?)\s*(MB|megabytes?|GB|gigabytes?)\b", re.I)   # RC-B (4.270.0)
 NAMING = re.compile(r"\b(?:file\s+names?|naming\s+convention|shall\s+be\s+named|name\s+(?:each|the)\s+files?)\b", re.I)
 COPIES = re.compile(r"\b(\w+)\s+\(?(\d+)?\)?\s*(?:hard|paper|printed|electronic)\s+cop(?:y|ies)\b|\b(\d+)\s+cop(?:y|ies)\b", re.I)
 DELIVERY = re.compile(r"\b(?:submitted|delivered|sent|uploaded|e-?mailed)\s+(?:electronically\s+)?(?:via|to|through|by|using)\s+([^.;]{3,80})", re.I)
@@ -109,6 +111,10 @@ def find(sentence):
             fmts.remove("PDF")
         if fmts:
             out.append(("File", "File format", ", ".join(fmts)))
+    m = FILESIZE.search(s)
+    if m:                                              # RC-B (4.270.0): the largest a file may be, read into Rules
+        unit = "GB" if m.group(2).lower().startswith("g") else "MB"
+        out.append(("File", "File size", f"{m.group(1)} {unit}"))
     if NAMING.search(s):
         m = re.search(r"\b[\w\[\]<>{}-]+(?:_[\w\[\]<>{}-]+)+\.(?:pdf|docx|xlsx)\b", s, re.I)
         out.append(("File", "File naming", m.group(0) if m else s[:120]))

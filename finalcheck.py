@@ -359,11 +359,15 @@ def run(volume, ctx=None):
             hit = sorted({n for n in names if re.search(r"\b" + re.escape(n) + r"\b", body, re.I)})
             lines.append(_line("Leftovers", "Another effort's name", FAIL if hit else PASS,
                                "Found: " + ", ".join(hit) if hit else "No other effort's name in the text."))
+    if has_docx or has_pdf:                                 # 4.270.0 (RC-C, rule S-meta): author, company, template, paths
+        import submithold as SH
+        st, det = SH.props_line(docx if has_docx else "", P["meta"] if has_pdf else None)
+        lines.append(_line("Leftovers", SH.PROPS, st, det))
     if has_pdf:
-        meta = {k: v for k, v in P["meta"].items() if k in ("Title", "Author", "Subject", "Keywords", "Creator")}
+        meta = {k: v for k, v in P["meta"].items() if k in ("Title", "Subject", "Keywords")}   # 4.270.0: author and paths are File properties
         lines.append(_line("Leftovers", "PDF properties", HUMAN if meta else PASS,
                            ("Check these are meant to go out: " + "; ".join(f"{k}: {v}" for k, v in meta.items())) if meta
-                           else "No title, author, subject or keywords set."))
+                           else "No title, subject or keywords set."))
 
     # 7 markings
     if not has_pdf:
@@ -381,6 +385,10 @@ def run(volume, ctx=None):
                 and i not in form_pages]                     # 3.68.0: a customer form carries its own marking
         lines.append(_line("Markings", "Page marking on every page", FAIL if miss else PASS,
                            f"Missing on page {_pages(miss)}." if miss else "On every page after the cover."))
+        if ctx.get("cui"):                                  # 4.270.0 (RC-C, rule C-cui_banner): only when the effort is CUI
+            import submithold as SH
+            st, det = SH.cui_line(texts, set(classify(texts)["dividers"]))
+            lines.append(_line("Markings", SH.CUI_CHECK, st, det))
 
     # 8 files
     if not has_pdf:

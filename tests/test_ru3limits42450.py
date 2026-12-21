@@ -50,7 +50,7 @@ EFM.set_value(cfg, ws, "line_spacing", "1.15")
 check("the effort's own value wins over the preset", RS.get(cfg, "L-line_spacing", ws)["value"] == "1.15"
       and RS.get(cfg, "L-line_spacing", ws)["source"] == "This effort")
 pre = [r for r in RS.rules(cfg) if r.get("preset")]
-check("the preset is on Rules for every effort, editable", {r["id"] for r in pre} == {"P-line_spacing", "P-space_after_body", "P-table_size"}
+check("the preset is on Rules for every effort, editable", {"P-line_spacing", "P-space_after_body", "P-table_size"} <= {r["id"] for r in pre}   # 4.270.0: plus four
       and RS.set_preset(cfg, "space_after_body", 3) == 3 and RS.get(cfg, "L-space_after_body", ws)["value"] == 3)
 book = {"sheets": {"Rules": [dict(r, Value="0" if r["ID"] == "P-space_after_body" else r["Value"]) for r in RS.sheet_rows(cfg)]}}
 LB.apply(cfg, book)

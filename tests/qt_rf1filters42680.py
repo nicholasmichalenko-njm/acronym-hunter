@@ -29,6 +29,8 @@ QMessageBox.question = staticmethod(_ask)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
 import ruleset as RS
+import rulefacets as F
+from skqt.rulecells import SUB
 
 checks = []
 
@@ -57,56 +59,61 @@ def froms():
     return {v.t.item(i, 2).text() for i in range(v.t.rowCount()) if v.t.item(i, 2)}
 
 
-check("four columns: Rule, Value, From, Affects", [v.t.horizontalHeaderItem(i).text() for i in range(4)] == ["Rule", "Value", "From", "Affects"])
-check("From offers all, Chicago and Ours only", [v.f_from.itemText(i) for i in range(v.f_from.count())] == ["From: all", "Chicago", "Ours"])
-check("Affects offers the five", [v.f_aff.itemData(i) for i in range(1, v.f_aff.count())] == list(RS.AFFECTS))
-groups = [v.f_cat.itemData(i) for i in range(1, v.f_cat.count())]
-check("Category offers this tab's headings", len(groups) >= 5 and all(g in {r["group"] for r in v.rows} for g in groups), groups)
+def views():
+    return [v.views.tabData(i) for i in range(v.views.count())]
+
+
+def set_count():
+    i = views().index("set") if "set" in views() else -1
+    return int(v.views.tabText(i).split()[-1]) if i >= 0 else 0
+
+
+# 4.270.0 (RC1, his card "Views, sections, search, chips"): RF1's Show menus are replaced; its From labels, confirm and
+# Set for effort mark stay. The Affects column moved to the panel and the Filter.
+check("five columns: Rule, Value, From, Applies, Must", [v.t.horizontalHeaderItem(i).text() for i in range(5)] == ["Rule", "Value", "From", "Applies", "Must"])
+check("Filter's From offers Chicago and Ours only", [x for k, _n, vals in F.FACETS if k == "from" for x in vals] == ["Chicago", "Ours"])
+check("Filter's Affects offers the five", [x for k, _n, vals in F.FACETS if k == "affects" for x in vals] == list(RS.AFFECTS))
+v.set_scope("standards"); v.show_tab("Writing"); app.processEvents()
 check("From reads Chicago or Ours on every row", froms() and all(f == "Ours" or f.startswith("Chicago ") for f in froms()), froms())
 everything = len(ids())
-v.f_from.setCurrentIndex(v.f_from.findData("Chicago")); app.processEvents()
-check("Show Chicago: only Chicago rules", ids() and all(f.startswith("Chicago ") for f in froms()) and len(ids()) < everything, froms())
-v.f_from.setCurrentIndex(v.f_from.findData(RS.OURS)); app.processEvents()
-check("Show Ours: only our rules", ids() and froms() == {"Ours"}, froms())
-v.f_from.setCurrentIndex(0)
-v.f_aff.setCurrentIndex(v.f_aff.findData(RS.WORD_MACROS)); app.processEvents()
+v.toggle("from", "Chicago"); app.processEvents()
+check("From: Chicago shows only Chicago rules", ids() and all(f.startswith("Chicago ") for f in froms()) and len(ids()) < everything, froms())
+v.remove_chip("from"); v.toggle("from", RS.OURS); app.processEvents()
+check("From: Ours shows only our rules", ids() and froms() == {"Ours"}, froms())
+v.remove_chip("from"); v.toggle("affects", RS.WORD_MACROS); app.processEvents()
 check("Affects Word macros: only rules a macro keeps", ids() and all(RS.WORD_MACROS in RS.get(cfg, i)["affects"] for i in ids()))
-v.f_cat.setCurrentIndex(v.f_cat.findData(groups[0])); app.processEvents()
-check("Category with Affects: both apply", all(RS.get(cfg, i)["group"] == groups[0] for i in ids()))
-v.show_tab("Look"); app.processEvents()
-check("Look: its own headings; the chosen one not there goes back to all", v.f_cat.currentIndex() == 0 and v.f_cat.count() > 2)
-v.f_aff.setCurrentIndex(0); v.show_tab("Writing"); app.processEvents()
+v.clear_show(); app.processEvents()
 r = v.select("serial_comma")
-check("selecting a rule Show hides clears Show", r is not None and v.row_of("serial_comma") >= 0)
+check("selecting a rule shows it", r is not None and v.row_of("serial_comma") >= 0)
 
-check("Global Standards: no Set for effort filter", not v.f_set.isVisibleTo(v))
-v.scope_box.setCurrentIndex(v.scope_box.findData("effort")); app.processEvents()
-check("this effort, nothing changed: no Set for effort filter", not v.f_set.isVisibleTo(v))
+check("Global Standards: no Set for effort view", "set" not in views())
+v.set_scope("effort"); v.show_tab("Writing"); app.processEvents()
+check("this effort, nothing changed: no Set for effort view", "set" not in views(), views())
 v.select("dash_break")
 ANSWER[0] = QMessageBox.Cancel
 v.use_value("Spaced en dash"); app.processEvents()
 check("a change for the effort asks first, naming the standard and the new value", ASKED and "Closed em dash" in ASKED[-1][1]
       and "Spaced en dash" in ASKED[-1][1] and "Kestrel" in ASKED[-1][1], ASKED[-1:] if ASKED else None)
-check("... Cancel changes nothing", RS.get(cfg, "dash_break", w.ws)["value"] == "Closed em dash" and not v.f_set.isVisibleTo(v))
+check("... Cancel changes nothing", RS.get(cfg, "dash_break", w.ws)["value"] == "Closed em dash" and "set" not in views())
 ANSWER[0] = QMessageBox.Yes
 v.use_value("Spaced en dash"); app.processEvents()
 i = v.row_of("dash_break")
 check("... confirmed: set for effort, From stays Chicago 6.91", RS.get(cfg, "dash_break", w.ws)["value"] == "Spaced en dash"
-      and "set for effort" in v.t.item(i, 1).text() and v.t.item(i, 2).text() == "Chicago 6.91")
-check("... the Set for effort filter appears with its count", v.f_set.isVisibleTo(v) and "(1)" in v.f_set.text())
+      and "Set for" in (v.t.item(i, 1).data(SUB) or "") and v.t.item(i, 2).text() == "Chicago 6.91")
+check("... the Set for effort view appears with its count", set_count() == 1, views())
 n = len(ASKED)
-v.select("passive"); v.p_on.setChecked(not v.p_on.isChecked()); app.processEvents()
-check("a switch for the effort asks too", len(ASKED) == n + 1 and "(2)" in v.f_set.text())
-v.f_set.setChecked(True); app.processEvents()
+v.select("passive"); v.switch(not RS.get(cfg, "passive", w.ws)["on"]); app.processEvents()
+check("a switch for the effort asks too", len(ASKED) == n + 1 and set_count() == 2)
+v.views.setCurrentIndex(views().index("set")); app.processEvents()
 check("Set for effort shows only those rules", sorted(ids()) == ["dash_break", "passive"], ids())
 n = len(ASKED)
-v.select("passive"); v.p_on.setChecked(not v.p_on.isChecked()); app.processEvents()
-check("switched back: no question, one left", len(ASKED) == n and "(1)" in v.f_set.text() and ids() == ["dash_break"], ids())
+v.select("passive"); v.switch(not RS.get(cfg, "passive", w.ws)["on"]); app.processEvents()
+check("switched back: no question, one left", len(ASKED) == n and set_count() == 1 and ids() == ["dash_break"], ids())
 v.select("dash_break"); v.reset_value(); app.processEvents()
-check("back to the standard: the filter goes and every rule shows", not v.f_set.isVisibleTo(v) and not v.f_set.isChecked()
+check("back to the standard: the view goes and every rule shows", "set" not in views() and v.st["view"] == F.ALL
       and len(ids()) > 2 and RS.set_for_effort(cfg, w.ws) == [])
 n = len(ASKED)
-v.select("long_sentence"); v.use_value("30"); app.processEvents()
+v.select("long_sentence"); v.use_value(RS._show(RS.get(cfg, "long_sentence")["value"])); app.processEvents()
 check("a value the same as the standard asks nothing", len(ASKED) == n)
 
 w.close()

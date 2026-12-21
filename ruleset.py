@@ -123,6 +123,7 @@ EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 c
 
 # The rule each starter check keeps, as one sentence (the check says what it finds; the rule says what we write)
 WRITING_TEXT = {
+    "short_last": "A paragraph does not end on a line of one or two words.",          # RC5 (4.270.0)
     "doubled": "No word is written twice in a row.", "spaces": "One space between words, and one after a period.",
     "space_punct": "No space before a comma, period, colon or semicolon.",
     "unmatched": "Every parenthesis and quotation mark is closed.", "range_dash": "A range of numbers or years takes an en dash.",
@@ -168,12 +169,14 @@ LOOK_TEXT = {
     "table_size": "Table text is {v} pt.", "caption_font": "Captions are set in {v}.", "caption_size": "Captions are {v} pt.",
     "caption_table": "Table captions sit {v} the table.", "caption_figure": "Figure captions sit {v} the figure.",
     "heading_font": "Headings 1 to 3 are set in {v}.", "heading1_size": "Heading 1 is {v} pt.",
+    "heading_before": "Headings 1 to 3 have {v} pt before them.",
     "heading_numbers": "Headings are numbered: {v}.", "paper": "Paper is {v}.", "margin_top": "The top margin is {v} in.",
     "margin_bottom": "The bottom margin is {v} in.", "margin_left": "The left margin is {v} in.",
     "margin_right": "The right margin is {v} in.", "hf_left": "The header's left part holds {v}.",
     "hf_center": "The header's center part holds {v}.", "hf_right": "The header's right part holds {v}.",
     "team_line": "The footer's team line reads {v}.", "marking": "The restriction marking reads {v}.",
 }
+LOOK_UNSET = {"heading_before": "Headings 1 to 3 have the space before them that each heading style sets."}
 LOOK_REACH = "The styles that use it, the Quick Parts built on them, and the template"
 
 
@@ -398,7 +401,8 @@ def look(config_dir, ws=None):
             diag.swallowed()
             v, src = None, "Global Standards"
         out.append({"id": "L-" + key, "tab": LOOK, "group": group, "kind": CHOICE, "label": label,
-                    "text": (LOOK_TEXT.get(key, label + ": {v}.").format(v=_show(v)) if _show(v) else f"{group}, {label}: not set."),
+                    "text": (LOOK_TEXT.get(key, label + ": {v}.").format(v=_show(v)) if _show(v) else
+                             LOOK_UNSET.get(key) or f"{group}, {label}: not set."),
                     "value": v,
                     "choices": (), "on": True, "chicago": "", "kept": "Built into the styles and the template; Submission Check",
                     "where": _where_of(path), "example": "", "customer": "", "source": src, "field": key, "reach": LOOK_REACH,
@@ -410,8 +414,7 @@ def look(config_dir, ws=None):
                         "value": v, "choices": (), "on": True, "chicago": "", "where": "Rules (the page-limited preset)",
                         "kept": "Applied to every effort marked page-limited (Shred or Effort Home); the effort's own values win",
                         "example": "", "customer": "", "source": "Global Standards", "preset": key, "reach": LOOK_REACH,
-                        "options": (LOOK_CHOICES["spacing"] if key == "line_spacing" else
-                                    (CUSTOMER_MIN, 8, 9, 10) if key == "table_size" else (0, 3, 6))})
+                        "options": LOOK_CHOICES["spacing"] if key == "line_spacing" else PRESET_OPTIONS[key]})
     for r in out:
         r["shown"] = shown_source(r)                          # a look rule of ours reads Ours (his words 2026-12-20 16:25 MT)
         r["affects"], r["set"] = affects(r), ws is not None and is_set(r)
@@ -428,8 +431,11 @@ def get(config_dir, rid, ws=None):
 
 
 def writing_off(config_dir, ws=None):
-    """The writing rule ids not in force (Copy Review and the macros leave them out)."""
-    return sorted(r["id"] for r in writing(config_dir, ws) if not r["on"])
+    """The writing rule ids not in force (Copy Review and the macros leave them out); RC5: a page-limited rule is in
+    force only in a page-limited effort."""
+    import ruleguard as RG
+    pl = RG.page_limited(ws)
+    return sorted(r["id"] for r in writing(config_dir, ws) if not r["on"] or (r["id"] in RG.PL_ONLY and not pl))
 
 
 def writing_values(config_dir, ws=None):
@@ -631,134 +637,9 @@ def set_look(config_dir, key, v, ws=None):
     return EFM.value(PRL.load(config_dir)["company"], key)
 
 
-# ------------------------------------------------------------------ RU3: customer limits and presets
-# his card RQ4 (2026-12-18 20:32 MT, "A few tight values, editable"): marking an effort page-limited applies these
-CUSTOMER_MIN = "the customer's smallest"
-PAGE_LIMITED = {"line_spacing": "single", "space_after_body": 6, "table_size": CUSTOMER_MIN}
-PRESET_TEXT = {"line_spacing": "When page-limited, body text line spacing is {v}.",
-               "space_after_body": "When page-limited, body text has {v} pt after each paragraph.",
-               "table_size": "When page-limited, table text is {v} pt."}
-
-
-def preset(config_dir):
-    """The page-limited preset as the Global Standards keep it (his values unless changed on Rules)."""
-    import rulebook as RB
-    got = dict(PAGE_LIMITED)
-    got.update({k: v for k, v in ((RB.load_extra(config_dir).get("presets") or {}).get("page_limited") or {}).items() if k in got})
-    return got
-
-
-def set_preset(config_dir, key, v):
-    import rulebook as RB
-    if key not in PAGE_LIMITED:
-        return None
-    pr = dict(RB.load_extra(config_dir).get("presets") or {})
-    pl = dict(pr.get("page_limited") or {})
-    s = " ".join(str(v if v is not None else "").split())
-    if s.casefold() in ("", CUSTOMER_MIN.casefold()) and key == "table_size":
-        val = CUSTOMER_MIN
-    else:
-        val = typed_look(key, s)
-        if val is None:
-            return None
-    if val == PAGE_LIMITED[key]:
-        pl.pop(key, None)
-    else:
-        pl[key] = val
-    pr["page_limited"] = pl
-    RB.save_extra(config_dir, presets={k: x for k, x in pr.items() if x})
-    return preset(config_dir)[key]
-
-
-def preset_layer(config_dir, ws):
-    """The layer the page-limited preset adds for an effort marked page-limited (kept by sync_effort): the effort's own
-    values still win over it. Empty for any other effort."""
-    d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
-    if not d.get("page_limited"):
-        return {}
-    v = {}
-    for key, val in preset(config_dir).items():
-        if val == CUSTOMER_MIN:
-            lim = (d.get("limits") or {}).get(key)
-            if not lim:
-                continue
-            val = lim[0]
-        v[key] = val
-    return {"variables": v} if v else {}
-
-
-def customer_limits(rows):
-    """{look key: (value, what the customer says, where)} from Shred's submission requirements (Format rows)."""
-    import effortformat as EFM
-    import formatreq as FR
-    out = {}
-    where = {}
-    for r in rows or []:
-        if r.get("kind") == "Format":
-            where.setdefault(r.get("subject", ""), FR._where(r))
-    for key, (val, said) in EFM.rfp(rows or []).items():
-        out[key] = (val, said, where.get(said.split(":", 1)[0], ""))
-    return out
-
-
-def sync_effort(ws, rows, page_limited):
-    """What the customer requires and whether the effort is page-limited, kept on the effort so every reader (the
-    standard in force, the template, the macros) sees the same. Returns True when it changed."""
-    if ws is None:
-        return False
-    d = dict(ws.get(EFFORT_KEY) or {})
-    lim = {k: list(v) for k, v in customer_limits(rows).items()}
-    pl = page_limited is True
-    if (d.get("limits") or {}) == lim and bool(d.get("page_limited")) == pl:
-        return False
-    d["limits"] = lim
-    if pl:
-        d["page_limited"] = True
-    else:
-        d.pop("page_limited", None)
-    ws.set(EFFORT_KEY, {k: v for k, v in d.items() if v})
-    try:
-        __import__("teamlib").mark_effort_dirty(ws)
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-    return True
-
-
-def refresh_effort(ws):
-    """sync_effort from the effort's own files (Shred's submission requirements and the page-limited mark), for the
-    places that change them or read them: opening the effort, Effort Home's save, Rules, Make template, the macros."""
-    if ws is None:
-        return False
-    try:
-        import docversions as DV
-        import effortrec as R
-        import formatreq as FR
-        import subreq as SR
-        lib = DV.Library(ws.p("documents")).load()
-        rows = SR.Register(lib).rows()
-        return sync_effort(ws, rows, FR.for_effort(lib, R.Record(ws.root))["page_limited"])
-    except Exception:  # noqa: BLE001
-        diag.swallowed()
-        return False
-
-
-def limit_of(ws, key):
-    d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
-    lim = (d.get("limits") or {}).get(key)
-    return tuple(lim) if lim else None
-
-
-def fit_to(r):
-    """The nearest value that meets the customer's limit (his card RQ3: red, one click to fit), or None."""
-    return r.get("fit")
-
-
-def fit(config_dir, rid, ws):
-    """Fit to: this effort's value set to the nearest that meets the limit; nothing else changes."""
-    r = get(config_dir, rid, ws)
-    if r is None or not r.get("breaks") or r.get("fit") is None:
-        return None
-    return set_look(config_dir, r["field"], r["fit"], ws)
+# ------------------------------------------------------------------ RU3: customer limits and presets (rulelimits.py)
+from rulelimits import (CUSTOMER_MIN, PAGE_LIMITED, PRESET_OPTIONS, PRESET_TEXT, customer_limits, fit, fit_to, limit_of,  # noqa: E402,F401
+                        preset, preset_layer, refresh_effort, set_preset, sync_effort)
 
 
 # ------------------------------------------------------------------ RU4: the macros' copy, and Make template
@@ -773,7 +654,7 @@ def for_macros(config_dir, ws=None):
                     # RF1 (his card 2026-12-20 16:35 MT, "Yes, macros flag on every run"): every macro run names these
                     "set for effort": YES if r.get("set") else "", "standard": standard_text(r) if r.get("set") else "",
                     "effort value": effort_text(r) if r.get("set") else ""})
-    return out
+    return __import__("ruleguard").for_macros(config_dir, ws, out)      # RC-C: when each applies, and its strength
 
 
 def make_template(config_dir, ws, folder, name, word=None):

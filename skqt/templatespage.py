@@ -33,7 +33,11 @@ class TemplatesPage(QWidget):
         self.f_et = QComboBox(); self.f_et.currentIndexChanged.connect(lambda _i: self.fill()); top.addWidget(self.f_et)
         self.b_all = D.button("Make all ready", "primary", lambda: self.make_all(), "Every template nothing stops that changed or was never made")
         self.b_folder = D.button("Open the folder", "ghost", lambda: self.open_folder())
-        top.addWidget(self.b_all); top.addWidget(self.b_folder)
+        # RC-A (4.270.0, his words of 2026-12-20 18:33 MT: "remove the "make template" option" from Rules): Make template
+        # from the rules in use lives here, with the other templates (Claude's call 1, his to change)
+        self.b_rules = D.button("From the rules in use", "ghost", lambda: self.make_from_rules(),
+                                "A Word template (.dotx) built from the rules in use: the open effort's, or the Global Standards")
+        top.addWidget(self.b_all); top.addWidget(self.b_rules); top.addWidget(self.b_folder)
         self.sum = D.label("", "muted"); outer.addWidget(self.sum)
         self.t = QTableWidget(0, len(COLS)); self.t.setHorizontalHeaderLabels(COLS)
         self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -108,6 +112,39 @@ class TemplatesPage(QWidget):
         diag.activity("template_made_from_board")
         self.host.status(f"Made {os.path.basename(job.copy)}")
         self.refresh()
+        return job
+
+    def make_from_rules(self, folder=None, name=None, word=None, ws=False):
+        """A template from the rules in use (RU4's Make template, moved from Rules): the open effort's rules with its
+        presets and own values, or the Global Standards with no effort open. ws=None forces the Global Standards."""
+        import ruleset as RS
+        h = self.host
+        ws = h.ws if ws is False else ws
+        rp = getattr(h, "prodstd_page", None)
+        if rp is not None and hasattr(rp, "template_ready") and not rp.template_ready():
+            return None
+        if name is None:
+            name = (h.effort_name if ws is not None else "Global Standards") or "Template"
+        if folder is None:
+            folder = rp.template_folder() if rp is not None and hasattr(rp, "template_folder") else os.path.expanduser("~")
+        if word is None and sys.platform.startswith("win"):
+            import prodword
+            word = prodword.update_fields
+        h.status("Making the template...")
+        try:
+            job = RS.make_template(h.config_dir, ws, folder, name, word=word)
+        except Exception as e:  # noqa: BLE001
+            diag.swallowed()
+            h.status(f"The template was not made ({type(e).__name__}).")
+            return None
+        if ws is not None:
+            try:
+                import templatereg as TR
+                TR.note_on_effort(ws, job.template_name, TR.latest(h.config_dir, job.template_name))
+            except Exception:  # noqa: BLE001
+                diag.swallowed()
+        diag.activity("rules_template_made")
+        h.status(f"Template made from the rules in use: {os.path.basename(job.copy)} in {os.path.dirname(job.copy)}.")
         return job
 
     def make_all(self, word=None):

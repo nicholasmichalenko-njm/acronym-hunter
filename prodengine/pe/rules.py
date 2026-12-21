@@ -278,6 +278,7 @@ VARIABLE_TARGETS = {
     "caption_font": ["Caption", "PE Table Caption", "PE Figure Caption"],
     "caption_size": ["Caption", "PE Table Caption", "PE Figure Caption"],
     "space_after_body": ["PE Body Text"], "heading1_size": ["Heading 1"],
+    "heading_before": ["Heading 1", "Heading 2", "Heading 3"],   # RC5 (4.270.0): unset unless a value is given
     "margin_top": ["page setup"], "margin_bottom": ["page setup"], "margin_left": ["page setup"],
     "margin_right": ["page setup"], "paper": ["page setup"], "line_spacing": ["Normal", "PE Body Text"],
 }

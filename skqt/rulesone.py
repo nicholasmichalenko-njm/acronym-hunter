@@ -1,184 +1,196 @@
-"""The Rules page's own view (RU2 of claude/stationkeeper-rules-direction.md, his card of 2026-12-18 20:30 MT: "One Rules
-page, two tabs"). Writing and Look, for the Global Standards or this effort; one row per rule (its sentence, its value or
-a lock or a switch, where the value came from); a side panel on the selected rule: the value to change, an example,
-the sources in order, what a change reaches and how the rule is kept. Fixed rules have no switch; an effort sets one
-aside only as the customer asks, saying where (RQ2). The values live in ruleset (and, for look values, where Formatting
-and Effort Formatting keep them). Rules only; nothing leaves the PC.
+"""The Rules page's own view (RU2 of claude/stationkeeper-rules-direction.md, his card of 2026-12-18 20:30 MT; rebuilt as
+the central place for standards and guardrails, RC-A to RC-C, open item 215, his cards RC1 to RC5 of 2026-12-20 18:36 to
+20:08 MT and his words of 18:33 MT: "remove the "make template" option ... it needs to feel connected").
 
-RF1 (open item 213, his card of 2026-12-20 16:35 MT, "Yes, macros flag on every run"): Show menus above the list, From
-(Chicago or Ours: what a rule belongs to), Category (a heading) and Affects (the tools a rule reaches), and an Affects
-column. A value changed for an effort is confirmed first and marks the row Set for effort; the Set for effort filter is
-there only while at least one rule is set for the effort, and goes when every one is back to the standard."""
+- Header: a two-part switch, Global Standards | the effort open. Under it, view tabs with counts: All rules, Set for the
+  effort, Breaks a customer limit, Page-limited (the Global Standards: All rules and Page-limited).
+- Left: the sections Writing, Look, Graphics and Submission, the open one showing its categories, each with a count that
+  follows the view, the search and the filters (rulefacets).
+- Above the list: one search box and one Filter button (From, Applies, Affects, Strength), the filters in use as
+  removable chips, Clear all and "N of M rules" (skqt/rulesfilter.py).
+- The list: Rule, Value, From, Applies, Must. A value the page-limited preset tightens is written under its rule; a rule
+  that does not apply to the effort reads Not in force (skqt/rulecells.py draws the rows).
+- The side panel: the rule, its value changed by its choice buttons (an effort's change is confirmed and marked Set for
+  effort, RF1), the page-limited value (Global Standards), when it applies, its strength (Must or Should, changed on the
+  Global Standards), what it affects, how it is kept and where its value comes from.
+Make template left Rules for Templates (Claude's call 1, his to change). Rules only; nothing leaves the PC."""
 import html
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFrame, QHBoxLayout, QHeaderView, QInputDialog,
-                               QLabel, QMessageBox, QPushButton, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout,
-                               QWidget)
+from PySide6.QtGui import QFontMetrics
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QHeaderView, QInputDialog, QLabel,
+                               QMessageBox, QPushButton, QScrollArea, QSplitter, QTabBar, QTableWidget, QTableWidgetItem,
+                               QVBoxLayout, QWidget)
 
 import diag
+import rulefacets as F
+import ruleguard as RG
 import ruleset as RS
 from . import design as D
+from .rulecells import COL_APPLIES, COL_MUST, GROUP, SUB, SUB_TONE, TONE, RuleCells
+from .rulesfilter import FilterBar, FilterPanel, SectionNav
 
-LOCK = "Fixed"
-ALL_FROM, ALL_CATS, ALL_AFFECTS = "From: all", "Category: all", "Affects: all"
-FROM_CHOICES = ("Chicago", RS.OURS)
+LOCK = "Followed"
+COLS = ["Rule", "Value", "From", "Applies", "Must"]
 
 
 def value_cell(r):
-    """What the Value column shows: the value, On or Off, or Fixed."""
+    """What the Value column shows: the value, On or Off, Followed, a value read from elsewhere, or Not in force."""
+    if not r.get("in_force", True):
+        return RG.NOT_IN_FORCE
     if r["kind"] == RS.FIXED:
         return LOCK if r["on"] else "Set aside (customer)"
     if r["kind"] == RS.SWITCH:
         return "On" if r["on"] else "Off"
-    return RS._show(r["value"]) or "not set"
+    if r["kind"] == RG.READ:
+        return r.get("shown_value") or ""
+    return r.get("shown_value") or RS._show(r["value"]) or "not set"
+
+
+def pl_line(r, effort_name):
+    """The smaller line under a rule the page-limited preset tightens (RC2): its value when page-limited, or, in a
+    page-limited effort that uses it, the standard it tightens."""
+    if not r.get("pl_key"):
+        return ""
+    v = RS._show(r.get("pl_value"))
+    if r.get("pl_now"):
+        return f"Page-limited value. Standard: {RS._show(r.get('std_value'))}"
+    return f"When page-limited: {v}"
 
 
 class RulesView(QWidget):
     def __init__(self, host):
         super().__init__()
         self.host = host
-        self.tab = RS.WRITING
         self.scope = "standards"                                  # "standards" | "effort"
-        self.rows = []
+        self.st = F.new_state()
+        self.every, self.rows, self.shred = [], [], None
         self.current = None
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
-        bar = QHBoxLayout(); bar.setSpacing(D.SPACE["s"])
-        self.b_writing = QPushButton("Writing"); self.b_look = QPushButton("Look")
-        for b, t in ((self.b_writing, RS.WRITING), (self.b_look, RS.LOOK)):
-            b.setCheckable(True); b.setAutoExclusive(True); b.clicked.connect(lambda _c=False, t=t: self.show_tab(t))
-            bar.addWidget(b)
-        bar.addStretch(1)
-        bar.addWidget(D.label("Rules for", "label", wrap=False))
-        self.scope_box = QComboBox(); self.scope_box.currentIndexChanged.connect(lambda _i: self.set_scope(self.scope_box.currentData()))
-        bar.addWidget(self.scope_box)
-        self.b_make = D.button("Make template", "primary", lambda: self.make_template(),
-                               "A Word template (.dotx) built from the rules in use")     # RU4 (4.246.0): Rules' main button
-        bar.addWidget(self.b_make)
-        v.addLayout(bar)
-        v.addLayout(self._build_show())
+        # header: the switch is the standards bar's (Global Standards | the effort, skqt/stdbar.py); the view tabs here
+        head = QHBoxLayout(); head.setSpacing(0)
+        self.views = QTabBar(); self.views.setDrawBase(False); self.views.setExpanding(False)
+        self.views.setObjectName("rulesViews")
+        D.themed(self.views, lambda t: f"QTabBar#rulesViews::tab{{border:0;border-bottom:2px solid transparent;padding:7px 12px 8px;"
+                 f"margin-right:4px;background:transparent;color:{t['muted']};}}"
+                 f"QTabBar#rulesViews::tab:selected{{border-bottom:2px solid {t['accent']};color:{t['text']};font-weight:600;}}"
+                 f"QTabBar#rulesViews::tab:hover{{color:{t['text']};}}")
+        self.views.currentChanged.connect(self._view_picked)
+        head.addWidget(self.views, 1, Qt.AlignBottom)
+        v.addLayout(head)
+        line = QFrame(); line.setFrameShape(QFrame.HLine); line.setObjectName("rulesRule")
+        D.themed(line, lambda t: f"QFrame#rulesRule{{color:{t['border']};background:{t['border']};max-height:1px;border:0;}}")
+        v.addWidget(line)
+        # body: sections | list | panel
         split = QSplitter(Qt.Horizontal); v.addWidget(split, 1)
-        self.t = QTableWidget(0, 4)
-        self.t.setHorizontalHeaderLabels(["Rule", "Value", "From", "Affects"])
+        self.nav = SectionNav(); self.nav.picked.connect(self.set_nav)
+        split.addWidget(self.nav)
+        mid = QWidget(); mv = QVBoxLayout(mid); mv.setContentsMargins(0, 0, 0, 0); mv.setSpacing(D.SPACE["s"])
+        self.bar = FilterBar()
+        self.bar.search_changed.connect(self.set_search)
+        self.bar.open_filter.connect(self.open_filter)
+        self.bar.remove_chip.connect(self.remove_chip)
+        self.bar.clear_all.connect(self.clear_show)
+        mv.addWidget(self.bar)
+        self.filter_panel = FilterPanel(self)
+        self.filter_panel.changed.connect(self.toggle)
+        self.t = QTableWidget(0, len(COLS))
+        self.t.setHorizontalHeaderLabels(COLS)
         self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.t.setSelectionBehavior(QAbstractItemView.SelectRows); self.t.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.t.setWordWrap(True)
+        self.t.setShowGrid(False); self.t.setWordWrap(True)
+        self.t.setItemDelegate(RuleCells(self.t))
         h = self.t.horizontalHeader(); h.setSectionResizeMode(0, QHeaderView.Stretch)
-        h.setSectionResizeMode(1, QHeaderView.ResizeToContents); h.setSectionResizeMode(2, QHeaderView.ResizeToContents)
-        h.setSectionResizeMode(3, QHeaderView.ResizeToContents)
+        h.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        for c, w in ((1, 150), (2, 100), (3, 120), (4, 52)):
+            h.setSectionResizeMode(c, QHeaderView.Interactive); self.t.setColumnWidth(c, w)
+        h.sectionResized.connect(lambda *_a: self.t.resizeRowsToContents())
         self.t.currentCellChanged.connect(lambda r, _c, _pr, _pc: self.pick_row(r))
-        split.addWidget(self.t)
+        mv.addWidget(self.t, 1)
+        self.empty = QWidget(); ev = QHBoxLayout(self.empty); ev.setContentsMargins(0, D.SPACE["l"], 0, 0)
+        ev.addWidget(D.label("No rule matches.", "muted", wrap=False))
+        ev.addWidget(D.button("Clear all", "ghost", lambda: self.clear_show())); ev.addStretch(1)
+        self.empty.setVisible(False)
+        mv.addWidget(self.empty)
+        split.addWidget(mid)
         split.addWidget(self._build_panel())
-        split.setSizes([640, 380])
-        self.b_writing.setChecked(True)
-
-    # ------------------------------------------------------------ RF1: the Show menus
-    def _build_show(self):
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
-        row.addWidget(D.label("Show", "label", wrap=False))
-        self.f_from = QComboBox(); self.f_from.addItem(ALL_FROM, "")
-        for x in FROM_CHOICES:
-            self.f_from.addItem(x, x)
-        self.f_from.setToolTip("What a rule belongs to: Chicago or Ours")
-        self.f_cat = QComboBox(); self.f_cat.addItem(ALL_CATS, "")
-        self.f_cat.setToolTip("One heading of the list")
-        self.f_aff = QComboBox(); self.f_aff.addItem(ALL_AFFECTS, "")
-        for x in RS.AFFECTS:
-            self.f_aff.addItem(x, x)
-        self.f_aff.setToolTip("The tools and outputs a rule reaches")
-        for b in (self.f_from, self.f_cat, self.f_aff):
-            b.currentIndexChanged.connect(lambda _i: self.fill())
-            row.addWidget(b)
-        self.f_set = QCheckBox(RS.SET_FOR_EFFORT)
-        self.f_set.setToolTip("Only the rules whose value is set for this effort")
-        self.f_set.toggled.connect(lambda _on: self.fill())
-        self.f_set.setVisible(False)
-        row.addWidget(self.f_set)
-        row.addStretch(1)
-        return row
-
-    def _cats(self, rows):
-        """Category: the headings of this tab, in list order; the one chosen stays while it is there."""
-        keep = self.f_cat.currentData() or ""
-        names = []
-        for r in rows:
-            if r["group"] not in names:
-                names.append(r["group"])
-        if [self.f_cat.itemData(i) for i in range(1, self.f_cat.count())] != names:
-            self.f_cat.blockSignals(True)
-            self.f_cat.clear(); self.f_cat.addItem(ALL_CATS, "")
-            for n in names:
-                self.f_cat.addItem(n, n)
-            self.f_cat.setCurrentIndex(max(0, self.f_cat.findData(keep)))
-            self.f_cat.blockSignals(False)
-
-    def _set_count(self, n):
-        """The Set for effort filter shows only while at least one rule is set for this effort (his words of
-        2026-12-20 16:34 MT: "If the vlue is reset, the effort filter goes away"). n counts both tabs."""
-        n = n if self.scope == "effort" else 0
-        self.f_set.blockSignals(True)
-        if n == 0:
-            self.f_set.setChecked(False)
-        self.f_set.setText(f"{RS.SET_FOR_EFFORT} ({n})")
-        self.f_set.setVisible(n > 0)
-        self.f_set.blockSignals(False)
-        return n
-
-    def shown(self, r):
-        """True when a rule passes the Show menus."""
-        frm, cat, aff = self.f_from.currentData() or "", self.f_cat.currentData() or "", self.f_aff.currentData() or ""
-        if frm and not (r.get("shown") or "").startswith(frm):
-            return False
-        if cat and r["group"] != cat:
-            return False
-        if aff and aff not in (r.get("affects") or ()):
-            return False
-        if self.f_set.isChecked() and not r.get("set"):
-            return False
-        return True
+        split.setStretchFactor(1, 1)
+        split.setSizes([230, 640, 360])
 
     # ------------------------------------------------------------ the side panel
     def _build_panel(self):
         self.panel = QFrame(); self.panel.setProperty("card", True)
-        p = QVBoxLayout(self.panel); p.setContentsMargins(D.SPACE["l"], D.SPACE["l"], D.SPACE["l"], D.SPACE["l"])
+        outer = QVBoxLayout(self.panel); outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea(); scroll.setWidgetResizable(True); scroll.setFrameShape(QFrame.NoFrame)
+        outer.addWidget(scroll)
+        body = QWidget(); scroll.setWidget(body)
+        p = QVBoxLayout(body); p.setContentsMargins(D.SPACE["l"], D.SPACE["l"], D.SPACE["l"], D.SPACE["l"])
         p.setSpacing(D.SPACE["s"])
-        self.p_text = D.label("Select a rule to see its value, where it came from and how it is kept.", "title")
-        p.addWidget(self.p_text)
+        self.p_where = D.label("", "muted"); p.addWidget(self.p_where)
+        self.p_text = D.label("Select a rule to see and change its value.", "title"); p.addWidget(self.p_text)
         self.p_kind = D.label("", "muted"); p.addWidget(self.p_kind)
+        self.p_val_label = D.label("", "label"); p.addWidget(self.p_val_label)
+        self.p_opts = QHBoxLayout(); self.p_opts.setSpacing(D.SPACE["xs"]); p.addLayout(self.p_opts)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
-        self.p_value = QComboBox(); self.p_value.setEditable(True); self.p_value.setMinimumWidth(160)
+        self.p_value = QComboBox(); self.p_value.setEditable(True); self.p_value.setMinimumWidth(140)
         self.b_set = D.button("Use this value", None, lambda: self.use_value())
-        self.b_reset = D.button("Back to the Global Standards", "ghost", lambda: self.reset_value())
         row.addWidget(self.p_value, 1); row.addWidget(self.b_set); p.addLayout(row)
+        self.p_read = D.label("", None); p.addWidget(self.p_read)
+        self.p_set = D.label("", None); self.p_set.setStyleSheet(f"color:{D.color('warn').name()}"); p.addWidget(self.p_set)
+        self.b_reset = D.button("Back to the standard", "ghost", lambda: self.reset_value())
         p.addWidget(self.b_reset)
-        self.p_on = QCheckBox("On"); self.p_on.toggled.connect(lambda on: self.switch(on)); p.addWidget(self.p_on)
         self.b_except = D.button("Set aside as the customer asks...", "ghost", lambda: self.ask_exception(),
                                  "A fixed rule has no switch; this effort sets it aside only where the customer asks")
         p.addWidget(self.b_except)
-        self.b_where = D.button("Change it", "ghost", lambda: self.open_where())
-        p.addWidget(self.b_where)
         self.p_limit = D.label("", None); self.p_limit.setStyleSheet(f"color:{D.color('crit').name()}")
         p.addWidget(self.p_limit)
         self.b_fit = D.button("Fit to", None, lambda: self.fit())
         p.addWidget(self.b_fit)
+        self.p_pl_label = D.label("When an effort is page-limited", "label"); p.addWidget(self.p_pl_label)
+        self.p_pl = QHBoxLayout(); self.p_pl.setSpacing(D.SPACE["xs"]); p.addLayout(self.p_pl)
+        self.p_str_label = D.label("Strength", "label"); p.addWidget(self.p_str_label)
+        self.p_str = QHBoxLayout(); self.p_str.setSpacing(D.SPACE["xs"]); p.addLayout(self.p_str)
+        self.b_where = D.button("Change it", "ghost", lambda: self.open_where())
+        p.addWidget(self.b_where)
         self.p_info = QLabel(""); self.p_info.setTextFormat(Qt.RichText); self.p_info.setWordWrap(True)
         self.p_info.setAlignment(Qt.AlignTop | Qt.AlignLeft)
-        p.addWidget(self.p_info, 1)
+        p.addWidget(self.p_info)
+        p.addStretch(1)
+        self.opt_buttons, self.pl_buttons, self.str_buttons = [], [], []
         return self.panel
 
+    def _choices(self, lay, have, values, now, on_pick):
+        """A row of choice buttons, the one in force pressed (the mockup's way to change a value)."""
+        while lay.count():
+            it = lay.takeAt(0)
+            if it.widget() is not None:
+                it.widget().hide(); it.widget().setParent(None); it.widget().deleteLater()
+        have.clear()
+        for x in values:
+            b = QPushButton(RS._show(x)); b.setCheckable(True); b.setProperty("sk_switch", True)
+            f = b.font(); f.setBold(True)                    # the pressed one is bold: room for it, so no text is cut
+            b.setMinimumWidth(QFontMetrics(f).horizontalAdvance(b.text()) + 28)
+            b.setChecked(RS._show(x).casefold() == RS._show(now).casefold())
+            b.clicked.connect(lambda _c=False, val=x: on_pick(val))
+            lay.addWidget(b); have.append(b)
+        if values:
+            lay.addStretch(1)
+        return have
+
     # ------------------------------------------------------------ filling
+    def _bar_side(self):
+        bar = getattr(self.host, "std_bar", None)
+        try:
+            return bar.side() if bar is not None and self.host.ws is not None else "shared"
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return "shared"
+
     def refresh(self):
         ws = self.host.ws
-        self.scope_box.blockSignals(True)
-        self.scope_box.clear()
-        self.scope_box.addItem("Global Standards", "standards")
-        if ws is not None:
-            self.scope_box.addItem(self.host.effort_name or "This effort", "effort")
-        if self.scope == "effort" and ws is None:
-            self.scope = "standards"
-        self.scope_box.setCurrentIndex(max(0, self.scope_box.findData(self.scope)))
-        self.scope_box.blockSignals(False)
+        self.scope = "effort" if ws is not None and self._bar_side() == "effort" else "standards"
         self.sync()
+        self.shred = RG.shred_rows(ws) if ws is not None else []
         self.fill()
 
     def sync(self):
@@ -188,47 +200,79 @@ class RulesView(QWidget):
     def _ws(self):
         return self.host.ws if self.scope == "effort" else None
 
+    def _views(self):
+        names = dict(F.VIEWS)
+        counts = F.view_counts(self.every)
+        keys = [k for k, _n in F.VIEWS if (self.scope == "effort" or k in F.STD_VIEWS)
+                and (k != F.SET or counts[k])]                   # his words 2026-12-20: Set for effort only while one is set
+        self.views.blockSignals(True)
+        while self.views.count():
+            self.views.removeTab(0)
+        for k in keys:
+            i = self.views.addTab(f"{names[k].format(effort=self.host.effort_name or 'this effort')}  {counts[k]}")
+            self.views.setTabData(i, k)
+        if self.st["view"] not in keys:
+            self.st["view"] = F.ALL
+        self.views.setCurrentIndex(keys.index(self.st["view"]))
+        self.views.blockSignals(False)
+
     def fill(self):
         keep = self.current["id"] if self.current else None
         try:
-            every = RS.rules(self.host.config_dir, self._ws())
+            self.every = RG.every(self.host.config_dir, self._ws(), self.shred if self._ws() is not None else [])
         except Exception:  # noqa: BLE001
             diag.swallowed()
-            every = []
-        self.rows = [r for r in every if r["tab"] == self.tab]
-        self._cats(self.rows)
-        self._set_count(sum(1 for r in every if r.get("set")))     # both tabs, read once
+            self.every = []
+        self._views()
+        self.nav.show_rows(F.nav_rows(self.every, self.st), self.st["nav"])
+        self.rows = F.shown(self.every, self.st)
+        self.bar.show_state(self.st, len(self.rows), len(self.every))
+        if self.filter_panel.isVisible():
+            self.filter_panel.show_counts(self.st, F.facet_counts(self.every, self.st))
+        eff = self.host.effort_name or "this effort"
         self.t.blockSignals(True)
         self.t.clearSpans()
         self.t.setRowCount(0)
         last, pick = None, -1
         for r in self.rows:
-            if not self.shown(r):
-                continue
-            if r["group"] != last:
-                last = r["group"]
+            key = (r["tab"], r["group"])
+            if key != last:
+                last = key
                 i = self.t.rowCount(); self.t.insertRow(i)
-                g = QTableWidgetItem(last); f = g.font(); f.setBold(True); g.setFont(f); g.setFlags(Qt.ItemIsEnabled)
-                self.t.setItem(i, 0, g); self.t.setSpan(i, 0, 1, 4)
+                head = r["group"] if self.st["nav"].startswith("c:") else (
+                    f"{r['tab']}  \u00b7  {r['group']}" if self.st["nav"] == F.NAV_ALL else r["group"])
+                g = QTableWidgetItem("" if self.st["nav"].startswith("c:") else head); g.setData(GROUP, True)
+                g.setFlags(Qt.ItemIsEnabled)
+                self.t.setItem(i, 0, g); self.t.setSpan(i, 0, 1, len(COLS))
             i = self.t.rowCount(); self.t.insertRow(i)
             a = QTableWidgetItem(r["text"]); a.setData(Qt.UserRole, r["id"])
-            a.setToolTip((r["label"] + ": " if r.get("label") and r["id"].startswith("R") else "") + r["text"])
+            a.setData(SUB, pl_line(r, eff))
+            a.setToolTip((r["label"] + ": " if r.get("label") and r["id"][:1] in "RG" else "") + r["text"])
             self.t.setItem(i, 0, a)
-            vc = QTableWidgetItem(value_cell(r) + (f"  ({RS.SET_FOR_EFFORT.lower()})" if r.get("set") else ""))
-            if r.get("set"):                                     # RF1: the mark, and the standard it departs from
-                f = vc.font(); f.setBold(True); vc.setFont(f)
+            vc = QTableWidgetItem(value_cell(r))
+            if not r.get("in_force", True):
+                vc.setData(TONE, "faint")
+            elif r.get("breaks"):                                # RU3 (his card RQ3): red, one click to fit
+                vc.setData(TONE, "crit"); vc.setData(SUB, f"Customer: {r.get('limit_said') or r.get('limit')}")
+                vc.setData(SUB_TONE, "crit")
+                vc.setToolTip(f"The customer requires {r.get('limit_said') or r.get('limit')}")
+            elif r.get("set"):                                   # RF1: the mark, and the standard it departs from
+                vc.setData(TONE, "warn"); vc.setData(SUB, f"Set for {eff}"); vc.setData(SUB_TONE, "warn")
                 vc.setToolTip(f"Set for this effort. The standard: {RS.standard_text(r)}.")
-            if r.get("breaks"):                                  # RU3 (his card RQ3): red, one click to fit
-                vc.setForeground(D.color("crit")); vc.setToolTip(f"The customer requires {r.get('limit_said') or r.get('limit')}")
             self.t.setItem(i, 1, vc)
-            self.t.setItem(i, 2, QTableWidgetItem(r.get("shown") or r["source"]))     # TE5: what it belongs to, "Chicago 9.20" or "Ours"
-            self.t.setItem(i, 3, QTableWidgetItem(", ".join(r.get("affects") or ())))   # RF1
+            self.t.setItem(i, 2, QTableWidgetItem(r.get("shown") or RS.OURS))
+            tag = F.applies_tag(r)
+            ap = QTableWidgetItem("" if tag == RG.ALWAYS else tag)
+            ap.setData(TONE, "faint" if not r.get("in_force", True) else "head")
+            self.t.setItem(i, COL_APPLIES, ap)
+            mu = QTableWidgetItem(RG.MUST if r.get("strength") == RG.MUST else "")
+            mu.setData(Qt.UserRole, r.get("strength") == RG.MUST)
+            mu.setToolTip(RG.STRENGTH_TEXT.get(r.get("strength"), ""))
+            self.t.setItem(i, COL_MUST, mu)
             if r["id"] == keep:
                 pick = i
-        if self.t.rowCount() == 0 and self.rows:
-            self.t.insertRow(0)
-            e = QTableWidgetItem("No rules match what Show is set to."); e.setFlags(Qt.ItemIsEnabled)
-            self.t.setItem(0, 0, e); self.t.setSpan(0, 0, 1, 4)
+        self.empty.setVisible(not self.rows)
+        self.t.setVisible(bool(self.rows))
         self.t.resizeRowsToContents()
         self.t.blockSignals(False)
         if pick >= 0:
@@ -238,14 +282,70 @@ class RulesView(QWidget):
             self.current = None
             self.show_rule(None)
 
+    # ------------------------------------------------------------ narrowing
+    def _view_picked(self, i):
+        k = self.views.tabData(i)
+        if k:
+            self.st["view"] = k
+            if k != F.ALL:
+                self.st["nav"] = F.NAV_ALL                    # a view shows its rules in every section
+            self.fill()
+
+    def set_nav(self, nav):
+        if nav and nav != self.st["nav"]:
+            self.st["nav"] = nav
+            self.fill()
+
+    def set_search(self, text):
+        self.st["q"] = text or ""
+        self.fill()
+
+    def toggle(self, key, value):
+        F.toggle(self.st, key, value)
+        self.fill()
+
+    def remove_chip(self, key):
+        self.st["f"][key] = []
+        self.fill()
+
+    def open_filter(self):
+        self.filter_panel.show_counts(self.st, F.facet_counts(self.every, self.st))
+        b = self.bar.b_filter
+        self.filter_panel.adjustSize()
+        self.filter_panel.move(b.mapToGlobal(b.rect().bottomLeft()))
+        self.filter_panel.show()
+        return self.filter_panel
+
+    def clear_show(self):
+        F.clear(self.st)
+        self.fill()
+
+    @property
+    def tab(self):
+        """The open section ("" while every section shows)."""
+        nav = self.st["nav"]
+        return nav[2:] if nav.startswith("s:") else nav[2:].split("/")[0] if nav.startswith("c:") else ""
+
+    def value_shown(self):
+        """The value the panel shows for the rule: its pressed choice, or the typed value; None when it has none."""
+        got = [b.text() for b in self.opt_buttons if b.isChecked()]
+        if got:
+            return got[0]
+        return self.p_value.currentText() if self.p_value.isVisibleTo(self) else None
+
     def show_tab(self, tab):
-        self.tab = tab
-        (self.b_writing if tab == RS.WRITING else self.b_look).setChecked(True)
+        """Open one section (Writing, Look, Graphics or Submission)."""
+        self.st["nav"] = "s:" + tab
         self.current = None
         self.fill()
 
     def set_scope(self, scope):
-        self.scope = scope or "standards"
+        """Global Standards ("standards") or the effort ("effort"): the standards bar's switch, which the page follows."""
+        bar = getattr(self.host, "std_bar", None)
+        want = "effort" if scope == "effort" and self.host.ws is not None else "standards"
+        if bar is not None and getattr(bar, "page", None) is not None:
+            bar.pick("effort" if want == "effort" else "shared")     # refreshes the page when the side changes
+        self.scope = want
         self.fill()
 
     def row_of(self, rid):
@@ -256,26 +356,18 @@ class RulesView(QWidget):
         return -1
 
     def select(self, rid):
-        """Show a rule (a Copy Review finding opens its rule here)."""
-        r = RS.get(self.host.config_dir, rid, self._ws())
-        if r is None:
-            return None
-        if r["tab"] != self.tab:
-            self.show_tab(r["tab"])
+        """Show a rule (a Copy Review finding opens its rule here); a rule the filters hide is shown with every rule."""
         i = self.row_of(rid)
-        if i < 0:                                                # RF1: a rule Show hides is shown with every rule
-            self.clear_show()
+        if i < 0:
+            F.clear(self.st)
+            self.st["nav"] = F.NAV_ALL
+            self.fill()
             i = self.row_of(rid)
         if i >= 0:
             self.t.setCurrentCell(i, 0)
+            self.t.scrollToItem(self.t.item(i, 0), QAbstractItemView.PositionAtCenter)
             self.pick_row(i)
         return self.current
-
-    def clear_show(self):
-        for b in (self.f_from, self.f_cat, self.f_aff):
-            b.blockSignals(True); b.setCurrentIndex(0); b.blockSignals(False)
-        self.f_set.blockSignals(True); self.f_set.setChecked(False); self.f_set.blockSignals(False)
-        self.fill()
 
     def pick_row(self, i):
         it = self.t.item(i, 0) if i >= 0 else None
@@ -283,88 +375,146 @@ class RulesView(QWidget):
         self.current = next((r for r in self.rows if r["id"] == rid), None)
         self.show_rule(self.current)
 
+    # ------------------------------------------------------------ the panel, for one rule
     def show_rule(self, r):
         eff = self.scope == "effort"
-        for w in (self.p_value, self.b_set, self.b_reset, self.p_on, self.b_except, self.b_where, self.p_limit, self.b_fit):
+        name = self.host.effort_name or "this effort"
+        for w in (self.p_value, self.b_set, self.b_reset, self.b_except, self.b_where, self.p_limit, self.b_fit,
+                  self.p_read, self.p_set, self.p_val_label, self.p_pl_label, self.p_str_label):
             w.setVisible(False)
+        self._choices(self.p_opts, self.opt_buttons, (), None, None)
+        self._choices(self.p_pl, self.pl_buttons, (), None, None)
+        self._choices(self.p_str, self.str_buttons, (), None, None)
         if r is None:
-            self.p_text.setText("Select a rule to see its value, where it came from and how it is kept.")
+            self.p_where.setText(""); self.p_text.setText("Select a rule to see and change its value.")
             self.p_kind.setText(""); self.p_info.setText("")
             return
-        self.p_text.setText(r["text"] + (f"\n{RS.SET_FOR_EFFORT}: {RS.effort_text(r)}. The standard: {RS.standard_text(r)}."
-                                         if r.get("set") else ""))
-        kinds = {RS.FIXED: "Fixed: no switch, for anyone. " + ("An effort sets it aside only where the customer asks." if not eff else ""),
-                 RS.CHOICE: "Our choice: one value, changed here.", RS.SWITCH: "On or off."}
-        self.p_kind.setText(kinds[r["kind"]])
-        if r["kind"] == RS.CHOICE:
-            self.p_value.blockSignals(True); self.p_value.clear()
-            opts = [RS._show(c) for c in (r.get("choices") or r.get("options") or ())]
-            self.p_value.addItems(opts)
-            self.p_value.setCurrentText(RS._show(r["value"]))
-            self.p_value.blockSignals(False)
-            self.p_value.setVisible(True); self.b_set.setVisible(True)
-            self.b_reset.setVisible(eff and r["source"] == "This effort")
-        elif r["kind"] == RS.SWITCH:
-            self.p_on.blockSignals(True); self.p_on.setChecked(r["on"]); self.p_on.blockSignals(False)
-            self.p_on.setText("On for this effort" if eff else "On for every effort")
-            self.p_on.setVisible(True)
-        elif eff:
+        self.p_where.setText(f"{r['tab']}  \u00b7  {r['group']}")
+        self.p_text.setText(r["text"])
+        off = not r.get("in_force", True)
+        if off:
+            self.p_kind.setText(f"{RG.NOT_IN_FORCE} for {name}: it applies " + {RG.PL: "only when an effort is page-limited.",
+                                RG.CUI: "only when an effort is CUI."}.get(r["applies"], "elsewhere."))
+        elif r["kind"] == RS.FIXED:
+            self.p_kind.setText("Always followed. Nothing to change." + ("" if not eff else " An effort sets it aside only where the customer asks."))
+        elif r["kind"] == RG.READ:
+            self.p_kind.setText("")
+        else:
+            self.p_kind.setText("")
+        if not off and r["kind"] in (RS.CHOICE, RS.SWITCH):
+            self.p_val_label.setText(f"Value for {name}" if eff else "Value for every effort")
+            self.p_val_label.setVisible(True)
+            if r["kind"] == RS.SWITCH:
+                self._choices(self.p_opts, self.opt_buttons, ("On", "Off"), "On" if r["on"] else "Off",
+                              lambda v: self.switch(v == "On"))
+            else:
+                opts = list(r.get("choices") or r.get("options") or ())
+                if opts:
+                    self._choices(self.p_opts, self.opt_buttons, opts, r.get("value"), lambda v: self.use_value(RS._show(v)))
+                else:                                            # a value typed (a font name, a header's words)
+                    self.p_value.blockSignals(True); self.p_value.clear()
+                    self.p_value.setCurrentText(RS._show(r["value"])); self.p_value.blockSignals(False)
+                    self.p_value.setVisible(True); self.b_set.setVisible(True)
+        if r["kind"] == RG.READ:
+            self.p_read.setText(f"<b>{html.escape(value_cell(r) if eff else r.get('shown_value') or '')}</b><br>"
+                                f"Read from {html.escape(r.get('read_from') or 'elsewhere')}. Change it there.")
+            self.p_read.setVisible(True)
+        if r.get("set") and eff:
+            self.p_set.setText(f"Set for {name}. The standard is {RS.standard_text(r)}.")
+            self.p_set.setVisible(True)
+            self.b_reset.setVisible(r["kind"] != RS.FIXED)
+        if eff and r["kind"] == RS.FIXED and r["tab"] == RS.WRITING:
             self.b_except.setText("Follow the rule again" if r["source"] == "Customer" else "Set aside as the customer asks...")
             self.b_except.setVisible(True)
         if r.get("breaks") and eff:
-            self.p_limit.setText(f"Breaks the customer's limit: {r.get('limit_said') or r.get('limit')}"
+            self.p_limit.setText(f"The customer asks for {r.get('limit_said') or r.get('limit')}"
                                  + (f" ({r['limit_where']})" if r.get("limit_where") else "") + ".")
             self.b_fit.setText(f"Fit to {RS._show(r.get('fit'))}")
             self.p_limit.setVisible(True); self.b_fit.setVisible(True)
-        if (r.get("where_key") or ("",))[0]:
-            from .rulespage import _where_text
-            self.b_where.setText("Change it: " + _where_text(r["where_key"]))
+        if r.get("pl_key") and not eff:                          # RC2/RC5: the page-limited value, for every effort
+            self.p_pl_label.setVisible(True)
+            self._choices(self.p_pl, self.pl_buttons, r.get("pl_options") or (), r.get("pl_value"),
+                          lambda v: self.use_preset(r["pl_key"], v))
+        if not eff:                                              # RC4: strength, on the Global Standards only
+            self.p_str_label.setVisible(True)
+            self._choices(self.p_str, self.str_buttons, RG.STRENGTHS, r.get("strength"), lambda v: self.set_strength(v))
+        where = self._where(r)
+        if where:
+            self.b_where.setText("Change it: " + where[0])
             self.b_where.setVisible(True)
         self.p_info.setText(self.info_html(r))
+
+    def _where(self, r):
+        """(words, page key or where_key) for Change it: a look rule's own place, or the page a read value comes from."""
+        if (r.get("where_key") or ("",))[0]:
+            from .rulespage import _where_text
+            return _where_text(r["where_key"]), r["where_key"]
+        if r["kind"] == RG.READ:
+            page = {"Shred": ("Shred", ("subpass", "")), "Submission Check": ("Submission Check", ("finalcheck", "")),
+                    "Formatting (the fonts allowed for text in graphics)": ("Formatting", ("prodstd", "fonts"))}
+            return page.get(r.get("read_from"))
+        return None
 
     def open_where(self):
         r = self.current
         rp = getattr(self.host, "rules_page", None)
-        if r is None or not (r.get("where_key") or ("",))[0] or rp is None:
+        where = self._where(r) if r is not None else None
+        if where is None or rp is None:
             return None
-        return rp.open_where(r["where_key"])
+        return rp.open_where(where[1])
 
     def info_html(self, r):
         e = html.escape
-        parts = []
+        name = self.host.effort_name or "this effort"
+        eff = self.scope == "effort"
+        a = r.get("applies", RG.ALWAYS)
+        if a == RG.PL:
+            when = "Only when an effort is page-limited." + ((" " + name + (" is." if RG.page_limited(self.host.ws) else " is not.")) if eff else "")
+        elif a == RG.CUI:
+            when = "Only when an effort is CUI." + ((" " + name + (" is." if RG.is_cui(self.host.ws) else " is not.")) if eff else "")
+        elif a == RG.TYPE:
+            when = "By effort type: the effort's type can change it."
+        elif r.get("pl_key"):
+            when = f"Always. When an effort is page-limited: {RS._show(r.get('pl_value'))}."
+        else:
+            when = "Always."
+        rows = [("From", r.get("shown") or RS.OURS), ("Applies", when),
+                ("Strength", RG.STRENGTH_TEXT.get(r.get("strength"), "")),
+                ("Affects", ", ".join(r.get("affects") or ()) or "Nothing checks it yet"), ("Kept by", r.get("kept") or "")]
+        parts = [f"<p><b>{e(k)}</b><br>{e(v)}</p>" for k, v in rows if v]
         if r.get("example"):
             parts.append(f"<p><b>Example</b><br>{e(r['example'])}</p>")
-        src = []
-        for s in RS.SOURCES:
-            mark = "&#9654; " if s == r["source"] else ""
-            name = RS.SET_FOR_EFFORT if s == "This effort" else s          # RF1: the effort's own value is Set for effort
-            if s == "Chicago":
-                say = ("CMOS " + r["chicago"]) if r["chicago"] else "says nothing here"
-            elif s == "Customer" and r.get("limit") is not None:
-                say = "requires " + e(str(r.get("limit_said") or r["limit"])) + (f" ({e(r['limit_where'])})" if r.get("limit_where") else "")
-            elif s == r["source"]:
-                say = "in use" + (f": {e(r['customer'])}" if s == "Customer" and r.get("customer") else "")
-            else:
-                say = ""
-            src.append(f"{mark}{e(name)}{(': ' + say) if say else ''}")
-        parts.append("<p><b>Where the value comes from, in order</b><br>" + "<br>".join(src) + "</p>")
+        if r["tab"] in (RS.WRITING, RS.LOOK) and r["id"][:2] != "C-":
+            src = []
+            for s in RS.SOURCES:
+                mark = "&#9654; " if s == r["source"] else ""
+                nm = RS.SET_FOR_EFFORT if s == "This effort" else s
+                if s == "Chicago":
+                    say = ("CMOS " + r["chicago"]) if r.get("chicago") else "says nothing here"
+                elif s == "Customer" and r.get("limit") is not None:
+                    say = "requires " + e(str(r.get("limit_said") or r["limit"])) + (f" ({e(r['limit_where'])})" if r.get("limit_where") else "")
+                elif s == r["source"]:
+                    say = "in use" + (f": {e(r['customer'])}" if s == "Customer" and r.get("customer") else "")
+                else:
+                    say = ""
+                src.append(f"{mark}{e(nm)}{(': ' + say) if say else ''}")
+            parts.append("<p><b>Where the value comes from, in order</b><br>" + "<br>".join(src) + "</p>")
         reach = r.get("reach") or ("Copy Review and the Technical Edit macros in Word, which read this one list"
                                    if r["tab"] == RS.WRITING else "Audit, Fix a Copy and the template")
         parts.append(f"<p><b>A change reaches</b><br>{e(reach)}</p>")
-        parts.append(f"<p><b>How it is kept</b><br>{e(r['kept'] or '')}</p>")
         if r["tab"] == RS.LOOK and r.get("where"):
             parts.append(f"<p><b>Kept in</b><br>{e(r['where'])}</p>")
         return "".join(parts)
 
     # ------------------------------------------------------------ changes
-    def _done(self, what):
+    def _done(self, what, saved=None):
         diag.activity("rule_changed")
         self.fill()
         rp = getattr(self.host, "rules_page", None)
         if rp is not None and getattr(rp, "view", None) is self:
             rp.fill_summary()
         try:
-            self.host.status("Saved. " + ("This effort only." if self.scope == "effort" else "Every effort reads it now."))
+            self.host.status(saved or ("Saved. " + ("This effort only." if self.scope == "effort" else "Every effort reads it now.")))
         except Exception:  # noqa: BLE001
             pass
 
@@ -372,17 +522,20 @@ class RulesView(QWidget):
         """RF1 (his words of 2026-12-20 16:34 MT: "If the value is changed for the effort, the app needs to cnfirm
         this"): a value that departs from the standard for this effort is asked first. True to go ahead."""
         name = self.host.effort_name or "this effort"
-        msg = (f"{r['text']}\n\nThe standard ({r.get('shown') or RS.OURS}): {RS.standard_text(r)}\nFor {name}: {new}\n\n"
-               f"Only {name} changes; every other effort keeps the standard. The rule shows {RS.SET_FOR_EFFORT} until "
-               "you put it back, and the Word macros name it on every run.")
-        b = QMessageBox.question(self, f"{RS.SET_FOR_EFFORT}?", msg, QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
+        msg = (f"{r['text']}\n\nStandard ({r.get('shown') or RS.OURS}): {RS.standard_text(r)}\nFor {name}: {new}\n\n"
+               f"Other efforts keep the standard. The rule shows Set for {name} until you put it back, and the Word "
+               "macros name it on every run.")
+        b = QMessageBox.question(self, f"Set this for {name} only?", msg, QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
         return b == QMessageBox.Yes
 
     def _departs(self, r, v):
         """The value typed, as kept, when it differs from the standard for an effort (asked first); None otherwise."""
         if self.scope != "effort" or r.get("preset"):
             return None
-        got = RS.typed_look(r["field"], v) if r["tab"] == RS.LOOK else RS.readable(r["id"], v)
+        if r["tab"] == RG.GRAPHICS:
+            got = RG.g_typed(r["gkey"], v)
+        else:
+            got = RS.typed_look(r["field"], v) if r["tab"] == RS.LOOK else RS.readable(r["id"], v)
         if got is None or got == r.get("std_value"):
             return None
         return got
@@ -394,14 +547,32 @@ class RulesView(QWidget):
         v = self.p_value.currentText() if text is None else text
         new = self._departs(r, v)
         if new is not None and RS._show(new) != RS._show(r.get("value")) and not self.confirm_set(r, RS._show(new)):
+            self.show_rule(r)
             return None
-        if r.get("preset"):
+        if r["tab"] == RG.GRAPHICS:
+            got = RG.set_graphics(self.host.config_dir, r["gkey"], v, self._ws())
+        elif r.get("preset"):
             got = RS.set_preset(self.host.config_dir, r["preset"], v)
         elif r["tab"] == RS.LOOK:
             got = RS.set_look(self.host.config_dir, r["field"], v, self._ws())
         else:
             got = RS.set_value(self.host.config_dir, r["id"], v, self._ws())
         self._done("value")
+        return got
+
+    def use_preset(self, key, v):
+        """RC5: the page-limited value of a rule, for every effort (Global Standards)."""
+        got = RS.set_preset(self.host.config_dir, key, RS._show(v))
+        self._done("preset", "Saved. Every page-limited effort reads it now.")
+        return got
+
+    def set_strength(self, strength):
+        """RC4: Must or Should, for every effort."""
+        r = self.current
+        if r is None or self.scope != "standards":
+            return None
+        got = RG.set_strength(self.host.config_dir, r["id"], strength, r.get("strength_std"))
+        self._done("strength", f"Saved. {strength} for every effort.")
         return got
 
     def fit(self):
@@ -415,46 +586,20 @@ class RulesView(QWidget):
         self._done("fit")
         return got
 
-    def make_template(self, folder=None, name=None, word=None):
-        """Make template: from the rules in use (the Global Standards, or this effort with its presets and own values)."""
-        import os, sys
-        rp = getattr(self.host, "prodstd_page", None)
-        if rp is not None and hasattr(rp, "template_ready") and not rp.template_ready():
-            return None
-        ws = self._ws()
-        if name is None:
-            name = (self.host.effort_name if ws is not None else "Global Standards") or "Template"
-        if folder is None:
-            folder = rp.template_folder() if rp is not None and hasattr(rp, "template_folder") else os.path.expanduser("~")
-        if word is None and sys.platform.startswith("win"):
-            import prodword
-            word = prodword.update_fields
-        self.host.status("Making the template...")
-        try:
-            job = RS.make_template(self.host.config_dir, ws, folder, name, word=word)
-        except Exception as e:  # noqa: BLE001
-            diag.swallowed()
-            self.host.status(f"The template was not made ({type(e).__name__}).")
-            return None
-        if ws is not None:
-            try:
-                import templatereg as TR
-                TR.note_on_effort(ws, job.template_name, TR.latest(self.host.config_dir, job.template_name))
-            except Exception:  # noqa: BLE001
-                diag.swallowed()
-        diag.activity("rules_template_made")
-        self.host.status(f"Template made from the rules in use: {os.path.basename(job.copy)} in {os.path.dirname(job.copy)}.")
-        return job
-
     def reset_value(self):
         r = self.current
         if r is None or self.scope != "effort":
             return None
-        if r["tab"] == RS.LOOK:
+        if r["tab"] == RG.GRAPHICS:
+            got = RG.set_graphics(self.host.config_dir, r["gkey"], None, self._ws()) if r["kind"] != RS.SWITCH else \
+                RG.set_graphics(self.host.config_dir, r["gkey"], r.get("std_on"), self._ws())
+        elif r["kind"] == RS.SWITCH:
+            got = RG.set_switch(self.host.config_dir, r["id"], r.get("std_on", True), self._ws())
+        elif r["tab"] == RS.LOOK:
             got = RS.set_look(self.host.config_dir, r["field"], None, self._ws())
         else:
             got = RS.set_value(self.host.config_dir, r["id"], None, self._ws())
-        self._done("reset")
+        self._done("reset", "Back to the standard.")
         return got
 
     def switch(self, on):
@@ -462,21 +607,21 @@ class RulesView(QWidget):
         if r is None or r["kind"] != RS.SWITCH:
             return None
         if self.scope == "effort" and on != r.get("std_on", r["on"]) and not self.confirm_set(r, "On" if on else "Off"):
-            self.p_on.blockSignals(True); self.p_on.setChecked(r["on"]); self.p_on.blockSignals(False)
+            self.show_rule(r)
             return None
-        got = RS.set_on(self.host.config_dir, r["id"], on, self._ws())
+        got = RG.set_switch(self.host.config_dir, r["id"], on, self._ws())
         self._done("switch")
         return got
 
     def ask_exception(self, where=None):
         r = self.current
-        if r is None or r["kind"] != RS.FIXED or self.scope != "effort":
+        if r is None or r["kind"] != RS.FIXED or self.scope != "effort" or r["tab"] != RS.WRITING:
             return False
         if r["source"] == "Customer":
             where = ""
         elif where is None:
             name = self.host.effort_name or "this effort"
-            where, ok = QInputDialog.getText(self, f"{RS.SET_FOR_EFFORT}: set aside as the customer asks",
+            where, ok = QInputDialog.getText(self, f"Set aside for {name}, as the customer asks",
                                              f"{r['text']}\nThe standard: followed. For {name}: set aside, and every "
                                              "other effort keeps it.\n\nWhere does the customer ask for this? "
                                              "(document, section, page)")
