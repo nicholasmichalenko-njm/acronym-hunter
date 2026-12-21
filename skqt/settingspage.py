@@ -651,6 +651,8 @@ class _TrainingHelper:
 
 
 def _tp_gather(self, areas, everything, text):
+    if not __import__("scifbuild").has("skqt.trainsend"):
+        return {"counts": {}}
     from . import trainsend
     return trainsend.gather(self, areas, everything, text)
 
@@ -658,6 +660,10 @@ def _tp_gather(self, areas, everything, text):
 def send_training(self, out=None, areas=None, everything=False, text=False, acknowledged=None):
     """TL3 (4.274.0): Send training data left Settings for Tools > Training library > Send to the trainer...
     (skqt/trainsend); this stays for the code and the tests that call it on Settings."""
+    import secure
+    if secure.ACTIVE or not __import__("scifbuild").has("skqt.trainsend"):     # SR3: not in the SCIF build
+        self.host.status("SCIF-ready: Stationkeeper keeps no training data and sends none.")
+        return None
     from . import trainsend
     return trainsend.send(self, out, areas, everything, text, acknowledged)
 

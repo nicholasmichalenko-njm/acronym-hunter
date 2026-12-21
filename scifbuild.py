@@ -14,6 +14,7 @@ LEFT_OUT = (
     "diagwatch",                                                                     # Qt's messages, kept in the logs
     "trainpack", "trainerlink", "skqt.trainingwin", "skqt.trainerpage", "trainercheck",  # Send training data, the trainer
     "trainlib", "trainsession", "skqt.trainlibpage", "skqt.trainsessview", "skqt.trainsend",   # TL1-TL3: the Training library
+    "skqt.fixshareview",                                                             # TL4: fixes to share, in the trainer
 )
 _found = {}
 

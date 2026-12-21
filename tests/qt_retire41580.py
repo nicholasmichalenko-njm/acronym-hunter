@@ -43,9 +43,9 @@ check("Quick tools is not in the menu or the switcher; the zones are four", "too
       and "tools" not in dict(MW.SWITCHER) and [g for g, _i in MW.RAIL] == ["Effort", MW.FORMATTING, "Settings"]
       and set(MW.STEP_KEYS) >= {"home", "library", "assign", "matrix", "setups", "drafts", "finalcheck"})
 check("... nor in Ctrl+K", not HC.page_now(w, "tools"))
-check("the top bar's Tools menu: the four loose-file tools, then Themes and Shred accuracy",
+check("the top bar's Tools menu: the four loose-file tools, then Themes, Shred accuracy and (4.272.0) Training library",
       TMN.labels(w) == ["Make a Word file from a PDF...", "Full Text...", "Reviewer markups", "What changed", "Themes",
-                        "Shred accuracy"] and w.tools_btn.isVisibleTo(w), TMN.labels(w))
+                        "Shred accuracy", "Training library"] and w.tools_btn.isVisibleTo(w), TMN.labels(w))
 check("Themes, Accuracy and Check a Draft light Shred and Drafts", MW.RAIL_OF["sort"] == "assign"
       and MW.RAIL_OF["shredacc"] == "assign" and MW.RAIL_OF["audit"] == "drafts")
 TMN.run(w, "compare"); pump()

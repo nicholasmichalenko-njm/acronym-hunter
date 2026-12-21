@@ -69,6 +69,12 @@ class SessionView(QWidget):
             self.page.stack.setCurrentWidget(self)
             self.show_next()
             return len(s.lines)
+        if self.resumable() and getattr(self, "ask_drop", True):
+            from PySide6.QtWidgets import QMessageBox
+            if QMessageBox.question(self, "Start a new session", f"The session you stopped has {s.left()} line(s) not "
+                                    "answered. Start a new one and drop them? The answers you gave stay.",
+                                    QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel) != QMessageBox.Yes:
+                return None
         srcs, _left = TL.sources(self.host.efforts, self.page._dirs()[1])
         allowed = [(n, r) for n, r in srcs if n != TL.LOOSE]
         if files is None and efforts is None:

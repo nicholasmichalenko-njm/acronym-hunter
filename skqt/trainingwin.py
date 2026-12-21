@@ -556,6 +556,7 @@ class TrainingWindow(QMainWindow):
         self.lbl_score = card.add(D.label(""))
         cb = CommandBar(); self.bars["keep"] = cb; card.body.addWidget(cb)
         cb.add("Put back", lambda: self.undo_knowledge(), "The reader and knowledge before the last change")
+        cb.add("Fixes to share...", lambda: self.fixes_to_share(), "Only the misread fixes ticked go out with the reader")
         cb.add("Share with everyone...", lambda: self.build_pack())
         self.btn_keep = cb.primary("Keep", lambda: self.keep_reader(), "Use the new reader on this PC")
         self.lbl_know = card.add(D.label("", "muted"))
@@ -563,6 +564,14 @@ class TrainingWindow(QMainWindow):
                          "SharePoint folder: never GitHub, email or personal storage.", "crit"))
         v.addWidget(card)
         v.addStretch(1)
+
+    def fixes_to_share(self, answer=None):
+        """TL4 (4.274.0): tick the misread fixes that go out with Share with everyone (skqt/fixshareview)."""
+        from .fixshareview import open_dialog
+        got = open_dialog(self, eng.CONFIG_DIR, eng.read_ocr_fix_rows(), answer)
+        if got is not None:
+            self.status(f"{len(got)} misread fix(es) go out with the next reader; the rest stay on this PC.")
+        return got
 
     def keep_refresh(self):
         import tess_train

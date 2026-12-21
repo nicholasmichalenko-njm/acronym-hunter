@@ -1460,6 +1460,7 @@ TRAINING LIBRARY (4.272.0 TO 4.274.0)
     proposal manager. Not in SCIF-ready.
   - Start a session: efforts, added files, or both. The lines the readers are least sure of come first; Confirm, Fix
     the text, Not text or Skip each one. Stop for now and pick it up later. Added files are asked their sensitivity.
+  - Reader trainer > Keep it? > Fixes to share...: only the misread fixes ticked there go out with a reader update.
   - More > Send to the trainer... makes the training data file (it left Settings). Lines stay in their effort's
     folder and leave with it; lines not in an effort stay in the Training library folder of Stationkeeper Data.
 

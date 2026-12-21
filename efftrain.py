@@ -85,6 +85,13 @@ def add_at(root, kind, read, right="", places=(), crop=None, extra=None):
     return x
 
 
+def own_crop(x):
+    """4.272.0: the sample's picture is its own training_crops/<id>.png (never a path that leaves its folder, from a
+    samples file another PC wrote)."""
+    c = str(x.get("crop") or "")
+    return c.startswith(CROPS + "/") and bool(CROP_NAME.match(c[len(CROPS) + 1:]))
+
+
 def remove(s, sid):
     """4.56.0: Undo of a fix: the sample with this id leaves the effort's samples (its crop, if any, too). True when
     it was there."""
@@ -101,7 +108,7 @@ def remove_at(root, sid):
     try:
         W.write_json(path_of(root), {"format": FORMAT, "samples": keep})
         for r in gone:
-            if r.get("crop", "").startswith(CROPS + "/") and os.path.isfile(os.path.join(root, r["crop"])):
+            if own_crop(r) and os.path.isfile(os.path.join(root, r["crop"])):
                 os.remove(os.path.join(root, r["crop"]))
     except OSError:
         import diag

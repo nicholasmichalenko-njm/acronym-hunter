@@ -300,18 +300,6 @@ TOPICS = [
    "Press Score the set. Each RFP shows its scores; the set's scores go in By release."],
   ["The set stays on this PC. The build scores it each release and logs the numbers only, never a file's name or text.",
    "The build stops when recall drops below the floor: the first run's score, raised as the shred gets better."]),
- ("training", "Tools", "Training library",
-  "Tools > Training library. Every picture line that will teach the reader, from every effort on this PC whose "
-  "sensitivity is set and at most CUI, and from files not in an effort. For Production and the proposal manager.",
-  "When you have time to make the reader better, or before you send what this PC taught to the person who trains it.",
-  ["Pick a row to Fix the text or Remove it. Taught yet says Sent, In the trainer or Not yet.",
-   "Start a session: tick efforts, add files (from any folder, an older proposal too), or both. Say once how sensitive "
-   "added files are.",
-   "The lines the readers are least sure of come first. Confirm, Fix the text, Not text or Skip each one. Stop for now "
-   "keeps the session for later.",
-   "More > Send to the trainer... saves one file for the approved folder."],
-  ["Lines stay in their effort's folder and leave with it; lines from added files stay in the Training library "
-   "folder of Stationkeeper Data. Not in SCIF-ready."]),
  ("crosswalk", "Matrix & Outline", "Crosswalk",
   "Matrix > More > The L/M crosswalk... Section L says how to write the proposal, Section M says how the customer scores it, and "
   "Section C, the SOW or the PWS says the work. Each row is one instruction beside the factor that scores it and the work "
@@ -792,8 +780,8 @@ TOPICS = [
   [], []),
 ]
 
-from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY      # 3.66.0: kept apart so this file stays under 800 lines
-TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY]     # 3.84.0: Verify; 3.96.0: Team, the path
+from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING      # 3.66.0: kept apart so this file stays under 800 lines
+TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING]     # 3.84.0: Verify; 3.96.0: Team, the path
 TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "fixcopy") + 1, APPLYWORD)   # 3.67.0
 for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections in their new homes
     for _t in TOPICS:

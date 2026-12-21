@@ -171,8 +171,40 @@ roots = g.tp_effort_roots()
 check("the library's own folder goes with Send to the trainer", TL.loose_root(data) in roots and k_root in roots, roots)
 check("... and its highest sensitivity is the file's", getattr(g, "tp_top", -1) >= S.PROP)
 
+# a samples file from another PC cannot point outside its folder
+outside = os.path.join(tmp, "outside.png"); img.save(outside)
+rows_ = ET.load(k_root) + [{"id": "eeeeeeeeeeee", "kind": "misread", "read": "X", "right": "Y", "where": "",
+                            "crop": "training_crops/../../outside.png", "when": "2026-12-21T09:00:00"}]
+W.write_json(ET.path_of(k_root), {"format": 1, "samples": rows_})
+check("a picture path that leaves the folder is not shown", all(r["id"] != "eeeeeeeeeeee" for r in TL.rows([("Kestrel", k_root)])))
+ET.remove_at(k_root, "eeeeeeeeeeee")
+check("... and Remove never deletes it", os.path.isfile(outside))
+
+# an answer for an effort removed since the session began is not kept (its folder is not made again)
+import shutil
+s4 = TS.Session(data)
+s4.start([], -1, [("Kestrel", k_root)], read=first, second=second)
+shutil.rmtree(k_root)
+check("an effort removed since the session began gets no answer", s4.answer(s4.next()["key"], "confirmed") is None
+      and not os.path.exists(k_root))
+s4.end()
+
+# ------------------------------------------------------------------ TL4: only the fixes ticked go out with a reader
+import fixshare as FS, zipfile as ZF
+A.CONFIG_DIR = cfg; A.OCR_FIXES_FILE = os.path.join(cfg, "ocr_corrections.csv")
+A.write_ocr_fix_rows([["0RBIT", "ORBIT", ""], ["KSTR", "KSTL", "Kestrel"]])
+A.SANDBOX_TEMP = tmp
+pk = os.path.join(tmp, "p1.skknow"); info = A.make_knowledge_pack(pk, "t")
+check("nothing ticked: no misread fix goes out", "ocr_corrections.csv" not in info["files"] and info["counts"]["ocr_fixes"] == 0, info)
+FS.set_shared(cfg, ["0RBIT"])
+pk = os.path.join(tmp, "p2.skknow"); info = A.make_knowledge_pack(pk, "t")
+with ZF.ZipFile(pk) as z:
+    body = z.read("knowledge/ocr_corrections.csv").decode("utf-8-sig")
+check("only the ticked fix goes out", "0RBIT" in body and "KSTR" not in body and info["counts"]["ocr_fixes"] == 1, body)
+check("the fixes on this PC stay as they were", len(A.read_ocr_fix_rows()) == 2)
+
 # ------------------------------------------------------------------ the SCIF build
-for m in ("trainlib", "trainsession", "skqt.trainlibpage", "skqt.trainsessview", "skqt.trainsend"):
+for m in ("trainlib", "trainsession", "skqt.trainlibpage", "skqt.trainsessview", "skqt.trainsend", "skqt.fixshareview"):
     check(f"the SCIF build leaves {m} out", m in SB.LEFT_OUT)
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)

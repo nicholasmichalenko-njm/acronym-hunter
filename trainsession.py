@@ -296,6 +296,8 @@ class Session:
         x = next((y for y in self.lines if y["key"] == key), None)
         if x is None or how not in ANSWERS:
             return None
+        if x["root"] != self.folder and not os.path.isdir(x["root"]):
+            return None                                  # its effort was removed since the session began
         if how == "skipped":
             x["answer"] = "skipped"
             self.save()

@@ -77,7 +77,7 @@ def rows(srcs, sent=(), trainer=()):
     for name, root in srcs:
         for x in ET.load(root):
             sid = x.get("id")
-            crop = os.path.join(root, *str(x.get("crop") or "").split("/")) if x.get("crop") else ""
+            crop = os.path.join(root, *x["crop"].split("/")) if ET.own_crop(x) else ""
             if not sid or not crop or not os.path.isfile(crop):
                 continue
             taught = "In the trainer" if sid in trainer else ("Sent" if sid in sent else "Not yet")
