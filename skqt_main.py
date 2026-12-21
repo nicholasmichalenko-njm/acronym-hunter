@@ -89,8 +89,10 @@ def main(argv=None):
     except Exception:                                # noqa: BLE001  settings unreadable: Windows decides
         design.apply(app)
     import diag
-    import diagwatch                                  # 4.43.1 (ST53): Qt's own messages, a window that stops answering,
-    diagwatch.install(app)                            # and errors while Python cleans up
+    import scifbuild as SB                            # 4.256.0 (SR3): the SCIF build leaves the watch out
+    if SB.has("diagwatch"):
+        import diagwatch                              # 4.43.1 (ST53): Qt's own messages, a window that stops answering,
+        diagwatch.install(app)                        # and errors while Python cleans up
     diag.activity("qt_started")
     try:                                             # 4.30.1: the program's own working folder is out of sight. Only
         if "--selftest" not in args and getattr(sys, "frozen", False):     # in the installed program, never while it is
@@ -137,7 +139,8 @@ def main(argv=None):
         with open(os.path.join(A.SANDBOX_DIR, "qt_selftest.txt"), "w", encoding="utf-8") as f:
             import secure                                # 2.97.0: the SCIF build's check reads the mode here
             f.write("QT SELFTEST " + ("PASS" if ok else "FAIL") + f" (scan: {scan})"
-                    + (" mode: SCIF-ready" if secure.ACTIVE else "") + "\n")
+                    + (" mode: SCIF-ready" if secure.ACTIVE else "")
+                    + (" " + SB.report() if secure.build_scif() else "") + "\n")   # 4.256.0 (SR3): what the SCIF build left out
         w.close()
         files = [a for a in args[args.index("--selftest") + 1:] if os.path.isfile(a)]
         if files:                                        # 2.74.0: the release smoke test scans the sample files

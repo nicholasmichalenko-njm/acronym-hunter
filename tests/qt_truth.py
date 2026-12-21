@@ -1,6 +1,6 @@
 """3.3.0 Deliver > Wall of Truth, offscreen: + Truth adds one to the table; changing its value keeps the old one; Check
 the drafts reads the Volumes folder and lists findings with volume, section and sentence; Right as written leaves one
-out; Save to the team's wall and Add the team's facts carry a fact to another effort; Export the wall and the findings."""
+out; Save to the Global facts and Add the Global facts carry a fact to another effort; Export the wall and the findings."""
 import os, sys, tempfile, zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -53,14 +53,14 @@ check("Export... the findings", os.path.isfile(x))
 y = pg.export_wall(os.path.join(tmp, "wall.docx"))
 check("Export the wall... a Word page", "Cleared staff" in zipfile.ZipFile(y).read("word/document.xml").decode("utf-8"))
 pg.table.selectRow(0)
-check("Save to the team's wall", pg.to_team() == 1 and WT.team_load(cfg)[0]["label"] == "Cleared staff")
+check("Save to the Global facts", pg.to_team() == 1 and WT.team_load(cfg)[0]["label"] == "Cleared staff")
 check("Confirm dates the selected truth today", pg.confirm() == 1)
 w.go("home"); app.processEvents()
 w.close_effort(); w.go("home"); app.processEvents()
 f.name.setText("Falcon"); f.saved.choose(tmp); f.create(); app.processEvents()
 w.go("truth"); app.processEvents()
-check("another effort is told the team's wall has a fact for it", "1 more" in pg.note.text(), pg.note.text())
-check("Add the team's facts brings it in", pg.add_team() == 1 and pg.table.item(0, 1).text() == "Cleared staff")
+check("another effort is told the Global facts have a fact for it", "1 more" in pg.note.text(), pg.note.text())
+check("Add the Global facts brings it in", pg.add_team() == 1 and pg.table.item(0, 1).text() == "Cleared staff")
 pg.table.selectRow(0)
 check("Remove", pg.remove() == 1 and pg.table.rowCount() == 0)
 w.close()

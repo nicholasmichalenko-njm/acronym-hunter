@@ -6,7 +6,7 @@ and Word judge the same way. Export the style sheet... gives authors a Word file
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QFileDialog, QGridLayout, QHBoxLayout, QHeaderView, QInputDialog, QListWidget, QListWidgetItem,
+from PySide6.QtWidgets import (QFileDialog, QGridLayout, QHBoxLayout, QHeaderView, QInputDialog, QListWidget,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import techedit as T
@@ -41,9 +41,10 @@ class StyleSheetPage(QWidget):
         self.words = QListWidget(); self.words.setSelectionMode(QListWidget.ExtendedSelection); words.add(self.words)
         words.add(self._pair("Add words...", self.add_words, self.remove_words))
         g.addWidget(words, 0, 1)
-        rules = D.Card("Rules on in this effort", "Untick a rule to leave it out of this effort's reviews, here and in Word.")
-        self.rules = QListWidget(); rules.add(self.rules)
-        self.rules.itemChanged.connect(lambda it: self.rule_toggled(it))
+        rules = D.Card("Rules", "Which rules are on, and their values, are on the Rules page (Writing tab), for every "
+                       "effort or this one.")              # RU2 (4.244.0): his card of 2026-12-18 20:30 MT moves them there
+        self.b_rules = D.button("Open Rules", None, lambda: self.open_rules()); rules.add(self.b_rules)
+        self.rules_said = D.label("", "muted"); rules.add(self.rules_said)
         g.addWidget(rules, 0, 2)
         keep = D.Card("Keep together", "Kept on one line in Word, with numbers and units, initials, Section L.4 and the like. "
                       "Acronyms with a space or slash are added for you.")
@@ -103,13 +104,12 @@ class StyleSheetPage(QWidget):
         for a, b in sorted(s["terms"].items()):
             r = self.terms.rowCount(); self.terms.insertRow(r)
             self.terms.setItem(r, 0, QTableWidgetItem(a)); self.terms.setItem(r, 1, QTableWidgetItem(b))
-        self.rules.blockSignals(True); self.rules.clear()
-        for r_ in T.rules():
-            it = QListWidgetItem(f"{r_['group']}: {r_['finds']}"); it.setData(Qt.UserRole, r_["id"])
-            it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
-            it.setCheckState(Qt.Unchecked if r_["id"] in s["off"] else Qt.Checked)
-            self.rules.addItem(it)
-        self.rules.blockSignals(False)
+        try:
+            import ruleset as RS
+            off = RS.writing_off(self.host.config_dir, self.host.ws)
+            self.rules_said.setText(f"{len(off)} writing rule(s) off in this effort." if off else "Every writing rule is on.")
+        except Exception:  # noqa: BLE001
+            self.rules_said.setText("")
         self.words.clear(); self.words.addItems(s["words"])
         acr = self.acronyms()
         rows = [(k["text"], k["kind"], True) for k in s["keep"]]
@@ -133,12 +133,14 @@ class StyleSheetPage(QWidget):
         return [t.item(r, 0).text() for r in sorted({i.row() for i in t.selectedIndexes()}) if t.item(r, 0).data(Qt.UserRole)]
 
     # ------------------------------------------------------------ changes
-    def rule_toggled(self, it):
-        s = self.sheet(); rid = it.data(Qt.UserRole)
-        off = set(s["off"])
-        (off.discard if it.checkState() == Qt.Checked else off.add)(rid)
-        s["off"] = sorted(off); self.save_sheet(s)
-        return s["off"]
+    def open_rules(self):
+        """The Rules page, Writing tab, for this effort."""
+        self.host.go("rules")
+        rp = getattr(self.host, "rules_page", None)
+        if rp is not None:
+            rp.show_family(0)
+            rp.view.scope = "effort"; rp.view.refresh(); rp.view.show_tab("Writing")
+        return rp
 
     def add_term(self, written=None, write=None):
         if written is None:
@@ -208,11 +210,16 @@ class StyleSheetPage(QWidget):
         rows = [(a, b) for a, b in sorted(s["terms"].items())] + [(w, "known word") for w in s["words"]]
         rows += [(k["text"], "kept together on one line") for k in s["keep"]]
         rows += [(w, "proper noun: capitalized") for w in s["proper"]]
-        rows += [(T.RULE[r]["finds"], "off in this effort") for r in s["off"] if r in T.RULE]
+        import ruleset as RS                               # RU2: the rules and values in use, from the Rules page
+        off = RS.writing_off(self.host.config_dir, self.host.ws)
+        vals = RS.writing_values(self.host.config_dir, self.host.ws)
+        rows += [(T.RULE[r]["finds"], "off in this effort") for r in off if r in T.RULE]
+        caps = vals.get("numbered_parts") != "Lower case"
         rows += [("Numbers", "one to nine spelled out; 10 and up as numerals; numerals with units"),
-                 ("Percent", "15% with numerals, the same way throughout"),
-                 ("Numbered parts", "Section L.4, Volume II, Figure 3 capitalized; the section, this figure in lower case"),
-                 ("Sentences", f"at most {T.SENTENCE_MAX} words"), ("Lists of three or more", "a comma before and or or")]
+                 ("Percent", ("15%" if vals.get("percent", "%") == "%" else "15 percent") + ", the same way throughout"),
+                 ("Numbered parts", "Section L.4, Volume II, Figure 3 capitalized; the section, this figure in lower case" if caps
+                  else "section L.4, volume II, figure 3 in lower case"),
+                 ("Sentences", f"at most {vals.get('long_sentence', T.SENTENCE_MAX)} words"), ("Lists of three or more", "a comma before and or or")]
         if path is None:
             cur = getattr(getattr(self.host, "techedit_page", None), "cur", None)
             start = os.path.join(os.path.dirname(cur) if cur else os.path.expanduser("~"), "Style sheet.docx")

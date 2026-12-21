@@ -77,7 +77,7 @@ def _places(page, term):
 # 4.213.0 (AM4; C15 to C23, his comments 2026-12-16 18:15-18:18 MT): Edit... opens the Meanings window (Meanings... and the
 # old Edit form go); Fix the term, Not a term and Take out of the list are Decide's (Send back to Decide); Add to database
 # has a tick for each database; one Author Review toggle; Find in the documents (C9)
-ROW = ("Edit...", "Change type...", "Send back to Decide", "Add to database", "Tag: Author Review", "Find in the documents")
+ROW = ("Edit...", "Change type...", "Correct the term...", "Send back to Decide", "Add to database", "Tag: Author Review", "Find in the documents")
 TAG, UNTAG = "Tag: Author Review", "Remove tag for Author Review"
 DATABASES = (("mine", "My database (this PC)"),)     # AM2 adds more (C7); one tick each
 
@@ -99,11 +99,21 @@ def row_actions(page):
     on = tagged(page)
     return dl + [("Edit...", lambda: __import__("skqt.meanpick", fromlist=["x"]).open_window(page)),
             ("Change type...", lambda: __import__("skqt.acrtypeui", fromlist=["x"]).ask(page)),   # 4.168.3 (TY1)
+            ("Correct the term...", lambda: correct(page)),                                    # 4.248.0 (TF-A)
             ("Send back to Decide", lambda: back_to_decide(page)),
             ("Add to database", lambda: to_database(page, "mine")),
             (UNTAG if on else TAG, lambda: review(page, not on)),
             ("Find in the documents", lambda: find(page))] + (
         [("Put back in the list", lambda: page.set_status("In the list"))] if written(page) else [])   # 4.211.1 (UO-B)
+
+
+def correct(page, terms=None):
+    """4.248.0 (TF-A; his card TF2 "Card and List, one window"): LEOPs to LEOps, here, in his database and as a wrong form."""
+    terms = terms or page.selected()
+    if len(terms) != 1:
+        page.host.toast("Pick one term to correct.")
+        return ""
+    return __import__("skqt.wrongform", fromlist=["x"]).on_list(page, terms[0])
 
 
 def written(page, terms=None):

@@ -401,3 +401,76 @@ def open_refused(w, run=True):
     if run:
         d.exec()
     return d
+
+
+def _removed(ws):
+    import effortbookhold as EH
+    import effortrec as R
+    if ws is None or not os.path.isfile(os.path.join(ws.root, "record.json")):
+        return []
+    try:
+        return EH.removed(R.Record(ws.root))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return []
+
+
+def open_removed(w, run=True):
+    """4.256.0 (open item 150 c): Overview > More > Rows removed in Excel... A data call, a question, a truth or a customer
+    person removed after it was deleted in Excel, and Put back. Returns the dialog."""
+    import branding as BR
+    import effortbookhold as EH
+    import effortrec as R
+    items = _removed(w.ws)
+    d = QDialog(w); d.setWindowTitle("Rows removed in Excel"); d.resize(860, 420)
+    v = QVBoxLayout(d)
+    pm = is_pm(w)
+    name = ""
+    try:
+        name = BR.proposal_manager(R.Record(w.ws.root))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    if not items:
+        words = "Nothing removed after it was deleted in Excel."
+    elif pm:
+        words = ("These rows were deleted in the effort's workbook and then removed from the effort. Put one back and it is in "
+                 "the effort again, as it was, and written into the workbook.")
+    else:
+        words = ("These rows were deleted in the effort's workbook and then removed from the effort. Only the proposal manager"
+                 + (f" ({name})" if name else "") + " puts them back.")
+    d.note = D.label(words, None)
+    v.addWidget(d.note)
+    d.table = _table([(x["tab"], x["label"], x.get("by") or "", (x.get("at") or "").replace("T", " ")) for x in items],
+                     ["Tab", "What it was", "Deleted in Excel by", "Removed"])
+    v.addWidget(d.table, 1)
+
+    def back():
+        i = d.table.currentRow()
+        if i < 0 or i >= len(items):
+            w.status("Pick a row first.")
+            return
+        if not is_pm(w):
+            return
+        rec = R.Record(w.ws.root)
+        n = next((k for k, x in enumerate(EH.removed(rec)) if x["n"] == items[i]["n"]), -1)
+        if EH.restore(rec, n, who=_me(w)):
+            w.toast(f"{items[i]['label']}: put back in the effort")
+            tick(w)
+        _reread(w)
+        refresh_lines(w)
+        if run:
+            d.accept()
+            if _removed(w.ws):
+                open_removed(w)
+
+    row = QHBoxLayout()
+    d.b_back = D.button("Put back", "primary", back, "The row is in the effort again, as it was, and written into the workbook")
+    d.b_back.setEnabled(pm and bool(items))
+    row.addWidget(d.b_back)
+    row.addStretch(1); row.addWidget(D.button("Close", "ghost", d.reject)); v.addLayout(row)
+    if items:
+        d.table.selectRow(0)
+    w.effort_removed_dialog = d
+    if run:
+        d.exec()
+    return d

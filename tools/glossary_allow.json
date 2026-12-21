@@ -1115,6 +1115,46 @@
    }
   ]
  },
+ "acrwrong.py": {
+  "review": [
+   {
+    "s": "Needs Review",
+    "why": "status value saved and compared (startswith/==)"
+   }
+  ]
+ },
+ "skqt/teamsheetview.py": {
+  "global": [
+   {
+    "s": "Global",
+    "why": "the Wall of Truth page's switch, This effort | Global (his card 2026-12-20 10:56 MT, Global Wall of Truth)"
+   }
+  ]
+ },
+ "ruleset.py": {
+  "sentence": [
+   {
+    "s": "Sentences are at most",
+    "why": "grammar: the long sentence rule (sentences of prose)"
+   }
+  ]
+ },
+ "xrefreview.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a Copy Review finding (techedit's shape), read by the page"
+   }
+  ]
+ },
+ "xrefchanges.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a Copy Review finding (techedit's shape), read to match a reference across drafts"
+   }
+  ]
+ },
  "homefolders.py": {
   "team-lists": [
    {

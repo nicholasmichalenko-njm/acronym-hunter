@@ -8,6 +8,9 @@ the card (T2, 10:24 MT): "A line across the top, always shown".
 Customer's lists: N (this effort), with Add a file, saved with the effort (the same lists window the page had a button
 for). My database: N terms (this PC), with Add a file, which runs the loader Global Lists runs and fills the same
 file. Each says in brackets where it applies. A program has no customer, so it shows only My database.
+4.252.0 (AM2; his C7, C8, C11, C36 of 2026-12-16): Customer's lists: N of M in use (this effort) and Databases: N of M in
+use (this PC), each a dropdown with a tick per list or database; the scan reads only the ticked ones. No Add a file here:
+customer's lists come in through Documents, databases are added and removed in Settings (settingsdbs).
 
 fit(main) -> the line says less when the row is too narrow for the tabs and the line (4.179.0)
 show(main, head) -> the line, shown on the tab row, right of the tabs, while an Acronyms tab is open
@@ -19,7 +22,7 @@ from PySide6.QtWidgets import QFileDialog, QFrame, QHBoxLayout
 import diag
 from . import design as D
 
-CUST, DB = "Customer's lists", "My database"
+CUST, DB = "Customer's lists", "Databases"
 
 
 def _session(main):
@@ -37,12 +40,83 @@ def db_terms():
         return 0
 
 
-def counts(main):
-    import programs as PG
+def _lists(main):
     ws = getattr(main, "ws", None)
     s = _session(main)
-    lists = None if ws is None or PG.holds(ws) else len(getattr(s, "client_lists", None) or ws.get("client_lists", []) or [])
-    return lists, db_terms()
+    return list(getattr(s, "client_lists", None) or (ws.get("client_lists", []) if ws is not None else []) or [])
+
+
+def _off(main):
+    ws = getattr(main, "ws", None)
+    return set(ws.get("client_lists_off", []) or []) if ws is not None else set()
+
+
+def counts(main):
+    """((customer's lists in use, all) or None for a program, (databases in use, all)) (4.252.0, AM2)."""
+    import acrdbs
+    import programs as PG
+    ws = getattr(main, "ws", None)
+    lists = None
+    if ws is not None and not PG.holds(ws):
+        names = [x.get("name") for x in _lists(main)]
+        lists = (sum(1 for n in names if n not in _off(main)), len(names))
+    return lists, acrdbs.in_use()
+
+
+def set_list_on(main, name, on):
+    """AM2 (C11): a customer's list ticked on or off for this effort; its meanings are used only while ticked."""
+    ws = main.ws
+    off = _off(main)
+    off.discard(name) if on else off.add(name)
+    ws.set("client_lists_off", sorted(off))
+    s = _session(main)
+    if s is not None:
+        s.set_client_lists(_lists(main))
+    refresh(main)
+    return sorted(off)
+
+
+def set_db_on(main, key, on):
+    """AM2 (C7): a database ticked on or off for the scan, on this PC (Settings shows the same ticks)."""
+    import acrdbs
+    acrdbs.set_on(key, on)
+    sp = getattr(main, "settings_page", None)
+    if sp is not None and hasattr(sp, "fill_databases"):
+        sp.fill_databases()
+    refresh(main)
+    return acrdbs.in_use()
+
+
+def cust_menu(main):
+    """The Customer's lists dropdown: a tick per list (this effort), then Open the lists..."""
+    from PySide6.QtWidgets import QMenu
+    box = main.acr_topline
+    m = QMenu(box.cust)
+    off = _off(main)
+    for x in _lists(main):
+        name = x.get("name") or "Customer's list"
+        a = m.addAction(name); a.setCheckable(True); a.setChecked(name not in off)
+        a.triggered.connect(lambda on, n=name: set_list_on(main, n, on))
+    if m.actions():
+        m.addSeparator()
+    m.addAction("Open the lists...", lambda: open_lists(main))
+    box.cust.setMenu(m)
+    return m
+
+
+def db_menu(main):
+    """The Databases dropdown: a tick per database (this PC), then Add or remove databases in Settings..."""
+    import acrdbs
+    from PySide6.QtWidgets import QMenu
+    box = main.acr_topline
+    m = QMenu(box.db)
+    for key, words, on in acrdbs.entries():
+        a = m.addAction(words); a.setCheckable(True); a.setChecked(on)
+        a.triggered.connect(lambda on, k=key: set_db_on(main, k, on))
+    m.addSeparator()
+    m.addAction("Add or remove databases in Settings...", lambda: main.go("settings"))
+    box.db.setMenu(m)
+    return m
 
 
 def add_customer(main, paths=None):
@@ -102,8 +176,8 @@ def fit(main):
 
     def say(short):
         if n_lists is not None:
-            box.cust.setText(f"{CUST}: {n_lists}" + ("" if short else " (this effort)"))
-        box.db.setText(f"{DB}: {n_db:,}" + ("" if short else " terms (this PC)"))
+            box.cust.setText(f"{CUST}: {n_lists[0]} of {n_lists[1]}" + ("" if short else " in use (this effort)"))
+        box.db.setText(f"{DB}: {n_db[0]} of {n_db[1]}" + ("" if short else " in use (this PC)"))
 
     say(False)
     m = lay.contentsMargins()
@@ -113,25 +187,21 @@ def fit(main):
     short = main.page_tabs.sizeHint().width() + box.sizeHint().width() + others + m.left() + m.right() + lay.spacing() > row.width()
     if short:
         say(True)
-    box.db.setToolTip("Terms in your acronym database, on this PC")
     return short
 
 
 def _build(main):
     box = QFrame()
     h = QHBoxLayout(box); h.setContentsMargins(0, 0, D.SPACE["l"], 0); h.setSpacing(D.SPACE["s"])
-    box.cust = D.button(CUST, "ghost", lambda: open_lists(main), "The customer's own acronym lists for this effort: their "
-                        "terms are found and their meanings come first. Opens the lists")
-    box.cust_add = D.button("Add a file", None, lambda: add_customer(main), "A list the customer gave you (Excel, CSV, "
-                            "Word, PDF or a picture). Kept with this effort only")
-    box.db = D.label("", None, wrap=False)
-    box.db_add = D.button("Add a file", None, lambda: add_database(main), "Your acronym database file. It fills the same "
-                          "database Global Lists shows, for every effort on this PC")
-    for w in (box.cust, box.cust_add):
-        h.addWidget(w)
+    # 4.252.0 (AM2; C7, C8, C11, C36): each a dropdown with a tick per list or database; no Add a file here (customer's
+    # lists come in through Documents, databases are added and removed in Settings)
+    box.cust = D.button(CUST, "ghost", None, "The customer's own acronym lists for this effort: their terms are found and "
+                        "their meanings come first. Tick the ones the scan uses")
+    box.db = D.button(DB, "ghost", None, "The acronym databases on this PC. Tick the ones the scan runs against; add or "
+                      "remove them in Settings")
+    h.addWidget(box.cust)
     h.addSpacing(D.SPACE["xl"])
-    for w in (box.db, box.db_add):
-        h.addWidget(w)
+    h.addWidget(box.db)
     # on the tab row itself, right of the tabs: a row of its own took 30 px from every tab, and the card on Decide's
     # page then folded its meanings at a usual window height (found by the PC build, 2026-12-09)
     lay = main.page_tabs_box.layout()
@@ -145,10 +215,10 @@ def refresh(main):
     if box is None:
         return None
     n_lists, n_db = counts(main)
-    for w in (box.cust, box.cust_add):
-        w.setVisible(n_lists is not None)
+    box.cust.setVisible(n_lists is not None)
+    cust_menu(main); db_menu(main)                       # AM2: the ticks as they are now
     box.nums = (n_lists, n_db)
-    fit(main)                                            # 4.179.0: "(this effort)" and "terms (this PC)" when there is room
+    fit(main)                                            # 4.179.0: "in use (this effort)" and "in use (this PC)" when there is room
     return n_lists, n_db
 
 

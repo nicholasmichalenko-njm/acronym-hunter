@@ -22,6 +22,20 @@ KEYS = {
     "shred_fit": ("Shred", "Fit the page to the window", "Ctrl+0"),
     "shred_sort": ("Shred", "Sort the pieces into topics, or stop sorting", "Ctrl+T"),
 }
+# 4.256.0 (H3): every option of Shred's one menu, by "shred:" and its key, with no key until the person gives it one (a
+# key alone, such as P, is allowed there: K3). It works on Shred and shows in the option's hover and its "?" card.
+SHRED_OPTION = "shred:"
+
+
+def _shred_options():
+    try:
+        import shredoptions
+        return {SHRED_OPTION + k: ("Shred", w, "") for _g, _n, opts in shredoptions.groups() for k, w, _t in opts}
+    except Exception:                                # noqa: BLE001  the list still holds the other keys
+        return {}
+
+
+KEYS.update(_shred_options())
 # K1: as Windows has them; listed so a person knows them, never set here
 FIXED = ((EVERYWHERE, "Ctrl+Z", "Undo the last change on the page"),
          (EVERYWHERE, "Enter, Esc, Tab, the arrows", "As in every Windows program"),
@@ -29,7 +43,7 @@ FIXED = ((EVERYWHERE, "Ctrl+Z", "Undo the last change on the page"),
          ("Shred", "Ctrl+click", "Select several pieces"),
          (EVERYWHERE, "Alt+click", "With the Note this box open: point the note at a control"),
          ("Shred", "Delete, J, S, Shift+S, A, M, Shift+M, B, F, N, Q, T, O, H, 1 to 9, Alt+1 to Alt+9", "Shred's own keys"))
-# Shred's own keys, made on its page (skqt/assign.py) and not settable here yet (H3): a key set for Shred, or for
+# Shred's own keys, made on its page (skqt/assign.py) for Place, Prove and the crosswalk: a key set for Shred, or for
 # Everywhere, must not take one of them (review on PR 6). The keys a Piece types row gives are not known here.
 SHRED_OWN = {"delete": "Clear the decision", "j": "Join", "s": "Split", "shift+s": "Extract", "a": "Ask a question",
              "m": "More", "shift+m": "Mark it M", "b": "More", "f": "For a requirement", "n": "Note", "q": "Question",

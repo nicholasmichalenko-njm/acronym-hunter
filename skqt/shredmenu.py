@@ -34,38 +34,7 @@ KEEP_KEYS = ("Return", "Esc", "Ctrl+A")     # the page's keys that stay in the m
 FOLD_FILE = "shred_menu.json"    # the groups folded, on this PC (To confirm 2)
 
 
-def _facts():
-    return [lab for _g, items in CI.GROUPS for lab, _h in items if lab != "Set-aside"]   # Set-aside goes (his 09:59)
-
-
-def groups():
-    """(key, name, [(option key, words, what it is for)]) in the menu's order (To confirm 1)."""
-    return [
-        ("structure", "Structure", [("heading", "Customer Doc Heading", "A section or heading of the customer's document. "
-                                     "Everything under it takes its reference")]),
-        ("requirements", "Requirements", [
-            ("instruction", "Response Instruction (L)", "What the proposal must contain or how it is laid out"),
-            ("evaluation", "Evaluation Criterion (M)", "How the customer will judge the proposal"),
-            ("requirement", "Work Requirement", "Work we must do after award, wherever it is written"),
-            ("goes", "Goes with", "Supporting text: it goes with the requirement above (SM3)")]),
-        ("submission", "Submission", [
-            ("format", "Formatting Requirement", "Fonts, margins, page limits: into the Submission Check"),
-            ("submit", "How to Submit", "The portal, copies, file names: into the Submission Check"),
-            ("keydate", "Key Date", "Orals, a site visit, an industry day and the other dates: onto the calendar")]),
-        ("deliverables", "Deliverables", [("deliverable", "Deliverable", "Something we hand in. Its kind and file are set on the "
-                                           "Deliverables page")]),
-        ("custinfo", "Customer info", [("contact", "Customer Contact Info", "A point of contact, into Customer information")]
-         + [("fact:" + lab, "Customer Name" if lab == "Customer" else lab, f"{lab}, into Customer information") for lab in _facts()]),
-        ("response", "For our response", [
-            ("objective", "Customer Objective", "What the customer wants to achieve"),
-            ("hot", "Hot button", "What the customer cares about most"),
-            ("graphic", "Graphic need", "A concept that needs a graphic")]),
-        # 4.121.0 (AC1; his card of 2026-12-04 23:58 MT, "Take them off Shred"): the acronym marks are off Shred's menu;
-        # the customer's documents are read on Acronyms > Head start
-        ("questions", "Questions", [("ask", "Ask a question", "For the customer (the Q&A log) or for our team (the Question log)")]),
-        ("pieces", "Pieces", [("combine", "Combine the selected pieces", "One piece from the selected ones"),
-                              ("split", "Split at the red line", "Two pieces, at the red line")]),
-    ]
+from shredoptions import _facts, groups   # noqa: E402,F401  4.256.0 (H3): the options, also read by keys.py (no Qt)
 
 
 KIND_OF = {"instruction": "instruction", "evaluation": "evaluation", "requirement": "requirement"}
@@ -126,6 +95,7 @@ def install(page):
     h.addWidget(sc)
     pv.insertWidget(i, row, 1)
     sc.setVisible(False)
+    _option_keys(page, row)
     from PySide6.QtGui import QKeySequence
     esc = QShortcut(QKeySequence("Escape"), sc, context=Qt.WidgetWithChildrenShortcut)   # Esc inside the menu as on the page
     esc.activated.connect(lambda: escape(page) or __import__("skqt.headlines", fromlist=["x"]).escape(page))
@@ -204,7 +174,53 @@ def keys(page, on_):
         if k in keep:
             continue
         sc.setEnabled(not on_)
+    for sc in getattr(page, "option_keys", []):         # 4.256.0 (H3): the keys he set for the options work only here
+        sc.setEnabled(on_)
     return True
+
+
+# ------------------------------------------------------------------ 4.256.0 (H3): a key the person set for an option
+def _option_keys(page, row):
+    """One shortcut per option (keys.py, "shred:" + the option), on the page and its menu; none has a key until the
+    person sets one on Settings > Keyboard shortcuts. Off until the menu is on."""
+    import keys as K
+    page.option_keys = []
+    for _g, _n, opts in groups():
+        for key, _w, _t in opts:
+            sc = K.make(K.SHRED_OPTION + key, row, lambda k=key: key_pressed(page, k), context=Qt.WidgetWithChildrenShortcut)
+            sc.setEnabled(False)
+            page.option_keys.append(sc)
+    return page.option_keys
+
+
+def key_of(key):
+    """The key the person set for an option ("" for none)."""
+    import keys as K
+    try:
+        return K.key(K.SHRED_OPTION + key)
+    except KeyError:
+        return ""
+
+
+def key_pressed(page, key):
+    """An option's key. While a box in the menu has the typing, a key alone is typed there; otherwise the option is
+    picked as a click would pick it. Returns what it did."""
+    from PySide6.QtWidgets import QApplication
+    fw = QApplication.focusWidget()
+    k = key_of(key)
+    from PySide6.QtWidgets import QTextEdit
+    if isinstance(fw, (QLineEdit, QPlainTextEdit, QTextEdit)) and "ctrl+" not in k.casefold() and "alt+" not in k.casefold():
+        ch = k.split("+")[-1]
+        if len(ch) == 1:
+            ch = ch.upper() if k.casefold().startswith("shift+") else ch.lower()
+            (fw.insert if isinstance(fw, QLineEdit) else fw.insertPlainText)(ch)   # QPlainTextEdit and QTextEdit alike
+            return "typed"
+        return ""
+    b = (getattr(getattr(page, "sel_bar", None), "options", None) or {}).get(key)
+    if b is not None and not b.isEnabled():
+        page.host.status(f"{WHAT.get(key, key)}: select a piece on the page first.")
+        return ""
+    return pick(page, key)
 
 
 # ------------------------------------------------------------------ the counts
@@ -338,7 +354,8 @@ def refresh(page):
             col.addWidget(body); f.bodies[gk] = body
             keep_col = f.col; f.col = bl                 # the options and their follow-up questions sit inside the group
             for key, words, tip in opts:
-                b = _btn(words, tip, lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable", "goes"),
+                k = key_of(key)                          # 4.256.0 (H3): a key he set shows in the hover
+                b = _btn(words, tip + (f"  Key: {k}" if k else ""), lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable", "goes"),
                          on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
                 row = QWidget(); rl = QHBoxLayout(row); rl.setContentsMargins(0, 0, 0, 0); rl.setSpacing(4)
                 rl.addWidget(b, 1)

@@ -15,7 +15,7 @@ tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
 import effort as E, prodrules as PRL, roleaccess as RA, rulebook as RB, suggestrules as SR
-from PySide6.QtWidgets import QApplication, QCheckBox, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 import skqt.mainwin as MW
@@ -42,48 +42,46 @@ check("Rules is in the Production menu after Templates, for the Production role"
       and RA.allowed("Production", "rules") and not RA.allowed("Author", "rules"))
 w.go("rules"); app.processEvents()
 pg = w.rules_page
-check("the page opens on our documents", w.stack.currentWidget() is pg and pg.stack.currentIndex() == 0 and pg.b_ours.isChecked())
-labels = [pg.t.item(i, 0).text() for i in range(pg.t.rowCount()) if pg.t.item(i, 0) is not None]
-check("every rule is listed under its group", all(f"Rule {i}" in labels for i in range(1, 14)) and all(g in labels for g in RB.GROUPS
-                                                                                                   if any(r["group"] == g for r in RB.rules(cfg))))
-row7 = labels.index("Rule 7")
-check("each rule says how it is kept", pg.t.item(row7, 2).text() == "Checked by the app"
-      and pg.t.item(labels.index("Rule 13"), 2).text() == "Checklist for people")
-check("the summary counts the rules", "13 rules" in pg.summary.text() and "Kestrel follows every rule" in pg.summary.text(), pg.summary.text())
-
-cb = pg.t.cellWidget(row7, 3).findChild(QCheckBox)
-cb.setChecked(False); app.processEvents()
-check("unticking a rule turns it off for every effort", not RB.get(cfg, 7)["on"] and "7" in PRL.for_effort(cfg, w.ws)["_rules_off"]
+check("the page opens on writing and look", w.stack.currentWidget() is pg and pg.stack.currentIndex() == 0 and pg.b_ours.isChecked())
+v = pg.view                                                      # 4.244.0 (RU2): Writing and Look, one row per rule
+ids = lambda: [pg.t.item(i, 0).data(Qt.UserRole) for i in range(pg.t.rowCount()) if pg.t.item(i, 0) is not None]   # noqa: E731
+check("it opens on Writing for the Global Standards", v.tab == "Writing" and v.scope == "standards" and "serial_comma" in ids())
+v.show_tab("Look"); app.processEvents()
+check("Look lists every production rule", all(f"R{i}" in ids() for i in range(1, 14)), ids()[:20])
+r7 = v.select("R7")
+check("each rule says how it is kept", r7 is not None and r7["kept"] == "Checked by the app" and v.select("R13")["kept"] == "Checklist for people")
+check("the summary counts the rules", "writing rules" in pg.summary.text() and "Kestrel follows the Global Standards" in pg.summary.text(), pg.summary.text())
+v.select("R7"); v.p_on.setChecked(False); app.processEvents()
+check("turning a rule off for every effort", not RB.get(cfg, 7)["on"] and "7" in PRL.for_effort(cfg, w.ws)["_rules_off"]
       and "1 off for every effort" in pg.summary.text(), pg.summary.text())
-cb.setChecked(True); app.processEvents()
+v.select("R7"); v.p_on.setChecked(True); app.processEvents()
 check("and on again", RB.get(cfg, 7)["on"])
 
 pg.new_text.setText("Every graphic has a callout in the text before it appears.")
 pg.new_group.setCurrentIndex(pg.new_group.findData("Writing"))
 rid = pg.add_own(); app.processEvents()
-labels = [pg.t.item(i, 0).text() if pg.t.item(i, 0) else "" for i in range(pg.t.rowCount())]
-check("a rule of your own is added, numbered after the built-in ones, kept by people", rid == "14" and "Rule 14" in labels
-      and RB.get(cfg, rid)["group"] == "Writing" and RB.get(cfg, rid)["kept"] == "people" and "14 rules" in pg.summary.text())
+check("a rule of your own is added, numbered after the built-in ones, kept by people", rid == "14" and "R14" in ids()
+      and RB.get(cfg, rid)["group"] == "Writing" and RB.get(cfg, rid)["kept"] == "people")
 check("an empty rule is not added", pg.add_own() is None)
-pg.t.selectRow(labels.index("Rule 4")); app.processEvents()
+v.select("R4"); app.processEvents()
 check("a built-in rule cannot be removed", pg.remove_own() is False and RB.get(cfg, 4) is not None)
-pg.t.selectRow(labels.index("Rule 14")); app.processEvents()
+v.select("R14"); app.processEvents()
 check("your own rule can be removed", pg.remove_own() is True and RB.get(cfg, "14") is None)
 
-RB.set_effort_on(w.ws, 2, False); pg.refresh(); app.processEvents()
-check("the summary says how many this effort departs from, and the rule says so", "Kestrel departs from 1" in pg.summary.text()
-      and "this effort departs from it" in pg.t.item([pg.t.item(i, 0).text() if pg.t.item(i, 0) else "" for i in range(pg.t.rowCount())].index("Rule 2"), 1).text())
+v.scope_box.setCurrentIndex(v.scope_box.findData("effort")); app.processEvents()
+v.select("R2"); v.p_on.setChecked(False); app.processEvents()
+check("this effort departs from a rule: the row says This effort, the summary counts it", v.select("R2")["source"] == "This effort"
+      and not v.select("R2")["on"] and "Kestrel sets 1 of its own" in pg.summary.text(),
+      pg.summary.text())
 RB.set_effort_on(w.ws, 2, True)
+v.scope_box.setCurrentIndex(0); app.processEvents()
 
-row6 = [pg.t.item(i, 0).text() if pg.t.item(i, 0) else "" for i in range(pg.t.rowCount())].index("Rule 6")
-btn = pg.t.cellWidget(row6, 4)
-check("Change it names where the rule's values live", btn is not None and "Heading numbering" in btn.text(), btn.text() if btn else None)
-btn.click(); app.processEvents()
-import skqt.prodstdpage as PS
+v.select("R6"); app.processEvents()
+check("Change it names where the rule's values live", v.b_where.isVisibleTo(v) and "Heading numbering" in v.b_where.text(), v.b_where.text())
+v.open_where(); app.processEvents()
 check("Change it opens where the values live now (3.69.0: Formatting Standards)", w.stack.currentWidget() is w.formatstd_page)
 w.go("rules"); app.processEvents()
-row10 = [pg.t.item(i, 0).text() if pg.t.item(i, 0) else "" for i in range(pg.t.rowCount())].index("Rule 10")
-pg.t.cellWidget(row10, 4).click(); app.processEvents()
+v.select("R10"); v.open_where(); app.processEvents()
 check("Rule 10's values are on the Acronym List (4.121.0: Acronyms > The list)", w.stack.currentWidget() is w.acrlist_page)
 
 w.go("rules"); app.processEvents()

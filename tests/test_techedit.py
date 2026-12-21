@@ -80,7 +80,7 @@ check("each finding names its section", by["captions"][0]["section"] == "1.2 Kes
 # levels and the style sheet
 last = T.review(src, level="last", refs=refs)
 groups = {f["group"] for f in last}
-check("Last look: leftovers, banned phrases and doubled words only", groups <= {"Leftovers", "Banned phrases", "Mechanics"}
+check("Last look: leftovers, banned phrases, doubled words and cross-references only (4.253.0)", groups <= {"Leftovers", "Banned phrases", "Mechanics", "Cross-references"}
       and {f["rule"] for f in last if f["group"] == "Mechanics"} <= {"doubled"}, groups)
 sheet = {"off": ["passive"], "skips": [by["doubled"][0]["key"]], "terms": {"Kestrel bus": "Kestrel spacecraft bus"}}
 fs2 = T.review(src, sheet=sheet, refs=refs)

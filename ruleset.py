@@ -1,0 +1,678 @@
+"""One rule list (RU1 of claude/stationkeeper-rules-direction.md, his cards of 2026-12-18 20:30 to 20:32 MT): every rule
+that shapes a document, writing (Chicago-based, Copy Review and the Technical Edit macros) and look (the production rules
+R1 to R13 and the formatting values), in one shape:
+
+    {"id", "tab" (Writing | Look), "group", "text" (one sentence), "kind" (fixed | choice | switch), "value", "choices",
+     "on", "source" (where the value in force came from), "chicago" (the CMOS paragraph, or ""), "kept" (how it is
+     kept), "where" (where the value is kept), "example"}
+
+- fixed: tried and true; no switch for anyone (RQ2). An effort sets one aside only as a customer exception, naming
+  where the customer asks; it then shows Customer as its source.
+- choice: one value from the choices Chicago allows, or our own (long sentences, % or percent, Section L.4).
+- switch: on or off, for every effort (Global Standards) or for this effort.
+
+Sources in order (the direction's four sources): Chicago > our standards (Global Standards) > effort type and
+page-limited presets > customer requires (a limit) > this effort. A look rule's value is never held twice: it is read
+from the Settings or Styles value it points at (effortformat.FIELDS). A writing rule's value lives here: in rules.json
+("values", beside the Global Standards; rulebook) and in the effort's workspace ("rules_effort").
+
+Written to the Rules tab of the Global Standards workbook (listsbook) and the effort's workbook (teamlib), and to the
+effort data the macros read (effortdata). Rules only; nothing leaves the PC."""
+import diag
+
+WRITING, LOOK = "Writing", "Look"
+FIXED, CHOICE, SWITCH = "fixed", "choice", "switch"
+KIND_WORD = {FIXED: "Fixed", CHOICE: "Our choice", SWITCH: "On or off"}
+SOURCES = ("Chicago", "Global Standards", "Effort type", "Page-limited", "Customer", "This effort")
+EFFORT_KEY = "rules_effort"
+YES, NO = "Yes", "No"
+
+# Writing rules beyond the starter rules' finds: (kind, Chicago paragraph, kept by). Starter rules not named are switches.
+WRITING_META = {
+    "doubled": (FIXED, "", "Copy Review fixes it; Word: Technical Edit"),
+    "spaces": (FIXED, "6.11", "Copy Review fixes it; Word: Technical Edit"),
+    "space_punct": (FIXED, "", "Copy Review fixes it; Word: Technical Edit"),
+    "unmatched": (FIXED, "", "Copy Review checks it"),
+    "range_dash": (FIXED, "6.83", "Copy Review fixes it; Word: Technical Edit"),
+    "serial_comma": (FIXED, "6.19", "Copy Review checks it; Word: Technical Edit"),
+    "unit_space": (FIXED, "", "Copy Review fixes it; Word: Keep Together"),
+    "placeholders": (FIXED, "", "Copy Review and Submission Check"),
+    "file_left": (FIXED, "", "Copy Review and Submission Check"),
+    "numbers_small": (FIXED, "9.3", "Copy Review checks it; Word: Technical Edit"),
+    "numbers_large": (FIXED, "9.3", "Copy Review checks it; Word: Technical Edit"),
+    "percent": (CHOICE, "9.20", "Copy Review checks it; Word: Technical Edit"),
+    "capitals": (SWITCH, "8.1", "Copy Review checks it; Word: Technical Edit capitals"),
+    "keep_together": (SWITCH, "6.121", "Copy Review lists the places; Word: Keep Together joins them"),
+    "long_sentence": (CHOICE, "", "Copy Review checks it"),
+}
+# A writing rule's value: (default, choices, what the sentence says with it)
+VALUES = {
+    "long_sentence": (30, (20, 25, 30, 35, 40), "Sentences are at most {v} words."),
+    "percent": ("%", ("%", "percent"), "A number with a percentage is written with {w}, the same way through the draft."),
+    "numbered_parts": ("Capitalized", ("Capitalized", "Lower case"),
+                       "A numbered part is {w} with its number (Section L.4, Figure 3)."),
+}
+PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)"}
+PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
+# Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
+EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
+                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),)
+
+# The rule each starter check keeps, as one sentence (the check says what it finds; the rule says what we write)
+WRITING_TEXT = {
+    "doubled": "No word is written twice in a row.", "spaces": "One space between words, and one after a period.",
+    "space_punct": "No space before a comma, period, colon or semicolon.",
+    "unmatched": "Every parenthesis and quotation mark is closed.", "range_dash": "A range of numbers or years takes an en dash.",
+    "spelling": "Every word is in a word list or a team dictionary.", "blank_paras": "Spacing comes from the style, never blank paragraphs.",
+    "variants": "One term is written one way through the draft.", "hyphen_forms": "A word is hyphenated, closed or open one way only.",
+    "government": "Government is capitalized when the draft uses it for the customer.",
+    "unit_space": "A number and its unit have a space between them (5 kg).",
+    "numbers_small": "One to nine are spelled out in running text.", "numbers_large": "10 and up are numerals.",
+    "serial_comma": "A list of three or more takes a comma before and or or.",
+    "capitals": "Only proper nouns are capitalized in running text.",
+    "keep_together": "Numbers and units, initials and numbered parts stay on one line.",
+    "passive": "Active voice, unless who acted does not matter.", "wordy": "No wordy phrases (to, not in order to).",
+    "nominal": "Verbs, not nouns made from verbs (decide, not make a decision).",
+    "customer_terms": "The customer's own words for its things.", "shall": "shall is the customer's word; we write will.",
+    "claims": "A claim carries a number beside it.", "captions": "A caption states a benefit.",
+    "placeholders": "No placeholders or notes are left in.", "stale": "No other effort's name is left in from reused text.",
+    "file_left": "No tracked changes, comments or hidden text are left in the file.",
+    "acr_case": "An acronym is written as the acronym list writes it.", "acr_twice": "An acronym is spelled out once.",
+    "banned": "No banned phrases; use what the team's list says instead.",
+    # 4.253.0 (XR1 to XR3): the Copy Review cross-reference checks
+    "xref_broken": "Every cross-reference points to a target that is there.",
+    "xref_error": "No cross-reference shows an error.",
+    "xref_stale": "Every cross-reference shows its target's number now.",
+    "xref_mismatch": "A cross-reference names the same kind as its target (a table, a figure, a section).",
+    "xref_typed": "A reference to a heading, table or figure is a cross-reference, not typed by hand.",
+}
+
+# Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force
+LOOK_TEXT = {
+    "body_font": "Body text is set in {v}.", "body_size": "Body text is {v} pt.", "line_spacing": "Body text line spacing is {v}.",
+    "space_after_body": "Body text has {v} pt after each paragraph.", "table_font": "Table text is set in {v}.",
+    "table_size": "Table text is {v} pt.", "caption_font": "Captions are set in {v}.", "caption_size": "Captions are {v} pt.",
+    "caption_table": "Table captions sit {v} the table.", "caption_figure": "Figure captions sit {v} the figure.",
+    "heading_font": "Headings 1 to 3 are set in {v}.", "heading1_size": "Heading 1 is {v} pt.",
+    "heading_numbers": "Headings are numbered: {v}.", "paper": "Paper is {v}.", "margin_top": "The top margin is {v} in.",
+    "margin_bottom": "The bottom margin is {v} in.", "margin_left": "The left margin is {v} in.",
+    "margin_right": "The right margin is {v} in.", "hf_left": "The header's left part holds {v}.",
+    "hf_center": "The header's center part holds {v}.", "hf_right": "The header's right part holds {v}.",
+    "team_line": "The footer's team line reads {v}.", "marking": "The restriction marking reads {v}.",
+}
+LOOK_REACH = "The styles that use it, the Quick Parts built on them, and the template"
+
+
+def _where_of(path):
+    if path[0] == "variables":
+        return "Settings: " + path[1]
+    if path[0] == "style_defs":
+        return f"Styles: {path[1]}, {path[2]}"
+    if path[0] == "captions":
+        return "Captions: " + path[1]
+    if path[0] == "heading_numbering":
+        return "Settings: Heading numbering on"
+    return "Formatting: Header and footer"
+
+
+def _show(v):
+    if v is True:
+        return YES
+    if v is False:
+        return NO
+    return "" if v is None else str(v)
+
+
+# ------------------------------------------------------------------ the stored values
+def global_values(config_dir):
+    import rulebook as RB
+    return dict(RB.load_extra(config_dir).get("values") or {})
+
+
+def set_global_value(config_dir, rid, v):
+    import rulebook as RB
+    d = RB.load_extra(config_dir)
+    vals = dict(d.get("values") or {})
+    if v not in (None, ""):
+        v = readable(rid, v)
+        if v is None:
+            return None                                  # cannot be read: nothing changes
+    if v in (None, "") or v == VALUES[rid][0]:
+        vals.pop(rid, None)
+    else:
+        vals[rid] = v
+    RB.save_extra(config_dir, values=vals)
+    return value_of(rid, vals)
+
+
+def effort(ws):
+    """The effort's own rule settings: {"values": {id: v}, "on": [ids on here though off for every effort],
+    "except": {id: where the customer asks}}."""
+    d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
+    return {"values": dict(d.get("values") or {}), "on": [str(x) for x in d.get("on") or []],
+            "except": {str(k): str(v) for k, v in (d.get("except") or {}).items() if str(v).strip()}}
+
+
+def save_effort(ws, e):
+    if ws is None:
+        return
+    body = {k: v for k, v in dict(ws.get(EFFORT_KEY) or {}).items() if k not in ("values", "on", "except")}   # limits, page-limited
+    body.update({k: v for k, v in (("values", e.get("values")), ("on", e.get("on")), ("except", e.get("except"))) if v})
+    ws.set(EFFORT_KEY, body)
+    try:
+        __import__("teamlib").mark_effort_dirty(ws)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
+def readable(rid, v):
+    """A writing rule's value as typed, in the form kept; None when it cannot be read (it is refused, never defaulted)."""
+    if rid not in VALUES or v in (None, ""):
+        return None
+    _d, choices, _t = VALUES[rid]
+    if rid == "long_sentence":
+        try:
+            n = int(str(v).strip())
+        except (TypeError, ValueError):
+            return None
+        return n if 10 <= n <= 80 else None
+    t = str(v).strip()
+    for c in choices:
+        if str(c).casefold() == t.casefold() or str(_show(c)).casefold() == t.casefold():
+            return c
+    return None
+
+
+def value_of(rid, vals):
+    default, choices, _t = VALUES[rid]
+    v = vals.get(rid, default)
+    if rid == "long_sentence":
+        try:
+            v = int(v)
+        except (TypeError, ValueError):
+            return default
+        return v if 10 <= v <= 80 else default
+    return v if v in choices else default
+
+
+def _text(rid, v):
+    t = VALUES[rid][2]
+    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or v)
+
+
+# ------------------------------------------------------------------ the list
+def writing(config_dir, ws=None):
+    import rulebook as RB
+    import techedit as T
+    import techsheet as TS
+    gvals, goff = global_values(config_dir), set(RB.load(config_dir)["off"])
+    e = effort(ws)
+    soff = set(TS.sheet(ws)["off"]) if ws is not None else set()
+    out = []
+    starter = [(r["id"], r["group"], r["finds"], r["example"]) for r in T.rules()]
+    rows = [(rid, g, f, WRITING_META.get(rid, (SWITCH, "", "Copy Review checks it"))[0],
+             WRITING_META.get(rid, (SWITCH, "", ""))[1], WRITING_META.get(rid, (SWITCH, "", "Copy Review checks it"))[2], ex)
+            for rid, g, f, ex in starter]
+    rows += list(EXTRA_WRITING)
+    for rid, group, finds, kind, cmos, kept, ex in rows:
+        r = {"id": rid, "tab": WRITING, "group": group, "kind": kind, "chicago": cmos, "kept": kept, "example": ex,
+             "where": "Rules", "choices": (), "value": None, "on": True, "customer": "",
+             "source": "Chicago" if cmos else "Global Standards"}
+        if kind == CHOICE:
+            v = value_of(rid, gvals)
+            r["choices"] = VALUES[rid][1]
+            if rid in gvals:
+                r["source"] = "Global Standards"
+            if ws is not None and rid in e["values"]:
+                v, r["source"] = value_of(rid, dict(gvals, **{rid: e["values"][rid]})), "This effort"
+            r["value"], r["text"] = v, _text(rid, v)
+        else:
+            r["text"] = WRITING_TEXT.get(rid, finds)
+        if kind == SWITCH:
+            on = rid not in goff
+            if ws is not None:
+                if rid in soff:
+                    on, r["source"] = False, "This effort"
+                elif rid in e["on"] and not on:
+                    on, r["source"] = True, "This effort"
+            r["on"] = on
+        if ws is not None and kind == FIXED and rid in e["except"]:
+            r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
+        out.append(r)
+    return out
+
+
+def look(config_dir, ws=None):
+    import effortformat as EFM
+    import rulebook as RB
+    out = []
+    off = set(RB.effort_off(ws))
+    for r in RB.rules(config_dir):
+        on = r["on"] and r["id"] not in off
+        out.append({"id": "R" + r["id"], "tab": LOOK, "group": r["group"], "kind": SWITCH, "text": r["text"],
+                    "value": None, "choices": (), "on": on, "chicago": "", "kept": RB.KEPT_NAME.get(r["kept"], r["kept"]),
+                    "where": RB.WHERE_NAME.get(r["where"][0], "") if r["where"][0] else "", "example": "", "customer": "",
+                    "source": "This effort" if (r["on"] and not on) else "Global Standards", "label": r["label"],
+                    "own": r["own"], "where_key": tuple(r["where"])})
+    import prodrules as PRL
+    data = PRL.load(config_dir)
+    pre = (preset_layer(config_dir, ws).get("variables") or {}) if ws is not None else {}
+    plain = None
+    if ws is not None:                                        # the Global Standards for this volume, without the effort type
+        _d, _eid, default, _v = EFM.ids(config_dir, ws, data)
+        plain = PRL.resolved_type(data, default, None)
+    for key, group, label, path, kind in EFM.FIELDS:
+        extra = {}
+        try:
+            if ws is not None:
+                got = EFM.get(config_dir, ws, key)
+                v = got["shown"]
+                if got["effort"] is not None:
+                    src = "This effort"
+                elif key in pre:
+                    src = "Page-limited"
+                elif EFM.value(plain, key) != got["team"]:
+                    src = "Effort type"
+                else:
+                    src = "Global Standards"
+                lim = limit_of(ws, key)
+                if lim:
+                    extra = {"limit": lim[0], "limit_said": lim[1], "limit_where": lim[2] if len(lim) > 2 else "",
+                             "breaks": EFM.breaks(v, key, {key: (lim[0], lim[1])}), "fit": lim[0]}
+            else:
+                v, src = EFM.value(data["company"], key), "Global Standards"
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            v, src = None, "Global Standards"
+        out.append({"id": "L-" + key, "tab": LOOK, "group": group, "kind": CHOICE, "label": label,
+                    "text": (LOOK_TEXT.get(key, label + ": {v}.").format(v=_show(v)) if _show(v) else f"{group}, {label}: not set."),
+                    "value": v,
+                    "choices": (), "on": True, "chicago": "", "kept": "Built into the styles and the template; Submission Check",
+                    "where": _where_of(path), "example": "", "customer": "", "source": src, "field": key, "reach": LOOK_REACH,
+                    "options": LOOK_CHOICES.get(kind, ()), **extra})
+    if ws is None:                                            # RU3: the page-limited preset, edited for every effort
+        for key, v in preset(config_dir).items():
+            out.append({"id": "P-" + key, "tab": LOOK, "group": "When an effort is page-limited", "kind": CHOICE,
+                        "text": PRESET_TEXT[key].format(v=_show(v)).replace(" pt pt", " pt").replace(f"{CUSTOMER_MIN} pt", CUSTOMER_MIN),
+                        "value": v, "choices": (), "on": True, "chicago": "", "where": "Rules (the page-limited preset)",
+                        "kept": "Applied to every effort marked page-limited (Shred or Effort Home); the effort's own values win",
+                        "example": "", "customer": "", "source": "Global Standards", "preset": key, "reach": LOOK_REACH,
+                        "options": (LOOK_CHOICES["spacing"] if key == "line_spacing" else
+                                    (CUSTOMER_MIN, 8, 9, 10) if key == "table_size" else (0, 3, 6))})
+    return out
+
+
+def rules(config_dir, ws=None):
+    """Every rule, Writing first, then Look, with what is in force for this effort (or the Global Standards)."""
+    return writing(config_dir, ws) + look(config_dir, ws)
+
+
+def get(config_dir, rid, ws=None):
+    return next((r for r in rules(config_dir, ws) if r["id"] == rid), None)
+
+
+def writing_off(config_dir, ws=None):
+    """The writing rule ids not in force (Copy Review and the macros leave them out)."""
+    return sorted(r["id"] for r in writing(config_dir, ws) if not r["on"])
+
+
+def writing_values(config_dir, ws=None):
+    """{id: value} for the writing rules with a value, as Copy Review and the macros read them."""
+    return {r["id"]: r["value"] for r in writing(config_dir, ws) if r["kind"] == CHOICE and r["id"] in VALUES}
+
+
+# ------------------------------------------------------------------ changes
+def set_on(config_dir, rid, on, ws=None):
+    """A switch on or off: for every effort (ws None) or for this effort. A fixed rule has no switch."""
+    import rulebook as RB
+    r = get(config_dir, rid, None)
+    if r is None or r["kind"] != SWITCH:
+        return None
+    if r["tab"] == LOOK:
+        if ws is None:
+            return RB.set_on(config_dir, rid[1:], on)
+        RB.set_effort_on(ws, rid[1:], on)
+        save_effort(ws, effort(ws))                            # the effort's workbook follows
+        return on
+    if ws is None:
+        d = RB.load(config_dir)
+        off = [x for x in d["off"] if x != rid] + ([] if on else [rid])
+        d["off"] = off
+        RB.save(config_dir, d)
+        return on
+    import techsheet as TS
+    s = TS.sheet(ws)
+    s["off"] = [x for x in s["off"] if x != rid] + ([] if on else [rid])
+    TS.save(ws, s)
+    e = effort(ws)
+    e["on"] = [x for x in e["on"] if x != rid] + ([rid] if on and rid in RB.load(config_dir)["off"] else [])
+    save_effort(ws, e)
+    return on
+
+
+def set_value(config_dir, rid, v, ws=None):
+    """A writing rule's value for every effort (ws None) or for this effort ('' or the inherited value takes it off)."""
+    if rid not in VALUES:
+        return None
+    if ws is None:
+        return set_global_value(config_dir, rid, v)
+    e = effort(ws)
+    inherited = value_of(rid, global_values(config_dir))
+    if v not in (None, ""):
+        v = readable(rid, v)
+        if v is None:
+            return None                                  # cannot be read: nothing changes
+    if v in (None, "") or v == inherited:
+        e["values"].pop(rid, None)
+    else:
+        e["values"][rid] = v
+    save_effort(ws, e)
+    return value_of(rid, dict(global_values(config_dir), **e["values"]))
+
+
+def set_exception(ws, rid, where):
+    """A fixed rule set aside for this effort only because the customer asks (where: document, section, page).
+    An empty where takes the exception off."""
+    if rid not in WRITING_META or WRITING_META[rid][0] != FIXED:
+        return False
+    e = effort(ws)
+    where = " ".join((where or "").split())
+    if where:
+        e["except"][rid] = where[:200]
+    else:
+        e["except"].pop(rid, None)
+    save_effort(ws, e)
+    return True
+
+
+# ------------------------------------------------------------------ the Rules tab of the workbooks
+COLS = ("ID", "Tab", "Group", "Rule", "Value", "Choices", "Kind", "On", "Source", "Chicago", "Kept by", "Where it is kept")
+EFFORT_COLS = COLS[:9] + ("Customer asks (where)",) + COLS[9:]
+EDITABLE = ("Value", "On")
+EFFORT_EDITABLE = ("Value", "On", "Customer asks (where)")
+READ_ONLY = tuple(c for c in COLS if c not in EDITABLE)
+
+
+def sheet_rows(config_dir, ws=None):
+    """The Rules tab's rows: one per rule. Value and On are typed in the workbook (a choice rule's value, a switch);
+    a look rule's value is shown from where it is kept and is changed there (Settings or Styles), never here."""
+    out = []
+    for r in rules(config_dir, ws):
+        row = {"ID": r["id"], "Tab": r["tab"], "Group": r["group"], "Rule": r["text"],
+               "Value": _show(r["value"]) if r["kind"] == CHOICE else "",
+               "Choices": "; ".join(_show(c) for c in r["choices"]), "Kind": KIND_WORD[r["kind"]],
+               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r["source"],
+               "Chicago": ("CMOS " + r["chicago"]) if r["chicago"] else "", "Kept by": r["kept"], "Where it is kept": r["where"]}
+        if ws is not None:
+            row["Customer asks (where)"] = r.get("customer", "")
+        out.append(row)
+    if ws is not None:                                   # as written, so a value inherited then is not read as the effort's
+        d = dict(ws.get(EFFORT_KEY) or {})
+        written = {row["ID"]: [row["Value"], row["On"], row.get("Customer asks (where)", "")] for row in out}
+        if d.get("written") != written:
+            d["written"] = written
+            ws.set(EFFORT_KEY, d)
+    return out
+
+
+def _yes(v):
+    return str(v or "").strip().casefold() in ("yes", "y", "on", "true", "1", "x")
+
+
+def read_rows(config_dir, rows, ws=None):
+    """A Rules tab, as typed, back into the values (for every effort with ws None, else this effort). Look values and
+    the read-only columns are left alone. Returns the rule ids changed."""
+    have = {r["id"]: r for r in rules(config_dir, ws)}
+    written = dict(((ws.get(EFFORT_KEY) or {}).get("written") or {})) if ws is not None else {}
+    changed = []
+    for row in rows or []:
+        rid = str(row.get("ID") or "").strip()
+        r = have.get(rid)
+        if r is None:
+            continue
+        was = written.get(rid)
+        if was and [str(row.get(c) if row.get(c) is not None else "").strip() for c in ("Value", "On", "Customer asks (where)")] \
+                == [str(x or "").strip() for x in was]:
+            continue                                     # untouched since written: the values in force stand
+        if r.get("preset"):
+            typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
+            if typed and _show(r["value"]) != typed and set_preset(config_dir, r["preset"], typed) is not None:
+                changed.append(rid)
+        elif r["kind"] == CHOICE and rid in VALUES:
+            typed = str(row.get("Value") if row.get("Value") is not None else "").strip()
+            if typed and str(_show(r["value"])) != typed and set_value(config_dir, rid, typed, ws) is not None:
+                changed.append(rid)
+        elif r["kind"] == SWITCH and row.get("On") not in (None, ""):
+            want = _yes(row.get("On"))
+            if want != r["on"]:
+                set_on(config_dir, rid, want, ws)
+                changed.append(rid)
+        elif r["kind"] == FIXED and ws is not None and "Customer asks (where)" in row:
+            where = " ".join(str(row.get("Customer asks (where)") or "").split())
+            if where != (r.get("customer") or ""):
+                set_exception(ws, rid, where)
+                changed.append(rid)
+    return changed
+
+
+# ------------------------------------------------------------------ look values (RU2): changed where they are kept
+LOOK_CHOICES = {"spacing": ("single", "1.15", "1.5", "double"), "position": ("above", "below"), "onoff": (YES, NO),
+                "paper": ("Letter", "A4", "Legal", "Tabloid"),
+                "font": ("Arial", "Calibri", "Cambria", "Garamond", "Georgia", "Times New Roman", "Verdana")}
+
+
+def look_choices(key):
+    import effortformat as EFM
+    return LOOK_CHOICES.get(EFM.FIELD[key][4], ())
+
+
+def typed_look(key, v):
+    """A look value as typed (a size, inches, On or Off) in the form the standard keeps; None when it cannot be read."""
+    import effortformat as EFM
+    kind = EFM.FIELD[key][4]
+    s = " ".join(str(v if v is not None else "").split())
+    if not s:
+        return None
+    if kind in ("size", "inches"):
+        try:
+            x = float(s.replace("pt", "").replace("in", "").strip())
+        except ValueError:
+            return None
+        return int(x) if x == int(x) and kind == "size" else x
+    if kind == "onoff":
+        return _yes(s)
+    if kind in ("spacing", "position"):
+        return s.lower() if s.lower() in LOOK_CHOICES[kind] else None
+    return s
+
+
+def set_look(config_dir, key, v, ws=None):
+    """A look value for every effort (ws None: the Global Standards, where Formatting keeps it) or for this effort (its
+    layer, as Effort Formatting keeps it). '' or None takes this effort's value off. Returns the value now in force."""
+    import effortformat as EFM
+    import prodrules as PRL
+    v = typed_look(key, v) if v not in (None, "") else None
+    if ws is not None:
+        EFM.set_value(config_dir, ws, key, v)
+        save_effort(ws, effort(ws))
+        return EFM.get(config_dir, ws, key)["shown"]
+    if v is None:
+        return None
+    f = EFM.FIELD[key]
+    data = PRL.load(config_dir)
+    c = data["company"]
+    if f[4] == "position":
+        for cap in c.get("captions") or []:
+            if cap.get("label") == f[3][1] and cap.get("part", "body") == "body":
+                cap["position"] = v
+    elif key == "heading_font":
+        for h in EFM.HEADINGS:
+            EFM._put(c, ("style_defs", h, "font"), v)
+    else:
+        EFM._put(c, f[3], v)
+    PRL.save(config_dir, data)
+    return EFM.value(PRL.load(config_dir)["company"], key)
+
+
+# ------------------------------------------------------------------ RU3: customer limits and presets
+# his card RQ4 (2026-12-18 20:32 MT, "A few tight values, editable"): marking an effort page-limited applies these
+CUSTOMER_MIN = "the customer's smallest"
+PAGE_LIMITED = {"line_spacing": "single", "space_after_body": 6, "table_size": CUSTOMER_MIN}
+PRESET_TEXT = {"line_spacing": "When page-limited, body text line spacing is {v}.",
+               "space_after_body": "When page-limited, body text has {v} pt after each paragraph.",
+               "table_size": "When page-limited, table text is {v} pt."}
+
+
+def preset(config_dir):
+    """The page-limited preset as the Global Standards keep it (his values unless changed on Rules)."""
+    import rulebook as RB
+    got = dict(PAGE_LIMITED)
+    got.update({k: v for k, v in ((RB.load_extra(config_dir).get("presets") or {}).get("page_limited") or {}).items() if k in got})
+    return got
+
+
+def set_preset(config_dir, key, v):
+    import rulebook as RB
+    if key not in PAGE_LIMITED:
+        return None
+    pr = dict(RB.load_extra(config_dir).get("presets") or {})
+    pl = dict(pr.get("page_limited") or {})
+    s = " ".join(str(v if v is not None else "").split())
+    if s.casefold() in ("", CUSTOMER_MIN.casefold()) and key == "table_size":
+        val = CUSTOMER_MIN
+    else:
+        val = typed_look(key, s)
+        if val is None:
+            return None
+    if val == PAGE_LIMITED[key]:
+        pl.pop(key, None)
+    else:
+        pl[key] = val
+    pr["page_limited"] = pl
+    RB.save_extra(config_dir, presets={k: x for k, x in pr.items() if x})
+    return preset(config_dir)[key]
+
+
+def preset_layer(config_dir, ws):
+    """The layer the page-limited preset adds for an effort marked page-limited (kept by sync_effort): the effort's own
+    values still win over it. Empty for any other effort."""
+    d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
+    if not d.get("page_limited"):
+        return {}
+    v = {}
+    for key, val in preset(config_dir).items():
+        if val == CUSTOMER_MIN:
+            lim = (d.get("limits") or {}).get(key)
+            if not lim:
+                continue
+            val = lim[0]
+        v[key] = val
+    return {"variables": v} if v else {}
+
+
+def customer_limits(rows):
+    """{look key: (value, what the customer says, where)} from Shred's submission requirements (Format rows)."""
+    import effortformat as EFM
+    import formatreq as FR
+    out = {}
+    where = {}
+    for r in rows or []:
+        if r.get("kind") == "Format":
+            where.setdefault(r.get("subject", ""), FR._where(r))
+    for key, (val, said) in EFM.rfp(rows or []).items():
+        out[key] = (val, said, where.get(said.split(":", 1)[0], ""))
+    return out
+
+
+def sync_effort(ws, rows, page_limited):
+    """What the customer requires and whether the effort is page-limited, kept on the effort so every reader (the
+    standard in force, the template, the macros) sees the same. Returns True when it changed."""
+    if ws is None:
+        return False
+    d = dict(ws.get(EFFORT_KEY) or {})
+    lim = {k: list(v) for k, v in customer_limits(rows).items()}
+    pl = page_limited is True
+    if (d.get("limits") or {}) == lim and bool(d.get("page_limited")) == pl:
+        return False
+    d["limits"] = lim
+    if pl:
+        d["page_limited"] = True
+    else:
+        d.pop("page_limited", None)
+    ws.set(EFFORT_KEY, {k: v for k, v in d.items() if v})
+    try:
+        __import__("teamlib").mark_effort_dirty(ws)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    return True
+
+
+def refresh_effort(ws):
+    """sync_effort from the effort's own files (Shred's submission requirements and the page-limited mark), for the
+    places that change them or read them: opening the effort, Effort Home's save, Rules, Make template, the macros."""
+    if ws is None:
+        return False
+    try:
+        import docversions as DV
+        import effortrec as R
+        import formatreq as FR
+        import subreq as SR
+        lib = DV.Library(ws.p("documents")).load()
+        rows = SR.Register(lib).rows()
+        return sync_effort(ws, rows, FR.for_effort(lib, R.Record(ws.root))["page_limited"])
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        return False
+
+
+def limit_of(ws, key):
+    d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
+    lim = (d.get("limits") or {}).get(key)
+    return tuple(lim) if lim else None
+
+
+def fit_to(r):
+    """The nearest value that meets the customer's limit (his card RQ3: red, one click to fit), or None."""
+    return r.get("fit")
+
+
+def fit(config_dir, rid, ws):
+    """Fit to: this effort's value set to the nearest that meets the limit; nothing else changes."""
+    r = get(config_dir, rid, ws)
+    if r is None or not r.get("breaks") or r.get("fit") is None:
+        return None
+    return set_look(config_dir, r["field"], r["fit"], ws)
+
+
+# ------------------------------------------------------------------ RU4: the macros' copy, and Make template
+def for_macros(config_dir, ws=None):
+    """The rules in use as rules.json's "rules" collection (the Rules tab's rows, keyed as the macros read a sheet: lower
+    case headers). "on" is Yes or No for every rule (a fixed rule set aside as the customer asks is No)."""
+    out = []
+    for row, r in zip(sheet_rows(config_dir, ws), rules(config_dir, ws)):
+        out.append({"id": row["ID"], "tab": row["Tab"], "group": row["Group"], "rule": row["Rule"], "value": row["Value"],
+                    "kind": row["Kind"], "on": YES if r["on"] else NO, "source": row["Source"], "chicago": row["Chicago"],
+                    "kept by": row["Kept by"]})
+    return out
+
+
+def make_template(config_dir, ws, folder, name, word=None):
+    """Make template (call e of the direction, Rules' main button): a .dotx built from the rules in use (the Global
+    Standards, the presets and, for an effort, its own values), named and versioned in the template list. Returns the job."""
+    import prodrules as PRL
+    import prodtemplate as PT
+    import templatereg as TR
+    refresh_effort(ws)
+    std = PRL.for_effort(config_dir, ws)
+    name = TR.clean_name(name or std.get("name") or "Template") or "Template"
+    ver = TR.next_version(config_dir, name)
+    std["_template_name"], std["_template_version"], std["_standard"] = name, ver, std.get("name", "")
+    std["name"] = f"{name} v{ver}"
+    job = PT.make(std, folder, "", word=word, parts_dir=std.get("_parts_dir"))
+    try:
+        TR.record(config_dir, name, ver, job.copy, std["_standard"], getattr(job, "validation", None),
+                  (ws.name if ws is not None and hasattr(ws, "name") else ""))
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+    job.template_name, job.template_version = name, ver
+    return job

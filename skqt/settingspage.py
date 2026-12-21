@@ -109,6 +109,7 @@ class SettingsPage(QWidget):
                          actions=[D.button("Load a new version...", None, lambda: self.load_master())])
         self.db_text = self.db.add(D.label("", "muted"))
         self.db.hide()                                   # 3.77.0: shown in Global Lists; load_master stays here
+        __import__("skqt.settingsdbs", fromlist=["x"]).install(self, v)   # 4.252.0 (AM2, C8): several databases, ticked
         self.ri_card = D.Card("Shred: decisions and captures", "Every decision (L, M, SOW, Interest, Support, Customer's, "   # 3.29.0
                               "Ignore) and every capture in Shred: its name, key, color, whether it shows and where; which "
                               "decisions an effort type hides (an RFI hides L, M and SOW and shows Interest); the team's own captures.",
@@ -671,11 +672,11 @@ def send_training(self, out=None, areas=None, everything=False, text=False, ackn
     2.97.0: never in SCIF-ready; efforts above CUI or of unknown sensitivity are left out, and the dialog says which."""
     import app_gui
     import secure
-    import trainpack as TP
     from PySide6.QtWidgets import QCheckBox
-    if secure.ACTIVE:
+    if secure.ACTIVE or not __import__("scifbuild").has("trainpack"):     # 4.256.0 (SR3): not in the SCIF build
         self.host.status("SCIF-ready: Stationkeeper keeps no training data and sends none.")
         return None
+    import trainpack as TP
     hp = _helper(self.host)
     hp.tp_args()
     left = list(getattr(hp, "tp_left_out", []))

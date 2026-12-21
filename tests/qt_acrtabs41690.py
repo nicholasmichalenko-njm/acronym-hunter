@@ -147,19 +147,21 @@ check("the line across the top shows on every Acronyms tab", all((w.go(k), pump(
 w.go("drafts"); pump(3)
 check("... and not on another page", not line.isVisibleTo(w))
 w.go("acronyms"); pump(3)
-check("it says Customer's lists: 0 (this effort) and My database: N terms (this PC)", line.cust.text() == "Customer's lists: 0 (this effort)"
-      and line.db.text().startswith("My database: ") and line.db.text().endswith("terms (this PC)"), (line.cust.text(), line.db.text()))
-check("... each with Add a file", line.cust_add.text() == "Add a file" and line.db_add.text() == "Add a file" and line.cust_add.isVisibleTo(w))
+check("it says Customer's lists: 0 of 0 in use (this effort) and Databases: N of M in use (this PC) (4.252.0, AM2)",
+      line.cust.text() == "Customer's lists: 0 of 0 in use (this effort)"
+      and line.db.text().startswith("Databases: ") and line.db.text().endswith("in use (this PC)"), (line.cust.text(), line.db.text()))
+check("... each a dropdown, no Add a file (AM2, C8, C36)", line.cust.menu() is not None and line.db.menu() is not None
+      and not hasattr(line, "cust_add"))
 cl = os.path.join(tmp, "Kestrel_customer_list.csv")
 open(cl, "w", encoding="utf-8").write("Acronym,Definition\nKTS,Kestrel Test Stand\nKPO,Kestrel Program Office\n")
 TL.add_customer(w, [cl]); pump()
 check("Add a file beside Customer's lists keeps the list with the effort", len(w.ws.get("client_lists", [])) == 1
-      and line.cust.text() == "Customer's lists: 1 (this effort)", (w.ws.get("client_lists", []), line.cust.text()))
+      and line.cust.text() == "Customer's lists: 1 of 1 in use (this effort)", (w.ws.get("client_lists", []), line.cust.text()))
 db = os.path.join(tmp, "my_database.csv")
 open(db, "w", encoding="utf-8").write("Term,Category,Definition,Action\nKXV,Acronym,Kestrel Crossing Vehicle,Include\nKXW,Acronym,Kestrel Crossing Wing,Include\n")
 info = TL.add_database(w, db); pump()
 check("Add a file beside My database runs the loader Global Lists runs, into the same database", bool(info) and info["rows"] == 2 and TL.db_terms() >= 2
-      and {"KXV", "KXW"} <= {r[0] for r in A.read_db_rows()} and f"{TL.db_terms():,} terms" in line.db.text(), (info, line.db.text()))
+      and {"KXV", "KXW"} <= {r[0] for r in A.read_db_rows()}, (info, line.db.text()))
 
 # ---- NT5, NT5a: List
 w.go("acrlist"); pump()
@@ -207,18 +209,18 @@ check("First use opens as a tab, with the volume's draft read", w.stack.currentW
 # UO-A (4.207.0): KGS, the first finding, is used once, so the bar's two answers say Write it out here and Keep the acronym
 check("its bar (4.197.0, FU4: Save fixes for Word is gone): the main answer, the other answer, Fix all of this kind, Next first use",
       fp.bar.main.text() == "Write it out here"
-      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Keep the acronym", "Fix all of this kind", "Next first use",
+      and [b.text() for b in fp.bar.commands if b is not fp.bar.main] == ["Keep the acronym", "Accept all of this kind", "Next first use",
                                                                          "Export copy with first-use changes"]   # 4.233.0 (FT4)
       and not fp.bar.more_menu.actions(), [b.text() for b in fp.bar.commands])
 rv = fp.review
 check("the findings, in reading order: KGS and ZNT are used once (UO-A); nothing says Not in the list here", [f["term"] for f in rv.rows] == ["KGS", "ZNT"]
       and "Not in the list" not in rv.count_btns, [(f["term"], f["kind"]) for f in rv.rows])
-# 4.194.0 (FU2, design 2 OK'd 2026-12-14 21:24 MT): Count first use from here joins the right-click, last
-check("a finding's right-click: its two answers, Flag for the author..., Count first use from here", [t for t, _f in rv.row_actions()]
-      == ["Write it out here", "Keep the acronym", "Change the fix...", "Flag for the author...", "Count first use from here"])   # 4.233.0 (FT5)
+# 4.250.0 (AM5, his C40 and C42): Flag for the author... and Count first use from here left the right-click
+check("a finding's right-click: its two answers and Change the fix...", [t for t, _f in rv.row_actions()]
+      == ["Write it out here", "Keep the acronym", "Change the fix..."])   # 4.233.0 (FT5)
 rv.take(); pump()
-check("4.233.0 (FT4): Fix writes no file; the line says so with Undo the last fix", not os.path.isfile(rv.copy_path())
-      and "Undo the last fix" in rv.copy_line.text(), rv.copy_line.text())
+check("4.233.0 (FT4): Fix writes no file; the line says so with Undo the last decision (4.250.0)", not os.path.isfile(rv.copy_path())
+      and "Undo the last decision" in rv.copy_line.text(), rv.copy_line.text())
 import firstusefix as FX, json
 path = FX.path(w.effort_path)                                       # 4.197.0 (FU4): written at once, no Save step
 data = json.load(open(path, encoding="utf-8")) if os.path.isfile(path) else {}

@@ -2,8 +2,8 @@
 first use gets "Its own tab"). Was Our drafts (4.4.0), whose First use... button opened the review in a window.
 
 Each volume's newest draft is listed at the top (pick one); under it, that draft's first-use findings in reading order:
-used before it is spelled out, spelled out again, never used again. Fix or Leave as it is, kept for the next draft.
-One bar, no More: Fix (main), Leave as it is, Fix all of this kind, Next first use. 4.197.0 (FU4): every finding and
+used before it is spelled out, spelled out again, never used again. Accept or Deny (4.250.0, AM5; were Fix and Leave as
+it is), kept for the next draft. One bar, no More: Accept (main), Deny, Accept all of this kind, Next first use, Export. 4.197.0 (FU4): every finding and
 its answer is written for the Word form at once (first_use_fixes.json, format 2), and the Word form's answers are read
 back when a draft is shown (first_use_word.json); Save fixes for Word is gone. First use is judged in the paragraphs only: never a picture, a
 text box or (4.169.0, his answer) a table. The drafts are read by Read again on Decide (check() here is that reading:
@@ -42,10 +42,11 @@ class DraftAcrPage(QWidget):
         rv.page = host.acronym_page                         # the effort's acronym session, and its flags
         bar = self.bar = CommandBar()
         # 4.197.0 (FU4, his answer FUD1): Save fixes for Word leaves the bar; every answer is written for Word at once
-        self.b_fix = bar.primary("Fix", lambda: rv.take(), "This finding's fix: kept for the next draft, written for the Word "
-                                 f"form ({MACRO}) at once, and shown as tracked changes in a copy (Enter)")
-        self.b_leave = bar.add("Leave as it is", lambda: rv.leave(), "Kept for the next draft: it is not asked again (L)")
-        self.b_all = bar.add("Fix all of this kind", lambda: rv.take_all())
+        # 4.250.0 (AM5, his C41 and card of 2026-12-20): Accept and Deny in place of Fix and Leave as it is
+        self.b_fix = bar.primary("Accept", lambda: rv.take(), "Accept this fix: kept for the next draft, written for the Word "
+                                 f"form ({MACRO}) at once, and put in the copy as tracked changes at Export")
+        self.b_leave = bar.add("Deny", lambda: rv.leave(), "No change here: kept for the next draft, not asked again")
+        self.b_all = bar.add("Accept all of this kind", lambda: rv.take_all(), "Accept every finding in this group")
         rv.on_current = self._words
         bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order (N)")
         # FT-B (his answer FT4, "Export copy button, opens in Word"): Fix writes no file; this writes the copy and opens it

@@ -392,10 +392,10 @@ TOPICS = [
  ("acronyms", "Acronyms", "Decide, List, Changes, First use",
   "One place for acronyms, abbreviations, units and symbols, in four tabs that follow the job: Decide (finds still to decide, from the customer's documents and our drafts), List (the terms in this effort's list, and Show > Lists to submit, by volume), Changes (what changed between two drafts: pick the draft and the draft to compare it with; the changes sit under New, Gone, Meaning differs, First use moved, In a figure and Flags sent to authors) and First use (each acronym's first use in our drafts, and the fixes saved for Word).",
   "At the start (the customer's documents), throughout (each new draft: file it on Documents, decide what is new), and at the end (first use, and the lists you submit).",
-  ["The line across the top of every tab: Customer's lists (this effort) and My database (this PC), each with Add a file. My database fills the same database Global Lists shows. The effort's list is the Acronyms tab of the effort's workbook (a term typed under its last row is in the list a few seconds after you save); each customer's list is a tab named Customer list ..., which the app reads and does not change.",
+  ["The line across the top of every tab: Customer's lists: N of M in use (this effort) and Databases: N of M in use (this PC). Each opens a list with a tick for each one: the scan runs only against the ticked ones. A customer's list comes in through Documents. Databases are added and removed in Settings, Acronym databases; Add to database writes to My database (this PC), and the others are read where they are and never changed. The effort's list is the Acronyms tab of the effort's workbook (a term typed under its last row is in the list a few seconds after you save); each customer's list is a tab named Customer list ..., which the app reads and does not change.",
    "Decide's bar: Next to decide, Read again (the customer's documents and each volume's newest draft), Add a file... (a file not in Documents, read with the files already read; a file with the name of one read before asks if it is a new version), Paste a picture and Add a term. No More. Showing narrows the finds to the customer's documents, our drafts or one file. Show opens on To decide: a find leaves the list when it is decided, and Show brings the decided ones back.",
    "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
-   "First use: pick a volume; its findings are in reading order. Fix or Leave as it is, here or on the First Use form in Word: one set of answers, each kept at once for the other side Each finding shows its words now and after the fix; Change the fix... types your own. Export copy with first-use changes writes the copy with every Fix as tracked changes and opens it in Word. A term needs first use only at the first-use number of uses in the running text (3 unless changed); Not counted lists the parts left out. First use is judged in paragraphs only: never a picture, a text box or a table.",
+   "First use: pick a volume; its findings are grouped by kind, Missing first use first, each group in reading order, under To decide, Accepted and Denied. Accept or Deny, here or on the First Use form in Word: one set of answers, each kept at once for the other side. Undo the last decision takes back the last Accept, Deny or Accept all. Each finding shows its words now and after the fix; Change the fix... types your own. Export copy with first-use changes writes the copy with every accepted fix as tracked changes and opens it in Word. A term needs first use only at the first-use number of uses in the running text (3 unless changed); Not counted lists the parts left out. First use is judged in paragraphs only: never a picture, a text box or a table.",
    "The small tag before a term says its type: Acro, Abb, Unit or Sym. Filled, the term has a definition; an outline, it has none yet. The legend is above the page and above each list.",
    "Decide has two views: On the page and As a list. On the page the card opens in the margin to the right of the page, level with the find; drag it by any spot that is not a button or a box. Add to effort list, the Not a term choices and Author review each move to the next find to decide, then the next page with finds. "
    "The Not a term choices are two rows on the card, one click each (hover one to see what it does): Not a term here (This effort, This document, This page only, Part of a word...) and Never a term (Ordinary word, Exclusion list: this effort or every effort, Not text on a picture). Ordinary words go on the shared Ordinary Words list; the Exclusion Lists hold only what you put there on purpose. Highlight a find with the words around it (18 SDS) and the card offers Make one term: 18 SDS. Under Add to effort list, a find like FAT/OAT shows its pieces as tick boxes: Add adds every one ticked; with the whole unticked, the find is tied to its first piece. Pick letters... keeps any other part. Every meaning is on the card, in a box that scrolls. Edit the find...: type or highlight what it should be (a longer term such as 18 SDS, or what a misread should say), and the decisions read Fix and add to effort list, Fix and mark Not a term, Fix only and Fix and mark for author review. Select finds side by side to combine them into one term.",
@@ -486,12 +486,12 @@ TOPICS = [
   "Before a color review on a complete draft (Full copy review), after authors merge (Consistency and mechanics), and in "
   "the last hour before the PDFs (Last look).",
   ["Pick the draft (the effort's Volumes folder, or Add files... for any Word file) and the level, then press Review.",
-   "Filter by group, Fix or Check, and status. Select a finding: its sentence shows with the words marked, the suggestion "
-   "and why.",
+   "Filter by group, Fix or Check, and status. Select a finding: its sentence, the words marked, the suggestion and why.",
    "Accept puts the fix in the edited copy. Skip here leaves this place alone on every later review. Skip in this effort "
    "turns the rule off for the effort. Add to the style sheet makes a term the effort's own, or a word known.",
    "Make the edited copy writes the accepted findings into a dated copy beside the draft, as tracked changes with a comment "
    "naming the rule. Open it in Word and use Review > Accept.",
+   "Cross-references (pick that kind to see them all): where each is, what it points to, what it shows now and will show. Choose target... on the row; Word applies them (Apply Cross-reference Fixes). Compared with the earlier version of the draft on Documents: New since, Still there, Fixed since and OK, each with a count (click a heading to fold it).",
    "Style Sheet (its own page): the effort's terms, words known, rules on, Keep together and Proper nouns, which Word reads "
    "too; Export the style sheet... gives authors a Word file. Readability: grade and passive share by section."],
   ["The draft itself is never changed.",
@@ -596,13 +596,13 @@ TOPICS = [
   ["Making templates is on for everyone (4.29.1).",
    "Each template's name counts up a version every time it is made again."]),
  ("rules", "Team", "Rules",
-  "Every rule the app follows and checks, in one list: the production rules for our documents (Rule 1 to 13 and the "
-  "team's own) and the rules Shred's Suggest reads the customer's documents by.",
-  "To see which rules are on, how each is kept, and where to change a rule's values; to add a rule of your own.",
-  ["Show: Our documents, or Reading the customer's documents.",
-   "Each rule says how it is kept: checked by the app, checked with Word on this PC, or a checklist item for people.",
-   "Untick On for every effort to turn a rule off everywhere. An effort departs from a rule on Effort Formatting only.",
-   "Change it opens the page that holds the rule's values (Formatting, Effort Formatting, the Acronym List).",
+  "Every rule that shapes a document, in one list with two tabs: Writing (Chicago and our choices) and Look (Rule 1 to 13, "
+  "the team's own, and the formatting values), for the Global Standards or the open effort.",
+  "To see what each rule says, the value you can change, where it came from and how it is kept; to add a rule of your own.",
+  ["Show: Writing and look, or Reading the customer's documents. Rules for: the Global Standards or this effort.",
+   "Pick a rule: the panel shows its value, an example, where it comes from in order, what a change reaches, how it is kept.",
+   "Fixed rules have no switch; an effort sets one aside only where the customer asks. Our choice: Use this value.",
+   "Change it opens the page that holds a production rule's values (Formatting, the Acronym List).",
    "Add the rule adds one of your own (a checklist item). Phrase rules: a piece holding the phrase gets that suggestion.",
    "Field recipes: your field codes, written and changed here (name, where used, the code one field per line, the text "
    "between, the bookmark it needs and what it spans, the style it reads). The starters are yours to change or remove. "

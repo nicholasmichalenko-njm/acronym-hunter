@@ -9,6 +9,11 @@ Keys: Enter = Fix and go on, L = Leave as it is, N = next.
 are on that tab's one bar (Fix is the main button, then Leave as it is, Fix all of this kind, Next first use; 4.197.0
 (FU4): Save fixes for Word is gone, every answer is written for Word at once and Word's answers are read back); Undo the last fix and Open the copy's folder are on its last line; Flag for the author... is on a finding's
 right-click. A term not in the list is decided on Decide, and the volume's Acronyms table is checked on List.
+4.250.0 (AM5; his comments C40 to C43 and his card of 2026-12-20 09:24 MT, "Accept / Deny, Undo, Missing group"): Fix and
+Leave as it is are Accept and Deny (the answers kept are still "fix" and "leave", as Word reads them); the findings are
+grouped by kind with a heading row each, Missing first use first, under the states To decide, Accepted and Denied; Undo
+the last decision (Ctrl+Z) takes back the last Accept, Deny or Accept all; Flag for the author... and Count first use
+from here left a finding's right-click (the start moves from the Counted from line). Keys: Enter = Accept, D = Deny.
 Rules only (No AI); nothing leaves the PC."""
 import html, os
 
@@ -27,8 +32,16 @@ KIND = {"before": "Used before it is spelled out", "again": "Spelled out again",
         "few": "Below the first-use number", "differs": "Spelled out differently",       # FT-A (FT1, FT3)
         "unlisted": "Not in the list"}
 WRITE_KINDS = ("once", "few")                         # FT-A: written out at each place, below the number
-COUNTS = ("To fix", "Used before it is spelled out", "Spelled out again", "Used once")   # 4.169.0: Not in the list is on Decide
-UNDO = "Undo the last fix"
+# 4.250.0 (AM5, his card 2026-12-20 09:24 MT "Accept / Deny, Undo, Missing group"; C41, C43): the findings grouped by
+# kind, Missing first use first (a term used but never spelled out in the volume), under the states To decide,
+# Accepted and Denied. Accept and Deny keep the answers "fix" and "leave", as the Word form reads them
+GROUPS = (("missing", "Missing first use"), ("before", KIND["before"]), ("differs", KIND["differs"]),
+          ("again", KIND["again"]), ("few", KIND["few"]), ("once", KIND["once"]))
+GROUP = dict(GROUPS)
+TO_DECIDE, ACCEPTED, DENIED = "To decide", "Accepted", "Denied"
+COUNTS = (TO_DECIDE, ACCEPTED, DENIED)                # 4.169.0: Not in the list is on Decide
+ACCEPT, DENY, ACCEPT_ALL = "Accept", "Deny", "Accept all of this kind"
+UNDO = "Undo the last decision"
 EXPORT, CHANGE, SUGGESTED = "Export copy with first-use changes", "Change the fix...", "Back to the suggested fix"   # FT-B
 # UO-A (open item 177; his answer UO2, "Ask each place, no default"): a used-once finding's two answers, in place of
 # Fix and Leave as it is. Kept as Fix and Leave as it is (the Word form reads them so until Stationkeeper Macros M-UO)
@@ -42,7 +55,8 @@ class DraftsCheck(QWidget):
         super().__init__(page)
         self.page, self.host = page, page.host
         self.volume, self.kept = volume, 0                   # 4.155.0 (FU1): answers are kept per volume
-        self.path, self.report, self.taken, self.left, self.filter = None, None, [], [], "To fix"
+        self.path, self.report, self.taken, self.left, self.filter = None, None, [], [], TO_DECIDE
+        self.history = []                                    # AM5 (C41): each decision, to Undo: [(finding, answer before)]
         self.on_current = None                               # UO-A: the bar's words follow the finding shown
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
         self.where = D.label("Pick a volume above: its draft is read against the acronym list.", "muted"); v.addWidget(self.where)
@@ -70,24 +84,36 @@ class DraftsCheck(QWidget):
         body.addWidget(self.card, 2)
         self.copy_line = D.label("", "muted"); self.copy_line.setTextFormat(Qt.RichText); v.addWidget(self.copy_line)
         self.copy_line.linkActivated.connect(lambda h: self.undo() if h == "undo" else None)
-        for seq, fn in ((Qt.Key_Return, self.take), (Qt.Key_Enter, self.take), ("X", self.leave), ("L", self.leave),
-                        ("N", self.next_one)):
+        for seq, fn in ((Qt.Key_Return, self.take), (Qt.Key_Enter, self.take), ("D", self.leave), ("X", self.leave),
+                        ("L", self.leave), ("N", self.next_one), (QKeySequence.Undo, self.undo)):
             sc = QShortcut(QKeySequence(seq), self); sc.setContext(Qt.WidgetWithChildrenShortcut); sc.activated.connect(fn)
         if path:
             self.load(path)
 
     def words(self, f=None):
-        """UO-A: the two answers' words for a finding: (Write it out here, Keep the acronym) for Used once, else (Fix,
-        Leave as it is)."""
+        """UO-A: the two answers' words for a finding: (Write it out here, Keep the acronym) for Used once and below the
+        number, else (Accept, Deny) (4.250.0, AM5)."""
         f = f if f is not None else self.current()
-        return (WRITE_OUT, KEEP) if f is not None and f.get("kind") in WRITE_KINDS else ("Fix", "Leave as it is")
+        return (WRITE_OUT, KEEP) if f is not None and f.get("kind") in WRITE_KINDS else (ACCEPT, DENY)
+
+    @staticmethod
+    def group(f):
+        """AM5 (C43): the group a finding is listed under; Used before it is spelled out with no spelled-out place at
+        all is Missing first use."""
+        k = "missing" if f.get("kind") == "before" and not f.get("spelled") else f.get("kind")
+        return GROUP.get(k, KIND.get(k, k))
+
+    def group_heads(self):
+        """The groups listed now, in their order."""
+        got = {self.group(f) for f in getattr(self, "rows", [])}
+        return [name for _k, name in GROUPS if name in got]
 
     def row_actions(self):
         """What a finding's right-click offers: (words, what it does)."""
         fix, leave = self.words()
-        return [(fix, self.take), (leave, self.leave), (CHANGE, lambda: self.change_fix()),    # FT-B (FT5)
-                ("Flag for the author...", lambda: __import__("skqt.acrflagui", fromlist=["x"]).flag_draft(self, self.current())),
-                (HERE, lambda: self.start_here())]                  # 4.194.0 (FU2)
+        # 4.250.0 (AM5): no Flag for the author (C42) and no Count first use from here (C40: counting starts from a
+        # heading, chosen with Count from another paragraph... on the Counted from line, never from a find)
+        return [(fix, self.take), (leave, self.leave), (CHANGE, lambda: self.change_fix())]    # FT-B (FT5)
 
     def row_menu(self):
         m = QMenu(self.list)
@@ -114,7 +140,7 @@ class DraftsCheck(QWidget):
             diag.swallowed()
             self.host.status("That draft does not read as a Word file.")
             return None
-        self.path, self.taken, self.left = path, [], []
+        self.path, self.taken, self.left, self.history = path, [], [], []
         if figures is not None:
             self.report["figures"] = figures
             F.settle_once(self.report)
@@ -329,24 +355,42 @@ class DraftsCheck(QWidget):
         return self.set_need(sp.value(), vol.isChecked())
 
     def next_one(self):
+        """The next finding in the list (a group's heading row is passed over)."""
         n = self.list.count()
-        if n:
-            self.list.setCurrentRow((self.list.currentRow() + 1) % n)
+        at = self.list.currentRow()
+        for step in range(1, n + 1):
+            it = self.list.item((at + step) % n)
+            if it is not None and it.data(Qt.UserRole) is not None:
+                self.list.setCurrentRow((at + step) % n)
+                break
         return self.current()
+
+    def select(self, i):
+        """AM5: the i-th finding of self.rows made current (the list also holds each group's heading row)."""
+        for r in range(self.list.count()):
+            if self.list.item(r).data(Qt.UserRole) == i:
+                self.list.setCurrentRow(r)
+                return self.current()
+        return None
 
     def open_findings(self):
         done = {id(f) for f in self.taken + self.left + getattr(self, "fixed", [])}
         return [f for f in (self.report or {}).get("findings", []) if id(f) not in done]
 
-    def shown(self):
-        out = []
-        for f in self.open_findings():
-            if f["kind"] == "unlisted":                        # 4.169.0 (NT4): decided on Decide
-                continue
-            if self.filter not in ("To fix",) and KIND[f["kind"]] != self.filter:
-                continue
-            out.append(f)
-        return out
+    def shown(self, state=None):
+        """The findings under a state (To decide, Accepted, Denied), grouped by kind in GROUPS order, each group in
+        reading order (4.250.0, AM5)."""
+        state = state or self.filter
+        if state == ACCEPTED:
+            got = list(self.taken) + list(getattr(self, "fixed", []))
+        elif state == DENIED:
+            got = list(self.left)
+        else:
+            got = self.open_findings()
+        got = [f for f in got if f["kind"] != "unlisted"]       # 4.169.0 (NT4): decided on Decide
+        at = {name: i for i, (_k, name) in enumerate(GROUPS)}
+        order = {id(f): i for i, f in enumerate((self.report or {}).get("findings", []))}
+        return sorted(got, key=lambda f: (at.get(self.group(f), 99), order.get(id(f), 0)))
 
     def set_filter(self, name):
         self.filter = name
@@ -354,20 +398,26 @@ class DraftsCheck(QWidget):
         return name
 
     def fill(self):
-        op = self.open_findings()
-        n = {"To fix": sum(1 for f in op if f["kind"] != "unlisted")}
-        for k, lab in KIND.items():
-            n[lab] = sum(1 for f in op if f["kind"] == k)
         for name, b in self.count_btns.items():
-            b.setText(f"{name} {n.get(name, 0)}"); b.setChecked(name == self.filter)
+            b.setText(f"{name} {len(self.shown(name))}"); b.setChecked(name == self.filter)
         self.rows = self.shown()
+        fixed = {id(f) for f in getattr(self, "fixed", [])}
         self.list.blockSignals(True); self.list.clear()
-        for f in self.rows:
-            QListWidgetItem(f"{f['term']}   {KIND[f['kind']]} · paragraph {f['para']}"
-                            + ("  · Fix (changed)" if f.get("changed") else ""), self.list)
+        head = None
+        for i, f in enumerate(self.rows):
+            g = self.group(f)
+            if g != head:                                    # AM5: a heading row for each group, with its count
+                head = g
+                h = QListWidgetItem(f"{g} ({sum(1 for x in self.rows if self.group(x) == g)})", self.list)
+                h.setFlags(Qt.NoItemFlags)
+                fn = h.font(); fn.setBold(True); h.setFont(fn)
+            it = QListWidgetItem(f"    {f['term']} · paragraph {f['para']}"
+                                 + ("  · Fix (changed)" if f.get("changed") else "")
+                                 + ("  · fixed in Word" if id(f) in fixed else ""), self.list)
+            it.setData(Qt.UserRole, i)
         self.list.blockSignals(False)
         if self.rows:
-            self.list.setCurrentRow(0)
+            self.select(0)
         self.show_card()
         st = (self.report or {}).get("start")
         self.counted.setVisible(st is not None)
@@ -378,15 +428,16 @@ class DraftsCheck(QWidget):
         self.not_counted.setText(self.not_counted_html())
         self.not_counted.setVisible(bool(self.not_counted.text()))
         ch = sum(1 for x in self.taken if x.get("changed"))   # FT-B (FT5): a changed fix says so once answered
-        self.copy_line.setText(f"Answered: {len(self.taken)} fix(es)" + (f" ({ch} Fix (changed))" if ch else "")
-                               + f", {len(self.left)} left as is."
+        self.copy_line.setText(f"Answered: {len(self.taken)} accepted" + (f" ({ch} Fix (changed))" if ch else "")
+                               + f", {len(self.left)} denied."
                                + (f" {len(self.fixed)} fixed in Word." if getattr(self, "fixed", None) else "")
                                + (f" {self.kept} answered on an earlier draft." if self.kept else "")
-                               + (f" &nbsp; <a href='undo'>{UNDO}</a>" if self.taken else ""))
+                               + (f" &nbsp; <a href='undo'>{UNDO}</a>" if self.history else ""))
 
     def current(self):
-        i = self.list.currentRow()
-        return self.rows[i] if 0 <= i < len(getattr(self, "rows", [])) else None
+        it = self.list.currentItem()
+        i = it.data(Qt.UserRole) if it is not None else None
+        return self.rows[i] if i is not None and 0 <= i < len(getattr(self, "rows", [])) else None
 
     def show_card(self):
         f = self.current()
@@ -416,10 +467,10 @@ class DraftsCheck(QWidget):
             fix = "<p>Not in the effort's list. Add it on the Acronyms page (select its words there), or leave it.</p>"
         if f.get("edits") and f["kind"] in ("before", "again"):
             fix = ""                                         # FT-B (FT5): the now and after below say it
-        self.card.setHtml(f"<h2>{t}</h2><p><b>{KIND[f['kind']]}</b>{' &nbsp; Fix (changed)' if f.get('changed') else ''}</p>"
+        self.card.setHtml(f"<h2>{t}</h2><p><b>{self.group(f)}</b>{' &nbsp; Fix (changed)' if f.get('changed') else ''}</p>"
                           f"<p style='color:gray'>…{html.escape(f['where'])}…</p>"
                           f"<h3>The fix</h3>{fix}{self.before_after(f)}"
-                          f"<p style='color:gray'>Export copy with first-use changes puts every Fix in a copy as tracked "
+                          f"<p style='color:gray'>Export copy with first-use changes puts every accepted fix in a copy as tracked "
                           f"changes: accept or reject them in Word.</p>")
 
     def before_after(self, f):
@@ -488,46 +539,67 @@ class DraftsCheck(QWidget):
             os.remove(self.copy_path())
         return self.copy_path()
 
+    def _answer_of(self, f):
+        return FX.answers(self._ws(), self.vol()).get(FX.key(f))
+
+    def _place(self, f, what):
+        """f moved to the list its answer puts it in (Accepted, Denied, fixed in Word or to decide), and kept."""
+        for lst in (self.taken, self.left, getattr(self, "fixed", [])):
+            while f in lst:
+                lst.remove(f)
+        if what == FX.FIX:
+            self.taken.append(f)
+        elif what == FX.LEAVE:
+            self.left.append(f)
+        elif what == FX.FIXED:
+            self.fixed.append(f)
+        self._keep(f, what)
+
+    def _decide(self, fs, what):
+        """AM5 (C41): one decision on one finding or several (Accept all), kept so Undo can take it back."""
+        self.history.append([(f, self._answer_of(f)) for f in fs])
+        for f in fs:
+            self._place(f, what)
+        self.fill()
+
     def take(self, f=None):
+        """Accept (was Fix): the finding's fix goes in the copy at Export."""
         f = f or self.current()
         if f is None or f["kind"] == "unlisted":
             return None
-        if f not in self.taken:
-            self.taken.append(f)
-        self._keep(f, FX.FIX)                                # FT-B (FT4): no file is written until Export copy
-        self.fill()
+        self._decide([f], FX.FIX)                            # FT-B (FT4): no file is written until Export copy
         return f
 
     def take_all(self):
+        """Accept all of this kind: every finding listed under the current one's group."""
         f = self.current()
         if f is None:
             return 0
         if f["kind"] in WRITE_KINDS or f["kind"] == "differs":   # UO-A (UO2), FT-A (FT1): each place is his to decide
             return 0
-        same = [x for x in self.rows if x["kind"] == f["kind"] and x["kind"] != "unlisted"]
-        self.taken += same
-        for x in same:
-            FX.answer(self._ws(), self.vol(), x, FX.FIX)
-        self._keep(f, FX.FIX)
-        self.fill()
+        g = self.group(f)
+        done = {id(x) for x in self.fixed}                   # fixed in Word stays so (review: never back to Accept)
+        same = [x for x in self.rows if self.group(x) == g and x["kind"] != "unlisted" and id(x) not in done]
+        self._decide(same, FX.FIX)
         return len(same)
 
-    def leave(self):
-        f = self.current()
-        if f is None:
+    def leave(self, f=None):
+        """Deny (was Leave as it is): no change, not asked again."""
+        f = f or self.current()
+        if f is None or f["kind"] == "unlisted":
             return None
-        self.left.append(f)
-        self._keep(f, FX.LEAVE)                              # UO-A: Keep the acronym spells it out in the copy, at Export
-        self.fill()
+        self._decide([f], FX.LEAVE)                          # UO-A: Keep the acronym spells it out in the copy, at Export
         return f
 
     def undo(self):
-        if not self.taken:
+        """Undo the last decision (Accept, Deny or Accept all): each finding gets back the answer it had."""
+        if not self.history:
             return None
-        f = self.taken.pop()
-        self._keep(f, None)
+        last = self.history.pop()
+        for f, was in reversed(last):
+            self._place(f, was)
         self.fill()
-        return f
+        return last[0][0] if len(last) == 1 else [f for f, _w in last]
 
     # ------------------------------------------------------------ FT-B: the copy, and a changed fix
     def export_copy(self):

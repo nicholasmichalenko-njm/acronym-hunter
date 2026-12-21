@@ -145,7 +145,8 @@ def shown_term(sess, row):
     number or code (the session's forms). KGS (KgS, Kgs); FY (FY27). A term with none is written alone."""
     import alt_forms as AF
     term = row.get("Term", "")
-    plus = sorted((t for t, base in (getattr(sess, "forms", None) or {}).items() if base == term), key=str.lower)
+    wrong = getattr(sess, "wrong_auto", None) or {}          # 4.248.0 (WT2): a wrong form is never shown with its term
+    plus = sorted((t for t, base in (getattr(sess, "forms", None) or {}).items() if base == term and t not in wrong), key=str.lower)
     return AF.join_term(term, list(dict.fromkeys(AF.parse_alts(row.get(AF.ALT_COL, "")) + [t for t in plus if t])))   # one kept in both: once
 
 
@@ -222,6 +223,22 @@ def export(sess, folder, scope=None, approved_only=False):
             c.alignment = Alignment(wrap_text=True, vertical="top")
     for col, w in zip("ABCDEFGHIJKL", (14, 44, 14, 30, 12, 50, 12, 12, 30, 22, 18, 18)):
         ws.column_dimensions[col].width = w
+    try:                                                 # 4.249.0 (TF-B): each wrong form in our drafts and graphics
+        import acrwrong as WR
+        fix = WR.places_to_fix(sess) if sess is not None else []
+    except Exception:  # noqa: BLE001  the list is written without the tab
+        diag.swallowed()
+        fix = []
+    if fix:
+        pf = wb.create_sheet("Places to fix")
+        pf.append(list(WR.PLACES_COLS))
+        for c in pf[1]:
+            c.font = Font(bold=True)
+        for r in fix:
+            pf.append(r)
+        for col, w in zip("ABCDEFGH", (16, 16, 34, 20, 30, 10, 60, 30)):
+            pf.column_dimensions[col].width = w
+        pf.freeze_panes = "A2"
     about = wb.create_sheet("About this list")          # 4.46.0 (decision 64): a working export names its scan
     files = sorted({os.path.basename(p) for p in (getattr(sess, "last_scan", None) or {}).get("paths", [])}
                    or {f for r in rows for f in re.split(r"\s*;\s*", r.get("Found in", "")) if f}, key=str.lower)
