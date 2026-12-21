@@ -12,6 +12,8 @@ import app_gui as A
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
+A.DB_FILE = os.path.join(tmp, "acronym_database.csv")      # this test's own My database: tests running beside it share the sandbox's
+open(A.DB_FILE, "w", encoding="utf-8").write("Term,Category,Definition,Action\n")
 import acrdbs as DB
 DB.PATH = os.path.join(tmp, "acronym_databases.json")
 import effort as E, workspace as W
@@ -50,7 +52,7 @@ check("no Add a file on the line (C8, C36)", not hasattr(line, "cust_add") and n
       and "Add a file" not in [b.text() for b in line.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QPushButton)])
 
 team = os.path.join(tmp, "Kestrel team database.csv")
-open(team, "w", encoding="utf-8").write("Term,Category,Definition,Action\nKGS,Acronym,Kestrel Ground Segment,Include\n")
+open(team, "w", encoding="utf-8").write("Term,Category,Definition,Action\nKZQX,Acronym,Kestrel Zone Quartz Exchange,Include\n")
 sp = w.settings_page
 sp.add_databases([team]); pump()
 check("Settings, Acronym databases: My database (this PC) and the one added, each ticked",
@@ -64,7 +66,7 @@ acts = [(a.text(), a.isChecked()) for a in menu.actions() if a.isCheckable()]
 check("the Databases dropdown has a tick per database", acts == [("My database (this PC)", True), ("Kestrel team database", True)], acts)
 next(a for a in menu.actions() if a.text() == "Kestrel team database").trigger(); pump()
 check("a tick taken off in the dropdown: the scan no longer reads it, the line says 1 of 2",
-      "KGS" not in A.load_database()[0] and line.db.text().startswith("Databases: 1 of 2 in use"), line.db.text())
+      "KZQX" not in A.load_database()[0] and line.db.text().startswith("Databases: 1 of 2 in use"), line.db.text())
 check("... and Settings shows it unticked", sp.dbs.item(1).checkState() != __import__("PySide6.QtCore", fromlist=["x"]).Qt.Checked)
 check("the dropdown also offers Add or remove databases in Settings",
       any(a.text() == "Add or remove databases in Settings..." for a in TL.db_menu(w).actions()))
