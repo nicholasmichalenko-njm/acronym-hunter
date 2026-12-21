@@ -79,6 +79,12 @@ WRITING_TEXT = {
     "file_left": "No tracked changes, comments or hidden text are left in the file.",
     "acr_case": "An acronym is written as the acronym list writes it.", "acr_twice": "An acronym is spelled out once.",
     "banned": "No banned phrases; use what the team's list says instead.",
+    # 4.253.0 (XR1 to XR3): the Copy Review cross-reference checks
+    "xref_broken": "Every cross-reference points to a target that is there.",
+    "xref_error": "No cross-reference shows an error.",
+    "xref_stale": "Every cross-reference shows its target's number now.",
+    "xref_mismatch": "A cross-reference names the same kind as its target (a table, a figure, a section).",
+    "xref_typed": "A reference to a heading, table or figure is a cross-reference, not typed by hand.",
 }
 
 # Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force
