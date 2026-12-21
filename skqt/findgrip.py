@@ -231,7 +231,7 @@ class Grip(QObject):
             return None
         reading(f, True)
         self.f = f
-        w = self.worker = JobWorker(lambda _p, _s, c=c: SB.read_text(c))
+        w = self.worker = JobWorker(lambda _p, _s, c=c, b=tuple(box): (b, SB.read_text(c)))
         w.done.connect(self.read.emit)
         from . import foundview as FV
         FV._ALIVE.append(w); w.finished.connect(lambda w=w: FV._ALIVE.remove(w) if w in FV._ALIVE else None)
@@ -245,11 +245,18 @@ class Grip(QObject):
         return w
 
     def got(self, res):
-        f, self.f = self.f, None
+        f = self.f
         try:
-            if f is None or f is not self.op.bar or not getattr(f, "resized", None):
-                return None                   # another card, or Back pressed meanwhile
+            if f is None or f is not self.op.bar:
+                return None                   # another card meanwhile
+            b, res = res if isinstance(res, tuple) else (None, res)
+            r = getattr(f, "resized", None)
+            if r and b is not None and tuple(r[1]) != b:
+                return None                   # an earlier box: the last one dragged is still being read
+            self.f = None
             reading(f, False)
+            if not r:
+                return None                   # Back pressed meanwhile
             text = " ".join(res.split()) if isinstance(res, str) else ""
             if not text:
                 f.reread = ""
