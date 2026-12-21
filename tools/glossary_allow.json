@@ -872,6 +872,26 @@
    {
     "s": "sentences",
     "why": "readability dict key (data)"
+   },
+   {
+    "s": "A sentence that starts with a numeral",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "One kind of number written both ways in a sentence",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "A break in a sentence written another way than Rul",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "A full sentence after a colon that starts in lower",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "A full-sentence lead-in to a list that ends with a",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
    }
   ]
  },
@@ -1136,6 +1156,94 @@
    {
     "s": "Sentences are at most",
     "why": "grammar: the long sentence rule (sentences of prose)"
+   },
+   {
+    "s": "Period only on sentences",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "Sentence case",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "with a period only when they are sentences (if one",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "sentence case (Plan for the ground segment)",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "A numeral never starts a sentence (a year may).",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "Numbers of one kind in a sentence are all numerals",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "A full sentence after a colon starts with a capita",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "A full-sentence lead-in to a vertical list ends wi",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "A break in a sentence takes {w}.",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "a period only after items that are sentences; if a",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   }
+  ]
+ },
+ "techforms.py": {
+  "sentence": [
+   {
+    "s": "Period only on sentences",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": " of them sentences. ",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "Chicago 6.142: when any item is a sentence, every ",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "Chicago 6.142: items that are not sentences take n",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "Chicago 6.140: a lead-in that is a full sentence e",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   }
+  ]
+ },
+ "techheads.py": {
+  "sentence": [
+   {
+    "s": "Sentence case",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   }
+  ]
+ },
+ "techlater.py": {
+  "sentence": [
+   {
+    "s": "Chicago 9.5: a numeral never starts a sentence (a ",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "Chicago 9.7: numbers of one kind in a sentence are",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
+   },
+   {
+    "s": "Chicago 6.67: a full sentence after a colon starts",
+    "why": "grammar: a sentence of prose (Chicago writing rules, TE5 to TE7: numbers, colons, lists, heading case)"
    }
   ]
  },

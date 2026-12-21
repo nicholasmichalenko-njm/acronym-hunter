@@ -137,7 +137,7 @@ class RulesView(QWidget):
             if r.get("breaks"):                                  # RU3 (his card RQ3): red, one click to fit
                 vc.setForeground(D.color("crit")); vc.setToolTip(f"The customer requires {r.get('limit_said') or r.get('limit')}")
             self.t.setItem(i, 1, vc)
-            self.t.setItem(i, 2, QTableWidgetItem(r["source"]))
+            self.t.setItem(i, 2, QTableWidgetItem(r.get("shown") or r["source"]))     # TE5: what it belongs to, "Chicago 9.20" or "Ours"
             if r["id"] == keep:
                 pick = i
         self.t.resizeRowsToContents()

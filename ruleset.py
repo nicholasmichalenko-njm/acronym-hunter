@@ -33,30 +33,93 @@ WRITING_META = {
     "spaces": (FIXED, "6.11", "Copy Review fixes it; Word: Technical Edit"),
     "space_punct": (FIXED, "", "Copy Review fixes it; Word: Technical Edit"),
     "unmatched": (FIXED, "", "Copy Review checks it"),
-    "range_dash": (FIXED, "6.83", "Copy Review fixes it; Word: Technical Edit"),
+    "range_dash": (FIXED, "6.83", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
     "serial_comma": (FIXED, "6.19", "Copy Review checks it; Word: Technical Edit"),
     "unit_space": (FIXED, "", "Copy Review fixes it; Word: Keep Together"),
     "placeholders": (FIXED, "", "Copy Review and Submission Check"),
     "file_left": (FIXED, "", "Copy Review and Submission Check"),
     "numbers_small": (FIXED, "9.3", "Copy Review checks it; Word: Technical Edit"),
     "numbers_large": (FIXED, "9.3", "Copy Review checks it; Word: Technical Edit"),
-    "percent": (CHOICE, "9.20", "Copy Review checks it; Word: Technical Edit"),
+    "percent": (CHOICE, "9.20", "Copy Review checks it; Word: Fix Dashes and Numbers"),
     "capitals": (SWITCH, "8.1", "Copy Review checks it; Word: Technical Edit capitals"),
     "keep_together": (SWITCH, "6.121", "Copy Review lists the places; Word: Keep Together joins them"),
     "long_sentence": (CHOICE, "", "Copy Review checks it"),
+    # 4.262.0 (TE5, his cards of 2026-12-20 14:50 to 15:02 MT): numbers and dashes (G4, G6)
+    "num_start": (FIXED, "9.5", "Copy Review checks it"),
+    "num_category": (FIXED, "9.7", "Copy Review checks it"),
+    "range_from": (FIXED, "9.62", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "dash_break": (CHOICE, "6.91", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "colon_cap": (FIXED, "6.67", "Copy Review checks it"),
+    "eg_comma": (FIXED, "6.51", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "quote_punct": (FIXED, "6.9", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    "us_form": (CHOICE, "10.33", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
+    # 4.263.0 (TE6, his cards G7 14:58 and G8 15:00 MT): prefixes and compounds, vertical lists, units (G7 to G9)
+    "prefix_closed": (CHOICE, "7.96", "Copy Review fixes it; Word: Fix Dashes and Numbers (Hyphens)"),
+    "ly_hyphen": (FIXED, "7.93", "Copy Review fixes it; Word: Fix Dashes and Numbers (Hyphens)"),
+    "compound_mod": (FIXED, "7.89", "Copy Review fixes it; Word: Fix Dashes and Numbers (Hyphens)"),
+    "list_punct": (CHOICE, "6.142", "Copy Review fixes it; Word: Fix List Punctuation"),
+    "list_caps": (FIXED, "6.142", "Copy Review fixes it; Word: Fix List Punctuation"),
+    "list_lead": (FIXED, "6.140", "Copy Review checks it; Word: Fix List Punctuation"),
+    "list_parallel": (FIXED, "6.140", "Copy Review checks it"),
+    "unit_symbol": (FIXED, "10.49", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
+    "unit_numeral": (FIXED, "9.13", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
+    "unit_mixed": (FIXED, "10.49", "Copy Review checks it"),
+    "data_rate": (CHOICE, "", "Copy Review fixes it; Word: Fix Dashes and Numbers (Units)"),
+    # 4.264.0 (TE7, his card G2 15:02 MT "Title case 1-3, sentence below"): the check; each level's case is a value below
+    "heading_case": (SWITCH, "2.65", "Copy Review fixes it; Word: Fix Heading Case (tracked, with a comment)"),
 }
 # A writing rule's value: (default, choices, what the sentence says with it)
 VALUES = {
     "long_sentence": (30, (20, 25, 30, 35, 40), "Sentences are at most {v} words."),
-    "percent": ("%", ("%", "percent"), "A number with a percentage is written with {w}, the same way through the draft."),
+    "percent": ("%", ("%", "percent", "%; percent"), "A number with a percentage is written with {w}, the same way through the draft."),
     "numbered_parts": ("Capitalized", ("Capitalized", "Lower case"),
                        "A numbered part is {w} with its number (Section L.4, Figure 3)."),
+    "dash_break": ("Closed em dash", ("Closed em dash", "Spaced en dash"),
+                   "A break in a sentence takes {w}."),
+    "us_form": ("US", ("US", "U.S.", "US; U.S."), "The United States, as a modifier, is written {w}."),
+    "prefix_closed": ("Closed", ("Closed", "Hyphenated"),
+                      "Words with prefixes such as non, re, multi, pre and co are {w}."),
+    "list_punct": ("Period only on sentences", ("Period only on sentences", "Period on every item", "No end marks"),
+                   "Items in a vertical list start with a capital and end {w}."),
+    "data_rate": ("Mbps", ("Mbps", "Mb/s", "Mbps; Mb/s"), "Data rates are written {w}."),
+    "heading_case_1": ("Title case", ("Title case", "Sentence case"), "Heading 1 is in {w}."),
+    "heading_case_2": ("Title case", ("Title case", "Sentence case"), "Heading 2 is in {w}."),
+    "heading_case_3": ("Title case", ("Title case", "Sentence case"), "Heading 3 is in {w}."),
+    "heading_case_4": ("Sentence case", ("Title case", "Sentence case"), "Heading 4 and lower are in {w}."),
 }
-PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)"}
+# 4.262.0 (TE5, his words of 2026-12-20 14:55 MT): a choice rule may allow more than one form ("US; U.S."); either is
+# fine, and a draft that mixes them is flagged (his card G6-2, "Both allowed, one per draft").
+FORMS = ("percent", "us_form", "data_rate")
+# What Chicago itself says for a choice rule: (Chicago's value, in words). A value in force that differs, or that allows
+# more than one form, is ours and reads "Ours" (his words of 2026-12-20 16:25 MT: "Chicago Ones say Chicgo. Ours say Ours",
+# no label that says a rule departs from Chicago).
+CHICAGO_SAYS = {
+    "percent": ("%", "% with numerals in scientific and technical copy (15%)"),
+    "numbered_parts": ("Lower case", "lower case in running text (chapter 5, figure 2)"),
+    "dash_break": ("Closed em dash", "an em dash, closed up (the bus\u2014not the car\u2014left)"),
+    "us_form": ("US", "US, with no periods"),
+    "prefix_closed": ("Closed", "prefixes closed up (noncompliant, reuse), with a hyphen before a capital or a numeral"),
+    "list_punct": ("Period only on sentences", "a period only after items that are sentences; if any item is one, every item"),
+}
+OURS = "Ours"
+PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)",
+             "%; percent": "% or percent, one way through the draft"}
+FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car\u2014left)",
+              "Spaced en dash": "an en dash with a space each side (the bus \u2013 not the car \u2013 left)",
+              "US": "US", "U.S.": "U.S.", "US; U.S.": "US or U.S., one way through the draft",
+              "Closed": "closed up, with a hyphen before a capital or a numeral (noncompliant, non-US)",
+              "Hyphenated": "hyphenated (non-compliant)",
+              "Period only on sentences": "with a period only when they are sentences (if one is, every item takes one)",
+              "Period on every item": "with a period on every item", "No end marks": "with no end mark",
+              "Title case": "title case (Chicago 8.159: Plan for the Ground Segment)",
+              "Sentence case": "sentence case (Plan for the ground segment)",
+              "Mbps": "Mbps and Gbps", "Mb/s": "Mb/s and Gb/s", "Mbps; Mb/s": "Mbps or Mb/s, one way through the draft"}
 PART_WORDS = {"Capitalized": "capitalized", "Lower case": "lower case"}
 # Rules of the writing tab that the starter rules do not hold (they are settings the checks and macros read)
 EXTRA_WRITING = (("numbered_parts", "Chicago style", "Section L.4 and Figure 3 capitalized with their number", CHOICE, "8.180",
-                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),)
+                  "Copy Review capitals check; Word: Technical Edit capitals", "section L.4 -> Section L.4"),) + tuple(
+    (f"heading_case_{n}", "Headings", f"The case of Heading {n}" + (" and lower" if n == 4 else ""), CHOICE, "2.65",
+     "Copy Review headings check; Word: Fix Heading Case", "System Overview / System overview") for n in (1, 2, 3, 4))
 
 # The rule each starter check keeps, as one sentence (the check says what it finds; the rule says what we write)
 WRITING_TEXT = {
@@ -85,6 +148,23 @@ WRITING_TEXT = {
     "xref_stale": "Every cross-reference shows its target's number now.",
     "xref_mismatch": "A cross-reference names the same kind as its target (a table, a figure, a section).",
     "xref_typed": "A reference to a heading, table or figure is a cross-reference, not typed by hand.",
+    # 4.262.0 (TE5): numbers and dashes
+    "num_start": "A numeral never starts a sentence (a year may).",
+    "num_category": "Numbers of one kind in a sentence are all numerals when one is 10 or more (8 to 12 sensors).",
+    "range_from": "from and between take words, not a dash (from 10 to 20, between 10 and 20).",
+    "colon_cap": "A full sentence after a colon starts with a capital.",
+    "eg_comma": "e.g. and i.e. are followed by a comma.",
+    "quote_punct": "Periods and commas go inside the closing quotation mark.",
+    # 4.263.0 (TE6): hyphens, lists and units
+    "ly_hyphen": "An adverb ending in -ly is never hyphenated (highly reliable).",
+    "compound_mod": "A compound is hyphenated before its noun and open after it (real-time data; data in real time).",
+    "list_caps": "Each item in a vertical list starts with a capital.",
+    "list_lead": "A full-sentence lead-in to a vertical list ends with a colon.",
+    "list_parallel": "Items in a vertical list start the same way.",
+    "unit_symbol": "A unit symbol keeps its case, is never plural and takes no period (kHz, kg).",
+    "unit_numeral": "A number with a unit symbol is a numeral (5 kg).",
+    "unit_mixed": "One unit is written one way through the draft (km or kilometers).",
+    "heading_case": "Each heading level keeps one case, as Rules sets it for the level.",
 }
 
 # Look values: one sentence per formatting value (effortformat.FIELDS), {v} the value in force
@@ -177,6 +257,11 @@ def readable(rid, v):
             return None
         return n if 10 <= n <= 80 else None
     t = str(v).strip()
+    if rid in FORMS and ";" in t:                        # more than one allowed form, typed in any order
+        got = [readable(rid, x) for x in t.split(";") if x.strip()]
+        if None in got or not got:
+            return None
+        t = "; ".join(c for c in choices if c in got and ";" not in str(c))
     for c in choices:
         if str(c).casefold() == t.casefold() or str(_show(c)).casefold() == t.casefold():
             return c
@@ -197,7 +282,27 @@ def value_of(rid, vals):
 
 def _text(rid, v):
     t = VALUES[rid][2]
-    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or v)
+    return t.format(v=v, w=PCT_WORDS.get(v) or PART_WORDS.get(v) or FORM_WORDS.get(v) or v)
+
+
+def forms(v):
+    """The allowed forms of a choice rule's value ("US; U.S." -> ["US", "U.S."])."""
+    return [x.strip() for x in str(v if v is not None else "").split(";") if x.strip()]
+
+
+def shown_source(r):
+    """What the Source column says: what the rule belongs to (his words of 2026-12-20 14:55 and 16:25 MT, "Chicago Ones
+    say Chicgo. Ours say Ours"). "Chicago 9.20" for a rule from Chicago with Chicago's value; "Ours" for our own rule
+    and for a choice whose value we chose (another value, or more than one form). An effort's own value, a customer
+    exception and a look rule from elsewhere keep their own source; a look rule of ours reads Ours."""
+    if r.get("tab") != WRITING:
+        return OURS if r["source"] == "Global Standards" else r["source"]     # a look rule of ours (coordinator, same words)
+    if r["source"] not in ("Chicago", "Global Standards"):
+        return r["source"]
+    says = CHICAGO_SAYS.get(r["id"])
+    if not r.get("chicago") or (r["kind"] == CHOICE and says and r.get("value") != says[0]):
+        return OURS
+    return "Chicago " + r["chicago"]
 
 
 # ------------------------------------------------------------------ the list
@@ -214,6 +319,10 @@ def writing(config_dir, ws=None):
              WRITING_META.get(rid, (SWITCH, "", ""))[1], WRITING_META.get(rid, (SWITCH, "", "Copy Review checks it"))[2], ex)
             for rid, g, f, ex in starter]
     rows += list(EXTRA_WRITING)
+    order = {}
+    for x in rows:
+        order.setdefault(x[1], len(order))
+    rows.sort(key=lambda x: order[x[1]])                     # 4.264.0: one group's rules together (a value row beside its check)
     for rid, group, finds, kind, cmos, kept, ex in rows:
         r = {"id": rid, "tab": WRITING, "group": group, "kind": kind, "chicago": cmos, "kept": kept, "example": ex,
              "where": "Rules", "choices": (), "value": None, "on": True, "customer": "",
@@ -238,6 +347,7 @@ def writing(config_dir, ws=None):
             r["on"] = on
         if ws is not None and kind == FIXED and rid in e["except"]:
             r["on"], r["source"], r["customer"] = False, "Customer", e["except"][rid]
+        r["shown"] = shown_source(r)
         out.append(r)
     return out
 
@@ -299,6 +409,8 @@ def look(config_dir, ws=None):
                         "example": "", "customer": "", "source": "Global Standards", "preset": key, "reach": LOOK_REACH,
                         "options": (LOOK_CHOICES["spacing"] if key == "line_spacing" else
                                     (CUSTOMER_MIN, 8, 9, 10) if key == "table_size" else (0, 3, 6))})
+    for r in out:
+        r["shown"] = shown_source(r)                          # a look rule of ours reads Ours (his words 2026-12-20 16:25 MT)
     return out
 
 
@@ -401,7 +513,7 @@ def sheet_rows(config_dir, ws=None):
         row = {"ID": r["id"], "Tab": r["tab"], "Group": r["group"], "Rule": r["text"],
                "Value": _show(r["value"]) if r["kind"] == CHOICE else "",
                "Choices": "; ".join(_show(c) for c in r["choices"]), "Kind": KIND_WORD[r["kind"]],
-               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r["source"],
+               "On": "" if r["kind"] != SWITCH else (YES if r["on"] else NO), "Source": r.get("shown") or r["source"],
                "Chicago": ("CMOS " + r["chicago"]) if r["chicago"] else "", "Kept by": r["kept"], "Where it is kept": r["where"]}
         if ws is not None:
             row["Customer asks (where)"] = r.get("customer", "")

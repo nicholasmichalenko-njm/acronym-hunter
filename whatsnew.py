@@ -2,6 +2,12 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.264.0": ["Copy Review checks the case of headings, level by level (your answer: \"Title case 1-3, sentence below\"). Rules has one value per level, Heading 1 to 3 in title case and Heading 4 and lower in sentence case, and you can change any of them. Title case follows Chicago's 18th edition: a, an, the, and, but, for, or, nor and prepositions of four letters or fewer stay lower case unless first or last, a longer preposition such as Through is capitalized, and both parts of Pre-Award are. Acronyms, names, numbers and Section L.4 are kept as written, and a heading's own numbering is left alone. In Word, Fix Heading Case makes the same changes as tracked changes, each with a comment naming the rule."],
+    "4.263.0": ["Copy Review checks hyphens, lists and units, each a kind to filter by. Prefixes are closed up (non-linear to nonlinear, re-use to reuse; your answer: \"Closed (Chicago), with exceptions\"): a hyphen stays before a capital or a number (non-US), where closing up makes another word (re-cover is a Check), and where the Style Sheet writes it hyphenated. An adverb ending in -ly is never hyphenated (highly reliable). real time, long term, end to end and the like are hyphenated before their noun and open after it.",
+                "Bulleted and numbered lists (your answer: \"Chicago: period only on sentences\"): each item starts with a capital, items that are sentences end with a period and fragments with none, and a list mixing the two gives every item a period. Semicolons and a trailing and come off. A full-sentence lead-in ends with a colon, and an item that starts another way than the rest is a Check. In Word, Fix List Punctuation does the same in real Word lists.",
+                "Units: KHZ to kHz, 5 kgs to 5 kg, no period after a symbol, five kg to 5 kg, and a draft that writes km and kilometers is a Check. Data rates are Mbps on Rules; Mb/s can be allowed too, one way through the draft."],
+    "4.262.0": ["Rules labels every writing rule that comes from Chicago with its paragraph, such as Chicago 6.91 (your words of 2026-12-20: \"I want to have each Chicago item to labeled as a Chicago standard but still allow for addiotions and modifications\"). A rule that is ours reads Ours (your words: \"Chicago Ones say Chicgo. Ours say Ours\"), including a Chicago rule where we chose another value; nothing says a rule departs from Chicago. A rule may allow more than one form: US and U.S., or % and percent. Either is fine, and a draft that mixes them is flagged (your answer: \"Both allowed, one per draft\").",
+                "Copy Review checks numbers and dashes, with two new kinds to filter by, Numbers and Punctuation. A sentence that starts with a numeral (a year may), eight beside 12 in one sentence, from 10-20 (from 10 to 20), a hyphen in any number range (an en dash; FAR 52.212-4 and part numbers are left alone), a break written -- or with spaced hyphens (a closed em dash, your answer: \"Closed em dash (Chicago)\"), a full sentence after a colon in lower case, e.g. with no comma, a period outside a closing quotation mark, and U.S. where Rules says US. In Word, Stationkeeper Macros' Fix Dashes and Numbers makes the same fixes."],
     "4.261.0": ["Overview: Find (top of the window) also finds words in meeting notes and opens the meeting with the words picked out.",
                 "Overview names the changes typed in the effort workbook that wait for the proposal manager, with a link to them, and says so while Excel holds the workbook open and nothing can be written yet.",
                 "A person captured from Shred who is already on the contact list (same e-mail, or same name) is added to that contact instead of a second one.",
@@ -774,33 +780,6 @@ WHATS_NEW = {
                "Abbreviations, Units of Measurement, the Appendices section and your own, with kits by effort type; Add "
                "elements puts them into a volume in one tick list.",
                "Fixed: a capture made after another one opened the problem window. The problem window has Save a report..."],
-    "3.29.1": ["Review: every capture can sit in a section of the structure: Into the target section, and one click to move it "
-               "(the card, a right-click, the Captured list). Captures follow their section when it is renamed or renumbered.",
-               "The menus across the top stand out: a blue band, the page you are on solid blue."],
-    "3.29.0": ["Settings > Review: decisions and captures: name, key, color and showing of every decision and capture, the "
-               "bar or More..., the order, what each effort type hides (an RFI shows Interest), and the team's own captures.",
-               "Review: one capture bar (bins are captures now), More... for the rest, and the Captured list as its own button."],
-    "3.28.1": ["Review: drag over words across sentences to pick them; Extract (Shift+S) makes them one sentence, split from "
-               "where they were. Rename a volume and number the volumes I, II, III; 1, 2, 3; or A, B, C.",
-               "Settings > Stages, gates and roles: Put back the built-in ones is gone."],
-    "3.28.0": ["Review: topics and Sort mode (keys 1 to 9), topics from the RFP's headings, a topic mapped to a section takes "
-               "its requirements there; RFI efforts open in Sort mode with Customer interest (I) and RFI suggestions.",
-               "Everything Review takes flows out: matrix columns (Topic, Customer objective, Key points, Source excerpt), the "
-               "setup per section, the Wall of Truth, Final Checks' written rules and the dashboard."],
-    "3.27.0": ["Document parts > Cover and Back cover > Edit the layout: move and resize the pictures, text boxes and tables "
-               "of a kept page in inches, and set which field each line of text shows; saved as a new copy.",
-               "Make templates: each volume can continue the page and chapter numbers of the volume before, suggested "
-               "from its draft."],
-    "3.26.0": ["Production Standards > Document parts: Cover, Front matter, Response, Appendices and Back cover, each with "
-               "what applies to it (numbering, header and footer, its page, TOC or captions, what it shares) over the same "
-               "values as the other menus, a drawn preview, and Save this part as a design to use on any part."],
-    "3.25.0": ["Production Standards: a menu across the top in the order a document is built (Pages, Styles, Numbering, "
-               "Tables, Content, Check), plain names, and the checks inside the sections they check.",
-               "Editing is two boxes, Effort type and Volume (a profile is now a volume), and This effort only.",
-               "One Import from a file: take one item, some or all, into what you are editing and the library; each section "
-               "has its own Import for its items. Allowed styles are ticked from a list, sorted by type, group or use case.",
-               "Headers and footers as a one-row table at inch widths, or from one of your Quick Parts kept as built.",
-               "Fill-ins are Fields. Make templates shows each template in full before any file is written."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

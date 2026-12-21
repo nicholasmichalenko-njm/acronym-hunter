@@ -49,6 +49,12 @@ PLACEHOLDER = re.compile(r"\[(?:insert|tbd|tbr|add|placeholder|customer|company|
                          r"\bX\.X\b|\blorem ipsum\b|<\s*(?:customer|company|insert)[^>]*>|\bCompany Name\b", re.I)
 NUMBERED_PART = re.compile(r"\b(Section|Volume|Figure|Table|Attachment|Appendix|Exhibit|Chapter) (?=[A-Z0-9]+\b)")
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’]+")
+# 4.262.0 to 4.264.0 (TE5 to TE7, "Later groups" of claude/stationkeeper-technical-editing-direction.md): more kinds to
+# filter by in Copy Review's list (the page's controls stay as they are)
+LATER_GROUPS = ("Numbers", "Punctuation", "Hyphens", "Units", "Lists", "Headings")
+GROUPS += LATER_GROUPS
+LEVELS["full"] = ("Full copy review", GROUPS)
+LEVELS["consistency"] = (LEVELS["consistency"][0], LEVELS["consistency"][1] + LATER_GROUPS)
 
 
 # ------------------------------------------------------------------ reading
@@ -69,8 +75,10 @@ def read(path):
         text = "".join(t.text or "" for t in p.iter(W + "t"))
         table = any(a.tag == W + "tbl" for a in p.iterancestors())
         head = (ol is not None) or sid.lower().startswith("heading") or sid.lower() in ("title",)
+        num = p.find(f"{W}pPr/{W}numPr")                         # 4.263.0 (TE6): a real Word list item
         out.append({"i": i, "text": text, "style": sid, "heading": head, "table": table,
-                    "outline": int(ol.get(W + "val")) if ol is not None else None})
+                    "outline": int(ol.get(W + "val")) if ol is not None else None,
+                    "list": (num is not None and not head) or sid.lower().startswith("list")})
     left = {"tracked": len(root.findall(f".//{W}ins")) + len(root.findall(f".//{W}del")), "comments": ncom,
             "hidden": len(root.findall(f".//{W}vanish"))}
     return out, left
@@ -145,6 +153,29 @@ def rules():
         ("percent", "Chicago style", "% and percent both used in the draft (keep one way)", CHECK, "15% and 20 percent"),
         ("capitals", "Chicago style", "A capital in running text on a word that is not a proper noun", CHECK, "our Program"),
         ("keep_together", "Chicago style", "Places a line could break where it should not (Keep Together in Word)", CHECK, "10 kg, Section L.4"),
+        # 4.262.0 (TE5): numbers and dashes, G4 and G6 (techlater.py)
+        ("num_start", "Numbers", "A sentence that starts with a numeral", CHECK, "12 sensors cover the site."),
+        ("num_category", "Numbers", "One kind of number written both ways in a sentence", CHECK, "eight to 12 sensors"),
+        ("range_from", "Numbers", "from or between with a dash", FIX, "from 10-20"),
+        ("dash_break", "Punctuation", "A break in a sentence written another way than Rules says", FIX, "the bus -- not the car"),
+        ("colon_cap", "Punctuation", "A full sentence after a colon that starts in lower case", CHECK, "One rule: the team owns it."),
+        ("eg_comma", "Punctuation", "e.g. or i.e. with no comma after it", FIX, "e.g. a sensor"),
+        ("quote_punct", "Punctuation", "A period or comma outside the closing quotation mark", FIX, "\u201cready\u201d."),
+        ("us_form", "Punctuation", "US or U.S. written another way than Rules says", FIX, "U.S. for US"),
+        # 4.263.0 (TE6): prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py)
+        ("prefix_closed", "Hyphens", "A prefix written another way than Rules says", FIX, "non-linear"),
+        ("ly_hyphen", "Hyphens", "An adverb ending in -ly hyphenated to the next word", FIX, "highly-reliable"),
+        ("compound_mod", "Hyphens", "A compound hyphenated after its noun, or open before it", FIX, "data in real-time"),
+        ("list_punct", "Lists", "A list item's end mark another way than Rules says", FIX, "fragments with periods"),
+        ("list_caps", "Lists", "A list item that starts in lower case", FIX, "\u2022 provide reports"),
+        ("list_lead", "Lists", "A full-sentence lead-in to a list that ends with a period", CHECK, "The team does three things."),
+        ("list_parallel", "Lists", "A list item that starts another way than the others", CHECK, "Testing, Training, Reports"),
+        ("unit_symbol", "Units", "A unit symbol in the wrong case, plural or with a period", FIX, "10 KHZ, 5 kgs"),
+        ("unit_numeral", "Units", "A number spelled out before a unit symbol", FIX, "five kg"),
+        ("unit_mixed", "Units", "One unit written both as a symbol and in words", CHECK, "km and kilometers"),
+        ("data_rate", "Units", "A data rate written another way than Rules says", FIX, "Mb/s for Mbps"),
+        # 4.264.0 (TE7): heading case per level, G2 (techheads.py)
+        ("heading_case", "Headings", "A heading in another case than Rules says for its level", FIX, "System overview in Heading 1"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         ("wordy", "Plain language", "Wordy phrases", CHECK, "in order to"),
@@ -272,9 +303,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                 _f(out, "space_punct", p, m.start(), m.end(), m.group(1), "No space before punctuation.", section=sec)
         if on("unmatched") and (t.count("(") != t.count(")") or t.count("“") != t.count("”") or t.count('"') % 2):
             _f(out, "unmatched", p, 0, min(len(t), 40), "Close it", "A parenthesis or quote opens and does not close.", hit=t[:40])
-        if on("range_dash"):
-            for m in re.finditer(r"\b((?:19|20)\d\d)-((?:19|20)\d\d)\b", t):
-                _f(out, "range_dash", p, m.start(), m.end(), f"{m.group(1)}–{m.group(2)}", "Chicago: an en dash for ranges.", section=sec)
+        # range_dash: every number range, not only years (4.262.0, TE5): techlater.numbers
         if on("spelling") and not p["heading"]:
             for m in _WORD.finditer(t):
                 w = m.group(0)
@@ -319,6 +348,8 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                     continue
                 if m.start() == 0 or re.search(r"[.!?]\s+$", before):
                     continue
+                if __import__("techlater").big_in_sentence(_sentence_at(t, m.start())):   # 4.262.0: Chicago 9.7, one way
+                    continue
                 _f(out, "numbers_small", p, m.start(), m.end(), NUMBER_WORDS[int(m.group(1))], "One to nine spelled out in running text.", section=sec)
         if on("numbers_large") and not p["table"]:
             for m in re.finditer(r"\b(" + "|".join(TENS) + r")\b(?![- ](?:one|two|three|four|five|six|seven|eight|nine))", t, re.I):
@@ -335,7 +366,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
             for m in re.finditer(rx, t, re.I):
                 fix = f"{m.group(1)}%" if pct_minor == "percent" else f"{m.group(1)} percent"
                 _f(out, "percent", p, m.start(), m.end(), fix, "The draft writes both % and percent; keep "
-                   + (f"the way Rules says ({pct_way})" if pct_way else "the way it uses more") + " (CMOS 9.20: % in technical copy).", section=sec)
+                   + (f"the way Rules says ({pct_way})" if pct_way in ("%", "percent") else "the way it uses more") + " (CMOS 9.20: % in technical copy).", section=sec)
         # plain language
         if not p["heading"] and not p["table"]:
             for a, b in sentences(t):
@@ -438,10 +469,13 @@ def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
             _f(out, "keep_together", by[i], a, b, "Keep Together in Word (Stationkeeper Macros, Technical Edit)",
                f"{g}: {len(places)} place(s) with a plain space. Word's Keep Together lists them; tick and Join.",
                section=sec_of.get(i, ""))
+    import techlater as TLG                                    # 4.262.0 to 4.264.0 (TE5 to TE7): the later groups
+    TLG.review(paras, sheet, acr, on, lambda rid, i, a, b, fix, why, level=None, hit=None:
+               _f(out, rid, by[i], a, b, fix, why, level=level, hit=hit, section=sec_of.get(i, "")))
 
 
 # a finding covered by a stronger one on the same words is left out (a placeholder is not also a banned phrase)
-STRONGER = {"banned": ("placeholders", "stale"), "claims": ("banned", "placeholders"), "spelling": ("placeholders", "stale", "acr_case"),
+STRONGER = {"hyphen_forms": ("prefix_closed", "ly_hyphen", "compound_mod"), "banned": ("placeholders", "stale"), "claims": ("banned", "placeholders"), "spelling": ("placeholders", "stale", "acr_case"),
             "passive": (), "acr_case": ("acr_twice",)}
 
 
