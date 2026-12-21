@@ -350,7 +350,7 @@ GUIDE = {
     "passive": (PLAIN, "", None), "nominal": (PLAIN, "", None), "wordy": (PLAIN, "", None), "shall": (PLAIN, "", None),
     "variants": (PLAIN, "", None), "acr_twice": (PLAIN, "", None),
     "unit_space": (NIST, "7.2", None),
-    "unit_power": (NIST, "", None),                             # UP-A (design: guide NIST SP 811, On by default)
+    "unit_power": (NIST, "6.1", None),                             # UP-A (design: guide NIST SP 811, On by default)
     "government": (GPO, "3.21", None),
     "hyphen_forms": ("Chicago", "7.89", None),
     "customer_terms": (SHIPLEY, "", None), "claims": (SHIPLEY, "", None), "captions": (SHIPLEY, "", None),

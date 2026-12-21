@@ -15,7 +15,7 @@ claude/stationkeeper-technical-editing-direction.md; called by techlater.review)
                     KHZ or kHzs; kg, not kgs), a number before a symbol as a numeral (five kg to 5 kg, 9.13), one unit
                     written one way in a draft (km or kilometers). Mbps is our data-rate form; Mb/s may be allowed too.
     unit powers     UP-A (his card 2026-12-21 16:42 MT "After a unit only"): in^3, m^2, s^-1 after a unit symbol, the power
-                    raised suggested (in³); x^2 left alone (unitpower.py). Ours, resting on NIST SP 811.
+                    raised suggested (in³); x^2 left alone (unitpower.py). Guide: NIST SP 811 6.1.
 
 review(paras, sheet, acronyms, on, add) as techlater. Rules and word lists only; nothing leaves the PC."""
 import re
@@ -242,7 +242,7 @@ def units(p, on, add, minors, rate, rate_value=""):
         import unitpower as UP
         for m in UP.CARET.finditer(p["text"]):
             fix = UP.right(m.group(0))
-            add("unit_power", p["i"], m.start(), m.end(), fix, f"NIST SP 811: a unit's power is written raised ({fix}).")
+            add("unit_power", p["i"], m.start(), m.end(), fix, f"NIST SP 811 6.1: a unit's power is written raised ({fix}).")
     if not _running(p):
         return
     t = p["text"]

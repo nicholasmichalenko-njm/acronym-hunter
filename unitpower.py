@@ -43,8 +43,9 @@ def right(term):
 
 
 def raised_run(before, text):
-    """A Word run set Superscript, as it reads: raised when it is a power (digits, a minus sign) right after a unit."""
-    if text and re.fullmatch(r"[-\u2212+]?\d+", text) and _BEFORE.search(before[-16:]):
+    """A Word run set Superscript, as it reads: raised when it is a power (digits, a minus sign) right after a unit. A raised
+    1 stays as it is: after a unit it is a note mark (5 kg, then a raised 1), never a power."""
+    if text and text != "1" and re.fullmatch(r"[-\u2212+]?\d+", text) and _BEFORE.search(before[-16:]):
         return raise_(text)
     return text
 
@@ -90,7 +91,7 @@ def hold(text, loc, m, findings, held):
     for rx in (RAISED, CARET):
         for mt in rx.finditer(text):
             a, b = mt.span()
-            if any(x < b and a < y for x, y in held + out):
+            if mt.group(2) in ("\u00b9", "1") or any(x < b and a < y for x, y in held + out):   # kg, then a note mark 1
                 continue
             term = mt.group(0)
             if term in m["include_db"]:

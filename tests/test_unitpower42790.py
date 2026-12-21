@@ -49,7 +49,7 @@ check("... the why names NIST SP 811", all("NIST SP 811" in x["why"] for x in f 
 check("... off on Rules: nothing", not [x for x in review(["40 in^3"], off=["unit_power"]) if x["rule"] == "unit_power"])
 rs = {r["id"]: r for r in RS.writing(A.CONFIG_DIR)}
 r = rs.get("unit_power") or {}
-check("Rules: the rule's guide is NIST (SP 811), on by default, in Units", r.get("shown") == "NIST" and r.get("on")
+check("Rules: the rule's guide is NIST (SP 811), on by default, in Units", r.get("shown") == "NIST 6.1" and r.get("on")
       and T.RULE["unit_power"]["group"] == "Units", r)
 check("... kept by Copy Review and Word's Fix Dashes and Numbers (Unit powers)", "Unit powers" in (r.get("kept") or ""), r.get("kept"))
 
@@ -82,6 +82,10 @@ A.match_chunks(got, [("Kestrel_Draft.docx (section 'x', para 1-1)", "The tank ho
                       "the rate is 3 s\u207b\u00b9. The spare is 40 in\u00b3. Solve x^2. The KSE weighs 5 kg.")], A.build_matcher())
 for t in ("in^3", "ft^2", "m\u00b2", "s\u207b\u00b9", "in\u00b3"):
     check(f"the scan finds {t} whole, as a unit", got.get(t, {}).get("category") == "Unit (Candidate)" and got[t]["count"] == 1, got.get(t))
+got1 = {}
+A.match_chunks(got1, [("Kestrel_Draft.docx (section 'x', para 2-2)", "The KSE weighs 5 kg\u00b9 at launch.")], A.build_matcher())
+check("a raised 1 after a unit is a note mark: kg\u00b9 is not a unit power; Word's raised 1 stays 1",
+      "kg\u00b9" not in got1 and UP.raised_run("5 kg", "1") == "1", sorted(got1))
 check("... 5 ft^2 is not ft; x^2 is nothing; 5 kg is still kg", "ft" not in got and "x" not in got and "kg" in got, sorted(got))
 check("the meaning offered is built from the unit's own: cubic inch", [x["definition"] for x in AS.suggestions(got["in\u00b3"])] == ["cubic inch"]
       and AS.suggestions(got["in\u00b3"])[0]["why"] == "Built from the unit and its power", AS.suggestions(got["in\u00b3"]))
