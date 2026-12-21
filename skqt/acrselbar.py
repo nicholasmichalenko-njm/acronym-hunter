@@ -527,6 +527,16 @@ def crop(op, box):
     return im.crop((max(0, x0 - 4), max(0, y0 - 4), min(w, x1 + 4), min(h, y1 + 4))).copy()
 
 
+def read_text(c):
+    """What the reader reads in a cut-out of the page, as one line (Read this area again; RB-A's resized box)."""
+    import pictures as PIC
+    lines = PIC.read_region_lines(c)
+    text = " ".join(t for _b, t, _c in lines).strip()
+    if not text:
+        text, _conf = PIC.read_region_as_one_line(c)
+    return text
+
+
 def read_again(op, f, box, wait=False):
     """Reads only that part of the page again (off the window's thread); what it reads now goes in the bar."""
     c = crop(op, box)
@@ -538,12 +548,7 @@ def read_again(op, f, box, wait=False):
     from . import foundview as FV
 
     def job(_p, _s, c=c):
-        import pictures as PIC
-        lines = PIC.read_region_lines(c)
-        text = " ".join(t for _b, t, _c in lines).strip()
-        if not text:
-            text, _conf = PIC.read_region_as_one_line(c)
-        return text
+        return read_text(c)
 
     w = JobWorker(job)
 

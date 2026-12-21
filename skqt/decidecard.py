@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QLineE
 import acrlater as LT
 import acrpages as AG
 import diag
-from . import design as D
+from . import design as D, findgrip as _GR
 
 ALSO = "+ Also"
 ALSO_TIP = "Keep this meaning too"
@@ -654,7 +654,7 @@ def _fix_panel(op, f, v, t):
         b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.setVisible(False)
         r.addWidget(b); f.fix_excl[k] = b
     col.addLayout(r)
-    b = D.button("Back", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
+    b = D.button("Back", "ghost", lambda: (_GR.drop(op, f), f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
     col.addWidget(b, 0, Qt.AlignLeft)
 
 
@@ -676,7 +676,7 @@ def open_fix(op, f):
         return None
     show(op, f, f.fix_w, {"enter": f.fix_add.click, "X": f.fix_btns["not"].click, "N": f.fix_btns["skip"].click,
                           "R": f.fix_btns["later"].click})
-    f.keys["Escape"] = lambda: (f.cand.setText(f.terms[0]), back(op, f))
+    f.keys["Escape"] = lambda: (_GR.drop(op, f), f.cand.setText(f.terms[0]), back(op, f))   # RB-A: and the box as read
     f.cand.setFocus(); f.cand.selectAll()
     diag.activity("acronym_card_fix_opened")
     return f.fix_w
