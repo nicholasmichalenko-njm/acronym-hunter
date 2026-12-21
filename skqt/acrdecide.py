@@ -337,7 +337,8 @@ def misread(op, f, finds):
     have = {r.get("id") for r in ET.load(root)} if root else set()
     kept, new = 0, []
     for x in finds:
-        got = ET.add(s, "misread", x["term"], "", [op.key], crop=SB.crop(op, x.get("box")) if x.get("box") else None)
+        crop = SB.crop(op, x.get("box")) if x.get("box") else None
+        got = ET.add(s, "misread", x["term"], "", [op.key], crop=crop) if crop is not None else None   # no picture, no line
         if got is not None:
             kept += 1
             if got["id"] not in have:
