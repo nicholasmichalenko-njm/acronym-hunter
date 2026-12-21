@@ -112,15 +112,10 @@ class RulesView(QWidget):
             self.f_cat.setCurrentIndex(max(0, self.f_cat.findData(keep)))
             self.f_cat.blockSignals(False)
 
-    def _set_count(self):
+    def _set_count(self, n):
         """The Set for effort filter shows only while at least one rule is set for this effort (his words of
-        2026-12-20 16:34 MT: "If the vlue is reset, the effort filter goes away")."""
-        n = 0
-        if self.scope == "effort":
-            try:
-                n = len(RS.set_for_effort(self.host.config_dir, self.host.ws))
-            except Exception:  # noqa: BLE001
-                diag.swallowed()
+        2026-12-20 16:34 MT: "If the vlue is reset, the effort filter goes away"). n counts both tabs."""
+        n = n if self.scope == "effort" else 0
         self.f_set.blockSignals(True)
         if n == 0:
             self.f_set.setChecked(False)
@@ -196,12 +191,13 @@ class RulesView(QWidget):
     def fill(self):
         keep = self.current["id"] if self.current else None
         try:
-            self.rows = [r for r in RS.rules(self.host.config_dir, self._ws()) if r["tab"] == self.tab]
+            every = RS.rules(self.host.config_dir, self._ws())
         except Exception:  # noqa: BLE001
             diag.swallowed()
-            self.rows = []
+            every = []
+        self.rows = [r for r in every if r["tab"] == self.tab]
         self._cats(self.rows)
-        self._set_count()
+        self._set_count(sum(1 for r in every if r.get("set")))     # both tabs, read once
         self.t.blockSignals(True)
         self.t.clearSpans()
         self.t.setRowCount(0)

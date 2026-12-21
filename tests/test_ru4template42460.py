@@ -28,8 +28,8 @@ r = ED.rules(cfg, ws, LIST)
 rows = {x["id"]: x for x in r.get("rules") or []}
 check("rules.json carries every rule in use, keyed as the macros read a sheet", len(rows) == len(RS.rules(cfg, ws))
       and set(rows["percent"]) >= {"id", "tab", "group", "rule", "value", "kind", "on", "source", "chicago", "kept by"})
-check("... a fixed rule set aside is off, saying Customer; this effort's value is there", rows["serial_comma"]["on"] == "No"
-      and rows["serial_comma"]["source"] == "Customer" and rows["percent"]["value"] == "percent" and r["settings"]["PercentStyle"] == "percent")
+check("... a fixed rule set aside is off and set for effort (4.268.0, RF1: From stays Chicago); this effort's value is there",
+      rows["serial_comma"]["on"] == "No" and rows["serial_comma"]["source"] == "Chicago 6.19" and rows["serial_comma"]["set for effort"] == "Yes" and rows["percent"]["value"] == "percent" and r["settings"]["PercentStyle"] == "percent")
 check("... the settings say which set: this effort", r["settings"]["RulesFrom"] == "This effort")
 schema = json.load(open(ED.schema_path(), encoding="utf-8"))
 errs = MS.errors(dict(r, manifest_revision=1), schema)   # publish sets the revision
