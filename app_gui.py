@@ -1941,14 +1941,14 @@ def build_matcher():
         # 4.30.8; 4.223.0: a hyphen to a word in small letters may touch it (TACSATCOM-enabled, non-TACSATCOM)
         "long_re": re.compile(r'(?<![\w/&.])(?<![A-Z0-9]-)([A-Z][A-Z0-9]{8,14}s?)(?![\w/&]|-[A-Z0-9])'),
         # Codes and designators kept whole: PCU-28V, MIL-STD-1553B, RS-422, PN 4521-003A, ST-200X, J1-P3, SN77X2
-        "designator_re": re.compile(r'(?<![\w/-])((?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?![\w/-])'),
+        "designator_re": re.compile(r'(?<![\w/-])((?:(?:[A-Z0-9]+-)+[A-Z0-9]+|[A-Z]{1,4}[0-9][A-Z0-9]{2,8})(?:(?:/[0-9][A-Z0-9]*|\.[0-9][A-Z0-9]*)(?:-[A-Z0-9]+)*)*)(?![\w/-])'),   # DN-A: KF-0207/51190/316 whole
         # Mixed-case acronyms: DoD, DoE, IoT, MoU, PhD, DoDAF
         "mixed_re": re.compile(r'\b([A-Z][a-z]?[A-Z][A-Za-z]{0,2}[A-Z]|[A-Z][a-z][A-Z])\b'),
         # 4.210.0: short capitalised pieces joined: ConMon, DevSecOps, FedRAMP (PowerPoint, JavaScript: a piece too long)
         "camel_re": re.compile(r'(?<![\w-])((?:[A-Z][a-z]{1,3}){2,4}|(?:[A-Z][a-z]{1,3}){1,3}[A-Z]{2,6})(?![\w-])'),   # and FedRAMP
         "unit_re": re.compile(r'(?<!\w)\d+(?:\.\d+)?\s*([a-zA-Z\u00b0\u03bc\u03a9\u00c5]{1,5}(?:/[a-zA-Z0-9\^]{1,4})?)(?!\w)'),
         "common_words": common_words(), "part_rules": WPT.rules(),     # 4.141.0 (WD1): Part of a word marks
-        "symbol_defs": {},
+        "symbol_defs": {}, "number_rx": __import__("docnumbers").pattern(),     # 4.275.0 (DN-A): numbers under a KF# rule
         "abbrev_re": re.compile(r'(?<![\w/&])([a-zA-Z]{1,4}/[a-zA-Z]{1,4}|[a-zA-Z]{2,6}\.)(?![\w/&])'),   # 4.30.8: not a piece of a longer joined term
         # 4.23.3: three shapes the scan passed over (the probe in tests/test_acrshapes4233.py)
         "paren_short_re": re.compile(r'\(([A-Z][0-9]{1,2}|[0-9][A-Z])\)'),          # (C2), (J6), (5G): one letter and digits, given in brackets
@@ -2218,7 +2218,7 @@ def match_chunks(findings, chunks, m):
         J = __import__("acrjoined")
         whole = __import__("acrheld").spans(text, loc_label, m, findings)   # PT-A: Eb/N0 holds its N0
         held = whole + J.hold(text, loc_label, m, in_caps_run, whole)    # 4.30.8: joined runs, settled when every file is matched
-        held = held + __import__("labelref").spans(text)      # 4.168.2 (LB1): Appendix F: the F is a label there, not a find
+        held = __import__("docnumbers").hold(text, loc_label, m, findings, held + __import__("labelref").spans(text))   # LB1; DN-A
         in_held = lambda span: any(a < span[1] and span[0] < b for a, b in held)
 
         # Gate 1 & 2: Unified Database (Exclusions & Inclusions)
@@ -2259,7 +2259,7 @@ def match_chunks(findings, chunks, m):
         # Gate 3: Heuristic Candidate Discovery (Items not in DB)
         joined_to = 0
         for match in m['acronym_re'].finditer(text):
-            if match.start(1) < joined_to or (held and in_held(match.span(1))):
+            if match.start(1) < joined_to or (held and in_held(match.span(1))) or match.span(1) in code_spans:   # DN-A: once a place
                 continue                                    # 4.30.8: inside a joined term already taken whole
             raw, joined_to = J.whole(text, match.start(1), match.group(1))
             if not raw or J.roman(text, match.start(1), raw):
@@ -2548,7 +2548,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.274.0"            # keep in step with version_info.txt
+APP_VERSION = "4.275.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"

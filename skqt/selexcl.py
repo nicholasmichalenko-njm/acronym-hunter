@@ -91,6 +91,9 @@ class Side:
         else:
             diag.activity("preview_excluded_every", n=len(added))
         line = f"{t}: {DC.WHERE_SAYS[where]}" + ("" if t in s.results else NOT_FOUND)
+        import docnumbers as DN                                # 4.275.0 (DN-A): a number wrote its letters' rule
+        nums = [DN.rule_letters(a) for a in added if DN.rule_letters(a)]
+        line = " ".join(DN.says(DN.count(s.results, n), n, where) for n in nums) or line
 
         def back():
             try:
