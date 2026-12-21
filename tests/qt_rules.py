@@ -17,6 +17,7 @@ A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.j
 import effort as E, prodrules as PRL, roleaccess as RA, rulebook as RB, suggestrules as SR
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
+QMessageBox.question = staticmethod(lambda *a, **k: QMessageBox.Yes)   # 4.268.0 (RF1): a change for an effort is confirmed
 from skqt import design as theme
 import skqt.mainwin as MW
 from skqt.mainwin import MainWindow
@@ -71,7 +72,7 @@ check("your own rule can be removed", pg.remove_own() is True and RB.get(cfg, "1
 v.scope_box.setCurrentIndex(v.scope_box.findData("effort")); app.processEvents()
 v.select("R2"); v.p_on.setChecked(False); app.processEvents()
 check("this effort departs from a rule: the row says This effort, the summary counts it", v.select("R2")["source"] == "This effort"
-      and not v.select("R2")["on"] and "Kestrel sets 1 of its own" in pg.summary.text(),
+      and not v.select("R2")["on"] and "Kestrel: 1 rule(s) set for effort" in pg.summary.text(),
       pg.summary.text())
 RB.set_effort_on(w.ws, 2, True)
 v.scope_box.setCurrentIndex(0); app.processEvents()
