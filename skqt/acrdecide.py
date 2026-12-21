@@ -21,6 +21,8 @@ HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
 SAVED_PC = " The corrected read is saved on this PC."
+WAIT_FOR_FIX = ("doc", "misread", "ordinary", "excl_effort", "excl_every")
+FIX_FIRST = "Clear Edit the find first: a fixed read goes with Fix and mark Not a term or the other Fix and... buttons"
 FIX_HINT = "Type it, or highlight it on the page. The corrected read is kept, and the decision is made on the corrected term."
 
 
@@ -85,8 +87,11 @@ def relabel(f):
     if getattr(f, "fix_hint", None) is not None:
         f.fix_hint.setText(f"{f.terms[0]} inside {candidate(f)} is part of it everywhere in this effort; {f.terms[0]} "
                            "written alone is still found." if grow else FIX_HINT)
-    if getattr(f, "b_doc", None) is not None:              # 4.220.0: this document takes no fix either
-        f.b_doc.setEnabled(not fixed)
+    from . import notwhy as NW
+    for k, b in (getattr(f, "why", None) or {}).items():   # 4.220.0: this document takes no fix either; MR-A (4.276.0,
+        if k in WAIT_FOR_FIX:                              # call d): nor Misread, Ordinary word or the Exclusion lists,
+            b.setEnabled(not fixed)                        # which would put the misread itself on a shared list
+            b.setToolTip(FIX_FIRST if fixed else NW.SAYS[k][1])
     if getattr(f, "b_here", None) is not None:
         f.b_here.setEnabled(not fixed)
         f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
@@ -315,6 +320,47 @@ def here(op, terms):
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     diag.activity("acronym_page_not_term_here", n=len(terms))
     return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term on this page only.")
+
+
+def misread(op, f, finds):
+    """MR-A (4.276.0, open item 219; his cards 2026-12-21 15:55 MT: "Ignore it, keep the picture", "First on the Never a
+    term row"): a read that is wrong and not worth fixing. Each term picked is Not a term in this effort; nothing goes
+    on the Ordinary Words list, an Exclusion list, the Not text list or this PC's misread fixes. Each find's picture is
+    kept as a misread line with the right text blank in the effort's training samples (efftrain.add checks that training
+    data may be kept), so it waits in the Training library and teaches only once Fix the text there fills it. Undo takes
+    the mark and the lines back."""
+    import efftrain as ET
+    from . import acrselbar as SB
+    s = op.session
+    terms = list(dict.fromkeys(x["term"] for x in finds)) or list(f.terms)
+    root = ET._root(s)
+    have = {r.get("id") for r in ET.load(root)} if root else set()
+    kept, new = 0, []
+    for x in finds:
+        got = ET.add(s, "misread", x["term"], "", [op.key], crop=SB.crop(op, x.get("box")) if x.get("box") else None)
+        if got is not None:
+            kept += 1
+            if got["id"] not in have:
+                have.add(got["id"]); new.append(got["id"])
+    was = AG.before(s, terms)
+    marks = LT.marks(s)
+    was_mark = {t: marks.get(t) for t in terms}
+    _not_term(s, terms)
+    LT.unmark(s, terms)
+    s.save()
+    diag.activity("acronym_page_misread", n=len(terms))
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    line = f"{words}: misread, ignored in this effort."
+    if kept:
+        line += " Its picture is in the Training library." if kept == 1 else " Their pictures are in the Training library."
+
+    def back():
+        AG.undo_not_term(s, was)
+        LT.put_back(s, was_mark)
+        for sid in new:
+            ET.remove(s, sid)
+        s.save()
+    return op.decided("", undo=back, line=line)
 
 
 def doc_name(op):

@@ -391,7 +391,7 @@ def build(op, host, items):
     m.addLayout(row)
     f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], None, f.four["later"], None
     f.b_later.setToolTip("Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "")
-    NW.build(op, f, m, picture_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
+    NW.build(op, f, m, picture_finds(items), NW.read_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
         SB._say_combine(f)
