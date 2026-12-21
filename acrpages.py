@@ -267,11 +267,9 @@ def with_drawn(finds, ws, key, here):
 
 
 def line_part(box, text, area):
-    """4.276.0: the words of one reading inside a box dragged: the whole reading when its middle is inside; else the
-    words whose middle, by their share of the line's width, is inside (U.S. boxed in "U.S. - Listed ..."), as written
-    from the first to the last; "" when none."""
-    if inside(box, area):
-        return text
+    """4.276.0: the words of one reading inside a box dragged: the words whose middle, by their share of the line's
+    width, is inside (U.S. boxed in "U.S. - Listed ..."; pg boxed in "(see pg 1)", his words 2026-12-21 16:46 MT: "I just
+    want it to grab pg"), as written from the first to the last; the whole reading when all are; "" when none."""
     x0, y0, x1, y1 = area
     if not y0 <= (box[1] + box[3]) / 2 <= y1:
         return ""

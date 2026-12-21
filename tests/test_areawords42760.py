@@ -29,5 +29,12 @@ check("a box that holds a word's middle only takes it (Listed)", AG.area_text(LI
       AG.area_text(LINES, (85, 95, 135, 135)))
 check("a box below every line holds nothing", AG.area_text(LINES, (0, 300, 400, 340)) == "")
 check("a box that misses the line's height holds nothing", AG.area_text(LINES, (-5, 135, 45, 190)) == "")
+# His words 2026-12-21 16:46 MT: "I selected just pg but the reader says it sees (see pg 1) ... it shows the term as see.
+# I just want it to grab pg". A short reading whose middle is inside the box gives only the words inside it.
+SHORT = [((100, 300, 200, 330), "(see pg 1)", 0.9)]       # 10 letters on 100..200: 10 per letter; pg is letters 5-6
+check("a box around pg in (see pg 1) gives pg, not the whole reading", AG.area_text(SHORT, (148, 295, 172, 335)) == "pg",
+      AG.area_text(SHORT, (148, 295, 172, 335)))
+check("... and guess_term makes the term pg", AG.guess_term(AG.area_text(SHORT, (148, 295, 172, 335))) == "pg")
+check("a box around all of (see pg 1) still gives it whole", AG.area_text(SHORT, (95, 295, 205, 335)) == "(see pg 1)")
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
