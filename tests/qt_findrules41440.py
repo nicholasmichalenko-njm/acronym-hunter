@@ -87,7 +87,7 @@ TL.command = lambda base: None
 dlg = FR.window(ap, run=False)
 check("where it is not installed, no button, and the line says where the corrections go", dlg.teach_cmd is None
       and "Teach the reader..." not in [b.text() for b in dlg.findChildren(type(ap.b_again))]
-      and "Send training data..." in dlg.teach_text, dlg.teach_text)
+      and "Send to the trainer..." in dlg.teach_text, dlg.teach_text)
 TL.command = real
 # LR3 (4.166.0): the readings marked Not text in pictures on this PC, each with Take off
 import notext as NT

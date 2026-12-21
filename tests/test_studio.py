@@ -57,6 +57,7 @@ check("compliance tests: Keep or not against the rules, sections in the top 3", 
       and any(r["test"].startswith("Section suggestions") for r in comp), comp)
 # a reader report, the scorecard
 open(A.OCR_FIXES_FILE, "w", encoding="utf-8").write("Misread,Correct,Note\nTT8C,TT&C,\n")
+__import__("fixshare").set_shared(A.CONFIG_DIR, ["TT8C"])     # TL4 (4.274.0): only ticked fixes go out with a pack
 os.makedirs(A.MODELS_DIR); open(os.path.join(A.MODELS_DIR, A.CUSTOM_TESS_MODEL + ".traineddata"), "wb").write(b"model")
 report = {"words_correct_before_pct": 90.0, "words_correct_after_pct": 88.5, "check_lines": 20, "better": False}
 have = [n for n, _p in A._knowledge_sources()]

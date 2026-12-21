@@ -1454,6 +1454,16 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+TRAINING LIBRARY (4.272.0 TO 4.274.0)
+  - Tools > Training library: the picture lines that teach the reader, from every effort on this PC whose sensitivity
+    is set and at most CUI, and from none. Fix the text and Remove act on the row picked. For Production and the
+    proposal manager. Not in SCIF-ready.
+  - Start a session: efforts, added files, or both. The lines the readers are least sure of come first; Confirm, Fix
+    the text, Not text or Skip each one. Stop for now and pick it up later. Added files are asked their sensitivity.
+  - Reader trainer > Keep it? > Fixes to share...: only the misread fixes ticked there go out with a reader update.
+  - More > Send to the trainer... makes the training data file (it left Settings). Lines stay in their effort's
+    folder and leave with it; lines not in an effort stay in the Training library folder of Stationkeeper Data.
+
 PUT ON THE GLOBAL WALL (4.260.0)
   - The Wall of Truth's Put on the Global Wall puts the selected truths on the Global Wall of Truth: a number or fact on
     its Facts tab, a term or name on its Terms tab. Every effort on every PC that reads the Global Standards folder reads

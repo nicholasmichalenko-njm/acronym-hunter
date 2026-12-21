@@ -2548,7 +2548,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.271.0"            # keep in step with version_info.txt
+APP_VERSION = "4.274.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"
@@ -3059,7 +3059,7 @@ def _sha256_file(path):
 def _knowledge_sources():
     """(name inside the pack, path on disk) for every knowledge file that exists in this copy."""
     out = []
-    for name, path in ([("acronym_database.csv", DB_FILE), ("ocr_corrections.csv", OCR_FIXES_FILE),
+    for name, path in ([("acronym_database.csv", DB_FILE), ("ocr_corrections.csv", __import__("fixshare").pack_file(OCR_FIXES_FILE)),
                        ("ocr_ignore.csv", OCR_IGNORE_FILE), ("compliance_learned.json", COMPLIANCE_LEARNED_FILE)] + _team_files()):
         if os.path.isfile(path):
             out.append((name, path))
@@ -3084,7 +3084,7 @@ def make_knowledge_pack(out_path, notes="", include=None, scorecard=None):
     for name, path in files:
         info["files"][name] = {"sha256": _sha256_file(path), "bytes": os.path.getsize(path)}
     try:
-        info["counts"] = {"database_rows": len(read_db_rows()), "ocr_fixes": len(read_ocr_fix_rows()),
+        info["counts"] = {"database_rows": len(read_db_rows()), "ocr_fixes": __import__("fixshare").count(read_ocr_fix_rows()),
                           "ignored_readings": len(read_ocr_ignore_rows())}
     except Exception:
         diag.swallowed()

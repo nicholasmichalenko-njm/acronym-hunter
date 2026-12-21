@@ -321,3 +321,16 @@ READABILITY = ("readability", "Technical Editing", "Readability",
    "sentence, passive share and words.",
    "A grade level over 14 is marked: that section is the first to make plainer."],
   ["The draft itself is never changed."])
+
+TRAINING = ("training", "Tools", "Training library",
+  "Tools > Training library. Every picture line that will teach the reader, from every effort on this PC whose "
+  "sensitivity is set and at most CUI, and from files not in an effort. For Production and the proposal manager.",
+  "When you have time to make the reader better, or before you send what this PC taught to the person who trains it.",
+  ["Pick a row to Fix the text or Remove it. Taught yet says Sent, In the trainer or Not yet.",
+   "Start a session: tick efforts, add files (from any folder, an older proposal too), or both. Say once how sensitive "
+   "added files are.",
+   "The lines the readers are least sure of come first. Confirm, Fix the text, Not text or Skip each one. Stop for now "
+   "keeps the session for later.",
+   "More > Send to the trainer... saves one file for the approved folder."],
+  ["Lines stay in their effort's folder and leave with it; lines from added files stay in the Training library "
+   "folder of Stationkeeper Data. Not in SCIF-ready."])
