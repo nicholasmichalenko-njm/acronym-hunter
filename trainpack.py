@@ -421,6 +421,11 @@ def import_pack(path, store_dir, learned_path, merge_fixes=None, merge_ignore=No
 
 
 # ------------------------------------------------------------------ 3.14.0: gathering, from the retired classic window
+def secure_active():
+    import secure
+    return secure.ACTIVE
+
+
 def _tp_eng():
     import app_gui
     return app_gui
@@ -493,6 +498,17 @@ class TrainingGather:
                 d = W.data_dir_for(inf["path"])
                 if os.path.isdir(d) and d not in out:
                     out.append(d)
+        try:                                            # TL3 (4.274.0): the Training library's lines not in an effort
+            import efftrain, trainlib
+            lr = trainlib.loose_root(getattr(_tp_eng(), "DATA_DIR", ""))
+            got = efftrain.load(lr) if lr and os.path.isdir(lr) else []
+            levels = [x.get("level") for x in got if isinstance(x.get("level"), int)]
+            if got and not secure_active():
+                out.append(lr)
+                if levels:
+                    self.tp_top = max([getattr(self, "tp_top", -1)] + levels)
+        except Exception:
+            diag.swallowed()
         return out
 
     def tp_words(self):

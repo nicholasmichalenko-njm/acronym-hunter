@@ -1454,6 +1454,15 @@ DOCUMENTS: ADD DOCUMENTS (4.173.0)
   - A file already here says so and is not added twice. Remove takes a file out. The button says how many are added.
   - A file already in the effort's folder stays where it is. A new version starts beside its document.
 
+TRAINING LIBRARY (4.272.0 TO 4.274.0)
+  - Tools > Training library: the picture lines that teach the reader, from every effort on this PC whose sensitivity
+    is set and at most CUI, and from none. Fix the text and Remove act on the row picked. For Production and the
+    proposal manager. Not in SCIF-ready.
+  - Start a session: efforts, added files, or both. The lines the readers are least sure of come first; Confirm, Fix
+    the text, Not text or Skip each one. Stop for now and pick it up later. Added files are asked their sensitivity.
+  - More > Send to the trainer... makes the training data file (it left Settings). Lines stay in their effort's
+    folder and leave with it; lines not in an effort stay in the Training library folder of Stationkeeper Data.
+
 SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - Overview > More > Rows removed in Excel...: a data call, question, truth or customer person deleted in the
     workbook and then removed can be put back by the proposal manager; it is written into the workbook again.

@@ -3,7 +3,7 @@ and volumes folders), change the open effort's folders and first-use rule, load 
 where backups go (Keep safe). The same files and settings the classic window uses. Nothing leaves the PC."""
 import os, re
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLineEdit,
-                               QPushButton, QScrollArea, QVBoxLayout, QWidget)
+                               QScrollArea, QVBoxLayout, QWidget)
 import diag
 import effort as E
 from . import design as D
@@ -140,16 +140,11 @@ class SettingsPage(QWidget):
                            actions=[D.button("Move the data folder...", None, lambda: self.move_data())])
         self.data_text = self.data.add(D.label("", "muted")); self.data_text.setWordWrap(True)
         v.addWidget(self.data)
-        self.tr = D.Card("The training team", "What this PC taught goes to the training team in one file; what they release "
-                                              "comes to this PC by itself from the linked folder (or as a Knowledge Pack). Approved SharePoint folder only.",
-                         actions=[D.button("Send training data...", None, lambda: self.send_training()),
-                                  D.button("Install a Knowledge Pack...", None, lambda: self.install_pack()), __import__("skqt.readerview", fromlist=["x"]).put_back_button(self)])
-        self.tr_text = self.tr.add(D.label("", "muted"))
-        import secure                                    # 2.97.0: SCIF-ready sends no training data
-        if secure.ACTIVE:
-            for b in self.tr.findChildren(QPushButton):
-                if b.text().startswith("Send training data"):
-                    b.setVisible(False)
+        self.tr = D.Card("The training team", "What this PC taught goes to the training team from Tools > Training library > "
+                                              "Send to the trainer...; what they release comes to this PC by itself from the linked "
+                                              "folder (or as a Knowledge Pack). Approved SharePoint folder only.",
+                         actions=[D.button("Install a Knowledge Pack...", None, lambda: self.install_pack()), __import__("skqt.readerview", fromlist=["x"]).put_back_button(self)])
+        self.tr_text = self.tr.add(D.label("", "muted"))   # TL3 (4.274.0): Send training data... is the Training library's
         v.addWidget(self.tr)
         from . import updates as UP                      # 2.76.0: update packs, and why no admin password is needed
         self.up = UP.updates_card(host, on_close=self._before_restart, install=lambda: self.install_update(),
@@ -655,89 +650,16 @@ class _TrainingHelper:
         self.efforts, self.matrix = efforts, matrix
 
 
-def _helper(host):
-    from trainpack import TrainingGather                      # 3.14.0: was the classic window's TrainPackMixin
-    cls = type("TrainingHelper", (_TrainingHelper, TrainingGather), {})
-    return cls(host.efforts, host.review.M if host.review is not None else None)
-
-
 def _tp_gather(self, areas, everything, text):
-    import app_gui
-    import trainpack as TP
-    return TP.gather(config_dir=app_gui.CONFIG_DIR, **_helper(self.host).tp_args(areas, everything, text))
+    from . import trainsend
+    return trainsend.gather(self, areas, everything, text)
 
 
 def send_training(self, out=None, areas=None, everything=False, text=False, acknowledged=None):
-    """Save the training data pack. With out and acknowledged (tests) it saves at once.
-    2.97.0: never in SCIF-ready; efforts above CUI or of unknown sensitivity are left out, and the dialog says which."""
-    import app_gui
-    import secure
-    from PySide6.QtWidgets import QCheckBox
-    if secure.ACTIVE or not __import__("scifbuild").has("trainpack"):     # 4.256.0 (SR3): not in the SCIF build
-        self.host.status("SCIF-ready: Stationkeeper keeps no training data and sends none.")
-        return None
-    import trainpack as TP
-    hp = _helper(self.host)
-    hp.tp_args()
-    left = list(getattr(hp, "tp_left_out", []))
-    self.tp_left_out = left
-    if out is None or acknowledged is None:
-        dlg = QDialog(self); dlg.setWindowTitle("Send training data to the training team"); dlg.setMinimumWidth(640)
-        v = QVBoxLayout(dlg)
-        v.addWidget(D.label("What this PC taught, in one file for Stationkeeper Training. The next Knowledge Pack brings it back to everyone.", "muted"))
-        boxes = {}
-        for a, title in TP.AREAS:
-            cb = QCheckBox(title); cb.setChecked(True); boxes[a] = cb; v.addWidget(cb)
-        ev = QCheckBox("Everything, not only what is new since the last send"); v.addWidget(ev)
-        tv = QCheckBox("Include the piece text (RFP pieces and section titles)"); v.addWidget(tv)
-        v.addWidget(D.label("Left out always: customer information, team names, file paths, user and PC names.", "muted"))
-        if left:                                      # 2.97.0
-            v.addWidget(D.label(f"Also left out: {len(left)} effort(s) marked above CUI or with no sensitivity set "
-                                "(set it in Effort Home > Edit details): " + ", ".join(left[:6]) + (" ..." if len(left) > 6 else ""), "muted"))
-        warn = D.label(TP.WARNING); t = D.tokens()
-        warn.setStyleSheet(f"background:{t['warn_soft']};color:{t['warn']};border-radius:6px;padding:8px;")
-        v.addWidget(warn)
-        ack = QCheckBox("I have read this. I am responsible for what this pack holds."); v.addWidget(ack)
-        lbl = D.label("", "muted"); v.addWidget(lbl)
-        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); v.addWidget(bb)
-        bb.accepted.connect(dlg.accept); bb.rejected.connect(dlg.reject)
-
-        def chosen():
-            return [a for a, cb in boxes.items() if cb.isChecked()]
-
-        def refresh():
-            try:
-                c = self._tp_gather(chosen(), ev.isChecked(), tv.isChecked())["counts"]
-            except Exception:
-                diag.swallowed(); c = {}
-            total = sum(c.get(a, 0) for a in chosen())
-            for a, title in TP.AREAS:
-                boxes[a].setText(f"{title}  ({c.get(a, 0)} waiting)" if boxes[a].isChecked() else f"{title}  (left out)")
-            lbl.setText(("Nothing new to send." if not total else f"{total} item(s) to send.") + ("" if ack.isChecked() else "  Tick the box above to save."))
-            bb.button(QDialogButtonBox.Save).setEnabled(bool(ack.isChecked() and total))
-        for w in list(boxes.values()) + [ev, tv, ack]:
-            w.toggled.connect(lambda _on: refresh())
-        refresh()
-        if dlg.exec() != QDialog.Accepted:
-            return None
-        areas, everything, text, acknowledged = chosen(), ev.isChecked(), tv.isChecked(), ack.isChecked()
-        if out is None:
-            import datetime, getpass
-            name = (f"Stationkeeper_Training_Data_{re.sub(r'[^A-Za-z0-9]+', '', getpass.getuser()) or 'user'}_"
-                    f"{datetime.datetime.now():%Y.%m.%d-%H%M}{TP.EXT}")
-            out, _ = QFileDialog.getSaveFileName(self, "Save to the APPROVED SHAREPOINT folder only", name, f"Training data (*{TP.EXT})")
-            if not out:
-                return None
-    if not acknowledged:
-        return None
-    r = TP.build(out, app_gui.CONFIG_DIR, app_version=app_gui.APP_VERSION, acknowledged=True,
-                 **_helper(self.host).tp_args(areas, everything, text))
-    c = r["counts"]
-    diag.activity("training_data_sent", n=sum(c.values()), items=1 if text else 0)
-    self.host.toast("Nothing new to send." if not r["path"] else f"Saved {os.path.basename(out)}: "
-                    + ", ".join(f"{n} {a}" for a, n in c.items() if n))
-    self.refresh()
-    return r
+    """TL3 (4.274.0): Send training data left Settings for Tools > Training library > Send to the trainer...
+    (skqt/trainsend); this stays for the code and the tests that call it on Settings."""
+    from . import trainsend
+    return trainsend.send(self, out, areas, everything, text, acknowledged)
 
 
 def install_pack(self, path=None, answer=None):

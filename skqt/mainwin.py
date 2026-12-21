@@ -266,6 +266,9 @@ class MainWindow(QMainWindow):
         self.finalcheck_page = FinalCheckPage(self)    # 3.58.0: one ready-to-send report
         from .setupspage import SetupsPage
         self.setups_page = SetupsPage(self)            # 3.56.0: the starting draft, from a structure
+        self.training_page = None                      # TL1 (4.272.0): the Training library; not in the SCIF build
+        if __import__("scifbuild").has("skqt.trainlibpage"):
+            self.training_page = __import__("skqt.trainlibpage", fromlist=["x"]).TrainingLibraryPage(self)
         from .teampage import TeamPage
         self.team_page = TeamPage(self)                # 3.96.0: the team's tools, one page of tiles
         self.pages = {"team": self.team_page, "efforts": self.efforts_page, "mywork": self.mywork_page, "home": self.home_page, "dashboard": self.dash_page, "record": self.record_page, "meetings": self.meetings_page, "reviews": self.review_page, "library": self.library_page, "ours": self.ours_page, "docs": self.docs_page, "requirements": self.requirements_page, "compare": self.compare_space, "custqa": self.custqa_page,
@@ -278,7 +281,10 @@ class MainWindow(QMainWindow):
                       "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
                       "profiles": self.profiles_page, "templates": self.templates_page,
-                      "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}; __import__("skqt.effortpages", fromlist=["x"]).install(self)     # 4.27.1: Tasks, Calendar, Activity
+                      "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}
+        if self.training_page is not None:
+            self.pages["training"] = self.training_page
+        __import__("skqt.effortpages", fromlist=["x"]).install(self)     # 4.27.1: Tasks, Calendar, Activity
         for pg in dict.fromkeys(self.pages.values()):     # 4.3.0: Place, L to M and Coverage share the Shred page
             self.stack.addWidget(pg)
         from .roleview import NoticePage                 # 3.13.0: a tool for another role, or a Preview tool not turned on
@@ -363,7 +369,7 @@ class MainWindow(QMainWindow):
         self.refresh_access() if getattr(self, "group_items", None) else None   # 4.52.0: an effort made or gone shows in the menu
 
     NO_EFFORT = {"team", "tools", "mywork", "efforts", "settings", "globalstd", "refs", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles",
-                 "rules", "prodstd", "audit", "fixcopy", "applyword", "exportall"}
+                 "rules", "prodstd", "audit", "fixcopy", "applyword", "exportall", "training"}
 
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from

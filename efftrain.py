@@ -44,7 +44,16 @@ def add(s, kind, read, right="", places=(), crop=None):
     (secure.training_ok, the rule the status line states)."""
     import secure
     root = _root(s)
-    if not root or getattr(s, "effort", None) is None or kind not in KINDS or not secure.training_ok():
+    if not root or getattr(s, "effort", None) is None or not secure.training_ok():
+        return None
+    return add_at(root, kind, read, right, places, crop)
+
+
+def add_at(root, kind, read, right="", places=(), crop=None, extra=None):
+    """4.272.0 (TL1): one sample in the samples folder root (an effort's working folder, or the Training library's own
+    folder for lines not in an effort). extra: more keys kept on the sample (a loose line's sensitivity "level").
+    The caller has checked that training data may be kept. Returns the sample or None."""
+    if not root or kind not in KINDS:
         return None
     if kind == "confirmed" and (crop is None or isinstance(crop, str)):
         return None                                      # LR1: a confirmed reading teaches only with its picture
@@ -62,6 +71,7 @@ def add(s, kind, read, right="", places=(), crop=None):
             name = ""
     x = {"id": sid, "kind": kind, "read": read or "", "right": right or "", "where": where,
          "crop": name or (crop if isinstance(crop, str) else ""), "when": datetime.datetime.now().isoformat(timespec="seconds")}
+    x.update(extra or {})
     rows = load(root)
     if any(r.get("id") == x["id"] for r in rows):
         return x
@@ -78,7 +88,11 @@ def add(s, kind, read, right="", places=(), crop=None):
 def remove(s, sid):
     """4.56.0: Undo of a fix: the sample with this id leaves the effort's samples (its crop, if any, too). True when
     it was there."""
-    root = _root(s)
+    return remove_at(_root(s), sid)
+
+
+def remove_at(root, sid):
+    """4.272.0 (TL1): remove one sample (and its crop) from the samples folder root. True when it was there."""
     rows = load(root)
     keep = [r for r in rows if r.get("id") != sid]
     if not root or len(keep) == len(rows):
@@ -94,6 +108,30 @@ def remove(s, sid):
         diag.swallowed()
         return False
     return True
+
+
+def fix_at(root, sid, right):
+    """4.272.0 (TL1): Fix the text of one sample: its right text becomes right. A line whose right text is what was
+    read becomes "confirmed" (with its picture), one that differs "misread"; "missed" stays missed. The id stays, so
+    a sample sent before is not sent twice. Returns the sample or None."""
+    right = " ".join(str(right or "").split())
+    rows = load(root)
+    for r in rows:
+        if r.get("id") == sid:
+            if not right:
+                return None
+            r["right"] = right
+            if r.get("kind") in ("misread", "confirmed", "not text", "part"):
+                r["kind"] = "confirmed" if right == (r.get("read") or "") and r.get("crop") else "misread"
+            r["fixed"] = datetime.datetime.now().isoformat(timespec="seconds")
+            try:
+                W.write_json(path_of(root), {"format": FORMAT, "samples": rows})
+            except OSError:
+                import diag
+                diag.swallowed()
+                return None
+            return r
+    return None
 
 
 def learn(roots, have=(), crops_to=""):

@@ -12,12 +12,13 @@ ITEMS = (("redline", "Make a Word file from a PDF...", "A Word file of a PDF or 
          ("markups", "Reviewer markups", "A reviewer's commented PDF, into your Word file as tracked changes and comments"),
          ("compare", "What changed", "Two versions of a document"))
 RARE = (("sort", "Themes", "Cross-cutting themes on requirements, for filtering and assignments"),
-        ("shredacc", "Shred accuracy", "How well the reader finds requirements, on answer keys"))
+        ("shredacc", "Shred accuracy", "How well the reader finds requirements, on answer keys"),
+        ("training", "Training library", "The picture lines that teach the reader, and sessions to correct them"))   # TL1 (4.272.0)
 
 
 def run(host, key, paths=None):
     """Open one of the tools. paths (tests): the files chosen for a tool that works on a file."""
-    if key in ("sort", "shredacc"):
+    if key in ("sort", "shredacc", "training"):
         return host.go(key)
     return host.tools_page.open(key, paths)
 
@@ -29,6 +30,8 @@ def build(host):
         if group is RARE:
             m.addSeparator()
         for key, text, tip in group:
+            if key == "training" and (not __import__("scifbuild").has("skqt.trainlibpage") or __import__("secure").ACTIVE):
+                continue                                  # TL1: not in the SCIF build, nor in SCIF-ready
             a = m.addAction(text, lambda k=key: run(host, k))
             a.setToolTip(tip)
     return m
