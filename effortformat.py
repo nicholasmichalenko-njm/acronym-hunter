@@ -28,6 +28,7 @@ FIELDS = (
     ("caption_figure", "Captions", "Figure captions", ("captions", "Figure"), "position"),
     ("heading_font", "Headings", "Font (Heading 1 to 3)", ("style_defs", "Heading 1", "font"), "font"),
     ("heading1_size", "Headings", "Heading 1 size (pt)", ("variables", "heading1_size"), "size"),
+    ("heading_before", "Headings", "Space before (pt)", ("variables", "heading_before"), "size"),   # RC5 (4.270.0): page-limited 6
     ("heading_numbers", "Headings", "Heading numbers", ("heading_numbering", "on"), "onoff"),
     ("paper", "Paper and margins", "Paper", ("variables", "paper"), "paper"),
     ("margin_top", "Paper and margins", "Top (in)", ("variables", "margin_top"), "inches"),

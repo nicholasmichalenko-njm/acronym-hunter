@@ -206,8 +206,10 @@ class PostSubPage(QWidget):
         self.table.setCurrentCell(row, 1)
         return True
 
-    def mark_submitted(self, when=None):
+    def mark_submitted(self, when=None, ask=True):
         if self.host.ws is None:
+            return None
+        if ask and not self.go_ahead_held():
             return None
         if when is None:
             now = datetime.datetime.now()
@@ -224,6 +226,20 @@ class PostSubPage(QWidget):
         self.refresh()
         self.host.toast("Marked submitted")
         return got
+
+    def go_ahead_held(self):
+        """4.270.0 (RC-C, his card RC4 "Must holds Submit, Should flags"): Must findings at the last Submission Check
+        hold Submit. Marking it submitted then asks first, Cancel the default (it may already be in the customer's hands)."""
+        import submithold as SH
+        n = len(SH.held_last(self.host.ws))
+        if not n:
+            return True
+        from PySide6.QtWidgets import QMessageBox
+        m = QMessageBox(QMessageBox.Warning, "Submit is held",
+                        SH.say(n) + "\n\nMark it submitted anyway?", QMessageBox.Yes | QMessageBox.Cancel, self)
+        m.button(QMessageBox.Yes).setText("Mark submitted")
+        m.setDefaultButton(QMessageBox.Cancel)
+        return m.exec() == QMessageBox.Yes
 
     def save_default(self, confirm=True):
         if self.host.ws is None:

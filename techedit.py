@@ -18,7 +18,7 @@ LEVELS = {"full": ("Full copy review", GROUPS),
           "consistency": ("Consistency and mechanics", ("Mechanics", "Consistency", "Chicago style", "Acronyms", "Leftovers", "Banned phrases",
                                                          "Cross-references")),
           "last": ("Last look", ("Leftovers", "Banned phrases", "Mechanics:doubled", "Leftovers:stale", "Cross-references"))}
-SENTENCE_MAX = 30                                   # decision 2
+SENTENCE_MAX = 25                                   # decision 2; 4.271.0: STE 6.3 (his card 2026-12-20 22:37 MT)
 NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
 TENS = {"ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
         "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
@@ -192,6 +192,7 @@ def rules():
         # 4.264.0 (TE7): heading case per level, G2 (techheads.py)
         ("heading_case", "Headings", "A heading in another case than Rules says for its level", FIX, "System overview in Heading 1"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),
+        ("short_last", "Plain language", "A paragraph that ends on a line of one or two words (page-limited)", CHECK, "...of the system."),   # RC5
         ("passive", "Plain language", "Passive voice", CHECK, "was validated by"),
         # 4.267.0 (V1): voice held steady, flag only (techvoice.py)
         ("voice_person", "Voice", "We and the company name both used for us", CHECK, "we deliver ... the company tests"),
@@ -399,6 +400,14 @@ def review(source, level="full", sheet=None, refs=None, path=None):
                 n = len(t[a:b].split())
                 if n > most and on("long_sentence"):
                     _f(out, "long_sentence", p, a, b, "Split it", f"{n} words; the limit is {most}.", hit=t[a:b], section=sec)
+            if on("short_last") and not p.get("list") and vals.get("line_chars"):    # RC5 (4.270.0): page-limited only
+                import shortline as SL
+                tail = SL.short(t, int(vals["line_chars"]))
+                if tail:
+                    a = len(t.rstrip()) - len(" ".join(tail))
+                    _f(out, "short_last", p, max(0, a), len(t.rstrip()), "Tighten the paragraph",
+                       f"About {vals['line_chars']} characters to a line: the last line holds only \u201c{' '.join(tail)}\u201d. "
+                       "An estimate; Word decides the lines.", section=sec)
             if on("passive"):
                 for m in passive_finds(t):
                     by = BY_WHOM.match(t, m.end())

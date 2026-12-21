@@ -640,6 +640,8 @@ def variable_style_spec(std):
                 d["size"] = float(val)
             elif var == "space_after_body":
                 d["after"] = float(val)
+            elif var == "heading_before":                       # RC5 (4.270.0): space before Headings 1 to 3
+                d["before"] = float(val)
             elif var == "line_spacing":
                 d["line"] = {"single": 1.0, "1.15": 1.15, "1.5": 1.5, "double": 2.0}.get(str(val), None)
                 if d["line"] is None:

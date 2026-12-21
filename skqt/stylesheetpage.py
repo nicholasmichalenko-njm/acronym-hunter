@@ -41,7 +41,7 @@ class StyleSheetPage(QWidget):
         self.words = QListWidget(); self.words.setSelectionMode(QListWidget.ExtendedSelection); words.add(self.words)
         words.add(self._pair("Add words...", self.add_words, self.remove_words))
         g.addWidget(words, 0, 1)
-        rules = D.Card("Rules", "Which rules are on, and their values, are on the Rules page (Writing tab), for every "
+        rules = D.Card("Rules", "Which rules are on, and their values, are on the Rules page (Technical Editing and Style and Voice), for every "
                        "effort or this one.")              # RU2 (4.244.0): his card of 2026-12-18 20:30 MT moves them there
         self.b_rules = D.button("Open Rules", None, lambda: self.open_rules()); rules.add(self.b_rules)
         self.rules_said = D.label("", "muted"); rules.add(self.rules_said)
@@ -140,12 +140,12 @@ class StyleSheetPage(QWidget):
 
     # ------------------------------------------------------------ changes
     def open_rules(self):
-        """The Rules page, Writing tab, for this effort."""
+        """The Rules page, Technical Editing, for this effort."""
         self.host.go("rules")
         rp = getattr(self.host, "rules_page", None)
         if rp is not None:
             rp.show_family(0)
-            rp.view.scope = "effort"; rp.view.refresh(); rp.view.show_tab("Writing")
+            rp.view.scope = "effort"; rp.view.refresh(); rp.view.show_tab("Technical Editing")
         return rp
 
     def add_term(self, written=None, write=None):

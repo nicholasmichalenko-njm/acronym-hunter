@@ -49,6 +49,8 @@ def for_review(config_dir, ws):
         kept = {rid for rid, m in RS.WRITING_META.items() if m[0] != RS.SWITCH}      # fixed and choice rules: no switch
         s["off"] = sorted({x for x in s["off"] if x not in kept} | set(RS.writing_off(config_dir, ws)))
         s["values"] = RS.writing_values(config_dir, ws)
+        if "short_last" not in s["off"]:                         # RC5 (4.270.0): about how many characters a line holds
+            s["values"]["line_chars"] = __import__("shortline").for_effort(config_dir, ws)
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return s

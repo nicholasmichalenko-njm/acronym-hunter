@@ -599,7 +599,7 @@ TOPICS = [
   "Every rule that shapes a document, in one list with two tabs: Writing (Chicago and our choices) and Look (Rule 1 to 13, "
   "the team's own, and the formatting values), for the Global Standards or the open effort.",
   "To see what each rule says, the value you can change, where it came from and how it is kept; to add a rule of your own.",
-  ["Show: Writing and look, or Reading the customer's documents. Rules for: the Global Standards or this effort.",
+  ["Show: Standards and guardrails (five sections: Technical Editing, Style and Voice, Formatting, Graphics, Submission), or Reading the customer's documents. The standards bar picks the Global Standards or this effort.",
    "Pick a rule: the panel shows its value, an example, where it comes from in order, what a change reaches, how it is kept.",
    "Fixed rules have no switch; an effort sets one aside only where the customer asks. Our choice: Use this value.",
    "Change it opens the page that holds a production rule's values (Formatting, the Acronym List).",

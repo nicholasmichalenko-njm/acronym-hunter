@@ -53,7 +53,7 @@ class RulesPage(QWidget):
         self.summary = QLabel(""); self.summary.setTextFormat(Qt.RichText); self.summary.setWordWrap(True); top.add(self.summary)
         sw = QHBoxLayout(); sw.setSpacing(D.SPACE["s"])
         sw.addWidget(D.label("Show", "label", wrap=False))
-        self.b_ours = QPushButton("Writing and look"); self.b_theirs = QPushButton("Reading the customer's documents")
+        self.b_ours = QPushButton("Standards and guardrails"); self.b_theirs = QPushButton("Reading the customer's documents")
         self.b_recipes = QPushButton("Field recipes")                               # 3.66.0: the team's field codes
         self.b_checks = QPushButton("Fix a Copy's checks")                         # 3.69.0: from Production Standards
         for i, b in enumerate((self.b_ours, self.b_theirs, self.b_recipes, self.b_checks)):
@@ -245,17 +245,18 @@ class RulesPage(QWidget):
         return self.checks
 
     def fill_summary(self):
-        import ruleset as RS                                        # RU2 (4.244.0): one list, writing and look
-        rs = RS.rules(self.host.config_dir)
-        wr = [r for r in rs if r["tab"] == RS.WRITING]
-        parts = [f"<b>{len(wr)} writing rules</b> ({sum(1 for r in wr if r['kind'] == RS.FIXED)} fixed) and "
-                 f"<b>{len(rs) - len(wr)} look rules</b>."]
-        every = sum(1 for r in rs if not r["on"])
+        import ruleguard as RG                                      # RC-A (4.270.0): five sections, Required
+        import ruleset as RS
+        rs = RG.every(self.host.config_dir, None, [])
+        n = {sec: sum(1 for r in rs if r["section"] == sec) for sec in RG.SECTIONS}
+        parts = [f"<b>{len(rs)} rules</b>: " + ", ".join(f"{n[sec]} {sec}" for sec in RG.SECTIONS)
+                 + f"; {sum(1 for r in rs if r['strength'] == RG.MUST)} Required (they hold Submit)."]
+        every = sum(1 for r in rs if not r["on"] and r["tab"] in (RS.WRITING, RS.LOOK))   # a rule turned off, not one that starts off
         if every:
             parts.append(f"{every} off for every effort.")
         if self.host.ws is not None:
-            mine = sum(1 for r in RS.rules(self.host.config_dir, self.host.ws) if r["source"] in ("This effort", "Customer"))
-            parts.append(f"{self.host.effort_name} sets {mine} of its own." if mine else
+            mine = len(RS.set_for_effort(self.host.config_dir, self.host.ws))      # RF1: the Set for effort rules
+            parts.append(f"{self.host.effort_name}: {mine} rule(s) set for effort." if mine else
                          f"{self.host.effort_name} follows the Global Standards.")
         n = len(SR.all_rules(self.host.config_dir, self.host.ws))
         parts.append(f"{n} phrase rule{'' if n == 1 else 's'} for reading the customer's documents.")

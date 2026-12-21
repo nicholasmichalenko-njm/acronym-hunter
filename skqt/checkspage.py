@@ -127,6 +127,13 @@ class ChecksPage(QWidget):
         size = next((r["value"] for r in rows if r.get("subject") == "Page size"), "")
         if "a4" in size.lower():
             self.size.setCurrentText("A4")
+        fsize = next((r["value"] for r in rows if r.get("subject") == "File size"), "")    # RC-B (4.270.0): from Shred
+        if fsize and not self.mb.value():
+            try:
+                n, unit = fsize.split()[:2]
+                self.mb.setValue(float(n) * (1024 if unit == "GB" else 1))
+            except ValueError:
+                pass
         naming = next((r["value"] for r in rows if r.get("subject") == "File naming"), "")
         self.naming.setText(f"The customer's naming rule: {naming}" if naming else "")
         self.naming.setVisible(bool(naming))

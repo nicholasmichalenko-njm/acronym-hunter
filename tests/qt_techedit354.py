@@ -102,7 +102,7 @@ pg.add_term("Kestrel bus", "Kestrel spacecraft bus")
 check("... Add a term", pg.sheet()["terms"].get("kestrel bus") == "Kestrel spacecraft bus" and pg.terms.rowCount() == 2)
 rp = pg.open_rules(); app.processEvents()
 check("... Open Rules: the Writing tab for this effort", w.stack.currentWidget() is w.rules_page and rp.view.scope == "effort"
-      and rp.view.tab == "Writing")
+      and rp.view.tab == "Technical Editing")
 rp.view.select("customer_terms"); rp.view.switch(True)
 check("... a rule turned back on there is on in the style sheet", "customer_terms" not in pg.sheet()["off"])
 w.rail_go("stylesheet"); app.processEvents()

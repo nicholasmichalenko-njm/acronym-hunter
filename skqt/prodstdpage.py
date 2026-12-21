@@ -78,6 +78,8 @@ STYLE_COLS = [("key", "Style", "text"), ("type", "Type", ("enum", [("paragraph",
               ("border_bottom", "Border below", "text"), ("border_left", "Border left", "text"), ("border_right", "Border right", "text"),
               ("shading", "Shading (hex, or none)", "text")]
 
+ADDED = ("added", "Added from", "text")                     # 4.269.0 (MC1): "Added from Macro, <document>, <date>"
+
 
 def tabs_text(tabs):
     if isinstance(tabs, str):                                 # 4.109.0: a Tab stops cell not understood, as written
@@ -780,7 +782,7 @@ class StandardsPage(QWidget):
         self.row(f2, "Set heading numbering when fixing", QCheckBox(), ("heading_numbering", "on"), "bool")
         cols = [("style", "Style", "text"), ("fmt", "Format", ("enum", [(k, t) for k, t in PAGE_FMT if k])),
                 ("text", "Number reads", "lvltext"), ("number_at", "Number at (in)", "num"), ("text_at", "Text at (in)", "num"),
-                ("restart", "Restart after level", "int")]
+                ("restart", "Restart after level", "int"), ADDED]
         self.table_editor(v, "heading_levels", ("heading_numbering", "levels"), cols, fixed=True)
 
     def build_styledefs(self, v):
@@ -792,7 +794,7 @@ class StandardsPage(QWidget):
         v.addWidget(c)
         c.body.addWidget(D.label("These are the rows of the Styles tab. The Styles page works on the same rows: a change "
                                  "here shows there as a new version, and a change there is written here.", "muted"))   # 4.110.0, U10
-        self.table_editor(v, "styledefs", ("style_defs",), STYLE_COLS, dict_rows=True, adapter="styledefs")
+        self.table_editor(v, "styledefs", ("style_defs",), STYLE_COLS + [ADDED], dict_rows=True, adapter="styledefs")
         self.tables["styledefs"]["w"].setMinimumHeight(420)
         # 3.38.0: the styles the rules read. Rule 2 and Rule 7 find the A number by its style; Rule 2 finds the restriction
         # and Warning block by its style first (by its words when none is named). Used on (above) tells Rule 5 which
@@ -1196,7 +1198,7 @@ class StandardsPage(QWidget):
     def build_terms(self, v):
         c = D.Card("Banned words and phrases", "Reported in every copy; a suggestion is offered for review, never applied without you.")
         v.addWidget(c)
-        self.table_editor(v, "banned", ("terms", "banned"), [("find", "Word or phrase", "text"), ("suggest", "Suggest", "text"), ("why", "Why", "text")])
+        self.table_editor(v, "banned", ("terms", "banned"), [("find", "Word or phrase", "text"), ("suggest", "Suggest", "text"), ("why", "Why", "text"), ADDED])
         c2 = D.Card("Fix automatically", "Misspellings and trademark or registered marks, applied with Fix all. Case: exact, or "
                     "match (keeps the writer's first capital). When: first use or every use.")
         v.addWidget(c2)
@@ -1328,7 +1330,7 @@ class StandardsPage(QWidget):
             out = []
             for k, d in sorted((data or {}).items(), key=lambda x: x[0].casefold()):
                 row = {"key": k}
-                for f, _h, _kind in STYLE_COLS[1:]:
+                for f, _h, _kind in spec["cols"][1:]:
                     val = (d or {}).get(f)
                     row[f] = ("on" if val else "off") if (f in TRI_KEYS and val is not None) else (tabs_text(val) if f == "tabs" else val)
                 out.append(row)
@@ -1427,7 +1429,7 @@ class StandardsPage(QWidget):
                 if not name:
                     continue
                 d = {}
-                for f, _h, _kind in STYLE_COLS[1:]:
+                for f, _h, _kind in spec["cols"][1:]:
                     val = r.get(f)
                     if val in (None, ""):
                         continue
