@@ -348,7 +348,10 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
 - A clicked find shows four buttons right under it (above it near the bottom of the view), each an icon and a short
   word: Add (orange, like Add to effort list), Not a term (this effort), Not text (a picture find) or Ordinary (a typed
   find), and Edit (Edit the find). They do what the card's own buttons do. Add uses the meaning picked on the card;
-  when your database knows two or more meanings it is faded, so you pick on the card. The bar shows for one find at a time and hides while Edit the find is open.
+  when your database knows two or more meanings it is faded, so you pick on the card.
+- Right-click those buttons to choose them (4.292.0): tick any choice of the Decision Card to add its button, untick
+  one to remove it, up to six, kept on this PC. Back to the usual four puts back Add, Not a term, Not text or
+  Ordinary, and Edit. The bar shows for one find at a time and hides while Edit the find is open.
 
 ACRONYMS, 4.168.2
 - A letter after a label word (Appendix F, Sections L and M) is not a find in that place.
