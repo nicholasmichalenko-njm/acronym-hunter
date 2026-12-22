@@ -368,14 +368,20 @@ def place(op):
         at = free_at()
         if at is not None:                               # SF13: where it was put, kept inside the view
             move_to(op, at, save=False)
-            __import__("skqt.quickbar", fromlist=["x"]).place(op)
+            _quick(op)
             return b.geometry()
         x = vp.right() + 1 + GAP
         y = vp.top()                                     # SF18: pinned, it stays at the top of the margin
         b.move(int(x), int(max(0, y)))
         b.raise_()
-        __import__("skqt.quickbar", fromlist=["x"]).place(op)     # CS-A: the quick bar follows its find
+        _quick(op)     # CS-A: the quick bar follows its find
         return b.geometry()
     except RuntimeError:                 # the view closed under it
         op.bar = None
         return None
+
+
+def _quick(op):
+    """CS-A: the quick bar follows its find (a plain import, so the build bundles it)."""
+    from . import quickbar
+    quickbar.place(op)
