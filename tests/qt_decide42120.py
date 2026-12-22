@@ -119,7 +119,7 @@ w.go("acronyms"); pump(10)
 
 # ---- C6, C10: the bar
 bar = ap.decide_bar
-check("Decide's bar is Scan again and Next to decide (main), nothing else", [b.text() for b in bar.commands if b is not bar.main] == ["Scan again"]
+check("Decide's bar is Scan again, Filter (4.292.0) and Next to decide (main), nothing else", [b.text() for b in bar.commands if b is not bar.main] == ["Scan again", "Filter"]
       and bar.main.text() == "Next to decide", kids(bar))
 check("... no More, no Export", not bar.more_menu.actions() and not bar.export_menu.actions())
 # ---- C2, C13, C14: what goes
@@ -131,7 +131,7 @@ check("the hint text is gone", not ap.onpage.hint.isVisibleTo(w))
 check("the term list and the page show together, side by side", ap.table.isVisibleTo(w) and ap.onpage.isVisibleTo(w)
       and ap.table.window() is w and ap.decide_split.indexOf(ap.onpage) == 1)
 check("the list holds what is left to decide", "QRV" in ap.terms and AL.current_count(ap) == "To decide", ap.terms)
-check("the list's Show is beside it", ap.show_box.isVisibleTo(w))
+check("the list's Show is under Filter (4.292.0)", not ap.show_box.isVisibleTo(w) and ap.b_filter.isVisibleTo(w))
 r = ap.terms.index("QRV")
 ap.table.cellClicked.emit(r, 0); pump(30)
 check("a click on a term goes to its find on the page, with the card open", ap.onpage.bar is not None

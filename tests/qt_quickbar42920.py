@@ -202,5 +202,47 @@ for p in glob.glob(os.path.join(os.path.dirname(HERE), "skqt", "*.py")):
     if re.search(r"\bit(em)?\.setTextAlignment\(Qt\.Align(Right|Center)", src) and "head_like(" not in src:
         left_out.append(os.path.basename(p))
 check("every page that sets a table's cells right or center sets the heading the same way", not left_out, left_out)
+# his words 2026-12-21 20:08 MT, on the drop-downs over the list: "entirely unreadable ... I rarely ever use them"
+from skqt import acrdecidetab as DT, acrfilter as FI, acrlayout as AL
+
+
+def drain():
+    for _ in range(8):
+        app.processEvents(); time.sleep(0.01)
+
+
+def act(sub, word):
+    return next(a for a in sub.actions() if a.text().startswith(word))
+
+
+FI.back(ap); drain()
+usual = list(ap.terms)
+check("nothing sits over the term list: no drop-down, no count line", not ap.show_box.isVisibleTo(w)
+      and not ap.showing_box.isVisibleTo(w) and not ap.showing.isVisibleTo(w))
+check("the usual view: the button says Filter, and its hover how many are left", ap.b_filter.text() == "Filter"
+      and "to decide of" in ap.b_filter.toolTip(), (ap.b_filter.text(), ap.b_filter.toolTip()))
+m = FI.menu(ap)
+check("Filter holds Show and Document, with the one in use ticked", act(m.sub_show, "To decide").isChecked()
+      and act(m.sub_doc, "All documents").isChecked(), [a.text() for a in m.sub_show.actions()])
+check("Back to every term to decide is grey while nothing is narrowed", not act(m, FI.BACK).isEnabled())
+act(m.sub_show, "every term").trigger(); drain()
+check("Show, every term: the list shows them and the button says so", AL.current_count(ap) is None and "every term" in ap.b_filter.text(), ap.b_filter.text())
+FI.back(ap); drain()
+check("Back puts the list and the button as they were", ap.terms == usual and ap.b_filter.text() == "Filter", (ap.terms, usual, ap.b_filter.text()))
+for kind in (AL.CAPS, AL.LEFT):
+    FI._pick_show(ap, ap.show_box.findData(kind)); drain()
+    m = FI.menu(ap)
+    check(f"Show, {kind}: the button names it, and it is the one ticked", ap.b_filter.text() == f"Filter: {kind}"
+          and [a.data() for a in m.sub_show.actions() if a.isChecked()] == [kind], ap.b_filter.text())
+    act(m, FI.BACK).trigger(); drain()
+    check("... and Back shows what is left to decide again", ap.terms == usual and ap.b_filter.text() == "Filter", (ap.terms, ap.b_filter.text()))
+DT.fill_showing(ap)
+m = FI.menu(ap); one = next(a for a in m.sub_doc.actions() if a.data() and not str(a.data()).startswith("+"))
+one.trigger(); drain()
+check("Document, one document: the list is that document's and the button names it", DT.choice(ap) == one.data()
+      and str(one.data())[:20] in ap.b_filter.text(), (one.data(), ap.b_filter.text()))
+m = FI.menu(ap)
+act(m, FI.BACK).trigger(); drain()
+check("... and Back clears it", DT.choice(ap) == "" and ap.b_filter.text() == "Filter", ap.b_filter.text())
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

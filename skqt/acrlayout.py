@@ -252,15 +252,15 @@ def show(page, name):
         res = page.session.results if page.session is not None else {}
         __import__("acrskip").apply(res)                   # one left out from another page since the last scan
         __import__("acrskip").apply_effort(res, __import__("exclusionlists").effort_book(page.session))
-        page.only = set(excluded_terms(page.session))       # 4.192.0 (EL3): both lists, every tab
+        page.only, page.only_name = set(excluded_terms(page.session)), LEFT       # 4.192.0 (EL3): both lists, every tab
         page.fill()
         return sorted(page.only)
     if name == CAPS:                                       # SF9: still to decide, an ordinary word in capitals
-        page.only = set(caps_words(page))
+        page.only, page.only_name = set(caps_words(page)), CAPS
         page.fill()
         return sorted(page.only)
     if name == DBDIFF:                                     # QF5 (4.149.0): the Finder's Show; Add to my database on the row
-        page.only = set(__import__("skqt.acrdbcheck", fromlist=["x"]).differs(page))
+        page.only, page.only_name = set(__import__("skqt.acrdbcheck", fromlist=["x"]).differs(page)), DBDIFF
         page.fill()
         return sorted(page.only)
     if getattr(page, "only", None) is not None:

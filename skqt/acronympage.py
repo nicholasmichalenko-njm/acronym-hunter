@@ -316,6 +316,7 @@ class AcronymPage(QWidget):
         self.p_choice.set_tone("warn" if n["choice"] else "ok")
         self.p_new.setText(f"{n['candidate']} new candidates"); self.p_new.set_tone("cust" if n["candidate"] else "ok")
         self.showing.setText(__import__("skqt.acrlayout", fromlist=["x"]).showing_line(self) if has else "")   # 4.140.0 (OL1)
+        __import__("skqt.acrfilter", fromlist=["x"]).refresh(self)      # 4.292.0: the Filter button says what is narrowed
         self.b_again.setEnabled(bool(s and s.last_scan) and self.worker is None)
         if keep in self.terms:
             self.select(keep)

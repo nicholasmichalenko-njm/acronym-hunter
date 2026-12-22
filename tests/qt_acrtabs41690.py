@@ -90,8 +90,8 @@ check("the effort's acronym session", s is not None)
 
 # ---- Decide's bar: five commands, no More
 bar = ap.decide_bar
-check("Decide's bar (4.212.0, AM3): Next to decide (main) and Scan again", bar.main.text() == "Next to decide"
-      and [b.text() for b in bar.commands if b is not bar.main] == ["Scan again"], [b.text() for b in bar.commands])
+check("Decide's bar (4.212.0, AM3): Next to decide (main), Scan again and Filter (4.292.0)", bar.main.text() == "Next to decide"
+      and [b.text() for b in bar.commands if b is not bar.main] == ["Scan again", "Filter"], [b.text() for b in bar.commands])
 check("... with no More and no Export menu", not bar.more_menu.actions() and not bar.export_menu.actions()
       and not ap.bars.isVisibleTo(w), [a.text() for a in bar.more_menu.actions()])
 check("Check the drafts and Customer's lists... are not on Decide's bar", not {"Check the drafts", "Customer's lists..."}

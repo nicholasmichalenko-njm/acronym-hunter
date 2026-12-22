@@ -353,8 +353,10 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   one to remove it, up to six, kept on this PC. Back to the usual four puts back Add, Not a term, Not text or
   Ordinary, and Edit.
 - Drag the bar between the term list and the page to make the list much narrower (4.292.0); the width is kept. The
-  color key is above both, and the Decision Card and those buttons follow the page.
-- In every table, a heading lines up with what is under it (4.292.0). The bar shows for one find at a time and hides while Edit the find is open.
+  color key is above both, and the Decision Card and those buttons follow the page. The bar shows for one find at a time and hides while Edit the find is open.
+- In every table, a heading lines up with what is under it (4.292.0).
+- Acronyms > Decide > Filter shows another kind of term, or one document's terms (4.292.0; these were two drop-downs over
+  the list). While the list is narrowed, the button says to what. Back to every term to decide clears it.
 - A find under the Decision Card is never hidden (4.293.0): when you select it, the page slides just far enough to bring
   it out, and the Decision Card stays where you put it. The page goes back when you pin or close the Decision Card. The
   buttons at a find go above or beside it when under it they would cover another find still to decide.
