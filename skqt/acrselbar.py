@@ -385,8 +385,13 @@ def new_bar(op, host):
     sg = AS.suggestions(known) if known else []
     if sg:
         f.dfn.setPlaceholderText(f"Type it, or leave it for {sg[0]['definition']}")
+    from . import symbols as SYM
     for lab, w in (("Term", f.term), ("Definition", f.dfn)):
         r = QHBoxLayout(); r.addWidget(D.label(lab, "muted", wrap=False)); r.addWidget(w, 1); v.addLayout(r)
+        if w is f.term:          # 4.277.0 (his words 2026-12-21 16:31 MT): subscript, superscript and symbols here too
+            row, f.term_tools = SYM.tools(f.term); v.addLayout(row)
+        else:
+            r.addWidget(SYM.button(f.dfn))
     _chips(f, v, "Acronym")
     spec = [(combine_label(f.term.text()) if f.combine else "Add as a term", "primary", lambda: add_new(op, f))]
     if op.state == "picture" and op.new_area is not None:
@@ -522,6 +527,16 @@ def crop(op, box):
     return im.crop((max(0, x0 - 4), max(0, y0 - 4), min(w, x1 + 4), min(h, y1 + 4))).copy()
 
 
+def read_text(c):
+    """What the reader reads in a cut-out of the page, as one line (Read this area again; RB-A's resized box)."""
+    import pictures as PIC
+    lines = PIC.read_region_lines(c)
+    text = " ".join(t for _b, t, _c in lines).strip()
+    if not text:
+        text, _conf = PIC.read_region_as_one_line(c)
+    return text
+
+
 def read_again(op, f, box, wait=False):
     """Reads only that part of the page again (off the window's thread); what it reads now goes in the bar."""
     c = crop(op, box)
@@ -533,12 +548,7 @@ def read_again(op, f, box, wait=False):
     from . import foundview as FV
 
     def job(_p, _s, c=c):
-        import pictures as PIC
-        lines = PIC.read_region_lines(c)
-        text = " ".join(t for _b, t, _c in lines).strip()
-        if not text:
-            text, _conf = PIC.read_region_as_one_line(c)
-        return text
+        return read_text(c)
 
     w = JobWorker(job)
 
