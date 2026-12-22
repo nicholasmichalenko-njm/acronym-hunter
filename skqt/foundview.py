@@ -186,6 +186,7 @@ class PicView(QGraphicsView):
             self.fitInView(self.scene_.sceneRect(), Qt.KeepAspectRatio)
             self._room()
 
+    side_room = 0                        # CC-A (4.293.0): more room past the left and right edges, in screen pixels (cardclear)
     ROOM, MOST = 0.5, 16.0               # 3.71.0: half a view past each edge; zoom from half the fitted size to 16 times
 
     def _room(self):
@@ -193,7 +194,7 @@ class PicView(QGraphicsView):
         if self.pix is None:
             return
         s = max(1e-6, self.transform().m11())
-        w = self.viewport().width() / s * self.ROOM
+        w = (self.viewport().width() * self.ROOM + self.side_room) / s
         h = self.viewport().height() / s * self.ROOM
         self.setSceneRect(self.scene_.sceneRect().adjusted(-w, -h, w, h))
 

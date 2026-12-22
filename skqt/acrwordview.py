@@ -29,7 +29,7 @@ import diag
 from . import design as D
 from . import foundview as FV
 from . import motion as MO
-from .acrdocview import DocView
+from .acrdocview import DocView, stop_glide
 from .whereview import parse_loc
 
 FADE = 167                   # ms: the ring of a find already in view
@@ -166,8 +166,8 @@ def leaving(op):
     if op.state == "pages":
         _unmark(op)
     op.view = op.pic_view
-    if op.doc_view.glide is not None:
-        op.doc_view.glide.stop()
+    for v in (op.doc_view, op.pic_view, op.text):    # CC-A: each of the three can be gliding clear of the card
+        stop_glide(v)
     op.wp_unboxed.setText("")
     op.wp_row.setVisible(False); op.wp_goto.setVisible(False)
     op.wp_back.setVisible(op.back_to is not None)
@@ -280,6 +280,7 @@ def _refit(op):
             if v.glide is not None:
                 v.glide.stop()
             sb.setValue(int(sb.value() + ((b[1] + b[3]) / 2 - (r.top() + r.height() / 3)) * v.transform().m11()))
+        __import__("skqt.cardclear", fromlist=["x"]).clear(op)      # CC-A: under the card at the new scale
     v.draw_visible()
     return True
 
@@ -372,7 +373,7 @@ def draw(op):
     for it in getattr(op, "_wp_others", []):
         if it.scene() is sc:
             sc.removeItem(it)
-    op._wp_others, op._wp_hits = [], []
+    op._wp_others, op._wp_hits, op._wp_todo = [], [], []
     lay = op.wp.get("lay") or {}
     keys, at = doc_keys(op, op.wp.get("path") or ""), places(op)
     _ensure(op, [k for k in keys if k in lay.get("wants", {})], at)
@@ -402,6 +403,8 @@ def draw(op):
             if st == "decide":
                 it.setBrush(QBrush(QColor(252, 231, 161, 90)))
             it.setZValue(2); sc.addItem(it); op._wp_others.append(it); op._wp_hits.append((b, k, f["term"]))
+            if st == "decide":
+                op._wp_todo.append(b)                # CC-A: the Quick Bar keeps off these too
     _pictures(op, keys, at)
     _unboxed(op, keys, at)
     return len(op._wp_others)
@@ -507,14 +510,19 @@ def fade(op):
 
 
 def into_view(op, i):
-    """The find selected in view: an eased glide when it is out of view (WP-Q2), else its ring fades in."""
+    """The find selected in view: an eased glide when it is out of view (WP-Q2) or under the Decision Card (CC-A), else
+    its ring fades in."""
+    from . import cardclear as CC
     v = op.doc_view
     b = op.items[i]["box"]
     r = v.shown()
     if r.adjusted(10, 10, -10, -10).contains(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1])):
-        fade(op)
+        if not CC.go_to(op, i, v.horizontalScrollBar().value(), v.verticalScrollBar().value()):
+            fade(op)
     else:
-        v.glide_to((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        at = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        if not CC.go_to(op, i, *v.aim(*at)):
+            v.glide_to(*at)
     op.place_bar()
     return True
 

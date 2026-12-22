@@ -149,6 +149,8 @@ def set_free(at):
 def pin(op):
     """Back to the right margin."""
     set_free(None)
+    CC = __import__("skqt.cardclear", fromlist=["x"])
+    CC.settle(op, glide=False)                           # CC-A (4.293.0): the page back at its usual place
     gutter(op, True)
     place(op)
     diag.activity("acronym_card_pinned")
@@ -218,6 +220,8 @@ def move_to(op, at, save=True):
     b.move(x, y); b.raise_()
     if save and free_at() is not None:
         set_free((x, y))
+        gutter(op, True)                                  # CC-A: typed text wraps beside where it really is
+        __import__("skqt.cardclear", fromlist=["x"]).room(op)
     if getattr(b, "pin_btn", None) is not None:
         b.pin_btn.setVisible(free_at() is not None or not save)       # 4.187.12: only when it is off the margin
     return (x, y)
@@ -234,8 +238,11 @@ def gutter(op, on):
     changed = False
     for v in views(op):
         try:
-            if v.viewportMargins().right() != want:
-                v.setViewportMargins(0, 0, want, 0)
+            left, right = 0, want
+            if on and not want and v is op.text:         # CC-A: typed text wraps beside a card against a side
+                left, right = __import__("skqt.cardclear", fromlist=["x"]).text_margins(op)
+            if (v.viewportMargins().left(), v.viewportMargins().right()) != (left, right):
+                v.setViewportMargins(left, 0, right, 0)
                 changed = True
         except Exception:  # noqa: BLE001
             diag.swallowed()
@@ -367,6 +374,8 @@ def place(op):
                 b.setFixedHeight(h)
         at = free_at()
         if at is not None:                               # SF13: where it was put, kept inside the view
+            if op.state == "text" and op.margin_on:
+                gutter(op, True)                         # CC-A: the lines beside it, at the view's width now
             move_to(op, at, save=False)
             _quick(op)
             return b.geometry()

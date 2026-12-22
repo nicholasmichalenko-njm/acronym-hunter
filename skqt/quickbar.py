@@ -1,6 +1,7 @@
 """CS-A (4.282.0; claude/stationkeeper-acronyms-direction.md, "The decision card built for speed", design item 5): the
-quick bar, four buttons, an icon and a short word each (his words 2026-12-21 19:17 MT), right under a clicked find on Decide's page (above it when the find is near the bottom of the
-view), never over it. His words, 2026-12-21 17:21 MT: "if you click on the box of a find, could the most commonly used
+quick bar, four buttons, an icon and a short word each (his words 2026-12-21 19:17 MT), at a clicked find on Decide's page:
+under it, or the clearest spot above, beside or along its line when that would cover another find to decide or the card (CC-A,
+4.293.0), never over it. His words, 2026-12-21 17:21 MT: "if you click on the box of a find, could the most commonly used
 features have a button right there near the box and the preview window (so people don't have to move their mouse a lot
 or as quickly)? I don't want to get rid of that big decision box". His cards: CS-Q2 "Four-icon bar under the box", CS-Q3
 "Card's pick, waits on doubt".
@@ -10,7 +11,7 @@ Not a term: this effort, Not text on a picture find or Ordinary word on a typed 
 the card). Each press is the card's own button, so what it does, its line and its Undo are the card's. Same icons and
 colors as the card's tiles; the hover names each. One find at a time, not several picked, and hidden while Edit the find or
 another panel is open (call d). Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QRect, QRectF, QSize, Qt
 from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QToolButton, QWidget
 from PySide6.QtGui import QColor
 
@@ -313,26 +314,67 @@ def _fit(q, op):
     q.setFixedSize(w + 6, q.inner.height() + 6)
 
 
+def pick(r, size, vp, others, card):
+    """CC-A (4.293.0; his card 2026-12-21 20:18 MT: "Yes, pick the clearest spot"): where the bar goes for the find r, inside
+    vp: under it, else above, beside, then along its line; the first spot clear of the other finds still to decide and of the
+    Decision Card, else the one that covers the fewest. Never over r itself. None when the find fills the view."""
+    w, h = size
+    left, right, top, bottom = vp.left() + 2, max(vp.left() + 2, vp.right() - w - 2), vp.top(), vp.bottom() - h + 1
+    fit = lambda x: int(min(max(x, left), right))          # noqa: E731
+    under, above = r.bottom() + GAP, r.top() - GAP - h
+    mid = int(min(max(r.center().y() - h // 2, top), max(top, bottom)))
+    rows = [y for y in (under, above) if top <= y <= bottom]
+    spots = [(fit(r.left()), y) for y in rows]
+    spots += [(x, mid) for x in (r.right() + GAP, r.left() - GAP - w) if left <= x <= right]
+    edges = [x for o in list(others) + ([card] if card is not None else []) for x in (o.left() - GAP - w, o.right() + GAP)]
+    along = sorted({fit(x) for x in edges + [r.right() - w] if r.left() - w <= x <= r.right()}, key=lambda x: abs(x - r.left()))
+    spots += [(x, y) for y in rows for x in along]
+    best = None
+    for x, y in spots:
+        q = QRect(int(x), int(y), w, h)
+        if q.intersects(r):
+            continue
+        n = sum(1 for o in others if q.intersects(o)) + (len(others) + 1 if card is not None and q.intersects(card) else 0)
+        if best is None or n < best[0]:
+            best = (n, (q.x(), q.y()))
+        if not n:
+            break
+    return best[1] if best else None
+
+
+def _others(op, near):
+    """The boxes of the other finds still to decide near the selected one, in the viewport's coordinates."""
+    from . import cardclear as CC
+    out = []
+    if op.state == "text":
+        return [CC.text_rect(op, i).toRect() for i, x in enumerate(op.items) if i not in op.sel and "span" in x
+                and op.visible(i) and op.kind(x) in ("decide", "doubt")]
+    zone = op.view.mapToScene(near).boundingRect()
+    hit = lambda b: b[0] < zone.right() and b[2] > zone.left() and b[1] < zone.bottom() and b[3] > zone.top()   # noqa: E731
+    boxes = [x["box"] for i, x in enumerate(op.items) if i not in op.sel and hit(x["box"]) and op.visible(i)
+             and op.kind(x) in ("decide", "doubt")]
+    if op.state == "pages":                                # the finds of the file's other passages on the same pages
+        boxes += [b for b in getattr(op, "_wp_todo", []) if hit(b)]
+    for b in boxes:
+        out.append(op.view.mapFromScene(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1])).boundingRect())
+    return out
+
+
 def _spot(q, op):
-    """Under the find's box, or above it near the bottom of the view; never over the find, inside the view."""
+    """The clearest spot at the find, in the host's coordinates; None when the find is out of view."""
     from . import acrmargin as MG
     r = op.sel_rect()
     h_ = MG.host(op)
     vp = h_.viewport().geometry()
     if r is None:
         return None
-    r = r.translated(vp.topLeft())
-    w, h = q.width(), q.height()
-    x = min(max(r.left(), vp.left() + 2), max(vp.left() + 2, vp.right() - w - 2))
-    if r.bottom() + GAP + h <= vp.bottom():
-        y = r.bottom() + GAP
-    elif r.top() - GAP - h >= vp.top():
-        y = r.top() - GAP - h
-    else:
-        return None                                        # the find fills the view: the card is enough
-    if r.bottom() < vp.top() or r.top() > vp.bottom():
+    at = vp.topLeft()
+    if r.bottom() + at.y() < vp.top() or r.top() + at.y() > vp.bottom():
         return None                                        # the find is scrolled out of view
-    return int(x), int(y)
+    w, h = q.width(), q.height()
+    others = [o.translated(at) for o in _others(op, r.adjusted(-2 * w, -2 * h, 2 * w, 2 * h))]
+    card = op.bar.geometry() if getattr(op, "bar", None) is not None else None
+    return pick(r.translated(at), (w, h), vp, others, card)
 
 
 def place(op):

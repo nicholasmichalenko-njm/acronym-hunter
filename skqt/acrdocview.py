@@ -16,6 +16,39 @@ KEEP = 14                    # pages kept drawn
 GLIDE = 333                  # ms: the move to a find out of view
 
 
+def stop_glide(view):
+    """The view's glide, when one runs, ends where it is."""
+    g = getattr(view, "glide", None)
+    if g is not None:
+        try:
+            g.stop()
+        except RuntimeError:                         # deleted with its view
+            view.glide = None
+
+
+def glide_at(view, h, v, done=None, at_once=False):
+    """The view's scroll bars taken to (h, v), eased in and out; at once with motion off. done: called at the end (not
+    when another glide takes its place). Returns the milliseconds it takes."""
+    hb, vb = view.horizontalScrollBar(), view.verticalScrollBar()
+    tx, ty = int(max(hb.minimum(), min(hb.maximum(), h))), int(max(vb.minimum(), min(vb.maximum(), v)))
+    stop_glide(view)
+    if at_once or not MO.enabled():
+        vb.setValue(ty); hb.setValue(tx)
+        if done is not None:
+            done()
+        return 0
+    anim = QVariantAnimation(view)
+    anim.setDuration(GLIDE); anim.setEasingCurve(QEasingCurve(QEasingCurve.InOutCubic))
+    y0, x0 = vb.value(), hb.value()
+    anim.setStartValue(0.0); anim.setEndValue(1.0)
+    anim.valueChanged.connect(lambda f: (vb.setValue(int(y0 + (ty - y0) * f)), hb.setValue(int(x0 + (tx - x0) * f))))
+    if done is not None:
+        anim.finished.connect(done)
+    view.glide = anim
+    anim.start()
+    return GLIDE
+
+
 class _Whole:
     """Stands for the picture of foundview.PicView: the whole stack of pages (a drag box stays inside it)."""
     def __init__(self, view):
@@ -166,23 +199,14 @@ class DocView(FV.PicView):
 
     def glide_to(self, sx, sy):
         """Scroll so the scene point (sx, sy) sits a third of the way down the view, eased in and out."""
+        return glide_at(self, *self.aim(sx, sy), done=self.draw_visible)
+
+    def aim(self, sx, sy):
+        """Where the scroll bars (across, down) go for glide_to."""
         v, h = self.verticalScrollBar(), self.horizontalScrollBar()
         r, sc = self.shown(), self.transform().m11()
         ty = int(max(v.minimum(), min(v.maximum(), v.value() + (sy - (r.top() + r.height() / 3)) * sc)))
         tx = h.value()
         if not (r.left() + 20 <= sx <= r.right() - 20):
             tx = int(max(h.minimum(), min(h.maximum(), h.value() + (sx - r.center().x()) * sc)))
-        if self.glide is not None:
-            self.glide.stop()
-        if not MO.enabled():
-            v.setValue(ty); h.setValue(tx); self.draw_visible()
-            return 0
-        anim = QVariantAnimation(self)
-        anim.setDuration(GLIDE); anim.setEasingCurve(QEasingCurve(QEasingCurve.InOutCubic))
-        y0, x0 = v.value(), h.value()
-        anim.setStartValue(0.0); anim.setEndValue(1.0)
-        anim.valueChanged.connect(lambda f: (v.setValue(int(y0 + (ty - y0) * f)), h.setValue(int(x0 + (tx - x0) * f))))
-        anim.finished.connect(self.draw_visible)
-        self.glide = anim
-        anim.start()
-        return GLIDE
+        return tx, ty

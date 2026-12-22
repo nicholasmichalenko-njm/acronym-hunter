@@ -71,11 +71,14 @@ def arrive(op):
 def after_frame(op):
     try:
         at = op.__dict__.pop("_keep_at", None)
+        CC = __import__("skqt.cardclear", fromlist=["x"])
         if at is not None and keeps(op):             # again once the view has its size (its scroll bars may have come)
-            op.view.centerOn(at)
+            CC.stop_glide(op.view); op.view.centerOn(at)
         op.place_bar()
         if op.sel and not keeps(op):
             op.into_view(op.sel[0])
+        elif op.sel:
+            CC.clear(op)                             # CC-A: only a find under the Decision Card moves it
     except (RuntimeError, IndexError):               # closed or drawn again meanwhile
         pass
 

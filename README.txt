@@ -354,6 +354,9 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   Ordinary, and Edit.
 - Drag the bar between the term list and the page to make the list much narrower (4.292.0); the width is kept. The
   color key is above both, and the Decision Card and those buttons follow the page. The bar shows for one find at a time and hides while Edit the find is open.
+- A find under the Decision Card is never hidden (4.293.0): when you select it, the page slides just far enough to bring
+  it out, and the Decision Card stays where you put it. The page goes back when you pin or close the Decision Card. The
+  buttons at a find go above or beside it when under it they would cover another find still to decide.
 
 ACRONYMS, 4.168.2
 - A letter after a label word (Appendix F, Sections L and M) is not a find in that place.

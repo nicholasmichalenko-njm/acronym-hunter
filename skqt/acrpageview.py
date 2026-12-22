@@ -20,7 +20,7 @@ from . import acrdragkeep as _DK, findgrip as _GR
 from . import acrmargin as MG
 from . import acrmove as MV
 from . import decidecard as _EF, design as D
-from . import acrwordview as WV
+from . import acrwordview as WV, cardclear as CC
 from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
 from .acrpageread import _none_here, read_page       # 4.288.0: their own module (file size)
@@ -591,7 +591,9 @@ class OnPage(QWidget):
             self.draw_boxes()
         elif self.state == "text":
             self.draw_text()
-        return self.show_bar() if self.sel else self.close_bar()
+        got = self.show_bar() if self.sel else self.close_bar()
+        CC.clear(self)                                   # CC-A: a find selected under the Decision Card slides clear of it
+        return got
 
     def keeps_card(self):
         """SF18 (4.168.1), narrowed in 4.276.0 (his card "Drag always replaces the card"): a drag keeps a find's card
@@ -620,10 +622,12 @@ class OnPage(QWidget):
             if self.state == "pages":                # WP-A: a glide only when it is out of view
                 return WV.into_view(self, i)
             if __import__("skqt.acrviewkeep", fromlist=["x"]).keeps(self):   # 4.187.7: Keep my zoom and place
-                return self.place_bar() or True
+                return self.place_bar() or CC.clear(self) or True
             if self.state == "picture" and self.view.pix is not None:
                 b = x["box"]; self.view._room()
-                self.view.centerOn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+                at = self.view.mapFromScene((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) - self.view.viewport().rect().center()
+                if not CC.go_to(self, i, self.view.horizontalScrollBar().value() + at.x(), self.view.verticalScrollBar().value() + at.y()):
+                    CC.stop_glide(self.view); self.view.centerOn((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
                 self.place_bar()
             elif self.state == "text":
                 doc, want = self.text.document(), f"f:{i}"
@@ -637,7 +641,9 @@ class OnPage(QWidget):
                             c = QTextCursor(doc); c.setPosition(fr.position())
                             r = self.text.cursorRect(c)
                             sb = self.text.verticalScrollBar()
-                            sb.setValue(sb.value() + r.top() - self.text.viewport().height() // 3)
+                            y = sb.value() + r.top() - self.text.viewport().height() // 3
+                            if not CC.go_to(self, i, 0, y):
+                                CC.stop_glide(self.text); sb.setValue(y)
                             self.place_bar()
                             return True
                         it += 1
@@ -659,7 +665,7 @@ class OnPage(QWidget):
         _DK.fresh(self)                                    # 4.276.0: a new card; a drag replaces it
         self.bar = SB.build(self, MG.host(self))           # 4.56.0: a child of the view, in its right margin
         self.bar.show(); _GR.draw(self)                 # RB-A: its find's handles
-        self.place_bar()
+        self.place_bar(); CC.room(self)                  # CC-A: room to slide while the card is off its margin
         return self.bar
 
     def close_bar(self):
@@ -667,6 +673,7 @@ class OnPage(QWidget):
             self.bar.hide(); self.bar.deleteLater()        # 4.30.4: it keeps its parent until Qt deletes it (no moment as a window of its own)
         self.bar = None; _GR.draw(self)                  # RB-A: no card, no handles
         __import__("skqt.quickbar", fromlist=["x"]).hide(self)    # CS-A: and no quick bar
+        CC.closed(self)                                  # CC-A: the page back at its usual place, unless a card opens next
         return None
 
     def sel_rect(self):
@@ -740,7 +747,7 @@ class OnPage(QWidget):
             self.wait()
         idx = [i for i, x in enumerate(self.items) if x.get("term") == term]
         if idx:
-            self.select(idx)
+            self.select(idx); self.into_view(idx[0])     # CC-A: the Term List's find in view, clear of the Decision Card
         return locs[0]
 
     def set_show_not(self, on):
