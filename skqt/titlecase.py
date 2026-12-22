@@ -15,6 +15,8 @@ lowered, and a word with a capital inside, a numeral, a dot, an underscore, a sl
 a version, an address) is left as written. Rules only; nothing leaves the PC."""
 import re
 
+from PySide6.QtCore import QEvent, QObject
+
 KEEP = "sk_case"                 # widget property: "keep" leaves its text as written; "title" on a list of sections draws
                                  # its rows in title case (Settings' section list)
 TITLE_ROLES = frozenset({"title", "display", "h3"})
@@ -122,24 +124,25 @@ def _in_kept(w):
 
 
 # ------------------------------------------------------------------ window titles
+class _Titles(QObject):
+    """Sets a window's title in title case when it changes."""
+
+    def eventFilter(self, obj, ev):
+        if ev.type() == QEvent.WindowTitleChange:
+            try:
+                if obj.isWidgetType() and obj.isWindow() and not kept(obj):
+                    t = obj.windowTitle()
+                    n = tc(t)
+                    if n != t:
+                        obj.setWindowTitle(n)
+            except RuntimeError:
+                pass
+        return False
+
+
 def title_windows(app):
     """Top-level windows and dialogs: their title bar in title case (the native bar is not drawn by the style, so the
     title itself is set once, when it changes)."""
-    from PySide6.QtCore import QEvent, QObject
-
-    class _Titles(QObject):
-        def eventFilter(self, obj, ev):
-            if ev.type() == QEvent.WindowTitleChange:
-                try:
-                    if obj.isWidgetType() and obj.isWindow() and not kept(obj):
-                        t = obj.windowTitle()
-                        n = tc(t)
-                        if n != t:
-                            obj.setWindowTitle(n)
-                except RuntimeError:
-                    pass
-            return False
-
     if getattr(app, "_sk_titles", None) is None:
         app._sk_titles = _Titles(app)
         app.installEventFilter(app._sk_titles)
