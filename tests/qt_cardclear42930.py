@@ -255,6 +255,14 @@ op.sel = []
 op.clicked(QPointF((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)); pump()
 check("a click on a find partly under the card slides it clear (call b)", not op.bar.geometry().intersects(box_view(op.sel[0])),
       (op.bar.geometry(), box_view(op.sel[0])))
+i = op.sel[0]
+MG.move_to(op, (box_view(i).right() + 4, 0)); pump()
+at = (hb.value(), v.verticalScrollBar().value())
+b = op.items[i]["box"]
+op.sel = []
+op.clicked(QPointF((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)); pump()
+check("a click on a find beside the card, not under it, never moves the page (call b)", at == (hb.value(), v.verticalScrollBar().value())
+      and not op.bar.geometry().intersects(box_view(i)), (at, hb.value(), op.bar.geometry(), box_view(i)))
 put("right"); home2, off = slid()
 op.select([]); pump(); settle()
 check("the card closed: the page is back at its usual place", op.bar is None and abs(mid() - home) < 6, (home, mid()))
@@ -296,6 +304,20 @@ for i in range(len(op.items)):
 settle()
 check("with motion on the page glides there in small steps", hit is not None and len(set(seen)) > 3, (hit, len(set(seen))))
 check("... and ends clear of the card", hit is not None and not op.bar.geometry().intersects(box_view(hit)))
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QWheelEvent
+from skqt import acrdocview as DV
+DV.glide_at(v, hb.value() + 300, 0)
+running = gliding()
+app.sendEvent(v.viewport(), QWheelEvent(QPointF(50, 50), QPointF(50, 50), QPoint(0, 0), QPoint(0, -120), Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False))
+check("his wheel ends a glide: the page is his to move", running and not gliding())
+for _ in range(20):
+    DV.glide_at(v, hb.value(), 0)
+from PySide6.QtCore import QCoreApplication, QEvent
+QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+from PySide6.QtCore import QVariantAnimation
+check("glides taken over by the next one do not pile up", len(v.findChildren(QVariantAnimation)) <= 3, len(v.findChildren(QVariantAnimation)))
+settle()
 vis = [i for i in range(len(op.items)) if op.visible(i)]
 MV.serve(op, vis[0]); pump(3); MV.serve(op, vis[-1]); settle()
 check("the next find picked while it still glides ends clear too", not op.bar.geometry().intersects(box_view(op.sel[0]))

@@ -17,13 +17,14 @@ GLIDE = 333                  # ms: the move to a find out of view
 
 
 def stop_glide(view):
-    """The view's glide, when one runs, ends where it is."""
+    """The view's glide, when one runs, ends where it is; it is let go."""
     g = getattr(view, "glide", None)
+    view.glide = None
     if g is not None:
         try:
-            g.stop()
+            g.stop(); g.deleteLater()
         except RuntimeError:                         # deleted with its view
-            view.glide = None
+            pass
 
 
 def glide_at(view, h, v, done=None, at_once=False):

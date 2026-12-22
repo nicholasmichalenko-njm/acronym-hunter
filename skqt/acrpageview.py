@@ -124,6 +124,7 @@ class OnPage(QWidget):
         _GR.attach(self)                         # RB-A: handles on a selected find's box
         _DK.watch(self)                          # 4.276.0: was the card's meaning box in use before a drag
         WV.install(self)                         # WP-A (4.288.0): a Word file on its own pages, Back
+        CC.watch(self)                           # CC-A (4.293.0): his wheel or press ends a glide
         MG.gutter(self, True)                    # 4.56.0: the card's right margin while On the page shows (acrtabs.switch)
 
     # ------------------------------------------------------------ the pages
@@ -592,7 +593,7 @@ class OnPage(QWidget):
         elif self.state == "text":
             self.draw_text()
         got = self.show_bar() if self.sel else self.close_bar()
-        CC.clear(self)                                   # CC-A: a find selected under the Decision Card slides clear of it
+        CC.clear(self, covered=True)                     # CC-A: a find selected under the Decision Card slides clear of it
         return got
 
     def keeps_card(self):

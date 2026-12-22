@@ -63,8 +63,8 @@ DECIDE = [
     ("Place Line", "The document, section and paragraph of what the Preview shows."),
     ("Preview", "The document's page, with every find in its Box."),
     ("Find", "One find, outlined by its Box; the Selected Find is the one the Decision Card is about."),
-    ("Quick Bar", "Four Choice Buttons under the Selected Find (or above or beside it, where they cover less): Add, Not a Term: This Effort, Not Text or Ordinary Word, "
-                  "Edit the Find."),
+    ("Quick Bar", "Four Choice Buttons under the Selected Find (or above or beside it, where they cover less): Add, "
+                  "Not a Term: This Effort, Not Text or Ordinary Word, Edit the Find."),
     ("Decision Card", "The movable, resizable box beside the Preview where a find is decided."),
     ("Grip Strip", "The Decision Card's top line, with the term and Pin. Drag it to move the Decision Card."),
     ("State Line", "Under the term: its state and where it is, with Warning Lines under it when they apply."),

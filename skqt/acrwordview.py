@@ -277,8 +277,7 @@ def _refit(op):
     if op.sel and op.sel[0] < len(op.items):
         b, r = op.items[op.sel[0]]["box"], v.shown()
         if not r.contains(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1])):
-            if v.glide is not None:
-                v.glide.stop()
+            stop_glide(v)
             sb.setValue(int(sb.value() + ((b[1] + b[3]) / 2 - (r.top() + r.height() / 3)) * v.transform().m11()))
         __import__("skqt.cardclear", fromlist=["x"]).clear(op)      # CC-A: under the card at the new scale
     v.draw_visible()

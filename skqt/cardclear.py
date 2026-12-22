@@ -9,7 +9,7 @@ find slides the page, never moving the card (call a). While the card is off its 
 its left and right edges; pinned or closed, the page goes back to its usual place, unless he moved it himself.
 Typed text cannot slide sideways: its lines wrap beside a card that is against a side (text_margins), else the find goes
 above or below the card where there is room. Pinned to the right nothing changes. Plain Qt; no AI."""
-from PySide6.QtCore import QRectF, QTimer
+from PySide6.QtCore import QEvent, QObject, QRectF, QTimer
 from PySide6.QtGui import QTextCursor
 
 from .acrdocview import glide_at, stop_glide
@@ -19,6 +19,25 @@ RING = 14                    # the selected find's ring past its box, in the pag
 MOST_RING = 24               # ... in screen pixels at most (zoomed far in)
 SIDE = 160                   # a card this near the view's side is against it: no text fits in the strip left over
 TEXT_LEAST = 260             # the narrowest the wrapped lines may be
+
+
+class _Mine(QObject):
+    """His own wheel or press on the page takes over from a glide."""
+
+    def __init__(self, op, views):
+        super().__init__(op)
+        self.views = {v.viewport(): v for v in views}
+        for vp in self.views:
+            vp.installEventFilter(self)
+
+    def eventFilter(self, obj, e):
+        if e.type() in (QEvent.Wheel, QEvent.MouseButtonPress) and obj in self.views:
+            stop_glide(self.views[obj])
+        return False
+
+
+def watch(op):
+    op._mine = _Mine(op, (op.pic_view, op.doc_view, op.text))
 
 
 # ------------------------------------------------------------------ the geometry
@@ -84,14 +103,17 @@ def text_rect(op, i):
     return QRectF(r)
 
 
+def _box_rect(op, i):
+    from . import findgrip as GR
+    b = GR.box_of(op, op.items[i])
+    return QRectF(op.view.mapFromScene(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1])).boundingRect())
+
+
 def find_rect(op, i):
     """Find i's box with its ring, in the viewport's coordinates."""
-    x = op.items[i]
     if op.state == "text":
         return text_rect(op, i).adjusted(-2, -2, 2, 2)
-    from . import findgrip as GR
-    b = GR.box_of(op, x)
-    r = QRectF(op.view.mapFromScene(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1])).boundingRect())
+    r = _box_rect(op, i)
     ring = min(MOST_RING, RING * op.view.transform().m11())
     return r.adjusted(-ring, -ring, ring, ring)
 
@@ -125,11 +147,14 @@ def go_to(op, i, h, v):
     return True
 
 
-def clear(op):
-    """The selected find off the card, from where the page is now; nothing when it is clear already."""
+def clear(op, covered=False):
+    """The selected find off the card, from where the page is now; nothing when it is clear already. covered (a click, call
+    b): only when the card is over part of the box itself, not merely near it."""
     try:
         view, i = shown_view(op), _one(op)
         if view is None or i is None or card_rect(op) is None:
+            return False
+        if covered and not _over(text_rect(op, i) if op.state == "text" else _box_rect(op, i), card_rect(op)):
             return False
         return go_to(op, i, view.horizontalScrollBar().value(), view.verticalScrollBar().value())
     except (RuntimeError, IndexError, KeyError):           # the page closed or was drawn again under it
