@@ -36,7 +36,7 @@ def _style(kind):
     return (f"QPushButton{{background:{bg};color:{fg};border:1px solid {edge};border-radius:5px;padding:0}}"
             f"QPushButton:hover{{border:1px solid {fg}}}"
             f"QPushButton:pressed{{background:{t['surface']}}}"
-            f"QPushButton:disabled{{background:{t['surface2']};color:{t['faint']};border:1px dashed {t['border']}}}")
+            f"QPushButton:disabled{{background:{t['surface2']};color:{t['muted']};border:1px dashed {t['border']}}}")
 
 
 class Tile(QPushButton):
@@ -75,7 +75,7 @@ class Tile(QPushButton):
         opt = QStyleOptionButton(); self.initStyleOption(opt)
         opt.text = ""; opt.icon = __import__("PySide6.QtGui", fromlist=["x"]).QIcon()
         self.style().drawControl(QStyle.CE_PushButton, opt, p, self)     # the tile's face, from its style sheet
-        ink = colors(self.kind)[0] if self.isEnabled() else t["faint"]
+        ink = colors(self.kind)[0] if self.isEnabled() else t["muted"]
         p.drawPixmap(QRect((self.width() - 18) // 2, 5, 18, 18), CI.pixmap(self.icon_key, ink))
         f = QFont(self.font()); f.setPointSizeF(TILE_PT); p.setFont(f)
         p.setPen(QColor(ink))

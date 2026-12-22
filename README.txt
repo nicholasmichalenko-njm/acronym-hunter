@@ -329,6 +329,18 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   meaning corrects it in the effort's list or in your database. Author review (R) with a meaning picked adds the term
   with it and marks it for its author; with none it marks the find. A meaning the text spells out is offered with its
   place ("From the text, p. 3").
+- THE CARD BUILT FOR SPEED (4.282.0): the choices are small tiles, an icon over a short word, one row for each kind
+  under its heading: Not a term here (gray-blue), Never a term (amber), Change the term (blue). Add to effort list stays
+  the one orange button, with Author review (purple) beside it. Hover a tile for its full name and what it does. A choice
+  that does not apply to this find (Misread or Not text on a typed find, This document with no document) is grayed in
+  its place, so every tile is in the same spot on every card.
+- The card is one size for every find: the size you set with its corner (smaller too), or 360 wide by default. What does
+  not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
+- Drag the card by the term's line at its top, or any empty spot. The hand closes as you press.
+- A clicked find shows four buttons right under it (above it near the bottom of the view): Add, Not a term: this effort,
+  Not text (a picture find) or Ordinary word (a typed find), and Edit the find. They do what the card's own buttons do.
+  Add uses the meaning picked on the card; when your database knows two or more meanings it is grayed, so you pick
+  on the card. The bar shows for one find at a time and hides while Edit the find is open.
 
 ACRONYMS, 4.168.2
 - A letter after a label word (Appendix F, Sections L and M) is not a find in that place.
