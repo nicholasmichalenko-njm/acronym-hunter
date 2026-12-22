@@ -61,7 +61,7 @@ def act(page, href):
         page.fill()
         return terms
     if href == "differ":
-        page.only = set(differs(page))
+        page.only, page.only_name = set(differs(page)), "Meanings not in my database"
         diag.activity("acronym_differs_shown", n=len(page.only))
         page.fill()
         return sorted(page.only)

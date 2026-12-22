@@ -270,6 +270,8 @@ def install(page):
     page.b_read = bar.add("Scan again", lambda: read_again(page), "Reads the customer's documents again and each volume's "
                           "newest draft. What you decided is kept; what is new is here to decide")
     page.b_next = bar.primary("Next to decide", lambda: next_to_decide(page), "The next find still to decide")
+    from . import acrfilter as FI
+    page.b_filter = bar.add("Filter", lambda: FI.open_menu(page), "Show another kind of term, or one document's terms")
     page.decide_bar = bar
     head = page.head_w.layout()
     page.bars.setVisible(False)                            # the two older bars: their buttons stay for the tools
@@ -319,7 +321,7 @@ def _together(page):
     (its Show over it; the type key is the page's) on the left, the page on the right, a bar between them to drag; the pages list,
     its document chooser and the hint under the page go (C13, C14)."""
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QSplitter, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
     from . import colpick as CP
     op = page.onpage
     left = op.layout().itemAt(0).layout()                  # the pages list's column: kept, unseen, in a hidden holder (its
@@ -333,15 +335,14 @@ def _together(page):
     page.decide_list = QWidget()
     lv = QVBoxLayout(page.decide_list); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["s"])
     from . import acrdocpick as DP
-    lv.addWidget(DP.row(page.showing_box))                 # 4.214.0 (DP1): one document at a time
-    for wd in (page.showing_box, page.show_box):           # 4.292.0: they narrow with the list, down to LIST_MIN
-        wd.setMinimumWidth(70); wd.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
-    page.showing.setWordWrap(True)
-    top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
+    page.filter_hold = QWidget(page.decide_list); page.filter_hold.setVisible(False)    # 4.292.0: both choosers are on the
+    hv = QVBoxLayout(page.filter_hold)                     # bar's Filter button now (acrfilter); kept, unseen, as its state
+    hv.addWidget(DP.row(page.showing_box))
     for wd in (page.show_box, page.showing):
         page.counts_row.removeWidget(wd)
-    top.addWidget(page.show_box); top.addStretch(1)
-    lv.addLayout(top); lv.addWidget(page.showing)          # 4.292.0: its own line, so a narrow list does not fold it in five
+    hv.addWidget(page.show_box)
+    page.showing.setWordWrap(True)
+    lv.addWidget(page.showing)                             # seen only when nothing is left to decide
     lv.addWidget(page.table, 1)
     page.table.setMinimumWidth(DP.LIST_MIN)
     page.table.col_name, page.table.col_usual = "decide_terms", list(DECIDE_COLS)

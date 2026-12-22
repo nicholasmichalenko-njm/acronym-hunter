@@ -63,10 +63,9 @@ check("the scan found the terms", {"KGS", "KQZ", "KLMB"} <= set(s.results), sort
 box = ap.showing_box
 DT.fill_showing(ap); app.processEvents()
 items = [(box.itemText(i), box.itemData(i)) for i in range(box.count())]
-check("Decide: the Document chooser shows", box.isVisibleTo(w), items)
+check("Decide: no drop-down over the list; the Document chooser is under Filter on the bar (4.292.0)", not box.isVisibleTo(w) and ap.b_filter.isVisibleTo(w), items)
 check("Decide: All documents first, then each file (then Add from Documents..., 4.235.0)", [d for _t, d in items] == ["", "Kestrel_alpha.docx", "Kestrel_bravo.docx", "+add"], items)
 check("Decide: each item says how many terms", all(t.endswith(")") and "(" in t for t, d in items if d != "+add"), items)
-check("Decide: the chooser sits over the term list", ap.decide_list.isAncestorOf(box))
 ap.f_status.setCurrentText(__import__("skqt.acrwords", fromlist=["x"]).shown("All statuses")) if ap.f_status.findText("All statuses") >= 0 else None
 box.setCurrentIndex(box.findData("Kestrel_alpha.docx")); app.processEvents()
 ap.fill(); app.processEvents()
@@ -92,7 +91,7 @@ check("Decide: the dragged width is kept", int(MO.settings().get(DP.LIST_KEY) or
 sp.setSizes([10, 3000]); app.processEvents()
 check("Decide: the list drags much narrower than before (was 359 at least)", sp.sizes()[0] <= 200, sp.sizes())
 check("Decide: nothing over the list is cut off when it is narrow", all(x.mapTo(ap.decide_list, x.rect().topRight()).x()
-      <= ap.decide_list.width() for x in (box, ap.show_box, ap.showing, ap.table)))
+      <= ap.decide_list.width() for x in (ap.showing, ap.table) if x.isVisibleTo(w)) and ap.table.y() <= 2, ap.table.geometry())
 lg = ap.onpage.legend_w
 check("Decide: the legend is above the list and the page, across both, not inside the bar's reach", lg.isVisibleTo(w)
       and not sp.isAncestorOf(lg) and lg.width() == sp.width() and lg.geometry().bottom() <= sp.geometry().top(), (lg.geometry(), sp.geometry()))
