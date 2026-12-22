@@ -103,7 +103,7 @@ def mouse(w_, kind, at, buttons=Qt.LeftButton):
 
 
 keys = [op.list.item(i).data(0x0100) for i in range(op.list.count())]
-text_key = next(k for k in keys if k and k.startswith("Kestrel_Technical_Volume"))
+text_key = next(k for k in keys if k and k.startswith("Kestrel_Technical_Volume") and "(section" in k)   # on the PC its first page is a picture with no finds
 show(PKEY)
 pi = open_finds()
 check("a picture page with finds to decide", bool(pi), [(op.items[i].get("term"), MV._open_here(op, i)) for i in range(len(op.items))])
@@ -121,6 +121,8 @@ tiles = b.findChildren(CT.Tile)
 check("every tile's short word fits it; its full name and what it does are its hover", tiles and all(CT.fits(x.words, x.font())
       for x in tiles) and all(x.toolTip().startswith(x.text()) for x in tiles if x.isEnabled()),
       [x.words for x in tiles if not CT.fits(x.words, x.font())])
+check("... and there is room for two lines of the Windows type, 26 px (the first PC build's fault)", CT.TILE_H - CT.WORDS_Y - 2 >= 26
+      and CT.ICON_Y + 18 <= CT.WORDS_Y, (CT.TILE_H, CT.WORDS_Y))
 check("... no hover names a key that is not set (4.281.0)", not any("(key" in x.toolTip() or "(X)" in x.toolTip() for x in tiles))
 for r in (b.here_row, b.never_row, b.change_row):
     ys = {x.mapTo(b, QPoint(0, 0)).y() for x in r.tiles}
