@@ -334,6 +334,12 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   the one orange button, with Author review (purple) beside it. Hover a tile for its full name and what it does. A choice
   that does not apply to this find (Misread or Not text on a typed find, This document with no document) is grayed in
   its place, so every tile is in the same spot on every card.
+- WORD FILES IN THEIR OWN LOOK (4.288.0): on Decide a Word file shows as Word's own pages (the page copy Shred uses),
+  all of them in one view you scroll, with the boxes in today's colors. The finds still come from the Word text; a find
+  the pages cannot mark is named above the page (click it to see it as text). After a decision the next find is
+  selected; the page glides to it only when it is off screen. Back (or the mouse's back button) returns to the find
+  just decided. Show as text switches the file to the text view; Go to page moves to a page. With no page copy yet the
+  text shows until Word has made one.
 - The card is one size for every find: the size you set with its corner (smaller too), or 360 wide by default. What does
   not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
 - Drag the card by the term's line at its top, or any empty spot. The hand closes as you press.

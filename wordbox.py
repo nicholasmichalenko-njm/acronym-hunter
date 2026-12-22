@@ -1,4 +1,4 @@
-"""Where a Word file's finds are on its own pages (4.283.0, step WP-A of claude/stationkeeper-acronyms-direction.md,
+"""Where a Word file's finds are on its own pages (4.288.0, step WP-A of claude/stationkeeper-acronyms-direction.md,
 "Word files on Decide in their own look"; his card answers 2026-12-21 17:42 to 17:45 MT).
 
 The rule that keeps today's accuracy (his words 17:40 MT: "the text-finding feature is very accurate, and I don't want to
@@ -12,6 +12,7 @@ words are written; the same n-th time is looked for on the copy just after the p
 boxes on the page are joined. A find that cannot be placed (a word split by a hyphen at a line's end, an automatic
 number or field, a text box, a header or footer, hidden text) has no box: it still counts and is listed beside the
 page. Rules only (No AI); files are only read; nothing leaves the PC."""
+import bisect
 import os
 import re
 import unicodedata
@@ -20,6 +21,7 @@ _WORD = re.compile(r"\w+")
 KEY = 6                      # words of a paragraph looked for on the copy
 WINDOW = 20000               # how far ahead of the last paragraph found a paragraph is looked for
 SHORT_WINDOW = 400           # a paragraph of one or two words is looked for only close by
+NEAR = 400                   # a paragraph found further ahead than this is checked against the next one
 _COPIES = {}                 # (pdf, mtime, size) -> the copy's words
 _PLACES = {}                 # (path, mtime, pdf, mtime) -> {paragraph n: first word on the copy}
 
@@ -91,19 +93,31 @@ def anchors(path, pdf, copy=None):
     copy = copy or read_copy(pdf)
     toks = [w for w, *_x in copy["words"]]
     out, cur = {}, 0
-    for p in WP.paragraphs(path):
-        pt = [w for w, _a, _b in words_of(p["text"])]
-        if not pt:
-            continue
+    paras = [(p["n"], [w for w, _a, _b in words_of(p["text"])]) for p in WP.paragraphs(path)]
+    paras = [(n, pt) for n, pt in paras if pt]
+    for i, (n, pt) in enumerate(paras):
         key = pt[:KEY]
         j = _find(toks, key, cur, WINDOW if len(key) >= 3 else SHORT_WINDOW)
+        if j is not None and j - cur > NEAR and not _next_near(toks, paras, i, j):
+            j = None                                 # far ahead and the next paragraph is not after it: a false match
         if j is not None:
-            out[p["n"]] = j
+            out[n] = j
             cur = j + len(key)
     if len(_PLACES) > 4:
         _PLACES.pop(next(iter(_PLACES)))
     _PLACES[ck] = out
     return out
+
+
+def _next_near(toks, paras, i, j):
+    """True when the paragraph after paras[i] (anchored at j) starts soon after it on the copy, or there is none to
+    check (the last, or only short ones follow)."""
+    for _n, pt in paras[i + 1:i + 4]:
+        if len(pt) >= 3:
+            nxt = pt[:KEY]
+            start = max(j + 1, j + len(paras[i][1]) - 20)       # a word split or joined on the copy
+            return _find(toks, nxt, start, NEAR + 20 + len(nxt)) is not None
+    return True
 
 
 def _pattern(pw, a, b):
@@ -152,18 +166,21 @@ def place_finds(path, pdf, finds, copy=None, marks=None):
     toks = [w for w, *_x in copy["words"]]
     anc = marks if marks is not None else anchors(path, pdf, copy)
     paras = {p["n"]: p for p in WP.paragraphs(path)}
+    starts = sorted(anc.values())
     placed = 0
     for f in finds:
         p, j0 = paras.get(f["n"]), anc.get(f["n"])
         if p is None or j0 is None:
             continue
         pw = words_of(p["text"])
+        k = bisect.bisect_right(starts, j0)
+        stop = min(j0 + len(pw) + 40, starts[k] if k < len(starts) else len(toks))   # never into the next paragraph
         pat = _pattern(pw, f["a"], f["b"])
         if pat is None:
             continue
         i0, words, cut0, cut1 = pat
         nth = len(_nth([w for w, _s, _e in pw], words, 0, i0))           # the same words written before it in the paragraph
-        here = _nth(toks, words, j0, j0 + len(pw) + 40)
+        here = _nth(toks, words, j0, stop)
         if nth >= len(here):
             continue
         j = here[nth]
@@ -252,10 +269,10 @@ def images(pdf, copy=None):
     return [(i, b) for i, b in got if len(seen[spot(b)]) < 2 and (b[2] - b[0]) * (b[3] - b[1]) > 400]
 
 
-def layout(path, pdf, wants):
+def layout(path, pdf, wants, pics=True):
     """Everything the pages view needs, read off the window's thread (one PDFium user at a time: foundview.READ_LOCK):
     {"sizes": [(w, h)], "finds": {key: [find with "boxes" when placed]}, "images": [(page, box)]}.
-    wants: {passage key: [terms]}."""
+    wants: {passage key: [terms]}. pics=False: no picture markers (a few passages laid out again)."""
     copy = read_copy(pdf)
     anc = anchors(path, pdf, copy)
     finds = {}
@@ -273,9 +290,9 @@ def layout(path, pdf, wants):
                     f["boxes"] = bx
                 else:
                     f.pop("page", None)
+    marks = []
     try:
-        pics = images(pdf, copy)
+        marks = images(pdf, copy) if pics else []
     except Exception:  # noqa: BLE001  the pages show without picture markers
         __import__("diag").swallowed()
-        pics = []
-    return {"sizes": copy["sizes"], "finds": finds, "images": pics}
+    return {"sizes": copy["sizes"], "finds": finds, "images": marks}

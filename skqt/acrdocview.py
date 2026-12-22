@@ -1,4 +1,4 @@
-"""The pages of a Word file's page copy in one scrolling view, for Decide (4.283.0, step WP-A; acrwordview holds the
+"""The pages of a Word file's page copy in one scrolling view, for Decide (4.288.0, step WP-A; acrwordview holds the
 rules). Pages are drawn by PDFium as they come into view (one thread at a time: foundview.READ_LOCK); the view glides,
 eased in and out, to a find out of view (his words 2026-12-21 17:42 MT: "ease in and out into the next one"); the
 mouse's Back button is Back. Plain Qt; no AI; files are only read."""
@@ -97,6 +97,13 @@ class DocView(FV.PicView):
         self._later.start()
         return sc
 
+    def _fit_scale(self):
+        """Zooming out stops at half of one whole page in view (not the whole document: its pages would all be
+        drawn at once)."""
+        tall = max([h for _w, h in self.sizes] or [792.0]) * S
+        r = self.scene_.sceneRect()
+        return min(self.viewport().width() / max(1.0, r.width()), self.viewport().height() / max(1.0, tall))
+
     def zoom(self, f):
         self.fitted = False
         super().zoom(f)
@@ -107,9 +114,9 @@ class DocView(FV.PicView):
         super().resizeEvent(e)
         if self.fitted and self.sizes:
             self.fit_width()
-            if y is not None:                    # the line at the top stays at the top
-                v = self.verticalScrollBar()
-                v.setValue(int(v.value() + (y - self.shown().top()) * self.transform().m11()))
+        if y is not None:                        # the line at the top stays at the top (a line shown or hidden
+            v = self.verticalScrollBar()         # under the page never moves the page)
+            v.setValue(int(v.value() + (y - self.shown().top()) * self.transform().m11()))
         self._later.start()
 
     def draw_visible(self):
@@ -137,7 +144,8 @@ class DocView(FV.PicView):
             if todo:
                 FV.READ_LOCK.release()
         mid = (r.top() + r.bottom()) / 2
-        for i in sorted(self.drawn, key=lambda k: -abs(self.tops[k] - mid))[:max(0, len(self.drawn) - KEEP)]:
+        far = [k for k in self.drawn if k not in want]           # a page in view is never let go
+        for i in sorted(far, key=lambda k: -abs(self.tops[k] - mid))[:max(0, len(self.drawn) - max(KEEP, len(want)))]:
             it = self.drawn.pop(i)
             if it.scene() is self.scene_:
                 self.scene_.removeItem(it)

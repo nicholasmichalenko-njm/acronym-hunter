@@ -23,7 +23,7 @@ from . import decidecard as _EF, design as D
 from . import acrwordview as WV
 from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
-from .acrpageread import _none_here, read_page       # 4.283.0: their own module (file size)
+from .acrpageread import _none_here, read_page       # 4.288.0: their own module (file size)
 from .whereview import parse_loc
 
 _PICS = {}                                   # page key -> (QImage, lines, typed finds, note); the session's pages
@@ -122,7 +122,7 @@ class OnPage(QWidget):
             sb.rangeChanged.connect(lambda _a, _b: self.place_bar())       # 4.56.0: a zoom or a resize moves the find too
         _GR.attach(self)                         # RB-A: handles on a selected find's box
         _DK.watch(self)                          # 4.276.0: was the card's meaning box in use before a drag
-        WV.install(self)                         # WP-A (4.283.0): a Word file on its own pages, Back
+        WV.install(self)                         # WP-A (4.288.0): a Word file on its own pages, Back
         MG.gutter(self, True)                    # 4.56.0: the card's right margin while On the page shows (acrtabs.switch)
 
     # ------------------------------------------------------------ the pages

@@ -1,4 +1,4 @@
-"""Reading one page for Decide (moved out of acrpageview in 4.283.0 to keep that file under 800 lines): a picture or
+"""Reading one page for Decide (moved out of acrpageview in 4.288.0 to keep that file under 800 lines): a picture or
 PDF page read off the window's thread, and why a place has no page to show. Rules and the trained readers only (No
 AI); files are only read; nothing leaves the PC."""
 import app_gui as A

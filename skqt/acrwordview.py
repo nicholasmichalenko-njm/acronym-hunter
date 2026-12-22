@@ -1,4 +1,4 @@
-"""A Word file on Decide in its own look (4.283.0, step WP-A of claude/stationkeeper-acronyms-direction.md, "Word files on
+"""A Word file on Decide in its own look (4.288.0, step WP-A of claude/stationkeeper-acronyms-direction.md, "Word files on
 Decide in their own look"; his words 2026-12-21 17:38 to 17:42 MT and his card answers WP-Q1 to WP-Q3).
 
 - Word's own pages, as Shred shows them (WP-Q1): the page copy Word makes on this PC (office_pdf, the effort's page
@@ -67,6 +67,7 @@ def install(op):
     op.back_to = None
     v.verticalScrollBar().valueChanged.connect(lambda _v: (op.place_bar(), _follow_later(op)))
     v.horizontalScrollBar().valueChanged.connect(lambda _v: op.place_bar())
+    op.list.itemClicked.connect(lambda it: _row_clicked(op, it))
     v.verticalScrollBar().rangeChanged.connect(lambda _a, _b: op.place_bar())
     from . import addsel as AS
     AS.on_picture(v, lambda: op.area_words(), lambda t: op.add_selected(t),
@@ -146,9 +147,24 @@ def doc_keys(op, path):
     return [p["key"] for p in op.pages() if p["name"] == name]
 
 
+def _unmark(op, gone=False):
+    """The boxes, rings, tags and grips drawn on the pages leave them (gone: the scene was cleared, they died with it)."""
+    sc = op.doc_view.scene_
+    for name in ("_drawn", "_tags", "_wp_others", "_grips"):
+        for it in getattr(op, name, None) or []:
+            try:
+                if not gone and it.scene() is sc:
+                    sc.removeItem(it)
+            except RuntimeError:                     # already deleted with its scene
+                pass
+        setattr(op, name, [])
+
+
 def leaving(op):
     """A place is about to be shown (op.go): the picture view is the boxed one until the pages are; the controls that
     apply to the pages hide."""
+    if op.state == "pages":
+        _unmark(op)
     op.view = op.pic_view
     if op.doc_view.glide is not None:
         op.doc_view.glide.stop()
@@ -176,7 +192,7 @@ def show(op, path):
     if not path.lower().endswith(WORD_EXT) or not WP.SPAN.search(op.key or ""):
         return None
     folder = _folder(op)
-    pdf = WPG.copy_of(path, folder)
+    pdf = _copy(op, path, folder)
     op.wp["can_pages"] = bool(pdf)
     forced, op.wp["force"] = op.wp.get("force"), None
     if forced == op.key or path in op.wp["as_text"]:
@@ -186,7 +202,10 @@ def show(op, path):
         return None
     lay = op.wp.get("lay")
     if op.wp.get("path") == path and op.wp.get("pdf") == pdf and lay is not None and lay.get("stamp") == _stamp(pdf):
-        return _arrive(op)
+        if _arrive(op):
+            return True
+        _say(op, NONE_BOXED)
+        return None                                  # op.go shows the text, keeping this line
     op.state = "reading"
     op.show_empty("Drawing the document's pages...")
     keys, at = doc_keys(op, path), places(op)
@@ -198,22 +217,41 @@ def show(op, path):
     def done(res, want=op.key):
         try:
             if op.key != want or op.state != "reading":
-                return
-            if not isinstance(res, dict):
-                op.wp["as_text"].add(path)
-                op.show_text(path)
-                return _say(op, f"The pages could not be drawn ({type(res).__name__}), so this file shows as its text.")
-            res["stamp"], res["wants"] = _stamp(pdf), wants
-            op.wp.update(path=path, pdf=pdf, lay=res)
-            op.doc_view.load(pdf, res["sizes"])
-            _arrive(op, first=True)
-        except RuntimeError:                         # closed meanwhile
-            pass
+                return None
+        except RuntimeError:                         # the page was closed meanwhile
+            return None
+        if not isinstance(res, dict):
+            op.wp["as_text"].add(path)
+            text(op, path)
+            return _say(op, f"The pages could not be drawn ({type(res).__name__}), so this file shows as its text.")
+        res["stamp"], res["wants"] = _stamp(pdf), wants
+        op.wp.update(path=path, pdf=pdf, lay=res)
+        op.doc_view.load(pdf, res["sizes"])
+        _unmark(op, gone=True)                       # the old scene's items went with it
+        if _arrive(op, first=True):
+            return True
+        text(op, path); _say(op, NONE_BOXED)
+        from . import acrmove as MV
+        return MV.loaded(op)
     w.done.connect(done)
     FV._ALIVE.append(w); w.finished.connect(lambda w=w: FV._ALIVE.remove(w) if w in FV._ALIVE else None)
     diag.activity("acronym_word_pages")
     w.start()
     return True
+
+
+def _copy(op, path, folder):
+    """The file's page copy, looked up once per version of the file (copy_of reads the whole file for its
+    fingerprint); a copy not there yet is looked for again each time."""
+    import wordpages as WPG
+    st = _stamp(path)
+    got = op.wp.setdefault("copies", {}).get(path)
+    if got and got[0] == st and os.path.exists(got[1]):
+        return got[1]
+    pdf = WPG.copy_of(path, folder)
+    if pdf:
+        op.wp["copies"][path] = (st, pdf)
+    return pdf
 
 
 def _stamp(pdf):
@@ -224,16 +262,55 @@ def _stamp(pdf):
         return None
 
 
+def _refit(op):
+    """The view's width settled after the first draw: fit again keeping the line at the top, and a find selected that
+    the new scale put out of view comes back into view at once (a glide begun at the old scale ends elsewhere)."""
+    v = op.doc_view
+    if not v.fitted or op.state != "pages":
+        return None
+    before, y = v.transform().m11(), v.shown().top()
+    v.fit_width()
+    if abs(v.transform().m11() - before) <= 1e-4:
+        return False
+    sb = v.verticalScrollBar()
+    sb.setValue(int(sb.value() + (y - v.shown().top()) * v.transform().m11()))
+    if op.sel and op.sel[0] < len(op.items):
+        b, r = op.items[op.sel[0]]["box"], v.shown()
+        if not r.contains(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1])):
+            if v.glide is not None:
+                v.glide.stop()
+            sb.setValue(int(sb.value() + ((b[1] + b[3]) / 2 - (r.top() + r.height() / 3)) * v.transform().m11()))
+    v.draw_visible()
+    return True
+
+
+def _none_boxed(op):
+    """True when the place has terms still to decide and none of them is marked on its page (WP-A 4: then the
+    passage shows as its text, so the move stops there and nothing is passed unseen)."""
+    s = op.session
+    marks, SH = __import__("acrlater").marks(s), __import__("acrskiphere")
+    todo = {t for t in terms_at(op, op.key) if AG.state_of(s.results.get(t) or {}) == "decide"
+            and t not in marks and not SH.has(s, op.key, t)}
+    return bool(todo) and not (todo & {x.get("term") for x in op.items})
+
+
+NONE_BOXED = "Its finds are not marked on the page, so this passage shows as its text."
+
+
 def _arrive(op, first=False):
-    """The pages are ready: op.key's finds are the ones to select; the view shows them."""
+    """The pages are ready: op.key's finds are the ones to select; the view shows them. Returns None when the place
+    shows as its text instead (none of its finds to decide is marked on the page)."""
+    op.items = items_for(op, op.key)
+    if _none_boxed(op):
+        op.items = []
+        return None
     op.view = op.doc_view
     op.state = "pages"
-    op.items = items_for(op, op.key)
     op.lines = []
     op.stack.setCurrentWidget(op.doc_view)
     if first:
         op.doc_view.fit_width()
-        QTimer.singleShot(0, lambda: op.doc_view.fit_width() if op.doc_view.fitted else None)
+        QTimer.singleShot(0, lambda: _refit(op))
     draw(op)
     pg = next((x["page"] for x in op.items if "page" in x), None)
     op.where.setText(op.key + (f"   page {pg + 1} of {len(op.doc_view.sizes)}" if pg is not None else ""))
@@ -260,7 +337,7 @@ def _ensure(op, keys, at=None):
         return
     import wordbox as WB
     try:
-        got = FV.one_at_a_time(WB.layout)(path, pdf, todo)
+        got = FV.one_at_a_time(WB.layout)(path, pdf, todo, pics=False)
     except Exception:  # noqa: BLE001  the boxes drawn before stay
         diag.swallowed()
         return
@@ -463,6 +540,14 @@ def follow(op):
     return want
 
 
+def _row_clicked(op, item):
+    """A click on the row the scroll marked (follow): that place opens, as a row picked does (its row was already the
+    current one, so the list's own change signal does not come)."""
+    if op.state == "pages" and item is not None and item.data(Qt.UserRole) != op.key:
+        return op._picked(item)
+    return None
+
+
 def _follow_later(op):
     t = getattr(op, "_wp_follow", None)
     if t is not None:
@@ -525,10 +610,12 @@ def back(op):
     got = op.back_to
     if not got:
         return None
-    key, at = got
+    key, at, term, nth = (tuple(got) + (None, 0))[:4]
 
     def pick():
-        idx = [i for i, x in enumerate(op.items) if MV.order_of(x) == at]
+        same = sorted((i for i, x in enumerate(op.items) if term is not None and x.get("term") == term),
+                      key=lambda i: MV.order_of(op.items[i]))
+        idx = same[nth:nth + 1] if nth < len(same) else [i for i, x in enumerate(op.items) if MV.order_of(x) == at]
         if idx and op.visible(idx[0]):
             op.select(idx[:1]); op.into_view(idx[0])
         elif idx:                                    # Not a term (hidden): its place in view, and how to take it back

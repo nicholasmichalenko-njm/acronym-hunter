@@ -1,4 +1,4 @@
-"""4.283.0 (WP-A of claude/stationkeeper-acronyms-direction.md, "Word files on Decide in their own look"; his words
+"""4.288.0 (WP-A of claude/stationkeeper-acronyms-direction.md, "Word files on Decide in their own look"; his words
 2026-12-21 17:38 to 17:42 MT and his card answers WP-Q1 to WP-Q3), offscreen, on a fictional effort.
 
 A Word file on Decide shows its own pages (the page copy Word makes, as Shred), every page in one scrolling view, each
@@ -284,7 +284,39 @@ if marks:
     check("a click on the marker opens the picture in today's picture view", op.key == PIC and op.state == "picture",
           (op.key, op.state))
 check("the picture view hides the pages' controls", not op.wp_row.isVisible())
+check("leaving the pages takes their boxes off them (none left behind)",
+      not [it for it in op.doc_view.scene_.items() if it.zValue() > 0], len(op.doc_view.scene_.items()))
 op.go(HEAD); op.wait(); settle()
 check("a header's place shows as text (it is not on the pages)", op.state == "text")
-print(f"QT WORDPAGES 42830 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
+
+# ---- review fixes: Back across the two views; a passage with nothing boxed shows as text; zoomed out stays drawn
+op.go(P1); op.wait(); settle()
+MV._first(op, False, stay=True); settle()
+i = op.sel[0]; term_b = op.items[i]["term"]
+nth_b = sorted(MV.order_of(x) for x in op.items if x["term"] == term_b).index(MV.order_of(op.items[i]))
+MV.skip(op); settle()
+op.wp["as_text"].add(DOC); op.go(P1); op.wait(); settle()
+WV.back(op); settle()
+same = sorted((k for k, x in enumerate(op.items) if x["term"] == term_b), key=lambda k: MV.order_of(op.items[k]))
+check("Back from the text view finds the find decided on the pages", op.state == "text" and op.sel
+      and op.sel[0] == same[nth_b], (op.state, op.sel, same, nth_b))
+op.wp["as_text"].discard(DOC)
+SH.remove(s, P1, [term_b])
+op.go(P1); op.wait(); settle()
+v = op.doc_view
+for _ in range(12):
+    v.zoom(0.7)
+pump(10); v.draw_visible(); pump(5)
+r = v.shown()
+inview = [k for k, t in enumerate(v.tops) if t < r.bottom() and t + v.sizes[k][1] * 2.0 > r.top()]
+check("zoomed out as far as it goes: every page in view is drawn", inview and all(k in v.drawn for k in inview), (inview, list(v.drawn)))
+check("... and zooming out stops near one whole page (not the whole document)", v.transform().m11() >= v._fit_scale() * 0.5 - 1e-6)
+f0 = next(f for f in op.wp["lay"]["finds"][P1] if f.get("boxes") and f["a"] > 20)
+marks = dict(WB.anchors(DOC, v.pdf))
+plain = lambda: [{k: f0[k] for k in ("term", "n", "a", "b")}]
+ok_before = WB.place_finds(DOC, v.pdf, plain(), None, marks) == 1
+marks[f0["n"] + 1] = marks[f0["n"]] + 1                 # the next paragraph said to start right after this one's first word
+check("a find is never placed inside the next paragraph", ok_before
+      and WB.place_finds(DOC, v.pdf, plain(), None, marks) == 0)
+print(f"QT WORDPAGES 42880 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)
