@@ -97,7 +97,7 @@ def wrap(text, most=88):
     return out + ([line] if line else [])
 
 
-def word(paths, folder):
+def word(paths, folder, **_k):
     """Stands in for Word: the file's paragraphs on pages (sections 2 and 3 start pages)."""
     out = {}
     for p in paths:
@@ -113,6 +113,7 @@ def word(paths, folder):
 
 
 OP.make_many = word
+WV.TEST_WORD = True                       # this check's own Word stands in (4.288.0)
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 EDIR = os.path.join(tmp, "Kestrel"); os.makedirs(EDIR)
 LIST = os.path.join(EDIR, "Kestrel_Effort_List.xlsx")

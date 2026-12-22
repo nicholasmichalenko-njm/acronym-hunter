@@ -283,7 +283,8 @@ def tune(view):
             elif mode != QHeaderView.Interactive:
                 hh.setSectionResizeMode(i, QHeaderView.Interactive)
         hh.setStretchLastSection(True)
-        hh.setToolTip("Drag a column edge to resize it; double-click the edge to fit the column")
+        if not hh.toolTip():                             # 4.296.0: a header that names itself keeps its words (Term List)
+            hh.setToolTip("Drag a column edge to resize it; double-click the edge to fit the column")
     if isinstance(view, QTableWidget):
         vh = view.verticalHeader()
         sized_to_text = vh.count() > 0 and vh.sectionResizeMode(0) == QHeaderView.ResizeToContents
