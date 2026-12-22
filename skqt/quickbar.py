@@ -1,5 +1,5 @@
 """CS-A (4.282.0; claude/stationkeeper-acronyms-direction.md, "The decision card built for speed", design item 5): the
-quick bar, four icon buttons right under a clicked find on Decide's page (above it when the find is near the bottom of the
+quick bar, four buttons, an icon and a short word each (his words 2026-12-21 19:17 MT), right under a clicked find on Decide's page (above it when the find is near the bottom of the
 view), never over it. His words, 2026-12-21 17:21 MT: "if you click on the box of a find, could the most commonly used
 features have a button right there near the box and the preview window (so people don't have to move their mouse a lot
 or as quickly)? I don't want to get rid of that big decision box". His cards: CS-Q2 "Four-icon bar under the box", CS-Q3
@@ -34,15 +34,36 @@ def _card(op):
     return f
 
 
-def _button(bar, key, icon, kind, fn):
+WORDS = {"add": "Add", "not": "Not a term", "nottext": "Not text", "ordinary": "Ordinary", "edit": "Edit"}
+
+
+def _rgba(hexcolor, a):
+    c = QColor(hexcolor)
+    return f"rgba({c.red()},{c.green()},{c.blue()},{a})"
+
+
+def _button(bar, key, icon, kind, fn, word):
+    """An icon with a short word beside it (his words 2026-12-21 19:17 MT: "text Add, Ordinary, Not Text, could work.
+    Shorter versions of the full size buttons along with the icons"); Add in the card's orange, faded when it waits."""
     t = D.tokens()
-    fg, bg = (t["go_fg"], t["go"]) if kind == "add" else CT.colors(kind)
+    if kind == "add":                                      # the card's Add to effort list orange ("the plus box needs to be
+        fg, bg, line = t["go_fg"], t["go"], t["go"]        # the same color as the Add to effort list button")
+        off = (f"QToolButton:disabled{{background:{_rgba(t['go'], 70)};color:{t['text']};"
+               f"border:1px dashed {t['go_mark']}}}")
+    else:
+        fg, bg = CT.colors(kind)
+        line = _rgba(fg, 110)
+        off = (f"QToolButton:disabled{{background:{t['surface2']};color:{t['muted']};"
+               f"border:1px dashed {t['border']}}}")
     b = QToolButton(bar)
-    b.setIcon(CI.icon(icon, fg, t["faint"])); b.setIconSize(QSize(18, 18))
-    b.setFixedSize(BTN, BTN); b.setCursor(Qt.PointingHandCursor)
-    b.setStyleSheet(f"QToolButton{{background:{bg};border:1px solid {bg};border-radius:5px}}"
-                    f"QToolButton:hover{{border:1px solid {fg}}}"
-                    f"QToolButton:disabled{{background:{t['surface2']};border:1px dashed {t['border']}}}")
+    b.setText(word)
+    b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+    b.setIcon(CI.icon(icon, fg if kind != "add" else t["go_fg"], t["text"] if kind == "add" else t["muted"]))
+    b.setIconSize(QSize(16, 16))
+    b.setFixedHeight(BTN); b.setCursor(Qt.PointingHandCursor)
+    b.setStyleSheet(f"QToolButton{{background:{bg};color:{fg};border:1px solid {line};border-radius:5px;"
+                    f"padding:0 7px 0 4px;font-size:8.5pt;font-weight:600}}"
+                    f"QToolButton:hover{{border:1px solid {fg}}}" + off)
     b.clicked.connect(lambda _c=False: press(bar.op, key, fn))
     bar.layout().addWidget(b)
     bar.btns[key] = b
@@ -74,10 +95,11 @@ class Bar(QFrame):
         sh = QGraphicsDropShadowEffect(self); sh.setBlurRadius(8); sh.setOffset(0, 1); sh.setColor(QColor(0, 0, 0, 45))
         self.setGraphicsEffect(sh)
         h = QHBoxLayout(self); h.setContentsMargins(3, 3, 3, 3); h.setSpacing(3)
-        _button(self, "add", "add", "add", lambda f: _click(f.main))
-        _button(self, "not", "effort", "here", lambda f: _click((f.why or {}).get("effort")))
-        _button(self, "third", "nottext", "never", lambda f: _click((f.why or {}).get(self.third)))
-        _button(self, "edit", "edit", "change", lambda f: __import__("skqt.decidecard", fromlist=["x"]).open_fix(op, f))
+        _button(self, "add", "add", "add", lambda f: _click(f.main), WORDS["add"])
+        _button(self, "not", "effort", "here", lambda f: _click((f.why or {}).get("effort")), WORDS["not"])
+        _button(self, "third", "nottext", "never", lambda f: _click((f.why or {}).get(self.third)), WORDS["nottext"])
+        _button(self, "edit", "edit", "change", lambda f: __import__("skqt.decidecard", fromlist=["x"]).open_fix(op, f),
+                WORDS["edit"])
         self.third = "nottext"
         self.setToolTip(__import__("skqt.partnames", fromlist=["x"]).hover("Quick Bar"))   # PN-A (4.291.0)
         self.adjustSize()
@@ -119,7 +141,9 @@ def _fill(q, op, f):
     x = op.items[op.sel[0]] if op.sel and op.sel[0] < len(op.items) else {}
     q.third = "nottext" if x.get("conf") is not None or getattr(op, "state", "") == "picture" else "ordinary"
     third = q.btns["third"]
-    third.setIcon(CI.icon(q.third, CT.colors("never")[0], D.tokens()["faint"]))
+    third.setIcon(CI.icon(q.third, CT.colors("never")[0], D.tokens()["muted"]))
+    third.setText(WORDS[q.third])
+    q.adjustSize()
     doubt = DD.several_known(op.session, t)
     add = q.btns["add"]
     add.setEnabled(not doubt and f.main.isEnabled())
