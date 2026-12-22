@@ -5525,3 +5525,12 @@ THE ADMIN LOCK ON THE ROLES (4.284.0)
   - It keeps the lists in place; it is not security. Anyone who can edit the shared folder, or who downloads the full
     app, can get round it. The password itself is never saved.
   - Forgot the password? Remove the file Stationkeeper roles lock.json from the Global Standards folder.
+
+GRAPHICS REVIEW INSIDE STATIONKEEPER (4.285.0)
+  - Graphics Review is in the menu after Technical Editing. It opens the review of the open effort, kept with the effort,
+    and you review under your name in Stationkeeper.
+  - A Graphic designer, Production, the proposal manager and Admin are the designer side: they resolve threads and
+    upload new versions. Authors and Reviewers mark up, comment, give a thumbs-up and decide.
+  - File > Export > Review Pack writes the effort's review for the authors, who open it in the separate Graphics Review.
+    File > Open a Review Pack brings what they send back into this effort.
+  - Uploading a new version of a picture is now the designer's alone, here and in the separate Graphics Review.

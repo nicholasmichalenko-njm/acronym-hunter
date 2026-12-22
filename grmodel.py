@@ -4,7 +4,7 @@
 An effort's state is plain JSON. Pictures have versions (v1, v2, ...); only the newest version that is not deleted is
 open, and an earlier one is locked. Marks are drawn on a version in picture pixels; each mark has a thread of comments.
 Only the person who drew a mark moves, restyles or deletes it; only a comment's poster edits or deletes it; anyone may
-give a thumbs-up; only a Designer resolves a thread. Decisions are per person: a decision closes the version for the
+give a thumbs-up; only a Designer resolves a thread or (4.285.0) uploads a new version. Decisions are per person: a decision closes the version for the
 person who made it, and only them, until they undo it. Deletes leave the id in "gone" so a Review Pack carries them."""
 import copy
 import datetime
@@ -241,6 +241,8 @@ def add_picture(st, name, file, w, h, by):
 
 
 def add_version(st, pid, name, file, w, h, by):
+    if not is_designer(st, by):                          # 4.285.0 (call b): a new version is the designer's to upload
+        raise NotAllowed("Only a Designer uploads a new version.")
     p = picture(st, pid)
     n = max(v["n"] for v in p["versions"]) + 1
     p["versions"].append(_version(n, name, file, w, h, by))

@@ -308,8 +308,9 @@ class Store:
             if n != "pack.json" and not (n.startswith("pictures/") and _FILE_RE.match(n[9:])):
                 raise NotAPack("a file in the pack is not allowed: " + n)
 
-    def import_pack(self, path):
-        """Merge a Review Pack. Returns (effort id, counts)."""
+    def import_pack(self, path, into=None):
+        """Merge a Review Pack. Returns (effort id, counts). into: the effort to merge it into, whatever the pack's
+        (4.285.0: Graphics Review inside Stationkeeper keeps one effort, the open one)."""
         try:
             with zipfile.ZipFile(path) as z:
                 names = z.namelist()
@@ -332,7 +333,7 @@ class Store:
         src.setdefault("people", [])
         src.setdefault("gone", {"pics": [], "marks": [], "comments": []})
         eff = head.get("effort") or src.get("effort") or {}
-        eid = next((e["id"] for e in self.s["efforts"] if e["id"] == eff.get("id")), None) or \
+        eid = into or next((e["id"] for e in self.s["efforts"] if e["id"] == eff.get("id")), None) or \
             next((e["id"] for e in self.s["efforts"] if e["name"].lower() == str(eff.get("name", "")).lower()), None)
         sender = str(head.get("from") or "")
         try:                                     # a trial merge first: a damaged pack changes nothing

@@ -135,6 +135,7 @@ class FileCard(QFrame):
                          "QPushButton:hover { text-decoration: underline; }" % S.BLUE)
         up.clicked.connect(lambda: panel.upload_version.emit(self.pid))
         self.upload = up
+        up.setVisible(M.is_designer(st, me))             # 4.285.0 (call b): a new version is the designer's
         lay.addWidget(up)
         foot = QHBoxLayout(); foot.setSpacing(6)
         word = M.strictest(v)

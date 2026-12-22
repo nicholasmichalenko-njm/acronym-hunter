@@ -34,6 +34,7 @@ STEP_TITLES = {"home": ("Overview", "Where the effort is, what is left, and your
                "matrix": ("Matrix", "What we answer, and where in our structure"),
                "outline": ("Outline", "The structure of our response"),
                "techedit": (TECH_EDIT, "Copy review, the style sheet and readability, to Chicago style"),   # MP1
+               "graphicsreview": ("Graphics Review", "Authors mark up the effort's graphics; designers resolve and upload new versions"),   # 4.285.0
                "deliverables": ("Submit", "Everything that goes back to the customer, checked before it goes, and after"),   # MP1
                "setups": ("Setup", "Who writes what, when and how long; the setup in Word"),
                "authors": ("Authors", "Who has what out, what is back and what is late"),
