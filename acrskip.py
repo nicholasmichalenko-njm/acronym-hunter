@@ -345,6 +345,7 @@ def move_back(session, moves):
 def reapply(session):
     apply(session.results)
     apply_effort(session.results, XL.effort_book(session))
+    __import__("acronlyas").apply(session)                 # 4.280.0 (OM1)
     session.save()
 
 

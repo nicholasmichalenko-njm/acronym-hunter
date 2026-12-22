@@ -113,7 +113,7 @@ b = pick("ZQPM"); MG.place(op); app.processEvents()
 words = [b.why[k].text() for k in b.why]          # 4.233.0 (NC1): on the card, one click each
 check("the choices: This effort first, then This document, This page only, Part of a word..., Ordinary word, Exclusion list",
       words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: this effort",
-                "Exclusion list: every effort"], words)
+                "Exclusion list: every effort", "Exclusion list: only as a meaning"], words)   # 4.280.0 (OM1): shown once a meaning is chosen
 heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
 check("... under two headings, Not a term here and Never a term", ["<b>Not a term here:</b>", "<b>Never a term:</b>"] == [h for h in heads if h in ("<b>Not a term here:</b>", "<b>Never a term:</b>")], heads)
 order = [x.text() for x in b.middle.findChildren(QWidget) if isinstance(x, (QAbstractButton, QLabel)) and x.isVisibleTo(b)]

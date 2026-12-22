@@ -38,6 +38,9 @@ SAYS = {
                                                    "written. Its drafts skip it too."),
     "excl_every": ("Exclusion list: every effort", "On purpose: the shared Exclusion Lists beside Global Standards, as "
                                                    "written, for every effort and every PC that reads it."),
+    "excl_only": ("Exclusion list: only as a meaning", "Left out only where it reads as the meaning picked or typed above: "
+                                                       "the meaning spelled out with it, or a state code in an address. "
+                                                       "Its other uses still come to decide."),   # 4.280.0 (OM1)
     "nottext": ("Not text", "Only lines or marks in the picture. Never read again in a picture on this PC."),
 }
 
@@ -77,11 +80,14 @@ def build(op, f, m, pictures, reads=()):
              "ordinary": lambda: DC.exclude(op, f, "ordinary"),
              "excl_effort": (lambda: DC.exclude(op, f, "effort")) if XA.has_book(op.session) else None,
              "excl_every": lambda: DC.exclude(op, f, "every"),
+             "excl_only": (lambda: DC.exclude_only(op, f)) if one else None,
              "nottext": (lambda: SB.not_text(op, pictures[0])) if pictures else None}
     _row(op, f, m, HERE_HEAD, ("effort", "doc", "here", "inword"), here)
-    _row(op, f, m, NEVER_HEAD, ("misread", "ordinary", "excl_effort", "excl_every", "nottext"), never)
+    _row(op, f, m, NEVER_HEAD, ("misread", "ordinary", "excl_effort", "excl_every", "excl_only", "nottext"),
+         never)
     f.b_here, f.b_doc, f.b_nottext = f.why.get("here"), f.why.get("doc"), f.why.get("nottext")
     f.excl = {k[5:]: f.why[k] for k in ("excl_effort", "excl_every") if k in f.why}
+    f.b_only = f.why.get("excl_only")                       # 4.280.0 (OM1)
     f.why_w = None
     return f.why
 

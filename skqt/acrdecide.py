@@ -21,7 +21,7 @@ HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
 SAVED_PC = " The corrected read is saved on this PC."
-WAIT_FOR_FIX = ("doc", "misread", "ordinary", "excl_effort", "excl_every")
+WAIT_FOR_FIX = ("doc", "misread", "ordinary", "excl_effort", "excl_every", "excl_only")
 FIX_FIRST = "Clear Edit the find first: a fixed read goes with Fix and mark Not a term or the other Fix and... buttons"
 FIX_HINT = "Type it, or highlight it on the page. The corrected read is kept, and the decision is made on the corrected term."
 
@@ -438,6 +438,46 @@ def exclude(op, f, where):
         except PermissionError:
             _say(op, locked_says(where))
     return op.decided("", undo=back, line=f"{words}: {WHERE_SAYS[where]}")
+
+
+def only_label(f):
+    """4.280.0 (OM1): Exclusion list: only as <the meaning chosen>, or None when none is chosen."""
+    from . import decidecard as DD
+    m = DD.chosen_text(f, decided=False)
+    if not m:
+        return None
+    return "Exclusion list: only as " + (m if len(m) <= 34 else m[:33].rstrip() + "...")
+
+
+ONLY_NONE = "Pick or type a meaning above first: the term is left out only where it reads as that meaning"
+
+
+def exclude_only(op, f):
+    """4.280.0 (OM1; his words 2026-12-21 16:23 MT: "define something like IL for Illinois and add it with that definition
+    of Illinois to the Exclusion list. However, there may be another definition for IL I will want to keep and have it
+    come up as a candidate"; his cards: "Leave out where it reads as Illinois", "Its own button on the card", "Spelled
+    out, plus addresses"): the term on the Only as one meaning list with the meaning chosen on the card, the effort's
+    own when it has a workbook (Move to every effort is for later), else the shared one. Its places that read as the
+    meaning leave To decide at once; Undo takes the row off and puts them back."""
+    import acronlyas as OA
+    from . import decidecard as DD
+    from . import exclask as XA
+    s = op.session
+    term, mean = (f.terms or [""])[0], DD.chosen_text(f, decided=False)
+    if not term or not mean:
+        _say(op, ONLY_NONE)
+        return None
+    where = "effort" if XA.has_book(s) else "every"
+    added, locked = OA.exclude(s, term, mean, where)
+    if locked:
+        _say(op, locked_says(where))
+        return None
+    diag.activity("acronym_page_excluded_only_as")
+    out = len((s.results.get(term) or {}).get("only_as_out") or [])
+    back = (lambda: OA.unexclude(s, term, mean, where)) if added else None
+    line = (f"{term}: left out only as {mean}, on {'this effort' if where == 'effort' else 'the shared'} Exclusion List "
+            f"({out} place{'' if out == 1 else 's'} read that way). Its other uses still come to decide.")
+    return op.decided("", undo=back, line=line)
 
 
 EXCL_FIXED = {"ordinary": "Ordinary word", "effort": "Exclusion list: this effort", "every": "Exclusion list: every effort"}

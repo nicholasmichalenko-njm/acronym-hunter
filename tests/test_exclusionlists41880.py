@@ -20,7 +20,7 @@ def check(name, ok, info=""):
 book = XL.path()
 check("the workbook sits beside Global Standards.xlsx", os.path.dirname(book) == teamlib.folder(A.CONFIG_DIR)
       and os.path.basename(book) == "Exclusion Lists.xlsx", book)
-check("no workbook yet: both tabs are empty", XL.read() == {XL.ACRONYMS: [], XL.TERMINOLOGY: []})
+check("no workbook yet: both tabs are empty", XL.read() == {XL.ACRONYMS: [], XL.TERMINOLOGY: [], XL.ONLY: []})   # 4.280.0: and Only as one meaning
 
 # the database before 4.188.0: one row made only to exclude, one that had a meaning
 os.makedirs(os.path.dirname(A.DB_FILE), exist_ok=True)
