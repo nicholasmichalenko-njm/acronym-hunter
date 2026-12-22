@@ -351,18 +351,23 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   selected; the page glides to it only when it is off screen. Back (or the mouse's back button) returns to the find
   just decided. Show as text switches the file to the text view; Go to page moves to a page. With no page copy yet the
   text shows until Word has made one.
-- The card is one size for every find: the size you set with its corner (smaller too), or 360 wide by default. What does
+- The card is one size for every find: the size you set with its corner (smaller too), or 410 wide by default (4.296.0; 360 before). What does
   not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
 - Drag the card by the term's line at its top, or any empty spot. The hand closes as you press.
-- A clicked find shows four buttons right under it (above it near the bottom of the view), each an icon and a short
+- Minimize the Decision Card with the short line at its top right (4.296.0): the page takes its room and the Quick Bar
+  shows at each find you pick. Show Decision Card, above the page at the right, brings it back and the Quick Bar goes.
+  The two never show together. While minimized, the card opens for one find when it is needed: Edit the find, several
+  meanings to pick from, or several terms picked.
+- The Quick Bar is four buttons right under the find (above it near the bottom of the view), each an icon and a short
   word: Add (orange, like Add to effort list), Not a term (this effort), Not text (a picture find) or Ordinary (a typed
-  find), and Edit (Edit the find). They do what the card's own buttons do. Add uses the meaning picked on the card;
-  when your database knows two or more meanings it is faded, so you pick on the card.
+  find), and Edit (Edit the find). They do what the card's own buttons do. Add uses the meaning on
+  the bar's top line; when your database knows two or more, it reads Pick meaning and opens the card.
 - Right-click those buttons to choose them (4.292.0): tick any choice of the Decision Card to add its button, untick
   one to remove it, up to six, kept on this PC. Back to the usual four puts back Add, Not a term, Not text or
   Ordinary, and Edit.
 - Drag the bar between the term list and the page to make the list much narrower (4.292.0); the width is kept. The
-  color key is above both, and the Decision Card and those buttons follow the page. The bar shows for one find at a time and hides while Edit the find is open.
+  color key is above both, and the Decision Card and those buttons follow the page. The bar shows for one term at a time,
+  only while the Decision Card is minimized (4.296.0), and hides while Edit the find is open.
 - In every table, a heading lines up with what is under it (4.292.0).
 - Acronyms > Decide > Filter shows another kind of term, or one document's terms (4.292.0; these were two drop-downs over
   the list). While the list is narrowed, the button says to what. Back to every term to decide clears it.

@@ -14,8 +14,8 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QSizePolicy, QVB
 
 from . import cardtiles as CT, design as D
 
-NOTES_H = 50             # the state line and up to two warning lines; more scrolls inside
-MEANS_H = 128            # the meanings box: three rows and a half, on every card (it scrolls)
+NOTES_H = 36             # the state line and a warning line; more scrolls inside (4.296.0: 36, was 50)
+MEANS_H = 84             # the meanings box, one height on every card (it scrolls); 4.296.0: 84 (was 128), the room goes between the tiles
 REVIEW_WORDS = {"tag": "Author\nreview", "untag": "Remove\ntag", "fix": "Fix +\nreview"}
 CHANGE_HEAD = "Change the term"
 WHY_NOT = {"pick": "only for a find still to decide that holds letters or numbers to pick from",
@@ -38,7 +38,7 @@ def notes(f, v):
 def add_row(op, f, m, add_fn, review_fn, one):
     """Add to effort list and Author review on one row, the same height as a tile."""
     from . import acrdecide as DC
-    r = QHBoxLayout(); r.setSpacing(6); r.setContentsMargins(0, 0, 0, 0)
+    r = QHBoxLayout(); r.setSpacing(8); r.setContentsMargins(0, 0, 0, 0)
     import keys as K
     add = D.button(DC.label("add"), "primary", add_fn, K.tip("acr:add").strip())   # 4.281.0: a key named only once set
     add.setFixedHeight(CT.TILE_H); add.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)

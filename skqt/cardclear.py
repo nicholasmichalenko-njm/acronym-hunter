@@ -76,7 +76,7 @@ def best(find, view, card, across, down):
 # ------------------------------------------------------------------ the card and the find, on the view shown
 def free(op):
     from . import acrmargin as MG
-    return MG.free_at() is not None
+    return MG.spot(op) is not None                       # 4.296.0: off its margin, and in view
 
 
 def shown_view(op):
@@ -216,6 +216,17 @@ def keep_home(op, view):
     return op._home
 
 
+def moved_on(op, view, h):
+    """4.296.0: a find out of view, not under the card, glides in with the scroll bar going to h: still the app's own move,
+    so the page's usual place is kept (before, it was taken for his, and the page stayed there when the card closed)."""
+    home = getattr(op, "_home", None)
+    if home is None or home["view"] is not view:
+        return
+    if _untouched(op) or (getattr(view, "glide", None) is not None and view.glide.state() == view.glide.State.Running):
+        now = _middle(view)
+        home["at"] = (now.x() + (h - view.horizontalScrollBar().value()) / view.transform().m11(), now.y())
+
+
 def settle(op, glide=True):
     """The card pinned or closed: the page back at its usual place (sideways; up and down too with Keep my zoom and
     place), and its side room gone."""
@@ -252,6 +263,9 @@ def _settled(op):
         if op.state == "reading":                          # the next page is still being read; its card may open
             op._settle.start(100)
             return None
+        from . import acrmargin as MG, cardmin as CM
+        if CM.on() and op.state == "text":                 # 4.296.0: the lines take a minimized card's room back
+            MG.gutter(op, op.margin_on)
         return settle(op)
     except RuntimeError:                                   # the page closed meanwhile
         return None
@@ -262,7 +276,7 @@ def text_margins(op):
     """(left, right): the margins that wrap the typed text beside a card put against a side; (0, 0) for one in the
     middle, or where too little would be left for the lines."""
     from . import acrmargin as MG
-    at = MG.free_at()
+    at = MG.spot(op)
     if at is None:
         return (0, 0)
     wide, card = op.text.width(), MG.width()

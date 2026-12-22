@@ -111,8 +111,8 @@ pdf6 = next(k for k in keys if k.endswith("(p.6)"))
 text_page = next(k for k in keys if "SCOPE OF WORK" in k)
 
 # ---- 1. the card in the right margin
-check("On the page is shown: the page keeps a right margin of 360 and a gap, on both views (CS-A, call a: 360)", ap.tabs.currentIndex() == 0
-      and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin() and MG.CARD_W == 360,
+check("On the page is shown: the page keeps a right margin of 410 and a gap, on both views (4.296.0: 410, was 360)", ap.tabs.currentIndex() == 0
+      and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin() and MG.CARD_W == 410,
       (op.view.viewportMargins().right(), MG.margin()))
 ap.tabs.setCurrentIndex(1); app.processEvents()
 check("... 4.212.0 (AM3): Decide is one view, so the page and its margin stay", ap.tab_stack.currentIndex() == 0

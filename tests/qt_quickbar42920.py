@@ -95,7 +95,9 @@ def mouse(w_, kind, at, buttons=Qt.LeftButton):
 
 keys = [op.list.item(i).data(0x0100) for i in range(op.list.count())]
 text_key = next(k for k in keys if k and k.startswith("Kestrel_Technical_Volume") and "(section" in k)
+from skqt import cardmin as CM
 MG.set_size(None); MG.set_free(None); QB.set_chosen(None)
+CM.minimize(op); app.processEvents()                       # 4.296.0: the bar shows while the Decision Card is minimized
 show(text_key)
 ti = open_finds()
 check("a typed find to decide", len(ti) >= 1, ti)
@@ -158,15 +160,16 @@ m = QB.choose_menu(op.quick, run=False)
 {a.data(): a for a in m.actions() if a.isCheckable()}["edit"].setChecked(False); app.processEvents()
 check("the last button cannot be unticked: the bar keeps one, so it can still be right-clicked", list(op.quick.btns) == ["edit"])
 QB.set_chosen(None); QB._rebuild(op)
+CM.expand(op); app.processEvents()
 sp = ap.decide_split                                       # his words 2026-12-21 19:35 MT: the list drags narrower
 for sizes in ([10, 3000], [600, 700]):
     sp.setSizes(sizes)
     for _ in range(5):
         app.processEvents(); time.sleep(0.01)
     vp = MG.host(op).viewport().geometry()
-    check(f"the bar dragged to {sp.sizes()[0]}: the Decision Card is still in the margin, off the page's words, the Quick Bar with its find",
+    check(f"the bar dragged to {sp.sizes()[0]}: the Decision Card is still in the margin, off the page's words, and no Quick Bar with it",
           op.bar.geometry().left() > vp.right() and op.bar.geometry().right() <= MG.host(op).width()
-          and op.quick.geometry().right() <= vp.right(), (op.bar.geometry(), vp, op.quick.geometry()))
+          and not op.quick.isVisible(), (op.bar.geometry(), vp, op.quick.geometry()))
 keep_items, said = op.items, ""                        # a new scan left fewer finds than the open card names
 op.items = []
 try:

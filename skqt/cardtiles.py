@@ -17,10 +17,11 @@ from . import cardicons as CI, design as D
 
 KINDS = {"here": ("head", "head_soft"), "never": ("warn", "warn_soft"), "change": ("accent", "accent_soft"),
          "review": ("cust", "cust_soft")}
-COLS = 6                 # tiles to a row; at the default 360 px width each row fits on one line (call a)
-TILE_W, TILE_H = 50, 50
+COLS = 6                 # tiles to a row; at the default 410 px width each row fits on one line (call a)
+TILE_W, TILE_H = 56, 54  # 4.296.0 (his words 2026-12-22 14:09 MT: "Buttons are also cramped and crowded"): 50 by 50, 3 apart, before
+TILE_GAP = 6
 TILE_PT = 7.5
-ICON_Y, WORDS_Y = 4, 22    # the words get 28 px: two lines of the Windows type are 26 (the first PC build found 25 cut them off)
+ICON_Y, WORDS_Y = 5, 25    # the words get 28 px: two lines of the Windows type are 26 (the first PC build found 25 cut them off)
 
 
 def colors(kind):
@@ -147,13 +148,13 @@ def row(col, kind, head, tiles):
     fg, _bg = colors(kind)
     w = QFrame(); w.setObjectName("tileRow")
     w.setStyleSheet(f"QFrame#tileRow{{border:0;border-left:3px solid {fg};background:transparent}}")
-    v = QVBoxLayout(w); v.setContentsMargins(5, 0, 0, 0); v.setSpacing(3)
+    v = QVBoxLayout(w); v.setContentsMargins(6, 0, 0, 0); v.setSpacing(4)
     if head:
         h = QLabel(head); h.setObjectName("tileHead")
         h.setToolTip(__import__("skqt.partnames", fromlist=["x"]).choice_row(head))   # PN-A (4.291.0): a Choice Row names itself
         h.setStyleSheet(f"color:{fg};font-weight:600;font-size:8pt;border:0")
         v.addWidget(h)
-    g = FlowLayout(); g.setSpacing(3)
+    g = FlowLayout(); g.setSpacing(TILE_GAP)
     for b in tiles:
         g.addWidget(b)
     v.addLayout(g)

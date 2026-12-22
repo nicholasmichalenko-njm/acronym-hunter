@@ -1,4 +1,8 @@
-"""CS-A (4.282.0; claude/stationkeeper-acronyms-direction.md, "The decision card built for speed", design item 5): the
+"""4.296.0 (his words 2026-12-22 14:09 MT; cardmin.py): the bar shows only while the Decision Card is minimized, never with it;
+its top line says the term and the meaning Add would add; its buttons are taller and further apart; with several meanings
+known, Add reads Pick meaning and opens the card. Every find of one term picked (a click in the Term List) counts as one.
+
+CS-A (4.282.0; claude/stationkeeper-acronyms-direction.md, "The decision card built for speed", design item 5): the
 quick bar, four buttons, an icon and a short word each (his words 2026-12-21 19:17 MT), at a clicked find on Decide's page:
 under it, or the clearest spot above, beside or along its line when that would cover another find to decide or the card (CC-A,
 4.293.0), never over it. His words, 2026-12-21 17:21 MT: "if you click on the box of a find, could the most commonly used
@@ -12,23 +16,27 @@ the card). Each press is the card's own button, so what it does, its line and it
 colors as the card's tiles; the hover names each. One find at a time, not several picked, and hidden while Edit the find or
 another panel is open (call d). Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import QRect, QRectF, QSize, Qt
-from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QToolButton, QWidget
+from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QLabel, QToolButton, QVBoxLayout, QWidget
 from PySide6.QtGui import QColor
 
 import diag
 from . import cardicons as CI, cardtiles as CT, design as D
 
 GAP = 6
-BTN = 30
-ADD_WAIT = "Several meanings known: pick the meaning on the Decision Card"
+LINE = 5
+BTN = 34                  # 4.296.0: 34 high and 8 apart (30 and 3 before; "Buttons are also cramped and crowded")
+APART, EDGE = 8, 8
+LEAST = 190               # the bar is never narrower, so its top line can be read
+ADD_WAIT = "Several meanings known: opens the Decision Card to pick one"
+PICK = "Pick meaning"
 
 
 def _card(op):
-    """The open decision card of one find, or None."""
+    """The open decision card of one term, or None (4.296.0: all its finds picked too, as a click in the Term List does)."""
     f = getattr(op, "bar", None)
     if f is None or getattr(f, "kind", None) != "decide" or len(getattr(f, "terms", [])) != 1:
         return None
-    if len(getattr(op, "sel", []) or []) != 1 or getattr(op, "new_text", "") or getattr(op, "new_area", None) is not None:
+    if not getattr(op, "sel", None) or getattr(op, "new_text", "") or getattr(op, "new_area", None) is not None:
         return None
     if getattr(f, "open_panel", None) is not None:
         return None
@@ -104,7 +112,16 @@ def _source(f, key):
     return None
 
 
+def waits(op):
+    """The Quick Bar stands in for the card and its find has several known meanings: Add opens the card to pick one."""
+    from . import cardmin as CM, decidecard as DD
+    f = _card(op)
+    return f is not None and CM.hidden(op) and DD.several_known(op.session, f.terms[0])
+
+
 def _press_key(op, f, key):
+    if key == "add" and waits(op):
+        return __import__("skqt.cardmin", fromlist=["x"]).peek(op)
     if key == "edit":
         return __import__("skqt.decidecard", fromlist=["x"]).open_fix(op, f)
     return _click(_source(f, key))
@@ -132,10 +149,10 @@ def _button(bar, key, icon, kind, fn, word):
     b.setText(word)
     b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
     b.setIcon(CI.icon(icon, fg if kind != "add" else t["go_fg"], t["text"] if kind == "add" else t["muted"]))
-    b.setIconSize(QSize(16, 16))
+    b.setIconSize(QSize(18, 18))
     b.setFixedHeight(BTN); b.setCursor(Qt.PointingHandCursor)
     b.setStyleSheet(f"QToolButton{{background:{bg};color:{fg};border:1px solid {line};border-radius:5px;"
-                    f"padding:0 7px 0 4px;font-size:8.5pt;font-weight:600}}"
+                    f"padding:0 11px 0 8px;font-size:9pt;font-weight:600}}"
                     f"QToolButton:hover{{border:1px solid {fg}}}" + off)
     b.clicked.connect(lambda _c=False: press(bar.op, key, fn))
     bar.flow.addWidget(b)
@@ -167,10 +184,13 @@ class Bar(QFrame):
         self.setStyleSheet(f"QFrame#quickBar{{background:{t['surface']};border:1px solid {t['border']};border-radius:7px}}")
         sh = QGraphicsDropShadowEffect(self); sh.setBlurRadius(8); sh.setOffset(0, 1); sh.setColor(QColor(0, 0, 0, 45))
         self.setGraphicsEffect(sh)
-        h = QHBoxLayout(self); h.setContentsMargins(3, 3, 3, 3); h.setSpacing(0)
+        h = QVBoxLayout(self); h.setContentsMargins(EDGE, EDGE - 2, EDGE, EDGE); h.setSpacing(LINE)
+        self.says = QLabel(""); self.says.setTextFormat(Qt.PlainText)      # what Add would add, now that the card is out of view
+        self.says.setStyleSheet(f"color:{t['text']};font-size:9pt;border:0;background:transparent")
+        h.addWidget(self.says)
         from .adaptive import FlowLayout
         self.inner = QWidget(self); self.inner.setStyleSheet("background:transparent")
-        self.flow = FlowLayout(self.inner, spacing=3)                # 4.292.0: more buttons wrap onto a second line
+        self.flow = FlowLayout(self.inner, spacing=APART)                # 4.292.0: more buttons wrap onto a second line
         h.addWidget(self.inner)
         self.keys = chosen()
         for key in self.keys:
@@ -276,13 +296,14 @@ def _fill(q, op, f):
     if third is not None:
         third.setIcon(CI.icon(q.third, CT.colors("never")[0], D.tokens()["muted"]))
         third.setText(WORDS[q.third])
-    q.adjustSize()
     doubt = DD.several_known(op.session, t)
+    meaning = DD.picked_text(f)
+    q.line = f"{t}: " + ("several meanings known" if doubt else meaning or "no meaning yet")
     for key, b in q.btns.items():
         if key == "add":
-            b.setEnabled(not doubt and f.main.isEnabled())
-            meaning = DD.picked_text(f)
-            b.setToolTip((f"Add to effort list: {ADD_WAIT}" if doubt else
+            b.setText(PICK if doubt else WORDS["add"])
+            b.setEnabled(f.main.isEnabled())
+            b.setToolTip((ADD_WAIT if doubt else
                           "Add to effort list" + (f" as {meaning}" if meaning else " with no meaning yet"))
                          + ". " + CHOOSE_TIP)
             continue
@@ -307,11 +328,15 @@ def _fill(q, op, f):
 def _fit(q, op):
     """As wide as its buttons in one line, or as wide as the page and on two lines when they do not fit beside the card."""
     from . import acrmargin as MG
+    pad = 2 * EDGE
     room = MG.host(op).viewport().width() - 4
     one = q.flow.sizeHint().width()
-    w = max(min(one, room - 6), max((b.sizeHint().width() for b in q.btns.values()), default=0))
+    w = max(min(max(one, LEAST), room - pad), max((b.sizeHint().width() for b in q.btns.values()), default=0))
     q.inner.setFixedSize(w, q.flow.heightForWidth(w))
-    q.setFixedSize(w + 6, q.inner.height() + 6)
+    q.says.setFixedSize(w, q.says.fontMetrics().height() + 2)
+    q.says.setText(q.says.fontMetrics().elidedText(q.line, Qt.ElideRight, w))
+    q.says.setToolTip(q.line)
+    q.setFixedSize(w + pad, q.inner.height() + q.says.height() + LINE + pad - 2)
 
 
 def pick(r, size, vp, others, card):
@@ -360,10 +385,18 @@ def _others(op, near):
     return out
 
 
+def _rect(op):
+    """The selected find in the viewport; the first of them when every find of the term is picked."""
+    if len(op.sel) < 2:
+        return op.sel_rect()
+    from . import cardclear as CC
+    return (CC.text_rect(op, op.sel[0]) if op.state == "text" else CC._box_rect(op, op.sel[0])).toRect()
+
+
 def _spot(q, op):
     """The clearest spot at the find, in the host's coordinates; None when the find is out of view."""
     from . import acrmargin as MG
-    r = op.sel_rect()
+    r = _rect(op)
     h_ = MG.host(op)
     vp = h_.viewport().geometry()
     if r is None:
@@ -373,15 +406,14 @@ def _spot(q, op):
         return None                                        # the find is scrolled out of view
     w, h = q.width(), q.height()
     others = [o.translated(at) for o in _others(op, r.adjusted(-2 * w, -2 * h, 2 * w, 2 * h))]
-    card = op.bar.geometry() if getattr(op, "bar", None) is not None else None
-    return pick(r.translated(at), (w, h), vp, others, card)
+    return pick(r.translated(at), (w, h), vp, others, None)     # 4.296.0: the card is out of view while the bar shows
 
 
 def place(op):
-    """Shown under the selected find while its card is open (one find, no panel open); hidden otherwise."""
+    """Shown at the selected find while its Decision Card is minimized (4.296.0; one find, no panel open); hidden otherwise."""
     try:
         f = _card(op)
-        if f is None:
+        if f is None or not __import__("skqt.cardmin", fromlist=["x"]).hidden(op):
             return hide(op)
         q = _get(op)
         _fill(q, op, f)

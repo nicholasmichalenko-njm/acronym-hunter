@@ -21,7 +21,7 @@ QMessageBox.information = staticmethod(lambda *a, **k: None)
 import pictures as PIC
 from skqt import design as D
 from skqt.mainwin import MainWindow
-from skqt import acrselbar as SB, acrmargin as MG, acrmove as MV, cardtiles as CT, cardicons as CI, quickbar as QB, decidecard as DD, cardrows as CR
+from skqt import acrselbar as SB, acrmargin as MG, acrmove as MV, cardtiles as CT, cardicons as CI, quickbar as QB, decidecard as DD, cardmin as CM, cardrows as CR
 import acrmore as AM
 import hangguard
 
@@ -108,7 +108,7 @@ show(PKEY)
 pi = open_finds()
 check("a picture page with finds to decide", bool(pi), [(op.items[i].get("term"), MV._open_here(op, i)) for i in range(len(op.items))])
 b = pick(pi[0])
-check("the card opens 360 wide by default (call a)", b is not None and b.width() == 360 == MG.CARD_W, b.width() if b else None)
+check("the card opens 410 wide by default (4.296.0; 360 before)", b is not None and b.width() == 410 == MG.CARD_W, b.width() if b else None)
 heads = [r.head for r in (b.here_row, b.never_row, b.change_row)]
 check("layout A: a row per kind under its heading: Not a term here, Never a term, Change the term", heads ==
       ["Not a term here", "Never a term", "Change the term"], heads)
@@ -126,7 +126,7 @@ check("... and there is room for two lines of the Windows type, 26 px (the first
 check("... no hover names a key that is not set (4.281.0)", not any("(key" in x.toolTip() or "(X)" in x.toolTip() for x in tiles))
 for r in (b.here_row, b.never_row, b.change_row):
     ys = {x.mapTo(b, QPoint(0, 0)).y() for x in r.tiles}
-    check(f"at 360 px the {r.head} row is one line", len(ys) == 1, ys)
+    check(f"at the default width the {r.head} row is one line", len(ys) == 1, ys)
 check("a picture find: Misread and Not text can be pressed", b.why["misread"].isEnabled() and b.why["nottext"].isEnabled())
 h_pic, order_pic = b.height(), [x.text() for x in b.never_row.tiles]
 y_edit_pic = b.b_fix.mapTo(b, QPoint(0, 0)).y()
@@ -143,7 +143,7 @@ check("... Edit the find in the same spot on the card", b.b_fix.mapTo(b, QPoint(
 check("... the meanings box is one height on every card", b.mean_scroll is not None and b.mean_scroll.height() == CR.MEANS_H)
 if len(ti) > 1:
     b2 = pick(ti[1])
-    check("the next find's card: the same size", b2.height() == h_pic and b2.width() == 360, (b2.height(), b2.width()))
+    check("the next find's card: the same size", b2.height() == h_pic and b2.width() == 410, (b2.height(), b2.width()))
 
 # ---- 2. his size is the size, kept after a move (his words 2026-12-21 17:21 MT: "it didn't stay resized. It expanded again")
 b = pick(ti[0])
@@ -166,7 +166,7 @@ MG.set_size(None); MG.pin(op); app.processEvents()
 b = pick(ti[0])
 DD.open_fix(op, b); app.processEvents()
 right = max(x.mapTo(b, x.rect().topRight()).x() for x in b.fix_w.findChildren(QPushButton) if x.isVisibleTo(b))
-check("Edit the find: every button inside the card at 360 px", right < b.width() - 4, (right, b.width()))
+check("Edit the find: every button inside the card at the default width", right < b.width() - 4, (right, b.width()))
 check("... its exclusion tiles greyed in place until a term is typed", all(not x.isEnabled() and x.isVisibleTo(b)
       for x in b.fix_excl.values()))
 check("... no quick bar while Edit the find is open (call d)", op.quick is None or not op.quick.isVisible())
@@ -177,6 +177,7 @@ b.keys["Escape"](); app.processEvents()
 
 # ---- 4. the quick bar under a clicked find (design item 5)
 b = pick(ti[0])
+CM.minimize(op); app.processEvents()                       # 4.296.0: the bar and the card, never both
 q = op.quick
 check("a clicked find: four icon buttons right under it", q is not None and q.isVisible() and len(q.btns) == 4)
 r = op.sel_rect().translated(op.text.viewport().geometry().topLeft())
@@ -185,8 +186,8 @@ check("... under the find (or above it), never over it", q.geometry().top() >= r
 check("... a typed find: the third is Ordinary word", q.third == "ordinary")
 t = b.terms[0]
 s.results[t]["definitions"] = ["Kestrel One", "Kestrel Two"]; QB.place(op)
-check("two or more meanings known: quick Add greys, its hover says pick on the card (CS-Q3)", not q.btns["add"].isEnabled()
-      and QB.ADD_WAIT in q.btns["add"].toolTip(), q.btns["add"].toolTip())
+check("two or more meanings known: quick Add waits and reads Pick meaning (CS-Q3; it opens the card, qt_cardmin42960)", q.btns["add"].text()
+      == QB.PICK and QB.ADD_WAIT in q.btns["add"].toolTip(), q.btns["add"].toolTip())
 s.results[t]["definitions"] = []; QB.place(op)
 check("... one or none known: quick Add can be pressed", q.btns["add"].isEnabled(), q.btns["add"].toolTip())
 q.btns["edit"].click(); app.processEvents()

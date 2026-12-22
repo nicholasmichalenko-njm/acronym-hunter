@@ -519,8 +519,9 @@ def into_view(op, i):
         if not CC.go_to(op, i, v.horizontalScrollBar().value(), v.verticalScrollBar().value()):
             fade(op)
     else:
-        at = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        at = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2)
         if not CC.go_to(op, i, *v.aim(*at)):
+            CC.moved_on(op, v, v.aim(*at)[0])
             v.glide_to(*at)
     op.place_bar()
     return True

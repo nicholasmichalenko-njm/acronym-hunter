@@ -370,7 +370,7 @@ def build(op, host, items):
     mk = LT.marks(s)
     one = len(terms) == 1
     _head(op, f, v, terms, mk)
-    f.middle = QWidget(); m = QVBoxLayout(f.middle); m.setContentsMargins(0, 0, 0, 0); m.setSpacing(6)
+    f.middle = QWidget(); m = QVBoxLayout(f.middle); m.setContentsMargins(0, 0, 0, 0); m.setSpacing(10)
     v.addWidget(f.middle)
     if one:
         f.all_means = meanings(s, terms[0])
@@ -502,7 +502,7 @@ SHORT = {"Acronym": "Acro.", "Abbreviation": "Abb."}
 def _switch(f, col, now):
     """It is: Acronym, Abbreviation, Unit, Symbol on one line (keys A, B, U, S)."""
     t = D.tokens()
-    style = (f"QPushButton{{border:1px solid {t['border_strong']};border-radius:0;padding:4px 2px;background:{t['surface']};"
+    style = (f"QPushButton{{border:1px solid {t['border_strong']};border-radius:0;padding:6px 2px;background:{t['surface']};"
              f"color:{t['text']};font-size:8pt}}QPushButton:checked{{background:{t['accent_soft']};color:{t['accent']};"
              f"font-weight:600}}")
     r = QHBoxLayout(); r.setSpacing(0)
@@ -584,7 +584,9 @@ def show(op, f, w, keys):
     f.keys = dict(keys, Escape=lambda: back(op, f))
     f.open_panel = w
     __import__("skqt.quickbar", fromlist=["x"]).hide(op)  # CS-A (call d): no quick bar while a panel is open
+    op.card_away = None                                   # 4.296.0: a panel opened shows a minimized card
     MG.place(op)
+    __import__("skqt.cardmin", fromlist=["x"]).opened(op)
     return w
 
 

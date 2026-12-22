@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
-from skqt import acrmargin as MG, acrmove as MV, acrpageview as PV, acrviewkeep as VK, acrwordview as WV, foundview as FV, quickbar as QB
+from skqt import acrmargin as MG, acrmove as MV, acrpageview as PV, acrviewkeep as VK, acrwordview as WV, cardmin as CM, foundview as FV, quickbar as QB
 
 checks = []
 
@@ -264,6 +264,7 @@ op.clicked(QPointF((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)); pump()
 check("a click on a find beside the card, not under it, never moves the page (call b)", at == (hb.value(), v.verticalScrollBar().value())
       and not op.bar.geometry().intersects(box_view(i)), (at, hb.value(), op.bar.geometry(), box_view(i)))
 put("right"); home2, off = slid()
+home = op._home["home"][0]                                # 4.296.0: the wider card can have slid the page before the first count
 op.select([]); pump(); settle()
 check("the card closed: the page is back at its usual place", op.bar is None and abs(mid() - home) < 6, (home, mid()))
 check("... with no more room than before", hb.maximum() - hb.minimum() < 200, hb.maximum() - hb.minimum())
@@ -402,9 +403,8 @@ def todo_rects(skip):
     return out
 
 
-for where in (None, "right", "middle"):
-    if where:
-        put(where)
+CM.minimize(op); pump()                                    # 4.296.0: the bar shows only with the card minimized
+for where in ("minimized",):
     own, over, before, card, shown = [], 0, 0, [], 0
     for i in range(len(op.items)):
         if not op.visible(i):
@@ -417,7 +417,7 @@ for where in (None, "right", "middle"):
         g = q.geometry()
         if g.intersects(box_view(i)):
             own.append(op.items[i]["term"])
-        if g.intersects(op.bar.geometry()):
+        if op.bar.isVisible():
             card.append(op.items[i]["term"])
         over += sum(g.intersects(r) for r in todo_rects(i))
         b0, vp = box_view(i), MG.host(op).viewport().geometry()       # where it always went before: under the find, else above
@@ -425,11 +425,11 @@ for where in (None, "right", "middle"):
         old = QRect(max(vp.left() + 2, min(b0.left(), vp.right() - g.width() - 2)), y if y + g.height() <= vp.bottom()
                     else b0.top() - QB.GAP - g.height(), g.width(), g.height())
         before += sum(old.intersects(r) for r in todo_rects(i))
-    tag = f"Quick Bar, card {'pinned' if not where else 'at the ' + where}"
+    tag = f"Quick Bar, card {where}"
     check(f"{tag}: shown, never over its own find", shown > 5 and not own, (shown, own))
-    check(f"{tag}: never over the Decision Card", not card, card)
+    check(f"{tag}: never with the Decision Card", not card, card)
     check(f"{tag}: covers fewer finds to decide than under-only did, on a crowded page", over < before, (over, before, shown))
-MG.pin(op); pump()
+CM.expand(op); MG.pin(op); pump()
 # a new scan leaves fewer finds than the card's selection: the card's late move (the list dragged, the window resized) waits
 MV.serve(op, len(op.items) - 1); pump()
 kept, at = op.items, op.bar.geometry()
@@ -442,7 +442,7 @@ check("a new scan emptied the page's finds: the card's late move raises nothing 
       and op.bar.geometry() == at, repr(err))
 op.items = kept
 op.margin_follow.again(); pump()
-check("... and with its find back it is placed again", op.bar.isVisible() and op.quick is not None)
+check("... and with its find back it is placed again", op.bar.isVisible())
 if CC is not None and hasattr(QB, "pick"):
     F, VP, SZ = QRect(300, 300, 60, 20), QRect(0, 0, 1000, 700), (330, 38)
     under = QB.pick(F, SZ, VP, [], None)

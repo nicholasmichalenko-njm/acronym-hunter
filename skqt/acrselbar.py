@@ -82,6 +82,9 @@ def key(op, name):
     fn = b.keys.get(name) if b is not None else None
     if fn is None:
         return False
+    if name == "enter" and __import__("skqt.quickbar", fromlist=["x"]).waits(op):   # 4.296.0: minimized, a meaning to pick
+        __import__("skqt.cardmin", fromlist=["x"]).peek(op)
+        return True
     fn()
     return True
 

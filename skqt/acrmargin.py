@@ -8,10 +8,10 @@ from PySide6.QtGui import QColor, QFontMetrics
 from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 import diag
-from . import design as D
+from . import cardmin as CM, design as D
 
-CARD_W = 360                     # the card's width: one number, so a look can change it (answer 9); CS-A (call a): 360,
-                                 # so each row of tiles fits on one line
+CARD_W = 410                     # the card's width: one number, so a look can change it (answer 9); 4.296.0: 410 (was 360),
+                                 # so each row of the roomier tiles fits on one line
 CARD_H = 760                     # CS-A (design item 1): the decision card's height until he sets one; it scrolls inside
 GAP = 8                          # between the page and the card, and the card and the view's edge
 
@@ -29,7 +29,7 @@ def margin():
 # not allow.any scrolling regardless of where I'm looking at the images I'm reviewing"): the card opens tall enough for all
 # it holds (its height for its width, not its size hint), never shrinks while it is open, can be resized from its lower
 # left corner (kept on this PC), and pinned to the right it stays at the top of the margin, whatever is scrolled.
-MIN_W, MAX_W = 300, 460        # 4.187.12: stretched wider than this, the card only sprawls (his words, 2026-12-15)
+MIN_W, MAX_W = 300, 480        # 4.187.12: stretched wider than this, the card only sprawls (his words, 2026-12-15)
 
 
 def size_saved():
@@ -48,6 +48,7 @@ def set_size(wh):
         import app_gui as A
         st = A.load_settings() or {}
         st["acr_card_size"] = [int(wh[0]), int(wh[1])] if wh else None
+        st["acr_card_roomy"] = bool(wh)                  # 4.296.0: a size set with the roomier tiles
         A.save_settings(st)
     except Exception:  # noqa: BLE001
         diag.swallowed()
@@ -55,7 +56,14 @@ def set_size(wh):
 
 def width():
     got = size_saved()
+    if got and got[0] < CARD_W and not _roomy():         # 4.296.0: a width set for the smaller tiles would wrap every row
+        return CARD_W
     return max(MIN_W, min(MAX_W, got[0])) if got else CARD_W
+
+
+def _roomy():
+    import app_gui as A
+    return bool((A.load_settings() or {}).get("acr_card_roomy"))
 
 
 def needed(b):
@@ -136,6 +144,13 @@ def free_at():
         return None
 
 
+def spot(op):
+    """Where the card shows over the page, or None when it is in its margin (pinned) or out of view (4.296.0)."""
+    if CM.hidden(op):
+        return None
+    return free_at() or (CM.overlay(op) if CM.on() and getattr(op, "bar", None) is not None else None)
+
+
 def set_free(at):
     try:
         import app_gui as A
@@ -149,6 +164,7 @@ def set_free(at):
 def pin(op):
     """Back to the right margin."""
     set_free(None)
+    CM.keep_open(op)                                     # 4.296.0: pinned is open for every find
     CC = __import__("skqt.cardclear", fromlist=["x"])
     CC.settle(op, glide=False)                           # CC-A (4.293.0): the page back at its usual place
     gutter(op, True)
@@ -234,7 +250,7 @@ def views(op):
 def gutter(op, on):
     """Keep (on) or give back the right margin on both of the page's views (the picture and the typed text). A picture
     that was framed to the view is framed again for the narrower (or wider) view. Returns the margin."""
-    want = margin() if on and free_at() is None else 0     # SF13: a card put over the page leaves no margin
+    want = margin() if on and free_at() is None and not CM.on() else 0     # SF13: a card put over the page leaves no margin; nor a minimized one
     changed = False
     for v in views(op):
         try:
@@ -284,13 +300,14 @@ def frame(op):
     f.pin_btn.setStyleSheet(f"QPushButton{{color:{t['accent']};font-size:8pt;border:0;padding:1px 2px}}")
     f.pin_btn.clicked.connect(lambda: pin(op)); f.pin_btn.setVisible(free_at() is not None)
     top.addStretch(1); top.addWidget(f.pin_btn)
+    f.min_btn = CM.MinButton(op); top.addWidget(f.min_btn)      # 4.296.0: puts the card away; the Quick Bar shows instead
     outer.addWidget(grip)
     sa = QScrollArea(f); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame)
     sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     sa.setStyleSheet("QScrollArea{background:transparent}QScrollBar:vertical{width:7px}")   # CS-A: a thin bar
     inner = QWidget(); inner.setObjectName("cardInner"); inner.setStyleSheet("QWidget#cardInner{background:transparent}")
     f.mover.watch(inner)                                              # CS-A: the gaps between controls move it too
-    v = QVBoxLayout(inner); v.setContentsMargins(10, 6, 10, 8); v.setSpacing(6)   # CS-A: 10, so six tiles fit
+    v = QVBoxLayout(inner); v.setContentsMargins(10, 6, 10, 10); v.setSpacing(8)   # CS-A: 10, so six tiles fit
     sa.setWidget(inner)
     outer.addWidget(sa)
     f.scroll, f.inner = sa, inner
@@ -351,6 +368,13 @@ def place(op):
         return None
     try:
         h_ = b.parentWidget()
+        away = CM.hidden(op)
+        b.setVisible(not away)
+        if away:                                         # 4.296.0: minimized: the page has the room, the Quick Bar the find
+            if op.state == "text" and op.margin_on:
+                gutter(op, True)
+            _quick(op)
+            return b.geometry()
         vp = h_.viewport().geometry()
         room_h = h_.height() - 2 * GAP
         saved = size_saved()
@@ -374,7 +398,7 @@ def place(op):
                 h = min(room_h, h + over)
                 b.base_h = max(b.base_h, h)
                 b.setFixedHeight(h)
-        at = free_at()
+        at = spot(op)
         if at is not None:                               # SF13: where it was put, kept inside the view
             if op.state == "text" and op.margin_on:
                 gutter(op, True)                         # CC-A: the lines beside it, at the view's width now

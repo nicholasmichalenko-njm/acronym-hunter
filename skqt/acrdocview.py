@@ -198,16 +198,17 @@ class DocView(FV.PicView):
             self.on_back(); e.accept(); return
         super().mousePressEvent(e)
 
-    def glide_to(self, sx, sy):
+    def glide_to(self, sx, sy, half=0):
         """Scroll so the scene point (sx, sy) sits a third of the way down the view, eased in and out."""
-        return glide_at(self, *self.aim(sx, sy), done=self.draw_visible)
+        return glide_at(self, *self.aim(sx, sy, half), done=self.draw_visible)
 
-    def aim(self, sx, sy):
-        """Where the scroll bars (across, down) go for glide_to."""
+    def aim(self, sx, sy, half=0):
+        """Where the scroll bars (across, down) go for glide_to; half: half the find's width, so its whole box shows."""
         v, h = self.verticalScrollBar(), self.horizontalScrollBar()
         r, sc = self.shown(), self.transform().m11()
         ty = int(max(v.minimum(), min(v.maximum(), v.value() + (sy - (r.top() + r.height() / 3)) * sc)))
         tx = h.value()
-        if not (r.left() + 20 <= sx <= r.right() - 20):
+        side = max(20, half + 10)
+        if not (r.left() + side <= sx <= r.right() - side):
             tx = int(max(h.minimum(), min(h.maximum(), h.value() + (sx - r.center().x()) * sc)))
         return tx, ty

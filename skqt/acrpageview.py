@@ -18,7 +18,7 @@ import app_gui as A
 import diag
 from . import acrdragkeep as _DK, findgrip as _GR
 from . import acrmargin as MG
-from . import acrmove as MV
+from . import acrmove as MV, cardmin as CM
 from . import decidecard as _EF, design as D
 from . import acrwordview as WV, cardclear as CC
 from . import foundview as FV
@@ -86,7 +86,7 @@ class OnPage(QWidget):
             top.addWidget(sw); top.addWidget(D.label(name, "muted", wrap=False))
         __import__("skqt.acrtag", fromlist=["x"]).legend(top)   # 4.169.0: what the tags and their fill mean, on the colours' line (it wraps when narrow)
         mid.addWidget(self.legend_w)
-        self.where = D.label("", "muted"); mid.addWidget(self.where)    # SF12: its own line, wrapped
+        self.where = D.label("", "muted"); CM.install(self, mid, self.where)    # SF12: its own line, wrapped; 4.296.0: Show Decision Card
         self.stack = QStackedWidget()
         self.view = FV.PicView(); self.view.on_click = self.clicked; self.view.on_area = self.dragged
         self.text = PageText(); self.text.setOpenLinks(False); self.text.anchorClicked.connect(lambda u: self.link(u.toString()))
@@ -612,6 +612,7 @@ class OnPage(QWidget):
         if getattr(b, "typed", None) is box:
             b.picked = []
             __import__("skqt.decidecard", fromlist=["x"]).refresh(b)
+        CM.peek(self)                                    # 4.296.0: a minimized card shows the meaning it was given
         diag.activity("acronym_meaning_from_page")
         return t
 

@@ -111,6 +111,8 @@ if f is not None:
     check("each Choice Row's heading names itself", heads and all(x.toolTip() == PN.choice_row(x.text()) for x in heads),
           [(x.text(), x.toolTip()) for x in heads])
     from skqt import quickbar as QB
+    from skqt import cardmin as CM
+    CM.minimize(op); wait(0.2)                             # 4.296.0: the Quick Bar shows while the card is minimized
     QB.place(op); wait(0.2)                                # it shows under the Selected Find as the Decision Card is placed
     q = getattr(op, "quick", None)
     check("the Quick Bar names itself", q is not None and q.toolTip().startswith(PN.hover("Quick Bar")),
