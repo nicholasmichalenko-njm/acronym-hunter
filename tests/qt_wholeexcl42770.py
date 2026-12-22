@@ -122,11 +122,14 @@ check("Undo: off the effort's list and KX counted as before", XL.where_left_out(
 b = open_kx()
 highlight("KX-4410027")
 b.fix_excl["every"].click(); app.processEvents()
+# 4.276.0 (merged with DN-A 4.275.0, his card "Both ways, no extra question"): a document number sent to an exclusion
+# list writes its letters' rule (KX#), which leaves out this number and every other KX number
+NUM_ROWS = {"KX-4410027", __import__("docnumbers").rule_term("KX")}
 check("every effort: the whole number on the shared Exclusion Lists", (XL.where_left_out("KX-4410027", s) or ("",))[0] == "every"
-      and "KX-4410027" in SK.terms(), XL.where_left_out("KX-4410027", s))
+      and NUM_ROWS & set(SK.terms()), (XL.where_left_out("KX-4410027", s), sorted(SK.terms())))
 check("... KX not on it", "KX" not in SK.terms())
 op.undo_last(); app.processEvents()
-check("Undo: off the shared workbook", "KX-4410027" not in SK.terms() and XL.where_left_out("KX-4410027", s) is None)
+check("Undo: off the shared workbook", not NUM_ROWS & set(SK.terms()) and XL.where_left_out("KX-4410027", s) is None)
 # 4.277.0 (his card 16:20 MT: "Yes, and nothing pre-picked"): a meaning typed on the card goes with the longer term
 from PySide6.QtTest import QTest
 show("SCOPE")
@@ -140,13 +143,13 @@ if getattr(b, "typed", None) is not None:
 SB.key(op, "F"); app.processEvents()
 highlight("KX-4410027")
 b.fix_excl["effort"].click(); app.processEvents()
-row = next((r for r in XL.read(XL.effort_book(s))[XL.ACRONYMS] if r["term"] == "KX-4410027"), None)
+row = next((r for r in XL.read(XL.effort_book(s))[XL.ACRONYMS] if r["term"] in NUM_ROWS), None)
 check("a meaning typed on the card goes with the whole number", row is not None and row["meaning"] == "Kestrel rack tag number", row)
 op.undo_last(); app.processEvents()
 b = open_kx()
 highlight("KX-4410027")
 b.fix_excl["effort"].click(); app.processEvents()
-row = next((r for r in XL.read(XL.effort_book(s))[XL.ACRONYMS] if r["term"] == "KX-4410027"), None)
+row = next((r for r in XL.read(XL.effort_book(s))[XL.ACRONYMS] if r["term"] in NUM_ROWS), None)
 check("... none typed or clicked: no meaning", row is not None and row["meaning"] == "", row)
 op.undo_last(); app.processEvents()
 
