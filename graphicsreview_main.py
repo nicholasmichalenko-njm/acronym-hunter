@@ -1,4 +1,6 @@
-"""Graphics Review (GR1, open item 162): authors and designers mark up graphics, talk each mark through in its own
+"""Graphics Review (GR1, open item 162), since 4.286.0 (GI-B) the Author edition: authors mark up graphics, comment and
+decide; the designer side (resolving threads, new versions) is inside Stationkeeper (skqt/inappreview.py). Before:
+authors and designers mark up graphics, talk each mark through in its own
 thread, and decide on each version, by effort. Review Packs carry an effort's review and its pictures between PCs.
 A second program built from Stationkeeper's code (build.ps1 -App review, GraphicsReview.spec), slim: Qt and the
 shared network guard only, no engine, no reader, no Word. Its only files are in its own folder
@@ -58,7 +60,7 @@ def selftest(app, report):
         img = QImage(200, 120, QImage.Format_ARGB32); img.fill(QColor(31, 95, 173, 90))
         pic = os.path.join(folder, "selftest.png"); img.save(pic)
         store = grstore.Store(os.path.join(folder, "a")); store.set_me("Self Test")
-        w = ReviewWindow(store, app_version()); w.show(); app.processEvents()
+        w = ReviewWindow(store, app_version(), edition="author"); w.show(); app.processEvents()
         w.upload([pic])
         w.drawn("box", [10, 10, 50, 30])
         mid = w.version()["marks"][0]["id"]
@@ -71,7 +73,9 @@ def selftest(app, report):
         v = M.newest(back["pics"][0])
         ok = (w.windowTitle().startswith(APP_NAME) and v["marks"][0]["geom"] == [10, 10, 50, 30]
               and v["marks"][0]["comments"][0]["text"] == "Check this" and v["decisions"] == {"Self Test": M.WITH_CHANGES}
-              and os.path.isfile(other.picture_path(eid, v["file"])) and "app_gui" not in sys.modules)
+              and os.path.isfile(other.picture_path(eid, v["file"])) and "app_gui" not in sys.modules
+              and not any(a.text() in ("Edit roles...", "People and roles...") for m in w.menuBar().actions() if m.menu()
+                          for a in m.menu().actions()))      # 4.286.0 (GI-B): the Author edition picks no role
         detail = "version %s, engine %s" % (w.version_text, "loaded" if "app_gui" in sys.modules else "not loaded")
         w.close()
     except Exception as e:                           # noqa: BLE001  the build reads the report
@@ -108,7 +112,7 @@ def main(argv=None):
         name, ok = QInputDialog.getText(None, APP_NAME, "The name on your marks and comments:", text=store.me())
         if ok and name.strip():
             store.set_me(name)
-    w = ReviewWindow(store, app_version())
+    w = ReviewWindow(store, app_version(), edition="author")   # 4.286.0 (GI-B): the Author edition, no role picker
     winfit.place(w, kept["window"], (1440, 900))     # 4.205.0 (WS1): fits the screen; then as it was closed
     winfit.install(app)                              # pop-ups never bigger than the screen
     w.show()

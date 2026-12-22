@@ -135,6 +135,7 @@ class FileCard(QFrame):
                          "QPushButton:hover { text-decoration: underline; }" % S.BLUE)
         up.clicked.connect(lambda: panel.upload_version.emit(self.pid))
         self.upload = up
+        up.setVisible(M.is_designer(st, me))             # 4.285.0 (call b): a new version is the designer's
         lay.addWidget(up)
         foot = QHBoxLayout(); foot.setSpacing(6)
         word = M.strictest(v)
@@ -175,14 +176,15 @@ class FileCard(QFrame):
     def _card_menu(self, st, p, cur, v, me):
         menu = QMenu(self)
         showing_current = v is cur
-        if showing_current:                       # on any card that shows its current version (his ask 23:52 MT)
+        designer = M.is_designer(st, me)          # 4.287.0 (call b, review): versions are the designer's
+        if showing_current and M.may_replace(st, cur, me):   # on any card that shows its current version (his ask 23:52 MT)
             a = menu.addAction("Replace v%d file..." % cur["n"], lambda: self.panel.replace.emit(self.pid))
             a.setEnabled(not M.decided(cur))
             if M.decided(cur):
                 a.setToolTip("Someone has decided on v%d." % cur["n"])
-            if M.earlier(p, cur):
+            if designer and M.earlier(p, cur):
                 menu.addAction("Revert to previous version...", lambda: self.panel.revert.emit(self.pid, 0))
-        elif not v.get("deleted"):
+        elif designer and not showing_current and not v.get("deleted"):
             menu.addAction("Revert to v%d..." % v["n"], lambda n=v["n"]: self.panel.revert.emit(self.pid, n))
         if M.my_decision(v, me) and not M.locked(st, p["id"], v["n"]):
             menu.addAction("Undo Decision", lambda: self.panel.undo_decision.emit(self.pid))
