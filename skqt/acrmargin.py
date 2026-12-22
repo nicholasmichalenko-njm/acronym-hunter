@@ -10,7 +10,9 @@ from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QL
 import diag
 from . import design as D
 
-CARD_W = 320                     # the card's width: one number, so a look can change it (answer 9)
+CARD_W = 360                     # the card's width: one number, so a look can change it (answer 9); CS-A (call a): 360,
+                                 # so each row of tiles fits on one line
+CARD_H = 760                     # CS-A (design item 1): the decision card's height until he sets one; it scrolls inside
 GAP = 8                          # between the page and the card, and the card and the view's edge
 
 
@@ -64,7 +66,7 @@ def needed(b):
     w = vw if 50 < vw <= b.width() - 2 else b.width() - 2    # 4.187.12: the width the words really wrap at
     body = lay.totalHeightForWidth(w) if lay.hasHeightForWidth() else b.inner.sizeHint().height()
     body = max(body, b.inner.sizeHint().height())
-    top = b.pin_btn.sizeHint().height() if getattr(b, "pin_btn", None) is not None and not b.pin_btn.isHidden() else 0
+    top = b.grip.sizeHint().height() if getattr(b, "grip", None) is not None else 0
     foot = b.sizer.sizeHint().height() if getattr(b, "sizer", None) else 0
     return body + top + foot + 6
 
@@ -160,32 +162,42 @@ class Mover(QObject):
 
     def __init__(self, op, card):
         super().__init__(card)
-        self.op, self.card, self.start, self.at, self.moving = op, card, None, None, False
-        card.installEventFilter(self)
-        card.setCursor(Qt.OpenHandCursor)
+        self.op, self.card, self.start, self.at, self.moving, self.held = op, card, None, None, False, None
+        self.watched = []
+        self.watch(card)
+
+    def watch(self, w):
+        """CS-A (design item 2): w moves the card too (the grip strip, the card's own words); its hand opens and closes."""
+        w.installEventFilter(self)
+        w.setCursor(Qt.OpenHandCursor)
+        self.watched.append(w)
+        return w
 
     def eventFilter(self, obj, e):
         t = e.type()
         if t == QEvent.MouseButtonPress and e.button() == Qt.LeftButton:
             self.at = e.globalPosition().toPoint()
-            self.start, self.moving = self.at - self.card.pos(), False
+            self.start, self.moving, self.held = self.at - self.card.pos(), False, obj
+            obj.setCursor(Qt.ClosedHandCursor)            # CS-A: the hand closes as the mouse goes down, not after a move
             return True
         if t == QEvent.MouseMove and self.start is not None:
             from PySide6.QtWidgets import QApplication
             g = e.globalPosition().toPoint()
             if not self.moving and (g - self.at).manhattanLength() < QApplication.startDragDistance():
                 return True                                # a click, not a drag: a pinned card stays pinned
-            if not self.moving:
-                self.moving = True
-                self.card.setCursor(Qt.ClosedHandCursor)
+            self.moving = True
             p = g - self.start
             move_to(self.op, (p.x(), p.y()), save=False)
             return True
         if t == QEvent.MouseButtonRelease and self.start is not None:
             self.start = None
+            held, self.held = self.held, None
+            try:
+                (held or obj).setCursor(Qt.OpenHandCursor)
+            except RuntimeError:
+                pass
             if self.moving:
                 self.moving = False
-                self.card.setCursor(Qt.OpenHandCursor)
                 move_to(self.op, (self.card.x(), self.card.y()))
             return True
         return False
@@ -254,18 +266,24 @@ def frame(op):
     f.setGraphicsEffect(sh)
     f.setFixedWidth(width())
     outer = QVBoxLayout(f); outer.setContentsMargins(1, 1, 1, 1); outer.setSpacing(0)
-    top = QHBoxLayout(); top.setContentsMargins(10, 2, 6, 0)         # SF13: pin it to the right; 4.187.12: dragged anywhere
+    grip = QWidget(); grip.setObjectName("cardGrip")               # CS-A (design item 2): the term's line, always a grip
+    grip.setStyleSheet("QWidget#cardGrip{background:transparent}")
+    grip.setToolTip("Drag here to move the card")
+    top = QHBoxLayout(grip); top.setContentsMargins(12, 4, 6, 0); top.setSpacing(6)   # SF13: pin it to the right; 4.187.12: dragged anywhere
     f.mover = Mover(op, f)
+    f.mover.watch(grip)
+    f.grip, f.grip_row = grip, top
     f.pin_btn = QPushButton(PIN); f.pin_btn.setFlat(True); f.pin_btn.setCursor(Qt.PointingHandCursor)
     f.pin_btn.setStyleSheet(f"QPushButton{{color:{t['accent']};font-size:8pt;border:0;padding:1px 2px}}")
     f.pin_btn.clicked.connect(lambda: pin(op)); f.pin_btn.setVisible(free_at() is not None)
     top.addStretch(1); top.addWidget(f.pin_btn)
-    outer.addLayout(top)
+    outer.addWidget(grip)
     sa = QScrollArea(f); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame)
     sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-    sa.setStyleSheet("QScrollArea{background:transparent}")
+    sa.setStyleSheet("QScrollArea{background:transparent}QScrollBar:vertical{width:7px}")   # CS-A: a thin bar
     inner = QWidget(); inner.setObjectName("cardInner"); inner.setStyleSheet("QWidget#cardInner{background:transparent}")
-    v = QVBoxLayout(inner); v.setContentsMargins(12, 6, 12, 8); v.setSpacing(6)
+    f.mover.watch(inner)                                              # CS-A: the gaps between controls move it too
+    v = QVBoxLayout(inner); v.setContentsMargins(10, 6, 10, 8); v.setSpacing(6)   # CS-A: 10, so six tiles fit
     sa.setWidget(inner)
     outer.addWidget(sa)
     f.scroll, f.inner = sa, inner
@@ -289,7 +307,7 @@ def add_above_room(v, w):
 
 def room():
     """The width the card's contents have, inside its margins."""
-    return CARD_W - 2 - 24 - 4
+    return CARD_W - 2 - 20 - 4
 
 
 def wrap(text, widget, width=None):
@@ -326,31 +344,44 @@ def place(op):
         h_ = b.parentWidget()
         vp = h_.viewport().geometry()
         room_h = h_.height() - 2 * GAP
-        inner_h = needed(b)
-        while inner_h > room_h and getattr(b, "fold", None) is not None and b.fold():   # CD1: meanings fold first
-            b.inner.adjustSize()
-            inner_h = needed(b)
         saved = size_saved()
-        b.base_h = max(getattr(b, "base_h", 0) or 0, inner_h)       # SF18: never shrinks while it is open (Keep part)
-        h = max(60, min(max(b.base_h, saved[1] if saved else 0), room_h))
-        b.setFixedHeight(h)
-        b.layout().activate()                            # the scroll area's own width and frame, measured once laid out
-        vw = b.scroll.viewport()
-        lay = b.inner.layout()
-        over = (lay.totalHeightForWidth(vw.width()) if lay.hasHeightForWidth() else b.inner.sizeHint().height()) - vw.height()
-        if over > 0 and h < room_h:
-            h = min(room_h, h + over)
-            b.base_h = max(b.base_h, h)
+        if saved or getattr(b, "steady", False):         # CS-A (design item 1; his words 2026-12-21 17:21 MT: "it didn't
+            want = saved[1] if saved else CARD_H         # stay resized. It expanded again"): the size he set is the size,
+            b.base_h = 0                                 # smaller too, and every find's card is that one size; what does
+            b.setFixedHeight(max(60, min(want, room_h))) # not fit scrolls inside the card
+        else:
+            inner_h = needed(b)
+            while inner_h > room_h and getattr(b, "fold", None) is not None and b.fold():   # CD1: meanings fold first
+                b.inner.adjustSize()
+                inner_h = needed(b)
+            b.base_h = max(getattr(b, "base_h", 0) or 0, inner_h)       # SF18: never shrinks while it is open (Keep part)
+            h = max(60, min(b.base_h, room_h))
             b.setFixedHeight(h)
+            b.layout().activate()                        # the scroll area's own width and frame, measured once laid out
+            vw = b.scroll.viewport()
+            lay = b.inner.layout()
+            over = (lay.totalHeightForWidth(vw.width()) if lay.hasHeightForWidth() else b.inner.sizeHint().height()) - vw.height()
+            if over > 0 and h < room_h:
+                h = min(room_h, h + over)
+                b.base_h = max(b.base_h, h)
+                b.setFixedHeight(h)
         at = free_at()
         if at is not None:                               # SF13: where it was put, kept inside the view
             move_to(op, at, save=False)
+            _quick(op)
             return b.geometry()
         x = vp.right() + 1 + GAP
         y = vp.top()                                     # SF18: pinned, it stays at the top of the margin
         b.move(int(x), int(max(0, y)))
         b.raise_()
+        _quick(op)     # CS-A: the quick bar follows its find
         return b.geometry()
     except RuntimeError:                 # the view closed under it
         op.bar = None
         return None
+
+
+def _quick(op):
+    """CS-A: the quick bar follows its find (a plain import, so the build bundles it)."""
+    from . import quickbar
+    quickbar.place(op)

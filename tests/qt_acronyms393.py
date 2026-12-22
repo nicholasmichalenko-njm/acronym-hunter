@@ -226,9 +226,11 @@ check("a passage of typed text shows with every find as a link", op.state == "te
 k0 = next(i for i in range(len(op.items)) if op.visible(i))
 op.link(f"f:{k0}"); app.processEvents()
 check("a click on a find selects it", op.sel == [k0] and op.bar is not None)
+op.window().activateWindow(); op.bar.typed.setFocus(); app.processEvents()   # 4.276.0: the meaning box in use first
+op.text.setFocus(); app.processEvents()
 c = op.text.textCursor(); c.setPosition(0); c.setPosition(5, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
 op.text_selected(); app.processEvents()
-check("SF18 (4.168.1): with a find's card open, words selected to copy keep the card on its find", op.sel == [k0]
+check("SF18 (4.168.1, 4.276.0): with a find's card open and its meaning box in use, words selected to copy keep the card on its find", op.sel == [k0]
       and op.bar is not None and op.bar.kind == "decide", (op.sel, op.bar.kind if op.bar else None))
 op.text.setTextCursor(c)
 op.use_as_meaning(op.text.textCursor().selectedText()); app.processEvents()
@@ -279,8 +281,8 @@ labs = [b.text() for b in op.bar.findChildren(QPushButton)] if op.bar is not Non
 check("4.26.1: the bar holds Plural of, A form of (4.188.1: no Part of a longer term); SF18 (4.168.1): no More menu",
       all(x in labs for x in ("Plural of...", "A form of...")) and "Part of a longer term..." not in labs and "More" not in labs
       and not hasattr(SB, "more"), labs)
-check("... its buttons read Add to effort list and Not a term (4.56.0: no Ignore)", any(x.startswith("Add to effort list") for x in labs)
-      and any(x.startswith("Not a term") for x in labs) and not any("Ignore" in x for x in labs), labs)
+check("... its buttons read Add to effort list and Not a term (4.56.0: no Ignore; 4.282.0: Fix and mark Not a term)",
+      any(x.startswith("Add to effort list") for x in labs) and any("Not a term" in x for x in labs) and not any("Ignore" in x for x in labs), labs)
 
 # 4.187.9 (his words, 2026-12-14 12:56 MT: "highlight something and select it as not text and have it influence
 # subsequent scans"): Not text on a box drawn keeps its reading off every later picture reading on this PC

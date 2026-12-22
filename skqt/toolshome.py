@@ -185,13 +185,14 @@ class UseDialog(QDialog):
 
 def _files_in_documents(h):
     """4.224.0 (Nicholas 2026-12-18: a document dragged in before an effort was made, sent to Acronyms in the effort he
-    named, was scanned but "not at all in the doc menu for the effort"): in a real effort (not a program, quick work or
-    Unfiled) a file handed to Acronyms goes through Documents' Add documents window, like Acronyms' own Add a file."""
-    import programs as PG
+    named, was scanned but "not at all in the doc menu for the effort"): in a real effort or a program (not quick work or
+    Unfiled) a file handed to Acronyms goes through Documents' Add documents window, like Acronyms' own Add a file. A
+    program was left out until the program-documents fix (Nicholas 2026-12-21: "I didn't see that it populated the
+    documents panel for the program"); a program has its own Documents."""
     import quickhomes as QH
     import unfiled as UF
     name = h.effort_name if h.ws is not None else ""
-    return bool(name) and name != UF.NAME and not PG.is_program(h.efforts, name) and not QH.is_quick(h.efforts, name) \
+    return bool(name) and name != UF.NAME and not QH.is_quick(h.efforts, name) \
         and not (h.efforts.get(name) or {}).get("unfiled") and getattr(h, "library_page", None) is not None
 
 

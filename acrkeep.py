@@ -56,6 +56,27 @@ def part_of(term, picked):
     return "" if part == term or not any(c.isalpha() for c in part) else part
 
 
+def parts_each(term, picked):
+    """KE1 (his words 2026-12-21 16:42 MT: "sometimes it find something like LH MLG but I can't keep both as separate. I
+    can only keep one at a time. I need to be able to keep both as separate if I choose while not choosing to keep LH MLG
+    as one"): the picked pieces as separate parts, split where a mark (a space, a slash, a hyphen) stands between them;
+    pieces side by side stay one part (T2 of T2MDS). Only parts with a letter; [] when fewer than two."""
+    ps = pieces(term)
+    idx = sorted(i for i in set(picked) if 0 <= i < len(ps) and ps[i][3])
+    runs = []
+    for i in idx:
+        if runs and runs[-1][-1] == i - 1:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    out = []
+    for r in runs:
+        p = term[ps[r[0]][1]:ps[r[-1]][2]]
+        if any(c.isalpha() for c in p) and p != term and p not in out:
+            out.append(p)
+    return out if len(out) >= 2 else []
+
+
 def typed_part(term, text):
     """SF5 (4.167.4): a part typed in, as written in the find ("" when it is not in it, is all of it, or has no letter)."""
     text = "".join(str(text or "").split())
@@ -146,6 +167,52 @@ def keep(s, find, part, every=None):
         s.save()
         return len(tied)
     return tied, back
+
+
+def keep_each(s, find, parts):
+    """KE1: each part is its own find to decide, and the find as written is not kept as one term: it is tied to the first
+    part (as keep does), and every other part is found where the find is. Returns (the parts kept, a function that takes
+    it all back)."""
+    parts = [" ".join(str(p or "").split()) for p in (parts or [])]
+    parts = [p for i, p in enumerate(parts) if p and p != find and p in (find or "") and p not in parts[:i]]
+    rec = (s.results or {}).get(find)
+    if len(parts) < 2 or rec is None:
+        return [], None
+    was = rec.get("status")
+    tied, back_first = keep(s, find, parts[0])
+    if not tied:
+        return [], None
+    locs = list(rec.get("locations") or [])
+    made, grew = [], {}
+    for p in parts[1:]:
+        have = s.results.get(p)
+        if have is None:
+            item = dict(rec)
+            for k in ("form_of", "alt_of", "plural_of", "part_of", "selected_definition", "excluded", "effort", "known",
+                      "from_forms", "list_definition"):
+                item.pop(k, None)
+            item.update(locations=list(locs), definitions=[], manual=True, kept_from=find)
+            if was:
+                item["status"] = was                      # the find's own, from before it was tied
+            s.results[p] = item
+            s.manual_items[p] = dict(item)
+            made.append(p)
+        else:
+            grew[p] = list(have.get("locations") or [])
+            have["locations"] = list(dict.fromkeys(grew[p] + locs))
+    s.save()
+
+    def back():
+        for p in made:
+            s.results.pop(p, None)
+            s.manual_items.pop(p, None)
+        for p, old in grew.items():
+            if p in s.results:
+                s.results[p]["locations"] = old
+        back_first()
+        s.save()
+        return len(parts)
+    return parts, back
 
 
 def apply(s):

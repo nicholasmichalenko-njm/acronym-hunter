@@ -1,16 +1,18 @@
 """The define pass on the list (4.168.3, DF1; cards T13 "A define pass on The list" and T14 "Fill them all with one
 button"). While Show is No definition yet: one line above the list says how many terms have no definition and how many
 have one known meaning, with Fill the ones with one meaning (then how many were written, and Undo); the selected term's
-meanings stand above the preview of where it was found, and a click or 1 to 5 writes the definition and moves to the
-next term with none. Type a new meaning... asks for one; No meaning yet (0) moves on without writing (NM1). The keys
-work while the list has the focus, so typing in Search is never taken. The rules are acrdefine. No AI; nothing leaves
+meanings stand above the preview of where it was found, and a click writes the definition and moves to the next term
+with none. Type a new meaning... asks for one; No meaning yet moves on without writing (NM1). 4.281.0 (his words
+2026-12-21: "I don't want them assigned by default"): no number keys and no numbers on the buttons; a key set on Settings
+> Keyboard shortcuts (Meaning 1 to 5, No meaning yet) works while the list has the focus, so typing in Search is never
+taken, and the button's hover names it. The rules are acrdefine. No AI; nothing leaves
 the PC."""
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QVBoxLayout, QWidget
 import acrdefine as DF
 import acrmeanings as MN
 import diag
+import keys as K
 from . import design as D
 from . import acrmeanedit as ME
 
@@ -21,7 +23,7 @@ MOST = 5
 
 
 def install(page, box):
-    """The line above the list (hidden until the pass is on) and the keys 0 to 5 on the list."""
+    """The line above the list (hidden until the pass is on) and the keys for 0 to 5 on the list (none until set)."""
     w = page.define_line = QWidget()
     h = QHBoxLayout(w); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["m"])
     page.define_text = D.label("", "label", wrap=False)
@@ -33,9 +35,7 @@ def install(page, box):
     page.filled = {}
     box.addWidget(w)
     for k in range(MOST + 1):
-        sc = QShortcut(QKeySequence(str(k)), page.table)
-        sc.setContext(Qt.WidgetWithChildrenShortcut)
-        sc.activated.connect(lambda k=k: take(page, k))
+        K.make(f"acr:meaning{k}" if k else "acr:none", page.table, lambda k=k: take(page, k), context=Qt.WidgetWithChildrenShortcut)
     return w
 
 
@@ -76,11 +76,12 @@ def panel(page, term):
     w = QWidget()
     v = QVBoxLayout(w); v.setContentsMargins(0, 0, 0, D.SPACE["s"]); v.setSpacing(D.SPACE["xs"])
     xs = w.meanings = DF.known(s, term)[:MOST]
-    v.addWidget(D.label(f"Define {term}" + (": click a meaning, or press its number" if xs else ": no meaning is known for it"), "label"))
+    v.addWidget(D.label(f"Define {term}" + (": click a meaning" if xs else ": no meaning is known for it"), "label"))
     for i, x in enumerate(xs, 1):
-        b = D.button(f"{i}  {x['definition']}" + _text(x), None, lambda _c=False, i=i: take(page, i),
-                     x["why"] if x.get("customer") else "From " + MN.words(x["source"])
-                     + (f", and from the text: {x['text']}" if x.get("text") and x["source"] != "Text" else f": {x['text']}" if x.get("text") else ""))
+        b = D.button(f"{x['definition']}" + _text(x), None, lambda _c=False, i=i: take(page, i),
+                     (x["why"] if x.get("customer") else "From " + MN.words(x["source"])
+                      + (f", and from the text: {x['text']}" if x.get("text") and x["source"] != "Text" else f": {x['text']}" if x.get("text") else ""))
+                     + K.tip(f"acr:meaning{i}"))
         if x.get("customer"):                           # 4.151.0 (CL1): the customer's list in its color, and by name
             b.setStyleSheet(f"color: {D.tokens()['cust']}; text-align: left;")
         else:
@@ -98,7 +99,8 @@ def panel(page, term):
                         "and the writer's next packet)")
     v.addWidget(w.review)
     v.addWidget(D.button(NEW, "ghost", lambda: typed(page, term), "A meaning that is not listed here"))
-    v.addWidget(D.button(f"0  {NONE}", "ghost", lambda: take(page, 0), "Leaves it with no definition for now and moves to the next term"))
+    v.addWidget(D.button(NONE, "ghost", lambda: take(page, 0), "Leaves it with no definition for now and moves to the next term"
+                         + K.tip("acr:none")))
     return w
 
 

@@ -120,17 +120,17 @@ check("... the meanings: round marks, the first picked, each with where it is fr
 check("... + Also on each meaning not picked, its hover text short", not b.inline_rows[0].also.isVisibleTo(b)
       and b.inline_rows[1].also.isVisibleTo(b) and b.inline_rows[1].also.text() == "+ Also"
       and b.inline_rows[1].also.toolTip() == "Keep this meaning too")
-order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Pick letters...", "Tag: Author Review", "This effort",
-         "Ordinary word", "Edit the find..."]          # 4.233.0 (NC1): the Not a term choices on the card, under Author review
-check("... then It is on one line, Add, Author review, the Not a term rows, then Change the term",
+order = ["Acro.", "Abb.", "Unit", "Symbol", "Add to effort list", "Tag: Author Review", "This effort",
+         "Ordinary word", "Edit the find...", "Pick letters..."]   # CS-A: Author review beside Add; Pick letters on Change the term
+check("... then It is on one line, Add with Author review beside it, the Not a term rows, then Change the term",
       [x for x in labs if x in order] == order and len({b.type_btns[n].y() for n in b.type_btns}) == 1
-      and b.four["later"].y() > b.main.y() and "not" not in b.four, labs)
+      and abs(b.four["later"].geometry().center().y() - b.main.geometry().center().y()) <= 3 and "not" not in b.four, labs)
 check("SF18: no More menu; every action is on the card (4.233.0: no Not a term... step)", "More" not in labs and "Not a term..." not in labs
       and {"Exclusion list: every effort", "This page only", "Ordinary word"} <= set(labs))
 check("... nothing is wider than the card", all(x.geometry().right() <= MG.room() + 30 for x in b.findChildren(QPushButton) if x.isVisibleTo(b)))
 # 4.169.0: the type tags' legend (his words of 2026-12-09 17:18 MT) adds one line above the page, about 22 px
-check("the card stays inside a 700 px view and does not scroll", op.text.height() >= 660 and b.height() <= op.text.height()
-      and b.inner.sizeHint().height() <= b.height() + 2, (b.height(), b.inner.sizeHint().height(), op.text.height()))
+check("the card stays inside a 700 px view (CS-A, call f: what does not fit scrolls inside it)", op.text.height() >= 660
+      and b.height() <= op.text.height(), (b.height(), b.inner.sizeHint().height(), op.text.height()))
 
 w.resize(1600, 700); app.processEvents(); MG.place(op); app.processEvents()
 check("a short view: the meanings stay in their box that scrolls; the buttons stay", b.height() <= op.text.height() and b.inline_rows[0].isVisibleTo(b)
@@ -185,8 +185,8 @@ from skqt import decidecard as _DCD
 _two = [{"term": "QZB", "conf": 0.9, "box": (0, 0, 9, 9)}, {"term": "QZB", "conf": 0.8, "box": (20, 0, 29, 9)}]
 check("4.187.9: Not text is offered when one term is picked in several places in pictures", len(_DCD.picture_finds(_two)) == 2
       and not _DCD.picture_finds(_two + [{"term": "QZC", "conf": 0.9}]) and not _DCD.picture_finds([{"term": "QZB", "conf": None}]))
-check("4.187.9: Pick letters (was Keep part) is not highlighted (his words, 12:42 MT); 4.188.1: a small link under Add",
-      b.b_keep is not None and b.b_keep.property("kind") == "ghost")
+check("4.187.9: Pick letters (was Keep part) is not highlighted (his words, 12:42 MT); CS-A: a blue tile on Change the term",
+      b.b_keep is not None and b.b_keep.property("kind") is None and b.b_keep in b.choices)
 check("4.187.9: Fix the reading has Symbols, Subscript, Superscript and Normal beside the box",
       all(b.cand_tools[k].isVisibleTo(b) for k in ("symbols", "sub", "sup", "normal")))
 b.cand.setText("HZ27"); b.cand.setSelection(3, 1); b.cand_tools["sub"].click(); app.processEvents()
@@ -203,7 +203,7 @@ check("... Esc: the term as read again, nothing changed", b.middle.isVisibleTo(b
 check("SF18: no Later reasons on the card (Author review is one press)", "Come back to it" not in labels(b))
 check("every action of the old card is still on it", all(x in [y.text() for y in b.findChildren(QPushButton)] for x in
       ("Pick letters...", "Plural of...", "A form of...", "Exclusion list: every effort", "This page only",
-       "Author review", "Fix and add to effort list")))
+       "Fix and mark for author review", "Fix and add to effort list")))
 
 # ---- SF18 (4.168.1; his words 2026-12-09: "The pop up window for selection in the acronyms needs to be resizeable..right now
 # it requires scrolling already and clicking keep part shrinks the window ... pinning to the right means that it should stay

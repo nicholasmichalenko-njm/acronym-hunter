@@ -249,7 +249,7 @@ def exclude(session, terms, where, meanings=None):
         item = {"term": key, "meaning": (meanings or {}).get(t, "") or (meanings or {}).get(key, ""),
                 "added_from": getattr(L, "name", "") or ""}
         if where != "ordinary" and DN.letters_of(key):       # 4.275.0 (DN-A): a number writes its letters' rule, KF#
-            item = DN.row(DN.letters_of(key), item["added_from"])
+            item = dict(DN.row(DN.letters_of(key), item["added_from"]), **({"meaning": item["meaning"]} if item["meaning"] else {}))   # 4.276.0: WX-A's meaning kept
         try:
             if XL.add(tab, [item], book):
                 added.append(item["term"])
@@ -352,6 +352,7 @@ def move_back(session, moves):
 def reapply(session):
     apply(session.results)
     apply_effort(session.results, XL.effort_book(session))
+    __import__("acronlyas").apply(session)                 # 4.280.0 (OM1)
     session.save()
 
 

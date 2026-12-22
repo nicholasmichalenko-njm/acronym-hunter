@@ -4,7 +4,7 @@ tracked, Fix in the copy (Enter) or Leave it (X), and the volume's Acronyms tabl
 draft as tracked changes (written again from the draft each time, so Undo is exact); the draft is never changed.
 acrfix holds the rules. 4.155.0 (FU1): the findings in reading order; each answer (Fix, or Leave as it is) is kept for the
 volume (firstusefix), so the next draft asks only what is new, and written for the macros' Apply first-use fixes.
-Keys: Enter = Fix and go on, L = Leave as it is, N = next.
+Keys: Enter = Fix and go on (4.281.0: Leave and next only once set in Settings).
 4.169.0 (NT4; his pick T3, "Its own tab"): the review is the body of Acronyms > First use, not a window. Its commands
 are on that tab's one bar (Fix is the main button, then Leave as it is, Fix all of this kind, Next first use; 4.197.0
 (FU4): Save fixes for Word is gone, every answer is written for Word at once and Word's answers are read back); Undo the last fix and Open the copy's folder are on its last line; Flag for the author... is on a finding's
@@ -13,7 +13,9 @@ right-click. A term not in the list is decided on Decide, and the volume's Acron
 Leave as it is are Accept and Deny (the answers kept are still "fix" and "leave", as Word reads them); the findings are
 grouped by kind with a heading row each, Missing first use first, under the states To decide, Accepted and Denied; Undo
 the last decision (Ctrl+Z) takes back the last Accept, Deny or Accept all; Flag for the author... and Count first use
-from here left a finding's right-click (the start moves from the Counted from line). Keys: Enter = Accept, D = Deny.
+from here left a finding's right-click (the start moves from the Counted from line). Keys: Enter = Accept. 4.281.0 (his
+words 2026-12-21: "I don't want them assigned by default"): Deny and the next finding (D, X, L, N) have a key only once one
+is set on Settings > Keyboard shortcuts.
 Rules only (No AI); nothing leaves the PC."""
 import html, os
 
@@ -26,6 +28,7 @@ import firstusefix as FX
 import firstusestart as FS
 import acrpage as P
 import diag
+import keys as K
 from . import design as D
 
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
@@ -84,9 +87,10 @@ class DraftsCheck(QWidget):
         body.addWidget(self.card, 2)
         self.copy_line = D.label("", "muted"); self.copy_line.setTextFormat(Qt.RichText); v.addWidget(self.copy_line)
         self.copy_line.linkActivated.connect(lambda h: self.undo() if h == "undo" else None)
-        for seq, fn in ((Qt.Key_Return, self.take), (Qt.Key_Enter, self.take), ("D", self.leave), ("X", self.leave),
-                        ("L", self.leave), ("N", self.next_one), (QKeySequence.Undo, self.undo)):
+        for seq, fn in ((Qt.Key_Return, self.take), (Qt.Key_Enter, self.take), (QKeySequence.Undo, self.undo)):
             sc = QShortcut(QKeySequence(seq), self); sc.setContext(Qt.WidgetWithChildrenShortcut); sc.activated.connect(fn)
+        for name, fn in (("acr:fu_leave", self.leave), ("acr:fu_next", self.next_one)):     # 4.281.0: none until set
+            K.make(name, self, fn, context=Qt.WidgetWithChildrenShortcut)
         if path:
             self.load(path)
 

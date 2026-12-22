@@ -110,16 +110,17 @@ def no_rows():
 # ---- XS3: the card's list, grouped
 MG.set_free(None); MG.set_size(None)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
-words = [b.why[k].text() for k in b.why]          # 4.233.0 (NC1): on the card, one click each
+words = [b.why[k].text() for k in b.why if b.why[k].isEnabled()]   # 4.233.0 (NC1): one click each; 4.282.0: greyed ones stay
 check("the choices: This effort first, then This document, This page only, Part of a word..., Ordinary word, Exclusion list",
       words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: this effort",
-                "Exclusion list: every effort"], words)
-heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
-check("... under two headings, Not a term here and Never a term", ["<b>Not a term here:</b>", "<b>Never a term:</b>"] == [h for h in heads if h in ("<b>Not a term here:</b>", "<b>Never a term:</b>")], heads)
-order = [x.text() for x in b.middle.findChildren(QWidget) if isinstance(x, (QAbstractButton, QLabel)) and x.isVisibleTo(b)]
+                "Exclusion list: every effort"], words)   # 4.280.0 (OM1): only as a meaning once a meaning is chosen
+heads = [x.text() for x in b.middle.findChildren(QLabel, "tileHead") if x.isVisibleTo(b)]     # 4.282.0 (CS-A): row headings
+check("... under two headings, Not a term here and Never a term",
+      [h for h in heads if h in ("Not a term here", "Never a term")] == ["Not a term here", "Never a term"], heads)
+y = lambda w: w.mapTo(b, w.rect().topLeft()).y()
+hd = {x.text(): x for x in b.middle.findChildren(QLabel, "tileHead")}
 check("... Not a term here before its choices, Never a term before the exclusion list",
-      order.index("<b>Not a term here:</b>") < order.index("This page only") < order.index("<b>Never a term:</b>")
-      < order.index("Exclusion list: every effort"), order)
+      y(hd["Not a term here"]) < y(b.why["here"]) < y(hd["Never a term"]) < y(b.why["excl_every"]), heads)
 check("... each choice still says what it does", all(b.why[k].toolTip() for k in b.why))
 
 

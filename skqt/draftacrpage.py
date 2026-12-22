@@ -45,10 +45,12 @@ class DraftAcrPage(QWidget):
         # 4.250.0 (AM5, his C41 and card of 2026-12-20): Accept and Deny in place of Fix and Leave as it is
         self.b_fix = bar.primary("Accept", lambda: rv.take(), "Accept this fix: kept for the next draft, written for the Word "
                                  f"form ({MACRO}) at once, and put in the copy as tracked changes at Export")
-        self.b_leave = bar.add("Deny", lambda: rv.leave(), "No change here: kept for the next draft, not asked again")
+        self.b_leave = bar.add("Deny", lambda: rv.leave(), "No change here: kept for the next draft, not asked again"
+                              + __import__("keys").tip("acr:fu_leave"))
         self.b_all = bar.add("Accept all of this kind", lambda: rv.take_all(), "Accept every finding in this group")
         rv.on_current = self._words
-        bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order (N)")
+        bar.add("Next first use", lambda: rv.next_one(), "The next finding, in reading order"
+                + __import__("keys").tip("acr:fu_next"))     # 4.281.0: a key named only once one is set
         # FT-B (his answer FT4, "Export copy button, opens in Word"): Fix writes no file; this writes the copy and opens it
         bar.add("Export copy with first-use changes", lambda: rv.export_copy(),
                 "A copy of the draft with every Fix as tracked changes, beside the draft, opened in Word")

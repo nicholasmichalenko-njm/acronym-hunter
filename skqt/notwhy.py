@@ -24,40 +24,71 @@ HERE_HEAD = "Not a term here"          # 4.200.0 (XS-A): a real term, not used a
 NEVER_HEAD = "Never a term"            # the scan's mistake: an ordinary word, the exclusion list, or no text at all
 TIP = "Not a term: one click, in the rows under Add"
 SAYS = {
-    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of this effort (key X)."),
+    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of this effort."),
     "doc": ("This document", "Every place in this document, in later scans of it too. It stays a find in the effort's "
                              "other documents."),     # 4.220.0 (his words 2026-12-17 15:26 MT)
     "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
     "inword": ("Part of a word...", "Read inside a longer word, like A in Adjudicate. Never found inside that word again, "
                                     "in every effort on this PC; found on its own, it is still a find."),
+    "misread": ("Misread", "Read wrong, not worth fixing: ignored in this effort; its picture waits in the Training "
+                           "library"),        # MR-A (4.276.0, his cards 2026-12-21 15:55 MT), call (c)
     "ordinary": ("Ordinary word", "WILL, OF, CAUTION: on the shared Ordinary Words list, never offered again in any effort, "
                                   "in any capitals. Not the exclusion list."),     # 4.233.0 (OW1)
     "excl_effort": ("Exclusion list: this effort", "On purpose: the Exclusion List tab of this effort's workbook, as "
                                                    "written. Its drafts skip it too."),
     "excl_every": ("Exclusion list: every effort", "On purpose: the shared Exclusion Lists beside Global Standards, as "
                                                    "written, for every effort and every PC that reads it."),
+    "excl_only": ("Exclusion list: only as a meaning", "Left out only where it reads as the meaning picked or typed above: "
+                                                       "the meaning spelled out with it, or a state code in an address. "
+                                                       "Its other uses still come to decide."),   # 4.280.0 (OM1)
     "nottext": ("Not text", "Only lines or marks in the picture. Never read again in a picture on this PC."),
 }
 
 
-def _row(op, f, m, head, keys, fns):
-    from .adaptive import FlowLayout
-    shown = [k for k in keys if fns.get(k) is not None]
-    if not shown:
-        return
-    row = FlowLayout(); row.setSpacing(6)
-    row.addWidget(D.label(f"<b>{head}:</b>", "muted", wrap=False))   # on the row's own line (4.233.0: the card fits 700 px)
-    for k in shown:
-        words, says = SAYS[k]
-        b = D.button(words, None, fns[k], says)
-        row.addWidget(b)
+# CS-A (4.282.0; his card CS-Q1 2026-12-21 17:25 MT: "A: a row per kind, icons, color"): each choice is a tile, its icon
+# over a short word (call b), its full name and what it does in the hover. The order on the row is fixed and a choice that
+# does not apply to this find is greyed in its place (design item 1), so a tile is in the same spot on every card.
+TILE = {"effort": ("effort", "This\neffort"), "doc": ("doc", "This\ndocument"), "here": ("page", "This\npage"),
+        "inword": ("inword", "In a\nword"), "misread": ("misread", "Misread"), "nottext": ("nottext", "Not text"),
+        "ordinary": ("ordinary", "Ordinary\nword"), "excl_effort": ("excl_effort", "Exclude:\nthis effort"),
+        "excl_every": ("excl_every", "Exclude:\nall efforts"), "excl_only": ("excl_only", "Only as\nmeaning")}
+HERE_KEYS = ("effort", "doc", "here", "inword")
+NEVER_KEYS = ("misread", "nottext", "ordinary", "excl_effort", "excl_every", "excl_only")
+WHY_NOT = {"doc": "this find is not in a document of the effort",
+           "inword": "pick one find for this",
+           "misread": "only for a find read from a picture or a scanned page",
+           "nottext": "only for a find in a picture",
+           "excl_effort": "this effort has no workbook yet (its Exclusion List tab is in it)",
+           "excl_only": "pick one find for this"}
+
+
+def _row(op, f, m, kind, head, keys, fns):
+    from . import cardtiles as CT
+    tiles = []
+    for k in keys:
+        icon, words = TILE[k]
+        name, says = SAYS[k]
+        says += __import__("keys").tip("acr:not") if k == "effort" else ""    # 4.281.0: a key named only once set
+        fn = fns.get(k)
+        b = CT.Tile(kind, icon, words, name, says, fn)
+        b.na = None
+        if fn is None:
+            b.na = WHY_NOT.get(k, "not for this find")
+            CT.grey(b, b.na)
+        tiles.append(b)
         f.why[k] = b
-    m.addLayout(row)
+    return CT.row(m, kind, head, tiles)
 
 
-def build(op, f, m, pictures):
+def read_finds(items):
+    """MR-A (4.276.0): the picked finds when every one was read from a picture or a scanned page (it has a reading
+    confidence), else []: a find typed in a document has no misread."""
+    return list(items) if items and all(x.get("conf") is not None for x in items) else []
+
+
+def build(op, f, m, pictures, reads=()):
     """The two rows, in the card's middle m (under Add and Author review). pictures: the picture finds of the one term
-    picked (Not text)."""
+    picked (Not text); reads: the picked finds when all were read from a picture (Misread, first on Never a term)."""
     from . import acrdecide as DC, acrselbar as SB, exclask as XA
     f.why = {}
     one = len(f.terms) == 1
@@ -65,14 +96,17 @@ def build(op, f, m, pictures):
             "doc": (lambda: DC.in_doc(op, f.terms)) if DC.doc_name(op) else None,
             "here": lambda: DC.here(op, f.terms),
             "inword": (lambda: part_word(op, f.terms[0])) if one else None}
-    never = {"ordinary": lambda: DC.exclude(op, f, "ordinary"),
+    never = {"misread": (lambda: DC.misread(op, f, list(reads))) if reads else None,
+             "ordinary": lambda: DC.exclude(op, f, "ordinary"),
              "excl_effort": (lambda: DC.exclude(op, f, "effort")) if XA.has_book(op.session) else None,
              "excl_every": lambda: DC.exclude(op, f, "every"),
+             "excl_only": (lambda: DC.exclude_only(op, f)) if one else None,
              "nottext": (lambda: SB.not_text(op, pictures[0])) if pictures else None}
-    _row(op, f, m, HERE_HEAD, ("effort", "doc", "here", "inword"), here)
-    _row(op, f, m, NEVER_HEAD, ("ordinary", "excl_effort", "excl_every", "nottext"), never)
+    f.here_row = _row(op, f, m, "here", HERE_HEAD, HERE_KEYS, here)
+    f.never_row = _row(op, f, m, "never", NEVER_HEAD, NEVER_KEYS, never)
     f.b_here, f.b_doc, f.b_nottext = f.why.get("here"), f.why.get("doc"), f.why.get("nottext")
     f.excl = {k[5:]: f.why[k] for k in ("excl_effort", "excl_every") if k in f.why}
+    f.b_only = f.why.get("excl_only")                       # 4.280.0 (OM1)
     f.why_w = None
     return f.why
 
