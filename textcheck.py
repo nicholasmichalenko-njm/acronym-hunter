@@ -44,7 +44,10 @@ def w_text(el, owner=None):
             if tag == MC_FALLBACK or (owner is not None and tag == _W + "p" and ch is not owner):
                 continue
             if tag == _W + "t":
-                out.append(ch.text or "")
+                t = ch.text or ""
+                if t and node.tag == _W + "r" and _raised(node):   # UP-A: in, then a raised 3, reads in³ (same length)
+                    t = __import__("unitpower").raised_run("".join(out[-8:]), t)
+                out.append(t)
             elif node.tag == _W + "r" and tag in space:         # a tab stop in the paragraph's settings is not text
                 out.append(" ")
             elif node.tag == _W + "r" and tag == _W + "noBreakHyphen":
@@ -52,6 +55,12 @@ def w_text(el, owner=None):
             walk(ch)
     walk(el)
     return "".join(out)
+
+
+def _raised(run):
+    """Whether a Word run is set Superscript (its own formatting, w:vertAlign)."""
+    va = run.find(_W + "rPr/" + _W + "vertAlign")
+    return va is not None and va.get(_W + "val") == "superscript"
 
 
 def w_lines(el):

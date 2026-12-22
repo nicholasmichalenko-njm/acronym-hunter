@@ -12,12 +12,15 @@ customer's documents they are only noted ("The customer writes POP"). Worked out
 The automatic tie of other capitals (VT1) never ties a wrong form. Rules only (No AI); nothing leaves the PC; no Qt."""
 import acrlook as LK
 import teamsheet as TSH
+import unitpower as UP
 
-CASE, SPELL = "Incorrect letter case", "Misspelling"
+CASE, SPELL, POWER = "Incorrect letter case", "Misspelling", "Power written with ^"
 
 
 def reason(wrong, right):
-    """Incorrect letter case when only capitals differ, else Misspelling (design 2)."""
+    """Incorrect letter case when only capitals differ, Power written with ^ for in^3 (UP-A), else Misspelling (design 2)."""
+    if UP.right(wrong) == right:
+        return POWER
     return CASE if TSH.case_only(wrong, right) else SPELL
 
 
@@ -39,14 +42,15 @@ def rules(rec):
 
 
 def wrong_of(term, rules_):
-    """The right form this find is a wrong form of, or None."""
+    """The right form this find is a wrong form of, or None. A unit power written with a caret is always a wrong form of
+    the raised one (in^3 of in³; UP-A, his card 2026-12-21 16:44 MT "Yes, the unit with its power")."""
     for right, wrongs in rules_:
         if term == right:
             return None
     for right, wrongs in rules_:
         if any(TSH.is_wrong(term, w, right) for w in wrongs):
             return right
-    return None
+    return UP.right(term)
 
 
 def session_rules(s):
