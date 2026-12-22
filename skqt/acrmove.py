@@ -207,10 +207,23 @@ def handled(op):
     return max(order_of(x) for x in xs) if xs else None
 
 
+def _nth_of(op, at):
+    """(term, n): the find at order key at is the n-th of its term on the place in reading order (the same in the text
+    view and on the pages, so Back finds it in either)."""
+    x = next((x for x in op.items if order_of(x) == at), None)
+    if x is None:
+        return (None, 0)
+    same = sorted((order_of(y) for y in op.items if y.get("term") == x.get("term")))
+    return (x.get("term"), same.index(at))
+
+
 def decided(op, msg="", undo=None, move=True, line=None):
     """Every decision ends here. line: the sentence for the line with Undo; undo: a function that takes the press back.
     Then the page and the list are drawn again and (move) the next find to decide is selected."""
     after = handled(op)
+    if after is not None:                            # WP-A (4.288.0): Back returns to the find just decided
+        op.back_to = (op.key, after) + _nth_of(op, after)
+        getattr(op, "wp_back", None) is not None and op.wp_back.setVisible(True)
     if line is not None:
         op.undo = {"line": line, "fn": undo, "find": (op.key, after)} if undo is not None else None
         op.undo_lab.setText(html.escape(line) + (" <a href='u'>Undo</a>" if undo is not None else ""))

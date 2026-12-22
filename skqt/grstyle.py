@@ -4,71 +4,80 @@
 page surround; Comments is a dark panel. Decision colors keep their meaning in Stationkeeper's ok and critical colors:
 Approved As-Is solid green, Approved with Changes green on dark green, Not Approved red on dark red."""
 import grmodel as M
-from skqt.design import DARK as T
+from skqt.design import DARK
 
-NAVY = T["rail"]                     # the Files panel: Stationkeeper's left-hand menu
-NAVY_LINE = T["rail_rule"]
-ORANGE = T["go"]                     # the plus; 4.240.0: Stationkeeper's go color (LF1, the same orange in both apps)
-INK = T["text"]
-MUTED = T["muted"]
-PAGE = T["bg"]
-SURROUND = T["page"]                 # around the picture
-CARD = T["surface2"]                 # a file's card on the navy
-CARD_TEXT = T["text"]
-CARD_MUTED = T["muted"]
-BLUE = T["accent"]
-CURRENT = T["ok"]
-LOCKED = T["crit"]
+def use(T):
+    """Write the look from a set of tokens: DARK for the Graphics Review zip, the theme in use inside Stationkeeper
+    (4.287.0 review: the in-app page follows light or dark like every other page)."""
+    global NAVY, NAVY_LINE, ORANGE, INK, MUTED, PAGE, SURROUND, CARD, CARD_TEXT, CARD_MUTED, BLUE, CURRENT, LOCKED
+    global DECISION_FILL, DECISION_TEXT, SHEET, TOKENS
+    TOKENS = T
+    NAVY = T["rail"]                     # the Files panel: Stationkeeper's left-hand menu
+    NAVY_LINE = T["rail_rule"]
+    ORANGE = T["go"]                     # the plus; 4.240.0: Stationkeeper's go color (LF1, the same orange in both apps)
+    INK = T["text"]
+    MUTED = T["muted"]
+    PAGE = T["bg"]
+    SURROUND = T["page"]                 # around the picture
+    CARD = T["surface2"]                 # a file's card on the navy
+    CARD_TEXT = T["text"]
+    CARD_MUTED = T["muted"]
+    BLUE = T["accent"]
+    CURRENT = T["ok"]
+    LOCKED = T["crit"]
 
-DECISION_FILL = {M.APPROVED_AS_IS: (T["ok"], T["accent_fg"]), M.WITH_CHANGES: (T["ok_soft"], T["ok"]),
-                 M.NOT_APPROVED: (T["crit_soft"], T["crit"]), M.NO_DECISION: (T["head_soft"], T["muted"])}
-DECISION_TEXT = {M.APPROVED_AS_IS: "#69db7c", M.WITH_CHANGES: "#b2f2bb", M.NOT_APPROVED: "#ffa8a8",
-                 M.NO_DECISION: "#adb5bd"}         # plain colored words on the navy Decision List
+    DECISION_FILL = {M.APPROVED_AS_IS: (T["ok"], T["accent_fg"]), M.WITH_CHANGES: (T["ok_soft"], T["ok"]),
+                     M.NOT_APPROVED: (T["crit_soft"], T["crit"]), M.NO_DECISION: (T["head_soft"], T["muted"])}
+    DECISION_TEXT = {M.APPROVED_AS_IS: "#69db7c", M.WITH_CHANGES: "#b2f2bb", M.NOT_APPROVED: "#ffa8a8",
+                     M.NO_DECISION: "#adb5bd"}         # plain colored words on the navy Decision List
 
-SHEET = f"""
-QMainWindow, QWidget#center {{ background: {PAGE}; }}
-QWidget#header {{ background: {T['surface']}; border-bottom: 1px solid {T['border']}; }}
-QWidget#files {{ background: {NAVY}; }}
-QLabel#filesHead, QLabel#dlHead {{ color: #ffffff; font-weight: 700; letter-spacing: 1px; }}
-QFrame#fileCard {{ background: {CARD}; border-radius: 6px; border: 1px solid {T['rail_ring']}; border-left: 4px solid {CARD}; }}
-QFrame#fileCard[current="true"] {{ border-left: 4px solid {T['rail_sel_bar']}; }}
-QFrame#fileCard QLabel {{ background: transparent; }}
-QLabel#cardTitle {{ color: {CARD_TEXT}; font-weight: 700; font-size: 12.5px; }}
-QLabel#cardNo {{ color: {CARD_MUTED}; font-weight: 600; }}
-QToolButton#badge {{ background: {T['border']}; color: {T['text']}; border: none; border-radius: 8px; padding: 0 6px;
-                    font-size: 11px; font-weight: 600; }}
-QToolButton#dots {{ border: none; color: {MUTED}; font-weight: 900; padding: 0 4px; background: transparent; }}
-QToolButton#dots::menu-indicator, QToolButton#badge::menu-indicator {{ image: none; width: 0; }}
-QLabel#tag {{ border-radius: 8px; padding: 1px 6px; font-size: 10.5px; font-weight: 600; }}
-QPushButton#openTag {{ background: {T['warn_soft']}; color: {T['warn']}; border: none; border-radius: 8px; padding: 1px 6px;
-                      font-size: 10.5px; font-weight: 600; min-height: 0; }}
-QLabel#dlName {{ color: #ced4da; }}
-QLabel#dlWhen {{ color: {T['rail_dim']}; font-size: 11px; }}
-QWidget#comments {{ background: {T['surface']}; }}
-QLabel#commentsHead {{ color: {INK}; font-weight: 700; }}
-QFrame#thread {{ background: {T['surface2']}; border: 1px solid {T['border']}; border-radius: 8px; }}
-QFrame#thread QLabel {{ background: transparent; }}
-QFrame#thread[current="true"] {{ border: 2px solid {BLUE}; }}
-QLabel#who {{ font-weight: 700; }}
-QLabel#when {{ color: {MUTED}; font-size: 11px; }}
-QToolButton#ack {{ border: none; color: {MUTED}; padding: 0 2px; background: transparent; }}
-QToolButton#ack[on="true"] {{ color: {BLUE}; font-weight: 700; }}
-QWidget#toolbar, QWidget#zoombar {{ background: rgba(6, 16, 31, 215); border: 1px solid {T['border_strong']};
-                                    border-radius: 8px; }}
-QWidget#toolbar QToolButton, QWidget#zoombar QToolButton {{ color: #ffffff; border: none; border-radius: 5px;
-                                                          padding: 4px; background: transparent; }}
-QWidget#toolbar QToolButton:checked {{ background: {BLUE}; }}
-QWidget#toolbar QToolButton:hover, QWidget#zoombar QToolButton:hover {{ background: rgba(255, 255, 255, 40); }}
-QLabel#zoomText {{ color: #ffffff; min-width: 44px; qproperty-alignment: AlignCenter; background: transparent; }}
-QLabel#lockLine {{ color: {T['warn']}; background: {T['warn_soft']}; border-radius: 6px; padding: 4px 10px; }}
-QLabel#saved {{ color: {CURRENT}; }}
-QLabel#saved[bad="true"] {{ color: {LOCKED}; }}
-QToolButton#effort {{ border: none; color: {MUTED}; font-size: 11px; background: transparent; }}
-QLabel#title {{ font-size: 17px; font-weight: 700; color: {INK}; }}
-QToolButton#collapse {{ border: none; font-size: 10px; padding: 2px; background: transparent; }}
-QFrame#floatThread {{ background: {T['surface']}; border: 1px solid {T['border_strong']}; border-radius: 8px; }}
-QLabel#menuRow:hover {{ background: {T['accent_soft']}; }}
-"""
+    SHEET = f"""
+    QMainWindow, QWidget#center {{ background: {PAGE}; }}
+    QWidget#header {{ background: {T['surface']}; border-bottom: 1px solid {T['border']}; }}
+    QWidget#files {{ background: {NAVY}; }}
+    QLabel#filesHead, QLabel#dlHead {{ color: #ffffff; font-weight: 700; letter-spacing: 1px; }}
+    QFrame#fileCard {{ background: {CARD}; border-radius: 6px; border: 1px solid {T['rail_ring']}; border-left: 4px solid {CARD}; }}
+    QFrame#fileCard[current="true"] {{ border-left: 4px solid {T['rail_sel_bar']}; }}
+    QFrame#fileCard QLabel {{ background: transparent; }}
+    QLabel#cardTitle {{ color: {CARD_TEXT}; font-weight: 700; font-size: 12.5px; }}
+    QLabel#cardNo {{ color: {CARD_MUTED}; font-weight: 600; }}
+    QToolButton#badge {{ background: {T['border']}; color: {T['text']}; border: none; border-radius: 8px; padding: 0 6px;
+                        font-size: 11px; font-weight: 600; }}
+    QToolButton#dots {{ border: none; color: {MUTED}; font-weight: 900; padding: 0 4px; background: transparent; }}
+    QToolButton#dots::menu-indicator, QToolButton#badge::menu-indicator {{ image: none; width: 0; }}
+    QLabel#tag {{ border-radius: 8px; padding: 1px 6px; font-size: 10.5px; font-weight: 600; }}
+    QPushButton#openTag {{ background: {T['warn_soft']}; color: {T['warn']}; border: none; border-radius: 8px; padding: 1px 6px;
+                          font-size: 10.5px; font-weight: 600; min-height: 0; }}
+    QLabel#dlName {{ color: #ced4da; }}
+    QLabel#dlWhen {{ color: {T['rail_dim']}; font-size: 11px; }}
+    QWidget#comments {{ background: {T['surface']}; }}
+    QLabel#commentsHead {{ color: {INK}; font-weight: 700; }}
+    QFrame#thread {{ background: {T['surface2']}; border: 1px solid {T['border']}; border-radius: 8px; }}
+    QFrame#thread QLabel {{ background: transparent; }}
+    QFrame#thread[current="true"] {{ border: 2px solid {BLUE}; }}
+    QLabel#who {{ font-weight: 700; }}
+    QLabel#when {{ color: {MUTED}; font-size: 11px; }}
+    QToolButton#ack {{ border: none; color: {MUTED}; padding: 0 2px; background: transparent; }}
+    QToolButton#ack[on="true"] {{ color: {BLUE}; font-weight: 700; }}
+    QWidget#toolbar, QWidget#zoombar {{ background: rgba(6, 16, 31, 215); border: 1px solid {T['border_strong']};
+                                        border-radius: 8px; }}
+    QWidget#toolbar QToolButton, QWidget#zoombar QToolButton {{ color: #ffffff; border: none; border-radius: 5px;
+                                                              padding: 4px; background: transparent; }}
+    QWidget#toolbar QToolButton:checked {{ background: {BLUE}; }}
+    QWidget#toolbar QToolButton:hover, QWidget#zoombar QToolButton:hover {{ background: rgba(255, 255, 255, 40); }}
+    QLabel#zoomText {{ color: #ffffff; min-width: 44px; qproperty-alignment: AlignCenter; background: transparent; }}
+    QLabel#lockLine {{ color: {T['warn']}; background: {T['warn_soft']}; border-radius: 6px; padding: 4px 10px; }}
+    QLabel#saved {{ color: {CURRENT}; }}
+    QLabel#saved[bad="true"] {{ color: {LOCKED}; }}
+    QToolButton#effort {{ border: none; color: {MUTED}; font-size: 11px; background: transparent; }}
+    QLabel#title {{ font-size: 17px; font-weight: 700; color: {INK}; }}
+    QToolButton#collapse {{ border: none; font-size: 10px; padding: 2px; background: transparent; }}
+    QFrame#floatThread {{ background: {T['surface']}; border: 1px solid {T['border_strong']}; border-radius: 8px; }}
+    QLabel#menuRow:hover {{ background: {T['accent_soft']}; }}
+    """
+
+
+use(DARK)
 
 
 def clear(layout):
@@ -85,12 +94,12 @@ def readable(color, bg=None):
     """A person's color as words on the dark panels: the same hue, lifted toward white until it reads (WCAG AA 4.5)
     on bg (the thread card by default). Marks on the picture keep the color itself."""
     from skqt.design import contrast
-    bg = bg or T["surface2"]
+    bg = bg or TOKENS["surface2"]
     h = color.lstrip("#")
     rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
     out = "#%02x%02x%02x" % tuple(rgb)
     for step in range(10):
-        if contrast(out, bg) >= 4.5 and contrast(out, T["surface"]) >= 4.5:
+        if contrast(out, bg) >= 4.5 and contrast(out, TOKENS["surface"]) >= 4.5:
             return out
         k = (step + 1) / 10
         out = "#%02x%02x%02x" % tuple(round(c + (255 - c) * k) for c in rgb)
@@ -100,8 +109,8 @@ def readable(color, bg=None):
 def decision_button_sheet(word):
     bg, fg = DECISION_FILL[word]
     return (f"QPushButton {{ background: {bg}; color: {fg}; border: 1px solid {bg}; border-radius: 6px; "
-            f"padding: 4px 12px; font-weight: 600; }} QPushButton:disabled {{ background: {T['surface2']}; "
-            f"color: {T['faint']}; border-color: {T['border']}; }} QPushButton:checked, QPushButton:checked:disabled "
+            f"padding: 4px 12px; font-weight: 600; }} QPushButton:disabled {{ background: {TOKENS['surface2']}; "
+            f"color: {TOKENS['faint']}; border-color: {TOKENS['border']}; }} QPushButton:checked, QPushButton:checked:disabled "
             f"{{ background: {bg}; color: {fg}; border: 2px solid {INK}; }}")
 
 

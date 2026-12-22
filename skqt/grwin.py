@@ -66,11 +66,12 @@ class Stage(QWidget):
 
 
 class ReviewWindow(QMainWindow):
-    def __init__(self, store=None, version_text=""):
+    def __init__(self, store=None, version_text="", edition="full", me="", designer=False):
         super().__init__()
         self.store = store or grstore.Store()
         self.version_text = version_text
-        self.me = self.store.me()
+        self.edition, self.designer = edition, designer      # 4.285.0/4.286.0: skqt/gredition.py
+        self.me = me or self.store.me()
         self.bus = ThreadBus()
         self.undo_stack = []
         self.cache = {}
@@ -99,6 +100,7 @@ class ReviewWindow(QMainWindow):
         self._menus()
         self._wire()
         self.resize(1440, 900)
+        __import__("skqt.gredition", fromlist=["x"]).apply(self)
         self.open_effort(self.store.current())
 
     # ---------------------------------------------------------------- building the screen
@@ -122,7 +124,7 @@ class ReviewWindow(QMainWindow):
         mid = QHBoxLayout(); mid.setSpacing(8)
         lab = QLabel("Reviewing as"); lab.setStyleSheet("color: %s; border: none;" % S.MUTED)
         self.person_btn = QPushButton(); self.person_btn.setStyleSheet(
-            "QPushButton { text-align: left; border: 1px solid %s; border-radius: 6px; padding: 2px 10px; }" % S.T["border_strong"])
+            "QPushButton { text-align: left; border: 1px solid %s; border-radius: 6px; padding: 2px 10px; }" % S.TOKENS["border_strong"])
         self.person_menu = QMenu(self.person_btn); self.person_btn.setMenu(self.person_menu)
         self.person_menu.aboutToShow.connect(self._fill_people)
         mid.addWidget(lab); mid.addWidget(self.person_btn)
@@ -198,7 +200,7 @@ class ReviewWindow(QMainWindow):
         e.addAction("People and roles...", self.people_roles)
         e.addAction("Rename effort...", self.rename_effort)
         e.aboutToShow.connect(self._grey_edit)
-        f.aboutToShow.connect(lambda: self.a_upver.setEnabled(bool(self.pid)))
+        f.aboutToShow.connect(lambda: self.a_upver.setEnabled(bool(self.pid) and M.is_designer(self.st, self.me)))
         v = mb.addMenu("View")
         self.a_files = v.addAction("Files"); self.a_files.setCheckable(True); self.a_files.setChecked(True)
         self.a_files.triggered.connect(lambda on: self.fold(self.left, not on))
@@ -286,9 +288,13 @@ class ReviewWindow(QMainWindow):
         self.eid = eid
         self.store.set_current(eid)
         self.st = self.store.load(eid)
-        if not M.person(self.st, self.me):
-            M.add_person(self.st, self.me)
-            self.store.save(eid, self.st)
+        new = not M.person(self.st, self.me)
+        M.add_person(self.st, self.me)
+        if __import__("skqt.gredition", fromlist=["x"]).fix_role(self) or new:   # 4.285.0: the edition's role
+            try:
+                self.store.save(eid, self.st)
+            except OSError as e:
+                self.statusBar().showMessage("Not saved: " + str(e), 10000)
         self.undo_stack, self.cache, self.shown, self.sel = [], {}, {}, None
         pics = M.live_pictures(self.st)
         self.pid = pics[0]["id"] if pics else None

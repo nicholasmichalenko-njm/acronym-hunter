@@ -295,21 +295,33 @@ ROLES = {
     "Author": ("mywork", "meetings", "tasks", "notes", "graphics", "calendar", "submission", "stage"),
     "Reviewer": ("stage", "health", "meetings", "calendar", "notes", "tasks", "submission", "evalcrit", "deliverables"),
     "Capture": ("stage", "info", "evalcrit", "meetings", "custfocus", "submission", "custqa", "notes", "calendar", "goals", "timeline"),
+    "Graphic designer": ("graphics", "deliverables", "tasks", "calendar", "meetings", "submission", "notes", "stage"),   # 4.283.0 (PR-A)
 }
+ROLES["Admin"] = ROLES["Proposal Manager"]                    # 4.283.0 (PR-A): Admin sees what the proposal manager sees
 ROLE_NAMES = tuple(ROLES)
 DEFAULT_ROLE = "Proposal Manager"
 ROLE_SAYS = {"Proposal Manager": "The numbers on top, the stage, submission requirements, gate goals, questions and tasks first.",
              "Production": "Deliverables, page limits and dates first.",
              "Author": "What is assigned to you, your tasks and the questions first.",
              "Reviewer": "Where the effort is, the review dates and open questions first.",
-             "Capture": "Stage, customer information and questions first."}
+             "Capture": "Stage, customer information and questions first.",
+             "Graphic designer": "Graphic needs, deliverables and dates first.",
+             "Admin": "The proposal manager's layout; every tool opens."}
+
+
+def _known(role):
+    """4.283.0 (PR-A): a role this version ships or one the team added (roleaccess)."""
+    if role in ROLES:
+        return True
+    import roleaccess as RA
+    return role in RA.profiles()
 
 
 def preset(role, team=None):
     """A role's starting layout: the team's (a team pack, 2.89.0) where it has one, else the built-in one."""
     team = team or {}
     shown = _keys(team.get(role) or ROLES.get(role, ROLES[DEFAULT_ROLE])) or list(ROLES[DEFAULT_ROLE])
-    return {"role": role if role in ROLES else DEFAULT_ROLE, "order": shown + [k for k in KEYS if k not in shown], "hidden":
+    return {"role": role if _known(role) else DEFAULT_ROLE, "order": shown + [k for k in KEYS if k not in shown], "hidden":
             [k for k in KEYS if k not in shown], "custom": False}
 
 
@@ -363,7 +375,7 @@ def rows(keys, widths=None):
 
 def custom_layout(role, order, hidden, team=None, widths=None):
     order = _keys(order) + [k for k in KEYS if k not in _keys(order)]
-    lay = {"role": role if role in ROLES else DEFAULT_ROLE, "order": order, "hidden": _keys(hidden), "custom": True,
+    lay = {"role": role if _known(role) else DEFAULT_ROLE, "order": order, "hidden": _keys(hidden), "custom": True,
            "widths": {k: w for k, w in (widths or {}).items() if k in KEYS and w in ("half", "wide") and w != WIDTH[k]}}
     base = preset(lay["role"], team)
     if lay["order"] == base["order"] and sorted(lay["hidden"]) == sorted(base["hidden"]):

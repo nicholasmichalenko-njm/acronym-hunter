@@ -13,6 +13,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "designs": ("Quick Parts", "Covers, CUI pages, title pages, front matter, back covers and Quick Parts, each kept whole as built in Word, with its versions and the part sets it is in"),
           "layoutstd": ("Layout", "Covers, title pages, back covers, headers and footers, sections, table looks, captions and the TOC, each with its picture and every value"),
           "shredlist": ("As a table", "Every piece of the shred as a row: sort by type, section or page, set a type, and export a draft compliance matrix"),
+          "graphicsreview": ("Graphics Review", "Mark up the effort's graphics, talk each mark through and decide on each version; designers resolve threads and upload new versions"),   # 4.285.0 (GI-A)
           "techedit": ("Copy Review", "The editor's pass on a draft: mechanics, consistency, Chicago style, plain language, the customer's words and leftovers, with the edited copy as tracked changes"),
           "stylesheet": ("Style Sheet", "The effort's own editing decisions, read by Copy Review and by Stationkeeper Macros in Word: terms, words, rules, Keep together, Proper nouns"),
           "readability": ("Readability", "How hard each section of a draft is to read: grade level, words a sentence and the share in the passive"),

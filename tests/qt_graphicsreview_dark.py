@@ -37,7 +37,7 @@ check("inputs sit on Stationkeeper's dark surface", pal.color(QPalette.Base).nam
 check("the app uses Stationkeeper's style sheet", app.styleSheet() == D.qss(T))
 
 from skqt import grstyle as S  # noqa: E402
-check("Graphics Review's colors are Stationkeeper's dark tokens", S.T is D.DARK)
+check("Graphics Review's colors are Stationkeeper's dark tokens", S.TOKENS is D.DARK)
 check("the Files panel is Stationkeeper's navy menu", S.NAVY.upper() == T["rail"].upper())
 
 # words read on every surface they sit on

@@ -102,6 +102,8 @@ b = pick("ZQPM"); MG.place(op); app.processEvents()
 words = [b.why[k].text() for k in b.why if b.why[k].isEnabled()]   # 4.233.0 (NC1): This effort first; 4.282.0: greyed ones stay
 check("the choices: This effort, This document, This page only, Part of a word..., Ordinary word, Exclusion list",
       words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort"], words)
+check("... Exclusion list: only as a meaning waits, greyed, for a meaning chosen (4.280.0, OM1)", b.b_only is not None
+      and b.b_only.isVisibleTo(b) and not b.b_only.isEnabled() and b.b_only.text() == "Exclusion list: only as a meaning")
 check("This document says what it does", "other documents" in b.why["doc"].toolTip(), b.why["doc"].toolTip())
 b.why["doc"].click(); app.processEvents()
 check("This document: ZQPM is gone from every place in the SOW, still found in the PWS",

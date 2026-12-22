@@ -24,7 +24,7 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-check("who builds: the proposal manager and Production", RA.BUILDERS == ("Proposal Manager", "Production")
+check("who builds: the proposal manager and Production (4.283.0: and Admin)", RA.BUILDERS == ("Proposal Manager", "Production", "Admin")
       and RA.builds_templates("Production") and not RA.builds_templates("Author") and not RA.builds_templates("Reviewer"))
 check("every role opens Templates", all(RA.allowed(p, "templates") for p in RA.PROFILES))
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)

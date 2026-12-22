@@ -58,6 +58,13 @@ def drafts(p):        # Drafts: pages on pages
     _lines(p, 11, 17, (8, 11, 14))
 
 
+def graphicsreview(p):   # Graphics Review (4.285.0): a picture with a mark circled on it
+    p.drawRoundedRect(QRectF(3, 5, 18, 14), 1.5, 1.5)
+    path = QPainterPath(QPointF(5, 17)); path.lineTo(10, 11); path.lineTo(13, 14); path.lineTo(15, 12); path.lineTo(19, 17)
+    p.drawPath(path)
+    p.drawEllipse(QPointF(16, 9), 2.5, 2.5)
+
+
 def redline(p):       # Redlining: a page marked up
     _page(p)
     _lines(p, 8, 16, (9, 13))
@@ -152,7 +159,7 @@ def other(p):         # an entry with no drawing of its own: a plain dot, never 
     p.drawEllipse(QPointF(12, 12), 4, 4)
 
 
-DRAW = {f.__name__: f for f in (home, library, assign, acronyms, techedit, drafts, redline, deliverables, styles, prodstd,
+DRAW = {f.__name__: f for f in (home, library, assign, acronyms, techedit, graphicsreview, drafts, redline, deliverables, styles, prodstd,
                                 formatstd, designs, templates, rules, refs, activity, backup, settings, fold, unfold)}
 
 

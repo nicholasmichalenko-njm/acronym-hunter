@@ -36,7 +36,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 
 effort = [t for _k, t in MW.RAIL[0][1]]
 check("the Effort group: Overview, Documents, then the tools (MP1: the pillars, a line, the rest)", effort == ["Overview", "Documents", "Shred", "Acronyms",
-                                                                      "Technical Editing", "Drafts", "Redlining", "Submit"], effort)
+                                                                      "Technical Editing", "Graphics Review", "Drafts", "Redlining", "Submit"], effort)
 lay = w.step_btns["home"].parentWidget().layout()
 pos = {lay.itemAt(i).widget(): i for i in range(lay.count()) if lay.itemAt(i).widget() is not None}
 said = [x.text() for x in pos if isinstance(x, QLabel)]
@@ -45,7 +45,7 @@ check("no label says The customer's ask or Our response", not any(t in ("The cus
 line = getattr(w, "menu_line", None)
 check("a thin line with no words (MP1: above Drafts, under Technical Editing)",
       line is not None and not isinstance(line, QLabel) and line.height() <= 2
-      and pos[w.step_btns["techedit"]] + 1 == pos[line] == pos[w.step_btns["drafts"]] - 1)
+      and pos[w.step_btns["graphicsreview"]] + 1 == pos[line] == pos[w.step_btns["drafts"]] - 1)
 check("... Overview and Documents are above it, next to each other", pos[w.step_btns["home"]] + 1 == pos[w.step_btns["library"]])
 check("... it shows with nothing open", not line.isHidden())
 

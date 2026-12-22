@@ -10,8 +10,8 @@ from .navrail import FORMATTING
 # first, each one entry whose pages are tabs, then a line, then Drafts, Redlining and Submit. Technical Editing (TE1,
 # 4.229.0, a section of three pages) is one entry whose three pages are tabs (MP-Q1, "One entry, its pages as tabs")
 RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "Shred"), ("acronyms", "Acronyms"),
-                    ("techedit", "Technical Editing"), ("drafts", "Drafts"), ("redline", "Redlining"),
-                    ("deliverables", "Submit")]),   # MP1: the line is above Drafts (navrail.LINE_BEFORE)
+                    ("techedit", "Technical Editing"), ("graphicsreview", "Graphics Review"),   # 4.285.0 (GI-A, call c)
+                    ("drafts", "Drafts"), ("redline", "Redlining"), ("deliverables", "Submit")]),   # MP1: the line is above Drafts (navrail.LINE_BEFORE)
         # 4.175.0 (RA1): no Global Standards entry (every standards page has the switch, skqt/stdbar.py); Formatting is an entry
         (FORMATTING, [("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"),
                       ("templates", "Templates"), ("rules", "Rules"), ("refs", "Global Lists")]),

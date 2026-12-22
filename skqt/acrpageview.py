@@ -20,8 +20,10 @@ from . import acrdragkeep as _DK, findgrip as _GR
 from . import acrmargin as MG
 from . import acrmove as MV
 from . import decidecard as _EF, design as D
+from . import acrwordview as WV
 from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
+from .acrpageread import _none_here, read_page       # 4.288.0: their own module (file size)
 from .whereview import parse_loc
 
 _PICS = {}                                   # page key -> (QImage, lines, typed finds, note); the session's pages
@@ -72,7 +74,7 @@ class OnPage(QWidget):
         left.addWidget(self.list, 1)
         self.foot = D.label("", "muted"); left.addWidget(self.foot)
         h.addLayout(left)
-        mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
+        mid = self.mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
         from .adaptive import FlowLayout                 # SF12 (4.167.4): the key wraps, so the page fits a narrow window
         top = self.legend_row = FlowLayout(); top.setSpacing(D.SPACE["s"])
         for name, col, fill in (("to decide", AG.COLORS["decide"], "rgba(252,231,161,160)"), ("added to effort list", AG.COLORS["list"], "transparent"),
@@ -103,7 +105,7 @@ class OnPage(QWidget):
         for w in (self.view, self.text, self.empty):
             self.stack.addWidget(w)
         mid.addWidget(self.stack, 1)
-        hint = QHBoxLayout()
+        hint = self.hint_row = QHBoxLayout()
         self.hint = D.label("Click a box to select it; Ctrl or Shift adds; drag on the page to select every find inside. Drag "
                             "around words that were not found to add them.", "muted")
         self.undo_lab = D.label("", None); self.undo_lab.setTextFormat(Qt.RichText)   # SF12: wraps
@@ -120,6 +122,7 @@ class OnPage(QWidget):
             sb.rangeChanged.connect(lambda _a, _b: self.place_bar())       # 4.56.0: a zoom or a resize moves the find too
         _GR.attach(self)                         # RB-A: handles on a selected find's box
         _DK.watch(self)                          # 4.276.0: was the card's meaning box in use before a drag
+        WV.install(self)                         # WP-A (4.288.0): a Word file on its own pages, Back
         MG.gutter(self, True)                    # 4.56.0: the card's right margin while On the page shows (acrtabs.switch)
 
     # ------------------------------------------------------------ the pages
@@ -253,7 +256,7 @@ class OnPage(QWidget):
         __import__("skqt.acrviewkeep", fromlist=["x"]).leaving(self)  # 4.187.7: its zoom and place, for the next page
         self.key, self.items, self.sel, self.lines = key, [], [], []
         self.new_text, self.new_area, self.drag_box, self.part_terms = "", None, None, []
-        self.close_bar()
+        self.close_bar(); WV.leaving(self)
         for i in range(self.list.count()):
             if self.list.item(i).data(Qt.UserRole) == key:
                 self.list.blockSignals(True); self.list.setCurrentRow(i); self.list.blockSignals(False)
@@ -270,8 +273,8 @@ class OnPage(QWidget):
         except Exception:  # noqa: BLE001  the typed text can still show
             diag.swallowed()
             srcs, idx = [], None
-        if idx is None:
-            return self.show_text(path)
+        if idx is None:                                  # WP-A: a Word file's pages, else its text
+            return WV.show(self, path) or WV.text(self, path)
         if key in _PICS:
             return self.paint(*_PICS[key])
         self.state = "reading"
@@ -421,6 +424,8 @@ class OnPage(QWidget):
             pen = QPen(QColor(AG.COLORS["new"])); pen.setWidthF(2); pen.setCosmetic(True); pen.setStyle(Qt.DashLine)
             it.setPen(pen); it.setZValue(5); sc.addItem(it); self._drawn.append(it)
         _GR.draw(self)                                   # RB-A: handles on the selected find's box
+        if self.state == "pages":
+            WV.trim_tags(self)
 
     def visible(self, i):
         x = self.items[i]
@@ -548,7 +553,7 @@ class OnPage(QWidget):
 
     def area_words(self):
         """4.135.0: every reading inside the last box dragged, top to bottom, finds included (a longer term)."""
-        if self.drag_box is None or self.state != "picture":
+        if self.drag_box is None or self.state not in ("picture", "pages"):
             return ""
         return AG.area_text(self.lines, self.drag_box)    # 4.276.0: a long reading's words inside the box count too
 
@@ -581,7 +586,7 @@ class OnPage(QWidget):
         _GR.forget(self)                                 # RB-A: a resize goes with its card
         self.sel = [i for i in idx if 0 <= i < len(self.items)]
         self.new_text, self.new_area, self.part_terms = "", None, []
-        if self.state == "picture":
+        if self.state in ("picture", "pages"):
             self.draw_boxes()
         elif self.state == "text":
             self.draw_text()
@@ -611,6 +616,8 @@ class OnPage(QWidget):
         the find in the middle of the view, its zoom kept (a picture), or its line a third of the way down (text)."""
         try:
             x = self.items[i]
+            if self.state == "pages":                # WP-A: a glide only when it is out of view
+                return WV.into_view(self, i)
             if __import__("skqt.acrviewkeep", fromlist=["x"]).keeps(self):   # 4.187.7: Keep my zoom and place
                 return self.place_bar() or True
             if self.state == "picture" and self.view.pix is not None:
@@ -644,7 +651,7 @@ class OnPage(QWidget):
     def show_bar(self):
         from . import acrselbar as SB
         self.close_bar()
-        if self.state == "picture" and self.new_area is not None:
+        if self.state in ("picture", "pages") and self.new_area is not None:
             self.draw_boxes()
         if not self.sel and not self.new_text and self.new_area is None:
             return None
@@ -664,7 +671,7 @@ class OnPage(QWidget):
     def sel_rect(self):
         """The selection's rectangle in the view's viewport."""
         from PySide6.QtCore import QRect
-        if self.state == "picture":
+        if self.state in ("picture", "pages"):
             boxes = [self.items[i]["box"] for i in self.sel] or ([self.new_area] if self.new_area else [])
             if not boxes:
                 return None
@@ -706,6 +713,8 @@ class OnPage(QWidget):
             self.items = AG.resolve(finds, self.session.results)
             self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
             self.draw_boxes()
+        elif self.state == "pages":
+            self.items = WV.items_for(self, self.key); WV.draw(self)
         elif self.state == "text":
             self.items = AG.resolve(_FB.spans_of(self, self.src_text), self.session.results)
             self.draw_text()
@@ -752,41 +761,3 @@ class OnPage(QWidget):
             sc.activated.connect(lambda n=name: None if (self.bar is None or (n not in ("enter", "Escape") and _typing())) else SB.key(self, n))
             self.keys.append(sc)
 
-
-def _none_here(view):
-    """4.187.7: why a place has no page to show, in words: a draft's figures are named."""
-    DV = __import__("draftvols")                 # a draft's name alone: finds outside its sections
-    vol = view.key[len(DV.FROM) + 2:] if (view.key or "").startswith(DV.FROM + ": ") and DV.SEP not in view.key else None
-    figs = sorted({str(((view.session.results.get(t) or {}).get("from_figures") or {}).get(vol) or "").removeprefix("In ")
-                   for t in view.terms_here()} - {""}) if vol else []
-    if figs:
-        return f"These finds are in the draft's figures ({', '.join(figs[:4])}{' and more' if len(figs) > 4 else ''}), not its text."
-    return ("These finds are in the draft's figures, text boxes, headers or footers, not its sections. As a list shows each find."
-            if vol else "This place cannot be shown here. As a list shows each find and where it was found.")
-
-
-def read_page(path, loader, key, terms):
-    """(QImage, readings, typed finds, note) for one page: a PDF page's typed text is found where it is written; a picture
-    or a scanned page is read (the scan's readings, kept with the effort, are drawn without reading again)."""
-    img = loader()
-    typed, lines, note = [], [], ""
-    if path.lower().endswith(".pdf"):
-        for t in terms:
-            for b in FV.pdf_hits(path, key, img.height, t):
-                typed.append({"term": t, "box": b, "conf": None, "line": t})
-    if not typed:
-        try:
-            import picreadings as PR
-            k = PR.key_of(img)
-            kept = PR.get(k)
-            if kept is None:
-                kept = A.scan_readings(A._pil_png(img))
-                PR.put(k, kept); PR.flush()
-            lines = [(b, t, c) for b, t, c, _how in kept]
-        except Exception as e:  # noqa: BLE001  the page is still worth seeing
-            diag.swallowed()
-            note = f"The reader could not run here ({type(e).__name__}), so nothing is boxed."
-    return FV._qimage(img), lines, typed, note
-
-
-read_page = FV.one_at_a_time(read_page)       # 4.30.5: one picture is read at a time (foundview.READ_LOCK)

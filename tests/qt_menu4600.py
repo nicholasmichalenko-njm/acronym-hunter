@@ -27,7 +27,7 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-MENU = ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Drafts", "Redlining", "Submit",   # MP1: the pillars first
+MENU = ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Graphics Review", "Drafts", "Redlining", "Submit",   # MP1: the pillars first
         "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Global Lists", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)

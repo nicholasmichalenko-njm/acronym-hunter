@@ -33,7 +33,7 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 
 effort = [k for k, _t in MW.RAIL[0][1]]
-check("the Effort group in the direction's order (MP1)", effort == ["home", "library", "assign", "acronyms", "techedit", "drafts",
+check("the Effort group in the direction's order (MP1)", effort == ["home", "library", "assign", "acronyms", "techedit", "graphicsreview", "drafts",
                                                                     "redline", "deliverables"], effort)
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT): the two labels are gone; Documents sits under Overview with a thin
 # line below it (tests/qt_menu41750.py holds the new menu). What is left here: the order, and Check a Draft's home

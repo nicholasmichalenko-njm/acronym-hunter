@@ -32,7 +32,7 @@ class NoticePage(QWidget):
         self.does.setText(f"{title}: {does}." if does else "")
         if why["kind"] == "preview":
             name, what = RA.PREVIEW[step]
-            pm = why["profile"] == RA.PM
+            pm = why["profile"] in (RA.PM, RA.ADMIN)            # 4.283.0: Admin too
             self.card.title.setText(f"{name} is in Preview")
             self.text.setText(f"It {what}. It is still being proven on real documents, so it is off for this team until the "
                               "proposal manager turns it on. Your files are not touched either way."
@@ -139,8 +139,8 @@ class RolesCard(D.Card):
         locked = TP.locked(self.host.config_dir, "access")
         for key, cb in self.prev.items():
             cb.setChecked(RA.preview_on(self.host.config_dir, key))
-            cb.setEnabled(prof == RA.PM and not locked)
+            cb.setEnabled(prof in (RA.PM, RA.ADMIN) and not locked)
         self.prev_note.setText("Set by the Global defaults." if locked else
-                               ("Only the proposal manager turns Preview tools on or off." if prof != RA.PM else
+                               ("Only the proposal manager turns Preview tools on or off." if prof not in (RA.PM, RA.ADMIN) else
                                 "The Global defaults carry this choice to every PC."))
         self._filling = False

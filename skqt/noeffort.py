@@ -11,6 +11,7 @@ from . import design as D
 # menu entry -> the one sentence
 SAY = {"library": "Documents holds an effort's files, each marked with what it is used for.",
        "graphics": "Graphics holds an effort's graphics, the customer's and ours.",
+       "graphicsreview": "Graphics Review is where an effort's graphics are marked up, talked through and decided, version by version.",   # 4.285.0
        "deliverables": "Deliverables lists everything an effort hands back to the customer, and whether it is ready.",
        "assign": "Shred says what every piece of the customer's documents is, for an effort. To shred one file, drop it "
                  "on the Overview and pick Shred to setup.",

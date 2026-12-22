@@ -182,7 +182,7 @@ secure.training_ok = was_ok
 
 # a find typed in a document has no misread
 keys_ = [op.list.item(i).data(0x0100) for i in range(op.list.count()) if op.list.item(i).data(0x0100)]
-typed = next((k for k in keys_ if ".docx" in k), None)
+typed = next((k for k in keys_ if ".docx" in k and "image" not in k), None)   # typed text, not a picture inside the docx (read on the PC)
 if typed:
     show(typed)
     j = [i for i, x in enumerate(op.items) if x.get("conf") is None and MV._open_here(op, i)]
