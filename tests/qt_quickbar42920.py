@@ -1,0 +1,162 @@
+"""4.292.0 offscreen: the Quick Bar's buttons are his to choose (his words 2026-12-21 19:21 MT: "want to be able to
+customize the buttons here include add and remove them"). A right-click on the bar ticks any of the Decision Card's
+choices on or off, up to six, kept on this PC; Back to the usual four. A picked button presses the card's own choice.
+Fictional (the Kestrel set) and invented terms."""
+import os, sys, tempfile, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+os.environ["QT_QPA_PLATFORM"] = "offscreen"
+os.environ["AH_TEST"] = "1"
+os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
+tmp = tempfile.mkdtemp()
+os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import app_gui as A
+import effort as E, office_pdf as OP
+OP.available = lambda: False
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QMouseEvent
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+QMessageBox.information = staticmethod(lambda *a, **k: None)
+import pictures as PIC
+from skqt import design as D
+from skqt.mainwin import MainWindow
+from skqt import acrselbar as SB, acrmargin as MG, acrmove as MV, cardtiles as CT, cardicons as CI, quickbar as QB, decidecard as DD, cardrows as CR
+import acrmore as AM
+import hangguard
+
+checks = []
+
+
+def check(name, ok, info=""):
+    checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, info if not ok else "")
+
+
+
+A.CHOICES_FILE = os.path.join(tmp, "choices.json")
+A.OCR_FIXES_FILE = os.path.join(tmp, "ocr_corrections.csv")
+LINES = [((40, 40, 300, 80), "TT8C ANTENNA", 0.05), ((40, 140, 520, 180), "MISSION OPERATIONS CENTER (MOC)", 0.97),
+         ((40, 240, 300, 280), "GEP / SITE B", 0.96), ((40, 340, 520, 380), "trace each site in the DC-RVM", 0.97)]
+A.scan_readings = lambda b: [(bx, t, c, "read") for bx, t, c in LINES]
+PIC.read_region_lines = lambda crop: [((0, 0, crop.width, crop.height), "GEP / SITE B", 0.93)]
+import picreadings as PR
+PR.get = lambda key: None; PR.put = lambda *a, **k: None; PR.flush = lambda *a, **k: None
+cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
+EDIR = os.path.join(tmp, "Kestrel"); os.makedirs(EDIR)
+LIST = os.path.join(EDIR, "Kestrel_Effort_List.xlsx")
+L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
+E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
+app = QApplication([]); D.apply(app)
+w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 1000); w.show()
+w.open_effort("Kestrel")
+w.go("acronyms"); app.processEvents()
+ap = w.acronym_page
+op = ap.onpage
+SAMPLES = os.path.join(A.BASE_DIR, "test_samples")
+ap.scan([os.path.join(SAMPLES, n) for n in ("Kestrel_Technical_Volume.docx", "Kestrel_System_Diagram.png")])
+t0 = time.time()
+while ap.worker is not None and time.time() - t0 < 300:
+    app.processEvents(); time.sleep(0.05)
+s = ap.session
+PKEY = "Kestrel_System_Diagram.png (Image)"
+for t in ("TT8C", "DC", "DC-RVM"):
+    if t not in s.results:
+        AM.add_manual(s, t, "Acronym", "", document=PKEY, to=("results",))
+ap.fill(); app.processEvents()
+
+
+def show(key):
+    op.go(key); op.wait(); app.processEvents()
+    return op.state
+
+
+def open_finds():
+    """Finds whose card is the decision card (a read with doubt opens its own card first)."""
+    out = []
+    for i in sorted([i for i in range(len(op.items)) if MV._open_here(op, i)], key=lambda i: MV.order_of(op.items[i])):
+        pick(i)
+        if op.bar is not None and op.bar.kind == "decide" and len(op.bar.terms) == 1:
+            out.append(i)
+    op.select([]); app.processEvents()
+    return out
+
+
+def pick(i):
+    op.select([i]); app.processEvents()
+    if op.bar is not None and op.bar.kind != "decide":           # a read with doubt: decide it as a term here
+        SB.keep_part(op); app.processEvents()
+    return op.bar
+
+
+def mouse(w_, kind, at, buttons=Qt.LeftButton):
+    g = w_.mapToGlobal(at)
+    e = QMouseEvent(kind, QPointF(at), QPointF(g), Qt.LeftButton, buttons, Qt.NoModifier)
+    QApplication.sendEvent(w_, e); app.processEvents()
+
+
+keys = [op.list.item(i).data(0x0100) for i in range(op.list.count())]
+text_key = next(k for k in keys if k and k.startswith("Kestrel_Technical_Volume"))
+MG.set_size(None); MG.set_free(None); QB.set_chosen(None)
+show(text_key)
+ti = open_finds()
+check("a typed find to decide", len(ti) >= 1, ti)
+b = pick(ti[0]); q = op.quick
+check("before any choice: the usual four", q is not None and list(q.btns) == QB.USUAL == ["add", "not", "third", "edit"])
+check("... the bar's hover says a right-click chooses its buttons", QB.CHOOSE_TIP in q.toolTip()
+      and all(QB.CHOOSE_TIP in x.toolTip() for x in q.btns.values()))
+m = QB.choose_menu(q, run=False)
+ticks = {a.data(): a for a in m.actions() if a.isCheckable()}
+check("the right-click list holds every choice of the card, the usual four ticked", list(ticks) == list(QB.CHOICES)
+      and [k for k, a in ticks.items() if a.isChecked()] == QB.USUAL, list(ticks))
+check("... and Back to the usual four, greyed while they are the four", any(a.text() == "Back to the usual four"
+      and not a.isEnabled() for a in m.actions()))
+ticks["not"].setChecked(False); app.processEvents()
+q = op.quick
+check("unticking removes a button: three left, kept on this PC", q is not None and q.isVisible()
+      and list(q.btns) == ["add", "third", "edit"] and QB.chosen() == ["add", "third", "edit"], q and list(q.btns))
+m = QB.choose_menu(q, run=False)
+{a.data(): a for a in m.actions() if a.isCheckable()}["doc"].setChecked(True); app.processEvents()
+q = op.quick
+m = QB.choose_menu(q, run=False)
+{a.data(): a for a in m.actions() if a.isCheckable()}["pick"].setChecked(True); app.processEvents()
+q = op.quick
+check("ticking adds a button, in the card's order", list(q.btns) == ["add", "doc", "third", "edit", "pick"], list(q.btns))
+check("... each in its row's color and words: This document, Pick letters", q.btns["doc"].text() == "This document"
+      and q.btns["pick"].text() == "Pick letters")
+check("... a choice that does not apply on the card is greyed here too", q.btns["pick"].isEnabled() == b.b_keep.isEnabled())
+show(PKEY)
+pi = open_finds()
+b = pick(pi[0]); q = op.quick
+check("another find, on a picture: its bar has the same buttons", list(q.btns) == ["add", "doc", "third", "edit", "pick"], list(q.btns))
+m = QB.choose_menu(q, run=False)
+{a.data(): a for a in m.actions() if a.isCheckable()}["misread"].setChecked(True); app.processEvents()
+q = op.quick
+m = QB.choose_menu(q, run=False)
+ticks = {a.data(): a for a in m.actions() if a.isCheckable()}
+check(f"at {QB.MOST} buttons the unticked choices grey, the ticked can still go", len(q.btns) == QB.MOST
+      and all(not a.isEnabled() for a in ticks.values() if not a.isChecked())
+      and all(a.isEnabled() for a in ticks.values() if a.isChecked()), [k for k, a in ticks.items() if a.isEnabled()])
+w0 = q.width()
+check("... six still fit across the page beside the card, on a second line when they must", q.geometry().right()
+      <= MG.host(op).viewport().geometry().right() and q.geometry().left() >= MG.host(op).viewport().geometry().left()
+      and all(x.geometry().right() <= q.inner.width() for x in q.btns.values()), (q.geometry(), MG.host(op).viewport().geometry()))
+t = b.terms[0]
+q.btns["doc"].click(); t0 = time.time()
+while time.time() - t0 < 5 and t in [op.items[i].get("term") for i in range(len(op.items)) if op.visible(i)
+                                     and op.items[i].get("term") == t and MV._open_here(op, i)]:
+    app.processEvents(); time.sleep(0.02)
+check("quick This document does what the card's This document does", op.undo is not None
+      and "Kestrel_System_Diagram.png" in (op.undo.get("line") or ""), op.undo and op.undo.get("line"))
+op.undo_last(); app.processEvents()
+b = pick(pi[0]); q = op.quick
+m = QB.choose_menu(q, run=False)
+back = next(a for a in m.actions() if a.text() == "Back to the usual four")
+check("... Back to the usual four can be pressed now", back.isEnabled())
+back.trigger(); app.processEvents()
+check("Back to the usual four: the four again, on this PC too", list(op.quick.btns) == QB.USUAL and QB.chosen() == QB.USUAL)
+QB.set_chosen(["edit"]); QB._rebuild(op)
+m = QB.choose_menu(op.quick, run=False)
+{a.data(): a for a in m.actions() if a.isCheckable()}["edit"].setChecked(False); app.processEvents()
+check("the last button cannot be unticked: the bar keeps one, so it can still be right-clicked", list(op.quick.btns) == ["edit"])
+QB.set_chosen(None)
+print(f"\n{sum(checks)} of {len(checks)} checks passed")
+hangguard.end(0 if all(checks) else 1)

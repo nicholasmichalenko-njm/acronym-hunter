@@ -11,7 +11,7 @@ the card). Each press is the card's own button, so what it does, its line and it
 colors as the card's tiles; the hover names each. One find at a time, not several picked, and hidden while Edit the find or
 another panel is open (call d). Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QToolButton
+from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QToolButton, QWidget
 from PySide6.QtGui import QColor
 
 import diag
@@ -35,6 +35,78 @@ def _card(op):
 
 
 WORDS = {"add": "Add", "not": "Not a term", "nottext": "Not text", "ordinary": "Ordinary", "edit": "Edit"}
+
+# 4.292.0 (his words 2026-12-21 19:21 MT: "want to be able to customize the buttons here include add and remove them"):
+# the buttons he picks, by a right-click on the bar. key: (short word, icon, kind, the card's choice it presses)
+CHOICES = {
+    "add": ("Add", "add", "add", "main"),
+    "not": ("Not a term", "effort", "here", "why:effort"),
+    "doc": ("This document", "doc", "here", "why:doc"),
+    "here": ("This page", "page", "here", "why:here"),
+    "inword": ("In a word", "inword", "here", "why:inword"),
+    "misread": ("Misread", "misread", "never", "why:misread"),
+    "third": ("Not text", "nottext", "never", "why:third"),
+    "excl_effort": ("Exclude: this effort", "excl_effort", "never", "why:excl_effort"),
+    "excl_every": ("Exclude: all efforts", "excl_every", "never", "why:excl_every"),
+    "excl_only": ("Only as meaning", "excl_only", "never", "why:excl_only"),
+    "review": ("Author review", "review", "review", "later"),
+    "edit": ("Edit", "edit", "change", "edit"),
+    "pick": ("Pick letters", "pick", "change", "tile:pick"),
+    "plural": ("Plural of", "plural", "change", "tile:plural"),
+    "form": ("A form of", "form", "change", "tile:form"),
+    "wrong": ("Wrong form of", "wrong", "change", "tile:wrong"),
+}
+MENU = {"not": "Not a term: this effort", "third": "Not text on a picture, Ordinary word on typed text",
+        "edit": "Edit the find", "doc": "Not a term: this document", "here": "Not a term: this page only",
+        "inword": "Part of a word...", "excl_effort": "Exclusion list: this effort",
+        "excl_every": "Exclusion list: every effort", "excl_only": "Exclusion list: only as a meaning"}
+USUAL = ["add", "not", "third", "edit"]
+MOST = 6
+SETTING = "acr_quick_bar"
+CHOOSE_TIP = "Right-click to choose these buttons"
+
+
+def chosen():
+    """The buttons he picked, in the card's order; the usual four until he picks."""
+    try:
+        import app_gui as A
+        got = (A.load_settings() or {}).get(SETTING)
+    except Exception:  # noqa: BLE001  settings unreadable: the usual four
+        got = None
+    if not isinstance(got, list):
+        return list(USUAL)
+    keys = [k for k in CHOICES if k in got]
+    return keys[:MOST] or list(USUAL)
+
+
+def set_chosen(keys):
+    import app_gui as A
+    st = A.load_settings() or {}
+    st[SETTING] = None if keys is None else [k for k in CHOICES if k in keys][:MOST]
+    A.save_settings(st)
+
+
+def _source(f, key):
+    """The card's own button for a quick bar key, or None."""
+    how = CHOICES[key][3]
+    if how == "main":
+        return getattr(f, "main", None)
+    if how == "later":
+        return getattr(f, "b_later", None)
+    if how.startswith("why:"):
+        name = how[4:]
+        if name == "third":
+            name = getattr(f, "_quick_third", "nottext")
+        return (getattr(f, "why", None) or {}).get(name)
+    if how.startswith("tile:"):
+        return next((b for b in getattr(f, "choices", []) or [] if getattr(b, "icon_key", None) == how[5:]), None)
+    return None
+
+
+def _press_key(op, f, key):
+    if key == "edit":
+        return __import__("skqt.decidecard", fromlist=["x"]).open_fix(op, f)
+    return _click(_source(f, key))
 
 
 def _rgba(hexcolor, a):
@@ -65,7 +137,7 @@ def _button(bar, key, icon, kind, fn, word):
                     f"padding:0 7px 0 4px;font-size:8.5pt;font-weight:600}}"
                     f"QToolButton:hover{{border:1px solid {fg}}}" + off)
     b.clicked.connect(lambda _c=False: press(bar.op, key, fn))
-    bar.layout().addWidget(b)
+    bar.flow.addWidget(b)
     bar.btns[key] = b
     return b
 
@@ -94,14 +166,73 @@ class Bar(QFrame):
         self.setStyleSheet(f"QFrame#quickBar{{background:{t['surface']};border:1px solid {t['border']};border-radius:7px}}")
         sh = QGraphicsDropShadowEffect(self); sh.setBlurRadius(8); sh.setOffset(0, 1); sh.setColor(QColor(0, 0, 0, 45))
         self.setGraphicsEffect(sh)
-        h = QHBoxLayout(self); h.setContentsMargins(3, 3, 3, 3); h.setSpacing(3)
-        _button(self, "add", "add", "add", lambda f: _click(f.main), WORDS["add"])
-        _button(self, "not", "effort", "here", lambda f: _click((f.why or {}).get("effort")), WORDS["not"])
-        _button(self, "third", "nottext", "never", lambda f: _click((f.why or {}).get(self.third)), WORDS["nottext"])
-        _button(self, "edit", "edit", "change", lambda f: __import__("skqt.decidecard", fromlist=["x"]).open_fix(op, f),
-                WORDS["edit"])
+        h = QHBoxLayout(self); h.setContentsMargins(3, 3, 3, 3); h.setSpacing(0)
+        from .adaptive import FlowLayout
+        self.inner = QWidget(self); self.inner.setStyleSheet("background:transparent")
+        self.flow = FlowLayout(self.inner, spacing=3)                # 4.292.0: more buttons wrap onto a second line
+        h.addWidget(self.inner)
+        self.keys = chosen()
+        for key in self.keys:
+            word, icon, kind, _how = CHOICES[key]
+            _button(self, key, icon, kind, lambda f, key=key: _press_key(op, f, key), word)
         self.third = "nottext"
+        self.setToolTip(CHOOSE_TIP)
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.customContextMenuRequested.connect(lambda p: choose_menu(self, self.mapToGlobal(p)))
+        for b in self.btns.values():
+            b.setContextMenuPolicy(Qt.CustomContextMenu)
+            b.customContextMenuRequested.connect(lambda p, b=b: choose_menu(self, b.mapToGlobal(p)))
         self.adjustSize()
+
+
+def choose_menu(q, at=None, run=True):
+    """The tick list of every card choice, and Back to the usual four. Returns the menu (run False: not shown)."""
+    from PySide6.QtWidgets import QMenu
+    m = QMenu(q)
+    head = m.addAction(f"Buttons on this bar (up to {MOST})"); head.setEnabled(False)
+    keys = chosen()
+    for key, (word, *_x) in CHOICES.items():
+        act = m.addAction(MENU.get(key, word))
+        act.setCheckable(True); act.setChecked(key in keys)
+        act.setEnabled(key in keys or len(keys) < MOST)
+        act.setData(key)
+        act.toggled.connect(lambda on, key=key: _toggle(q.op, key, on))
+    m.addSeparator()
+    back = m.addAction("Back to the usual four"); back.setEnabled(keys != USUAL)
+    back.triggered.connect(lambda: _reset(q.op))
+    q._menu = m
+    if run and at is not None:
+        m.exec(at)
+    return m
+
+
+def _rebuild(op):
+    q = getattr(op, "quick", None)
+    try:
+        if q is not None:
+            q.hide(); q.deleteLater()
+    except RuntimeError:
+        pass
+    op.quick = None
+    diag.activity("acronym_quick_bar_chosen", n=len(chosen()))
+    return place(op)
+
+
+def _toggle(op, key, on):
+    keys = chosen()
+    if on and key not in keys:
+        keys.append(key)
+    elif not on and key in keys:
+        if len(keys) == 1:
+            return _rebuild(op)                            # the bar keeps one button: the right-click needs one
+        keys.remove(key)
+    set_chosen(keys)
+    return _rebuild(op)
+
+
+def _reset(op):
+    set_chosen(None)
+    return _rebuild(op)
 
 
 def _get(op):
@@ -139,24 +270,47 @@ def _fill(q, op, f):
     t = f.terms[0]
     x = op.items[op.sel[0]] if op.sel and op.sel[0] < len(op.items) else {}
     q.third = "nottext" if x.get("conf") is not None or getattr(op, "state", "") == "picture" else "ordinary"
-    third = q.btns["third"]
-    third.setIcon(CI.icon(q.third, CT.colors("never")[0], D.tokens()["muted"]))
-    third.setText(WORDS[q.third])
+    f._quick_third = q.third
+    third = q.btns.get("third")
+    if third is not None:
+        third.setIcon(CI.icon(q.third, CT.colors("never")[0], D.tokens()["muted"]))
+        third.setText(WORDS[q.third])
     q.adjustSize()
     doubt = DD.several_known(op.session, t)
-    add = q.btns["add"]
-    add.setEnabled(not doubt and f.main.isEnabled())
-    meaning = DD.picked_text(f)
-    add.setToolTip(f"Add to effort list: {ADD_WAIT}" if doubt else
-                   "Add to effort list" + (f" as {meaning}" if meaning else " with no meaning yet"))
-    for key, name in (("not", "effort"), ("third", q.third)):
-        b, src = q.btns[key], (f.why or {}).get(name)
-        ok = src is not None and src.isEnabled()
-        b.setEnabled(ok)
-        words, says = NW.SAYS[name]
-        title = "Not a term: this effort" if name == "effort" else words
-        b.setToolTip(CT.tip(title, says) if ok else (src.toolTip() if src is not None else title))
-    q.btns["edit"].setToolTip("Edit the find: open it on the card")
+    for key, b in q.btns.items():
+        if key == "add":
+            b.setEnabled(not doubt and f.main.isEnabled())
+            meaning = DD.picked_text(f)
+            b.setToolTip((f"Add to effort list: {ADD_WAIT}" if doubt else
+                          "Add to effort list" + (f" as {meaning}" if meaning else " with no meaning yet"))
+                         + ". " + CHOOSE_TIP)
+            continue
+        if key == "edit":
+            b.setEnabled(True)
+            b.setToolTip("Edit the find: open it on the card. " + CHOOSE_TIP)
+            continue
+        src = _source(f, key)
+        ok = src is not None and src.isEnabled() and src.isVisibleTo(f) if src is not None else False
+        b.setEnabled(bool(ok))
+        if key in ("not", "third") or key in NW.SAYS:
+            name = "effort" if key == "not" else q.third if key == "third" else key
+            words, says = NW.SAYS[name]
+            title = "Not a term: this effort" if name == "effort" else words
+        else:
+            title, says = (src.text() if src is not None else CHOICES[key][0]), getattr(src, "says", "")
+        tip = (CT.tip(title, says) if says else title) if ok else (src.toolTip() if src is not None else
+                                                                    f"{title}: not on this card")
+        b.setToolTip(tip + ". " + CHOOSE_TIP if not tip.endswith(".") else tip + " " + CHOOSE_TIP)
+
+
+def _fit(q, op):
+    """As wide as its buttons in one line, or as wide as the page and on two lines when they do not fit beside the card."""
+    from . import acrmargin as MG
+    room = MG.host(op).viewport().width() - 4
+    one = q.flow.sizeHint().width()
+    w = max(min(one, room - 6), max((b.sizeHint().width() for b in q.btns.values()), default=0))
+    q.inner.setFixedSize(w, q.flow.heightForWidth(w))
+    q.setFixedSize(w + 6, q.inner.height() + 6)
 
 
 def _spot(q, op):
@@ -168,7 +322,7 @@ def _spot(q, op):
     if r is None:
         return None
     r = r.translated(vp.topLeft())
-    w, h = q.sizeHint().width(), q.sizeHint().height()
+    w, h = q.width(), q.height()
     x = min(max(r.left(), vp.left() + 2), max(vp.left() + 2, vp.right() - w - 2))
     if r.bottom() + GAP + h <= vp.bottom():
         y = r.bottom() + GAP
@@ -189,10 +343,11 @@ def place(op):
             return hide(op)
         q = _get(op)
         _fill(q, op, f)
+        _fit(q, op)
         at = _spot(q, op)
         if at is None:
             return hide(op)
-        q.adjustSize(); q.move(*at); q.show(); q.raise_()
+        q.move(*at); q.show(); q.raise_()
         return q
     except RuntimeError:                                   # the view closed under it
         op.quick = None
