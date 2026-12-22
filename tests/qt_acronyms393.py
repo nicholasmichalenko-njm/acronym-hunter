@@ -226,9 +226,11 @@ check("a passage of typed text shows with every find as a link", op.state == "te
 k0 = next(i for i in range(len(op.items)) if op.visible(i))
 op.link(f"f:{k0}"); app.processEvents()
 check("a click on a find selects it", op.sel == [k0] and op.bar is not None)
+op.window().activateWindow(); op.bar.typed.setFocus(); app.processEvents()   # 4.276.0: the meaning box in use first
+op.text.setFocus(); app.processEvents()
 c = op.text.textCursor(); c.setPosition(0); c.setPosition(5, QTextCursor.KeepAnchor); op.text.setTextCursor(c)
 op.text_selected(); app.processEvents()
-check("SF18 (4.168.1): with a find's card open, words selected to copy keep the card on its find", op.sel == [k0]
+check("SF18 (4.168.1, 4.276.0): with a find's card open and its meaning box in use, words selected to copy keep the card on its find", op.sel == [k0]
       and op.bar is not None and op.bar.kind == "decide", (op.sel, op.bar.kind if op.bar else None))
 op.text.setTextCursor(c)
 op.use_as_meaning(op.text.textCursor().selectedText()); app.processEvents()

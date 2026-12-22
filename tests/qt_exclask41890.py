@@ -126,7 +126,7 @@ check("Undo: off the effort's list, to decide again", XL.read(XL.effort_book(s))
       and not s.results["ZQPM"].get("excluded_here"), s.results["ZQPM"])
 
 b = open_ask("ZQPM")
-b.picked = ["Kestrel Quick Power Module"]
+DD.choose(b, "Kestrel Quick Power Module")              # 4.277.0: chosen on the card
 b.excl["every"].click(); app.processEvents()
 row = next((r for r in XL.read(None)[XL.ACRONYMS] if r["term"] == "ZQPM"), None)
 check("Every effort: on the shared workbook, Added from the effort, with its meaning (LO3)",

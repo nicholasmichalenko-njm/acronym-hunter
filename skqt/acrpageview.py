@@ -12,10 +12,11 @@ from PySide6.QtGui import QBrush, QColor, QPen, QTextCursor
 from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsRectItem, QHBoxLayout, QListWidget, QListWidgetItem, QStackedWidget,
                                QVBoxLayout, QWidget)
 
-import acrlater as LT
+import acrfixbox as _FB, acrlater as LT
 import acrpages as AG
 import app_gui as A
 import diag
+from . import acrdragkeep as _DK
 from . import acrmargin as MG
 from . import acrmove as MV
 from . import decidecard as _EF, design as D
@@ -117,6 +118,7 @@ class OnPage(QWidget):
         for sb in (self.view.horizontalScrollBar(), self.view.verticalScrollBar(), self.text.verticalScrollBar()):
             sb.valueChanged.connect(lambda _v: self.place_bar())
             sb.rangeChanged.connect(lambda _a, _b: self.place_bar())       # 4.56.0: a zoom or a resize moves the find too
+        _DK.watch(self)                          # 4.276.0: was the card's meaning box in use before a drag
         MG.gutter(self, True)                    # 4.56.0: the card's right margin while On the page shows (acrtabs.switch)
 
     # ------------------------------------------------------------ the pages
@@ -440,7 +442,7 @@ class OnPage(QWidget):
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]
         words = self.area_words()
-        if _EF.take_selection(self, words) or (not idx and self.keeps_card()):   # EF1: into Edit the find's box; SF18
+        if _EF.take_selection(self, words) or self.keeps_card():   # EF1: into Edit the find's box; SF18 (4.276.0)
             self.draw_boxes()
             return self.bar
         whole = AG.combined(words, [g["term"] for g in got]) if idx and not _mods() else ""
@@ -471,7 +473,7 @@ class OnPage(QWidget):
             self.state = "none"
             return self.show_empty(why)
         self.src_text = text
-        self.items = AG.resolve(AG.all_spans(text, self.terms_here()), self.session.results)
+        self.items = AG.resolve(_FB.spans_of(self, text), self.session.results)
         self.state = "text"
         self.stack.setCurrentWidget(self.text)
         self.draw_text()
@@ -523,8 +525,9 @@ class OnPage(QWidget):
             return None
         a, b = cur.selectionStart(), cur.selectionEnd()
         plain = self.text.toPlainText()
-        idx = [i for i, x in enumerate(self.items) if self.visible(i) and self._pos(i) is not None and a <= self._pos(i) < b]
-        if not idx and self.keeps_card():                # SF18 (4.168.1): words to copy; the card stays on its find
+        idx = [i for i, x in enumerate(self.items) if self.visible(i) and self._pos(i) is not None
+               and self._pos(i) < b and a < x["span"][1]]   # 4.276.0: any part of a find selects it (LMB of KLMB)
+        if self.keeps_card():                            # SF18, 4.276.0: the meaning box in use; words to copy, card stays
             return None
         whole = AG.combined(plain[a:b], [self.items[i]["term"] for i in idx]) if idx else ""
         if whole:                                         # SF2 (4.167.4): OC-N selected around a find of OC: OC-N is the term;
@@ -545,8 +548,7 @@ class OnPage(QWidget):
         """4.135.0: every reading inside the last box dragged, top to bottom, finds included (a longer term)."""
         if self.drag_box is None or self.state != "picture":
             return ""
-        got = sorted((b, t) for b, t, _c in self.lines if AG.inside(b, self.drag_box))
-        return " ".join(t for _b, t in sorted(got, key=lambda r: (round(r[0][1] / 12), r[0][0])))
+        return AG.area_text(self.lines, self.drag_box)    # 4.276.0: a long reading's words inside the box count too
 
     def add_selected(self, words, box=None):
         """4.135.0: the words selected, as a term at this page, in the effort's list (acrselbar.add_words)."""
@@ -583,11 +585,9 @@ class OnPage(QWidget):
         return self.show_bar() if self.sel else self.close_bar()
 
     def keeps_card(self):
-        """SF18 (4.168.1; his words 2026-12-09: "When I have a found item selected, I often need to select text in the
-        preview window near it to copy it and paste it into the definition. But right now selecting the text changes the
-        focus of the action menu for making decisions."): with a find's card open, words with no find in them are only
-        selected (Copy, or right-click Use as the meaning); the card stays. Esc closes the card first to add them."""
-        return bool(self.sel) and self.bar is not None
+        """SF18 (4.168.1), narrowed in 4.276.0 (his card "Drag always replaces the card"): a drag keeps a find's card
+        only when its meaning box was in use; then the words are only selected, for Copy or Use as the meaning."""
+        return _DK.keeps(self)
 
     def use_as_meaning(self, text):
         t = " ".join(str(text or "").replace("\u2029", " ").split())
@@ -645,6 +645,7 @@ class OnPage(QWidget):
             self.draw_boxes()
         if not self.sel and not self.new_text and self.new_area is None:
             return None
+        _DK.fresh(self)                                    # 4.276.0: a new card; a drag replaces it
         self.bar = SB.build(self, MG.host(self))           # 4.56.0: a child of the view, in its right margin
         self.bar.show()
         self.place_bar()
@@ -702,7 +703,7 @@ class OnPage(QWidget):
             self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
             self.draw_boxes()
         elif self.state == "text":
-            self.items = AG.resolve(AG.all_spans(self.src_text, self.terms_here()), self.session.results)
+            self.items = AG.resolve(_FB.spans_of(self, self.src_text), self.session.results)
             self.draw_text()
 
     def next_page(self):
