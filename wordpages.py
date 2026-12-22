@@ -65,19 +65,22 @@ def word_files(locs, path_of):
     return out
 
 
-def make_copies(paths, folder, maker=None):
+def make_copies(paths, folder, maker=None, stop=None):
     """4.144.1: Word makes the page copy of each file that has none yet (office_pdf.make_many: one Word for all).
     maker(paths, folder) -> {path: copy or error} stands in for Word in the checks. Returns how many copies there
-    are; a file Word could not copy is kept in FAILED with the reason, so its places say why."""
+    are; a file Word could not copy is kept in FAILED with the reason, so its places say why. stop() True: Stationkeeper
+    is closing; Word stops at once and nothing is marked failed."""
     import office_pdf as OP
     if not folder or not paths:
         return 0
     todo = [p for p in paths if not copy_of(p, folder)]
     if todo and (maker is not None or OP.available()):
         try:
-            got = (maker or OP.make_many)(todo, folder)
+            got = maker(todo, folder) if maker is not None else OP.make_many(todo, folder, stop=stop)
         except Exception as ex:  # noqa: BLE001  the places say why
             got = {p: ex for p in todo}
+        if stop is not None and stop():
+            return 0
         for p in todo:
             r = got.get(p)
             if isinstance(r, Exception) or not r:
