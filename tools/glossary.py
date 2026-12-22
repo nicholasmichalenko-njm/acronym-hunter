@@ -62,6 +62,9 @@ RULES = [
      "page view on Decide); Choice Buttons (was the card's tiles). Shred's Page view keeps its label",
      r"\b[Aa]cronym card\b|\b[Mm]argin card\b|\bdecision card\b|\b[Pp]review window\b|\bpage view\b|\bcard'?s? tiles?\b|"
      r"\btiles? on the card\b", r"$^"),
+    ("starts", "Start an effort and Start a program (the two starts), Efforts and Programs (the list page), New program... "
+     "(PB-A, 4.294.0; his cards 2026-12-21 and 2026-12-22): was + Add an Effort, + New program, All Efforts, New program document...",
+     r"\bAll Efforts\b|\+ Add an Effort|\+ New program|New program document", r"$^"),
 ]
 RULES = [(k, say, re.compile(bad), re.compile(ok)) for k, say, bad, ok in RULES]
 

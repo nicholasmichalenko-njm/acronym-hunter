@@ -14,7 +14,7 @@ import diag
 import programs as PG
 from . import design as D
 
-OFFER = "This effort's type is Program deliverables. All Efforts > Programs offers to make it a program."
+OFFER = "This effort's type is Program deliverables. Efforts and Programs > Programs offers to make it a program."
 
 
 def _who(w):
@@ -186,13 +186,13 @@ def _refresh(host):
 
 
 def new_program(host, name=None):
-    """+ New program: a name only (asked again, with the reason, until it can be used), then the program is made and
+    """Start a program: a name only (asked again, with the reason, until it can be used), then the program is made and
     opened. name (tests): the name typed. Returns the name, or None."""
     import app_gui
     if name is None:
         why, text = "", ""
         while True:
-            text, ok = QInputDialog.getText(host, "New program", (why + "\n\n" if why else "") + "The program's name:", text=text)
+            text, ok = QInputDialog.getText(host, "Start a program", (why + "\n\n" if why else "") + "The program's name:", text=text)
             if not ok:
                 return None
             why = PG.check_name(host.efforts, text)

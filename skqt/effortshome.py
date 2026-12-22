@@ -123,7 +123,7 @@ class EffortsHome(QWidget):
         self.host = host
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
         top = FlowLayout(None, D.SPACE["s"]); outer.addLayout(top)
-        self.add_btn = D.button("+ Add an Effort", "primary", lambda: self.primary(), "A new effort, with its own folder")
+        self.add_btn = D.button("Start an effort", "primary", lambda: self.primary(), "A new effort, with its own folder")
         self.add_btn.setMinimumHeight(36)
         top.addWidget(self.add_btn)
         self.imp_btn = D.button("Import effort package...", None, lambda: self.host.import_package())
@@ -161,10 +161,10 @@ class EffortsHome(QWidget):
         # the efforts
         self.grid_box = QWidget(); self.flow = FlowLayout(self.grid_box, D.SPACE["m"])
         outer.addWidget(self.grid_box)
-        self.empty = D.EmptyState("No efforts yet", "+ Add an Effort starts one: its own folder with Customer Documents, Volumes, "
+        self.empty = D.EmptyState("No efforts yet", "Start an effort makes one: its own folder with Customer Documents, Volumes, "
                                   "Response Setup and Exports.")
         outer.addWidget(self.empty)
-        self.prog_empty = D.EmptyState("No programs yet", "+ New program starts one: a name, and a folder for its program documents.")
+        self.prog_empty = D.EmptyState("No programs yet", "Start a program makes one: a name, and a folder for its program documents.")
         outer.addWidget(self.prog_empty)
         outer.addStretch(1)
         self.cards = {}
@@ -199,7 +199,7 @@ class EffortsHome(QWidget):
         PV.offer_rows(self, self.offer_lay, prog)
         self.offer_box.setVisible(prog and self.offer_lay.count() > 0)
         self.prog_empty.setVisible(prog and not progs)
-        self.add_btn.setText("+ New program" if prog else "+ Add an Effort")
+        self.add_btn.setText("Start a program" if prog else "Start an effort")
         self.add_btn.setToolTip("A new program: a name, and a folder for its program documents" if prog else "A new effort, with its own folder")
         self.imp_btn.setVisible(not prog); self.folder_btn.setVisible(not prog)
         self.show_prog.setText(f"Programs ({len(PG.names(reg))})")
@@ -299,7 +299,7 @@ class EffortsHome(QWidget):
         if answer is None:
             from PySide6.QtWidgets import QCheckBox as _CB, QMessageBox
             box = QMessageBox(QMessageBox.Warning, "Delete this effort from Stationkeeper?",
-                              f"{name} leaves Stationkeeper: All Efforts, the Archived view and every list. This cannot be undone "
+                              f"{name} leaves Stationkeeper: Efforts and Programs, the Archived view and every list. This cannot be undone "
                               "from the app.\n\n" + (f"Its files stay where they are:\n{folder}\n\nOpen an effort from its folder... "
                               "brings it back later." if folder else "Its files stay where they are."), parent=self)
             tick = _CB("Also send its folder to the Recycle Bin") if folder and EA.can_recycle() else None

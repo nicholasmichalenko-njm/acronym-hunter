@@ -27,7 +27,7 @@ class StyleSheetPage(QWidget):
         self.b_export = D.button("Export the style sheet...", "primary", lambda: self.export_sheet(),
                                  "A Word file of the effort's decisions, for authors")
         top.addWidget(self.b_export, 0, Qt.AlignTop)
-        self.none = D.label("Open an effort to keep its style sheet: All Efforts, or Quick tools for a loose draft.", "muted")
+        self.none = D.label("Open an effort to keep its style sheet: Efforts and Programs, or Quick tools for a loose draft.", "muted")
         v.addWidget(self.none)
         self.body = QWidget(); g = QGridLayout(self.body); g.setContentsMargins(0, 0, 0, 0); g.setSpacing(D.SPACE["m"])
         v.addWidget(self.body, 1)

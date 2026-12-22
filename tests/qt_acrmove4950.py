@@ -76,9 +76,9 @@ tw.host.status = lambda m: said.append(m)
 from skqt import efforttag as ET
 labels = [b.text() for b in (tw.b_export, tw.b_first)]
 tag = tw.effort_tag
-check("EF1: the Finder's tab row says Not in an effort, with Add to an effort at its far right", tag.said.text() == "Not in an effort"
-      and tag.add.text() == "Add to an effort" and tw.tabs.cornerWidget(Qt.TopRightCorner) is tag, (tag.said.text(), tag.add.text()))
-check("EF1: Add to an effort lists the efforts on this PC, then New effort...", ET.names(tw)[-1] == "New effort..." and "Kestrel" in ET.names(tw), ET.names(tw))
+check("EF1: the Finder's tab row says Not in an effort, with Add to an effort at its far right", tag.said.text() == "Not in an effort or program"
+      and tag.add.text() == "Add to an effort or program" and tw.tabs.cornerWidget(Qt.TopRightCorner) is tag, (tag.said.text(), tag.add.text()))
+check("EF1: Add to an effort lists the efforts on this PC, then New effort... and New program...", ET.names(tw)[-2:] == ["New effort...", "New program..."] and "Kestrel" in ET.names(tw), ET.names(tw))
 check("EF1: the button Save to an effort... is gone (Send the list to an effort went before it)", not hasattr(tw, "b_move")
       and "Save to an effort..." not in labels and not hasattr(tw, "b_send") and not hasattr(tw, "send_to_effort") and "Send the list to an effort..." not in labels, labels)
 check("the Job list names a job that read nothing as New job", tw.pick.currentText() == "New job", tw.pick.currentText())
@@ -107,7 +107,7 @@ check("what the list holds is counted from its saved files", h["documents"] == 1
 # ---- the window
 d = TE.MoveDialog(tw, w, w.efforts, h); d.show(); pump()
 opts = [d.to.itemText(i) for i in range(d.to.count())]
-check("Move to offers A new effort first, then each effort by name", opts == ["A new effort", "Kestrel", "Osprey"], opts)
+check("Move to offers A new effort first, then each effort by name", opts == ["A new effort", "A new program", "Kestrel", "Osprey"], opts)
 check("a new effort asks its name and Saved in, empty and never guessed, and Move waits",
       d.name.isVisibleTo(d) and d.saved.isVisibleTo(d) and d.saved.folder() == "" and not d.go.isEnabled())
 check("it asks what the document is, in Documents' words, and its name (decision 114)",

@@ -39,7 +39,7 @@ check("4.60.0: Quick tools, the effort's pages, Standards and Formatting, Settin
       ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Graphics Review", "Drafts", "Redlining", "Submit", "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Global Lists", "Effort Activity", "Effort Backup", "Settings"],
       [b.text() for b in w.step_btns.values()])
 check("4.60.0: no entry is numbered", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
-check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("No effort open"))
+check("the effort switcher is there with nothing open", w.rail_effort.isVisibleTo(w) and w.rail_effort.name.text().startswith("Nothing open"))
 check("Ctrl+K is named at the foot of the menu", "Ctrl+K" in w.rail_hint.text())
 w.open_effort("Kestrel"); app.processEvents()
 NR.refresh_steps(w, force=True)
@@ -49,7 +49,7 @@ check("each step says what is left (next), in its tip since 4.258.0 (AM1); 4.29.
 check("the switcher names the effort", w.rail_effort.name.text().startswith("Kestrel"))
 from skqt import frame as FR
 acts = [a.text() for a in FR.effort_menu(w).actions() if a.text()]
-check("the switcher holds the Overview and All Efforts (4.27.2: Quick tools is at the bottom of the menu)", acts[0] == "Overview" and acts[-1] == "All Efforts"
+check("the switcher holds the Overview and All Efforts (4.27.2: Quick tools is at the bottom of the menu)", acts[0] == "Overview" and acts[-1] == "Efforts and Programs"
       and "Quick tools" not in acts and "tools" not in w.step_btns, acts)   # 4.158.0: Quick tools retired
 # Documents
 w.rail_go("library"); app.processEvents()

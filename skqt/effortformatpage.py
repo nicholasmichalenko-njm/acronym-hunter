@@ -35,7 +35,7 @@ class EffortFormatPage(QWidget):
         self.rows, self._loading, self.rfp_map = {}, False, {}
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         self.empty = D.EmptyState("Open an effort", "Effort Formatting holds one effort's formatting on top of the Global "
-                                  "Standards. Open an effort from All Efforts.")
+                                  "Standards. Open an effort from Efforts and Programs.")
         outer.addWidget(self.empty)
         self.body = QWidget(); outer.addWidget(self.body, 1)
         bv = QVBoxLayout(self.body); bv.setContentsMargins(0, 0, 0, 0); bv.setSpacing(D.SPACE["m"])

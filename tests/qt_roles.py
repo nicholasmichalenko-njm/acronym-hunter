@@ -65,7 +65,7 @@ m = FR.effort_menu(w)
 m.actions()[0].trigger(); app.processEvents()
 check("... and its menu opens the Overview; All Efforts is there too (3.96.0; 4.27.2: Quick tools is in the menu)",
       m.actions()[0].text() == "Overview" and w.stack.currentWidget() is w.overview_page
-      and [a.text() for a in m.actions()][-1] == "All Efforts")
+      and [a.text() for a in m.actions()][-1] == "Efforts and Programs")
 w.step_btns[marked[0]].click(); app.processEvents()
 check("a stage tool opens its page", w.stack.currentWidget() is not w.notice_page or w.notice_page.why is not None)
 MO.save(stage_tools=False); w.refresh_access(); app.processEvents()

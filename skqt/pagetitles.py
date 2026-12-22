@@ -2,7 +2,7 @@
 ACR_TITLE = "Acronyms, Abbreviations, Measurements and Units"   # 4.212.0 (AM3; his comment C26, 2026-12-16)
 NO_SUB = frozenset({"acronyms", "acrlist", "draftacr"})   # C12: no line under the title on the Acronyms tabs
 TITLES = {"team": ("Team", "The team's own tools: what every effort is built from, shown to the roles that use them"),
-          "efforts": ("All Efforts", "Every effort in progress, a new one, and work not filed yet"),
+          "efforts": ("Efforts and Programs", "Every effort and every program on this PC, and a new one of either"),
           "fixcopy": ("Fix a Copy", "Beta: check drafts against their profile; fixes go into a dated copy, never the original"),
           "audit": ("Check a Draft", "Check files against every standard that applies to them: read only, nothing changed"),
           "applyword": ("Apply in Word", "Beta: the Global banned phrases into a draft as tracked changes, on a copy or live in Word"),

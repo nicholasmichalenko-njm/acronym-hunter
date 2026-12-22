@@ -269,8 +269,8 @@ def do_entries(h):
     from . import doorsview as DV
     words = {"acronyms": "Open a document with Acronyms", "shred": "Shred a customer document to setup", "check": "Check a document"}
     out = [("Do", words[k], DR.WHAT[k], ("do", "door:" + k)) for k in DR.for_home(DV.kind_now(h))]
-    out += [("Do", "New effort", "Start an effort: its name and where it is saved", ("do", "new_effort")),
-            ("Do", "New program", "A program holds program documents; a name only", ("do", "new_program")),
+    out += [("Do", "Start an effort", "Its name and where it is saved", ("do", "new_effort")),
+            ("Do", "Start a program", "A program holds program documents; a name only", ("do", "new_program")),
             ("Do", "Connect", "The Production Datum from a file someone sent", ("do", "connect"))]
     return out
 
@@ -292,7 +292,7 @@ def run_do(h, val):
 
 def placeholder(h):
     if h.ws is None:
-        return "A page, a door, an effort or a program, New effort, Connect"
+        return "A page, a door, an effort or a program, Start an effort, Connect"
     return "A page, a door, an effort, a piece's words or number, a person"
 
 

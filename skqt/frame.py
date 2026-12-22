@@ -41,8 +41,10 @@ def on_page(w, step):
 
 
 def effort_menu(w):
-    """The effort switcher at the top of the menu (3.96.0): the Dashboard, another effort, All Efforts, My Work, Your
-    Tools."""
+    """The switcher at the top of the menu (3.96.0). 4.294.0 (PB-A; his card "Menu top and empty Overview", 2026-12-22):
+    the Overview of what is open, both starts, the efforts under Efforts, the programs under Programs, then the list page
+    and My Work."""
+    from .programsview import new_program
     m = QMenu(w)
     if w.effort_name:
         m.addAction("Overview", lambda: w.go("overview"))
@@ -50,13 +52,17 @@ def effort_menu(w):
     others = [w.effort_box.itemText(i) for i in range(w.effort_box.count())
               if w.effort_box.itemText(i) and w.effort_box.itemText(i) not in (w.effort_name, UF.NAME)]
     progs = [n for n in others if (w.efforts.get(n) or {}).get("program")]     # 4.50.0: the programs after the efforts
-    for group in ([n for n in others if n not in progs][:15], progs[:15]):
+    m.addSeparator()
+    m.addAction("Start an effort...", lambda: w.efforts_page.add_effort())
+    m.addAction("Start a program...", lambda: new_program(w))
+    for head, group in (("Efforts", [n for n in others if n not in progs][:15]), ("Programs", progs[:15])):
         if group:
             m.addSeparator()
+            m.addAction(head).setEnabled(False)                # a heading as a grey line: Windows shows no text on a section
         for name in group:
             m.addAction("Switch to " + name, lambda n=name: switch(w, n))
     m.addSeparator()
-    m.addAction("All Efforts", lambda: w.go("efforts"))
+    m.addAction("Efforts and Programs", lambda: w.go("efforts"))
     import menufocus as MF
     from .modes import settings
     if "mywork" not in MF.hidden(settings()):                  # My Work is set aside for now

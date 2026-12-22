@@ -13,9 +13,9 @@ TOPICS = [
    "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Global Lists, Templates, "
    "Page Layout, Styles and Quick Parts. Settings is last. Check a Draft is a Quick tool and a button on Drafts. A page's "
    "parts are tabs under its title: Calendar and Tasks are tabs of Overview.",
-   "The effort's name at the top opens All Efforts and My Work.",
+   "Working on, at the top of the menu, starts an effort or a program, switches to another, and opens Efforts and Programs and My Work.",
    "Your role decides which of the team's tools show.",
-   "Start an effort on All Efforts, or open one you already have.",
+   "Start an effort or a program from the top of the menu or from the Overview with nothing open, or open one you already have. An effort holds a proposal's work; a program holds a program's documents.",
    "Add the customer's documents in Documents: each is extracted as it arrives. In Shred, say what every piece is, on "
    "the customer's own page.",
    "On Matrix & Outline, build our outline, place what we answer and export the matrix. Setup makes each author's "
@@ -47,10 +47,10 @@ TOPICS = [
    "Over budget, or that requirements were removed. By effort shows each section's draft status."],
   ["My Work only reads the efforts; nothing changes until you open one.",
    "Refresh reads every effort again after teammates' changes come in."]),
- ("efforts", "Home", "All Efforts",
+ ("efforts", "Home", "Efforts and Programs",
   "Every effort and program on this PC, and a new one.",
-  "You start a new proposal, switch efforts, or pick up an effort a teammate handed you.",
-  ["Press + Add an Effort (or open Overview with no effort open). Type a name, choose where it is saved, press Create effort.",
+  "You start a new proposal or a program, switch between them, or pick up an effort a teammate handed you.",
+  ["Press Start an effort (here, at the top of the menu, or on the Overview with nothing open). Type a name, choose where it is saved, press Create effort. Under Programs the button is Start a program, which asks a name only.",
    "Click an effort's card to open it. The menu then works on that effort.",
    "To pick up a teammate's effort, press Import effort package... and choose the .skpkg file they sent. An effort folder moved or copied: Open an effort from its folder... (pick the folder or its Open this effort.skeffort file). Right-click an effort: Archive... (Show archived restores it) or Add to this effort... to merge another copy of it.",
    "To read documents before you know the effort, drop them on Quick tools and pick A new effort: a name and the folder it is saved in."],
@@ -115,7 +115,7 @@ TOPICS = [
   ["Pieces typed Evaluation (E) in Shred show here, with the factors captured from them; Add puts one in by hand, as a factor or "
    "under one.",
    "Deliverables it judges... ties a factor to the deliverables it scores; Overview's Evaluation criteria "
-   "card and All Efforts show them.",
+   "card and Efforts and Programs show them.",
    "Evaluation pieces are listed below: Make it a factor reads the factor's name and importance "
    "from the customer's words; Open in Shred shows the piece in place."],
   ["Set importance changes a factor's relative importance (Significantly more important to Pass/fail)."]),
@@ -442,7 +442,7 @@ TOPICS = [
    "meaning. Select a term: its card shows where it was found, the picture or page with every reading boxed (yellow is "
    "the term), or the passage with the term highlighted. Find < and > step through every find.",
    "Export the list...: each term and its meaning as a Word table, an Excel sheet or a CSV. Excluded terms, terms marked not "
-   "a term, and plurals and forms tied to their term are left out. Add to an effort (at the far right of the tab row, beside Not in an effort): pick an effort or New effort...; the documents, every find and every decision of the job go into an effort you pick or a new one, whose Acronyms page opens on them; the scan is not run again and a copy is kept in the effort's backups.",
+   "a term, and plurals and forms tied to their term are left out. Add to an effort or program (at the far right of the tab row): pick an effort, a program, New effort... or New program...; the documents, every find and every decision of the job go into it, and its Acronyms page opens on them. The scan is not run again, and a copy from before is kept in its backups.",
    "Check first use...: pick your Word files in submission order. For each acronym: where it first appears in running text, "
    "whether it is spelled out there, and the terms the list does not have yet. Export the report to Excel.",
    "Job: each job is named by the first file it read. Add files... and Paste a picture ask what a file is once the job "

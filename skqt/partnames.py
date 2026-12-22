@@ -16,7 +16,7 @@ KINDS = [
                "dialog): Add documents, a question with OK and Cancel."),
     ("Menu", "The column down the left of the main window. A Menu Entry opens a page; a Menu Section is a heading over "
              "entries; the Menu Foot holds Effort Activity, Effort Backup and Settings."),
-    ("Effort Switcher", "The box at the top of the Menu that shows the open effort and opens another."),
+    ("Effort Switcher", "The box at the top of the Menu (Working on) that shows the open effort or program, starts one and opens another."),
     ("Top Bar", "The row across the top right of every page: Quick Note, Tools and the Status Badge."),
     ("Go To", "Ctrl+K: type the name of any page or tool to go there."),
     ("Page", "What one Menu Entry opens, with its Page Title across the top."),

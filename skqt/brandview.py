@@ -665,25 +665,26 @@ class RailBrand(QWidget):
 
 class RailEffort(QFrame):
     """3.15.0: the open effort and its stage at the top of the menu, so you always know which effort the menu acts on.
-    Click it for the Effort Dashboard. Hidden when no effort is open."""
+    Click it for its menu. 4.294.0 (PB-A): it reads Working on for an effort and for a program."""
+    CLICK = "Click to start an effort or program, or to switch to another."
 
     def __init__(self, host):
         super().__init__()
         self.host = host
         self.setObjectName("railEffort"); self.setCursor(Qt.PointingHandCursor)
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["m"], D.SPACE["s"], D.SPACE["m"], D.SPACE["s"]); v.setSpacing(2)
-        self.cap = QLabel("Effort"); self.cap.setObjectName("railEffortCap")
+        self.cap = QLabel("Working on"); self.cap.setObjectName("railEffortCap")
         self.name = QLabel(""); self.name.setObjectName("railEffortName"); self.name.setWordWrap(True)
         self.stage = QLabel(""); self.stage.setObjectName("railEffortStage")
         v.addWidget(self.cap); v.addWidget(self.name); v.addWidget(self.stage, 0, Qt.AlignLeft)
-        self.setToolTip("The open effort and its stage. Click for another effort, All Efforts or My Work.")
+        self.setToolTip(self.CLICK)
         self.setVisible(True)                                   # 3.96.0: the effort switcher, always there
 
     def set(self, name, stage="", color=""):
         self.effort = name or ""
         self.stage.setText(stage or ""); self.stage_name = stage or ""     # 4.258.0 (AM1, his C28: "Remove Intake/label."):
         self.stage.setVisible(False)                                        # the stage is said in the tip, not under the name
-        self.setToolTip(f"{self.effort or 'No effort open'}{', ' + stage if stage else ''}. Click for another effort, All Efforts or My Work.")
+        self.setToolTip(f"{self.effort or 'Nothing open'}{', ' + stage if stage else ''}. {self.CLICK}")
         self.set_mini(getattr(self, "mini", False))
         c = QColor(color or "#5B9BEB")                      # rgba(): Qt reads an 8-digit hex as #AARRGGBB
         soft = f"rgba({c.red()},{c.green()},{c.blue()},0.30)"
@@ -695,12 +696,12 @@ class RailEffort(QFrame):
     def set_mini(self, on):
         """4.258.0 (AM1): collapsed, the card shows the effort's first letters; its name is in the tip."""
         self.mini = bool(on); self.cap.setVisible(not self.mini)
-        full = (__import__("homes").shown_name(self.host.efforts, getattr(self, "effort", "")) or "No effort open")
+        full = (__import__("homes").shown_name(self.host.efforts, getattr(self, "effort", "")) or "Nothing open")
         self.name.setText(((full[:2] if getattr(self, "effort", "") else "--") if self.mini else full + "  ▾"))
         self.name.setAlignment(Qt.AlignHCenter if self.mini else Qt.AlignLeft)
 
     def mousePressEvent(self, e):
-        if e.button() == Qt.LeftButton:                         # 3.96.0: another effort, All Efforts, My Work, Quick tools
+        if e.button() == Qt.LeftButton:                         # 3.96.0; 4.294.0 (PB-A): start either kind, or switch to one
             from .frame import effort_menu
             effort_menu(self.host).exec(self.mapToGlobal(self.rect().bottomLeft()))
         super().mousePressEvent(e)

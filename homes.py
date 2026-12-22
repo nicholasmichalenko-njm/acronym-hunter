@@ -17,7 +17,7 @@ LATER, NAMED = "later", "named"
 NEW_EFFORT, NEW_PROGRAM, HOME = "new_effort", "new_program", "home"
 # 4.157.0 (QT1, claude/stationkeeper-acronyms-direction.md): the one question's words. With nothing open the home last
 # open comes first; a new one is a one-line choice whose name is filled in from the file.
-NEW_EFFORT_LABEL, NEW_PROGRAM_LABEL = "New effort...", "New program document..."
+NEW_EFFORT_LABEL, NEW_PROGRAM_LABEL = "New effort...", "New program..."          # 4.294.0 (PB-A): was New program document..., which made a whole program
 MAX_NAME = 60
 
 

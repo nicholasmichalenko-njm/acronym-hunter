@@ -15,8 +15,21 @@ from . import design as D
 from .quickview import BUTTON, NEW, programs_safe, targets
 
 __all__ = ["BUTTON", "SAVE", "MoveDialog", "ask_move", "main_window", "move"]
-SAVE = "Save to an effort..."            # QF1 (4.145.0; Nicholas 2026-12-07: "all I need to do is say Save List to an Effort")
-TITLE = "Save to an effort"
+A_PROGRAM = "\nprogram"                  # 4.294.0 (PB-A): the data of A new program in Save to (no name holds a line break)
+NEW_PROGRAM = "A new program"
+SAVE = "Save to an effort or program..."            # QF1 (4.145.0; Nicholas 2026-12-07: "all I need to do is say Save List to an Effort")
+TITLE = "Save to an effort or program"
+
+
+def program_targets(registry):
+    """The programs a job can go into, A to Z (not archived)."""
+    import programs as PG
+    return sorted(PG.names(registry), key=str.casefold)
+
+
+def is_program(registry, name):
+    import programs as PG
+    return bool(name) and PG.is_program(registry, name)
 
 
 def main_window():
@@ -44,9 +57,11 @@ class MoveDialog(QDialog):
         self.to_label = D.label("Save to", "label"); v.addWidget(self.to_label)
         self.to = QComboBox()
         if main is not None:                                # a new effort is made by the main window
-            self.to.addItem(NEW, "")
+            self.to.addItem(NEW, ""); self.to.addItem(NEW_PROGRAM, A_PROGRAM)
         for n in targets(registry):
             self.to.addItem(n, n)
+        for n in program_targets(registry):
+            self.to.addItem(f"{n} (program)", n)
         v.addWidget(self.to)
         self.name_label = D.label("Effort name", "label"); v.addWidget(self.name_label)
         self.name = QLineEdit(); v.addWidget(self.name)
@@ -82,7 +97,11 @@ class MoveDialog(QDialog):
         self.picked()
 
     def target(self):
-        return self.to.currentData() or ""
+        got = self.to.currentData() or ""
+        return "" if got == A_PROGRAM else got
+
+    def new_program(self):
+        return self.main is not None and self.to.currentData() == A_PROGRAM
 
     def pick(self, name):
         i = self.to.findData(name or "")
@@ -94,17 +113,25 @@ class MoveDialog(QDialog):
         return self.main is not None and not self.target()
 
     def picked(self):
-        t = self.target()
-        for w in (self.name_label, self.name, self.saved_label, self.saved):
+        t, prog = self.target(), self.new_program()
+        for w in (self.name_label, self.name):
             w.setVisible(self.is_new())
+        for w in (self.saved_label, self.saved):            # a program takes a name only: its folder is made for it
+            w.setVisible(self.is_new() and not prog)
+        self.name_label.setText("Program name" if prog else "Effort name")
+        for w in (self.kind_label, self.kind):              # in a program every document is a program document
+            w.setVisible(bool(self.h["documents"]) and not prog and not is_program(self.registry, t))
         lead = f"{self.tool.job()}: {AC.holds_text(self.h)}. "
         self.what.setText(lead + (f"All of it goes into {t}, and the acronym scan is not run again. A term {t} has already decided keeps its decision."
-                                  if t else "All of it goes into the new effort, and the acronym scan is not run again."))
+                                  if t else f"All of it goes into the new {'program' if prog else 'effort'}, and the acronym scan is not run again."))
         self.check()
 
     def why(self):
         if not self.is_new():
-            return "" if self.target() else "Pick an effort to save it to."
+            return "" if self.target() else "Pick an effort or a program to save it to."
+        if self.new_program():
+            import programs as PG
+            return PG.check_name(self.registry, " ".join(self.name.text().split()))
         import homes as HM
         from .starteffort import saved_in_problem
         return HM.check_new(self.registry, " ".join(self.name.text().split()), "effort") or saved_in_problem(self.main, self.saved.folder())
@@ -117,7 +144,9 @@ class MoveDialog(QDialog):
 
     def answer(self):
         a = {"what": self.kind.currentData(), "doc_name": " ".join(self.doc.text().split())}
-        if self.is_new():
+        if self.new_program():
+            a["program"] = " ".join(self.name.text().split())
+        elif self.is_new():
             a.update(name=" ".join(self.name.text().split()), folder=self.saved.folder())
         else:
             a["into"] = self.target()
@@ -125,8 +154,8 @@ class MoveDialog(QDialog):
 
 
 def ask_move(tool, answer=None, preset=None, run=True, seen=None):
-    """Ask where the Finder's list moves, then move it. answer (tests): {"into": effort} or {"name", "folder"}, with
-    "what" and "doc_name". preset (EF1, 4.168.2): the effort the question opens on ("" is a new one). Returns the
+    """Ask where the Finder's list moves, then move it. answer (tests): {"into": effort or program}, {"name", "folder"} (a new effort) or {"program": name} (a new one), with
+    "what" and "doc_name". preset (EF1, 4.168.2): the one the question opens on ("" is a new effort, A_PROGRAM a new program). Returns the
     effort's name, or None (the status line says why)."""
     host, page = tool.host, tool.page
     if page.worker is not None:
@@ -141,8 +170,8 @@ def ask_move(tool, answer=None, preset=None, run=True, seen=None):
         return None
     main = main_window()
     reg = registry_of(tool, main)
-    if main is None and not targets(reg):
-        host.status("No effort on this PC yet: open Stationkeeper and make one, then move the list.")
+    if main is None and not targets(reg) and not program_targets(reg):
+        host.status("No effort or program on this PC yet: open Stationkeeper and make one, then move the list.")
         return None
     if answer is None:
         d = MoveDialog(tool, main, reg, h)
@@ -212,7 +241,8 @@ def add_documents(tool, ddata, mpath, answer):
 
 
 def move(tool, main, reg, answer):
-    """The Finder's open list laid into an effort (answer["into"]) or a new one (answer["name"], answer["folder"])."""
+    """The Finder's open list laid into an effort or a program (answer["into"]), a new effort
+    (answer["name"], answer["folder"]) or a new program (answer["program"])."""
     import acrlists as AL
     import effort as E
     import picreadings as PR
@@ -224,8 +254,19 @@ def move(tool, main, reg, answer):
     target = answer.get("into") or ""
     if not target:
         if main is None:
-            host.status("Open Stationkeeper to make a new effort, then move the list.")
+            host.status("Open Stationkeeper to make a new effort or program, then move the list.")
             return None
+    if not target and "program" in answer:
+        import app_gui
+        import programs as PG
+        name = " ".join((answer.get("program") or "").split())
+        why = PG.check_name(reg, name)
+        if why:
+            host.status(why)
+            return None
+        target = PG.create(reg, app_gui.DATA_DIR, name)
+        diag.activity("program_created")
+    if not target:
         import homes as HM
         from .starteffort import list_path as new_list, saved_in_problem, start_effort
         name = " ".join((answer.get("name") or "").split())
@@ -237,9 +278,11 @@ def move(tool, main, reg, answer):
         if not target:
             host.status(main.statusBar().currentMessage() or "The effort was not created, so nothing moved.")
             return None
-    if target not in targets(reg):
-        host.status("That effort is not on this PC.")
+    prog = is_program(reg, target)
+    if target not in targets(reg) and not (prog and target in program_targets(reg)):
+        host.status("That effort or program is not on this PC.")
         return None
+    what = "reference" if prog else answer.get("what") or "customer"        # a program document, whatever it was read as
     kept = []
     was_open = main is not None and main.ws is not None and main.effort_name == target
     if was_open:                                            # the effort's files change: it is closed first, as any move does
@@ -252,14 +295,14 @@ def move(tool, main, reg, answer):
         host.status(f"{target} is open in another window, so nothing moved: it is still kept in {shown}.")
         return None
     PR.flush()
-    firsts = _first_checks(page.session) if (answer.get("what") or "customer") == "ours" else {}
+    firsts = _first_checks(page.session) if what == "ours" else {}
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     backups = os.path.join(ddata, "backups")
     try:
         mpath = (W.read_json(os.path.join(ddata, "settings.json"), {}) or {}).get("compliance_path") or ""
         QC.keep_copy(info, mpath, os.path.join(backups, f"{programs_safe(target)} before an Acronym Finder list moved in {stamp}.zip"))
-        ours = (answer.get("what") or "customer") == "ours"
-        out = AC.carry(reg, target, folder, list_path, source, what=answer.get("what") or "customer",
+        ours = what == "ours"
+        out = AC.carry(reg, target, folder, list_path, source, what=what,
                        name=answer.get("doc_name") or "", who=getattr(main, "my_name", None) or None,
                        ask=add_documents(tool, ddata, mpath, answer) if ours else None)
         if out.get("ok"):                                   # 4.168.2 (DM1): the next draft's check is compared with this one

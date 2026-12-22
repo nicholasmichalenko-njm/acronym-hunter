@@ -157,7 +157,7 @@ fs = tw.page.session
 check("the Acronym Finder opens the job with its finds and decisions", tw.host.name == job and "KSOW" in fs.results
       and fs.results["KSOW"].get("selected_definition") == "Kestrel Statement of Work" and AG.state_of(fs.results["KNOT"]) == "not",
       (tw.host.name, list(fs.results)))
-check("... its tab row says Not in an effort and names the job's file", tw.effort_tag.said.text() == "Not in an effort"
+check("... its tab row says Not in an effort and names the job's file", tw.effort_tag.said.text() == "Not in an effort or program"
       and "Kestrel_SOW_r2.docx" in tw.effort_tag.doc.text(), (tw.effort_tag.said.text(), tw.effort_tag.doc.text()))
 tw.close(); pump()
 
@@ -185,7 +185,7 @@ check("... and the Finder keeps its job", job in AL.names(root))
 # ------------------------------------------------------------------ the Acronyms tab row is unchanged
 w.go("acronyms"); pump()
 from skqt import efforttag as ET
-check("the Acronyms tab row still says In: and the effort's name, with no Move or Take out", ET.NONE == "Not in an effort"
+check("the Acronyms tab row still says In: and the effort's name, with no Move or Take out", ET.NONE == "Not in an effort or program"
       and not any("Take out" in (b.text() or "") or "Move" in (b.text() or "")
                   for b in w.acronym_page.findChildren(QAbstractButton) if b.isVisibleTo(w.acronym_page)))
 

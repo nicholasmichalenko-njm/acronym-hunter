@@ -169,7 +169,7 @@ PATH = ("path", "Getting started", "The effort's path",
    "setup in Word. Drafts: the team writes in Word; the app reads each volume's draft back (Status) and checks it against the acronym list (Acronyms). Submission Check: the last checks.",
    "The Overview is the map: one card per step, Your next step with one button, and this week's dates.",
    "Every page in a step ends with a bar: what is left on this step, and the button to the next step when this one is done.",
-   "The effort switcher at the top of the menu holds another effort, All Efforts and Quick tools. Ctrl+K goes to any page or "
+   "Working on, at the top of the menu, starts or switches to an effort or a program. Ctrl+K goes to any page or "
    "tool by name."],
   ["Nothing is locked: open any step in any order. A step is done when what it counts is done."])
 

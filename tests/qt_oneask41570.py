@@ -1,6 +1,6 @@
 """4.157.0 (QT1, claude/stationkeeper-acronyms-direction.md, "Lists by type, his database, first use, and whether Quick
 tools stays"): opening a file asks one question. With nothing open: which effort or program, the one open last first and
-picked, then New effort... and New program document..., a new one named from the file. With an effort or a program open
+picked, then New effort... and New program..., a new one named from the file. With an effort or a program open
 nothing is asked about where: the file goes to it. Fictional (Kestrel, Heron, Osprey)."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,11 +59,11 @@ dlg = DV.DoorDialog(w, w, [p])
 labels = [dlg.where.combo.itemText(i) for i in range(dlg.where.combo.count())]
 check("with nothing open: one question, the home open last first and picked", dlg.where.isVisibleTo(dlg)
       and not dlg.goes.isVisibleTo(dlg) and labels[0] == "Heron (last open)" and dlg.where.picked() == ("home", "Heron"), labels)
-check("... then the other efforts, the programs, New effort... and New program document...",
-      labels[1:] == ["Kestrel", "Osprey Fleet (program)", "New effort...", "New program document..."], labels)
+check("... then the other efforts, the programs, New effort... and New program...",
+      labels[1:] == ["Kestrel", "Osprey Fleet (program)", "New effort...", "New program..."], labels)
 dlg.where.combo.setCurrentIndex(labels.index("New effort..."))
 check("a new effort is named from the file", dlg.where.name.text() == "Heron Technical Volume" and dlg.where.name.isVisibleTo(dlg))
-dlg.where.combo.setCurrentIndex(labels.index("New program document..."))
+dlg.where.combo.setCurrentIndex(labels.index("New program..."))
 check("so is a new program document", dlg.where.name.text() == "Heron Technical Volume" and dlg.where.picked()[0] == HM.NEW_PROGRAM)
 dlg.close()
 got = DV.ask(w, [p], answer=("acronyms", ("home", "Heron"))); pump()

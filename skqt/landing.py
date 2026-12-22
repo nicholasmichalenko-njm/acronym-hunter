@@ -1,6 +1,7 @@
 """The Overview's landing and the doors' row (4.52.0; decisions 7, 80, 8). With nothing open the Overview shows a place to
-drop a document, the three doors as cards of one size (Acronyms, Shred to setup, Check a document) and one quiet row (All
-Efforts once an effort or a program exists; 4.158.0: All tools went with Quick tools); nothing else. With something open
+drop a document, the three doors as cards of one size (Acronyms, Shred to setup, Check a document) and one quiet row
+(Efforts and Programs once an effort or a program exists; 4.158.0: All tools went with Quick tools); nothing else. 4.294.0 (PB-A; his card "Menu top and empty Overview"):
+Start an effort and Start a program, of equal weight, stand over the drop box. With something open
 the doors stay as one compact row under the next step (DoorRow): a small place to drop a document and the doors of that
 kind of home.
 A drop or a door asks which door and where in one step (doorsview). Rules only (No AI); nothing leaves the PC."""
@@ -70,6 +71,14 @@ class Landing(QWidget):
         super().__init__()
         self.host = host
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["l"])
+        starts = QHBoxLayout(); starts.setSpacing(D.SPACE["s"]); v.addLayout(starts)
+        self.start_effort = D.button("Start an effort", None, lambda: host.efforts_page.add_effort(),
+                                     "An effort holds a proposal's work: the customer's documents, the shred, the matrix and the drafts")
+        self.start_program = D.button("Start a program", None, lambda: __import__("skqt.programsview", fromlist=["x"]).new_program(host),
+                                      "A program holds a program's documents, their acronyms and their checks; a name is enough")
+        for b in (self.start_effort, self.start_program):
+            b.setMinimumHeight(36); starts.addWidget(b)
+        starts.addStretch(1)
         self.drop = DropZone(lambda paths: _views().ask(host, paths), "Drop a document here: Word, PDF, PowerPoint, Excel or a picture.")
         self.drop.setMinimumHeight(150)
         v.addWidget(self.drop)
@@ -85,7 +94,7 @@ class Landing(QWidget):
         v.addWidget(self.cards_w)
         quiet = QHBoxLayout(); quiet.setSpacing(D.SPACE["s"]); v.addLayout(quiet)
         # 4.158.0 (QT2): All tools went with Quick tools; the loose-file tools are in the top bar's Tools menu
-        self.efforts_btn = D.button("All Efforts", "ghost", lambda: host.go("efforts"), "Every effort and program on this PC")
+        self.efforts_btn = D.button("Efforts and Programs", "ghost", lambda: host.go("efforts"), "Every effort and program on this PC")
         quiet.addWidget(self.efforts_btn); quiet.addStretch(1)
         v.addStretch(1)
 

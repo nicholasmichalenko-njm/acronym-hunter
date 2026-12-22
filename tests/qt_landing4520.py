@@ -226,7 +226,7 @@ check("Ctrl+K with nothing open: no step page, no piece, no person", not pages &
 check("... only pages that need no effort, Overview, Calendar and Tasks", pages <= (set(MW.MainWindow.NO_EFFORT) | {"overview", "calendar", "tasks"})
       and {"overview", "calendar", "tasks"} <= pages and "tools" not in pages, sorted(pages))
 check("... the three doors, New effort, New program and Connect", dos[:3] == ["Open a document with Acronyms", "Shred a customer document to setup",
-      "Check a document"] and {"New effort", "New program", "Connect"} <= set(dos), dos)
+      "Check a document"] and {"Start an effort", "Start a program", "Connect"} <= set(dos), dos)
 check("... the efforts and the program to open", {t for t, _a in kinds.get("Effort", [])} >= {"Kestrel bid", "Heron"}
       and "Osprey" in {t for t, _a in kinds.get("Program", [])})
 f.fill("new program")

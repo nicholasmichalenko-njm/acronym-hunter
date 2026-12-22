@@ -3,15 +3,15 @@
 His pick, 2026-12-09 13:49 MT: "Add now, move and take out later". His words the same day, 13:21 MT: "I see no way to
 add my acronyms work to an effort".
 
-install(tool) -> the Acronym Finder's tab row, far right: Not in an effort, and Add to an effort, which lists the
-    efforts on this PC and New effort.... A pick opens the question Save to an effort... asked, with that effort
+install(tool) -> the Acronym Finder's tab row, far right: Not in an effort or program, and Add to an effort or
+    program, which lists the efforts, the programs, New effort... and New program... (4.294.0, PB-A). A pick opens the question Save to an effort... asked, with that effort
     chosen, and runs the same carry (acrtoeffort.ask_move): the documents, the finds and the decisions.
     4.169.1 (his words, 2026-12-10 09:37 MT: "there is no place that indicates the doc I am reviewing or any obvious
     place that allows me to save it to the effort"): the row is always shown (finderjobs.show hid it with one tab, so
     this had no height), and it names the job's file first: Document: its name.
 doc_line(tool) -> "Document: name", "Documents: first and N more", or "" before a file is read; short(name) -> a long
     name cut in the middle with its ending kept
-names(tool) -> what Add to an effort lists; pick(tool, name) -> the effort's name, or None
+groups(tool) -> what the button lists, by group; names(tool) -> the same in one list; pick(tool, name) -> the effort's name, or None
 inside(main, head) -> the effort's own Acronyms tab row reads In: the effort's name
 Plain Qt; rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
@@ -20,9 +20,9 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QToolButton, QWidget
 from . import design as D
 from . import acrtoeffort as TE
 
-NONE = "Not in an effort"
-ADD = "Add to an effort"
-NEW = "New effort..."
+NONE = "Not in an effort or program"          # 4.294.0 (PB-A): a program takes a job as an effort does
+ADD = "Add to an effort or program"
+NEW, NEW_PROGRAM = "New effort...", "New program..."
 MAX = 48            # a file name longer than this is cut in the middle on the row; the tip holds all of it
 
 
@@ -47,18 +47,24 @@ def doc_line(tool):
     return f"Document: {short(got[0])}" if len(got) == 1 else f"Documents: {short(got[0])} and {len(got) - 1} more"
 
 
-def names(tool):
+def groups(tool):
+    """[efforts, programs, the new ones]; an empty group is left out."""
     main = TE.main_window()
-    got = list(TE.targets(TE.registry_of(tool, main)))
-    return got + ([NEW] if main is not None else [])        # a new effort is made by the main window
+    reg = TE.registry_of(tool, main)
+    new = [NEW, NEW_PROGRAM] if main is not None else []    # a new effort or program is made by the main window
+    return [g for g in (TE.targets(reg), TE.program_targets(reg), new) if g]
+
+
+def names(tool):
+    return [n for g in groups(tool) for n in g]
 
 
 def pick(tool, name, answer=None, run=True, seen=None):
-    """One line of Add to an effort. answer (tests) is what the question would answer; run=False (tests) only makes
+    """One line of Add to an effort or program. answer (tests) is what the question would answer; run=False (tests) only makes
     the question, kept in seen."""
-    into = "" if name == NEW else name
+    into = {NEW: "", NEW_PROGRAM: TE.A_PROGRAM}.get(name, name)
     if answer is not None:
-        answer = dict(answer, **({"into": into} if into else {}))
+        answer = dict(answer, **({"into": into} if into not in ("", TE.A_PROGRAM) else {}))
     return TE.ask_move(tool, answer, preset=into, run=run, seen=seen)
 
 
@@ -72,8 +78,8 @@ class Tag(QWidget):
         self.said = D.label(NONE, "muted", wrap=False); h.addWidget(self.said)
         self.add = QToolButton(); self.add.setText(ADD); self.add.setCursor(Qt.PointingHandCursor)
         self.add.setPopupMode(QToolButton.InstantPopup)
-        self.add.setToolTip("This job's documents, every find and every decision go into the effort you pick, or a new "
-                            "one. The scan is not run again")
+        self.add.setToolTip("This job's documents, every find and every decision go into the effort or program you pick, "
+                            "or a new one. The scan is not run again")
         self.menu = QMenu(self.add); self.add.setMenu(self.menu)
         self.menu.aboutToShow.connect(self.fill)
         h.addWidget(self.add)
@@ -89,14 +95,15 @@ class Tag(QWidget):
 
     def fill(self):
         self.menu.clear()
-        got = names(self.tool)
-        for n in got:
-            if n == NEW and len(got) > 1:
+        got = groups(self.tool)
+        for i, g in enumerate(got):
+            if i:
                 self.menu.addSeparator()
-            self.menu.addAction(n, lambda n=n: pick(self.tool, n))
+            for n in g:
+                self.menu.addAction(n, lambda n=n: pick(self.tool, n))
         if not got:
-            self.menu.addAction("No effort on this PC yet: open Stationkeeper and make one").setEnabled(False)
-        return got
+            self.menu.addAction("No effort or program on this PC yet: open Stationkeeper and make one").setEnabled(False)
+        return [n for g in got for n in g]
 
 
 def install(tool):

@@ -1,6 +1,6 @@
 """Start an effort (3.0.3; 4.79.0 step E2): one short form between an idea and a working effort.
 
-Effort Home shows it whenever no effort is open, and + Add an Effort (All Efforts) and Settings > New effort... open the
+Effort Home shows it whenever no effort is open, and Start an effort (the menu, Efforts and Programs) and Settings > New effort... open the
 same form. It asks two things: Effort name, and Saved in, the folder the effort's own folder is made in (UX decision 184:
 chosen by the person, never guessed; 185: never the Effort Backup folder). The effort's folders are made there in the
 team's layout (Settings > Folders and file names). Everything else starts at its default and is set on Effort Settings.
@@ -271,7 +271,7 @@ def start_effort(host, v):
 
 
 class StartDialog(QDialog):
-    """The same form, in a window: + Add an Effort when an effort is open, and Settings > New effort..."""
+    """The same form, in a window: Start an effort when an effort is open, and Settings > New effort..."""
 
     def __init__(self, host):
         super().__init__(host)

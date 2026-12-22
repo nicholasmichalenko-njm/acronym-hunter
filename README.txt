@@ -24,6 +24,12 @@ GRAPHICS REVIEW (4.191.0, GR1)
     adds what the other side did.
   - It runs offline and writes no logs. Its only files are in its own folder and the Review Packs you export.
 
+STARTING AN EFFORT OR A PROGRAM (4.294.0)
+  - Working on, at the top of the menu, shows what is open. Click it for Start an effort..., Start a program..., your
+    efforts and your programs to switch to, and Efforts and Programs (was All Efforts), the page that lists them all.
+  - With nothing open, the Overview has both starts over the drop box. An effort holds a proposal's work; a program
+    holds a program's documents and needs a name only.
+
 NAMES (4.29.0)
   Each thing is named by what it governs. Only the words on screen changed: saved efforts open as before, and
   every key and shortcut is the same.
@@ -357,6 +363,8 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
 - In every table, a heading lines up with what is under it (4.292.0).
 - Acronyms > Decide > Filter shows another kind of term, or one document's terms (4.292.0; these were two drop-downs over
   the list). While the list is narrowed, the button says to what. Back to every term to decide clears it.
+- Acronym Finder: Add to an effort or program, at the far right of the tab row, puts a job into an effort, a program,
+  or a new one of either (4.294.0). In a program its files are program documents.
 - A find under the Decision Card is never hidden (4.293.0): when you select it, the page slides just far enough to bring
   it out, and the Decision Card stays where you put it. The page goes back when you pin or close the Decision Card. The
   buttons at a find go above or beside it when under it they would cover another find still to decide.

@@ -45,7 +45,7 @@ class CalendarPage(QWidget):
                      "empty row; the app reads it within a few seconds of the save")
         v.addWidget(self.bar)
         self.book_line = BookLine(host); v.addWidget(self.book_line)
-        self.empty = D.EmptyState("No effort open", "Open an effort to see its dates.", "All Efforts", lambda: host.go("efforts"))
+        self.empty = D.EmptyState("No effort open", "Open an effort to see its dates.", "Efforts and Programs", lambda: host.go("efforts"))
         v.addWidget(self.empty, 1)
         self.across = Across(self, "Across efforts"); v.addWidget(self.across, 1)     # 4.52.0: nothing open, every effort's dates
         self.body = QWidget(); v.addWidget(self.body, 1)

@@ -1,5 +1,5 @@
 """The menu as the effort's path (3.96.0; canvas "Navigation", boards 1 and 3; claude/stationkeeper-navigation-3.93.md):
-the effort switcher at the top (another effort, All Efforts, My Work, Quick tools); the Dashboard and the steps (4.0.0: six),
+the effort switcher at the top (start or switch, Efforts and Programs, My Work); the Dashboard and the steps (4.0.0: six),
 each with what is left (done, a count, next, a date); Team and Settings at the foot; Ctrl+K goes to any page or tool by
 name. Inside the Shred step its tabs are a visual stepper with counts (4.0.0: Extract, Requirements, Acros & Abs, Acro List) and
 its other pages are ways to see it (Our structure, List, Sort, L to M, Coverage). Every page in a step ends with
@@ -276,7 +276,7 @@ def refresh_stage_tools(w, rail_of, prof=None):
     from . import programsview as PV                                # 4.50.0: a program has no stages
     prog = PV.is_open(w)
     quick = w.ws is not None and __import__("quickhomes").is_quick(w.efforts, w.effort_name)   # 4.93.0: kept under its file's name
-    w.rail_effort.cap.setText("Program" if prog else "Quick work" if quick else "Effort")
+    w.rail_effort.cap.setText("Quick work" if quick else "Working on")      # 4.294.0 (PB-A): an effort or a program
     if prog:
         name = "Program"
     elif quick:
