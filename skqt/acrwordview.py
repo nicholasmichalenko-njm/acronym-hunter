@@ -22,7 +22,7 @@ import os
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QRectF, Qt, QTimer, QVariantAnimation
 from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtWidgets import (QGraphicsRectItem, QGraphicsSimpleTextItem, QHBoxLayout, QLabel,
-                               QPushButton, QSpinBox, QWidget)
+                               QSpinBox, QToolButton, QWidget)
 
 import acrpages as AG
 import diag
@@ -82,8 +82,9 @@ def install(op):
     op.wp_goto.valueChanged.connect(lambda n: go_to_page(op, n))
     h.addWidget(op.wp_unboxed, 1); h.addWidget(op.wp_goto); h.addWidget(op.wp_switch)
     op.mid.insertWidget(op.mid.indexOf(op.stack), row)
-    op.wp_back = QPushButton("Back"); op.wp_back.setToolTip(BACK_TIP); op.wp_back.clicked.connect(lambda: back(op))
-    op.wp_back.setFocusPolicy(Qt.NoFocus)
+    op.wp_back = QToolButton(); op.wp_back.setText("Back"); op.wp_back.setAutoRaise(True)   # as tall as the line beside it
+    op.wp_back.setToolTip(BACK_TIP); op.wp_back.clicked.connect(lambda: back(op))
+    op.wp_back.setFocusPolicy(Qt.NoFocus); op.wp_back.setFixedHeight(op.left_lab.sizeHint().height() + 2)
     sp = op.wp_back.sizePolicy(); sp.setRetainSizeWhenHidden(True); sp.setHorizontalPolicy(sp.Policy.Fixed)
     op.wp_back.setSizePolicy(sp)                     # the page never jumps when it shows
     op.hint_row.insertWidget(op.hint_row.indexOf(op.left_lab), op.wp_back)
