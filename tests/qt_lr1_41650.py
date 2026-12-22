@@ -142,7 +142,8 @@ if typed_page:
     if i is not None:
         n = kinds().count("confirmed")
         pick([i])
-        check("SF4: a typed find's card has no Not text", op.bar is not None and getattr(op.bar, "b_nottext", 0) is None)
+        nt = getattr(op.bar, "b_nottext", 0) if op.bar is not None else 0      # 4.282.0 (CS-A): greyed in place, not removed
+        check("SF4: a typed find's card has no Not text", op.bar is not None and (nt is None or not nt.isEnabled()))
         SB.key(op, "enter"); wait_move()
         check("Add on a find typed in a PDF keeps no reading", kinds().count("confirmed") == n, kinds())
     else:

@@ -97,6 +97,13 @@ def pick(term):
     return i, op.bar
 
 
+def mid():
+    """Inside the selected find's box, a quarter in from its left, between handles (4.282.0: the card is wider, so the
+    page is drawn smaller and the box's middle lies within reach of its top and bottom handles)."""
+    b = GR.box_of(op, op.items[op.sel[0]])
+    return b[0] + (b[2] - b[0]) / 4, (b[1] + b[3]) / 2
+
+
 def at(name):
     x = op.items[op.sel[0]]
     px, py = GR._corners(GR.box_of(op, x))[name]
@@ -141,7 +148,7 @@ i, f = pick("QZT")
 check("one find selected on a picture: eight handles on its box", f is not None and len([g for g in op._grips if hasattr(g, "grip")]) == 8,
       len(getattr(op, "_grips", [])))
 check("the handle under the bottom-right corner is found; the middle of the find is no handle",
-      GR.handle_at(op, at("br")) == "br" and GR.handle_at(op, op.view.mapFromScene(QPointF(150, 160))) is None)
+      GR.handle_at(op, at("br")) == "br" and GR.handle_at(op, op.view.mapFromScene(QPointF(*mid()))) is None)
 op.select([i, next(j for j, x in enumerate(op.items) if x["term"] == "HDQ")]); app.processEvents()
 check("two finds selected: no handles (call a)", not [g for g in op._grips if hasattr(g, "grip")])
 

@@ -109,13 +109,15 @@ check("SF12: Show the usual columns puts them back", CP.shown(ap.table) == befor
 op.select([0]); app.processEvents()
 check("SF13: the card moves (4.187.11: from any empty spot) and Pin to the right shows once it was moved",
       op.bar is not None and op.bar.mover is not None and op.bar.pin_btn.text() == MG.PIN and not op.bar.pin_btn.isVisibleTo(op.bar))
+MG.set_size((MG.CARD_W, 300)); MG.place(op); app.processEvents()   # 4.282.0 (CS-A): one steady size; a card as tall
+                                                                   # as the view has no room to move down
 got = MG.move_to(op, (20, 30)); app.processEvents()
 v = MG.host(op)
 check("SF13: moved, the card stays where it was put and leaves no margin", got == (20, 30) and op.bar.pos().x() == 20
       and MG.free_at() == (20, 30) and v.viewportMargins().right() == 0 and op.bar.pin_btn.isEnabled(), (got, MG.free_at()))
 op.select([0]); app.processEvents()
 check("SF13: the next card opens where it was put", op.bar.pos().x() == 20 and op.bar.pos().y() == 30, op.bar.pos())
-MG.pin(op); app.processEvents()
+MG.pin(op); MG.set_size(None); app.processEvents()
 check("SF13: Pin to the right puts it back in the margin", MG.free_at() is None and v.viewportMargins().right() == MG.margin()
       and op.bar.pos().x() > v.viewport().geometry().right(), (op.bar.pos(), v.viewport().geometry()))
 # SF14: select words in the text and define them as an acronym, abbreviation, unit or symbol
