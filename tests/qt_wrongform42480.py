@@ -73,7 +73,8 @@ from skqt import wrongform as WF, decidecard as DD
 check("PoP and POP are two finds to decide", "PoP" in s.results and "POP" in s.results
       and AG.state_of(s.results["POP"]) == "decide", sorted(s.results))
 check("the card's Change the term row has Wrong form of...", WF.WRONG in [t for t in ("Edit the find...", "A form of...", WF.WRONG)]
-      and "WF.WRONG, lambda: WF.on_card(op, t)" in open(DD.__file__, encoding="utf-8").read())
+      and "WF.WRONG," in open(DD.__file__.replace("decidecard", "cardrows"), encoding="utf-8").read()
+      and "lambda: WF.on_card(op, t)" in open(DD.__file__.replace("decidecard", "cardrows"), encoding="utf-8").read())   # 4.282.0: a tile
 s.results["PoP"]["selected_definition"] = "Period of Performance"
 s.set_status(["PoP"], "In the list"); s.effort.rows["PoP"]["Definition"] = "Period of Performance"; s.apply_effort()
 check("... with PoP on the list, it suggests PoP", WF.suggest(s, "POP") == "PoP", WF.suggest(s, "POP"))
