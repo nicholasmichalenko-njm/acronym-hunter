@@ -36,6 +36,7 @@ FORMATS = {
     "exclusion carried": ("exclusionlists.carry_database -> Exclusion Lists carried.json beside Exclusion Lists.xlsx", "format", 1),   # 4.188.0 (EL1): the database's Exclude terms carried once to Terminology, known to every PC that shares the folder
     "acronym databases": ("acrdbs._save -> acronym_databases.json in the Stationkeeper Data folder (this PC)", "format", 1),   # 4.252.0 (AM2): My database ticked or not, and the databases added (read where they are), each ticked
     "acronym not terms": ("notterms.note -> acronym_not_terms.json in the Stationkeeper Data folder (this PC)", "format", 1),   # 4.167.0 (LR4)
+    "work record": ("workrecord.Record -> work_record.json in the effort's working folder", "format", 1),   # 4.298.0 (BD-A): Copy Review's answers by their words, and each job's lines and counts by document and draft
     "verify": ("verifystate.Store.save -> verify.json in the effort's working folder", "format", 1),   # 3.84.0
     "verify menu": ("verifyroles.save_team -> verify_menu.json in the config folder", "format", 1),   # 3.84.0
     "scan readings": ("ocrpdf.save_readings -> <page copy>.readings.json beside the copy", "format", 1),   # 3.84.0
