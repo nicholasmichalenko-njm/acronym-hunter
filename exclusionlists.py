@@ -352,7 +352,12 @@ def _save(wb, p, was=None):
 def _matches(tab, row, term):
     if tab == TERMINOLOGY:
         return str(term).upper() in {w.upper() for w in [row["term"]] + list(row["forms"])}
-    return term in writings(row)
+    return term in writings(row) or _dn().covered(term, {_dn().rule_letters(row["term"])} - {""})   # 4.275.0 (DN-A): KF#
+
+
+def _dn():
+    import docnumbers
+    return docnumbers
 
 
 def _again(fn, *a):
@@ -664,14 +669,15 @@ def _keys(book):
     got = _sets.get(path(book))
     if got is None or got[0] is not lists:
         got = (lists, {w for r in lists[ACRONYMS] for w in writings(r)},
-               {w.upper() for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w})
+               {w.upper() for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w},
+               {x for x in (_dn().rule_letters(r["term"]) for r in lists[ACRONYMS]) if x})
         _sets[path(book)] = got
-    return got[1], got[2]
+    return got[1], got[2], got[3]
 
 
 def _hits(term, book):
-    acr, words = _keys(book)
-    if term in acr:
+    acr, words, nums = _keys(book)
+    if term in acr or _dn().covered(term, nums):          # 4.275.0 (DN-A): KF# leaves out KF-2201, KF4345
         return ACRONYMS
     if str(term).upper() in words:
         return TERMINOLOGY
@@ -708,21 +714,23 @@ def leaves_out(session=None):
     except Exception:  # noqa: BLE001  the effort's workbook could not be read: the shared lists still hold
         here = None
     acr = {w for lists in (every, here) if lists for r in lists[ACRONYMS] for w in writings(r)}
+    nums = {x for lists in (every, here) if lists for x in (_dn().rule_letters(r["term"]) for r in lists[ACRONYMS]) if x}
     words = {w.upper() for lists in (every, here) if lists for r in lists[TERMINOLOGY] for w in [r["term"]] + list(r["forms"]) if w}
     try:
         acr |= __import__("acrskip").terms()             # entries still in this PC's file (the carry was refused)
     except Exception:  # noqa: BLE001  the shared lists still hold
         diag.swallowed()
-    return _Out(acr, words)
+    return _Out(acr, words, nums)
 
 
 class _Out:
-    """`term in leaves_out(...)`: on Acronyms, Abbreviations, Units as written, or on Terminology in any capitals."""
-    def __init__(self, acr, words):
-        self.acr, self.words = acr, words
+    """`term in leaves_out(...)`: on Acronyms, Abbreviations, Units as written or as a number of a rule's letters
+    (4.275.0, DN-A), or on Terminology in any capitals."""
+    def __init__(self, acr, words, nums=()):
+        self.acr, self.words, self.nums = acr, words, set(nums)
 
     def __contains__(self, t):
-        return t in self.acr or str(t).upper() in self.words
+        return t in self.acr or str(t).upper() in self.words or _dn().covered(t, self.nums)
 
 
 def open_in_excel(folder=None, ordinary=False):

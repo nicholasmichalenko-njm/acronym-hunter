@@ -20,6 +20,7 @@ keeps only the Part of a word rules (format 3); an entry of an older file is car
 from here until it could be written. The functions below keep their names and answer from both."""
 import datetime, json, os
 
+import docnumbers as DN
 import exclusionlists as XL
 
 FILE = "acronym_skips.json"
@@ -185,7 +186,7 @@ def apply(results, folder=None):
     """Mark the scan's terms on the list Left out always (known, so never To decide); a term taken off is unmarked. A term
     already decided for the effort keeps its decision. Returns how many are marked. 4.189.0 (EL2): a word on the
     Terminology tab, in any capitals, is marked the same way (so Add to exclusion list takes it off To decide at once)."""
-    on, n = _On(terms(folder), XL.word_keys(folder)), 0    # a find recorded excluded (load_database's) stays as it is
+    on, n = _On(terms(folder), XL.word_keys(folder), XL._keys(folder)[2]), 0    # a find recorded excluded stays as it is
     parts = {(r["term"], r["word"]) for r in load(folder) if r["word"]}
     for t, d in (results or {}).items():
         if d.get("part_of_word") and (t, d["part_of_word"]) not in parts:     # 4.141.0 (WD1): a mark taken off
@@ -197,12 +198,12 @@ def apply(results, folder=None):
                 d["excluded_listed"] = True
             else:
                 d.pop("excluded_listed", None)
-        if t in on and not d.get("effort") and (t in on.acr or not d.get("excluded")):
+        if t in on and not d.get("effort") and (t in on.acr or not d.get("excluded")) and not on.db_wins(t, d):
             if not d.get("skipped_always"):
                 d["skip_was"] = {k: d[k] for k in ("known", "status") if k in d}     # what it was, for Take off
             d.update(known=True, skipped_always=True, status=SKIPPED)
             n += 1
-        elif d.get("skipped_always") and t not in on:
+        elif d.get("skipped_always") and (t not in on or on.db_wins(t, d)):
             was = d.pop("skip_was", {}) or {}
             for k in ("skipped_always", "known", "status"):
                 d.pop(k, None)
@@ -214,11 +215,15 @@ HERE = "Excluded in this effort"
 
 
 class _On:
-    def __init__(self, acr, words):
-        self.acr, self.words = acr, {str(w).upper() for w in words}
+    def __init__(self, acr, words, nums=()):
+        self.acr, self.words, self.nums = acr, {str(w).upper() for w in words}, set(nums)
 
     def __contains__(self, t):
-        return t in self.acr or str(t).upper() in self.words
+        return t in self.acr or str(t).upper() in self.words or DN.covered(t, self.nums)
+
+    def db_wins(self, t, d):
+        """4.275.0 (DN-A, call a): a number the database or a customer list writes exactly is read as it is there."""
+        return bool(d.get("in_db") and not d.get("excluded") and t not in self.acr and str(t).upper() not in self.words)
 
 
 def exclude(session, terms, where, meanings=None):
@@ -243,9 +248,11 @@ def exclude(session, terms, where, meanings=None):
             continue
         item = {"term": key, "meaning": (meanings or {}).get(t, "") or (meanings or {}).get(key, ""),
                 "added_from": getattr(L, "name", "") or ""}
+        if where != "ordinary" and DN.letters_of(key):       # 4.275.0 (DN-A): a number writes its letters' rule, KF#
+            item = DN.row(DN.letters_of(key), item["added_from"])
         try:
             if XL.add(tab, [item], book):
-                added.append(key)
+                added.append(item["term"])
         except PermissionError:
             locked = True
             break

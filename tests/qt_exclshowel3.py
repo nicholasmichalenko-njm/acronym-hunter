@@ -48,7 +48,7 @@ def make(name, heads):
 
 
 SOW = make("Kestrel_Card_SOW.docx", [
-    ("1. SCOPE", "The contractor shall install the ZQPM unit beside the rack and test the KTVX-8 link under the HZ27 plan."),
+    ("1. SCOPE", "The contractor shall install the ZQPM unit beside the rack and test the KTVX-8 link under the HZQV plan."),
     ("2. DELIVERY", "The ZQPM unit ships with one KTVX-8 cable.")])
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1600, 1016); w.show()
@@ -108,9 +108,9 @@ def open_ask(term):
 
 from skqt import acrlayout as AL, exclask as XA, acrdecide as DCD
 SK.exclude(s, ["ZQPM"], "effort")
-SK.exclude(s, ["HZ27"], "every")
+SK.exclude(s, ["HZQV"], "every")
 got = AL.show(ap, AL.LEFT); app.processEvents()
-check("Show: Excluded lists both lists' finds", AL.LEFT == "Excluded" and set(got) == {"ZQPM", "HZ27"}, got)
+check("Show: Excluded lists both lists' finds", AL.LEFT == "Excluded" and set(got) == {"ZQPM", "HZQV"}, got)
 check("... and the Show list names it Excluded", ap.show_box.findData("Excluded") >= 0)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
 words = [x.text() for x in b.findChildren(QAbstractButton) if x.isVisibleTo(b)]
@@ -125,23 +125,23 @@ check("... still excluded, now for every effort", s.results["ZQPM"].get("skipped
 op.undo_last(); app.processEvents()
 check("Undo: back on the effort's list only", XL.where_left_out("ZQPM", s) == ("effort", XL.ACRONYMS), XL.where_left_out("ZQPM", s))
 AL.show(ap, AL.LEFT); app.processEvents()
-b = pick("HZ27"); MG.place(op); app.processEvents()
+b = pick("HZQV"); MG.place(op); app.processEvents()
 words = [x.text() for x in b.findChildren(QAbstractButton) if x.isVisibleTo(b)]
 check("a shared-list term's card has Take off but no Move", XA.TAKE_OFF in words and XA.MOVE not in words, words)
-XL.add_form("HZ27", "HZ-27")
+XL.add_form("HZQV", "HZ-QV")
 b.b_excl_off.click(); app.processEvents()
-check("Take off exclusion list: off the list, to decide again", XL.where_left_out("HZ27", s) is None
-      and not SK.is_skipped(s.results["HZ27"]), s.results["HZ27"])
+check("Take off exclusion list: off the list, to decide again", XL.where_left_out("HZQV", s) is None
+      and not SK.is_skipped(s.results["HZQV"]), s.results["HZQV"])
 op.undo_last(); app.processEvents()
-check("Undo: back on the shared list, its other forms kept (code review)", XL.where_left_out("HZ27", s) == ("every", XL.ACRONYMS)
-      and next(r for r in XL.read(None)[XL.ACRONYMS] if r["term"] == "HZ27")["forms"] == ["HZ-27"])
-SK.exclude(s, ["HZ27"], "effort")
-moves, locked = SK.move_every(s, ["HZ27"])
+check("Undo: back on the shared list, its other forms kept (code review)", XL.where_left_out("HZQV", s) == ("every", XL.ACRONYMS)
+      and next(r for r in XL.read(None)[XL.ACRONYMS] if r["term"] == "HZQV")["forms"] == ["HZ-QV"])
+SK.exclude(s, ["HZQV"], "effort")
+moves, locked = SK.move_every(s, ["HZQV"])
 SK.move_back(s, moves)
 check("Undo of a move the shared list already had leaves its shared row (code review)",
-      XL.where_left_out("HZ27", s) == ("every", XL.ACRONYMS) and XL._hits("HZ27", XL.effort_book(s)) == XL.ACRONYMS)
+      XL.where_left_out("HZQV", s) == ("every", XL.ACRONYMS) and XL._hits("HZQV", XL.effort_book(s)) == XL.ACRONYMS)
 import acrsay
-check("the list's Status column says Excluded", acrsay.decided(s.results["HZ27"]) == "Excluded"
+check("the list's Status column says Excluded", acrsay.decided(s.results["HZQV"]) == "Excluded"
       and acrsay.decided(s.results["ZQPM"]) == "Excluded")
 MG.set_size(None); MG.set_free(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")

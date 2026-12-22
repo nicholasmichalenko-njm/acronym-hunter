@@ -173,14 +173,15 @@ check("... Undo: to decide again", s.results["ZQPM"].get("effort") != "Not a ter
 select_text("KTVX-8"); m = menu()
 acts(sub(m, "Add to exclusion list"))["This effort"].trigger(); app.processEvents()
 got = XL.read(XL.effort_book(s))
-check("Add to exclusion list, This effort: on the effort's Exclusion List tab", [r["term"] for r in got[XL.ACRONYMS]] == ["KTVX-8"]
-      and "KTVX-8" not in SK.terms(), got)
+check("Add to exclusion list, This effort: KTVX-8 is a number, so KTVX# on the effort's Exclusion List tab (4.275.0, DN-A)",
+      [r["term"] for r in got[XL.ACRONYMS]] == ["KTVX#"] and "KTVX-8" not in SK.terms()
+      and "Left out 1 KTVX number in this effort." in op.undo_lab.text(), (got, op.undo_lab.text()))
 op.undo_last(); app.processEvents()
 check("... Undo takes it off", XL.read(XL.effort_book(s))[XL.ACRONYMS] == [])
 
 select_text("KTVX-8"); m = menu()
 acts(sub(m, "Add to exclusion list"))["Every effort"].trigger(); app.processEvents()
-check("Every effort: on the shared workbook, Added from the effort", any(r["term"] == "KTVX-8" and r["added_from"] == "Kestrel"
+check("Every effort: KTVX# on the shared workbook, Added from the effort", any(r["term"] == "KTVX#" and r["added_from"] == "Kestrel"
       for r in XL.read(None)[XL.ACRONYMS]))
 op.undo_last(); app.processEvents()
 check("... Undo takes it off", "KTVX-8" not in SK.terms())
@@ -212,7 +213,7 @@ if fv is not None:
     check("... its right-click has Not a term here and Add to exclusion list", list(nh) == ["This place only", "This effort"]
           and list(ex) == ["This effort", "Every effort"], [a.text() for a in m.actions()])
     ex["Every effort"].trigger(); app.processEvents()
-    check("... Every effort from there writes the shared workbook", found in SK.terms())
+    check("... Every effort from there writes the shared workbook", found in SK.terms() or found in XL.leaves_out())
     SK.unexclude(s, [found], "every")
 
 os.remove(BOOK)

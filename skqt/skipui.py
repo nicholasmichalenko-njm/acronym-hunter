@@ -71,8 +71,11 @@ def skip(page, terms, move=True, where="every"):
         diag.activity("acronym_excluded_every", n=n)
     if locked and not added:
         return _done(page, DC.locked_says(where)) and 0
-    _done(page, f"{', '.join(added[:3])}{' and more' if n > 3 else ''}: {DC.WHERE_SAYS[where]}"
-          + (" " + DC.locked_says(where) if locked else ""))
+    import docnumbers as DN                                # 4.275.0 (DN-A): a number wrote its letters' rule
+    plain = [a for a in added if not DN.rule_letters(a)]
+    nums = " ".join(DN.says(DN.count(s.results, x), x, where) for x in (DN.rule_letters(a) for a in added) if x)
+    _done(page, " ".join(([f"{', '.join(plain[:3])}{' and more' if len(plain) > 3 else ''}: {DC.WHERE_SAYS[where]}"] if plain else [])
+                         + ([nums] if nums else [])) + (" " + DC.locked_says(where) if locked else ""))
     page.fill()
     if after is not None and hasattr(page, "_move_on"):
         page._move_on(after)
