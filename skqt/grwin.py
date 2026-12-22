@@ -124,7 +124,7 @@ class ReviewWindow(QMainWindow):
         mid = QHBoxLayout(); mid.setSpacing(8)
         lab = QLabel("Reviewing as"); lab.setStyleSheet("color: %s; border: none;" % S.MUTED)
         self.person_btn = QPushButton(); self.person_btn.setStyleSheet(
-            "QPushButton { text-align: left; border: 1px solid %s; border-radius: 6px; padding: 2px 10px; }" % S.T["border_strong"])
+            "QPushButton { text-align: left; border: 1px solid %s; border-radius: 6px; padding: 2px 10px; }" % S.TOKENS["border_strong"])
         self.person_menu = QMenu(self.person_btn); self.person_btn.setMenu(self.person_menu)
         self.person_menu.aboutToShow.connect(self._fill_people)
         mid.addWidget(lab); mid.addWidget(self.person_btn)

@@ -74,7 +74,7 @@ class ThreadCard(QFrame):
             tm.setCursor(Qt.PointingHandCursor)
             tm.setStyleSheet("QToolButton { border: 1px solid %s; border-radius: 9px; padding: 0 6px; color: %s;"
                              " font-size: 9px; font-weight: 900; } QToolButton::menu-indicator { image: none; width: 0; }"
-                             % (S.T["border_strong"], S.MUTED))
+                             % (S.TOKENS["border_strong"], S.MUTED))
             bar.addWidget(tm)
             self.thread_menu = tm
         lay.addLayout(bar)

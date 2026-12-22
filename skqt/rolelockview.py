@@ -100,7 +100,10 @@ class AdminLockCard(D.Card):
                 return None
             name, password = d.who.text(), d.pw.text()
         ok = RL.unlock(c, name, password)
-        diag.activity("qt_roles_unlock_" + ("ok" if ok else "refused"))
+        if ok:
+            diag.activity("qt_roles_unlock_ok")
+        else:
+            diag.activity("qt_roles_unlock_refused")
         self.host.status("Unlocked until the app closes." if ok else "That name and password do not unlock the roles.")
         self.changed()
         return ok
