@@ -10,7 +10,7 @@ import sys
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPointF, QPropertyAnimation, QRect, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import QGraphicsDropShadowEffect, QProxyStyle, QStyle, QStyleFactory, QWidget
+from PySide6.QtWidgets import QGraphicsDropShadowEffect, QHeaderView, QProxyStyle, QStyle, QStyleFactory, QWidget
 
 FAST, MID, SLOW = 83, 167, 250            # ms: Windows motion timing (Microsoft Learn, Timing and easing)
 TIP_WAIT = 500                            # ms before a tooltip shows
@@ -55,6 +55,14 @@ class _Style(QProxyStyle):
         if hint == QStyle.SH_ToolTip_WakeUpDelay:
             return TIP_WAIT
         return super().styleHint(hint, option, widget, data)
+
+    def polish(self, what):
+        """4.292.0 (his words 2026-12-21 20:00 MT: "The justification of the headers and the content beneath them needs to be
+        the same"): a table's headings start at the left, as its cells do (Qt centers them). A column whose cells are
+        right or center says so with design.head_like."""
+        if isinstance(what, QHeaderView) and what.orientation() == Qt.Horizontal:
+            what.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        return super().polish(what)
 
 
 def style():

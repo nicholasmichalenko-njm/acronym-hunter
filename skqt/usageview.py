@@ -37,6 +37,7 @@ class UsageReport(QDialog):
         self.pick = QComboBox(); self.pick.setMinimumWidth(220); self.pick.currentIndexChanged.connect(lambda _i: self.fill())
         r.addWidget(self.pick)
         self.table = QTableWidget(0, 3); self.table.setHorizontalHeaderLabels(["Screen", "Button or menu item", "Presses"])
+        D.head_like(self.table, (2,), Qt.AlignRight | Qt.AlignVCenter)
         self.table.verticalHeader().setVisible(False); self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.table.setColumnWidth(0, 200); self.table.setColumnWidth(2, 70)

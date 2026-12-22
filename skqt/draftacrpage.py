@@ -57,6 +57,7 @@ class DraftAcrPage(QWidget):
         v.addWidget(bar)
         self.card = D.Card("Each volume's draft", VOL_SUB)
         t = self.table = QTableWidget(0, len(COLS)); t.setHorizontalHeaderLabels(COLS)
+        D.head_like(t, range(2, len(COLS)), Qt.AlignRight | Qt.AlignVCenter)
         t.verticalHeader().setVisible(False); t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         t.setSelectionBehavior(QAbstractItemView.SelectRows); t.setSelectionMode(QAbstractItemView.SingleSelection)
         t.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch); t.setMinimumHeight(84); t.setMaximumHeight(150)

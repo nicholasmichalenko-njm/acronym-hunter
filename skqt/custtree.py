@@ -68,6 +68,7 @@ def install(page):
     v.addWidget(page.cds_accept)
     t = page.cds_tree = HeadTree(page)
     t.setHeaderLabels(["Heading", "Under it"])
+    t.headerItem().setTextAlignment(1, Qt.AlignRight | Qt.AlignVCenter)        # 4.292.0: as its numbers
     t.setIndentation(14)
     _columns(t)
     t.itemClicked.connect(lambda it, _c=0: show(page, it.data(0, Qt.UserRole)))

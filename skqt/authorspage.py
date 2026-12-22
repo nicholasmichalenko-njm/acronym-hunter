@@ -95,7 +95,7 @@ class AuthorsPage(QWidget):
         self.bar.more("Add a data call...", lambda: self.add(), "Ask the author picked for what a section needs")
         v.addWidget(self.bar)
         self.line = D.label("", "label"); v.addWidget(self.line)
-        self.table = _table(COLS, (220, 70, 70, 70, 110, 120))
+        self.table = D.head_like(_table(COLS, (220, 70, 70, 70, 110, 120)), range(1, 6), Qt.AlignCenter)
         self.table.itemSelectionChanged.connect(self.fill_items)
         v.addWidget(self.table, 3)
         self.who = D.label("", "muted", wrap=False); v.addWidget(self.who)

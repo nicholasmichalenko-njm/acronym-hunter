@@ -69,6 +69,7 @@ class DraftStatusPage(QWidget):
         self.draft = QComboBox(); self.draft.setVisible(False)          # the files read one at a time (Other file, drift)
         self.card = D.Card("The volumes", "Each volume's newest draft on Documents. Click a volume for its sections.")
         self.v_table = _table(["Volume", "Draft", "Saved", "Not started", "Under way", "Over budget", "Requirements removed"], 1, 150)
+        D.head_like(self.v_table, range(3, 7), Qt.AlignRight | Qt.AlignVCenter)
         for i, wd in enumerate((160, 0, 120, 80, 80, 90, 150)):
             if wd:
                 self.v_table.setColumnWidth(i, wd)
@@ -86,6 +87,7 @@ class DraftStatusPage(QWidget):
         self.s_card = D.Card("Sections", "Not started: none of the author's own words yet. Near budget: half the page allocation or "
                              "more. Over budget: past it. Pages are counted from words; Word's own count is in the line above.")
         self.s_table = _table(["Section", "Status", "Words", "Pages", "Budget", "Requirements removed", "Moved"], 0, 260)
+        D.head_like(self.s_table, range(2, 7), Qt.AlignRight | Qt.AlignVCenter)
         for i, wd in enumerate((0, 110, 70, 60, 60, 150, 70)):
             if wd:
                 self.s_table.setColumnWidth(i, wd)

@@ -340,8 +340,8 @@ def _together(page):
     top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
     for wd in (page.show_box, page.showing):
         page.counts_row.removeWidget(wd)
-        top.addWidget(wd, 1 if wd is page.showing else 0)
-    lv.addLayout(top)
+    top.addWidget(page.show_box); top.addStretch(1)
+    lv.addLayout(top); lv.addWidget(page.showing)          # 4.292.0: its own line, so a narrow list does not fold it in five
     lv.addWidget(page.table, 1)
     page.table.setMinimumWidth(DP.LIST_MIN)
     page.table.col_name, page.table.col_usual = "decide_terms", list(DECIDE_COLS)
