@@ -235,7 +235,8 @@ def refresh_access(w, rail_of, members):
     aside = set(aside) | (set(PV.PG.OUT) if prog else set()) | until_work(w)
     head = getattr(w, "group_heads", {}).get(RAIL_HEAD)
     for key, b in w.step_btns.items():
-        ok = any(RA.allowed(prof, k) for k in members(key))
+        keys = [k for k in members(key) if k not in RA.ALWAYS] or members(key)   # 4.283.0: an always-open view (Shred's list) no longer lights an entry
+        ok = any(RA.allowed(prof, k) for k in keys)
         b.setProperty("offrole", not ok)
         b.style().unpolish(b); b.style().polish(b)
         b.role_tip = "" if ok else f"For {', '.join(RA.roles_for(key))}. Your role here: {prof}."; b.stage_tip = ""; b.tip()

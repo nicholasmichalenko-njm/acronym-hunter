@@ -80,6 +80,9 @@ class SettingsPage(QWidget):
         from .roleview import RolesCard                  # 3.13.0: roles and Preview tools
         self.roles_card = RolesCard(host)
         v.addWidget(self.roles_card)
+        from .roletoolsview import RoleToolsCard            # 4.283.0 (PR-A): each role's tools, back in Settings
+        self.role_tools_card = RoleToolsCard(host)
+        v.addWidget(self.role_tools_card)
         from .teamview import TeamCard                   # 2.89.0: one file sets up every PC the same way
         self.team_card = TeamCard(host)
         v.addWidget(self.team_card)
@@ -188,12 +191,13 @@ class SettingsPage(QWidget):
                 ("General", ("tz_card", "mode", "bk", "data")),
                 ("Efforts", ("eff", "folders_card")),
                 ("People", ("authors",)),
+                ("Roles", ("roles_card", "role_tools_card")),   # 4.283.0 (PR-A): back from set aside
                 ("Document types", ("doctypes_card",)),
                 ("Shred and responses", ("ri_card", "re_card", "sg_card")),
                 ("Global data and training", ("team_card", "gsl_card", "tl_card", "ourdata", "tr")),   # 4.60.0: Team defaults is here again (the Team entry is gone)
                 ("Updates and help", ("up", "sec", "help")))
     MOVED = ()                                   # 4.60.0: Team defaults came back from the Team page
-    SET_ASIDE = ("process_card", "roles_card")   # 4.24.0: not shown for now; the code, the saved values and the tests stay
+    SET_ASIDE = ("process_card",)                # 4.24.0: not shown for now; the code, the saved values and the tests stay (4.283.0: Roles is back)
 
     def _sections(self, outer, old):
         """3.77.0 (Rule 8): Settings as sections, one shown at a time; the list on the left picks the section."""
@@ -298,6 +302,7 @@ class SettingsPage(QWidget):
         self.authors.fill()
         self.mode.fill()
         self.roles_card.fill()
+        self.role_tools_card.fill()
         self.data_text.setText(self.data_where())
         try:
             from . import updates as UP

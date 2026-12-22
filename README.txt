@@ -5503,3 +5503,15 @@ EXCLUSION LISTS (4.188.0)
     letters (KFX-12, AKF-1), a space after the letters (KF 2201) and other capitals (Kf-2201) are not touched; a number
     written in the database, a customer list or the effort list is read as it is there. Delete the row to decide the
     numbers again.
+
+ROLES THAT CHOOSE TOOLS (4.283.0)
+  - Seven roles: Proposal Manager, Production, Author, Reviewer, Capture, Graphic designer and Admin. Admin opens every
+    tool. Your role comes from People in the open effort, or from your own choice (Customize... on Overview).
+  - Settings > Roles > Each role's tools: pick a role and tick the menu entries it opens. A part-ticked entry opens
+    some of its pages (an Author opens part of Shred); ticking it opens them all.
+  - Each version comes with a list for every role. What you change is saved in the Global Standards folder (Stationkeeper
+    roles.json beside Global Standards.xlsx), so every PC that reads that folder gets it. Back to this version's list
+    undoes your team's changes to one role.
+  - Add role... makes a role of your own, starting with the Author's tools; Remove role takes it off again.
+  - Tools a role does not open stay in the menu, greyed, and say who they are for. Tick Hide the tools that are not for
+    my role to hide them.

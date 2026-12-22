@@ -77,6 +77,8 @@ class MainWindow(QMainWindow):
             _DT.apply(config_dir)
             import folderplan as _FP               # 2.95.0: the team's folders and file names
             _FP.apply(config_dir)
+            import roleaccess as _RA               # 4.283.0 (PR-A): the team's roles, from the Global Standards folder
+            _RA.apply(config_dir)
         except Exception:
             diag.swallowed()
         self.authors = self._load_authors(config_dir)          # 2.77.0: the one place names come from

@@ -190,7 +190,12 @@ import acrdbs as ADB                                     # 4.252.0 (AM2): the ac
 ADB.PATH = os.path.join(cfg, "acronym_databases.json"); ADB.add([os.path.join(cfg, "Kestrel team database.csv")])
 _ad = json.load(open(ADB.PATH, encoding="utf-8"))
 check("acronym databases", _ad["format"] == F.number("acronym databases") == ADB.FORMAT and _ad["mine"] is True and len(_ad["more"]) == 1, _ad)
-check("every kind is checked here", len(F.FORMATS) == 54, len(F.FORMATS))   # 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
+import roleaccess as RAC                                                    # 4.283.0 (PR-A)
+_rcfg = os.path.join(tmp, "rolescfg"); os.makedirs(_rcfg); RAC.roles_path = lambda c: os.path.join(_rcfg, RAC.ROLES_FILE)
+RAC.set_tools(_rcfg, "Author", {"library"})
+check("team roles", json.load(open(RAC.roles_path(_rcfg)))["format"] == F.number("team roles") == RAC.ROLES_FORMAT)
+RAC.reset(_rcfg, "Author")
+check("every kind is checked here", len(F.FORMATS) == 55, len(F.FORMATS))   # 4.283.0: the team roles; 4.253.0: the cross-reference fixes; 4.252.0: the acronym databases; 4.248.0: the team Style Sheet; 4.233.0: the Ordinary Words workbook; 4.205.0: the review window (qt_winfit42050); DF1: the folder plan; 4.197.0: the first use answers; 4.193.0: the effort documents; GR1: the review file, its settings and the review pack; 4.188.0 and before: see git history
 n = sum(checks)
 print(f"FORMATS {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

@@ -737,7 +737,8 @@ class CustomizeDialog(QDialog):
         v.addWidget(D.label("Your Overview on this PC. It is yours alone: it changes no one else's, and it is not saved in "
                             "the effort.", "muted"))
         f = QFormLayout(); v.addLayout(f)
-        self.role = QComboBox(); self.role.addItems(list(BR.ROLE_NAMES)); self.role.setCurrentText(lay["role"])
+        import roleaccess as RA                             # 4.283.0 (PR-A): the team's added roles too
+        self.role = QComboBox(); self.role.addItems(list(RA.profiles())); self.role.setCurrentText(lay["role"])
         self.role_says = D.label(BR.ROLE_SAYS.get(lay["role"], ""), "muted")
         self.role.activated.connect(lambda _i: self.use_role())
         self.me = QComboBox(); self.me.setEditable(True); self.me.addItems([""] + list(names)); self.me.setCurrentText(me)
