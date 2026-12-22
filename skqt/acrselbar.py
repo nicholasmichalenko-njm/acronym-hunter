@@ -392,6 +392,8 @@ def new_bar(op, host):
             row, f.term_tools = SYM.tools(f.term); v.addLayout(row)
         else:
             r.addWidget(SYM.button(f.dfn))
+    from . import newmeans                                 # 4.289.0 (item 228): the databases' meanings, to pick
+    newmeans.attach(f, v, s)
     _chips(f, v, "Acronym")
     spec = [(combine_label(f.term.text()) if f.combine else "Add as a term", "primary", lambda: add_new(op, f))]
     if op.state == "picture" and op.new_area is not None:
