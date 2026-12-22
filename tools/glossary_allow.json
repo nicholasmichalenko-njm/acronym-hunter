@@ -1295,6 +1295,22 @@
    }
   ]
  },
+ "skqt/gredition.py": {
+  "review": [
+   {
+    "s": "<h3>How Graphics Review works</h3>",
+    "why": "Graphics Review's help for its Author edition and in-app page: the program's own name and its Review Pack file (GR1, 4.286.0), not the Shred page"
+   },
+   {
+    "s": "Open a Review Pack",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1), not the Shred page"
+   },
+   {
+    "s": "This Review Pack is from the effort",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1), not the Shred page"
+   }
+  ]
+ },
  "skqt/pointat.py": {
   "part-names": [
    {

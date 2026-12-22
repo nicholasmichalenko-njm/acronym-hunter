@@ -334,3 +334,14 @@ TRAINING = ("training", "Tools", "Training library",
    "More > Send to the trainer... saves one file for the approved folder."],
   ["Lines stay in their effort's folder and leave with it; lines from added files stay in the Training library "
    "folder of Stationkeeper Data. Not in SCIF-ready."])
+GRAPHICSREVIEW = ("graphicsreview", "Effort", "Graphics Review",
+  "The open effort's graphics review (4.285.0): upload pictures, mark them up, talk each mark through and decide. "
+  "Graphic designer, Production, the proposal manager and Admin are the designer side: they resolve threads and upload "
+  "new versions. Authors and reviewers mark up and decide; authors outside Stationkeeper use the Graphics Review zip.",
+  "When a graphic needs review rounds before it goes in the draft.",
+  ["Upload pictures with the plus beside FILES, or drop them on the page.",
+   "Pick a tool above the picture and draw; every mark has a thread in Comments.",
+   "File > Export sends a pack to authors; open the pack they send back to bring their marks into this effort.",
+   "Check acronyms (beside the zoom) outlines terms not on the effort's list (amber) or in a wrong form (red). It saves "
+   "and decides nothing: acronyms are decided on the draft."],
+  ["The review is kept in the effort's folder and moves with the effort."])

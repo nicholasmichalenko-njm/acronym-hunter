@@ -77,6 +77,8 @@ class MainWindow(QMainWindow):
             _DT.apply(config_dir)
             import folderplan as _FP               # 2.95.0: the team's folders and file names
             _FP.apply(config_dir)
+            import roleaccess as _RA               # 4.283.0 (PR-A): the team's roles, from the Global Standards folder
+            _RA.apply(config_dir)
         except Exception:
             diag.swallowed()
         self.authors = self._load_authors(config_dir)          # 2.77.0: the one place names come from
@@ -271,6 +273,7 @@ class MainWindow(QMainWindow):
         self.training_page = None                      # TL1 (4.272.0): the Training library; not in the SCIF build
         if __import__("scifbuild").has("skqt.trainlibpage"):
             self.training_page = __import__("skqt.trainlibpage", fromlist=["x"]).TrainingLibraryPage(self)
+        self.graphicsreview_page = __import__("skqt.inappreview", fromlist=["x"]).GraphicsReviewPage(self)   # 4.285.0 (GI-A)
         from .teampage import TeamPage
         self.team_page = TeamPage(self)                # 3.96.0: the team's tools, one page of tiles
         self.pages = {"team": self.team_page, "efforts": self.efforts_page, "mywork": self.mywork_page, "home": self.home_page, "dashboard": self.dash_page, "record": self.record_page, "meetings": self.meetings_page, "reviews": self.review_page, "library": self.library_page, "ours": self.ours_page, "docs": self.docs_page, "requirements": self.requirements_page, "compare": self.compare_space, "custqa": self.custqa_page,
@@ -283,7 +286,7 @@ class MainWindow(QMainWindow):
                       "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
                       "profiles": self.profiles_page, "templates": self.templates_page,
-                      "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}
+                      "tools": self.tools_page, "refs": self.refs_page, "techedit": self.techedit_page, "graphicsreview": self.graphicsreview_page, "shredlist": self.shredlist_page, "setups": self.setups_page, "finalcheck": self.finalcheck_page, "shredacc": self.accuracy_page}
         if self.training_page is not None:
             self.pages["training"] = self.training_page
         __import__("skqt.effortpages", fromlist=["x"]).install(self)     # 4.27.1: Tasks, Calendar, Activity

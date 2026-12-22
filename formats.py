@@ -55,6 +55,8 @@ FORMATS = {
     "redline copy": ("redlinecopy.build -> <copy>.skredline.json beside the Word copy in the Redlines folder", "format", 1),   # 4.8.0
     "effort data": ("effortdata.publish -> Stationkeeper Data\\manifest.json in the effort's folder (Stationkeeper Macros reads it)",
                     "schema_version", "1.0"),   # 4.9.0: contract stationkeeper.effort-data
+    "team roles": ("roleaccess._save -> Stationkeeper roles.json in the Global Standards folder", "format", 1),   # 4.283.0 (PR-A): each role's changes from the version's tools (add, drop) and the roles the team added
+    "roles lock": ("rolelock.set_lock -> Stationkeeper roles lock.json in the Global Standards folder", "format", 1),   # 4.284.0 (PR-B): the admins' names and a salted PBKDF2 of the password, never the password
     "global standards": ("globalstd.take -> global_standards.json in the config folder", "format", 1),   # 4.30.0: the version this PC is on
     "global standards version": ("globalfolder.update -> vNNNN\\manifest.json and current.json in the Global Standards folder", "format", 2),   # 4.31.0; 4.34.0: 2, each file once in files\\ (a version of format 1 is still read)
     "first use answers": ("firstusefix.write_shared -> Stationkeeper Data\\first_use_fixes.json in the effort's folder (Stationkeeper Macros reads it)",
@@ -66,7 +68,7 @@ FORMATS = {
     "global standards notice": ("globalfile.take -> global_notice.json in the config folder", "format", 1),   # 4.33.0: what a version changed on this PC
     "effort record workbook": ("effortbookfile.write -> <effort>_Effort_Record.xlsx beside the effort's list; the Read me tab", "Format", 1),   # 4.177.0 (ER1): the Effort and Calendar tabs
     "effort record base": ("effortbook._keep_base -> effort_record_base.json in the effort's working folder", "format", 1),   # 4.177.0 (ER1): the effort as the app and the workbook last agreed
-    "review file": ("grstore.Store.save -> efforts\\<id>\\review.json in Graphics Review's folder (one effort)", "format", 3),   # 3 (Scribble): a freehand mark, its geometry its points x1, y1, x2, y2, ...; 2 GR1: pictures, versions, marks with threads, decisions per person; 1 was GR1's first .skreview (skreviewfile), read by grstore.import_skreview
+    "review file": ("grstore.Store.save -> efforts\\<id>\\review.json in Graphics Review's folder (one effort)", "format", 3),   # 4.285.0 (GI-A): inside Stationkeeper the same files sit in the effort's working folder, graphics_review\\ (no new number: the same format); 3 (Scribble): a freehand mark, its geometry its points x1, y1, x2, y2, ...; 2 GR1: pictures, versions, marks with threads, decisions per person; 1 was GR1's first .skreview (skreviewfile), read by grstore.import_skreview
     "review settings": ("grstore.Store._save_settings -> settings.json in Graphics Review's folder (this PC)", "format", 2),   # GR1: my name, the efforts, the one open, the roles
     "review window": ("skqt.winfit.review_save -> window.json in Graphics Review's folder (this PC)", "format", 1),   # 4.205.0 (WS1, WS2): its Size and its window as it was closed
     "review pack": ("grstore.Store.export_pack -> pack.json in the .skrpack (Graphics Review)", "format", 2),   # 2 (Scribble): may carry Scribble marks; 1 GR1: one effort's review and its pictures by fingerprint

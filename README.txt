@@ -5,18 +5,20 @@ GRAPHICS REVIEW (4.191.0, GR1)
   A second, small program for marking up graphics, in its own zip (Graphics_Review_<version>.zip). Authors mark up
   pictures; the designer sees every mark, talks each one through and resolves it. Its work is kept by effort.
   - Pick the effort at the top left (or File > New effort). Each effort keeps its own files, marks and people.
-  - Reviewing as, at the top, says who you are and your role: Author or Designer (File > Edit roles... adds others).
+  - Reviewing as, at the top, says who you are. Since 4.286.0 this program is the Author edition: everyone using it is
+    an Author, and the designer's side is inside Stationkeeper (Graphics Review in its menu).
   - Upload pictures with the plus beside FILES, or drop them on the window: PNG, JPEG, GIF, WebP, BMP, TIFF or SVG.
     A see-through picture shows on white.
   - Tools above the picture: Select, Box, Circle, Arrow, Highlight, Text, Pin, Strike out, Replace text and
     Scribble (hold the mouse down and draw freely). Drag a mark's edge, or a Scribble's line, to move it; hover
     it for a trash can, or right-click it for Delete. Ctrl+Z undoes.
   - Every mark has a thread in Comments: post replies, press the thumbs-up to say you saw one. Only a Designer
-    resolves a thread (the thread's menu at its top right).
+    resolves a thread, in Stationkeeper.
   - Decide each version: Approved As-Is, Approved with Changes, or Not Approved, Changes Required. Your decision
     closes the picture for you only; Undo Decision is in the file's three-dot menu. The Decision List shows one row
     per person.
-  - Upload new version on a file's card. Earlier versions are locked; look back at them in the version dropdown.
+  - New versions come from the designer, in Stationkeeper. Earlier versions are locked; look back at them in the
+    version dropdown.
     Revert, Replace a file and Delete are in the file's menu.
   - File > Export > Review Pack writes one file per effort, with its pictures, to send. File > Open a Review Pack
     adds what the other side did.
@@ -334,6 +336,12 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   the one orange button, with Author review (purple) beside it. Hover a tile for its full name and what it does. A choice
   that does not apply to this find (Misread or Not text on a typed find, This document with no document) is grayed in
   its place, so every tile is in the same spot on every card.
+- WORD FILES IN THEIR OWN LOOK (4.288.0): on Decide a Word file shows as Word's own pages (the page copy Shred uses),
+  all of them in one view you scroll, with the boxes in today's colors. The finds still come from the Word text; a find
+  the pages cannot mark is named above the page (click it to see it as text). After a decision the next find is
+  selected; the page glides to it only when it is off screen. Back (or the mouse's back button) returns to the find
+  just decided. Show as text switches the file to the text view; Go to page moves to a page. With no page copy yet the
+  text shows until Word has made one.
 - The card is one size for every find: the size you set with its corner (smaller too), or 360 wide by default. What does
   not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
 - Drag the card by the term's line at its top, or any empty spot. The hand closes as you press.
@@ -2008,7 +2016,7 @@ SMALL THINGS FROM AN EVENING OF QUESTIONS (4.24.0)
   - Settings is in sections by subject: Appearance (light or dark, the logos), General (your time zone, the team
     folder, backups, your data), Efforts (the effort, Folders and file names), People (the author list), Document
     types, Shred and responses, Team data and training, Updates and help.
-  - Not shown for now, with their saved values and code kept: Stages, gates and roles, and Roles and Preview tools.
+  - Not shown for now, with their saved values and code kept: Stages, gates and roles. (Roles came back in 4.283.0.)
     The pages set aside stay set aside.
   - One work setting: the team folder (Settings > General). With one, backups and packages go there and the app says
     who has an effort open; with none, everything stays on this PC. Stationkeeper no longer asks where the PC is used
@@ -5529,3 +5537,43 @@ EXCLUSION LISTS (4.188.0)
     (cubic inch). A power written with ^ (in^3) is a wrong form of the raised one: Flagged and Places to fix list it in
     your drafts. A power set Superscript in Word reads raised. Copy Review lists in^3, m^2 and s^-1 under Units (guide:
     NIST SP 811); Word's Fix Dashes and Numbers sets them superscript (Unit powers).
+
+ROLES THAT CHOOSE TOOLS (4.283.0)
+  - Seven roles: Proposal Manager, Production, Author, Reviewer, Capture, Graphic designer and Admin. Admin opens every
+    tool. Your role comes from People in the open effort, or from your own choice (Customize... on Overview).
+  - Settings > Roles > Each role's tools: pick a role and tick the menu entries it opens. A part-ticked entry opens
+    some of its pages (an Author opens part of Shred); ticking it opens them all.
+  - Each version comes with a list for every role. What you change is saved in the Global Standards folder (Stationkeeper
+    roles.json beside Global Standards.xlsx), so every PC that reads that folder gets it. Back to this version's list
+    undoes your team's changes to one role.
+  - Add role... makes a role of your own, starting with the Author's tools; Remove role takes it off again.
+  - Tools a role does not open stay in the menu, greyed, and say who they are for. Tick Hide the tools that are not for
+    my role to hide them.
+
+THE ADMIN LOCK ON THE ROLES (4.284.0)
+  - Settings > Roles > Admin lock > Lock with a password...: name the admins (with commas) and set a password of six
+    or more characters. Nothing is locked until then.
+  - From then on, every PC that reads the Global Standards folder shows each role's tools, the admins and the lock
+    greyed. Admin unlock... asks for an admin's name and the password; it lasts until the app closes, or Lock again.
+  - Unlocked, an admin can change the password and the admins, or take the lock off for everyone.
+  - It keeps the lists in place; it is not security. Anyone who can edit the shared folder, or who downloads the full
+    app, can get round it. The password itself is never saved.
+  - Forgot the password? Remove the file Stationkeeper roles lock.json from the Global Standards folder.
+
+GRAPHICS REVIEW INSIDE STATIONKEEPER (4.285.0)
+  - Graphics Review is in the menu after Technical Editing. It opens the review of the open effort, kept with the effort,
+    and you review under your name in Stationkeeper.
+  - A Graphic designer, Production, the proposal manager and Admin are the designer side: they resolve threads and
+    upload new versions. Authors and Reviewers mark up, comment, give a thumbs-up and decide.
+  - File > Export > Review Pack writes the effort's review for the authors, who open it in the separate Graphics Review.
+    File > Open a Review Pack brings what they send back into this effort.
+  - Uploading a new version of a picture is now the designer's alone, here and in the separate Graphics Review.
+
+CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
+  - In Graphics Review inside Stationkeeper, Check acronyms beside the zoom reads the picture in view and outlines each
+    term that is not on the effort's list (amber) or is written in a form the Wall of Truth says is wrong (red; its tip
+    gives the right form).
+  - It is read only: nothing is saved or decided, and the outlines are not marks. Decide acronyms on the draft, which
+    already reads its graphics.
+  - The outlines stay on that version while the button is on. Another picture or version turns it off; press it there
+    to read that one. The separate Graphics Review has no such button.

@@ -302,7 +302,7 @@ class StylesPage(QWidget):
             t = D.tokens()
             for x in versions:
                 b = QPushButton(f"v{x['version']}" + (f" {x['label']}" if x.get("label") else "")); b.setCheckable(True)
-                b.setChecked(x["id"] == it["id"]); b.setObjectName("verTab")
+                b.setChecked(x["id"] == it["id"]); b.setObjectName("verTab"); b.setProperty("sk_case", "keep")
                 b.setStyleSheet(f"QPushButton#verTab{{border:1px solid {t['border_strong']};border-radius:4px;padding:0 6px;font-size:11px;"
                                 f"background:{t['surface']};color:{t['text']}}}QPushButton#verTab:checked{{border:2px solid {t['accent']};"
                                 f"background:{t['accent_soft']};color:{t['accent']};font-weight:600}}")
