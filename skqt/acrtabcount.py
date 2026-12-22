@@ -55,7 +55,7 @@ def refresh(main, known=None):
             bar.setTabText(i, text)
         out[k] = n
     from . import programdocpick as PDP                   # 4.295.0 (PB-B): each program document's own count
-    PDP.refresh(main)
+    PDP.count(main)
     from . import acrtopline as TL                        # a longer tab name may leave the line less room
     TL.fit(main)
     return out

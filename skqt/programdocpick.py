@@ -6,7 +6,7 @@ how many terms are left to decide in it, or that it was not read yet. There is n
 own finds, decisions and list on all three tabs, and reads it when it was never read. An effort shows none of this.
 
 show(main, head)            the list on the tab row, while an Acronyms tab is open in a program
-refresh(main)               its documents and counts again
+refresh(main) / count(main) its documents and counts again / the open document's count only
 on(page) / doc(page)        whether this page works by program document; the document it is on (None: none yet)
 ws_of(host)                 where the open document's flags and marks are kept (the effort's own workspace in an effort)
 open_doc(host, id, read)    another document opened on the Acronyms pages; read: read it when it never was
@@ -155,6 +155,18 @@ def refresh(main):
     b.blockSignals(False)
     w.setVisible(bool(want) and "acronyms" in (getattr(main, "_tab_keys", None) or []))
     return want
+
+
+def count(main):
+    """The open document's own count again, after a decision (Documents is not read for it)."""
+    w, page = getattr(main, "program_docs", None), getattr(main, "acronym_page", None)
+    d = doc(page) if w is not None and page is not None and on(page) else None
+    i = w.box.findData(d["id"]) if d is not None else -1
+    if i < 0:
+        return refresh(main) if d is not None else None
+    w.box.setItemText(i, says(page, d))
+    w.box.setEnabled(getattr(page, "worker", None) is None)
+    return w.box.itemText(i)
 
 
 def _picked(main):
