@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QLineE
 import acrlater as LT
 import acrpages as AG
 import diag
+import keys as K
 from . import design as D
 
 ALSO = "+ Also"
@@ -391,6 +392,10 @@ def build(op, host, items):
     m.addLayout(row)
     f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], None, f.four["later"], None
     f.b_later.setToolTip("Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "")
+    if K.tip("acr:review"):                               # 4.281.0: a hover names a key only once one is set
+        f.b_later.setToolTip((f.b_later.toolTip() + K.tip("acr:review")).strip())
+    if K.tip("acr:add"):
+        f.main.setToolTip((f.main.toolTip() + K.tip("acr:add")).strip())
     NW.build(op, f, m, picture_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
@@ -487,7 +492,8 @@ def _switch(f, col, now):
     for name, k in AG.TYPES:
         b = QPushButton(SHORT.get(name, name)); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
         # 4.188.1: Acro., Abb. (his notes, 2026-12-15)
-        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}")
+        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}"
+                     + K.tip("acr:" + {"A": "acro", "B": "abb", "U": "unit", "S": "symbol"}.get(k, "")))   # 4.281.0
         b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 10)   # 4.187.12: its word never cut off
         b.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         g.addButton(b); r.addWidget(b, len(b.text())); f.type_btns[name] = b
@@ -519,7 +525,7 @@ def _change(op, f, m, terms, items, mk):
     _rule(m, CHANGE)
     t = terms[0]
     flow = FlowLayout(); flow.setSpacing(6)
-    f.b_fix = D.button(FIX, None, lambda: open_fix(op, f), FIX_TIP)
+    f.b_fix = D.button(FIX, None, lambda: open_fix(op, f), FIX_TIP + K.tip("acr:fix"))
     flow.addWidget(f.b_fix); f.choices.append(f.b_fix)    # his note (2026-12-15): down with the other buttons
     g = s.singular_guess(t)                                # SF15 (4.167.4)
     for text, fn in ((SB.plural_label(t, g), lambda: (op.page.plural(t, g or None), op.decided())),

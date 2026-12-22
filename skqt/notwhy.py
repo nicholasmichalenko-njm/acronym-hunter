@@ -24,7 +24,7 @@ HERE_HEAD = "Not a term here"          # 4.200.0 (XS-A): a real term, not used a
 NEVER_HEAD = "Never a term"            # the scan's mistake: an ordinary word, the exclusion list, or no text at all
 TIP = "Not a term: one click, in the rows under Add"
 SAYS = {
-    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of this effort (key X)."),
+    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of this effort."),
     "doc": ("This document", "Every place in this document, in later scans of it too. It stays a find in the effort's "
                              "other documents."),     # 4.220.0 (his words 2026-12-17 15:26 MT)
     "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
@@ -49,7 +49,7 @@ def _row(op, f, m, head, keys, fns):
     row.addWidget(D.label(f"<b>{head}:</b>", "muted", wrap=False))   # on the row's own line (4.233.0: the card fits 700 px)
     for k in shown:
         words, says = SAYS[k]
-        b = D.button(words, None, fns[k], says)
+        b = D.button(words, None, fns[k], says + (__import__("keys").tip("acr:not") if k == "effort" else ""))   # 4.281.0
         row.addWidget(b)
         f.why[k] = b
     m.addLayout(row)

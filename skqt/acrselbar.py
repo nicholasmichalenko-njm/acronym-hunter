@@ -353,7 +353,7 @@ def plural_label(term, singular):
 
 
 NOT_TEXT = "Not text: only lines or marks in the picture"
-CAPS_WORD = "An ordinary word written in capitals, not an acronym? Not a term (X)."
+CAPS_WORD = "An ordinary word written in capitals, not an acronym? Not a term."   # 4.281.0: no key named
 
 
 def not_text(op, x):

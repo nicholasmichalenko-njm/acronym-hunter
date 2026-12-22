@@ -93,25 +93,25 @@ lp.select(["KTV"]); app.processEvents()
 pan = lp.others_view
 picks = lambda v: [b for b in v.findChildren(QPushButton) if b.text() != "Edit"]      # ME1: Edit stands beside a database meaning
 labs = [b.text() for b in picks(pan)]
-check("KTV's meanings are above the preview, numbered, then Type a new meaning and No meaning yet (0)",
-      labs[:2] == ["1  Kestrel Test Vehicle", "2  Kestrel Television"] and labs[-2:] == ["Type a new meaning...", "0  No meaning yet"], labs)
+check("KTV's meanings are above the preview (4.281.0: no numbers), then Type a new meaning and No meaning yet",
+      labs[:2] == ["Kestrel Test Vehicle", "Kestrel Television"] and labs[-2:] == ["Type a new meaning...", "No meaning yet"], labs)
 check("... each says where it comes from", all("database" in x.toolTip() for x in picks(pan)[:2]))
 DU.take(lp, 2); app.processEvents()
 check("2 writes the second meaning", rows()["KTV"]["Definition"] == "Kestrel Television", rows()["KTV"])
 check("... KTV leaves the pass and the next term with none is selected", "KTV" not in lp.terms and len(lp.selected()) == 1, (lp.terms, lp.selected()))
 lp.select(["KSE"]); app.processEvents()
 labs = [b.text() for b in picks(lp.others_view)]
-check("the customer's list comes first, by name", labs[0] == "1  Kestrel Space Element" and "RFP acronym list" in picks(lp.others_view)[0].toolTip(), labs)
+check("the customer's list comes first, by name", labs[0] == "Kestrel Space Element" and "RFP acronym list" in picks(lp.others_view)[0].toolTip(), labs)
 lp.select(["KQZ"]); app.processEvents()
 labs = [b.text() for b in lp.others_view.findChildren(QPushButton)]
-check("a term with no known meaning still has Type a new meaning and No meaning yet", labs == ["Type a new meaning...", "0  No meaning yet"], labs)
+check("a term with no known meaning still has Type a new meaning and No meaning yet", labs == ["Type a new meaning...", "No meaning yet"], labs)
 DU.take(lp, 0); app.processEvents()
 check("0, No meaning yet, writes nothing and moves on", not rows()["KQZ"].get("Definition") and lp.selected() and lp.selected() != ["KQZ"], lp.selected())
 check("a number past the meanings does nothing", DU.take(lp, 5) is False)
 from PySide6.QtGui import QShortcut
 keys = sorted(sc.key().toString() for sc in lp.table.findChildren(QShortcut))
-check("the keys 0 to 5 work while the list has the focus (and Enter, 4.230.0: Add to the list on a green row)",
-      keys == ["0", "1", "2", "3", "4", "5", "Return"], keys)
+check("4.281.0: no number key until one is set in Settings (Enter stays, 4.230.0: Add to the list on a green row)",
+      keys == ["", "", "", "", "", "", "Return"], keys)
 
 n = DU.fill_all(lp); app.processEvents()
 r = rows()

@@ -392,7 +392,7 @@ SB.key(op, "enter"); wait_move()
 check("nothing left: the page stays and says Nothing to decide, as of the last scan", op.said == MV.NOTHING
       and op.progress_lab.text() == MV.NOTHING, (op.said, op.progress_lab.text()))
 
-# ---- keys: not while typing; N, L and R clash with nothing
+# ---- keys: not while typing; 4.281.0: no letter key until one is set in Settings
 show(text_page)
 pick([i for i in range(len(op.items)) if op.visible(i) and not op.items[i].get("behind")][:1])
 import warnings
@@ -400,16 +400,20 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     w.activateWindow(); QApplication.setActiveWindow(w)
 op.bar.cand.setFocus(); app.processEvents()
-n_sc = next(k for k in op.keys if k.key().toString() == "N")
+import keys as K
+check("4.281.0: no letter or number key on the acronym page until one is set (Enter and Esc stay)",
+      sorted(k.key().toString() for k in op.keys) == ["Enter", "Esc", "Return"]
+      and all(k.key().isEmpty() for k in ap.acr_keys), sorted(k.key().toString() for k in op.keys))
+K.set_key("acr:skip", "N")
+n_sc = next(k for k in ap.acr_keys if k.key().toString() == "N")
 t_now = op.selected()[0]["term"] if op.selected() else None
 n_sc.activated.emit(); app.processEvents()
 check("keys do not fire while typing in a box", AL._typing() and op.bar is not None and op.selected() and op.selected()[0]["term"] == t_now
       and not MV.skipped(op))
-mine = [k.key().toString() for k in op.keys]
-others = [k for k in w.findChildren(QShortcut) if k.key().toString() in ("N", "L", "R") and k not in op.keys
+others = [k for k in w.findChildren(QShortcut) if k.key().toString() == "N" and k not in ap.acr_keys
           and k.isEnabled() and k.parent() is not None and k.parent().isVisible()]
-check("N, L and R clash with nothing on this page (each once; no other shortcut on screen)", all(mine.count(k) == 1 for k in ("N", "L", "R"))
-      and not others and not ({"N", "L", "R"} & {"A", "B", "U", "S", "1", "2", "X"}), [(k.key().toString(), k.parent()) for k in others])
+check("a key set for the card clashes with nothing on this page", not others, [(k.key().toString(), k.parent()) for k in others])
+K.clear("acr:skip")
 
 # ---- the Later mark kept across close and reopen: in an effort
 show(text_page)
