@@ -36,7 +36,7 @@ w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.proc
 
 TE = "techedit" in MD.PILLARS and any(k == "techedit" for k, _t in MW.RAIL[0][1])
 effort = [t for _k, t in MW.RAIL[0][1]]
-want = ["Overview", "Documents", "Shred", "Acronyms"] + (["Technical Editing"] if TE else []) + ["Drafts", "Redlining", "Submit"]
+want = ["Overview", "Documents", "Shred", "Acronyms"] + (["Technical Editing"] if TE else []) + ["Graphics Review", "Drafts", "Redlining", "Submit"]   # 4.285.0 (GI-A)
 check("the Effort group: his pillars first, then Drafts, Redlining, Submit", effort == want, effort)
 check("... Matrix, Outline, Setup, Deliverables and Submission Check are no entries",
       not ({"matrix", "outline", "setups", "finalcheck"} & set(w.step_btns)) and "Submission Check" not in effort)
@@ -45,7 +45,7 @@ check("... no Technical Editing group of its own", [g for g, _i in MW.RAIL] == [
 lay = w.step_btns["home"].parentWidget().layout()
 pos = {lay.itemAt(i).widget(): i for i in range(lay.count()) if lay.itemAt(i).widget() is not None}
 line = w.menu_line
-before = "techedit" if TE else "acronyms"
+before = "graphicsreview"   # 4.285.0 (GI-A): Graphics Review ends the pillars
 check("the thin line sits between the pillars and Drafts", line is not None and line.height() <= 2
       and pos[w.step_btns[before]] + 1 == pos[line] == pos[w.step_btns["drafts"]] - 1)
 check("... Overview, Documents, Shred and Acronyms next to each other",

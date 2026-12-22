@@ -160,7 +160,7 @@ class FileCard(QFrame):
         for v in reversed(p["versions"]):
             n = v["n"]
             if v.get("deleted"):
-                menu.addAction(_menu_label(menu, '<span style="color:%s">v%d Deleted</span>' % (S.T["faint"], n)))
+                menu.addAction(_menu_label(menu, '<span style="color:%s">v%d Deleted</span>' % (S.TOKENS["faint"], n)))
                 if designer:
                     menu.addAction("Restore v%d" % n, lambda n=n: self.panel.restore_version.emit(self.pid, n))
                 continue

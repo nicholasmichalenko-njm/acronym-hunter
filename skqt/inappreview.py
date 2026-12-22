@@ -32,6 +32,18 @@ class GraphicsReviewPage(QWidget):
         self.host = host
         self.win, self.key = None, None
         self.v = QVBoxLayout(self); self.v.setContentsMargins(0, 0, 0, 0)
+        from . import design as D
+        D._RESTYLE.add(self)                              # review: light or dark, like every other page
+
+    def retheme(self):
+        """Light or dark changed: build the review again in the new look, on the same picture."""
+        if self.win is None:
+            return
+        pid = self.win.pid
+        self.key = None
+        w = self.refresh()
+        if w is not None and pid and any(p["id"] == pid for p in w.st["pics"]):
+            w.pick_picture(pid)
 
     def store_for(self, ws, name):
         """The effort's own review store, holding one effort under the effort's name. The folder is the effort's own, so
@@ -59,7 +71,8 @@ class GraphicsReviewPage(QWidget):
         if h.ws is None:
             return None
         prof = h.profile()[0]
-        key = (h.ws.root, h.effort_name, self.me(), designer(prof))
+        from . import design as D
+        key = (h.ws.root, h.effort_name, self.me(), designer(prof), D.is_dark())
         if key == self.key and self.win is not None:
             return self.win
         if self.win is not None:
@@ -70,7 +83,9 @@ class GraphicsReviewPage(QWidget):
             diag.swallowed()
             h.status(f"Graphics Review could not open this effort's review: {e}")
             return None
+        from . import grstyle
         from .grwin import ReviewWindow
+        grstyle.use(D.tokens())
         w = ReviewWindow(store, h.version, edition="app", me=key[2], designer=key[3])
         w.setWindowFlags(Qt.Widget)
         __import__("skqt.inappcheck", fromlist=["x"]).install(w, h)   # 4.287.0 (GI-C): Check acronyms, read only
