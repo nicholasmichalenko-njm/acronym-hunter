@@ -40,7 +40,7 @@ def tagged(s, ws, terms):
 def untag(op, f):
     """Remove tag for Author Review: the mark comes off (still to decide, or in the list); Undo puts it back."""
     import acrreview as AR
-    s, ws, terms = op.session, getattr(op.page.host, "ws", None), list(f.terms)
+    s, ws, terms = op.session, __import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host), list(f.terms)
     was = LT.unmark(s, terms)
     had = {t: AR.marked(ws).get(t) for t in terms}
     for t in terms:
@@ -278,7 +278,7 @@ def press(op, f, kind, reason=None, note=""):
         dfn = SB.definition_of(f)
         s.add(terms, dfn)
         import acrreview as AR
-        ws = op.page.host.ws
+        ws = __import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host)
         AR.mark(ws, terms[0], dfn, (s.results.get(terms[0]) or {}).get("locations") or [])
         LT.unmark(s, terms)
         reviewed = True
@@ -297,7 +297,7 @@ def press(op, f, kind, reason=None, note=""):
         if not said and (kind in ("add", "not") or reviewed):
             AG.undo_not_term(s, was)
         if reviewed:
-            __import__("acrreview").clear(op.page.host.ws, terms[0])
+            __import__("acrreview").clear(__import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host), terms[0])
         LT.put_back(s, was_mark)
         if back_fix is not None:
             back_fix()

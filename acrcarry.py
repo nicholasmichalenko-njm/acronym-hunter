@@ -213,8 +213,9 @@ def lay_finds(ours, theirs, files):
     return n
 
 
-def lay_session(src, dst, files, where):
-    """The Finder list's kept work (its folder src) into the effort's app data (dst)."""
+def lay_session(src, dst, files, where, pics_to=None):
+    """The Finder list's kept work (its folder src) into the effort's app data (dst). pics_to (4.295.0): where the
+    pictures' readings go when that is not dst (a program keeps them for all its documents)."""
     import workspace as W
     s = _json(os.path.join(src, "session.json"), None) or {}
     d = _json(os.path.join(dst, "session.json"), None) or {}
@@ -248,15 +249,16 @@ def lay_session(src, dst, files, where):
             changed += lay(got, sset[k]); dset[k] = got
     if changed:
         W.write_json(os.path.join(dst, "settings.json"), dset)
+    pics_to = pics_to or dst
     pics = _json(os.path.join(src, "picture_readings.json"), None) or {}
     if isinstance(pics.get("pictures"), dict) and pics["pictures"]:
-        mine = _json(os.path.join(dst, "picture_readings.json"), None) or {}
+        mine = _json(os.path.join(pics_to, "picture_readings.json"), None) or {}
         rows = mine.get("pictures") if isinstance(mine.get("pictures"), dict) else {}
         k0 = len(rows)
         for k, v in pics["pictures"].items():
             rows.setdefault(k, v)
         if len(rows) != k0:
-            W.write_json(os.path.join(dst, "picture_readings.json"), {"format": pics.get("format", 1), "pictures": rows})
+            W.write_json(os.path.join(pics_to, "picture_readings.json"), {"format": pics.get("format", 1), "pictures": rows})
     return n
 
 
@@ -282,6 +284,13 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
     if empty(h):
         return {"ok": False, "why": "Nothing to move yet: scan files first."}
     paths, _gone = paths_of(folder)
+    import programdocs as PD                            # 4.295.0 (PB-B): in a program each document has a list of its own
+    prog = PD.program_at(ddata)
+    if prog:
+        if not paths:
+            return {"ok": False, "why": f"In {target} each document has an acronym list of its own, and this list's files are "
+                                        "not on this PC any more, so there is no document to save it with."}
+        PD.check_lists(ddata)
     drafts = {}
     try:
         docs, files, where = add_documents(dst, paths, what, name, who, reader, ask, drafts)
@@ -294,7 +303,9 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
     out = {"ok": True, "documents": docs, "files": files, "holds": h, "moved_files": list(dict.fromkeys(files.values())), "review": [],
            "drafts": drafts}
     out["list"] = {"added": 0, "filled": 0, "same": 0}
-    if E.present(list_path):
+    if prog:
+        PD.lay_job(registry, target, folder, list_path, source, files, where, out)
+    elif E.present(list_path):
         S = E.EffortList(list_path).load()
         T = E.EffortList(dst["path"], target).load()
         n = EM.merge_rows(T, [S.rows[t] for t in S.order], f"Acronym Finder: {source}")
@@ -303,7 +314,8 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
         if n["added"] or n["filled"] or out["review"]:
             T.pending = True
             T.save()                                    # E.ListLocked when Excel holds it: the caller says so
-    out["finds"] = lay_session(folder, ddata, files, where)
+    if not prog:
+        out["finds"] = lay_session(folder, ddata, files, where)
     rec = R.Record(ddata)
     import datetime
     when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")

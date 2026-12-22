@@ -83,7 +83,9 @@ def menu(page):
     m = QMenu(page.b_filter)
     m.sub_show = _sub(m, "Show", page.show_box, lambda i: _pick_show(page, i),
                       now=getattr(page, "only_name", None) if getattr(page, "only", None) is not None else None)
-    m.sub_doc = _sub(m, "Document", page.showing_box, lambda i: _pick_doc(page, i), skip=(DL.ADD,))
+    from . import programdocpick as PDP
+    prog = PDP.on(page)                                     # 4.295.0 (PB-B): a program's Document list is on the tab row
+    m.sub_doc = None if prog else _sub(m, "Document", page.showing_box, lambda i: _pick_doc(page, i), skip=(DL.ADD,))
     m.addSeparator()
     add = page.showing_box.findData(DL.ADD)
     if add >= 0:

@@ -421,7 +421,7 @@ TOPICS = [
    "effort... puts every effort's list in one workbook; Import a volume's list... brings a volume's own list in; "
    "Used in volumes is filled from the drafts that use each term when the drafts are read; Activity, New in the last scan, Show in scan, Open in Excel and "
    "Reload help run the list; Add to my database (on the row) keeps chosen terms for every effort. Show > Meanings not in my database lists the terms whose meaning the database does not hold, with Add to my database for the selected rows.",
-   "First use in your volumes is checked in Quality > Submission Check (Check first use... on the Acronym List opens it)."],
+   "First use in your volumes is checked in Quality > Submission Check (Check first use... on the Acronym List opens it).", "In a program each document has its own list: pick the document right of the tabs (Document). A meaning decided in one is offered first in the next, naming its document; Not a term holds for the whole program."],
   ["The customer's own definitions win over the acronym database.",
    "The list is kept in the effort's Excel workbook, in the effort's folder."]),
  ("lists", "Shred", "Lists to Submit",

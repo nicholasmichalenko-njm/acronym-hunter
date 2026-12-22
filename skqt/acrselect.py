@@ -94,6 +94,9 @@ def read(page, picked):
 
 
 def choose(page, run=True):
+    from . import programdocpick as PDP
+    if PDP.on(page):                                     # 4.295.0 (PB-B): in a program, the document in the Document list
+        return PDP.read(page)
     got = files(page)
     if not got:
         page.host.status("No documents in this effort yet: add them on Documents.")

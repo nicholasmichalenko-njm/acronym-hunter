@@ -134,7 +134,7 @@ def export_picker(page, path=None, columns=None, statuses=None, volumes=None, ru
         if not path:
             return None
     import acrreview as AR
-    green = AR.green(getattr(page.host, "ws", None))
+    green = AR.green(__import__("skqt.programdocpick", fromlist=["x"]).ws_of(page.host))
     fills = [AR.GREEN if t in green else None for t in terms_for(L, statuses, volumes)]
     try:
         n = write(rows_for(L, columns or ["Term", "Definition"], statuses, volumes, getattr(page, "session", None)), columns or ["Term", "Definition"],
@@ -156,6 +156,7 @@ def export_all(page, path=None):
             return None
     import openpyxl
     import acrreview as AR
+    import programdocs as PD
     import workspace as W
     wb = openpyxl.Workbook(); wb.remove(wb.active)
     n = 0
@@ -164,10 +165,10 @@ def export_all(page, path=None):
         p = info.get("path")
         if not p or not os.path.isfile(p):
             continue
-        L = E.EffortList(p, name).load()
+        L = PD.merged(p, name)                               # 4.295.0: a program's lists, one for each document, as one
         ws = wb.create_sheet(("".join(ch for ch in name if ch not in "[]:*?/\\") or "Effort")[:31])
         ws.append(["Term", "Definition", "Type", "Status", "Approver"])
-        green = AR.green(AR.of_folder(W.data_dir_for(p)))    # RG-A: each effort by its own marks
+        green = set().union(*(AR.green(AR.of_folder(f)) for f in PD.folders(W.data_dir_for(p))))    # RG-A: each effort by its own marks
         for t in L.order:
             r = L.rows[t]
             ws.append([t, r.get("Definition", ""), r.get("Type", ""), r.get("Status", ""), r.get("Approver", "")])

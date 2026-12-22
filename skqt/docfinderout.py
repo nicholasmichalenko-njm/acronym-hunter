@@ -26,7 +26,7 @@ class Dialog(QDialog):
         host = page.host
         self.setWindowTitle(TITLE.rstrip(".")); self.setMinimumWidth(520)
         from . import docmanage as DM
-        ap = DM.acr_page(host)
+        ap = DM.acr_page(host, d)
         self.h = DF.holds(ap.session if ap is not None else None, host.ws, DM._lib(host), d)
         v = QVBoxLayout(self)
         said = (f"{self.h['name']}: {MV.holds_text(self.h)}. It leaves {host.effort_name} and becomes a job of its own "
@@ -96,7 +96,7 @@ def run(page, d=None, answer=None, open_it=True):
     if d is None:
         host.status(f"{name} is no longer in {source}, so nothing was taken out.")
         return None
-    ap = DM.acr_page(host)
+    ap = DM.acr_page(host, d)
     s = ap.session if ap is not None else None
     try:
         if s is not None:

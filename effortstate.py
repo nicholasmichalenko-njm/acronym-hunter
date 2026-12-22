@@ -234,8 +234,7 @@ class State:
         """The effort's acronym list (read on first use)."""
         if self._L is None and self.effort_path:
             try:
-                import effort as E
-                self._L = E.EffortList(self.effort_path).load()
+                self._L = __import__("programdocs").merged(self.effort_path)      # 4.295.0: a program's documents' lists as one
             except Exception:
                 diag.swallowed()
         return self._L

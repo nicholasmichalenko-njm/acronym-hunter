@@ -22,7 +22,7 @@ class Dialog(QDialog):
         self.d = d
         self.setWindowTitle(TITLE); self.setMinimumWidth(540)
         from . import docmanage as DM
-        ap = DM.acr_page(host)
+        ap = DM.acr_page(host, d)
         lib = DM._lib(host)
         self.h = MV.holds(ap.session if ap is not None else None, host.ws, lib, d)
         try:
@@ -149,7 +149,7 @@ def run(page, d=None, answer=None):
         page = host.library_page
     lib = DM._lib(host)
     d = lib.doc(doc_id)
-    ap = DM.acr_page(host)
+    ap = DM.acr_page(host, d)
     s = ap.session if ap is not None else None
     if d is None:
         host.status(f"{name} is no longer in {source}, so nothing moved.")

@@ -85,7 +85,7 @@ DATABASES = (("mine", "My database (this PC)"),)     # AM2 adds more (C7); one t
 def tagged(page, terms=None):
     import acrreview as AR
     terms = terms or page.selected()
-    return bool(terms) and all(AR.is_marked(page.host.ws, t) for t in terms)
+    return bool(terms) and all(AR.is_marked(__import__("skqt.programdocpick", fromlist=["x"]).ws_of(page.host), t) for t in terms)
 
 
 def row_actions(page):
@@ -189,7 +189,7 @@ def review(page, on, terms=None):
     """4.168.3 (AR1): the selected terms marked Author review (with the list's definition and the sections of our drafts
     they are found in), or the mark cleared. Returns how many changed."""
     import acrreview as AR
-    ws, s, L = page.host.ws, page.session, page.L
+    ws, s, L = __import__("skqt.programdocpick", fromlist=["x"]).ws_of(page.host), page.session, page.L
     terms = terms or page.selected()
     if ws is None or L is None or not terms:
         return 0

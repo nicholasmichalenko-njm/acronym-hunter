@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFrame, QHBoxL
 import diag
 import effortfolders as EF
 import app_gui as A
-import acrsession as S
 import acrsay as SAY                                               # 4.46.0: a saved status in the page's words
 import acrlater as LT                                              # 4.56.0: Later, a mark on a term
 import scanprogress as SP
@@ -18,6 +17,7 @@ from . import design as D
 from . import progress as PR
 from .adaptive import FlowLayout
 from . import acrextras as AX                                       # 3.51.0
+from . import programdocpick as PDP                                 # 4.295.0: in a program, one document at a time
 
 COLS = ["Term", "Type", "Count", "Found in", "Change", "Status", "Definition", "Known in", "Acronym list", "Source"]   # 3.51.0: Change, Source
 # 3.34.1: the few status filters a reviewer uses (Type, Found in and the search do the rest)
@@ -206,8 +206,7 @@ class AcronymPage(QWidget):
         if h.ws is not None:
             try:
                 import app_gui
-                self.session = S.AcronymSession(h.ws, h.effort_path, h.efforts, app_gui.load_settings())
-                self.session.restore()
+                self.session = PDP.open_session(h, app_gui.load_settings())     # 4.295.0 (PB-B): in a program, one document's
                 if self.session.list_recovered:             # 4.56.1: what the list file could not take last time
                     h.status("Your last decisions were brought back: the acronym list file could not be saved before.")
                 said = self.from_word()                     # 4.201.0 (XS-B): Not a term here answers given in Word
@@ -222,6 +221,9 @@ class AcronymPage(QWidget):
     def refresh(self):
         h = self.host
         if self.session is not None and (h.ws is None or self.session.ws.root != h.ws.root):
+            self.session = None
+        if PDP.stale(self):                                  # 4.295.0 (PB-B): another document picked, or a new version of it
+            __import__("skqt.acrfast", fromlist=["x"]).flush(self)
             self.session = None
         if self.session is None and h.ws is not None and self.worker is None:
             self.load()
@@ -272,6 +274,7 @@ class AcronymPage(QWidget):
         if AF.light(self):
             return
         s = self.session
+        PDP.PD.sync(s)                                       # 4.295.0 (PB-B): what the program's other documents decided
         keep = self.current()
         self.terms = self.rows()
         has = bool(s and s.results)
@@ -279,7 +282,7 @@ class AcronymPage(QWidget):
         from . import acrlayout as AL
         AL.fill_counts(self)
         __import__("skqt.acrdecidetab", fromlist=["x"]).docs_again(self)   # 4.214.0 (DP1): the Document chooser
-        self.empty.setVisible(not has and self.worker is None)
+        PDP.empty(self, not has and self.worker is None)
         self.table.setVisible(has or self.worker is not None)
         self.card_area.setVisible(has)
         AF.sync_rows(self)
@@ -630,12 +633,17 @@ class AcronymPage(QWidget):
     def scan(self, paths, folder=None):
         if self.session is None or self.worker is not None or not paths:
             return None
+        if PDP.on(self):                                     # 4.295.0 (PB-B): one program document at a time
+            paths, folder = PDP.take(self, paths), None
+            if not paths:
+                return PDP.read_word(self)
         diag.activity("qt_scan_started", files=len(paths)); __import__("recentfiles").finder_scan(self.host, paths, folder)   # 4.144.2
         self.worker = ScanWorker(self.session, list(paths), folder)
         self.worker.progress.connect(self.on_progress)
         self.scan_prog = SP.Progress(); self.on_progress("")
         self.scanbar.show(); self.scan_tick.start()
         self.worker.finished_ok.connect(self.scan_done)
+        PDP.follow(self, self.worker)
         self.worker.failed.connect(self.scan_failed)
         for b in (self.b_files, self.b_folder, self.b_lib, self.b_again, self.b_paste, self.b_cust):
             b.setEnabled(False)

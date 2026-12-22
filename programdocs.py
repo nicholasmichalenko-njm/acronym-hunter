@@ -21,7 +21,7 @@ home_of(session) -> the program's (list path, name), or an effort's own
 note(session, terms, on)          Not a term, for the whole program; sync(session): the program's Not a term and the
     other documents' meanings laid on this document's finds
 merged(list path, name) -> every list of the program read as one (never saved); an effort's list as it is
-lay_job(...)                      an Acronym Finder job into its documents' own lists (acrcarry)
+lay_job(...)                      an Acronym Finder job into its documents' own lists (acrcarry.carry)
 Rules only (No AI); nothing leaves the PC; no Qt."""
 import copy, os
 from types import SimpleNamespace
@@ -93,6 +93,15 @@ def folder(ws, doc_id):
     return os.path.join(ws.root, FOLDER, str(doc_id))
 
 
+def folders(root):
+    """The effort's or program's app data folder, then each program document's own."""
+    top = os.path.join(root, FOLDER)
+    try:
+        return [root] + [os.path.join(top, n) for n in sorted(os.listdir(top)) if n != NONE and os.path.isdir(os.path.join(top, n))]
+    except OSError:
+        return [root]
+
+
 def find(rows, doc_id):
     return next((d for d in rows if doc_id and doc_id in d["ids"]), None)
 
@@ -101,6 +110,26 @@ def of_path(rows, path):
     """The program document a file is (any of its versions, by its file name)."""
     n = os.path.normcase(os.path.basename(str(path or "")))
     return next((d for d in rows if any(os.path.normcase(f) == n for f in d["files"])), None)
+
+
+def of_sha(ws, lib, sha):
+    """The program document a file with this content is kept as."""
+    got = lib.find_sha(sha) if lib is not None else None
+    return find(docs(ws), got[0]["id"]) if got is not None else None
+
+
+def readings_part(ws, lib, d):
+    """What goes to the Trash with a program document deleted whole: its readings only (they are kept by its name). Its
+    folder, with its finds and its list, stays and is its own again when it is put back; when another document of the
+    same name is still there, the folder is that one's now."""
+    import acrdocpart as P
+    others = [x for x in lib.all if x["id"] != d["id"] and x.get("name") == d.get("name")]
+    if others:
+        mine, theirs = folder(ws, d["id"]), folder(ws, others[0]["id"])
+        if os.path.isdir(mine) and not any(os.path.isdir(folder(ws, x["id"])) for x in others):
+            os.rename(mine, theirs)
+        return None
+    return P.part(None, ws, [], d.get("name") or "", d["id"])
 
 
 def pick(ws, rows=None):
@@ -138,6 +167,7 @@ def open_session(ws, home, efforts, settings=None, doc=None):
     was = W.read_json(slot, None)
     s = S.AcronymSession(DocWorkspace(ws, root, name), list_path(root, name), efforts, settings)
     s.doc, s.home = d, tuple(home)
+    s.effort.first_use = ((efforts.get(home[1]) if efforts is not None else None) or {}).get("first_use") or s.effort.first_use
     s.restore()
     if d is None:
         return s
@@ -331,6 +361,119 @@ def sync(session):
     session.apply_effort()
     session.save()
     return True
+
+
+# ------------------------------------------------------------------ an Acronym Finder job
+def program_at(root):
+    return holds(SimpleNamespace(root=root, p=lambda *a: os.path.join(root, *a)))
+
+
+def check_lists(root):
+    """Raises effort.ListLocked when a document's list is open in Excel, before anything is changed."""
+    for f in folders(root)[1:]:
+        p = E.store(list_path(f, ""))
+        if os.path.isfile(p):
+            try:
+                open(p, "r+b").close()
+            except OSError:
+                raise E.ListLocked(p) from None
+
+
+def _job_part(folder, stage, mine, every, first):
+    """The job's kept work for one of its documents, written to stage: the finds with a place in it (mine: its file
+    names), what was decided about them, and, for the first document, the finds with no place in any. Returns (the terms, the
+    terms with the ones they belong to)."""
+    import acrdocpart as P
+    of = lambda x, names: any(str(x).startswith(n) for n in names)     # noqa: E731
+    ours = lambda x: of(x, mine) or (first and not of(x, every))       # noqa: E731
+    s = W.read_json(os.path.join(folder, "session.json"), {}) or {}
+    res = {}
+    for t, d in (s.get("results") or {}).items():
+        if not isinstance(d, dict):
+            continue
+        locs = list(d.get("locations") or [])
+        keep = [x for x in locs if ours(x)]
+        if keep or (first and not locs):
+            res[t] = dict(d, locations=keep, count=d.get("count") if len(keep) == len(locs) else len(keep))
+    out = {"results": res, "last_scan": {"paths": [], "folder": None}}
+    for k in P.TERM_KEYS:
+        out[k] = {t: v for t, v in (s.get(k) or {}).items() if t in res}
+    for k in P.PLACE_KEYS:
+        out[k] = {a: v for a, v in (s.get(k) or {}).items() if a in res or ours(a)}
+    W.write_json(os.path.join(stage, "session.json"), out)
+    W.write_json(os.path.join(stage, "choices.json"),
+                 {t: v for t, v in (W.read_json(os.path.join(folder, "choices.json"), {}) or {}).items() if t in res})
+    left = W.read_json(os.path.join(folder, "excluded_instances.json"), {}) or {}
+    W.write_json(os.path.join(stage, "excluded_instances.json"), {t: [x for x in v if ours(x)] for t, v in left.items()
+                                                                  if t in res and isinstance(v, list)})
+    st = W.read_json(os.path.join(folder, "settings.json"), {}) or {}
+    W.write_json(os.path.join(stage, "settings.json"), {k: {t: v for t, v in st[k].items() if t in res} for k in P.SETTINGS
+                                                        if isinstance(st.get(k), dict)})
+    base = {x.get(k) for x in res.values() for k in ("plural_of", "form_of", "alt_of")}      # the term a plural or a form is of
+    base |= {v for k in ("plurals", "forms") for v in out[k].values() if isinstance(v, str)}
+    return set(res), set(res) | (base - {None, ""})
+
+
+def lay_job(registry, target, folder_, listed, source, files, where, out):
+    """acrcarry.carry into a program: the job's part for each of its documents goes into that document's own finds and
+    list, and the program opens on the first of them. files {the job's file name: ours}, where {ours: its path}; out is
+    carry's answer, filled in here (list, finds, review)."""
+    import tempfile
+    import acrcarry as AC
+    import effortmerge as EM
+    info = registry.get(target)
+    ws = W.Workspace(W.data_dir_for(info["path"]), target)
+    rows, by = docs(ws), {}
+    for theirs, ours in files.items():
+        d = of_path(rows, ours)
+        if d is not None:
+            by.setdefault(d["id"], (d, []))[1].append(theirs)
+    J = E.EffortList(listed).load() if E.present(listed) else None
+    out["finds"], placed = {"added": 0, "joined": 0}, set()
+    every = list(files)
+    for i, (d, mine) in enumerate(by.values()):
+        s = open_session(ws, (info["path"], target), registry, {}, d["id"])     # its folder, with what it had before
+        s.save(); s.flush()
+        with tempfile.TemporaryDirectory() as stage:
+            terms, listed_too = _job_part(folder_, stage, mine, every, i == 0)
+            if i == 0 and os.path.isfile(os.path.join(folder_, "picture_readings.json")):
+                import shutil
+                shutil.copyfile(os.path.join(folder_, "picture_readings.json"), os.path.join(stage, "picture_readings.json"))
+            n = AC.lay_session(stage, s.ws.doc_root, {a: files[a] for a in mine},
+                               {files[a]: where[files[a]] for a in mine if files[a] in where}, pics_to=ws.root)
+        out["finds"] = {k: out["finds"][k] + n[k] for k in out["finds"]}
+        placed |= terms
+        if J is not None:
+            _give_list(s, J, [t for t in J.order if t in listed_too], source, out, EM)
+    if J is not None and by:                      # listed with no find left in any document: with the first
+        d = next(iter(by.values()))[0]
+        rest = [t for t in J.order if t not in placed]
+        _give_list(open_session(ws, (info["path"], target), registry, {}, d["id"]), J, rest, source, out, EM)
+    if by:
+        set_pick(ws, next(iter(by)))
+        _keep_job_nots(ws, info["path"], J, next(iter(by)))
+    return out
+
+
+def _give_list(s, J, terms, source, out, EM):
+    if not terms:
+        return
+    T = E.EffortList(s.effort.path, s.doc["name"]).load()
+    n = EM.merge_rows(T, [J.rows[t] for t in terms], f"Acronym Finder: {source}")
+    review = n.pop("review")
+    out["review"] += review
+    out["list"] = {k: out["list"].get(k, 0) + v for k, v in n.items()}
+    if n["added"] or n["filled"] or review:
+        T.pending = True
+        T.save()
+
+
+def _keep_job_nots(ws, shared, J, doc_id):
+    new = [t for t, r in (J.rows if J is not None else {}).items() if r.get("Status") == E.NOT]
+    got = nots(ws, shared)
+    add = [t for t in new if t not in got]
+    if add:
+        _keep_nots(ws, dict(got, **{t: [doc_id] for t in add}))
 
 
 # ------------------------------------------------------------------ the program's lists as one

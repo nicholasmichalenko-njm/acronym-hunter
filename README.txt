@@ -27,6 +27,9 @@ GRAPHICS REVIEW (4.191.0, GR1)
 STARTING AN EFFORT OR A PROGRAM (4.294.0)
   - Working on, at the top of the menu, shows what is open. Click it for Start an effort..., Start a program..., your
     efforts and your programs to switch to, and Efforts and Programs (was All Efforts), the page that lists them all.
+  - In a program each document has its own acronym list (4.295.0). Pick the document right of the Acronyms tabs: Decide,
+    Lists, First Use and the exported list are that document's alone. A meaning you decided in one document is offered
+    first in the next, with the document's name. Not a term holds for the whole program. An effort still has one list.
   - With nothing open, the Overview has both starts over the drop box. An effort holds a proposal's work; a program
     holds a program's documents and needs a name only.
 

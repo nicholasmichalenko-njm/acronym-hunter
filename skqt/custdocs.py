@@ -819,8 +819,7 @@ class ImpactPage(QWidget):
             import setupdoc as SD
             owner_of = lambda it: SD.owner_of(M, it)                  # noqa: E731
         try:
-            import effort as E
-            L = E.EffortList(h.effort_path).load()
+            L = __import__("programdocs").merged(h.effort_path)
             listed = set(L.rows)
             kws = [k.get("Keyword", "") for k in (L.keywords or [])]
         except Exception:

@@ -63,6 +63,10 @@ def paths(page):
     """The newest file of every document on the list that is not a draft (drafts are read as drafts)."""
     if not _effort(page):
         return []
+    from . import programdocpick as PDP                # 4.295.0 (PB-B): the open program document alone
+    if PDP.on(page):
+        d = PDP.doc(page)
+        return ([d["path"]] if d and (PDP.scanned(page) or not PDP.PD.is_word(d)) else []) + (PDP.loose(page) if d else [])
     lib = _lib(page)
     if lib is None:
         return []
@@ -77,6 +81,10 @@ def volumes(page):
     """The volumes of the drafts on the list, as Documents names them (draftvols.drafts)."""
     if not _effort(page):
         return []
+    from . import programdocpick as PDP
+    if PDP.on(page):
+        d = PDP.doc(page)
+        return [d["name"]] if PDP.PD.is_word(d) else []
     import draftvols as DV
     mine = _mine(page)
     fp = getattr(page.host, "draftacr_page", None)
@@ -99,7 +107,7 @@ def _read(page, lib, d):
 
 
 def extras(page):
-    if not _effort(page):
+    if not _effort(page) or __import__("skqt.programdocpick", fromlist=["x"]).on(page):
         return []
     lib = _lib(page)
     if lib is None:
@@ -143,7 +151,7 @@ def act(page, data):
 
 def doc_of(page):
     """4.236.0 (NR3): the document on Acronyms' list picked in the Document chooser (a file or one of our drafts)."""
-    if not _effort(page):
+    if not _effort(page) or __import__("skqt.programdocpick", fromlist=["x"]).on(page):
         return None
     box = getattr(page, "showing_box", None)
     data = str(box.currentData() or "") if box is not None else ""

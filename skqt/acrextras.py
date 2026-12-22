@@ -179,6 +179,10 @@ def add_term(page, term=None, category="Acronym", definition="", document="", to
     s = page.session
     if s is None:
         return ""
+    from . import programdocpick as PDP
+    if PDP.on(page) and PDP.doc(page) is None:        # 4.295.0 (PB-B): in a program a list belongs to a document
+        page.host.status(PDP.NONE_YET)
+        return ""
     if term is None:
         from . import symbols as SYM
         dlg = QDialog(page); dlg.setWindowTitle("Add a term"); dlg.resize(560, 260)

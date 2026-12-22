@@ -206,12 +206,13 @@ class EffortListPage(QWidget):
         use = self.f_use.currentIndex()
         found = self.f_found.currentText()
         self.marks = mk = FD.marks(self.session, [t for t in (L.order if L is not None else []) if t in rows])
-        flagged = (__import__("acrflags").terms(self.host.ws) | set(__import__("acrwrong").flagged(self.session) if self.session else ())
+        from . import programdocpick as PDP                 # 4.295.0: a program document's own flags and marks
+        flagged = (__import__("acrflags").terms(PDP.ws_of(self.host)) | set(__import__("acrwrong").flagged(self.session) if self.session else ())
                    if st == FLAGGED else set())                 # 4.248.0 (WT2): a wrong form in our drafts flags its term
         import acrreview as AR
         from . import acrtag as TG, listsvol as VOL
         VOL.counts(self, rows)                              # 4.213.0 (AM4, C34)
-        rev = AR.marked(self.host.ws)                       # 4.168.3 (AR1): the terms marked Author review
+        rev = AR.marked(PDP.ws_of(self.host))                     # 4.168.3 (AR1): the terms marked Author review
         tabd = LM.table_diffs(self) if st == LM.TABLEDIFF else {}   # T9: each volume's own Acronyms table
         if st == LM.TABLEDIFF:
             st, flagged = FLAGGED, set(tabd)

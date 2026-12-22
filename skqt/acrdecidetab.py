@@ -251,6 +251,10 @@ def read_again(page):
             return None
         if vols:
             return read_drafts(page, vols)
+        from . import programdocpick as PDP
+        if PDP.on(page):
+            page.host.status(PDP.NONE_YET)
+            return None
         page.host.status("No document is on Acronyms' list yet. Pick one in the Document list, or Select a file... adds them from Documents.")
         return None
     if (s.last_scan or {}).get("paths") or (s.last_scan or {}).get("folder"):

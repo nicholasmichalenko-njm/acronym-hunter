@@ -135,6 +135,33 @@ y.list_remove(["OYC"])
 y = PD.open_session(ows, (opath, old), reg, {}, yard["id"])
 check("a term taken out stays out: the earlier list is laid in once", "OYC" not in y.effort.rows)
 
+# an Acronym Finder job into a program: each of its documents gets its own part
+jobdir = os.path.join(tmp, "Finder", "lists", "Job"); os.makedirs(jobdir)
+p1, p2 = word("Dock Notes.docx", "The DNA is set.", "f"), word("Quay Notes.docx", "The QNB is set. The DNA too.", "f")
+jl = os.path.join(jobdir, "Job Acronym List.xlsx")
+js = S.AcronymSession(W.Workspace(jobdir, "Job"), jl, reg, {})
+js.results = {"DNA": find("Dock Notes.docx (p1)", count=2, locations=["Dock Notes.docx (p1)", "Quay Notes.docx (p1)"]),
+              "QNB": find("Quay Notes.docx (p1)"), "XJK": find("Quay Notes.docx (p1)")}
+js.last_scan = {"paths": [p1, p2], "folder": None}
+js.add(["DNA"], "Dock Number Assigned"); js.set_status(["XJK"], "Not a term"); js.save(); js.flush()
+got = AC.carry(reg, old, jobdir, jl, "Job", what="reference")
+check("a Finder job goes into a program", got["ok"] and got["documents"]["documents"] == 2, got)
+rows = PD.docs(ows)
+dock, quay = (next(d for d in rows if d["name"] == n) for n in ("Dock Notes", "Quay Notes"))
+q = PD.open_session(ows, (opath, old), reg, {}, quay["id"]); k = PD.open_session(ows, (opath, old), reg, {}, dock["id"])
+check("... each document with its own finds and places", set(k.results) == {"DNA"} and set(q.results) == {"DNA", "QNB", "XJK"}
+      and k.results["DNA"]["locations"] == ["Dock Notes.docx (p1)"] and q.results["DNA"]["count"] == 1, (k.results, sorted(q.results)))
+check("... its own list, decided as it was", set(k.effort.rows) == {"DNA"} and q.effort.rows["DNA"]["Definition"] == "Dock Number Assigned"
+      and q.effort.rows["XJK"]["Status"] == "Not a term", (k.effort.rows, sorted(q.effort.rows)))
+check("... Not a term for the whole program", "XJK" in PD.nots(ows), PD.nots(ows))
+check("... the program opens on one of them, and its earlier list is as it was", PD.pick(ows)["id"] in (dock["id"], quay["id"])
+      and {t: dict(r) for t, r in E.EffortList(opath).load().rows.items()} == before)
+check("moving it again adds nothing twice", AC.carry(reg, old, jobdir, jl, "Job", what="reference")["finds"]["added"] == 0
+      and len(PD.docs(ows)) == len(rows))
+os.remove(p1); os.remove(p2)
+got = AC.carry(reg, old, jobdir, jl, "Job", what="reference")
+check("a job whose files are gone has no document to go to, and says so", not got["ok"] and "document" in got["why"], got)
+
 n = sum(checks)
 print(f"TEST PROGRAMDOCS 42950 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)

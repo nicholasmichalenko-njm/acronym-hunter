@@ -27,13 +27,16 @@ def _M(host):
     return host.review.M if getattr(host, "review", None) is not None else None
 
 
-def acr_page(host):
+def acr_page(host, d=None):
     """4.181.0 (DC5): the Acronyms page with the effort's kept acronym work opened (it opens when first needed), so a
     document's finds go and come back with it even when Acronyms was not looked at in this sitting. None when there is none."""
     ap = getattr(host, "acronym_page", None)
     try:
         if ap is not None and ap.session is None and getattr(host, "ws", None) is not None and getattr(ap, "worker", None) is None:
             ap.load()
+        if ap is not None and d is not None:             # 4.295.0 (PB-B): in a program each document has a list of its own
+            from . import programdocpick as PDP
+            PDP.open_doc(host, d["id"])
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return ap
@@ -176,10 +179,16 @@ def delete(page, d, vid=None, answer=None, moved=""):
         going, moving = (list(x) for x in DR._files_going(lib, _d, _vs)) if _d is not None else ([], [])
     except Exception:  # noqa: BLE001
         diag.swallowed(); going, moving = [], []
-    part, ap = None, acr_page(host)
+    import programdocs as PD
+    prog = PD.holds(host.ws) and _d is not None          # 4.295.0 (PB-B): the document's own list stays in its folder, and is
+    part, ap = None, acr_page(host, None if prog and _whole else _d)       # there again when it is put back
+    if prog and ap is not None:
+        __import__("skqt.acrfast", fromlist=["x"]).flush(ap)
     try:                                             # 4.181.0 (DC5): its finds, decisions and readings go with it
         import acrdocpart as P
-        if ap is not None and ap.session is not None and _d is not None:
+        if prog and _whole:
+            part = PD.readings_part(host.ws, lib, _d)
+        elif ap is not None and ap.session is not None and _d is not None:
             part = P.part(ap.session, host.ws, going, P.volume(host.ws, _d), _d["id"], [v["id"] for v in _vs], _whole)
     except Exception:  # noqa: BLE001
         diag.swallowed()
@@ -194,7 +203,7 @@ def delete(page, d, vid=None, answer=None, moved=""):
             if not moved:                            # 4.222.0: a decided term only it gave leaves the list too
                 P.drop_list(ap.session, part)
             T.note(host.ws, eid, "acronyms", part)
-            ap.fill()
+            ap.refresh() if prog else ap.fill()
         if moved:
             T.note(host.ws, eid, "moved_to", moved, name=f"{info['name']} (moved to {moved})")
     except Exception:  # noqa: BLE001
@@ -325,12 +334,14 @@ def restore(page, eid):
         host.changed()
     try:                                             # 4.181.0 (DC5): its finds, decisions and readings come back
         part = (got or {}).get("payload", {}).get("acronyms")
-        ap = acr_page(host) if part else None
+        import programdocs as PD
+        prog = PD.holds(host.ws)                      # 4.295.0 (PB-B): a version's finds go back into its document's own list
+        ap = acr_page(host, {"id": part["doc"]} if prog and not part.get("whole") else None) if part else None
         if part and ap is not None and ap.session is not None:
             import acrdocpart as P
             P.put(ap.session, host.ws, part)
             P.put_list(ap.session, part)             # 4.222.0: and its terms on the list
-            ap.fill()
+            ap.refresh() if prog else ap.fill()
     except Exception:  # noqa: BLE001
         diag.swallowed()
     shred_list(host)

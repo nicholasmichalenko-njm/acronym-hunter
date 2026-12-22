@@ -40,9 +40,9 @@ def install(win, host):
 
 
 def known_terms(host):
-    import effort as E
+    import programdocs as PD                             # 4.295.0: a program's lists, one for each document, as one
     try:
-        L = E.EffortList(host.effort_path, host.effort_name).load()
+        L = PD.merged(host.effort_path, host.effort_name)
         return set(L.rows)
     except Exception:  # noqa: BLE001
         diag.swallowed()

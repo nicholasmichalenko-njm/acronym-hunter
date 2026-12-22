@@ -251,6 +251,8 @@ def move(registry, target, ws, lib, s, d, source, who=None, terms=True):
 
 def drop_listed(s, listed):
     """The terms that went with the document leave the open effort's list, and its finds when no place is left."""
+    if getattr(s, "doc", None) is not None:              # 4.295.0: a program document's list stays with it, for Put back
+        return 0
     listed = [t for t in listed if s is not None and s.effort is not None and t in s.effort.rows]
     if not listed:
         return 0

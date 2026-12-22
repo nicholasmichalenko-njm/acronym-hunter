@@ -162,6 +162,10 @@ def read_by_type(page, paths):
     from . import acrdecidetab as ADT
     from . import acrextras as AX
     lib = _lib(page)
+    from . import programdocpick as PDP
+    if PDP.on(page):                                     # 4.295.0 (PB-B): each into its own document's list
+        kept = [d["path"] for d in (PDP.PD.of_sha(page.host.ws, lib, h) for h in _shas(paths).values()) if d is not None]
+        return "scan" if page.scan(kept or paths) is not None else "drafts"
     drafts, others = [], []
     for p, h in _shas(paths).items():
         got = lib.find_sha(h) if lib is not None else None

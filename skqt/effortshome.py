@@ -268,8 +268,8 @@ class EffortsHome(QWidget):
         import effortarchive as EA
         if answer is None:
             from PySide6.QtWidgets import QMessageBox
-            answer = QMessageBox.question(self, "Archive this effort?", f"Are you sure you want to archive {name}?\n\nIt leaves All "
-                                          "Efforts and the effort lists. Its files stay where they are, and the Archived view "
+            answer = QMessageBox.question(self, "Archive this effort?", f"Are you sure you want to archive {name}?\n\nIt leaves Efforts "
+                                          "and Programs and the effort lists. Its files stay where they are, and the Archived view "
                                           "lets you restore it any time.", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
         if not answer:
             return False

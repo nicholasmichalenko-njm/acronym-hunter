@@ -34,8 +34,7 @@ def ask(parent, term, words="", kind=None, note=None, run=True):
 
 
 def _ws(page):
-    host = getattr(page, "host", None)
-    return getattr(host, "ws", None)
+    return __import__("skqt.programdocpick", fromlist=["x"]).ws_of(getattr(page, "host", None))
 
 
 def flag_place(page, term, loc, path="", folder="", nth=0, kind=None, note=None):

@@ -20,7 +20,7 @@ def _reports(page):
         return []
     if not fp.rows:
         import draftvols as DV
-        fp.rows = [dict(d, report=None, said="") for d in DV.drafts(host.ws, fp.M())]
+        fp.rows = [dict(d, report=None, said="") for d in __import__("skqt.programdocpick", fromlist=["x"]).rows(page, DV.drafts(host.ws, fp.M()))]
     s = page.session
     out = []
     for r in fp.rows:

@@ -73,8 +73,8 @@ vis = {k for k, b in w.step_btns.items() if not b.isHidden()}
 check("the menu leaves out the steps, the Calendar and Tasks", not (vis & set(PG.OUT)), vis & set(PG.OUT))
 check("and shows Overview, Documents, Formatting, Settings (4.158.0: Quick tools retired)", {"home", "library", "templates", "settings"} <= vis
       and not w.group_heads["Standards and Formatting"].isHidden(), vis)
-check("no heading over the pages (4.60.0); Documents has no number; the switcher says Program", w.group_heads["Effort"] is None
-      and w.step_btns["library"].circle.isHidden() and w.rail_effort.stage.text() == "Program" and w.rail_effort.cap.text() == "Program"
+check("no heading over the pages (4.60.0); Documents has no number; the switcher says Working on (4.294.0)", w.group_heads["Effort"] is None
+      and w.step_btns["library"].circle.isHidden() and w.rail_effort.stage.text() == "Program" and w.rail_effort.cap.text() == "Working on"
       and not any(b.stage_dot.isVisibleTo(w) for b in w.step_btns.values()))
 w.go("acronyms"); pump()                                 # 4.52.0: the panel's Acronyms is a door (it asks for a file)
 # 4.156.0 (P1): a program shows Acronyms with its tabs (4.114.0 hid the entry, as it was under Drafts)
@@ -89,13 +89,13 @@ hp.open("Heron"); pump()
 vis = {k for k, b in w.step_btns.items() if not b.isHidden()}
 check("an effort opened afterwards brings the steps and the effort's words back", {"assign", "acronyms", "techedit", "deliverables"} <= vis
       and w.group_heads["Effort"] is None
-      and w.rail_effort.cap.text() == "Effort" and not PV.is_open(w), vis)
+      and w.rail_effort.cap.text() == "Working on" and not PV.is_open(w), vis)
 box = [w.effort_box.itemText(i) for i in range(w.effort_box.count())]
 check("the Working on box: efforts, a line, then programs", box[-2:] == ["", "Kestrel Fleet"] and box.index("Heron") < box.index(""), box)
 from skqt.frame import effort_menu
 acts = [a.text() for a in effort_menu(w).actions()]
-check("the switcher: Switch to each, the programs after a line", "Switch to Kestrel Fleet" in acts
-      and acts[acts.index("Switch to Kestrel Fleet") - 1] == "", acts)
+check("the switcher: Switch to each, the programs under their own heading (4.294.0)", "Switch to Kestrel Fleet" in acts
+      and acts[acts.index("Switch to Kestrel Fleet") - 1] == "Programs", acts)
 # the start form
 from skqt.settingsrows import type_choices                # 4.79.0: the effort type is on Effort Settings
 names = [n for n, _i in type_choices(cfg)]

@@ -400,7 +400,7 @@ def build(op, host, items):
     from . import notwhy as NW
     from . import addparts as AP
     from . import cardrows as CR
-    f.review_on = DC.tagged(s, getattr(op.page.host, "ws", None), terms)
+    f.review_on = DC.tagged(s, __import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host), terms)
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: AP.add(op, f)),     # 4.188.1: and the parts ticked
            "later": lambda: DC.untag(op, f) if f.review_on else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
     f.four["add"], f.four["later"] = CR.add_row(op, f, m, fns["add"], fns["later"], one)   # CS-A: one row, orange and purple

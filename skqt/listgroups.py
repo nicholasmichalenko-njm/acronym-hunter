@@ -69,7 +69,10 @@ def state(page, rows=None, pick=None):
     done = {t for t, d in res.items() if AG.state_of(d) in ("not", "tied")}
     skip = _Skip(out, done)
     try:
-        return DL.check(host.ws, rows, only=None if pick in (VOL.ALL, VOL.NONE) else [pick], listed=listed,
+        from . import programdocpick as PDP
+        d = PDP.doc(host.acronym_page) if PDP.on(host.acronym_page) else None      # 4.295.0: a program document's own reading
+        only = [d["name"]] if d else [] if PDP.on(host.acronym_page) else None if pick in (VOL.ALL, VOL.NONE) else [pick]
+        return DL.check(host.ws, rows, only=only, listed=listed,
                         customer=customer, custlist=custlist, skip=skip)
     except Exception:  # noqa: BLE001  the readings could not be read: the list shows as it is
         diag.swallowed()

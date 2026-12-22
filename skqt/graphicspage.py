@@ -281,7 +281,7 @@ class GraphicsPage(QWidget):
         s = h.acronym_page.session
         last = [q for q in (((s.last_scan or {}).get("paths") or []) if s is not None else []) if os.path.isfile(q)]
         # a scan replaces what the last one found, so this one reads the last scan's files again with the graphic added
-        return h.acronym_page.scan(list(dict.fromkeys(last + [p])))
+        return h.acronym_page.scan(list(dict.fromkeys(last + [p])))      # in a program, the document it is in (programdocpick.take)
 
     def check_list(self, g=None):
         """4.125.0 (AC5): one graphic's file against the effort's acronym list, before it is placed in a volume: the terms

@@ -85,7 +85,11 @@ def counts(page, rows):
         s = page.session
         __import__("skqt.acrdocpick", fromlist=["x"]).fill(page.doc_box, (s.results if s else {}) or {},
                                                           [t for t, r in rows.items() if page.status_of(r) != "Not a term"])
-    page.vol_row.setVisible(len(want) > 2 or bool(listed))
+    prog = __import__("skqt.programdocpick", fromlist=["x"]).on(page)       # 4.295.0 (PB-B): the list is one document's
+    if prog:
+        page.vol_pick = ALL
+        page.doc_box.setCurrentIndex(0)
+    page.vol_row.setVisible(not prog and (len(want) > 2 or bool(listed)))
     return want
 
 

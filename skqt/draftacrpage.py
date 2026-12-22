@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableWidget, QTab
 import diag
 import draftvols as DV
 import firstusefix as FX
-from . import design as D
+from . import design as D, programdocpick as PDP
 from .commandbar import CommandBar
 
 COLS = ["Volume", "Draft", "Used before it is spelled out", "Spelled out again"]
@@ -97,7 +97,13 @@ class DraftAcrPage(QWidget):
                 ap.load()
             except Exception:  # noqa: BLE001
                 diag.swallowed()
+        if PDP.stale(ap):                                # 4.295.0 (PB-B): a new version, or another document picked
+            ap.refresh()
         return ap.session
+
+    def _drafts(self):
+        self.session()
+        return PDP.rows(self.host.acronym_page, DV.drafts(self.host.ws, self.M()))
 
     def refresh(self):
         self.setEnabled(self.host.ws is not None)
@@ -107,16 +113,18 @@ class DraftAcrPage(QWidget):
         prog = PG.holds(self.host.ws)
         self.card.title.setText("Each program document" if prog else "Each volume's draft")
         self.card.subtitle.setText(PROG_SUB if prog else VOL_SUB)
-        if not self.rows or self._root != self.host.ws.root:
-            self._root = self.host.ws.root
-            self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, self.M())]
+        key = (self.host.ws.root, (PDP.doc(self.host.acronym_page) or {}).get("path") if prog and self.session() is not None else None)
+        if not self.rows or self._root != key:           # 4.295.0 (PB-B): in a program, the picked document alone
+            self._root = key
+            self.review.path = None
+            self.rows = [dict(d, report=None, said="") for d in self._drafts()]
         self.offer.refresh()
         self.fill()
         self.fix()
 
     def _filed(self):
         """A draft was filed from its volume's folder: the rows are read again from Documents."""
-        self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, self.M())]
+        self.rows = [dict(d, report=None, said="") for d in self._drafts()]
         self.fill()
         self.fix()
 
@@ -131,14 +139,17 @@ class DraftAcrPage(QWidget):
         if self.host.ws is None:
             return None
         # 4.144.3 (Nicholas 2026-12-07): a draft is checked with or without a response structure
-        if not any(d["file"] for d in DV.drafts(self.host.ws, M)):
-            self.rows = [dict(d, report=None, said="") for d in DV.drafts(self.host.ws, M)]
+        if not any(d["file"] for d in self._drafts()):
+            self.rows = [dict(d, report=None, said="") for d in self._drafts()]
             self.fill()
             import programs as PG
             self.said.setText("No program documents to read yet. Add them on Documents." if PG.holds(self.host.ws) else
                               "No drafts on Documents yet. Add a Word file there with the type Draft, or file the "
                               "one offered from a volume's folder.")
             return self.rows
+        if PDP.on(self.host.acronym_page):               # 4.295.0 (PB-B): a program's documents are read one at a time
+            mine = [d["volume"] for d in self._drafts()]
+            only = mine if only is None else [v for v in only if v in mine]
         from .acrlayout import list_entries, first_use_terms
         import acrpage as P
         import draftcarry as DC                          # SF16 (4.167.4): every earlier decision holds in the next draft
@@ -170,7 +181,7 @@ class DraftAcrPage(QWidget):
         if new is not self.rows:                          # one draft, or a few: the other rows stay as they were read
             by, old = {r["volume"]: r for r in new}, {r["volume"]: r for r in self.rows}
             self.rows = [by.get(d["volume"]) or (old[d["volume"]] if d["volume"] in old and old[d["volume"]].get("file") == d["file"]
-                                                 else dict(d, report=None, said="")) for d in DV.drafts(self.host.ws, M)]   # 4.235.0: a volume never read
+                                                 else dict(d, report=None, said="")) for d in self._drafts()]   # 4.235.0: a volume never read
             self.review.path = None
         if s is not None:
             import acrfirstcheck as FC
@@ -263,7 +274,7 @@ class DraftAcrPage(QWidget):
             t.selectRow(want)
         t.blockSignals(False)
         has = any(r["file"] for r in self.rows)
-        self.empty.setVisible(not has)
+        PDP.first_use_empty(self, not has)
         self.card.setVisible(has); self.review.setVisible(has)
         __import__("skqt.acrtabcount", fromlist=["x"]).refresh(self.host)   # 4.179.0 (DC3): First use (3)
         return len(self.rows)

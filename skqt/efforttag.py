@@ -120,4 +120,5 @@ def inside(main, head):
     name = getattr(main, "effort_name", None) if getattr(main, "ws", None) is not None else None
     tag.setText(f"In: {name}" if name else "")
     tag.setVisible(bool(name) and head == "acronyms")
+    __import__("skqt.programdocpick", fromlist=["x"]).show(main, head)       # 4.295.0 (PB-B): a program's Document list
     return tag
