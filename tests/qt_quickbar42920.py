@@ -198,6 +198,8 @@ def ways(tb):
 got = ways(ap.table)
 check("Decide's term list: every heading, Count too, starts where its cells do", got and all(a == b_ for _h, a, b_ in got),
       [x for x in got if x[1] != x[2]][:3])
+check("... and Count is centered, heading and numbers, at any width of the list (his words 2026-12-21 21:55 MT)",
+      {x[1:] for x in got if x[0] == "Count"} == {(Qt.AlignHCenter, Qt.AlignHCenter)}, [x for x in got if x[0] == "Count"][:2])
 tb = QTableWidget(1, 2); tb.setHorizontalHeaderLabels(["Kestrel", "Count"]); tb.setItem(0, 1, QTableWidgetItem("2")); tb.show()
 app.processEvents()
 check("any new table's headings start at the left, as its cells do", all(a == Qt.AlignLeft == b_ for _h, a, b_ in ways(tb)), ways(tb))

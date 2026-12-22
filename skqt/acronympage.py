@@ -151,6 +151,7 @@ class AcronymPage(QWidget):
         split = QSplitter(Qt.Horizontal)
         self.table = QTableWidget(0, len(COLS))
         self.table.setHorizontalHeaderLabels(COLS)
+        D.head_like(self.table, (2,), Qt.AlignCenter)                    # 4.292.0: Count, as its numbers are
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectRows)
@@ -310,6 +311,8 @@ class AcronymPage(QWidget):
                 if c == 0 and (forms := sorted(fmap.get(t, []))):
                     it.setText(f"{t}  (+{', '.join(forms[:3])}{'...' if len(forms) > 3 else ''})")
                     it.setToolTip("Its plurals and forms: " + ", ".join(forms))
+                if c == 2:                                       # 4.292.0: Count centered under its heading, at any width
+                    it.setTextAlignment(Qt.AlignCenter)
                 self.table.setItem(i, c, it)
         n = s.counts() if s else {"active": 0, "choice": 0, "candidate": 0, "excluded": 0}
         self.p_active.setText(f"{n['active']} terms"); self.p_choice.setText(f"{n['choice']} need a choice")
