@@ -3,7 +3,7 @@ review app is "just the author edition ... it doesn't give them the option to ch
 unique things that come with being a graphic designer should remain in the app version").
 
     full    both sides, roles picked in the window (GR1 as built; the tests' window)
-    author  Graphics_Review_<ver>.zip (4.286.0, GI-B): everyone is an Author: no Edit roles, no People and roles, and
+    author  Graphics_Review_Authors_<ver>.zip (4.286.0, GI-B): everyone is an Author: no Edit roles, no People and roles, and
             Reviewing as never switches to a Designer. Upload, mark up, comment, thumbs-up and decide; no resolving a
             thread and no new version (grmodel refuses both for an Author)
     app     inside Stationkeeper (4.285.0, GI-A): the open effort only, the person at this PC, their role from

@@ -20,8 +20,16 @@ check("build.ps1 takes -App review and hands over to tools\\build_review.ps1",
 br = open(os.path.join(ROOT, "tools", "build_review.ps1"), encoding="utf-8").read()
 for what, pat in (("its self test", "--selftest"), ("the network audit", "network_audit.py"), ("the core check", "check_core.py"),
                   ("the release guard", "release_guard.py"), ("Defender", "MpCmdRun"), ("the leak check", "LEAK CHECK FAILED"),
-                  ("the slim check", "SLIM CHECK FAILED"), ("the versioned zip", "Graphics_Review")):
+                  ("the slim check", "SLIM CHECK FAILED"), ("the versioned zip", '$zip = "${prefix}_$ver.zip"')):
     check(f"build_review.ps1 runs {what}", pat in br)
+# His words 2026-12-22: "change the zip name for the author tools to include the word Authors or lite", then
+# "Rename the graphics zip"
+prefix = re.search(r"^\$prefix = '([^']+)'", br, re.M)
+check("the zip, its folder and its SBOM say Authors", prefix and prefix.group(1) == "Graphics_Review_Authors", prefix and prefix.group(1))
+check("the checksum file keeps the name the release scripts commit", "Out-File -Encoding ascii 'Graphics_Review_SHA256.txt'" in br)
+check("a build clears the zips and SBOMs under the old name too", "'Graphics_Review', $prefix" in br)
+readme = open(os.path.join(ROOT, "README.txt"), encoding="utf-8").read()
+check("the README names the zip as it ships", "Graphics_Review_Authors_<version>.zip" in readme and "Graphics_Review_<version>.zip" not in readme)
 spec = open(os.path.join(ROOT, "GraphicsReview.spec"), encoding="utf-8").read()
 tree = ast.parse(spec)
 hidden = excludes = None

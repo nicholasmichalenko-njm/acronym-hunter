@@ -1,8 +1,10 @@
 # Builds Graphics Review (GR1, open item 162): build.ps1 -App review runs this. The package, published on the same
 # GitHub release as Stationkeeper (his words 2026-12-15 00:00 MT):
-#   Graphics_Review_<version>.zip    GraphicsReview.exe and About Graphics Review\ (README, OVERVIEW, SECURITY,
-#                                     CHECKSUM), opening to a Graphics_Review_<version> folder
-#   Graphics_Review_<version>_SBOM.cdx.json, Graphics_Review_SHA256.txt
+#   Graphics_Review_Authors_<version>.zip    GraphicsReview.exe and About Graphics Review\ (README, OVERVIEW, SECURITY,
+#                                     CHECKSUM), opening to a Graphics_Review_Authors_<version> folder
+#   Graphics_Review_Authors_<version>_SBOM.cdx.json, Graphics_Review_SHA256.txt
+# Named for the Author edition from 4.289.0 (Nicholas 2026-12-22: "Rename the graphics zip"); Graphics_Review_<version>
+# before. The checksum file keeps its name: it is only committed, never on the release, and the PC's scripts name it.
 # It carries Stationkeeper's version and has no update pack yet (a new zip each time). The checks are Stationkeeper's:
 # it uploads, marks up, packs and reopens a review (its self test), nothing ships but the program and its three documents, no engine, reader,
 # model or working data, no Qt networking, the core check, the network audit, Defender, and the release guard.
@@ -11,7 +13,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 $exeName = 'GraphicsReview'
 $about = 'About Graphics Review'
 $ver = (Select-String -Path app_gui.py -Pattern '^APP_VERSION = "([0-9.]+)"').Matches[0].Groups[1].Value
-$prefix = 'Graphics_Review'
+$prefix = 'Graphics_Review_Authors'
 
 & .\venv\Scripts\pyinstaller.exe --noconfirm --clean GraphicsReview.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed. See output above." }
@@ -72,8 +74,9 @@ if ($LASTEXITCODE -ne 0) { throw "NETWORK AUDIT FAILED. See the list above." }
 # 4. Checksum, SBOM, the zip (named and opening to a folder with the version), the release guard.
 $exeHash = (Get-FileHash "$out\$exeName.exe" -Algorithm SHA256).Hash
 "$exeName.exe  SHA256  $exeHash" | Out-File -Encoding ascii "$out\$about\CHECKSUM.txt"
-Get-ChildItem -Path . -Filter "${prefix}_*.zip" -File | Where-Object { $_.Name -match "^${prefix}_\d+\.\d+\.\d+\.zip$" } | Remove-Item
-Get-ChildItem -Path . -Filter "${prefix}_*_SBOM.cdx.json" -File | Remove-Item
+foreach ($p in 'Graphics_Review', $prefix) {     # the name before 4.289.0 too
+    Get-ChildItem -Path . -Filter "${p}_*" -File | Where-Object { $_.Name -match "^${p}_\d+\.\d+\.\d+(\.zip|_SBOM\.cdx\.json)$" } | Remove-Item
+}
 & .\venv\Scripts\python.exe tools\make_sbom.py $out "${prefix}_${ver}_SBOM.cdx.json" 'Review'
 if ($LASTEXITCODE -ne 0) { throw "SBOM generation failed. See the output above." }
 $named = "dist\${prefix}_$ver"
@@ -86,7 +89,7 @@ Compress-Archive -Path $named -DestinationPath $zip -CompressionLevel Optimal
 if ($LASTEXITCODE -ne 0) { throw "RELEASE GUARD FAILED: $zip holds a Production Datum or acronym file. See the output above." }
 $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash
 @("$zip  SHA256  $zipHash", "$exeName.exe  SHA256  $exeHash", "Built $(Get-Date -Format 'yyyy-MM-dd HH:mm')") |
-    Out-File -Encoding ascii "${prefix}_SHA256.txt"
+    Out-File -Encoding ascii 'Graphics_Review_SHA256.txt'
 Remove-Item -Recurse -Force dist -ErrorAction SilentlyContinue
 "Done: $zip (Graphics Review $ver)"
 "Zip SHA256: $zipHash"

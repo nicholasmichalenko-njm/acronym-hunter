@@ -21,7 +21,7 @@
 #                    On request only: routine releases ship Stationkeeper_US.zip only (4.161.0; with Stationkeeper_US_Training.zip from 2.15.0 to 4.160.0).
 #   -App training    Stationkeeper Training instead of Stationkeeper (same code, its own program and package).
 #   -App review      GR1: Graphics Review, the slim program for marking up graphics (tools\build_review.ps1,
-#                    GraphicsReview.spec): Graphics_Review_<version>.zip. Its own checks; nothing else is built.
+#                    GraphicsReview.spec): Graphics_Review_Authors_<version>.zip. Its own checks; nothing else is built.
 #   -Scif            2.97.0: the SCIF build, Stationkeeper_US_SCIF.zip. SCIF-ready from its first start: no logs, no
 #                    training data, no bug reports or support files, and it seals its program and data folders so it
 #                    cannot be switched back (secure.py). Stationkeeper only (never Training); no update pack of its own.
