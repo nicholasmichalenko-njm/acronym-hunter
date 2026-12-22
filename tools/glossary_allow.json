@@ -1294,13 +1294,5 @@
     "why": "finding dict key (data), as techedit's"
    }
   ]
- },
- "acrkeep.py": {
-  "review": [
-   {
-    "s": "Needs Review",
-    "why": "acronym status value, saved and compared (acrsession.py)"
-   }
-  ]
  }
 }
