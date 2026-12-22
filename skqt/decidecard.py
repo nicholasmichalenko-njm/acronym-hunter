@@ -17,14 +17,15 @@ leaves the PC."""
 import html
 import re
 
-from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QRadioButton, QSizePolicy,
                                QVBoxLayout, QWidget)
 
 import acrlater as LT
 import acrpages as AG
 import diag
-from . import design as D
+import keys as K
+from . import design as D, findgrip as _GR
 
 ALSO = "+ Also"
 ALSO_TIP = "Keep this meaning too"
@@ -56,6 +57,7 @@ def meanings(s, t):
     except Exception:  # noqa: BLE001  a meaning the database cannot give is no reason to lose the card
         diag.swallowed()
         others = []
+    seen |= {" ".join(m.split()).casefold() for m in __import__("acronlyas").left_out_meanings(s, t)}   # 4.280.0 (OM1)
     for x in others:
         m = " ".join(str(x.get("definition", "")).split())
         if m and m.casefold() not in seen:
@@ -74,6 +76,20 @@ def picked_text(f):
     return "; ".join(got)
 
 
+def chosen_text(f, decided=True):
+    """4.277.0 (his card 2026-12-21 16:20 MT: "Yes, and nothing pre-picked"): the meaning the card's Exclusion list
+    buttons save: what was clicked, + Also'd or typed on this card, as picked_text gives it. The first known meaning the
+    card opens with is a guess, not a choice, and is not saved; a meaning already decided in the effort is, unless
+    decided is False (a longer term from Edit the find is not the term that meaning was decided for)."""
+    if getattr(f, "chose", False):
+        return picked_text(f)
+    return "; ".join(getattr(f, "decided_means", []) or []) if decided else ""
+
+
+def _chose(f):
+    f.chose = True
+
+
 def count(f):
     return len([m for m in picked_text(f).split("; ") if m])
 
@@ -84,6 +100,7 @@ def pick(f, k):
     if k and 0 < k <= len(xs):
         return choose(f, xs[k - 1]["definition"])
     f.picked = []
+    _chose(f)
     refresh(f)
     return 0
 
@@ -93,6 +110,7 @@ def choose(f, m):
     f.picked = [m]
     if getattr(f, "typed", None) is not None:
         f.typed.clear()
+    _chose(f)
     refresh(f)
     return m
 
@@ -101,6 +119,7 @@ def also(f, m):
     """+ Also: this meaning beside the ones picked."""
     if m not in f.picked:
         f.picked.append(m)
+    _chose(f)
     refresh(f)
     diag.activity("acronym_meaning_also")
     return list(f.picked)
@@ -122,6 +141,7 @@ def none(f):
     f.picked = []
     if getattr(f, "typed", None) is not None:
         f.typed.clear()
+    _chose(f)
     refresh(f)
     return 0
 
@@ -181,6 +201,21 @@ def relabel(f):
     """The four follow the Candidate box (acrdecide); Add says how many meanings go in when there are several."""
     from . import acrdecide as DC
     fixed = DC.relabel(f)
+    b = getattr(f, "b_only", None)                               # 4.280.0 (OM1): the meaning chosen, in its words
+    if b is not None:
+        from . import cardtiles as CT
+        try:
+            said = DC.only_label(f)
+            b.setText(said or "Exclusion list: only as a meaning")
+            if getattr(b, "na", None):                           # CS-A: greyed in place, never hidden
+                pass
+            elif not said or fixed:
+                CT.grey(b, (DC.ONLY_NONE if not said else DC.FIX_FIRST)[0].lower()
+                        + (DC.ONLY_NONE if not said else DC.FIX_FIRST)[1:])
+            else:
+                CT.ungrey(b, __import__("skqt.notwhy", fromlist=["x"]).SAYS["excl_only"][1])
+        except RuntimeError:                                     # a card closed under it
+            pass
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
     if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken
@@ -289,35 +324,19 @@ def _scrolled(f, col):
     definitions to be listed here. Even if it requires a scroll bar for just thisd part of the card"): every meaning in
     rows; past INLINE, in a box of their own that scrolls, its scroll bar always showing and the next row cut in half."""
     from PySide6.QtWidgets import QScrollArea
-    f._scroll = None
-    if len(f.all_means) <= INLINE:
-        return _list(f, col, f.all_means)
+    from . import cardrows as CR
     inner = QWidget(); ic = QVBoxLayout(inner); ic.setContentsMargins(0, 0, 0, 0); ic.setSpacing(0)
     rows = _list(f, ic, f.all_means)
+    f.none_row = NoneRow(f); ic.addWidget(f.none_row)
+    ic.addStretch(1)
     sa = QScrollArea(); sa.setWidget(inner); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame)
     sa.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn); sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-    sa.setToolTip(f"{len(f.all_means)} meanings: scroll for the rest")
-    sa.setFixedHeight(220)
+    if len(f.all_means) > INLINE:
+        sa.setToolTip(f"{len(f.all_means)} meanings: scroll for the rest")
+    sa.setFixedHeight(CR.MEANS_H)                          # CS-A (design item 1): one height on every card, it scrolls
     col.addWidget(sa)
     f._scroll = sa
-    sa._fit = _Fit(sa, rows)
     return rows
-
-
-class _Fit(QObject):
-    """The box shows INLINE rows and half of the next, as the rows are laid out at the card's width."""
-    def __init__(self, sa, rows):
-        super().__init__(sa)
-        self.sa, self.rows = sa, rows
-        sa.widget().installEventFilter(self)
-
-    def eventFilter(self, obj, e):
-        if e.type() == QEvent.Resize:
-            r = self.rows[INLINE]
-            h = r.y() + r.height() // 2
-            if h > 40 and abs(self.sa.height() - h) > 2:
-                self.sa.setFixedHeight(h)
-        return False
 
 
 def _box():
@@ -332,7 +351,7 @@ def _typed_row(f, col):
     r = QHBoxLayout(); r.setContentsMargins(6, 4, 6, 4); r.setSpacing(4)
     f.typed = QLineEdit(); f.typed.setPlaceholderText(NEW if f.all_means else "No meaning found: type one")
     f.typed.setToolTip("Right-click for subscript, superscript and symbols. With a meaning picked, + Also keeps both")
-    f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, _chose(f), refresh(f)))
     r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed))
     col.addLayout(r)
 
@@ -346,6 +365,7 @@ def build(op, host, items):
     f, v = SB._frame(op); f.kind = "decide"
     f.terms, f.items = terms, items
     f.sugs, f.picked, f.all_means, f.mean_rows, f.cand = [], [], [], [], None
+    f.chose, f.decided_means = False, []                 # 4.277.0: nothing chosen yet; the effort's decided meanings
     f.panels, f.op, f.none_row = [], op, None
     mk = LT.marks(s)
     one = len(terms) == 1
@@ -357,19 +377,21 @@ def build(op, host, items):
         f.sugs = f.all_means[:INLINE]
         dec = [x["definition"] for x in f.all_means if x["decided"]]
         f.picked = dec or ([f.all_means[0]["definition"]] if f.all_means else [])
+        f.decided_means = list(dec)
         box, col = _box()
         f.inline_rows, f.mean_scroll, f.b_all = _scrolled(f, col), None, None    # 4.188.1: every meaning, here
         f.mean_scroll = getattr(f, "_scroll", None)
         f.sug_btns = [r.text for r in f.inline_rows]      # the meanings' words, where each is from, in its color
-        f.none_row = NoneRow(f); col.addWidget(f.none_row)
         _typed_row(f, col)
         m.addWidget(box)
     else:
         import acrplace as AP
         f.whole = QLineEdit(AP.combined(items)); f.whole.setPlaceholderText("The one term these spell")
         m.addWidget(D.label("Combine into", "muted", wrap=False)); m.addWidget(f.whole)
+        from . import symbols as SYM      # 4.277.0 (his words 2026-12-21 16:31 MT): the symbol tools here too
+        row, f.whole_tools = SYM.tools(f.whole); m.addLayout(row)
         f.typed = QLineEdit(); f.typed.setPlaceholderText("Its definition (type it, or leave it empty for now)")
-        m.addWidget(f.typed)
+        r = QHBoxLayout(); r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed)); m.addLayout(r)
         f.says = D.label("", "muted"); m.addWidget(f.says)
         f.whole.textChanged.connect(lambda _t: SB._say_combine(f))
     types = {AG.type_of(s.results.get(t) or {}) for t in terms}
@@ -377,21 +399,16 @@ def build(op, host, items):
     f.four = {}
     from . import notwhy as NW
     from . import addparts as AP
+    from . import cardrows as CR
     f.review_on = DC.tagged(s, getattr(op.page.host, "ws", None), terms)
     fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: AP.add(op, f)),     # 4.188.1: and the parts ticked
            "later": lambda: DC.untag(op, f) if f.review_on else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
-    f.four["add"] = D.button(DC.label("add"), "primary", fns["add"]); m.addWidget(f.four["add"])
+    f.four["add"], f.four["later"] = CR.add_row(op, f, m, fns["add"], fns["later"], one)   # CS-A: one row, orange and purple
     f.b_keep, f.parts, f.whole_box = None, {}, None
     if one:
         AP.build(op, f, m, terms[0])                      # 4.188.1: the parts under Add (his card: "Tick boxes under Add")
-    from .adaptive import FlowLayout
-    row = FlowLayout(); row.setSpacing(6)                  # 4.187.12: each at its own width; narrow, they wrap, never cut off
-    for k in CARD_ROW:
-        b = D.button(DC.UNTAG if k == "later" and f.review_on else DC.label(k), None, fns[k]); row.addWidget(b); f.four[k] = b
-    m.addLayout(row)
     f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], None, f.four["later"], None
-    f.b_later.setToolTip("Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "")
-    NW.build(op, f, m, picture_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
+    NW.build(op, f, m, picture_finds(items), NW.read_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
         SB._say_combine(f)
@@ -410,9 +427,10 @@ def build(op, host, items):
         f.keys["T"] = lambda: (f.typed.setFocus(), f.typed.selectAll())
         f.keys["M"] = lambda: open_all(op, f)
         f.keys["F"] = lambda: open_fix(op, f)
-    f.fold = lambda: fold(f)
+    f.fold = lambda: 0                                     # CS-A: nothing folds; the card is one size and scrolls
+    f.steady = True                                        # CS-A (design item 1): acrmargin.place keeps one size
     v.addStretch(1)                                        # 4.187.12: stretched tall, the room goes below the controls
-    return f
+    return f                                               # CS-A: the quick bar shows as the card is placed (quickbar)
 
 
 def _head(op, f, v, terms, mk):
@@ -423,27 +441,33 @@ def _head(op, f, v, terms, mk):
                             + ("...</b>" if len(terms) > 5 else "</b>")))
         return
     t = terms[0]
-    h = QHBoxLayout(); h.setSpacing(6)
-    title = D.label(f"<b>{html.escape(t)}</b>", None, wrap=True); title.setStyleSheet("font-size:12pt")    # 4.187.12: quieter
-    h.addWidget(title, 1)
-    v.addLayout(h)
+    title = D.label(f"<b>{html.escape(t)}</b>", None, wrap=False); title.setStyleSheet("font-size:12pt")    # 4.187.12: quieter
+    title.setToolTip(t)
+    grip = getattr(f, "grip_row", None)                    # CS-A (design item 2): the term's line is the grip strip
+    if grip is not None:
+        grip.insertWidget(0, title, 1)
+        f.title = title
+    else:
+        v.addWidget(title)
+    col = __import__("skqt.cardrows", fromlist=["x"]).notes(f, v)   # CS-A: one height for the lines that differ
     sl = D.label(state_line(op, t, mk), "muted"); sl.setTextFormat(Qt.PlainText)     # 4.180.0: a section's name in quotes reads as written
-    v.addWidget(sl)
+    col.addWidget(sl)
     from . import acrkeepbar as KB                         # 4.96.0: a term kept from longer finds says how it is written here
     fa = KB.found_as_line(s, t, op.key)
     if fa:
-        v.addWidget(D.label(html.escape(fa), "muted"))
+        col.addWidget(D.label(html.escape(fa), "muted"))
     if __import__("draftvols").plain_word(t):             # SF9 (4.167.4)
         f.caps_word = D.label(SB.CAPS_WORD, None)
-        f.caps_word.setStyleSheet(f"color:{D.tokens()['warn']}"); v.addWidget(f.caps_word)
+        f.caps_word.setStyleSheet(f"color:{D.tokens()['warn']}"); col.addWidget(f.caps_word)
     f.several = None
     if several_known(s, t):                                # 4.233.0 (MM1; his card 2026-12-18 19:55 MT: "Decide once, warn on doubt")
         f.several = D.label(SEVERAL, None)
-        f.several.setStyleSheet(f"color:{D.tokens()['warn']}"); f.several.setToolTip(SEVERAL_TIP); v.addWidget(f.several)
+        f.several.setStyleSheet(f"color:{D.tokens()['warn']}"); f.several.setToolTip(SEVERAL_TIP); col.addWidget(f.several)
     from . import acrextras as AX                          # LR4 (4.167.0): Not a term in three efforts, asked once
     f.ask = AX.not_term_row(op.page, t, done=lambda text, yes: op.decided("", line=text, move=yes))
     if f.ask is not None:
-        v.addLayout(f.ask)
+        col.addLayout(f.ask)
+    col.addStretch(1)
 
 
 SEVERAL = "Several meanings known: check how it is used here"
@@ -487,21 +511,12 @@ def _switch(f, col, now):
     for name, k in AG.TYPES:
         b = QPushButton(SHORT.get(name, name)); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
         # 4.188.1: Acro., Abb. (his notes, 2026-12-15)
-        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}")
+        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}"
+                     + K.tip("acr:" + {"A": "acro", "B": "abb", "U": "unit", "S": "symbol"}.get(k, "")))   # 4.281.0
         b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 10)   # 4.187.12: its word never cut off
         b.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         g.addButton(b); r.addWidget(b, len(b.text())); f.type_btns[name] = b
         f.keys[k] = b.click
-    col.addLayout(r)
-
-
-def _rule(col, words, right=None):
-    r = QHBoxLayout(); r.setSpacing(6)
-    r.addWidget(D.label(f"<b>{words}</b>", "muted", wrap=False))
-    line = QFrame(); line.setFrameShape(QFrame.HLine); line.setStyleSheet(f"color:{D.tokens()['border']}")
-    r.addWidget(line, 1)
-    if right is not None:
-        r.addWidget(right)
     col.addLayout(r)
 
 
@@ -516,19 +531,7 @@ def _change(op, f, m, terms, items, mk):
     if len(terms) != 1:
         _rare(op, f, m, terms, mk)
         return
-    _rule(m, CHANGE)
-    t = terms[0]
-    flow = FlowLayout(); flow.setSpacing(6)
-    f.b_fix = D.button(FIX, None, lambda: open_fix(op, f), FIX_TIP)
-    flow.addWidget(f.b_fix); f.choices.append(f.b_fix)    # his note (2026-12-15): down with the other buttons
-    g = s.singular_guess(t)                                # SF15 (4.167.4)
-    for text, fn in ((SB.plural_label(t, g), lambda: (op.page.plural(t, g or None), op.decided())),
-                     ("A form of...", lambda: (op.page.form(t), op.decided())),     # 4.188.1: no Part of a longer
-                     (WF.WRONG, lambda: WF.on_card(op, t))):                         # 4.248.0 (WT2): POP for PoP
-        b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b)    # term (his card: Fix the reading does it)
-    for text, fn in WF.quick(op, t):                       # 4.249.0 (WT3): Misspelling of CDRL? one press
-        b = D.button(text, None, fn); flow.addWidget(b); f.choices.append(b); f.b_quick = b
-    m.addLayout(flow)                                      # 4.188.1: Not text is under Not a term... (picture finds only)
+    __import__("skqt.cardrows", fromlist=["x"]).change_row(op, f, m, terms[0], lambda: open_fix(op, f))   # CS-A: blue tiles
     _rare(op, f, m, terms, mk)
 
 
@@ -580,6 +583,7 @@ def show(op, f, w, keys):
         f.panel_saved = dict(f.keys)
     f.keys = dict(keys, Escape=lambda: back(op, f))
     f.open_panel = w
+    __import__("skqt.quickbar", fromlist=["x"]).hide(op)  # CS-A (call d): no quick bar while a panel is open
     MG.place(op)
     return w
 
@@ -596,6 +600,7 @@ def back(op, f, place=True):
     if place:
         from . import acrmargin as MG
         MG.place(op)
+    __import__("skqt.quickbar", fromlist=["x"]).show(op)
     return True
 
 
@@ -613,19 +618,18 @@ def _fix_panel(op, f, v, t):
     f.cand = QLineEdit(t); f.cand.setToolTip("The term as it will go in the list")
     f.cand.textChanged.connect(lambda _t: relabel(f))
     col.addWidget(f.cand)
-    row, f.cand_tools = __import__("skqt.symbols", fromlist=["x"]).tools(f.cand)     # 4.187.9: symbols, sub- and superscript
+    _row, f.cand_tools = __import__("skqt.symbols", fromlist=["x"]).tools(f.cand)     # 4.187.9: symbols, sub- and superscript
+    from .adaptive import FlowLayout
+    row = FlowLayout(); row.setSpacing(4)                  # CS-A (design item 4): they wrap, so nothing is cut off at 360 px
+    for k in ("symbols", "sub", "sup", "normal"):
+        row.addWidget(f.cand_tools[k])
     col.addLayout(row)
     f.fix_hint = D.label(DC.FIX_HINT, "muted"); col.addWidget(f.fix_hint)   # EF1: says when it is a longer term
     f.fix_add = D.button("Fix and add to effort list", "primary", lambda: DC.press(op, f, "add"))
+    f.fix_add.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)    # CS-A: its words never widen the card
     col.addWidget(f.fix_add)
-    r = QHBoxLayout(); r.setSpacing(6)
-    f.fix_btns = {}
-    for k, words in (("not", "Not a term"), ("skip", "Fix only"), ("later", "Author review")):
-        b = D.button(words, None, lambda _c=False, k=k: DC.press(op, f, k, "author" if k == "later" else None))
-        b.setToolTip(DC.label(k, True).split("  ")[0]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-        r.addWidget(b); f.fix_btns[k] = b
-    col.addLayout(r)
-    b = D.button("Back", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
+    __import__("skqt.cardrows", fromlist=["x"]).fix_tiles(op, f, col)   # CS-A (design item 4): in tile rows, never cut off
+    b = D.button("Back", "ghost", lambda: (_GR.drop(op, f), f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
     col.addWidget(b, 0, Qt.AlignLeft)
 
 
@@ -647,7 +651,7 @@ def open_fix(op, f):
         return None
     show(op, f, f.fix_w, {"enter": f.fix_add.click, "X": f.fix_btns["not"].click, "N": f.fix_btns["skip"].click,
                           "R": f.fix_btns["later"].click})
-    f.keys["Escape"] = lambda: (f.cand.setText(f.terms[0]), back(op, f))
+    f.keys["Escape"] = lambda: (_GR.drop(op, f), f.cand.setText(f.terms[0]), back(op, f))   # RB-A: and the box as read
     f.cand.setFocus(); f.cand.selectAll()
     diag.activity("acronym_card_fix_opened")
     return f.fix_w
@@ -666,7 +670,8 @@ def open_all(op, f):
     box, inner = _box()
     rows = _list(f, inner, f.all_means)
     typed = QLineEdit(f.typed.text()); typed.setPlaceholderText(NEW)
-    typed.textEdited.connect(lambda txt: (f.typed.setText(txt), setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    typed.textEdited.connect(lambda txt: (f.typed.setText(txt), setattr(f, "picked", []) if txt.strip() else None, _chose(f),
+                                          refresh(f)))
     tr = QHBoxLayout(); tr.setContentsMargins(6, 4, 6, 4); tr.addWidget(typed, 1); inner.addLayout(tr)
     col.addWidget(box)
 

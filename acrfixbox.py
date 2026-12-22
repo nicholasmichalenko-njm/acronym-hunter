@@ -1,0 +1,80 @@
+"""A fixed find keeps its box (his words 2026-12-21 16:29 MT: "And sometimes fixing and adding to the effort list the word
+no longer has a box around it for me to select."). Edit the find on a decision card (a misread fixed, TWAS read as written
+TWAs, or a find edited to a longer term, SDS to 18 SDS) lists the fixed term at that page, but the page's boxes come from
+what the reading says (TWAS, or 18 and SDS on two readings), so no reading boxes the fixed term and the find's box was gone.
+Now the find's own box (a picture) or its words (typed text) are kept with the effort as the fixed term, unless a reading
+already boxes it there; Undo takes them away. Pictures use SF18's drawn boxes (acrpages.DRAWN); typed text keeps the span
+and the words read there, and draws it only while the text still says them. Rules only (No AI); nothing leaves the PC."""
+import acrpages as AG
+
+SPANS = "acr_fixed_spans"        # page key -> [[term, start, end, words read]] for a find fixed in typed text
+
+
+def _overlaps(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def keep(op, right, x):
+    """Keeps the selected find x's box (or span) as the fixed term `right` on this page. Returns the undo, or None."""
+    s = op.session
+    ws = getattr(s, "ws", None)
+    if ws is None or not right or not x:
+        return None
+    key = op.key                                     # the page now: the card moves on before an Undo
+    here = sorted(set(op.terms_here()) | {right})
+    if op.state == "picture" and x.get("box"):
+        box = tuple(float(c) for c in x["box"])
+        if any(f["term"] == right and _overlaps(f["box"], box)
+               for f in AG.line_finds(op.lines, here, getattr(op, "gray", None))):
+            return None                              # a reading boxes it there already
+        if any(d["term"] == right and _overlaps(d["box"], box) for d in AG.drawn(ws, key)):
+            return None
+        AG.add_drawn(ws, key, right, box)
+        row = [right, list(box)]
+        return lambda: _drop(ws, AG.DRAWN, key, row)
+    if op.state == "text" and x.get("span"):
+        a, b = x["span"]
+        text = getattr(op, "src_text", "") or ""
+        if any(f["term"] == right and f["span"][0] < b and a < f["span"][1] for f in AG.all_spans(text, here)):
+            return None
+        row = [right, int(a), int(b), text[a:b]]
+        got = dict(ws.get(SPANS) or {})
+        if row in got.get(key, []):
+            return None
+        got[key] = list(got.get(key, [])) + [row]
+        ws.set(SPANS, got)
+        return lambda: _drop(ws, SPANS, key, row)
+    return None
+
+
+def _drop(ws, name, key, row):
+    got = dict(ws.get(name) or {})
+    rows = [r for r in got.get(key, []) if r != row]
+    if rows:
+        got[key] = rows
+    else:
+        got.pop(key, None)
+    ws.set(name, got)
+
+
+def with_spans(finds, ws, key, text, here):
+    """The finds in typed text, and the span of each term fixed there that no find of the term covers, while the text
+    there still reads as it did."""
+    out = list(finds)
+    try:
+        rows = (ws.get(SPANS) or {}).get(key, []) if ws is not None else []
+    except Exception:  # noqa: BLE001
+        rows = []
+    for t, a, b, read in rows:
+        if t not in here or text[a:b] != read:
+            continue
+        if any(f["term"] == t and f["span"][0] < b and a < f["span"][1] for f in finds):
+            continue
+        out.append({"term": t, "span": (a, b), "conf": None, "line": read, "drawn": True})
+    return sorted(out, key=lambda x: (x["span"][0], -x["span"][1]))
+
+
+def spans_of(view, text):
+    """The finds a page view of typed text shows: every term's places and the fixed ones kept there."""
+    here = view.terms_here()
+    return with_spans(AG.all_spans(text, here), view.session.ws, view.key, text, here)

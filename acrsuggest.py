@@ -55,6 +55,8 @@ def suggestions(d):
             add(h.get("definition", ""), TX.SOURCE, TX.why(w), w, text=w)
     for x in db:                                         # 4.151.0: beside a customer's list the scan keeps db_definitions
         add(x, "This PC", "In this PC's database")
+    for x in d.get("unit_meanings") or []:               # UP-A: in³ is offered cubic inch, built from the unit's own
+        add(x, "Unit", "Built from the unit and its power")
     return out
 
 

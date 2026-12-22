@@ -111,8 +111,8 @@ pdf6 = next(k for k in keys if k.endswith("(p.6)"))
 text_page = next(k for k in keys if "SCOPE OF WORK" in k)
 
 # ---- 1. the card in the right margin
-check("On the page is shown: the page keeps a right margin of 320 and a gap, on both views", ap.tabs.currentIndex() == 0
-      and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin() and MG.CARD_W == 320,
+check("On the page is shown: the page keeps a right margin of 360 and a gap, on both views (CS-A, call a: 360)", ap.tabs.currentIndex() == 0
+      and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin() and MG.CARD_W == 360,
       (op.view.viewportMargins().right(), MG.margin()))
 ap.tabs.setCurrentIndex(1); app.processEvents()
 check("... 4.212.0 (AM3): Decide is one view, so the page and its margin stay", ap.tab_stack.currentIndex() == 0
@@ -136,7 +136,9 @@ order = labels(b)
 check("CD1 (4.168.0): Add first, then Author review, then the Not a term rows (4.233.0, NC1: on the card, This effort first)",
       [x for x in order if x in ("Add to effort list", "Tag: Author Review", "This effort", "This page only")][:4]
       == ["Add to effort list", "Tag: Author Review", "This effort", "This page only"]
-      and b.four["later"].y() > b.main.y() and b.why["effort"].y() > b.four["later"].y() and b.b_here is b.why["here"], order)
+      and abs(b.four["later"].geometry().center().y() - b.main.geometry().center().y()) <= 3 and b.four["later"].x() > b.main.x()   # CS-A: beside Add
+      and b.why["effort"].mapTo(b, b.why["effort"].rect().topLeft()).y() > b.four["later"].mapTo(b, b.four["later"].rect().topLeft()).y()
+      and b.b_here is b.why["here"], order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in b.four]
@@ -145,7 +147,7 @@ check("the Candidate differs: the two read Fix and... (4.233.0: Not a term is th
 check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in b.four) <= MG.room() + 2,
       (max(b.four[k].sizeHint().width() for k in b.four), MG.room()))
 check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Edit the find..." in labels(b)
-      and not b.b_here.isEnabled())
+      and not b.b_here.isEnabled(), labels(b))
 b.cand.setText(b.terms[0]); app.processEvents()
 check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Tag: Author Review"]
       and b.b_here.isEnabled())
@@ -392,7 +394,7 @@ SB.key(op, "enter"); wait_move()
 check("nothing left: the page stays and says Nothing to decide, as of the last scan", op.said == MV.NOTHING
       and op.progress_lab.text() == MV.NOTHING, (op.said, op.progress_lab.text()))
 
-# ---- keys: not while typing; N, L and R clash with nothing
+# ---- keys: not while typing; 4.281.0: no letter key until one is set in Settings
 show(text_page)
 pick([i for i in range(len(op.items)) if op.visible(i) and not op.items[i].get("behind")][:1])
 import warnings
@@ -400,16 +402,20 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore")
     w.activateWindow(); QApplication.setActiveWindow(w)
 op.bar.cand.setFocus(); app.processEvents()
-n_sc = next(k for k in op.keys if k.key().toString() == "N")
+import keys as K
+check("4.281.0: no letter or number key on the acronym page until one is set (Enter and Esc stay)",
+      sorted(k.key().toString() for k in op.keys) == ["Enter", "Esc", "Return"]
+      and all(k.key().isEmpty() for k in ap.acr_keys), sorted(k.key().toString() for k in op.keys))
+K.set_key("acr:skip", "N")
+n_sc = next(k for k in ap.acr_keys if k.key().toString() == "N")
 t_now = op.selected()[0]["term"] if op.selected() else None
 n_sc.activated.emit(); app.processEvents()
 check("keys do not fire while typing in a box", AL._typing() and op.bar is not None and op.selected() and op.selected()[0]["term"] == t_now
       and not MV.skipped(op))
-mine = [k.key().toString() for k in op.keys]
-others = [k for k in w.findChildren(QShortcut) if k.key().toString() in ("N", "L", "R") and k not in op.keys
+others = [k for k in w.findChildren(QShortcut) if k.key().toString() == "N" and k not in ap.acr_keys
           and k.isEnabled() and k.parent() is not None and k.parent().isVisible()]
-check("N, L and R clash with nothing on this page (each once; no other shortcut on screen)", all(mine.count(k) == 1 for k in ("N", "L", "R"))
-      and not others and not ({"N", "L", "R"} & {"A", "B", "U", "S", "1", "2", "X"}), [(k.key().toString(), k.parent()) for k in others])
+check("a key set for the card clashes with nothing on this page", not others, [(k.key().toString(), k.parent()) for k in others])
+K.clear("acr:skip")
 
 # ---- the Later mark kept across close and reopen: in an effort
 show(text_page)

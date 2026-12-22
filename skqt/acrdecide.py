@@ -7,6 +7,7 @@ line with Undo says what happened, both things when there were two. Rules only (
 import acrlater as LT
 import acrpages as AG
 import diag
+from . import findgrip as _GR
 
 # kind: (the words, the words once the Candidate differs, the key)
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
@@ -21,6 +22,8 @@ HERE = "Not a term on this page only"
 TAKE_OFF = "Take the mark off"
 SAVED_BOTH = " The corrected read is saved on this PC and in the training data."
 SAVED_PC = " The corrected read is saved on this PC."
+WAIT_FOR_FIX = ("doc", "misread", "ordinary", "excl_effort", "excl_every", "excl_only")
+FIX_FIRST = "Clear Edit the find first: a fixed read goes with Fix and mark Not a term or the other Fix and... buttons"
 FIX_HINT = "Type it, or highlight it on the page. The corrected read is kept, and the decision is made on the corrected term."
 
 
@@ -79,27 +82,49 @@ def relabel(f):
     fixed = bool(candidate(f))
     grow = fixed and longer(f.terms[0], candidate(f))     # EF1: a longer term is no fix of a reading: the plain words
     for k, b in getattr(f, "four", {}).items():
-        b.setText(UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed and not grow))
+        words = UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed and not grow)
+        if hasattr(b, "na"):                               # CS-A (4.282.0): Author review is a tile, its word short
+            from . import cardrows as CR
+            CR.review_words(b, "untag" if words == UNTAG else "fix" if fixed and not grow else "tag", words,
+                            ("Takes the Author Review tag off" if words == UNTAG else REVIEW_TIP)
+                            + __import__("keys").tip("acr:review"))
+        else:
+            b.setText(words)
     if getattr(f, "fix_add", None) is not None:
         f.fix_add.setText(f"Add {candidate(f)} to effort list" if grow else label("add", True))
     if getattr(f, "fix_hint", None) is not None:
         f.fix_hint.setText(f"{f.terms[0]} inside {candidate(f)} is part of it everywhere in this effort; {f.terms[0]} "
                            "written alone is still found." if grow else FIX_HINT)
-    if getattr(f, "b_doc", None) is not None:              # 4.220.0: this document takes no fix either
-        f.b_doc.setEnabled(not fixed)
+    from . import notwhy as NW
+    from . import cardtiles as CT
+    for k, b in (getattr(f, "why", None) or {}).items():   # 4.220.0: this document takes no fix either; MR-A (4.276.0,
+        if k in WAIT_FOR_FIX and not getattr(b, "na", None) and k != "excl_only":   # call d): nor Misread, Ordinary word
+            if fixed:                                      # or the Exclusion lists, which would put the misread itself on
+                CT.grey(b, FIX_FIRST)                      # a shared list. CS-A: a tile not for this find stays greyed
+            else:
+                CT.ungrey(b, NW.SAYS[k][1])
+    from . import exclask as XA
+    for k, b in (getattr(f, "fix_excl", None) or {}).items():    # WX-A (4.277.0): the corrected or longer term
+        book = k != "effort" or XA.has_book(getattr(getattr(f, "op", None), "session", None))
+        if fixed and book:                                 # CS-A: greyed in place until a term is typed (was hidden)
+            CT.ungrey(b, (EXCL_TIP[k] + (GROW_TIP if grow else READ_TIP)).format(right=candidate(f), term=f.terms[0]))
+        else:
+            CT.grey(b, EXCL_WAIT if book else "this effort has no workbook yet (its Exclusion List tab is in it)")
     if getattr(f, "b_here", None) is not None:
-        f.b_here.setEnabled(not fixed)
-        f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
-                            else "Only on this page. The term stays a find everywhere else in the effort")
+        if fixed:
+            CT.grey(f.b_here, "clear Edit the find first: a fixed read goes with Fix and mark Not a term or the other "
+                              "Fix and... choices")
+        else:
+            CT.ungrey(f.b_here, "Only on this page. The term stays a find everywhere else in the effort")
     return fixed and not grow                             # EF1: True only for a fix of a reading
 
 
 # ------------------------------------------------------------------ the fix
-def fix(op, term, right, box=None):
+def fix(op, term, right, box=None, sample=True):
     """Saves the corrected read and lists the corrected term at the find's places. Returns (sentence, undo function).
     The misread term becomes part of the corrected one where the corrected one holds it (DC in DC-RVM); otherwise it is
     Not a term in this effort, and a read from a picture is kept for every later scan on this PC (ocrfixes) and as a
-    training sample of the effort (efftrain)."""
+    training sample of the effort (efftrain; not when sample is False: RB-A keeps its own line from a resized box)."""
     import acrmore as AM
     import acrparts as APS
     import efftrain as ET
@@ -148,7 +173,7 @@ def fix(op, term, right, box=None):
             sid = ET.sample_id("misread", term, right, op.key)
             root = ET._root(s)
             there = any(r.get("id") == sid for r in ET.load(root)) if root else True
-            got = ET.add(s, "misread", term, right, [op.key], crop=SB.crop(op, box) if box else None)
+            got = ET.add(s, "misread", term, right, [op.key], crop=SB.crop(op, box) if box else None) if sample else None
             if got is not None and not there:
                 undo.append(lambda: ET.remove(s, sid))
                 if said == SAVED_PC:
@@ -208,7 +233,9 @@ def press(op, f, kind, reason=None, note=""):
     extra, back_fix, reviewed, back_num = "", None, False, None
     if right:
         x = op.selected()[0] if op.selected() else {}
-        extra, back_fix = fix(op, terms[0], right, x.get("box"))
+        extra, back_fix = fix(op, terms[0], right, x.get("box"), sample=_GR.resized(op, x) is None)
+        back_fix = _and(back_fix, _GR.train(op, f, terms[0], right))      # RB-A: the line from the resized box
+        back_fix = _and(back_fix, __import__("acrfixbox").keep(op, right, dict(x, box=_GR.box_of(op, x)) if x else x))
         terms = [right]
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     if kind == "skip":
@@ -302,7 +329,7 @@ def confirmed(op):
     for x in op.selected():
         if x.get("conf") is None or not x.get("box"):
             continue
-        got = ET.add(s, "confirmed", x["term"], x["term"], [op.key], crop=SB.crop(op, x["box"]))
+        got = ET.add(s, "confirmed", x["term"], x["term"], [op.key], crop=SB.crop(op, _GR.box_of(op, x)))  # RB-A
         if got is not None and got["id"] not in have:
             have.add(got["id"]); new.append(got["id"])
     if not new:
@@ -319,6 +346,48 @@ def here(op, terms):
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     diag.activity("acronym_page_not_term_here", n=len(terms))
     return op.decided("", undo=lambda: AP.undo(s, took), line=f"{words} marked Not a term on this page only.")
+
+
+def misread(op, f, finds):
+    """MR-A (4.276.0, open item 219; his cards 2026-12-21 15:55 MT: "Ignore it, keep the picture", "First on the Never a
+    term row"): a read that is wrong and not worth fixing. Each term picked is Not a term in this effort; nothing goes
+    on the Ordinary Words list, an Exclusion list, the Not text list or this PC's misread fixes. Each find's picture is
+    kept as a misread line with the right text blank in the effort's training samples (efftrain.add checks that training
+    data may be kept), so it waits in the Training library and teaches only once Fix the text there fills it. Undo takes
+    the mark and the lines back."""
+    import efftrain as ET
+    from . import acrselbar as SB
+    s = op.session
+    terms = list(dict.fromkeys(x["term"] for x in finds)) or list(f.terms)
+    root = ET._root(s)
+    have = {r.get("id") for r in ET.load(root)} if root else set()
+    kept, new = 0, []
+    for x in finds:
+        crop = SB.crop(op, x.get("box")) if x.get("box") else None
+        got = ET.add(s, "misread", x["term"], "", [op.key], crop=crop) if crop is not None else None   # no picture, no line
+        if got is not None:
+            kept += 1
+            if got["id"] not in have:
+                have.add(got["id"]); new.append(got["id"])
+    was = AG.before(s, terms)
+    marks = LT.marks(s)
+    was_mark = {t: marks.get(t) for t in terms}
+    _not_term(s, terms)
+    LT.unmark(s, terms)
+    s.save()
+    diag.activity("acronym_page_misread", n=len(terms))
+    words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
+    line = f"{words}: misread, ignored in this effort."
+    if kept:
+        line += " Its picture is in the Training library." if kept == 1 else " Their pictures are in the Training library."
+
+    def back():
+        AG.undo_not_term(s, was)
+        LT.put_back(s, was_mark)
+        for sid in new:
+            ET.remove(s, sid)
+        s.save()
+    return op.decided("", undo=back, line=line)
 
 
 def doc_name(op):
@@ -356,14 +425,17 @@ def _say(op, text):
 def exclude(op, f, where):
     """4.189.0 (EL2; his card EX5, 2026-12-14 18:02 MT: "One button, effort or every effort"; his words 20:58 MT:
     "Remove Leave out always. I think this is going to be replaced by my updated approach that includes the exclusion
-    list"): Add to exclusion list on the card. where "effort" (the effort's own list) or "every" (the shared workbook,
-    with the meaning picked). The move goes on to the next find; Undo takes them off again."""
+    list"): Add to exclusion list on the card. where "effort" (the effort's own list) or "every" (the shared workbook),
+    with the meaning chosen on the card (4.277.0, his card 2026-12-21 16:20 MT: "Yes, and nothing pre-picked": clicked,
+    + Also'd or typed; the first known meaning the card opens with is not saved unless clicked). The move goes on to the
+    next find; Undo takes them off again."""
     import acrskip as SK
     import exclusionlists as XL
     s = op.session
     terms = list(f.terms)
-    picked = [m for m in (getattr(f, "picked", None) or []) if m]
-    meanings = {terms[0]: "\n".join(picked)} if len(terms) == 1 and picked else {}
+    from . import decidecard as DD
+    said = DD.chosen_text(f)                                 # 4.277.0: clicked, + Also'd or typed; never a first guess
+    meanings = {terms[0]: said} if len(terms) == 1 and said else {}
     try:
         added, locked = SK.exclude(s, terms, where, meanings)
     except FileNotFoundError:                                 # the effort has no workbook yet
@@ -394,6 +466,91 @@ def exclude(op, f, where):
             DN.put_back(s, was)
     line = " ".join(([f"{words}: {WHERE_SAYS[where]}"] if plain else []) + [DN.says(DN.count(s.results, n), n, where) for n in nums])
     return op.decided("", undo=back, line=line or f"{', '.join(terms[:4])}: {WHERE_SAYS[where]}")
+
+
+def only_label(f):
+    """4.280.0 (OM1): Exclusion list: only as <the meaning chosen>, or None when none is chosen."""
+    from . import decidecard as DD
+    m = DD.chosen_text(f, decided=False)
+    if not m:
+        return None
+    return "Exclusion list: only as " + (m if len(m) <= 34 else m[:33].rstrip() + "...")
+
+
+ONLY_NONE = "Pick or type a meaning above first: the term is left out only where it reads as that meaning"
+
+
+def exclude_only(op, f):
+    """4.280.0 (OM1; his words 2026-12-21 16:23 MT: "define something like IL for Illinois and add it with that definition
+    of Illinois to the Exclusion list. However, there may be another definition for IL I will want to keep and have it
+    come up as a candidate"; his cards: "Leave out where it reads as Illinois", "Its own button on the card", "Spelled
+    out, plus addresses"): the term on the Only as one meaning list with the meaning chosen on the card, the effort's
+    own when it has a workbook (Move to every effort is for later), else the shared one. Its places that read as the
+    meaning leave To decide at once; Undo takes the row off and puts them back."""
+    import acronlyas as OA
+    from . import decidecard as DD
+    from . import exclask as XA
+    s = op.session
+    term, mean = (f.terms or [""])[0], DD.chosen_text(f, decided=False)
+    if not term or not mean:
+        _say(op, ONLY_NONE)
+        return None
+    where = "effort" if XA.has_book(s) else "every"
+    added, locked = OA.exclude(s, term, mean, where)
+    if locked:
+        _say(op, locked_says(where))
+        return None
+    diag.activity("acronym_page_excluded_only_as")
+    out = len((s.results.get(term) or {}).get("only_as_out") or [])
+    back = (lambda: OA.unexclude(s, term, mean, where)) if added else None
+    line = (f"{term}: left out only as {mean}, on {'this effort' if where == 'effort' else 'the shared'} Exclusion List "
+            f"({out} place{'' if out == 1 else 's'} read that way). Its other uses still come to decide.")
+    return op.decided("", undo=back, line=line)
+
+
+EXCL_WAIT = "type the corrected or longer term in the box first; it goes on the list you pick"
+EXCL_FIXED = {"ordinary": "Ordinary word", "effort": "Exclusion list: this effort", "every": "Exclusion list: every effort"}
+EXCL_TIP = {"ordinary": "{right} on the shared Ordinary Words list, never offered again in any effort.",
+            "effort": "{right} on this effort's Exclusion List, not offered again here.",
+            "every": "{right} on the shared Exclusion Lists, not offered again in any effort."}
+GROW_TIP = " {term} inside it is part of it; {term} alone is still found."
+READ_TIP = " {term} is read as {right}, and Not a term in this effort, as with any fixed read."
+
+
+def excl_fixed(op, f, where):
+    """WX-A (4.277.0; his words 2026-12-21 16:06 MT: "grab the whole EX- and the numbers, tell it that this is the read
+    and send it to the Exclusion list of my choice"; his card 16:09 MT: "In the Edit the find panel"; his words 16:28 MT:
+    "I need to be able to fix a read too and mark it as an ordinary word, add to exclusion list"): what Edit the find
+    holds, a longer term or a fixed read, goes on the list picked (where "ordinary", "effort" or "every") after the fix:
+    a longer term holds the find as a part (the find alone stays a find); a fixed read leaves the misread Not a term in
+    the effort, as any fix. Undo takes both back."""
+    import acrskip as SK
+    s = op.session
+    term, right = (f.terms or [""])[0], candidate(f)
+    if not right:
+        return None
+    x = op.selected()[0] if op.selected() else {}
+    said, back_fix = fix(op, term, right, x.get("box"), sample=_GR.resized(op, x) is None)
+    back_fix = _and(back_fix, _GR.train(op, f, term, right))          # RB-A: the line from the resized box
+    try:
+        from . import decidecard as DD
+        mean = DD.chosen_text(f, decided=False)              # 4.277.0: a meaning chosen on this card goes with it
+        added, locked = SK.exclude(s, [right], where, {right: mean} if mean else {})
+    except FileNotFoundError:                                 # the effort has no workbook yet
+        back_fix(); _say(op, NO_BOOK)
+        return None
+    if locked and not added:
+        back_fix(); _say(op, locked_says(where))
+        return None
+    diag.activity("acronym_page_excluded_fixed", n=len(added))
+
+    def back():
+        try:
+            SK.unexclude(s, added, "every" if where == "ordinary" else where)
+        except PermissionError:
+            _say(op, locked_says(where))
+        back_fix()
+    return op.decided("", undo=back, line=f"{right}: {WHERE_SAYS[where]}{said}")
 
 
 def locked_says(where):

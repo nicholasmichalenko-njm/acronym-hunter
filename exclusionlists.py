@@ -34,16 +34,19 @@ import datetime, json, os
 import diag
 
 BOOK = "Exclusion Lists.xlsx"
-FORMAT = 1                                       # formats.py "exclusion lists workbook"
+FORMAT = 2                                       # formats.py "exclusion lists workbook"; 2 in 4.280.0 (OM1): the
+#                                                  Only as one meaning tab, made when its first row is added
 ACRONYMS = "Acronyms, Abbreviations, Units"
 TERMINOLOGY = "Terminology"
 TABS = (ACRONYMS, TERMINOLOGY)
+ONLY = "Only as one meaning"                     # 4.280.0 (OM1): a term left out only where it means what its row says
 README = "Read me"
 COLS = ("Term", "Other forms", "Meaning", "Note", "Added from", "Added")
 KIND = "Exclusion Lists"
 LOCKED = "Exclusion Lists.xlsx is open in Excel, so nothing was written to it. Close it there and try again."
 ORDINARY_BOOK = "Ordinary Words.xlsx"           # 4.233.0 (OW1): formats.py "ordinary words workbook"
 ORDINARY = "Ordinary Words"                      # its one tab, and its name in the app
+ORDINARY_FORMAT = 1                              # formats.py "ordinary words workbook" (4.280.0: no longer FORMAT)
 ORDINARY_KIND = "Ordinary Words"
 ORDINARY_LOCKED = "Ordinary Words.xlsx is open in Excel, so nothing was written to it. Close it there and try again."
 CARRIED = "Exclusion Lists carried.json"         # formats.py "exclusion carried": the database terms carried once, beside it
@@ -98,7 +101,8 @@ def _cols(folder):
 
 
 def _list_of(v):
-    return TERMINOLOGY if _cell(v).casefold().startswith("term") else ACRONYMS
+    v = _cell(v).casefold()
+    return TERMINOLOGY if v.startswith("term") else ONLY if v.startswith("only") else ACRONYMS
 
 
 def path(folder=None, tab=None):
@@ -204,16 +208,16 @@ def read(folder=None):
         got = _composed.get(key)
         if got and got[0][0] is rows:
             return got[1]
-        out = {t: [r for r in rows if r["list"] == t] for t in TABS}
+        out = {t: [r for r in rows if r["list"] == t] for t in TABS + (ONLY,)}
     else:
-        excl = _read_file(path(folder), TABS)
+        excl = _read_file(path(folder), TABS + (ONLY,))
         ordw = _read_file(path(folder, TERMINOLOGY), (ORDINARY,))[ORDINARY]
         key, parts = ("every", path(folder)), (excl, ordw)
         got = _composed.get(key)
         if got and all(a is b for a, b in zip(got[0], parts)):
             return got[1]
         seen = {r["term"].upper() for r in ordw}
-        out = {ACRONYMS: excl[ACRONYMS],
+        out = {ACRONYMS: excl[ACRONYMS], ONLY: excl[ONLY],
                TERMINOLOGY: list(ordw) + [r for r in excl[TERMINOLOGY] if r["term"].upper() not in seen]}
     _composed[key] = (parts, out)
     return out
@@ -249,6 +253,9 @@ def _readme(ws):
                "forms and each with or without a final period."])
     ws.append([ORDINARY, "Ordinary words the acronym scan catches (WILL, OF, CAUTION) are not here: they are on their own "
                "list, Ordinary Words.xlsx, beside this workbook."])
+    ws.append([ONLY, "A term left out only where it means what its row's Meaning says: where that meaning is spelled out "
+               "with it, or, for a state code, in an address (Springfield, IL 62701). Its other uses still come "
+               "to decide, and that meaning is not offered for them. Made when its first row is added."])
     ws.append([])
     ws.append(["How it works", "A term on a tab is still found, with where, but never comes to decide. Delete its row and it "
                "comes back to decide at the next scan. Add rows here or from Stationkeeper. Other forms: several, "
@@ -259,7 +266,7 @@ def _readme(ws):
 
 def _ordinary_readme(ws):
     ws.append(["This workbook is", ORDINARY_KIND])
-    ws.append(["Format", FORMAT])
+    ws.append(["Format", ORDINARY_FORMAT])
     ws.append([])
     ws.append([ORDINARY, "Ordinary words the acronym scan catches (WILL, OF, CAUTION, WARNING): never shown to decide, in "
                "any effort. Matched in any capitals. Not the Exclusion Lists, which hold only what the team puts there "
@@ -295,8 +302,9 @@ def _open_for_write(p, folder=None, tab=None):
     if not os.path.isfile(p):
         if effort:                                     # the effort's workbook is the effort's to make (effortbookfile)
             raise FileNotFoundError(p)
-        return _new_book(ordinary)
-    wb = openpyxl.load_workbook(p)
+        wb = _new_book(ordinary)
+    else:
+        wb = openpyxl.load_workbook(p)
     for t in ((folder.SHEET,) if effort else (ORDINARY,) if ordinary else (tab or ACRONYMS,)):    # a tab deleted is made again
         if t not in wb.sheetnames:
             ws = wb.create_sheet(t)
@@ -377,7 +385,9 @@ def _add(tab, items, folder=None, was=None):
     new = []
     for it in items:
         term = " ".join(str(it.get("term") or "").split())
-        if not term or any(_matches(tab, r, term) for r in have + new):
+        same = (lambda r: _cell(r.get("meaning")).casefold() == _cell(it.get("meaning")).casefold()) if tab == ONLY \
+            else (lambda r: True)                    # OM1: one term may be left out as several meanings, a row each
+        if not term or any(_matches(tab, r, term) and same(r) for r in have + new):
             continue
         new.append({"term": term, "forms": [f for f in it.get("forms") or [] if f and f != term],
                     "meaning": it.get("meaning") or "", "note": it.get("note") or "", "added_from": it.get("added_from") or "",
@@ -437,6 +447,8 @@ def _edit_once(tab, term, change, folder=None, was=None, legacy=False):
                 done = True
             elif how:
                 done = True
+            elif tab == ONLY:                      # OM1: another meaning's row of the same term
+                continue
             if not (how == "delete" and tab == TERMINOLOGY):
                 break
     if done:
@@ -447,6 +459,26 @@ def _edit_once(tab, term, change, folder=None, was=None, legacy=False):
 def remove(tab, terms, folder=None):
     """Takes rows off a tab (by the term or any of its writings). Returns how many terms were taken off."""
     return sum(1 for t in terms if _edit(tab, t, lambda cells, row: "delete", folder))
+
+
+def remove_only(term, meaning, folder=None):
+    """4.280.0 (OM1): the Only as one meaning row of term with this meaning off its list. True when one came off."""
+    def change(cells, row):
+        return "delete" if _cell(cells[2].value).casefold() == _cell(meaning).casefold() else False
+    return bool(_edit(ONLY, term, change, folder))
+
+
+def only_rows(session=None, book=None):
+    """4.280.0 (OM1): [(where, row)] on the Only as one meaning lists: the shared one, then the effort's own."""
+    if session is not None and book is None:
+        book = effort_book(session)
+    out = [("every", r) for r in read(None).get(ONLY, [])]
+    if book is not None:
+        try:
+            out += [("effort", r) for r in read(book).get(ONLY, [])]
+        except Exception:  # noqa: BLE001  the effort's workbook could not be read: the shared list still holds
+            diag.swallowed()
+    return out
 
 
 def add_form(term, form, folder=None):

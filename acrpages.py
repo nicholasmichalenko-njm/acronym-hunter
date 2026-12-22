@@ -266,14 +266,32 @@ def with_drawn(finds, ws, key, here):
     return out
 
 
+def line_part(box, text, area):
+    """4.276.0: the words of one reading inside a box dragged: the words whose middle, by their share of the line's
+    width, is inside (U.S. boxed in "U.S. - Listed ..."; pg boxed in "(see pg 1)", his words 2026-12-21 16:46 MT: "I just
+    want it to grab pg"), as written from the first to the last; the whole reading when all are; "" when none."""
+    x0, y0, x1, y1 = area
+    if not y0 <= (box[1] + box[3]) / 2 <= y1:
+        return ""
+    per = (box[2] - box[0]) / max(1, len(text))
+    words = [(m.start(), m.end()) for m in re.finditer(r"\S+", text)
+             if x0 <= box[0] + (m.start() + m.end()) / 2 * per <= x1]
+    return text[words[0][0]:words[-1][1]] if words else ""
+
+
+def area_text(lines, area, skip=()):
+    """4.276.0: every reading's words inside a box dragged on a picture, top to bottom (line_part)."""
+    got = [(b, line_part(b, t, area)) for b, t, _c in lines if t not in skip]
+    got = [(b, w) for b, w in got if w]
+    return " ".join(w for _b, w in sorted(got, key=lambda r: (round(r[0][1] / 12), r[0][0])))
+
+
 def area_pick(finds, lines, area):
     """What a box dragged on a picture holds: the finds inside, and the readings inside with no find (the words the
-    scan never found), as the reader read them, top to bottom."""
+    scan never found), as the reader read them, top to bottom (4.276.0: a long reading's words inside, line_part)."""
     got = [f for f in finds if inside(f["box"], area)]
     seen = {f["line"] for f in got}
-    rest = [(b, t, c) for b, t, c in lines if inside(b, area) and t not in seen]
-    rest.sort(key=lambda r: (round(r[0][1] / 12), r[0][0]))
-    return got, " ".join(t for _b, t, _c in rest)
+    return got, area_text(lines, area, seen)
 
 
 def guess_term(text):

@@ -1,0 +1,142 @@
+"""CS-A (4.282.0; claude/stationkeeper-acronyms-direction.md, "The decision card built for speed"): the acronym decision
+card's choices as small tiles, a line icon over a short word, one row per kind of choice with its heading on its own
+line and a colored edge down the left. His words, 2026-12-21 17:21 MT: "I kind of like having all the buttons in a row for
+each thing that they're doing, each category that they're in. Maybe they can be smaller. [...] icons in the buttons, so
+people can associate with the icon quickly and the color quickly"; his card CS-Q1: "A: a row per kind, icons, color".
+
+Kinds and their colors (Blue and signal tokens, light and dark): Not a term here slate (head), Never a term amber (warn),
+Change the term blue (accent), Author review purple (cust, the page's author-review color); Add to effort list stays the
+card's one orange (the primary button). Each tile's full name and what it does are in its hover; a choice that does not
+apply to this find is greyed in its place, its hover saying why, never removed, so nothing moves from find to find.
+Every color sits beside its words. Rules only (No AI); nothing leaves the PC."""
+from PySide6.QtCore import QRect, QSize, Qt
+from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QSizePolicy, QStyle, QStyleOptionButton, QVBoxLayout
+
+from . import cardicons as CI, design as D
+
+KINDS = {"here": ("head", "head_soft"), "never": ("warn", "warn_soft"), "change": ("accent", "accent_soft"),
+         "review": ("cust", "cust_soft")}
+COLS = 6                 # tiles to a row; at the default 360 px width each row fits on one line (call a)
+TILE_W, TILE_H = 50, 50
+TILE_PT = 7.5
+
+
+def colors(kind):
+    t = D.tokens()
+    fg, bg = KINDS[kind]
+    return t[fg], t[bg]
+
+
+def _style(kind):
+    t = D.tokens()
+    fg, bg = colors(kind)
+    c = fg.lstrip("#")
+    edge = f"rgba({int(c[0:2], 16)},{int(c[2:4], 16)},{int(c[4:6], 16)},110)"   # a solid edge in its kind's color: it reads as a button
+    return (f"QPushButton{{background:{bg};color:{fg};border:1px solid {edge};border-radius:5px;padding:0}}"
+            f"QPushButton:hover{{border:1px solid {fg}}}"
+            f"QPushButton:pressed{{background:{t['surface']}}}"
+            f"QPushButton:disabled{{background:{t['surface2']};color:{t['muted']};border:1px dashed {t['border']}}}")
+
+
+class Tile(QPushButton):
+    """One choice: its icon over its short word (words). Its text() is its full name (name), so a screen reader, a
+    test and the hover read the whole name; only the tile shows the short word (call b)."""
+
+    def __init__(self, kind, icon, words, name, says, on_click=None):
+        super().__init__(name)
+        self.kind, self.icon_key, self.words, self.name, self.says = kind, icon, words, name, says
+        self.setFixedSize(TILE_W, TILE_H)
+        self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setStyleSheet(_style(kind))
+        self.setToolTip(tip(name, says))
+        self.setAccessibleName(name)
+        if on_click is not None:
+            self.clicked.connect(lambda _c=False: on_click())
+
+    def setText(self, text):                               # the full name; the hover follows it
+        super().setText(text)
+        self.name = text
+        if hasattr(self, "says"):
+            self.setToolTip(tip(text, self.says))
+            self.setAccessibleName(text)
+
+    def sizeHint(self):
+        return QSize(TILE_W, TILE_H)
+
+    def minimumSizeHint(self):
+        return QSize(TILE_W, TILE_H)
+
+    def paintEvent(self, _e):
+        from . import cardicons as CI
+        t = D.tokens()
+        p = QPainter(self)
+        opt = QStyleOptionButton(); self.initStyleOption(opt)
+        opt.text = ""; opt.icon = __import__("PySide6.QtGui", fromlist=["x"]).QIcon()
+        self.style().drawControl(QStyle.CE_PushButton, opt, p, self)     # the tile's face, from its style sheet
+        ink = colors(self.kind)[0] if self.isEnabled() else t["muted"]
+        p.drawPixmap(QRect((self.width() - 18) // 2, 5, 18, 18), CI.pixmap(self.icon_key, ink))
+        f = QFont(self.font()); f.setPointSizeF(TILE_PT); p.setFont(f)
+        p.setPen(QColor(ink))
+        p.drawText(QRect(1, 24, self.width() - 2, self.height() - 25), Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap,
+                   self.words)
+        p.end()
+
+
+def fits(words, font=None):
+    """Whether each line of a tile's words fits the tile at its type size."""
+    from PySide6.QtGui import QFontMetrics
+    f = QFont(font) if font is not None else QFont(); f.setPointSizeF(TILE_PT)
+    fm = QFontMetrics(f)
+    return all(fm.horizontalAdvance(line) <= TILE_W - 2 for line in str(words).split("\n")) and \
+        len(str(words).split("\n")) * fm.lineSpacing() <= TILE_H - 25
+
+
+def tip(name, says):
+    return f"{name}: {says}" if says else name
+
+
+def grey(b, why):
+    """Greyed in its place, its hover saying why (a choice that does not apply to this find)."""
+    if b is None:
+        return None
+    try:
+        b.setEnabled(False)
+        b.setToolTip(f"{getattr(b, 'name', b.text())}: {why}")
+    except RuntimeError:
+        pass
+    return b
+
+
+def ungrey(b, says=None):
+    if b is None:
+        return None
+    try:
+        b.setEnabled(True)
+        b.setToolTip(tip(getattr(b, "name", b.text()), getattr(b, "says", "") if says is None else says))
+    except RuntimeError:
+        pass
+    return b
+
+
+def row(col, kind, head, tiles):
+    """A row of tiles under its heading, a colored edge down the left. At the default width each row's tiles fit on one
+    line (COLS); a narrower card wraps them, never cuts them off. Returns the row's frame."""
+    from .adaptive import FlowLayout
+    fg, _bg = colors(kind)
+    w = QFrame(); w.setObjectName("tileRow")
+    w.setStyleSheet(f"QFrame#tileRow{{border:0;border-left:3px solid {fg};background:transparent}}")
+    v = QVBoxLayout(w); v.setContentsMargins(5, 0, 0, 0); v.setSpacing(3)
+    if head:
+        h = QLabel(head); h.setObjectName("tileHead")
+        h.setStyleSheet(f"color:{fg};font-weight:600;font-size:8pt;border:0")
+        v.addWidget(h)
+    g = FlowLayout(); g.setSpacing(3)
+    for b in tiles:
+        g.addWidget(b)
+    v.addLayout(g)
+    w.head = head
+    w.tiles = list(tiles)
+    col.addWidget(w)
+    return w

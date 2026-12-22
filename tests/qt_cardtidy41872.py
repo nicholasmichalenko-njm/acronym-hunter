@@ -144,13 +144,25 @@ check("... and shows once it was", b.pin_btn.isVisibleTo(b))
 b.pin_btn.click(); app.processEvents()
 check("... and pins it back", MG.free_at() is None)
 
-b = card((MG.MIN_W, 300))
-cut = [x.text() for x in b.findChildren(QAbstractButton) if x.isVisibleTo(b) and x.text()
-       and x.fontMetrics().horizontalAdvance(x.text()) > x.width() - 6]
+from skqt import cardtiles as CT
+b = card((MG.MIN_W, 420))    # CS-A: the card is the size he sets and scrolls inside; 420 tall shows Add
+
+
+def cut_off(x):
+    if isinstance(x, CT.Tile):                    # CS-A: a tile shows its short word, its full name is its hover
+        return not CT.fits(x.words, x.font())
+    return x.fontMetrics().horizontalAdvance(x.text()) > x.width() - 6
+
+
+cut = [x.text() for x in b.findChildren(QAbstractButton) if x.isVisibleTo(b) and x.text() and cut_off(x)]
 check("narrowest: no button's words are cut off", not cut, cut)
 b.keys["F"](); app.processEvents()
-cut = [x.text() for x in b.fix_w.findChildren(QAbstractButton) if x.isVisibleTo(b) and x.text()
-       and x.fontMetrics().horizontalAdvance(x.text()) > x.width() - 6]
+cut = [x.text() for x in b.fix_w.findChildren(QAbstractButton) if x.isVisibleTo(b) and x.text() and cut_off(x)]
+check("narrowest: Edit the find's tiles wrap inside the card, none past its right edge (CS-A, design item 4)",
+      all(x.mapTo(b, x.rect().topRight()).x() <= b.scroll.viewport().width() + 12 for x in b.fix_w.findChildren(CT.Tile)),
+      ([x.mapTo(b, x.rect().topRight()).x() for x in b.fix_w.findChildren(CT.Tile)], b.width(), b.inner.width(),
+       b.scroll.viewport().width(), b.inner.minimumSizeHint().width(), b.fix_w.minimumSizeHint().width(),
+       [(type(c).__name__, c.minimumSizeHint().width()) for c in b.fix_w.children() if hasattr(c, "minimumSizeHint")]))
 check("narrowest: Fix the reading's buttons are not cut off either", not cut, cut)
 b.keys["Escape"](); app.processEvents()
 main_y = b.main.mapTo(b.scroll.widget(), QPoint(0, 0)).y() + b.main.height()
@@ -176,7 +188,8 @@ check("no Skip on the decision card (his card, 2026-12-15: Remove Skip); its row
       "skip" not in b.four and getattr(b, "b_skip", None) is None and "N" not in b.keys
       and not any(x.text() == "Skip" for x in b.findChildren(QAbstractButton)), list(b.four))
 check("Fix the reading sits with the other buttons, first under Change the term, not beside the term (his note, 2026-12-15)",
-      b.b_fix.y() > b.b_here.y() and b.b_fix in b.choices and b.choices[0] is b.b_fix, (b.b_fix.y(), b.b_here.y()))
+      b.b_fix.mapTo(b, QPoint(0, 0)).y() > b.b_here.mapTo(b, QPoint(0, 0)).y() and b.b_fix in b.choices and b.choices[0] is b.b_fix,
+      (b.b_fix.mapTo(b, QPoint(0, 0)).y(), b.b_here.mapTo(b, QPoint(0, 0)).y()))
 MG.set_size(None); MG.set_free(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

@@ -231,7 +231,13 @@ class Safety:
             return None
         if m == self.list_mtime:
             return None
-        got = h.ws.backup(__import__("effort").store(h.effort_path), "effort")
+        try:
+            got = h.ws.backup(__import__("effort").store(h.effort_path), "effort")
+        except OSError as e:                             # 4.276.0: refused (a path too long, a folder still being made):
+            diag.swallowed()                             # said on the status line, tried again on the next tick
+            h.status(f"A dated copy of the effort list could not be made in {os.path.join(h.ws.root, 'backups')} "
+                     f"({type(e).__name__}). Your list is saved; the copy is tried again in a moment.")
+            return None
         if got:
             self.list_mtime = m
         return got
@@ -600,14 +606,17 @@ class Safety:
                 shutil.rmtree(tmp, ignore_errors=True)
             ok = bool(got)
         else:
-            target = h.ws.get("compliance_path", "") if point["kind"] == "matrix" else h.effort_path
+            # 4.276.0: an effort list copy goes back to the file that holds the list now (the app's copy since 4.183.0),
+            # not to the old Effort List's place, where it made a stray workbook and changed nothing
+            target = h.ws.get("compliance_path", "") if point["kind"] == "matrix" else __import__("effort").store(h.effort_path)
             if not target:
                 return False
             h.save_now()
             h.ws.backup(target, point["kind"], force=True)
             h.close_effort()
             try:
-                shutil.copy2(point["path"], target)
+                import workspace as W                 # 4.276.0: a copy in a folder past 260 characters
+                shutil.copy2(W.long_path(point["path"]), W.long_path(target))
                 ok = True
             except OSError:
                 diag.swallowed()

@@ -329,6 +329,18 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   meaning corrects it in the effort's list or in your database. Author review (R) with a meaning picked adds the term
   with it and marks it for its author; with none it marks the find. A meaning the text spells out is offered with its
   place ("From the text, p. 3").
+- THE CARD BUILT FOR SPEED (4.282.0): the choices are small tiles, an icon over a short word, one row for each kind
+  under its heading: Not a term here (gray-blue), Never a term (amber), Change the term (blue). Add to effort list stays
+  the one orange button, with Author review (purple) beside it. Hover a tile for its full name and what it does. A choice
+  that does not apply to this find (Misread or Not text on a typed find, This document with no document) is grayed in
+  its place, so every tile is in the same spot on every card.
+- The card is one size for every find: the size you set with its corner (smaller too), or 360 wide by default. What does
+  not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
+- Drag the card by the term's line at its top, or any empty spot. The hand closes as you press.
+- A clicked find shows four buttons right under it (above it near the bottom of the view): Add, Not a term: this effort,
+  Not text (a picture find) or Ordinary word (a typed find), and Edit the find. They do what the card's own buttons do.
+  Add uses the meaning picked on the card; when your database knows two or more meanings it is grayed, so you pick
+  on the card. The bar shows for one find at a time and hides while Edit the find is open.
 
 ACRONYMS, 4.168.2
 - A letter after a label word (Appendix F, Sections L and M) is not a find in that place.
@@ -681,7 +693,12 @@ KEYBOARD SHORTCUTS (4.133.0)
   then the key; Clear key; or Back to the starting keys. Keys are kept on this PC only.
 - If the key is already used where this one would also act, it is named first: use it here instead (the other is left
   with no key) or cancel. Ctrl+Z, Ctrl+C, Ctrl+V, Enter, Esc and the like stay as Windows has them.
-- A key with no Ctrl or Alt works only on Shred's page. Help > Keyboard shortcuts opens the list.
+- A key with no Ctrl or Alt works only on Shred's page and on Acronyms. Help > Keyboard shortcuts opens the list.
+- ACRONYM KEYS (4.281.0): nothing on Acronyms has a letter or number key until one is set here (rows under Acronyms:
+  the card's main button, Not a term: This effort, Tag: Author Review, Edit the find..., Every meaning, Type a meaning,
+  Meaning 1 to 5, No meaning yet, It is: Acro./Abb./Unit/Symbol, Skip, the part only, First use Deny and next). A key
+  set acts on the open card wherever the focus is on the Acronyms page, the term list beside the page too; a key alone
+  never acts while typing in a box. A hover names a key only once one is set. Enter and Esc stay as Windows has them.
 
 QUICK TOOLS: TAKE AWAY EMPTY WORK; A FILE ALREADY THERE (4.132.0)
 - Quick tools > Recent work: select work that holds nothing yet and press Take away. Work that holds a document, a
@@ -1165,6 +1182,11 @@ THE DECISION CARD ASKS WHY (4.188.1)
     what it does. Skip and Part of a longer term are gone; Fix the reading is with the other changes.
   - Under Add to effort list, a find like FAT/OAT shows FAT and OAT as tick boxes; Add adds every one ticked.
     Pick letters... (was Keep part) picks any other part.
+  - 4.277.0: Pick letters... keeps two parts on their own. Pick LH and MLG of LH MLG: Keep LH and MLG on their own
+    makes each a find to decide; LH MLG is not kept as one term and is not offered again. Parts are split where a
+    space, slash or hyphen stands between them; letters and numbers side by side stay one part (T2 of T2MDS). With
+    two parts of a longer find (GSFC and STD of GSFC-STD-7000), Keep GSFC-STD is still the main button and Keep GSFC
+    and STD on their own sits under it. Undo takes it all back.
   - Every meaning is on the card, in a box that scrolls.
   - A form of: tick Also show it in the list beside the term to show both in one cell; left off, the variation is
     decided and kept out of the list.
@@ -5503,3 +5525,7 @@ EXCLUSION LISTS (4.188.0)
     letters (KFX-12, AKF-1), a space after the letters (KF 2201) and other capitals (Kf-2201) are not touched; a number
     written in the database, a customer list or the effort list is read as it is there. Delete the row to decide the
     numbers again.
+  - UNIT POWERS (4.279.0): a unit with its power is one find (in³, ft², s⁻¹) with a meaning built from the unit
+    (cubic inch). A power written with ^ (in^3) is a wrong form of the raised one: Flagged and Places to fix list it in
+    your drafts. A power set Superscript in Word reads raised. Copy Review lists in^3, m^2 and s^-1 under Units (guide:
+    NIST SP 811); Word's Fix Dashes and Numbers sets them superscript (Unit powers).
