@@ -206,9 +206,9 @@ def keep_each(s, find, parts):
         for p in made:
             s.results.pop(p, None)
             s.manual_items.pop(p, None)
-        for p, was in grew.items():
+        for p, old in grew.items():
             if p in s.results:
-                s.results[p]["locations"] = was
+                s.results[p]["locations"] = old
         back_first()
         s.save()
         return len(parts)
