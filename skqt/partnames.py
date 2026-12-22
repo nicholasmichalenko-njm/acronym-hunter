@@ -104,8 +104,9 @@ def hover(name):
 
 
 def choice_row(head):
-    """The Hover Text of a Choice Row's heading."""
-    return f"{head}: a Choice Row of the Decision Card"
+    """The Hover Text of a Choice Row's heading, its name capitalized as the row's heading is drawn (4.290.0)."""
+    from .titlecase import tc
+    return f"{tc(head)}: a Choice Row of the Decision Card"
 
 
 TOPIC = ("parts", "Getting started", "Parts of the App",
