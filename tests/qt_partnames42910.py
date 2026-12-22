@@ -43,7 +43,8 @@ for words in ("Decision Card", "Preview", "Choice Button", "Quick Bar", "Grip St
               "Acronyms &gt; Decide &gt; Decision Card &gt; Never a Term &gt; Misread", "Hover Text", "Pop-up", "Notice"):
     check(f"... it names {words}", words in html)
 check("... text only (no picture)", "<img" not in html)
-check("... the Decide table lists every part of the page's picture, in order", len(PN.DECIDE) == 28
+check("... the Decide table lists every part of the page's picture, in order", len(PN.DECIDE) == 29
+      and [d[0] for d in PN.DECIDE].index("Part Tabs") == [d[0] for d in PN.DECIDE].index("State Line") + 1
       and PN.DECIDE[16][0] == "Decision Card" and PN.DECIDE[13][0] == "Preview", len(PN.DECIDE))
 
 # 2. the glossary retires the old words, and keeps the labels
