@@ -77,21 +77,38 @@ class Tile(QPushButton):
         self.style().drawControl(QStyle.CE_PushButton, opt, p, self)     # the tile's face, from its style sheet
         ink = colors(self.kind)[0] if self.isEnabled() else t["muted"]
         p.drawPixmap(QRect((self.width() - 18) // 2, 5, 18, 18), CI.pixmap(self.icon_key, ink))
-        f = QFont(self.font()); f.setPointSizeF(TILE_PT); p.setFont(f)
-        p.setPen(QColor(ink))
         from .titlecase import tc                         # 4.290.0: the tile's words in title case, as every button
+        words = tc(self.words)
+        p.setFont(tile_font(self.font(), words))
+        p.setPen(QColor(ink))
         p.drawText(QRect(1, 24, self.width() - 2, self.height() - 25), Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap,
-                   tc(self.words))
+                   words)
         p.end()
 
 
-def fits(words, font=None):
-    """Whether each line of a tile's words fits the tile at its type size."""
+TIGHTEST = 90            # 4.290.0: a line in title case may be drawn with its letters up to 10% closer to fit the tile
+
+
+def tile_font(font, words):
+    """The tile's type, its letters drawn a little closer when a line of its words (in title case) is wider than the
+    tile, so a capital never pushes a word past the edge."""
     from PySide6.QtGui import QFontMetrics
     f = QFont(font) if font is not None else QFont(); f.setPointSizeF(TILE_PT)
-    fm = QFontMetrics(f)
+    for pct in range(100, TIGHTEST - 1, -2):
+        f.setLetterSpacing(QFont.PercentageSpacing, pct)
+        if all(QFontMetrics(f).horizontalAdvance(line) <= TILE_W - 2 for line in str(words).split("\n")):
+            return f
+    return f
+
+
+def fits(words, font=None):
+    """Whether each line of a tile's words fits the tile at its type size (in title case, as drawn)."""
+    from PySide6.QtGui import QFontMetrics
     from .titlecase import tc
-    lines = tc(str(words)).split("\n")
+    words = tc(str(words))
+    f = tile_font(font, words)
+    fm = QFontMetrics(f)
+    lines = words.split("\n")
     return all(fm.horizontalAdvance(line) <= TILE_W - 2 for line in lines) and len(lines) * fm.lineSpacing() <= TILE_H - 25
 
 

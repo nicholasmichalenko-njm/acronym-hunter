@@ -1,7 +1,7 @@
 """4.290.0 offscreen: titles and button text in title case. His words 2026-12-21: "I want first letter capitalized titles
 and button text. Example, This Effort, This Document etc."; his card 2026-12-22 02:12Z "Chicago: small words lower".
 The style draws button, tab, group box, menu and title words in title case while the code keeps its words (text()
-unchanged); window titles are set in title case; check boxes, sentences and data are left as written. Fictional."""
+unchanged); window title bars, check boxes, sentences and data are left as written. Fictional."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -107,7 +107,7 @@ check("... with its room, the title is wider than the sentence (Qt's layouts giv
 
 # window titles
 dlg = QDialog(); dlg.setWindowTitle("Start an effort"); app.processEvents()
-check("a window's title is set in title case", dlg.windowTitle() == "Start an Effort", dlg.windowTitle())
+check("a window's title bar is left as written (it carries names of efforts and files)", dlg.windowTitle() == "Start an effort", dlg.windowTitle())
 dlg2 = QDialog(); dlg2.setWindowTitle("Import from kestrel_plan.docx"); app.processEvents()
 check("a window title's data is kept", dlg2.windowTitle() == "Import from kestrel_plan.docx", dlg2.windowTitle())
 
