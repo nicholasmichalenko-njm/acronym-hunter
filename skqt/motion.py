@@ -56,6 +56,35 @@ class _Style(QProxyStyle):
             return TIP_WAIT
         return super().styleHint(hint, option, widget, data)
 
+    # 4.290.0: titles and button text drawn in title case (skqt/titlecase.py); the words in the code stay as written
+    def drawItemText(self, painter, rect, flags, pal, enabled, text, role=None):
+        from . import titlecase as TC
+        text, font = TC.item_text(painter, rect, flags, text)
+        if font is not None:
+            painter.save(); painter.setFont(font)
+        try:
+            if role is None:
+                super().drawItemText(painter, rect, flags, pal, enabled, text)
+            else:
+                super().drawItemText(painter, rect, flags, pal, enabled, text, role)
+        finally:
+            if font is not None:
+                painter.restore()
+
+    def drawControl(self, element, option, painter, widget=None):
+        if element in (QStyle.CE_MenuItem, QStyle.CE_MenuBarItem):
+            from . import titlecase as TC
+            option = TC.menu_option(option, widget)
+        elif element == QStyle.CE_ItemViewItem:
+            from . import titlecase as TC
+            option = TC.row_option(option, widget)
+        return super().drawControl(element, option, painter, widget)
+
+    def sizeFromContents(self, ct, option, size, widget=None):
+        got = super().sizeFromContents(ct, option, size, widget)
+        from . import titlecase as TC
+        return TC.wider(ct, option, got, widget)
+
 
 def style():
     """Fusion, with tooltips that wait TIP_WAIT ms."""

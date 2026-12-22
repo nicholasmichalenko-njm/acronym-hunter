@@ -309,6 +309,9 @@ def apply(app, choice=None):
     if not getattr(app, "_sk_tuner", None):         # 2.86.0: compact tables, resizable columns, scrolling left and right
         from .adaptive import install
         install(app)
+    from .titlecase import install_sizes, title_windows    # 4.290.0: window titles in title case, as the style draws the rest
+    title_windows(app)
+    install_sizes()
     if not hasattr(app, "_sk_nowheel"):                     # 2.85.0: the wheel scrolls; it never changes a choice
         from .nowheel import install as _nowheel
         _nowheel(app)

@@ -73,7 +73,7 @@ def buttons(page, f, rows, M, it, one, col):
         col.addWidget(f.key_name)
         for n, name in enumerate(KM.own_names(CP.rec_of(page))[:5]):     # names given to Other before, in this effort
             b = D.button(name, "ghost", lambda _c=False, x=name: name_pick(page, x), "Given to Other before in this effort")
-            b.setStyleSheet("text-align:left;")
+            b.setStyleSheet("text-align:left;"); b.setProperty("sk_case", "keep")   # 4.290.0: a name someone typed
             col.addWidget(b)
         f.key_ok = D.button("Add to the calendar", "primary", lambda: take(page), "On the effort's calendar at once")
         col.addWidget(f.key_ok)

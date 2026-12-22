@@ -79,8 +79,9 @@ class Tile(QPushButton):
         p.drawPixmap(QRect((self.width() - 18) // 2, 5, 18, 18), CI.pixmap(self.icon_key, ink))
         f = QFont(self.font()); f.setPointSizeF(TILE_PT); p.setFont(f)
         p.setPen(QColor(ink))
+        from .titlecase import tc                         # 4.290.0: the tile's words in title case, as every button
         p.drawText(QRect(1, 24, self.width() - 2, self.height() - 25), Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap,
-                   self.words)
+                   tc(self.words))
         p.end()
 
 
@@ -89,8 +90,9 @@ def fits(words, font=None):
     from PySide6.QtGui import QFontMetrics
     f = QFont(font) if font is not None else QFont(); f.setPointSizeF(TILE_PT)
     fm = QFontMetrics(f)
-    return all(fm.horizontalAdvance(line) <= TILE_W - 2 for line in str(words).split("\n")) and \
-        len(str(words).split("\n")) * fm.lineSpacing() <= TILE_H - 25
+    from .titlecase import tc
+    lines = tc(str(words)).split("\n")
+    return all(fm.horizontalAdvance(line) <= TILE_W - 2 for line in lines) and len(lines) * fm.lineSpacing() <= TILE_H - 25
 
 
 def tip(name, says):

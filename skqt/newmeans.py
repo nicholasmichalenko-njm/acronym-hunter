@@ -55,7 +55,7 @@ def attach(f, v, session):
                     it.widget().deleteLater()
             got = meanings(session, f.term.text())
             for dfn, where in got:
-                b = QPushButton(dfn); b.setFlat(True); b.setToolTip(f"{where}. Click to use it as the definition.")
+                b = QPushButton(dfn); b.setFlat(True); b.setProperty("sk_case", "keep"); b.setToolTip(f"{where}. Click to use it as the definition.")
                 b.clicked.connect(lambda _c=False, t=dfn: (f.dfn.setText(t), f.dfn.setFocus()))
                 row.addWidget(b)
             f.means_box.setVisible(bool(got))
