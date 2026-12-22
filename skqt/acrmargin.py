@@ -347,6 +347,8 @@ def place(op):
     b = getattr(op, "bar", None)
     if b is None:
         return None
+    if any(i >= len(op.items) for i in op.sel):          # a new scan took the finds of this card: the next draw places it
+        return None
     try:
         h_ = b.parentWidget()
         vp = h_.viewport().geometry()

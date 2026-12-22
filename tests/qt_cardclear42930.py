@@ -430,6 +430,19 @@ for where in (None, "right", "middle"):
     check(f"{tag}: never over the Decision Card", not card, card)
     check(f"{tag}: covers fewer finds to decide than under-only did, on a crowded page", over < before, (over, before, shown))
 MG.pin(op); pump()
+# a new scan leaves fewer finds than the card's selection: the card's late move (the list dragged, the window resized) waits
+MV.serve(op, len(op.items) - 1); pump()
+kept, at = op.items, op.bar.geometry()
+op.items = []
+try:
+    op.margin_follow.again(); err = None
+except IndexError as e:
+    err = e
+check("a new scan emptied the page's finds: the card's late move raises nothing and moves nothing", err is None
+      and op.bar.geometry() == at, repr(err))
+op.items = kept
+op.margin_follow.again(); pump()
+check("... and with its find back it is placed again", op.bar.isVisible() and op.quick is not None)
 if CC is not None and hasattr(QB, "pick"):
     F, VP, SZ = QRect(300, 300, 60, 20), QRect(0, 0, 1000, 700), (330, 38)
     under = QB.pick(F, SZ, VP, [], None)
