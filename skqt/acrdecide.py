@@ -86,7 +86,8 @@ def relabel(f):
         if hasattr(b, "na"):                               # CS-A (4.282.0): Author review is a tile, its word short
             from . import cardrows as CR
             CR.review_words(b, "untag" if words == UNTAG else "fix" if fixed and not grow else "tag", words,
-                            "Takes the Author Review tag off" if words == UNTAG else REVIEW_TIP)
+                            ("Takes the Author Review tag off" if words == UNTAG else REVIEW_TIP)
+                            + __import__("keys").tip("acr:review"))
         else:
             b.setText(words)
     if getattr(f, "fix_add", None) is not None:

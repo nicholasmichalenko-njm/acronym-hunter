@@ -41,6 +41,8 @@ def install(page, v):
     page.tab_set = False
     page.show_in_list = lambda t: show_in_list(page, t)
     page.show_on_page = lambda t: show_on_page(page, t)
+    from . import acrkeys as AK
+    AK.install(page)                                      # 4.281.0: no key until one is set in Settings
 
 
 def switch(page, i):

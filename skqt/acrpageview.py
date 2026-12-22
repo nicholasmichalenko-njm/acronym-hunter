@@ -739,14 +739,14 @@ class OnPage(QWidget):
         return self.show_not
 
     def install_keys(self):
-        """Keys while a card is open: Enter its main step (typing too), X Not a term, N Skip, L Later (R its second reason,
-        Esc closes the reasons), 1 and 2 a definition, A B U S the type. Only Enter and Esc work while typing in a box."""
+        """Keys while a card is open: Enter its main step (typing too), Esc closes what is open on it. 4.281.0 (his words
+        2026-12-21: "I don't want them assigned by default"): no letter or number; the card's other actions take a key only
+        when one is set on Settings > Keyboard shortcuts (acrkeys, made on the whole Acronyms page)."""
         from PySide6.QtGui import QKeySequence, QShortcut
         from . import acrselbar as SB
         from .acrlayout import _typing
         self.keys = []
-        for seq in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Escape, "X", "N", "L", "R", "K", "F", "M", "T", "1", "2", "3", "4", "5",
-                    "A", "B", "U", "S"):
+        for seq in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Escape):
             sc = QShortcut(QKeySequence(seq), self); sc.setContext(Qt.WidgetWithChildrenShortcut)
             name = {Qt.Key_Return: "enter", Qt.Key_Enter: "enter", Qt.Key_Escape: "Escape"}.get(seq, seq)
             sc.activated.connect(lambda n=name: None if (self.bar is None or (n not in ("enter", "Escape") and _typing())) else SB.key(self, n))

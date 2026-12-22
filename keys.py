@@ -6,7 +6,8 @@ Every settable key is made through this list by its name (make), with the key th
 changes a key on Settings > Keyboard shortcuts; it is kept on this PC only (keys.json in the config folder, as the time
 zone and the look are) and a key already made takes the new one at once. Nothing gets a letter by default. Keys that
 stay as Windows has them (Enter, Esc, Ctrl+Z, Ctrl+A...) are listed apart and cannot be set (K1). A key with no Ctrl
-or Alt is allowed only on Shred's page, where nothing types (K3). Rules only (No AI); nothing leaves the PC."""
+or Alt is allowed only on Shred's page, where nothing types (K3), and on Acronyms (4.281.0), where it never acts while
+typing in a box. Rules only (No AI); nothing leaves the PC."""
 import json, os, re
 
 FILE = "keys.json"
@@ -36,6 +37,32 @@ def _shred_options():
 
 
 KEYS.update(_shred_options())
+# 4.281.0 (his words 2026-12-21: "I think I need to remove the key text in the hovers and just verify that assigning hotkeys
+# to some actions is still available in the settings. I don't want them assigned by default"): the acronym tool's actions,
+# by "acr:" and a name, with no key until the person gives one (a key alone, such as X, is allowed: it never acts while
+# typing in a box). Each acts on the card that is open, wherever the focus is on the Acronyms page, the list beside it too.
+# name: (the card's own name for it, what it does)
+ACRONYMS = "Acronyms"
+ACR = "acr:"
+ACR_KEYS = {
+    "add": ("enter", "The card's main button: Add to effort list (Fix the reading on a doubtful reading)"),
+    "not": ("X", "Not a term: This effort (Not text on a doubtful reading)"),
+    "review": ("R", "Tag: Author Review"),
+    "fix": ("F", "Edit the find..."),
+    "meanings": ("M", "Every meaning of the term"),
+    "typed": ("T", "Type a meaning"),
+    **{f"meaning{i}": (str(i), f"Meaning {i} on the card or in the define pass") for i in range(1, 6)},
+    "none": ("0", "No meaning yet"),
+    "acro": ("A", "It is: Acro."),
+    "abb": ("B", "It is: Abb."),
+    "unit": ("U", "It is: Unit"),
+    "symbol": ("S", "It is: Symbol"),
+    "skip": ("N", "Skip (on a part's or a doubtful reading's card)"),
+    "only": ("K", "Only the part is the term (on a longer find's card)"),
+    "fu_leave": ("", "First use: Deny, or Leave it as it is"),
+    "fu_next": ("", "First use: the next finding"),
+}
+KEYS.update({ACR + n: (ACRONYMS, what, "") for n, (_c, what) in ACR_KEYS.items()})
 # K1: as Windows has them; listed so a person knows them, never set here
 FIXED = ((EVERYWHERE, "Ctrl+Z", "Undo the last change on the page"),
          (EVERYWHERE, "Enter, Esc, Tab, the arrows", "As in every Windows program"),
@@ -87,6 +114,13 @@ def key(name):
     return _saved[name] if name in _saved else KEYS[name][2]
 
 
+def tip(name):
+    """4.281.0: the words a hover adds for a key the person set (" Key: X."), or "" while it has none: a hover never
+    names a key that does nothing."""
+    k = key(name) if name in KEYS else ""
+    return f" Key: {k}." if k else ""
+
+
 def rows():
     """[(name, where, what, key, changed)] for the list, in KEYS' order."""
     return [(n, w, t, key(n), n in _saved and _saved[n] != d) for n, (w, t, d) in KEYS.items()]
@@ -136,8 +170,8 @@ def why_not(name, seq):
         return f"{seq} stays as Windows has it."
     if k in SHRED_OWN and (KEYS[name][0] in ("Shred", EVERYWHERE)):
         return f"{seq} is already Shred's own key ({SHRED_OWN[k]}). Pick another."
-    if "ctrl+" not in k and "alt+" not in k and not re.fullmatch(r"(shift\+)?f\d{1,2}", k) and KEYS[name][0] != "Shred":
-        return "Here a key needs Ctrl or Alt with it, so typing is never taken. A key alone works only on Shred's page."
+    if "ctrl+" not in k and "alt+" not in k and not re.fullmatch(r"(shift\+)?f\d{1,2}", k) and KEYS[name][0] not in ("Shred", ACRONYMS):
+        return "Here a key needs Ctrl or Alt with it, so typing is never taken. A key alone works only on Shred and Acronyms."
     return ""
 
 

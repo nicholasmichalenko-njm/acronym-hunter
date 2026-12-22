@@ -129,12 +129,9 @@ def install(page):
         page.split.setHandleWidth(8); page.split.setChildrenCollapsible(False)    # drag the bar between them to widen
     page.card_area.verticalScrollBar().valueChanged.connect(lambda _v: refresh_line(page))
     # keys on the card
-    page.keys = []
-    for k in ("1", "2", "3", "4"):
-        page.keys.append(_key(page, k, lambda k=k: pick_suggestion(page, int(k))))
+    page.keys = []                                         # 4.281.0: 1 to 4 and X only once set in Settings (acrkeys)
     page.keys.append(_key(page, Qt.Key_Return, lambda: add_current(page)))
     page.keys.append(_key(page, Qt.Key_Enter, lambda: add_current(page)))
-    page.keys.append(_key(page, "X", lambda: not_term_current(page)))
     page.pick = None                                       # the suggestion picked with a key or a click (its number)
 
 
@@ -420,7 +417,6 @@ def card_more(page, t):
             box.addWidget(f)
             page.suggest_widgets.append(f)
         body.insertLayout(1, box)
-        body.insertWidget(2, D.label("Keys: 1 to 4 pick · Enter adds to the list · X: Not a term", "muted"))
         page.pick = 1
         mark_pick(page)
     lg = P.longer(s.results, t)

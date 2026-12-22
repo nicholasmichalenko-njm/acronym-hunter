@@ -76,11 +76,11 @@ check("in the define pass each database meaning has Edit beside it", len(edits) 
 got = ME.correct(lp, "KTV", "Kestrel test vehicle", "Kestrel Test Vehicle"); app.processEvents()
 check("a correction is written to the database at once", got == "changed" and db("KTV") == ["Kestrel Television", "Kestrel Test Vehicle"], (got, db("KTV")))
 labs = [b.text() for b in lp.others_view.findChildren(QPushButton)]
-check("... and the meaning offered changes at once, the term still selected", "1  Kestrel Test Vehicle" in labs and lp.selected() == ["KTV"], labs)
+check("... and the meaning offered changes at once, the term still selected", "Kestrel Test Vehicle" in labs and lp.selected() == ["KTV"], labs)
 check("... it did not define the term", not rows()["KTV"].get("Definition"))
 lp.select(["KSE"]); app.processEvents()
 btns = lp.others_view.findChildren(QPushButton)
-check("the customer's meaning has no Edit; the database's has", [b.text() for b in btns][:3] == ["1  Kestrel Space Element", "2  Kestrel Support Equipment", "Edit"], [b.text() for b in btns])
+check("the customer's meaning has no Edit; the database's has", [b.text() for b in btns][:3] == ["Kestrel Space Element", "Kestrel Support Equipment", "Edit"], [b.text() for b in btns])
 lp.f_status.setCurrentText("All statuses"); app.processEvents()
 got = ME.correct(lp, "KGS", "kestrel ground station", "Kestrel Ground Station"); app.processEvents()
 check("where this effort's list uses the old wording it is corrected too", got == "changed" and rows()["KGS"]["Definition"] == "Kestrel Ground Station"

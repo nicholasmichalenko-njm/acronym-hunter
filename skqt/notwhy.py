@@ -68,6 +68,7 @@ def _row(op, f, m, kind, head, keys, fns):
     for k in keys:
         icon, words = TILE[k]
         name, says = SAYS[k]
+        says += __import__("keys").tip("acr:not") if k == "effort" else ""    # 4.281.0: a key named only once set
         fn = fns.get(k)
         b = CT.Tile(kind, icon, words, name, says, fn)
         b.na = None

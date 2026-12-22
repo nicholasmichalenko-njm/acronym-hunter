@@ -39,13 +39,15 @@ def add_row(op, f, m, add_fn, review_fn, one):
     """Add to effort list and Author review on one row, the same height as a tile."""
     from . import acrdecide as DC
     r = QHBoxLayout(); r.setSpacing(6); r.setContentsMargins(0, 0, 0, 0)
-    add = D.button(DC.label("add"), "primary", add_fn)
+    import keys as K
+    add = D.button(DC.label("add"), "primary", add_fn, K.tip("acr:add").strip())   # 4.281.0: a key named only once set
     add.setFixedHeight(CT.TILE_H); add.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
     add.setIcon(__import__("skqt.cardicons", fromlist=["x"]).icon("add", D.tokens()["go_fg"], D.tokens()["faint"]))
     r.addWidget(add, 1)
     words = "untag" if f.review_on else "tag"
     rev = CT.Tile("review", "review", REVIEW_WORDS[words], DC.UNTAG if f.review_on else DC.label("later"),
-                  "Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "", review_fn)
+                  ("Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "") + K.tip("acr:review"),
+                  review_fn)
     rev.na = None
     r.addWidget(rev)
     m.addLayout(r)
@@ -77,8 +79,9 @@ def change_row(op, f, m, t, fix_fn):
     s = op.session
     g = s.singular_guess(t)
     can_pick = AP.can_pick(s, t)
+    import keys as K
     f.b_fix = tile("change", "edit", "Edit the\nfind", __import__("skqt.decidecard", fromlist=["x"]).FIX,
-                   __import__("skqt.decidecard", fromlist=["x"]).FIX_TIP, fix_fn)
+                   __import__("skqt.decidecard", fromlist=["x"]).FIX_TIP + K.tip("acr:fix"), fix_fn)
     f.b_keep = tile("change", "pick", "Pick\nletters", AP.PICK,
                     "Only a part of what was read is the term: pick its letters and numbers, or type it",
                     (lambda: AP.pick(op, f, t)) if can_pick else None, WHY_NOT["pick"])

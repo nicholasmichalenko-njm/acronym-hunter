@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QLineE
 import acrlater as LT
 import acrpages as AG
 import diag
+import keys as K
 from . import design as D, findgrip as _GR
 
 ALSO = "+ Also"
@@ -510,7 +511,8 @@ def _switch(f, col, now):
     for name, k in AG.TYPES:
         b = QPushButton(SHORT.get(name, name)); b.setCheckable(True); b.setStyleSheet(style); b.setChecked(name == now)
         # 4.188.1: Acro., Abb. (his notes, 2026-12-15)
-        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}")
+        b.setToolTip(f"It is {'an' if name[0] in 'AEIOU' else 'a'} {name.lower()}"
+                     + K.tip("acr:" + {"A": "acro", "B": "abb", "U": "unit", "S": "symbol"}.get(k, "")))   # 4.281.0
         b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 10)   # 4.187.12: its word never cut off
         b.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         g.addButton(b); r.addWidget(b, len(b.text())); f.type_btns[name] = b

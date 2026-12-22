@@ -681,7 +681,12 @@ KEYBOARD SHORTCUTS (4.133.0)
   then the key; Clear key; or Back to the starting keys. Keys are kept on this PC only.
 - If the key is already used where this one would also act, it is named first: use it here instead (the other is left
   with no key) or cancel. Ctrl+Z, Ctrl+C, Ctrl+V, Enter, Esc and the like stay as Windows has them.
-- A key with no Ctrl or Alt works only on Shred's page. Help > Keyboard shortcuts opens the list.
+- A key with no Ctrl or Alt works only on Shred's page and on Acronyms. Help > Keyboard shortcuts opens the list.
+- ACRONYM KEYS (4.281.0): nothing on Acronyms has a letter or number key until one is set here (rows under Acronyms:
+  the card's main button, Not a term: This effort, Tag: Author Review, Edit the find..., Every meaning, Type a meaning,
+  Meaning 1 to 5, No meaning yet, It is: Acro./Abb./Unit/Symbol, Skip, the part only, First use Deny and next). A key
+  set acts on the open card wherever the focus is on the Acronyms page, the term list beside the page too; a key alone
+  never acts while typing in a box. A hover names a key only once one is set. Enter and Esc stay as Windows has them.
 
 QUICK TOOLS: TAKE AWAY EMPTY WORK; A FILE ALREADY THERE (4.132.0)
 - Quick tools > Recent work: select work that holds nothing yet and press Take away. Work that holds a document, a
