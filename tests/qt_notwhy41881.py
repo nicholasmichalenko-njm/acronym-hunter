@@ -143,7 +143,8 @@ check("NC1: no Not a term... button; the choices are rows on the card's middle",
 words = [b.why[k].text() for k in b.why]
 check("NC1: the choices in order, This effort first: Not a term here (This effort, This document, This page only, Part of a "
       "word...), Never a term (Ordinary word, Exclusion list: every effort)", words == ["This effort", "This document",
-      "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort"], words)
+      "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort",
+      "Exclusion list: only as a meaning"], words)   # 4.280.0 (OM1)
 heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
 check("... under the two headings, before Change the term", heads[-3:] == ["<b>Not a term here:</b>", "<b>Never a term:</b>", "<b>Change the term</b>"], heads)
 says = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and any(x.text() == SAYS for _w, SAYS in NW.SAYS.values())]

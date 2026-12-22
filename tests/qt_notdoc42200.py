@@ -101,7 +101,8 @@ MG.set_free(None); MG.set_size(None)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
 words = [b.why[k].text() for k in b.why]          # 4.233.0 (NC1): on the card, This effort first
 check("the choices: This effort, This document, This page only, Part of a word..., Ordinary word, Exclusion list",
-      words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort"], words)
+      words == ["This effort", "This document", "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort",
+      "Exclusion list: only as a meaning"], words)   # 4.280.0 (OM1)
 check("This document says what it does", "other documents" in b.why["doc"].toolTip(), b.why["doc"].toolTip())
 b.why["doc"].click(); app.processEvents()
 check("This document: ZQPM is gone from every place in the SOW, still found in the PWS",
