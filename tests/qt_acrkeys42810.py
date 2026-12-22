@@ -110,7 +110,7 @@ pressed = []
 real_press = acrdecide.press
 acrdecide.press = lambda op_, f_, kind, *a, **k: pressed.append(kind)
 # a key named in words: "(X)", "(key X)", "Key: X", "Keys: 1 to 4", "press its number", "(Enter)" after a word
-NAMED = re.compile(r"\((key )?([A-Z0-9]|Enter|Esc|F\d{1,2})\)|\bKeys?: |press (its|a) (number|key)|\b[A-Z0-9] = ")
+NAMED = re.compile(r"\((key )?([A-Z0-9]|Enter|Esc|F\d{1,2})\)|(?<!Color )\bKeys?: |press (its|a) (number|key)|\b[A-Z0-9] = ")   # 4.291.0 (PN-A): the Color Key is a part, not a key
 
 
 def words_shown(root):

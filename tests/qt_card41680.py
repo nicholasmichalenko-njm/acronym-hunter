@@ -222,7 +222,7 @@ check("SF18: pinned, it stays exactly where it is when the page scrolls", b.y() 
 QTest.mouseClick(b.keep_main, _Qt.LeftButton); app.processEvents()
 check("SF18: a click on the Keep button keeps the part", "HZ is kept from HZ27" in op.undo_lab.text(), op.undo_lab.text())
 b = op.bar
-check("SF18: the card's lower left corner resizes it", b is not None and b.sizer.toolTip().startswith("Drag this corner"))
+check("SF18: the card's lower left corner resizes it", b is not None and b.sizer.toolTip() == "Drag to resize the Decision Card")   # 4.291.0 (PN-A): the Resize Corner
 MG.resize_to(op, (420, 600)); app.processEvents()
 check("... wider and taller, the margin following it, kept on this PC", b.width() == 420 and b.height() >= min(600, op.text.height() - 2 * MG.GAP)
       and op.text.viewportMargins().right() == 420 + 2 * MG.GAP and MG.size_saved() == (420, 600), (b.width(), b.height(), MG.size_saved()))
