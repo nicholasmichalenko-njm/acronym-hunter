@@ -33,6 +33,7 @@ from .acrdocview import DocView, stop_glide
 from .whereview import parse_loc
 
 FADE = 167                   # ms: the ring of a find already in view
+TEST_WORD = False            # a check that stands in its own Word for the copy sets this
 WORD_EXT = (".docx", ".docm")
 NO_WORD = "Word is not on this PC, so this file shows as its text."
 MAKING = "Word is making the pages; the text shows until they are ready."
@@ -85,7 +86,7 @@ def install(op):
     op.mid.insertWidget(op.mid.indexOf(op.stack), row)
     op.wp_back = QToolButton(); op.wp_back.setText("Back"); op.wp_back.setAutoRaise(True)   # as tall as the line beside it
     op.wp_back.setToolTip(BACK_TIP); op.wp_back.clicked.connect(lambda: back(op))
-    op.wp_back.setFocusPolicy(Qt.NoFocus); op.wp_back.setFixedHeight(op.left_lab.sizeHint().height() + 2)
+    op.wp_back.setFocusPolicy(Qt.NoFocus); op.wp_back.setFixedHeight(op.left_lab.sizeHint().height())   # never taller: the page keeps its height
     sp = op.wp_back.sizePolicy(); sp.setRetainSizeWhenHidden(True); sp.setHorizontalPolicy(sp.Policy.Fixed)
     op.wp_back.setSizePolicy(sp)                     # the page never jumps when it shows
     op.hint_row.insertWidget(op.hint_row.indexOf(op.left_lab), op.wp_back)
@@ -690,13 +691,14 @@ def _make_copy(op, path, folder):
     import wordpages as WPG
     if path in WPG.FAILED:
         return f"Word could not make the pages ({WPG.FAILED[path]}), so this file shows as its text."
-    if not OP.available():
-        return NO_WORD
+    if not OP.available() or (os.environ.get("AH_TEST") and not TEST_WORD):
+        return NO_WORD                               # checks never start the real Word (one would outlive the check)
     if path in op.wp["making"]:
         return MAKING
     op.wp["making"].add(path)
     from .progress import JobWorker
-    w = JobWorker(lambda _p, _s: WPG.make_copies([path], folder))
+    w = JobWorker(lambda _p, _s: WPG.make_copies([path], folder, stop=lambda: w.stop_asked))
+    w.stop_asked = False                             # Stationkeeper closing (mainwin.finish_background): Word stops at once
 
     def done(_res):
         try:

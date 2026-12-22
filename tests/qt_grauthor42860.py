@@ -1,5 +1,5 @@
 """4.286.0 (GI-B, claude/stationkeeper-roles-direction.md; his words 2026-12-21 17:33 MT: the separate review app is
-"just the author edition ... it doesn't give them the option to change their type of user"): Graphics_Review_<ver>.zip
+"just the author edition ... it doesn't give them the option to change their type of user"): Graphics_Review_Authors_<ver>.zip
 is the Author edition. Everyone using it is an Author: no Edit roles, no People and roles, Reviewing as never switches to
 a Designer, someone who had made themselves Designer is an Author again; marking up, comments, thumbs-up and decisions
 work; resolving a thread and uploading a new version do not; the same Review Pack goes both ways."""

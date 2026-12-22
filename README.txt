@@ -2,8 +2,9 @@ STATIONKEEPER (Portable, Offline)
 =================================
 
 GRAPHICS REVIEW (4.191.0, GR1)
-  A second, small program for marking up graphics, in its own zip (Graphics_Review_<version>.zip). Authors mark up
-  pictures; the designer sees every mark, talks each one through and resolves it. Its work is kept by effort.
+  A second, small program for marking up graphics, in its own zip (Graphics_Review_Authors_<version>.zip).
+  Authors mark up pictures; the designer sees every mark, talks each one through and resolves it. Its work is kept
+  by effort.
   - Pick the effort at the top left (or File > New effort). Each effort keeps its own files, marks and people.
   - Reviewing as, at the top, says who you are. Since 4.286.0 this program is the Author edition: everyone using it is
     an Author, and the designer's side is inside Stationkeeper (Graphics Review in its menu).
