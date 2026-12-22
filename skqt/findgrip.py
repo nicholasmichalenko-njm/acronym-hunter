@@ -315,5 +315,5 @@ def train(op, f, term, right):
     got = ET.add(s, kind, read, right, [op.key], crop=SB.crop(op, box))
     if got is None or got["id"] in have:
         return None
-    diag.activity(f"acronym_resized_{kind}_kept")
+    diag.activity("acronym_resized_confirmed_kept" if kind == "confirmed" else "acronym_resized_misread_kept")
     return lambda: ET.remove(s, got["id"])
