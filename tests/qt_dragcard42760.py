@@ -99,7 +99,7 @@ def card_on():
 
 
 def open_kqz():
-    QTest.mouseClick(tx.viewport(), Qt.LeftButton, Qt.NoModifier, at("KQZ")); wait()
+    QTest.mouseClick(tx.viewport(), Qt.LeftButton, Qt.NoModifier, at("KQZ", 1)); wait()   # inside the word: on Windows fonts its left edge reads as the space before it
     return card_on() == ["KQZ"]
 
 
