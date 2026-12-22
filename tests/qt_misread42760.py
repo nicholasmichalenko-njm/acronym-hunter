@@ -133,7 +133,7 @@ keys = list(getattr(b, "why", {}))
 never = [k for k in keys if k in ("misread", "ordinary", "excl_effort", "excl_every", "nottext")]
 check("Misread is on the card, first on the Never a term row", never[:1] == ["misread"] and b.why["misread"].text() == "Misread",
       never)
-check("... its hover tip says what it does", b.why["misread"].toolTip() == NW.SAYS["misread"][1]
+check("... its hover tip names it and says what it does (CS-A)", b.why["misread"].toolTip() == "Misread: " + NW.SAYS["misread"][1]
       and "Training library" in b.why["misread"].toolTip(), b.why["misread"].toolTip())
 
 # (d) while Edit the find has text, Misread, Ordinary word and both Exclusion lists wait
@@ -144,7 +144,8 @@ check("a fix typed in Edit the find: Misread, Ordinary word, Exclusion list and 
 check("... and say why in their hover tip", "Fix and" in b.why["ordinary"].toolTip(), b.why["ordinary"].toolTip())
 b.cand.setText(T); app.processEvents()
 check("the box back to what was read: they can be pressed again",
-      all(b.why[k].isEnabled() for k in ("misread", "ordinary", "excl_every")) and b.why["ordinary"].toolTip() == NW.SAYS["ordinary"][1])
+      all(b.why[k].isEnabled() for k in ("misread", "ordinary", "excl_every"))
+      and b.why["ordinary"].toolTip() == "Ordinary word: " + NW.SAYS["ordinary"][1], b.why["ordinary"].toolTip())
 
 before_fix, before = fixes_text(), len(misreads())
 b.why["misread"].click(); app.processEvents()
@@ -186,7 +187,8 @@ if typed:
     show(typed)
     j = [i for i, x in enumerate(op.items) if x.get("conf") is None and MV._open_here(op, i)]
     b = pick(j[:1]) if j else None
-    check("a find typed in a document: no Misread", b is not None and "misread" not in getattr(b, "why", {}), typed)
+    check("a find typed in a document: Misread greyed in its place (CS-A), saying why", b is not None
+          and not b.why["misread"].isEnabled() and "picture" in b.why["misread"].toolTip(), typed)
 else:
     check("a document page to look at", False, keys_)
 

@@ -24,7 +24,7 @@ HERE_HEAD = "Not a term here"          # 4.200.0 (XS-A): a real term, not used a
 NEVER_HEAD = "Never a term"            # the scan's mistake: an ordinary word, the exclusion list, or no text at all
 TIP = "Not a term: one click, in the rows under Add"
 SAYS = {
-    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of this effort (key X)."),
+    "effort": ("This effort", "A part number, a name, a label: hidden from To decide in every document of this effort."),
     "doc": ("This document", "Every place in this document, in later scans of it too. It stays a find in the effort's "
                              "other documents."),     # 4.220.0 (his words 2026-12-17 15:26 MT)
     "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
@@ -45,19 +45,38 @@ SAYS = {
 }
 
 
-def _row(op, f, m, head, keys, fns):
-    from .adaptive import FlowLayout
-    shown = [k for k in keys if fns.get(k) is not None]
-    if not shown:
-        return
-    row = FlowLayout(); row.setSpacing(6)
-    row.addWidget(D.label(f"<b>{head}:</b>", "muted", wrap=False))   # on the row's own line (4.233.0: the card fits 700 px)
-    for k in shown:
-        words, says = SAYS[k]
-        b = D.button(words, None, fns[k], says)
-        row.addWidget(b)
+# CS-A (4.282.0; his card CS-Q1 2026-12-21 17:25 MT: "A: a row per kind, icons, color"): each choice is a tile, its icon
+# over a short word (call b), its full name and what it does in the hover. The order on the row is fixed and a choice that
+# does not apply to this find is greyed in its place (design item 1), so a tile is in the same spot on every card.
+TILE = {"effort": ("effort", "This\neffort"), "doc": ("doc", "This\ndocument"), "here": ("page", "This\npage"),
+        "inword": ("inword", "In a\nword"), "misread": ("misread", "Misread"), "nottext": ("nottext", "Not text"),
+        "ordinary": ("ordinary", "Ordinary\nword"), "excl_effort": ("excl_effort", "Exclude:\nthis effort"),
+        "excl_every": ("excl_every", "Exclude:\nall efforts"), "excl_only": ("excl_only", "Only as\nmeaning")}
+HERE_KEYS = ("effort", "doc", "here", "inword")
+NEVER_KEYS = ("misread", "nottext", "ordinary", "excl_effort", "excl_every", "excl_only")
+WHY_NOT = {"doc": "this find is not in a document of the effort",
+           "inword": "pick one find for this",
+           "misread": "only for a find read from a picture or a scanned page",
+           "nottext": "only for a find in a picture",
+           "excl_effort": "this effort has no workbook yet (its Exclusion List tab is in it)",
+           "excl_only": "pick one find for this"}
+
+
+def _row(op, f, m, kind, head, keys, fns):
+    from . import cardtiles as CT
+    tiles = []
+    for k in keys:
+        icon, words = TILE[k]
+        name, says = SAYS[k]
+        fn = fns.get(k)
+        b = CT.Tile(kind, icon, words, name, says, fn)
+        b.na = None
+        if fn is None:
+            b.na = WHY_NOT.get(k, "not for this find")
+            CT.grey(b, b.na)
+        tiles.append(b)
         f.why[k] = b
-    m.addLayout(row)
+    return CT.row(m, kind, head, tiles)
 
 
 def read_finds(items):
@@ -82,9 +101,8 @@ def build(op, f, m, pictures, reads=()):
              "excl_every": lambda: DC.exclude(op, f, "every"),
              "excl_only": (lambda: DC.exclude_only(op, f)) if one else None,
              "nottext": (lambda: SB.not_text(op, pictures[0])) if pictures else None}
-    _row(op, f, m, HERE_HEAD, ("effort", "doc", "here", "inword"), here)
-    _row(op, f, m, NEVER_HEAD, ("misread", "ordinary", "excl_effort", "excl_every", "excl_only", "nottext"),
-         never)
+    f.here_row = _row(op, f, m, "here", HERE_HEAD, HERE_KEYS, here)
+    f.never_row = _row(op, f, m, "never", NEVER_HEAD, NEVER_KEYS, never)
     f.b_here, f.b_doc, f.b_nottext = f.why.get("here"), f.why.get("doc"), f.why.get("nottext")
     f.excl = {k[5:]: f.why[k] for k in ("excl_effort", "excl_every") if k in f.why}
     f.b_only = f.why.get("excl_only")                       # 4.280.0 (OM1)

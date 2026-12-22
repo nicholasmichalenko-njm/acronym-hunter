@@ -111,8 +111,8 @@ pdf6 = next(k for k in keys if k.endswith("(p.6)"))
 text_page = next(k for k in keys if "SCOPE OF WORK" in k)
 
 # ---- 1. the card in the right margin
-check("On the page is shown: the page keeps a right margin of 320 and a gap, on both views", ap.tabs.currentIndex() == 0
-      and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin() and MG.CARD_W == 320,
+check("On the page is shown: the page keeps a right margin of 360 and a gap, on both views (CS-A, call a: 360)", ap.tabs.currentIndex() == 0
+      and op.view.viewportMargins().right() == MG.margin() and op.text.viewportMargins().right() == MG.margin() and MG.CARD_W == 360,
       (op.view.viewportMargins().right(), MG.margin()))
 ap.tabs.setCurrentIndex(1); app.processEvents()
 check("... 4.212.0 (AM3): Decide is one view, so the page and its margin stay", ap.tab_stack.currentIndex() == 0
@@ -136,7 +136,9 @@ order = labels(b)
 check("CD1 (4.168.0): Add first, then Author review, then the Not a term rows (4.233.0, NC1: on the card, This effort first)",
       [x for x in order if x in ("Add to effort list", "Tag: Author Review", "This effort", "This page only")][:4]
       == ["Add to effort list", "Tag: Author Review", "This effort", "This page only"]
-      and b.four["later"].y() > b.main.y() and b.why["effort"].y() > b.four["later"].y() and b.b_here is b.why["here"], order)
+      and abs(b.four["later"].geometry().center().y() - b.main.geometry().center().y()) <= 3 and b.four["later"].x() > b.main.x()   # CS-A: beside Add
+      and b.why["effort"].mapTo(b, b.why["effort"].rect().topLeft()).y() > b.four["later"].mapTo(b, b.four["later"].rect().topLeft()).y()
+      and b.b_here is b.why["here"], order)
 check("... the Candidate box holds the term as read; the Definition box is there", b.cand is not None and b.cand.text() == b.terms[0] and b.typed is not None)
 b.cand.setText(b.terms[0] + "Q"); app.processEvents()
 fixed = [b.four[k].text() for k in b.four]
@@ -145,7 +147,7 @@ check("the Candidate differs: the two read Fix and... (4.233.0: Not a term is th
 check("... the longest label fits the card", max(b.four[k].sizeHint().width() for k in b.four) <= MG.room() + 2,
       (max(b.four[k].sizeHint().width() for k in b.four), MG.room()))
 check("... CD1: Fix the reading (F) opens the box; this page only waits while a fix is typed", "Edit the find..." in labels(b)
-      and not b.b_here.isEnabled())
+      and not b.b_here.isEnabled(), labels(b))
 b.cand.setText(b.terms[0]); app.processEvents()
 check("... the same as the read again: the words go back", [b.four[k].text() for k in b.four] == ["Add to effort list", "Tag: Author Review"]
       and b.b_here.isEnabled())

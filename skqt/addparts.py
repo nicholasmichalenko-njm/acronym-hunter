@@ -14,33 +14,34 @@ from . import design as D
 PICK = "Pick letters..."
 
 
-def build(op, f, col, t):
-    """Under Add, for one find: the boxes when it has pieces, and Pick letters... when a part can be kept."""
-    from .adaptive import FlowLayout
+def can_pick(s, t):
+    """Pick letters... applies: a find still to decide with a part that can be kept."""
+    return bool(KP.can_keep(t) and AG.state_of(s.results.get(t) or {}) == "decide")
+
+
+def pick(op, f, t):
     from . import acrkeepbar as KB
-    s = op.session
+    return KB.open_pieces(op, f, t)
+
+
+def build(op, f, col, t):
+    """Under Add, for one find: the boxes when it has pieces. CS-A (4.282.0, call c): Pick letters... is a tile on the
+    Change the term row (cardrows.change_row)."""
+    from .adaptive import FlowLayout
     f.parts, f.whole_box = {}, None
     pieces = KP.split_pieces(t)
-    can = KP.can_keep(t) and AG.state_of(s.results.get(t) or {}) == "decide"
-    if not pieces and not can:
+    if not pieces:
         return None
     row = FlowLayout(); row.setSpacing(8)
     small = f"font-size:{D.TYPE['small']}pt"
-    if pieces:
-        f.whole_box = QCheckBox(t); f.whole_box.setChecked(True); f.whole_box.setStyleSheet(small)
-        f.whole_box.setToolTip("Add the find as it is written")
-        row.addWidget(f.whole_box)
-        for p in pieces:
-            c = QCheckBox(p); c.setStyleSheet(small); c.setToolTip(f"Also add {p} as its own term")
-            row.addWidget(c); f.parts[p] = c
-        for c in [f.whole_box] + list(f.parts.values()):
-            c.toggled.connect(lambda _on: __import__("skqt.decidecard", fromlist=["x"]).relabel(f))
-    f.b_keep = D.button(KB.PART, "ghost", lambda: KB.open_pieces(op, f, t),
-                        "Only a part of what was read is the term: pick its letters and numbers, or type it")
-    f.b_keep.setStyleSheet(small); f.b_keep.setVisible(can)
-    if can:
-        f.keys["K"] = f.b_keep.click                       # the key still opens it (4.187.12: no key in the words)
-    row.addWidget(f.b_keep)
+    f.whole_box = QCheckBox(t); f.whole_box.setChecked(True); f.whole_box.setStyleSheet(small)
+    f.whole_box.setToolTip("Add the find as it is written")
+    row.addWidget(f.whole_box)
+    for p in pieces:
+        c = QCheckBox(p); c.setStyleSheet(small); c.setToolTip(f"Also add {p} as its own term")
+        row.addWidget(c); f.parts[p] = c
+    for c in [f.whole_box] + list(f.parts.values()):
+        c.toggled.connect(lambda _on: __import__("skqt.decidecard", fromlist=["x"]).relabel(f))
     col.addLayout(row)
     return row
 

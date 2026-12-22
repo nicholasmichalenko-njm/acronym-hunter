@@ -142,14 +142,16 @@ check("NC1: no Not a term... button; the choices are rows on the card's middle",
       and b.middle.isAncestorOf(b.why["effort"]))
 words = [b.why[k].text() for k in b.why]
 check("NC1: the choices in order, This effort first: Not a term here (This effort, This document, This page only, Part of a "
-      "word...), Never a term (Ordinary word, Exclusion list: every effort)", words == ["This effort", "This document",
-      "This page only", "Part of a word...", "Ordinary word", "Exclusion list: every effort",
-      "Exclusion list: only as a meaning"], words)   # 4.280.0 (OM1)
-heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.text().startswith("<b>")]
-check("... under the two headings, before Change the term", heads[-3:] == ["<b>Not a term here:</b>", "<b>Never a term:</b>", "<b>Change the term</b>"], heads)
+      "word...), Never a term (CS-A: every choice in its place, greyed when not for this find)", words == ["This effort",
+      "This document", "This page only", "Part of a word...", "Misread", "Not text", "Ordinary word",
+      "Exclusion list: this effort", "Exclusion list: every effort", "Exclusion list: only as a meaning"], words)   # 4.280.0 (OM1)
+heads = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and x.objectName() == "tileHead"]
+check("... under the two headings, before Change the term (CS-A: a row per kind)", heads[-3:] == ["Not a term here", "Never a term",
+      "Change the term"], heads)
 says = [x.text() for x in b.middle.findChildren(QLabel) if x.isVisibleTo(b) and any(x.text() == SAYS for _w, SAYS in NW.SAYS.values())]
 check("NC1: no text under the buttons; what each does is its hover tip", not says and all(b.why[k].toolTip() for k in b.why), says)
-check("a text find has no Not text", "nottext" not in b.why and getattr(b, "b_nottext", None) is None)
+check("a text find: Not text greyed in its place, saying why (CS-A)", not b.why["nottext"].isEnabled()
+      and "picture" in b.why["nottext"].toolTip())
 check("Read wrong is Edit the find..., on the card already (not repeated in the rows)", "read" not in b.why
       and any(x.text() == DD.FIX for x in b.findChildren(QAbstractButton)))
 check("NC1 (4.233.0): ZQPM, with several meanings in the database, says check how it is used here", b.several is not None

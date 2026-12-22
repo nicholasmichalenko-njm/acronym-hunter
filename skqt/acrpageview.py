@@ -658,6 +658,7 @@ class OnPage(QWidget):
         if self.bar is not None:
             self.bar.hide(); self.bar.deleteLater()        # 4.30.4: it keeps its parent until Qt deletes it (no moment as a window of its own)
         self.bar = None; _GR.draw(self)                  # RB-A: no card, no handles
+        __import__("skqt.quickbar", fromlist=["x"]).hide(self)    # CS-A: and no quick bar
         return None
 
     def sel_rect(self):

@@ -82,26 +82,39 @@ def relabel(f):
     fixed = bool(candidate(f))
     grow = fixed and longer(f.terms[0], candidate(f))     # EF1: a longer term is no fix of a reading: the plain words
     for k, b in getattr(f, "four", {}).items():
-        b.setText(UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed and not grow))
+        words = UNTAG if k == "later" and getattr(f, "review_on", False) and not fixed else label(k, fixed and not grow)
+        if hasattr(b, "na"):                               # CS-A (4.282.0): Author review is a tile, its word short
+            from . import cardrows as CR
+            CR.review_words(b, "untag" if words == UNTAG else "fix" if fixed and not grow else "tag", words,
+                            "Takes the Author Review tag off" if words == UNTAG else REVIEW_TIP)
+        else:
+            b.setText(words)
     if getattr(f, "fix_add", None) is not None:
         f.fix_add.setText(f"Add {candidate(f)} to effort list" if grow else label("add", True))
     if getattr(f, "fix_hint", None) is not None:
         f.fix_hint.setText(f"{f.terms[0]} inside {candidate(f)} is part of it everywhere in this effort; {f.terms[0]} "
                            "written alone is still found." if grow else FIX_HINT)
     from . import notwhy as NW
+    from . import cardtiles as CT
     for k, b in (getattr(f, "why", None) or {}).items():   # 4.220.0: this document takes no fix either; MR-A (4.276.0,
-        if k in WAIT_FOR_FIX:                              # call d): nor Misread, Ordinary word or the Exclusion lists,
-            b.setEnabled(not fixed)                        # which would put the misread itself on a shared list
-            b.setToolTip(FIX_FIRST if fixed else NW.SAYS[k][1])
+        if k in WAIT_FOR_FIX and not getattr(b, "na", None) and k != "excl_only":   # call d): nor Misread, Ordinary word
+            if fixed:                                      # or the Exclusion lists, which would put the misread itself on
+                CT.grey(b, FIX_FIRST)                      # a shared list. CS-A: a tile not for this find stays greyed
+            else:
+                CT.ungrey(b, NW.SAYS[k][1])
     from . import exclask as XA
     for k, b in (getattr(f, "fix_excl", None) or {}).items():    # WX-A (4.277.0): the corrected or longer term
-        b.setVisible(fixed and (k != "effort" or XA.has_book(getattr(getattr(f, "op", None), "session", None))))
-        b.setToolTip((EXCL_TIP[k] + (GROW_TIP if grow else READ_TIP)).format(right=candidate(f), term=f.terms[0])
-                     if fixed else "")
+        book = k != "effort" or XA.has_book(getattr(getattr(f, "op", None), "session", None))
+        if fixed and book:                                 # CS-A: greyed in place until a term is typed (was hidden)
+            CT.ungrey(b, (EXCL_TIP[k] + (GROW_TIP if grow else READ_TIP)).format(right=candidate(f), term=f.terms[0]))
+        else:
+            CT.grey(b, EXCL_WAIT if book else "this effort has no workbook yet (its Exclusion List tab is in it)")
     if getattr(f, "b_here", None) is not None:
-        f.b_here.setEnabled(not fixed)
-        f.b_here.setToolTip("Clear the Candidate box first: a fixed read goes with one of the four decisions above" if fixed
-                            else "Only on this page. The term stays a find everywhere else in the effort")
+        if fixed:
+            CT.grey(f.b_here, "clear Edit the find first: a fixed read goes with Fix and mark Not a term or the other "
+                              "Fix and... choices")
+        else:
+            CT.ungrey(f.b_here, "Only on this page. The term stays a find everywhere else in the effort")
     return fixed and not grow                             # EF1: True only for a fix of a reading
 
 
@@ -494,6 +507,7 @@ def exclude_only(op, f):
     return op.decided("", undo=back, line=line)
 
 
+EXCL_WAIT = "type the corrected or longer term in the box first; it goes on the list you pick"
 EXCL_FIXED = {"ordinary": "Ordinary word", "effort": "Exclusion list: this effort", "every": "Exclusion list: every effort"}
 EXCL_TIP = {"ordinary": "{right} on the shared Ordinary Words list, never offered again in any effort.",
             "effort": "{right} on this effort's Exclusion List, not offered again here.",

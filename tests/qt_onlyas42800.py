@@ -99,9 +99,9 @@ def open_il(part="OFFICE"):
 
 
 b = open_il()
-check("the card's Exclusion list: only as waits, hidden, for a meaning chosen", b.b_only is not None
-      and not b.b_only.isVisibleTo(b) and not b.b_only.isEnabled(), b.b_only and b.b_only.text())
-check("... the first known meaning marked is not a choice", b.picked == ["Illinois"] and not b.b_only.isVisibleTo(b))
+check("the card's Exclusion list: only as waits, greyed in its place (CS-A), for a meaning chosen", b.b_only is not None
+      and b.b_only.isVisibleTo(b) and not b.b_only.isEnabled() and "first" in b.b_only.toolTip(), b.b_only and b.b_only.toolTip())
+check("... the first known meaning marked is not a choice", b.picked == ["Illinois"] and not b.b_only.isEnabled())
 b.typed.setFocus(); QTest.keyClicks(b.typed, "Illinois"); app.processEvents()
 check("typing the meaning shows it, named", b.b_only.isVisibleTo(b) and b.b_only.isEnabled() and b.b_only.text() == "Exclusion list: only as Illinois",
       b.b_only.text())
