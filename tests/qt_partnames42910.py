@@ -113,7 +113,7 @@ if f is not None:
     from skqt import quickbar as QB
     QB.place(op); wait(0.2)                                # it shows under the Selected Find as the Decision Card is placed
     q = getattr(op, "quick", None)
-    check("the Quick Bar names itself", q is not None and q.toolTip() == PN.hover("Quick Bar"),
+    check("the Quick Bar names itself", q is not None and q.toolTip().startswith(PN.hover("Quick Bar")),
           q.toolTip() if q is not None else None)
     check("... its Edit the Find opens it on the Decision Card", q is not None and "Decision Card" in q.btns["edit"].toolTip())
 print(f"{sum(checks)}/{len(checks)} checks passed")

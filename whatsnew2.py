@@ -1,6 +1,36 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.36.0": ["Effort > Effort Formatting: this effort's fonts, sizes, margins, headings and header and footer on top of the "
+               "Company Standards (Default), for every volume or one, with the RFP's rules beside each value.",
+               "Make it global sends an effort's value to the Company Standards (Default) (with Undo). Production Standards now edits "
+               "the Company Standards (Default) only; Every setting opens it on the effort."],
+    "3.35.0": ["Matrix starts as the outline matrix: one row per outline item with Assigned To, Initial Page Allocation, "
+               "% Complete, and Section L beside Section M. Review's bottom bar sets an item's values.",
+               "Matrix views: save the columns and rows as a named, versioned view; each effort picks one; an effort type "
+               "can start with one.",
+               "Styles: Based on and Next style from a list. Previews fit their space, hold still, widen with a drag and open "
+               "larger with a click."],
+    "3.34.1": ["A new effort opens with no error and shows in the effort box and All Efforts at once. Switching efforts no "
+               "longer errors, and every page shows only the open effort's work.",
+               "Review: the deciding and capturing tools sit along the bottom, so the right side has room for the selected "
+               "text and the response structure.",
+               "Acronyms: the place found shows again; Found in tells Customer from Ours; Use FY (a form of it) ties FY27 to FY "
+               "so it stops coming up; plurals and forms leave the list once decided; a short status filter."],
+    "3.34.0": ["Covers, title pages and back covers built here: New from a blank page, a background picture (full bleed or "
+               "inside the margins) and text blocks that show the volume's fields in their own size, color and font. The "
+               "page is drawn as it will look.",
+               "Save as a cover layout keeps a page's structure apart from its look; From a saved cover layout builds a new "
+               "page from it. The title page is a page of its own after the cover, with its own shelf in the library."],
+    "3.33.0": ["Production Standards > Template profile: each part of a profile (cover, headers and footers, fonts, numbering, "
+               "pagination, table looks) from a version in the template library, pinned; a newer version waits until you choose "
+               "Use it. Save as a new version keeps what a part holds now.",
+               "The Content map: the style each kind of placed item takes, hidden or shown, in the file or not; captures go in "
+               "hidden by default. The template library keeps versions of everything, labelled, with Compare."],
+    "3.32.1": ["Bullets show as bullets in Production Standards (not empty squares), and templates write them the way Word "
+               "does, so they show on every PC.",
+               "Import from a file no longer breaks the table rules when it takes Table looks: the file's look goes over the "
+               "standard's, and a standard an earlier import broke is repaired when it opens."],
     "3.32.0": ["Structure Builder > Preview > Exact preview in Word: Word lays out a dated copy of the volume's template and "
                "setup and shows its own pages with the true page count. Click a page to select its section.",
                "Quick Parts measure their pages (Word on this PC) or take pages you type; the page plan, the page budget and "

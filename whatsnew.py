@@ -765,36 +765,6 @@ WHATS_NEW = {
     "3.37.0": ["Kickoff packets: one Word file per author with everything for the sections they lead or write: the customer's "
                "words with their source, how each is scored, objectives, hot buttons, themes, topics, answers, pages and dates.",
                "Structure Builder shows Everything for this section. Lists to Submit is now part of the Acronym List."],
-    "3.36.0": ["Effort > Effort Formatting: this effort's fonts, sizes, margins, headings and header and footer on top of the "
-               "Company Standards (Default), for every volume or one, with the RFP's rules beside each value.",
-               "Make it global sends an effort's value to the Company Standards (Default) (with Undo). Production Standards now edits "
-               "the Company Standards (Default) only; Every setting opens it on the effort."],
-    "3.35.0": ["Matrix starts as the outline matrix: one row per outline item with Assigned To, Initial Page Allocation, "
-               "% Complete, and Section L beside Section M. Review's bottom bar sets an item's values.",
-               "Matrix views: save the columns and rows as a named, versioned view; each effort picks one; an effort type "
-               "can start with one.",
-               "Styles: Based on and Next style from a list. Previews fit their space, hold still, widen with a drag and open "
-               "larger with a click."],
-    "3.34.1": ["A new effort opens with no error and shows in the effort box and All Efforts at once. Switching efforts no "
-               "longer errors, and every page shows only the open effort's work.",
-               "Review: the deciding and capturing tools sit along the bottom, so the right side has room for the selected "
-               "text and the response structure.",
-               "Acronyms: the place found shows again; Found in tells Customer from Ours; Use FY (a form of it) ties FY27 to FY "
-               "so it stops coming up; plurals and forms leave the list once decided; a short status filter."],
-    "3.34.0": ["Covers, title pages and back covers built here: New from a blank page, a background picture (full bleed or "
-               "inside the margins) and text blocks that show the volume's fields in their own size, color and font. The "
-               "page is drawn as it will look.",
-               "Save as a cover layout keeps a page's structure apart from its look; From a saved cover layout builds a new "
-               "page from it. The title page is a page of its own after the cover, with its own shelf in the library."],
-    "3.33.0": ["Production Standards > Template profile: each part of a profile (cover, headers and footers, fonts, numbering, "
-               "pagination, table looks) from a version in the template library, pinned; a newer version waits until you choose "
-               "Use it. Save as a new version keeps what a part holds now.",
-               "The Content map: the style each kind of placed item takes, hidden or shown, in the file or not; captures go in "
-               "hidden by default. The template library keeps versions of everything, labelled, with Compare."],
-    "3.32.1": ["Bullets show as bullets in Production Standards (not empty squares), and templates write them the way Word "
-               "does, so they show on every PC.",
-               "Import from a file no longer breaks the table rules when it takes Table looks: the file's look goes over the "
-               "standard's, and a standard an earlier import broke is repaired when it opens."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
