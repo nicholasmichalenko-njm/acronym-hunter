@@ -5,18 +5,20 @@ GRAPHICS REVIEW (4.191.0, GR1)
   A second, small program for marking up graphics, in its own zip (Graphics_Review_<version>.zip). Authors mark up
   pictures; the designer sees every mark, talks each one through and resolves it. Its work is kept by effort.
   - Pick the effort at the top left (or File > New effort). Each effort keeps its own files, marks and people.
-  - Reviewing as, at the top, says who you are and your role: Author or Designer (File > Edit roles... adds others).
+  - Reviewing as, at the top, says who you are. Since 4.286.0 this program is the Author edition: everyone using it is
+    an Author, and the designer's side is inside Stationkeeper (Graphics Review in its menu).
   - Upload pictures with the plus beside FILES, or drop them on the window: PNG, JPEG, GIF, WebP, BMP, TIFF or SVG.
     A see-through picture shows on white.
   - Tools above the picture: Select, Box, Circle, Arrow, Highlight, Text, Pin, Strike out, Replace text and
     Scribble (hold the mouse down and draw freely). Drag a mark's edge, or a Scribble's line, to move it; hover
     it for a trash can, or right-click it for Delete. Ctrl+Z undoes.
   - Every mark has a thread in Comments: post replies, press the thumbs-up to say you saw one. Only a Designer
-    resolves a thread (the thread's menu at its top right).
+    resolves a thread, in Stationkeeper.
   - Decide each version: Approved As-Is, Approved with Changes, or Not Approved, Changes Required. Your decision
     closes the picture for you only; Undo Decision is in the file's three-dot menu. The Decision List shows one row
     per person.
-  - Upload new version on a file's card. Earlier versions are locked; look back at them in the version dropdown.
+  - New versions come from the designer, in Stationkeeper. Earlier versions are locked; look back at them in the
+    version dropdown.
     Revert, Replace a file and Delete are in the file's menu.
   - File > Export > Review Pack writes one file per effort, with its pictures, to send. File > Open a Review Pack
     adds what the other side did.
@@ -1986,7 +1988,7 @@ SMALL THINGS FROM AN EVENING OF QUESTIONS (4.24.0)
   - Settings is in sections by subject: Appearance (light or dark, the logos), General (your time zone, the team
     folder, backups, your data), Efforts (the effort, Folders and file names), People (the author list), Document
     types, Shred and responses, Team data and training, Updates and help.
-  - Not shown for now, with their saved values and code kept: Stages, gates and roles, and Roles and Preview tools.
+  - Not shown for now, with their saved values and code kept: Stages, gates and roles. (Roles came back in 4.283.0.)
     The pages set aside stay set aside.
   - One work setting: the team folder (Settings > General). With one, backups and packages go there and the app says
     who has an effort open; with none, everything stays on this PC. Stationkeeper no longer asks where the PC is used

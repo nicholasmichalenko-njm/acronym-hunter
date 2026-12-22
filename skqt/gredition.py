@@ -38,6 +38,41 @@ def _drop(menu, *texts):
             menu.removeAction(a)
 
 
+HELP_AUTHOR = """<h3>How Graphics Review works</h3>
+<ol>
+<li><b>Open the Review Pack</b> you were sent: File &gt; Open a Review Pack, or drop it on the window. Or pick an
+effort at the top left, or make one: File &gt; New effort.</li>
+<li><b>Upload pictures</b> with the plus beside FILES, or drop them on the window.</li>
+<li><b>Mark up</b>: pick a tool above the picture and draw. Drag a mark's edge to move it; hover for its trash can.</li>
+<li><b>Talk it through</b>: every mark has a thread in Comments. Post replies; press the thumbs-up to say you saw one.</li>
+<li><b>Decide</b> with the three buttons above the picture. Your decision closes the picture for you only;
+Undo Decision is in the file's three-dot menu.</li>
+<li><b>Send it back</b>: File &gt; Export &gt; Review Pack. The designer resolves threads and uploads new versions in
+Stationkeeper; open their next pack to see them.</li>
+</ol>"""
+HELP_APP = """<h3>How Graphics Review works</h3>
+<ol>
+<li>This is the open effort's review. You review under your name in Stationkeeper.</li>
+<li><b>Upload pictures</b> with the plus beside FILES, or drop them here.</li>
+<li><b>Mark up</b>: pick a tool above the picture and draw. Every mark has a thread in Comments.</li>
+<li><b>Designers</b> (Graphic designer, Production, the proposal manager, Admin) resolve a thread from its menu and
+upload a new version on the file's card. Earlier versions are locked.</li>
+<li><b>Decide</b> with the three buttons above the picture; your decision closes the picture for you only.</li>
+<li><b>Authors</b>: File &gt; Export &gt; Review Pack writes the review for them; File &gt; Open a Review Pack brings
+what they send back into this effort.</li>
+</ol>"""
+
+
+def _help(win, text):
+    from . import grdialogs as GD
+    for a in win.menuBar().actions():
+        if a.text() == "Help" and a.menu() is not None:
+            first = a.menu().actions()[0]
+            first.triggered.disconnect()
+            first.triggered.connect(lambda _=False: GD.show_help(win, text, "How Graphics Review works"))
+    win.help_text = text
+
+
 def apply(win):
     if win.edition == "full":
         return
@@ -68,6 +103,7 @@ def apply(win):
             if fix_role(win):
                 win.save(); win.refresh()
         win.switch_person = switch_person
+        _help(win, HELP_AUTHOR)
         return
     # app: the open effort and the person at this PC only
     win.effort_btn.hide()
@@ -82,5 +118,6 @@ def apply(win):
     for a in list(view.actions()):
         if a.menu() is not None:                          # View > Size is Stationkeeper's own (Settings)
             view.removeAction(a)
+    _help(win, HELP_APP)
     import_pack = win.store.import_pack
     win.store.import_pack = lambda path, into=None: import_pack(path, into=win.eid)
