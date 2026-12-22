@@ -4,9 +4,10 @@ button text. Example, This Effort, This Document"; his card 2026-12-22 02:12Z "C
 One display rule, not a rewrite of the words: the code keeps its labels as written (and tests, the glossary and the
 help still read them so), and the app's style draws them in title case. So a label renamed later shows capitalized
 with nothing more to do. Drawn in title case: button text (push and tool buttons), tab names, group box titles,
-menu entries, window titles, and labels whose role is a title (page, card and section titles, empty-state headings).
-Left as written: check box and option text, sentences, hovers, notes, messages, lists, tables and boxes the person
-types in, and anything marked keep() (a button whose text is data: a meaning, a draft's name, a version).
+menu entries, Settings' section list, and labels whose role is a title (page, card and section titles, empty-state
+headings). Left as written: window title bars (they carry the effort's and files' names), check box and option text,
+sentences, hovers, notes, messages, lists, tables and boxes the person types in, and anything marked keep() (a button
+whose text is data: a meaning, a draft's name, a version).
 
 Title case is Chicago's (8.159 to 8.162), the rule Copy Review's heading check uses (techheads): first and last words
 and a word after a colon capitalized; articles, and, but, for, or, nor and short prepositions lower case; each part
@@ -121,30 +122,6 @@ def _in_kept(w):
     return False
 
 
-# ------------------------------------------------------------------ window titles
-def title_windows(app):
-    """Top-level windows and dialogs: their title bar in title case (the native bar is not drawn by the style, so the
-    title itself is set once, when it changes)."""
-    from PySide6.QtCore import QEvent, QObject
-
-    class _Titles(QObject):
-        def eventFilter(self, obj, ev):
-            if ev.type() == QEvent.WindowTitleChange:
-                try:
-                    if obj.isWidgetType() and obj.isWindow() and not kept(obj):
-                        t = obj.windowTitle()
-                        n = tc(t)
-                        if n != t:
-                            obj.setWindowTitle(n)
-                except RuntimeError:
-                    pass
-            return False
-
-    if getattr(app, "_sk_titles", None) is None:
-        app._sk_titles = _Titles(app)
-        app.installEventFilter(app._sk_titles)
-
-
 # ------------------------------------------------------------------ the style's hooks (skqt/motion._Style)
 def item_text(painter, rect, flags, text):
     """(the text to draw, a narrower font or None) for the style's drawItemText. The widget being painted decides; a
@@ -254,17 +231,15 @@ def _wider_hint(orig, text_of):
 def install_sizes():
     """Buttons, tabs and titles measure their words in title case, so nothing drawn is cut off. Qt sizes a button by
     its own text, which stays as the code wrote it; these widgets' size hints (asked by Qt's layouts) add the
-    difference. Group box titles take the words in title case from their style option."""
+    difference. Their least sizes are left as they were, so a narrow panel never grows a scroll bar: there the words are
+    drawn a little tighter, or as written (item_text). Group box titles take the words in title case from their style option."""
     from PySide6.QtWidgets import QGroupBox, QLabel, QPushButton, QTabBar, QToolButton
     if getattr(QPushButton.sizeHint, "_sk_title", False):
         return
     for cls in (QPushButton, QToolButton):
         cls.sizeHint = _wider_hint(cls.sizeHint, lambda w: w.text())
-        cls.minimumSizeHint = _wider_hint(cls.minimumSizeHint, lambda w: w.text())
     QLabel.sizeHint = _wider_hint(QLabel.sizeHint, lambda w: "" if w.wordWrap() else w.text())
-    QLabel.minimumSizeHint = _wider_hint(QLabel.minimumSizeHint, lambda w: "" if w.wordWrap() else w.text())
     QTabBar.tabSizeHint = _wider_hint(QTabBar.tabSizeHint, lambda w, i: w.tabText(i))
-    QTabBar.minimumTabSizeHint = _wider_hint(QTabBar.minimumTabSizeHint, lambda w, i: "")
     orig = QGroupBox.initStyleOption
 
     def group_option(self, option):
