@@ -57,6 +57,11 @@ RULES = [
      r"starter set|[Bb]uilt-in starter|Take a file someone sent|Choose the shared folder", r"$^"),
     ("names-4290", "Overview (was Dashboard); Submission Checklist (was Rules & Dates); Crosswalk (was L to M); Themes (was Theme tags)",
      r"\bDashboard\b|Rules (&|&&) Dates|\bL to M\b|Theme tags", r"$^"),
+    ("part-names", "the part names (claude/stationkeeper-part-names.md; PN-A, 4.291.0; his cards 2026-12-21): Decision Card, "
+     "written capitalized (was the acronym card, the margin card, the decision card); Preview (was the preview window, the "
+     "page view on Decide); Choice Buttons (was the card's tiles). Shred's Page view keeps its label",
+     r"\b[Aa]cronym card\b|\b[Mm]argin card\b|\bdecision card\b|\b[Pp]review window\b|\bpage view\b|\bcard'?s? tiles?\b|"
+     r"\btiles? on the card\b", r"$^"),
 ]
 RULES = [(k, say, re.compile(bad), re.compile(ok)) for k, say, bad, ok in RULES]
 

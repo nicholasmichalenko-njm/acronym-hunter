@@ -363,6 +363,7 @@ def _together(page):
     op.setVisible(True)                                    # the stack had hidden it while As a list showed
     stack.insertWidget(0, page.decide_split)
     stack.setCurrentIndex(0)
+    __import__("skqt.partnames", fromlist=["x"]).decide(page)   # PN-A (4.291.0): the parts name themselves in their hovers
 
 
 def go_row(page, r):

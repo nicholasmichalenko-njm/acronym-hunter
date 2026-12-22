@@ -3927,7 +3927,7 @@ class AssignPage(QWidget):
     def toggle_capture(self, on=None):
         on = (not self.view.capturing) if on is None else on
         if on and not self.pdf:
-            self.host.status("Add missed text works on the page view of a document.")
+            self.host.status("Add missed text works on the Page view of a document.")
             on = False
         if on and self.view.pan_tool:
             self.view.set_pan(False); self.pan_btn.setChecked(False)

@@ -1294,5 +1294,21 @@
     "why": "finding dict key (data), as techedit's"
    }
   ]
+ },
+ "skqt/pointat.py": {
+  "part-names": [
+   {
+    "s": "page view",
+    "why": "a Walk note's saved kind key (notes already saved name it); shown as the Preview"
+   }
+  ]
+ },
+ "walknotes.py": {
+  "part-names": [
+   {
+    "s": "page view",
+    "why": "a Walk note's saved kind key (notes already saved name it); shown as the Preview"
+   }
+  ]
  }
 }

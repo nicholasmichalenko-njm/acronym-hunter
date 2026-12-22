@@ -294,7 +294,7 @@ def suggest_context(page):
         return 0
     n = AM.suggest_context(s, page.path_of)
     page.fill()
-    page.host.toast(f"Meaning from context: a suggestion for {n} term(s). Accept each on its card, or right-click several." if n else
+    page.host.toast(f"Meaning from context: a suggestion for {n} term(s). Accept each on its Decision Card, or right-click several." if n else
                     "No term with several meanings had a clear answer from the words around it.")
     return n
 

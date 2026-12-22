@@ -130,6 +130,7 @@ def row(col, kind, head, tiles):
     v = QVBoxLayout(w); v.setContentsMargins(5, 0, 0, 0); v.setSpacing(3)
     if head:
         h = QLabel(head); h.setObjectName("tileHead")
+        h.setToolTip(__import__("skqt.partnames", fromlist=["x"]).choice_row(head))   # PN-A (4.291.0): a Choice Row names itself
         h.setStyleSheet(f"color:{fg};font-weight:600;font-size:8pt;border:0")
         v.addWidget(h)
     g = FlowLayout(); g.setSpacing(3)

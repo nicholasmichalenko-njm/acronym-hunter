@@ -45,20 +45,20 @@ KEYS.update(_shred_options())
 ACRONYMS = "Acronyms"
 ACR = "acr:"
 ACR_KEYS = {
-    "add": ("enter", "The card's main button: Add to effort list (Fix the reading on a doubtful reading)"),
+    "add": ("enter", "The Decision Card's Main Button: Add to effort list (Fix the reading on a doubtful reading)"),
     "not": ("X", "Not a term: This effort (Not text on a doubtful reading)"),
     "review": ("R", "Tag: Author Review"),
     "fix": ("F", "Edit the find..."),
     "meanings": ("M", "Every meaning of the term"),
     "typed": ("T", "Type a meaning"),
-    **{f"meaning{i}": (str(i), f"Meaning {i} on the card or in the define pass") for i in range(1, 6)},
+    **{f"meaning{i}": (str(i), f"Meaning {i} on the Decision Card or in the define pass") for i in range(1, 6)},
     "none": ("0", "No meaning yet"),
     "acro": ("A", "It is: Acro."),
     "abb": ("B", "It is: Abb."),
     "unit": ("U", "It is: Unit"),
     "symbol": ("S", "It is: Symbol"),
-    "skip": ("N", "Skip (on a part's or a doubtful reading's card)"),
-    "only": ("K", "Only the part is the term (on a longer find's card)"),
+    "skip": ("N", "Skip (on a part's or a doubtful reading's Decision Card)"),
+    "only": ("K", "Only the part is the term (on a longer find's Decision Card)"),
     "fu_leave": ("", "First use: Deny, or Leave it as it is"),
     "fu_next": ("", "First use: the next finding"),
 }

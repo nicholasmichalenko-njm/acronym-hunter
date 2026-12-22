@@ -65,7 +65,7 @@ def picked(page, current, reading, loc, at=None):
     finally:
         page.table.blockSignals(was)
     page.show_detail()
-    page.host.status(f"{t} is not in the list as it is filtered. It is on the card; click a row of the list to go back.")
+    page.host.status(f"{t} is not in the list as it is filtered. It is on the Decision Card; click a row of the list to go back.")
     return t
 
 

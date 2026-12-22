@@ -605,7 +605,7 @@ def back(op, f, place=True):
 
 
 def _back_btn(op, f, col, words="Back"):
-    b = D.button(words, "ghost", lambda: back(op, f), "Back to the card; nothing is changed")
+    b = D.button(words, "ghost", lambda: back(op, f), "Back to the Decision Card; nothing is changed")
     col.addWidget(b, 0, Qt.AlignLeft)
     return b
 
@@ -629,7 +629,7 @@ def _fix_panel(op, f, v, t):
     f.fix_add.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)    # CS-A: its words never widen the card
     col.addWidget(f.fix_add)
     __import__("skqt.cardrows", fromlist=["x"]).fix_tiles(op, f, col)   # CS-A (design item 4): in tile rows, never cut off
-    b = D.button("Back", "ghost", lambda: (_GR.drop(op, f), f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
+    b = D.button("Back", "ghost", lambda: (_GR.drop(op, f), f.cand.setText(t), back(op, f)), "Back to the Decision Card; the term stays as read")
     col.addWidget(b, 0, Qt.AlignLeft)
 
 

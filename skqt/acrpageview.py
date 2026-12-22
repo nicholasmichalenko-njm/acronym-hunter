@@ -597,7 +597,7 @@ class OnPage(QWidget):
         b = self.bar
         box = getattr(b, "typed", None) or getattr(b, "dfn", None) if b is not None else None
         if not t or box is None:
-            self.page.host.status("Select the words of the meaning with a find's card open, then Use as the meaning.")
+            self.page.host.status("Select the words of the meaning with a find's Decision Card open, then Use as the meaning.")
             return None
         box.setText(t); box.setFocus()
         if getattr(b, "typed", None) is box:

@@ -1,0 +1,149 @@
+"""PN-A (4.291.0, open item 229): the names of the app's parts, one name for each part, so the Guide, the hover text and
+the messages say the same words. His words, 2026-12-21 19:08 MT: "I need terminology to describe the components and
+screens of the app. For example. When deciding on an acronym, what is the movable window called? I want a naming system
+for the components and things in the app". His cards the same evening: "Decision Card", "Preview", "Choice Buttons",
+"Guide page, same words in hovers".
+
+The source is the living page claude/stationkeeper-part-names.md; these tables copy it, and a build that renames a part
+changes both. The code keeps its own class names (Toast, decidecard, quickbar, cardtiles.Tile); only what we say changes.
+Text only."""
+
+# (kind, what it is): the kinds of parts, in the page's order
+KINDS = [
+    ("Window", "Its own Windows window, with a title bar, that can sit outside the app: the main window, Acronym Finder, "
+               "Graphics Review."),
+    ("Pop-up", "A small window that asks or tells and must be answered or closed before going on (Windows calls it a "
+               "dialog): Add documents, a question with OK and Cancel."),
+    ("Menu", "The column down the left of the main window. A Menu Entry opens a page; a Menu Section is a heading over "
+             "entries; the Menu Foot holds Effort Activity, Effort Backup and Settings."),
+    ("Effort Switcher", "The box at the top of the Menu that shows the open effort and opens another."),
+    ("Top Bar", "The row across the top right of every page: Quick Note, Tools and the Status Badge."),
+    ("Go To", "Ctrl+K: type the name of any page or tool to go there."),
+    ("Page", "What one Menu Entry opens, with its Page Title across the top."),
+    ("Tab Row, Tab", "The row of tabs under a Page Title; each Tab is one view of the page (Decide, Lists, First Use)."),
+    ("Bar", "One row of controls. The Command Bar holds a screen's commands: its one orange Main Button, at most four "
+            "more, then More and Export. The Quick Bar sits at a find. The Status Line runs along the bottom edge of "
+            "the window."),
+    ("Switch", "Two to four joined buttons, one lit, that change how something is shown or what it is (View Switch, "
+               "It Is Switch)."),
+    ("Chooser", "A drop-down that picks one thing (Document Chooser, Show Chooser)."),
+    ("Tick Box", "A small square that turns one thing on or off (Include Comments)."),
+    ("Card", "A framed box about one thing. Most stay in place; the Decision Card moves, resizes and pins."),
+    ("List, Row, Column, Table", "Things one under another; one line of it; a heading's line down; rows and columns "
+                                 "together."),
+    ("Button, Main Button, Choice Button", "A Button does one thing. The Main Button is the screen's one orange button. "
+                                           "Choice Buttons are the small icon-and-word buttons in the Decision Card's "
+                                           "rows and on the Quick Bar."),
+    ("Tile", "Only a number box that counts something and opens it when clicked (Overview)."),
+    ("Badge", "A short colored word for a state or a kind (Acro, Abb, Unit, Sym)."),
+    ("Preview", "The area that shows a document's pages (Decide's Preview, Acronym Finder's Preview, Documents' "
+                "Preview)."),
+    ("Find and its Box", "A place the scan found, outlined on the Preview by its Box in the Color Key's color; the one "
+                         "picked is the Selected Find."),
+    ("Hover Text", "The words that show when the pointer rests on a part (Windows calls it a tooltip)."),
+    ("Right-Click Menu", "The short menu a right-click opens."),
+    ("Notice", "The dark line that shows for a moment over the bottom of a page and fades by itself."),
+    ("Empty Message", "What a page or list shows when it has nothing yet: one heading, at most one line, one button."),
+]
+
+# (name, what it is): Acronyms > Decide, part by part, in the numbers of the page's labelled picture
+DECIDE = [
+    ("Menu", "(whole app)"),
+    ("Effort Switcher", "(whole app)"),
+    ("Top Bar", "(whole app)"),
+    ("Page Title", "Acronyms, Abbreviations, Measurements and Units."),
+    ("Tab Row", "Decide (with its count), Lists, First Use."),
+    ("Lists Line", "Right of the tabs: Customer's Lists, Databases, In: (the effort). Same on every Acronyms tab."),
+    ("View Switch", "On the Page / Everything Found."),
+    ("Command Bar", "Scan Again; Next to Decide (the Main Button); the Include Comments Tick Box beside it."),
+    ("Document Chooser", "Which document's finds to show."),
+    ("Term List", "The terms to decide, left of the Preview. A click opens the term's first find with its Decision Card."),
+    ("Show Chooser", "What the Term List shows (To decide), with its count beside it."),
+    ("Color Key", "What each Box color and Badge means, with the Show Not a Term and Keep My Zoom and Place Tick Boxes."),
+    ("Place Line", "The document, section and paragraph of what the Preview shows."),
+    ("Preview", "The document's page, with every find in its Box."),
+    ("Find", "One find, outlined by its Box; the Selected Find is the one the Decision Card is about."),
+    ("Quick Bar", "Four Choice Buttons under the Selected Find: Add, Not a Term: This Effort, Not Text or Ordinary Word, "
+                  "Edit the Find."),
+    ("Decision Card", "The movable, resizable box beside the Preview where a find is decided."),
+    ("Grip Strip", "The Decision Card's top line, with the term and Pin. Drag it to move the Decision Card."),
+    ("State Line", "Under the term: its state and where it is, with Warning Lines under it when they apply."),
+    ("Meanings Box", "The meanings, each with + Also and Edit, the box to type a new meaning, and Symbols."),
+    ("It Is Switch", "Acro. / Abb. / Unit / Symbol."),
+    ("Add to Effort List", "The Decision Card's Main Button; the Parts Tick Boxes sit under it when a term has parts."),
+    ("Author Review", "Beside Add, in the author-review purple."),
+    ("Choice Rows", "One row per kind of choice, its heading over it and a colored edge down its left: Not a Term Here, "
+                    "Never a Term, Change the Term. Take the Mark Off sits small at the foot."),
+    ("Resize Corner", "Bottom left of the Decision Card. Drag it to resize the Decision Card."),
+    ("Notice", "(whole app)"),
+    ("Page Count", "Under the Preview: how many are left to decide on this page."),
+    ("Status Line", "(whole app)"),
+]
+WHAT = dict(DECIDE)
+
+# the rules for naming and pointing at a part (the page's rules 1 to 5)
+RULES = [
+    "One name for one part, and one part for one name.",
+    "Names are written capitalized (Decision Card, Quick Bar, Preview), so in a message they read as a part.",
+    "To point at a part, write its path with >, from the Menu down: Acronyms > Decide > Decision Card > Never a Term > "
+    "Misread. A part on every page needs no path (the Menu, the Top Bar, the Status Line).",
+    "A name ends in its kind (Document Chooser, View Switch, Command Bar), so the kind tells what it does.",
+    "A label is the words on a part; a name is what we call it. A button's name is its label (Scan Again). A part with "
+    "no label of its own has a name here (Grip Strip, Color Key, Place Line).",
+]
+
+# the hover text a part shows (the page's step PN-A, item 2)
+GRIP = "Drag to move the Decision Card"
+CORNER = "Drag to resize the Decision Card"
+
+
+def hover(name):
+    """A part's Hover Text: its name, then what it is."""
+    what = WHAT[name]
+    return f"{name}: {what[0].lower()}{what[1:]}"
+
+
+def choice_row(head):
+    """The Hover Text of a Choice Row's heading."""
+    return f"{head}: a Choice Row of the Decision Card"
+
+
+TOPIC = ("parts", "Getting started", "Parts of the App",
+         "The names of the app's parts, so everyone points at the same thing with the same words: the kinds of parts, "
+         "then Acronyms > Decide part by part. The same names are in the Hover Text.",
+         "You want to tell someone exactly which part of a screen you mean, or a Hover Text names a part you do not know.",
+         list(RULES),
+         ["Acronyms > Decide, part by part: " + ", ".join(n for n, _w in DECIDE) + ".",
+          "Other pages use the kinds with the page's path: Documents > Folder List, Shred > Piece List."])
+
+
+def topic_tables(e, muted):
+    """The kinds and Decide's parts as two tables, for the Guide (text only; e escapes)."""
+    out = ["<h3 style='margin:14px 0 6px 0'>The kinds of parts</h3><table cellpadding='5' style='border-collapse:collapse'>"]
+    out += [f"<tr><td><b>{e(k)}</b></td><td>{e(w)}</td></tr>" for k, w in KINDS]
+    out.append("</table><h3 style='margin:14px 0 6px 0'>Acronyms &gt; Decide, part by part</h3>"
+               "<table cellpadding='5' style='border-collapse:collapse'>")
+    out += [f"<tr><td style='color:{muted}'>{i}</td><td><b>{e(n)}</b></td><td>{e(w)}</td></tr>"
+            for i, (n, w) in enumerate(DECIDE, 1)]
+    out.append("</table>")
+    return out
+
+
+def decide(page):
+    """Decide's parts name themselves in their Hover Text: the Term List (its heading row, so a row's own hover stays),
+    the Show Chooser, the Place Line and the Color Key (its words and swatches; a Tick Box keeps its own)."""
+    from PySide6.QtWidgets import QAbstractButton, QWidget
+    page.table.horizontalHeader().setToolTip(hover("Term List"))
+    page.show_box.setToolTip(hover("Show Chooser"))
+    op = page.onpage
+    op.where.setToolTip(hover("Place Line"))
+    key = hover("Color Key")
+    row = op.legend_row
+    for i in range(row.count()):
+        w = row.itemAt(i).widget()
+        if w is None or isinstance(w, QAbstractButton):
+            continue
+        for x in [w] + [c for c in w.findChildren(QWidget) if not isinstance(c, QAbstractButton)]:
+            had = x.toolTip()
+            if key not in had:
+                x.setToolTip(key + (f"\n{had}" if had else ""))

@@ -273,7 +273,7 @@ def _ordinary_readme(ws):
                "on purpose."])
     ws.append([])
     ws.append(["How it works", "A word here is never offered to decide. Delete its row and it comes back to decide at the "
-               "next scan. Add rows here or from Stationkeeper (Ordinary word on the decision card)."])
+               "next scan. Add rows here or from Stationkeeper (Ordinary Word on the Decision Card)."])
     ws.column_dimensions["A"].width = 32
     ws.column_dimensions["B"].width = 100
 

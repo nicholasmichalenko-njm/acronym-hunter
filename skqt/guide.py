@@ -11,6 +11,9 @@ from . import design as D
 
 # (key, group, title, what it is for, use it when, [steps], [tips]); key matches the menu's page key where there is one
 from .guidetopics import TOPICS                   # 3.53.0
+from . import partnames as PN                     # PN-A (4.291.0): Parts of the App, right after the start
+if not any(t[0] == "parts" for t in TOPICS):
+    TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "start") + 1, PN.TOPIC)
 TOPIC = {t[0]: t for t in TOPICS}
 
 
@@ -33,8 +36,10 @@ def topic_html(key):
         for where, key_, does in SHORTCUTS:
             out.append(f"<tr><td style='color:{MUTED()}'>{e(where)}</td><td><b>{e(key_)}</b></td><td>{e(does)}</td></tr>")
         out.append("</table>")
+    if k == "parts":
+        out += PN.topic_tables(e, MUTED())
     if steps:
-        out.append("<h3 style='margin:14px 0 6px 0'>Steps</h3><ol style='margin-top:0'>")
+        out.append(f"<h3 style='margin:14px 0 6px 0'>{'Naming and pointing' if k == 'parts' else 'Steps'}</h3><ol style='margin-top:0'>")
         out += [f"<li style='margin-bottom:6px'>{e(s)}</li>" for s in steps]
         out.append("</ol>")
     if tips:

@@ -71,7 +71,7 @@ def add(page, text=None):
     if r is None:
         return None
     if not page.pdf:
-        page.host.status("Add missed text works on the page view of a document.")
+        page.host.status("Add missed text works on the Page view of a document.")
         return None
     clear(v); v._band = None
     diag.activity("shred_missed_text_from_box")

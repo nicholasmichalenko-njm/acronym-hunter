@@ -77,7 +77,7 @@ class Sizer(QLabel):
     def __init__(self, op, card):
         super().__init__("")                                # 4.187.12: a small mark in the corner, not words
         self.op, self.card, self.start = op, card, None
-        self.setCursor(Qt.SizeBDiagCursor); self.setToolTip("Drag this corner to make the card wider or taller")
+        self.setCursor(Qt.SizeBDiagCursor); self.setToolTip(__import__("skqt.partnames", fromlist=["x"]).CORNER)   # PN-A: the Resize Corner
         self.setFixedSize(16, 14)
 
     def paintEvent(self, _e):
@@ -268,7 +268,7 @@ def frame(op):
     outer = QVBoxLayout(f); outer.setContentsMargins(1, 1, 1, 1); outer.setSpacing(0)
     grip = QWidget(); grip.setObjectName("cardGrip")               # CS-A (design item 2): the term's line, always a grip
     grip.setStyleSheet("QWidget#cardGrip{background:transparent}")
-    grip.setToolTip("Drag here to move the card")
+    grip.setToolTip(__import__("skqt.partnames", fromlist=["x"]).GRIP)   # PN-A: the Grip Strip
     top = QHBoxLayout(grip); top.setContentsMargins(12, 4, 6, 0); top.setSpacing(6)   # SF13: pin it to the right; 4.187.12: dragged anywhere
     f.mover = Mover(op, f)
     f.mover.watch(grip)

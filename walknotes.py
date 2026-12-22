@@ -339,7 +339,7 @@ def point_text(point):
     export needs no window)."""
     the = {"button": "the button", "tick box": "the tick box", "choice": "the choice", "tab": "the tab",
            "column heading": "the column heading", "row": "a row of the list", "list": "the list", "box": "the box",
-           "text box": "the text box", "page view": "the page view", "area": "an area", "menu entry": "the menu entry"}
+           "text box": "the text box", "page view": "the Preview", "area": "an area", "menu entry": "the menu entry"}
     t = the.get(point.get("kind"), "a control")
     if point.get("words"):
         t += f' "{point["words"]}"'

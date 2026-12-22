@@ -19,7 +19,7 @@ from . import cardicons as CI, cardtiles as CT, design as D
 
 GAP = 6
 BTN = 30
-ADD_WAIT = "Several meanings known: pick the meaning on the card"
+ADD_WAIT = "Several meanings known: pick the meaning on the Decision Card"
 
 
 def _card(op):
@@ -79,6 +79,7 @@ class Bar(QFrame):
         _button(self, "third", "nottext", "never", lambda f: _click((f.why or {}).get(self.third)))
         _button(self, "edit", "edit", "change", lambda f: __import__("skqt.decidecard", fromlist=["x"]).open_fix(op, f))
         self.third = "nottext"
+        self.setToolTip(__import__("skqt.partnames", fromlist=["x"]).hover("Quick Bar"))   # PN-A (4.291.0)
         self.adjustSize()
 
 
@@ -132,7 +133,7 @@ def _fill(q, op, f):
         words, says = NW.SAYS[name]
         title = "Not a term: this effort" if name == "effort" else words
         b.setToolTip(CT.tip(title, says) if ok else (src.toolTip() if src is not None else title))
-    q.btns["edit"].setToolTip("Edit the find: open it on the card")
+    q.btns["edit"].setToolTip("Edit the find: open it on the Decision Card")
 
 
 def _spot(q, op):
