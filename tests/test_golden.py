@@ -178,6 +178,21 @@ for ver in sets:                                            # 4.178.0 (DC2): acr
         got = {d["name"]: DOF.name_of(glib, d) for d in glib.all if d.get("draft")}
         want = dict(g.get("names") or {}, **{"Kestrel Technical Volume": "Technical Volume"})
         check(f"{ver}: each draft goes by the name it went by", all(got.get(k) == v for k, v in want.items()), (got, want))
+for ver in sets:                                            # 4.298.0 (BD-A): the record of work, read for the next draft
+    ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))
+    g = ex.get("work_record")
+    if g:
+        import techanswers as TAG, workrecord as WRG
+        rec = WRG.Record(W.Workspace(os.path.join(tmp, ver, g["folder"]), ex["effort"]))
+        d1, d2 = ({"doc": g["doc"], "name": "", "draft": v, "label": "", "file": "", "order": g["versions"], "ids": {}, "loose": "file:x"}
+                  for v in g["versions"])
+        f = {"rule": "doubled", "key": "k", "hit": g["hit"], "para": 5, "sentence": g["sentence"]}
+        TAG.place([f], [{"i": 4, "text": "A new paragraph."}, {"i": 5, "text": g["sentence"]}])
+        check(f"{ver}: a finding skipped on one draft is known on the next", (TAG.match(rec.answers(d2), [f]).get("k") or {}).get("st")
+              == TAG.SKIPPED, rec.answers(d2))
+        e = rec.earlier("techedit", d2) or {}
+        check(f"{ver}: the draft before keeps its finished lines", e.get("draft") == g["versions"][0]
+              and e["lines"]["spelling"]["done"] and rec.job("techedit", d1) and not rec.job("techedit", d2), e)
 for ver in sets:                                            # DF1: the folder plan and the documents' folder types
     ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))
     import folderplan as FPG, typemarks as TMG, foldercolors as FCG, docversions as DVG

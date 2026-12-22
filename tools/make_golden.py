@@ -226,6 +226,20 @@ def make(version, out_root=None):
         extra["acronym_checks"] = {"folder": "drafts", "volume": "Technical Volume", "versions": ids, "checks": 3,
                                    "first_terms": ["KRX", "KSF", "KTV"], "newest_terms": ["KQD", "KRX", "KTV"],
                                    "other_volume": "Management Volume", "names": whole}
+        try:                                                 # 4.298.0 (BD-A): Copy Review's answers and the job's lines, by draft
+            import techanswers as TA, workrecord as WR
+            at = {"doc": doc["id"], "name": doc["name"], "draft": ids[0], "label": "Draft 1", "file": "Kestrel Technical Volume.docx",
+                  "order": ids, "ids": {}, "loose": "file:kestrel technical volume"}
+            f = {"rule": "doubled", "key": "k", "hit": "the the", "para": 0, "sentence": "The KTV lifts the the payload at dawn."}
+            TA.place([f], [{"i": 0, "text": f["sentence"]}])
+            rec = WR.Record(ws)
+            with rec.once():
+                rec.answer(at, [TA.answer(f, TA.SKIPPED)], who="golden")
+                rec.note("techedit", at, {"spelling": {"left": 0, "accepted": 0, "skipped": 1}}, seen={f["sig"]: 1}, who="golden")
+            shutil.copy2(rec.path, os.path.join(out, "drafts", WR.FILE))
+            extra["work_record"] = {"folder": "drafts", "doc": doc["id"], "versions": ids, "sentence": f["sentence"], "hit": f["hit"]}
+        except ImportError:
+            pass
     except ImportError:
         pass
     try:                                                     # 4.188.0 (EL1): Exclusion Lists.xlsx with a row on each tab,

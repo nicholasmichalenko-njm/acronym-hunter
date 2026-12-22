@@ -1543,6 +1543,17 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+COPY REVIEW KEEPS YOUR PLACE (4.298.0)
+  - Every Accept and Skip is saved with the effort as you make it, with who and when. Pick a draft: before you press
+    Review, the line above the list says when it was reviewed and how many findings are to decide, accepted and skipped.
+  - A finding is known by its rule, its words and its sentence, not by its place in the file. On the next draft of the same
+    document on Documents, what you skipped stays skipped, and the line says how many were skipped before and how many
+    are new since the last draft.
+  - A reworded sentence is a new finding. When the same words come up in several places and the text above does not tell
+    them apart, the finding comes back to decide: nothing is hidden by a guess.
+  - An accepted fix written to an edited copy that is still a problem in the next draft comes back to decide and says so.
+  - Kept in work_record.json in the effort's working folder, with how many findings are left in each part of the
+    technical edit, for each draft. It holds no document text. A damaged file is set aside, never written over.
 CROSS-REFERENCES: CHANGES SINCE THE LAST DRAFT (4.254.0)
   - With the kind Cross-references picked, Copy Review compares the draft with the earlier version of the same draft
     on Documents (checking Draft 3 compares with Draft 2). A line above the list names the draft compared.

@@ -16,6 +16,8 @@ def _n(c):
 
 
 class Keeps:
+    cur = None                                # the draft whose list shows
+
     def _keep_init(self):
         self._rec, self._rec_of, self.root = None, None, None
         self.before = {}                      # {rule: places skipped before, left out of the list}

@@ -1326,5 +1326,29 @@
     "why": "a Walk note's saved kind key (notes already saved name it); shown as the Preview"
    }
   ]
+ },
+ "skqt/techkeep.py": {
+  "review": [
+   {
+    "s": "Press Review to go on.",
+    "why": "names Copy Review's own Review button"
+   }
+  ]
+ },
+ "techanswers.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "finding dict key (data)"
+   }
+  ]
+ },
+ "worklines.py": {
+  "sentence": [
+   {
+    "s": "Long sentences, passive voice",
+    "why": "grammar: sentences of prose, a line of what a complete technical edit means"
+   }
+  ]
  }
 }
