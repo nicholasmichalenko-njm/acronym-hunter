@@ -63,6 +63,9 @@ class _Status:
         self.text = text
 
 
+DECIDED = ("effort", "list_definition", "known", "excluded", "_pre_effort", "omit_reason")     # what a decision writes on a record
+
+
 class AcronymSession(AcronymRules):
     """One effort's acronym results. ws: the effort's Workspace; effort_path: its acronym list; efforts: the registry."""
 
@@ -218,6 +221,7 @@ class AcronymSession(AcronymRules):
         for t in self.omitted:                                        # results saved before 3.51.0 kept the flag only
             if t in self.results:
                 self.results[t]["excluded"] = True
+        SO = __import__("acrsought"); SO.drop_open(self); SO._stamp_splits(self)      # 4.297.0 (FP-A)
         if self.results:
             self.apply_effort()
             self.apply_plurals()
@@ -372,6 +376,7 @@ class AcronymSession(AcronymRules):
         for term, item in self.manual_items.items():
             if term not in self.results:
                 self.results[term] = item
+        __import__("acrsought").apply(self)       # 4.297.0 (FP-A): the parts he decided, wherever they are written
         self.apply_instance_excludes()
         self.apply_customer_defs()
         self.apply_saved_decisions()
@@ -451,7 +456,8 @@ class AcronymSession(AcronymRules):
                 tmpl = dict(ds[0])
                 for k in ("form_of", "alt_of", "plural_of", "selected_definition", "excluded", "status", "effort", "known"):
                     tmpl.pop(k, None)
-                bd = dict(tmpl, locations=locs, count=sum(int(d.get("count") or 0) for d in ds), from_forms=True,
+                held = {k: bd[k] for k in DECIDED if bd and k in bd}        # 4.297.0: a kept part stays decided
+                bd = dict(tmpl, **held, locations=locs, count=sum(int(d.get("count") or 0) for d in ds), from_forms=True,
                           status=(bd or {}).get("status", "Needs Review"), definitions=(bd or {}).get("definitions", []),
                           **({"selected_definition": bd["selected_definition"]} if bd and bd.get("selected_definition") else {}))
                 self.results[base] = bd

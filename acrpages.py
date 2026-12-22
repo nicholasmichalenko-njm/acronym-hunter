@@ -175,10 +175,50 @@ def _as_part(f, finds, results):
     return dict(f, term=base, found_as=f["term"])
 
 
+def cut(f, part):
+    """f narrowed to its part (Jov of JovMon): the part's letters in typed text, its share of the width in a picture."""
+    i, n = f["term"].find(part), max(1, len(f["term"]))
+    if i < 0:
+        return dict(f, term=part, cut=True)
+    out = dict(f, term=part, cut=True)
+    if "span" in f:
+        a, b = f["span"]
+        out["span"] = (a + i, a + i + len(part)) if b - a >= n else (a, b)
+    if "box" in f:
+        x0, y0, x1, y1 = f["box"]
+        w = (x1 - x0) / n
+        out["box"] = (x0 + i * w, y0, x0 + (i + len(part)) * w, y1)
+    return out
+
+
+def _split(finds, results):
+    """4.297.0 (FP-A): a find that is Not a term, or tied to a part, gives its spot to the parts decided from it: each keeps
+    its box there (in_find: the find it is in). A sought term is boxed only as it is written, capitals counting."""
+    finds = [f for f in finds if not (results.get(f["term"]) or {}).get("sought") or f["term"] in A_fold(f.get("line") or f["term"])
+             or f.get("drawn")]
+    out, gone = list(finds), []
+    for w in finds:
+        d = results.get(w["term"]) or {}
+        if not d.get("split") or state_of(d) not in ("not", "tied"):
+            continue
+        parts = [p for p in d["split"] if state_of(results.get(p) or {}) in ("list", "decide") and p in results]
+        for p in parts:
+            got = [g for g in out if g["term"] == p and g is not w and _within(g, w)]
+            for g in got:
+                out[out.index(g)] = dict(g, in_find=w)
+            if not got:
+                out.append(dict(cut(w, p), in_find=w))
+        if parts:
+            gone.append(id(w))
+    key = (lambda x: (x["span"][0], -x["span"][1])) if finds and "span" in finds[0] else (lambda x: 0)
+    return sorted([f for f in out if id(f) not in gone], key=key)
+
+
 def resolve(finds, results):
     """Two terms on the same spot (DC inside DC-RVM): while the part is still to decide it stays, with the whole term
     behind it (drawn dashed: partly found); once the part is decided, the whole term takes the spot."""
     out = []
+    finds = _split(finds, results)
     kept = lambda whole, part: (results.get(whole["term"]) or {}).get("form_of") == part["term"]   # 4.96.0 (acrkeep)
     finds = [_as_part(f, finds, results) for f in finds]
     for f in finds:

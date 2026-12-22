@@ -99,7 +99,7 @@ class Reader:
 
     def submit(self, image_bytes):
         key = hashlib.sha1(image_bytes).hexdigest()
-        if key in self.futs or self._known(key):
+        if key in self.futs or self._known(key) or getattr(self.A._typed_only, "kept", False):   # 4.297.0: kept words only
             return key
         if self.pool is None:
             self.gc_was = gc.isenabled()          # as bgwork: no cycle collection on a worker thread (window objects)
@@ -216,7 +216,7 @@ def office_pictures(z, ext):
 def prefetch_office(path, ext, say, prefix):
     """Reads a Word, PowerPoint or Excel file's pictures several at a time, ahead of the file's reader."""
     import app_gui as A
-    if ext not in _PARTS or getattr(A._typed_only, "on", False):
+    if ext not in _PARTS or getattr(A._typed_only, "on", False) or getattr(A._typed_only, "kept", False):
         return 0
     try:
         with zipfile.ZipFile(path) as z:

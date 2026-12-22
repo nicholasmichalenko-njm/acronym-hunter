@@ -964,6 +964,8 @@ def _count_picture():
 def read_image_bytes(image_bytes, page=False):
     if not _reads_pictures(page):
         return ""
+    if getattr(_typed_only, "kept", False):   # 4.297.0 (acrsought.load): the words kept with the effort, never a new read
+        return __import__("picpool").kept(hashlib.sha1(image_bytes).hexdigest()) or ""
     _count_picture()
     key = hashlib.sha1(image_bytes).hexdigest()
     if key not in _OCR_CACHE:          # 4.119.0: read before with this reader (kept with the effort): not read again
@@ -2486,6 +2488,7 @@ def analyze_batch(filepaths, status_callback, capture=None, ours=()):
         for label, reason in skips:
             record_skip(findings, label, reason)
         chunks, lists = LT.split(chunks) if os.path.normcase(os.path.abspath(filepath)) in ours else (chunks, ())
+        __import__("acrsought").note(filepath, chunks)     # 4.297.0 (FP-A): a part he decides is looked for in it at once
         match_chunks(findings, chunks, m)
         LT.note(findings, filepath, lists)
     finalize_symbols(findings, m)
