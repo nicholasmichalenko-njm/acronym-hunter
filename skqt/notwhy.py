@@ -30,6 +30,8 @@ SAYS = {
     "here": ("This page only", "Only here. It stays a find everywhere else in the effort."),
     "inword": ("Part of a word...", "Read inside a longer word, like A in Adjudicate. Never found inside that word again, "
                                     "in every effort on this PC; found on its own, it is still a find."),
+    "misread": ("Misread", "Read wrong, not worth fixing: ignored in this effort; its picture waits in the Training "
+                           "library"),        # MR-A (4.276.0, his cards 2026-12-21 15:55 MT), call (c)
     "ordinary": ("Ordinary word", "WILL, OF, CAUTION: on the shared Ordinary Words list, never offered again in any effort, "
                                   "in any capitals. Not the exclusion list."),     # 4.233.0 (OW1)
     "excl_effort": ("Exclusion list: this effort", "On purpose: the Exclusion List tab of this effort's workbook, as "
@@ -55,9 +57,15 @@ def _row(op, f, m, head, keys, fns):
     m.addLayout(row)
 
 
-def build(op, f, m, pictures):
+def read_finds(items):
+    """MR-A (4.276.0): the picked finds when every one was read from a picture or a scanned page (it has a reading
+    confidence), else []: a find typed in a document has no misread."""
+    return list(items) if items and all(x.get("conf") is not None for x in items) else []
+
+
+def build(op, f, m, pictures, reads=()):
     """The two rows, in the card's middle m (under Add and Author review). pictures: the picture finds of the one term
-    picked (Not text)."""
+    picked (Not text); reads: the picked finds when all were read from a picture (Misread, first on Never a term)."""
     from . import acrdecide as DC, acrselbar as SB, exclask as XA
     f.why = {}
     one = len(f.terms) == 1
@@ -65,12 +73,13 @@ def build(op, f, m, pictures):
             "doc": (lambda: DC.in_doc(op, f.terms)) if DC.doc_name(op) else None,
             "here": lambda: DC.here(op, f.terms),
             "inword": (lambda: part_word(op, f.terms[0])) if one else None}
-    never = {"ordinary": lambda: DC.exclude(op, f, "ordinary"),
+    never = {"misread": (lambda: DC.misread(op, f, list(reads))) if reads else None,
+             "ordinary": lambda: DC.exclude(op, f, "ordinary"),
              "excl_effort": (lambda: DC.exclude(op, f, "effort")) if XA.has_book(op.session) else None,
              "excl_every": lambda: DC.exclude(op, f, "every"),
              "nottext": (lambda: SB.not_text(op, pictures[0])) if pictures else None}
     _row(op, f, m, HERE_HEAD, ("effort", "doc", "here", "inword"), here)
-    _row(op, f, m, NEVER_HEAD, ("ordinary", "excl_effort", "excl_every", "nottext"), never)
+    _row(op, f, m, NEVER_HEAD, ("misread", "ordinary", "excl_effort", "excl_every", "nottext"), never)
     f.b_here, f.b_doc, f.b_nottext = f.why.get("here"), f.why.get("doc"), f.why.get("nottext")
     f.excl = {k[5:]: f.why[k] for k in ("excl_effort", "excl_every") if k in f.why}
     f.why_w = None

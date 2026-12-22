@@ -75,6 +75,20 @@ def picked_text(f):
     return "; ".join(got)
 
 
+def chosen_text(f, decided=True):
+    """4.277.0 (his card 2026-12-21 16:20 MT: "Yes, and nothing pre-picked"): the meaning the card's Exclusion list
+    buttons save: what was clicked, + Also'd or typed on this card, as picked_text gives it. The first known meaning the
+    card opens with is a guess, not a choice, and is not saved; a meaning already decided in the effort is, unless
+    decided is False (a longer term from Edit the find is not the term that meaning was decided for)."""
+    if getattr(f, "chose", False):
+        return picked_text(f)
+    return "; ".join(getattr(f, "decided_means", []) or []) if decided else ""
+
+
+def _chose(f):
+    f.chose = True
+
+
 def count(f):
     return len([m for m in picked_text(f).split("; ") if m])
 
@@ -85,6 +99,7 @@ def pick(f, k):
     if k and 0 < k <= len(xs):
         return choose(f, xs[k - 1]["definition"])
     f.picked = []
+    _chose(f)
     refresh(f)
     return 0
 
@@ -94,6 +109,7 @@ def choose(f, m):
     f.picked = [m]
     if getattr(f, "typed", None) is not None:
         f.typed.clear()
+    _chose(f)
     refresh(f)
     return m
 
@@ -102,6 +118,7 @@ def also(f, m):
     """+ Also: this meaning beside the ones picked."""
     if m not in f.picked:
         f.picked.append(m)
+    _chose(f)
     refresh(f)
     diag.activity("acronym_meaning_also")
     return list(f.picked)
@@ -123,6 +140,7 @@ def none(f):
     f.picked = []
     if getattr(f, "typed", None) is not None:
         f.typed.clear()
+    _chose(f)
     refresh(f)
     return 0
 
@@ -333,7 +351,7 @@ def _typed_row(f, col):
     r = QHBoxLayout(); r.setContentsMargins(6, 4, 6, 4); r.setSpacing(4)
     f.typed = QLineEdit(); f.typed.setPlaceholderText(NEW if f.all_means else "No meaning found: type one")
     f.typed.setToolTip("Right-click for subscript, superscript and symbols. With a meaning picked, + Also keeps both")
-    f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    f.typed.textEdited.connect(lambda txt: (setattr(f, "picked", []) if txt.strip() else None, _chose(f), refresh(f)))
     r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed))
     col.addLayout(r)
 
@@ -347,6 +365,7 @@ def build(op, host, items):
     f, v = SB._frame(op); f.kind = "decide"
     f.terms, f.items = terms, items
     f.sugs, f.picked, f.all_means, f.mean_rows, f.cand = [], [], [], [], None
+    f.chose, f.decided_means = False, []                 # 4.277.0: nothing chosen yet; the effort's decided meanings
     f.panels, f.op, f.none_row = [], op, None
     mk = LT.marks(s)
     one = len(terms) == 1
@@ -358,6 +377,7 @@ def build(op, host, items):
         f.sugs = f.all_means[:INLINE]
         dec = [x["definition"] for x in f.all_means if x["decided"]]
         f.picked = dec or ([f.all_means[0]["definition"]] if f.all_means else [])
+        f.decided_means = list(dec)
         box, col = _box()
         f.inline_rows, f.mean_scroll, f.b_all = _scrolled(f, col), None, None    # 4.188.1: every meaning, here
         f.mean_scroll = getattr(f, "_scroll", None)
@@ -369,8 +389,10 @@ def build(op, host, items):
         import acrplace as AP
         f.whole = QLineEdit(AP.combined(items)); f.whole.setPlaceholderText("The one term these spell")
         m.addWidget(D.label("Combine into", "muted", wrap=False)); m.addWidget(f.whole)
+        from . import symbols as SYM      # 4.277.0 (his words 2026-12-21 16:31 MT): the symbol tools here too
+        row, f.whole_tools = SYM.tools(f.whole); m.addLayout(row)
         f.typed = QLineEdit(); f.typed.setPlaceholderText("Its definition (type it, or leave it empty for now)")
-        m.addWidget(f.typed)
+        r = QHBoxLayout(); r.addWidget(f.typed, 1); r.addWidget(SYM.button(f.typed)); m.addLayout(r)
         f.says = D.label("", "muted"); m.addWidget(f.says)
         f.whole.textChanged.connect(lambda _t: SB._say_combine(f))
     types = {AG.type_of(s.results.get(t) or {}) for t in terms}
@@ -396,7 +418,7 @@ def build(op, host, items):
         f.b_later.setToolTip((f.b_later.toolTip() + K.tip("acr:review")).strip())
     if K.tip("acr:add"):
         f.main.setToolTip((f.main.toolTip() + K.tip("acr:add")).strip())
-    NW.build(op, f, m, picture_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
+    NW.build(op, f, m, picture_finds(items), NW.read_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
     if not one:
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
         SB._say_combine(f)
@@ -631,6 +653,13 @@ def _fix_panel(op, f, v, t):
         b.setToolTip(DC.label(k, True).split("  ")[0]); b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
         r.addWidget(b); f.fix_btns[k] = b
     col.addLayout(r)
+    r = QHBoxLayout(); r.setSpacing(6)            # WX-A (4.277.0; his card 2026-12-21 16:09 MT): a longer term typed or
+    f.fix_excl = {}                               # highlighted goes whole to the exclusion list he picks (relabel shows them)
+    for k in ("ordinary", "effort", "every"):     # his words 16:28 MT: a fixed read too, and Ordinary word
+        b = D.button(DC.EXCL_FIXED[k], None, lambda _c=False, k=k: DC.excl_fixed(op, f, k))
+        b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed); b.setVisible(False)
+        r.addWidget(b); f.fix_excl[k] = b
+    col.addLayout(r)
     b = D.button("Back", "ghost", lambda: (f.cand.setText(t), back(op, f)), "Back to the card; the term stays as read")
     col.addWidget(b, 0, Qt.AlignLeft)
 
@@ -672,7 +701,8 @@ def open_all(op, f):
     box, inner = _box()
     rows = _list(f, inner, f.all_means)
     typed = QLineEdit(f.typed.text()); typed.setPlaceholderText(NEW)
-    typed.textEdited.connect(lambda txt: (f.typed.setText(txt), setattr(f, "picked", []) if txt.strip() else None, refresh(f)))
+    typed.textEdited.connect(lambda txt: (f.typed.setText(txt), setattr(f, "picked", []) if txt.strip() else None, _chose(f),
+                                          refresh(f)))
     tr = QHBoxLayout(); tr.setContentsMargins(6, 4, 6, 4); tr.addWidget(typed, 1); inner.addLayout(tr)
     col.addWidget(box)
 
