@@ -2218,7 +2218,7 @@ def match_chunks(findings, chunks, m):
         J = __import__("acrjoined")
         whole = __import__("acrheld").spans(text, loc_label, m, findings)   # PT-A: Eb/N0 holds its N0
         held = whole + J.hold(text, loc_label, m, in_caps_run, whole)    # 4.30.8: joined runs, settled when every file is matched
-        held = __import__("docnumbers").hold(text, loc_label, m, findings, held + __import__("labelref").spans(text))   # LB1; DN-A
+        held = __import__("unitpower").hold(text, loc_label, m, findings, __import__("docnumbers").hold(text, loc_label, m, findings, held + __import__("labelref").spans(text)))   # LB1; DN-A; UP-A
         in_held = lambda span: any(a < span[1] and span[0] < b for a, b in held)
 
         # Gate 1 & 2: Unified Database (Exclusions & Inclusions)

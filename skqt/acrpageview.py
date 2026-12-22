@@ -16,7 +16,7 @@ import acrfixbox as _FB, acrlater as LT
 import acrpages as AG
 import app_gui as A
 import diag
-from . import acrdragkeep as _DK
+from . import acrdragkeep as _DK, findgrip as _GR
 from . import acrmargin as MG
 from . import acrmove as MV
 from . import decidecard as _EF, design as D
@@ -118,6 +118,7 @@ class OnPage(QWidget):
         for sb in (self.view.horizontalScrollBar(), self.view.verticalScrollBar(), self.text.verticalScrollBar()):
             sb.valueChanged.connect(lambda _v: self.place_bar())
             sb.rangeChanged.connect(lambda _a, _b: self.place_bar())       # 4.56.0: a zoom or a resize moves the find too
+        _GR.attach(self)                         # RB-A: handles on a selected find's box
         _DK.watch(self)                          # 4.276.0: was the card's meaning box in use before a drag
         MG.gutter(self, True)                    # 4.56.0: the card's right margin while On the page shows (acrtabs.switch)
 
@@ -381,7 +382,7 @@ class OnPage(QWidget):
             if st == "not" and not self.show_not:
                 continue
             col = AG.COLORS["sel"] if i in self.sel else AG.COLORS.get(st, "#9CA3AF")
-            x0, y0, x1, y1 = x["box"]
+            x0, y0, x1, y1 = _GR.box_of(self, x)      # RB-A: a box resized on its card
             it = QGraphicsRectItem(QRectF(x0 - 3, y0 - 3, (x1 - x0) + 6, (y1 - y0) + 6))
             qc = QColor(col)
             if self.sel and i not in self.sel and st != "decide":
@@ -419,6 +420,7 @@ class OnPage(QWidget):
             it = QGraphicsRectItem(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1]))
             pen = QPen(QColor(AG.COLORS["new"])); pen.setWidthF(2); pen.setCosmetic(True); pen.setStyle(Qt.DashLine)
             it.setPen(pen); it.setZValue(5); sc.addItem(it); self._drawn.append(it)
+        _GR.draw(self)                                   # RB-A: handles on the selected find's box
 
     def visible(self, i):
         x = self.items[i]
@@ -576,6 +578,7 @@ class OnPage(QWidget):
 
     # ------------------------------------------------------------ the selection and its bar
     def select(self, idx):
+        _GR.forget(self)                                 # RB-A: a resize goes with its card
         self.sel = [i for i in idx if 0 <= i < len(self.items)]
         self.new_text, self.new_area, self.part_terms = "", None, []
         if self.state == "picture":
@@ -647,14 +650,14 @@ class OnPage(QWidget):
             return None
         _DK.fresh(self)                                    # 4.276.0: a new card; a drag replaces it
         self.bar = SB.build(self, MG.host(self))           # 4.56.0: a child of the view, in its right margin
-        self.bar.show()
+        self.bar.show(); _GR.draw(self)                 # RB-A: its find's handles
         self.place_bar()
         return self.bar
 
     def close_bar(self):
         if self.bar is not None:
             self.bar.hide(); self.bar.deleteLater()        # 4.30.4: it keeps its parent until Qt deletes it (no moment as a window of its own)
-        self.bar = None
+        self.bar = None; _GR.draw(self)                  # RB-A: no card, no handles
         return None
 
     def sel_rect(self):
