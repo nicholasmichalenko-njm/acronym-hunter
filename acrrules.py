@@ -357,7 +357,7 @@ class AcronymRules:
         """Files in the effort's customer documents folder (Word, PowerPoint, Excel, PDF)."""
         if self.effort is None:
             return []
-        info = self.efforts.get(self.effort.name) or {}
+        info = self.efforts.get(__import__("programdocs").home_name(self)) or {}
         d = info.get("customer_dir") or ""
         if not d or not os.path.isdir(d):
             return []
@@ -633,7 +633,7 @@ class AcronymRules:
     def kw_sources(self):
         """[(path, 'customer' or 'ours')]: the customer documents, and our volumes / scanned files."""
         L = self.effort
-        info = (self.efforts.get(L.name) or {}) if L is not None else {}
+        info = (self.efforts.get(__import__("programdocs").home_name(self)) or {}) if L is not None else {}
         out, seen = [], set()
         cd = info.get("customer_dir") or ""
         if cd and os.path.isdir(cd):

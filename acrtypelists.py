@@ -167,7 +167,7 @@ def export(sess, folder, scope=None, approved_only=False):
     L = sess.effort
     if L is None or not folder:
         return None
-    info = sess.efforts.get(L.name) or {}
+    info = sess.efforts.get(__import__("programdocs").home_name(sess)) or {}
     scope = scope or info.get("list_format", "whole")
     rows = _sorted(sess._list_rows(approved_only))
     xs = lists(getattr(sess, "ws", None))

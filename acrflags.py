@@ -29,7 +29,7 @@ FIXED, STILL = "Fixed in this draft", "Still there"
 
 
 def _path(ws):
-    root = getattr(ws, "root", None) or getattr(ws, "folder", None)        # an effort's workspace, or its record
+    root = getattr(ws, "flags_root", None) or getattr(ws, "root", None) or getattr(ws, "folder", None)   # 4.295.0: a program document's own; an effort's workspace, or its record
     return os.path.join(root, FILE) if root else None
 
 

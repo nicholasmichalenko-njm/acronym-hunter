@@ -82,7 +82,8 @@ def effort_book(session):
     if L is None or not getattr(L, "path", ""):
         return None
     import effortbookfile as EBF
-    return EffortBook(EBF.book_path(L.path, L.name))
+    import programdocs as PD                                 # 4.295.0 (PB-B): a program's one list, whichever document is open
+    return EffortBook(EBF.book_path(*PD.home_of(session)))
 
 
 def _sheet(tab, folder):

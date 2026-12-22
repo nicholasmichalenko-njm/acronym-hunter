@@ -5,7 +5,7 @@ its place; table and figure numbers suggested as Not a term; plurals joined to t
 Definition order (stated on screen; 4.151.0, CL1, his words 2026-12-07 10:48 MT): the effort's list, then the customer's
 list, then the customer's documents, then this PC's database. Suggest, never decide: the bulk add names its terms and its reason.
 
-suggestions(d) -> [{"definition", "source", "why", "where"}]     source: "List" | "Customer's list" | "Customer" | "Text" | "This PC"
+suggestions(d) -> [{"definition", "source", "why", "where"}]     source: "List" | "Program" | "Customer's list" | "Customer" | "Text" | "This PC"
     a customer's-list row also has "lists" (the lists' names) and "customer": True (its color on the card)
 one_customer(results, kind_of=None) -> [terms]: to decide, exactly one customer meaning (one customer-list meaning, or
     one spelled out in the customer's documents with no customer list), nothing that disagrees; customer_meaning(d) is it
@@ -17,7 +17,7 @@ import re
 
 import acrcustlist as CL
 
-ORDER = ("List", CL.SOURCE, "Customer", "Text", "This PC")
+ORDER = ("List", "Program", CL.SOURCE, "Customer", "Text", "This PC")
 _NUMBERED = re.compile(r"^(?:[A-Z]{1,2}-\d+(?:\.\d+)*[a-z]?|[A-Z]\.\d+(?:\.\d+)*|\d+[A-Z]?)$")
 
 
@@ -36,6 +36,8 @@ def suggestions(d):
         out.append({"definition": _clean(defn), "source": source, "why": why, "where": where, **more})
     if _clean(d.get("list_definition")):
         add(d["list_definition"], "List", "In the effort's list")
+    for x in d.get("program_meanings") or []:            # 4.295.0 (PB-B): decided in another document of the program
+        add(x["definition"], "Program", x["why"])
     for x in d.get("client_definitions") or []:          # 4.151.0 (CL1): the customer's list before their documents
         ns = CL.names(d, x)
         add(x, CL.SOURCE, CL.says(ns), lists=ns, customer=True)

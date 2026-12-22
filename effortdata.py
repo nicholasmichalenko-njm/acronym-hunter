@@ -77,7 +77,7 @@ def _acronyms(effort_path):
     import effort as E
     keep, ignore = [], []
     try:
-        lst = E.EffortList(effort_path).load()
+        lst = __import__("programdocs").merged(effort_path)     # 4.295.0 (PB-B): a program's documents, read as one
         for t in lst.order:
             row = lst.rows.get(t) or {}
             st = row.get("Status") or E.IN

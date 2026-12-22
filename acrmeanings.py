@@ -15,7 +15,7 @@ import re
 import acrsuggest as AS
 
 WORDS = {"List": "the effort's list", "Customer": "the customer's documents", "Customer's list": "the customer's list",
-         "This PC": "this PC's database", "Text": "the text",
+         "Program": "another program document", "This PC": "this PC's database", "Text": "the text",
          "Unit": "built from the unit and its power"}
 _DB = {"key": None, "include": {}}
 
@@ -84,7 +84,7 @@ def words(source):
 
 def said(x):
     """Where one suggestion comes from, as shown beside it (4.168.3, TX1: the text's own, with its place)."""
-    return x["why"] if x.get("customer") or x.get("text") else words(x["source"])
+    return x["why"] if x.get("customer") or x.get("text") or x["source"] == "Program" else words(x["source"])
 
 
 def tip(xs):

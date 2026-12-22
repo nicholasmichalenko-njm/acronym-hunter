@@ -187,7 +187,7 @@ def put_list(s, p):
                         **{k: v for k, v in rows[t].items() if k in E.COLUMNS and k != "Term"})
     nots = [t for t in back if rows[t].get("Status") == "Not a term"]
     if nots:
-        __import__("notterms").note(nots, L.name, on=True)
+        s._note_not(nots, True)
     s._save_effort_list()
     s.apply_effort()
     s.save()
