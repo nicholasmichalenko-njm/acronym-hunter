@@ -236,7 +236,7 @@ check("the legend says each tag's word, then filled and outline", [(t, f, wd) fo
       ("Abb", False, "outline: no definition yet")], TG.LEGEND)
 w.go("acronyms"); pump()
 ap.tabs.setCurrentIndex(0); pump()
-sw = [x for x in ap.onpage.findChildren(TG.Swatch) if x.isVisibleTo(w)]
+sw = [x for x in ap.onpage.legend_w.findChildren(TG.Swatch) if x.isVisibleTo(w)]
 check("the legend is above the page, with the status key", len(sw) == 6, len(sw))
 w.go("acrlist"); pump()
 check("... and above List", len([x for x in lp.findChildren(TG.Swatch) if x.isVisibleTo(w)]) == 6)

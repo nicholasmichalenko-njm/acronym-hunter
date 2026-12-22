@@ -157,6 +157,15 @@ QB.set_chosen(["edit"]); QB._rebuild(op)
 m = QB.choose_menu(op.quick, run=False)
 {a.data(): a for a in m.actions() if a.isCheckable()}["edit"].setChecked(False); app.processEvents()
 check("the last button cannot be unticked: the bar keeps one, so it can still be right-clicked", list(op.quick.btns) == ["edit"])
-QB.set_chosen(None)
+QB.set_chosen(None); QB._rebuild(op)
+sp = ap.decide_split                                       # his words 2026-12-21 19:35 MT: the list drags narrower
+for sizes in ([10, 3000], [600, 700]):
+    sp.setSizes(sizes)
+    for _ in range(5):
+        app.processEvents(); time.sleep(0.01)
+    vp = MG.host(op).viewport().geometry()
+    check(f"the bar dragged to {sp.sizes()[0]}: the Decision Card is still in the margin, off the page's words, the Quick Bar with its find",
+          op.bar.geometry().left() > vp.right() and op.bar.geometry().right() <= MG.host(op).width()
+          and op.quick.geometry().right() <= vp.right(), (op.bar.geometry(), vp, op.quick.geometry()))
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)

@@ -88,6 +88,19 @@ while MO.settings().get(DP.LIST_KEY) is None and time.time() - t0 < 3:
     app.processEvents(); time.sleep(0.05)
 check("Decide: the dragged width is kept", int(MO.settings().get(DP.LIST_KEY) or 0) == sp.sizes()[0], (MO.settings().get(DP.LIST_KEY), sp.sizes()))
 
+# ---- 4.292.0: the list narrower, the legend over both (his words 2026-12-21 19:35 MT)
+sp.setSizes([10, 3000]); app.processEvents()
+check("Decide: the list drags much narrower than before (was 359 at least)", sp.sizes()[0] <= 200, sp.sizes())
+check("Decide: nothing over the list is cut off when it is narrow", all(x.mapTo(ap.decide_list, x.rect().topRight()).x()
+      <= ap.decide_list.width() for x in (box, ap.show_box, ap.showing, ap.table)))
+lg = ap.onpage.legend_w
+check("Decide: the legend is above the list and the page, across both, not inside the bar's reach", lg.isVisibleTo(w)
+      and not sp.isAncestorOf(lg) and lg.width() == sp.width() and lg.geometry().bottom() <= sp.geometry().top(), (lg.geometry(), sp.geometry()))
+g0 = lg.geometry(); sp.setSizes([900, 400]); app.processEvents()
+check("Decide: dragging the bar leaves the legend where it is", lg.geometry() == g0, (g0, lg.geometry()))
+MO.save(**{DP.LIST_KEY: 150})
+check("Decide: a narrow width is kept for next time", DP.list_width() == 150, DP.list_width())
+
 # ---- Lists: the Document chooser
 s.add(["KGS", "KQZ", "KLMB"])
 s.effort.rows["KQZ"]["Used in volumes"] = "Kestrel Technical"

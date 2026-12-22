@@ -319,7 +319,7 @@ def _together(page):
     (its Show over it; the type key is the page's) on the left, the page on the right, a bar between them to drag; the pages list,
     its document chooser and the hint under the page go (C13, C14)."""
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QHBoxLayout, QSplitter, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QSplitter, QVBoxLayout, QWidget
     from . import colpick as CP
     op = page.onpage
     left = op.layout().itemAt(0).layout()                  # the pages list's column: kept, unseen, in a hidden holder (its
@@ -334,15 +334,16 @@ def _together(page):
     lv = QVBoxLayout(page.decide_list); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["s"])
     from . import acrdocpick as DP
     lv.addWidget(DP.row(page.showing_box))                 # 4.214.0 (DP1): one document at a time
+    for wd in (page.showing_box, page.show_box):           # 4.292.0: they narrow with the list, down to LIST_MIN
+        wd.setMinimumWidth(70); wd.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+    page.showing.setWordWrap(True)
     top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
     for wd in (page.show_box, page.showing):
         page.counts_row.removeWidget(wd)
-        top.addWidget(wd)
-    page.show_box.setMinimumWidth(160)
-    top.addStretch(1)
+        top.addWidget(wd, 1 if wd is page.showing else 0)
     lv.addLayout(top)
     lv.addWidget(page.table, 1)
-    page.table.setMinimumWidth(260)
+    page.table.setMinimumWidth(DP.LIST_MIN)
     page.table.col_name, page.table.col_usual = "decide_terms", list(DECIDE_COLS)
     saved = CP._saved("decide_terms")
     CP.apply(page.table, sorted(saved) if saved else list(DECIDE_COLS))
@@ -360,8 +361,12 @@ def _together(page):
     page.decide_split.setStretchFactor(1, 1)
     page.decide_split.setSizes([DP.list_width(), 1000])   # 4.214.0 (DP1): wider (was 380), and kept as dragged
     DP.keep_width(page.decide_split)
+    op.margin_follow = __import__("skqt.acrmargin", fromlist=["x"]).Follow(op)    # 4.292.0: the card follows the page's width
     op.setVisible(True)                                    # the stack had hidden it while As a list showed
-    stack.insertWidget(0, page.decide_split)
+    page.decide_view = QWidget()                           # 4.292.0 (his words 2026-12-21 19:35 MT: "The legend also seems to
+    dv = QVBoxLayout(page.decide_view); dv.setContentsMargins(0, 0, 0, 0); dv.setSpacing(D.SPACE["s"])   # get stuck with the
+    dv.addWidget(op.legend_w); dv.addWidget(page.decide_split, 1)       # bar ... I think it needs to be above this space")
+    stack.insertWidget(0, page.decide_view)
     stack.setCurrentIndex(0)
     __import__("skqt.partnames", fromlist=["x"]).decide(page)   # PN-A (4.291.0): the parts name themselves in their hovers
 
