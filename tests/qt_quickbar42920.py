@@ -167,6 +167,14 @@ for sizes in ([10, 3000], [600, 700]):
     check(f"the bar dragged to {sp.sizes()[0]}: the Decision Card is still in the margin, off the page's words, the Quick Bar with its find",
           op.bar.geometry().left() > vp.right() and op.bar.geometry().right() <= MG.host(op).width()
           and op.quick.geometry().right() <= vp.right(), (op.bar.geometry(), vp, op.quick.geometry()))
+keep_items, said = op.items, ""                        # a new scan left fewer finds than the open card names
+op.items = []
+try:
+    placed = MG.place(op)
+except IndexError as e:
+    placed, said = "error", str(e)
+op.items = keep_items
+check("the page's width changing while a new scan has taken the card's find places nothing, and raises nothing", placed is None, (placed, said))
 # his words 2026-12-21 20:00 MT: "The justification of the headers and the content beneath them needs to be the same"
 from PySide6.QtWidgets import QTableWidget, QTableWidgetItem
 import glob, re
