@@ -74,7 +74,8 @@ class OnPage(QWidget):
         h.addLayout(left)
         mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
         from .adaptive import FlowLayout                 # SF12 (4.167.4): the key wraps, so the page fits a narrow window
-        top = self.legend_row = FlowLayout(); top.setSpacing(D.SPACE["s"])
+        self.legend_w = QWidget()                        # 4.292.0: Decide puts it over the list and the page (acrdecidetab)
+        top = self.legend_row = FlowLayout(self.legend_w); top.setSpacing(D.SPACE["s"])
         for name, col, fill in (("to decide", AG.COLORS["decide"], "rgba(252,231,161,160)"), ("added to effort list", AG.COLORS["list"], "transparent"),
                                 ("read with doubt", AG.COLORS["doubt"], "transparent"), ("for author review", AG.COLORS["later"], "transparent"),
                                 ("skipped here", AG.COLORS["skipped"], "transparent"),
@@ -82,7 +83,7 @@ class OnPage(QWidget):
             sw = QFrame(); sw.setFixedSize(12, 12); sw.setStyleSheet(f"QFrame{{border:2px solid {col};background:{fill}}}")
             top.addWidget(sw); top.addWidget(D.label(name, "muted", wrap=False))
         __import__("skqt.acrtag", fromlist=["x"]).legend(top)   # 4.169.0: what the tags and their fill mean, on the colours' line (it wraps when narrow)
-        mid.addLayout(top)
+        mid.addWidget(self.legend_w)
         self.where = D.label("", "muted"); mid.addWidget(self.where)    # SF12: its own line, wrapped
         self.stack = QStackedWidget()
         self.view = FV.PicView(); self.view.on_click = self.clicked; self.view.on_area = self.dragged

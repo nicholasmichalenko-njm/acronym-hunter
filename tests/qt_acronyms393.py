@@ -68,7 +68,7 @@ for t in ("TT8C", "DC", "DC-RVM"):                                   # the pictu
 ap.fill(); app.processEvents()
 check("4.212.0 (AM3): Decide is one view, the term list beside the page (no view switch)", not ap.tabs.isVisibleTo(w)
       and ap.head_w.isVisible() and ap.table.isVisibleTo(w))
-check("it opens on the page while finds are left to decide", ap.tab_stack.currentWidget() is ap.decide_split and op.isVisibleTo(w))
+check("it opens on the page while finds are left to decide", ap.tab_stack.currentWidget() is ap.decide_view and op.isVisibleTo(w))
 check("On the page has one main button, Next page with finds (4.56.0: Page done is gone), and at most five commands",
       ap.on_bar.main is ap.b_nextpage and ap.b_nextpage.text() == "Next page with finds" and not hasattr(ap, "b_pagedone")
       and len(ap.on_bar.commands) <= 5 and ap.bars.currentWidget() is ap.on_bar)

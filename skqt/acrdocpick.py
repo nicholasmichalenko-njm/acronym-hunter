@@ -19,6 +19,7 @@ from . import design as D
 
 ALL = "All documents"
 LIST_W, LIST_KEY = 520, "acr_decide_list_w"
+LIST_MIN = 140                   # 4.292.0 (his words 2026-12-21 19:35 MT: "allow more dragging to the left to be smaller")
 
 
 def docs_of(d):
@@ -96,7 +97,7 @@ def fill(b, results, terms=None, more=()):
 def list_width():
     try:
         from . import modes as MO
-        return max(260, int(MO.settings().get(LIST_KEY) or LIST_W))
+        return max(LIST_MIN, int(MO.settings().get(LIST_KEY) or LIST_W))
     except Exception:  # noqa: BLE001
         diag.swallowed()
         return LIST_W

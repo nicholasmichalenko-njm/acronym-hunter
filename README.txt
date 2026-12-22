@@ -343,7 +343,9 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   when your database knows two or more meanings it is faded, so you pick on the card.
 - Right-click those buttons to choose them (4.292.0): tick any choice of the Decision Card to add its button, untick
   one to remove it, up to six, kept on this PC. Back to the usual four puts back Add, Not a term, Not text or
-  Ordinary, and Edit. The bar shows for one find at a time and hides while Edit the find is open.
+  Ordinary, and Edit.
+- Drag the bar between the term list and the page to make the list much narrower (4.292.0); the width is kept. The
+  color key is above both, and the Decision Card and those buttons follow the page. The bar shows for one find at a time and hides while Edit the find is open.
 
 ACRONYMS, 4.168.2
 - A letter after a label word (Appendix F, Sections L and M) is not a find in that place.

@@ -381,6 +381,29 @@ def place(op):
         return None
 
 
+
+class Follow(QObject):
+    """4.292.0: the bar between the list and the page dragged, or the window resized: the card and the Quick Bar are put
+    in place again at the page's new width (before, they stayed where the old width had put them)."""
+
+    def __init__(self, op):
+        super().__init__(op)
+        from PySide6.QtCore import QTimer
+        self.op = op
+        self.timer = QTimer(self, singleShot=True, interval=0)
+        self.timer.timeout.connect(self.again)
+        op.stack.installEventFilter(self)
+
+    def eventFilter(self, _obj, e):
+        if e.type() == QEvent.Resize and getattr(self.op, "bar", None) is not None:
+            self.timer.start()
+        return False
+
+    def again(self):
+        if getattr(self.op, "bar", None) is not None:
+            self.op.place_bar()
+
+
 def _quick(op):
     """CS-A: the quick bar follows its find (a plain import, so the build bundles it)."""
     from . import quickbar
