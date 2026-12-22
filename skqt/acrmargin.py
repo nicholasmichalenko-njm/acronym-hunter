@@ -212,7 +212,7 @@ def move_to(op, at, save=True):
 
 
 def views(op):
-    return (op.view, op.text)
+    return tuple(v for v in (getattr(op, "pic_view", op.view), op.text, getattr(op, "doc_view", None)) if v is not None)
 
 
 def gutter(op, on):
@@ -240,7 +240,7 @@ def gutter(op, on):
 
 def host(op):
     """The view the card is a child of: the picture's or the typed text's (not their viewport)."""
-    return op.view if op.state == "picture" else op.text
+    return op.view if op.state in ("picture", "pages") else op.text
 
 
 def frame(op):
@@ -313,7 +313,7 @@ def first_top(op):
     r = op.sel_rect()
     if r is None:
         return None
-    vp = (op.view if op.state == "picture" else op.text).viewport()
+    vp = (op.view if op.state in ("picture", "pages") else op.text).viewport()
     return vp.geometry().top() + r.top()
 
 

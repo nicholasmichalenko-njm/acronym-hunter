@@ -19,6 +19,7 @@ import diag
 from . import acrmargin as MG
 from . import acrmove as MV
 from . import decidecard as _EF, design as D
+from . import acrwordview as WV
 from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
 from .whereview import parse_loc
@@ -71,7 +72,7 @@ class OnPage(QWidget):
         left.addWidget(self.list, 1)
         self.foot = D.label("", "muted"); left.addWidget(self.foot)
         h.addLayout(left)
-        mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
+        mid = self.mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
         from .adaptive import FlowLayout                 # SF12 (4.167.4): the key wraps, so the page fits a narrow window
         top = self.legend_row = FlowLayout(); top.setSpacing(D.SPACE["s"])
         for name, col, fill in (("to decide", AG.COLORS["decide"], "rgba(252,231,161,160)"), ("added to effort list", AG.COLORS["list"], "transparent"),
@@ -102,7 +103,7 @@ class OnPage(QWidget):
         for w in (self.view, self.text, self.empty):
             self.stack.addWidget(w)
         mid.addWidget(self.stack, 1)
-        hint = QHBoxLayout()
+        hint = self.hint_row = QHBoxLayout()
         self.hint = D.label("Click a box to select it; Ctrl or Shift adds; drag on the page to select every find inside. Drag "
                             "around words that were not found to add them.", "muted")
         self.undo_lab = D.label("", None); self.undo_lab.setTextFormat(Qt.RichText)   # SF12: wraps
@@ -117,6 +118,7 @@ class OnPage(QWidget):
         for sb in (self.view.horizontalScrollBar(), self.view.verticalScrollBar(), self.text.verticalScrollBar()):
             sb.valueChanged.connect(lambda _v: self.place_bar())
             sb.rangeChanged.connect(lambda _a, _b: self.place_bar())       # 4.56.0: a zoom or a resize moves the find too
+        WV.install(self)                         # WP-A (4.283.0): a Word file on its own pages, Back
         MG.gutter(self, True)                    # 4.56.0: the card's right margin while On the page shows (acrtabs.switch)
 
     # ------------------------------------------------------------ the pages
@@ -250,7 +252,7 @@ class OnPage(QWidget):
         __import__("skqt.acrviewkeep", fromlist=["x"]).leaving(self)  # 4.187.7: its zoom and place, for the next page
         self.key, self.items, self.sel, self.lines = key, [], [], []
         self.new_text, self.new_area, self.drag_box, self.part_terms = "", None, None, []
-        self.close_bar()
+        self.close_bar(); WV.leaving(self)
         for i in range(self.list.count()):
             if self.list.item(i).data(Qt.UserRole) == key:
                 self.list.blockSignals(True); self.list.setCurrentRow(i); self.list.blockSignals(False)
@@ -267,8 +269,8 @@ class OnPage(QWidget):
         except Exception:  # noqa: BLE001  the typed text can still show
             diag.swallowed()
             srcs, idx = [], None
-        if idx is None:
-            return self.show_text(path)
+        if idx is None:                                  # WP-A: a Word file's pages, else its text
+            return WV.show(self, path) or WV.text(self, path)
         if key in _PICS:
             return self.paint(*_PICS[key])
         self.state = "reading"
@@ -417,6 +419,8 @@ class OnPage(QWidget):
             it = QGraphicsRectItem(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1]))
             pen = QPen(QColor(AG.COLORS["new"])); pen.setWidthF(2); pen.setCosmetic(True); pen.setStyle(Qt.DashLine)
             it.setPen(pen); it.setZValue(5); sc.addItem(it); self._drawn.append(it)
+        if self.state == "pages":
+            WV.trim_tags(self)
 
     def visible(self, i):
         x = self.items[i]
@@ -543,7 +547,7 @@ class OnPage(QWidget):
 
     def area_words(self):
         """4.135.0: every reading inside the last box dragged, top to bottom, finds included (a longer term)."""
-        if self.drag_box is None or self.state != "picture":
+        if self.drag_box is None or self.state not in ("picture", "pages"):
             return ""
         got = sorted((b, t) for b, t, _c in self.lines if AG.inside(b, self.drag_box))
         return " ".join(t for _b, t in sorted(got, key=lambda r: (round(r[0][1] / 12), r[0][0])))
@@ -576,7 +580,7 @@ class OnPage(QWidget):
     def select(self, idx):
         self.sel = [i for i in idx if 0 <= i < len(self.items)]
         self.new_text, self.new_area, self.part_terms = "", None, []
-        if self.state == "picture":
+        if self.state in ("picture", "pages"):
             self.draw_boxes()
         elif self.state == "text":
             self.draw_text()
@@ -608,6 +612,8 @@ class OnPage(QWidget):
         the find in the middle of the view, its zoom kept (a picture), or its line a third of the way down (text)."""
         try:
             x = self.items[i]
+            if self.state == "pages":                # WP-A: a glide only when it is out of view
+                return WV.into_view(self, i)
             if __import__("skqt.acrviewkeep", fromlist=["x"]).keeps(self):   # 4.187.7: Keep my zoom and place
                 return self.place_bar() or True
             if self.state == "picture" and self.view.pix is not None:
@@ -641,7 +647,7 @@ class OnPage(QWidget):
     def show_bar(self):
         from . import acrselbar as SB
         self.close_bar()
-        if self.state == "picture" and self.new_area is not None:
+        if self.state in ("picture", "pages") and self.new_area is not None:
             self.draw_boxes()
         if not self.sel and not self.new_text and self.new_area is None:
             return None
@@ -659,7 +665,7 @@ class OnPage(QWidget):
     def sel_rect(self):
         """The selection's rectangle in the view's viewport."""
         from PySide6.QtCore import QRect
-        if self.state == "picture":
+        if self.state in ("picture", "pages"):
             boxes = [self.items[i]["box"] for i in self.sel] or ([self.new_area] if self.new_area else [])
             if not boxes:
                 return None
@@ -701,6 +707,8 @@ class OnPage(QWidget):
             self.items = AG.resolve(finds, self.session.results)
             self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
             self.draw_boxes()
+        elif self.state == "pages":
+            self.items = WV.items_for(self, self.key); WV.draw(self)
         elif self.state == "text":
             self.items = AG.resolve(AG.all_spans(self.src_text, self.terms_here()), self.session.results)
             self.draw_text()

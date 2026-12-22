@@ -211,6 +211,9 @@ def decided(op, msg="", undo=None, move=True, line=None):
     """Every decision ends here. line: the sentence for the line with Undo; undo: a function that takes the press back.
     Then the page and the list are drawn again and (move) the next find to decide is selected."""
     after = handled(op)
+    if after is not None:                            # WP-A (4.283.0): Back returns to the find just decided
+        op.back_to = (op.key, after)
+        getattr(op, "wp_back", None) is not None and op.wp_back.setVisible(True)
     if line is not None:
         op.undo = {"line": line, "fn": undo, "find": (op.key, after)} if undo is not None else None
         op.undo_lab.setText(html.escape(line) + (" <a href='u'>Undo</a>" if undo is not None else ""))
