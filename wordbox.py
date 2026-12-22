@@ -203,7 +203,8 @@ def boxes(pdf, wanted):
                     if r <= l:
                         continue
                     bx = [l, h - t, r, h - bo]
-                    if lines and abs(lines[-1][1] - bx[1]) < (bx[3] - bx[1]) * 0.6 and bx[0] >= lines[-1][0] - 1:
+                    mid = (bx[1] + bx[3]) / 2                  # a letter on the same line: its middle inside the line's height
+                    if lines and lines[-1][1] - 2 <= mid <= lines[-1][3] + 2 and bx[0] >= lines[-1][0] - 1:
                         ln = lines[-1]
                         ln[0], ln[1], ln[2], ln[3] = min(ln[0], bx[0]), min(ln[1], bx[1]), max(ln[2], bx[2]), max(ln[3], bx[3])
                     else:

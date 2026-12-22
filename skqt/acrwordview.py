@@ -123,10 +123,20 @@ def _folder(op):
     return copies_dir(op.page) or __import__("wordpages").pc_folder()
 
 
-def terms_at(op, key):
-    s = op.session
-    return sorted(t for t, d in s.results.items() if AG._real(t, d)
-                  and any(AG.place_of(x) == key for x in d.get("locations") or []))
+def places(op):
+    """{place: [terms found there]} for every place, in one pass over the terms (a long file has hundreds of places)."""
+    out = {}
+    for t, d in op.session.results.items():
+        if AG._real(t, d):
+            for x in d.get("locations") or []:
+                got = out.setdefault(AG.place_of(x), [])
+                if t not in got:
+                    got.append(t)
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def terms_at(op, key, at=None):
+    return list((at if at is not None else places(op)).get(key) or [])
 
 
 def doc_keys(op, path):
@@ -178,8 +188,8 @@ def show(op, path):
         return _arrive(op)
     op.state = "reading"
     op.show_empty("Drawing the document's pages...")
-    keys = doc_keys(op, path)
-    wants = {k: terms_at(op, k) for k in keys if WP.SPAN.search(k)}
+    keys, at = doc_keys(op, path), places(op)
+    wants = {k: terms_at(op, k, at) for k in keys if WP.SPAN.search(k)}
     from .progress import JobWorker
     import wordbox as WB
     w = JobWorker(lambda _p, _s: FV.one_at_a_time(WB.layout)(path, pdf, wants))
@@ -235,14 +245,14 @@ def _arrive(op, first=False):
     return True
 
 
-def _ensure(op, keys):
+def _ensure(op, keys, at=None):
     """Lay out again the places whose terms changed (a term added or fixed since the pages were drawn)."""
     lay, path, pdf = op.wp.get("lay"), op.wp.get("path"), op.wp.get("pdf")
     if lay is None:
         return
-    todo = {}
+    todo, at = {}, at if at is not None else places(op)
     for k in keys:
-        now = terms_at(op, k)
+        now = terms_at(op, k, at)
         if lay["wants"].get(k) != now:
             todo[k] = now
     if not todo:
@@ -262,8 +272,9 @@ def items_for(op, key):
     lay = op.wp.get("lay")
     if lay is None or not WP.SPAN.search(key or ""):
         return []
-    _ensure(op, [key])
-    here = set(terms_at(op, key))
+    at = places(op)
+    _ensure(op, [key], at)
+    here = set(terms_at(op, key, at))
     out = []
     for f in lay["finds"].get(key) or []:
         if f["term"] not in here or not f.get("boxes"):
@@ -285,17 +296,23 @@ def draw(op):
             sc.removeItem(it)
     op._wp_others, op._wp_hits = [], []
     lay = op.wp.get("lay") or {}
-    keys = doc_keys(op, op.wp.get("path") or "")
-    _ensure(op, [k for k in keys if k in lay.get("wants", {})])
-    res = op.session.results
+    keys, at = doc_keys(op, op.wp.get("path") or ""), places(op)
+    _ensure(op, [k for k in keys if k in lay.get("wants", {})], at)
+    s, res = op.session, op.session.results
+    marks, SH = __import__("acrlater").marks(s), __import__("acrskiphere")
     for k in keys:
         if k == op.key:
             continue
+        here = set(at.get(k) or [])
         for f in (lay.get("finds") or {}).get(k) or []:
-            if not f.get("boxes") or f["term"] not in res:
+            if not f.get("boxes") or f["term"] not in here:
                 continue
-            st = AG.state_of(res.get(f["term"]) or {})
+            st = AG.state_of(res.get(f["term"]) or {})          # as acrpageview.kind: the colors of today
             st = "list" if st == "tied" else st
+            if st == "decide" and SH.has(s, k, f["term"]):
+                st = "skipped"
+            elif st == "decide" and f["term"] in marks:
+                st = "later"
             if st == "not" and not op.show_not:
                 continue
             b = op.doc_view.to_scene(f["page"], f["boxes"][0])
@@ -307,8 +324,8 @@ def draw(op):
             if st == "decide":
                 it.setBrush(QBrush(QColor(252, 231, 161, 90)))
             it.setZValue(2); sc.addItem(it); op._wp_others.append(it); op._wp_hits.append((b, k, f["term"]))
-    _pictures(op, keys)
-    _unboxed(op, keys)
+    _pictures(op, keys, at)
+    _unboxed(op, keys, at)
     return len(op._wp_others)
 
 
@@ -323,7 +340,7 @@ def trim_tags(op):
             op._tags.remove(t)
 
 
-def _pictures(op, keys):
+def _pictures(op, keys, at):
     """A marker on each picture of the file that has finds: a click opens it in the picture view."""
     import pictures as PIC
     lay, sc = op.wp.get("lay") or {}, op.doc_view.scene_
@@ -343,7 +360,7 @@ def _pictures(op, keys):
             continue
         pg, box = imgs[body.index(idx)]
         b = op.doc_view.to_scene(pg, box)
-        left = sum(1 for t in terms_at(op, k) if AG.state_of(op.session.results.get(t) or {}) == "decide")
+        left = sum(1 for t in terms_at(op, k, at) if AG.state_of(op.session.results.get(t) or {}) == "decide")
         it = QGraphicsRectItem(QRectF(b[0], b[1], b[2] - b[0], b[3] - b[1]))
         pen = QPen(QColor(AG.COLORS["decide"] if left else AG.COLORS["list"])); pen.setWidthF(2); pen.setCosmetic(True)
         pen.setStyle(Qt.DashLine); it.setPen(pen); it.setZValue(2)
@@ -360,16 +377,18 @@ def _pictures(op, keys):
     return n
 
 
-def _unboxed(op, keys):
+def _unboxed(op, keys, at):
     """The finds still to decide in this file that are not marked on its pages, named above the page."""
     import wordplace as WP
-    lay, res, out = op.wp.get("lay") or {}, op.session.results, []
+    lay, s, out = op.wp.get("lay") or {}, op.session, []
+    marks, SH, PIC = __import__("acrlater").marks(s), __import__("acrskiphere"), __import__("pictures")
+    labels = [lbl for lbl, _l in FV.sources(op.wp["path"])] if op.wp.get("path") else []
     for k in keys:
-        if op.wp.get("path") and __import__("pictures").match_source([lbl for lbl, _l in FV.sources(op.wp["path"])], k) is not None:
-            continue
+        if PIC.match_source(labels, k) is not None:
+            continue                                     # a picture: its marker, or the list beside the page
         fs = (lay.get("finds") or {}).get(k) if WP.SPAN.search(k) else None
-        for t in terms_at(op, k):
-            if AG.state_of(res.get(t) or {}) != "decide":
+        for t in terms_at(op, k, at):
+            if AG.state_of(s.results.get(t) or {}) != "decide" or t in marks or SH.has(s, k, t):
                 continue
             n = (sum(1 for f in fs if f["term"] == t and not f.get("boxes")) + (0 if any(f["term"] == t for f in fs) else 1)) \
                 if fs is not None else 1
@@ -544,10 +563,10 @@ def switch(op):
         return None
     sel = [(op.items[i].get("term"), i) for i in op.sel if 0 <= i < len(op.items)]
     term = sel[0][0] if sel else None
-    if path in op.wp["as_text"]:
-        op.wp["as_text"].discard(path)
-    else:
+    if op.state == "pages":
         op.wp["as_text"].add(path)
+    else:
+        op.wp["as_text"].discard(path)
     return to_place(op, op.key, term)
 
 
