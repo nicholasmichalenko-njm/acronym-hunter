@@ -98,7 +98,7 @@ def begin(op):
         T.untied = (s.forms[find], {k: d.get(k) for k in ("form_of", "alt_of", "status")})
         s.forms = {k: v for k, v in s.forms.items() if k != find}
         d.pop("form_of", None); d.pop("alt_of", None)
-        d["status"] = "Needs Review"
+        d["status"] = "NEW CANDIDATE"
     elif lit not in s.results:
         rec = s.results[find]
         s.results[lit] = SO.make(s, lit, find)
@@ -156,9 +156,13 @@ def _spot(op, find, at):
     got = [(i, x) for i, x in enumerate(op.items) if x.get("term") and find_of(x) == find and x.get("whole") is None]
     if not got:
         return None
+    whole = [r for r in got if r[1]["term"] == find]          # the full find's own box first
+    got = whole or got
     if at is not None:
-        got.sort(key=lambda r: (abs(MV.order_of(r[1].get("in_find") or r[1])[0] - at[0]),
-                                abs(MV.order_of(r[1].get("in_find") or r[1])[1] - at[1])))
+        def far(r):
+            o = MV.order_of(r[1].get("in_find") or r[1])
+            return abs(o[0] - at[0]), abs(o[1] - at[1])
+        got.sort(key=far)
     i, x = got[0]
     if x["term"] == find:
         return i
@@ -245,7 +249,7 @@ def answered(op, undo, move, line):
             if p in s.results and AG.state_of(s.results[p]) == "list":
                 SO.seek(s, p, [find])                         # In the list already: it keeps its box inside the find
     s.save()
-    diag.activity("acronym_part_tab_decided" if lit != find else "acronym_full_tab_decided")
+    diag.activity("acronym_part_tab_decided")
 
     def back():
         n = undo()

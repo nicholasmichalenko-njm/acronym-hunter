@@ -139,6 +139,8 @@ check("MLV is In the list with its meaning", state("MLV") == "list" and s.effort
 check("... found at all three places at once, no scan", len(s.results["MLV"]["locations"]) == 3, s.results["MLV"]["locations"])
 check("... then QXH, the next unanswered part, is lit", lit() == "QXH" and tabs()[1] == "\u2713 MLV  Added", (lit(), tabs()))
 b = tab("QXH-MLV")
+check("... it is the find selected on the page, once", [x["term"] for x in op.items if x.get("tabspot")] == ["QXH-MLV"]
+      and op.items[op.sel[0]]["term"] == "QXH-MLV", [(x["term"], x.get("tabspot")) for x in op.items])
 check("the full find has no answer yet", tabs()[2] == "QXH-MLV  full" and state("QXH-MLV") == "decide", tabs())
 b.why["effort"].click(); app.processEvents(); op.wait(); app.processEvents()
 check("the full find is Not a term, MLV stays In the list", (state("QXH-MLV"), state("MLV")) == ("not", "list"), (state("QXH-MLV"), state("MLV")))

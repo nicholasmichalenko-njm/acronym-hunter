@@ -454,7 +454,7 @@ class AcronymSession(AcronymRules):
             if bd is None or bd.get("from_forms"):
                 locs = list(dict.fromkeys(l for d in ds for l in d.get("locations", [])))
                 tmpl = dict(ds[0])
-                for k in ("form_of", "alt_of", "plural_of", "selected_definition", "excluded", "status", "effort", "known", "split"):
+                for k in ("form_of", "alt_of", "plural_of", "selected_definition", "excluded", "status", "effort", "known", "split", "made", "sought"):
                     tmpl.pop(k, None)
                 held = {k: bd[k] for k in DECIDED if bd and k in bd}        # 4.297.0: a kept part stays decided
                 bd = dict(tmpl, **held, locations=locs, count=sum(int(d.get("count") or 0) for d in ds), from_forms=True,

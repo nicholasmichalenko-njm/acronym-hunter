@@ -273,7 +273,9 @@ def seek(s, term, finds=()):
 
 def apply(s):
     """After a scan: every sought term gets its places in the files just read; one written nowhere in them has no row."""
-    n = 0
+    n, mine = 0, {_norm(p) for p in _paths(s)}
+    for p in [p for p in TEXTS if p not in mine]:
+        TEXTS.pop(p)                                          # only the last scan's files are kept in memory
     for t, finds in terms(s).items():
         new = t not in s.results
         if new:

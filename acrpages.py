@@ -194,7 +194,7 @@ def cut(f, part):
 def _split(finds, results):
     """4.297.0 (FP-A): a find that is Not a term, or tied to a part, gives its spot to the parts decided from it: each keeps
     its box there (in_find: the find it is in). A sought term is boxed only as it is written, capitals counting."""
-    finds = [f for f in finds if not (results.get(f["term"]) or {}).get("sought") or f["term"] in A_fold(f.get("line") or f["term"])
+    finds = [f for f in finds if not (results.get(f["term"]) or {}).get("sought") or f["term"] in " ".join(A_fold(f.get("line") or f["term"]).split())
              or f.get("drawn")]
     out, gone = list(finds), []
     for w in finds:
