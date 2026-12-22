@@ -1294,5 +1294,13 @@
     "why": "finding dict key (data), as techedit's"
    }
   ]
+ },
+ "skqt/gredition.py": {
+  "review": [
+   {
+    "s": "<h3>How Graphics Review works</h3>",
+    "why": "Graphics Review's help for its Author edition and in-app page: the program's own name and its Review Pack file (GR1, 4.286.0), not the Shred page"
+   }
+  ]
  }
 }

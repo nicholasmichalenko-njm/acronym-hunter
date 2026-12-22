@@ -5536,3 +5536,12 @@ GRAPHICS REVIEW INSIDE STATIONKEEPER (4.285.0)
   - File > Export > Review Pack writes the effort's review for the authors, who open it in the separate Graphics Review.
     File > Open a Review Pack brings what they send back into this effort.
   - Uploading a new version of a picture is now the designer's alone, here and in the separate Graphics Review.
+
+CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
+  - In Graphics Review inside Stationkeeper, Check acronyms beside the zoom reads the picture in view and outlines each
+    term that is not on the effort's list (amber) or is written in a form the Wall of Truth says is wrong (red; its tip
+    gives the right form).
+  - It is read only: nothing is saved or decided, and the outlines are not marks. Decide acronyms on the draft, which
+    already reads its graphics.
+  - The outlines stay on that version while the button is on. Another picture or version turns it off; press it there
+    to read that one. The separate Graphics Review has no such button.
