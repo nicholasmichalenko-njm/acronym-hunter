@@ -7,6 +7,7 @@ line with Undo says what happened, both things when there were two. Rules only (
 import acrlater as LT
 import acrpages as AG
 import diag
+from . import findgrip as _GR
 
 # kind: (the words, the words once the Candidate differs, the key)
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
@@ -105,11 +106,11 @@ def relabel(f):
 
 
 # ------------------------------------------------------------------ the fix
-def fix(op, term, right, box=None):
+def fix(op, term, right, box=None, sample=True):
     """Saves the corrected read and lists the corrected term at the find's places. Returns (sentence, undo function).
     The misread term becomes part of the corrected one where the corrected one holds it (DC in DC-RVM); otherwise it is
     Not a term in this effort, and a read from a picture is kept for every later scan on this PC (ocrfixes) and as a
-    training sample of the effort (efftrain)."""
+    training sample of the effort (efftrain; not when sample is False: RB-A keeps its own line from a resized box)."""
     import acrmore as AM
     import acrparts as APS
     import efftrain as ET
@@ -158,7 +159,7 @@ def fix(op, term, right, box=None):
             sid = ET.sample_id("misread", term, right, op.key)
             root = ET._root(s)
             there = any(r.get("id") == sid for r in ET.load(root)) if root else True
-            got = ET.add(s, "misread", term, right, [op.key], crop=SB.crop(op, box) if box else None)
+            got = ET.add(s, "misread", term, right, [op.key], crop=SB.crop(op, box) if box else None) if sample else None
             if got is not None and not there:
                 undo.append(lambda: ET.remove(s, sid))
                 if said == SAVED_PC:
@@ -218,7 +219,9 @@ def press(op, f, kind, reason=None, note=""):
     extra, back_fix, reviewed, back_num = "", None, False, None
     if right:
         x = op.selected()[0] if op.selected() else {}
-        extra, back_fix = fix(op, terms[0], right, x.get("box"))
+        extra, back_fix = fix(op, terms[0], right, x.get("box"), sample=_GR.resized(op, x) is None)
+        back_fix = _and(back_fix, _GR.train(op, f, terms[0], right))      # RB-A: the line from the resized box
+        back_fix = _and(back_fix, __import__("acrfixbox").keep(op, right, dict(x, box=_GR.box_of(op, x)) if x else x))
         terms = [right]
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     if kind == "skip":
@@ -312,7 +315,7 @@ def confirmed(op):
     for x in op.selected():
         if x.get("conf") is None or not x.get("box"):
             continue
-        got = ET.add(s, "confirmed", x["term"], x["term"], [op.key], crop=SB.crop(op, x["box"]))
+        got = ET.add(s, "confirmed", x["term"], x["term"], [op.key], crop=SB.crop(op, _GR.box_of(op, x)))  # RB-A
         if got is not None and got["id"] not in have:
             have.add(got["id"]); new.append(got["id"])
     if not new:
@@ -512,7 +515,8 @@ def excl_fixed(op, f, where):
     if not right:
         return None
     x = op.selected()[0] if op.selected() else {}
-    said, back_fix = fix(op, term, right, x.get("box"))
+    said, back_fix = fix(op, term, right, x.get("box"), sample=_GR.resized(op, x) is None)
+    back_fix = _and(back_fix, _GR.train(op, f, term, right))          # RB-A: the line from the resized box
     try:
         from . import decidecard as DD
         mean = DD.chosen_text(f, decided=False)              # 4.277.0: a meaning chosen on this card goes with it

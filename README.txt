@@ -1165,6 +1165,11 @@ THE DECISION CARD ASKS WHY (4.188.1)
     what it does. Skip and Part of a longer term are gone; Fix the reading is with the other changes.
   - Under Add to effort list, a find like FAT/OAT shows FAT and OAT as tick boxes; Add adds every one ticked.
     Pick letters... (was Keep part) picks any other part.
+  - 4.277.0: Pick letters... keeps two parts on their own. Pick LH and MLG of LH MLG: Keep LH and MLG on their own
+    makes each a find to decide; LH MLG is not kept as one term and is not offered again. Parts are split where a
+    space, slash or hyphen stands between them; letters and numbers side by side stay one part (T2 of T2MDS). With
+    two parts of a longer find (GSFC and STD of GSFC-STD-7000), Keep GSFC-STD is still the main button and Keep GSFC
+    and STD on their own sits under it. Undo takes it all back.
   - Every meaning is on the card, in a box that scrolls.
   - A form of: tick Also show it in the list beside the term to show both in one cell; left off, the variation is
     decided and kept out of the list.
@@ -5503,3 +5508,7 @@ EXCLUSION LISTS (4.188.0)
     letters (KFX-12, AKF-1), a space after the letters (KF 2201) and other capitals (Kf-2201) are not touched; a number
     written in the database, a customer list or the effort list is read as it is there. Delete the row to decide the
     numbers again.
+  - UNIT POWERS (4.279.0): a unit with its power is one find (in³, ft², s⁻¹) with a meaning built from the unit
+    (cubic inch). A power written with ^ (in^3) is a wrong form of the raised one: Flagged and Places to fix list it in
+    your drafts. A power set Superscript in Word reads raised. Copy Review lists in^3, m^2 and s^-1 under Units (guide:
+    NIST SP 811); Word's Fix Dashes and Numbers sets them superscript (Unit powers).

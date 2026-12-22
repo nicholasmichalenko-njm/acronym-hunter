@@ -86,7 +86,7 @@ def read(path):
         st = p.find(f"{W}pPr/{W}pStyle")
         sid = st.get(W + "val") if st is not None else ""
         ol = p.find(f"{W}pPr/{W}outlineLvl")
-        text = "".join(t.text or "" for t in p.iter(W + "t"))
+        text = _ptext(p)                                         # UP-A: a raised power after a unit reads raised (in³)
         table = any(a.tag == W + "tbl" for a in p.iterancestors())
         head = (ol is not None) or sid.lower().startswith("heading") or sid.lower() in ("title",)
         num = p.find(f"{W}pPr/{W}numPr")                         # 4.263.0 (TE6): a real Word list item
@@ -96,6 +96,20 @@ def read(path):
     left = {"tracked": len(root.findall(f".//{W}ins")) + len(root.findall(f".//{W}del")), "comments": ncom,
             "hidden": len(root.findall(f".//{W}vanish"))}
     return out, left
+
+
+def _ptext(p):
+    """A paragraph's text as its w:t pieces, a run set Superscript right after a unit read raised (in³, same length)."""
+    import unitpower as UP
+    out = []
+    for t in p.iter(W + "t"):
+        x = t.text or ""
+        r = t.getparent()
+        va = r.find(f"{W}rPr/{W}vertAlign") if r is not None else None
+        if x and va is not None and va.get(W + "val") == "superscript":
+            x = UP.raised_run("".join(out[-8:]), x)
+        out.append(x)
+    return "".join(out)
 
 
 def sentences(text):
@@ -189,6 +203,7 @@ def rules():
         ("unit_numeral", "Units", "A number spelled out before a unit symbol", FIX, "five kg"),
         ("unit_mixed", "Units", "One unit written both as a symbol and in words", CHECK, "km and kilometers"),
         ("data_rate", "Units", "A data rate written another way than Rules says", FIX, "Mb/s for Mbps"),
+        ("unit_power", "Units", "A power written with ^", FIX, "in^3 for in\u00b3"),   # UP-A (unitpower.py)
         # 4.264.0 (TE7): heading case per level, G2 (techheads.py)
         ("heading_case", "Headings", "A heading in another case than Rules says for its level", FIX, "System overview in Heading 1"),
         ("long_sentence", "Plain language", f"A sentence longer than {SENTENCE_MAX} words", CHECK, "38 words"),

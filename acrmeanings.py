@@ -15,7 +15,8 @@ import re
 import acrsuggest as AS
 
 WORDS = {"List": "the effort's list", "Customer": "the customer's documents", "Customer's list": "the customer's list",
-         "This PC": "this PC's database", "Text": "the text"}
+         "This PC": "this PC's database", "Text": "the text",
+         "Unit": "built from the unit and its power"}
 _DB = {"key": None, "include": {}}
 
 
