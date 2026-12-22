@@ -20,6 +20,7 @@ KINDS = {"here": ("head", "head_soft"), "never": ("warn", "warn_soft"), "change"
 COLS = 6                 # tiles to a row; at the default 360 px width each row fits on one line (call a)
 TILE_W, TILE_H = 50, 50
 TILE_PT = 7.5
+ICON_Y, WORDS_Y = 4, 22    # the words get 28 px: two lines of the Windows type are 26 (the first PC build found 25 cut them off)
 
 
 def colors(kind):
@@ -76,12 +77,12 @@ class Tile(QPushButton):
         opt.text = ""; opt.icon = __import__("PySide6.QtGui", fromlist=["x"]).QIcon()
         self.style().drawControl(QStyle.CE_PushButton, opt, p, self)     # the tile's face, from its style sheet
         ink = colors(self.kind)[0] if self.isEnabled() else t["muted"]
-        p.drawPixmap(QRect((self.width() - 18) // 2, 5, 18, 18), CI.pixmap(self.icon_key, ink))
+        p.drawPixmap(QRect((self.width() - 18) // 2, ICON_Y, 18, 18), CI.pixmap(self.icon_key, ink))
         from .titlecase import tc                         # 4.290.0: the tile's words in title case, as every button
         words = tc(self.words)
         p.setFont(tile_font(self.font(), words))
         p.setPen(QColor(ink))
-        p.drawText(QRect(1, 24, self.width() - 2, self.height() - 25), Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap,
+        p.drawText(QRect(1, WORDS_Y, self.width() - 2, self.height() - WORDS_Y), Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap,
                    words)
         p.end()
 
@@ -109,7 +110,7 @@ def fits(words, font=None):
     f = tile_font(font, words)
     fm = QFontMetrics(f)
     lines = words.split("\n")
-    return all(fm.horizontalAdvance(line) <= TILE_W - 2 for line in lines) and len(lines) * fm.lineSpacing() <= TILE_H - 25
+    return all(fm.horizontalAdvance(line) <= TILE_W - 2 for line in lines) and len(lines) * fm.lineSpacing() <= TILE_H - WORDS_Y
 
 
 def tip(name, says):

@@ -5548,6 +5548,11 @@ EXCLUSION LISTS (4.188.0)
     (cubic inch). A power written with ^ (in^3) is a wrong form of the raised one: Flagged and Places to fix list it in
     your drafts. A power set Superscript in Word reads raised. Copy Review lists in^3, m^2 and s^-1 under Units (guide:
     NIST SP 811); Word's Fix Dashes and Numbers sets them superscript (Unit powers).
+  - ONLY AS ONE MEANING (4.280.0): on the acronym card, pick or type a meaning, then Exclusion list: only as <meaning>
+    (Never a term row). The term is left out only on pages where every use reads as that meaning: the meaning spelled
+    out with it, or a state code in an address (Springfield, IL 62701). Its other uses still come to decide, and that
+    meaning is not offered for them. The row is on the Only as one meaning tab of Exclusion Lists.xlsx, or the effort's
+    Exclusion List (List: Only as one meaning). Delete the row to bring the pages back.
 
 ROLES THAT CHOOSE TOOLS (4.283.0)
   - Seven roles: Proposal Manager, Production, Author, Reviewer, Capture, Graphic designer and Admin. Admin opens every

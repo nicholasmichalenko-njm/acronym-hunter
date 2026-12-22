@@ -94,7 +94,7 @@ def mouse(w_, kind, at, buttons=Qt.LeftButton):
 
 
 keys = [op.list.item(i).data(0x0100) for i in range(op.list.count())]
-text_key = next(k for k in keys if k and k.startswith("Kestrel_Technical_Volume"))
+text_key = next(k for k in keys if k and k.startswith("Kestrel_Technical_Volume") and "(section" in k)
 MG.set_size(None); MG.set_free(None); QB.set_chosen(None)
 show(text_key)
 ti = open_finds()
