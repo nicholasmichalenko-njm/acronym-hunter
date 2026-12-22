@@ -14,7 +14,9 @@ GS1 (4.265.0, open item 211): Review also checks the draft's figures for spellin
 shows the cut-out of the picture with the word boxed, and its answers are Misspelled, Skip here, Scan misread... and
 Right word. Words the reader was not sure of sit in the Check by eye group. The Graphics tab's Check shows its finds here.
 GS2 (4.266.0): right-click a figure's word, Send to Graphics Review...: the words marked Misspelled, boxed on their
-pictures, in a Review Pack (grsend)."""
+pictures, in a Review Pack (grsend).
+BD-A (4.298.0, open items 235 and 238): every answer is saved with the effort as it is given, by its words, and the draft's
+counts with it (techkeep.py, workrecord.py)."""
 import html
 import os
 
@@ -29,17 +31,20 @@ import techsheet as TS
 import xrefchanges as XC
 import xrefreview as XR
 from . import design as D
+from .techkeep import Keeps
 
 COLS = ["Level", "Found", "Words", "Suggested", "Section", "Status"]
 STATUSES = ("Every status", "To decide", "Accepted", "Skipped")
 
 
-class TechEditPage(QWidget):
+class TechEditPage(QWidget, Keeps):
     def __init__(self, host):
         super().__init__()
         self.setObjectName("page")
         self.host = host
         self.files, self.found, self.status, self.cur = [], [], {}, None      # status: {key: "Accepted" | "Skipped"}
+        self.read_level = "full"
+        self._keep_init()
         self.cmp, self.was, self.folded = None, None, {XC.FIXED: True, XC.OK: True}   # 4.254.0 (XR4)
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
         outer.setSpacing(D.SPACE["m"])
@@ -53,6 +58,7 @@ class TechEditPage(QWidget):
         top = QHBoxLayout(); v.addLayout(top)
         top.addWidget(D.label("Draft", "label", wrap=False))
         self.draft = QComboBox(); self.draft.setMinimumWidth(260); top.addWidget(self.draft, 1)
+        self.draft.currentIndexChanged.connect(lambda _i: None if self.found else self.fill())   # 4.298.0: where it stands
         top.addWidget(D.button("Add files...", None, lambda: self.add_files()))
         top.addWidget(D.label("Level", "label", wrap=False))
         self.level = QComboBox()
@@ -159,6 +165,7 @@ class TechEditPage(QWidget):
                       and " - edited " not in f) if d and os.path.isdir(d) else []
 
     def refresh(self):
+        self.left_effort()
         keep = self.draft.currentData()
         self.files = list(dict.fromkeys(self.volumes() + [f for f in self.files if os.path.isfile(f)]))
         self.draft.blockSignals(True); self.draft.clear()
@@ -195,7 +202,10 @@ class TechEditPage(QWidget):
             src = T.read(path)
             sheet = TS.for_review(self.host.config_dir, self.host.ws)
             refs = self.refs()
-            self.found = T.review(src, level, sheet, refs, path=path)   # RU1
+            old = set(sheet.get("skips") or [])
+            found = T.review(src, level, dict(sheet, skips=[]), refs, path=path)   # RU1; 4.298.0: skips are matched here
+            self.status, self.before, self.gone_sigs, self.why_back = {}, {}, [], {}
+            self.found, back = self.settle(path, found, src[0])
             if T.rule_on(FSP.RULE, level, sheet):           # GS1 (4.265.0): the draft's figures, with its text
                 self.found += self.figure_findings(path, sheet, refs)
             from . import filewarn
@@ -204,37 +214,42 @@ class TechEditPage(QWidget):
             diag.swallowed()
             self.host.status(f"The draft could not be read ({type(e).__name__}).")
             return []
-        self.cur = path
-        self.status = {k: v for k, v in self.status.items() if any(f["key"] == k for f in self.found)}
-        self.compare_earlier(path)
+        self.cur, self.read_level, self.root = path, level, self._ws_root()
+        self.compare_earlier(path, back, old)
+        self.compare_work()
+        self.note_work()
         self.fill()
         diag.activity("techedit_reviewed", n=len(self.found))
         self.host.status(f"{len(self.found)} finding(s) in {os.path.basename(path)}.")
         return self.found
 
-    def compare_earlier(self, path):
+    def compare_earlier(self, path, back=(), old_skips=()):
         """4.254.0 (XR4): the cross-references compared with the earlier version of this draft on Documents, read now
-        (nothing runs by itself). None with no earlier version, or a file not on Documents."""
+        (nothing runs by itself). None with no earlier version, or a file not on Documents. back: this draft's references
+        skipped before, listed as Skipped here; old_skips: skips kept by their place (before 4.298.0)."""
         self.cmp = self.was = None
         refs = [f for f in self.found if f.get("xref")]
-        if not refs:
+        if not refs and not back:
             return None
         try:
             was = XC.earlier(getattr(self.host, "ws", None), path)
             if was is None:
                 return None
-            std, sheet = self.standard(), self.sheet()
-            old = XR.findings(was["path"], std)
-            have = {f["key"] for f in refs}               # a place skipped before is left out of the review: it is
-            back = [f for f in (XR.findings(path, std) if sheet["skips"] else []) if f["key"] not in have   # listed
-                    and f["key"] in sheet["skips"]
-                    and f["rule"] not in sheet["off"] and f["level"] != XR.OK]                    # as Skipped
-            self.found += back
+            old = XR.findings(was["path"], self.standard())
+            back = list(back)
             refs = sorted(refs + back, key=lambda f: (f["para"], f["start"]))
-            self.cmp = XC.compare(refs, old, sheet["skips"], XC.accepted_keys(self.fixes_folder(), was["path"]))
-            self.was = was
-            for k in self.cmp["skipped"] | {f["key"] for f in back}:   # skipped on the earlier draft stays skipped
-                self.status.setdefault(k, "Skipped")
+            cmp = XC.compare(refs, old, old_skips, XC.accepted_keys(self.fixes_folder(), was["path"]))
+            self.cmp, self.was = cmp, was
+            self.found += back
+            for f in back:                                    # listed again: no longer counted as left out
+                self.status[f["key"]] = "Skipped"
+                self.before[f["rule"]] -= 1
+                self.gone_sigs.remove(f["sig"])
+            late = [f for f in refs if f["key"] in cmp["skipped"] and f["key"] not in self.status]
+            for f in late:                                    # skipped on the earlier draft stays skipped
+                self.status[f["key"]] = "Skipped"
+            if late:
+                self.rec().answer(self.place(path), [self._answer(f) for f in late], self.me())
         except Exception:  # noqa: BLE001  the earlier draft could not be read: the list shows as it is
             diag.swallowed()
             self.cmp = self.was = None
@@ -253,7 +268,7 @@ class TechEditPage(QWidget):
 
     def figure_findings(self, path, sheet, refs, figs=None):
         """GS1 (4.265.0): the figures' spelling finds as Copy Review findings (sure first, then Check by eye), places
-        skipped before left out."""
+        skipped before left out, ones marked Misspelled before marked again (4.298.0)."""
         from . import offthread
         known, sure = FSP.known_words(refs, sheet), FSP.sure_level(sheet.get("values"))
         try:                                                # reading and checking pictures off the window's thread
@@ -263,8 +278,7 @@ class TechEditPage(QWidget):
             diag.swallowed()
             self.host.status(f"The figures could not be read ({type(e).__name__}); the text was reviewed.")
             return []
-        skips = set(sheet.get("skips") or [])
-        out = [f for f in FSP.findings(finds) if f["key"] not in skips]
+        out, _refs = self.settle(path, [dict(f, of_file=path) for f in FSP.findings(finds)], count=figs is None)
         return sorted(out, key=lambda f: not f["sure"])
 
     def show_figure_findings(self, findings, name=""):
@@ -305,7 +319,8 @@ class TechEditPage(QWidget):
                              + f" · {acc} accepted")
         else:
             self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {n_chk} Check · {acc} accepted"
-                             + (f" · {n_ref} cross-reference(s)" if n_ref else "") if self.found else "")
+                             + (f" · {n_ref} cross-reference(s)" if n_ref else "") + self.kept_words()
+                             if self.found or (self.cur and self.cur == self.draft.currentData()) else self.where_words())
         self.b_copy.setEnabled(acc > 0)
 
     def _row(self, f, fixed=""):
@@ -323,6 +338,8 @@ class TechEditPage(QWidget):
                 it.setForeground(D.color("muted" if fixed or f["level"] == XR.OK else ("crit" if f["level"] == T.FIX else "warn")))
             if c == 1 and x:
                 it.setToolTip(f["title"] + (f". Accepted on {self.was['label']}; the fix did not land." if before else ""))
+            elif c == 1 and self.back_words(f):
+                it.setToolTip(self.back_words(f))
             if fixed:
                 it.setForeground(D.color("muted"))
             self.t.setItem(r, c, it)
@@ -378,10 +395,11 @@ class TechEditPage(QWidget):
             self.show_figure(f)
             self.b_acc.setEnabled(True); self.b_skip.setEnabled(True)
             self.b_sheet.setEnabled(True); self.b_sheet.setText("Right word")
-            return
+            return self._say_back(f)
         self.b_off.setEnabled(True)
         if f.get("xref"):
-            return self._show_xref(f)
+            self._show_xref(f)
+            return self._say_back(f)
         sent = html.escape(f["sentence"])
         if f["hit"]:
             sent = sent.replace(html.escape(f["hit"]), f"<span style='background:{D.tokens()['warn_soft']}'>{html.escape(f['hit'])}</span>", 1)
@@ -391,6 +409,12 @@ class TechEditPage(QWidget):
         self.b_sheet.setEnabled(f["rule"] in ("variants", "customer_terms", "spelling", "hyphen_forms", "capitals"))
         self.b_sheet.setText("Add as a proper noun" if f["rule"] == "capitals" else "Add to the style sheet")   # 4.229.0 (TE3)
         self.b_acc.setEnabled(True); self.b_skip.setEnabled(True); self.b_off.setEnabled(True)
+        self._say_back(f)
+
+    def _say_back(self, f):
+        """4.298.0: why an answer given on an earlier draft does not hold here."""
+        if self.back_words(f):
+            self.detail.append(f"<p><b>{html.escape(self.back_words(f))}</b></p>")
 
     def _show_xref(self, f):
         """4.253.0 (XR1): where it is, what it points to, what it shows now and will show."""
@@ -436,6 +460,7 @@ class TechEditPage(QWidget):
         g = XR.choose(f, target)
         self.found = [g if h["key"] == f["key"] else h for h in self.found]
         self.status[f["key"]] = "Accepted"
+        self.keep([g])
         self.fill()
         return g
 
@@ -530,6 +555,7 @@ class TechEditPage(QWidget):
         import ocrfixes
         ocrfixes.add(f["hit"], right, "Graphics spelling")
         self.found = [g for g in self.found if not (g["rule"] == FSP.RULE and g["hit"] == f["hit"])]
+        self.note_work()
         self.fill()
         self.host.status(f"{f['hit']} is read as {right} from now on (the reader's fixes list).")
         return right
@@ -542,8 +568,7 @@ class TechEditPage(QWidget):
             fs = [f for f in fs if f["level"] != XR.OK]
         for f in fs:
             self.status[f["key"]] = st
-        if st == "Skipped" and fs:                        # skipped places stay skipped on the next review
-            s = self.sheet(); s["skips"] = sorted(set(s["skips"]) | {f["key"] for f in fs}); self.save_sheet(s)
+        self.keep(fs)                                     # 4.298.0: saved with the effort now, by their words
         self.fill()
         return len(fs)
 
@@ -558,6 +583,7 @@ class TechEditPage(QWidget):
                              "otherwise, set it aside there.")
         s = self.sheet(); s["off"] = sorted(set(s["off"]) | {f["rule"] for f in fs if f["rule"] not in fixed}); self.save_sheet(s)
         self.found = [f for f in self.found if f["rule"] not in s["off"]]
+        self.note_work()
         self.fill()
         return s["off"]
 
@@ -583,6 +609,7 @@ class TechEditPage(QWidget):
         if caps or right:
             self.found = [g for g in self.found if not (g["rule"] == "capitals" and g["hit"].casefold() in caps)
                           and not (g["rule"] == FSP.RULE and g["hit"].casefold() in right)]
+            self.note_work()
             self.fill()
         return s
 
@@ -600,16 +627,18 @@ class TechEditPage(QWidget):
         except PermissionError:
             self.host.status("That copy is open in Word. Close it, then make it again.")
             return None
-        word = ""
+        word, made = "", [f for f in acc if not f.get("xref") and f["key"] not in got["left"]]
         if refs:                                           # 4.253.0 (XR3): Word re-points, links and updates them
             try:
                 n = len([r for r in map(XR.fix_of, refs) if r])
                 XR.write_fixes(self.fixes_folder(), self.cur, out, refs)
                 word = (f" {n} cross-reference fix(es) for Word: open the copy in Word and run Apply Cross-reference Fixes "
                         "(Stationkeeper Macros, Technical Edit).")
+                made += refs
             except OSError:
                 diag.swallowed()
                 word = " The cross-reference fixes could not be written for Word."
+        self.keep(made, made=True)
         diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
         self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change(s), {got['comments']} comment(s)"
                         + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + "." + word)

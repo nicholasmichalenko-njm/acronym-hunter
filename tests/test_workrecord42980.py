@@ -47,8 +47,8 @@ check("a new answer to the same place replaces the old one", sorted(x["sig"] + x
 r.made(a2, [ans(2)])
 check("an accepted one written to an edited copy says so", [bool(x.get("made")) for x in WR.Record(ws).answers(a2) if x["sig"] == "s2"] == [True])
 
-r.note("techedit", a2, {"spelling": {"left": 0, "accepted": 0}, "left": {"left": 2, "accepted": 1}}, seen=["s1"], level="full")
-r.note("techedit", a3, {"spelling": {"left": 4, "accepted": 0}}, seen=["s1", "s9"], level="full")
+r.note("techedit", a2, {"spelling": {"left": 0, "accepted": 0}, "left": {"left": 2, "accepted": 1}}, seen={"s1": 1}, level="full")
+r.note("techedit", a3, {"spelling": {"left": 4, "accepted": 0}}, seen={"s1": 1, "s9": 2}, level="full")
 r = WR.Record(ws)
 check("a line is done when nothing is left on it", r.job("techedit", a2)["lines"]["spelling"]["done"] is True
       and r.job("techedit", a2)["lines"]["left"]["done"] is False)
@@ -58,12 +58,20 @@ e = r.earlier("techedit", a3)
 check("the draft worked on before this one", e and e["draft"] == a2["draft"] and e["label"] == a2["label"] and r.earlier("techedit", a2) is None, e)
 r.note("techedit", a3, {"left": {"left": 1, "accepted": 0}})
 check("noting one line leaves the others", set(WR.Record(ws).job("techedit", a3)["lines"]) == {"spelling", "left"}
-      and WR.Record(ws).job("techedit", a3)["seen"] == ["s1", "s9"])
+      and WR.Record(ws).job("techedit", a3)["seen"] == {"s1": 1, "s9": 2})
 r.tick("techedit", a3, "reads", True, who="Dana")
 ln = WR.Record(ws).job("techedit", a3)["lines"]["reads"]
 check("a by-eye tick has a name and a time", ln["done"] and ln["by"] == "Dana" and ln["at"], ln)
 r.tick("techedit", a3, "reads", False, who="Lee")
 check("... and can be taken off", WR.Record(ws).job("techedit", a3)["lines"]["reads"]["done"] is False)
+
+before = os.stat(ws.p(WR.FILE)).st_mtime_ns
+r = WR.Record(ws)
+with r.once():
+    r.answer(a3, [ans(5)]); r.note("formatting", a3, {"xrefs": {"left": 0}})
+    mid = os.stat(ws.p(WR.FILE)).st_mtime_ns
+check("several changes, one save", mid == before and r.saved and WR.Record(ws).job("formatting", a3)["lines"]["xrefs"]["done"]
+      and len(WR.Record(ws).answers(a3)) == 3)
 
 lib = DVS.Library(ws.p("documents")).load()
 d, v = lib.add(p2, [{"text": "a"}], doc_name="Technical Volume", category="ours", draft=True)
@@ -72,11 +80,11 @@ b2, b3 = WR.where(ws, p2), WR.where(ws, p3)
 check("on Documents: the document and its version, by their labels there", b2["doc"] == b3["doc"] == d["id"] and b2["draft"] == v["id"]
       and b2["label"] == v["label"] and b2["name"] == "Technical Volume", b2)
 r = WR.Record(ws)
-check("work done before the file was put on Documents comes with it", len(r.answers(b2)) == 2
+check("work done before the file was put on Documents comes with it", len(r.answers(b2)) == 3
       and (r.job("techedit", b2) or {}).get("lines", {}).get("spelling", {}).get("left") == 0
       and r.earlier("techedit", b3)["draft"] == b2["draft"], (r.answers(b2), r.job("techedit", b2)))
 r.answer(b2, [ans(7)])
-check("... for good", len(WR.Record(ws).answers(b3)) == 3 and len(WR.Record(ws).data["docs"]) == 1, WR.Record(ws).data["docs"].keys())
+check("... for good", len(WR.Record(ws).answers(b3)) == 4 and len(WR.Record(ws).data["docs"]) == 1, WR.Record(ws).data["docs"].keys())
 
 check("the format is on the list", json.load(open(ws.p(WR.FILE)))["format"] == WR.FORMAT == F.number("work record"))
 with open(ws.p(WR.FILE), "w") as f:

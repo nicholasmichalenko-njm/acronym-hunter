@@ -1,4 +1,5 @@
-"""3.54.0 Technical Edit in its own space, offscreen: a draft reviewed on Unfiled; filters; the selected finding shown;
+"""4.298.0 (BD-A): a skip is kept in the effort's work record, by its words, not in the sheet's skips.
+3.54.0 Technical Edit in its own space, offscreen: a draft reviewed on Unfiled; filters; the selected finding shown;
 Accept, Skip here (kept for the next review), Skip in this effort (the rule off), Add to the style sheet (a term, a word);
 Make the edited copy (tracked changes, the draft unchanged); readability by section; the style sheet's terms, rules and
 words, exported for authors; Copy review from Quick tools; Technical Edit in the menu. Fictional content."""
@@ -72,7 +73,7 @@ pg.t.selectRow(row_of("numbers_small")); pg.mark("Accepted")
 pg.t.selectRow(row_of("passive")); app.processEvents()
 pkey = pg.selected()[0]["key"]
 pg.mark("Skipped")
-check("Skip here: kept for the next review", pkey in pg.sheet()["skips"] and not any(f["key"] == pkey for f in pg.run()))
+check("Skip here: kept for the next review", any(a["st"] == "Skipped" for a in pg.rec().answers(pg.place(draft))) and not any(f["key"] == pkey for f in pg.run()))
 pg.t.selectRow(row_of("customer_terms")); app.processEvents()
 pg.rule_off()
 check("Skip in this effort: the rule off, and off on the next review", "customer_terms" in pg.sheet()["off"]

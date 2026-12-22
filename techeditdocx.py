@@ -143,16 +143,16 @@ def write(src, findings, out_path, author="Technical Edit", when=None):
     else:
         croot, cid = etree.Element(W + "comments", nsmap={"w": NS_W}), 1
     rid = 9000
-    done = {"changes": 0, "comments": 0, "skipped": 0}
+    done = {"changes": 0, "comments": 0, "skipped": 0, "left": []}      # left: the keys of the ones skipped (4.298.0)
     # right to left inside each paragraph, so earlier positions stay where they were
     for f in sorted(findings, key=lambda f: (f["para"], -f["start"], -f["end"])):
         if not (0 <= f["para"] < len(paras)):
-            done["skipped"] += 1
+            done["skipped"] += 1; done["left"].append(f.get("key"))
             continue
         p = paras[f["para"]]
         text = "".join(x.text or "" for x in p.iter(W + "t") if not any(a.tag == W + "del" for a in x.iterancestors()))
         if f["end"] > f["start"] and text[f["start"]:f["end"]] != f["hit"]:
-            done["skipped"] += 1                       # the draft changed since the review
+            done["skipped"] += 1; done["left"].append(f.get("key"))     # the draft changed since the review
             continue
         new = f["fix"] if replaces(f) else None
         note = f"{f.get('title', f['rule'])}. {f.get('why', '')}".strip()
@@ -162,7 +162,7 @@ def write(src, findings, out_path, author="Technical Edit", when=None):
             note = f["note"]
         ok = _change(p, f["start"], f["end"] if new else f["start"], new, rid, author, date, cid)
         if not ok:
-            done["skipped"] += 1
+            done["skipped"] += 1; done["left"].append(f.get("key"))
             continue
         croot.append(_comment(cid, author, date, note))
         cid += 1; rid += 2

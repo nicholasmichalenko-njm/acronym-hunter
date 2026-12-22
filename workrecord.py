@@ -5,7 +5,7 @@ disagree. Copy Review's answers are kept here too, by their words (techanswers.p
 
 Kept in work_record.json in the effort's working folder:
     docs {document: {"name", "answers": [{rule, sig, near, n, of, st, draft, label, at, by, made, target}]}}
-    jobs {job: {document: {draft: {"no", "label", "file", "at", "by", "level", "seen", "lines": {line: {"done", "at", "by",
+    jobs {job: {document: {draft: {"no", "label", "file", "at", "by", "level", "total", "seen", "lines": {line: {"done", "at", "by",
           and its counts}}}}}}
 An earlier draft's record is never changed by a later one. A file that cannot be read now, or that a newer version wrote,
 is never written over (the work holds in this window and is written when it can be); a damaged one is kept beside the new
@@ -14,7 +14,7 @@ one as work_record.damaged-<time>.json.
 where(ws, path) -> place: the document and the draft a file is. On Documents: that document and version, by its label
 there. Not on Documents: files with one name but for its version words are one document, and each file its own draft.
 Rules only (No AI); no Qt; nothing leaves the PC."""
-import copy, datetime, json, os, re, time
+import contextlib, copy, datetime, json, os, re, time
 
 FILE = "work_record.json"
 FORMAT = 1
@@ -56,7 +56,7 @@ class Record:
     def __init__(self, ws, wait=0.3):
         self.path = ws.p(FILE) if ws is not None else None
         self.wait, self.held = wait, []                # held: changes not written yet, put back on after each reading
-        self.data = {}
+        self.data, self.saved, self._many = {}, True, None
         self.load()
 
     # ------------------------------------------------------------ the file
@@ -103,8 +103,29 @@ class Record:
                 change(self.data)
         return self
 
+    @contextlib.contextmanager
+    def once(self):
+        """Several changes, one save (saved says how it went)."""
+        if self._many is not None:                       # inside another: that one saves
+            yield self
+            return
+        self._many = []
+        try:
+            yield self
+        finally:
+            many, self._many = self._many, None
+            if many:
+                self._write(lambda data: [c(data) for c in many])
+
     def _write(self, change):
-        """Makes one change on what the file holds now. True when it is written."""
+        """Makes one change on what the file holds now. True when it is written (or will be, inside once())."""
+        if self._many is not None:
+            self._many.append(change)
+            return True
+        self.saved = self._save(change)
+        return self.saved
+
+    def _save(self, change):
         self.load()
         change(self.data)
         if self.path is None:
@@ -184,19 +205,17 @@ class Record:
         e.update(label=place["label"], file=place["file"], at=_now(), by=self._who(who))
         return e
 
-    def note(self, job, place, lines, seen=None, level=None, who=None):
+    def note(self, job, place, lines, seen=None, level=None, total=None, who=None):
         """The app's own lines, from their counts ({line: {"left": n, ...}}): done when nothing is left. Other lines stay.
-        seen: the finds this draft had (their sigs), so the next draft can say what is new."""
-        lines, seen = copy.deepcopy(lines), None if seen is None else sorted(set(seen))
+        seen: {sig: how many} of the finds this draft had, so the next draft can say what is new. total: all counts of the
+        last review; level: the level it was read at."""
+        lines, more = copy.deepcopy(lines), copy.deepcopy({"seen": seen, "level": level, "total": total})
 
         def change(data):
             e = self._entry(data, job, place, who)
             for k, c in lines.items():
                 e["lines"][k] = {**c, "done": not c.get("left"), "at": e["at"], "by": e["by"]}
-            if seen is not None:
-                e["seen"] = seen
-            if level is not None:
-                e["level"] = level
+            e.update({k: v for k, v in more.items() if v is not None})
         return self._write(change)
 
     def tick(self, job, place, line, on=True, who=None):
