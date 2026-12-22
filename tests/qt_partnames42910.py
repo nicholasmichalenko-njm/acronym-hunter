@@ -92,7 +92,8 @@ def wait(s=0.8):
 wait(1.0)
 check("the Term List names itself", ap.table.horizontalHeader().toolTip() == PN.hover("Term List"),
       ap.table.horizontalHeader().toolTip())
-check("the Show Chooser names itself", ap.show_box.toolTip() == PN.hover("Show Chooser"), ap.show_box.toolTip())
+check("the Filter Button names itself (4.292.0; it was the Show Chooser)", ap.b_filter.toolTip().startswith("Filter Button: "), ap.b_filter.toolTip())
+check("... and still does after the list is filled again", (ap.fill(), ap.b_filter.toolTip().startswith("Filter Button: "))[1], ap.b_filter.toolTip())
 op = ap.onpage
 check("the Place Line names itself", op.where.toolTip() == PN.hover("Place Line"), op.where.toolTip())
 keyed = [x for x in (op.legend_row.itemAt(i).widget() for i in range(op.legend_row.count())) if isinstance(x, QLabel)]
