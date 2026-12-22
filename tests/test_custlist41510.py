@@ -38,7 +38,9 @@ s = AS.suggestions(findings["KSE"])
 check("the customer's list comes before the customer's documents", [x["source"] for x in s][:2] == [CL.SOURCE, "Customer"], s)
 check("two lists that agree show once, naming both", s[0]["why"] == "Customer's list: Section L acronyms and SOW Appendix A"
       and s[0]["customer"] is True and sum(1 for x in s if x["source"] == CL.SOURCE) == 1, s)
-check("the order starts with the effort's list, then the customer's list", AS.ORDER[:2] == ("List", "Customer's list"))
+# 4.295.0 (PB-B): "Program" is a program's other documents; an effort never has one, so its own order is as before
+check("the order starts with the effort's list, then the customer's list",
+      [x for x in AS.ORDER if x != "Program"][:2] == ["List", "Customer's list"] and not any(x["source"] == "Program" for x in s))
 g = AS.suggestions(findings["GSE"])
 check("beside a customer's list the database's other meaning still shows, last",
       [(x["source"], x["definition"]) for x in g] == [(CL.SOURCE, "Ground Support Equipment"), ("This PC", "General Systems Engineering")], g)

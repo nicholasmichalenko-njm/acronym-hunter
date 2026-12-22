@@ -62,7 +62,7 @@ xs = AS.suggestions(d)
 check("the stated order stands: the effort's list, the customer's list, the customer's documents",
       [x["source"] for x in xs] == ["List", "Customer's list", "Customer"], xs)
 check("... and the customer's own spelling out is not said twice", len(xs) == 3)
-check("Text has its place in the stated order", AS.ORDER == ("List", "Customer's list", "Customer", "Text", "This PC"), AS.ORDER)
+check("Text has its place in the stated order", AS.ORDER == ("List", "Program", "Customer's list", "Customer", "Text", "This PC"), AS.ORDER)
 import acrmeanings as MN
 check("where a suggestion comes from, in plain words", MN.words("Text") == "the text", MN.words("Text"))
 
