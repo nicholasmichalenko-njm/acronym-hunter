@@ -964,14 +964,13 @@ def _count_picture():
 def read_image_bytes(image_bytes, page=False):
     if not _reads_pictures(page):
         return ""
-    if getattr(_typed_only, "kept", False):   # 4.297.0 (acrsought.load): the words kept with the effort, never a new read
-        return __import__("picpool").kept(hashlib.sha1(image_bytes).hexdigest()) or ""
     _count_picture()
     key = hashlib.sha1(image_bytes).hexdigest()
     if key not in _OCR_CACHE:          # 4.119.0: read before with this reader (kept with the effort): not read again
         got = __import__("picpool").kept(key)
         if got is not None:
             _OCR_CACHE[key] = got
+    if key not in _OCR_CACHE and getattr(_typed_only, "kept", False): return ""   # 4.297.0 (acrsought.load): never a new read
     if key not in _OCR_CACHE:
         try:
             import picreadings as PR
@@ -985,8 +984,7 @@ def read_image_bytes(image_bytes, page=False):
         except Exception as e:
             log_error("OCR failed on one image")
             note_skip("OCR engine", f"OCR failed, so text inside images was not read: {type(e).__name__}: {e}. Details are in the logs folder.")
-            _OCR_CACHE[key] = ""
-            return ""
+            _OCR_CACHE[key] = ""; return ""
         __import__("picpool").keep(key, _OCR_CACHE[key])
     return _OCR_CACHE[key]
 
@@ -2488,8 +2486,7 @@ def analyze_batch(filepaths, status_callback, capture=None, ours=()):
         for label, reason in skips:
             record_skip(findings, label, reason)
         chunks, lists = LT.split(chunks) if os.path.normcase(os.path.abspath(filepath)) in ours else (chunks, ())
-        __import__("acrsought").note(filepath, chunks)     # 4.297.0 (FP-A): a part he decides is looked for in it at once
-        match_chunks(findings, chunks, m)
+        match_chunks(findings, chunks, m); __import__("acrsought").note(filepath, chunks)   # 4.297.0 (FP-A): a part's places, at once
         LT.note(findings, filepath, lists)
     finalize_symbols(findings, m)
     apply_client_overlay(findings, m)
@@ -2551,7 +2548,7 @@ def refresh_batch(filepaths, status_callback, cache):
 # ==============================================================================
 # PROJECTS: remember a folder's findings, rescan only what changed, track changes
 # ==============================================================================
-APP_VERSION = "4.296.0"            # keep in step with version_info.txt
+APP_VERSION = "4.297.0"            # keep in step with version_info.txt
 diag.VERSION = APP_VERSION
 PROJECT_EXT = ".ahproj"
 PROJECT_FORMAT = "AcronymHunterProject"

@@ -76,13 +76,15 @@ def close(op, f, place=True):
 
 
 # ------------------------------------------------------------------ the pieces of a find
-def open_pieces(op, f, find):
+def open_pieces(op, f, find, tab=False):
     """Keep part of it...: the find as its pieces. The letters in front are picked; a click picks or leaves a piece;
-    Enter keeps what is picked (from the first picked piece to the last, as written)."""
+    Enter keeps what is picked (from the first picked piece to the last, as written). tab (4.297.0, + Part): the part
+    picked gets a tab of its own on the card; nothing is kept or decided yet."""
     from .adaptive import FlowLayout
     t = D.tokens()
     col = _panel(op, f, {})
-    col.addWidget(D.label(f"<b>Keep which part of {html.escape(find)}?</b>"))
+    f.keep_tab = tab
+    col.addWidget(D.label(f"<b>{'Decide' if tab else 'Keep'} which part of {html.escape(find)}?</b>"))
     style = (f"QPushButton{{border:1px solid {t['border_strong']};border-radius:12px;padding:3px 10px;background:{t['surface']};"
              f"color:{t['text']}}}QPushButton:checked{{border:2px solid {t['accent']};background:{t['accent_soft']};"
              f"color:{t['accent']};font-weight:600}}")
@@ -125,7 +127,7 @@ def picked(f, find):
 def picked_each(f, find):
     """KE1: the picked pieces as separate parts (LH and MLG of LH MLG), or [] (typed, or fewer than two)."""
     typed = getattr(f, "keep_typed", None)
-    if typed is not None and typed.text().strip():
+    if getattr(f, "keep_tab", False) or typed is not None and typed.text().strip():
         return []
     return KP.parts_each(find, [i for i, b in getattr(f, "piece_btns", {}).items() if b.isChecked()])
 
@@ -146,17 +148,24 @@ def _say_part(f, find):
         f.keep_says.setText(f"{' and '.join(each)} are each a find to decide. {find} is not kept as one term and is not "
                             "offered again in this effort.")
         return each
-    f.keep_main.setText(f"Keep {part}" if part else "Keep")
+    tab = getattr(f, "keep_tab", False)
+    f.keep_main.setText(" ".join(["Decide" if tab else "Keep"] + ([part] if part else [])))
     f.keep_main.setEnabled(bool(part))
+    if tab and part:
+        f.keep_says.setText(f"{part} gets a tab of its own on the card. Nothing is decided yet.")
+        return part
     f.keep_says.setText(f"{part} is the term. {find} stays found as written, counts for {part}, and is not offered again "
                         "in this effort." if part else (f"{f.keep_typed.text().strip()} is not a part of {find} as written: type it as it is in {find}."
                                 if getattr(f, "keep_typed", None) is not None and f.keep_typed.text().strip()
+                                else f"Pick the part of {find} to decide on its own." if tab
                                 else f"Pick the part of {find} that is the term, or two parts to keep each on its own."))
     return part
 
 
 def _keep_picked(op, f, find):
     part = picked(f, find)
+    if getattr(f, "keep_tab", False):
+        return __import__("skqt.parttabs", fromlist=["x"]).add_part(op, part) if part else None
     if not part:
         return _keep_each(op, f, find)
     return run(op, f, find, part)

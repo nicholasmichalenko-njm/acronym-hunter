@@ -19,7 +19,7 @@ import diag
 from . import acrdragkeep as _DK, findgrip as _GR
 from . import acrmargin as MG
 from . import acrmove as MV, cardmin as CM
-from . import decidecard as _EF, design as D
+from . import decidecard as _EF, design as D, parttabs as PT
 from . import acrwordview as WV, cardclear as CC
 from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
@@ -492,7 +492,7 @@ class OnPage(QWidget):
 
     def draw_text(self):
         text, k, out = self.src_text, 0, []
-        for i, x in enumerate(self.items):
+        for i, x in sorted(enumerate(self.items), key=lambda r: (r[1]["span"][0], -r[1]["span"][1])):
             if x.get("behind"):
                 continue
             a, b = x["span"]
@@ -585,7 +585,7 @@ class OnPage(QWidget):
 
     # ------------------------------------------------------------ the selection and its bar
     def select(self, idx):
-        _GR.forget(self)                                 # RB-A: a resize goes with its card
+        _GR.forget(self); PT.sweep(self, idx)            # RB-A: a resize goes with its card
         self.sel = [i for i in idx if 0 <= i < len(self.items)]
         self.new_text, self.new_area, self.part_terms = "", None, []
         if self.state in ("picture", "pages"):
@@ -655,7 +655,7 @@ class OnPage(QWidget):
         return True
 
     def selected(self):
-        return [self.items[i] for i in self.sel]
+        return PT.items(self)                            # 4.297.0 (FP-A): as the lit tab's term
 
     def show_bar(self):
         from . import acrselbar as SB
@@ -673,7 +673,7 @@ class OnPage(QWidget):
     def close_bar(self):
         if self.bar is not None:
             self.bar.hide(); self.bar.deleteLater()        # 4.30.4: it keeps its parent until Qt deletes it (no moment as a window of its own)
-        self.bar = None; _GR.draw(self)                  # RB-A: no card, no handles
+        self.bar = None; PT.closing(self); _GR.draw(self)                  # RB-A: no card, no handles
         __import__("skqt.quickbar", fromlist=["x"]).hide(self)    # CS-A: and no quick bar
         CC.closed(self)                                  # CC-A: the page back at its usual place, unless a card opens next
         return None

@@ -62,15 +62,23 @@ def missing(s):
     return [p for p in _paths(s) if _stamp(p) is not None and _have(p) is None]
 
 
-def load(paths, ours=()):
-    """Read the files' text again, on any thread: typed text, and each picture's words as kept with the effort."""
+def load(paths, ours=(), lock=None):
+    """Read the files' text again, on any thread: typed text, and each picture's words as kept with the effort. lock: the
+    page reader's lock, given up between two pages so the window never waits for a whole file."""
     import app_gui as A
     import listtables as LT
+    import time
+
+    def between(_m):
+        if lock is not None:
+            lock.release(); time.sleep(0.005); lock.acquire()
     A._typed_only.kept = True
+    if lock is not None:
+        lock.acquire()
     try:
         for p in paths:
             try:
-                chunks = A.extract_chunks_from_file(p, lambda _m: None, 1, 1)
+                chunks = A.extract_chunks_from_file(p, between, 1, 1)
             except Exception:                                 # noqa: BLE001  a file that cannot be read holds no place
                 import diag
                 diag.swallowed()
@@ -79,6 +87,8 @@ def load(paths, ours=()):
             TEXTS.setdefault(_norm(p), (_stamp(p) or [0, 0]) + [[], True])
     finally:
         A._typed_only.kept = False
+        if lock is not None:
+            lock.release()
     return len(paths)
 
 
@@ -135,11 +145,11 @@ def set_loose(s, find, on):
 
 
 # ------------------------------------------------------------------ looking
-def _rx(term, held=None):
+def _rx(term, held=()):
     import acrheld as H
     import app_gui as A
     words = r"\s+".join(re.escape(w) for w in A.fold(term).split())
-    return re.compile(r"(?<![^\W_])(?<!&)" + (H.guard(term, held) if held else "") + "(" + words + r")(?:['\u2019]?s)?(?![^\W_]|&)")
+    return re.compile(r"(?<![^\W_])(?<!&)" + H.guard(term, held or {}) + "(" + words + r")(?:['\u2019]?s)?(?![^\W_]|&)")
 
 
 def find(s, term):
@@ -183,6 +193,9 @@ def place(s, term, finds=()):
     if d is None:
         return False
     import acrpages as AG
+    if d.pop("from_forms", None):                             # kept from its forms: its places are worked out here now
+        d["made"] = True
+    finds = list(dict.fromkeys(list(finds) + [f for f, b in (getattr(s, "forms", None) or {}).items() if b == term]))
     hits = find(s, term)
     n = sum(k for _l, k in hits)
     locs = [l for l, _k in hits]
@@ -252,10 +265,8 @@ def seek(s, term, finds=()):
         _keep(s, *was_kept)
         if was is None:
             s.results.pop(term, None)
-        elif term in s.results:
-            s.results[term].update(locations=was.get("locations") or [], count=was.get("count") or 0)
-            if not was.get("sought"):
-                s.results[term].pop("sought", None)
+        else:
+            s.results[term] = was
         _stamp_splits(s)
     return back
 

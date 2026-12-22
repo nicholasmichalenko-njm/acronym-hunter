@@ -148,6 +148,9 @@ def keep(s, find, part, every=None):
     was_forms = dict(getattr(s, "forms", None) or {})
     was_status = {t: d.get("status") for t, d in s.results.items()}
     todo = [find] + (alike(s, find, part) if every else [])
+    import acrsought as SO                          # 4.297.0 (FP-A): the part is boxed wherever it is written, at once
+    unseek = SO.seek(s, part, todo)
+    SO.set_loose(s, find, False)
     tied = [t for t in todo if s.set_form(t, part)]
     if every is not None and patterned(find, part):
         rules = _rules(s)
@@ -164,6 +167,7 @@ def keep(s, find, part, every=None):
                 if t in s.results and was_status.get(t):
                     s.results[t]["status"] = was_status[t]
         _set_rules(s, was_rules)
+        unseek()
         s.save()
         return len(tied)
     return tied, back
@@ -183,7 +187,8 @@ def keep_each(s, find, parts):
     if not tied:
         return [], None
     locs = list(rec.get("locations") or [])
-    made, grew = [], {}
+    made, grew, unseek = [], {}, []
+    import acrsought as SO
     for p in parts[1:]:
         have = s.results.get(p)
         if have is None:
@@ -200,9 +205,12 @@ def keep_each(s, find, parts):
         else:
             grew[p] = list(have.get("locations") or [])
             have["locations"] = list(dict.fromkeys(grew[p] + locs))
+        unseek.append(SO.seek(s, p, [find]))         # 4.297.0 (FP-A): and wherever else it is written
     s.save()
 
     def back():
+        for fn in reversed(unseek):
+            fn()
         for p in made:
             s.results.pop(p, None)
             s.manual_items.pop(p, None)

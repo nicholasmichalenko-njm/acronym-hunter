@@ -49,7 +49,7 @@ def state_of(d):
 
 
 def _real(t, d):
-    return not str(t).startswith("[") and "Not Scanned" not in str(d.get("category", ""))
+    return not str(t).startswith("[") and not d.get("tab") and "Not Scanned" not in str(d.get("category", ""))
 
 
 def place_of(loc):

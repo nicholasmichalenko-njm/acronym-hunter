@@ -36,6 +36,8 @@ def card(op):
         if len(getattr(f, "terms", []) or []) != 1 or getattr(op.view, "pix", None) is None:
             return None
         x = op.items[op.sel[0]]
+        if __import__("skqt.parttabs", fromlist=["x"]).on_part(op):    # 4.297.0: a part's tab, the full find's box
+            return None
     except (RuntimeError, IndexError, AttributeError):
         return None
     return f if x.get("box") and not x.get("behind") else None
