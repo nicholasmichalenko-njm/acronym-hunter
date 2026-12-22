@@ -26,7 +26,7 @@ KINDS = [
             "the window."),
     ("Switch", "Two to four joined buttons, one lit, that change how something is shown or what it is (View Switch, "
                "It Is Switch)."),
-    ("Chooser", "A drop-down that picks one thing (Document Chooser, Show Chooser)."),
+    ("Chooser", "A drop-down that picks one thing (Document Chooser)."),
     ("Tick Box", "A small square that turns one thing on or off (Include Comments)."),
     ("Card", "A framed box about one thing. Most stay in place; the Decision Card moves, resizes and pins."),
     ("List, Row, Column, Table", "Things one under another; one line of it; a heading's line down; rows and columns "
@@ -58,13 +58,13 @@ DECIDE = [
     ("Command Bar", "Scan Again; Next to Decide (the Main Button); the Include Comments Tick Box beside it."),
     ("Document Chooser", "Which document's finds to show: under Filter in an effort; in a program, right of the tabs, the one program document Decide, Lists and First Use are on."),
     ("Term List", "The terms to decide, left of the Preview. A click opens the term's first find with its Decision Card."),
-    ("Show Chooser", "What the Term List shows (To decide), with its count beside it."),
+    ("Filter Button", "On the Command Bar: another kind of term, or one document's terms. While the Term List is narrowed, its words say to what."),
     ("Color Key", "What each Box color and Badge means, with the Show Not a Term and Keep My Zoom and Place Tick Boxes."),
     ("Place Line", "The document, section and paragraph of what the Preview shows."),
     ("Preview", "The document's page, with every find in its Box."),
     ("Find", "One find, outlined by its Box; the Selected Find is the one the Decision Card is about."),
-    ("Quick Bar", "Only while the Decision Card is minimized: four Choice Buttons under the Selected Find (or above or beside it, where they cover less): Add, "
-                  "Not a Term: This Effort, Not Text or Ordinary Word, Edit the Find."),
+    ("Quick Bar", "Only while the Decision Card is minimized: up to six Choice Buttons under the Selected Find (or above or beside it, where they cover less): Add, "
+                  "Not a Term: This Effort, Not Text or Ordinary Word, Edit the Find. Right-click it to choose them."),
     ("Decision Card", "The movable, resizable box beside the Preview where a find is decided. Minimize puts it out of view; Show Decision Card, right of the Place Line, brings it back."),
     ("Grip Strip", "The Decision Card's top line, with the term, Pin and Minimize. Drag it to move the Decision Card."),
     ("State Line", "Under the term: its state and where it is, with Warning Lines under it when they apply."),
@@ -132,10 +132,10 @@ def topic_tables(e, muted):
 
 def decide(page):
     """Decide's parts name themselves in their Hover Text: the Term List (its heading row, so a row's own hover stays),
-    the Show Chooser, the Place Line and the Color Key (its words and swatches; a Tick Box keeps its own)."""
+    the Filter Button, the Place Line and the Color Key (its words and swatches; a Tick Box keeps its own)."""
     from PySide6.QtWidgets import QAbstractButton, QWidget
     page.table.horizontalHeader().setToolTip(hover("Term List"))
-    page.show_box.setToolTip(hover("Show Chooser"))
+    __import__("skqt.acrfilter", fromlist=["x"]).refresh(page)      # the Filter Button (4.292.0) names itself on every fill
     op = page.onpage
     op.where.setToolTip(hover("Place Line"))
     key = hover("Color Key")

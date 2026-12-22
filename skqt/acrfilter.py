@@ -39,7 +39,7 @@ def refresh(page):
     words = ", ".join(on)
     b.setText("Filter" + (f": {words if len(words) <= 40 else words[:37] + '...'}" if on else ""))
     said = page.showing.text()
-    b.setToolTip((f"The list shows only: {words}. " if on else "Show another kind of term, or one document's terms. ")
+    b.setToolTip("Filter Button: " + (f"the Term List shows only: {words}. " if on else "show another kind of term, or one document's terms. ")
                  + (said + "." if said else ""))
     page.showing.setVisible(said.startswith("Nothing left"))
 
