@@ -83,6 +83,9 @@ class SettingsPage(QWidget):
         from .roletoolsview import RoleToolsCard            # 4.283.0 (PR-A): each role's tools, back in Settings
         self.role_tools_card = RoleToolsCard(host)
         v.addWidget(self.role_tools_card)
+        from .rolelockview import AdminLockCard          # 4.284.0 (PR-B): the admin's lock, shared through the folder
+        self.role_lock_card = AdminLockCard(host)
+        v.addWidget(self.role_lock_card)
         from .teamview import TeamCard                   # 2.89.0: one file sets up every PC the same way
         self.team_card = TeamCard(host)
         v.addWidget(self.team_card)
@@ -191,7 +194,7 @@ class SettingsPage(QWidget):
                 ("General", ("tz_card", "mode", "bk", "data")),
                 ("Efforts", ("eff", "folders_card")),
                 ("People", ("authors",)),
-                ("Roles", ("roles_card", "role_tools_card")),   # 4.283.0 (PR-A): back from set aside
+                ("Roles", ("roles_card", "role_tools_card", "role_lock_card")),   # 4.283.0 (PR-A): back from set aside
                 ("Document types", ("doctypes_card",)),
                 ("Shred and responses", ("ri_card", "re_card", "sg_card")),
                 ("Global data and training", ("team_card", "gsl_card", "tl_card", "ourdata", "tr")),   # 4.60.0: Team defaults is here again (the Team entry is gone)
@@ -303,6 +306,7 @@ class SettingsPage(QWidget):
         self.mode.fill()
         self.roles_card.fill()
         self.role_tools_card.fill()
+        self.role_lock_card.fill()
         self.data_text.setText(self.data_where())
         try:
             from . import updates as UP

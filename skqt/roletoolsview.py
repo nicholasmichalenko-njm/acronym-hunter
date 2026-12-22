@@ -69,7 +69,8 @@ class RoleToolsCard(D.Card):
 
     def editable(self):
         """Whether the lists can be changed here now (4.284.0, PR-B: not while the admin's lock holds)."""
-        return not getattr(self.host, "roles_locked", lambda: False)()
+        import rolelock as RL
+        return not RL.held(self.host.config_dir)
 
     def fill_ticks(self):
         prof = self.role.currentText()
@@ -103,9 +104,8 @@ class RoleToolsCard(D.Card):
             self.note.setText(f"Your team has changed {prof}'s list. Back to this version's list undoes that.")
         else:
             self.note.setText(f"{prof} has this version's list.")
-        lock = getattr(self.host, "roles_lock_note", lambda: "")()
-        if lock:
-            self.note.setText(self.note.text() + " " + lock)
+        if not can:
+            self.note.setText(self.note.text() + " Kept in place by the admin: Admin unlock... below to change it.")
 
     # ---------------------------------------------------------------- changes
     def tick(self, key, on):

@@ -56,6 +56,7 @@ FORMATS = {
     "effort data": ("effortdata.publish -> Stationkeeper Data\\manifest.json in the effort's folder (Stationkeeper Macros reads it)",
                     "schema_version", "1.0"),   # 4.9.0: contract stationkeeper.effort-data
     "team roles": ("roleaccess._save -> Stationkeeper roles.json in the Global Standards folder", "format", 1),   # 4.283.0 (PR-A): each role's changes from the version's tools (add, drop) and the roles the team added
+    "roles lock": ("rolelock.set_lock -> Stationkeeper roles lock.json in the Global Standards folder", "format", 1),   # 4.284.0 (PR-B): the admins' names and a salted PBKDF2 of the password, never the password
     "global standards": ("globalstd.take -> global_standards.json in the config folder", "format", 1),   # 4.30.0: the version this PC is on
     "global standards version": ("globalfolder.update -> vNNNN\\manifest.json and current.json in the Global Standards folder", "format", 2),   # 4.31.0; 4.34.0: 2, each file once in files\\ (a version of format 1 is still read)
     "first use answers": ("firstusefix.write_shared -> Stationkeeper Data\\first_use_fixes.json in the effort's folder (Stationkeeper Macros reads it)",

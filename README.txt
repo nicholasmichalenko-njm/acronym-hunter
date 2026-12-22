@@ -5515,3 +5515,13 @@ ROLES THAT CHOOSE TOOLS (4.283.0)
   - Add role... makes a role of your own, starting with the Author's tools; Remove role takes it off again.
   - Tools a role does not open stay in the menu, greyed, and say who they are for. Tick Hide the tools that are not for
     my role to hide them.
+
+THE ADMIN LOCK ON THE ROLES (4.284.0)
+  - Settings > Roles > Admin lock > Lock with a password...: name the admins (with commas) and set a password of six
+    or more characters. Nothing is locked until then.
+  - From then on, every PC that reads the Global Standards folder shows each role's tools, the admins and the lock
+    greyed. Admin unlock... asks for an admin's name and the password; it lasts until the app closes, or Lock again.
+  - Unlocked, an admin can change the password and the admins, or take the lock off for everyone.
+  - It keeps the lists in place; it is not security. Anyone who can edit the shared folder, or who downloads the full
+    app, can get round it. The password itself is never saved.
+  - Forgot the password? Remove the file Stationkeeper roles lock.json from the Global Standards folder.
