@@ -245,7 +245,7 @@ QTreeView::item:hover:!selected, QTableView::item:hover:!selected, QListView::it
 QListWidget#sectionList {{ border: none; border-right: 1px solid {t['border']}; border-radius: 0; padding: 12px 8px; }}
 QListWidget#sectionList::item {{ padding: 8px 12px; border-radius: 6px; }}
 QHeaderView::section {{ background: {t['surface2']}; color: {t['muted']}; border: none; border-bottom: 1px solid {t['border']};
-                        padding: 6px 8px; font-weight: 600; font-size: {TYPE['small']}pt; }}
+                        padding: 6px 4px; font-weight: 600; font-size: {TYPE['small']}pt; }}
 QSplitter::handle {{ background: {t['border']}; }}
 QSplitter::handle:horizontal {{ width: 1px; }}
 QSplitter::handle:vertical {{ height: 1px; }}
@@ -262,6 +262,15 @@ QFrame#noteBox {{ background: {t['surface']}; border: 2px solid {t['border_stron
 
 
 APPEARANCE = (("windows", "Follow Windows"), ("light", "Light"), ("dark", "Dark"))     # 3.91.0: Settings > Appearance
+
+
+def head_like(table, cols, align):
+    """The headings of cols set as their cells are (4.292.0): use it wherever a table's cells are right or center."""
+    for c in cols:
+        it = table.horizontalHeaderItem(c)
+        if it is not None:
+            it.setTextAlignment(align)
+    return table
 
 
 def apply(app, choice=None):

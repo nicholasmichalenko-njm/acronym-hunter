@@ -31,6 +31,7 @@ class ProvePage(QWidget):
         cov = D.Card("Coverage", "Every piece of every file, by decision.")
         self.table = QTableWidget(0, len(COLS))
         self.table.setHorizontalHeaderLabels([h for _k, h in COLS])
+        D.head_like(self.table, range(1, len(COLS)), Qt.AlignCenter)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setAlternatingRowColors(True)

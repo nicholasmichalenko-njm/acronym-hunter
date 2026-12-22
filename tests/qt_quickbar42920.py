@@ -167,5 +167,40 @@ for sizes in ([10, 3000], [600, 700]):
     check(f"the bar dragged to {sp.sizes()[0]}: the Decision Card is still in the margin, off the page's words, the Quick Bar with its find",
           op.bar.geometry().left() > vp.right() and op.bar.geometry().right() <= MG.host(op).width()
           and op.quick.geometry().right() <= vp.right(), (op.bar.geometry(), vp, op.quick.geometry()))
+# his words 2026-12-21 20:00 MT: "The justification of the headers and the content beneath them needs to be the same"
+from PySide6.QtWidgets import QTableWidget, QTableWidgetItem
+import glob, re
+H = Qt.AlignLeft | Qt.AlignRight | Qt.AlignHCenter
+
+
+def ways(tb):
+    """[(heading, its alignment, its cells' alignment)] for the columns with cells."""
+    from PySide6.QtCore import Qt as Q
+    out, m = [], tb.model()
+    for c in range(m.columnCount()):
+        a = m.headerData(c, Q.Horizontal, Q.TextAlignmentRole)
+        a = Q.AlignmentFlag(int(a)) if a is not None else tb.horizontalHeader().defaultAlignment()
+        cells = [m.index(r, c).data(Q.TextAlignmentRole) for r in range(m.rowCount())]
+        for x in cells:
+            x = Q.AlignmentFlag(int(x)) if x is not None else Q.AlignLeft
+            out.append((m.headerData(c, Q.Horizontal), a & H, x & H))
+    return out
+
+
+got = ways(ap.table)
+check("Decide's term list: every heading, Count too, starts where its cells do", got and all(a == b_ for _h, a, b_ in got),
+      [x for x in got if x[1] != x[2]][:3])
+tb = QTableWidget(1, 2); tb.setHorizontalHeaderLabels(["Kestrel", "Count"]); tb.setItem(0, 1, QTableWidgetItem("2")); tb.show()
+app.processEvents()
+check("any new table's headings start at the left, as its cells do", all(a == Qt.AlignLeft == b_ for _h, a, b_ in ways(tb)), ways(tb))
+D.head_like(tb, (1,), Qt.AlignRight | Qt.AlignVCenter); tb.item(0, 1).setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+check("... a column of right-set numbers has a right-set heading", (ways(tb)[-1][1], ways(tb)[-1][2]) == (Qt.AlignRight, Qt.AlignRight), ways(tb))
+tb.close()
+left_out = []
+for p in glob.glob(os.path.join(os.path.dirname(HERE), "skqt", "*.py")):
+    src = open(p, encoding="utf-8").read()
+    if re.search(r"\bit(em)?\.setTextAlignment\(Qt\.Align(Right|Center)", src) and "head_like(" not in src:
+        left_out.append(os.path.basename(p))
+check("every page that sets a table's cells right or center sets the heading the same way", not left_out, left_out)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if all(checks) else 1)
