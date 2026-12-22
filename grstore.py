@@ -234,6 +234,23 @@ class Store:
         st.setdefault("gone", {"pics": [], "marks": [], "comments": []})
         return st
 
+    def read_saved(self, eid):
+        """The review as saved now, or None when there is no file yet. A file that cannot be read raises OSError, so
+        nothing is saved over it (4.287.0 review: Graphics Review in Stationkeeper shares the effort's folder)."""
+        path = os.path.join(self.folder(eid), "review.json")
+        if not os.path.exists(path):
+            return None
+        try:
+            with open(path, encoding="utf-8") as f:
+                st = json.load(f)
+            if not isinstance(st, dict) or not isinstance(st.get("pics"), list):
+                raise ValueError("not a review file")
+        except ValueError as e:
+            raise OSError("the saved file could not be read, so nothing was saved over it (%s)" % e) from e
+        st.setdefault("gone", {"pics": [], "marks": [], "comments": []})
+        st.setdefault("people", [])
+        return st
+
     def save(self, eid, st):
         os.makedirs(os.path.join(self.folder(eid), "pictures"), exist_ok=True)
         st["format"] = g.FORMAT
@@ -307,6 +324,17 @@ class Store:
         for n in names:
             if n != "pack.json" and not (n.startswith("pictures/") and _FILE_RE.match(n[9:])):
                 raise NotAPack("a file in the pack is not allowed: " + n)
+
+    @staticmethod
+    def pack_effort(path):
+        """(effort id, effort name) a Review Pack says it is from; ("", "") when it says nothing or cannot be read."""
+        try:
+            with zipfile.ZipFile(path) as z:
+                head = json.loads(z.read("pack.json").decode("utf-8"))
+            eff = head.get("effort") or (head.get("state") or {}).get("effort") or {}
+            return str(eff.get("id") or ""), str(eff.get("name") or "")
+        except (zipfile.BadZipFile, KeyError, ValueError, OSError, UnicodeDecodeError, AttributeError):
+            return "", ""
 
     def import_pack(self, path, into=None):
         """Merge a Review Pack. Returns (effort id, counts). into: the effort to merge it into, whatever the pack's

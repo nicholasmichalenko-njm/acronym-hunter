@@ -9,7 +9,10 @@ unique things that come with being a graphic designer should remain in the app v
     app     inside Stationkeeper (4.285.0, GI-A): the open effort only, the person at this PC, their role from
             Stationkeeper (Graphic designer, Production, Proposal Manager and Admin are the Designer side); Review Packs
             go out and come back into the open effort"""
+import json
+
 import grmodel as M
+import grstore
 
 DESIGNER, AUTHOR = "Designer", "Author"
 
@@ -120,4 +123,43 @@ def apply(win):
             view.removeAction(a)
     _help(win, HELP_APP)
     import_pack = win.store.import_pack
-    win.store.import_pack = lambda path, into=None: import_pack(path, into=win.eid)
+
+    def into_open(path, into=None):
+        """A pack goes into the open effort; one from another effort is merged only when the person says so (review)."""
+        pid, pname = win.store.pack_effort(path)
+        here = win.st["effort"]["name"]
+        if pid and pid != win.eid and pname.casefold() != here.casefold():
+            from . import grdialogs as D
+            if D.ask(win, "Open a Review Pack", "This Review Pack is from the effort %s, not %s. Merge its pictures, "
+                     "marks and comments into %s?" % (pname or "with no name", here, here),
+                     ["Merge into " + here, "Cancel"]) is None:
+                raise grstore.NotAPack("it is from the effort %s, so it was left out" % (pname or "with no name"))
+        return import_pack(path, into=win.eid)
+    win.store.import_pack = into_open
+    shared(win.store)
+
+
+def shared(store):
+    """The effort's folder is shared by every PC that opens the effort (review): before each save, what another PC
+    saved since this one last read or wrote is folded in, as a Review Pack's would be; an unreadable file is never
+    saved over."""
+    load, save, last = store.load, store.save, {}
+
+    def mark(st):
+        return json.dumps(st, sort_keys=True, ensure_ascii=False) if st is not None else None
+
+    def load_noting(eid):
+        st = load(eid)
+        try:
+            last[eid] = mark(store.read_saved(eid))
+        except OSError:                                   # unreadable: save_merged refuses to write over it
+            last[eid] = None
+        return st
+
+    def save_merged(eid, st):
+        disk = store.read_saved(eid)
+        if disk is not None and mark(disk) != last.get(eid):
+            M.merge(st, disk, sender="")
+        save(eid, st)
+        last[eid] = mark(store.read_saved(eid))
+    store.load, store.save = load_noting, save_merged

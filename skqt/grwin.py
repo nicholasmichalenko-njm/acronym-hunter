@@ -291,7 +291,10 @@ class ReviewWindow(QMainWindow):
         new = not M.person(self.st, self.me)
         M.add_person(self.st, self.me)
         if __import__("skqt.gredition", fromlist=["x"]).fix_role(self) or new:   # 4.285.0: the edition's role
-            self.store.save(eid, self.st)
+            try:
+                self.store.save(eid, self.st)
+            except OSError as e:
+                self.statusBar().showMessage("Not saved: " + str(e), 10000)
         self.undo_stack, self.cache, self.shown, self.sel = [], {}, {}, None
         pics = M.live_pictures(self.st)
         self.pid = pics[0]["id"] if pics else None

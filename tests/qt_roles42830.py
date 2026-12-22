@@ -38,9 +38,10 @@ check("a Graphic designer opens Documents, Drafts and Graphics Review, not Shred
       and not any(RA.allowed(RA.DESIGNER, k) for k in ("assign", "acronyms", "redline", "prodstd", "techedit")))
 check("Redlining is in the other roles' lists now, not open to all", "redline" not in RA.ALWAYS
       and all(RA.allowed(r, "redline") for r in ("Production", "Author", "Reviewer", "Capture")))
-check("role words: graphic and designer mean Graphic designer, admin means Admin, a role's own name means it",
+check("role words: graphic and designer mean Graphic designer, only Admin or Administrator alone means Admin, a role's own name means it",
       RA.profile_of("Graphic artist") == RA.DESIGNER and RA.profile_of("Lead designer") == RA.DESIGNER
-      and RA.profile_of("System admin") == RA.ADMIN and RA.profile_of("Desktop publisher") == "Production"
+      and RA.profile_of("Administrator") == RA.ADMIN and RA.profile_of("Contracts Administrator") != RA.ADMIN
+      and RA.profile_of("Program admin assistant") != RA.ADMIN and RA.profile_of("Desktop publisher") == "Production"
       and RA.profile_of("graphic designer") == RA.DESIGNER)
 check("a Graphic designer has an Overview layout of its own; Admin has the proposal manager's",
       BR.preset(RA.DESIGNER)["role"] == RA.DESIGNER and BR.preset(RA.ADMIN)["role"] == RA.ADMIN
@@ -123,6 +124,13 @@ rt.role.setCurrentText("Proofreader"); app.processEvents()
 check("Remove role takes it off", rt.remove_role(answer=True) and "Proofreader" not in RA.profiles()
       and "Proofreader" not in json.load(open(path))["added"])
 check("... a person who had it is the proposal manager by their own choice", w.profile()[0] == RA.PM)
+
+# review: another PC saved a role since this one read the file; a change here keeps it
+d = json.load(open(path)); d["added"].append("Pricing"); json.dump(d, open(path, "w"))
+RA.set_tools(cfg, "Author", RA.tools_of("Author") - {"compare"})
+check("a change here keeps a role another PC added since this one read the list", "Pricing" in json.load(open(path))["added"]
+      and "Pricing" in RA.profiles())
+RA.remove_role(cfg, "Pricing"); RA.reset(cfg, "Author")
 
 MO.save(my_name="", home_layout={}, hide_other_roles=False, rail_collapsed=[])
 n = sum(checks)

@@ -249,9 +249,15 @@ def add_version(st, pid, name, file, w, h, by):
     return n
 
 
+def may_replace(st, v, name):
+    return is_designer(st, name) or v.get("by") == name
+
+
 def replace_file(st, pid, name, file, w, h, by, keep_marks):
     """Swap the current version's file, keeping its number. Not once anyone has decided on it."""
     v = newest(picture(st, pid))
+    if not may_replace(st, v, by):                       # 4.287.0 (call b, review): not another person's version
+        raise NotAllowed("Only a Designer or the person who uploaded v%d replaces its file." % v["n"])
     if decided(v):
         raise Locked("Someone has decided on v%d, so its file cannot be replaced." % v["n"])
     v.update(name=name, file=file, w=int(w), h=int(h), replaced={"by": by, "at": now()})
@@ -265,6 +271,8 @@ def replace_file(st, pid, name, file, w, h, by, keep_marks):
 def revert(st, pid, to_n, by, keep_marks):
     """Go back to an earlier version: every version after it is deleted for good. Marks on the current version move
     onto it (renumbered after its own) or are deleted."""
+    if not is_designer(st, by):                          # 4.287.0 (call b, review): versions are the designer's
+        raise NotAllowed("Only a Designer reverts to an earlier version.")
     p = picture(st, pid)
     target = version(st, pid, to_n)
     cur = newest(p)

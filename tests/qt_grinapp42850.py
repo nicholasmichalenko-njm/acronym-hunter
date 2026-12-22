@@ -50,6 +50,8 @@ entries = [k for k, _t in RAIL[0][1]]
 check("Graphics Review is a menu entry after Technical Editing, before the line above Drafts",
       entries[entries.index("techedit") + 1] == "graphicsreview" and entries.index("graphicsreview") < entries.index("drafts")
       and "graphicsreview" in w.step_btns)
+check("Drafts, Redlining and Submit stay in the menu after it, in that order",
+      entries[entries.index("drafts"):] == ["drafts", "redline", "deliverables"] and "redline" in w.step_btns, entries)
 w.go("graphicsreview"); app.processEvents()
 check("with no effort open it says what it is for and offers the way in", w.stack.currentWidget() is w.noeffort_page
       and "Graphics Review" in w.noeffort_page.say.text())
@@ -92,6 +94,44 @@ rw.open_pack(zpacks[0]); app.processEvents()
 v = M.newest(M.picture(rw.st, pid))
 check("an author's Review Pack comes back into the open effort (its marks and comments)", len(rw.store.efforts()) == 1
       and any(c["text"] == "Wrong color on the arrow" for m in v["marks"] for c in m["comments"]))
+
+# review findings (4.287.0): a pack from another effort asks first; a renamed effort keeps its review
+from skqt import grdialogs as GD
+ostore = grstore.Store(os.path.join(tmp, "osprey")); ostore.set_me("M. Chen")
+ow = ReviewWindow(ostore, "", edition="author"); ow.store.rename_effort(ow.eid, "Osprey"); ow.open_effort(ow.eid)
+ow.upload([picture("osprey_mast.png", "#f08c00")])
+os.makedirs(os.path.join(tmp, "osp"))
+opack = ow.export_packs(os.path.join(tmp, "osp"), [ow.eid])[0]
+asked = []
+GD.ask = lambda *a, **k: asked.append(a[2]) or None
+n_pics = len(rw.st["pics"])
+rw.open_pack(opack); app.processEvents()
+check("a Review Pack from another effort asks before it is merged; Cancel leaves the effort as it was",
+      asked and "Osprey" in asked[0] and len(rw.st["pics"]) == n_pics, asked)
+GD.ask = lambda *a, **k: a[3][0]
+rw.open_pack(opack); app.processEvents()
+check("... and merges into the open effort when the person says so", len(rw.st["pics"]) == n_pics + 1
+      and [e["name"] for e in rw.store.efforts()] == ["Kestrel"])
+renamed = pg.store_for(w.ws, "Kestrel Phase 2")
+check("a renamed effort keeps its review (the one in its folder takes the new name)",
+      [e["name"] for e in renamed.efforts()] == ["Kestrel Phase 2"] and len(renamed.load(renamed.current())["pics"]) == n_pics + 1)
+pg.store_for(w.ws, "Kestrel"); pg.key = None; w.go("graphicsreview"); app.processEvents(); rw = pg.win
+
+# review: two PCs on the same effort's folder keep each other's work; an unreadable file is never saved over
+other = ReviewWindow(pg.store_for(w.ws, "Kestrel"), "", edition="app", me="M. Chen", designer=False)
+other.pick_picture(pid); other.drawn("box", [50, 50, 70, 70]); chen = other.version()["marks"][-1]["id"]
+rw.pick_picture(pid); rw.drawn("circle", [80, 20, 100, 40]); diaz = rw.version()["marks"][-1]["id"]
+on_disk = rw.store.read_saved(rw.eid)
+ids = {m["id"] for p in on_disk["pics"] for v in p["versions"] for m in v["marks"]}
+check("two people on the same effort's review keep each other's marks (the second save folds in the first)",
+      chen in ids and diaz in ids, (chen, diaz))
+rj = os.path.join(rw.store.folder(rw.eid), "review.json"); good = open(rj, "rb").read()
+open(rj, "w").write("{broken")
+rw.drawn("box", [1, 1, 9, 9]); app.processEvents()
+check("... and a review file that cannot be read is not saved over", open(rj).read() == "{broken"
+      and "Not saved" in rw.saved.text(), rw.saved.text())
+open(rj, "wb").write(good); other.close()
+pg.key = None; w.go("graphicsreview"); app.processEvents(); rw = pg.win
 
 # an Author in Stationkeeper marks up but neither resolves nor uploads a new version
 w.home_page.customize({"role": "Author", "order": BR.preset("Author")["order"], "hidden": BR.preset("Author")["hidden"]})

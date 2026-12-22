@@ -144,8 +144,8 @@ class RoleToolsCard(D.Card):
         if not self.editable() or not RA.is_added(prof):
             return False
         if answer is None:
-            answer = QMessageBox.question(self, "Remove role", f"Remove the role {prof}? People who have it are treated "
-                                          "as having no role until it is changed.") == QMessageBox.Yes
+            answer = QMessageBox.question(self, "Remove role", f"Remove the role {prof}? People who have it get the "
+                                          "Proposal Manager's tools (every tool) until their role is changed.") == QMessageBox.Yes
         if not answer:
             return False
         RA.remove_role(self.host.config_dir, prof)

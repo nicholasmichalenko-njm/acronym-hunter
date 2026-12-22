@@ -3,12 +3,17 @@ reads the picture in view and outlines, dashed, each term not on the open effort
 Truth says is wrong (red), each with a tip saying why. The outlines are not marks: nothing is saved, decided or kept.
 They stay on that version while the button is on; another picture or version turns it off, and pressing it there reads
 that one."""
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QPen
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QImageReader, QPen
 from PySide6.QtWidgets import QApplication, QGraphicsRectItem, QToolButton
 
 import diag
+import grstore
 import picacrcheck as PC
+
+READS_AS_IS = ("png", "jpg", "bmp")                      # the reader opens these itself
+LONG_SIDE = 2400                                         # a drawing (SVG) is drawn this large for the reader
+NOTHING_READ = "No words were read on this picture. Nothing was saved."
 
 COLORS = {PC.NOT_LISTED: "#f08c00", PC.WRONG: "#e03131"}
 
@@ -53,6 +58,31 @@ def rec_of(host):
         return None
 
 
+def for_reader(data):
+    """(PNG or JPEG bytes the reader opens, scale from the picture as shown to those bytes). GIF, WebP, TIFF and SVG
+    are drawn by Qt as the canvas draws them (review: the reader read nothing of them); a drawing is drawn larger."""
+    if grstore.picture_kind(data) in READS_AS_IS:
+        return data, 1.0
+    buf = QBuffer(); buf.setData(QByteArray(data)); buf.open(QIODevice.ReadOnly)
+    r = QImageReader(buf)
+    size, k = r.size(), 1.0
+    if grstore.picture_kind(data) == "svg" and size.isValid() and max(size.width(), size.height()) > 0:
+        k = max(1.0, min(4.0, LONG_SIDE / max(size.width(), size.height())))
+        r.setScaledSize(QSize(round(size.width() * k), round(size.height() * k)))
+    img = r.read()
+    if img.isNull():
+        raise ValueError("Qt could not draw it")
+    out = QBuffer(); out.open(QIODevice.WriteOnly)
+    img.save(out, "PNG")
+    return bytes(out.data()), k
+
+
+def _scaled(readings, k):
+    if k == 1.0:
+        return readings
+    return [(tuple(c / k for c in r[0]),) + tuple(r[1:]) for r in readings]
+
+
 def run(win, read=None):
     """Read the picture in view and outline what to look at. read(bytes) -> readings (tests); else the scan's reader."""
     v = win.version()
@@ -66,7 +96,8 @@ def run(win, read=None):
     failed = ""
     QApplication.setOverrideCursor(Qt.WaitCursor)
     try:
-        readings = read(data)
+        data, k = for_reader(data)
+        readings = _scaled(read(data), k)
     except Exception as e:  # noqa: BLE001  a picture the reader cannot read: say so, keep nothing
         diag.swallowed()
         readings, failed = [], f"The picture could not be read ({type(e).__name__})."
@@ -76,7 +107,8 @@ def run(win, read=None):
     win.check_found = PC.check(readings, known_terms(host), PC.rules_for(rec_of(host)))
     win.check_key = (win.pid, win.n)
     draw(win)
-    win.statusBar().showMessage(failed or PC.say(win.check_found), 15000)
+    said = failed or (NOTHING_READ if not readings else PC.say(win.check_found))
+    win.statusBar().showMessage(said, 15000)
     diag.activity("qt_graphics_check_acronyms")
     return win.check_found
 

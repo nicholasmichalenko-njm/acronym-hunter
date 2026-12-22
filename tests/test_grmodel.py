@@ -148,18 +148,22 @@ class Versions(unittest.TestCase):
         self.m2 = g.add_mark(self.st, self.pid, 2, "circle", [5, 5, 20, 20], AV, note="Still wrong")
 
     def test_revert_keep_marks(self):
-        g.revert(self.st, self.pid, 1, AV, keep_marks=True)
+        with self.assertRaises(g.NotAllowed):                # 4.287.0 (call b): reverting is the Designer's
+            g.revert(self.st, self.pid, 1, AV, keep_marks=True)
+        g.revert(self.st, self.pid, 1, JO, keep_marks=True)
         p = g.picture(self.st, self.pid)
         self.assertEqual(g.newest(p)["n"], 1)
         self.assertEqual([m["no"] for m in g.version(self.st, self.pid, 1)["marks"]], [1, 2])
         self.assertEqual(g.version(self.st, self.pid, 1)["marks"][1]["comments"][0]["text"], "Still wrong")
 
     def test_revert_delete_marks(self):
-        g.revert(self.st, self.pid, 1, AV, keep_marks=False)
+        g.revert(self.st, self.pid, 1, JO, keep_marks=False)
         self.assertEqual(len(g.version(self.st, self.pid, 1)["marks"]), 1)
         self.assertFalse(g.locked(self.st, self.pid, 1))
 
     def test_replace_keeps_number(self):
+        with self.assertRaises(g.NotAllowed):                # 4.287.0 (call b): not another person's version
+            g.replace_file(self.st, self.pid, "x.png", "ee.png", 1, 1, AV, keep_marks=True)
         g.replace_file(self.st, self.pid, "v2b.png", "cc.png", 800, 600, JO, keep_marks=False)
         v = g.newest(g.picture(self.st, self.pid))
         self.assertEqual((v["n"], v["file"], v["marks"]), (2, "cc.png", []))

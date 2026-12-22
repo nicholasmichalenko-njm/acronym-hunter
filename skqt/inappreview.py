@@ -34,15 +34,18 @@ class GraphicsReviewPage(QWidget):
         self.v = QVBoxLayout(self); self.v.setContentsMargins(0, 0, 0, 0)
 
     def store_for(self, ws, name):
-        """The effort's own review store, holding one effort under the effort's name."""
+        """The effort's own review store, holding one effort under the effort's name. The folder is the effort's own, so
+        a review already there is this effort's, under its old name if the effort was renamed: it takes the new name."""
         st = grstore.Store(folder(ws))
         effs = st.efforts()
-        if not any(e["name"] == name for e in effs):
-            first = effs[0] if len(effs) == 1 and not st.load(effs[0]["id"])["pics"] else None
-            if first:
-                st.rename_effort(first["id"], name)
-            else:
-                st.new_effort(name)
+        same = [e["id"] for e in effs if e["name"].casefold() == name.casefold()]
+        if same:
+            if not any(e["name"] == name for e in effs):
+                st.rename_effort(same[0], name)
+        elif effs:
+            st.rename_effort(st.current(), name)
+        else:
+            st.new_effort(name)
         st.set_current(next(e["id"] for e in st.efforts() if e["name"] == name))
         return st
 

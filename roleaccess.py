@@ -61,7 +61,7 @@ def builds_templates(profile):
 
 
 # a role written in People and roles (the team's own words) -> the profile it means; first match wins
-WORDS = (("proposal manager", PM), ("capture manager", "Capture"), ("admin", ADMIN), ("graphic", DESIGNER), ("designer", DESIGNER),
+WORDS = (("proposal manager", PM), ("capture manager", "Capture"), ("graphic", DESIGNER), ("designer", DESIGNER),
          ("illustrat", DESIGNER), ("production", "Production"), ("desktop", "Production"),   # 4.283.0: graphic was Production
          ("publish", "Production"), ("editor", "Production"), ("review", "Reviewer"),
          ("pink team", "Reviewer"), ("red team", "Reviewer"), ("gold team", "Reviewer"), ("capture", "Capture"),
@@ -77,6 +77,8 @@ def profile_of(role_text):
     low = " " + (role_text or "").casefold() + " "
     if low.strip() in ("pm",):
         return PM
+    if low.strip() in ("admin", "administrator", "stationkeeper admin"):   # review: whole names only, never "Contracts
+        return ADMIN                                                        # Administrator"
     for p in profiles():                                # 4.283.0: a role's own name, the team's added roles too
         if low.strip() == p.casefold():
             return p
@@ -176,6 +178,7 @@ def tools_of(profile):
 
 def set_tools(config_dir, profile, keys):
     """Save a role's pages: kept as what differs from this version's defaults, so later defaults still arrive."""
+    apply(config_dir)                                    # review: another PC's save since we read is kept
     if profile in EVERY_TOOL:
         raise ValueError(f"{profile} opens every tool.")
     if profile not in profiles():
@@ -197,6 +200,7 @@ def changed(profile):
 
 def reset(config_dir, profile):
     """A built-in role back to this version's defaults."""
+    apply(config_dir)                                    # review: another PC's save since we read is kept
     _team["roles"].pop(profile, None)
     _save(config_dir)
     return tools_of(profile)
@@ -204,6 +208,7 @@ def reset(config_dir, profile):
 
 def add_role(config_dir, name, like=""):
     """A role of the team's own, starting with the tools of `like` (or none)."""
+    apply(config_dir)                                    # review: another PC's save since we read is kept
     name = " ".join((name or "").split())
     if not name:
         raise ValueError("A role needs a name.")
@@ -219,6 +224,7 @@ def add_role(config_dir, name, like=""):
 
 def remove_role(config_dir, name):
     """Remove a role the team added (the version's roles stay)."""
+    apply(config_dir)                                    # review: another PC's save since we read is kept
     if name not in _team["added"]:
         raise ValueError(f"{name} is one of the version's roles and stays.")
     _team["added"].remove(name)

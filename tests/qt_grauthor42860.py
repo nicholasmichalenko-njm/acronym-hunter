@@ -73,6 +73,22 @@ check("... but does not resolve a thread", not M.is_resolved(aw.version()["marks
 aw.upload_version(pid, picture("kestrel_bus_v2.png", "#2b8a3e")); app.processEvents()
 check("... nor upload a new version, and the card does not offer it", M.newest(M.picture(aw.st, pid))["n"] == 1
       and not aw.files.card_of[pid].upload.isVisibleTo(aw) and "Designer" in aw.statusBar().currentMessage())
+try:
+    M.replace_file(aw.st, pid, "x.png", "x.png", 10, 10, "M. Chen", True); swapped = True
+except M.NotAllowed:
+    swapped = False
+labels = [a.text() for a in aw.files.card_of[pid]._card_menu(aw.st, M.picture(aw.st, pid), aw.version(), aw.version(), aw.me).actions()]
+check("... nor replace the designer's file, and the card does not offer it", not swapped
+      and not any(t.startswith("Replace") or t.startswith("Revert") for t in labels), labels)
+aw.upload([picture("author_sketch.png", "#e03131")])
+labels = [a.text() for a in aw.files.card_of[aw.pid]._card_menu(aw.st, M.picture(aw.st, aw.pid), aw.version(), aw.version(), aw.me).actions()]
+check("... but replaces the file of a picture they uploaded themselves", any(t.startswith("Replace v1") for t in labels), labels)
+try:
+    M.revert(aw.st, pid, 1, "M. Chen", True); reverted = True
+except M.NotAllowed:
+    reverted = False
+check("... and never reverts to an earlier version (a Designer's step)", not reverted)
+aw.pick_picture(pid)
 os.makedirs(os.path.join(tmp, "back"))
 back = aw.export_packs(os.path.join(tmp, "back"), [aw.eid])[0]
 dw.open_pack(back); app.processEvents()

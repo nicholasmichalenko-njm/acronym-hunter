@@ -91,6 +91,25 @@ def broken(data):
     raise OSError("no reader")
 check("a picture the reader cannot read says so and outlines nothing", IC.run(rw, read=broken) == [] and rw.check_items == []
       and "could not be read" in rw.statusBar().currentMessage())
+# review: a drawing (SVG) and a GIF reach the reader as PNG, and outlines land where the picture shows the words
+svg = os.path.join(tmp, "kestrel_diagram.svg")
+open(svg, "w").write('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100"><rect width="300" height="100" '
+                     'fill="#fff"/><text x="10" y="60" font-size="30">NASA</text></svg>')
+rw.upload([svg]); app.processEvents()
+got = []
+def as_drawn(data):
+    got.append(grstore.picture_kind(data))
+    return [((80, 80, 320, 200), "NASA", 0.9, "read")]          # in the larger drawing's pixels (x4 at most)
+found = IC.run(rw, read=as_drawn)
+k = min(4.0, IC.LONG_SIDE / 300)
+check("a drawing (SVG) is drawn for the reader as a PNG, larger, and its outlines come back to the picture's size",
+      got == ["png"] and found and abs(found[0]["box"][0] - 80 / k) < 1 and found[0]["box"][2] <= 300, (got, found))
+gif = os.path.join(tmp, "kestrel_anim.gif"); QImage(120, 40, QImage.Format_RGB32).save(gif, "GIF")
+rw.upload([gif]); app.processEvents(); got.clear()
+IC.run(rw, read=as_drawn)
+check("... a GIF too, at its own size", got == ["png"])
+IC.run(rw, read=lambda data: [])
+check("a picture with no words read says so, not that every term is fine", rw.statusBar().currentMessage() == IC.NOTHING_READ)
 zw = ReviewWindow(grstore.Store(os.path.join(tmp, "zip")), "", edition="author")
 check("the Author edition has no Check acronyms", not hasattr(zw, "check_btn")
       and not any(b.text() == "Check acronyms" for b in zw.findChildren(QToolButton)))
