@@ -44,6 +44,7 @@ def held_of(s):
     if L is None:
         return {}
     import effort as E
+    import acrsought as SO
     out = {}
     rows = getattr(L, "rows", None) or {}
     for t, r in rows.items():
@@ -60,7 +61,7 @@ def held_of(s):
         except Exception:                                         # noqa: BLE001  a row the list cannot parse
             pass
     for form, base in (getattr(s, "forms", None) or {}).items():   # A form of... (FY27 of FY): held with its term
-        if (rows.get(base) or {}).get("Status") == E.IN and holds(form):
+        if (rows.get(base) or {}).get("Status") == E.IN and holds(form) and not SO.is_split(s, form):   # 4.297.0 (FP-A)
             out.setdefault(form, (rows.get(base) or {}).get("Type", ""))
     return out
 
@@ -75,7 +76,7 @@ def terms():
     if L is None:
         return {}
     sig = (id(L), tuple((t, r.get("Status"), r.get("Alt forms"), r.get("Type")) for t, r in (getattr(L, "rows", None) or {}).items()),
-           tuple(sorted((getattr(s, "forms", None) or {}).items())))
+           tuple(sorted((getattr(s, "forms", None) or {}).items())), str((getattr(s, "rules_extra", None) or {}).get("sought")))
     if _MEMO[0] != sig:
         _MEMO[0], _MEMO[1] = sig, held_of(s)
     return dict(_MEMO[1])

@@ -220,9 +220,6 @@ def relabel(f):
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
     if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken
         text = "Add with no meaning yet"            # 4.168.2 (NM1)
-    k = __import__("skqt.addparts", fromlist=["x"]).count(f)
-    if not fixed and (k != 1 or (getattr(f, "whole_box", None) is not None and not f.whole_box.isChecked())):
-        text = f"Add {k} to effort list" if k else "Tick what to add"      # 4.188.1: the parts ticked under Add win
     for b in (getattr(f, "main", None), getattr(f, "all_add", None)):
         if b is not None:
             try:
@@ -370,6 +367,8 @@ def build(op, host, items):
     mk = LT.marks(s)
     one = len(terms) == 1
     _head(op, f, v, terms, mk)
+    from . import parttabs as PT
+    PT.row(op, f, v)                                       # 4.297.0 (FP-A): a tab for each part of the find
     f.middle = QWidget(); m = QVBoxLayout(f.middle); m.setContentsMargins(0, 0, 0, 0); m.setSpacing(10)
     v.addWidget(f.middle)
     if one:
@@ -398,15 +397,12 @@ def build(op, host, items):
     _switch(f, m, types.pop() if len(types) == 1 else None)
     f.four = {}
     from . import notwhy as NW
-    from . import addparts as AP
     from . import cardrows as CR
     f.review_on = DC.tagged(s, __import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host), terms)
-    fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: AP.add(op, f)),     # 4.188.1: and the parts ticked
+    fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
            "later": lambda: DC.untag(op, f) if f.review_on else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
     f.four["add"], f.four["later"] = CR.add_row(op, f, m, fns["add"], fns["later"], one)   # CS-A: one row, orange and purple
-    f.b_keep, f.parts, f.whole_box = None, {}, None
-    if one:
-        AP.build(op, f, m, terms[0])                      # 4.188.1: the parts under Add (his card: "Tick boxes under Add")
+    f.b_keep = None
     f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], None, f.four["later"], None
     NW.build(op, f, m, picture_finds(items), NW.read_finds(items))              # 4.233.0 (NC1): every Not a term choice on the card, one click
     if not one:
@@ -441,8 +437,9 @@ def _head(op, f, v, terms, mk):
                             + ("...</b>" if len(terms) > 5 else "</b>")))
         return
     t = terms[0]
-    title = D.label(f"<b>{html.escape(t)}</b>", None, wrap=False); title.setStyleSheet("font-size:12pt")    # 4.187.12: quieter
-    title.setToolTip(t)
+    T = getattr(op, "tabs", None)
+    title = D.label(f"<b>{html.escape(T.find if T else t)}</b>", None, wrap=False); title.setStyleSheet("font-size:12pt")    # 4.187.12: quieter
+    title.setToolTip(T.find if T else t)
     grip = getattr(f, "grip_row", None)                    # CS-A (design item 2): the term's line is the grip strip
     if grip is not None:
         grip.insertWidget(0, title, 1)
@@ -683,7 +680,7 @@ def open_all(op, f):
             r.setVisible(not q or q in r.meaning.casefold())
     find.textChanged.connect(filt)
     from . import acrdecide as DC
-    f.all_add = D.button("", "primary", lambda: __import__("skqt.addparts", fromlist=["x"]).add(op, f))   # the parts too
+    f.all_add = D.button("", "primary", lambda: DC.press(op, f, "add"))
     col.addWidget(f.all_add)
     _back_btn(op, f, col, "Back to the card")
     keys = {"enter": f.all_add.click}

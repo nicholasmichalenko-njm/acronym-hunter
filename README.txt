@@ -354,6 +354,12 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   text shows until Word has made one.
 - The card is one size for every find: the size you set with its corner (smaller too), or 410 wide by default (4.296.0; 360 before). What does
   not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
+- A find with parts (LH MLG) has a tab for each part under the term, with the full find last (4.297.0). Each tab takes
+  its own answer: add MLG, and mark LH MLG Not a term. A check shows what is answered; click a tab to change it. + Part
+  adds a tab for any other part. The full find comes first, so a find you want whole is still one press. Leave the full
+  find with no answer after adding a part, and it is tied to that part and not offered again.
+- A part you decide, or a term you type on the card, is boxed everywhere it is written at once, in documents and in
+  pictures, with no new scan (4.297.0). Later scans look for it too, and a part you kept stays decided after Scan again.
 - Drag the card by the term's line at its top, or any empty spot. The hand closes as you press.
 - Minimize the Decision Card with the short line at its top right (4.296.0): the page takes its room and the Quick Bar
   shows at each find you pick. Show Decision Card, above the page at the right, brings it back and the Quick Bar goes.

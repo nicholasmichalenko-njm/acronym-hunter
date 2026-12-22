@@ -65,11 +65,12 @@ def _buttons(v, spec):
 
 def build(op, host=None):
     """The card for what is selected on the page op shows."""
+    T = __import__("skqt.parttabs", fromlist=["x"]).begin(op)    # 4.297.0 (FP-A): a tab for each part of the find
     items = op.selected()
     if not items:
         return new_bar(op, host)
     s = op.session
-    kind = "decide" if getattr(op, "force_decide", False) else AG.bar_kind(items, s.results, A.ocr_cutoff())
+    kind = "decide" if getattr(op, "force_decide", False) or (T is not None and (T.asked or T.lit != T.find)) else AG.bar_kind(items, s.results, A.ocr_cutoff())
     op.force_decide = False
     f = {"partial": partial_bar, "doubt": doubt_bar}.get(kind, decide_bar)(op, host, items)
     diag.activity("acronym_page_bar")
@@ -168,6 +169,7 @@ def combine(op, f):
     made = whole not in s.results
     if made:
         AM.add_manual(s, whole, typ, dfn, document=op.key, to=("results",))
+        unseek = __import__("acrsought").seek(s, whole)
     AG.set_type(s, [whole], typ)
     s.add([whole], dfn)
     diag.activity("acronym_page_combined", n=len(parts))
@@ -180,6 +182,7 @@ def combine(op, f):
         else:
             s.list_remove([whole])
             if made:
+                unseek()
                 AM.remove_manual(s, whole)
         s.save()
     return op.decided("", undo=back, line=f"{whole} added to the effort list ({', '.join(parts[:4])} on this page are part of it"
@@ -498,6 +501,7 @@ def add_words(op, term, kind="Acronym", dfn="", read=None, area=None):
     said = AM.add_manual(s, term, kind, dfn, document=op.key, to=to)
     if area and op.state == "picture":                   # SF18 (4.168.1): the box stays drawn on the page as this term
         AG.add_drawn(s.ws, op.key, term, area)
+    __import__("acrsought").seek(s, term)                # 4.297.0 (FP-A): boxed wherever else it is written, at once
     ET.add(s, "missed", op.new_text if read is None else read, term, [op.key], crop=crop(op, area) if area else None)
     diag.activity("acronym_page_new_added")
     import acrparts as APS                               # SF2 (4.167.4): a find inside it (OC in OC-N) is part of it here

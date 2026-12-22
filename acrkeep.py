@@ -148,6 +148,9 @@ def keep(s, find, part, every=None):
     was_forms = dict(getattr(s, "forms", None) or {})
     was_status = {t: d.get("status") for t, d in s.results.items()}
     todo = [find] + (alike(s, find, part) if every else [])
+    import acrsought as SO                          # 4.297.0 (FP-A): the part is boxed wherever it is written, at once
+    unseek = SO.seek(s, part, todo)
+    SO.set_loose(s, find, False)
     tied = [t for t in todo if s.set_form(t, part)]
     if every is not None and patterned(find, part):
         rules = _rules(s)
@@ -164,6 +167,7 @@ def keep(s, find, part, every=None):
                 if t in s.results and was_status.get(t):
                     s.results[t]["status"] = was_status[t]
         _set_rules(s, was_rules)
+        unseek()
         s.save()
         return len(tied)
     return tied, back
@@ -183,7 +187,8 @@ def keep_each(s, find, parts):
     if not tied:
         return [], None
     locs = list(rec.get("locations") or [])
-    made, grew = [], {}
+    made, grew, unseek = [], {}, []
+    import acrsought as SO
     for p in parts[1:]:
         have = s.results.get(p)
         if have is None:
@@ -200,9 +205,12 @@ def keep_each(s, find, parts):
         else:
             grew[p] = list(have.get("locations") or [])
             have["locations"] = list(dict.fromkeys(grew[p] + locs))
+        unseek.append(SO.seek(s, p, [find]))         # 4.297.0 (FP-A): and wherever else it is written
     s.save()
 
     def back():
+        for fn in reversed(unseek):
+            fn()
         for p in made:
             s.results.pop(p, None)
             s.manual_items.pop(p, None)
@@ -255,10 +263,18 @@ def reads(s):
     a tie or by the pattern), or "" when it reads as itself."""
     forms = dict(getattr(s, "forms", None) or {})
     rules = [(p, _like(p)) for p, r in _rules(s).items() if isinstance(r, dict) and r.get("all")]
+    inside = {}                                            # 4.297.0 (FP-A): JovMon, Not a term, holds a use of its part Jov
+    import acrsought as SO
+    for t, finds in SO.terms(s).items():
+        for f in finds:
+            if not SO.listed(s, f):
+                inside.setdefault(f, t)
 
     def as_(word):
         if word in forms:
             return forms[word]
+        if word in inside:
+            return inside[word]
         for part, rx in rules:
             if rx.match(word):
                 return part
@@ -268,10 +284,10 @@ def reads(s):
 
 def split_pieces(term):
     """4.188.1 (his words, 2026-12-15: "FAT/OAT could be one entry and FAT and OAT could be two more entries"): the pieces
-    of a find split at / and -, each with a letter and two characters or more, in order, none the find itself."""
-    out = []
-    for p in re.split(r"[/-]", str(term or "")):
-        p = p.strip()
-        if len(p) >= 2 and re.search(r"[A-Za-z]", p) and p != term and p not in out:
+    of a find split at a space (4.297.0: LH MLG), / and -, each with a letter and two characters or more, in order, none
+    the find itself; in a find of several words an ordinary word in small letters is no piece."""
+    out, words = [], " " in str(term or "").strip()
+    for p in re.split(r"[\s/-]+", str(term or "")):
+        if len(p) >= 2 and re.search(r"[A-Z]" if words else r"[A-Za-z]", p) and p != term and p not in out:
             out.append(p)
     return out

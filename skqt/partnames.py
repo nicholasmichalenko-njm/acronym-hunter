@@ -68,9 +68,10 @@ DECIDE = [
     ("Decision Card", "The movable, resizable box beside the Preview where a find is decided. Minimize puts it out of view; Show Decision Card, right of the Place Line, brings it back."),
     ("Grip Strip", "The Decision Card's top line, with the term, Pin and Minimize. Drag it to move the Decision Card."),
     ("State Line", "Under the term: its state and where it is, with Warning Lines under it when they apply."),
+    ("Part Tabs", "Under the State Line when a find has parts: each part, the full find, and + Part. The Decision Card decides the lit one; an answered one shows a check and its answer."),
     ("Meanings Box", "The meanings, each with + Also and Edit, the box to type a new meaning, and Symbols."),
     ("It Is Switch", "Acro. / Abb. / Unit / Symbol."),
-    ("Add to Effort List", "The Decision Card's Main Button; the Parts Tick Boxes sit under it when a term has parts."),
+    ("Add to Effort List", "The Decision Card's Main Button."),
     ("Author Review", "Beside Add, in the author-review purple."),
     ("Choice Rows", "One row per kind of choice, its heading over it and a colored edge down its left: Not a Term Here, "
                     "Never a Term, Change the Term. Take the Mark Off sits small at the foot."),

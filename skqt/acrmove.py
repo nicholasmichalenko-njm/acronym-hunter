@@ -15,6 +15,7 @@ import html
 import acrlater as LT
 import acrpages as AG
 import diag
+from . import parttabs as PT
 
 ONLY_LATER = "Only finds marked for later are left."
 MARKED_LEFT = "Nothing else to decide. Marked: {words}. Click one on its page to open it."
@@ -203,7 +204,7 @@ def _end(op):
 
 def handled(op):
     """The order key of the last selected find (where the move starts), or None."""
-    xs = op.selected()
+    xs = [op.items[i] for i in op.sel if i < len(op.items)]
     return max(order_of(x) for x in xs) if xs else None
 
 
@@ -227,17 +228,22 @@ def decided(op, msg="", undo=None, move=True, line=None):
     if line is not None:
         op.undo = {"line": line, "fn": undo, "find": (op.key, after)} if undo is not None else None
         op.undo_lab.setText(html.escape(line) + (" <a href='u'>Undo</a>" if undo is not None else ""))
+    undo, tabs = PT.answered(op, undo, move, line)   # 4.297.0 (FP-A): a part's or the full find's own answer
+    if op.undo and line is not None and undo is not None:
+        op.undo["fn"] = undo
     if msg:
         op.page.host.toast(msg)
     op.sel, op.new_text, op.new_area = [], "", None
     op.close_bar()
+    PT.fresh(op)
     op.page.from_page = True                         # 4.30.3: the list behind this tab is built when it is opened
     try:
         op.page.fill()                               # the counts and this page (acrtabs.after_fill)
     finally:
         op.page.from_page = False
-    if move and after is not None:
+    if move and after is not None and PT.advance(op, tabs, after) is None:
         move_on(op, after)
+    PT.catch_up(op)
     return msg or line or ""
 
 
@@ -265,6 +271,8 @@ def undo_last(op):
     key, at = u.get("find") or (None, None)
     if key and at is not None:
         def back():
+            if PT.undone(op, at) is not None:        # 4.297.0: on the tab it was decided on
+                return
             idx = [i for i, x in enumerate(op.items) if order_of(x) == at and op.visible(i)]
             if idx:
                 op.select(idx[:1])

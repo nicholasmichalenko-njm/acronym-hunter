@@ -145,6 +145,8 @@ def fix(op, term, right, box=None, sample=True):
     undo = []
     if created:
         undo.append(lambda: AM.remove_manual(s, right))
+        import acrsought as SO                             # 4.297.0 (FP-A): the term typed is boxed wherever it is written
+        undo.append(SO.seek(s, right))
     elif not had_place:
         undo.append(lambda: (s.results.get(right) or {}).get("locations", []).remove(op.key)
                     if op.key in (s.results.get(right) or {}).get("locations", []) else None)
@@ -233,7 +235,7 @@ def press(op, f, kind, reason=None, note=""):
     extra, back_fix, reviewed, back_num = "", None, False, None
     if right:
         x = op.selected()[0] if op.selected() else {}
-        extra, back_fix = fix(op, terms[0], right, x.get("box"), sample=_GR.resized(op, x) is None)
+        extra, back_fix = fix(op, terms[0], right, x.get("box"), sample=_GR.resized(op, x) is None and not x.get("cut"))
         back_fix = _and(back_fix, _GR.train(op, f, terms[0], right))      # RB-A: the line from the resized box
         back_fix = _and(back_fix, __import__("acrfixbox").keep(op, right, dict(x, box=_GR.box_of(op, x)) if x else x))
         terms = [right]
@@ -327,7 +329,7 @@ def confirmed(op):
     have = {r.get("id") for r in ET.load(root)} if root else set()
     new = []
     for x in op.selected():
-        if x.get("conf") is None or not x.get("box"):
+        if x.get("conf") is None or not x.get("box") or x.get("cut"):   # 4.297.0: a part's share of a box is no reading
             continue
         got = ET.add(s, "confirmed", x["term"], x["term"], [op.key], crop=SB.crop(op, _GR.box_of(op, x)))  # RB-A
         if got is not None and got["id"] not in have:
@@ -363,7 +365,7 @@ def misread(op, f, finds):
     have = {r.get("id") for r in ET.load(root)} if root else set()
     kept, new = 0, []
     for x in finds:
-        crop = SB.crop(op, x.get("box")) if x.get("box") else None
+        crop = SB.crop(op, x.get("box")) if x.get("box") and not x.get("cut") else None
         got = ET.add(s, "misread", x["term"], "", [op.key], crop=crop) if crop is not None else None   # no picture, no line
         if got is not None:
             kept += 1
@@ -530,7 +532,7 @@ def excl_fixed(op, f, where):
     if not right:
         return None
     x = op.selected()[0] if op.selected() else {}
-    said, back_fix = fix(op, term, right, x.get("box"), sample=_GR.resized(op, x) is None)
+    said, back_fix = fix(op, term, right, x.get("box"), sample=_GR.resized(op, x) is None and not x.get("cut"))
     back_fix = _and(back_fix, _GR.train(op, f, term, right))          # RB-A: the line from the resized box
     try:
         from . import decidecard as DD
