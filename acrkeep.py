@@ -178,6 +178,7 @@ def keep_each(s, find, parts):
     rec = (s.results or {}).get(find)
     if len(parts) < 2 or rec is None:
         return [], None
+    was = rec.get("status")
     tied, back_first = keep(s, find, parts[0])
     if not tied:
         return [], None
@@ -190,7 +191,9 @@ def keep_each(s, find, parts):
             for k in ("form_of", "alt_of", "plural_of", "part_of", "selected_definition", "excluded", "effort", "known",
                       "from_forms", "list_definition"):
                 item.pop(k, None)
-            item.update(locations=list(locs), definitions=[], status="Needs Review", manual=True, kept_from=find)
+            item.update(locations=list(locs), definitions=[], manual=True, kept_from=find)
+            if was:
+                item["status"] = was                      # the find's own, from before it was tied
             s.results[p] = item
             s.manual_items[p] = dict(item)
             made.append(p)
@@ -203,9 +206,9 @@ def keep_each(s, find, parts):
         for p in made:
             s.results.pop(p, None)
             s.manual_items.pop(p, None)
-        for p, was in grew.items():
+        for p, old in grew.items():
             if p in s.results:
-                s.results[p]["locations"] = was
+                s.results[p]["locations"] = old
         back_first()
         s.save()
         return len(parts)
