@@ -56,6 +56,7 @@ def meanings(s, t):
     except Exception:  # noqa: BLE001  a meaning the database cannot give is no reason to lose the card
         diag.swallowed()
         others = []
+    seen |= {" ".join(m.split()).casefold() for m in __import__("acronlyas").left_out_meanings(s, t)}   # 4.280.0 (OM1)
     for x in others:
         m = " ".join(str(x.get("definition", "")).split())
         if m and m.casefold() not in seen:
@@ -199,6 +200,17 @@ def relabel(f):
     """The four follow the Candidate box (acrdecide); Add says how many meanings go in when there are several."""
     from . import acrdecide as DC
     fixed = DC.relabel(f)
+    b = getattr(f, "b_only", None)                               # 4.280.0 (OM1): the meaning chosen, in its words
+    if b is not None:
+        try:
+            said = DC.only_label(f)
+            b.setText(said or "Exclusion list: only as a meaning")
+            b.setVisible(bool(said))                             # shown once a meaning is chosen: the card keeps its height
+            b.setEnabled(bool(said) and not fixed)
+            b.setToolTip(DC.ONLY_NONE if not said else DC.FIX_FIRST if fixed else
+                         __import__("skqt.notwhy", fromlist=["x"]).SAYS["excl_only"][1])
+        except RuntimeError:                                     # a card closed under it
+            pass
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
     if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken

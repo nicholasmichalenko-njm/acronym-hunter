@@ -391,6 +391,7 @@ class AcronymSession(AcronymRules):
         XL = __import__("exclusionlists")
         XL.set_current(XL.effort_book(self))                    # 4.189.0 (EL2): the draft checks read it too
         acrskip.apply_effort(self.results, XL.effort_book(self))   # 4.189.0 (EL2): this effort's own
+        __import__("acronlyas").apply(self)                    # 4.280.0 (OM1): left out only where it reads as a meaning
         __import__("notext").apply(self.results)               # WF4 (4.167.1): Not text in pictures, on every scan
         import acrparts
         acrparts.apply_parts(self, after_read=True)             # 3.76.0: part of a longer term, where it sits
