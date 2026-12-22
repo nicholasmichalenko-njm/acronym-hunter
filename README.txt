@@ -345,10 +345,10 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
 - The card is one size for every find: the size you set with its corner (smaller too), or 360 wide by default. What does
   not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
 - Drag the card by the term's line at its top, or any empty spot. The hand closes as you press.
-- A clicked find shows four buttons right under it (above it near the bottom of the view): Add, Not a term: this effort,
-  Not text (a picture find) or Ordinary word (a typed find), and Edit the find. They do what the card's own buttons do.
-  Add uses the meaning picked on the card; when your database knows two or more meanings it is grayed, so you pick
-  on the card. The bar shows for one find at a time and hides while Edit the find is open.
+- A clicked find shows four buttons right under it (above it near the bottom of the view), each an icon and a short
+  word: Add (orange, like Add to effort list), Not a term (this effort), Not text (a picture find) or Ordinary (a typed
+  find), and Edit (Edit the find). They do what the card's own buttons do. Add uses the meaning picked on the card;
+  when your database knows two or more meanings it is faded, so you pick on the card. The bar shows for one find at a time and hides while Edit the find is open.
 
 ACRONYMS, 4.168.2
 - A letter after a label word (Appendix F, Sections L and M) is not a find in that place.
@@ -5537,6 +5537,11 @@ EXCLUSION LISTS (4.188.0)
     (cubic inch). A power written with ^ (in^3) is a wrong form of the raised one: Flagged and Places to fix list it in
     your drafts. A power set Superscript in Word reads raised. Copy Review lists in^3, m^2 and s^-1 under Units (guide:
     NIST SP 811); Word's Fix Dashes and Numbers sets them superscript (Unit powers).
+  - ONLY AS ONE MEANING (4.280.0): on the acronym card, pick or type a meaning, then Exclusion list: only as <meaning>
+    (Never a term row). The term is left out only on pages where every use reads as that meaning: the meaning spelled
+    out with it, or a state code in an address (Springfield, IL 62701). Its other uses still come to decide, and that
+    meaning is not offered for them. The row is on the Only as one meaning tab of Exclusion Lists.xlsx, or the effort's
+    Exclusion List (List: Only as one meaning). Delete the row to bring the pages back.
 
 ROLES THAT CHOOSE TOOLS (4.283.0)
   - Seven roles: Proposal Manager, Production, Author, Reviewer, Capture, Graphic designer and Admin. Admin opens every
