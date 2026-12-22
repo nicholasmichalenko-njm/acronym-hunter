@@ -62,7 +62,7 @@ class ExportAllPage(QWidget):
             "matrix": (M is not None, "no compliance matrix for this effort"),
             "coverage": (M is not None and bool(M.items), "no compliance matrix for this effort"),
             "setup": (M is not None and bool(M.outline), "the matrix has no outline yet"),
-            "acronyms": (L is not None and bool(L.order), "the effort list is empty"),
+            "acronyms": (L is not None and bool(L.order or __import__("programdocs").merged(h.effort_path).order), "the effort list is empty"),
             "qaqc": (bool(s is not None and s.volume_report), "QA/QC has not checked the drafts yet"),
             "keywords": (bool(kws), "no keywords marked Keep")})
         return out
@@ -148,7 +148,7 @@ class ExportAllPage(QWidget):
                 return out
             part("The compliance files", compliance)
         if "acronyms" in picks and s is not None:
-            part("The acronym lists", lambda: s.export_effort_lists(folder=sub) or [])
+            part("The acronym lists", lambda: __import__("programdocs").export_lists(s, sub))
         if "qaqc" in picks and s is not None:
             def qaqc():
                 import volcheck as V

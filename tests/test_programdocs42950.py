@@ -92,6 +92,13 @@ import acrflags as FL
 FL.add(c.ws, "KRI", "Site Plan.docx (p1)", "Other", "check")
 check("a flag is the document's own", FL.terms(c.ws) == {"KRI"} and not FL.terms(a.ws) and not FL.terms(ws), (FL.terms(c.ws), FL.terms(a.ws)))
 
+# Export everything: every document's own list
+a.save(); c.save()
+out = os.path.join(tmp, "all"); os.makedirs(out)
+made = sorted(os.path.basename(p) for p in PD.export_lists(c, out))
+check("Export everything writes each document's own list", any(m.startswith("Fleet_Manual_Acronym_List") for m in made)
+      and any(m.startswith("Range_Guide_Acronym_List") for m in made) and not any(m.startswith("Site_Plan") for m in made), made)
+
 # renamed on Documents, and a new version: the list stays with its document
 lib = DV.Library(ws.p("documents")).load()
 d = next(x for x in lib.all if x["name"] == "Site Plan"); d["name"] = "Site Survey Plan"; lib.save()

@@ -179,7 +179,7 @@ def export(sess, folder, scope=None, approved_only=False):
 
     def word(path, title, rs):
         d = docxw.Doc()
-        d.props = {"StationkeeperEffort": L.name, "Client": L.client, "Solicitation": L.solicitation}
+        d.props = {"StationkeeperEffort": __import__("programdocs").home_name(sess), "Client": L.client, "Solicitation": L.solicitation}
         d.heading(title, 1)
         d.table(["Term", "Definition"], [[shown_term(sess, r), SAY.exported(r.get("Definition"))] for r in rs], [1800, 7560],
                 [AR.GREEN if r.get("Term") in green else None for r in rs])

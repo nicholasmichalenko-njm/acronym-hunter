@@ -477,6 +477,19 @@ def _keep_job_nots(ws, shared, J, doc_id):
 
 
 # ------------------------------------------------------------------ the program's lists as one
+def export_lists(session, folder_):
+    """Export everything: the effort's lists, or in a program each document's own (a document with no list has none)."""
+    if getattr(session, "home", None) is None:
+        return session.export_effort_lists(folder=folder_) or []
+    ws, made = W.Workspace(session.ws.root, session.home[1]), []
+    for d in docs(ws):
+        s = session if session.doc is not None and session.doc["id"] == d["id"] else \
+            open_session(ws, session.home, session.efforts, session.settings, d["id"])
+        if s.effort.order:
+            made += s.export_effort_lists(folder=folder_) or []
+    return made
+
+
 class Merged(E.EffortList):
     def save(self):
         raise RuntimeError("the program's lists read as one are never saved")
