@@ -32,6 +32,8 @@ def dark(app):
     from skqt import motion as MO                    # 4.241.0 (LF2): tooltips wait half a second, as in Stationkeeper
     app._sk_style = MO.style()
     app.setStyle(app._sk_style)
+    from skqt import titlecase as TC                 # 4.290.0: titles and buttons in title case, as in Stationkeeper
+    TC.install_sizes(); TC.title_windows(app)
     pal = QPalette()
     for role, key in ((QPalette.Window, "bg"), (QPalette.WindowText, "text"), (QPalette.Base, "surface"),
                       (QPalette.AlternateBase, "surface2"), (QPalette.Text, "text"), (QPalette.Button, "surface"),

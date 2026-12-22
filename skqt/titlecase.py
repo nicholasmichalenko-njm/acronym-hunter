@@ -267,7 +267,6 @@ def install_sizes():
     QLabel.sizeHint = _wider_hint(QLabel.sizeHint, lambda w: "" if w.wordWrap() else w.text())
     QLabel.minimumSizeHint = _wider_hint(QLabel.minimumSizeHint, lambda w: "" if w.wordWrap() else w.text())
     QTabBar.tabSizeHint = _wider_hint(QTabBar.tabSizeHint, lambda w, i: w.tabText(i))
-    QTabBar.minimumTabSizeHint = _wider_hint(QTabBar.minimumTabSizeHint, lambda w, i: "")
     orig = QGroupBox.initStyleOption
 
     def group_option(self, option):
