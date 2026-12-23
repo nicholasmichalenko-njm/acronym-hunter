@@ -99,7 +99,6 @@ class MainWindow(QMainWindow):
         # 3.96.0: the effort switcher at the top, then the effort's path, then Team and Settings (navrail)
         from .brandview import RailEffort
         self.rail_effort = RailEffort(self)                                 # 4.60.0: navrail.build places it under Quick tools
-        self.stage_tools_now = []
         from . import navrail
         navrail.build(self, rv, RAIL, BETA)
         self.rail_footer = RailFooter(version)                              # 2.88.0: the Stationkeeper mark, always in view
@@ -1009,10 +1008,6 @@ class MainWindow(QMainWindow):
         from . import navrail
         return navrail.refresh_access(self, RAIL_OF, members)
 
-    def refresh_stage_tools(self, prof=None, collapsed=None):
-        from . import navrail
-        return navrail.refresh_stage_tools(self, RAIL_OF, prof)
-
     def go(self, step):
         if step == "verify" and not getattr(self, "_page_check", False):    # 4.2.0: Text check is Fix text, in Shred
             ok = self.go("assign")
@@ -1075,11 +1070,7 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(pg)
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
         btn = self.step_btns.get(step) or self.step_btns.get(RAIL_OF.get(step, head))
-        if btn is not None:                          # 2.85.0: Customer versions and Impact review live inside other pages
-            btn.setChecked(True)
-        else:
-            for b in self.step_btns.values():
-                b.setChecked(False)
+        __import__("skqt.navrail", fromlist=["x"]).light(self, step, btn)     # 4.309.0: one entry, or the effort box
         _t, sub = TITLES[step]
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
         from .navrail import STEP_TITLES                          # 3.96.0: a step's pages carry the step's name
