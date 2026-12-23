@@ -11,6 +11,7 @@ Each row: {key, title, status, where, values: [(layer, what)], note}. Rules only
 import copy
 
 import prodrules as PRL
+from counted import s as _pl
 
 MOVED, PARTLY, ONLY = "moved", "partly", "only here"
 # key, title, the data keys it edits, where they are edited now, status, what stays only here
@@ -74,9 +75,9 @@ def _layers(data):
 
 def _what(key, v):
     if isinstance(v, dict):
-        return f"{key}: {len(v)} value(s)"
+        return f"{key}: {len(v)} value{_pl(len(v))}"
     if isinstance(v, list):
-        return f"{key}: {len(v)} entr(ies)"
+        return f"{key}: {len(v)} entr{_pl(len(v), 'ies', 'y')}"
     return f"{key}: {v}"
 
 
@@ -94,10 +95,10 @@ def report(config_dir, data=None):
     ready = not only and not [r for r in rows if r["status"] == PARTLY]
     if ready:
         left = [l for l in LINKS if not l[2].startswith(("Repointed", "Writes"))]
-        verdict = ("Nothing is lost: every section is edited somewhere else." + (f" {len(left)} place(s) below still use it "
+        verdict = ("Nothing is lost: every section is edited somewhere else." + (f" {len(left)} place{_pl(len(left))} below still use it "
                    "until 3.71.0." if left else ""))
     else:
-        verdict = (f"Not yet. {len(only)} section(s) have no other editor and {sum(1 for r in rows if r['status'] == PARTLY)} "
+        verdict = (f"Not yet. {len(only)} section{_pl(len(only))} {_pl(len(only), 'have', 'has')} no other editor and {sum(1 for r in rows if r['status'] == PARTLY)} "
                    f"are only partly elsewhere. {len(risk)} of them hold values set on this PC, which would be kept but could "
                    "no longer be changed. Move those sections first; then Production Standards can retire.")
     return {"rows": rows, "links": LINKS, "verdict": verdict, "ready": ready, "at_risk": len(risk)}

@@ -12,6 +12,7 @@ import effortrec as R
 import effortstate as ES
 from . import design as D
 from .stagesedit import StageTableMixin
+from counted import s as _pl
 
 
 def _table(cols):
@@ -581,7 +582,7 @@ class RecordPage(StageTableMixin, QWidget):
                     size += os.path.getsize(p)
         box = QMessageBox(self)
         box.setWindowTitle("Save effort package")
-        box.setText(f"The library holds {len(others)} document(s) besides the customer documents and Q&A "
+        box.setText(f"The library holds {len(others)} document{_pl(len(others))} besides the customer documents and Q&A "
                     f"({size / 1e6:.0f} MB of original files).")
         box.setInformativeText("Either way the package carries every document's record, text, tags and role, so search and "
                                "the library still work; only the original files of the left-out documents stay behind, "

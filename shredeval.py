@@ -8,6 +8,7 @@ history and the build print scores only, never a file's name or text. Rules only
 save_keys(M) / set_files(folder) / score_file(path, key) / score_set(folder) / history(path) / append_history(path, row, version)
 """
 import csv, datetime, os, re
+from counted import s as _pl
 
 KEY_SUFFIX = ".answers.csv"
 KEY_COLUMNS = ("Key", "Decision", "Kind", "Section", "Text")
@@ -191,7 +192,7 @@ def acknowledgment_rows(M, made):
         C.assign_ids(M.items)
         M.pending = True
         try:
-            M.log("matrix", f"{len(added)} amendment acknowledgment row(s) added")
+            M.log("matrix", f"{len(added)} amendment acknowledgment row{_pl(len(added))} added")
         except Exception:  # noqa: BLE001
             pass
     return added

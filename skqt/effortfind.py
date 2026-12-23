@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 import diag
 import effortrelink as ER
 import programs as PG
+from counted import s as _pl
 
 
 def find_moved(win, name, folder=None):
@@ -40,7 +41,7 @@ def find_moved(win, name, folder=None):
     got = ER.relink(lst, old)
     win.efforts.put(name, path=lst, customer_dir=_customer(lst))
     diag.activity("effort_relinked", n=got["repointed"])
-    win.toast(f"{name} found: {got['repointed']} saved path(s) now point at its new place")
+    win.toast(f"{name} found: {got['repointed']} saved path{_pl(got['repointed'])} now {_pl(got['repointed'], 'point', 'points')} at its new place")
     return True
 
 
@@ -74,7 +75,7 @@ def open_from_folder(win, path=None):
     diag.activity("effort_opened_from_folder", n=got["repointed"])
     win.fill_efforts()
     win.open_effort(name)
-    win.toast(f"{name} opened from its folder" + (f": {got['repointed']} saved path(s) re-pointed" if got["repointed"] else ""))
+    win.toast(f"{name} opened from its folder" + (f": {got['repointed']} saved path{_pl(got['repointed'])} re-pointed" if got["repointed"] else ""))
     return name
 
 

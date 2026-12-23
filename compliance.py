@@ -9,6 +9,7 @@ Items keep file, location, section and paragraph text, so every row cites its so
 workbook (atomic save, re-read on open, edits made in Excel count). Nothing leaves the PC.
 """
 import datetime, hashlib, json, os, re, tempfile
+from counted import s as _pl
 
 # 2.50.0: characters a PDF can hand over that Excel and Word refuse (U+FFFE is PDFium's hyphen at a line break)
 _BAD_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
@@ -1484,9 +1485,9 @@ def write_coverage_docx(matrix, path, title=""):
     doc.heading(title or f"{matrix.name}: RFP coverage, every piece", 1)
     unused = tot[""] + tot["Drop"]
     ok = tot["total"] and not tot["needs_home"]
-    doc.rich([(f"Every piece was read: {tot['Keep']} compliance requirement(s), {tot['Context']} context, "
+    doc.rich([(f"Every piece was read: {tot['Keep']} compliance requirement{_pl(tot['Keep'])}, {tot['Context']} context, "
                + (f"{tot['Customer']} the customer's, " if tot["Customer"] else "") + f"{unused} not used."
-               + (f" {tot['needs_home']} assigned piece(s) have no section yet." if tot["needs_home"] else
+               + (f" {tot['needs_home']} assigned piece{_pl(tot['needs_home'])} {_pl(tot['needs_home'], 'have', 'has')} no section yet." if tot["needs_home"] else
                   " Every assigned piece has a section."), {"bold": True, "color": "15803D" if ok else "B91C1C"})])
     doc.para(f"Built {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')} from the compliance matrix {os.path.basename(matrix.path)}.")
     doc.table(["File", "Pieces", "Compliance", "Context", "Customer", "Not used", "In a section", "No section"],

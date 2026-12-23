@@ -11,6 +11,8 @@ import effortrec as R
 import effortstate as ES
 from . import design as D
 from .homepage import clear, plural
+from counted import s as _pl
+from saydate import day as say_day
 
 
 def _table(cols, widths=(), stretch=0):
@@ -197,8 +199,8 @@ class DashPage(QWidget):
         lines = []
         if ds["read"]:
             c = ds["counts"]
-            lines.append((f"Drafts read {ds['when'][:10]}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
-                          + (f"; {ds['removed']} requirement(s) removed" if ds["removed"] else ""), None))
+            lines.append((f"Drafts read {say_day(ds['when'])}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
+                          + (f"; {ds['removed']} requirement{_pl(ds['removed'])} removed" if ds["removed"] else ""), None))
             if ds["not_started"]:
                 lines.append(("Not started: " + ", ".join(ds["not_started"][:6]) + (f" and {len(ds['not_started']) - 6} more"
                                                                                   if len(ds["not_started"]) > 6 else ""), "muted"))
@@ -310,11 +312,11 @@ class DashPage(QWidget):
             bits = []
             um = len(EX.objectives_unmapped(rec))
             if EX.excerpts(rec, "objective"):
-                bits.append(f"{um} customer objective(s) not mapped to a section" if um else "every customer objective is mapped")
+                bits.append(f"{um} customer objective{_pl(um)} not mapped to a section" if um else "every customer objective is mapped")
             if M is not None and TP.topics(rec):
                 cov = TP.coverage(rec, M.items)
                 op = sum(c["open"] for c in cov.values())
-                bits.append(f"{op} piece(s) in topics still to decide" if op else "every topic's pieces are decided")
+                bits.append(f"{op} piece{_pl(op)} in topics still to decide" if op else "every topic's pieces are decided")
             if M is not None:
                 per = {}
                 for it in M.items:

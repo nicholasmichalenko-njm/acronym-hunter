@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 import captures as CP
 import diag
 from . import design as D
+from counted import s as _pl
 
 SUBMIT_SUBJECTS = [("Due", "Proposal"), ("Questions due", "Questions"), ("Delivery", "Delivery"), ("Copies", "Copies"),
                    ("File", "File format"), ("File", "File naming")]
@@ -366,7 +367,7 @@ def file_rules(host, rules, due, source):
         rec.log("effort", f"Due date captured from {source.get('doc', 'the documents')}", save=True)
     if keys:
         diag.activity("capture_rules", n=len(keys))
-        host.toast(f"{len(keys)} rule(s) filed" + (" and the due date set" if due else ""))
+        host.toast(f"{len(keys)} rule{_pl(len(keys))} filed" + (" and the due date set" if due else ""))
     return keys
 
 

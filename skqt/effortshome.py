@@ -17,6 +17,8 @@ import programs as PG
 import unfiled as UF
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
+from saydate import day as say_day
 
 
 class EffortCard(QFrame):
@@ -66,18 +68,18 @@ class EffortCard(QFrame):
                                 "crit" if s.get("gate_mode") == "hard" and s.get("goals_open") else ("warn" if s.get("goals_open") else "ok"))
                     gp.setToolTip("The stage's gate, and its goals not ticked yet (goals the app checks count when the effort is open)")
                     srow.addWidget(gp)
-            bits = [f"{s['tasks']} open task(s)" + (f", {s['late']} late" if s["late"] else ""), f"{s['questions']} open question(s)"]
+            bits = [f"{s['tasks']} open task{_pl(s['tasks'])}" + (f", {s['late']} late" if s["late"] else ""), f"{s['questions']} open question{_pl(s['questions'])}"]
             if s["deliverables"]:
-                bits.append(f"{s['deliverables']} deliverable(s)" + (f", {s['no_owner']} with no owner" if s["no_owner"] else ""))
+                bits.append(f"{s['deliverables']} deliverable{_pl(s['deliverables'])}" + (f", {s['no_owner']} with no owner" if s["no_owner"] else ""))
             if s.get("factors"):                                     # 3.63.0: the evaluation factors, and the request type
-                bits.append(f"{s['factors']} evaluation factor(s)")
+                bits.append(f"{s['factors']} evaluation factor{_pl(s['factors'])}")
             if s.get("request"):
                 bits.insert(0, s["request"])
             lab = D.label("  ·  ".join(bits), "muted"); v.addWidget(lab)
             if s["open_by"] and not current:
                 v.addWidget(D.label(f"Open by {s['open_by']}", "warn"))
             if s["last"]:
-                v.addWidget(D.label("Last worked on " + s["last"][:10], "muted"))
+                v.addWidget(D.label("Last worked on " + say_day(s["last"]), "muted"))
 
     def contextMenuEvent(self, e):                       # 3.70.0: open, add to it, archive or restore
         self.page.card_menu(self.s["name"]).exec(e.globalPos())
@@ -125,7 +127,6 @@ class EffortsHome(QWidget):
         top = FlowLayout(None, D.SPACE["s"]); outer.addLayout(top)
         self.add_btn = D.button("Start an effort", "primary", lambda: self.primary(), "A new effort, with its own folder")
         self.add_btn.setMinimumHeight(36)
-        top.addWidget(self.add_btn)
         self.imp_btn = D.button("Import effort package...", None, lambda: self.host.import_package())
         self.folder_btn = D.button("Open an effort from its folder...", None, lambda: self.open_folder(),       # 3.68.0
                                    "Pick an effort's folder (or its Effort List): it opens wherever the folder now lives")
@@ -143,6 +144,7 @@ class EffortsHome(QWidget):
         self.show_prog.toggled.connect(lambda on: self.view("prog" if on else "live"))
         top.addWidget(self.show_live); top.addWidget(self.show_prog); top.addWidget(self.show_arch)
         self.count = D.label("", "muted", wrap=False); top.addWidget(self.count)
+        top.addRight(self.add_btn)                                     # 4.309.0: the orange button ends the row
         # Unfiled work, from before (4.51.0)
         import homes as HM
         self.uf_card = D.Card(HM.SHOWN, "What was made with a tool before every document had a named home.")
@@ -214,7 +216,7 @@ class EffortsHome(QWidget):
         self.show_arch.setText(f"Archived ({n_arch})")
         self.show_live.blockSignals(True); self.show_live.setChecked(not arch and not prog); self.show_live.blockSignals(False)
         self.show_live.setText(f"Efforts ({len(ES.all_efforts(reg))})")
-        self.count.setText((f"{len(rows)} archived effort(s)" if arch else f"{len(rows)} effort(s)") if rows else ("No archived efforts" if arch else ""))
+        self.count.setText((f"{len(rows)} archived effort{_pl(len(rows))}" if arch else f"{len(rows)} effort{_pl(len(rows))}") if rows else ("No archived efforts" if arch else ""))
         if prog:
             self.count.setText(f"{len(progs)} program{'' if len(progs) == 1 else 's'}" if progs else "")
         c = UF.counts(reg)
@@ -381,6 +383,6 @@ class EffortsHome(QWidget):
         diag.activity("qt_unfiled_added", n=n["documents"] + n["terms"])
         if was == target:
             h.open_effort(target)
-        h.toast(f"Added to {target}: {n['documents']} document(s), {n['terms']} term(s). Unfiled, from before keeps its copies until it is cleared.")
+        h.toast(f"Added to {target}: {n['documents']} document{_pl(n['documents'])}, {n['terms']} term{_pl(n['terms'])}. Unfiled, from before keeps its copies until it is cleared.")
         self.refresh()
         return n

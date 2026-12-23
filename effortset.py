@@ -23,6 +23,7 @@ Standard library only. Rules only (No AI); nothing leaves the PC."""
 import contextlib, datetime, json, os, shutil, threading
 
 import globalstd as GS
+from saydate import moment as say_moment
 
 FOLDER = "effort_standards"
 FILE = "set.json"
@@ -262,5 +263,5 @@ def line(config_dir, root):
     n = d.get("from_version") or 0
     src = f"Global Standards version {n}" if n else "the Global Standards on this PC"
     k = len(changed(config_dir, root))
-    return (f"This effort's standards are its own set, taken from {src} on {d.get('taken', '')}."
+    return (f"This effort's standards are its own set, taken from {src} on {say_moment(d.get('taken', ''))}."
             + (f" The effort has changed {k} file{'s' if k != 1 else ''} since." if k else ""))

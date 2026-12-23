@@ -95,7 +95,7 @@ st = styles(book)
 check("a row changed in Excel while the app's change waited is still as Excel left it", st["Caption"]["Size (pt)"] == 8, st["Caption"])
 check("... the app's change to another row is written too", st["Heading 1"]["Size (pt)"] == 16, st["Heading 1"])
 check("... the app's own standards took the workbook's row", app_styles()["Caption"]["size"] == 8 and app_styles()["Heading 1"]["size"] == 16)
-check("... and the app says it read the workbook first", any("were read from it before yours were written" in x for x in r["said"]), r["said"])
+check("... and the app says it read the workbook first", any("read from it before yours were written" in x for x in r["said"]), r["said"])
 check("... the sheets nobody knows are still there", {"Read me", "Style map", "My notes"} <= set(openpyxl.load_workbook(book).sheetnames))
 
 # ---- the same row changed in both places
@@ -194,7 +194,7 @@ check("an effort's workbook: a sheet the app does not know is kept", got == "wri
       and [c.value for c in ewb["Page limits"][2]] == ["Technical", 30], (got, ewb.sheetnames))
 check("... a row changed in Excel and a row changed in the app are both kept", es["Heading 1"]["Size (pt)"] == 17 and es["Body Text"]["Font"] == "Georgia"
       and EFM.layer(w)["style_defs"]["Heading 1"]["size"] == 17, es)
-check("... and the app has a line to say", any("were read from it before yours were written" in x for x in T.take_said()))
+check("... and the app has a line to say", any("read from it before yours were written" in x for x in T.take_said()))
 
 print(f"BOOKKEEP 4562 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

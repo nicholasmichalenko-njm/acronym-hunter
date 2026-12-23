@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QProgress
                                QVBoxLayout, QWidget)
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 TONE = {"crit": "crit", "warn": "warn", "ok": "ok", "info": "accent"}
 HEALTH = {"crit": "Needs action", "warn": "Needs attention", "ok": "On track"}
@@ -33,7 +34,7 @@ class Card(QFrame):
             self.next_line = D.label(DN.line(nx), None); self.next_line.setWordWrap(True); v.addWidget(self.next_line)
             self.act = None
             if nx.get("action"):
-                self.act = D.button(nx["label"], "primary", lambda: self.on_act and self.on_act(c["id"]), nx.get("tip", ""))
+                self.act = D.button(nx["label"], None, lambda: self.on_act and self.on_act(c["id"]), nx.get("tip", ""))
                 v.addWidget(self.act, 0, Qt.AlignLeft)
         if c["limit"] or c["pages"] is not None:
             bar = QProgressBar(); bar.setMaximumHeight(8); bar.setTextVisible(False)
@@ -153,8 +154,8 @@ class Detail(QScrollArea):
             self.v.addWidget(D.label(DN.line(nx), None))
         row = FlowLayout(None, D.SPACE["s"]); self.v.addLayout(row)
         if nx.get("action"):                                 # 4.81.0 (D2): the row's one action leads
-            row.addWidget(D.button(nx["label"], "primary", lambda: pg.act(c["id"]), nx.get("tip", "")))
-        row.addWidget(D.button("Open its page", None if nx.get("action") else "primary", lambda: pg.open_deliverable(c["id"]), "Everything about it (or double-click its card)"))
+            row.addWidget(D.button(nx["label"], None, lambda: pg.act(c["id"]), nx.get("tip", "")))
+        row.addWidget(D.button("Open its page", None, lambda: pg.open_deliverable(c["id"]), "Everything about it (or double-click its card)"))
         row.addWidget(D.button("Edit...", None, lambda: pg.edit(c["id"])))
         row.addWidget(D.button("Done for this stage", None, lambda: pg.mark_stage(c["id"])))
         if c["file"]:
@@ -202,7 +203,7 @@ class Detail(QScrollArea):
             for x in c["changed"]:
                 self.v.addWidget(D.label(x[0].upper() + x[1:]))
             if c["changed_reqs"]:
-                self.v.addWidget(D.label(f"{len(c['changed_reqs'])} requirement(s) changed by a customer version: " + ", ".join(c["changed_reqs"][:8])))
+                self.v.addWidget(D.label(f"{len(c['changed_reqs'])} requirement{_pl(len(c['changed_reqs']))} changed by a customer version: " + ", ".join(c["changed_reqs"][:8])))
             self.v.addWidget(D.button("Open What changed", None, lambda: pg.host.go("compare")), 0, Qt.AlignLeft)
         # checks
         self.v.addWidget(D.SectionTitle("Submission check"))
@@ -214,7 +215,7 @@ class Detail(QScrollArea):
         # context
         if c["context"]:
             self.v.addWidget(D.SectionTitle("Context from the library"))
-            self.v.addWidget(D.label(f"{c['context']} piece(s) from library documents are attached to its sections; they print in "
+            self.v.addWidget(D.label(f"{c['context']} piece{_pl(c['context'])} from library documents are attached to its sections; they print in "
                                      "Response Setup under each section."))
         # files
         self.v.addWidget(D.SectionTitle("Files"))

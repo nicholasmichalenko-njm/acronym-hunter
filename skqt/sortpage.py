@@ -11,6 +11,7 @@ import diag
 import effortrec as R
 import topics as TP
 from . import design as D
+from counted import s as _pl
 
 STRENGTH = {"Mandatory": "shall", "Desired": "should", "Optional": "may", "Evaluation": "evaluated", "Check": "check", "Information": "info"}
 UNSORTED, ALL = "__unsorted__", "__all__"
@@ -255,7 +256,7 @@ class SortPage(QWidget):
             got = TP.add_starter(r)
         self.start.setCurrentIndex(0)
         diag.activity("sort_seeded", n=len(got))
-        self._after(f"{len(got)} topic(s) ready. Rename any in your own words; the pieces under them stay.")
+        self._after(f"{len(got)} topic{_pl(len(got))} ready. Rename any in your own words; the pieces under them stay.")
         return got
 
     def add_topic(self, name=None, sub=False):
@@ -348,7 +349,7 @@ class SortPage(QWidget):
         else:
             n = TP.file_under(r, sids, tid)
         diag.activity("sort_filed", n=len(sids))
-        self._after(f"{len(sids)} requirement(s) {'also under' if also else 'filed under'} {TP.get(r, tid)['name']}.")
+        self._after(f"{len(sids)} requirement{_pl(len(sids))} {'also under' if also else 'filed under'} {TP.get(r, tid)['name']}.")
         return n
 
     def file_n(self, n):
@@ -398,8 +399,8 @@ class SortPage(QWidget):
             self.host.status(f"That workbook could not be read ({type(e).__name__}). Close it in Excel and try again.")
             return None
         diag.activity("sort_read_back", n=got["filed"])
-        self._after(f"{got['filed']} requirement(s) filed from the workbook; {got['new_topics']} new topic(s)"
-                    + (f"; {got['unknown_ids']} ID(s) not in this effort" if got["unknown_ids"] else "") + ".")
+        self._after(f"{got['filed']} requirement{_pl(got['filed'])} filed from the workbook; {got['new_topics']} new topic{_pl(got['new_topics'])}"
+                    + (f"; {got['unknown_ids']} ID{_pl(got['unknown_ids'])} not in this effort" if got["unknown_ids"] else "") + ".")
         return got
 
     # ------------------------------------------------------------ 3.65.0 suggestions
@@ -431,6 +432,6 @@ class SortPage(QWidget):
         for tid, sids in by.items():
             n += TP.file_under(r, sids, tid)
         diag.activity("sort_suggestions_taken", n=n)
-        self._after(f"{n} requirement(s) filed under their suggested topic.")
+        self._after(f"{n} requirement{_pl(n)} filed under their suggested topic.")
         return n
 

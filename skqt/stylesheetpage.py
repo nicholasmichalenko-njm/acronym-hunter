@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QFileDialog, QGridLayout, QHBoxLayout, QHeaderVie
 import techedit as T
 import techsheet as TS
 from . import design as D
+from counted import s as _pl
 
 
 class StyleSheetPage(QWidget):
@@ -27,8 +28,10 @@ class StyleSheetPage(QWidget):
         self.b_export = D.button("Export the style sheet...", "primary", lambda: self.export_sheet(),
                                  "A Word file of the effort's decisions, for authors")
         top.addWidget(self.b_export, 0, Qt.AlignTop)
-        self.none = D.label("Open an effort to keep its style sheet: Efforts and Programs, or Quick tools for a loose draft.", "muted")
-        v.addWidget(self.none)
+        self.none = D.EmptyState("No effort open", "Open an effort to keep its style sheet.", "Efforts and Programs",   # 4.309.0
+                                 lambda: self.host.go("efforts"))
+        v.addWidget(self.none, 1)
+        self.rest = top
         self.body = QWidget(); g = QGridLayout(self.body); g.setContentsMargins(0, 0, 0, 0); g.setSpacing(D.SPACE["m"])
         v.addWidget(self.body, 1)
         terms = D.Card("Terms", "Written one way in this effort: the left form is flagged and the right one suggested.")
@@ -87,7 +90,10 @@ class StyleSheetPage(QWidget):
 
     def refresh(self):
         has = self.host.ws is not None
-        self.none.setVisible(not has); self.body.setVisible(has); self.b_export.setEnabled(has)
+        self.none.setVisible(not has); self.body.setVisible(has)
+        from .emptyview import _widgets
+        for w in _widgets(self.rest):
+            w.setVisible(has)
         if has:
             self.take_in_word()
             self.fill_sheet()
@@ -100,7 +106,7 @@ class StyleSheetPage(QWidget):
         import effortdata as ED
         new = TS.take_in_word(self.host.ws, ED.folder(path))
         if new:
-            self.host.status(f"{len(new)} proper noun(s) added from Word: {', '.join(new[:5])}.")
+            self.host.status(f"{len(new)} proper noun{_pl(len(new))} added from Word: {', '.join(new[:5])}.")
         return new
 
     def fill_sheet(self):
@@ -112,7 +118,7 @@ class StyleSheetPage(QWidget):
         try:
             import ruleset as RS
             off = RS.writing_off(self.host.config_dir, self.host.ws)
-            self.rules_said.setText(f"{len(off)} writing rule(s) off in this effort." if off else "Every writing rule is on.")
+            self.rules_said.setText(f"{len(off)} writing rule{_pl(len(off))} off in this effort." if off else "Every writing rule is on.")
         except Exception:  # noqa: BLE001
             self.rules_said.setText("")
         self.words.clear(); self.words.addItems(s["words"])
@@ -123,6 +129,17 @@ class StyleSheetPage(QWidget):
                  if not any(k["text"].casefold() == t.casefold() for k in s["keep"])]
         self._fill(self.keep, rows)
         self._fill(self.proper, sorted(((w, f, f == "Added") for w, f in TS.proper_nouns(s, acr).items()), key=lambda x: x[0].casefold()))
+        self._none_yet()
+
+    def _none_yet(self):
+        """4.309.0: a list with nothing on it is one line, not an empty box."""
+        for t in (self.terms, self.words, self.keep, self.proper, self.weak):
+            if getattr(t, "none_yet", None) is None:
+                t.none_yet = D.label("None yet.", "muted")
+                lay = t.parentWidget().body
+                lay.insertWidget(lay.indexOf(t), t.none_yet)
+            n = t.rowCount() if hasattr(t, "rowCount") else t.count()
+            t.setVisible(bool(n)); t.none_yet.setVisible(not n)
 
     def _fill(self, t, rows):
         t.setRowCount(0)

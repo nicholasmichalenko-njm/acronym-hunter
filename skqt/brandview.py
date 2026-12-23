@@ -13,6 +13,7 @@ import branding as BR
 import diag
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 PIC = 132                    # the effort picture on the banner, square
 
@@ -410,7 +411,7 @@ class EffortBanner(QFrame):
         if c is None:
             self.due_head.setText("DUE DATE"); self.days.setText("-"); self.clock.setText("")
         elif c[0] == "passed":
-            self.due_head.setText("DUE DATE"); self.days.setText("Passed"); self.clock.setText(f"{c[1]} day(s) ago" if c[1] else "today")
+            self.due_head.setText("DUE DATE"); self.days.setText("Passed"); self.clock.setText(f"{c[1]} day{_pl(c[1])} ago" if c[1] else "today")
         else:
             d, hh, mm, ss = c
             self.due_head.setText("DUE IN"); self.days.setText(f"{d} day{'s' if d != 1 else ''}"); self.clock.setText(f"{hh:02d}:{mm:02d}:{ss:02d}")

@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout,
 
 import diag
 import leaveout as LO
+from counted import s as _pl
 
 
 class ReasonDialog(QDialog):
@@ -14,7 +15,7 @@ class ReasonDialog(QDialog):
         f = QFormLayout(self)
         self.reason = QComboBox(); self.reason.addItems(LO.REASONS)
         self.note = QLineEdit(); self.note.setPlaceholderText("Optional; needed for Other")
-        f.addRow(f"Why {n} piece(s) stay out of the matrix", self.reason)
+        f.addRow(f"Why {n} piece{_pl(n)} {_pl(n, 'stay', 'stays')} out of the matrix", self.reason)
         f.addRow("Note", self.note)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.accepted.connect(self.accept); bb.rejected.connect(self.reject)

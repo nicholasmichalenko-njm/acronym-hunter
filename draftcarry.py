@@ -13,6 +13,7 @@ how(s) -> a function: term -> the decision that holds for it ("" when none).
 apply(s, report) -> {term: decision}: takes the decided terms out of a draft's report (its text and its figures).
 said(applied) -> the line Check the drafts shows. Rules only (No AI); nothing leaves the PC."""
 import diag
+from counted import s as _pl
 
 
 def how(s):
@@ -96,4 +97,4 @@ def said(applied, most=8):
     items = sorted(applied.items(), key=lambda x: x[0].casefold())
     shown = ", ".join(f"{t} ({h})" for t, h in items[:most])
     more = f", and {len(items) - most} more" if len(items) > most else ""
-    return f" Your earlier decisions held for {len(items)} term(s), nothing to decide again: {shown}{more}."
+    return f" Your earlier decisions held for {len(items)} term{_pl(len(items))}, nothing to decide again: {shown}{more}."

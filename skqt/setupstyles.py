@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QDoubleSpin
 import diag
 import setuptemplate as ST
 from . import design as D
+from counted import s as _pl
 
 FIRST = ("rfp", "customer", "support", "pm")              # the outline's four, first
 NAMES = {"rfp": "Compliance requirement", "customer": "Customer requirement text", "support": "Supporting RFP text",
@@ -93,5 +94,5 @@ class SetupStyles(QDialog):
         vals = self.save()
         names = ST.to_effort_template(self.host.ws, vals)
         diag.activity("setup_styles_to_template", n=len(names))
-        self.host.toast(f"{len(names)} setup style(s) are in this effort's formatting: its template will carry them")
+        self.host.toast(f"{len(names)} setup style{_pl(len(names))} {_pl(len(names), 'are', 'is')} in this effort's formatting: its template will carry them")
         return names

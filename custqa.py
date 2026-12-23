@@ -14,6 +14,7 @@ Rules only (No AI); files are only read and written here; nothing leaves the PC.
 """
 import datetime, getpass, os, re, uuid
 import zipfile
+from counted import s as _pl
 
 STATUSES = ("Draft", "Approved", "Submitted", "Answered")
 CATEGORIES = ("Technical", "Management", "Contractual", "Pricing", "Format and submission", "Schedule", "Other")
@@ -139,7 +140,7 @@ def summary(rec):
     total = sum(c.values())
     if not total:
         return "No customer questions yet."
-    return f"{total} question(s): " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
+    return f"{total} question{_pl(total)}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
 
 
 def chosen(rec, statuses=None, ids=None):

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
 import diag
 from . import design as D
 from . import progress as PR
+from counted import s as _pl
 
 FOLDER = "firstuse_tool"
 RULES = (("volume", "Restarts in each file"), ("section", "Restarts in each section of each file"), ("submission", "Runs across all the files"))
@@ -192,7 +193,7 @@ class FirstUseWindow(QMainWindow):
         rows = report.get("first_use", [])
         c = {k: sum(1 for r in rows if r.get("level") == k) for k in (V.BAD, V.WARN, V.OK, V.INFO)}
         self.summary.setText(f"{c[V.BAD]} to fix, {c[V.WARN]} to check, {c[V.OK] + c[V.INFO]} fine, across {len(report.get('volumes', []))} "
-                             f"file(s). First use {V.RULE_SHORT.get(report['summary'].get('rule'), '')}.")
+                             f"file{_pl(len(report.get('volumes', [])))}. First use {V.RULE_SHORT.get(report['summary'].get('rule'), '')}.")
         self.b_export.setEnabled(True)
         self.statusBar().showMessage("Checked.", 6000)
         diag.activity("firstuse_tool_checked", rows=len(rows))

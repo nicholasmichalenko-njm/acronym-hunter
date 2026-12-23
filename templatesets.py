@@ -11,6 +11,7 @@ The choice is kept with the profile ("sets"); an effort's own changes can overri
 before it is made say what is missing. Rules only (No AI); nothing leaves the PC."""
 import copy
 import os
+from counted import s as _pl
 
 KEY = "sets"
 SLOT_KINDS = (("cover", "Cover"), ("cui", "Marking page"), ("title", "Title page"), ("toc", "Table of contents"),
@@ -328,7 +329,7 @@ def _checks(std, lib=None, config_dir=None, fonts=None):
         missing = sorted({b for it in list(chosen.values()) + list(setup.values())
                           for b in [(lib.values(it) or {}).get("based_on")] if b and b not in names and b not in ("Normal", "Default Paragraph Font")})
         out.append(("warn" if missing else "ok", "Every style they rest on is there" if not missing else
-                    f"{len(missing)} style(s) they rest on are not in these sets", ", ".join(missing[:6]) or "Based on, next and linked styles"))
+                    f"{len(missing)} style{_pl(len(missing))} they rest on are not in these sets", ", ".join(missing[:6]) or "Based on, next and linked styles"))
     marks.append(("styles", len(out)))
     qps = quick_parts(lib, config_dir, rec)
     if rec["part_set"]:
@@ -351,7 +352,7 @@ def _checks(std, lib=None, config_dir=None, fonts=None):
     starts = start_files(config_dir, rec)
     if rec["starts"]:
         lost = len(rec["starts"]) - len(starts)
-        out.append(("warn" if lost else "ok", "Every starting page opens and is whole" if not lost else f"{lost} starting page(s) are gone from Parts",
+        out.append(("warn" if lost else "ok", "Every starting page opens and is whole" if not lost else f"{lost} starting page{_pl(lost)} {_pl(lost, 'are', 'is')} gone from Parts",
                     ", ".join(n for _k, _p, _g, n in starts[:6])))
         kinds = [k for k, _p, _g, _n in starts]
         if "cui" in kinds:

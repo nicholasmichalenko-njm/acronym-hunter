@@ -98,7 +98,7 @@ texts = [a.text() for a in m.actions()]
 check("right-click a document: Take out to the Acronym Finder..., right after Move to another effort...",
       DFO.TITLE == "Take out to the Acronym Finder..." and DFO.TITLE in texts and texts.index(DFO.TITLE) == texts.index(DME.TITLE) + 1, texts)
 check("the bar holds no new button", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg) and b.text()]
-      == ["Add documents...", "New folder", "Move to..."], [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
+      == ["New folder", "Move to..."] and pg.bar.main.isVisibleTo(pg) and pg.bar.main.text() == "Add documents...", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
 dlg = DFO.Dialog(pg, pg.lib.doc(SOW))
 check("the window says what goes, in words", "Kestrel SOW" in dlg.what.text() and "2 versions" in dlg.what.text()
       and "4 finds" in dlg.what.text() and "Kestrel" in dlg.what.text() and "Put back" in dlg.what.text(), dlg.what.text())

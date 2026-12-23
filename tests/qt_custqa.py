@@ -102,7 +102,7 @@ check("a proposal due date becomes the effort's", got == "due" and r.data["due"]
 # the Customer Q&A page
 w.go("custqa"); app.processEvents()
 cp = w.custqa_page
-check("the page lists them, with when questions are due", cp.table.rowCount() == 2 and cp.summary.text() == "2 question(s): 2 draft"
+check("the page lists them, with when questions are due", cp.table.rowCount() == 2 and cp.summary.text() == "2 questions: 2 draft"
       and "Nov 20, 2026" in cp.due.text(), (cp.summary.text(), cp.due.text()))
 cp.table.selectRow(0); cp.set_status("Approved")
 check("Approve", Q.get(RR.Record(w.ws.root), qid)["status"] == "Approved")

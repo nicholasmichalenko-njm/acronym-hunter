@@ -123,7 +123,7 @@ w.go("refs"); app.processEvents()
 refs = w.refs_page
 check("Global Lists: one space with every shared list", w.stack.currentWidget() is refs
       and set(refs.cards) == {"banned", "database", "exclusion", "ordinary", "ocrfix", "truth"} and refs.dict_card is not None)
-check("... each says how many it holds", refs.cards["banned"].count.text().endswith("phrase(s)"), refs.cards["banned"].count.text())
+check("... each says how many it holds", refs.cards["banned"].count.text().endswith(("phrase", "phrases")), refs.cards["banned"].count.text())
 dlg = refs.open_banned(run=False)
 dlg.add_row({"Phrase": "best-in-orbit", "Level": "Avoid", "Use instead": "say what is better", "Why": "unproven claim"})
 dlg.save(); refs.refresh()

@@ -10,6 +10,7 @@ import diag
 import effortrec as R
 import effortsched as S
 from . import design as D
+from counted import s as _pl
 
 
 def _d(x):
@@ -100,7 +101,7 @@ class ScheduleDialog(QDialog):
             plan, avail = S.fit(items, self.start.date().toPython(), self.due, cal, self.last_on_due.isChecked())
             if not plan:
                 self.set_btn.setEnabled(False)
-                self.note.setText(f"Only {avail} working day(s) between the start and the due date: not enough for one day a stage.")
+                self.note.setText(f"Only {avail} working day{_pl(avail)} between the start and the due date: not enough for one day a stage.")
                 return []
         else:
             plan = S.plan_back(items, self.due, cal, self.last_on_due.isChecked())

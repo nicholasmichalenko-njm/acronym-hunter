@@ -76,7 +76,7 @@ class StepButton(QPushButton):
     def __init__(self, key, text, n=None):
         super().__init__(text.replace("&", "&&"))
         self.key, self.n, self.name, self.mini = key, n, text, False
-        self.left = self.role_tip = self.stage_tip = self.beta_tip = ""
+        self.left = self.role_tip = self.beta_tip = ""
         from . import railicons as RI
         t = D.tokens()
         self.setIcon(RI.icon(key, t["rail_text"], t["rail_active_text"])); self.setIconSize(QSize(RI.SIZE, RI.SIZE))
@@ -94,8 +94,6 @@ class StepButton(QPushButton):
         h.addWidget(self.circle, 0, Qt.AlignVCenter); h.addStretch(1)
         self.badge = QLabel(""); self.badge.setObjectName("railBadge"); self.badge.setVisible(False)
         h.addWidget(self.badge, 0, Qt.AlignVCenter)
-        self.stage_dot = QLabel(); self.stage_dot.setFixedSize(8, 8); self.stage_dot.setVisible(False)
-        h.addWidget(self.stage_dot, 0, Qt.AlignVCenter)
 
     def set_mini(self, on):
         """Collapsed to its icon (the name in its tip) or opened with its name."""
@@ -103,13 +101,12 @@ class StepButton(QPushButton):
         self.setText("" if self.mini else self.name.replace("&", "&&"))
         self.setProperty("mini", self.mini)
         self.setStyleSheet("QPushButton#rail { padding: 7px 0px; text-align: center; }" if self.mini else "")
-        self.stage_dot.setVisible(not self.mini and bool(self.stage_tip))
         self.tip()
 
     def tip(self):
-        """The entry's tip: its name when collapsed, what is left on it, then why it is greyed or holds the stage's tools."""
+        """The entry's tip: its name when collapsed, what is left on it, then why it is greyed."""
         head = (f"{self.name}: {self.left}" if self.left else self.name) if self.mini else self.left
-        self.setToolTip("\n".join(x for x in (head, self.beta_tip, self.role_tip, self.stage_tip) if x))
+        self.setToolTip("\n".join(x for x in (head, self.beta_tip, self.role_tip) if x))
 
     def set_left(self, words):
         """Where the entry's jobs stand, in its tip only (4.258.0, AM1, his C30 and C31 of 2026-12-16: "No other text in thes
@@ -224,7 +221,7 @@ def refresh_access(w, rail_of, members):
         ok = any(RA.allowed(prof, k) for k in keys)
         b.setProperty("offrole", not ok)
         b.style().unpolish(b); b.style().polish(b)
-        b.role_tip = "" if ok else f"For {', '.join(RA.roles_for(key))}. Your role here: {prof}."; b.stage_tip = ""; b.tip()
+        b.role_tip = "" if ok else f"For {', '.join(RA.roles_for(key))}. Your role here: {prof}."; b.tip()
         b.setVisible((ok or not hide) and key not in aside)
     if head is not None:                                            # 4.52.0: it sits above Overview; shown with any entry but it
         head.setVisible(any(not b.isHidden() for b in w.group_items.get(RAIL_HEAD, []) if b.key != "home"))
@@ -238,7 +235,7 @@ def refresh_access(w, rail_of, members):
         if th is not None:
             th.setProperty("wanted", any(not b.isHidden() for b in w.group_items[grp]))
             th.setVisible(th.property("wanted") and not getattr(w, "rail_mini", False))   # 4.258.0: no heading collapsed
-    refresh_stage_tools(w, rail_of, prof)
+    show_open(w)
     refresh_steps(w)
     return prof
 
@@ -249,14 +246,11 @@ def until_work(w):
     return set()
 
 
-def refresh_stage_tools(w, rail_of, prof=None):
-    """The entries holding the tools the effort's stage needs get a dot in the stage's color; the effort and its stage
-    show in the switcher at the top of the menu."""
-    import roleaccess as RA
+def show_open(w):
+    """The effort (or program) open, and its stage, in the switcher at the top of the menu. 4.309.0 (his card 2026-12-22
+    21:44 MT, "Remove them"): no dot beside the entries that hold the stage's tools; the Overview's board says what is next."""
     import stagecolors as SC
-    from .modes import settings
-    st = settings() or {}
-    tools, color, name = [], "", ""
+    color, name = "", ""
     from . import programsview as PV                                # 4.50.0: a program has no stages
     prog = PV.is_open(w)
     quick = w.ws is not None and __import__("quickhomes").is_quick(w.efforts, w.effort_name)   # 4.93.0: kept under its file's name
@@ -271,19 +265,30 @@ def refresh_stage_tools(w, rail_of, prof=None):
             r = _R.Record(w.ws.root)
             cur = r.stages[r.index()]
             color, name = SC.color_of(cur, r.index()), cur["name"]
-            if st.get("stage_tools", True):
-                tools = list(dict.fromkeys(rail_of.get(k, k) for k in RA.stage_tools(cur)))
-                tools = [k for k in tools if k in w.step_btns]
         except Exception:  # noqa: BLE001
             diag.swallowed()
     w.rail_effort.set(w.effort_name if w.ws is not None else "", name, color)
-    w.stage_tools_now = tools
-    for k, b in w.step_btns.items():
-        on = k in tools
-        b.stage_dot.setVisible(on and not b.mini)
-        b.stage_dot.setStyleSheet(f"background:{color};border-radius:4px;" if on else "")
-        b.stage_tip = f"Tools for {name} are here." if on else ""; b.tip()
-    return tools
+
+
+SWITCHER_PAGES = ("efforts", "mywork")      # reached from the effort box, so they light it (4.309.0)
+
+
+def light(w, step, btn):
+    """Light the menu's entry for the page shown, or the effort box for a page it opens. An entry that stays lit after you
+    left its page says you are somewhere you are not: the buttons are one group, which keeps one checked, so the group is
+    let go for the moment that clears it."""
+    if btn is not None:                                             # 2.85.0: Customer versions and Impact review live inside other pages
+        btn.setChecked(True)
+    else:
+        w.steps.setExclusive(False)
+        for b in w.step_btns.values():
+            b.setChecked(False)
+        w.steps.setExclusive(True)
+        w.rail_marker.follow()
+    box, here = w.rail_effort, step in SWITCHER_PAGES
+    if bool(box.property("here")) != here:
+        box.setProperty("here", here)
+        box.style().unpolish(box); box.style().polish(box)
 
 
 # ------------------------------------------------------------------ inside a step: the stepper, the views, the bar

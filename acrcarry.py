@@ -18,6 +18,7 @@ the Finder's list away once a copy of it is kept. Rules only (No AI); nothing le
 effort modules.
 """
 import copy, os, shutil, zipfile
+from counted import s as _pl
 
 # what the window offers for "What they are": (key, the words, Documents' category, Documents' purpose)
 WHAT = (("customer", "Customer document", "customer", "matrix"),
@@ -320,8 +321,8 @@ def carry(registry, target, folder, list_path, source, what="customer", name="",
     import datetime
     when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     rec.data.setdefault("merge_review", []).extend(dict(r, source=f"Acronym Finder: {source}", when=when) for r in out["review"])
-    rec.log("effort", f"Moved in from the Acronym Finder ({source}): {docs['documents']} document(s) added, {docs['same']} already here; "
-            f"{out['list']['added']} term(s) added to the list, {out['list']['filled']} filled in; {out['finds']['added']} find(s) added", who=who)
+    rec.log("effort", f"Moved in from the Acronym Finder ({source}): {docs['documents']} document{_pl(docs['documents'])} added, {docs['same']} already here; "
+            f"{out['list']['added']} term{_pl(out['list']['added'])} added to the list, {out['list']['filled']} filled in; {out['finds']['added']} find{_pl(out['finds']['added'])} added", who=who)
     rec.save()
     return out
 

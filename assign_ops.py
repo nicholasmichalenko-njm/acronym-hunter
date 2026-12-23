@@ -6,6 +6,7 @@ Rules only (No AI); nothing leaves the PC.
 import copy
 import compliance as C
 import setupdoc as SD
+from counted import s as _pl
 
 UNDO_STEPS = 40
 
@@ -188,7 +189,7 @@ class Review:
         response. One Undo step. Returns how many are in label now."""
         if not rows or label not in set(self.labels()):
             return 0
-        self.snap(f"put {len(rows)} piece(s) in {label}")
+        self.snap(f"put {len(rows)} piece{_pl(len(rows))} in {label}")
         new = [it for it in rows if not it.get("decision")]
         if new:
             C.assign_requirement(self.M.items, new, label)

@@ -61,7 +61,7 @@ pg.add([PA], choices={"RFP_Amendment_0001.pdf": {"choice": "new", "initial": "A1
 wait(lambda: pg.worker is None and pg.panel.state == "done")
 lib = DV.Library(w.ws.p("documents")).load()
 amend = next(d for d in lib.docs if d.get("type") == "Amendment")
-check("adding it says it holds instructions and where to apply them", "3 change instruction(s)" in (getattr(w, "last_hint", "") or ""),
+check("adding it says it holds instructions and where to apply them", "3 change instructions" in (getattr(w, "last_hint", "") or ""),
       getattr(w, "last_hint", ""))
 base = next(d for d in lib.docs if d.get("type") == "RFP")
 pg.select(amend["id"]); app.processEvents()
@@ -69,7 +69,7 @@ check("an amendment shows Apply its instructions", not pg.b_conform.isHidden())
 import amendinst as AI
 dlg = ConformDialog(pg, pg.lib, pg.lib.doc(amend["id"]), AI.instructions_of(pg.lib, pg.lib.doc(amend["id"])["versions"][-1]), base["id"])
 check("the dialog lists each instruction, all ticked, and says what applies", dlg.list.count() == 3
-      and all(dlg.list.item(k).checkState() == Qt.Checked for k in range(3)) and dlg.result.text().startswith("2 of 3 instruction(s) applied")
+      and all(dlg.list.item(k).checkState() == Qt.Checked for k in range(3)) and dlg.result.text().startswith("2 of 3 instructions applied")
       and dlg.go.isEnabled(), dlg.result.text())
 check("... the one not found says why", "L.9.9 is not in the document" in dlg.list.item(2).toolTip(), dlg.list.item(2).toolTip())
 dlg.deleteLater()

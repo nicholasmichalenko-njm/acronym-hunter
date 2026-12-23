@@ -17,6 +17,7 @@ import copy, datetime, io, os, posixpath, re, zipfile
 from lxml import etree
 
 import templatefile as TF
+from counted import s as _pl
 
 W, R, NS = TF.W, TF.R, TF.NS
 PR = "http://schemas.openxmlformats.org/package/2006/relationships"
@@ -375,11 +376,11 @@ def check(path, plan, required=()):
     lost = sorted(refs - present)
     add("Every header and footer field finds its text", not lost, ", ".join(f"STYLEREF {x}" for x in lost))
     secs = TF.split_sections(body)
-    add("Each kept part is a section of its own, as the template has it", len(secs) >= 1, f"{len(secs)} section(s)")
+    add("Each kept part is a section of its own, as the template has it", len(secs) >= 1, f"{len(secs)} section{_pl(len(secs))}")
     blanks = sum(1 for sp in body.iter(_w("sectPr")) for r in sp if etree.QName(r).localname == "headerReference"
                  and "SK" in (r.get(f"{{{R}}}id") or ""))
     add("Headers and footers as picked", (blanks > 0) == bool(plan.get("no_hf")) and (not plan.get("no_hf") or hdr_parts),
-        f"{len(plan.get('no_hf') or [])} part(s) without")
+        f"{len(plan.get('no_hf') or [])} part{_pl(len(plan.get('no_hf') or []))} without")
     missing, twice = [], []
     flat = re.sub(r"\s+", " ", text)
     for lab, t in required or ():
@@ -552,5 +553,5 @@ def make(M, folder, config_dir, ws=None, effort_name="", info=None, when=None, c
         snap = SD.snapshot(M)
         snap.update(time=stamp, files=[os.path.basename(x["setup"]) for x in out])
         S["exports"] = (S["exports"] + [snap])[-10:]
-        SD._log(M, "(setup)", f"setup made on the team's template: {len(out)} file(s)")
+        SD._log(M, "(setup)", f"setup made on the team's template: {len(out)} file{_pl(len(out))}")
     return out

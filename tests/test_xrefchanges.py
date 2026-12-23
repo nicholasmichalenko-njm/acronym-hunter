@@ -67,7 +67,7 @@ dd, _v = lib.add(p2, [{"text": "a"}], doc_name="Technical Volume", category="our
 lib.add(p3, [{"text": "b"}], doc_id=dd["id"], draft=True)
 e = C.earlier(ws, p3)
 check("the earlier version is the one before on Documents", e is not None and DVS.same_path(e["path"], p2)
-      and e["label"] == "Draft 1" and e["doc"] == "Technical Volume" and e["filed"] == "18 Dec", e)
+      and e["label"] == "Draft 1" and e["doc"] == "Technical Volume" and e["filed"] == "Dec 18", e)
 check("the first version has no earlier one", C.earlier(ws, p2) is None)
 check("a file not on Documents has none", C.earlier(ws, os.path.join(d, "other.docx")) is None and C.earlier(None, p3) is None)
 

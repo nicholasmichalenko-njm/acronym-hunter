@@ -82,8 +82,7 @@ class NoticePage(QWidget):
 
 
 class RolesCard(D.Card):
-    """Settings > Roles and Preview tools: your role and where it comes from, hiding other roles' tools, the stage's tools
-    marked in the menu, and (for the proposal manager) which Preview tools are on for the team."""
+    """Settings > Roles and Preview tools: your role and where it comes from, hiding other roles' tools, and (for the proposal manager) which Preview tools are on for the team."""
 
     def __init__(self, host):
         super().__init__("Roles and Preview tools", "Your role decides which tools open; the others stay in the menu, greyed, "
@@ -94,8 +93,6 @@ class RolesCard(D.Card):
         self.role_text = self.add(D.label("", None))
         self.hide = QCheckBox("Hide the tools that are not for my role"); self.add(self.hide)
         self.hide.toggled.connect(lambda on: self.set_opt("hide_other_roles", on))
-        self.stage = QCheckBox("Mark the stage's tools in the menu (a dot in the stage's color)"); self.add(self.stage)
-        self.stage.toggled.connect(lambda on: self.set_opt("stage_tools", on))
         import menufocus as MF                                             # 3.57.0: pages set aside for now
         self.aside = QCheckBox("Show the pages set aside for now"); self.add(self.aside)
         self.aside.setToolTip(MF.names() + ": out of the menu while authoring and its tracking live in SharePoint. "
@@ -134,7 +131,6 @@ class RolesCard(D.Card):
                                "pm": "(you are this effort's proposal manager)",
                                "own": "(your own choice: Customize... on Overview)"}.get(src, ""))
         self.hide.setChecked(bool(st.get("hide_other_roles")))
-        self.stage.setChecked(bool(st.get("stage_tools", True)))
         self.aside.setChecked(bool(st.get("show_set_aside")))
         locked = TP.locked(self.host.config_dir, "access")
         for key, cb in self.prev.items():

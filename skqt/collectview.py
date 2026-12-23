@@ -10,6 +10,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
 import diag
 import templatelib as TL
 from . import design as D
+from counted import s as _pl
+from saydate import moment as say_moment
 
 STATE = {"new": ("New", "accent"), "same": ("Already in the library", "ok"), "variant": ("Variant (same name, other values)", "warn")}
 
@@ -124,7 +126,7 @@ def _esc(s):
 def preview_html(lib, iid):
     if not iid or str(iid).startswith("kit:"):
         k = lib.kit(str(iid)[4:]) if iid else None
-        return f"<b>{_esc(k['name'])}</b>: {len(k['items'])} item(s)" if k else ""
+        return f"<b>{_esc(k['name'])}</b>: {len(k['items'])} item{_pl(len(k['items']))}" if k else ""
     it = lib.get(iid)
     v = lib.values(it) if it else None
     if it is None or v is None:
@@ -190,7 +192,7 @@ class VersionsDialog(QDialog):
         self.t.setRowCount(0)
         for i in self.fam:
             r = self.t.rowCount(); self.t.insertRow(r)
-            for c, s in enumerate((f"v{i.get('version', 1)}", i.get("label", ""), f"{str(i.get('at', ''))[:16]} {i.get('by', '')}".strip(),
+            for c, s in enumerate((f"v{i.get('version', 1)}", i.get("label", ""), f"{say_moment(str(i.get('at', '')))} {i.get('by', '')}".strip(),
                                    i.get("note", ""))):
                 cell = QTableWidgetItem(s)
                 if c == 0:

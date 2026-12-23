@@ -18,6 +18,7 @@ Rules:
 """
 import io, re
 from collections import Counter, defaultdict
+from counted import s as _pl
 
 EXCEL_EXT = (".xlsx", ".xlsm")
 PPT_EXT = (".pptx", ".pptm")
@@ -100,9 +101,9 @@ def check_excel(raw, std, add):
                 if isinstance(c.value, (int, float)) and not isinstance(c.value, bool) and c.row != header:
                     col_formats[c.column_letter][c.number_format] += 1
         if bad_font:
-            add("sheets", "X1", "warning", f"{tag}: {len(bad_font)} cell(s) not in {ex['font']} ({_refs(bad_font)})", tag)
+            add("sheets", "X1", "warning", f"{tag}: {len(bad_font)} cell{_pl(len(bad_font))} not in {ex['font']} ({_refs(bad_font)})", tag)
         if bad_size:
-            add("sheets", "X1", "warning", f"{tag}: {len(bad_size)} cell(s) not {float(ex['size']):g} pt ({_refs(bad_size)})", tag)
+            add("sheets", "X1", "warning", f"{tag}: {len(bad_size)} cell{_pl(len(bad_size))} not {float(ex['size']):g} pt ({_refs(bad_size)})", tag)
         if header is not None:
             h = ex["header"]
             cells = [c for c in ws[header] if c.value not in (None, "")]
@@ -144,7 +145,7 @@ def check_excel(raw, std, add):
         if wbv is not None:
             errs = [c.coordinate for row in wbv[ws.title].iter_rows() for c in row if isinstance(c.value, str) and c.value in ERRORS]
             if errs:
-                add("sheets", "X7", "error", f"{tag}: {len(errs)} formula(s) show an error ({_refs(errs)})", tag)
+                add("sheets", "X7", "error", f"{tag}: {len(errs)} formula{_pl(len(errs))} {_pl(len(errs), 'show an', 'shows an')} error ({_refs(errs)})", tag)
     return stats
 
 
@@ -225,7 +226,7 @@ def check_powerpoint(raw, std, add):
         if bad:
             add("slides", "D2", "warning", f"{tag}: text in {', '.join(bad)} (the volume standard allows {pp['fonts']})", tag)
         if small:
-            add("slides", "D3", "warning", f"{tag}: {len(small)} run(s) smaller than the volume standard allows ({', '.join(sorted(set(small)))})", tag)
+            add("slides", "D3", "warning", f"{tag}: {len(small)} run{_pl(len(small))} smaller than the volume standard allows ({', '.join(sorted(set(small)))})", tag)
         if pp.get("titles") and (title is None or not title.text_frame.text.strip()):
             add("slides", "D7", "info", f"{tag} has no title (screen readers and the slide list use it)", tag)
         if pp.get("marking") and marking and not any(marking in t for t in texts):

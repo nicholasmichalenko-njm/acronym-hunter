@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QPlainTextEdit, QAbstractItemView, QCheckBox, QCo
 import authorlist as AL
 import diag
 from . import design as D
+from counted import s as _pl
 
 NO_EFFORT = "Select or create an effort first. Names come from the author list for the open effort (Settings > Author list)."
 OFF_LIST = " (not on the author list)"
@@ -64,7 +65,7 @@ def add_names(host, title="Add names", parent=None, answer=None):
     if out:
         host.authors.save()
         diag.activity("people_names_added", n=len(out))
-        host.status(f"{len(out)} name(s) added to the author list for {eff}.")
+        host.status(f"{len(out)} name{_pl(len(out))} added to the author list for {eff}.")
     return out
 
 
@@ -277,7 +278,7 @@ class AuthorListCard(D.Card):
         self.add(self.table)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         self.edit_btn = D.button("Edit which efforts...", None, lambda: self.choose_efforts(),
-                                 "Choose the efforts the selected name(s) show in: all efforts, or only the ones you tick")
+                                 "Choose the efforts the selected names show in: all efforts, or only the ones you tick")
         row.addWidget(self.edit_btn)
         for text, fn in (("Show in this effort", lambda: self.this_effort(True)),
                          ("Not in this effort", lambda: self.this_effort(False)), ("Rename...", self.rename), ("Remove", self.remove)):
@@ -323,7 +324,7 @@ class AuthorListCard(D.Card):
                 it = QTableWidgetItem("" if rec is None else "Not in this effort"); it.setForeground(QColor(D.tokens()["faint"])); t.setItem(r, 1, it)
         here = _eff(self.host)
         n_here = len(self.L.for_effort(here)) if here else 0
-        self.info.setText(f"{len(self.L.people)} name(s) on the list" + (f"; {n_here} show in {here}." if here else "."))
+        self.info.setText(f"{len(self.L.people)} name{_pl(len(self.L.people))} on the list" + (f"; {n_here} show in {here}." if here else "."))
 
     @property
     def rec(self):
@@ -409,7 +410,7 @@ class AuthorListCard(D.Card):
             return None
         res = self.L.merge(entries, default=eff, source="typed")
         diag.activity("authors_added", added=len(res["added"]))
-        self._changed(f"{len(res['added'])} name(s) added" + (f"; {len(res['kept'])} already on the list" if res["kept"] else ""))
+        self._changed(f"{len(res['added'])} name{_pl(len(res['added']))} added" + (f"; {len(res['kept'])} already on the list" if res["kept"] else ""))
         self.select(res["added"])
         return res
 
@@ -428,14 +429,14 @@ class AuthorListCard(D.Card):
         need_default = any(e is None for _n, e in new)
         eff = AL.ALL
         if new and need_default:
-            eff = self._default_choice("Import a list", f"{len(new)} new name(s) found; names already on the list stay as "
+            eff = self._default_choice("Import a list", f"{len(new)} new name{_pl(len(new))} found; names already on the list stay as "
                                        "they are. Where should the new names show?", efforts)
             if eff is None:
                 return None
         res = self.L.merge(entries, default=eff, source="imported: " + os.path.basename(path))
         diag.activity("authors_imported", added=len(res["added"]), n=len(res["kept"]))
-        self._changed(f"Imported: {len(res['added'])} new name(s) added; {len(res['kept'])} already on the list, kept as they are"
-                      + (f"; {res['skipped']} line(s) were not names" if res["skipped"] else ""))
+        self._changed(f"Imported: {len(res['added'])} new name{_pl(len(res['added']))} added; {len(res['kept'])} already on the list, kept as they are"
+                      + (f"; {res['skipped']} line{_pl(res['skipped'])} {_pl(res['skipped'], 'were', 'was')} not names" if res["skipped"] else ""))
         self.select(res["added"])
         return res
 
@@ -446,7 +447,7 @@ class AuthorListCard(D.Card):
                 return None
         n = self.L.export(path)
         diag.activity("authors_exported", n=n)
-        self.host.toast(f"Author list exported: {n} name(s)")
+        self.host.toast(f"Author list exported: {n} name{_pl(n)}")
         return n
 
     def _effort_dialog(self, current, title, answer=None):
@@ -476,7 +477,7 @@ class AuthorListCard(D.Card):
             return None
         n = self.L.set_efforts(names, eff)
         diag.activity("authors_efforts_set", n=n)
-        self._changed(f"{n} name(s) now show in {AL.efforts_text(eff)}")
+        self._changed(f"{n} name{_pl(n)} now {_pl(n, 'show', 'shows')} in {AL.efforts_text(eff)}")
         self.select(names)
         return eff
 
@@ -489,7 +490,7 @@ class AuthorListCard(D.Card):
         names = names if names is not None else self.selected()
         n = sum(self.L.show_in(nm, here, on, effort_names(self.host)) for nm in names)
         diag.activity("authors_effort_toggled", n=n)
-        self._changed(f"{n} name(s) " + ("now show" if on else "no longer show") + f" in {here}")
+        self._changed(f"{n} name{_pl(n)} " + ("now show" if on else "no longer show") + f" in {here}")
         self.select(names)
         return n
 
@@ -515,10 +516,10 @@ class AuthorListCard(D.Card):
         if not names:
             self.host.status("Select one or more names first.")
             return 0
-        if answer is None and QMessageBox.question(self, "Remove", f"Take {len(names)} name(s) off the author list? Pieces "
+        if answer is None and QMessageBox.question(self, "Remove", f"Take {len(names)} name{_pl(len(names))} off the author list? Pieces "
                                                    "already assigned to them keep their names.") != QMessageBox.Yes:
             return 0
         n = self.L.remove(names)
         diag.activity("authors_removed", n=n)
-        self._changed(f"{n} name(s) taken off the list")
+        self._changed(f"{n} name{_pl(n)} taken off the list")
         return n

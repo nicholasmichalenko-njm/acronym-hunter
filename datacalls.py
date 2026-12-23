@@ -7,6 +7,7 @@ call; Place in the section puts an answer into the response structure as context
 Kept in the effort record (record.json, "data_calls"). Each call has a code (DC-1, DC-2 ...) that never changes, so a
 returned file finds its calls even when others were added or removed. Rules only (No AI); nothing leaves the PC."""
 import datetime, getpass, os, re, uuid, zipfile
+from counted import s as _pl
 
 KEY = "data_calls"
 STATUSES = ("Draft", "Sent", "Answered", "Placed")
@@ -110,7 +111,7 @@ def summary(rec, today=None):
     if not total:
         return "No data calls yet."
     late = len(overdue(rec, today))
-    return f"{total} data call(s): " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n) + (f"; {late} overdue" if late else "")
+    return f"{total} data call{_pl(total)}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n) + (f"; {late} overdue" if late else "")
 
 
 def owners(rec):

@@ -13,6 +13,7 @@ import re
 from lxml import etree
 
 import templatelib as TL
+from counted import s as _pl
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
@@ -327,7 +328,7 @@ def describe(v):
         if ind:
             bits.append("indent " + ", ".join(ind))
         if v.get("tabs"):
-            bits.append(f"{len(v['tabs'])} tab(s)")
+            bits.append(f"{len(v['tabs'])} tab{_pl(len(v['tabs']))}")
         if v.get("keep_next"):
             bits.append("keep with next")
         if v.get("jc") and v["jc"] not in ("left", "start", "both"):

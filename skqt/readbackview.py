@@ -11,6 +11,7 @@ import diag
 import fieldrecipes as FR
 import readback as RB
 from . import design as D
+from counted import s as _pl
 
 
 class ReadBackView(QWidget):
@@ -98,5 +99,5 @@ class ReadBackView(QWidget):
                 pic.setText("No page")
             bl.addWidget(pic); bl.addWidget(D.label(p["name"], "muted", wrap=False))
             self.sl.insertWidget(self.sl.count() - 1, box)
-        self.studio.host.toast(f"Word drew {len(self.pngs)} section(s) of {res.get('pages')} page(s)")
+        self.studio.host.toast(f"Word drew {len(self.pngs)} section{_pl(len(self.pngs))} of {res.get('pages')} page{_pl(res.get('pages'))}")
         return res

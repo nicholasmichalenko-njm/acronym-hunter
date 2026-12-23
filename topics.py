@@ -7,6 +7,7 @@ Kept in the effort record (record.json: "topics" and "topic_tags" {sentence id: 
 first nine topics on keys 1 to 9. An RFI effort opens in Sort mode, and Customer interest stands in for L and M.
 Rules only (No AI); nothing leaves the PC."""
 import datetime, getpass, re, uuid
+from counted import s as _pl
 
 COLORS = ("#4338CA", "#0E7490", "#B45309", "#BE185D", "#15803D", "#1D4ED8", "#9F1239", "#4D7C0F", "#6D28D9", "#C2410C")
 # 3.28.0: what an RFI says when it names what the Government wants to learn (Suggest, RFI efforts)
@@ -378,7 +379,7 @@ def read_back(rec, items, path):
         if head is not None:
             break
     wb.close()
-    rec.log("effort", f"Topics read back from a matrix workbook: {out['filed']} piece(s)")
+    rec.log("effort", f"Topics read back from a matrix workbook: {out['filed']} piece{_pl(out['filed'])}")
     rec.save()
     return out
 

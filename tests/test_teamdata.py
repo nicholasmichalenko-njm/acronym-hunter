@@ -81,7 +81,7 @@ check("team lists, bins, phrases and authors come in", set(TP.topics(cfgB)) == {
       and "world-class" in open(os.path.join(cfgB, "banned_words.csv")).read() and "Dana Ruiz" in AL.load(cfgB).names(), rep)
 check("OCR fixes come into this PC's own list", "C0RL" in open(os.path.join(cfgB, "ocr_corrections.csv")).read())
 check("importing again changes nothing", all(p["state"] == "same" for p in TD.preview(cfgB, m2, d2) if p["key"] not in ("acronyms", "dictionaries", "topics", "authors", "banned"))
-      and dict(TD.install(cfgB, m2, d2)).get("standards", "").startswith("0 profile(s)"))
+      and dict(TD.install(cfgB, m2, d2)).get("standards", "").startswith("0 profiles"))
 check("Undo puts back what the last import touched", TD.undo(cfgB) > 0)
 TD.undo(cfgB)
 check("... back to this PC's own data", not os.path.isfile(os.path.join(cfgB, "production_standards.json")) and TP.topics(cfgB) == ["Key personnel"]

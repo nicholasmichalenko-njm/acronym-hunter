@@ -15,6 +15,7 @@ import diag
 import rulebook as RB
 import suggestrules as SR
 from . import design as D
+from counted import s as _pl
 
 READING = ("Who acts: a piece where the Offeror or the Contractor acts can be a requirement; one where the Government "
            "acts is support.",
@@ -256,7 +257,7 @@ class RulesPage(QWidget):
             parts.append(f"{every} off for every effort.")
         if self.host.ws is not None:
             mine = len(RS.set_for_effort(self.host.config_dir, self.host.ws))      # RF1: the Set for effort rules
-            parts.append(f"{self.host.effort_name}: {mine} rule(s) set for effort." if mine else
+            parts.append(f"{self.host.effort_name}: {mine} rule{_pl(mine)} set for effort." if mine else
                          f"{self.host.effort_name} follows the Global Standards.")
         n = len(SR.all_rules(self.host.config_dir, self.host.ws))
         parts.append(f"{n} phrase rule{'' if n == 1 else 's'} for reading the customer's documents.")

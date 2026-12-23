@@ -21,6 +21,7 @@ the first run writes the files from the cache, and the JSON stays. Nothing leave
 import hashlib, json, os, re, shutil, time
 
 import diag
+from counted import s as _pl
 
 BOOK = "Global Standards.xlsx"
 from teamnames import DATABASE, OLD_DATABASE, OLDER_PC   # noqa: E402  4.184.0 (ER4): the acronym database's file
@@ -567,7 +568,7 @@ def tick(config_dir, settings=None):
                 __import__("bookmerge").keep_base(config_dir, p)   # 4.56.2: the first base, from a workbook not changed since
             res = read_book(config_dir, settings)
             if res.get("read") and res.get("changed"):
-                said.append(f"Read from the Global Standards workbook: {len(res['changed'])} change(s).")
+                said.append(f"Read from the Global Standards workbook: {len(res['changed'])} change{_pl(len(res['changed']))}.")
             for pr in res.get("problems") or []:
                 said.append(pr)
             said += __import__("bookguard").said(res.get("refused"), "The Global Standards workbook")   # 4.175.0
@@ -580,7 +581,7 @@ def tick(config_dir, settings=None):
             said.append("Read from the Global lists: " + ", ".join([os.path.basename(x) for x in ls["in"]] + ls["dics"]) + ".")
         c = sync_content(config_dir, settings)
         if c["in"]:
-            said.append(f"{len(c['in'])} Word file(s) changed in the Global Standards folder were brought in.")
+            said.append(f"{len(c['in'])} Word file{_pl(len(c['in']))} changed in the Global Standards folder were brought in.")
         if c["both"]:
             said.append("Changed in both places, the newer kept: " + ", ".join(c["both"][:3]))
     except Exception:  # noqa: BLE001  the window must never stop over the library

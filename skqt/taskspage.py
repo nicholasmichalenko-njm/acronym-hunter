@@ -6,12 +6,13 @@ effort open only Mine, across efforts shows (nothing that needs the open effort)
 Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QHeaderView,
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout,
                                QLineEdit, QMenu, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import diag
 import worklists as WL
-from . import design as D
+from saydate import day as say_day, moment as say_moment
+from . import design as D, nameroom
 from .commandbar import CommandBar
 
 VIEWS = (("effort", "This effort"), ("mine", "Mine, across efforts"))
@@ -57,6 +58,8 @@ class TasksPage(QWidget):
         self.empty = D.EmptyState("No tasks yet", "A task is something one person does by a date: a data call to chase, a section "
                                   "to send back, a form to sign.", "Add a task...", lambda: self.add())
         v.addWidget(self.empty, 1)
+        from .onebutton import gives_way
+        gives_way(self.bar.main, self.empty, hide=True)
 
     # ------------------------------------------------------------------ the data
     def rec(self):
@@ -107,9 +110,7 @@ class TasksPage(QWidget):
         self.who.setVisible(self.view == "mine")
         cols = COLS[self.view]
         t.setColumnCount(len(cols)); t.setHorizontalHeaderLabels(cols)
-        hh = t.horizontalHeader()
-        for c in range(len(cols)):
-            hh.setSectionResizeMode(c, QHeaderView.Stretch if c == (0 if self.view == "effort" else 3) else QHeaderView.Interactive)
+        nameroom.give(t, (0 if self.view == "effort" else 3,))     # 4.309.0: the task takes the room, not its status
         t.clearSpans()
         self.rows = []
         groups = []
@@ -167,14 +168,14 @@ class TasksPage(QWidget):
 
     @staticmethod
     def _effort_row(t):
-        return (t.get("title", ""), t.get("owner", "") or "No owner", (t.get("due", "") or "").replace("T", " ") + ("  LATE" if t.get("late") else ""),
+        return (t.get("title", ""), t.get("owner", "") or "No owner", say_moment(t.get("due", "")) + ("  LATE" if t.get("late") else ""),
                 t.get("about", ""), t.get("status", ""))
 
     @staticmethod
     def _mine_row(r):
         import mywork as MW
         due = r.get("due_date")
-        when = f"{due.strftime('%b')} {due.day}" if due else ""
+        when = say_day(due.isoformat()[:10]) if due else ""
         return (when + ("  LATE" if r.get("late") else ""), r.get("effort", ""), MW.KIND_WORDS.get(r.get("kind"), str(r.get("kind", ""))),
                 r.get("text", ""), r.get("where", ""))
 

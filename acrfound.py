@@ -13,6 +13,7 @@ so a term the draft no longer uses is no longer marked for it).
 The effort's acronym workbook is not changed: its own Found in column (the files) stays as it is, and the macros read
 the list by its column names. Rules only (No AI); nothing leaves the PC."""
 import re
+from counted import s as _pl
 
 TEXT_KEY, FIG_KEY = "acronym_volume_use", "acronym_figure_use"
 CUSTOMER, TEXT, FIGURE = "Customer", "Our text", "Our figure"
@@ -36,10 +37,10 @@ def record(ws, volume, report):
     for t, n in (report.get("unlisted_use") or {}).items():   # WF5 (4.167.2): a term added from Our drafts reads the draft
         text.setdefault(t, {}).setdefault(volume, n)
     for u in ((report.get("figures") or {}).get("unlisted") or []):
-        figs.setdefault(u["term"], {}).setdefault(volume, [str(u["where"]).removeprefix("In ")] if u.get("where") else ["1 figure use(s)"])
+        figs.setdefault(u["term"], {}).setdefault(volume, [str(u["where"]).removeprefix("In ")] if u.get("where") else ["1 figure use"])
     where = ((report.get("figures") or {}).get("where") or {})
     for t, n in ((report.get("figures") or {}).get("use") or {}).items():
-        figs.setdefault(t, {})[volume] = list(where.get(t) or []) or [f"{n} figure use(s)"]
+        figs.setdefault(t, {})[volume] = list(where.get(t) or []) or [f"{n} figure use{_pl(n)}"]
     ws.set(TEXT_KEY, text)
     ws.set(FIG_KEY, figs)
     return True

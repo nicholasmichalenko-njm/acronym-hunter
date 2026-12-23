@@ -14,6 +14,7 @@ import diag
 import compliance as C
 import pagesent as PS
 import sensitivity as S
+from counted import s as _pl
 
 
 def sha256(path):
@@ -140,7 +141,7 @@ def new_matrix(path, items, heads, src, outline_text=""):
     if M.outline and not typed:                       # 4.19.0: a start the app made; Start our structure still offers both doors
         import setupdoc as SD
         SD.setup_of(M)["outline_auto"] = True
-    M.log("matrix", f"read {len(src)} RFP file(s): {len(items)} candidates")
+    M.log("matrix", f"read {len(src)} RFP file{_pl(len(src))}: {len(items)} candidates")
     M.pending = True
     return M
 
@@ -176,7 +177,7 @@ def text_check_line(results):
         return ""
     if not miss:
         return f"Text check: all {words} words of the RFP files are in the shred."
-    return f"Text check: {miss} of {words} words in {sum(1 for r in results if r['missing'])} file(s) are not in the shred yet."
+    return f"Text check: {miss} of {words} words in {sum(1 for r in results if r['missing'])} file{_pl(sum(1 for r in results if r['missing']))} {_pl(sum(1 for r in results if r['missing']), 'are', 'is')} not in the shred yet."
 
 
 def add_missing(M, results):
@@ -260,7 +261,7 @@ def add_read(M, items, heads, src):
     C.link_items(M.items)
     M.headings += heads
     M.sources += src
-    M.log("matrix", f"added {len(src)} file(s): {len(add)} candidates")
+    M.log("matrix", f"added {len(src)} file{_pl(len(src))}: {len(add)} candidates")
     M.pending = True
     return add
 

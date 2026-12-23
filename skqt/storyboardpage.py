@@ -13,6 +13,7 @@ import effortrec as R
 import pagebudget as PB
 import storyboard as SB
 from . import design as D
+from counted import s as _pl
 
 TONE = {"Not started": "head", "Drafting": "accent", "Ready for review": "warn", "Approved": "ok"}
 
@@ -161,7 +162,7 @@ class StoryboardPage(QWidget):
         self.title.setText(f"Storyboard: {lab}")
         self.facts.setText(f"<b>Lead</b> {html.escape(f['lead'] or 'not named')}  ·  <b>Writers</b> {html.escape(f['with'] or '-')}"
                            f"  ·  <b>Page Allocation</b> {(PB.fmt(f['pages']) + ' pages') if f['pages'] else 'not set (Page Allocation... in Shred)'}"
-                           f"  ·  <b>{len(f['reqs'])}</b> requirement(s)")
+                           f"  ·  <b>{len(f['reqs'])}</b> requirement{_pl(len(f['reqs']))}")
         self.status.setCurrentText(sb["status"])
         self.message.setText(sb["message"])
         self.approach.setPlainText(sb["approach"])
@@ -259,5 +260,5 @@ class StoryboardPage(QWidget):
             diag.swallowed()
         SB.export(path, r, self.M, labs, self.host.effort_name, marking)
         diag.activity("storyboard_exported", n=len(labs))
-        self.host.toast(f"Storyboard exported: {len(labs)} section(s)")
+        self.host.toast(f"Storyboard exported: {len(labs)} section{_pl(len(labs))}")
         return path

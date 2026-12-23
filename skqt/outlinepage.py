@@ -159,6 +159,10 @@ class OutlinePage(QWidget):
         self.said.setVisible(has)
         for x in (self.b_volume, self.b_elements, self.b_place):
             x.setEnabled(has)
+        from .onebutton import only
+        asks = next((b for b, c in ((self.b_pres, self.start), (self.b_factors, self.build), (self.b_yes, self.started))
+                     if not c.isHidden()), self.b_place)
+        only(asks, self.b_pres, self.b_factors, self.b_yes, self.b_place)      # 4.309.0: one orange button
         self.none.setVisible(M is None); self.bar.setVisible(M is not None and (has or texting))   # 4.62.0
         src = self._setup().get("outline_from", "") if M is not None else ""
         extra = ""

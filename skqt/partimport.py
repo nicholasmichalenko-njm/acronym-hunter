@@ -13,6 +13,7 @@ import partlib as PT
 import stylelib as SL
 from . import design as D
 from .stylespage import dot
+from counted import s as _pl
 
 STATE = {"new": "New", "variant": "Different from yours (a new version)", "same": "Already have it"}
 
@@ -24,7 +25,7 @@ class PartImport(QDialog):
         self.setWindowTitle("Bring in parts"); self.resize(1100, 720)
         v = QVBoxLayout(self)
         v.addWidget(D.label(f"<b>Bring in parts from {os.path.basename(plan['path'])}</b>", None))
-        v.addWidget(D.label(f"{len(plan['pages'])} page(s), one per Word section, and {len(plan['gallery'])} Quick Part(s). Each page is "
+        v.addWidget(D.label(f"{len(plan['pages'])} page{_pl(len(plan['pages']))}, one per Word section, and {len(plan['gallery'])} Quick Part{_pl(len(plan['gallery']))}. Each page is "
                             "kept whole, exactly as built in Word. Check what each page is; the file is only read.", "muted"))
         self.table = QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels(["Part", "What it is", "Its first lines", "Against yours"])
@@ -98,7 +99,7 @@ class PartImport(QDialog):
     def count(self):
         n = sum(1 for _w, e in self.entries() if e.get("keep"))
         self.n_lab.setText(f"{n} ticked")
-        self.b_go.setText(f"Bring in {n} part(s)")
+        self.b_go.setText(f"Bring in {n} part{_pl(n)}")
         self.b_go.setEnabled(n > 0)
         import partstyles as PS
         self.styles = PS.offer(self.page.lib, self.plan["path"], self.plan["gallery"])
@@ -121,8 +122,8 @@ class PartImport(QDialog):
             tied = PS.goes_with(page.lib, sid)
             SL.bring_in(page.lib, SL.against(page.lib, styles), self.plan["path"], set_of={x["name"]: tied["id"] for x in styles} if tied else None)
         diag.activity("parts_brought_in", pages=len(designs), items=len(items))
-        said = [f"{len(designs)} page(s)" if designs else "", f"{len(items)} Quick Part(s)" if items else ""]
-        page.host.toast(" and ".join(x for x in said if x) + " brought in." + (f" {len(styles)} style(s) they use came with them." if styles else "")
+        said = [f"{len(designs)} page{_pl(len(designs))}" if designs else "", f"{len(items)} Quick Part{_pl(len(items))}" if items else ""]
+        page.host.toast(" and ".join(x for x in said if x) + " brought in." + (f" {len(styles)} style{_pl(len(styles))} they use came with them." if styles else "")
                         + (" Set what fills each page on the right." if designs else ""))
         self.kept = (designs, items)
         if designs:

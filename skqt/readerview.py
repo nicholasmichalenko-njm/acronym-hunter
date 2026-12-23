@@ -2,6 +2,7 @@
 reader the administrator shared, when it opens and on the team library's tick (every two minutes), and says so in the
 status line; Settings > The training team > Put back the reader returns to the one before. Nothing leaves the PC."""
 import diag
+from saydate import day as say_day
 
 
 def _folder():
@@ -18,7 +19,7 @@ def check(w):
         man = RF.take(w.config_dir, _folder(), app_gui.install_knowledge_pack)
         if not man:
             return ""
-        said = (f"The reader shared on {man.get('when', '')[:10]} (version {man['version']}) is now in use. "
+        said = (f"The reader shared on {say_day(man.get('when', ''))} (version {man['version']}) is now in use. "
                 "Settings > Put back the reader returns to the one before.")
         w.status(said)
         diag.activity("reader_taken_from_folder", n=man["version"])

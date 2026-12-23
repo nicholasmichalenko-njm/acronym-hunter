@@ -15,6 +15,7 @@ import pagebudget as PB
 import setupmake as SM
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 
 class SetupsPage(QWidget):
@@ -343,8 +344,8 @@ class SetupsPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         self.refresh()
-        self.host.toast(f"From {file_name}: {n['sections']} section(s), {n['requirements']} requirement(s), {n['support'] + n['customer']} "
-                        f"supporting and customer block(s), {n['guidance']} guidance note(s)")
+        self.host.toast(f"From {file_name}: {n['sections']} section{_pl(n['sections'])}, {n['requirements']} requirement{_pl(n['requirements'])}, {n['support'] + n['customer']} "
+                        f"supporting and customer block{_pl(n['support'] + n['customer'])}, {n['guidance']} guidance note{_pl(n['guidance'])}")
         return n
 
     def refresh(self):
@@ -415,10 +416,10 @@ class SetupsPage(QWidget):
             pl = ST.plan(M, self.host.config_dir, self.host.ws, self.host.effort_name or "", info)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-            return "Templates: set in Team > Effort Profiles > Templates."
+            return "Templates: set in Templates > Effort Profiles."
         return ("Made with the setup, each volume's template: "               # 4.20.0: one plain line
                 + "; ".join(f"{p['template_name']}, version {p['version']}" for p in pl)
-                + ". Its formatting is on Formatting; its profile is in Team > Effort Profiles.")
+                + ". Its formatting is on Formatting; its profile is in Templates > Effort Profiles.")
 
     def pick(self, label):
         self.cur = label
@@ -593,7 +594,7 @@ class SetupsPage(QWidget):
         diag.activity("setup_structure_started", n=len(M.outline))
         self.host.changed()
         self.refresh()
-        self.host.toast(f"Structure set: {len(M.outline)} section(s)")
+        self.host.toast(f"Structure set: {len(M.outline)} section{_pl(len(M.outline))}")
         return M
 
     # ------------------------------------------------------------ outputs
@@ -665,7 +666,7 @@ class SetupsPage(QWidget):
         M.pending = True
         self.host.changed()
         bad = sum(1 for x in res for r in x["check"] if not r["ok"])
-        self.host.toast(f"{len(res)} setup(s) made on your template in {folder}. " + (f"{bad} thing(s) to look at in the check." if bad else
+        self.host.toast(f"{len(res)} setup{_pl(len(res))} made on your template in {folder}. " + (f"{bad} thing{_pl(bad)} to look at in the check." if bad else
                                                                                        "The check found nothing to look at."))
         if not os.environ.get("AH_TEST"):
             from .templatefileview import CheckView
@@ -697,7 +698,7 @@ class SetupsPage(QWidget):
                 self.host.status(f"{os.path.basename(p)} could not be stripped ({type(e).__name__}).")
         if out:
             n = sum(r["paragraphs"] for r in out)
-            self.host.toast(f"{len(out)} stripped cop{'y' if len(out) == 1 else 'ies'} made: {n} setup paragraph(s) taken out")
+            self.host.toast(f"{len(out)} stripped cop{'y' if len(out) == 1 else 'ies'} made: {n} setup paragraph{_pl(n)} taken out")
             diag.activity("setup_stripped", n=n)
         return out
 
@@ -724,5 +725,5 @@ class SetupsPage(QWidget):
             self.host.status("A file with that name is open in Word: close it, then try again.")
             return None
         diag.activity("setup_author_changes", n=len(paths))
-        self.host.toast(f"{len(paths)} author file(s) written")
+        self.host.toast(f"{len(paths)} author file{_pl(len(paths))} written")
         return paths

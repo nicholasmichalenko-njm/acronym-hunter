@@ -25,6 +25,8 @@ from . import progress as PR
 from .doctypeui import type_box
 from .adaptive import FlowLayout
 from .progress import JobWorker, TaskPanel
+from counted import s as _pl
+from saydate import day as say_day
 
 CAT_TONE = {"customer": "crit", "bidders": "warn", "qa": "ok", "ours": "cust"}
 ROLE_TONE = {"matrix": "req", "context": "ctx", "reference": "accent", "not_needed": "faint"}
@@ -98,7 +100,7 @@ class LibraryPage(QWidget):
         self.new_box = QFrame(); self.new_box.setObjectName("newfiles"); self.new_box.setProperty("card", True)   # 3.16.0
         nb = QHBoxLayout(self.new_box); nb.setContentsMargins(D.SPACE["m"], D.SPACE["s"], D.SPACE["m"], D.SPACE["s"]); nb.setSpacing(D.SPACE["m"])
         self.new_lbl = D.label("", "body"); nb.addWidget(self.new_lbl, 1)
-        self.b_new_add = D.button("Add to Documents...", "primary", lambda: self.host.watch_add(),
+        self.b_new_add = D.button("Add to Documents...", None, lambda: self.host.watch_add(),
                                   "Look at the new and changed files in a table, then add them (a changed file is a new version)")
         self.b_new_skip = D.button("Ignore", None, lambda: self.host.watch_set_aside(), "Do not offer these files again unless they change")
         nb.addWidget(self.b_new_add); nb.addWidget(self.b_new_skip)
@@ -158,7 +160,7 @@ class LibraryPage(QWidget):
         rvl.addWidget(D.label("What has been done", "label", wrap=False))   # 4.0.0: the status panel (docstatus)
         self.rv_state = D.label("", "title"); rvl.addWidget(self.rv_state); self.rv_state.setVisible(False)
         self.st_lines = QVBoxLayout(); self.st_lines.setSpacing(6); rvl.addLayout(self.st_lines)
-        self.b_read = D.button("Extract it", "primary", lambda: self.review_selected(), "This document's next thing")
+        self.b_read = D.button("Extract it", None, lambda: self.review_selected(), "This document's next thing")
         rvl.addWidget(self.b_read)
         self.b_more = D.button("More about this document...", "ghost", lambda: self.doc_menu(self.b_more.mapToGlobal(
             self.b_more.rect().bottomLeft())), "Role, folder, tags, its name, where it is filed, its instructions, where its text went")
@@ -292,8 +294,8 @@ class LibraryPage(QWidget):
         n_docs = len([d for d in lib.all if __import__("skqt.docfocus", fromlist=["x"]).in_side(self, d)]) \
             if getattr(self, "focus", False) else len(lib.all)                 # 4.6.0: this tab's documents
         self.p_docs.setText(f"{n_docs} document" + ("" if n_docs == 1 else "s"))
-        self.p_und.setText(f"{len(und)} role(s) to confirm" if und else "every role confirmed"); self.p_und.set_tone("warn" if und else "ok")
-        self.p_miss.setText(f"{len(miss)} original(s) not here" if miss else "every original here"); self.p_miss.set_tone("warn" if miss else "ok")
+        self.p_und.setText(f"{len(und)} role{_pl(len(und))} to confirm" if und else "every role confirmed"); self.p_und.set_tone("warn" if und else "ok")
+        self.p_miss.setText(f"{len(miss)} original{_pl(len(miss))} not here" if miss else "every original here"); self.p_miss.set_tone("warn" if miss else "ok")
         # 4.23.3 (Nicholas 2026-11-12 17:25): "N role(s) to confirm" is off the page. It counted the documents whose role
         # (Builds the matrix, Context, Reference only) the program had suggested and nobody had confirmed; the Role column
         # still shows a suggested role, and the Dashboard's tile still counts them.
@@ -474,7 +476,7 @@ class LibraryPage(QWidget):
             b.setProperty("kind", "primary" if k == role else None); b.style().unpolish(b); b.style().polish(b)
         rb = d.get("role_by") or {}
         self.role_by.setText("Suggested from its category and type: confirm it or pick another." if rb.get("suggested", True) else
-                             f"Set by {rb.get('who', '')} on {rb.get('when', '')[:10]}" + (f": {rb['why']}" if rb.get("why") else ""))
+                             f"Set by {rb.get('who', '')} on {say_day(rb.get('when', ''))}" + (f": {rb['why']}" if rb.get("why") else ""))
         self.d_cat.blockSignals(True); self.d_cat.clear()
         for k, n in lib.categories():
             self.d_cat.addItem(n, k)
@@ -489,21 +491,21 @@ class LibraryPage(QWidget):
         if d.get("under") and lib.doc(d["under"]):
             bits.append(f"under {lib.doc(d['under'])['name']}")
         if kids:
-            bits.append(f"{len(kids)} order(s) under it")
+            bits.append(f"{len(kids)} order{_pl(len(kids))} under it")
         self.d_info.setText("  ·  ".join(bits))
         try:
             import ctxdocs as CX
             nt = len(CX.Store(self.host.ws.root).load().of_doc(d["id"]))
         except Exception:
             nt = 0
-        self.d_taken.setText(f"{nt} piece(s) taken from it" if nt else "")
+        self.d_taken.setText(f"{nt} piece{_pl(nt)} taken from it" if nt else "")
         self.d_taken.setVisible(bool(nt))
         self.show_review(d)
         self.b_ident.setVisible(d.get("category", "customer") == "customer" and not getattr(self, "focus", False))   # 4.6.0: right-click
         self.d_versions.clear()
         for i, ver in enumerate(reversed(d["versions"])):
             here = lib.has_original(ver)
-            txt = f"{ver['label']}  ·  {ver.get('file', '')}  ·  {ver.get('added', '')[:10]}"
+            txt = f"{ver['label']}  ·  {ver.get('file', '')}  ·  {say_day(ver.get('added', ''))}"
             if i:
                 txt += "  (superseded)"
             if not here:
@@ -524,7 +526,7 @@ class LibraryPage(QWidget):
         n = sum(1 for i in ids if self.lib.set_role(i, role, why))
         diag.activity("library_role_set", n=n)
         self.why.clear()
-        self.host.toast(f"{n} document(s): {DV.ROLE_NAMES[role]}")
+        self.host.toast(f"{n} document{_pl(n)}: {DV.ROLE_NAMES[role]}")
         self.fill_tree(); self.fill()
         return n
 
@@ -707,7 +709,7 @@ class LibraryPage(QWidget):
         if n:
             names = [os.path.basename(p) for p, _c in found.get("new", [])[:3]] + \
                     [os.path.basename(p) for p, _d, _v in found.get("changed", [])[:2]]
-            self.new_lbl.setText(f"<b>{n} new or changed file(s)</b> in the watched folders: {', '.join(names)}"
+            self.new_lbl.setText(f"<b>{n} new or changed file{_pl(n)}</b> in the watched folders: {', '.join(names)}"
                                  + ("..." if n > len(names) else "") + ". Add them to read and review them.")
         self.new_box.setVisible(bool(n))
         return n
@@ -895,7 +897,7 @@ class LibraryPage(QWidget):
         self.worker = JobWorker(lambda prog, stop: DI.plan(lib, list(paths), rd, prog, stop, folders, category, edited, by_likeness))
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(self._planned)
-        self.panel.start(f"Reading {len(paths)} document(s)", "Getting ready")
+        self.panel.start(f"Reading {len(paths)} document{_pl(len(paths))}", "Getting ready")
         self.lock(True)
         diag.activity("library_intake_started", files=len(paths))
         self.worker.start()
@@ -926,7 +928,7 @@ class LibraryPage(QWidget):
                 e.update(pre)
         choices = getattr(self, "_choices", None)
         if choices is None:
-            self.panel.done("Read", f"{len(plan)} file(s) read. Check them in the table.")
+            self.panel.done("Read", f"{len(plan)} file{_pl(len(plan))} read. Check them in the table.")
             dlg = (__import__("skqt.adddocs", fromlist=["x"]).window(self, plan) if getattr(self, "focus", False)   # 4.173.0 (DH4)
                    else IntakeDialog(self, plan, self.lib, self.effort_rec()))
             if dlg.exec() != QDialog.Accepted:
@@ -959,7 +961,7 @@ class LibraryPage(QWidget):
         self.worker = JobWorker(job)
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(lambda made, lines=lines: (__import__("skqt.usedfor", fromlist=["x"]).after_added(self, plan, made), self._added(made, lines)))
-        self.panel.start(f"Adding {sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip'))} document(s)", "Copying into the effort")
+        self.panel.start(f"Adding {sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip'))} document{_pl(sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip')))}", "Copying into the effort")
         self.worker.start()
 
     def _added(self, made, lines):
@@ -983,7 +985,7 @@ class LibraryPage(QWidget):
             sums = after_added(self.host, made, DV.Library(self.lib.folder).load(), run=None if self.effort_rec() is None else False)
         except Exception:
             diag.swallowed()
-        self.panel.done("Added", f"{len(made)} document version(s) added: {text}.")
+        self.panel.done("Added", f"{len(made)} document version{_pl(len(made))} added: {text}.")
         self.host.toast(f"{len(made)} added to the library")
         self.refresh()
         added, focus = made, getattr(self, "focus", False)
@@ -1155,7 +1157,7 @@ class ConformDialog(QDialog):
         self.setWindowTitle(f"Apply {amend['name']}'s instructions")
         self.setMinimumWidth(760)
         v = QVBoxLayout(self)
-        v.addWidget(D.label(f"{len(ins)} change instruction(s) found in {amend['name']}. Each is applied to the latest version "
+        v.addWidget(D.label(f"{len(ins)} change instruction{_pl(len(ins))} found in {amend['name']}. Each is applied to the latest version "
                             "of the document it changes; the result is its next version, Conformed, which What changed and Shred "
                             "show like any reissued version. Nothing in the files changes.", "muted"))
         row = QHBoxLayout(); v.addLayout(row)
@@ -1195,7 +1197,7 @@ class ConformDialog(QDialog):
             it = self.list.item(k); i = it.data(Qt.UserRole)
             r = next((x for j, x in zip(pick, res) if j == i), None)
             it.setForeground(D.color("muted") if r is None else (D.color("ok") if r["status"] == "applied" else D.color("crit")))
-            it.setToolTip("" if r is None else (r["why"] or f"applied to {r['n']} piece(s)"))
+            it.setToolTip("" if r is None else (r["why"] or f"applied to {r['n']} piece{_pl(r['n'])}"))
         self.result.setText(AI.summary(res) + ". Red ones were not found in " + base["name"] + "; hover for why." if res else "Tick an instruction.")
         self.go.setEnabled(any(r["status"] == "applied" for r in res))
 

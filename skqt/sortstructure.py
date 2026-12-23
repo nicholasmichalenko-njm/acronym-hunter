@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeade
 import diag
 import topics as TP
 from . import design as D
+from counted import s as _pl
 
 
 class StructureView(QWidget):
@@ -80,9 +81,9 @@ class StructureView(QWidget):
         g = TP.gaps(r, items, labs)
         bits = []
         if g["no_section"]:
-            bits.append(f"{len(g['no_section'])} topic(s) with requirements and no section")
+            bits.append(f"{len(g['no_section'])} topic{_pl(len(g['no_section']))} with requirements and no section")
         if g["unplaced"]:
-            bits.append(f"{g['unplaced']} kept requirement(s) with a topic and no section")
+            bits.append(f"{g['unplaced']} kept requirement{_pl(g['unplaced'])} with a topic and no section")
         self.gaps.setText(("Still to do: " + "; ".join(bits) + ".") if bits else
                           ("Every topic with requirements fills a section, and every kept requirement with a topic is placed."
                            if self.rows else "No topics yet: name them on Sort."))
@@ -104,7 +105,7 @@ class StructureView(QWidget):
         for tid in ids:
             TP.map_section(r, tid, label)
         diag.activity("topics_mapped", n=len(ids))
-        self._done(f"{len(ids)} topic(s) fill {label}.")
+        self._done(f"{len(ids)} topic{_pl(len(ids))} fill {label}.")
         return len(ids)
 
     def make_subsections(self, parent, ids=None):
@@ -117,7 +118,7 @@ class StructureView(QWidget):
         made = TP.make_subsections(self.rec(), R.M, ids, parent or "")
         self.host.changed()
         diag.activity("sort_subsections", n=len(made))
-        self._done(f"{len(made)} section(s) made from topics" + (f" under {parent}." if parent else "."))
+        self._done(f"{len(made)} section{_pl(len(made))} made from topics" + (f" under {parent}." if parent else "."))
         return made
 
     def response_from_topics(self, title="Response"):
@@ -137,7 +138,7 @@ class StructureView(QWidget):
         made = TP.make_subsections(r, R.M, ids, vol)
         self.host.changed()
         diag.activity("sort_response_from_topics", n=len(made))
-        self._done(f"{vol}: {len(made)} section(s), one per topic.")
+        self._done(f"{vol}: {len(made)} section{_pl(len(made))}, one per topic.")
         return {"volume": vol, "made": made}
 
     def place(self):
@@ -154,7 +155,7 @@ class StructureView(QWidget):
                     n += R.req(its, sec) or 0
         self.host.changed()
         diag.activity("sort_placed", n=n)
-        self._done(f"{n} requirement(s) placed in their topics' sections.")
+        self._done(f"{n} requirement{_pl(n)} placed in their topics' sections.")
         return n
 
     def rate(self, fit, ids=None):

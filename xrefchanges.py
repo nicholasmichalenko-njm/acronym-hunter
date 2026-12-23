@@ -16,7 +16,8 @@ earlier(ws, path) -> dict or None      the earlier version on Documents: {"path"
 accepted_keys(folder, old_path) -> set the keys accepted for Word on the earlier draft (xref_fixes.json)
 compare(cur, old, skips, accepted) -> dict
 Rules only (No AI); reads, changes nothing; nothing leaves the PC. No Qt."""
-import datetime, json, os
+import json, os
+from saydate import day as say_day
 from collections import Counter
 
 import xrefreview as XR
@@ -41,11 +42,7 @@ def sig(f):
 
 
 def _when(s):
-    try:
-        d = datetime.datetime.fromisoformat(str(s))
-        return f"{d.day} {d.strftime('%b')}"
-    except (TypeError, ValueError):
-        return ""
+    return say_day(s)
 
 
 def earlier(ws, path):

@@ -8,6 +8,7 @@ from PySide6.QtCore import QEvent, QObject, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPen
 from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 from . import design as D
+from counted import s as _pl
 
 INK, MUTED, RULE, PAGE, MARGIN = "#1B2433", "#6B778A", "#B9C3D1", "#FFFFFF", "#E7EDF5"
 TOK = {"volume_name": "Volume I: Technical", "solicitation": "Solicitation number", "page": "1-1", "date": "Month Day, Year",
@@ -653,7 +654,7 @@ class Preview(QWidget):
                            for name, was, now in rows[:40])
             more = f"<div>and {len(rows) - 40} more</div>" if len(rows) > 40 else ""
             self.changes.setText(f"<div style='color:{D.tokens()['muted']}'>The layer below: {_esc(self.page.base_name())}</div>{body}{more}")
-            self.changes_btn.setText(f"{len(rows)} value(s) set at this layer: show them")
+            self.changes_btn.setText(f"{len(rows)} value{_pl(len(rows))} set at this layer: show them")
             self.changes_btn.setToolTip("What this layer changes: what each value was, and what it is now")
             self.changes_btn.setEnabled(True)
         else:

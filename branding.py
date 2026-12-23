@@ -12,6 +12,7 @@
 Pictures are only copied and made smaller (Pillow); nothing is read from them. Rules only (No AI); nothing leaves the PC.
 """
 import datetime, json, os, re, shutil
+from counted import s as _pl
 
 PICTURE = "effort picture.png"        # the same file the classic window used (2.48.0), so older efforts keep theirs
 KEEP = 800                            # a stored picture is at most this many pixels on its long side
@@ -254,7 +255,7 @@ def countdown_words(c):
     if c is None:
         return ""
     if c[0] == "passed":
-        return "Due date passed" + (f" {c[1]} day(s) ago" if c[1] else " today")
+        return "Due date passed" + (f" {c[1]} day{_pl(c[1])} ago" if c[1] else " today")
     d, h, m, s = c
     return f"{d} day{'s' if d != 1 else ''}  {h:02d}:{m:02d}:{s:02d}"
 

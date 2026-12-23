@@ -72,7 +72,7 @@ check("the strip shows Word's pages, labelled Exact", b.strip.exact and [p["labe
       and b.kind.text() == TB.EXACT and b.kind.text().startswith("Exact, drawn by Word"))
 check("... each page keeps its shape", b.strip.pages[0]["h"] > b.strip.pages[0]["w"] and b.strip.pages[1]["w"] > b.strip.pages[1]["h"]
       and abs(b.strip.pages[0]["w"] - 8.5) < 0.01 and abs(b.strip.pages[1]["h"] - 8.5) < 0.01)
-check("... and it says how many pages Word drew", b.said.text() == "Word drew 3 page(s). They are kept until a pick changes." and b.b_exact.isEnabled(), b.said.text())
+check("... and it says how many pages Word drew", b.said.text() == "Word drew 3 pages. They are kept until a pick changes." and b.b_exact.isEnabled(), b.said.text())
 b.strip.grab()
 check("the strip paints the pictures", True)
 check("asked again: the kept pages are shown and Word is not started", b.draw_exact(runner=word, wait=True) == "shown" and len(calls) == 1)

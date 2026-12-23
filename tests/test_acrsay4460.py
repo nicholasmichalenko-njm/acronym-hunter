@@ -20,6 +20,8 @@ pairs = {"NEW CANDIDATE": "New, no definition on record", "CHOOSE DEFINITION": "
          "CHOOSE (defined 2 ways)": "Choose: defined 2 ways in the document",
          "EQUATION: 1 symbol(s) not defined": "Equation: 1 symbol not defined",
          "EQUATION: 2 symbol(s) not defined": "Equation: 2 symbols not defined",
+         "EQUATION: 1 symbol not defined": "Equation: 1 symbol not defined",            # 4.309.0: as written now; the line above as saved before
+         "EQUATION: 2 symbols not defined": "Equation: 2 symbols not defined",
          "Alt form of FY": "Another form of FY",
          "Alt form of FY (effort list: In the list)": "Another form of FY (added to effort list)",
          "Effort list: In the list": "Added to effort list",

@@ -17,7 +17,7 @@ A.DATA_DIR = os.path.join(tmp, "data")
 import effort as E, workspace as W, office_pdf as OP
 OP.available = lambda: False
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDoubleSpinBox, QLineEdit, QMessageBox,
-                               QPlainTextEdit, QSpinBox, QTabBar, QTextEdit)
+                               QPlainTextEdit, QPushButton, QSpinBox, QTabBar, QTextEdit)
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 QMessageBox.warning = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
@@ -64,6 +64,16 @@ def controls(page):
     return n
 
 
+# 4.309.0 (the page audit, fix 2): one orange button a page. Styles, Formatting, Page Layout, Quick Parts and Templates
+# get theirs with Template Sets; take a page out of this list as it is rebuilt.
+LATER = {"prodstd", "effortfmt", "formatstd", "layoutstd", "qpstd", "designs", "styles", "templates", "tplprofiles", "profiles", "globalstd"}
+
+
+def orange(page):
+    return [b.text() for b in page.findChildren(QPushButton)
+            if b.property("kind") == "primary" and b.isEnabled() and b.isVisible() and b.isVisibleTo(w)]
+
+
 w.open_effort("Kestrel")
 w.read_page.read(PDFS, os.path.join(EDIR, "Kestrel_Compliance_Matrix.xlsx"))
 check("Kestrel has its matrix", wait(lambda: w.review is not None and w.stack.currentWidget() is w.assign_page))
@@ -73,7 +83,7 @@ try:
     base = json.load(open(BASE, encoding="utf-8"))
 except (OSError, ValueError):
     pass
-now, over, new, bars = {}, [], [], []
+now, over, new, bars, many = {}, [], [], [], []
 for key, pg in w.pages.items():
     if pg in [w.pages[k] for k in now]:
         continue
@@ -82,6 +92,8 @@ for key, pg in w.pages.items():
     for _ in range(15):
         app.processEvents(); time.sleep(0.01)
     now[key] = controls(pg)
+    if key not in LATER and len(orange(pg)) > 1:
+        many.append(f"{key}: {orange(pg)}")
     if key not in base:
         new.append(key)
     elif now[key] > base[key] + SLACK(base[key]):
@@ -96,6 +108,7 @@ if os.environ.get("SK_WRITE_SCREEN_BASELINE"):
 check("every screen counted", len(now) >= 45, len(now))
 check("no screen grew past its count in tools/screen_baseline.json", not over, over)
 check("a new screen has its count in tools/screen_baseline.json", not new, new)
+check("no page shows more than one orange button", not many, many)
 check("every command bar holds at most five commands (More and Export are menus)", all(len(c) <= MAX for _k, c in bars), bars)
 check("Setup has a command bar with one main button, Make the setup", any(k == "setups" and "Make the setup" in c for k, c in bars), bars)
 check("the Structure Builder is part of Setup", w.go("structure") and w.stack.currentWidget() is w.setups_page

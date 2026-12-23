@@ -25,7 +25,7 @@ many = {"ok": True, "fields": 3, "field_errors": [], "pages": 2, "entries": [
     {"name": "B", "category": "02", "ok": False, "fields": 0, "errors": [], "styles_missing": ["Ghost"]}]}
 r2 = WG.gate("x.dotx", runner=lambda cmd, env, t: json.dumps(many))
 t2 = WG.text(r2)
-check("the check in words names each part with a problem", "2 Quick Part(s) put in, 1 with a problem" in t2 and "02 / B: style Ghost not in the template" in t2, t2)
+check("the check in words names each part with a problem", "2 Quick Parts put in, 1 with a problem" in t2 and "02 / B: style Ghost not in the template" in t2, t2)
 check("a Word that does not answer is reported", WG.gate("x.dotx", runner=lambda c, e, t: "")["ok"] is False)
 check("the template path goes to PowerShell in the environment, never in the command",
       WG.gate("C:/t/x.dotx", runner=lambda cmd, env, t: (json.dumps(many) if env["SK_TPL"].endswith("x.dotx") and "x.dotx" not in " ".join(cmd) else ""))["ok"])

@@ -19,6 +19,7 @@ import copy, datetime, io, os, re, zipfile
 from xml.sax.saxutils import escape
 
 from lxml import etree
+from counted import s as _pl
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
@@ -467,7 +468,7 @@ def suggest_starts(plans, volumes_dir):
                     page += n
                 if ch:
                     chapter += ch
-                why = f"after {os.path.basename(hits[-1])}: {n or '?'} page(s), {ch} chapter(s)"
+                why = f"after {os.path.basename(hits[-1])}: {n or '?'} page{_pl(n or '?')}, {ch} chapter{_pl(ch)}"
             else:
                 why = f"no draft of {prev} in the Volumes folder yet: type where it starts"
         out.append({"volume": p["volume"], "page": page, "chapter": chapter, "why": why})
@@ -608,7 +609,7 @@ def make_all(M, folder, config_dir, ws=None, effort_name="", info=None, when=Non
     snap = SD.snapshot(M)
     snap.update(time=stamp, files=[os.path.basename(x["setup"]) for x in out])
     S["exports"] = (S["exports"] + [snap])[-10:]
-    SD._log(M, "(setup)", f"setup written on templates: {len(out)} file(s)")
+    SD._log(M, "(setup)", f"setup written on templates: {len(out)} file{_pl(len(out))}")
     return out
 
 

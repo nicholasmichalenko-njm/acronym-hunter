@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogBut
 import diag
 import templatelib as TL
 import templateprofile as TP
+from saydate import day as say_day
 from . import design as D
 
 
@@ -44,7 +45,7 @@ class PickDialog(QDialog):
             w.setData(Qt.UserRole, ("sd", x["id"])); w.setToolTip("A page kept in Standards > Parts")
             self.list.addItem(w)
         for i in TP.choices(lib, slot):
-            w = QListWidgetItem(lib.shown_name(i) + (f"   ({i.get('by', '')}, {str(i.get('at', ''))[:10]})" if i.get("at") else "")
+            w = QListWidgetItem(lib.shown_name(i) + (f"   ({i.get('by', '')}, {say_day(str(i.get('at', '')))})" if i.get("at") else "")
                                 + ("   in use" if current and current == i["id"] else ""))
             w.setData(Qt.UserRole, i["id"]); w.setToolTip(i.get("note") or i.get("summary") or "")
             self.list.addItem(w)

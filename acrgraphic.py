@@ -8,6 +8,7 @@ A picture is read by OCR (the same reader as the scan); a vector drawing by its 
 (PowerPoint, Visio, Excel, Word) by the words stored in it. Kept with the effort by its Graphics row and version (graphic_checks in
 its settings; 4.125.1), so the Graphics register can show it. Reads only; the file is not changed. Rules only (No AI)."""
 import datetime, os, re
+from counted import s as _pl
 
 KEY = "graphic_checks"
 PICTURES = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp")
@@ -113,6 +114,6 @@ def said(r):
     if r.get("not_listed"):
         bits.append(f"{len(r['not_listed'])} not in the list ({', '.join(r['not_listed'][:5])})")
     if r.get("differ"):
-        bits.append(f"{len(r['differ'])} meaning(s) differ ({', '.join(x[0] for x in r['differ'][:5])})")
-    return "Checked: " + ("; ".join(bits) if bits else (f"{len(r.get('terms') or {})} term(s), all in the list"
+        bits.append(f"{len(r['differ'])} meaning{_pl(len(r['differ']))} {_pl(len(r['differ']), 'differ', 'differs')} ({', '.join(x[0] for x in r['differ'][:5])})")
+    return "Checked: " + ("; ".join(bits) if bits else (f"{len(r.get('terms') or {})} term{_pl(len(r.get('terms') or {}))}, all in the list"
                                                          if r.get("terms") else "no terms found"))

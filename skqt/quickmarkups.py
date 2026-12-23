@@ -14,6 +14,7 @@ it (skqt/quickview.land). Rules only (No AI); nothing leaves the PC."""
 import os
 
 import diag
+from counted import s as _pl
 
 KEY = "markups"           # on a Word file's sidecar: made by Reviewer markups, so its page lists it
 
@@ -177,6 +178,6 @@ def into_word(host, pdf, docx):
         return None
     if res["comments"]:
         _mark(res["path"])
-        h.toast(f"{len(res['comments'])} markup(s) put into a copy of {os.path.basename(docx)}")
+        h.toast(f"{len(res['comments'])} markup{_pl(len(res['comments']))} put into a copy of {os.path.basename(docx)}")
         diag.activity("qt_markups_into_word", n=len(res["comments"]))
     return res

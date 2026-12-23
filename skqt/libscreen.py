@@ -26,6 +26,7 @@ from .importbrowser import effort_type_names
 from .adaptive import FlowLayout
 from .itempicture import ItemPicture
 from .libedit import Editor
+from counted import s as _pl
 
 STATUS_FILTERS = (("active", "Draft and approved"), ("draft", "Draft"), ("approved", "Approved"), ("retired", "Retired"), ("all", "Every status"))
 STATUS_WORDS = dict(TL.STATUSES)
@@ -130,7 +131,7 @@ class LibraryScreen(QWidget):
                 if self.converted:
                     self.lib.load()
                     self.note.setText(f"Your standards are now library items: {self.converted['new'] + self.converted['version']} "
-                                      "item(s) from the Global Standards, profiles and effort types. The standards themselves are unchanged.")
+                                      f"item{_pl(self.converted['new'] + self.converted['version'])} from the Global Standards, profiles and effort types. The standards themselves are unchanged.")
             except Exception:  # noqa: BLE001  the libraries still open; More > Bring in my standards again retries
                 diag.error("library_convert", "The standards could not be converted to library items")
                 self.converted = {}
@@ -279,7 +280,7 @@ class LibraryScreen(QWidget):
             self.host.status("Word has drawn these already, or the app draws this kind of item.")
             return None
         job = qpjobs.draw(self.host.config_dir, ids, after=self.drawn, fn=fn)
-        self.host.status(f"Word is drawing {len(ids)} item(s) in the background." if job else qpjobs.why_not())
+        self.host.status(f"Word is drawing {len(ids)} item{_pl(len(ids))} in the background." if job else qpjobs.why_not())
         return job
 
     def drawn(self, pics):
@@ -287,7 +288,7 @@ class LibraryScreen(QWidget):
         self.fill()
         n = sum(1 for v in (pics or {}).values() if isinstance(v, str) and v.endswith(".png"))
         bad = [v for v in (pics or {}).values() if not (isinstance(v, str) and v.endswith(".png"))]
-        self.host.toast(f"Word drew {n} item(s)." + (f" {len(bad)} not: {bad[0]}" if bad else ""))
+        self.host.toast(f"Word drew {n} item{_pl(n)}." + (f" {len(bad)} not: {bad[0]}" if bad else ""))
 
     def save_changes(self):
         it = self.current()
@@ -337,7 +338,7 @@ class LibraryScreen(QWidget):
             return 0
         if ets is None:
             d = QDialog(self); d.setWindowTitle("Effort types"); v = QVBoxLayout(d)
-            v.addWidget(D.label(f"The effort types {len(ids)} item(s) are for. A profile for an effort type offers the items tagged "
+            v.addWidget(D.label(f"The effort types {len(ids)} item{_pl(len(ids))} {_pl(len(ids), 'are', 'is')} for. A profile for an effort type offers the items tagged "
                                 "for it.", "muted"))
             have = LC.effort_types(self.lib.get(ids[0]))
             every = QCheckBox("Every effort type"); every.setChecked(LC.ALL in have); v.addWidget(every)
@@ -356,7 +357,7 @@ class LibraryScreen(QWidget):
     def set_status(self, st):
         n = LC.set_status(self.lib, self.selected_ids(), st)
         self.fill_cats()
-        self.host.status(f"{n} item(s) now {STATUS_WORDS.get(st, st)}.")
+        self.host.status(f"{n} item{_pl(n)} now {STATUS_WORDS.get(st, st)}.")
         return n
 
     def compare(self, run=True):
@@ -400,7 +401,7 @@ class LibraryScreen(QWidget):
             return []
         if target is None:
             tg = self.targets()
-            pick, ok = QInputDialog.getItem(self, "Put in a standard", "Put the selected item(s) into:", [t for _k, t in tg], 0, False)
+            pick, ok = QInputDialog.getItem(self, "Put in a standard", "Put the selected items into:", [t for _k, t in tg], 0, False)
             if not ok:
                 return []
             target = next(k for k, t in tg if t == pick)
@@ -426,7 +427,7 @@ class LibraryScreen(QWidget):
         ids = self.selected_ids()
         if not ids:
             return 0
-        if ask and QMessageBox.question(self, "Take out", f"Take {len(ids)} item(s) out of the library? Standards that carry them "
+        if ask and QMessageBox.question(self, "Take out", f"Take {len(ids)} item{_pl(len(ids))} out of the library? Standards that carry them "
                                         "keep their own copy. Retired keeps an item without offering it.") != QMessageBox.Yes:
             return 0
         n = 0
@@ -480,7 +481,7 @@ class LibraryScreen(QWidget):
     def undo_import(self, rid):
         n = LI.undo(self.lib, rid)
         self.library_changed()
-        self.host.status(f"Import taken back: {max(n, 0)} item(s)." if n >= 0 else "That import's record is not on this PC.")
+        self.host.status(f"Import taken back: {max(n, 0)} item{_pl(max(n, 0))}." if n >= 0 else "That import's record is not on this PC.")
         return n
 
     def convert_again(self):
@@ -491,7 +492,7 @@ class LibraryScreen(QWidget):
             self.host.status("The standards could not be brought in. Nothing changed; the log has the details.")
             return None
         self.library_changed()
-        self.host.status(f"From your standards: {rep['new']} new item(s), {rep['version']} new version(s), {rep['same']} already here.")
+        self.host.status(f"From your standards: {rep['new']} new item{_pl(rep['new'])}, {rep['version']} new version{_pl(rep['version'])}, {rep['same']} already here.")
         return rep
 
 

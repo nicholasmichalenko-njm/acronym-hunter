@@ -6,6 +6,8 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt
 from PySide6.QtWidgets import (QAbstractItemView, QCalendarWidget, QComboBox, QFrame, QHeaderView, QLayout, QScrollArea, QStackedWidget, QTableWidget,
                                QTreeView, QTreeWidget, QWidgetItem)
 
+from . import nameroom
+
 
 class FlowLayout(QLayout):
     """A row of controls that wraps onto the next line when the window is too narrow. addStretch is accepted (it ends a
@@ -15,6 +17,7 @@ class FlowLayout(QLayout):
         super().__init__(parent)
         self._items = []
         self._gap_after = set()
+        self._right = None                          # 4.309.0: the control that ends the row at the right edge
         self.setSpacing(spacing)
         self.setContentsMargins(0, 0, 0, 0)
 
@@ -31,6 +34,11 @@ class FlowLayout(QLayout):
         self.invalidate()
 
     def addWidget(self, w, *_a):
+        super().addWidget(w)
+
+    def addRight(self, w):
+        """The row's main button: at the right edge, last."""
+        self._right = w
         super().addWidget(w)
 
     def addItem(self, item):
@@ -86,6 +94,8 @@ class FlowLayout(QLayout):
             if nx > rect.right() + 1 and line > 0:
                 x, y, line = rect.x(), y + line + sp, 0
                 nx = x + hint.width()
+            if self._right is not None and it.widget() is self._right:
+                x = max(x, rect.right() + 1 - hint.width()); nx = x + hint.width()
             if not test:
                 it.setGeometry(QRect(QPoint(x, y), hint))
             x = nx + sp + (sp * 2 if k in self._gap_after else 0)
@@ -151,8 +161,8 @@ ROW_H = 24
 
 
 class ViewTuner(QObject):
-    """Every table and tree, once it is on screen: columns resized by dragging (a column that filled the space keeps its
-    width as a starting point; the last column fills what is left), "..." for text that does not fit with the full text
+    """Every table and tree, once it is on screen: columns resized by dragging (the column that names the row takes the room
+    left, nameroom; in a table that names none, the last column does), "..." for text that does not fit with the full text
     on hover, and smooth scrolling left and right.
     4.59.3: it no longer listens to every event of the whole application. It did, and each of the hundreds of thousands
     of events sent while the window is built, and every event after, ran this Python code (the start froze for 11 to 13
@@ -274,15 +284,14 @@ def tune(view):
     hh = view.header() if isinstance(view, QTreeView) else getattr(view, "horizontalHeader", lambda: None)()
     if hh is not None and hh.count() > 1:
         hh.setMinimumSectionSize(36)
-        widths = [hh.sectionSize(i) for i in range(hh.count())]
-        for i in range(hh.count()):
-            mode = hh.sectionResizeMode(i)
-            if mode == QHeaderView.Stretch:
-                hh.setSectionResizeMode(i, QHeaderView.Interactive)
-                hh.resizeSection(i, max(widths[i], 160))
-            elif mode != QHeaderView.Interactive:
+        modes = [hh.sectionResizeMode(i) for i in range(hh.count())]
+        for i, mode in enumerate(modes):
+            if mode != QHeaderView.Interactive:
                 hh.setSectionResizeMode(i, QHeaderView.Interactive)
         hh.setStretchLastSection(True)
+        names = [i for i, mode in enumerate(modes) if mode == QHeaderView.Stretch]
+        if names:                                        # 4.309.0: the column the page names takes the room, not the last
+            view._sk_room = nameroom.Room(view, names, [i for i, mode in enumerate(modes) if mode == QHeaderView.ResizeToContents])
         if not hh.toolTip():                             # 4.296.0: a header that names itself keeps its words (Term List)
             hh.setToolTip("Drag a column edge to resize it; double-click the edge to fit the column")
     if isinstance(view, QTableWidget):

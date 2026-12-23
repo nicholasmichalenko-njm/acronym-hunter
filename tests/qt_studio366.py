@@ -78,7 +78,7 @@ with zipfile.ZipFile(doc, "w") as z:
                f'<w:p><w:fldSimple w:instr="STYLEREF 1 \\s"/></w:p></w:body></w:document>')
 found = rv.read_file(doc)
 check("Read a template: each field against the recipes", len(found) == 2 and rv.ftable.rowCount() == 2
-      and {r["status"] for r in found} == {"matches", "no recipe"} and "2 field(s)" in rv.found_lab.text(), [r["status"] for r in found])
+      and {r["status"] for r in found} == {"matches", "no recipe"} and "2 fields" in rv.found_lab.text(), [r["status"] for r in found])
 i = next(n for n, r in enumerate(found) if r["status"] == "no recipe")
 new = rv.from_found(i)
 check("Make a recipe from it", next(r for r in FR.load(w.config_dir) if r["id"] == new)["codes"] == ["SEQ Exhibit \\* ARABIC"]

@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QComboBox, QDial
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 TITLE = "Which meaning wins"
 MORE = "Which meaning wins..."
@@ -112,7 +113,7 @@ class Window(QDialog):
         self.resize(860, 480)
         v = QVBoxLayout(self)
         self.items = rows(self.s)
-        v.addWidget(D.label(f"{len(self.items)} term(s) in your list have a meaning the customer's lists or your database "
+        v.addWidget(D.label(f"{len(self.items)} term{_pl(len(self.items))} in your list have a meaning the customer's lists or your database "
                             "do not give. Choose which wins for each; nothing changes until Apply.", "muted"))
         self.resize(980, 480)
         t = self.table = QTableWidget(len(self.items), 4)

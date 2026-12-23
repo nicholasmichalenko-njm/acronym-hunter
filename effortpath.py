@@ -6,6 +6,8 @@ which steps matter and their words, never the rules. Kept in the effort record (
 
 claude/stationkeeper-sort-decisions-2026-11-05.md"""
 
+from counted import s as _pl
+from saydate import day as say_day, moment as say_moment
 TYPES = {
     "RFP": {"note": "Structure starts from Section L; the sections fill from the requirements.",
             "steps": {"read": "core", "reqs": "core", "structure": "core", "setup": "core", "check": "core"}},
@@ -94,7 +96,7 @@ def steps(rec, lib=None, M=None, unadded=0):
         on = p["on"].get(key, state != "skip")
         label = (t.get("words") or {}).get(key, label)
         if key == "read":
-            count = f"{ndocs} document(s)" + (f", {unadded} in the folder not added" if unadded else "")
+            count = f"{ndocs} document{_pl(ndocs)}" + (f", {unadded} in the folder not added" if unadded else "")
             done = ndocs > 0 and not unadded
         elif key == "reqs":
             count = f"{n_items} found, {undecided} to decide" if n_items else "None read yet"
@@ -106,13 +108,13 @@ def steps(rec, lib=None, M=None, unadded=0):
             count = f"{len(srt) - len(uns)} of {len(srt)} sorted" if srt else "Nothing to sort yet"
             done = bool(srt) and not uns
         elif key == "structure":
-            count = f"{len(vols)} volume(s), {unplaced} kept not in a section" if vols else "No volumes yet"
+            count = f"{len(vols)} volume{_pl(len(vols))}, {unplaced} kept not in a section" if vols else "No volumes yet"
             done = bool(vols) and not unplaced
         elif key == "setup":
-            count = f"{led} of {len(sections)} section(s) have a lead" if sections else "No sections yet"
+            count = f"{led} of {len(sections)} section{_pl(len(sections))} have a lead" if sections else "No sections yet"
             done = bool(sections) and led == len(sections)
         else:
-            count = (f"Last run {last_check.get('at', '')[:10]}" if last_check else "Not run yet")
+            count = (f"Last run {say_day(last_check.get('at', ''))}" if last_check else "Not run yet")
             done = bool(last_check) and " 0 fail" in str(last_check.get("text", ""))
         out.append({"key": key, "label": label, "page": page, "what": what, "state": state, "on": bool(on),
                     "done": bool(done) or not on, "count": count if on else "Not needed for this effort"})
@@ -131,7 +133,7 @@ def submission_line(rec, rows=()):
     bits = []
     due = (rec.data.get("due") if rec is not None else "") or (s["due"]["value"] if s.get("due") else "")
     if due:
-        bits.append("Due " + due.replace("T", " "))
+        bits.append("Due " + say_moment(due))
     if s.get("delivery"):
         bits.append("Sent: " + s["delivery"][0]["value"])
     elif s.get("files"):

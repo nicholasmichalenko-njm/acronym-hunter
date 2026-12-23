@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QF
 import coverlayout as CL
 import diag
 from . import design as D
+from counted import s as _pl
 
 DPI = 72.0
 KIND = {"picture": "Picture", "textbox": "Text box", "shape": "Shape", "table": "Table", "paragraph": "Text", "older": "Older shape"}
@@ -377,12 +378,12 @@ class CoverLayoutDialog(QDialog):
         if have is not None:
             item, _st = lib.save_version(have["id"], design, label=label or "")
         else:
-            item, _st = lib.add("cover_design", name.strip(), design, summary=f"{len(design['blocks'])} text block(s)"
+            item, _st = lib.add("cover_design", name.strip(), design, summary=f"{len(design['blocks'])} text block{_pl(len(design['blocks']))}"
                                 + (f", background {design['background']}" if design["background"] else ""))
             if label:
                 lib.set_label(item["id"], label)
         self.status.setText(f"Kept as the cover layout {lib.shown_name(item)}"
-                            + (f"; {design['left_out']} line(s) in the page's flow are not in it" if design["left_out"] else "") + ".")
+                            + (f"; {design['left_out']} line{_pl(design['left_out'])} in the page's flow are not in it" if design["left_out"] else "") + ".")
         diag.activity("cover_layout_kept")
         return item
 

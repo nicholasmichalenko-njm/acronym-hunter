@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QCheckBox, QFileDialog, QHBoxLayout, QVBoxLayout, 
 import diag
 import effortfolders as EF
 from . import design as D
+from counted import s as _pl
 
 
 
@@ -165,6 +166,6 @@ class ExportAllPage(QWidget):
                 p = os.path.join(sub, f"{name}_Keywords.xlsx"); s.kw_export(p, keep_only=True); return p
             part("The keyword list", kws)
         diag.activity("qt_export_all", files=len(made), n=len(picks))
-        self.result.setText(f"{len(made)} file(s) written to {sub}" + ("\n" + "\n".join(problems) if problems else ""))
-        h.toast(f"Export all: {len(made)} file(s)")
+        self.result.setText(f"{len(made)} file{_pl(len(made))} written to {sub}" + ("\n" + "\n".join(problems) if problems else ""))
+        h.toast(f"Export all: {len(made)} file{_pl(len(made))}")
         return sub, made, problems

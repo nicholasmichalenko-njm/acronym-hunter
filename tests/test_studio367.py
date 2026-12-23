@@ -77,7 +77,7 @@ parts = PP.default_parts()
 check("sections matched to the parts in order; the foldout stays in the response", [i for _p, i in RB.assign(secs, parts)] == [[0], [1], [2, 3], [4]])
 res = RB.check(vol, parts, FR.load(os.path.join(tmp, "cfg")))
 check("read-back against the usual plan: every part matches", all(r["status"] == "matches" for r in res["rows"] if r["part"] != "Whole file")
-      and "4 of 4 part(s)" in res["summary"], [r for r in res["rows"] if r["status"] != "matches"])
+      and "4 of 4 parts" in res["summary"], [r for r in res["rows"] if r["status"] != "matches"])
 check("... the foldout is named as another section in the response", any(r["what"] == "Other sections in it" and "landscape 11x17" in r["file"] for r in res["rows"]))
 check("Heading 7 numbers on Heading 1's list", next(r for r in res["rows"] if r["what"].startswith("Heading 7"))["file"] == "Yes")
 ps2 = [dict(p) for p in parts]; ps2[1]["format"] = "I"; ps2[3]["chapter"] = "Heading 8"
@@ -205,7 +205,7 @@ class Rec:
 rec = Rec()
 WL.log(rec, "C:\\Kestrel draft.docx", ch, res)
 check("every live change logged, done or why not", len(rec.data["word_live"]) == 3 and sum(1 for e in rec.data["word_live"] if e["done"]) == 2
-      and any(e["why"] == "moved" for e in rec.data["word_live"]) and "2 change(s)" in rec.logs[0][1])
+      and any(e["why"] == "moved" for e in rec.data["word_live"]) and "2 changes" in rec.logs[0][1])
 check("Word not open: said plainly", WL.read_open("x", runner=lambda c, e, t: json.dumps({"ok": False, "why": "not running"}))["why"].startswith("Word is not open"))
 check("nothing ticked: nothing sent to Word", WL.apply_open("x", text, [dict(c, on=False) for c in ch], runner=run)["ok"] is False)
 

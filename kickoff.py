@@ -8,6 +8,7 @@ effort's facts (Wall of Truth). The effort's marking sits at the top and bottom 
 section_pack() is also what Structure Builder's "Everything for this section" panel shows, so the packet and the panel
 always agree. Built from the effort's own records: rules only, no AI; nothing leaves the PC."""
 import re
+from counted import s as _pl
 
 GRAY, INK, NAVY = "64748B", "0F172A", "1E3A8A"
 LM_WORD = {"L": "L", "M": "M", "C": "SOW", "I": "Interest"}
@@ -224,7 +225,7 @@ def panel_groups(pack):
     g.append(("People and pages", [who or "No lead or writers set yet",
                                    f"Page budget: {PB.fmt(pack['pages'])} pages" if pack["pages"] else "Page budget: not set"]))
     c = count(pack)
-    g.append(("What the customer asks for", [f"{c['reqs']} requirement(s), {c['support']} supporting piece(s)"]
+    g.append(("What the customer asks for", [f"{c['reqs']} requirement{_pl(c['reqs'])}, {c['support']} supporting piece{_pl(c['support'])}"]
               + [f"{r['ref']} ({r['lm']}): {r['text']}" if r["lm"] else f"{r['ref']}: {r['text']}" for r in pack["reqs"] if not r["support"]]))
     if pack["factors"]:
         g.append(("How it is scored (Section M)", pack["factors"].splitlines()))

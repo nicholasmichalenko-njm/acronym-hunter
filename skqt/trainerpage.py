@@ -15,6 +15,7 @@ import diag
 import corrections as CO
 from . import design as D
 from . import progress as PR
+from counted import s as _pl
 
 CHOICES = ("Skip", "Save as text", "Not text")
 OPEN_FILTER = ("Documents and images (*.pdf *.pptx *.docx *.xlsx *.png *.jpg *.jpeg *.tif *.tiff *.bmp *.webp *.gif *.svg "
@@ -294,7 +295,7 @@ class TrainerPage(QWidget):
         self.lbl_one.setText(f"Read as one line: {text1 or '(nothing)'}   ({conf1:.2f})")
         self.entry_one.setText(text1)
         self.draw_boxes()
-        msg = f"{len(lines)} line(s) found. Pick Skip, Save as text or Not text for each, then Save choices."
+        msg = f"{len(lines)} line{_pl(len(lines))} found. Pick Skip, Save as text or Not text for each, then Save choices."
         if self.focus_term:
             hits = [str(r["n"]) for r in self.rows if eng.fold(self.focus_term) in eng.fold(r["text"])]
             msg = (f"'{self.focus_term}' is line {', '.join(hits)} (yellow outline). " if hits else
@@ -369,7 +370,7 @@ class TrainerPage(QWidget):
                 added.append(r["text"].strip())
         if added:
             eng.write_ocr_ignore_rows(rows)
-        summary = f"{len(text_rows)} text line(s), {len(junk)} not-text line(s)"
+        summary = f"{len(text_rows)} text line{_pl(len(text_rows))}, {len(junk)} not-text line{_pl(len(junk))}"
         CO._log_save({"time": CO._now(), "images": images, "ignored": added, "summary": summary})
         for r in self.rows:
             r["group"].button(0).setChecked(True)

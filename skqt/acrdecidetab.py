@@ -23,6 +23,7 @@ from PySide6.QtWidgets import QCheckBox
 import diag
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 EVERY, CUST, OURS = "Showing: everything", "Showing: the customer's documents", "Showing: our drafts"
 VIEWS = ("On the page", "As a list")
@@ -187,9 +188,9 @@ def reads_line(page, lead="Scan again reads"):
     cust, drafts = what_reads(page)
     named = draft_words(page)                             # 4.176.0 (DC1): the drafts in Documents' words
     dfiles = named if len(named) == len(drafts) else [f for _v, f in drafts]
-    parts = ([f"{len(cust)} file(s) read before ({_some(cust)})"] if cust else []) + \
+    parts = ([f"{len(cust)} file{_pl(len(cust))} read before ({_some(cust)})"] if cust else []) + \
             (["; ".join(dfiles[:2]) + (f" and {len(dfiles) - 2} more" if len(dfiles) > 2 else "")] if drafts and dfiles is named
-             else [f"{len(drafts)} draft(s) ({_some(dfiles)})"] if drafts else ["no draft yet"])
+             else [f"{len(drafts)} draft{_pl(len(drafts))} ({_some(dfiles)})"] if drafts else ["no draft yet"])
     line = f"{lead}: " + "; ".join(parts) + "."
     tip = "\n".join(["Read before:"] + [f"  {n}" for n in cust] + ["Drafts:"] + [f"  {v}: {f}" for v, f in drafts]) if cust or drafts else ""
     return line, tip
@@ -293,6 +294,7 @@ def install(page):
     row.addWidget(page.comments_box)
     page.read_said = D.label("", "muted", wrap=False)      # 4.169.2: what Scan again reads, and the file being read
     row.addWidget(page.read_said)
+    bar.main_to(row)                                       # 4.309.0: Next to decide ends the row
     head.insertWidget(1, page.decide_row, 8)
     page.tabs.setVisible(False)                            # C5: no On the page / As a list switch
     page.one_view = True                                   # acrtabs keeps the page (index 0) in view
@@ -351,7 +353,7 @@ def _together(page):
     page.table.setMinimumWidth(DP.LIST_MIN)
     page.table.col_name, page.table.col_usual = "decide_terms", list(DECIDE_COLS)
     saved = CP._saved("decide_terms")
-    CP.apply(page.table, sorted(saved) if saved else list(DECIDE_COLS))
+    CP.apply(page.table, sorted(saved) if saved else list(DECIDE_COLS), room=0)   # 4.309.0: Term takes the room, not Count
     try:
         page.table.itemSelectionChanged.disconnect(page.show_detail)   # the list's own card is not shown: the page's is
     except (RuntimeError, TypeError):

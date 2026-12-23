@@ -20,6 +20,7 @@ from prodengine.engine.ops import merge as MG
 from prodengine.engine.ordered import q
 from prodengine.pe import docmap as D, fixes as X, fixes2 as X2, fonts as Fo, hf as H, lists as L, sections as S
 from prodengine.pe import tables as T, terms as TM, listnum as LN, tablestyles as TS
+from counted import s as _pl
 
 AREAS = OrderedDict([
     ("styles", "Styles"), ("fonts", "Fonts"), ("tables", "Tables"), ("captions", "Captions and numbering"),
@@ -418,10 +419,10 @@ def check(path, std, data=None):
                          f"its type uses {ws_name}", idx, "tables")
             todo = sum(1 for d in decs if d.status in ("sure", "manual"))
             if todo:
-                _add(chk, "tables", "R0", "warning", f"Table {idx} {('(' + cap + ')') if cap else ''}: {todo} row(s) to format by role",
+                _add(chk, "tables", "R0", "warning", f"Table {idx} {('(' + cap + ')') if cap else ''}: {todo} row{_pl(todo)} to format by role",
                      idx, "tables")
             if qs:
-                _add(chk, "tables", "R1", "warning", f"Table {idx}: {sum(len(g['rows']) for g in qs.values())} row(s) wait for your "
+                _add(chk, "tables", "R1", "warning", f"Table {idx}: {sum(len(g['rows']) for g in qs.values())} row{_pl(sum(len(g['rows']) for g in qs.values()))} {_pl(sum(len(g['rows']) for g in qs.values()), 'wait', 'waits')} for your "
                      "answer (left as they are until answered)", idx, "")
     except Exception as e:  # noqa: BLE001
         chk.error += f" Tables could not be read ({type(e).__name__})."
@@ -463,7 +464,7 @@ def check(path, std, data=None):
                     f"{PROP_TEXT.get(k, k)} {_show(chk.style_diffs[name][k]['have'])} (standard {_show(v)})" for k, v in need.items()),
                     -1, "styles_apply")
         if absent:
-            _add(chk, "styles", "S7", "info", f"{len(absent)} style(s) the standard defines are not in the file (the fix adds "
+            _add(chk, "styles", "S7", "info", f"{len(absent)} style{_pl(len(absent))} the standard defines are not in the file (the fix adds "
                  "them): " + ", ".join(absent), -1, "styles_apply")
     except Exception as e:  # noqa: BLE001
         chk.error += f" Style definitions could not be compared ({type(e).__name__})."
@@ -480,8 +481,8 @@ def check(path, std, data=None):
                 _add(chk, "pages", rule, "warning", f"The draft has no {label}; the volume standard has one (Make a template has it)", -1, "")
             elif want is not None and have != want:
                 _add(chk, "pages", rule, "info", f"The {label} is built differently from the volume standard's: paragraph styles "
-                     f"{', '.join(have[0][:6]) or 'none'} (standard: {', '.join(want[0][:6]) or 'none'}); {have[1]} table(s), "
-                     f"{have[2]} picture(s) (standard: {want[1]}, {want[2]}). Review it by hand.", -1, "")
+                     f"{', '.join(have[0][:6]) or 'none'} (standard: {', '.join(want[0][:6]) or 'none'}); {have[1]} table{_pl(have[1])}, "
+                     f"{have[2]} picture{_pl(have[2])} (standard: {want[1]}, {want[2]}). Review it by hand.", -1, "")
     except Exception as e:  # noqa: BLE001
         chk.error += f" The cover could not be compared ({type(e).__name__})."
     try:
