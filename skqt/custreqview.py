@@ -105,7 +105,7 @@ def settle(page, key, use):
     if x is None:
         return None
     done = CR.settle(h.config_dir, h.ws, [x], use)
-    diag.activity("customer_rule", used=bool(use))
+    diag.activity("customer_rule", n=int(bool(use)))
     h.status(f"{h.effort_name} now uses {x['want']}." if done else f"{x['setting']}: confirmed.")
     page.refresh()
     try:
