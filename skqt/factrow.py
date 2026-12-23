@@ -3,7 +3,7 @@ names what in the app uses it. Click the value to change it in place: Enter or a
 A fact not filled in says Type It and where it usually is.
 
 FactRow(on_change, big=False): put(row), row as custinfo.profile gives it; edit(); type_in(text) (what a person's typing
-and Enter do). on_change(label, text) writes it."""
+and Enter do). on_change(label, text) writes it; text is None when nothing was changed."""
 import re
 
 from PySide6.QtCore import Qt
@@ -54,6 +54,14 @@ class _Edit(QLineEdit):
         else:
             super().keyPressEvent(e)
 
+    def focusOutEvent(self, e):
+        """Going to another window (the solicitation, to look it up) is not being done: the box stays as it is."""
+        away = e.reason() == Qt.ActiveWindowFocusReason
+        was = self.blockSignals(True) if away else False
+        super().focusOutEvent(e)
+        if away:
+            self.blockSignals(was)
+
 
 class FactRow(QWidget):
     def __init__(self, on_change, big=False):
@@ -65,7 +73,7 @@ class FactRow(QWidget):
         self.value = Click(self.edit)
         self.src = keep(D.label("", "muted")); self.src.setTextFormat(Qt.PlainText)
         self.tag = keep(D.Pill("", "accent"))
-        self.box = _Edit(self.leave); self.box.setVisible(False); self.box.editingFinished.connect(self._done)
+        self.box = _Edit(self._esc); self.box.setVisible(False); self.box.editingFinished.connect(self._done)
         for w in (self.value, self.src):
             w.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         g.addWidget(self.name, 0, 0, 2, 1, Qt.AlignTop); g.addWidget(self.value, 0, 1); g.addWidget(self.box, 0, 1)
@@ -111,8 +119,11 @@ class FactRow(QWidget):
         self.box.setText(self.row["value"]); self.value.setVisible(False); self.box.setVisible(True)
         self.box.setFocus(); self.box.selectAll()
 
+    def _esc(self):
+        self.leave()
+        self.on_change(self.row["label"], None)
+
     def leave(self):
-        """Esc: nothing changes."""
         self._open = False
         self.box.setVisible(False); self.value.setVisible(True)
 
@@ -121,8 +132,7 @@ class FactRow(QWidget):
             return
         text = self.box.text()
         self.leave()
-        if " ".join(text.split()) != self.row["value"]:
-            self.on_change(self.row["label"], text)
+        self.on_change(self.row["label"], text if " ".join(text.split()) != self.row["value"] else None)
 
     def type_in(self, text):
         self.edit(); self.box.setText(text); self._done()

@@ -9,7 +9,8 @@ tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
 import contactcard as CC, custfocus as F, custinfo as CI, effort as E, effortrec as R, readable as RD, workspace as W
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QFocusEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
@@ -32,11 +33,11 @@ p = CI.profile(rec)
 check("nothing known: no head, no section, every fact missing", not p["head"] and not p["sections"] and len(p["missing"]) == len(CI.LABELS) and p["about"] == "")
 CI.set_fact(rec, "Issue date", "Dec 1, 2026"); check("an issue date with no type", CI.profile(rec)["about"] == "issued Dec 1, 2026")
 CI.set_fact(rec, "Solicitation type", "RFP"); check("... and with one", CI.profile(rec)["about"] == "RFP, issued Dec 1, 2026")
-rec.data.setdefault("identity", {})["fields"] = [{"label": "naics", "value": "336414"}, {"label": "Team room", "value": "B-12"}]
+rec.data.setdefault("identity", {})["fields"] = [{"label": "naics", "value": "336414"}, {"label": "Team room", "value": "B-12"}, {"label": "Customer", "value": "Older spot"}]
 det = RD.more(rec, None, info={"client": "NOIA", "solicitation": "NOIA-26-R-0099"})["Effort details.csv"][1]
 check("the readable copy: every filled fact once, the effort's own spots kept", [r for r in det if r[0].casefold() == "naics"] == [["NAICS", "336414"]]
       and ["Team room", "B-12"] in det and ["Solicitation type", "RFP"] in det and ["Issue date", "Dec 1, 2026"] in det
-      and sum(r[0] == "Customer" for r in det) == 1, det)
+      and ["Customer", "NOIA"] in det and ["Customer", "Older spot"] in det, det)
 cid = CI.add_contact(rec, "Jordan Reyes", role="Contracting Officer, questions go to", email="jordan@noia.example", phone="555-0142")
 CI.add_contact(rec, "Kim Doe", role="Contract Specialist")
 c = rec.contact(cid); c["multi"]["email"].append({"label": "Other", "value": "second@noia.example", "source": None})
@@ -108,6 +109,13 @@ CI.set_fact(record(), "Set-aside", "None"); cp.refresh(); app.processEvents()
 check("what changed elsewhere does not take the box away while he types", cp.rows["NAICS"] is r2 and r2.editing() and r2.box.text() == "3364")
 r2.box.setText("336414"); QTest.keyClick(r2.box, Qt.Key_Return); app.processEvents()
 check("... both are there once he is done", cp.shown("NAICS") == "336414" and cp.shown("Set-aside") == "None")
+r3 = cp.rows["Submit to"]; r3.edit(); r3.box.setText("NOIA por")
+QApplication.sendEvent(r3.box, QFocusEvent(QEvent.FocusOut, Qt.ActiveWindowFocusReason)); app.processEvents()
+check("going to another window to look something up keeps the box and what is typed, and saves nothing yet", r3.editing() and r3.box.text() == "NOIA por"
+      and CI.fact(record(), "Submit to")["value"] == "")
+CI.set_fact(record(), "Paying office", "", replace=True); cp.refresh()
+QTest.keyClick(r3.box, Qt.Key_Escape); app.processEvents()
+check("Esc after a change elsewhere: the page catches up", cp.shown("Paying office") == "" and cp.shown("Submit to") == "" and "Their other offices" not in seen(cp))
 cp.rows["Proposal due"].type_in("soon"); app.processEvents()
 check("a due date with no date in it is not kept", record().data.get("due", "") == "" and cp.shown("Proposal due") == "")
 rec = record(); rec.data.setdefault("identity", {})["pm"] = "Someone Else"; rec.save()

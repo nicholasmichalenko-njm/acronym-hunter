@@ -195,6 +195,9 @@ class CustInfoPage(QWidget):
         """A value typed on the page: the person's own change, kept at once with their name and the date."""
         if self.rec is None or self.host.ws.root != self._root:      # the effort was changed while he typed
             return False
+        if text is None:                                      # left as it was: show what changed elsewhere meanwhile
+            self.refresh()
+            return False
         from . import sharedfacts as SF
         out = SF.set_fact(self.host, label, text, "typed", replace=True)
         if out in ("set", "cleared"):

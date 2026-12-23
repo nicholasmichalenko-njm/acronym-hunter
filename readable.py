@@ -374,7 +374,7 @@ def more(rec, lib, data_dir="", info=None):
                 ["Sensitivity", idt.get("sensitivity", "")], ["Submission time zone", rec.zone_key() if hasattr(rec, "zone_key") else rec.data.get("zone", "")],
                 ["Proposal due", rec.data.get("due", "").replace("T", " ")]]
         import custinfo as CI                                              # 4.327.0 (OS-2, call h): the customer profile's facts too
-        known = {x.casefold() for x in CI.LABELS}
+        known = {x.casefold() for x in CI.LABELS if x not in CI.SHARED}      # an older spot under a shared name is kept as it is
         rows += [[f.get("label", ""), f.get("value", "")] for f in idt.get("fields", []) if str(f.get("label", "")).casefold() not in known]
         rows += [[x["label"], x["value"]] for x in CI.rows(rec) if x["value"] and x["label"] not in CI.SHARED]
         out["Effort details.csv"] = (["Detail", "Value"], rows)
