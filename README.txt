@@ -1554,6 +1554,20 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+GRAPHICS REVIEW: CHECK THE LAST ROUND (4.323.0)
+  - Comments still open on v1 show on v2: first in Comments, faint on the picture. Whoever opened one, or a designer,
+    presses Fixed or Not Fixed. Not Fixed keeps it open, and it is asked again on the next version.
+  - Feedback on v1 that comes in after v2 is told and shown, never lost. When two people each upload a v2, both are kept
+    and the later one becomes v3. Opening a Review Pack says what came in, by picture.
+  - Marks carry initials (AK 1), so two authors' first marks are told apart.
+  - Above the picture: this version, the one before, Slide (drag the line across, or use the arrow keys) and What
+    Changed, which outlines what looks different. The outlines are a guide: nothing is saved and they are not marks.
+  - In Stationkeeper, Check Picture (it was Check acronyms) also outlines, in blue, text that looks smaller than the
+    effort's smallest graphic text when printed. The arrow on the button picks Full Width, Half Width or Sideways Page.
+    It is an estimate; near the limit it says to check by eye.
+  - Three questions sit under the decision buttons until you decide. There is nothing to tick.
+  - Authors need the Graphics Review Authors zip of this version to open the packs it writes. Older packs still open.
+
 SHRED: NOT MARKED YET (4.306.0)
   - The top line of Shred counts the pieces of the open document that say shall, must, should or will and carry no mark.
     Click it to go to the next one after the piece selected. When none is left it says Everything is marked.
@@ -5751,7 +5765,7 @@ GRAPHICS REVIEW INSIDE STATIONKEEPER (4.285.0)
   - Uploading a new version of a picture is now the designer's alone, here and in the separate Graphics Review.
 
 CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
-  - In Graphics Review inside Stationkeeper, Check acronyms beside the zoom reads the picture in view and outlines each
+  - In Graphics Review inside Stationkeeper, Check acronyms (Check Picture since 4.323.0) beside the zoom reads the picture in view and outlines each
     term that is not on the effort's list (amber) or is written in a form the Wall of Truth says is wrong (red; its tip
     gives the right form).
   - It is read only: nothing is saved or decided, and the outlines are not marks. Decide acronyms on the draft, which

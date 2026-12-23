@@ -1,6 +1,14 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.322.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.323.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.25.4": ["Documents is in packages once an amendment is in: As issued, each amendment in the order issued, then Internal.",
+               "A document's earlier versions sit on lines under it.",
+               "Right-click a customer document > Package to say which amendment brought it."],
+    "4.25.3": ["A document marked Redlined Deliverable or Filled-in Deliverable gets a tile on Deliverables, linked both ways, with no owner until someone takes it.",
+               "Prepare for Redline left the menu: it opens from that tile and lists only documents marked Redlined Deliverable.",
+               "Pages still to look at stop a redline and nothing else. Right-click the row: Prepare it anyway.",
+               "An amendment shows on the tile: the source changed, the old redline is kept, prepare a new one.",
+               "Drafts > Reviewer markups: a reviewer's commented PDF of a draft, into a copy of your Word file."],
     "4.25.2": ["Documents: Used for. Right-click a document > Used for and tick For the shred, Reference, Redlined Deliverable, Filled-in Deliverable. Several may be ticked.",
                "The marks take the place of Role. Shred extracts only what is marked For the shred.",
                "The filter beside Find shows what is For the shred or Returned to the customer, or one folder.",

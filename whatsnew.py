@@ -2,6 +2,15 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.323.0": ["Graphics Review checks the last round (your words of 2026-12-23: \"Proceed with all and in the most efficient way\"). Comments "
+                "still open on v1 show on v2, first in Comments and faint on the picture. Whoever opened one, or a designer, presses Fixed or Not "
+                "Fixed. Deciding with some not checked asks once.",
+                "Nothing sent back is lost: feedback on v1 that comes in after v2 is told and shown, two people's v2 are both kept (the later one "
+                "becomes v3), and marks carry initials (AK 1) so two authors' marks are told apart. Opening a Review Pack says what came in.",
+                "Compare a version with the one before it, above the picture: v2, v1, Slide (drag the line across) and What Changed, which "
+                "outlines what looks different. A guide only.",
+                "Check Picture (it was Check acronyms) also outlines text that looks too small when printed, at full width, half width or on a "
+                "sideways page. Three questions sit under the decision buttons until you decide. Authors need the new Graphics Review Authors zip."],
     "4.322.0": ["When the customer's answer changes a requirement, say so: Changes a Requirement puts the new direction beside it in Shred, the Matrix, the "
                 "setup document and the author's packet, marked Not in an amendment yet. The customer's own words are not changed.",
                 "When an amendment comes in, the Overview asks you to check the marked requirements against it, with its closest words shown. A person clears each "
@@ -764,14 +773,6 @@ WHATS_NEW = {
     "4.25.5": ["Graphics is a page of its own, under Documents: one row per graphic, the customer's and ours.",
                "Each row says, for its current version, whether its words are read and its acros and abs are swept.",
                "A graphic need tagged in Shred is a row there too, with its status."],
-    "4.25.4": ["Documents is in packages once an amendment is in: As issued, each amendment in the order issued, then Internal.",
-               "A document's earlier versions sit on lines under it.",
-               "Right-click a customer document > Package to say which amendment brought it."],
-    "4.25.3": ["A document marked Redlined Deliverable or Filled-in Deliverable gets a tile on Deliverables, linked both ways, with no owner until someone takes it.",
-               "Prepare for Redline left the menu: it opens from that tile and lists only documents marked Redlined Deliverable.",
-               "Pages still to look at stop a redline and nothing else. Right-click the row: Prepare it anyway.",
-               "An amendment shows on the tile: the source changed, the old redline is kept, prepare a new one.",
-               "Drafts > Reviewer markups: a reviewer's commented PDF of a draft, into a copy of your Word file."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

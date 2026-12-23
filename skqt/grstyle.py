@@ -67,6 +67,8 @@ def use(T):
     QWidget#toolbar QToolButton:hover, QWidget#zoombar QToolButton:hover {{ background: rgba(255, 255, 255, 40); }}
     QLabel#zoomText {{ color: #ffffff; min-width: 44px; qproperty-alignment: AlignCenter; background: transparent; }}
     QLabel#lockLine {{ color: {T['warn']}; background: {T['warn_soft']}; border-radius: 6px; padding: 4px 10px; }}
+    QFrame#news {{ background: {T['accent_soft']}; border: 1px solid {T['border_strong']}; border-radius: 6px; }}
+    QFrame#news QLabel, QFrame#news QToolButton {{ background: transparent; border: none; color: {INK}; }}
     QLabel#saved {{ color: {CURRENT}; }}
     QLabel#saved[bad="true"] {{ color: {LOCKED}; }}
     QToolButton#effort {{ border: none; color: {MUTED}; font-size: 11px; background: transparent; }}
@@ -112,6 +114,12 @@ def decision_button_sheet(word):
             f"padding: 4px 12px; font-weight: 600; }} QPushButton:disabled {{ background: {TOKENS['surface2']}; "
             f"color: {TOKENS['faint']}; border-color: {TOKENS['border']}; }} QPushButton:checked, QPushButton:checked:disabled "
             f"{{ background: {bg}; color: {fg}; border: 2px solid {INK}; }}")
+
+
+def compare_sheet():
+    T = TOKENS
+    return (f"QPushButton {{ background: {T['surface2']}; color: {T['text']}; border: 1px solid {T['border']}; border-radius: 6px; "
+            f"padding: 3px 12px; }} QPushButton:checked {{ background: {BLUE}; color: {T['accent_fg']}; border-color: {BLUE}; }}")
 
 
 def tag_sheet(word):

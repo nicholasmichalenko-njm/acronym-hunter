@@ -10,18 +10,20 @@ from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QImage, QKeySequ
 from PySide6.QtWidgets import (QButtonGroup, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QMenu, QPushButton,
                                QSplitter, QToolButton, QVBoxLayout, QWidget)
 
+import grjoin as J
 import grmodel as M
 import grstore
 
 from . import grdialogs as D
 from . import grstyle as S
 from .grcanvas import TOOL_NAMES, TOOLS, ReviewCanvas, tool_icon
+from .grcompare import Compare
 from .grfiles import FilesPanel, FilesStrip
+from .grpacks import ERRORS, News, Packs
 from .grthreads import CommentsPanel, FloatingThread, ThreadBus
 
 PICTURES = "Pictures (*.png *.jpg *.jpeg *.gif *.webp *.bmp *.tif *.tiff *.svg);;All files (*)"
-PACKS = "Review Packs (*.skrpack)"
-OLD = "Stationkeeper Review files (*.skreview)"
+QUESTIONS = "Does it meet the requirement?   Is the message clear on its own?   Does it match the other graphics?"
 UNDO_STEPS = 60
 TOOL_TIPS = {"select": "Select: pick a mark; drag an empty place to move around",
              "box": "Box: drag to draw", "circle": "Circle: drag to draw", "arrow": "Arrow: drag from tail to point",
@@ -29,7 +31,6 @@ TOOL_TIPS = {"select": "Select: pick a mark; drag an empty place to move around"
              "pin": "Pin: click a spot", "strike": "Strike out: drag along the words to cut",
              "replace": "Replace text: drag over the words, then type the new words",
              "scribble": "Scribble: hold the mouse down and draw freely"}
-ERRORS = (M.Locked, M.NotYours, M.NotAllowed, ValueError, KeyError, grstore.NotAPicture, grstore.NotAPack, OSError)
 
 
 def dot_icon(color):
@@ -65,7 +66,7 @@ class Stage(QWidget):
         tb.raise_(); zb.raise_()
 
 
-class ReviewWindow(QMainWindow):
+class ReviewWindow(Packs, QMainWindow):
     def __init__(self, store=None, version_text="", edition="full", me="", designer=False):
         super().__init__()
         self.store = store or grstore.Store()
@@ -146,10 +147,17 @@ class ReviewWindow(QMainWindow):
             drow.addWidget(b)
         drow.addStretch(1)
         lay.addLayout(drow)
+        self.questions = QLabel(QUESTIONS); self.questions.setAlignment(Qt.AlignCenter); self.questions.setWordWrap(True)
+        self.questions.setStyleSheet("color: %s;" % S.MUTED)     # 4.323.0: words to read before deciding, nothing to tick
+        lay.addWidget(self.questions)
+        self.news = News()
+        lay.addWidget(self.news)
         self.lock_line = QLabel(""); self.lock_line.setObjectName("lockLine"); self.lock_line.setWordWrap(True)
         self.lock_line.hide()
         lay.addWidget(self.lock_line)
         self.canvas = ReviewCanvas()
+        self.compare = Compare(self)
+        lay.addWidget(self.compare.bar)
         self.stage = Stage(self.canvas)
         tl = QHBoxLayout(self.stage.toolbar); tl.setContentsMargins(6, 4, 6, 4); tl.setSpacing(2)
         self.tool_btns = {}
@@ -265,11 +273,12 @@ class ReviewWindow(QMainWindow):
         c.undo_pressed.connect(self.undo)
         b = self.bus
         b.picked.connect(self.pick_mark)
-        b.post.connect(lambda mid, t: self.commit(M.add_comment, self.st, self.pid, self.n, mid, self.me, t))
+        b.post.connect(lambda mid, t: self.commit(M.add_comment, self.st, self.pid, self.n_of(mid), mid, self.me, t))
+        b.fixed.connect(lambda mid, yes: self.commit(J.answer, self.st, self.pid, mid, self.me, yes))
         b.edit_comment.connect(self.edit_comment)
-        b.delete_comment.connect(lambda mid, cid: self.commit(M.delete_comment, self.st, self.pid, self.n, mid, cid,
-                                                              self.me))
-        b.ack.connect(lambda mid, cid: self.commit(M.toggle_ack, self.st, self.pid, self.n, mid, cid, self.me))
+        b.delete_comment.connect(lambda mid, cid: self.commit(M.delete_comment, self.st, self.pid, self.n_of(mid),
+                                                              mid, cid, self.me))
+        b.ack.connect(lambda mid, cid: self.commit(M.toggle_ack, self.st, self.pid, self.n_of(mid), mid, cid, self.me))
         b.resolve.connect(lambda mid: self.commit(M.resolve, self.st, self.pid, self.n, mid, self.me))
         b.unresolve.connect(lambda mid: self.commit(M.unresolve, self.st, self.pid, self.n, mid, self.me))
         b.delete_mark.connect(self.delete_mark)
@@ -284,6 +293,23 @@ class ReviewWindow(QMainWindow):
     def version(self):
         return M.version(self.st, self.pid, self.n) if self.pid else None
 
+    def picture(self):
+        """The picture, when its newest version is shown (then earlier versions' threads show too); else None."""
+        p = M.picture(self.st, self.pid) if self.pid else None
+        return p if p and self.version() is M.newest(p) else None
+
+    def n_of(self, mid):
+        """The version a mark shown here was drawn on."""
+        home = J.home_of(M.picture(self.st, self.pid), mid)
+        return home["n"] if home else self.n
+
+    def thread(self, mid):
+        """(the mark, the picture when it is from an earlier version) for a thread on this screen, or (None, None)."""
+        v, p = self.version(), self.picture()
+        m = next((x for x in (v["marks"] if v else []) if x["id"] == mid), None)
+        old = next((x for x in J.carried(p) + J.closed_before(p) if x["id"] == mid), None) if p and not m else None
+        return (m, None) if m else (old, p) if old else (None, None)
+
     def open_effort(self, eid):
         self.eid = eid
         self.store.set_current(eid)
@@ -296,6 +322,7 @@ class ReviewWindow(QMainWindow):
             except OSError as e:
                 self.statusBar().showMessage("Not saved: " + str(e), 10000)
         self.undo_stack, self.cache, self.shown, self.sel = [], {}, {}, None
+        self.news.hide()
         pics = M.live_pictures(self.st)
         self.pid = pics[0]["id"] if pics else None
         self.refresh(keep_view=False)
@@ -311,11 +338,13 @@ class ReviewWindow(QMainWindow):
             return None
         self.undo_stack.append(before)
         del self.undo_stack[:-UNDO_STEPS]
-        self.save()
+        self.save(step=True)
         self.refresh(keep_view=keep_view)
         return out
 
-    def save(self):
+    def save(self, step=False):
+        """step: one change was just made (commit), so the newest undo step is the state before it."""
+        ids = {p["id"]: v["id"] for p in self.st["pics"] for v in p["versions"] if v["n"] == self.shown.get(p["id"])}
         try:
             self.store.save(self.eid, self.st)
         except OSError as e:
@@ -323,6 +352,23 @@ class ReviewWindow(QMainWindow):
         else:
             self.saved.setText("✓ Saved " + S.when(self.st["saved"])); self.saved.setProperty("bad", False)
         self.saved.style().unpolish(self.saved); self.saved.style().polish(self.saved)
+        if self.store.folded:
+            self._folded(ids, step)
+
+    def _folded(self, ids, step):
+        """Another PC's work came in with this save (gredition.shared): keep showing the same version whatever its number
+        is now, keep that work when the last change is undone, and say what came in."""
+        (said, disk), self.store.folded = self.store.folded, None
+        for p in self.st["pics"]:
+            n = J.number_of(p, ids.get(p["id"]))
+            self.shown.pop(p["id"], None)
+            if n:
+                self.shown[p["id"]] = n
+        self.undo_stack = self.undo_stack[-1:] if step else []
+        for before in self.undo_stack:
+            J.merge(before, disk, sender="", me=self.me)
+        if said:
+            self.news.tell(said)
 
     def save_now(self):
         self.save()
@@ -391,21 +437,26 @@ class ReviewWindow(QMainWindow):
             b.setEnabled(live or t == "select")
         if not live:
             self.set_tool("select")
-        marks = []
+        self.questions.setVisible(live)
+        marks, p = [], self.picture()
         if v:
-            for m in v["marks"]:
-                marks.append(dict(m, color=M.color_of(st, m["by"]), mine=m["by"] == me, faint=locked))
+            tags = J.initials(st)
+            for m in ([dict(J.scaled(p, m), old=True) for m in J.carried(p)] if p else []) + v["marks"]:
+                old = m.get("old", False)
+                marks.append(dict(m, color=M.color_of(st, m["by"]), mine=m["by"] == me and not old, faint=locked or old,
+                                  resolved=M.is_resolved(m), label=J.label(st, m, tags)))
             self.canvas.show_version(self.data(v["file"]), marks, live, keep_view=keep_view)
         else:
             self.canvas.show_version(None, [], False)
         if self.sel not in self.canvas.items:
             self.sel = None
         self.canvas.select(self.sel)
-        self.comments.fill(st, v["marks"] if v else [], me, live, self.sel)
+        self.compare.refresh()
+        self.comments.fill(st, v["marks"] if v else [], me, live, self.sel, p)
         if self.floating.isVisible():
-            m = next((x for x in (v["marks"] if v else []) if x["id"] == self.sel), None)
+            m, old = self.thread(self.sel)
             if m:
-                self.floating.show_thread(st, m, me, live, self.floating.pos() - QPoint(24, -40))
+                self.floating.show_thread(st, m, me, live, self.floating.pos() - QPoint(24, -40), old)
             else:
                 self.floating.hide()
         self.stage.place()
@@ -413,7 +464,7 @@ class ReviewWindow(QMainWindow):
     def _comments_view(self):
         v = self.version()
         self.comments.fill(self.st, v["marks"] if v else [], self.me, bool(v) and M.live(self.st, self.pid, self.n,
-                                                                                         self.me), self.sel)
+                                                                                         self.me), self.sel, self.picture())
         for a in self.filter_group.actions():
             a.setChecked(a.data() == self.comments.filter)
 
@@ -502,7 +553,8 @@ class ReviewWindow(QMainWindow):
             D.tell(self, "Upload new version", str(e))
             return
         self.commit(M.add_version, self.st, pid, got["name"], got["file"], got["w"], got["h"], self.me)
-        self.pick_version(pid, M.newest(M.picture(self.st, pid))["n"])
+        vs = M.live_versions(M.picture(self.st, pid))         # mine, even when someone else's came in after it
+        self.pick_version(pid, next((v["n"] for v in reversed(vs) if (v["file"], v["by"]) == (got["file"], self.me)), vs[-1]["n"]))
 
     def replace_file(self, pid):
         cur = M.newest(M.picture(self.st, pid))
@@ -568,8 +620,8 @@ class ReviewWindow(QMainWindow):
         self.pid, self.shown[pid] = pid, M.newest(p)["n"]
         self.fold(self.right, False)
         self.comments.set_filter("open")
-        first = next((m for m in M.sort_marks(M.filter_marks(M.newest(p)["marks"], "open"), self.comments.sort,
-                                              self.comments.people)), None)
+        first = next((m for marks in (J.carried(p), M.newest(p)["marks"]) for m in M.sort_marks(
+            M.filter_marks(marks, "open"), self.comments.sort, self.comments.people)), None)
         self.sel = first["id"] if first else None
         self.refresh(keep_view=False)
         if self.sel:
@@ -585,13 +637,12 @@ class ReviewWindow(QMainWindow):
         self.canvas.select(mid)
         self.comments.show_mark(mid)
         if mid and self.right.folded:
-            v = self.version()
-            m = next((x for x in v["marks"] if x["id"] == mid), None)
+            m, old = self.thread(mid)
             it = self.canvas.items.get(mid)
             if m and it:
                 at = self.canvas.mapFromScene(it.rect().topRight())
                 self.floating.show_thread(self.st, m, self.me, M.live(self.st, self.pid, self.n, self.me),
-                                          self.canvas.mapTo(self.stage, at))
+                                          self.canvas.mapTo(self.stage, at), old)
         elif not mid:
             self.floating.hide()
 
@@ -631,13 +682,20 @@ class ReviewWindow(QMainWindow):
             self.commit(both)
 
     def edit_comment(self, mid, cid):
-        c = M.comment(self.st, self.pid, self.n, mid, cid)
+        n = self.n_of(mid)
+        c = M.comment(self.st, self.pid, n, mid, cid)
         text = D.ask_text(self, "Edit comment", "Your comment", c["text"])
         if text:
-            self.commit(M.edit_comment, self.st, self.pid, self.n, mid, cid, self.me, text)
+            self.commit(M.edit_comment, self.st, self.pid, n, mid, cid, self.me, text)
 
     def decide(self, word):
         if not self.pid:
+            return
+        p = self.picture()
+        k = len(J.to_check(p)) if p and M.live(self.st, self.pid, self.n, self.me) else 0
+        if k and not D.ask(self, "Decide", "%d comment%s from earlier versions %s not checked." % (
+                k, "" if k == 1 else "s", "is" if k == 1 else "are"), ["Decide Anyway", "Go Back"]):
+            self.refresh()                                    # the button pressed lifts again
             return
         self.commit(M.decide, self.st, self.pid, self.n, self.me, word)
 
@@ -711,77 +769,3 @@ class ReviewWindow(QMainWindow):
             self.st["effort"]["name"] = name
             self.save()
             self.refresh()
-
-    # ---------------------------------------------------------------- Review Packs and old files
-    def export_packs(self, folder=None, eids=None):
-        if eids is None:
-            counts = {e["id"]: len(self.store.load(e["id"])["pics"]) for e in self.store.efforts()}
-            d = D.PickEfforts(self, self.store.efforts(), counts, self.eid)
-            if not d.exec():
-                return []
-            eids = d.picked()
-        if not eids:
-            return []
-        folder = folder or QFileDialog.getExistingDirectory(self, "Where to save the Review Packs",
-                                                            os.path.expanduser("~"))
-        if not folder:
-            return []
-        self.save()
-        try:
-            paths = self.store.export_packs(eids, self.me, folder)
-        except OSError as e:
-            D.tell(self, "Export", "The Review Packs could not be written: " + str(e))
-            return []
-        self.statusBar().showMessage("Wrote %d Review Pack%s in %s." % (len(paths), "" if len(paths) == 1 else "s",
-                                                                       folder), 8000)
-        return paths
-
-    def open_pack(self, path=None):
-        path = path or QFileDialog.getOpenFileName(self, "Open a Review Pack", os.path.expanduser("~"), PACKS)[0]
-        if not path:
-            return None
-        self.save()
-        try:
-            eid, counts = self.store.import_pack(path)
-        except ERRORS as e:
-            D.tell(self, "Open a Review Pack", "That file could not be opened as a Review Pack: " + str(e))
-            return None
-        self.open_effort(eid)
-        self.statusBar().showMessage("Review Pack opened: " + ", ".join("%d %s" % (v, k) for k, v in counts.items()
-                                                                       if v) or "nothing new", 8000)
-        return eid
-
-    def open_old(self, path=None):
-        path = path or QFileDialog.getOpenFileName(self, "Open an old review file", os.path.expanduser("~"), OLD)[0]
-        if not path:
-            return None
-        try:
-            eid = self.store.import_skreview(path)
-        except Exception as e:                       # noqa: BLE001 - any unreadable old file is told, not raised
-            D.tell(self, "Open an old review file", "That file could not be read: " + str(e))
-            return None
-        self.open_effort(eid)
-        return eid
-
-    # ---------------------------------------------------------------- dropping files
-    def dragEnterEvent(self, e):
-        if e.mimeData().hasUrls():
-            e.acceptProposedAction()
-
-    def dropEvent(self, e):
-        paths = [u.toLocalFile() for u in e.mimeData().urls() if u.isLocalFile()]
-        packs = [p for p in paths if p.lower().endswith(".skrpack")]
-        old = [p for p in paths if p.lower().endswith(".skreview")]
-        pics = [p for p in paths if p not in packs and p not in old]
-        for p in packs:
-            self.open_pack(p)
-        for p in old:
-            self.open_old(p)
-        if not pics:
-            return
-        at = e.position().toPoint()
-        for pid, card in self.files.card_of.items():
-            if card.isVisible() and card.rect().contains(card.mapFrom(self, at)) and len(pics) == 1:
-                self.upload_version(pid, pics[0])
-                return
-        self.upload(pics)

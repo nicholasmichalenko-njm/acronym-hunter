@@ -1,0 +1,81 @@
+{
+ "effort": "Kestrel Flight Test",
+ "pictures": [
+  "Kestrel_Figure_1_Flight_Path.png",
+  "Kestrel_Figure_2_Ground_Station.jpg"
+ ],
+ "versions": [
+  [
+   1,
+   2
+  ],
+  [
+   1
+  ]
+ ],
+ "marks": [
+  [
+   4,
+   3
+  ],
+  [
+   0
+  ]
+ ],
+ "kinds": [
+  "box",
+  "pin",
+  "replace",
+  "scribble",
+  "text"
+ ],
+ "decisions": [
+  [
+   {
+    "Avery Kestrel": "Not Approved, Changes Required"
+   },
+   {
+    "Avery Kestrel": "Approved with Changes"
+   }
+  ],
+  [
+   {
+    "Jordan Pike": "Approved As-Is"
+   }
+  ]
+ ],
+ "comments": [
+  "Check this label.",
+  "Circle the antenna like this.",
+  "Done in v2.",
+  "It moves in v3.",
+  "Move the arrow.",
+  "Spell out the site.",
+  "Use the 2026 logo.",
+  "Wrong word."
+ ],
+ "resolved": 2,
+ "answers": [
+  [
+   "Avery Kestrel",
+   false
+  ],
+  [
+   "Avery Kestrel",
+   true
+  ]
+ ],
+ "open": [
+  5,
+  0
+ ],
+ "printed": [
+  "half",
+  "full"
+ ],
+ "replace_text": "Ground segment",
+ "people": {
+  "Avery Kestrel": "Author",
+  "Jordan Pike": "Designer"
+ }
+}

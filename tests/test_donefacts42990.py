@@ -129,6 +129,12 @@ f = facts("graphics")
 check("an open thread and a graphic nobody approved", (f["threads"]["left"], f["approved"]["left"], f["approved"]["total"]) == (1, 1, 1), f)
 G.decide(state, pic, 1, "Dana", G.APPROVED_AS_IS); st.save(eid, state)
 check("approved", facts("graphics")["approved"]["left"] == 0)
+G.add_version(state, pic, "Orbit", "b.png", 10, 10, "Dana"); st.save(eid, state)       # 4.323.0 (GV-1)
+f = facts("graphics")
+check("a new version keeps the last one's open thread left to do", (f["threads"]["left"], f["approved"]["left"]) == (1, 1), f)
+import grjoin as J
+J.answer(state, pic, G.version(state, pic, 1)["marks"][0]["id"], "Dana", True); st.save(eid, state)
+check("... until it is checked as fixed", facts("graphics")["threads"]["left"] == 0)
 
 # Redlining
 f = facts("redline")

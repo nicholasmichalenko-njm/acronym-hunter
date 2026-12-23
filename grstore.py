@@ -17,10 +17,11 @@ import re
 import struct
 import zipfile
 
+import grjoin as J
 import grmodel as g
 
 SETTINGS_FORMAT = 2                          # formats.py "review settings"
-PACK_FORMAT = 2                              # formats.py "review pack"; 2 may carry Scribble marks
+PACK_FORMAT = 3                              # formats.py "review pack"; 3: a format 4 review (grjoin.py)
 PACK_MAX = 4 * 1024 ** 3                     # a pack's files, unpacked: more than this is refused (not read into memory)
 PACK_KIND = "graphics-review-pack"
 PACK_EXT = ".skrpack"
@@ -128,6 +129,8 @@ def _write(path, data):
 
 
 class Store:
+    folded = None                            # what another PC saved, folded in by the last save (skqt/gredition.shared)
+
     def __init__(self, folder=None):
         self.home = folder or home()
         os.makedirs(os.path.join(self.home, "efforts"), exist_ok=True)
@@ -232,7 +235,7 @@ class Store:
         except (OSError, ValueError):
             st = g.new_state(eid, self.effort(eid)["name"])
         st.setdefault("gone", {"pics": [], "marks": [], "comments": []})
-        return st
+        return J.upgrade(st)
 
     def read_saved(self, eid):
         """The review as saved now, or None when there is no file yet. A file that cannot be read raises OSError, so
@@ -249,7 +252,7 @@ class Store:
             raise OSError("the saved file could not be read, so nothing was saved over it (%s)" % e) from e
         st.setdefault("gone", {"pics": [], "marks": [], "comments": []})
         st.setdefault("people", [])
-        return st
+        return J.upgrade(st)
 
     def save(self, eid, st):
         os.makedirs(os.path.join(self.folder(eid), "pictures"), exist_ok=True)
@@ -337,7 +340,7 @@ class Store:
             return "", ""
 
     def import_pack(self, path, into=None):
-        """Merge a Review Pack. Returns (effort id, counts). into: the effort to merge it into, whatever the pack's
+        """Merge a Review Pack. Returns (effort id, counts; counts["news"] says what came in, by picture). into: the effort to merge it into, whatever the pack's
         (4.285.0: Graphics Review inside Stationkeeper keeps one effort, the open one)."""
         try:
             with zipfile.ZipFile(path) as z:
@@ -365,7 +368,8 @@ class Store:
             next((e["id"] for e in self.s["efforts"] if e["name"].lower() == str(eff.get("name", "")).lower()), None)
         sender = str(head.get("from") or "")
         try:                                     # a trial merge first: a damaged pack changes nothing
-            g.merge(self.load(eid) if eid else g.new_state("trial", "trial"), g.clone(src), sender=sender)
+            saved = self.read_saved(eid) if eid else None        # one that cannot be read stops here: nothing is saved over it
+            J.merge(saved or g.new_state("trial", "trial"), g.clone(src), sender=sender)
         except (TypeError, AttributeError, KeyError, ValueError, IndexError) as e:
             raise NotAPack("the pack's review could not be read") from e
         if eid is None:
@@ -374,8 +378,10 @@ class Store:
             p = self.picture_path(eid, name)
             if not os.path.exists(p):
                 _write(p, data)
-        st = self.load(eid)
-        counts = g.merge(st, src, sender=sender)
+        st = self.read_saved(eid) or self.load(eid)
+        before = g.clone(st)
+        counts = J.merge(st, src, sender=sender)
+        counts["news"] = J.news(before, st, src)
         self.save(eid, st)
         return eid, counts
 

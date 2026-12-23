@@ -170,7 +170,7 @@ class MarkItem(QGraphicsItem):
         self.selected_look = False
         self.hover = False
         self.setAcceptHoverEvents(True)
-        if mark.get("faint"):
+        if mark.get("faint") and not mark.get("old"):    # an earlier version's (old): faint in paint, its label kept readable
             self.setOpacity(0.35)
         elif mark.get("resolved"):
             self.setOpacity(0.6)
@@ -210,7 +210,7 @@ class MarkItem(QGraphicsItem):
         r = self.rect().adjusted(-pad, -pad, pad, pad)
         if self.kind == "replace":
             r = r.adjusted(0, -60 / self._s(), 120 / self._s(), 0)
-        return r
+        return r.adjusted(0, 0, 60 / self._s(), 0)       # room for the label (AK 1) beside a pin or a narrow mark
 
     def path(self):
         return smooth_path(self.geom)
@@ -246,6 +246,8 @@ class MarkItem(QGraphicsItem):
     def paint(self, p, _opt, _w=None):
         k, g, c, s = self.kind, self.geom, self.color, self._s()
         p.setRenderHint(QPainter.Antialiasing)
+        if self.mark.get("old"):
+            p.setOpacity(0.45)
         pen = QPen(c, 3); pen.setCosmetic(True)
         p.setPen(pen); p.setBrush(Qt.NoBrush)
         r = self.rect()
@@ -291,6 +293,7 @@ class MarkItem(QGraphicsItem):
             self._pin(p, c, s)
         else:
             self._badge(p, c, s)
+        p.setOpacity(1.0)                            # what is picked shows plainly, an earlier version's mark too
         if self.selected_look:
             sel = QPen(QColor("#4dabf7"), 1, Qt.DashLine); sel.setCosmetic(True)
             p.setPen(sel); p.setBrush(Qt.NoBrush)
@@ -304,15 +307,23 @@ class MarkItem(QGraphicsItem):
         if self.hover and self.mark.get("mine") and self.mark.get("editable"):
             self._trash(p, s)
 
+    def _label(self, p, c, left, middle, d):
+        """AK 1 on the person's color, from left, the same as its comment thread's (4.323.0: initials, so two people's
+        first marks are told apart)."""
+        words = str(self.mark.get("label") or self.mark.get("no", ""))
+        whole = p.opacity()
+        p.setOpacity(0.85 if self.mark.get("old") else whole)
+        f = QFont(); f.setPixelSize(max(1, int(d * 0.6))); f.setBold(True); p.setFont(f)
+        r = QRectF(left, middle - d / 2, max(d, p.fontMetrics().horizontalAdvance(words) + d * 0.6), d)
+        p.setPen(Qt.NoPen); p.setBrush(c); p.drawRoundedRect(r, d / 2, d / 2)
+        p.setPen(QColor("#FFFFFF")); p.drawText(r, Qt.AlignCenter, words)
+        p.setOpacity(whole)
+
     def _badge(self, p, c, s):
-        """The mark's number, the same as its comment thread's."""
         d = 22 / s
         g = self.geom
         at = QPointF(g[0], g[1]) if self.kind in LINES or self.kind in PATHS else self.rect().topLeft()
-        badge = QRectF(at.x() - d / 2, at.y() - d / 2, d, d)
-        p.setPen(Qt.NoPen); p.setBrush(c); p.drawEllipse(badge)
-        f = QFont(); f.setPixelSize(max(1, int(d * 0.6))); f.setBold(True); p.setFont(f); p.setPen(QColor("#FFFFFF"))
-        p.drawText(badge, Qt.AlignCenter, str(self.mark.get("no", "")))
+        self._label(p, c, at.x() - d / 2, at.y(), d)
 
     def _pin(self, p, c, s):
         r = self.rect()
@@ -323,8 +334,9 @@ class MarkItem(QGraphicsItem):
                          QPointF(head.right() - head.width() * 0.2, head.center().y() + head.height() * 0.3), tip])
         path.addPolygon(tri)
         p.setPen(QPen(QColor("#FFFFFF"), 1.5 / s)); p.setBrush(c); p.drawPath(path.simplified())
-        f = QFont(); f.setPixelSize(max(1, int(head.height() * 0.55))); f.setBold(True)
-        p.setFont(f); p.setPen(QColor("#FFFFFF")); p.drawText(head, Qt.AlignCenter, str(self.mark.get("no", "")))
+        dot = head.width() * 0.3
+        p.setPen(Qt.NoPen); p.setBrush(QColor("#FFFFFF")); p.drawEllipse(head.center(), dot / 2, dot / 2)
+        self._label(p, c, head.right() + 2 / s, head.center().y(), 20 / s)
 
     def _trash(self, p, s):
         t = self.trash_rect()

@@ -349,6 +349,8 @@ GRAPHICSREVIEW = ("graphicsreview", "Effort", "Graphics Review",
   ["Upload pictures with the plus beside FILES, or drop them on the page.",
    "Pick a tool above the picture and draw; every mark has a thread in Comments.",
    "File > Export sends a pack to authors; open the pack they send back to bring their marks into this effort.",
-   "Check acronyms (beside the zoom) outlines terms not on the effort's list (amber) or in a wrong form (red). It saves "
-   "and decides nothing: acronyms are decided on the draft."],
+   "On a new version, press Fixed or Not Fixed on each comment from the version before, and use the row above the picture "
+   "to compare the two.",
+   "Check Picture (beside the zoom) outlines terms not on the effort's list (amber) or in a wrong form (red), and text that "
+   "looks too small when printed (blue). It decides nothing: acronyms are decided on the draft."],
   ["The review is kept in the effort's folder and moves with the effort."])
