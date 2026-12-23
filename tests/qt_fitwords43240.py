@@ -101,6 +101,8 @@ t.setColumnWidth(0, 220); t.resize(400, 200)
 app.processEvents()
 got = drawn(t)
 check("rows that hold drop-downs are tall enough for their words", not got and t.rowHeight(0) >= t.cellWidget(0, 0).sizeHint().height(), (t.rowHeight(0), got))
+t2 = QTableWidget(0, 1); adaptive.tune(t2); t2.setRowCount(10); t2.setCellWidget(7, 0, QComboBox()); app.processEvents()
+check("... also when only a later row holds one", t2.rowHeight(7) >= t2.cellWidget(7, 0).sizeHint().height() + 2, t2.rowHeight(7))
 plain = QTableWidget(3, 2); plain.show(); adaptive.tune(plain); app.processEvents()
 check("... a table of words keeps its compact rows", plain.verticalHeader().defaultSectionSize() == adaptive.ROW_H)
 
