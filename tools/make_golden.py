@@ -240,6 +240,8 @@ def make(version, out_root=None):
                     import donelist as DN
                     DN.tick(rec, "techedit", "voice", True, at, None, "golden")
                     rec.note("formatting", at, {"customer": {"left": 1, "says": ["Body text is 10 point; the customer asks for 12"], "rules": "x"}}, who="golden")
+                    import donefacts as DF               # 4.302.0 (BD-C): Decide's count by document, for the board
+                    DF.decided(rec, 3, 12, "golden", {"Kestrel Technical Volume.docx": [1, 5]})
                 except ImportError:
                     pass
             shutil.copy2(rec.path, os.path.join(out, "drafts", WR.FILE))

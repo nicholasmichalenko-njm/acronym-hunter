@@ -16,7 +16,7 @@ RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "
         (FORMATTING, [("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"),
                       ("templates", "Templates"), ("rules", "Rules"), ("refs", "Global Lists")]),
         ("Settings", [("activity", "Effort Activity"), ("backup", "Effort Backup"), ("settings", "Settings")])]
-STEP_KEYS = ("home", "library", "assign", "matrix", "setups", "drafts", "finalcheck")   # the six steps navsteps counts, after Overview (MP1: not all entries now)
+STEP_KEYS = ("home", "library", "assign", "matrix", "setups", "drafts", "finalcheck")   # the six steps of 4.0.0, after Overview (MP1: not all entries now)
 SWITCHER = [("efforts", "Efforts and Programs"), ("mywork", "My Work")]
 # 3.16.0: one place per job. Pages that belong to a menu item are tabs under its title, never menu items of their own.
 TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings"), ("authors", "Authors"), ("custqa", "Customer Q&A"), ("datacalls", "Data calls")],   # 4.170.0 (DH1): Documents has no tabs; 4.117.0 (M3)   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
