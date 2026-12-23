@@ -130,7 +130,7 @@ def key_of(kind, subject):
 
 
 # ------------------------------------------------------------------ the register
-RULES = 3                      # 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
+RULES = 4                      # 4: 4.305.0, one volume's formatting apart; 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
 _FOUND = {}                    # (library folder, version id, fingerprint) -> what that version's text sets
 _MOVED = {}                    # the same key -> ({old key: new key}, {old key: its row}), where a newer reader gave a sentence another subject
 GATED = ("Page limit", "Format", "File")   # SF-1, his card of 2026-12-22 19:37 MT, "Show it, but hold nothing": until confirmed

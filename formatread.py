@@ -185,9 +185,29 @@ def _fonts(s):
     return out
 
 
+def base(subject):
+    """A subject without its volume: 'Font (Volume II)' -> 'Font'."""
+    return re.sub(r"\s*\((?:Volume|Vol) [^)]*\)$", "", subject or "")
+
+
+def volume_in(subject):
+    """The volume a subject is for: 'Font (Volume II)' -> 'Volume II'; "" for the whole proposal's."""
+    m = re.search(r"\(((?:Volume|Vol) [^)]*)\)$", subject or "")
+    return m.group(1) if m else ""
+
+
 def find(sentence):
-    """The page limits and formatting one sentence sets."""
+    """The page limits and formatting one sentence sets. 4.305.0 (SF-3): formatting set for one volume carries the volume
+    in its subject ('Font (Volume II)'), so it is never read as the whole proposal's."""
     s = _clean(sentence)
+    vol = _volume(s) if s else ""
+    return [(k, f"{subj} ({vol})" if k == "Format" and vol and subj not in _WHOLE else subj, val) for k, subj, val in _find(s)]
+
+
+_WHOLE = (NOT_COUNTED, FOLDOUTS, RUNNING, BANNED)     # these name what they are about; they set no value of a volume's
+
+
+def _find(s):
     if not s:
         return []
     out = _page_limits(s)
@@ -248,6 +268,8 @@ _APPLIES = {TABLES: "Tables and figures", HEADERS: "Headers and footers", LINES_
 def parts(row):
     """One register row (kind, subject, value, sentence) as its parts. The value is the row's, so a person's edit shows."""
     kind, subj, val, s = row.get("kind", ""), row.get("subject", ""), str(row.get("value") or ""), _clean(row.get("sentence"))
+    own = volume_in(subj) if kind == "Format" else ""
+    subj = base(subj) if own else subj
     out = {"what": subj, "value": val, "sense": "", "applies": _APPLIES.get(subj, ""), "where": WHOLE, "scope": "proposal",
            "except": "", "list": faces(val), "sentence": s}
     m = _EXCEPT.search(s)
@@ -268,7 +290,7 @@ def parts(row):
         out["sense"] = "never"
     elif val:
         out["sense"] = "exactly"
-    vol = _volume(s)
+    vol = own or (_volume(s) if kind == "Format" else "")
     if vol:
         out["where"], out["scope"] = vol, "volume"
     return out
