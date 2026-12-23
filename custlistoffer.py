@@ -16,9 +16,14 @@ KINDS = (".docx", ".pdf", ".xlsx", ".csv", ".tsv", ".txt")
 FEW = 5                                         # a table of fewer terms than this is an example, not the customer's list
 
 
+_COUNTED = {}                                   # version id -> its table cells: a version's text never changes
+
+
 def _cells(lib, v):
     try:
-        return sum(1 for s in lib.text(v) if LT.is_label(s.get("l", "") or ""))
+        if v["id"] not in _COUNTED:
+            _COUNTED[v["id"]] = sum(1 for s in lib.text(v) if LT.is_label(s.get("l", "") or ""))
+        return _COUNTED[v["id"]]
     except Exception:  # noqa: BLE001  a text copy that cannot be read holds no table
         return 0
 
