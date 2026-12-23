@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (QGraphicsRectItem, QGraphicsSimpleTextItem, QHBox
 
 import acrpages as AG
 import diag
+from . import acrpdfview as PD
 from . import design as D
 from . import foundview as FV
 from . import motion as MO
@@ -71,8 +72,9 @@ def install(op):
     op.list.itemClicked.connect(lambda it: _row_clicked(op, it))
     v.verticalScrollBar().rangeChanged.connect(lambda _a, _b: op.place_bar())
     from . import addsel as AS
-    AS.on_picture(v, lambda: op.area_words(), lambda t: op.add_selected(t),
-                  extra=[(__import__("skqt.acrpageview", fromlist=["x"]).MEANING, lambda: op.use_as_meaning(op.area_words()))],
+    AS.on_picture(v, lambda: op.area_words(), lambda t: op.add_selected(t, op.drag_box),
+                  extra=[(__import__("skqt.acrpageview", fromlist=["x"]).MEANING, lambda: op.use_as_meaning(op.area_words())),
+                         ("Copy", lambda: PD.copy_words(op)), ("Flag this place...", lambda: op.flag_selected())],
                   excl=__import__("skqt.selexcl", fromlist=["x"]).for_view(op))
     row = op.wp_row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["s"])
     op.wp_unboxed = QLabel(""); op.wp_unboxed.setTextFormat(Qt.RichText); op.wp_unboxed.setWordWrap(True)
@@ -93,18 +95,19 @@ def install(op):
     op._backs = _Backs(op)
     for w in (op.pic_view.viewport(), op.text.viewport()):
         w.installEventFilter(op._backs)
+    PD.install(op)                                   # WP-B (4.300.0): a PDF on the same pages view
     op._wp_follow = QTimer(op, singleShot=True, interval=120, timeout=lambda: follow(op))
     _controls(op)
     return v
 
 
 def _controls(op):
-    pages = op.state == "pages"
+    pages = op.view is op.doc_view                   # the pages show (a PDF's also while one of them is being read)
     op.wp_goto.setVisible(pages and len(op.doc_view.sizes) > 1)
     op.wp_back.setVisible(op.back_to is not None)
     sw = ""
     if pages:
-        sw = SHOW_TEXT
+        sw = "" if PD.on(op) else SHOW_TEXT
     elif op.state == "text" and _word_path(op) and op.wp.get("can_pages"):
         sw = SHOW_PAGES
     op.wp_switch.setText(f"<a href='s'>{sw}</a>" if sw else ""); op.wp_switch.setVisible(bool(sw))
@@ -164,7 +167,7 @@ def _unmark(op, gone=False):
 def leaving(op):
     """A place is about to be shown (op.go): the picture view is the boxed one until the pages are; the controls that
     apply to the pages hide."""
-    if op.state == "pages":
+    if op.view is op.doc_view:
         _unmark(op)
     op.view = op.pic_view
     for v in (op.doc_view, op.pic_view, op.text):    # CC-A: each of the three can be gliding clear of the card
@@ -267,7 +270,7 @@ def _refit(op):
     """The view's width settled after the first draw: fit again keeping the line at the top, and a find selected that
     the new scale put out of view comes back into view at once (a glide begun at the old scale ends elsewhere)."""
     v = op.doc_view
-    if not v.fitted or op.state != "pages":
+    if not v.fitted or op.view is not v:
         return None
     before, y = v.transform().m11(), v.shown().top()
     v.fit_width()
@@ -347,6 +350,8 @@ def _ensure(op, keys, at=None):
 
 def items_for(op, key):
     """The finds of one place as boxes on the pages: [{term, box (scene), conf None, line, page}] in reading order."""
+    if PD.on(op):
+        return PD.items(op)
     import wordplace as WP
     lay = op.wp.get("lay")
     if lay is None or not WP.SPAN.search(key or ""):
@@ -376,7 +381,9 @@ def draw(op):
     op._wp_others, op._wp_hits, op._wp_todo = [], [], []
     lay = op.wp.get("lay") or {}
     keys, at = doc_keys(op, op.wp.get("path") or ""), places(op)
-    _ensure(op, [k for k in keys if k in lay.get("wants", {})], at)
+    pdf = PD.on(op)
+    if not pdf:
+        _ensure(op, [k for k in keys if k in lay.get("wants", {})], at)
     s, res = op.session, op.session.results
     marks, SH = __import__("acrlater").marks(s), __import__("acrskiphere")
     for k in keys:
@@ -392,6 +399,8 @@ def draw(op):
                 st = "skipped"
             elif st == "decide" and f["term"] in marks:
                 st = "later"
+            elif st == "decide" and f.get("conf") is not None and f["conf"] < PD.cutoff():
+                st = "doubt"
             if st == "not" and not op.show_not:
                 continue
             b = op.doc_view.to_scene(f["page"], f["boxes"][0])
@@ -403,10 +412,13 @@ def draw(op):
             if st == "decide":
                 it.setBrush(QBrush(QColor(252, 231, 161, 90)))
             it.setZValue(2); sc.addItem(it); op._wp_others.append(it); op._wp_hits.append((b, k, f["term"]))
-            if st == "decide":
+            if st in ("decide", "doubt"):
                 op._wp_todo.append(b)                # CC-A: the Quick Bar keeps off these too
-    _pictures(op, keys, at)
-    _unboxed(op, keys, at)
+    if pdf:
+        PD.not_read(op, keys, at)
+    else:
+        _pictures(op, keys, at)
+        _unboxed(op, keys, at)
     return len(op._wp_others)
 
 
@@ -595,6 +607,8 @@ def to_place(op, key, term=None, at=None):
 def drag(op, box):
     """A box dragged on the pages: the copy's words inside it are what the box holds (for a term the scan never
     found), then as on a picture."""
+    if PD.on(op):
+        return PD.drag(op, box)
     op.lines = _words_in(op, box)
     return op.dragged(box)
 
