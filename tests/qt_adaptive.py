@@ -36,8 +36,8 @@ t.setItem(0, 0, QTableWidgetItem("x" * 80))
 t.resize(500, 300); t.show(); app.processEvents()
 app._sk_tuner.sweep()            # 4.59.3: tables are tuned when the place worked in changes (no window takes the focus offscreen)
 hh = t.horizontalHeader()
-check("table columns resize by dragging, and the last fills the rest", hh.sectionResizeMode(0) == QHeaderView.Interactive
-      and hh.stretchLastSection())
+check("table columns resize by dragging, and the one the page named takes the rest (4.309.0)", hh.sectionResizeMode(0) == QHeaderView.Interactive
+      and not hh.stretchLastSection() and abs(sum(hh.sectionSize(i) for i in range(3)) - t.viewport().width()) <= 1)
 check("compact rows, smooth left-right scrolling, long text on hover", (t.verticalHeader().defaultSectionSize(), t.horizontalScrollMode() == QAbstractItemView.ScrollPerPixel, t.item(0, 0).toolTip()[:3]) and t.verticalHeader().defaultSectionSize() == ROW_H
       and t.horizontalScrollMode() == QAbstractItemView.ScrollPerPixel and t.item(0, 0).toolTip() == "x" * 80, (t.verticalHeader().defaultSectionSize(), t.wordWrap(), t.item(0, 0).toolTip()[:3]))
 cal = QCalendarWidget(); cal.resize(520, 300); cal.show(); app.processEvents()

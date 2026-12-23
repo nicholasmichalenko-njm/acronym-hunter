@@ -353,7 +353,7 @@ def _together(page):
     page.table.setMinimumWidth(DP.LIST_MIN)
     page.table.col_name, page.table.col_usual = "decide_terms", list(DECIDE_COLS)
     saved = CP._saved("decide_terms")
-    CP.apply(page.table, sorted(saved) if saved else list(DECIDE_COLS))
+    CP.apply(page.table, sorted(saved) if saved else list(DECIDE_COLS), room=0)   # 4.309.0: Term takes the room, not Count
     try:
         page.table.itemSelectionChanged.disconnect(page.show_detail)   # the list's own card is not shown: the page's is
     except (RuntimeError, TypeError):

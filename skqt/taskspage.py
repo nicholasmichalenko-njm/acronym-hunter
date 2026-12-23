@@ -6,13 +6,13 @@ effort open only Mine, across efforts shows (nothing that needs the open effort)
 Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QHeaderView,
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout,
                                QLineEdit, QMenu, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import diag
 import worklists as WL
 from saydate import day as say_day, moment as say_moment
-from . import design as D
+from . import design as D, nameroom
 from .commandbar import CommandBar
 
 VIEWS = (("effort", "This effort"), ("mine", "Mine, across efforts"))
@@ -110,9 +110,7 @@ class TasksPage(QWidget):
         self.who.setVisible(self.view == "mine")
         cols = COLS[self.view]
         t.setColumnCount(len(cols)); t.setHorizontalHeaderLabels(cols)
-        hh = t.horizontalHeader()
-        for c in range(len(cols)):
-            hh.setSectionResizeMode(c, QHeaderView.Stretch if c == (0 if self.view == "effort" else 3) else QHeaderView.Interactive)
+        nameroom.give(t, (0 if self.view == "effort" else 3,))     # 4.309.0: the task takes the room, not its status
         t.clearSpans()
         self.rows = []
         groups = []

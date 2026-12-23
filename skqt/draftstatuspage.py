@@ -97,6 +97,8 @@ class DraftStatusPage(QWidget):
         self.r_card = D.Card("Requirements removed or moved", "Requirements placed in a section whose text is no longer in "
                              "the draft (an author deleted the hidden RFP text), or now sits under another heading.")
         self.r_table = _table(["Section", "What happened", "Requirement", "Text"], 3, 160)
+        for c, wd in ((0, 220), (1, 160), (2, 180)):
+            self.r_table.setColumnWidth(c, wd)
         self.r_card.add(self.r_table)
         v.addWidget(self.r_card)
         self.y_card = D.Card("Styles brought in", "Styles the draft uses that the setup did not have: pasted text usually brings "

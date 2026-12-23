@@ -41,6 +41,8 @@ class _Way(QObject):
             kind(self.b, None if empty_on else "primary")
 
     def eventFilter(self, _o, e):
+        if QEvent is None:                                 # the app is closing (nameroom says why)
+            return False
         if e.type() in (QEvent.ShowToParent, QEvent.HideToParent):
             self.set(e.type() == QEvent.ShowToParent)
         return False

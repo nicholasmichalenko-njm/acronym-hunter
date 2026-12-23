@@ -84,7 +84,7 @@ class TechEditPage(QWidget, Keeps):
         self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.t.setSelectionBehavior(QAbstractItemView.SelectRows); self.t.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.t.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
-        for i, wd in ((0, 60), (2, 150), (3, 150), (4, 150), (5, 80)):
+        for i, wd in ((0, 60), (2, 130), (3, 130), (4, 120), (5, 80)):
             self.t.setColumnWidth(i, wd)
         self.t.itemSelectionChanged.connect(self.show_one)
         self.t.cellClicked.connect(self.fold)                 # 4.254.0 (XR4): a group's heading folds and opens it
