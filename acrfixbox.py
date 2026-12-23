@@ -61,6 +61,13 @@ def _over(a, b):
     return w * h / small if w > 0 and h > 0 and small > 0 else 0.0
 
 
+def _same(a, b):
+    """How alike two boxes are (0 to 1): what they share, of all they cover."""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    both = w * h if w > 0 and h > 0 else 0.0
+    return both / max((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - both, 1e-9)
+
+
 def redrawn(finds, ws, key, page=0):
     """The finds of a page, each one he drew again in the box he drew. In order, so a box drawn twice follows both; a find
     that is no longer where its old box was keeps its own."""
@@ -72,12 +79,15 @@ def redrawn(finds, ws, key, page=0):
     for t, old, new, pg in rows:
         if pg != page:
             continue
-        at = [(_over(f["box"], old), k) for k, f in enumerate(out) if f.get("term") == t and f.get("box")]
-        best = max(at, default=(0, 0))
-        if best[0] >= 0.5 and new is None:
-            del out[best[1]]
-        elif best[0] >= 0.5:
-            out[best[1]] = dict(out[best[1]], box=tuple(new))
+        at = [(_same(f["box"], old), k) for k, f in enumerate(out)
+              if f.get("term") == t and f.get("box") and _over(f["box"], old) >= 0.5]
+        if not at:
+            continue
+        k = max(at)[1]
+        if new is None:
+            del out[k]
+        else:
+            out[k] = dict(out[k], box=tuple(new))
     return out
 
 
