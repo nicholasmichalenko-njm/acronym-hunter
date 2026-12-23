@@ -943,7 +943,7 @@ class BuilderPage(QWidget):
         self.ev_filter = QLineEdit(); self.ev_filter.setPlaceholderText("Filter (words in any line)"); self.ev_filter.setClearButtonEnabled(True)
         card.add(self.ev_filter)
         self.ev_text = QLabel(""); self.ev_text.setTextFormat(Qt.RichText); self.ev_text.setWordWrap(True)
-        self.ev_text.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.ev_text.setTextInteractionFlags(Qt.TextBrowserInteraction); self.ev_text.linkActivated.connect(lambda nid: __import__("skqt.notelinks", fromlist=["x"]).follow(self.host, nid))   # 4.331.0
         card.add(self.ev_text)
         try:
             self.ev_groups = KO.panel_groups(KO.section_pack(record_of(self.host), self.M, lab))
@@ -959,7 +959,7 @@ class BuilderPage(QWidget):
                 keep = [x for x in lines if not q or q in x.casefold() or q in g.casefold()]
                 if keep:
                     parts.append(f"<div style='margin-top:6px'><b>{html.escape(g)}</b></div>"
-                                 + "".join(f"<div style='margin-left:10px;color:{t['text']}'>{html.escape(x)}</div>" for x in keep))
+                                 + "".join(f"<div style='margin-left:10px;color:{t['text']}'>{__import__('skqt.notelinks', fromlist=['x']).html(x)}</div>" for x in keep))
             self.ev_text.setText("".join(parts) or f"<span style='color:{t['muted']}'>Nothing matches.</span>")
         self.ev_filter.textChanged.connect(lambda _t: draw())
         draw()

@@ -145,6 +145,9 @@ def context(rec, label):
     out = []
     for n in rec.notes(on="section", on_id=label):
         out.append({"key": "note:" + n["id"], "kind": "note", "source": n.get("who", ""), "text": n["text"], "at": n["at"]})
+    import notesend as NS                                  # 4.331.0 (NT-2): what was sent here from a note
+    for r in NS.by_section(rec).get(label, []):
+        out.append({"key": "sent:" + r["id"], "kind": "note", "source": r["line"], "text": r["text"], "at": r["at"], "nid": r["nid"]})
     for m, t in MT.topics(rec, target=label):
         out.append({"key": f"topic:{m.get('id', '')}:{t.get('id', '')}", "kind": "topic",
                     "source": m.get("title") or m.get("name") or "Meeting", "text": t.get("text") or t.get("title", ""),

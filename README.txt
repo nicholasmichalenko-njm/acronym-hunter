@@ -5873,3 +5873,15 @@ NOTES ACROSS THE APP (4.330.0)
   - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
   - The Tools menu is gone. Its tools are on the pages they belong to: Documents and the start page (Make a Word File from
     a PDF, Full Text), Shred (Themes, Shred Accuracy) and Settings (Training library).
+
+SENDING A NOTE (4.331.0)
+  - Send To, in Add a Note and beside each note on Overview > Notes, sends a note to one place or several: the Wall of
+    Truth, the Submission Checklist, a section, Customer Q&A, Tasks, an open question for us, or a deliverable's
+    discussion. Highlight words in the note first to send only those. You are offered the places your role opens.
+  - The Wall of Truth opens its own form with the words filled in. The fact is on the wall once you save it.
+  - A note sent to a section is seen by its author: in Outline, Setup and the Matrix, the setup document and the author's
+    packet. What is not sent to a section never is. A line on the Submission Checklist says it came from a note, not the
+    solicitation, and changes no rule read from the customer's documents.
+  - Each place says who added it and from which note. Under the note, Take Back takes it out of there, unless somebody has
+    changed it since. Changed Since Sent means the note has other words now; Send Again sends them.
+  - Deleting a sent note asks first. What was sent stays, with the note's name as its source.

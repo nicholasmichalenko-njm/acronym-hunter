@@ -8,13 +8,14 @@ the PC."""
 import datetime
 
 from PySide6.QtCore import QEvent, QSize, Qt
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QMessageBox, QPlainTextEdit, QSplitter,
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout, QHeaderView, QLineEdit, QMenu, QMessageBox, QPlainTextEdit, QScrollArea, QSplitter,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 import diag
 import effortrec as R
 import notebook as NB
 import notetopics as NT
+import notesend as NS
 import quicknote as QN
 from saydate import day as say_day, moment as say_moment
 from . import design as D, quicknote as QNV
@@ -27,11 +28,34 @@ DAYS = (("Today", 0), ("Last 7 Days", 6), ("Last 30 Days", 29))
 TO_SORT, THE_REST = "To Sort", "Notes"
 
 
+class SentRow(QWidget):
+    """One place a note was sent to: where, by whom and when, and the way back."""
+    def __init__(self, page, rec, e):
+        super().__init__()
+        self.entry = e
+        v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(0)
+        kind = e["place"].get("kind")
+        where = NS.words(rec, e)
+        where = f"{NS.NAMES[kind]}: {where}" if kind in ("section", "deliverable") else where
+        self.words = keep(D.label(f"{where}, by {e.get('who', '')}, {say_day(str(e.get('at') or '')[:10])}")); self.words.setTextFormat(Qt.PlainText)
+        self.words.setToolTip("What was sent: " + e.get("text", "")[:600]); v.addWidget(self.words)
+        r = QHBoxLayout(); r.setSpacing(D.SPACE["xs"]); v.addLayout(r)
+        self.changed = D.Pill("Changed Since Sent", "warn"); r.addWidget(self.changed)
+        self.again = D.button("Send Again", "ghost", lambda: page.again(e), "Sends the note's words now in place of what was sent"); r.addWidget(self.again)
+        self.back = D.button("Take Back", "ghost", lambda: page.take_back(e), "Takes it out of there. The note stays"); r.addWidget(self.back)
+        for b, what in ((self.again, "Send Again"), (self.back, "Take Back")):
+            b.setAccessibleName(f"{what}: {where}")
+        r.addStretch(1)
+        is_new = NS.changed(rec, e)
+        self.changed.setVisible(is_new); self.again.setVisible(is_new and (kind != "section" or bool(e["place"].get("id"))))
+
+
 class NotesPage(QWidget):
     def __init__(self, host):
         super().__init__()
         self.setObjectName("page")
         self.host, self.shown, self.now, self.by, self.only, self._filling = host, [], None, "", {}, False
+        self.sent_rows = []
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.empty = D.EmptyState("No notes yet", "Add a Note, at the top right of every page, catches what you heard, decided or need to remember. "
                                   "It lands here.", "Add a Note", lambda: self.host.note_btn.click())
@@ -68,10 +92,14 @@ class NotesPage(QWidget):
         self.by_line = keep(D.label("", "muted")); self.by_line.setTextFormat(Qt.PlainText); s.addWidget(self.by_line)
         self.text = QPlainTextEdit(); self.text.setAccessibleName("The note"); self.text.setTabChangesFocus(True); s.addWidget(self.text, 1)
         self.topics = Topics(self.host); self.topics.changed.connect(lambda ids: self._topics(ids)); s.addWidget(self.topics)
-        self.sent = QVBoxLayout(); self.sent.setSpacing(D.SPACE["xs"]); s.addLayout(self.sent)
+        box = QWidget(); self.sent = QVBoxLayout(box); self.sent.setContentsMargins(0, 0, 0, 0); self.sent.setSpacing(D.SPACE["xs"])
+        self.sent_area = QScrollArea(); self.sent_area.setWidgetResizable(True); self.sent_area.setFrameShape(QFrame.NoFrame); self.sent_area.setWidget(box)
+        self.sent_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); s.addWidget(self.sent_area)
+        self.sent_says = keep(D.label("", "muted")); self.sent_says.hide(); s.addWidget(self.sent_says)
         r = QHBoxLayout(); r.setSpacing(D.SPACE["s"]); s.addLayout(r)
         self.send_btn = D.button("Send To", None, None, "Where the note is also needed. The note stays here and says where it went")
         self.send_m = QMenu(self.send_btn); self.send_m.aboutToShow.connect(lambda: QNV.send_menu(self.send_m, self.host, self.send)); self.send_btn.setMenu(self.send_m)
+        keep(self.send_btn); self.text.selectionChanged.connect(self._say_send)
         self.keep_btn = D.button("Keep as a Note", None, lambda: self.keep_it(), "Nothing more to do with it: it leaves To Sort and stays under Notes")
         self.del_btn = D.button("Delete", "ghost", lambda: self.delete())
         r.addWidget(self.send_btn); r.addWidget(self.keep_btn); r.addStretch(1); r.addWidget(self.del_btn)
@@ -184,8 +212,61 @@ class NotesPage(QWidget):
         self.draw_sent(n)
 
     def draw_sent(self, n):
-        for _k, words in QN.placed(self.rec, n):
-            self.sent.addWidget(keep(D.label("Sent to: " + words, "muted")))
+        """4.331.0 (NT-2): a row for each place it was sent to; what an earlier version pointed it at has no way back."""
+        rec = self.rec
+        got = NS.of_note(rec, n["id"])
+        self.sent_rows = [SentRow(self, rec, e) for e in got]
+        for r in self.sent_rows:
+            self.sent.addWidget(r)
+        mine = {(e["place"].get("kind"), NS.words(rec, e)) for e in got}
+        old = [w for k, w in QN.placed(rec, n) if (k, w) not in mine]
+        for w in old:
+            self.sent.addWidget(keep(D.label("Sent to: " + w, "muted")))
+        self.sent_area.setVisible(bool(got or old))
+        for i in range(self.sent.count()):
+            self.sent.itemAt(i).widget().ensurePolished()
+        tall = sum(self.sent.itemAt(i).widget().sizeHint().height() + D.SPACE["xs"] for i in range(self.sent.count()))
+        self.sent_area.setFixedHeight(min(260, tall + D.SPACE["s"]))      # past that it scrolls: the note keeps its room
+        self.sent_says.hide()
+        self._say_send()
+
+    # ------------------------------------------------------------------ all of it, or the words highlighted
+    def picked(self):
+        return self.text.textCursor().selectedText().replace("\u2029", "\n").replace("\u2028", "\n").strip()
+
+    def _say_send(self):
+        self.send_btn.setText("Send Highlighted To" if self.picked() else "Send To")
+
+    def _say(self, words):
+        self.sent_says.setText(words); self.sent_says.setVisible(bool(words))
+
+    def again(self, e):
+        """Send Again: the note's words now, in place of what was sent. A part is the words highlighted now."""
+        self.keep_changes()
+        part = self.picked()
+        if not e.get("whole") and not part:
+            self._say("Highlight the words to send, then press Send Again.")
+            return None
+        if e["place"].get("kind") == "truth":
+            got = QNV.send(self.host, self.now, "truth", part)
+            stays = got and NS.take_back(self.rec, e["id"], who=self._who()) == "stays"
+        else:
+            stays = NS.stays(self.rec, e)
+            got = NS.again(self.rec, e["id"], part, who=self._who())
+        if got:
+            self._after("The first one was changed there since, so it stays too." if stays else "")
+        return got
+
+    def take_back(self, e):
+        self.keep_changes()
+        got = NS.take_back(self.rec, e["id"], who=self._who())
+        self._after("Somebody has changed it there since, so it stays there. The note no longer lists it." if got == "stays" else "")
+        return got
+
+    def _after(self, words=""):
+        QNV.told(self.host)
+        self.fill(self.now)
+        self._say(words)
 
     def keep_changes(self):
         """The words and the name typed are kept. True when something changed."""
@@ -226,13 +307,13 @@ class NotesPage(QWidget):
         NB.edit(self.rec, self.now, topics=ids, who=self._who(), config_dir=self.host.config_dir)
         self.fill(self.now)
 
-    def send(self, target, _words=""):
+    def send(self, target, _words="", answer=None):
+        part = self.picked()
         self.keep_changes()
-        got = QN.send_from_inbox(self.rec, self.now, target, who=self._who())
+        got = QNV.send(self.host, self.now, target, part, answer)
         if got:
             diag.activity("note_sent")
-            QNV.told(self.host)
-            self.fill(self.now)
+            self._after()
         return got
 
     def keep_it(self):
@@ -251,7 +332,8 @@ class NotesPage(QWidget):
         return True
 
     def delete_words(self, n):
-        return f"Delete \"{NB.name_of(n)}\"?"
+        went = list(dict.fromkeys(NS.words(self.rec, e) for e in NS.of_note(self.rec, n["id"])))
+        return f"Delete \"{NB.name_of(n)}\"?" + (f"\n\nIt was sent to: {', '.join(went)}. What was sent stays there, with this note's name as its source." if went else "")
 
     # ------------------------------------------------------------------ filter and group
     def set_group(self, by):

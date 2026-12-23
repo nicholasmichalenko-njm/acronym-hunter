@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit,
 
 import diag
 import effortrec as R
+import notesend as NS
 import quicknote as QN
 from . import design as D
 from .adaptive import FlowLayout
@@ -19,6 +20,7 @@ from .notetopicsview import Topics
 from .titlecase import keep
 
 LATER = "later"
+SEEN = "The author will see this, with who added it"
 
 
 def install(host):
@@ -55,10 +57,32 @@ def _here(host):
     return None
 
 
+OPENS = {"truth": ("truth",), "checklist": ("requirements",), "custqa": ("custqa",), "task": ("tasks",), "deliverable": ("deliverables",),
+         "section": ("outline", "setups", "assign")}          # 4.331.0: a role is offered only the places it opens
+
+
 def places(host):
-    """[(target, words)] a note can go to here."""
+    """[(target, words)] a note can go to here, for this person's role."""
     rec = _rec(host)
-    return [t for t in QN.targets(rec, _sections(host)) if t[0] != "effort"] if rec is not None else []
+    if rec is None:
+        return []
+    shut = {k for k, pages in OPENS.items() if all(host.blocked(p) for p in pages)}
+    return [t for t in QN.targets(rec, _sections(host)) if t[0] != "effort" and t[0].partition(":")[0] not in shut]
+
+
+def send(host, nid, target, part="", answer=None):
+    """4.331.0 (NT-2): the note, or the words of it given, goes to a place. A fact opens the Wall of Truth's own form, filled
+    in, and is sent once it is saved there. answer (tests): what is typed on that form. The note's id, or None."""
+    from . import sharedfacts as SF
+    who = SF.who() or None
+    if target != "truth":
+        return QN.send_from_inbox(_rec(host), nid, target, who=who, part=part)
+    pre = NS.prefill(_rec(host), nid, part, who)
+    if pre is None:
+        return None
+    wall = host.truth_page
+    tid = wall.truth_dialog(answer=dict(pre, **answer)) if answer is not None else wall.truth_dialog(prefill=pre)
+    return nid if tid and NS.truth(_rec(host), nid, tid, part, who) else None      # the record is read again: the form saved to it
 
 
 def send_menu(m, host, pick):
@@ -71,6 +95,8 @@ def send_menu(m, host, pick):
         if kind in ("section", "deliverable"):
             if kind not in subs:
                 subs[kind] = m.addMenu({"section": "A Section", "deliverable": "A Deliverable's Discussion"}[kind])
+                if kind == "section":
+                    subs[kind].addAction(SEEN).setEnabled(False)
             at, name = subs[kind], words.split(": ", 1)[-1]
         else:
             name = words
@@ -83,7 +109,9 @@ class SendTo(QWidget):
         super().__init__()
         from PySide6.QtWidgets import QMenu
         self.host, self.now = host, []
-        self.flow = FlowLayout(self, D.SPACE["s"])
+        v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["xs"])
+        chips = QWidget(); self.flow = FlowLayout(chips, D.SPACE["s"]); v.addWidget(chips)
+        self.author = D.label(SEEN + ".", "muted"); self.author.hide(); v.addWidget(self.author)
         self.btn = D.button("Choose...", "ghost", None, "Where the note is also needed. The note stays under Notes and says where it went")
         self.menu = QMenu(self.btn); self.menu.aboutToShow.connect(lambda: send_menu(self.menu, host, self.add)); self.btn.setMenu(self.menu)
         self.chips = []
@@ -97,8 +125,6 @@ class SendTo(QWidget):
         return [k for k, _w in self.now]
 
     def add(self, key, words):
-        if key.startswith("section:"):                     # one section, as before
-            self.now = [x for x in self.now if not x[0].startswith("section:")]
         if key not in self.targets():
             self.now.append((key, words))
         self.draw()
@@ -118,6 +144,7 @@ class SendTo(QWidget):
             b.setAccessibleName(f"{words}. Press to take it off"); b.clicked.connect(lambda _c=False, k=k: self.take_off(k))
             self.chips.append(b); self.flow.addWidget(b)
         self.flow.addWidget(self.btn)
+        self.author.setVisible(any(k.startswith("section:") for k, _w in self.now))
 
 
 class NoteBox(QDialog):
@@ -152,7 +179,7 @@ def _save(host, text, targets, name="", topics=()):
     nid = QN.add(rec, text, who, name, topics, host.config_dir)
     if not nid:
         return None
-    sent = [t for t in targets if QN.send_from_inbox(rec, nid, t, who=who)]
+    sent = [t for t in sorted(targets, key="truth".__eq__) if send(host, nid, t)]       # the wall's form last: the rest is saved first
     diag.activity("quick_note", n=1)
     host.toast("Note saved" + (" and sent" if [t for t in sent if t != "effort"] else ". It is under To Sort on Overview, Notes" if not sent else ""))
     told(host)
@@ -168,6 +195,9 @@ def told(host):
     pg = getattr(host, "notes_page", None)
     if pg is not None and host.stack.currentWidget() is pg:
         pg.refresh()
+    cur = host.stack.currentWidget()
+    if cur in [getattr(host, k, None) for k in ("requirements_page", "custqa_page", "tasks_page", "truth_page")]:
+        cur.refresh()                               # 4.331.0: a place it was sent to is on the screen
     for pg, name in ((getattr(host, "assign_page", None), "section_panel"), (getattr(host, "setups_page", None), "panel")):
         if pg is not None and getattr(pg, name, None) is not None and getattr(pg, name).label:
             getattr(pg, name).fill()                # 3.83.0: the section's notes and the tray show it at once

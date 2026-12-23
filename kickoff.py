@@ -74,7 +74,7 @@ def section_pack(rec, M, label):
     reqs.sort(key=lambda r: r["support"])
     out = {"label": label, "lead": p.get("lead", ""), "with": p.get("with", ""), "pages": PB.pages(M, label),
            "reqs": reqs, "factors": MD._factors(M, Ls, inh) if Ls else "",
-           "objectives": [], "hot": [], "keypoints": [], "captures": [], "themes": [], "topics": [], "qa": [], "storyboard": {},
+           "objectives": [], "hot": [], "keypoints": [], "captures": [], "themes": [], "topics": [], "qa": [], "notes": [], "storyboard": {},
            "ideas": __import__("ideas").packet_rows(M, label, __import__("excerpts").excerpts(rec) if rec is not None else [])}   # 4.89.0
     if rec is None:
         return out
@@ -114,6 +114,12 @@ def section_pack(rec, M, label):
     try:
         import qaanswers as QA                             # 4.321.0 (QA-2): the reviewed ones that stay with a requirement here
         out["qa"] = [{k: x[k] for k in ("question", "answer", "doc")} for x in QA.for_requirements(rec, ids)]
+    except Exception:  # noqa: BLE001
+        import diag
+        diag.swallowed()
+    try:
+        import notesend as NS                              # 4.331.0 (NT-2): what was sent here from a note
+        out["notes"] = [{k: r[k] for k in ("text", "line", "nid")} for r in NS.by_section(rec).get(label, [])]
     except Exception:  # noqa: BLE001
         import diag
         diag.swallowed()
@@ -159,7 +165,7 @@ def count(pack):
     """How much a section holds, for a short line: requirements, captures, themes, topics, answers."""
     return {"reqs": sum(1 for r in pack["reqs"] if not r["support"]), "support": sum(1 for r in pack["reqs"] if r["support"]),
             "captures": len(pack["objectives"]) + len(pack["hot"]) + len(pack["keypoints"]) + len(pack["captures"]),
-            "themes": len(pack["themes"]), "topics": len(pack["topics"]), "qa": len(pack["qa"])}
+            "themes": len(pack["themes"]), "topics": len(pack["topics"]), "qa": len(pack["qa"]), "notes": len(pack["notes"])}
 
 
 # ------------------------------------------------------------------ a section, in Word (the author packet's last part)
@@ -205,6 +211,9 @@ def _section(d, pack, role):
         d.heading("The customer's answers", 2)
         d.table(["The question", "The customer's answer", "In"], [[q["question"], q["answer"], q["doc"]] for q in pack["qa"]],
                 [3400, 4360, 1600])
+    if pack["notes"]:
+        d.heading("Notes for this section", 2)
+        d.table(["The note", "From"], [[r["text"], r["line"]] for r in pack["notes"]], [6160, 3200])
     sb = pack["storyboard"] or {}
     if sb.get("message") or sb.get("approach"):
         d.heading("Your storyboard so far", 2)
@@ -238,6 +247,8 @@ def panel_groups(pack):
         g.append(("Open meeting topics", [f"{t['text']}" + (f" ({t['owner']})" if t["owner"] else "") for t in pack["topics"]]))
     if pack["qa"]:
         g.append(("The customer's answers", [f"Q: {q['question']}  A: {q['answer']}" for q in pack["qa"]]))
+    if pack["notes"]:
+        g.append(("Notes for this section", [__import__("notesend").line(r) for r in pack["notes"]]))
     sb = pack["storyboard"] or {}
     g.append(("Storyboard", [f"Status: {sb.get('status') or 'Not started'}"] + ([f"Key message: {sb['message']}"] if sb.get("message") else [])))
     return g

@@ -251,6 +251,9 @@ NOTES = ("notes", "Overview", "Notes",
   "You heard something in a call, or want to find what somebody wrote down.",
   ["Add a Note, at the top right of every page (Ctrl+Shift+N), opens over the page. Type and press Save; the rest is optional.",
    "A note not sent anywhere waits under To Sort, on top. Send To gives it a place; Keep as a Note ends the waiting.",
+   "Send To sends all of it, or the words you highlight, to the Wall of Truth, the Submission Checklist, a section, Customer Q&A, Tasks, an open question or a deliverable. "
+   "The author sees what is sent to a section, with who added it and from which note.",
+   "Take Back undoes a send. Changed Since Sent means the note has other words now; Send Again sends them.",
    "Click a note to change its name, words or topics. Filter and Group by show them by topic, person, date or place.",
    "Topics... adds, renames, colors or takes away a topic. The Global ones start every effort; an effort can add its own."],
   ["Notes from a meeting stay on Schedule, under Meetings."])

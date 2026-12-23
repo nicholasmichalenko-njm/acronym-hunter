@@ -63,7 +63,7 @@ class SectionPanel(QWidget):
         self.ctx = QListWidget(); self.ctx.setMaximumHeight(150); self.ctx.setWordWrap(True)
         self.ctx.setContextMenuPolicy(Qt.CustomContextMenu)
         self.ctx.customContextMenuRequested.connect(lambda p: self.ctx_menu(self.ctx.viewport().mapToGlobal(p)))
-        self.ctx.itemDoubleClicked.connect(lambda _it: self.ctx_menu())
+        self.ctx.itemDoubleClicked.connect(lambda it: self.open_note(it.data(Qt.UserRole + 1)) if it.data(Qt.UserRole + 1) else self.ctx_menu())
         v.addWidget(self.ctx)
         self.ctx_empty = D.label("Nothing yet. A note pointed at this section, a meeting topic aimed at it, or a capture "
                                  "placed in it shows here.", "muted")
@@ -109,10 +109,12 @@ class SectionPanel(QWidget):
         ctx = SN.context(rec, label) if (rec is not None and label) else []
         self.ctx.clear()
         for c in ctx:
-            tag = SN.KIND_NAME.get(c["kind"], "") + (f" · {c['source']}" if c["source"] else "")
+            tag = c["source"] if c["key"].startswith("sent:") else SN.KIND_NAME.get(c["kind"], "") + (f" · {c['source']}" if c["source"] else "")
             used = USED_NAME.get(c["used"], "")
             it = QListWidgetItem(f"{tag}{'  (' + used + ')' if used else ''}\n{c['text']}")
-            it.setData(Qt.UserRole, c["key"])
+            it.setData(Qt.UserRole, c["key"]); it.setData(Qt.UserRole + 1, c.get("nid", ""))
+            if c.get("nid"):
+                it.setToolTip("Double-click to open the note")
             if c["used"]:
                 it.setForeground(QColor(D.tokens().get("muted", "#777777")))
             self.ctx.addItem(it)
@@ -269,13 +271,22 @@ class SectionPanel(QWidget):
         if it is None:
             return None
         key = it.data(Qt.UserRole)
+        nid = it.data(Qt.UserRole + 1)
         m = QMenu(self)
+        if nid:                                            # 4.331.0 (NT-2): its source opens the note
+            m.addAction("Open the Note", lambda: self.open_note(nid))
         m.addAction("Copy into guidance", lambda: self.use(key, "guidance"))
-        m.addAction("Send to authors", lambda: self.use(key, "authors"))
+        if not key.startswith("sent:"):                    # one sent here from a note already goes to them
+            m.addAction("Send to authors", lambda: self.use(key, "authors"))
         m.addAction("Keep as context", lambda: self.use(key, "context"))
         if run:
             m.exec(at or self.ctx.viewport().mapToGlobal(self.ctx.visualItemRect(it).bottomLeft()))
         return m
+
+    def open_note(self, nid):
+        from .notelinks import follow
+        self.flush()
+        return follow(self.host, nid)
 
     def use(self, key, how):
         M, rec = self.get_M(), self._rec()

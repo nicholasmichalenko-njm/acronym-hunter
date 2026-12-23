@@ -100,6 +100,7 @@ def file(rec, nid):
 
 
 def delete(rec, nid):
+    __import__("notesend").forget(rec, nid)         # 4.331.0: what was sent stays, with the name the note had
     return rec.remove_note(nid)
 
 

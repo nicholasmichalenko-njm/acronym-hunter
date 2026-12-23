@@ -2,6 +2,7 @@
 sent to, by its words. A note with no place in mind waits under To Sort on Overview's Notes tab ("sort" on the note).
 Rules only; nothing leaves the PC."""
 import notebook as NB
+import notesend as NS
 
 
 def inbox(rec):
@@ -14,35 +15,23 @@ def add(rec, text, who=None, name="", topics=(), config_dir=None):
 
 
 def targets(rec, sections=()):
-    """[(key, label)]: a note of the effort, an open question, each deliverable, and (3.83.0) each section of the structure."""
+    """[(key, label)]: kept as a note, and each place a note can go (4.331.0: notesend.py)."""
     import deliverables as DL
-    out = [("effort", "Keep as a Note"), ("question", "An Open Question for Us")]
+    out = [("effort", "Keep as a Note"), ("truth", "Wall of Truth"), ("checklist", "Submission Checklist"), ("custqa", "Customer Q&A"),
+           ("task", "Tasks"), ("question", "An Open Question for Us")]
     out += [(f"deliverable:{d['id']}", f"Deliverable: {d['name']}") for d in DL.items(rec)]
     out += [(f"section:{s}", f"Section: {s}") for s in sections if s]
     return out
 
 
-def send_from_inbox(rec, nid, target, who=None):
-    """A note goes where it belongs; it stays, and no longer waits. Returns its id, or None."""
-    n = NB.get(rec, nid)
-    kind, _sep, to = (target or "").partition(":")
-    if n is None:
+def send_from_inbox(rec, nid, target, who=None, part=""):
+    """A note, or the part of it given, goes where it belongs; it stays, and no longer waits. Returns its id, or None."""
+    if NB.get(rec, nid) is None:
         return None
-    if kind == "question":
-        rec.update_note(nid, question=True, who=who)
-    elif kind == "section" and to:                 # 3.83.0: a note pointed at a section of the structure
-        n["on"], n["on_id"], n["label"] = "section", to, to
-    elif kind == "deliverable":
-        import deliverables as DL
-        import delivmore as DM
-        if not DM.post(rec, to, n["text"], who=who):
-            return None
-        n["on"], n["on_id"], n["label"] = "deliverable", to, DL.get(rec, to)["name"]
-    elif kind != "effort":
-        return None
-    n.pop("sort", None)
-    rec.save()
-    return nid
+    if target == "effort":
+        NB.file(rec, nid)
+        return nid
+    return nid if NS.send(rec, nid, target, part, who=who) else None
 
 
 def send(rec, text, target, who=None, name="", topics=(), config_dir=None):
@@ -55,12 +44,16 @@ def send(rec, text, target, who=None, name="", topics=(), config_dir=None):
 
 
 def placed(rec, n):
-    """[(kind, words)]: where a note went."""
-    out = [(n["on"], n.get("label") or "")] if n.get("on") in ("section", "deliverable") else []
-    return out + ([("question", "Open Question" if not n.get("resolved") else "Question, Answered")] if n.get("question") else [])
+    """[(kind, words)]: where a note went, each place once."""
+    out = [(e["place"].get("kind"), NS.words(rec, e)) for e in NS.of_note(rec, n["id"])]
+    if n.get("on") in ("section", "deliverable"):          # pointed there before 4.331.0
+        out.append((n["on"], n.get("label") or ""))
+    if n.get("question"):
+        out.append(("question", "Open Question" if not n.get("resolved") else "Question, Answered"))
+    return list(dict.fromkeys(out))
 
 
-PLACES = (("section", "Section"), ("deliverable", "Deliverable"), ("question", "Open Question"))
+PLACES = NS.PLACES
 
 
 def remove(rec, nid):
