@@ -25,7 +25,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "prodstd": ("Formatting", "The formatting every document follows: fonts, numbering, tables, captions, page numbering and the template library"),
           "rules": ("Rules", "Every production rule in one list: how each is kept, on or off for every effort, and where its values live; and the rules Shred's Suggest reads by"),
           "globalstd": ("Global Standards", "The foundation every effort starts from. A change here is saved for everyone; an open effort keeps its own standards"),
-          "effortfmt": ("Effort Formatting", "This effort's own set of standards, and its formatting on top of it: fonts, sizes, margins and parts, and the RFP's rules"),
+          "effortfmt": ("Formatting", "What the customer requires, beside what this effort uses; then the effort's own set of standards and its formatting on top of it"),
           "training": ("Training library", "The picture lines that teach the reader, from every effort on this PC and from none: see them, fix them, correct the least sure in a session, send them to the trainer"),
           "shredacc": ("Accuracy", "How well the shred finds requirements, on your own set of public RFPs with answer keys you labeled in Shred"),
           "redline": ("Redlining", "A Word file of a PDF or a picture that reads like it, with a reviewer's comments placed where they were made"),

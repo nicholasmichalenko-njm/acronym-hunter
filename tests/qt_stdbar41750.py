@@ -191,7 +191,7 @@ check("... and Open in Excel opens the effort's workbook", os.path.basename(book
 
 # ------------------------------------------------------------------ one effort's formatting keeps its own band
 w.go("effortfmt"); app.processEvents()
-check("no bar on Effort Formatting", not vis(bar))
+check("the effort's Formatting page has the bar, on the effort's side (4.305.0)", vis(bar) and bar.side() == "effort" and bar.b_effort.text() == w.effort_name)
 w.prodstd_page.edit_effort(); app.processEvents()
 check("the full editor on one effort's formatting keeps its amber band and has no switch", w.stack.currentWidget() is w.prodstd_page
       and w.prodstd_page.mode == "effort" and not vis(bar) and not w.prodstd_page.band.isHidden())

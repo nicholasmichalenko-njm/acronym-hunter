@@ -603,12 +603,12 @@ def enter(page):
         return go_next(page)
     it = rows[0]
     took = 0
-    if not CM.kinds_of(it) and suggests_format(page, it):  # 4.303.0
-        if not take_format(page, it):
+    if not CM.kinds_of(it) and suggests_format(page, it):  # 4.303.0; 4.305.0 (SF-3): one the effort does not meet is his to choose
+        SFM = __import__("skqt.shredformat", fromlist=["x"])
+        if SFM.waits(page, it):
+            page.host.status("Choose Use or Keep in the menu: the effort does not meet this rule now.")
             return 0
-        done(page)
-        go_next(page)
-        return 1
+        return 1 if SFM.take(page, it["id"], False) else 0
     if not CM.kinds_of(it):
         k = _suggested_kind(page, it)
         if k:

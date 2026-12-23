@@ -23,7 +23,7 @@ import diag
 import effortset as ES
 from . import design as D, effortsetview as EV
 
-PAGES = frozenset(EV.STANDARDS | {"refs"})
+PAGES = frozenset(EV.STANDARDS | {"refs", "effortfmt"})   # 4.305.0 (SF-3): effortfmt, the effort's side of Formatting
 SHARED_ONLY = frozenset({"refs"})                 # the team's lists: one set, no copy of an effort's own
 ADD, BRING, EXCEL = "Add...", "Bring in from a Word file...", "Open in Excel"
 GLOBAL, EFFORT = "Global Standards", "This effort"
@@ -32,7 +32,7 @@ GLOBAL, EFFORT = "Global Standards", "This effort"
 def entering(host, step):
     """Before a page reads its values: leaving the standards pages puts This effort back in view and shares what was
     saved in the Global Standards. Returns True when the Global Standards left view."""
-    if step in PAGES or not ES.view_global(False):
+    if (step in PAGES and step != "effortfmt") or not ES.view_global(False):
         return False
     __import__("skqt.globalview", fromlist=["x"]).share_now(host)
     return True
@@ -40,6 +40,12 @@ def entering(host, step):
 
 def _effort_open(host):
     return bool(getattr(host, "effort_name", "")) and getattr(host, "ws", None) is not None and bool(ES.active())
+
+
+def opens_on_effort(host):
+    """4.305.0 (SF-3): Formatting in the menu opens on the effort's page: an effort is open, its role has the page, and
+    the Global Standards are not in view."""
+    return _effort_open(host) and not ES.viewing_global() and host.blocked("effortfmt") is None
 
 
 def _program(host):
@@ -78,8 +84,8 @@ class StdBar(QFrame):
         self.b_excel = D.button(EXCEL, None, lambda: self.open_excel())
         for b in (self.b_add, self.b_bring, self.b_excel):
             row.addWidget(b)
-        self.b_effortfmt = D.button("Effort Formatting...", None, lambda: self.host.go("effortfmt"),   # MP1: was a Setup tab
-                                    "This effort's formatting on top of its own standards: fonts, sizes, margins, parts and the RFP's rules")
+        self.b_effortfmt = D.button("What the Customer Requires", None, lambda: self.host.go("effortfmt"),   # MP1; 4.305.0 (SF-3)
+                                    "The customer's formatting rules, beside what this effort uses")
         row.addWidget(self.b_effortfmt)
         row.addSpacing(D.SPACE["m"])
         self.b_refused = QPushButton(""); self.b_refused.setObjectName("stdLink")
@@ -179,7 +185,7 @@ class StdBar(QFrame):
     def fill(self):
         can_effort = _effort_open(self.host) and self.step not in SHARED_ONLY
         side = self.side()
-        self.b_effort.setText("This program" if _program(self.host) else EFFORT)
+        self.b_effort.setText(self.host.effort_name.replace("&", "&&") or EFFORT)     # 4.305.0 (SF-3): the effort's name, never This effort
         self.b_effort.setVisible(can_effort)
         self.b_global.setChecked(side == "shared"); self.b_effort.setChecked(side == "effort")
         self.where.setText(self.where_words())
@@ -210,6 +216,12 @@ class StdBar(QFrame):
             ES.view_global(True)
         elif ES.view_global(False):
             __import__("skqt.globalview", fromlist=["x"]).share_now(self.host)     # what was saved there reaches everyone
+        if self.step == "effortfmt" and side == "shared":      # 4.305.0 (SF-3): the two sides of Formatting are two pages
+            self.host.go("prodstd")
+            return self.side()
+        if self.step == "prodstd" and side == "effort" and was == "shared" and self.host.blocked("effortfmt") is None:
+            self.host.go("effortfmt")
+            return self.side()
         if self.side() != was:
             if side == "shared":
                 diag.activity("standards_side_shared")

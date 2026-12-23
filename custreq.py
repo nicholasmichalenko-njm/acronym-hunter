@@ -229,3 +229,34 @@ def typed(what, value, where=""):
         return "Page limit", "Proposal" if whole else where, n
     v = SR.volume_key(where) if not whole else ""
     return "Format", f"{what} ({v})" if v else what if whole else f"{what} ({where})", value
+
+
+# ------------------------------------------------------------------ the matrix's Formatting group
+GROUP_NOTE = "The customer's formatting rules. None of these is a section to write."
+
+
+def rule_words(x):
+    """One rule in a line: 'Body text: at least 12-point (Volume II)'."""
+    where = "" if x["where"] in ("", "Whole proposal") or x["where"] in x["setting"] else f" ({x['where']})"
+    return f"{x['setting']}: {x['requires']}{where}" + (f", except {x['except']}" if x["except"] else "")
+
+
+def sheet(wb, xs, name=GROUP):
+    """The Formatting sheet of an exported matrix: each rule with its source and whether the effort meets it."""
+    from compliance import clean_chars
+    from openpyxl.styles import Alignment, Font, PatternFill
+    ws = wb.create_sheet(name)
+    ws.append([GROUP_NOTE]); ws["A1"].font = Font(italic=True, color="475569")
+    ws.append(["From", "Rule", "The effort uses", "Status", "The customer's words", "Source document"])
+    for c in ws[2]:
+        c.font = Font(bold=True, color="FFFFFF"); c.fill = PatternFill("solid", fgColor="0F766E")
+    for x in xs:
+        ws.append([clean_chars(v) for v in (x["from"], rule_words(x), x["uses"], x["status"], x["sentence"], x["doc"])])
+        for c in ws[ws.max_row]:
+            c.alignment = Alignment(vertical="top", wrap_text=True)
+            if isinstance(c.value, str) and c.value[:1] in "=+-@":
+                c.data_type = "s"
+    for col, w in zip("ABCDEF", (30, 44, 28, 22, 70, 28)):
+        ws.column_dimensions[col].width = w
+    ws.freeze_panes = "A3"
+    return ws

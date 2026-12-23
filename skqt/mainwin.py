@@ -381,6 +381,8 @@ class MainWindow(QMainWindow):
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from
         3.53.0 to 4.50.0 it opened Unfiled; Unfiled takes no new work). NO_EFFORT: the pages that need none."""
+        if key == "prodstd" and __import__("skqt.stdbar", fromlist=["x"]).opens_on_effort(self):
+            key = "effortfmt"                                    # 4.305.0 (SF-3): Formatting opens on what the customer requires
         return self.go(__import__("skqt.menudef", fromlist=["x"]).last_tab(self, {"home": "overview"}.get(key, key)))      # MP1 (call c): the tab last used; 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
 
     def work_on(self, name):
@@ -1085,6 +1087,8 @@ class MainWindow(QMainWindow):
         if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or (e == "assign" and SHOWN_AS.get(step, "assign") == "assign") or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
         self.page_crumb.setText(GROUP_OF.get(step, ""))
+        if step == "effortfmt" and self.effort_name:             # 4.305.0 (SF-3): his words, "the title should be that of the effort name"
+            t = f"{self.effort_name} Formatting"
         self.page_title.setText(t)
         self.beta_pill.setVisible(step in BETA)
         self.page_sub.setText(__import__("skqt.effortsetview", fromlist=["x"]).sub(self, step, sub))   # 4.32.0: which set a change goes to

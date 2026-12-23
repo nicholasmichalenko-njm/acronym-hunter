@@ -55,11 +55,7 @@ def fill(page, f, col, it, sug, fmt):
     f.sec = f.every = f.goes_add = f.put = f.show = f.goes_to = None
     marked = bool(CM.kinds_of(it))
     if fmt or (is_format(page, it) and not marked):
-        f.goes_to = QLabel("Goes to: Formatting"); col.addWidget(f.goes_to)
-        if not fmt:
-            f.show = _btn("Show in Formatting", "What the customer requires, beside what the effort uses", lambda: show_formatting(page))
-            col.addWidget(f.show)
-        return
+        return __import__("skqt.shredformat", fromlist=["x"]).fill(page, f, col, it, not fmt)      # 4.305.0 (SF-3)
     if not (marked or sug):
         return
     num, title = GT.heading(M, it)
