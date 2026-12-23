@@ -98,6 +98,11 @@ def run():
     pl = pu.places("QRV")
     check("... and each place of one, the first use said", [p["how"] for p in pl] == ["both", "term", "term"] and pl[0]["first"]
           and not pl[1]["first"], pl)
+    from skqt.purposebox import PlaceDialog
+    d = PlaceDialog(rv, pu); d.term.setCurrentText("QRV"); app.processEvents()
+    check("the window lists the term's places, the first use picked", d.at.count() == 3 and d.at.currentRow() == 0 and "first use" in d.at.item(0).text()
+          and d.picked()[0] == "QRV" and d.ok.text() == "Keep on Purpose", [d.at.item(i).text() for i in range(d.at.count())])
+    d.deleteLater()
     pu.mark_place("QRV", pl[0], "", "Dana Reed"); app.processEvents()
     rv.set_filter("On Purpose")
     check("On Purpose lists both as kept", names("On Purpose") == [("KPO", "kept"), ("QRV", "kept")], names("On Purpose"))
@@ -113,6 +118,16 @@ def run():
     pu.mark(reason="", who="Dana Reed"); sel("KPO", "before"); rv.take(); app.processEvents()
     rv.export_copy(); _w, now = texts(rv.copy_path())
     check("a term used once and kept as the acronym is not spelled out by the export", "The KGS links." in now, now)
+    rv.volume = "Volume I"; rv.load(v1); rv.set_filter("On Purpose"); app.processEvents()
+
+    # ---- a fix accepted first, then marked on purpose: the mark wins
+    rv.volume = "Volume IV"; rv.load(v1); rv.set_filter("To decide"); sel("KPO", "before"); rv.take(); rv.set_filter("Accepted")
+    pu.mark(rv.rows[0], reason="", who="Dana Reed"); app.processEvents()
+    check("accepted, then On Purpose: no longer among the accepted fixes", ("KPO", "before") not in names("Accepted")
+          and ("KPO", "before") in names("Denied"), names("Accepted"))
+    rv.set_filter("On Purpose"); sel("KPO", "kept"); rv.leave(); rv.set_filter("To decide"); sel("KPO", "before"); pu.mark(reason="", who="Dana Reed")
+    rv.set_filter("On Purpose"); sel("KPO", "kept"); rv.leave(); rv.undo(); app.processEvents()
+    check("let go, marked again, let go again, Undo: kept", names("On Purpose") == [("KPO", "kept")], names("On Purpose"))
     rv.volume = "Volume I"; rv.load(v1); rv.set_filter("On Purpose"); app.processEvents()
 
     # ---- before: the copy with comments
@@ -135,7 +150,11 @@ def run():
     data = __import__("json").load(open(ONP.shared_path(w.effort_path), encoding="utf-8"))["volumes"]["Volume I"]
     check("the macros' file has the kept one, and counts the undone one", [x["term"] for x in data["choices"]] == ["QRV"]
           and data["undone"] == 1, data)
+    check("the same term's other findings wait for that answer", ("KPO", "again") not in names(), names())
     rv.take(); app.processEvents()
+    sel("KPO", "again")
+    check("... then come back, warned: spelled out there is what the choice needs", "is being put back in paragraph 2" in rv.card.toPlainText(),
+          rv.card.toPlainText())
     check("Put It Back: under Accepted", ("KPO", "undone") in names("Accepted"), names("Accepted"))
     data = __import__("json").load(open(ONP.shared_path(w.effort_path), encoding="utf-8"))["volumes"]["Volume I"]
     check("... and no longer counted", data["undone"] == 0, data["undone"])

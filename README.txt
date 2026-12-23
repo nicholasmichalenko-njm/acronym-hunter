@@ -1592,6 +1592,21 @@ FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
     too when the customer gives them none of their own.
   - Rules shows the customer's space between paragraphs and their line spacing in tables.
 
+CHOICES MADE ON PURPOSE (4.315.0)
+  - On Acronyms > First use, On Purpose... (on a finding's card and its right-click) keeps the draft's words there, with a
+    short reason if you want one, and answers the finding. The On Purpose button beside the counts lists what is kept in
+    the volume; Mark a Term..., under it, keeps any place of any term on the list, one with no finding too.
+  - A choice is kept with its term and its sentence, for its volume, so a reworked sentence in the next draft is still
+    found. Its draft, the person and the day are kept with it.
+  - Copy with Comments makes a copy, <draft> (on purpose).docx, with a Word comment on each choice, to give the person
+    editing it. Only choices marked On Purpose get one.
+  - When the next draft undid a choice, it is first under To decide with what it was, what it is now and why. Put It Back
+    makes it a tracked change in the exported copy; Not on Purpose Anymore keeps the draft's words. Other findings on that
+    term wait until you answer. The Overview's board counts it as left to do.
+  - A term that is gone from the volume is listed under On Purpose, with nothing to put back.
+  - Submission Check says when comments by Stationkeeper are left in a file. Copy without Them, under On Purpose, makes a
+    copy without them; comments by people stay. The draft itself is never changed.
+
 WHOSE JOB EACH ONE IS (4.314.0)
   - On the board on the Overview, Mine shows the jobs that are yours and Everyone shows them all; the one you pick is kept.
     Yours are the ones given to you by name (your name in Settings) and the ones given to nobody that your role opens.

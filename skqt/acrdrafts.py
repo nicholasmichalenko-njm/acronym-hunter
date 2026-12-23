@@ -604,6 +604,8 @@ class DraftsCheck(QWidget):
         return self.copy_path()
 
     def _answer_of(self, f):
+        if f["kind"] in PB.KINDS:                              # 4.315.0 (BD-E): as listed now, never an answer of an earlier mark
+            return {ACCEPTED: FX.FIX, DENIED: FX.LEAVE}.get(self.state_of(f))
         return FX.answers(self._ws(), self.vol()).get(FX.key(f))
 
     def _place(self, f, what):

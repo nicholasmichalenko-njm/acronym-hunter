@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.315.0": ["Choices made on purpose (your words of 2026-12-22: \"some of what we had as first use and some not were deliberate choices we made\"; your pick: \"Warn before, catch after\"). On Acronyms > First use, On Purpose... on a finding keeps the words as they are, with a short reason. Mark a Term..., under the On Purpose button, does it for any place of any term.",
+                "Before: Copy with Comments makes a copy of the draft with a Word comment on each choice, for the person editing it. After: a choice the next draft undid is the first thing to decide, with what it was, what it is now and why. Put It Back makes it a tracked change in the exported copy. Submission Check names Stationkeeper's comments left in a file, and Copy without Them takes them out."],
     "4.314.0": ["Whose job each one is (your pick of 2026-12-22: \"Role first, then assign by name\"). On the Overview's board, Mine shows the jobs that are yours and Everyone shows them all. Yours are the ones given to you by name, and the ones given to nobody that your role opens. The orange button goes to one of yours first.",
                 "Whose Jobs, on the board, is where the proposal manager gives a job to a person, or one draft of it to someone else. The name shows on its row, and the job is on that person's My Work until it is complete."],
     "4.306.1": ["Fixed: the app could close by itself while opening, or whenever its window stopped answering for five seconds. The part of the app "

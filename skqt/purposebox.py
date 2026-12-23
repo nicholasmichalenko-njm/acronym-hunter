@@ -5,7 +5,7 @@ his pick 2026-12-22 16:08 MT, "Warn before, catch after"). The rules are onpurpo
   a Term... does the same for any place of any term, one the app found nothing wrong with too.
 - The On Purpose chip lists what is kept, and what is no longer in the volume.
 - A choice this draft undid is the first thing to decide: Put It Back (a tracked change in the copy, as every accepted fix)
-  or Not on Purpose Anymore. The app's own finding at the same place waits for that answer, so one place asks once.
+  or Not on Purpose Anymore. The app's findings on that term wait for that answer.
 - Copy with Comments: a Word comment on each choice the draft still has, for the person editing it. Copy without Them:
   a draft that came back with Stationkeeper's comments, cleaned; a person's own comments stay.
 The draft is only read. Plain Qt; rules only (No AI); nothing leaves the PC."""
@@ -18,6 +18,7 @@ import firstusefix as FX
 import firstuseplaces as FP
 import onpurpose as ONP
 from . import design as D
+from .titlecase import keep
 
 CHIP = "On Purpose"
 UNDONE, KEPT, GONE = "undone", "kept", "gone"            # a choice's row among the findings
@@ -93,8 +94,9 @@ class Purpose:
                 FX.answer(self._ws(), rv.vol(), f, FX.LEAVE)
 
     def waits(self, f):
-        """The app's own finding at a choice this draft undid, while that choice is to decide or is being put back."""
-        return f["kind"] in FX.KINDS and bool(self._over(f, [c for c in self.rows if c["kind"] == UNDONE and not self._gone(c)]))
+        """A finding on a term whose choice this draft undid waits for that answer: putting it back changes what is right."""
+        return f["kind"] in FX.KINDS and any(c["kind"] == UNDONE and c["term"] == f["term"] and self.rv.state_of(c) == "To decide"
+                                             for c in self.rows)
 
     def answer(self, f, what):
         """A choice's row answered: let go or kept again, and the app's findings at its place follow."""
@@ -162,6 +164,9 @@ class Purpose:
         if c is None:
             rv.host.status(f"{term} is not written there, so there is nothing to keep.")
             return None
+        at = {"first": (para, start, end)}
+        for f in [f for f in rv.report["findings"] if f["kind"] in FX.KINDS and self._over(f, [at])]:
+            FX.answer(ws, rv.vol(), f, FX.LEAVE)               # a fix accepted there before gives way to the choice
         diag.activity("first_use_on_purpose", n=len(ONP.choices(ws, rv.vol())))
         rv.again()
         rv.host.status(f"{term} is kept as it is in paragraph {para + 1}. The next draft is checked for it.")
@@ -196,7 +201,7 @@ class Purpose:
         esc = html.escape
         body = f"<h2>{esc(f['term'])}</h2><p><b>{HEADS[f['kind']]}</b></p>"
         if f["kind"] == GONE:
-            body += f"<p>{esc(f['term'])} is no longer in this volume, or the sentence it was kept in was cut. There is nothing to put back.</p>"
+            body += f"<p>{esc(f['term'])} is no longer in this volume, or the words around it were cut. There is nothing to put back.</p>"
             body += f"<p style='color:gray'>It was in: {esc(c['sentence'])}</p>"
         else:
             body += f"<p style='color:gray'>{esc(f['where'])}</p>"
@@ -218,9 +223,15 @@ class Purpose:
         """On a finding's card: On Purpose..., and a warning when its fix would change a choice."""
         if f["kind"] not in FX.KINDS or not FP.spots(f):
             return ""
-        hit = self.touches(f)
-        warn = (f"<p><b>Its fix also changes a place kept on purpose</b> (paragraph {', '.join(str(c['para']) for c in hit)}).</p>"
-                if hit and self.rv.state_of(f) != "Denied" else "")
+        warn, hit = "", self.touches(f)
+        back = next((c for c in self.rows if c["kind"] == UNDONE and c["term"] == f["term"] and any(x is c for x in self.rv.taken)), None)
+        if self.rv.state_of(f) == "Denied":
+            pass
+        elif back is not None:
+            warn = (f"<p><b>{html.escape(f['term'])} is being put back in paragraph {back['para']}</b>, as it was on purpose, so this may be "
+                    f"right as it is. Deny leaves it.</p>")
+        elif hit:
+            warn = f"<p><b>Its fix also changes a place kept on purpose</b> (paragraph {', '.join(str(c['para']) for c in hit)}).</p>"
         return warn + f"<p><a href='purpose'>{MARK}</a> &nbsp; <span style='color:gray'>These words are a choice: keep them, and check the next draft for them.</span></p>"
 
     # ------------------------------------------------------------ the copies
@@ -304,7 +315,7 @@ class PlaceDialog(__import__("PySide6.QtWidgets", fromlist=["x"]).QDialog):
         self.setWindowTitle("Mark a Term"); self.resize(680, 440)
         v = QVBoxLayout(self)
         v.addWidget(D.label("Pick a term, then the place whose words are a choice.", "muted"))
-        self.term = QComboBox(); __import__("titlecase").keep(self.term); self.term.addItems(pu.terms()); v.addWidget(self.term)
+        self.term = QComboBox(); keep(self.term); self.term.addItems(pu.terms()); v.addWidget(self.term)
         self.at = QListWidget(); self.at.setWordWrap(True); v.addWidget(self.at, 1)
         self.why = _reason_row(v)
         self.ok = _buttons(self, v).button(QDialogButtonBox.Ok)
