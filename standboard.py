@@ -6,6 +6,7 @@ board(ws, effort_path, M, L, reqs) -> {"jobs": [row], "docs": [row]}; a job with
     row {"key", "name", "says", "state", "part" (0 to 1), "go": {"page", "doc", "path"}, "pages", "over", "kids": [row], "level"}
     a kid's key is "job|document" in both views, so the place a person stopped is found in either
 percent(row): the row's bar and its number (4.325.0)
+last_says(last, label, what): "Draft 1 was 100%. Draft 2 is not checked yet", a new draft's row until its tool is run (4.329.0)
 next_key(board, stop, may) -> the key the one orange button is on, or ""
 worked(ws, who, place), stopped(ws, who): what each person worked on last {"job", "doc", "at", "file", "page", "term"}
 put(board, status, doc): one job's new status, on both views (the line in a tool was read again)
@@ -51,8 +52,13 @@ def percent(r):
     return min(99, max(1, round(100 * r["part"])))
 
 
+def last_says(last, label, what="checked"):
+    return f"{last['label']} was {percent(last)}%. {label or 'This draft'} is not {what} yet"
+
+
 def job_row(s, key=None, name=None, level="job"):
-    return _row(key or s["job"], name or s["name"], s["state"], says_of(s), s["part"], PAGE[s["job"]], level)
+    last = dict(s["last"], now=s["label"]) if s.get("last") else None
+    return _row(key or s["job"], name or s["name"], s["state"], last_says(last, s["label"]) if last else says_of(s), s["part"], PAGE[s["job"]], level, last=last)
 
 
 def roll(kids):
@@ -93,11 +99,20 @@ def _drafts(ws, M):
     return out
 
 
+def _acronym_part(got):
+    """(its three lines, how many are done, how much is done 0 to 1)"""
+    lines = [("scanned", got["scanned"]), ("decided", got["decided"]), ("firstuse", got["firstuse"])]
+    part = sum((1.0 if not x[0] else max(0.0, (x[1] - x[0]) / x[1]) if x[1] else 0.0) for _k, x in lines if x) / 3
+    return lines, sum(1 for _k, x in lines if x and not x[0]), part
+
+
 def _acronym_kid(r, got):
     """One draft's acronyms: scanned, its finds decided, its first use answered. got: donefacts.draft_acronyms()[volume]."""
-    lines = [("scanned", got["scanned"], "scan the draft"), ("decided", got["decided"], "decide its finds"), ("firstuse", got["firstuse"], "answer first use")]
-    n = sum(1 for _k, x, _w in lines if x and not x[0])
-    part = sum((1.0 if not x[0] else max(0.0, (x[1] - x[0]) / x[1]) if x[1] else 0.0) for _k, x, _w in lines if x) / 3
+    lines, n, part = _acronym_part(got)
+    label, last = (r.get("place") or {}).get("label") or "", None
+    if got.get("last"):
+        _l, done, share = _acronym_part(got["last"])
+        last = {"label": got["was"], "state": DL.COMPLETE if done == 3 else DL.IN_PROGRESS, "part": share, "now": label}
     if not got["scanned"][0] and n == 3:
         state = DL.COMPLETE
     elif got["was"]:                                       # an earlier draft was read: this one only needs what is new
@@ -105,14 +120,14 @@ def _acronym_kid(r, got):
     else:
         state = DL.IN_PROGRESS if not got["scanned"][0] else DL.NOT_STARTED
     if got["scanned"][0]:
-        says = f"Scanned on {got['was']}. This draft is not scanned yet" if got["was"] else "Not scanned yet"
+        says = last_says(last, label, "scanned") if last else "Not scanned yet"
     else:
         bits = []
-        for k, x, _w in lines[1:]:
+        for k, x in lines[1:]:
             what = {"decided": "finds decided", "firstuse": "first uses answered"}[k]
             bits.append(f"{x[1] - x[0]} of {x[1]} {what}" if x and x[1] else f"No {what.split()[0]} left" if x else f"{what.capitalize()}: not known yet")
         says = ". ".join(bits)
-    k = _row(f"acronyms|{r['id']}", r["shown"], state, says, part, PAGE["acronyms"], "doc")
+    k = _row(f"acronyms|{r['id']}", r["shown"], state, says, part, PAGE["acronyms"], "doc", last=last)
     k["go"].update(doc=r["id"], path=r["file"], volume=r["volume"])
     return k
 
@@ -205,6 +220,17 @@ def board(ws, effort_path="", M=None, L=None, reqs=None):
     return b
 
 
+def _last_of(kids):
+    """Where the last draft stood over all its jobs, while none is begun on the new one; None when the jobs name different drafts."""
+    lasts = [k.get("last") for k in kids]
+    names = {(x["label"], x["now"]) for x in lasts if x}
+    if len(names) != 1 or any(not x and k["state"] != DL.NOT_STARTED for x, k in zip(lasts, kids)):
+        return None
+    done = all(x and x["state"] == DL.COMPLETE for x in lasts)
+    label, now = names.pop()
+    return {"label": label, "now": now, "state": DL.COMPLETE if done else DL.IN_PROGRESS, "part": sum(x["part"] for x in lasts if x) / len(kids)}
+
+
 def _by_document(b):
     """The same rows the other way: each draft with its jobs, each customer document Shred reads, then the whole effort."""
     kids, name, docs = {}, {j: n for j, n, _l in DL.JOBS}, []
@@ -216,6 +242,9 @@ def _by_document(b):
         mine = [dict(k, name=name[j], level="job") for j, k in kids.pop(r["id"], []) if j != "shred"]
         if mine:
             _rolled(row, mine, "job", "jobs")
+            last = _last_of(mine)
+            if last:
+                row["says"] = last_says(last, last["now"])
             first = next((k for k in mine if k["state"] != DL.COMPLETE), mine[0])
             row["go"] = dict(first["go"])
         pg = b["pages"].get(r["id"])
@@ -249,7 +278,7 @@ def put(b, s, doc=""):
             if k is None:
                 return b
             new = job_row(s, k["key"], k["name"], "doc")
-            k.update({x: new[x] for x in ("state", "says", "part", "button")})
+            k.update({x: new[x] for x in ("state", "says", "part", "button", "last")})
             _rolled(row, row["kids"], "draft", "drafts")
         else:
             new = _shred_row(s, b["reqs"], b.get("pieces")) if s["job"] == "shred" else dict(job_row(s), kids=row["kids"])

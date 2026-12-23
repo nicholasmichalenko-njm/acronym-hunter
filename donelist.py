@@ -3,9 +3,10 @@ one's lines, and where a job stands. The app ticks the lines it can count (donef
 workrecord.py for what a tool found on a draft); a person ticks the by-eye ones, with their name and the draft. The line
 at the top of each tool (skqt/finishline.py) shows it; nothing here locks anything (call d).
 
-status(job, facts, rec, place, out) -> {"job", "name", "lines", "done", "of", "part", "state", "says", "label"}
+status(job, facts, rec, place, out) -> {"job", "name", "lines", "done", "of", "part", "state", "says", "label", "last"}
     part (4.325.0): 0 to 1, how much is done, where a line half done counts as half
-    facts {line: {"left", "total", "detail", "wait", "none", "parts", "says"}, "basis": {line: what a tick is given on}}
+    last (4.329.0): {"label", "state", "part"}, where the last draft stood, while nothing is recorded on this one; else None
+    facts {line: {"left", "total", "detail", "wait", "none", "parts", "says"}, "basis": {line: what a tick is given on}, "last": the last draft's own facts}
         left 0 is done; wait: how many are with other people; none: why the line does not apply (it is not counted);
         parts [{"key", "name", "basis", "marked"}]: one tick each (marked: when it was ticked on the tool's own page); says: what is wrong, in words. A line the facts do not name is read from the record.
     place: the document and draft (workrecord.where) for the jobs done draft by draft (BY_DRAFT); the others are the
@@ -152,6 +153,12 @@ def _share(r):
     return max(0.0, (r["total"] - r["left"] - r["wait"]) / r["total"])
 
 
+def _last(job, facts, rec, place, was, out):
+    """Where the draft worked on before this one stood, from its own record."""
+    s = status(job, facts.get("last"), rec, dict(place, draft=was["draft"], label=was.get("label") or ""), out)
+    return {"label": was.get("label") or "The last draft", "state": s["state"], "part": s["part"]} if s["of"] else None
+
+
 def status(job, facts, rec, place=None, out=None):
     place = place or EFFORT
     facts, off = facts or {}, (out or {}).get(job) or []
@@ -202,4 +209,5 @@ def status(job, facts, rec, place=None, out=None):
         state = IN_PROGRESS if of and (n or begun) else NOT_STARTED
     label = place.get("label") or facts.get("label") or ""
     says = f"{state}: {n} of {of} done" + (f" on {label}" if label else "") if of else f"{state}: no lines apply"
-    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "part": sum(map(_share, mine)) / of if of else 0.0, "state": state, "says": says, "label": label}
+    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "part": sum(map(_share, mine)) / of if of else 0.0, "state": state, "says": says, "label": label,
+            "last": _last(job, facts, rec, place, was, out) if was and not entry else None}

@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.329.0": ["On Where Things Stand, a new draft's row now says how far the last draft got, such as Draft 1 was 100%. Draft 2 is not checked yet.",
+                "It shows for Technical Edit, Formatting and Acronyms, and for the draft itself under By Document, until you run the tool on the new draft."],
     "4.325.0": ["Fixed: on Where Things Stand, a document in Shred now shows its own progress, such as 54 of 93 pieces decided, in place of Not started.",
                 "Every row shows its percentage beside its state. It counts the work itself, so a job half done reads 50%, and 100% means Complete.",
                 "Ticking a document done on Shred is now the same tick as Each document is read to the end, in either place."],

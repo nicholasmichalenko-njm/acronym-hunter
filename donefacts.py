@@ -177,6 +177,13 @@ def _list_sig(rows):
     return _sig(sorted([str(r.get("Term") or ""), str(r.get("Definition") or "").strip()] for r in rows))
 
 
+def _first_use_files(effort_path):
+    """{volume: the draft's file its first use was last checked on}"""
+    import firstusefix as FX
+    kept = FX._read(FX.path(effort_path)).get("volumes", {}) if effort_path else {}
+    return {v: (e or {}).get("draft") for v, e in kept.items()}
+
+
 def _readings(ws, effort_path, drafts, newest):
     """({volume: (this draft is scanned, its first use is checked)}, {volume: its first uses, None: never checked})"""
     import acrchecks as AK
@@ -191,9 +198,14 @@ def _readings(ws, effort_path, drafts, newest):
     return reads, vols
 
 
+def _unanswered(finds):
+    return None if finds is None else (sum(1 for f in finds if not f.get("answer")), len(finds))
+
+
 def draft_acronyms(ws, effort_path, M, drafts):
     """What each draft's acronyms hold (4.302.0, BD-C), for the board: {volume: {"scanned", "decided", "firstuse": (left,
-    total) or None when not known, "was": the earlier draft scanned, when this one is not or was not the first}}."""
+    total) or None when not known, "was": the earlier draft scanned, when this one is not or was not the first, "last" (4.329.0):
+    the same three for that earlier draft while this one is not scanned, else None}}."""
     import acrchecks as AK
     import draftvols as DV
     out = {}
@@ -202,16 +214,18 @@ def draft_acronyms(ws, effort_path, M, drafts):
         labels = {v["id"]: v.get("label") or v.get("file") or "" for d in lib.all for v in d.get("versions") or []}
         reads, vols = _readings(ws, effort_path, drafts, {d["id"]: d["versions"][-1] for d in lib.all if d.get("versions")})
         e = ((__import__("workrecord").Record(ws).job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("decided") or {}
-        by = e.get("docs") or {}
+        by, first = e.get("docs") or {}, _first_use_files(effort_path)
         for r in drafts:
             ok, fresh = reads[r["volume"]]
             h = AK.history(ws, r["volume"])
             was = h[-1] if h and not ok else h[-2] if len(h) > 1 else None
-            n = by.get(f"{DV.FROM}: {r['volume']}") or by.get(os.path.basename(r["file"]))
+            n = by.get(f"{DV.FROM}: {r['volume']}") or by.get(os.path.basename(r["file"])) or (by.get(was.get("file")) if was and not ok else None)
+            decided = tuple(n) if n else (0, 0) if by or e.get("left") == 0 else None
             fs = vols[r["volume"]] if fresh else None
+            old = vols[r["volume"]] if was and not ok and first.get(r["volume"]) == was.get("file") else None
             out[r["volume"]] = {"scanned": (0 if ok else 1, 1), "was": (labels.get(was.get("version")) or was.get("file") or "an earlier draft") if was else "",
-                                "decided": (tuple(n) if n else (0, 0) if by or e.get("left") == 0 else None) if ok else None,
-                                "firstuse": None if fs is None else (sum(1 for f in fs if not f.get("answer")), len(fs))}
+                                "decided": decided if ok else None, "firstuse": _unanswered(fs),
+                                "last": {"scanned": (0, 1), "decided": decided, "firstuse": _unanswered(old)} if was and not ok else None}
     except Exception:  # noqa: BLE001  not known is not done
         import diag
         diag.swallowed()
@@ -338,7 +352,22 @@ def by_draft(job, ws, rec, place, path, rows):
         out["customer"] = {"none": "No customer rule"}
     elif was and was.get("rules") != _sig(sorted(map(repr, want.items()))):
         out["customer"] = {"left": 1, "detail": "The customer's rules changed, audit again"}
+    old = None if rec.job(job, place) else rec.earlier(job, place)
+    if old:                                              # 4.329.0: where the last draft stood, by its own record and count
+        out["last"] = last = {} if old.get("complete") else {"pages": FL.pages(ws, _version_path(ws, place["doc"], old), rows)}
+        if old.get("complete"):                          # it was all done: a rule or limit that came later takes nothing back
+            last.update({k: {"none": "Not asked for then"} for k in ("pages", "customer") if k not in (old.get("lines") or {})})
+        elif not want:
+            last["customer"] = {"none": "No customer rule"}
     return out
+
+
+def _version_path(ws, doc, entry):
+    """The file of an earlier draft in the record; its name when it is no longer on Documents."""
+    import draftvols as DV
+    lib = DV._library(ws)
+    v = next((v for d in (lib.all if lib is not None else ()) if d["id"] == doc for v in d["versions"] if v["id"] == entry["draft"]), None)
+    return (lib.path_of(v) if v else "") or entry.get("file") or ""
 
 
 def audited(rec, place, chk, broken, rows, who=None):

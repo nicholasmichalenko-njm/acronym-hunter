@@ -5718,3 +5718,8 @@ PROGRESS ON WHERE THINGS STAND (4.325.0)
   - Open Shred's row for each document: how many of its pieces are decided, and whether it was read to the end. When
     every piece is decided and the document is not ticked done yet, it reads 99%.
   - Ticking a document done on Shred, or in the list under Shred's title, is the same tick.
+
+A NEW DRAFT ON WHERE THINGS STAND (4.329.0)
+  - When a new draft comes in, its row says how far the last draft got: "Draft 1 was 100%. Draft 2 is not checked yet".
+    The new draft's own percentage starts at 0% and climbs as you run the tools on it.
+  - By Document, the draft's own row says the same over its three jobs together.

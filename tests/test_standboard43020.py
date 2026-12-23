@@ -100,7 +100,7 @@ check("the same count is written once", DF.decided(WR.Record(ws), 18, 90, "Dana"
 f2 = docx("Kestrel Volume I Technical Draft 2.docx", "The KTV flies I again and the KSF watches.")
 lib.load(); lib.add(f2, [{"x": "The KTV flies I again and the KSF watches."}], doc_id=ids["I"], role="reference")
 b = SB.board(ws, path); a, t = row(b, f"acronyms|{ids['I']}"), row(b, f"techedit|{ids['I']}")
-check("a new draft: look again, and which draft was done", a["state"] == t["state"] == DL.LOOK_AGAIN and a["says"].startswith("Scanned on "), (a, t))
+check("a new draft: look again, and how far the last draft got (4.329.0)", a["state"] == t["state"] == DL.LOOK_AGAIN and a["says"] == "Draft 1 was 57%. Draft 2 is not scanned yet" and t["says"].startswith("Draft 1 was 100%"), (a, t))
 
 # pages
 rows = [{"kind": "Page limit", "subject": "Volume I", "value": "50 pages"}]
