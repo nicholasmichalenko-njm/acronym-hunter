@@ -80,7 +80,7 @@ stop = SB.stopped(w.ws, w.finish_line.me() or __import__("sincelast").me())
 check("a tick is work: where the person stopped is kept", stop and stop["job"] == "techedit" and stop.get("doc") == ids["II"], stop)
 check("the board in hand is in step with the line at once", SB.every(w.board)[k2]["state"] == DL.IN_PROGRESS, SB.every(w.board)[k2])
 w.go("overview"); app.processEvents()
-check("the orange button is that draft's, and says so", S.next == k2 and orange() == [k2] and "You stopped here today" in S.rows[k2].says.text(), (S.next, orange(), S.rows[k2].says.text()))
+check("the orange button is that draft's, and says so", S.next == k2 and orange() == [k2] and S.rows[k2].says.text().startswith("You stopped here today"), (S.next, orange(), S.rows[k2].says.text()))
 S.toggle("techedit")
 check("its job closed: the job's button is the orange one and goes there", orange() == ["techedit"] and S.rows["techedit"].btn.text() == "Continue", orange())
 pg.draft.setCurrentIndex(0)
@@ -117,6 +117,10 @@ with open(os.path.join(ED.folder(path), "page_count_word.json"), "w", encoding="
 w.go("overview"); S.by("docs"); app.processEvents()
 r = S.rows[ids["I"]]
 check("a draft over its limit says so on its row", "33" in r.pages.text() and "30" in r.pages.text() and r.r["over"] and r.pages.isVisibleTo(w), r.pages.text())
+check("... short, so the draft's name still shows; the rest of it is the hover", r.pages.text() == "33 of 30 pages" and "3 over" in r.pages.toolTip()
+      and r.name.width() > 200, (r.pages.text(), r.pages.toolTip(), r.name.width()))
+r.name.setFixedWidth(90); app.processEvents()
+check("... a name too long for its row ends with an ellipsis", r.name.text().endswith("\u2026") and "Volume I technical & cost" in r.name.toolTip(), (r.name.text(), r.name.toolTip()))
 check("... one with no count says nothing", not S.rows[ids["II"]].pages.isVisibleTo(w))
 
 # the menu

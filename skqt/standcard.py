@@ -41,6 +41,17 @@ class Line(QLabel):
         p.drawText(r, Qt.AlignLeft | Qt.AlignVCenter, self.fontMetrics().elidedText(self.text(), Qt.ElideRight, r.width()))
 
 
+class Name(QPushButton):
+    """A row's name that opens it: the arrow and the name, cut with an ellipsis where the row ends."""
+    def __init__(self, arrow, name):
+        super().__init__((arrow + name).replace("&", "&&"))
+        self.words = arrow + name
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self.setText(self.fontMetrics().elidedText(self.words, Qt.ElideRight, self.width() - 4).replace("&", "&&"))
+
+
 class Row(QFrame):
     def __init__(self, card, r, under=False):
         super().__init__()
@@ -52,8 +63,8 @@ class Row(QFrame):
         shown = tc(r["name"]) if r["name"] in JOBS else r["name"]     # a job's name is a title; a document's is as written
         kids, on = bool(r["kids"]), r["key"] in card.opened
         if kids:
-            self.name = QPushButton(("▾  " if on else "▸  ") + shown.replace("&", "&&")); self.name.setObjectName("standName"); self.name.setFlat(True)
-            self.name.setCursor(Qt.PointingHandCursor); self.name.setToolTip("Close the row" if on else "Open the row")
+            self.name = Name("▾  " if on else "▸  ", shown); self.name.setObjectName("standName"); self.name.setFlat(True)
+            self.name.setCursor(Qt.PointingHandCursor); self.name.setToolTip(f"{shown}\nClick to {'close' if on else 'open'} the row")
             self.name.setAccessibleName(f"{r['name']}, {'open' if on else 'closed'}")
             D.themed(self.name, lambda t: f"QPushButton#standName{{border:none;min-height:0;background:transparent;text-align:left;padding:0;font-weight:600;color:{t['text']}}}"
                                           f"QPushButton#standName:hover{{text-decoration:underline}}QPushButton#standName:focus{{border-bottom:2px solid {t['accent']}}}")
@@ -65,10 +76,11 @@ class Row(QFrame):
         if not kids and not under:
             self.name.setContentsMargins(IN, 0, 0, 0)
         g.addWidget(self.name, 0, 0)
-        says = r["says"] + ("" if r["says"].endswith(".") or not card.stop_words(r) else ".") + (" " + card.stop_words(r) if card.stop_words(r) else "")
+        says = " ".join(x for x in (card.stop_words(r), r["says"]) if x)
         self.says = Line(says, "muted"); self.says.setFixedHeight(18); self.says.setContentsMargins(0 if under else IN, 0, 0, 0)
         g.addWidget(self.says, 1, 0)
-        self.pages = D.label(r["pages"], None, wrap=False); keep(self.pages)
+        self.pages = D.label(r["pages"].split(" (")[0].split(",")[0], None, wrap=False); keep(self.pages)   # 33 of 30 pages
+        self.pages.setToolTip(r["pages"])
         D.themed(self.pages, lambda t, k="warn" if r["over"] else "muted": f"color:{t[k]}")
         self.pages.setVisible(bool(r["pages"])); g.addWidget(self.pages, 0, 1, 2, 1, Qt.AlignRight | Qt.AlignVCenter)
         tone = TONE[r["state"]]
