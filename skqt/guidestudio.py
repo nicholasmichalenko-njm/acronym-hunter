@@ -235,7 +235,7 @@ CALENDAR = ("calendar", "The effort", "Calendar",
   "Every dated thing in the effort on one page: the month with each such day marked, the list of the day you pick, "
   "and the next dated things. The due date, questions due, stages, gate goals, tasks, reviews and meetings feed it "
   "by themselves.",
-  "Daily. It is also the right column of the Overview.",
+  "Daily. It is the first view of Schedule, a tab of the Overview; the next dates also show beside Where Things Stand.",
   ["Click a day for its list. Today brings the month and the list back to today. Add a date... adds a due date, a "
    "meeting, a review or a milestone on the day picked.",
    "Set the due date by clicking it at the top of the Overview. A task's date is set on Tasks.",
@@ -243,10 +243,10 @@ CALENDAR = ("calendar", "The effort", "Calendar",
    "on this page a few seconds after you save. A due date or a stage typed in Excel waits for the proposal manager.",
    "With no effort open the page lists every effort's dates, each naming its effort; Open on a row (or a double-click) "
    "opens that effort on its Calendar. With one open, Other efforts lists the rest under it. A program has no calendar."],
-  ["The Overview's All cards tab keeps the calendar card with the calendar file (.ics)."])
+  ["Schedule opens on the view you used last: Calendar, Tasks or Meetings."])
 
 TASKS = ("tasks", "The effort", "Tasks",
-  "One page, two views. This effort lists its tasks by gate, late ones first. Mine, across efforts lists one person's "
+  "The second view of Schedule, a tab of the Overview. This effort lists its tasks by gate, late ones first. Mine, across efforts lists one person's "
   "items in every effort on this PC as Late, Today, This week and Later.",
   "Many times a day: what is mine, what is late, what to chase.",
   ["Add a task... takes what, who, by when and what it is about.",

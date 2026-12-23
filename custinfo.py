@@ -171,7 +171,7 @@ def set_fact(rec, label, value, how="typed", who="", source=None, replace=None, 
             return why
         if not value:
             _store(rec)[label] = {"value": "", "how": "", "by": "", "on": "", "source": {}}
-            rec.log("effort", f"Customer information: {label} cleared", who=who or None, save=True)
+            rec.log("effort", f"Customer profile: {label} cleared", who=who or None, save=True)
             return "cleared"
         src = {k: _clean((source or {}).get(k), 200) for k in ("doc", "page", "loc", "sid") if (source or {}).get(k)}
         _store(rec)[label] = {"value": _live(rec, label, effort) or value, "how": "captured" if how == "captured" else "typed",
@@ -185,7 +185,7 @@ def set_fact(rec, label, value, how="typed", who="", source=None, replace=None, 
         if not cur["value"]:
             return "same"
         _store(rec)[label] = {"value": "", "how": "", "by": "", "on": "", "source": {}}
-        rec.log("effort", f"Customer information: {label} cleared", who=who or None, save=True)
+        rec.log("effort", f"Customer profile: {label} cleared", who=who or None, save=True)
         return "cleared"
     if cur["value"] and _same(cur["value"], value):
         return "same"
@@ -196,7 +196,7 @@ def set_fact(rec, label, value, how="typed", who="", source=None, replace=None, 
     src = {k: _clean((source or {}).get(k), 200) for k in ("doc", "page", "loc", "sid") if (source or {}).get(k)}
     _store(rec)[label] = {"value": value, "how": "captured" if how == "captured" else "typed", "by": _clean(who, 80),
                           "on": datetime.date.today().isoformat(), "source": src}
-    rec.log("effort", f"Customer information: {label} {'captured' if how == 'captured' else 'typed'}", who=who or None, save=True)
+    rec.log("effort", f"Customer profile: {label} {'captured' if how == 'captured' else 'typed'}", who=who or None, save=True)
     return "set"
 
 
@@ -264,7 +264,7 @@ def set_role(rec, cid, role, who=""):
     if c is None or c.get("role", "") == _clean(role, 60):
         return False
     c["role"] = _clean(role, 60)
-    rec.log("effort", f"Customer information: {c.get('name') or 'a contact'} is {c['role'] or 'no role'}", who=who or None, save=True)
+    rec.log("effort", f"Customer profile: {c.get('name') or 'a contact'} is {c['role'] or 'no role'}", who=who or None, save=True)
     return True
 
 
@@ -281,3 +281,25 @@ def add_contact(rec, name, role="", title="", org="", email="", phone="", who=""
     if cid and role:
         set_role(rec, cid, role, who)
     return cid
+
+
+# ------------------------------------------------------------------ the card on Where Things Stand (4.326.0, OS-1)
+ASK = ("Questions go to", "Contracting Officer", "Contract Specialist")     # who a question goes to: the first of these there is
+
+
+def questions_to(rec):
+    """The contact questions go to, or None: the one with that role, else the contracting officer, else the specialist."""
+    people = contacts(rec)
+    return next((c for role in ASK for c in people if c["name"] and _same(c["role"], role)), None)
+
+
+def card(rec, effort=None):
+    """{"name", "rows": [(label, value)]}: the customer at a glance. An empty fact is no row. The person shows under
+    Questions go to only when somebody gave them that role; else under their own."""
+    v = lambda label: fact(rec, label, effort)["value"]
+    rows = [("Solicitation", ", ".join(x for x in (v("Solicitation number"), v("Solicitation type")) if x)), ("Contract type", v("Contract type"))]
+    c = questions_to(rec)
+    if c is not None:
+        rows.append((next(r for r in ASK if _same(c["role"], r)), "\n".join(x for x in (c["name"], c["email"] or c["phone"]) if x)))
+    rows.append(("Submit to", v("Submit to")))
+    return {"name": v("Customer"), "rows": [(a, b) for a, b in rows if b]}

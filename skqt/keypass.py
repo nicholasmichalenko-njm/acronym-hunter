@@ -108,12 +108,12 @@ def buttons(page, f, rows, M, it, one, col):
     if d is not None:
         name = d.get("name") or KM.NAME.get(d.get("kind"), "Key date")
         if d.get("eid") == "fact":
-            where = "Customer information"
+            where = "the customer profile"
         elif d.get("eid"):
             where = "the calendar"
         else:
             where = "kept the earlier date"
-        txt = f"{name}, {_when_line(d)}: " + ("on the calendar and in Customer information" if where == "Customer information"
+        txt = f"{name}, {_when_line(d)}: " + ("on the calendar and in the customer profile" if where == "the customer profile"
                                              else "on the calendar" if where == "the calendar" else "the earlier date was kept")
         f.cal_line = _fit(QLabel(txt + "."))
         col.addWidget(f.cal_line)
@@ -156,7 +156,7 @@ def start(page, only=""):
     if KM.of_piece(M, it) is not None:
         out = KM.unmark(CP.rec_of(page), M, it)
         _changed(page)
-        CP.done(page, "The key date is off. Customer information keeps the value: change it there." if out == "fact"
+        CP.done(page, "The key date is off. The customer profile keeps the value: change it there." if out == "fact"
                 else "The key date is off, and off the calendar.")
         return "off"
     v = KM.read(it.get("text", ""))
@@ -277,7 +277,7 @@ def _file(page, M, it, a, replace):
                 (rec.data.get("customer_facts") or {}).setdefault(label, {})["was"] = was
                 rec.save()
             KM.mark(M, it, key, v, eid="fact", was=was)
-            msg = f"{label}, {KM.when_text(v)}: on the calendar and in Customer information."
+            msg = f"{label}, {KM.when_text(v)}: on the calendar and in the customer profile."
     else:
         e = KM.earlier(rec, key, it["id"])
         if e is not None and replace is None and (e.get("date"), e.get("start", ""), e.get("zone", "")) != (v["date"], v.get("start", ""), v.get("zone", "")):

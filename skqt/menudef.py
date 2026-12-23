@@ -19,7 +19,9 @@ RAIL = [("Effort", [("home", "Overview"), ("library", "Documents"), ("assign", "
 STEP_KEYS = ("home", "library", "assign", "matrix", "setups", "drafts", "finalcheck")   # the six steps of 4.0.0, after Overview (MP1: not all entries now)
 SWITCHER = [("efforts", "Efforts and Programs"), ("mywork", "My Work")]
 # 3.16.0: one place per job. Pages that belong to a menu item are tabs under its title, never menu items of their own.
-TABS = {"home": [("overview", "Overview"), ("custinfo", "Customer information"), ("calendar", "Calendar"), ("tasks", "Tasks"), ("meetings", "Meetings"), ("authors", "Authors"), ("custqa", "Customer Q&A"), ("datacalls", "Data calls")],   # 4.170.0 (DH1): Documents has no tabs; 4.117.0 (M3)   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
+# 4.326.0 (OS-1; his card 2026-12-23 12:13 MT, "A. Fewer tabs, customer up front"): no tab named for the page; Calendar, Tasks
+# and Meetings are the views of one tab, Schedule (skqt/schedule.py); Notes comes last, after Authors, with its own page
+TABS = {"home": [("overview", "Where Things Stand"), ("custinfo", "Customer"), ("custqa", "Customer Q&A"), ("schedule", "Schedule"), ("authors", "Authors"), ("datacalls", "Data calls")],   # 4.170.0 (DH1): Documents has no tabs; 4.117.0 (M3)   # 4.61.0: the Overview is the at-a-glance page; Effort settings opens from it; Effort Activity is at the foot of the menu
         # 4.0.0: Changes (was Review's Compare) and Text check (was Review's Verify) are the documents' own
         # 4.0.0: Shred, a stepper (navrail.Stepper); List, Sort, Our structure, L to M and Coverage are ways to see it (no tab
         # repeats its step's name: claude/stationkeeper-steps-decisions-2026-11-10.md, 16)
@@ -51,6 +53,7 @@ DETAIL = {"deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"re
 SHOWN_AS = {"subpass": "assign", "comppass": "assign", "delivpass": "assign", "shredlist": "assign", "shredacc": "assign", "sort": "assign",
             "verify": "assign", "place": "matrix", "prove": "matrix", "crosswalk": "matrix", "structpass": "outline",
             "setup": "setups", "structure": "setups", "storyboards": "setups", "studio": "setups",
+            "calendar": "schedule", "tasks": "schedule", "meetings": "schedule",   # 4.326.0 (OS-1)
             "keywords": "finalcheck", "qa": "finalcheck", "checks": "finalcheck", "requirements": "finalcheck"}
 HEAD_OF.update({k: HEAD_OF[t] for k, t in SHOWN_AS.items()})
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools

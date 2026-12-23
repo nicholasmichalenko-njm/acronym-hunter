@@ -46,10 +46,6 @@ rows = OV.deliverables([{"id": "a", "name": "Volume I", "owner": "Dana", "status
                        [{"changed": [], "over": False}, {"changed": [], "over": False}, {"changed": ["changed in SOW, Amd1"], "over": False}])
 check("deliverables: one row each, what changed first, then the ones with no owner", [r[1] for r in rows] == ["SOW redline", "Pricing form", "Volume I"]
       and rows[0][4] == "changed in SOW, Amd1" and rows[1][2] == "No owner", rows)
-cu = OV.customer("Osprey Systems Command", "OSC-26-R-0042", [{"name": "Pat Ray", "title": "Contracting Officer", "org": "OSC", "email": [{"label": "Office", "value": "pat.ray@example.test"}]}], [{"id": 1}])
-check("the customer: who, the solicitation, a contact with one way to reach them, how much is filed",
-      cu[0] == ("Customer", "Osprey Systems Command") and cu[1][1] == "OSC-26-R-0042" and "Pat Ray, Contracting Officer" in cu[2][1]
-      and "pat.ray@example.test" in cu[2][1] and cu[3][1].startswith("1 fact"), cu)
 check("the last three things that happened", OV.activity([{"at": "2026-11-13T09:05", "who": "nm", "text": "Due date set"}] * 5) ==
       [(SD.moment("2026-11-13T09:05"), "nm", "Due date set")] * 3 and SD.moment("2026-11-13T09:05").startswith("Nov 13"))
 
@@ -69,7 +65,7 @@ rec.save_contact({"name": "Pat Ray", "title": "Contracting Officer", "org": "OSC
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 check("the Overview's tabs: Overview first, then All cards, Calendar, Tasks (4.60.0), Effort Record, Meetings, Authors",
-      [k for k, _t in TABS["home"]] == ["overview", "custinfo", "calendar", "tasks", "meetings", "authors", "custqa", "datacalls"])   # 4.117.0: Authors (M3), rewritten at Nicholas's card answer of 2026-12-05   # 4.75.0: Customer information; 4.61.0: no All cards, no At a glance
+      [k for k, _t in TABS["home"]] == ["overview", "custinfo", "custqa", "schedule", "authors", "datacalls"])   # 4.117.0: Authors (M3), rewritten at Nicholas's card answer of 2026-12-05   # 4.75.0: Customer information; 4.61.0: no All cards, no At a glance
 w.open_effort("Osprey"); app.processEvents()
 w.rail_go("home"); app.processEvents()
 op = w.overview_page
@@ -86,8 +82,8 @@ w.rail_go("home"); app.processEvents()
 check("deliverables: one row each", "Deliverables   2" == op.deliv.title.text() and len(d["deliverables"]) == 2 and d["deliverables"][0][1] == "Pricing form",
       d["deliverables"])
 check("the calendar has the due date ahead", any(x[2] == "Due" and "Proposal due" in x[3] for x in d["dates"]), d["dates"])
-check("the customer card names the customer and folds", op.cust_line.text() == "Osprey Systems Command" and not op.cust_w.isVisibleTo(op)
-      and op.fold_customer() and op.cust_w.isVisibleTo(op) and any("Pat Ray" in b for _a, b in d["customer"]))
+check("the customer card names the customer and is always open (4.326.0)", op.cust.name.text() == "Osprey Systems Command" and op.cust.isVisibleTo(op)
+      and op.cust.box.isVisibleTo(op) and d["customer"]["name"] == "Osprey Systems Command", d["customer"])
 check("latest activity: three lines at most, newest first", 1 <= len(d["activity"]) <= 3 and d["activity"][0][0] >= d["activity"][-1][0], d["activity"])
 check("the Wall of Truth is a line that stays up (none yet)", op.truth.isVisibleTo(op) and "Wall of Truth   0" == op.truth_title.text())
 WT.add(RR.Record(ws.root), "Staff on the program", "412")

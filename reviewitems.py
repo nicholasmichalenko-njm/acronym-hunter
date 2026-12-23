@@ -25,7 +25,7 @@ DECISIONS = (("C", "Requirement", "Requirement", "R", "#0D9488"),
              ("ctx", "Support", "Support", "C", "#2563EB"),
              ("ignore", "Not applicable", "Not applicable", "X", "#64748B"))
 # key, name, shortcut, color, place (bar or more), what it does (shown in Settings)
-CAPTURES = (("contact", "Contact", "", "#DB2777", "bar", "A point of contact, into Customer information"),
+CAPTURES = (("contact", "Contact", "", "#DB2777", "bar", "A point of contact, into the customer profile"),
             ("submit", "Submission", "", "#DB2777", "bar", "A submission instruction, into Submission Checklist"),
             ("format", "Formatting", "", "#DB2777", "bar", "A measured formatting rule, into Submission Checklist and Formatting"),
             ("acronym", "Acronym", "", "#DB2777", "bar", "An acronym and what it stands for, into the effort list"),

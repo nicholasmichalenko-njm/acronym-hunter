@@ -24,7 +24,7 @@ PROFILES = ("Proposal Manager", "Production", "Author", "Reviewer", "Capture", D
 EVERY_TOOL = (ADMIN,)                                     # call a: Admin (decision 105's Stationkeeper Admin) opens every tool
 # 4.283.0: Redlining, Submit's Deliverables and Reviewer markups are no longer open to every role whatever its list: they
 # are in each built-in role's defaults, so a role's list can leave them out
-ALWAYS = {"shredlist", "graphics", "overview", "tasks", "calendar", "activity", "efforts", "mywork", "home", "evalcrit", "sort", "settings", "tools", "refs"}   # 3.63.0: Evaluation Criteria   # 3.53.0: Quick tools, Global Lists
+ALWAYS = {"shredlist", "graphics", "overview", "tasks", "calendar", "schedule", "activity", "efforts", "mywork", "home", "evalcrit", "sort", "settings", "tools", "refs"}   # 3.63.0: Evaluation Criteria   # 3.53.0: Quick tools, Global Lists
 TOOLS = {
     "Production": {"studio", "applyword", "shredacc", "techedit", "library", "ours", "requirements", "matrix", "setup", "setups", "acronyms", "acrlist", "finalcheck", "qa", "lists", "checks", "fixcopy", "audit",
                    "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles", "prodstd", "rules", "effortfmt", "postsub", "keywords", "exportall", "drafts", "training"},

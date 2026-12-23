@@ -25,8 +25,8 @@ def groups():
             ("keydate", "Key Date", "Orals, a site visit, an industry day and the other dates: onto the calendar")]),
         ("deliverables", "Deliverables", [("deliverable", "Deliverable", "Something we hand in. Its kind and file are set on the "
                                            "Deliverables page")]),
-        ("custinfo", "Customer info", [("contact", "Customer Contact Info", "A point of contact, into Customer information")]
-         + [("fact:" + lab, "Customer Name" if lab == "Customer" else lab, f"{lab}, into Customer information") for lab in _facts()]),
+        ("custinfo", "Customer info", [("contact", "Customer Contact Info", "A point of contact, into the customer profile")]
+         + [("fact:" + lab, "Customer Name" if lab == "Customer" else lab, f"{lab}, into the customer profile") for lab in _facts()]),
         ("response", "For our response", [
             ("objective", "Customer Objective", "What the customer wants to achieve"),
             ("hot", "Hot button", "What the customer cares about most"),

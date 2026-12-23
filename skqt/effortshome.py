@@ -41,7 +41,7 @@ class EffortCard(QFrame):
         top.addWidget(pic)
         col = QVBoxLayout(); col.setSpacing(0); top.addLayout(col, 1)
         nm = D.label(s["name"], "title"); nm.setWordWrap(True); col.addWidget(nm)
-        col.addWidget(D.label("  ·  ".join(x for x in (s["client"], s["solicitation"]) if x) or "Client not set", "muted"))
+        col.addWidget(D.label("  ·  ".join(x for x in (s["client"], s["solicitation"]) if x) or "Customer not set", "muted"))
         pills = QHBoxLayout(); pills.setSpacing(6); v.addLayout(pills)
         if s["missing"]:
             pills.addWidget(D.Pill("Its folder is not on this PC", "crit"))

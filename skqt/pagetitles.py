@@ -42,6 +42,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "authors": ("Authors", "Each author: what is out, what is back and what is late, late first"),
           "mywork": ("My Work", "One person's work in every effort, soonest first"),
           "tasks": ("Tasks", "This effort's tasks by gate, and one person's items across every effort"),
+          "schedule": ("Schedule", "The effort's calendar, tasks and meetings"),   # 4.326.0 (OS-1)
           "calendar": ("Calendar", "Every dated thing in the effort: the month, the day picked, and what is coming up"),
           "activity": ("Effort Activity", "Everything that happened in the effort, by day: who did what and when"),
           "overview": ("Overview", "The effort on one screen: where things stand, the deliverables, the dates ahead"),

@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.326.0": ["Overview has fewer tabs, and none is named Overview (your pick of 2026-12-23: \"Fewer tabs, customer up front\"): Where Things Stand, Customer, "
+                "Customer Q&A, Schedule and Authors. The effort opens on the first.",
+                "Schedule holds Calendar, Tasks and Meetings, with a switch at the top. It opens on the one you used last.",
+                "The customer has a card at the top right of Where Things Stand, always open: name, solicitation, contract type, who questions go to and "
+                "where the proposal goes. Open the Profile goes to the rest. \"Client\" now reads Customer everywhere."],
     "4.322.0": ["When the customer's answer changes a requirement, say so: Changes a Requirement puts the new direction beside it in Shred, the Matrix, the "
                 "setup document and the author's packet, marked Not in an amendment yet. The customer's own words are not changed.",
                 "When an amendment comes in, the Overview asks you to check the marked requirements against it, with its closest words shown. A person clears each "

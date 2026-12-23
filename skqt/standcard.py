@@ -8,16 +8,17 @@ import os
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPainter
-from PySide6.QtWidgets import QButtonGroup, QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 import diag
 import donelist as DL
 import jobpeople as JP
 import standboard as SB
 from . import design as D
+from .adaptive import FlowLayout
 from .titlecase import keep, tc
+from .viewswitch import switch
 
-TITLE, SAYS = "Where Things Stand", "Every job of the effort. Click a name to open its row"
 VIEWS = (("jobs", "By Job"), ("docs", "By Document"))
 WHOS = (("me", "Mine"), ("all", "Everyone"))             # 4.314.0 (BD-D, call a): whose rows are shown
 WHOSE_KEY = "board_whose"                                # the person's own setting; Everyone until they pick
@@ -110,26 +111,16 @@ class StandCard(D.Card):
         self.host, self.board, self.shown, self.stop, self.next, self.opened, self.rows, self.given = host, None, None, None, "", set(), {}, {}
         self.view = (settings() or {}).get(VIEW_KEY) or "jobs"
         self.whose = (settings() or {}).get(WHOSE_KEY) or "all"
-        self.tabs, seg = self._switch(VIEWS, self.view, self.by)
-        self.whos, seg2 = self._switch(WHOS, self.whose, self.of)
+        self.tabs, seg = switch(host, VIEWS, self.view, self.by)
+        self.whos, seg2 = switch(host, WHOS, self.whose, self.of)
         self.give_link = self._link("Whose jobs", "Give a job, or one document of it, to a person", self.give)
         self.settings_link = self._link("Effort settings", "What the effort is, who works on it, its stages, and where its files are", lambda: host.go("record"))   # 4.61.0
-        super().__init__(TITLE, SAYS, actions=[self.give_link, self.settings_link], key=True)
+        super().__init__(key=True)                       # 4.326.0 (OS-1, call c): no heading; the tab says what it is
         row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["m"])
-        h.addWidget(seg2); h.addWidget(seg); h.addStretch(1); self.add(row)
+        self.acts = QWidget(); fl = FlowLayout(self.acts, D.SPACE["s"]); fl.addWidget(self.give_link); fl.addWidget(self.settings_link)
+        h.addWidget(seg2); h.addWidget(seg); h.addStretch(1); h.addWidget(self.acts); self.add(row)
         self.none = D.label("", "muted"); self.none.hide(); self.add(self.none)
         self.box = QWidget(); QVBoxLayout(self.box); self.add(self.box)
-
-    def _switch(self, choices, now, pick):
-        out, grp, seg = {}, QButtonGroup(self.host), QWidget()
-        h = QHBoxLayout(seg); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(0)
-        for k, words in choices:
-            b = QPushButton(words); b.setCheckable(True); b.setObjectName("standView"); b.setCursor(Qt.PointingHandCursor); b.setChecked(k == now)
-            D.themed(b, lambda t: f"QPushButton#standView{{border:1px solid {t['border_strong']};padding:3px 12px;background:{t['surface']};color:{t['text']};border-radius:0}}"
-                                  f"QPushButton#standView:checked{{background:{t['accent_soft']};color:{t['accent']};font-weight:600}}"
-                                  f"QPushButton#standView:focus{{border:2px solid {t['accent']}}}")
-            b.clicked.connect(lambda _c=False, k_=k: pick(k_)); grp.addButton(b); h.addWidget(b); out[k] = b
-        return out, seg
 
     @staticmethod
     def _link(words, tip, does):

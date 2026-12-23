@@ -98,6 +98,7 @@ class EffortBanner(QFrame):
         super().__init__()
         self.page = page
         self.host = page.host
+        self.names_customer = True                       # 4.326.0: the Overview turns it off; its customer card says it
         self.setObjectName("banner")
         self.ident = {"pm": "", "sensitivity": "", "fields": []}
         self.due_iso = ""
@@ -122,7 +123,7 @@ class EffortBanner(QFrame):
         self.grid = QGridLayout(); self.grid.setHorizontalSpacing(D.SPACE["xl"]); self.grid.setVerticalSpacing(4)
         mid.addLayout(self.grid)
         acts = FlowLayout(None, D.SPACE["s"]); mid.addLayout(acts)
-        self.edit_btn = D.button("Edit details...", None, lambda: self.edit_dialog(), "Proposal manager, client, sensitivity, the "
+        self.edit_btn = D.button("Edit details...", None, lambda: self.edit_dialog(), "Proposal manager, customer, sensitivity, the "
                                  "customer's due date and the effort's own spots. They travel with the effort.")
         acts.addWidget(self.edit_btn)
         self.edit_btn.setVisible(False)          # 3.75.0: Edit details, People, the overview and the folder are in the bar
@@ -348,9 +349,10 @@ class EffortBanner(QFrame):
         L = effort_list
         self.client = (L.client if L else "") or ""
         self.solicitation = (L.solicitation if L else "") or ""
-        self.sub.setText("  ·  ".join(x for x in (self.client, self.solicitation) if x) or "Client and solicitation not set yet")
+        self.sub.setText("  ·  ".join(x for x in (self.client, self.solicitation) if x) or "Customer and solicitation not set yet"); self.sub.setVisible(self.names_customer)
         spots = [("PROPOSAL MANAGER", BR.proposal_manager(rec, self.ident) or "Not set")]
-        spots += [("CLIENT", self.client or "Not set"), ("SOLICITATION", self.solicitation or "Not set")]
+        if self.names_customer:                          # 4.326.0 (OS-1, call b): on the Overview the customer card says both
+            spots += [("CUSTOMER", self.client or "Not set"), ("SOLICITATION", self.solicitation or "Not set")]
         spots += [(f["label"].upper(), f["value"] or "-") for f in self.ident["fields"]]
         self.spots = spots
         while self.grid.count():
@@ -536,7 +538,7 @@ class DetailsDialog(QDialog):
             self.zone.addItem(zk, zk)
         self.zone.setCurrentIndex(max(0, self.zone.findData(zk)))
         self.zone.setToolTip("The time zone the customer's deadline is written in. Your own is in Settings.")
-        f.addRow("Proposal manager", self.pm); f.addRow("Client", self.client); f.addRow("Opportunity Number (Client Issued)", self.sol)
+        f.addRow("Proposal manager", self.pm); f.addRow("Customer", self.client); f.addRow("Opportunity Number (Client Issued)", self.sol)
         from PySide6.QtCore import QDate, QTime
         from PySide6.QtWidgets import QCheckBox, QDateEdit, QTimeEdit
         due = rec.data.get("due", "")

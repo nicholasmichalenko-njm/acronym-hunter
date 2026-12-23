@@ -1,9 +1,8 @@
 """Overview: the effort's page on one screen (4.27.0; Nicholas's recording 2026-11-12; answer 20). It is what the
 Dashboard entry opens. Left: the board Where things stand (4.302.0; until then your next step and the path), up to four counts that each open the page that
-fixes them, the deliverables one row each, and the Wall of Truth as a line that stays up. Right: the calendar's next ten
-dated things (always there), the customer, and the last three things that happened. Every block reads what the effort
-already keeps (overview.py); the cards the Dashboard had are one tab over, in All cards, until Tasks and Activity have
-pages of their own. 4.52.0: the app opens here; with nothing open it is the landing (a place to drop a document and the
+fixes them, the deliverables one row each, and the Wall of Truth as a line that stays up. Right: the customer's card (4.326.0, always
+open; skqt/custcard.py) and the calendar's next dates under it. Every block reads what the effort already keeps
+(overview.py). 4.52.0: the app opens here; with nothing open it is the landing (a place to drop a document and the
 three doors, skqt/landing.py), and with an effort open the doors are a row under the board. Rules only (No AI);
 nothing leaves the PC."""
 import datetime
@@ -49,6 +48,7 @@ class OverviewPage(QWidget):
         # first thing on the Overview, as they were on the Dashboard. The same banner; the one-line head shows with no effort.
         from .brandview import EffortBanner
         self.banner = EffortBanner(self)
+        self.banner.names_customer = False                       # 4.326.0 (OS-1, call b)
         for b in list(self.banner.toggles.values()) + list(self.banner.c_toggles.values()):
             b.setVisible(False)                              # Win themes and Wall of Truth strips are All cards' own
         v.addWidget(self.banner)
@@ -92,18 +92,12 @@ class OverviewPage(QWidget):
         self.truth.setMaximumHeight(72)
         left.addWidget(self.truth)
         # ---- right
-        self.cal = D.Card("Calendar", "The next dated things: due dates, questions due, stages, gate goals, tasks.",
+        from .custcard import CustomerCard                    # 4.326.0 (OS-1): the customer up front, always open
+        self.cust = CustomerCard(host); right.addWidget(self.cust)
+        self.cal = D.Card("Next dates", "The next dated things: due dates, questions due, stages, gate goals, tasks.",
                           actions=[D.button("Open the calendar", None, lambda: self.open_calendar(), "The month, day by day")])
         self.cal_box = QVBoxLayout(); self.cal_box.setSpacing(2); self.cal.body.addLayout(self.cal_box)
-        right.addWidget(self.cal, 1)
-        self.cust = D.Card("Customer")
-        self.cust_fold = D.button("Show", "ghost", lambda: self.fold_customer())
-        self.cust_box = QVBoxLayout(); self.cust_box.setSpacing(2); self.cust_box.setContentsMargins(0, 0, 0, 0)
-        self.cust_w = QWidget(); self.cust_w.setLayout(self.cust_box)
-        self.cust_line = self.cust.add(D.label("", "muted"))
-        self.cust.body.addWidget(self.cust_w); self.cust.body.addWidget(self.cust_fold, 0, Qt.AlignLeft)
-        self.cust_open = False
-        right.addWidget(self.cust)
+        right.addWidget(self.cal); right.addStretch(1)
         self.act = D.Card("Latest activity", actions=[D.button("All activity", None, lambda: host.go("activity"), "Everything that happened, by day")])
         self.act_box = QVBoxLayout(); self.act_box.setSpacing(2); self.act.body.addLayout(self.act_box)
         bv.addWidget(self.act)
@@ -164,6 +158,7 @@ class OverviewPage(QWidget):
             diag.swallowed()
             out["dates"] = []
         client = sol = ""
+        L = None
         try:
             import effort as E
             L = E.EffortList(h.effort_path).load() if h.effort_path else None
@@ -171,7 +166,8 @@ class OverviewPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         out["client"], out["solicitation"] = client, sol
-        out["customer"] = OV.customer(client, sol, rec.contacts(), rec.customer_info())
+        import custinfo as CI
+        out["customer"] = CI.card(rec, L)
         out["activity"] = OV.activity(rec.events(limit=3))
         return out
 
@@ -262,18 +258,7 @@ class OverviewPage(QWidget):
             self.cal_box.addWidget(lab)
         if not d["dates"]:
             self.cal_box.addWidget(D.label("Nothing dated ahead. Set the due date (click it above) and it shows here.", "muted"))
-        self.cal_box.addStretch(1)
-        # the customer
-        _clear(self.cust_box)
-        lines = d["customer"]
-        self.cust_line.setText(d["client"] or "Not set yet")
-        for a, b in lines:
-            lab = QLabel(f"<span style='color:{t['muted']}'>{html.escape(a)}</span> &nbsp;{html.escape(b)}")
-            lab.setTextFormat(Qt.RichText); lab.setWordWrap(True)
-            self.cust_box.addWidget(lab)
-        self.cust_w.setVisible(self.cust_open and bool(lines))
-        self.cust_line.setVisible(not (self.cust_open and bool(lines)))
-        self.cust_fold.setVisible(bool(lines)); self.cust_fold.setText("Hide" if self.cust_open else "Show")
+        self.cust.fill(d["customer"])
         # activity
         _clear(self.act_box)
         for at, who, what in d["activity"]:
@@ -320,13 +305,6 @@ class OverviewPage(QWidget):
         self.open_line.setText(EB.OPEN_WORDS if EB.held_by_excel(ws) else "")
         self.open_line.setVisible(EB.held_by_excel(ws))
         return self.waiting_line.text(), self.open_line.text()
-
-    def fold_customer(self):
-        self.cust_open = not self.cust_open
-        self.cust_w.setVisible(self.cust_open)
-        self.cust_line.setVisible(not self.cust_open)
-        self.cust_fold.setText("Hide" if self.cust_open else "Show")
-        return self.cust_open
 
     def set_due(self, answer=None):
         """Set the due date here (the banner's dialog)."""

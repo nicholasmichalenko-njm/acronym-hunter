@@ -273,7 +273,7 @@ class CaptureCard(QFrame):
                 self.host.status("The card is empty: take or type at least one value.")
                 return None
             diag.activity("capture_contact_card")
-            self.host.toast("Contact filed in Customer information" + (f", with {CC.summary(rec.contact(same))} already there"
+            self.host.toast("Contact filed in the customer profile" + (f", with {CC.summary(rec.contact(same))} already there"
                                                                          if same else ""))
         else:
             from . import captureview as CV

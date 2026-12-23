@@ -5778,3 +5778,9 @@ AUTHORS STARTS WITH PEOPLE (4.319.0)
   - Give a section in Matrix opens Matrix, By section: double-click a section's Lead and pick the person.
   - Add a data call... is off the tab. One already in the effort still shows on its owner's row and goes in their packet.
     With the pages set aside showing (Settings), the command is under More again.
+
+OVERVIEW'S TABS AND THE CUSTOMER'S CARD (4.326.0)
+  - Overview opens on Where Things Stand. Its other tabs are Customer, Customer Q&A, Schedule and Authors.
+  - Schedule holds Calendar, Tasks and Meetings. The switch at the top picks one, and it opens on the one you used last.
+  - The customer's card is at the top right of Where Things Stand, with the next dates under it. Open the Profile goes to
+    the Customer tab.

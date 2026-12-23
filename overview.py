@@ -4,7 +4,7 @@ from what the effort already keeps: nothing is stored here.
 
 A block is on that screen only when it changes what someone does today or this week, has a date, or is a count that
 links to where the problem is fixed. So: the board Where things stand (standboard.py, 4.302.0); up to four counts, each with the page that fixes it; the deliverables, one row each; the Wall of Truth as one line; the next ten dated
-things; the customer; the last three things that happened. Standard library only; rules only."""
+things; the customer (custinfo.card); the last three things that happened. Standard library only; rules only."""
 import datetime
 from saydate import moment as say_moment, words as say_words
 
@@ -75,32 +75,6 @@ def deliverables(ds, states):
         rows.append((d.get("id", ""), d.get("name", ""), d.get("owner", "") or "No owner", d.get("status", ""), changed))
     rows.sort(key=lambda r: (not r[4], r[2] != "No owner", r[3] in ("Final", "Submitted"), r[1].casefold()))
     return rows
-
-
-def customer(client, solicitation, contacts, info):
-    """The customer card's lines: who, the solicitation, up to three contacts, how many facts are filed."""
-    lines = []
-    if client:
-        lines.append(("Customer", client))
-    if solicitation:
-        lines.append(("Solicitation", solicitation))
-    for c in (contacts or [])[:3]:
-        who = ", ".join(x for x in (c.get("name", ""), c.get("title", "")) if x)
-        how = next((v for k in ("email", "phone") for v in _values(c.get(k)) if v), "")
-        if who or how:
-            lines.append((c.get("org", "") or "Contact", who + (f"  ·  {how}" if how else "")))
-    if info:
-        lines.append(("Filed", _plural(len(info), "fact") + " about the customer"))
-    return lines
-
-
-def _values(v):
-    if isinstance(v, str):
-        return [v]
-    out = []
-    for x in v or []:
-        out.append(x.get("value", "") if isinstance(x, dict) else str(x))
-    return out
 
 
 def activity(events, n=3):

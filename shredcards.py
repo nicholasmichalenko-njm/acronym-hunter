@@ -86,7 +86,7 @@ CARDS = {
         WHAT: "A person or office the customer names for this solicitation, and how to reach them.",
         WHERE: "The cover letter; the first pages of the solicitation; the questions and submission instructions.",
         WORDS: "\"Contracting Officer\", \"point of contact\", \"submit questions to\"",
-        GOES: "Customer information, on the Overview.",
+        GOES: "Customer, on the Overview.",
     },
     # ---- 4.306.0 (SF-4): said of a sentence nobody has to answer
     "notreq": {
@@ -195,11 +195,11 @@ def fact_card(label):
     card[WHERE] = (hint.rstrip(".") + ".") if hint and _SAYS_WHERE.search(hint) else _EFFORT_DETAIL_WHERE
     if label in FACT_WORDS:
         card[WORDS] = FACT_WORDS[label]
-    goes = "Customer information, on the Overview."
+    goes = "Customer, on the Overview."
     if label in CI.SHARED:
-        goes = "Customer information, on the Overview; the same one value as on Effort Settings."
+        goes = "Customer, on the Overview; the same one value as on Effort Settings."
     if label in ("Proposal due", "Questions due"):
-        goes = "Customer information, on the Overview, read as a date; it shows on the calendar."
+        goes = "Customer, on the Overview, read as a date; it shows on the calendar."
     card[GOES] = goes
     return card
 

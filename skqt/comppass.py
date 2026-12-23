@@ -455,7 +455,7 @@ def fact(page, label, replace=None):
         return None
     if out == "set":
         diag.activity("customer_fact_captured")
-        page.host.status(f"Customer information: {label} is \u201c{value[:80]}\u201d. Change it on Overview > Customer information.")
+        page.host.status(f"Customer profile: {label} is \u201c{value[:80]}\u201d. Change it on Overview > Customer.")
     elif out == "same":
         page.host.status(f"{label} is unchanged.")
     return out

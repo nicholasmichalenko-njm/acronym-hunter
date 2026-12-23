@@ -12,7 +12,7 @@ TOPICS = [
    "Redlining, Submission Check). Any of them can be used at any point. With no effort open, such a page says what it is for and offers Open or create an effort.",
    "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Global Lists, Templates, "
    "Page Layout, Styles and Quick Parts. Settings is last. Check a Draft is a Quick tool and a button on Drafts. A page's "
-   "parts are tabs under its title: Calendar and Tasks are tabs of Overview.",
+   "parts are tabs under its title: Schedule, a tab of Overview, holds Calendar, Tasks and Meetings.",
    "Working on, at the top of the menu, starts an effort or a program, switches to another, and opens Efforts and Programs and My Work.",
    "Your role decides which of the team's tools show.",
    "Start an effort or a program from the top of the menu or from the Overview with nothing open, or open one you already have. An effort holds a proposal's work; a program holds a program's documents.",
@@ -57,9 +57,9 @@ TOPICS = [
   ["Each effort keeps its own decisions, lists and settings. Nothing crosses between efforts.",
    "The card shows the stage, the due date and what needs attention."]),
  ("home", "Overview", "Overview",
-  "Where the effort stands, on one page: the numbers on top, the stage and its gate, submission requirements, gate "
-  "goals, tasks, questions, the calendar, deliverables, compliance coverage, who has what, and the timeline. The header "
-  "stays at the top while the cards scroll.",
+  "Where the effort stands. Its tabs are Where Things Stand, Customer, Customer Q&A, Schedule (Calendar, Tasks and "
+  "Meetings) and Authors. The first one opens by itself: a row for every job, the customer's card, the next dates and "
+  "the deliverables. The header stays at the top while the page scrolls.",
   "Every day: see what is due and what is behind, add tasks and questions, and move the effort to its next stage.",
   ["Read the header: the stage with its gate and how many goals are open (click it for the goals), sensitivity, the "
    "countdown to the customer's due date in your time zone and the submission's. Condense keeps only the essentials.",
@@ -148,7 +148,7 @@ TOPICS = [
   ["Open Effort Backup at the foot of the menu. Back up now makes a backup at once. Change the folder... picks where every effort's backup is kept.",
    "Put back an earlier copy... lists the copies; what you have now is kept as a copy first."], ["Backups also run on their own after each change."]),
  ("meetings", "Overview", "Meetings",
-  "Meetings for this effort: who was there, the notes, and the topics to follow up, each open until someone marks it "
+  "The third view of Schedule, a tab of the Overview: who was there, the notes, and the topics to follow up, each open until someone marks it "
   "considered.",
   "After a kickoff, a color team debrief, a customer call or a working session: anything said that must reach the response.",
   ["+ Meeting: give it a name, then set the date and time, the participants (Choose...) and the notes.",

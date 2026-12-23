@@ -96,7 +96,7 @@ class _CustFacts(_Row):
         lab = _pick(typed, self.labels())
         if lab is None:
             where = "on the Effort tab" if _pick(typed, CI.SHARED) else "one of the facts listed on Allowed values"
-            return None, [("Fact", raw.get("Fact"), f"a fact of Customer information: {where}")]
+            return None, [("Fact", raw.get("Fact"), f"a fact of the customer profile: {where}")]
         return {"label": lab, "value": words(raw.get("Value"), 400), "filled": self._filled(raw)}, []
 
     def cells(self, x, ctx):
@@ -115,7 +115,7 @@ class _CustFacts(_Row):
 
     def rules(self, ctx):
         labs = tuple(self.labels())
-        return [("Fact", "list", "a fact of Customer information", labs, True)]
+        return [("Fact", "list", "a fact of the customer profile", labs, True)]
 
     def add(self, rec, x, who, ctx):
         return self.change(rec, x, ["value"], who, ctx)
@@ -712,7 +712,7 @@ TABS = (_CustFacts(), _People(), _Team(), _DataCalls(), _CustQA(), _Deliverables
 KEYS = tuple(t.key for t in TABS)
 README = (
     "Customer tab: one row a fact about the customer and the buy. Type in Value; From and Where to look are the app's. "
-    "Customer, Solicitation number and the due date are on the Effort tab. In the app: Overview, Customer information.",
+    "Customer, Solicitation number and the due date are on the Effort tab. In the app: Overview, Customer.",
     "Customer people tab: one row a person at the customer. A name, or an e-mail or phone, is enough; pick a role or type your own.",
     "Effort Response Team tab: one row a person on our team, with their role on this effort. A name is enough.",
     "Data calls tab: one row a data call. What we need is enough; the app fills the code (DC-1, DC-2 ...) and a Draft status.",

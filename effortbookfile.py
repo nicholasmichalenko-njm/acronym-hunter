@@ -64,8 +64,8 @@ ABOUT = {
     STAGE: "The stage the effort is in. Held for the proposal manager.",
     PM: "Who accepts a changed due date or stage. Held for the proposal manager.",
     OPP: "Your own number for the opportunity.",
-    CUSTOMER: "Who the proposal is for. The same value as on Customer information and Effort Settings.",
-    SOLICITATION: "The customer's number for the buy. The same value as on Customer information and Effort Settings.",
+    CUSTOMER: "Who the proposal is for. The same value as in the customer profile and on Effort Settings.",
+    SOLICITATION: "The customer's number for the buy. The same value as in the customer profile and on Effort Settings.",
 }
 PLAN_ABOUT = "A planned date of this stage. Held for the proposal manager."
 

@@ -350,7 +350,7 @@ def file_contact(host, values, cid, source):
         got = rec.save_contact(values, cid=cid, source=source, who=SF.who())
     if got:
         diag.activity("capture_contact")
-        host.toast("Contact filed in Customer information")
+        host.toast("Contact filed in the customer profile")
     return got
 
 

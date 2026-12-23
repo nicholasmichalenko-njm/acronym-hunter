@@ -70,8 +70,8 @@ class RecordPage(StageTableMixin, QWidget):
         self.client = QLineEdit(); self.client.setPlaceholderText("Not set")
         self.sol = QLineEdit(); self.sol.setPlaceholderText("Not set")
         for w, tip in ((self.internal, "Your company's internal number for this effort"),
-                       (self.client, "The same value as Customer on Customer information"),
-                       (self.sol, "The same value as on Customer information")):
+                       (self.client, "The same value as Customer in the customer profile"),
+                       (self.sol, "The same value as in the customer profile")):
             w.setToolTip(tip)
             w.editingFinished.connect(self.save_details)
         due = QHBoxLayout(); due.setSpacing(D.SPACE["s"])

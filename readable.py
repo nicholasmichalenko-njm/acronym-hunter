@@ -209,7 +209,7 @@ def _doc_name(lib, doc_id):
 
 def summary_text(info, rec, out, app_version=""):
     L = [f"EFFORT: {info.get('effort', '')}"]
-    for lab, k in (("Client", "client"), ("Solicitation or opportunity", "solicitation"), ("Internal number", "internal")):
+    for lab, k in (("Customer", "client"), ("Solicitation or opportunity", "solicitation"), ("Internal number", "internal")):
         if info.get(k):
             L.append(f"{lab}: {info[k]}")
     if info.get("due"):
@@ -370,7 +370,7 @@ def more(rec, lib, data_dir="", info=None):
     info = info or {}
     if rec is not None:
         idt = rec.data.get("identity") or {}
-        rows = [["Proposal manager", idt.get("pm", "")], ["Client", info.get("client", "")], ["Solicitation", info.get("solicitation", "")],
+        rows = [["Proposal manager", idt.get("pm", "")], ["Customer", info.get("client", "")], ["Solicitation", info.get("solicitation", "")],
                 ["Sensitivity", idt.get("sensitivity", "")], ["Submission time zone", rec.zone_key() if hasattr(rec, "zone_key") else rec.data.get("zone", "")],
                 ["Proposal due", rec.data.get("due", "").replace("T", " ")]]
         rows += [[f.get("label", ""), f.get("value", "")] for f in idt.get("fields", [])]
