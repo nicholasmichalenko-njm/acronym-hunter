@@ -5,6 +5,7 @@ the effort dashboard. Plain counts and dates from rules; nothing leaves the PC.
 """
 import datetime
 import diag
+import duedate as DD
 import effortrec as R
 from counted import s as _pl
 
@@ -138,9 +139,9 @@ def cal_extra_of(rec, rows):
         if q and not qf:
             d = R.parse_date(q["value"].split(" at ")[0]) or R.parse_date(",".join(q["value"].split(",")[:2]))
             out.append((d, "questions", "Questions due to the customer"))
-        if sm.get("due") and rec is not None and not rec.data.get("due"):
-            v = sm["due"]["value"]
-            out.append((R.parse_date(",".join(v.split(",")[:2])) or R.parse_date(v.split(" at ")[0]), "due", "Proposal due"))
+        dd = DD.of(rec, rows or []) if rec is not None and not rec.data.get("due") else None
+        if dd is not None and dd.iso:                                 # 4.312.0 (G3): duedate.py, one answer everywhere
+            out.append((dd.date, "due", "Proposal due" + (f" ({DD.READ})" if dd.read else "")))
     except Exception:
         diag.swallowed()
     return [x for x in out if x[0]]
@@ -346,13 +347,10 @@ class State:
         r, M = self.rec, self.M
         checks = self.checks()
         met, total = r.goal_progress(checks=checks)
-        due = r.data.get("due", "")
-        due_date = R.parse_date(due[:10]) if due else None
-        if due_date is None:
-            x = next((e[0] for e in self.cal_extra() if e[1] == "due"), None)
-            due_date = x
+        due = DD.of(r, self.rows)
+        due_date = due.date
         out = {"today": today, "stage": r.stage()["name"], "goals_met": met, "goals": total,
-               "due": R.due_text(due, r.data.get("zone", "")) if due else (R.short_date(due_date.isoformat()) if due_date else ""),
+               "due": due.words,
                "days_to_due": (due_date - today).days if due_date else None, "due_date": due_date,
                "stages": stage_plan(r, today, checks), "questions": len(r.open_questions()),
                "questions_unassigned": sum(1 for q in r.open_questions() if not q.get("assignee")),
@@ -395,11 +393,7 @@ def status_calendar(st, most=3, today=None):
     import calendar as CAL
     r = st.rec
     m = (today or datetime.date.today()).replace(day=1)
-    due = R.parse_date((r.data.get("due") or "")[:10])
-    if due is None:
-        for e in st.cal_extra():                                    # 4.187.1: extras have 3 or 4 parts
-            if e[1] == "due":
-                due = e[0]
+    due = DD.of(r, st.rows).date
     out = []
     for _ in range(most):
         last = m.replace(day=CAL.monthrange(m.year, m.month)[1])
@@ -426,7 +420,7 @@ def status_snapshot(st, final=False, app_version="", name="", client="", solicit
     checks = st.checks()
     now = datetime.datetime.now()
     snap = {"effort": name, "client": client, "solicitation": solicitation, "internal": internal,
-            "due": R.due_text(r.data["due"], r.data["zone"]), "countdown": R.countdown_text(r.data["due"]),
+            "due": DD.of(r, st.rows).words, "countdown": R.countdown_text(DD.of(r, st.rows).iso),
             "generated": f"{now.strftime('%b')} {now.day}, {now.year}, {now.hour % 12 or 12}:{now.minute:02d} {'a.m.' if now.hour < 12 else 'p.m.'}",
             "who": getpass.getuser(), "app": app_version}
     stages = []

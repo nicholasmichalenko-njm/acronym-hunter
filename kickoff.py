@@ -143,10 +143,10 @@ def dates(rec):
         return []
     out = []
     try:
-        import effortrec as R
-        due = rec.data.get("due", "")
-        if due:
-            out.append(("Proposal due", R.due_text(due, rec.data.get("zone", ""))))
+        import duedate as DD
+        due = DD.of(rec)                                  # 4.312.0 (G3): the documents' date, marked, until one is set
+        if due.iso:
+            out.append(("Proposal due", due.words))
         cur = rec.index()
         for i, s in enumerate(rec.stages):
             if i >= max(cur, 0) and s.get("planned") and not s.get("ended"):

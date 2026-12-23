@@ -49,10 +49,12 @@ def summary(name, info, now=None):
             out["gate"] = ("Hard gate" if out["gate_mode"] == "hard" else "Soft gate") if gid in ("soft", "hard") else R.GATES[gid].split(":")[0]
         goals = stages[cur].get("goals") or []
         out["goals"], out["goals_open"] = len(goals), sum(1 for g in goals if not g.get("done"))
-    out["due"], out["zone"] = rec.get("due", ""), rec.get("zone", "")
+    import duedate as DD
+    dd = DD.pick(data, rec.get("due", ""), rec.get("zone", ""))   # 4.312.0 (G3): the documents' date until one is set
+    out["due"], out["zone"], out["due_read"] = dd.iso, dd.zone, dd.read
     if out["due"]:
         import tzones as TZ
-        zk = rec.get("zone_key") or TZ.guess(out["zone"])
+        zk = (not dd.read and rec.get("zone_key")) or TZ.guess(out["zone"])
         c = BR.countdown(out["due"], None, zk) if zk and len(out["due"]) > 10 else BR.countdown(out["due"], now)
         out["days"] = (-c[1] if c and c[0] == "passed" else c[0]) if c else None
     today = now.date()
