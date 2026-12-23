@@ -32,7 +32,7 @@ TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in 
 WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
-         "deliverables": "Deliverables", "setups": "Setup",
+         "deliverables": "Deliverables", "custqa": "Customer Q&A", "setups": "Setup",
          "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
@@ -429,6 +429,11 @@ def whole(ctx=None):
     pkgcheck's result, or None with no folder chosen). Reads only: a phrase found is not ticked here. Same shape as run()."""
     ctx = ctx or {}
     lines = []
+    nay = ctx.get("not_amended") or []                       # 4.322.0 (QA-3, call h): a warning, never a fail
+    if nay:
+        lines.append(_line("Compliance", "Requirements changed by an answer", HUMAN,
+                           f"{len(nay)} not in an amendment yet: " + ", ".join(nay[:6]) + (" ..." if len(nay) > 6 else "")
+                           + ". Confirm the amendment has them, or answer the requirement as the solicitation has it.", "custqa"))
     wr = ctx.get("written") or []
     if wr:
         import excerpts as EX

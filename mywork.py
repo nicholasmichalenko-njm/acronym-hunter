@@ -7,7 +7,7 @@ import setupdoc as SD
 
 KIND_WORDS = {"task": "Task", "question": "Question for you", "custqa": "Customer question", "deliverable": "Deliverable",
               "graphic": "Graphic need", "section": "Section", "requirements": "Requirements", "stage": "Stage",
-              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status", "job": "Job"}
+              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status", "direction": "New direction", "job": "Job"}
 
 
 def _is(person, names):
@@ -115,6 +115,12 @@ def for_effort(name, info, person, load_matrix=True):
                         bits = [dr["status"]] + ([f"{dr['removed']} requirement(s) removed"] if dr.get("removed") else [])
                         items.append({"kind": "draft", "text": f"{lab}: " + ", ".join(bits), "due": "", "id": lab,
                                       "where": f"read {str(dr.get('when', ''))[:10]}"})
+                import qachanges as QC                    # 4.322.0 (QA-3): their sections' requirements an answer changed
+                new = {e["place"].get("id"): e for e in QC.marks(rec)}
+                for it in (M.items if new else ()):
+                    lab = next((s_ for s_ in SD.item_sections(M, it) if s_ in {x["label"] for x in out["sections"]}), "") if it.get("id") in new else ""
+                    if lab:
+                        items.append({"kind": "direction", "text": f"{lab}: {new[it['id']]['text']}", "due": "", "id": it["id"], "where": QC.FLAG})
                 mine = [it for it in M.items if it.get("decision") == "Keep" and _is(person, SD.owner_of(M, it))]
                 out["reqs"] = len(mine)
                 try:

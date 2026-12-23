@@ -9,16 +9,18 @@ Rules only (No AI); nothing leaves the PC."""
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QComboBox, QCompleter, QFormLayout, QFrame, QHBoxLayout, QLineEdit, QRadioButton,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QComboBox, QCompleter, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLineEdit, QPlainTextEdit, QRadioButton,
                                QScrollArea, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import custqa as Q
 import diag
 import qaanswers as QA
+import qachanges as QC
+from . import custqamarks as MK
 from . import design as D
 from .titlecase import keep
 
-SHOW = ("Not Reviewed Yet", "All", "Our Questions", "Other Companies'")
+SHOW = ("Not Reviewed Yet", "All", "Our Questions", "Other Companies'", "Not in an Amendment Yet")
 COLS = ("Whose", "No.", "Question", "What It Does")
 
 
@@ -114,6 +116,7 @@ class AnswersView(QWidget):
     def __init__(self, page):
         super().__init__()
         self.page, self.host, self.rows, self.key, self.x = page, page.host, [], "", None
+        self.lib, self.amended = None, []                 # Documents, and the amendments to check marks against (4.322.0)
         v = QVBoxLayout(self); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["s"])
         self.split = QSplitter(Qt.Horizontal); self.split.setChildrenCollapsible(False); v.addWidget(self.split, 1)
         left = QWidget(); lv = QVBoxLayout(left); lv.setContentsMargins(0, 0, 0, 0); lv.setSpacing(D.SPACE["s"])
@@ -124,9 +127,9 @@ class AnswersView(QWidget):
         self.table = QTableWidget(0, len(COLS)); self.table.setHorizontalHeaderLabels(COLS); self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.setWordWrap(True)
-        for k, wd in enumerate((90, 50, 330, 190)):
+        for k, wd in enumerate((80, 50, 200, 180)):
             self.table.setColumnWidth(k, wd)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
         self.table.itemSelectionChanged.connect(self._picked); lv.addWidget(self.table, 1)
         self.none = D.label("", "muted"); lv.addWidget(self.none); lv.addStretch(0)
         self.split.addWidget(left)
@@ -140,6 +143,8 @@ class AnswersView(QWidget):
         self.may_line = D.label("The proposal manager reviews this one.", "muted"); c.addWidget(self.may_line)
         self.ask_box = QWidget(); av = QVBoxLayout(self.ask_box); av.setContentsMargins(0, D.SPACE["s"], 0, 0); av.setSpacing(D.SPACE["s"]); c.addWidget(self.ask_box)
         self.ask_btns = []
+        self.marks = self.mark_box = MK.MarkBox(self); c.addWidget(self.mark_box)          # 4.322.0 (QA-3)
+        self.mark_says, self.mark_near, self.mark_btns, self.unclear_btn = self.marks.says, self.marks.near, self.marks.btns, self.marks.back
         self.pick_box = QWidget(); pv = QVBoxLayout(self.pick_box); pv.setContentsMargins(0, D.SPACE["s"], 0, 0); pv.setSpacing(D.SPACE["xs"]); c.addWidget(self.pick_box)
         pv.addWidget(D.label("What It Does", "label"))
         self.radios, self.grp, self.more = {}, QButtonGroup(self), {}
@@ -164,55 +169,70 @@ class AnswersView(QWidget):
         return w
 
     def _fields(self, k):
-        if k not in (QA.EXPLAINS, QA.FACT):
+        if k == QA.NOTHING:
             return None
         w = QWidget(); f = QFormLayout(w); f.setContentsMargins(24, 0, 0, D.SPACE["s"])
         if k == QA.EXPLAINS:
-            self.req = QComboBox(); keep(self.req); self.req.setEditable(True); self.req.setInsertPolicy(QComboBox.NoInsert)
-            self.req.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); self.req.setMinimumContentsLength(28)
-            self.req.lineEdit().setPlaceholderText("Find it by its number or its words"); self.req.setAccessibleName("The requirement")
-            cm = self.req.completer(); cm.setFilterMode(Qt.MatchContains); cm.setCompletionMode(QCompleter.PopupCompletion); cm.setCaseSensitivity(Qt.CaseInsensitive)
-            self.req.currentIndexChanged.connect(lambda _i: self._ready()); self.req.editTextChanged.connect(lambda _t: self._ready())
-            f.addRow("Requirement", self.req)
+            self.req = self._req_box(); f.addRow("Requirement", self.req)
+        elif k == QA.CHANGES:
+            self.req_new = self._req_box(); f.addRow("Requirement", self.req_new)
+            self.direction = QPlainTextEdit(); self.direction.setFixedHeight(92); self.direction.setTabChangesFocus(True); self.direction.setAccessibleName("The new direction")
+            self.direction.textChanged.connect(self._ready); f.addRow("New direction", self.direction)
         else:
             self.fact = QLineEdit(); self.fact.setPlaceholderText("Ground stations in operation"); self.fact.textChanged.connect(lambda _t: self._ready())
             self.value = QLineEdit(); self.value.setPlaceholderText("4"); self.value.textChanged.connect(lambda _t: self._ready())
             f.addRow("What it is", self.fact); f.addRow("Write it as", self.value)
         return w
 
+    def _req_box(self):
+        b = QComboBox(); keep(b); b.setEditable(True); b.setInsertPolicy(QComboBox.NoInsert)
+        b.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon); b.setMinimumContentsLength(28)
+        b.lineEdit().setPlaceholderText("Find it by its number or its words"); b.setAccessibleName("The requirement")
+        cm = b.completer(); cm.setFilterMode(Qt.MatchContains); cm.setCompletionMode(QCompleter.PopupCompletion); cm.setCaseSensitivity(Qt.CaseInsensitive)
+        b.currentIndexChanged.connect(lambda _i: (b.lineEdit().setCursorPosition(0), self._ready())); b.editTextChanged.connect(lambda _t: self._ready())
+        return b
+
     # ------------------------------------------------------------ the list
     def refresh(self):
+        self.lib = _lib(self.host) if self.host.ws is not None else None
         self._requirements()
         self.fill()
 
     def _requirements(self):
         M = self.host.review.M if getattr(self.host, "review", None) is not None else None
-        self.req.blockSignals(True); self.req.clear()
+        got = []
         if M is not None:
             import matrixdesign as MD
             import setupdoc as SD
             inh = SD.inherited_sections(M)
             for it in M.items:
                 if it.get("decision") == "Keep":
-                    self.req.addItem(f"{MD._sref(M, it, inh)}: {' '.join(MD._stext(it).split())[:160]}", it["id"])
-        self.req.setCurrentIndex(-1); self.req.blockSignals(False)
+                    got.append((f"{MD._sref(M, it, inh)}: {' '.join(MD._stext(it).split())[:160]}", it["id"]))
+        for b in (self.req, self.req_new):
+            b.blockSignals(True); b.clear()
+            for text, sid in got:
+                b.addItem(text, sid)
+            b.setCurrentIndex(-1); b.blockSignals(False)
 
     def fill(self, stay=""):
         rec = self.page.rec()
         every = QA.items(rec) if rec is not None else []
         left = [x for x in every if x["to_review"]]
         k = self.filter.currentIndex()
-        self.rows = [x for x in every if (x["to_review"], True, x["mine"], not x["mine"])[k]]
+        self.amended = MK.due(self.host, rec, self.lib)
+        marks = {e["from"]["id"] for e in QC.marks(rec)} if rec is not None else set()
+        self.rows = [x for x in every if (x["to_review"], True, x["mine"], not x["mine"], x["key"] in marks)[k]]
         self.count.setText(f"{len(left)} to review" if left else "Nothing to review")
         want = stay or self.key
         self.table.blockSignals(True); self.table.setRowCount(len(self.rows))
         for r, x in enumerate(self.rows):
-            does = "Is it one of ours?" if x["ask"] else "To review" if x["to_review"] else (QA.NAME.get(x["pick"], "") + (f": {x['where']}" if x["where"] else ""))
+            does = "Is it one of ours?" if x["ask"] else "To review" if x["to_review"] else (QA.NAME.get(x["pick"], "") + (f": {x['where']}" if x["where"] else "")
+                                                                                               + (", not in an amendment yet" if x["key"] in marks else ""))
             for c, val in enumerate(("Ours" if x["mine"] else "Another's", str(x["n"] if x["mine"] else x["no"]), x["question"], does)):
                 self.table.setItem(r, c, QTableWidgetItem(val))
         self.table.resizeRowsToContents(); self.table.blockSignals(False)
         self.table.setVisible(bool(self.rows)); self.none.setVisible(not self.rows)
-        self.none.setText("Every answer is reviewed. Show All lists them." if every and k == 0 else "None of these." if every else
+        self.none.setText("No requirement is waiting for an amendment." if every and k == 4 else "Every answer is reviewed. Show All lists them." if every and k == 0 else "None of these." if every else
                           "No answers yet. When the customer's Q&A file is in Documents with the type Q&A, it is offered here.")
         self.scroll.setVisible(bool(self.rows))
         if self.rows:
@@ -251,14 +271,18 @@ class AnswersView(QWidget):
         self.may_line.setVisible(not may)
         self._ask(x, may)
         self.pick_box.setVisible(not x["ask"])
+        self.marks.show_mark(QC.of_answer(self.page.rec(), x["key"]), self.amended, self.lib, may)
         self.grp.setExclusive(False)
         for k, b in self.radios.items():
             b.setChecked(k == x["pick"] and not x["to_review"]); b.setEnabled(may)
         self.grp.setExclusive(True)
-        self.req.setCurrentIndex(self.req.findData(x["place"] or x["sid"] or "\0"))
-        if self.req.currentIndex() < 0:
-            self.req.setEditText("")
-        self.req.lineEdit().setCursorPosition(0)              # its start shows, not its end
+        for b in (self.req, self.req_new):
+            b.setCurrentIndex(b.findData(x["place"] or x["sid"] or "\0"))
+            if b.currentIndex() < 0:
+                b.setEditText("")
+            b.lineEdit().setCursorPosition(0)                 # its start shows, not its end
+        mark = QC.of_answer(self.page.rec(), x["key"])
+        self.direction.setPlainText(mark["text"] if mark and not x["to_review"] else x["answer"])   # theirs to start from; a person makes it ours
         lab, _c, val = x["where"].partition(": ") if x["pick"] == QA.FACT else ("", "", "")
         self.fact.setText(lab); self.value.setText(val)
         self._ready()
@@ -293,13 +317,15 @@ class AnswersView(QWidget):
     def pick(self):
         return next((k for k, b in self.radios.items() if b.isChecked()), "")
 
-    def _requirement(self):
-        i = self.req.currentIndex()
-        return self.req.itemData(i) if i >= 0 and self.req.currentText() == self.req.itemText(i) else ""
+    @staticmethod
+    def _requirement(b):
+        i = b.currentIndex()
+        return b.itemData(i) if i >= 0 and b.currentText() == b.itemText(i) else ""
 
     def _values(self):
-        k, sid = self.pick(), self._requirement()
-        return {"place": sid, "label": self.req.currentText().partition(": ")[0]} if k == QA.EXPLAINS else \
+        k = self.pick()
+        at = lambda b: {"place": self._requirement(b), "label": b.currentText().partition(": ")[0]}
+        return at(self.req) if k == QA.EXPLAINS else dict(at(self.req_new), value=self.direction.toPlainText()) if k == QA.CHANGES else \
             {"label": self.fact.text(), "value": self.value.text()} if k == QA.FACT else {}
 
     def _ready(self):
@@ -318,3 +344,17 @@ class AnswersView(QWidget):
         self.fill(stay=nxt or self.key)
         self.page.counted()
         return True
+
+    def at_work(self):
+        """Opened with nothing to review and an amendment to check: the marked requirements are what shows (4.322.0)."""
+        if self.filter.currentIndex() == 0 and self.amended and not any(x["to_review"] for x in self.rows):
+            self.filter.setCurrentIndex(len(SHOW) - 1)
+
+    def after_mark(self):
+        """A mark was cleared: the next one to check, in the order they are listed."""
+        self.fill()
+        left = [e["from"]["id"] for a in self.amended for e in a["marks"]]
+        nxt = next((x["key"] for x in self.rows if x["key"] in left), "")
+        if nxt:
+            self.select(nxt)
+        self.page.counted()

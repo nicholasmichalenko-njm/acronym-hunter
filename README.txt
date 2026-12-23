@@ -1592,6 +1592,21 @@ FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
     too when the customer gives them none of their own.
   - Rules shows the customer's space between paragraphs and their line spacing in tables.
 
+AN ANSWER THAT CHANGES A REQUIREMENT (4.322.0)
+  - On Customer Q&A, Answers, pick Changes a Requirement, find the requirement, and write the new direction. It starts from
+    the customer's words; make it yours. It is used at once: beside the requirement in Shred, the Matrix, the setup document
+    and the author's packet, and on the section lead's My Work. The requirement's own words never change.
+  - It is marked "Not in an amendment yet". The customer changes a requirement by amending the solicitation, so an answer
+    alone can still be taken back.
+  - When an amendment is added to Documents (or a final RFP or conformed copy arrives), the Overview says how many marked
+    requirements to check against it. Open lists them, each with the amendment's closest words. Pick one:
+      It Is in the Amendment: the mark comes off and the answer stays with the requirement.
+      The Amendment Says Otherwise: the amendment is what counts. The new direction leaves the Matrix and the packet; the
+      record keeps it.
+      Not in This One: the mark stays, and the next amendment asks again.
+    Mark It Again undoes a clear.
+  - Submission Check warns about each requirement still marked. It does not count as a fail.
+
 THE CUSTOMER'S ANSWERS (4.321.0)
   - Put the customer's Q&A file (Excel, Word or PDF) in Documents with the type Q&A. The Overview says answers are in, and
     Customer Q&A offers the file: Read the Answers. Nothing is read until you press it. Not This One sets the file aside.

@@ -309,6 +309,11 @@ class FinalCheckPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
+            import effortrec as RR, qachanges as QC                  # 4.322.0 (QA-3)
+            out["not_amended"] = QC.said(RR.Record(h.ws.root)) if h.ws is not None else []
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        try:
             import elementcheck as EC, responseelements as RE
             M = h.review.M if h.review is not None else None
             out["elements"] = EC.check(M, RE.load(h.config_dir)) if M is not None and getattr(M, "outline", None) else None

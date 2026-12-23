@@ -256,6 +256,13 @@ def flag(page, it):
                 said.append(f)
     except Exception:  # noqa: BLE001
         diag.swallowed()
+    try:                                                             # 4.322.0 (QA-3): the customer's answer changed it
+        import effortrec as R
+        import qachanges as QC
+        if page.host.ws is not None and QC.marked(R.Record(page.host.ws.root), it.get("id")):
+            said.append(QC.FLAG)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
     if str(it.get("new") or "").startswith("New in"):                # (pagejoin's joins use the same field)
         said.append(str(it["new"]))
     if said:

@@ -162,6 +162,8 @@ class CustQAPage(QWidget):
         self.ours.setVisible(k == "ours"); self.answers.setVisible(k == "answers")
         for n, b in self.sw.items():
             b.setChecked(n == k)
+        if k == "answers":
+            self.answers.at_work()
 
     def counted(self):
         rec = self.rec()

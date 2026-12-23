@@ -17,12 +17,15 @@ import re
 import uuid
 
 import custqa as Q
+import qachanges as QC
 import sendto as ST
 
 KEY, READ = "qa_answers", "qa_read"
 KIND = "answer"                                       # what sendto.py calls it
+CHANGES = QC.CHANGES
 EXPLAINS, FACT, NOTHING = "explains", "fact", "nothing"
-PICKS = ((EXPLAINS, "Explains a Requirement", "It stays with that requirement, in the Matrix and the author's packet."),
+PICKS = ((CHANGES, "Changes a Requirement", "The new direction goes beside the requirement, marked until an amendment has it."),   # 4.322.0 (QA-3)
+         (EXPLAINS, "Explains a Requirement", "It stays with that requirement, in the Matrix and the author's packet."),
          (FACT, "Gives a Fact We Will Repeat", "It goes on this effort's Wall of Truth, with the answer as its source."),
          (NOTHING, "Nothing for Us", "It is marked reviewed."))
 NAME = {k: n for k, n, _t in PICKS}
@@ -142,7 +145,7 @@ def take(rec, rows, doc, version="", who=None):
             continue
         ask = ask or ([qid] if qid else [])           # a second row with our words
         x = {"id": uuid.uuid4().hex[:10], "no": r["no"], "question": r["question"], "answer": r["answer"], "ref": r.get("ref", ""),
-             "answer_doc": doc, "at": _now(), "to_review": True}
+             "answer_doc": doc, "at": _now(), "came": _now()[:10], "to_review": True}
         if ask:
             x["ask"] = ask
         rec.data.setdefault(KEY, []).append(x)
@@ -160,6 +163,7 @@ def _new_answer(x, answer, doc):
     if x.get("answer"):
         x.setdefault("was", []).append({"answer": x["answer"], "doc": x.get("answer_doc", ""), "until": _now()})
     x["answer"], x["answer_doc"], x["to_review"] = Q._clean(answer, 8000), doc, True
+    x["came"] = _now()[:10]
 
 
 # ------------------------------------------------------------------ a person decides
@@ -194,19 +198,21 @@ def _undo(rec, key, who=None):
 
 def ready(pick, place="", label="", value=""):
     """The pick has what it needs."""
-    return pick == NOTHING or (pick == EXPLAINS and bool(place)) or (pick == FACT and bool(" ".join(label.split()) and " ".join(value.split())))
+    return pick == NOTHING or (pick == EXPLAINS and bool(place)) or (pick == CHANGES and bool(place and value.strip())) or (pick == FACT and bool(" ".join(label.split()) and " ".join(value.split())))
 
 
 def review(rec, key, pick, place="", label="", value="", who=None):
     """What the answer does. explains: place is the requirement's id, label where it is; fact: label is what it is, value the one
-    way to write it. A review before this one is taken back. False when something is missing."""
+    way to write it; changes (4.322.0): as explains, value the new direction in our words. A review before this one is taken back. False when something is missing."""
     x = get(rec, key)
     if x is None or x["ask"] or not ready(pick, place, label, value):
         return False
     _undo(rec, key, who)
     where, words = "", source_words(x)
-    if pick == EXPLAINS:
-        ST.send(rec, KIND, key, words, x["answer"], ST.REQUIREMENT, place, label=label, who=who, save=False, question=x["question"], use=pick)
+    if pick in (EXPLAINS, CHANGES):
+        more = {"came": _raw(rec, key).get("came") or _now()[:10]} if pick == CHANGES else {}
+        ST.send(rec, KIND, key, words, Q._clean(value, 8000) if pick == CHANGES else x["answer"], ST.REQUIREMENT, place, label=label, who=who, save=False,
+                question=x["question"], use=pick, **more)
         where = label or place
     elif pick == FACT:
         import walloftruth as WT
@@ -239,17 +245,21 @@ def for_requirements(rec, sids):
     """[{"sid", "question", "answer", "doc"}] the answers that stay with these requirements. An answer from before 4.321.0 stays with
     the piece its question was asked about."""
     sids = set(sids)
-    out = [{"sid": e["place"]["id"], "question": e.get("question", ""), "answer": e["text"], "doc": e["from"].get("words", "")}
-           for e in ST.items(rec) if e["place"].get("kind") == ST.REQUIREMENT and e["from"].get("kind") == KIND and e["place"].get("id") in sids]
+    out = [{"sid": e["place"]["id"], "question": e.get("question", ""), "answer": (f"{QC.lead(e)}: " if e.get("use") == CHANGES and QC.state_of(e) == "open" else "") + e["text"],
+            "doc": e["from"].get("words", "")} for e in _with_requirements(rec) if e["place"].get("id") in sids]
     out += [{"sid": q["sid"], "question": q.get("question", ""), "answer": q["answer"], "doc": q.get("answer_doc", "")} for q in Q.items(rec)
             if q.get("sid") in sids and q.get("answer") and not q.get("to_review") and not q.get("reviewed")]
     return out
 
 
+def _with_requirements(rec):
+    """The sends that stay with a requirement; not one an amendment says otherwise than (4.322.0, call g)."""
+    return [e for e in ST.items(rec) if e["place"].get("kind") == ST.REQUIREMENT and e["from"].get("kind") == KIND and (e.get("use") != CHANGES or QC.lead(e))]
+
+
 def notes(rec):
     """{requirement id: [line]} for the matrix: "Customer's answer (Q&A Set 1.xlsx, question 4): Monthly." """
     out = {}
-    for e in ST.items(rec):
-        if e["place"].get("kind") == ST.REQUIREMENT and e["from"].get("kind") == KIND:
-            out.setdefault(e["place"]["id"], []).append(f"Customer's answer ({e['from'].get('words', '')}): {e['text']}")
+    for e in _with_requirements(rec):
+        out.setdefault(e["place"]["id"], []).append(QC.line(e) if e.get("use") == CHANGES else f"Customer's answer ({e['from'].get('words', '')}): {e['text']}")
     return out

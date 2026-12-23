@@ -21,7 +21,8 @@ def read(host, rec, today=None, state=None):
         M = host.review.M if getattr(host, "review", None) is not None else None
         due = (state or ES.State(host.ws, host.effort_path, M, rec=rec)).questions_due(today)
         from . import custqaanswers as CA                 # 4.321.0 (QA-2): a Q&A file nobody read yet
-        s = S.state(rec, due["date"] if due else None, today, files=len(CA.files(host, rec)))
+        from . import custqamarks as MK                   # 4.322.0 (QA-3): amendments to check marked requirements against
+        s = S.state(rec, due["date"] if due else None, today, files=len(CA.files(host, rec)), amended=MK.due(host, rec))
         return s if s["show"] else None
     except Exception:  # noqa: BLE001  the page still opens
         diag.swallowed()
