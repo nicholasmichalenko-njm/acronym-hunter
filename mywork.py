@@ -85,7 +85,7 @@ def for_effort(name, info, person, load_matrix=True):
                               "where": " ".join(x for x in (g.get("status", ""), g.get("section", "")) if x)})
     except Exception:
         pass
-    try:                                                  # 4.307.0 (BD-D): jobs of the effort given to them by name
+    try:                                                  # 4.314.0 (BD-D): jobs of the effort given to them by name
         import jobpeople as JP
         for key, text, state in JP.named(W.Workspace(root, name), path, person):
             items.append({"kind": "job", "text": text, "due": "", "id": key, "where": state})

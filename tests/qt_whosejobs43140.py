@@ -1,4 +1,4 @@
-"""4.307.0 (BD-D): Mine and Everyone on the board, the name on a row, and Whose Jobs, where the proposal manager gives a job or one
+"""4.314.0 (BD-D): Mine and Everyone on the board, the name on a row, and Whose Jobs, where the proposal manager gives a job or one
 document of it to a person. Fictional content."""
 import json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))

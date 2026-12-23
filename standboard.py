@@ -205,7 +205,7 @@ def _by_document(b):
 
 
 def pick(b, keep):
-    """The board with only the rows keep(key) says yes to (4.307.0, BD-D: Mine). A job kept only for some of its documents is
+    """The board with only the rows keep(key) says yes to (4.314.0, BD-D: Mine). A job kept only for some of its documents is
     marked partly: it holds those, and what a person works on is them, not the job."""
     jobs = []
     for r in b["jobs"]:

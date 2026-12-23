@@ -1,4 +1,4 @@
-"""4.307.0 (BD-D): whose job each one is (jobpeople.py): given by name, on the whole job or one document of it; with no name, the
+"""4.314.0 (BD-D): whose job each one is (jobpeople.py): given by name, on the whole job or one document of it; with no name, the
 roles that open its tool; Mine and Everyone on the board; a job given to a person is in My Work. Fictional content."""
 import os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

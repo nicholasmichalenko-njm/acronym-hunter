@@ -1,4 +1,4 @@
-"""Whose job each one is (4.307.0, BD-D; claude/stationkeeper-where-things-stand-direction.md; his card 2026-12-22 "Role first, then assign
+"""Whose job each one is (4.314.0, BD-D; claude/stationkeeper-where-things-stand-direction.md; his card 2026-12-22 "Role first, then assign
 by name"): on an effort any job, or one document of it, is given to a person by name; with no name on it, it belongs to the
 roles that open its tool (roleaccess.py). Kept in the effort's settings, no text of a document. Rules only; nothing leaves the PC.
 

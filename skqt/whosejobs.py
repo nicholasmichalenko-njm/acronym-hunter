@@ -1,4 +1,4 @@
-"""Whose Jobs (4.307.0, BD-D; claude/stationkeeper-where-things-stand-direction.md; his card 2026-12-22 "Role first, then assign by name"):
+"""Whose Jobs (4.314.0, BD-D; claude/stationkeeper-where-things-stand-direction.md; his card 2026-12-22 "Role first, then assign by name"):
 where the proposal manager gives a job of the effort, or one document of it, to a person. With nobody named, a job belongs to
 the roles that open its tool. A pick is kept at once (jobpeople.py). Nothing leaves the PC.
 

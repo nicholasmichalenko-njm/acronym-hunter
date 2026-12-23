@@ -19,7 +19,7 @@ from .titlecase import keep, tc
 
 TITLE, SAYS = "Where Things Stand", "Every job of the effort. Click a name to open its row"
 VIEWS = (("jobs", "By Job"), ("docs", "By Document"))
-WHOS = (("me", "Mine"), ("all", "Everyone"))             # 4.307.0 (BD-D, call a): whose rows are shown
+WHOS = (("me", "Mine"), ("all", "Everyone"))             # 4.314.0 (BD-D, call a): whose rows are shown
 WHOSE_KEY = "board_whose"                                # the person's own setting; Everyone until they pick
 VIEW_KEY = "board_view"                                  # the person's own setting
 TONE = {DL.COMPLETE: "ok", DL.IN_PROGRESS: "warn", DL.LOOK_AGAIN: "accent", DL.WAITING: "muted", DL.NOT_STARTED: "muted"}
@@ -79,7 +79,7 @@ class Row(QFrame):
         if not kids and not under:
             self.name.setContentsMargins(IN, 0, 0, 0)
         g.addWidget(self.name, 0, 0)
-        name = JP.own(card.given, r["key"])              # 4.307.0: given to a person; a draft that follows its job does not repeat it
+        name = JP.own(card.given, r["key"])              # 4.314.0: given to a person; a draft that follows its job does not repeat it
         self.who = D.label(name, "muted", wrap=False); keep(self.who); self.who.setToolTip(f"Given to {name}"); self.who.setVisible(bool(name))
         g.addWidget(self.who, 0, 1, Qt.AlignRight | Qt.AlignVCenter)
         says = " ".join(x for x in (card.stop_words(r), r["says"]) if x)
