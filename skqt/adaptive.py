@@ -320,7 +320,7 @@ def roomy(view):
     """4.324.0: rows that hold drop-downs, boxes to type in or buttons are tall enough for them, so their words are not
     cut at the top and bottom (Add Documents, on ROW_H rows)."""
     tall = 0
-    for r in range(min(view.rowCount(), 3)):               # every row of a table holds the same controls
+    for r in range(min(view.rowCount(), 200)):             # a control may be in only some of the rows
         for c in range(view.columnCount()):
             w = view.cellWidget(r, c)
             if w is not None:
