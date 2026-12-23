@@ -3,8 +3,9 @@ answers"; his card 2026-12-23 "A deliverable, with its own line on top"). Worked
 Due date each time; nothing is stored, and it is never one of the proposal's volumes (call a). The words are here, once:
 the Overview and Deliverables both show them.
 
-state(rec, due, today) -> {"show", "loud": it needs someone now, "says", "row": {"name", "status", "due"}}
-    due: the Questions Due date (effortstate.State.questions_due), or None
+state(rec, due, today, files) -> {"show", "loud": it needs someone now, "says", "row": {"name", "status", "due"}}
+    due: the Questions Due date (effortstate.State.questions_due), or None; files: Q&A files in Documents not read yet
+    4.321.0 (QA-2): answers a person still has to review come first
 Rules only (No AI); no Qt; nothing leaves the PC."""
 import datetime
 
@@ -37,7 +38,8 @@ def _sent_on(qs):
         return ""
 
 
-def state(rec, due=None, today=None):
+def state(rec, due=None, today=None, files=0):
+    import qaanswers as QA
     today = today or datetime.date.today()
     new, out = Q.unsent(rec), Q.sent(rec)
     back = [q for q in out if q.get("status") == "Answered"]
@@ -54,4 +56,10 @@ def state(rec, due=None, today=None):
     else:
         on = _sent_on(out)
         s["says"] = "Submitted" + (f" {on}" if on else "") + (f", {len(back)} of {len(out)} answered" if back else ", waiting on answers")
+    n = len(QA.to_review(rec))
+    first = "Answers are in, not read yet" if files else f"Answers in, {n} to review" if n else ""
+    if first:
+        s.update(show=True, loud=True, answers=True, says=first + (f"; {s['says']}" if new else ""))
+    elif not new and not out and QA.others(rec):          # we asked nothing, and theirs are all reviewed
+        s.update(show=False)
     return s

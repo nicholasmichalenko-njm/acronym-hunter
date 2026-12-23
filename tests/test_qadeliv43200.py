@@ -86,11 +86,14 @@ check("a new one brings the line back, for it only", s["loud"] and s["says"] == 
 Q.update(rec, n, status="Not Sending")
 
 # ---- answers
+import qaanswers as QA
 Q.update(rec, ids[0], answer="Yes.")
+QA.review(rec, "q:" + ids[0], "nothing")                 # 4.321.0: reviewed, so the line is about the rest
 s = S.state(rec, DAY(3), DAY(9))
 check("some answered", s["says"] == "Submitted Nov 20, 1 of 8 answered", s)
 for i in ids[1:8]:
     Q.update(rec, i, answer="No change.")
+    QA.review(rec, "q:" + i, "nothing")
 s = S.state(rec, DAY(3), DAY(9))
 check("all answered: quiet, and Shred's line is done", s["says"] == "All 8 answered" and not s["loud"] and line()["done"], (s, line()))
 for q in list(Q.items(rec)):

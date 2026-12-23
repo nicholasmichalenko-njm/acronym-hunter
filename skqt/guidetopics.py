@@ -193,7 +193,7 @@ TOPICS = [
    "place for you.",
    "Here, edit the question, its category and owner, and move it from Draft to Approved.",
    "Export to Word or Excel, or fill the customer's own Q&A form. Exporting can mark the questions Submitted; so does Mark as Submitted.",
-   "When answers arrive, add each answer and the document it came in."],
+   "When the customer's Q&A file is in Documents, press Read the Answers, then say what each answer does on the Answers view."],
   ["Every exported question names the customer file it is about. Owner, status and notes never go out."]),
  ("datacalls", "Overview", "Data calls",
   "What the team needs from its own experts, asked so it gets answered: what is needed, the section or requirement it "

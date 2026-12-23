@@ -405,6 +405,8 @@ def _top(page, f, rows):
         marks = [w for w in marks if w != WHAT["heading"]] + ["Customer Doc Heading: " + CS.label(CS.heads(M)[it["id"]])]
     m = QLabel("Marked: " + (", ".join(marks) if marks else "nothing yet")); m.setWordWrap(True)
     m.setStyleSheet(f"color:{D.tokens()['muted']};"); col.addWidget(m); f.marked = m
+    if one:
+        __import__("skqt.shredanswers", fromlist=["x"]).fill(page, f, col, it)      # 4.321.0 (QA-2)
     GO = __import__("skqt.shredgoes", fromlist=["x"])
     gl = GO.top_line(page, rows)                         # 4.128.0 (SM3): its lead, or what goes with it
     f.goes_line = QLabel(gl) if gl else None

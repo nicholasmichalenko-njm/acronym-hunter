@@ -20,7 +20,8 @@ def read(host, rec, today=None, state=None):
             return None
         M = host.review.M if getattr(host, "review", None) is not None else None
         due = (state or ES.State(host.ws, host.effort_path, M, rec=rec)).questions_due(today)
-        s = S.state(rec, due["date"] if due else None, today)
+        from . import custqaanswers as CA                 # 4.321.0 (QA-2): a Q&A file nobody read yet
+        s = S.state(rec, due["date"] if due else None, today, files=len(CA.files(host, rec)))
         return s if s["show"] else None
     except Exception:  # noqa: BLE001  the page still opens
         diag.swallowed()
@@ -35,9 +36,15 @@ class QuestionsLine(QFrame):
         h = QHBoxLayout(self); h.setContentsMargins(D.SPACE["m"], 6, D.SPACE["s"], 6); h.setSpacing(D.SPACE["s"])
         self.name = QLabel(S.NAME); h.addWidget(self.name)
         self.says = keep(QLabel("")); self.says.setWordWrap(True); h.addWidget(self.says, 1)
-        self.btn = D.button("Open", "ghost", lambda: host.go("custqa"), "Open Customer Q&A"); h.addWidget(self.btn)
+        self.host, self.to = host, "ours"
+        self.btn = D.button("Open", "ghost", self.open, "Open Customer Q&A"); h.addWidget(self.btn)
         self.btn.setAccessibleName(f"Open {S.NAME}")
         self.hide()
+
+    def open(self):
+        """Customer Q&A, on the view with the work: the answers once they are in."""
+        self.host.go("custqa")
+        self.host.custqa_page.view(self.to)
 
     def text(self):
         return f"{self.name.text()}: {self.says.text()}"
@@ -46,7 +53,7 @@ class QuestionsLine(QFrame):
         self.setVisible(bool(s))
         if not s:
             return
-        self.loud = s["loud"]
+        self.loud, self.to = s["loud"], "answers" if s.get("answers") else "ours"
         self.says.setText(s["says"])
         loud = self.loud
         D.themed(self, lambda t: f"QFrame#questionsLine{{background:{t['accent_soft'] if loud else 'transparent'};border:none;"

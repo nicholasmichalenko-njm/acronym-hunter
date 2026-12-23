@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.321.0": ["The customer's Q&A file is read for you. When it is in Documents with the type Q&A, Customer Q&A offers it: Read the Answers fills in the "
+                "answers to your questions and lists every other company's question and answer too. It reads Excel, Word and PDF.",
+                "Each answer waits for a person, who says what it does: explains a requirement (it stays with it in Shred, the Matrix and the author's packet), "
+                "gives a fact we will repeat (the effort's Wall of Truth, with the answer as its source), or nothing for us.",
+                "When a question is only close to one of yours, the app asks instead of guessing. The Overview counts what is left: Answers in, 9 to review."],
     "4.320.0": ["Questions to the Customer has its own line at the top of the Overview until the questions are sent: how many there are, how many "
                 "are approved, and when they are due. Open goes to Customer Q&A. It is on Deliverables too, and never counts as a volume to submit. "
                 "New questions after a set went out bring the line back for those only.",
@@ -779,14 +784,6 @@ WHATS_NEW = {
     "3.57.0": ["The menu focuses on production: My Work, Draft Status, Wall of Truth, Storyboards, Data calls, Color Reviews and Kickoff packets are set aside for now (Settings > Roles shows them again). Final Checks > Leftovers finds the setup's reference text, hidden and white text, comments, tracked changes and placeholders before a volume goes out. Files in OneDrive or SharePoint folders, open in Word or holding others' tracked changes say so when read; Stationkeeper never saves over a file it read."],
     "3.56.0": ["Plan > Setup: the starting draft each author writes in. Start from headings typed, a Word outline or an RFP, no Review needed; set each section's lead, contributors, due date, pages and PM direction; choose what fills the sections; make it on each volume's template, and give authors already writing just their changes."],
     "3.55.0": ["Shred > Requirements: every requirement in one file, labelled by kind, exported as a draft matrix or filed to an effort. Compare is one space: customer versions with decisions, or any two files with the redline."],
-    "3.54.0": ["Technical Edit: copy review of a Word draft by rules (Chicago with one to nine spelled out, plain language, the customer's words, leftovers, banned phrases, spelling), accept or skip each finding, and make an edited copy with tracked changes and comments. The style sheet keeps each effort's own decisions."],
-    "3.53.0": ["The menu is spaces named for the job. Home opens on Your Tools: drop any file and pick what to do with it, your pinned tools, recent files and efforts. Working on (top right) is an effort or Unfiled. Team References gathers the shared lists. Acronyms: Paste a picture and Found in pictures."],
-    "3.52.0": ["Production > Effort Profiles builds each effort type's profiles by picking from the libraries, with the RFP's size limits checked as you pick; Production > Templates lists every template the profiles make (ready, needs review, blocked) and makes one or all. Production Standards moved under Advanced. The acronym list's approver column is Approver."],
-    "3.51.0": ["The acronym toolset is back: Omit holds on every scan, the Exclusion List, Add to the database, Add a term, meaning from context, customer acronym lists, fixes for misread text, another way of writing, sorting, right-click and Details; the Acronym List's exports and imports; pick the place that is the first use (contents entries never count); Acronym Finder keeps several lists; Full Text in its own window."],
-    "3.50.0": ["Where an acronym was found is shown again: the picture or page with every find boxed, or the passage highlighted. Acronym Finder opens in its own window (its button at the foot of the menu): scan any files, export the list, check first use. First Use Check checks any Word file on its own. Symbols are back beside every definition box: Greek, subscripts, superscripts, math, accents and units.", "Production > Quick Parts and Layout: every Quick Part by its category with the pages it fills, and covers, headers and footers, sections, table looks, captions and the TOC, each with its picture and every value. Draw with Word shows items as they will print."],
-    "3.49.0": ["Production > Formatting Standards: the fundamentals as a library, each item named, tagged by effort type and fully editable. Import from a Word file keeps everything at once or nothing, and can be taken back. Your standards are brought in as library items."],
-    "3.48.0": ["Quick Parts take the template's fonts unless you keep their own. Insert a field lists header and footer fields by name. Drag a library item onto a section. Effort Formatting's footer box sets Rule 7's team line."],
-    "3.47.0": ["Pictures are prepared for reading by this program's own code instead of OpenCV. It reads the same words, and the program is about 86 MB smaller."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

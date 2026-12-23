@@ -82,6 +82,9 @@ def update(rec, qid, who=None, **f):
     q = get(rec, qid)
     if q is None:
         return False
+    new = _clean(f["answer"], 8000) if "answer" in f else q.get("answer", "")
+    if new != q.get("answer", ""):                       # 4.321.0 (QA-2): a new answer waits for its review
+        q["to_review"] = bool(new)
     for k in FIELDS:
         if k not in f:
             continue
@@ -102,6 +105,14 @@ def update(rec, qid, who=None, **f):
         update(rec, qid, who=who, status="Answered")
     rec.save()
     return True
+
+
+def answered(rec, q, who=None):
+    """The question got its answer: the status follows, in its history."""
+    if q.get("status") != "Answered":
+        q.setdefault("history", []).append({"status": "Answered", "was": q.get("status", ""), "who": who or getpass.getuser(), "at": _now()})
+        q["status"] = "Answered"
+        rec.log("qa", f"Customer question {q['n']}: answered", who=who)
 
 
 def remove(rec, qid, who=None):

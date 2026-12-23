@@ -37,7 +37,7 @@ FILES = ["skqt/acrmargin.py", "skqt/acrmove.py", "skqt/acrdecide.py", "skqt/reft
          "tqexport.py", "skqt/stagesedit.py", "process.py", "skqt/processview.py", "skqt/rolesview.py", "doctypes.py",
          "skqt/doctypeui.py", "skqt/doctypesview.py", "watch.py", "skqt/watchview.py", "folderplan.py",
          "skqt/folderplanview.py", "ocrpdf.py", "sheetview.py", "captures.py", "skqt/captureview.py",
-         "sensitivity.py", "secure.py", "buildvariant.py", "skqt/sensgate.py", "custqa.py", "custqaset.py", "skqt/custqaline.py", "skqt/custqapage.py",
+         "sensitivity.py", "secure.py", "buildvariant.py", "skqt/sensgate.py", "custqa.py", "custqaset.py", "qaread.py", "qaanswers.py", "sendto.py", "skqt/custqaanswers.py", "skqt/shredanswers.py", "skqt/custqaline.py", "skqt/custqapage.py",
          "whatchanged.py", "skqt/whatview.py", "custfocus.py", "amendinst.py", "skqt/guide.py", "skqt/starteffort.py",
          "graphics.py", "customdict.py", "skqt/dictview.py", "effortsched.py", "sincelast.py", "pagebudget.py",
          "mywork.py", "skqt/schedview.py", "skqt/budgetview.py", "skqt/myworkpage.py", "themes.py", "storyboard.py",

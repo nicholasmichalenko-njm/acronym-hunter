@@ -64,7 +64,10 @@ def for_effort(name, info, person, load_matrix=True):
     try:
         import custqa as Q
         for q in Q.items(rec):
-            if _is(person, q.get("owner")) and q.get("status") in ("Draft", "Approved"):
+            if _is(person, q.get("owner")) and q.get("to_review"):     # 4.321.0 (QA-2, call d): the owner can review that one
+                items.append({"kind": "custqa", "text": "Review the answer: " + (q.get("question", "") or q.get("quote", "")), "due": "", "id": q.get("id", ""),
+                              "where": q.get("answer_doc", "")})
+            elif _is(person, q.get("owner")) and q.get("status") in ("Draft", "Approved"):
                 items.append({"kind": "custqa", "text": q.get("question", "") or q.get("quote", ""), "due": "", "id": q.get("id", ""),
                               "where": f"{q.get('status', '')}, {q.get('doc', '')}".strip(", ")})
     except Exception:

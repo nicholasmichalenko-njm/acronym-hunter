@@ -1592,6 +1592,21 @@ FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
     too when the customer gives them none of their own.
   - Rules shows the customer's space between paragraphs and their line spacing in tables.
 
+THE CUSTOMER'S ANSWERS (4.321.0)
+  - Put the customer's Q&A file (Excel, Word or PDF) in Documents with the type Q&A. The Overview says answers are in, and
+    Customer Q&A offers the file: Read the Answers. Nothing is read until you press it. Not This One sets the file aside.
+  - Customer Q&A has two views: Our Questions, and Answers. Answers lists what the customer answered, to you and to every
+    other company. An answer to one of your questions fills it in. When the words are only close, or a number in them
+    differs, the app asks whether it is yours.
+  - Nothing takes effect until it is reviewed. The proposal manager reviews; a question's owner can review that one. Pick
+    what the answer does and press Save and Next:
+      Explains a Requirement: it stays with that requirement in Shred, the Matrix and the author's packet.
+      Gives a Fact We Will Repeat: it goes on this effort's Wall of Truth, with the answer as its source.
+      Nothing for Us: it is marked reviewed.
+  - A reviewed answer can be changed later: Show All, click it, pick again. What the first pick did is taken back.
+  - A second file repeats nothing. An answer that changed comes back to be reviewed, with the one before it shown.
+  - An answer typed by hand, in the app or the effort workbook, waits for its review too. Answers from before 4.321.0 do not.
+
 QUESTIONS TO THE CUSTOMER, UNTIL THEY ARE SENT (4.320.0)
   - A line at the top of the Overview says how many customer questions there are, how many are approved and when they are
     due. It appears by itself with the first question, or with a Questions due date in the Calendar, and turns to a warning

@@ -93,6 +93,18 @@ class CustQAPage(QWidget):
         self.rows = []
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
+        from .custqaanswers import AnswersView, Offer            # 4.321.0 (QA-2): the customer's answers, a view beside our questions
+        self.offer = Offer(self); v.addWidget(self.offer)
+        sw = QHBoxLayout(); sw.setSpacing(D.SPACE["xs"]); v.addLayout(sw); self.sw = {}
+        for k, text, tip in (("ours", "Our Questions", "What we ask the customer"), ("answers", "Answers", "What the customer answered, to us and to the other companies")):
+            b = D.button(text, None, None, tip); b.setCheckable(True); b.setProperty("sk_switch", True)
+            b.clicked.connect(lambda _c=False, k_=k: self.view(k_)); sw.addWidget(b); self.sw[k] = b
+        sw.addStretch(1)
+        page = v
+        self.ours = QWidget(); page.addWidget(self.ours, 1)
+        v = QVBoxLayout(self.ours); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(D.SPACE["m"])
+        self.answers = AnswersView(self); page.addWidget(self.answers, 1)
+        self.view("ours")
         top = QHBoxLayout(); v.addLayout(top)
         self.summary = D.label("", "title", wrap=False); top.addWidget(self.summary)
         self.due = D.Pill("", "warn"); top.addWidget(self.due)
@@ -141,6 +153,20 @@ class CustQAPage(QWidget):
 
     def refresh(self):
         self.fill()
+        self.offer.fill(self.rec())
+        self.answers.refresh()
+        self.counted()
+
+    def view(self, k):
+        """ours or answers (4.321.0)."""
+        self.ours.setVisible(k == "ours"); self.answers.setVisible(k == "answers")
+        for n, b in self.sw.items():
+            b.setChecked(n == k)
+
+    def counted(self):
+        rec = self.rec()
+        n = len(__import__("qaanswers").to_review(rec)) if rec is not None else 0
+        self.sw["answers"].setText(f"Answers ({n})" if n else "Answers")
 
     def capture_answer(self, answer=None):
         return _capture_answer(self, answer)
