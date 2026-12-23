@@ -272,5 +272,15 @@ check("set to KVM where KVM is boxed already: one KVM box, the one drawn, and th
 press_undo()
 check("Undo: both as they were", shown("KVM") == [kvm] and shown("TWAS") == was, (shown("KVM"), shown("TWAS")))
 
+# ---- ... and where that reading only touches the box drawn: a box of its own, and the old one still goes
+i, f = pick("TWAS")
+tile(f).click(); app.processEvents()
+nb = (kvm[2] - 20, kvm[1], kvm[2] + 180, kvm[3])
+op.dragged(nb); app.processEvents(); wait_read(f)
+f.fix_add.click(); app.processEvents()
+check("set to KVM just beside a KVM: both boxes, and the old TWAS box gone", shown("KVM") == [kvm, tuple(nb)] and not shown("TWAS"),
+      (shown("KVM"), kvm, nb, shown("TWAS")))
+press_undo()
+
 print(f"{sum(checks)}/{len(checks)} passed")
 hangguard.end(0 if all(checks) else 1)

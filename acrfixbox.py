@@ -14,8 +14,9 @@ def _overlaps(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-def keep(op, right, x):
-    """Keeps the selected find x's box (or span) as the fixed term `right` on this page. Returns the undo, or None."""
+def keep(op, right, x, there=_overlaps):
+    """Keeps the selected find x's box (or span) as the fixed term `right` on this page, unless one is `there` already.
+    Returns the undo, or None."""
     s = op.session
     ws = getattr(s, "ws", None)
     if ws is None or not right or not x:
@@ -25,10 +26,10 @@ def keep(op, right, x):
     from skqt import acrpdfview as PD
     if PD.pictured(op) and x.get("box"):
         box = tuple(float(c) for c in PD.to_px(op, x["box"]))
-        if any(f["term"] == right and _overlaps(f["box"], box)
+        if any(f["term"] == right and there(f["box"], box)
                for f in AG.line_finds(PD.lines_px(op), here, getattr(op, "gray", None))):
             return None                              # a reading boxes it there already
-        if any(d["term"] == right and _overlaps(d["box"], box) for d in AG.drawn(ws, key)):
+        if any(d["term"] == right and there(d["box"], box) for d in AG.drawn(ws, key)):
             return None
         AG.add_drawn(ws, key, right, box)
         row = [right, list(box)]
@@ -98,7 +99,7 @@ def keep_new(op, term, x, box):
         return None
     if x["term"] == term:
         return _move(op, x, [term, x["box"], box])
-    got = keep(op, term, dict(x, box=box))           # set to other letters: a box of its own, or the reading's there
+    got = keep(op, term, dict(x, box=box), lambda a, b: _over(a, b) >= 0.5)           # set to other letters: a box of its own, or the reading's there
     if got is None:
         got = _move(op, x, [term, box, box])
     off = _move(op, x, [x["term"], x["box"], box], term)

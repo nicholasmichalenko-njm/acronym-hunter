@@ -324,7 +324,10 @@ def run():
     f.fix_add.click(); settle()
     now = [tuple(round(c) for c in x["box"]) for x in op.items if x["term"] == "JQXR"]
     check("... in the new box at once, before the page is opened again", now == [tuple(round(c) for c in nb)], (now, nb))
-    show(P(1)); show(P(3))
+    on3 = lambda: [tuple(round(c) for c in b) for b, k, t in op._wp_hits if k == P(3) and t == "JQXR"]  # noqa: E731
+    show(P(4))
+    check("... and there still, seen from the next page", on3() == [tuple(round(c) for c in nb)], (on3(), nb))
+    show(P(3))
     got = [tuple(round(c) for c in x["box"]) for x in op.items if x["term"] == "JQXR"]
     check("... and keeps the new box, with no training line", got == [tuple(round(c) for c in nb)]
           and (len(ET.load(ET._root(s))) if ET._root(s) else 0) == n_lines, (got, nb))
