@@ -64,7 +64,7 @@ DECIDE = [
     ("Preview", "The document's page, with every find in its Box."),
     ("Find", "One find, outlined by its Box; the Selected Find is the one the Decision Card is about."),
     ("Quick Bar", "Only while the Decision Card is minimized: up to six Choice Buttons under the Selected Find (or above or beside it, where they cover less): Add, "
-                  "Not a Term: This Effort, Not Text or Ordinary Word, Edit the Find. Right-click it to choose them."),
+                  "Not a Term: This Effort, Not Text or Ordinary Word, Edit the Find. Right-click it to choose them. It says the find's label; More opens every choice; drag it anywhere, and Back to the Find puts it back."),
     ("Decision Card", "The movable, resizable box beside the Preview where a find is decided. Minimize puts it out of view; Show Decision Card, right of the Place Line, brings it back."),
     ("Grip Strip", "The Decision Card's top line, with the term, Pin and Minimize. Drag it to move the Decision Card."),
     ("State Line", "Under the term: its state and where it is, with Warning Lines under it when they apply."),

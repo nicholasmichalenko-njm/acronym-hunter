@@ -1,6 +1,12 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.44.0 (moved in 4.303.0 to 4.316.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.46.0 (moved in 4.303.0 to 4.317.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.46.0": ["My Work lists the data calls you owe and your sections' draft status (not started, over budget, requirements "
+               "removed). The Effort Dashboard has a Drafts and data calls card. New efforts' Author drafts stage has the gate "
+               "goal Every section drafted, from Draft Status."],
+    "3.45.0": ["Production Standards goes by layer: Building blocks, Components, Document sections, Checks, Library. Document "
+               "sections (Document parts before): each section's page setup and what it starts with (response elements, Quick "
+               "Parts, placeholders), put in by Make templates and kept in the setup. Sections in order edits your own sections too."],
     "3.44.0": ["Import from a file is one browser of the file: by layer (building blocks, components, sections), each item "
                "New, Same as the library or Differs (saying what differs), with a picture; take items from every group at "
                "once. Each Word section of a file can be kept. The template library is a page of Production Standards with "

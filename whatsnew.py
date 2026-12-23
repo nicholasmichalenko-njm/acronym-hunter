@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.317.0": ["The Quick Bar says how a find is labeled now (your words of 2026-12-23): To decide, On the effort list, Not a term, Ordinary word, Excluded "
+                "for this effort or every effort, or Not text. The button that made the label has a check.",
+                "More on the Quick Bar opens every choice of the Decision Card, in place. Less closes it.",
+                "Drag the Quick Bar by its dots or any empty spot. It stays where you put it for every find, until you click Back to the Find.",
+                "Finds on an exclusion list or the Ordinary Words list leave the page, as Not a term finds do. They no longer read Added to effort list.",
+                "Show Not a Term brings them all back in gray, and now also what you took out as Not text, for one page or for one document. "
+                "Bring It Back makes one of those a find to decide again."],
     "4.316.0": ["Redraw Box, on the Decision Card: takes a find's box off the page so you can drag a new one. The app reads the new box, and you "
                 "keep or correct the find. Esc brings the old box back. It works on pictures, PDFs and Word pages.",
                 "A box you resize or draw again is kept when the letters stay the same, and setting a find to other letters takes the old box "
@@ -785,12 +792,6 @@ WHATS_NEW = {
     "3.48.0": ["Quick Parts take the template's fonts unless you keep their own. Insert a field lists header and footer fields by name. Drag a library item onto a section. Effort Formatting's footer box sets Rule 7's team line."],
     "3.47.0": ["Pictures are prepared for reading by this program's own code instead of OpenCV. It reads the same words, and the program is about 86 MB smaller."],
     "3.46.1": ["The program comes with a complete, cited record of what it is built from: every package and bundled library, its license, who maintains it and from where. Nothing you use changes."],
-    "3.46.0": ["My Work lists the data calls you owe and your sections' draft status (not started, over budget, requirements "
-               "removed). The Effort Dashboard has a Drafts and data calls card. New efforts' Author drafts stage has the gate "
-               "goal Every section drafted, from Draft Status."],
-    "3.45.0": ["Production Standards goes by layer: Building blocks, Components, Document sections, Checks, Library. Document "
-               "sections (Document parts before): each section's page setup and what it starts with (response elements, Quick "
-               "Parts, placeholders), put in by Make templates and kept in the setup. Sections in order edits your own sections too."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

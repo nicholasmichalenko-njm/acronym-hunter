@@ -273,7 +273,7 @@ def items(op):
     finds = _found(op, op.key, got[2], got[1], getattr(op, "gray", None), op.terms_here())
     _lay_out(op, op.key, finds)
     top = op.doc_view.tops[pg]
-    out = AG.resolve([dict(x, box=_down(x["box"], top), page=pg) for x in finds], op.session.results)
+    out = AG.resolve([dict(x, box=_down(x["box"], top), page=pg) for x in finds], op.session.results, op.gone_here())
     out.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
     return out
 
@@ -284,7 +284,7 @@ def near(op):
     if not on(op) or op.state != "pages" or op._pd_job is not None or op.session is None or not op.doc_view.isVisible():
         return None                                  # out of sight: nothing is read ahead (seen starts it again)
     WV, v, lay = _wv(), op.doc_view, op.wp["lay"]
-    path, at = op.wp["path"], WV.places(op)
+    path, at = op.wp["path"], WV.shown_places(op)
     pages = v.in_view(400)
     mid = v.shown().center().y()
     todo = []
