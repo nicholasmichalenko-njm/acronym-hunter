@@ -113,7 +113,7 @@ check("the big four, in order: Not in this effort, Not text, Ordinary word, Edit
 check("... on one line right under Add", len({top(x).y() for x in big}) == 1 and top(big[0]).y() > top(b.main).y()
       and top(big[0]).y() - top(b.main).y() - b.main.height() <= 14, [top(x).y() for x in big])
 rest = b.here_row.tiles + b.never_row.tiles + b.change_row.tiles
-check("... each at least twice the size of any other choice, and above it",
+check("... each about twice the size of any other choice, and above it",
       all(x.width() * x.height() >= 1.9 * max(y.width() * y.height() for y in rest) and top(x).y() < min(top(y).y() for y in rest)
           for x in big))
 check("no choice is on the card twice or lost", len(set(map(id, big + rest))) == len(big + rest)
