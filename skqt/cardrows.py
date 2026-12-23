@@ -73,9 +73,9 @@ def tile(kind, icon, words, name, says, fn, why=None):
 
 
 def change_row(op, f, m, t, fix_fn):
-    """Change the term, one find: Edit the find first (one of his three most-used), then Pick letters (call c), Plural of,
+    """Change the term, one find: Edit the find first (one of his three most-used), then Pick letters (call c), Redraw Box, Plural of,
     A form of, Wrong form of, and the one-press Misspelling of X? when there is one."""
-    from . import acrselbar as SB, addparts as AP, wrongform as WF
+    from . import acrselbar as SB, addparts as AP, redrawbox as RB, wrongform as WF
     s = op.session
     g = s.singular_guess(t)
     can_pick = AP.can_pick(s, t)
@@ -89,6 +89,7 @@ def change_row(op, f, m, t, fix_fn):
         f.keys["K"] = f.b_keep.click
     plural = SB.plural_label(t, g)
     tiles = [f.b_fix, f.b_keep,
+             tile("change", "redraw", "Redraw\nbox", RB.NAME, RB.TIP, (lambda: RB.start(op, f)) if RB.can(op) else None, RB.WHY_NOT),
              tile("change", "plural", "Plural\nof...", plural, "This find is the plural of another term",
                   lambda: (op.page.plural(t, g or None), op.decided())),
              tile("change", "form", "A form\nof...", "A form of...", "Another way of writing a term already decided",

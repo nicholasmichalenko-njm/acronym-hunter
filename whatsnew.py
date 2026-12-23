@@ -2,6 +2,10 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.316.0": ["Redraw Box, on the Decision Card: takes a find's box off the page so you can drag a new one. The app reads the new box, and you "
+                "keep or correct the find. Esc brings the old box back. It works on pictures, PDFs and Word pages.",
+                "A box you resize or draw again is kept when the letters stay the same, and setting a find to other letters takes the old box "
+                "off the page."],
     "4.306.1": ["Fixed: the app could close by itself while opening, or whenever its window stopped answering for five seconds. The part of the app "
                 "that records a freeze was ending it. It still records where the app was busy, and the app carries on."],
     "4.306.0": ["Shred shows what may be missed: Not Marked Yet, on the top line, counts the pieces with shall, must, should or will that nobody "

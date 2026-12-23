@@ -237,8 +237,12 @@ def press(op, f, kind, reason=None, note=""):
         x = op.selected()[0] if op.selected() else {}
         extra, back_fix = fix(op, terms[0], right, x.get("box"), sample=_GR.resized(op, x) is None and not x.get("cut"))
         back_fix = _and(back_fix, _GR.train(op, f, terms[0], right))      # RB-A: the line from the resized box
-        back_fix = _and(back_fix, __import__("acrfixbox").keep(op, right, dict(x, box=_GR.box_of(op, x)) if x else x))
+        back_fix = _and(back_fix, __import__("acrfixbox").keep_new(op, right, x, _GR.box_of(op, x)) if _GR.resized(op, x)
+                        else __import__("acrfixbox").keep(op, right, x))
         terms = [right]
+    elif op.selected() and _GR.resized(op, op.selected()[0]):     # 4.316.0: the same letters in a new box: the box is kept
+        x = op.selected()[0]
+        back_fix = __import__("acrfixbox").keep_new(op, x["term"], x, _GR.box_of(op, x))
     words = ", ".join(terms[:4]) + ("..." if len(terms) > 4 else "")
     if kind == "skip":
         if back_fix is None:

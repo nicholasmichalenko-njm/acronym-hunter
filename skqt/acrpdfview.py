@@ -369,6 +369,8 @@ def drag(op, box):
     """A box dragged on a PDF's pages: the page's own words inside it, else its readings."""
     if op.state != "pages":
         return None                                  # its page is still being read
+    if __import__("skqt.redrawbox", fromlist=["x"]).off_page(op, box):
+        return op.bar
     v = op.doc_view
     pg = v.page_at((box[1] + box[3]) / 2)
     r = v.page_rect(pg)

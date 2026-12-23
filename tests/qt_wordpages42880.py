@@ -290,6 +290,26 @@ check("leaving the pages takes their boxes off them (none left behind)",
 op.go(HEAD); op.wait(); settle()
 check("a header's place shows as text (it is not on the pages)", op.state == "text")
 
+# ---- 4.316.0: a find's box drawn again on a Word file's pages
+try:
+    from skqt import redrawbox as RB
+    op.go(P1); op.wait(); settle()
+    i = next(k for k, x in enumerate(op.items) if op.visible(k) and AG.state_of(s.results[x["term"]]) == "decide"
+             and sum(y["term"] == x["term"] for y in op.items) == 1)
+    op.select([i]); op.into_view(i); settle()
+    f, t, old = op.bar, op.items[i]["term"], tuple(op.items[i]["box"])
+    next(b for b in f.choices if b.icon_key == "redraw").click(); pump()
+    nb = (old[0] - 1, old[1] - 3, old[2] + 1, old[3] + 3)
+    WV.drag(op, nb); pump()
+    check("a Word page: the box drawn again reads the words in it", f.cand.text() == t and op.bar is f, (f.cand.text(), t))
+    f.fix_btns["skip"].click(); settle()
+    op.go(TABLE); op.wait(); settle(); op.go(P1); op.wait(); settle()
+    got = [x["box"] for x in op.items if x["term"] == t]
+    check("... and the new box is kept", len(got) == 1 and max(abs(a - b) for a, b in zip(got[0], nb)) < 0.01, (got, nb))
+except Exception:  # noqa: BLE001  a fault here is named, not a crash
+    import traceback
+    check("the redraw checks ran to the end", False, traceback.format_exc())
+
 # ---- review fixes: Back across the two views; a passage with nothing boxed shows as text; zoomed out stays drawn
 try:
     op.go(P1); op.wait(); settle()

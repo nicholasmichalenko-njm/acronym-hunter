@@ -16,7 +16,7 @@ import acrfixbox as _FB, acrlater as LT
 import acrpages as AG
 import app_gui as A
 import diag
-from . import acrdragkeep as _DK, findgrip as _GR
+from . import acrdragkeep as _DK, findgrip as _GR, redrawbox as _RB
 from . import acrmargin as MG
 from . import acrmove as MV, cardmin as CM
 from . import decidecard as _EF, design as D, parttabs as PT
@@ -384,7 +384,7 @@ class OnPage(QWidget):
         self._drawn = []
         for i, x in enumerate(self.items):
             st = self.kind(x)
-            if st == "not" and not self.show_not:
+            if (st == "not" and not self.show_not) or _RB.hides(self, x):    # 4.316.0: its box is being drawn again
                 continue
             col = AG.COLORS["sel"] if i in self.sel else AG.COLORS.get(st, "#9CA3AF")
             x0, y0, x1, y1 = _GR.box_of(self, x)      # RB-A: a box resized on its card
@@ -418,7 +418,7 @@ class OnPage(QWidget):
             it.setBrush(QBrush(QColor(46, 123, 224, 40))); it.setZValue(4)
             sc.addItem(it); self._drawn.append(it)
         TG = __import__("skqt.acrtag", fromlist=["x"])      # 4.168.3 (VS1): the type tag on each find's box
-        self._tags = TG.box_tags(sc, getattr(self, "_tags", None), [(x["box"], x["term"]) for x in self.items if not x.get("behind")
+        self._tags = TG.box_tags(sc, getattr(self, "_tags", None), [(_GR.box_of(self, x), x["term"]) for x in self.items if not x.get("behind") and not _RB.hides(self, x)
                                  and (self.show_not or self.kind(x) != "not")], TG.of_find(lambda: self.session))
         if self.drag_box is not None:                    # SF7 (4.167.4): the box dragged stays drawn while its card is open
             b = self.drag_box
@@ -447,6 +447,8 @@ class OnPage(QWidget):
 
     def dragged(self, box):
         """A box dragged on the picture: it is gone at once; what it held is selected."""
+        if _RB.taken(self, box):                          # 4.316.0: the selected find's box, drawn again
+            return self.bar
         self.drag_box = box                               # 4.135.0: its words, for a right-click
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]

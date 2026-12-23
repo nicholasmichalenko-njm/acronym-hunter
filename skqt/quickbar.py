@@ -61,6 +61,7 @@ CHOICES = {
     "review": ("Author review", "review", "review", "later"),
     "edit": ("Edit", "edit", "change", "edit"),
     "pick": ("Pick letters", "pick", "change", "tile:pick"),
+    "redraw": ("Redraw box", "redraw", "change", "tile:redraw"),
     "plural": ("Plural of", "plural", "change", "tile:plural"),
     "form": ("A form of", "form", "change", "tile:form"),
     "wrong": ("Wrong form of", "wrong", "change", "tile:wrong"),

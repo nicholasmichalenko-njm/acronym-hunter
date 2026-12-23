@@ -303,7 +303,7 @@ def with_drawn(finds, ws, key, here):
     for d in drawn(ws, key):
         if d["term"] in here and not any(f.get("term") == d["term"] and inside(f["box"], d["box"]) for f in finds):
             out.append(d)
-    return out
+    return __import__("acrfixbox").redrawn(out, ws, key)     # 4.316.0: a box he drew again
 
 
 def line_part(box, text, area):

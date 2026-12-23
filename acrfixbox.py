@@ -48,6 +48,70 @@ def keep(op, right, x):
     return None
 
 
+# ------------------------------------------------------------------ 4.316.0: a box resized or drawn again
+MOVED = "acr_redrawn_boxes"      # page key -> [[term, the box it had, the box drawn, page]]; pixels of the page's picture,
+                                 # or on a Word file points on page `page` (else 0). No box drawn (None): the find was set
+                                 # to other letters in a box of its own, so the reading's box is off the page
+
+
+def _over(a, b):
+    """How much of the smaller of two boxes the other covers (0 to 1)."""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return w * h / small if w > 0 and h > 0 and small > 0 else 0.0
+
+
+def redrawn(finds, ws, key, page=0):
+    """The finds of a page, each one he drew again in the box he drew. In order, so a box drawn twice follows both; a find
+    that is no longer where its old box was keeps its own."""
+    try:
+        rows = (ws.get(MOVED) or {}).get(key, []) if ws is not None else []
+    except Exception:  # noqa: BLE001
+        rows = []
+    out = list(finds)
+    for t, old, new, pg in rows:
+        if pg != page:
+            continue
+        at = [(_over(f["box"], old), k) for k, f in enumerate(out) if f.get("term") == t and f.get("box")]
+        best = max(at, default=(0, 0))
+        if best[0] >= 0.5 and new is None:
+            del out[best[1]]
+        elif best[0] >= 0.5:
+            out[best[1]] = dict(out[best[1]], box=tuple(new))
+    return out
+
+
+def keep_new(op, term, x, box):
+    """Keeps the box drawn (or resized) for the find x, now `term`, with the effort. Returns the undo, or None."""
+    ws = getattr(op.session, "ws", None)
+    if ws is None or not x or not x.get("box") or not box:
+        return None
+    if x["term"] != term:                            # set to other letters: a box of its own where no reading has it
+        got = keep(op, term, dict(x, box=box))
+        if got is not None:
+            off = _move(op, x["term"], x["box"], None)
+            return lambda: (off() if off else None, got())
+    return _move(op, term, x["box"], box)
+
+
+def _move(op, term, old, new):
+    """Keeps one line of MOVED for the page shown. Returns the undo, or None."""
+    ws, x = op.session.ws, (op.selected() or [{}])[0]
+    from skqt import acrpdfview as PD
+    if PD.pictured(op):
+        put, page = (lambda b: PD.to_px(op, b)), 0
+    elif op.state == "pages" and x.get("page") is not None:
+        page = x["page"]
+        put = lambda b: op.doc_view.on_page(page, b)  # noqa: E731
+    else:
+        return None
+    key, row = op.key, [term] + [[float(c) for c in put(b)] if b else None for b in (old, new)] + [page]
+    got = dict(ws.get(MOVED) or {})
+    got[key] = list(got.get(key, [])) + [row]
+    ws.set(MOVED, got)
+    return lambda: _drop(ws, MOVED, key, row)
+
+
 def _drop(ws, name, key, row):
     got = dict(ws.get(name) or {})
     rows = [r for r in got.get(key, []) if r != row]

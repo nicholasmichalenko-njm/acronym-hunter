@@ -348,6 +348,11 @@ def _ensure(op, keys, at=None):
     lay["finds"].update(got["finds"]); lay["wants"].update(todo)
 
 
+def _box(op, key, f):
+    """A find's box on its page: the one he drew again (4.316.0), else where its words are."""
+    return __import__("acrfixbox").redrawn([dict(f, box=f["boxes"][0])], op.session.ws, key, f["page"])[0]["box"]
+
+
 def items_for(op, key):
     """The finds of one place as boxes on the pages: [{term, box (scene), conf None, line, page}] in reading order."""
     if PD.on(op):
@@ -363,7 +368,7 @@ def items_for(op, key):
     for f in lay["finds"].get(key) or []:
         if f["term"] not in here or not f.get("boxes"):
             continue
-        b = op.doc_view.to_scene(f["page"], f["boxes"][0])
+        b = op.doc_view.to_scene(f["page"], _box(op, key, f))
         out.append({"term": f["term"], "box": b, "conf": None, "line": f["term"], "page": f["page"]})
     items = AG.resolve(out, op.session.results)
     items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
@@ -403,7 +408,7 @@ def draw(op):
                 st = "doubt"
             if st == "not" and not op.show_not:
                 continue
-            b = op.doc_view.to_scene(f["page"], f["boxes"][0])
+            b = op.doc_view.to_scene(f["page"], f["boxes"][0] if pdf else _box(op, k, f))
             it = QGraphicsRectItem(QRectF(b[0] - 3, b[1] - 3, b[2] - b[0] + 6, b[3] - b[1] + 6))
             pen = QPen(QColor(AG.COLORS.get(st, "#9CA3AF"))); pen.setWidthF(1.5); pen.setCosmetic(True)
             if st == "not":
@@ -425,7 +430,8 @@ def draw(op):
 def trim_tags(op):
     """A typed page stays readable: the type tag only on the find selected (op.draw_boxes tags every find)."""
     sc = op.doc_view.scene_
-    keep = {(round(op.items[i]["box"][0] - 3), round(op.items[i]["box"][1] - 3)) for i in op.sel if 0 <= i < len(op.items)}
+    from .findgrip import box_of                     # 4.316.0: a box resized or drawn again has its tag on it
+    keep = {(round(b[0] - 3), round(b[1] - 3)) for b in (box_of(op, op.items[i]) for i in op.sel if 0 <= i < len(op.items))}
     for t in list(getattr(op, "_tags", [])):
         if (round(t.pos().x()), round(t.pos().y())) not in keep:
             if t.scene() is sc:
@@ -609,6 +615,8 @@ def drag(op, box):
     found), then as on a picture."""
     if PD.on(op):
         return PD.drag(op, box)
+    if __import__("skqt.redrawbox", fromlist=["x"]).off_page(op, box):
+        return op.bar
     op.lines = _words_in(op, box)
     return op.dragged(box)
 
