@@ -5723,3 +5723,15 @@ WHAT THE APP ALREADY KNOWS, CARRIED FORWARD (4.312.0)
   - Technical Editing > Copy Review: Add as the next draft puts the edited copy on Documents. Until then no tool takes it
     for a draft.
   - Documents > Add Documents: Yes, it's a new version, on a file that looks like a document already here.
+
+ALWAYS A NEXT STEP (4.313.0)
+  - With nothing open, Acronyms reads a file with no effort asked for: Choose a file..., or drop one. The finds open in a
+    window of their own. Closing it asks: Add to an effort or program..., Let them go, or Go back. Nothing is kept unless
+    you add it, and the file itself is never changed. The Acronym Finder still keeps its jobs.
+  - Documents > Add Documents: a file that is empty, locked with a password or damaged says so and is left out unless you
+    pick Add it anyway, to keep the file. A file with no type yet says no tool will read it until you pick one.
+  - Shred > Outline: Use the customer's headings... lists the headings of the marked piece; untick what is not a section.
+  - Shred, Acronyms > Decide and Documents show one line with the next step when nothing is left to do there.
+  - Checks, Copy Review, Draft Status, Readability and Fix a Copy take a draft's newest version when one is added. Copy
+    Review stays on the older one while it has findings you have not decided.
+  - Overview > Where Things Stand opens the page and the line that is not done, and says when a job has nothing to do.
