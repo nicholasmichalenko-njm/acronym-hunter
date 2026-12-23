@@ -188,6 +188,8 @@ class StandCard(D.Card):
 def go_to(host, r, stop=None):
     """Opens the row's tool, on its document when it has one and it is still there. stop: where the person was in it."""
     page, path = r["go"]["page"], r["go"].get("path") or ""
+    if stop and (stop.get("page") or stop.get("term")) and r["state"] != DL.NOT_STARTED:
+        page = SB.PAGE.get(stop.get("job"), page)            # back to the page or the term he stopped at
     ok = host.go(page)
     if ok is False:
         return ok
@@ -198,6 +200,8 @@ def go_to(host, r, stop=None):
             host.audit_page.show_file(path)
         elif page == "assign":
             _shred(host, r["go"].get("doc") or (stop or {}).get("doc"), stop or {})
+            if r["go"].get("line") == "resolved" and not stop:              # 4.313.0 (G11): the passage itself
+                __import__("skqt.reshredbar", fromlist=["x"]).open_next(host.assign_page)
         elif page == "acronyms":
             _acronyms(host.acronym_page, r["go"].get("volume"), (stop or {}).get("term"))
     except Exception:  # noqa: BLE001  the tool is open; the place in it is a help, not a need

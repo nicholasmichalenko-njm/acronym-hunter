@@ -17,6 +17,8 @@ PAGE = {"documents": "library", "shred": "assign", "matrix": "matrix", "setup": 
         "formatting": "audit", "graphics": "graphicsreview", "redline": "redline", "submit": "deliverables"}
 ENTRY = {"library": ("documents",), "assign": ("shred", "matrix", "setup"), "acronyms": ("acronyms",), "techedit": ("techedit",),
          "graphicsreview": ("graphics",), "drafts": ("formatting",), "redline": ("redline",), "deliverables": ("submit",)}   # the menu's entries
+LINE_PAGE = {("documents", "changes"): "compare", ("shred", "questions"): "custqa", ("acronyms", "meaning"): "acrlist", ("acronyms", "exported"): "acrlist",
+             ("acronyms", "firstuse"): "draftacr", ("submit", "check"): "finalcheck"}   # 4.313.0 (G11): a line done on a page of its own
 BUTTON = {DL.NOT_STARTED: "Start", DL.IN_PROGRESS: "Continue", DL.LOOK_AGAIN: "Look Again", DL.WAITING: "Open", DL.COMPLETE: "Open"}
 WHOLE, WHOLE_NAME = "effort", "The whole effort"
 NO_DRAFT = "No draft yet"
@@ -28,9 +30,13 @@ def _row(key, name, state, says, part, page, level="job", **more):
             "pages": "", "over": False, "kids": [], "level": level, "button": BUTTON[state], **more}
 
 
+def _next(s):
+    """The first line not done: what to do next on the job."""
+    return next((x for x in s["lines"] if x["counts"] and not x["done"] and not x["wait"]), None)
+
+
 def _left(s):
-    """The first line not done, in words: what to do next on the job."""
-    x = next((x for x in s["lines"] if x["counts"] and not x["done"] and not x["wait"]), None)
+    x = _next(s)
     if x is None or s["state"] == DL.NOT_STARTED:
         return ""
     tail = f" ({x['detail']})" if x.get("detail") and not x["eye"] else ""
@@ -42,7 +48,10 @@ def says_of(s):
 
 
 def job_row(s, key=None, name=None, level="job"):
-    return _row(key or s["job"], name or s["name"], s["state"], says_of(s), s["done"] / s["of"] if s["of"] else 0.0, PAGE[s["job"]], level)
+    row = _row(key or s["job"], name or s["name"], s["state"], says_of(s), s["done"] / s["of"] if s["of"] else 0.0, PAGE[s["job"]], level)
+    line = (_next(s) or {}).get("line", "") if _left(s) else ""            # 4.313.0 (G11): the button opens what the line names
+    row["go"].update(page=LINE_PAGE.get((s["job"], line), row["go"]["page"]), line=line)
+    return row
 
 
 def roll(kids):
@@ -218,7 +227,7 @@ def put(b, s, doc=""):
             _rolled(row, row["kids"], "draft", "drafts")
         else:
             new = _pieces(job_row(s), b["reqs"]) if s["job"] == "shred" else job_row(s)
-            row.update({x: new[x] for x in ("state", "says", "part", "button")})
+            row.update({x: new[x] for x in ("state", "says", "part", "button", "go")})
     return _by_document(b)
 
 
