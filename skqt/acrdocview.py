@@ -122,6 +122,11 @@ class DocView(FV.PicView):
         s = self.s
         return (box[0] * s, top + box[1] * s, box[2] * s, top + box[3] * s)
 
+    def on_page(self, pg, box):
+        """A box of the view as points on page pg (to_scene the other way)."""
+        top, s = self.tops[pg], self.s
+        return (box[0] / s, (box[1] - top) / s, box[2] / s, (box[3] - top) / s)
+
     def page_rect(self, pg):
         w, h = self.sizes[pg]
         return QRectF(0, self.tops[pg], w * self.s, h * self.s)

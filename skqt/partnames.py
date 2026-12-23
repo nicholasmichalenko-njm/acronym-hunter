@@ -32,7 +32,7 @@ KINDS = [
     ("List, Row, Column, Table", "Things one under another; one line of it; a heading's line down; rows and columns "
                                  "together."),
     ("Button, Main Button, Choice Button", "A Button does one thing. The Main Button is the screen's one orange button. "
-                                           "Choice Buttons are the small icon-and-word buttons in the Decision Card's "
+                                           "Choice Buttons are the icon-and-word buttons in the Decision Card's "
                                            "rows and on the Quick Bar."),
     ("Tile", "Only a number box that counts something and opens it when clicked (Overview)."),
     ("Badge", "A short colored word for a state or a kind (Acro, Abb, Unit, Sym)."),
@@ -64,7 +64,7 @@ DECIDE = [
     ("Preview", "The document's page, with every find in its Box."),
     ("Find", "One find, outlined by its Box; the Selected Find is the one the Decision Card is about."),
     ("Quick Bar", "Only while the Decision Card is minimized: up to six Choice Buttons under the Selected Find (or above or beside it, where they cover less): Add, "
-                  "Not a Term: This Effort, Not Text or Ordinary Word, Edit the Find. Right-click it to choose them."),
+                  "Not a Term: This Effort, Not Text or Ordinary Word, Edit the Find. Right-click it to choose them. It says the find's label; More opens every choice; drag it anywhere, and Back to the Find puts it back."),
     ("Decision Card", "The movable, resizable box beside the Preview where a find is decided. Minimize puts it out of view; Show Decision Card, right of the Place Line, brings it back."),
     ("Grip Strip", "The Decision Card's top line, with the term, Pin and Minimize. Drag it to move the Decision Card."),
     ("State Line", "Under the term: its state and where it is, with Warning Lines under it when they apply."),
@@ -73,8 +73,10 @@ DECIDE = [
     ("It Is Switch", "Acro. / Abb. / Unit / Symbol."),
     ("Add to Effort List", "The Decision Card's Main Button."),
     ("Author Review", "Beside Add, in the author-review purple."),
-    ("Choice Rows", "One row per kind of choice, its heading over it and a colored edge down its left: Not a Term Here, "
-                    "Never a Term, Change the Term. Take the Mark Off sits small at the foot."),
+    ("Big Four", "The four large Choice Buttons under Add to Effort List: Not in This Effort, Not Text, Ordinary Word, "
+                 "Edit the Find."),
+    ("Choice Rows", "The rest of the Choice Buttons, smaller, one row per kind, its heading over it: Not a Term Here (gray), "
+                    "Never a Term (red), Change the Term (blue). Take the Mark Off sits small at the foot."),
     ("Resize Corner", "Bottom left of the Decision Card. Drag it to resize the Decision Card."),
     ("Notice", "(whole app)"),
     ("Page Count", "Under the Preview: how many are left to decide on this page."),

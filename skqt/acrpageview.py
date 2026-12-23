@@ -12,11 +12,11 @@ from PySide6.QtGui import QBrush, QColor, QPen, QTextCursor
 from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsRectItem, QHBoxLayout, QListWidget, QListWidgetItem, QStackedWidget,
                                QVBoxLayout, QWidget)
 
-import acrfixbox as _FB, acrlater as LT
+import acrfixbox as _FB, acrgone as GO, acrlater as LT
 import acrpages as AG
 import app_gui as A
 import diag
-from . import acrdragkeep as _DK, findgrip as _GR
+from . import acrdragkeep as _DK, findgrip as _GR, redrawbox as _RB
 from . import acrmargin as MG
 from . import acrmove as MV, cardmin as CM
 from . import decidecard as _EF, design as D, parttabs as PT
@@ -242,7 +242,7 @@ class OnPage(QWidget):
         if s is None or not self.key:
             return 0
         mk = LT.marks(s)
-        return sum(1 for t in {x["term"] for x in self.items if x.get("term")}
+        return sum(1 for t in {x["term"] for x in self.items if x.get("term") and not x.get("taken")}
                    if AG.state_of(s.results.get(t) or {}) == "decide" and t not in mk)
 
     def _picked(self, item):
@@ -307,8 +307,12 @@ class OnPage(QWidget):
 
     def terms_here(self):
         s = self.session
-        return sorted(t for t, d in s.results.items() if AG._real(t, d)
-                      and any(AG.place_of(x) == self.key for x in d.get("locations") or []))
+        return sorted({t for t, d in s.results.items() if AG._real(t, d)
+                       and any(AG.place_of(x) == self.key for x in d.get("locations") or [])} | self.gone_here())
+
+    def gone_here(self):
+        """4.317.0: the terms taken out on this page (Not text, this page, this document), while Show Not a Term is ticked."""
+        return GO.on(self.session, self.key) if self.show_not else set()
 
     def wait(self, seconds=60):
         """Tests: until the page being read is shown."""
@@ -330,7 +334,7 @@ class OnPage(QWidget):
         self.gray = __import__("inkbox").gray_of(qimg) if lines else None      # 4.138.2: boxes on the find's own ink
         finds = [x for x in typed if x.get("term") in here] + AG.line_finds(lines, here, self.gray)
         finds = AG.with_drawn(finds, self.session.ws, self.key, here)       # SF18: a term added from a box keeps its box
-        self.items = AG.resolve(finds, self.session.results)
+        self.items = AG.resolve(finds, self.session.results, self.gone_here())
         self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
         self.view.set_picture(qimg, [])          # a new scene: the boxes drawn before are gone with it
         self._drawn = []; self._tags = []
@@ -367,8 +371,10 @@ class OnPage(QWidget):
             pass
 
     def kind(self, x):
+        if x.get("taken"):
+            return "not"
         d = self.session.results.get(x["term"]) or {}
-        st = AG.state_of(d)
+        st = AG.shown_state(d)                             # 4.317.0: one left out is not "added"
         if st == "tied":
             st = "list"
         if st == "decide" and __import__("acrskiphere").has(self.session, self.key, x["term"]):    # SF18: skipped here
@@ -387,7 +393,7 @@ class OnPage(QWidget):
         self._drawn = []
         for i, x in enumerate(self.items):
             st = self.kind(x)
-            if st == "not" and not self.show_not:
+            if (st == "not" and not self.show_not and i not in self.sel) or _RB.hides(self, x):    # 4.316.0: its box is being drawn again
                 continue
             col = AG.COLORS["sel"] if i in self.sel else AG.COLORS.get(st, "#9CA3AF")
             x0, y0, x1, y1 = _GR.box_of(self, x)      # RB-A: a box resized on its card
@@ -421,7 +427,7 @@ class OnPage(QWidget):
             it.setBrush(QBrush(QColor(46, 123, 224, 40))); it.setZValue(4)
             sc.addItem(it); self._drawn.append(it)
         TG = __import__("skqt.acrtag", fromlist=["x"])      # 4.168.3 (VS1): the type tag on each find's box
-        self._tags = TG.box_tags(sc, getattr(self, "_tags", None), [(x["box"], x["term"]) for x in self.items if not x.get("behind")
+        self._tags = TG.box_tags(sc, getattr(self, "_tags", None), [(_GR.box_of(self, x), x["term"]) for x in self.items if not x.get("behind") and not _RB.hides(self, x)
                                  and (self.show_not or self.kind(x) != "not")], TG.of_find(lambda: self.session))
         if self.drag_box is not None:                    # SF7 (4.167.4): the box dragged stays drawn while its card is open
             b = self.drag_box
@@ -450,6 +456,8 @@ class OnPage(QWidget):
 
     def dragged(self, box):
         """A box dragged on the picture: it is gone at once; what it held is selected."""
+        if _RB.taken(self, box):                          # 4.316.0: the selected find's box, drawn again
+            return self.bar
         self.drag_box = box                               # 4.135.0: its words, for a right-click
         got, rest = AG.area_pick([x for i, x in enumerate(self.items) if self.visible(i)], self.lines, box)
         idx = [self.items.index(g) for g in got]
@@ -485,7 +493,7 @@ class OnPage(QWidget):
             self.state = "none"
             return self.show_empty(why)
         self.src_text = text
-        self.items = AG.resolve(_FB.spans_of(self, text), self.session.results)
+        self.items = AG.resolve(_FB.spans_of(self, text), self.session.results, self.gone_here())
         self.state = "text"
         self.stack.setCurrentWidget(self.text)
         self.draw_text()
@@ -723,13 +731,13 @@ class OnPage(QWidget):
             here = self.terms_here()                       # 4.26.1: a find taken off this page only is not drawn here
             kept = [x for x in _PICS.get(self.key, (None, [], []))[2] if x.get("term") in here]
             finds = AG.with_drawn(kept + AG.line_finds(self.lines, here, getattr(self, "gray", None)), self.session.ws, self.key, here)
-            self.items = AG.resolve(finds, self.session.results)
+            self.items = AG.resolve(finds, self.session.results, self.gone_here())
             self.items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
             self.draw_boxes()
         elif self.state == "pages":
             self.items = WV.items_for(self, self.key); WV.draw(self)
         elif self.state == "text":
-            self.items = AG.resolve(_FB.spans_of(self, self.src_text), self.session.results)
+            self.items = AG.resolve(_FB.spans_of(self, self.src_text), self.session.results, self.gone_here())
             self.draw_text()
 
     def next_page(self):
@@ -756,8 +764,15 @@ class OnPage(QWidget):
         return locs[0]
 
     def set_show_not(self, on):
+        was, card, self.sel = [self.items[i] for i in self.sel if i < len(self.items)], self.bar is not None, []
         self.show_not = bool(on)
-        self.redraw()
+        if self.state == "pages" and PD.on(self) and not set(self.terms_here()) <= set(self.wp["lay"]["wants"].get(self.key) or []):
+            self.go(self.key)                              # 4.317.0: its taken-out finds are not read on this page yet
+        else:
+            self.redraw()                                  # the finds may be others now: the one picked is found again
+            same = [i for i, x in enumerate(self.items) if self.visible(i) and any(x["term"] == y["term"] and MV.order_of(x) == MV.order_of(y) for y in was)]
+            if same or (was and card):
+                self.select(same)
         return self.show_not
 
     def install_keys(self):

@@ -72,6 +72,33 @@ def apply(results):
     return n
 
 
+def take_mine(reading):
+    """4.317.0: Bring It Back. Takes off only what Not text on the Acronyms page put there; a row another tool put on the
+    list stays. Returns (the rows taken off, True when the reading is still on the list)."""
+    key = A.fold(str(reading)).strip()
+    try:
+        have = rows()
+        same = [r for r in have if A.fold(r[0]).strip() == key]
+        off = [r for r in same if r[1].startswith(NOTE)]
+        if off:
+            A.write_ocr_ignore_rows([r for r in have if r not in off])
+            A.refresh_ocr_ignore()
+    except OSError:                       # the list is open in Excel
+        import diag
+        diag.swallowed()
+        return [], True
+    return off, len(same) > len(off)
+
+
+def put_back(taken):
+    """Undo of take_mine: the same rows, note and all."""
+    have = rows()
+    new = [r for r in taken if r not in have]
+    if new:
+        A.write_ocr_ignore_rows(have + new)
+        A.refresh_ocr_ignore()
+
+
 def remove(readings):
     """Take off: those readings are read again in pictures from the next scan. Returns how many came off."""
     keys = {A.fold(str(r)).strip() for r in readings}
