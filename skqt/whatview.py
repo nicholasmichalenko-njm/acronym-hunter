@@ -7,6 +7,7 @@ import os
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QVBoxLayout
 import diag
 from . import design as D
+from counted import s as _pl
 
 
 def after_added(host, made, lib, run=None):
@@ -32,7 +33,7 @@ def after_added(host, made, lib, run=None):
                 import amendinst as AI
                 n = len(AI.instructions_of(lib, v))
                 if n:
-                    host.last_hint = (f"{d.get('name', 'The amendment')} holds {n} change instruction(s): Documents > Apply its "
+                    host.last_hint = (f"{d.get('name', 'The amendment')} holds {n} change instruction{_pl(n)}: Documents > Apply its "
                                       "instructions makes the conformed version of the document it changes.")
                     host.status(host.last_hint)
             except Exception:
@@ -94,7 +95,7 @@ class WhatChangedDialog(QDialog):
             v.addWidget(D.label("Compliance requirements it touches" + (f" (owners: {', '.join(s['owners'][:6])})" if s["owners"] else ""), "label"))
             v.addWidget(D.label(", ".join(h["id"] for h in s["requirements"][:20]) + (" ..." if len(s["requirements"]) > 20 else ""), "mono"))
         if s["not_in_matrix"]:
-            v.addWidget(D.label(f"{s['not_in_matrix']} new piece(s) are not in the matrix yet: "
+            v.addWidget(D.label(f"{s['not_in_matrix']} new piece{_pl(s['not_in_matrix'])} {_pl(s['not_in_matrix'], 'are', 'is')} not in the matrix yet: "
                                 "decide them in What changed.", "muted"))
         bb = QDialogButtonBox(QDialogButtonBox.Close)
         rev = bb.addButton("Review the changes", QDialogButtonBox.ActionRole)

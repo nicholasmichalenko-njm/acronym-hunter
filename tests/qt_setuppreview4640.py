@@ -54,7 +54,7 @@ txt = pp.view.toPlainText()
 check("the volume as it will be written: the headings and the pieces placed", all(lab in txt for lab in labs) and kept[0]["text"][:30] in txt
       and "GUIDE keep this to two pages" in txt and "NOTE use the test table" in txt, txt[:300])
 check("... each piece with its style's name", "SK RFP Requirement" in txt and "SK PM Direction" in txt and pp.names.isChecked())
-check("the line over it says what is there and where Word's own pages are", "3 heading(s)" in pp.said.text() and "usual order" in pp.said.text()
+check("the line over it says what is there and where Word's own pages are", "3 headings" in pp.said.text() and "usual order" in pp.said.text()
       and "Exact preview in Word" in pp.said.text(), pp.said.text())
 check("one volume: no volume box", not pp.volume.isVisibleTo(w))
 pp.names.setChecked(False); app.processEvents()

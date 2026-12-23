@@ -49,6 +49,10 @@ def value_cell(r):
     return r.get("shown_value") or RS._show(r["value"]) or "not set"
 
 
+from subreq import NOT_CONFIRMED                            # 4.303.0 (SF-1; his card of 2026-12-22, "Show it, but hold nothing")
+READ_TIP = "Nobody has confirmed what the app read. Until then it is shown here and holds nothing: not Submit, the template or the macros."
+
+
 def pl_line(r, effort_name):
     """The smaller line under a rule the page-limited preset tightens (RC2): its value when page-limited, or, in a
     page-limited effort that uses it, the standard it tightens."""
@@ -260,6 +264,9 @@ class RulesView(QWidget):
                 vc.setData(TONE, "crit"); vc.setData(SUB, f"Customer: {r.get('limit_said') or r.get('limit')}")
                 vc.setData(SUB_TONE, "crit")
                 vc.setToolTip(f"The customer requires {r.get('limit_said') or r.get('limit')}")
+            elif r.get("read_said"):                             # 4.303.0 (SF-1): shown, and it holds nothing
+                vc.setData(TONE, "warn"); vc.setData(SUB, f"{r['read_said']}. {NOT_CONFIRMED}"); vc.setData(SUB_TONE, "warn")
+                vc.setToolTip(READ_TIP)
             elif r.get("set"):                                   # RF1: the mark, and the standard it departs from
                 vc.setData(TONE, "warn"); vc.setData(SUB, f"Set for {eff}"); vc.setData(SUB_TONE, "warn")
                 vc.setToolTip(f"Set for this effort. The standard: {RS.standard_text(r)}.")
@@ -442,6 +449,11 @@ class RulesView(QWidget):
                                  + (f" ({r['limit_where']})" if r.get("limit_where") else "") + ".")
             self.b_fit.setText(f"Fit to {RS._show(r.get('fit'))}")
             self.p_limit.setVisible(True); self.b_fit.setVisible(True)
+        elif r.get("confirm") and eff:                           # 4.303.0 (SF-1)
+            self.p_limit.setText((f"The app read {r['read_said']}" + (f" ({r['read_where']})" if r.get("read_where") else "") + ". "
+                                  if r.get("read_said") else "") + READ_TIP)
+            self.b_fit.setText("Confirm What Was Read")
+            self.p_limit.setVisible(True); self.b_fit.setVisible(True)
         if r.get("pl_key") and not eff:                          # RC2/RC5: the page-limited value, for every effort
             self.p_pl_label.setVisible(True)
             self._choices(self.p_pl, self.pl_buttons, r.get("pl_options") or (), r.get("pl_value"),
@@ -613,6 +625,12 @@ class RulesView(QWidget):
     def fit(self):
         """Fit to: this effort's value set to the nearest that meets the customer's limit (nothing else changes)."""
         r = self.current
+        if r is not None and not r.get("breaks") and r.get("confirm") and self.scope == "effort":     # 4.303.0 (SF-1)
+            import rulelimits as RL
+            n = RL.confirm(self.host.ws, r["confirm"])
+            self.refresh()
+            self._done("confirm", "Confirmed. It counts as the customer's rule now." if n else "")
+            return n
         if r is None or not r.get("breaks") or self.scope != "effort":
             return None
         if r.get("fit") != r.get("std_value") and not self.confirm_set(r, RS._show(r.get("fit"))):

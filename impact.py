@@ -17,6 +17,7 @@ nothing leaves the PC.
 """
 import collections, re
 import docversions as DV
+from counted import s as _pl
 
 ACR = re.compile(r"(?<![\w-])([A-Z][A-Z0-9&]{1,7})(?:s|'s)?(?![\w-])")
 ROMAN = re.compile(r"^[IVXLC]+$")
@@ -317,13 +318,13 @@ def counts(r):
 def headline(r):
     """One line: 'Amendment 3 of RFP: 14 changed, 5 added, 2 removed; 3 requirements, 2 deliverables, 6 compliance'."""
     c = r["counts"]
-    parts = [f"{c[k]} {lab}" for k, lab in (("requirements", "submission requirement(s)"), ("deliverables", "deliverable(s)"),
-                                           ("compliance", "compliance piece(s)"), ("structure", "heading(s)"),
-                                           ("acronyms", "acronym(s)"), ("keywords", "phrase(s)")) if c[k]]
+    parts = [f"{c[k]} {lab}{_pl(c[k])}" for k, lab in (("requirements", "submission requirement"), ("deliverables", "deliverable"),
+                                           ("compliance", "compliance piece"), ("structure", "heading"),
+                                           ("acronyms", "acronym"), ("keywords", "phrase")) if c[k]]
     t = r["text"]
     return (f"{r['version']} of {r['doc']}: {t['changed']} changed, {t['added']} added, {t['removed']} removed" +
             (f". It touches {', '.join(parts)}" if parts else ". It touches nothing else in the effort") +
-            (f"; {c['people']} owner(s)." if c["people"] else "."))
+            (f"; {c['people']} owner{_pl(c['people'])}." if c["people"] else "."))
 
 
 # ------------------------------------------------------------------ export (Word)

@@ -19,7 +19,7 @@ TYPES = {
                    [("evalcrit", "skqt/evalpage.py", "ST.types_of"), ("crosswalk", "crosswalk.py", '"evaluation"')]),
     "deliverable": ("Matrix & Outline > Place, and the deliverable you pick for it (Overview > Deliverables)",
                     [("place", "skqt/placepane.py", "ST.placed_any"), ("deliverables", "skqt/piececaptures.py", "Which deliverable")]),
-    "rule": ("Submission Check > Submission Checklist. A rule the reader found on its own also checks Effort Formatting and Submit",
+    "rule": ("Submission Check > Submission Checklist. A rule the reader found on its own also checks the effort's Formatting and Submit",
              [("requirements", "skqt/rulesdates.py", '"rule"')]),
     "date": ("Submission Check > Submission Checklist. Capture > Key date puts a date on the Overview's calendar",
              [("requirements", "skqt/rulesdates.py", '"date"')]),

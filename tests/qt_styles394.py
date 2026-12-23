@@ -52,7 +52,7 @@ for r in dlg.rows:
     r["keep"] = r["name"] in ("Heading 1", "Normal", "Heading 2")
     r["set"] = rfp["id"] if r["name"] != "Normal" else None
 dlg.count()
-check("the button says how many", dlg.b_go.text() == "Bring in 3 style(s)", dlg.b_go.text())
+check("the button says how many", dlg.b_go.text() == "Bring in 3 styles", dlg.b_go.text())
 c = dlg.go(); app.processEvents()
 check("they come in, into their set", c["new"] == 3 and len(sp.row_ids) == 3 and len(SL.get_set(sp.lib, rfp["id"])["items"]) == 2, c)
 check("each row: a preview in the style's look", len(sp.rows.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QWidget, "stylePreview")) == 3)   # 4.28.1: a box

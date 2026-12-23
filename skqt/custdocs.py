@@ -15,6 +15,8 @@ import effortrec as R
 import subreq as SR
 from . import design as D
 from .doctypeui import follow, type_box
+from counted import s as _pl
+from saydate import day as say_day
 
 # 4.6.0 (the six-steps board 3): three groups, and what uses each rule
 REQ_GROUPS = (("structure", "Structure and page limits", ("Deliverable", "Page limit")), ("format", "Format", ("Format", "File")),
@@ -213,7 +215,7 @@ class DocsPage(QWidget):
         self.tree.itemDoubleClicked.connect(lambda i, c: self.identity() if c in (1, 2) else None)
         card.add(self.tree)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
-        for text, kind, fn in (("Mark reviewed", "primary", lambda: self.mark_reviewed()),
+        for text, kind, fn in (("Mark reviewed", None, lambda: self.mark_reviewed()),
                                ("Initial and type...", None, lambda: self.identity()), ("Rename...", None, lambda: self.rename()),
                                ("A version of another document...", None, lambda: self.move()),
                                ("Compare with the one before", None, lambda: self.compare()), ("Impact review", None, lambda: self.impact())):
@@ -243,7 +245,7 @@ class DocsPage(QWidget):
         worked = False
         for d in c.lib.docs:
             top = QTreeWidgetItem([d["name"], d.get("initial", "") or "needed", d.get("type", "") or "needed", "", "", "",
-                                   f"{len(d['versions'])} version(s)", ""])
+                                   f"{len(d['versions'])} version{_pl(len(d['versions']))}", ""])
             f = top.font(0); f.setBold(True); top.setFont(0, f); top.setFont(1, f)
             for k in (1, 2):
                 if not d.get(("initial", "type")[k - 1]):
@@ -259,7 +261,7 @@ class DocsPage(QWidget):
                     except Exception:
                         diag.swallowed()
                 rv = "first version" if not i else (ver.get("reviewed", "") or "not yet")
-                it = QTreeWidgetItem([ver["label"], "", "", ver.get("file", ""), ver.get("added", "")[:10], str(ver.get("sentences", "")), ch, rv])
+                it = QTreeWidgetItem([ver["label"], "", "", ver.get("file", ""), say_day(ver.get("added", "")), str(ver.get("sentences", "")), ch, rv])
                 if i and not ver.get("reviewed"):
                     it.setForeground(7, D.color("warn"))
                 it.setData(0, Qt.UserRole, ("version", d["id"], ver["id"]))
@@ -319,11 +321,11 @@ class DocsPage(QWidget):
             got = SE.acknowledgment_rows(self.host.review.M, made)
             if got:
                 self.host.changed()
-                self.host.status(f"{len(got)} acknowledgment row(s) added to the matrix: place each like an instruction.")
+                self.host.status(f"{len(got)} acknowledgment row{_pl(len(got))} added to the matrix: place each like an instruction.")
         self.host.refresh_level()                  # 2.97.0: the effort's level follows its documents
         from .whatview import after_added          # 2.98.0: what each new version changed, at once
         after_added(self.host, made, c.lib)
-        self.host.toast(f"{len(made)} document version(s) added")
+        self.host.toast(f"{len(made)} document version{_pl(len(made))} added")
         self.refresh()
         if made:
             self.select_version(made[-1][1]["id"])
@@ -470,6 +472,8 @@ class RequirementsPage(QWidget):
             return "No longer in the documents", "faint"
         if r["confirmed"]:
             return "Confirmed", "ok"
+        if SR.unconfirmed(r):                              # 4.303.0 (SF-1)
+            return SR.NOT_CONFIRMED, "warn"
         return "Found", "text"
 
     @staticmethod
@@ -517,7 +521,7 @@ class RequirementsPage(QWidget):
                 st, tone = self.state(r)
                 lc = None if r["manual"] else self.last_change(r)
                 by = ("Typed in" if r["manual"] else (f"{lc[2]}" + (" (decide in What changed)" if r["to_review"] else "")) if lc
-                      else ("Set aside" if r["hidden"] else r.get("version") or "Original"))
+                      else ("Set aside" if r["hidden"] else (f"{SR.NOT_CONFIRMED}, " if SR.unconfirmed(r) else "") + (r.get("version") or "Original")))
                 it = QTreeWidgetItem([r["subject"], "" if lc else r["value"], by, "" if r["manual"] else f"{r['doc']}, {r['version']}",
                                       USED_BY.get(r["kind"], "")])
                 it.setForeground(4, D.color("accent"))
@@ -627,7 +631,7 @@ class RequirementsPage(QWidget):
             self.body.addWidget(D.SectionTitle("Each version"))
             for e in r["history"]:
                 what = {"first": "set it", "same": "kept it", "changed": "changed it", "removed": "took it out"}.get(e["change"], e["change"])
-                self.body.addWidget(D.label(f"{e['version']} ({e['added'][:10]}) {what}" + (f": {e['value']}" if e["value"] else ""),
+                self.body.addWidget(D.label(f"{e['version']} ({say_day(e['added'])}) {what}" + (f": {e['value']}" if e["value"] else ""),
                                             None if e["change"] in ("changed", "removed") else "muted"))
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         k = r["key"]
@@ -635,8 +639,10 @@ class RequirementsPage(QWidget):
         if lc:
             row.addWidget(D.button("Open the change in What changed", "primary" if r["to_review"] else None,
                                    lambda: self.open_change(k), "The change on both versions, with its decision"))
+        if SR.unconfirmed(r) and not r["hidden"]:          # 4.303.0 (SF-1): what waiting for a person means
+            self.body.addWidget(D.label("The app read this. Until you confirm it, it holds nothing: not Submit, the template or the macros.", "muted"))
         if not r["manual"]:
-            row.addWidget(D.button("Confirm", None, lambda: self.act("confirm", k)))
+            row.addWidget(D.button("Confirm", "primary" if SR.unconfirmed(r) and not lc else None, lambda: self.act("confirm", k)))
             row.addWidget(D.button("Edit...", None, lambda: self.edit(k)))
             row.addWidget(D.button("Show again" if r["hidden"] else "Set it aside", "ghost", lambda: self.act("hide", k, not r["hidden"])))
         else:
@@ -936,7 +942,7 @@ class ImpactPage(QWidget):
         for n in names:
             c = BR.counts(bs[n])
             people.addItem(("The team (everyone)" if n == BR.EVERYONE else n) + "\n" + (
-                f"{c['lines']} change(s) in {c['sections']} section(s)" if c["sections"] else f"{c['everyone']} change(s) for everyone"))
+                f"{c['lines']} change{_pl(c['lines'])} in {c['sections']} section{_pl(c['sections'])}" if c["sections"] else f"{c['everyone']} change{_pl(c['everyone'])} for everyone"))
         people.currentRowChanged.connect(lambda i: txt.setPlainText(BR.text(self.r, bs[names[i]], due)) if 0 <= i < len(names) else None)
         people.setCurrentRow(0)
         row = QHBoxLayout(); row.addStretch(1)
@@ -1015,8 +1021,8 @@ class DeliverablesPage(QWidget):
         self.view = QComboBox(); self.view.addItems(["Board", "List"])                  # 2.87.0: the board first
         self.view.currentIndexChanged.connect(lambda i: self.show_view(i))
         top.addWidget(self.view)
-        top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))
         top.addWidget(D.button("Export (Excel)...", None, lambda: self.export()))
+        top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))     # 4.309.0: last on the right, the only orange one
         self.sugg = D.Card("The customer documents name these", "Add each one the effort owes, or say it is not ours.")
         self.sugg_box = QVBoxLayout(); self.sugg.body.addLayout(self.sugg_box)
         v.addWidget(self.sugg)
@@ -1041,7 +1047,7 @@ class DeliverablesPage(QWidget):
         self.table.cellDoubleClicked.connect(lambda r, _c: self.open_deliverable(self.ids[r]))   # 3.62.0: its own page
         lv.addWidget(self.table, 1)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); lv.addLayout(row)
-        self.next_btn = D.button("", "primary", lambda: self.current() and self.act(self.current()))   # 4.81.0: the selected row's action
+        self.next_btn = D.button("", None, lambda: self.current() and self.act(self.current()))   # 4.81.0: the selected row's action
         self.next_btn.hide(); row.addWidget(self.next_btn)
         self.table.currentCellChanged.connect(lambda *_a: self.show_next())
         row.addWidget(D.button("Edit...", None, lambda: self.edit(self.current())))

@@ -167,7 +167,7 @@ check("the readable copy has the contacts", "Customer contacts.csv" in files and
 w.go("home"); app.processEvents()
 from PySide6.QtWidgets import QFrame
 check("Effort Home: Customer information shows the contact card", any(f.objectName() == "contact" for f in hp.info.findChildren(QFrame))
-      and "1 contact(s)" in hp.info.title.text())
+      and "1 contact" in hp.info.title.text())
 # the documents as a queue
 w.go("assign"); app.processEvents()
 check("the queue: which document this is and how many are not shredded", pg.queue_lbl.text() == "Document 1 of 1  ·  1 not shredded yet", pg.queue_lbl.text())

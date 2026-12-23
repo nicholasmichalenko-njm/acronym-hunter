@@ -12,6 +12,7 @@ import diag
 import effortrec as R
 import partplan as PP
 from . import design as D
+from counted import s as _pl
 
 
 class StudioPage(QWidget):
@@ -89,7 +90,7 @@ class StudioPage(QWidget):
         self.e_counts = QComboBox(); self.e_counts.addItems(PP.COUNTS); crow.addWidget(self.e_counts)
         crow.addWidget(D.label("an 11x17 sheet counts as", None, wrap=False))
         self.e_fold = QSpinBox(); self.e_fold.setRange(1, 4); crow.addWidget(self.e_fold)
-        crow.addWidget(D.label("page(s); blank pages", None, wrap=False))
+        crow.addWidget(D.label("pages; blank pages", None, wrap=False))
         self.e_blanks = QComboBox(); self.e_blanks.addItems(["Do not count", "Count"]); crow.addWidget(self.e_blanks)
         f.addRow("Toward the limit", crow)
         frow = QHBoxLayout()                                 # 3.68.0: a customer form, kept as it is
@@ -183,12 +184,12 @@ class StudioPage(QWidget):
             ps = self.plan()
             src = "" if PP.own(r, self.vol.currentText()) else {"type": " (shared by its effort type)", "team": " (shared by every effort)"}.get(
                 PP.shared_from(self.host.config_dir, *self.ids()), " (the usual sections)")
-            rows.append(("Whole volume", "Sections and numbering", f"{len(ps)} section(s){src}: " + ", ".join(p["name"] for p in ps),
+            rows.append(("Whole volume", "Sections and numbering", f"{len(ps)} section{_pl(len(ps))}{src}: " + ", ".join(p["name"] for p in ps),
                          "Template Studio", "studio:parts"))
         try:
             import fieldrecipes as FR
             rs = FR.effective(self.host.config_dir, self.host.ws)
-            rows.append(("Whole volume", "Field recipes", f"{len(rs)} recipe(s)" + (f", {sum(1 for x in rs if x.get('effort_own'))} this effort's own"
+            rows.append(("Whole volume", "Field recipes", f"{len(rs)} recipe{_pl(len(rs))}" + (f", {sum(1 for x in rs if x.get('effort_own'))} this effort's own"
                                                                                     if any(x.get("effort_own") for x in rs) else ""),
                          "Rules > Field recipes", "recipes"))
         except Exception:  # noqa: BLE001
@@ -201,7 +202,7 @@ class StudioPage(QWidget):
         try:
             import effortformat as EF
             ch = EF.changed(self.host.config_dir, self.host.ws) if self.host.ws is not None else []
-            self.own.setText((f"{len(ch)} value(s) set for this effort only: " + "; ".join(w for w, _g, _m in ch[:6]) + (" ..." if len(ch) > 6 else ""))
+            self.own.setText((f"{len(ch)} value{_pl(len(ch))} set for this effort only: " + "; ".join(w for w, _g, _m in ch[:6]) + (" ..." if len(ch) > 6 else ""))
                              if ch else "None: this effort uses the Global Standards.")
         except Exception:  # noqa: BLE001
             diag.swallowed(); self.own.setText("")
@@ -324,7 +325,7 @@ class StudioPage(QWidget):
             if key == "type" and not eid:
                 continue
             n = PP.impact(eff, key, eid)
-            what = f"{words}" + (f" ({ename})" if key == "type" else "") + f": {n['efforts']} effort(s) on this PC follow it"
+            what = f"{words}" + (f" ({ename})" if key == "type" else "") + f": {n['efforts']} effort{_pl(n['efforts'])} on this PC follow it"
             if n["keep"]:
                 what += f"; {n['keep']} with their own sections and numbering keep theirs"
             out.append((key, what))

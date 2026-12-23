@@ -25,6 +25,7 @@ from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
 from .acrpageread import _none_here, read_page       # 4.288.0: their own module (file size)
 from .whereview import parse_loc
+from counted import s as _pl
 
 _PICS = {}                                   # page key -> (QImage, lines, typed finds, note); the session's pages
 FILL = {"decide": (252, 231, 161), "list": None, "doubt": None, "sel": (46, 123, 224), "not": None, "skipped": None}
@@ -208,7 +209,7 @@ class OnPage(QWidget):
         tot = AG.totals(pgs)
         nodef = sum(1 for d in self.session.results.values() if d.get("effort") == "In the list"
                     and not " ".join(str(d.get("list_definition") or "").split())) if pgs else 0
-        self.foot.setText((f"{tot['to_decide']} to decide in {tot['pages_left']} page(s)." + (f" {nodef} in the effort list with "
+        self.foot.setText((f"{tot['to_decide']} to decide in {tot['pages_left']} page{_pl(tot['pages_left'])}." + (f" {nodef} in the effort list with "
                            "no definition yet." if nodef else "")) if pgs else "")
         if not pgs:
             self.key = None

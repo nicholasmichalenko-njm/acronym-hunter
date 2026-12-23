@@ -78,7 +78,7 @@ check("and not in Effort B's", "Joe G." not in w.people() and w.people() == ["K.
 txt = os.path.join(tmp, "update.txt"); open(txt, "w").write("Joe G.\nS. Patel\nT. Nguyen\n")
 res = card.import_list(txt, efforts=AL.ALL)
 check("an updated list: only new names added; Joe G. keeps Effort A only", res["added"] == ["S. Patel", "T. Nguyen"] and res["kept"] == ["Joe G."]
-      and w.authors.find("Joe G.")["efforts"] == ["Effort A"] and "Imported: 2 new name(s) added; 1 already on the list" in w.statusBar().currentMessage())
+      and w.authors.find("Joe G.")["efforts"] == ["Effort A"] and "Imported: 2 new names added; 1 already on the list" in w.statusBar().currentMessage())
 check("All efforts: S. Patel shows in both", "S. Patel" in w.people() and "S. Patel" in w.authors.for_effort("Effort A"))
 card.select(["T. Nguyen"])
 check("Not in this effort (a name in all efforts stays in the others)", card.this_effort(False, ["T. Nguyen"]) == 1

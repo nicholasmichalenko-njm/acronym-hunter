@@ -7,6 +7,7 @@ handles well, little free disk space, a sync conflict copy beside the effort's f
 PCs save; compare it with Restore). Pure Python, no network.
 """
 import json, os, re, shutil
+from counted import s as _pl
 
 LONG_PATH = 240
 LOW_DISK = 500 * 1024 * 1024
@@ -95,7 +96,7 @@ def summary(issues):
     w = len(issues) - e
     if not issues:
         return "Effort health: everything checks out."
-    return "Effort health: " + ", ".join(x for x in ((f"{e} problem(s) to fix" if e else ""), (f"{w} warning(s)" if w else "")) if x) + "."
+    return "Effort health: " + ", ".join(x for x in ((f"{e} problem{_pl(e)} to fix" if e else ""), (f"{w} warning{_pl(w)}" if w else "")) if x) + "."
 
 
 def restore_copy(ws, kind, target):

@@ -128,7 +128,7 @@ def add_customer(main, paths=None):
     if paths is None:
         import app_gui as A
         exts = " ".join("*" + e for e in sorted(A.CLIENT_IMAGE_EXTS))
-        paths, _ = QFileDialog.getOpenFileNames(main, "Add customer acronym list(s)", "",
+        paths, _ = QFileDialog.getOpenFileNames(main, "Add customer acronym lists", "",
                                                 f"Acronym lists (*.csv *.tsv *.txt *.xlsx *.docx *.pdf);;Pictures of a list ({exts})")
     got = ap.client_lists(add_paths=list(paths)) if paths else None
     refresh(main)

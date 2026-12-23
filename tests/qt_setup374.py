@@ -36,7 +36,7 @@ E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 w.open_effort("Kestrel")
-check("the menu: Setup in Plan, no Structure Builder of its own", ("setups", "Setup") in MW.TABS["assign"] and MW.SHOWN_AS["storyboards"] == MW.SHOWN_AS["effortfmt"] == MW.SHOWN_AS["studio"] == "setups")   # MP1
+check("the menu: Setup in Plan, no Structure Builder of its own", ("setups", "Setup") in MW.TABS["assign"] and MW.SHOWN_AS["storyboards"] == MW.SHOWN_AS["studio"] == "setups")   # MP1
 w.go("structure"); app.processEvents()
 sp = w.setups_page
 check("the Structure Builder's links open Setup", w.stack.currentWidget() is sp and w.page_title.text() == "Shred"

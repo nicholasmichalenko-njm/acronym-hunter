@@ -10,6 +10,7 @@ import compliance as C
 import structure_ops as STR
 import structstart as SS
 from . import design as D
+from counted import s as _pl
 
 
 
@@ -191,5 +192,5 @@ class StructurePage(QWidget):
         gone = [lab for lab in counts if lab not in new]
         changed = now != new or [SP.part_of(o) for o in R.M.outline] != [SP.part_of(o) for o in ol]   # 3.19.0: a part changed
         self.state.setText(("Not applied yet. " if changed else "Applied. ")
-                           + (f"Apply clears the assignments in {len(gone)} section(s) that are no longer in it." if gone else ""))
+                           + (f"Apply clears the assignments in {len(gone)} section{_pl(len(gone))} that are no longer in it." if gone else ""))
         self.apply_btn.setEnabled(changed)

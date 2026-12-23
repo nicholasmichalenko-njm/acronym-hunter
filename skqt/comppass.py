@@ -158,6 +158,43 @@ def _suggested_kind(page, it):
     return k if k in CM.KEYS else ""
 
 
+def suggests_format(page, it):
+    """4.303.0 (SF-1): the piece only sets formatting (a font, margins, a page limit), and nobody has said so yet."""
+    from . import typechips as TC
+    return TC.suggested(page, it) == "rule"
+
+
+def take_format(page, it):
+    """The suggestion taken: what the sentence sets is the customer's rule, confirmed, with the piece as its source.
+    A sentence whose value the app cannot read opens the window that asks for it."""
+    import formatread as FT
+    import suggestrules as SR
+    rules = FT.find(it.get("text", ""))
+    if rules:
+        from . import captureview as CV, makechecked as MC
+        got = CV.file_rules(page.host, rules, None, MC.source_of(page, it))
+        page.host.changed()
+    else:
+        got = page._do_capture("format")
+    rec = (getattr(page, "sg", None) or {}).get(it.get("id"))
+    if got and rec is not None:
+        rec["state"] = "accepted"
+        SR.save_store(page.host.ws, page.sg)
+    if got:
+        filed_format(page, [it])
+    return got
+
+
+def filed_format(page, rows):
+    """4.304.0 (SF-2): the piece says it goes to Formatting, and the pass has dealt with it."""
+    M = M_of(page)
+    page.mark_rows("format", [x["id"] for x in rows])
+    for x in rows:
+        if not CM.kinds_of(x):
+            CM.marks(M)[x["id"]] = __import__("goesto").FORMATTING
+    M.pending = True
+
+
 def heads_menu(page, parent, fn):
     M = M_of(page)
     m = QMenu(parent or page.view)
@@ -438,7 +475,10 @@ def kind(page, key):
         return None
     for it in rows:
         CM.marks(M).pop(it["id"], None)
-    out = SB.toggle_piece(page, key, rows)
+    with page.R.group():
+        out = SB.toggle_piece(page, key, rows)
+        if out:                                                            # 4.304.0 (SF-2): where its heading is matched
+            __import__("skqt.shredgoesto", fromlist=["x"]).marked(page, rows)
     if out and len(rows) == 1 and rows[0].get("decision") == "Keep":     # 4.128.0 (SM3): the last lead marked
         page.R.last_req = rows[0]["id"]
         if key == "evaluation" and not rows[0].get("goes_with"):       # decision 172: an M is offered the L above it
@@ -563,6 +603,12 @@ def enter(page):
         return go_next(page)
     it = rows[0]
     took = 0
+    if not CM.kinds_of(it) and suggests_format(page, it):  # 4.303.0; 4.305.0 (SF-3): one the effort does not meet is his to choose
+        SFM = __import__("skqt.shredformat", fromlist=["x"])
+        if SFM.waits(page, it):
+            page.host.status("Choose Use or Keep in the menu: the effort does not meet this rule now.")
+            return 0
+        return 1 if SFM.take(page, it["id"], False) else 0
     if not CM.kinds_of(it):
         k = _suggested_kind(page, it)
         if k:
@@ -571,10 +617,10 @@ def enter(page):
                 return took
             it = next((x for x in M_of(page).items if x["id"] == it["id"]), it)
     M = M_of(page)
-    if CM.kinds_of(it) and it.get("decision") == "Keep" and not CM.sections_of(M, it):
-        want = CM.suggested_section(M, it)
-        if want:
-            place(page, want); took += 1
+    own = (getattr(page, "_goes_pick", None) or {}).get("id") == it["id"]        # 4.304.0: a section he picked in the menu
+    if CM.kinds_of(it) and it.get("decision") == "Keep" and (own or not CM.sections_of(M, it)):
+        if __import__("skqt.shredgoesto", fromlist=["x"]).put(page, it["id"]):      # 4.304.0 (SF-2): the section shown,
+            took += 1                                                               # and its heading matched when ticked
     if not took:
         page.host.status("Nothing suggested for this piece: pick a mark in the menu." if SM.active(page)    # 4.112.0: no number keys
                          else "Nothing suggested for this piece: press 1 to 3, or N for the next piece.")

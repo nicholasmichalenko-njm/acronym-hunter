@@ -124,6 +124,7 @@ class MatrixPage(QWidget):
         for x in (self.table, self.grid, self.lm):
             self.grids.addWidget(x)
         prev.add(self.grids)
+        __import__("skqt.matrixformat", fromlist=["x"]).add(self, prev)   # 4.305.0 (SF-3): the Formatting group
         split.addWidget(prev)
         split.setSizes([450, 910])
         v.addWidget(split, 1)
@@ -139,6 +140,9 @@ class MatrixPage(QWidget):
         self.live_line = MLV.MatrixLine(host)
         self.b_design.toggled.connect(lambda on: self.show_design_panel(on))
         self.bar.primary("Export to Excel...", self.export, "The matrix as an Excel workbook")   # 4.115.0: the direction's words
+        from .onebutton import gives_way                        # 4.309.0: Open Shred is the one while nothing is kept
+        way = gives_way(self.bar.main, self.grid.none, when=lambda: self.grids.currentWidget() is self.grid)
+        self.grids.currentChanged.connect(way.again)
         self.ver_btn = self.bar.more("Save as a new version", lambda: self.save_version(),
                                     "A new version of the view in use, with this design; the old version stays")
         self.type_btn = self.bar.more("Start this effort type with it", lambda: self.type_start(),
@@ -267,6 +271,7 @@ class MatrixPage(QWidget):
         elif self.d.get("layout") != "outline":
             self.grid.refresh()
         self.show_counts()
+        __import__("skqt.matrixformat", fromlist=["x"]).show(self)
 
     def show_design(self):
         self._loading = True
@@ -573,7 +578,7 @@ class MatrixPage(QWidget):
             if not path:
                 return None
         try:
-            res = MD.export(R.M, path, self.d, self._effort_name(), ctx=MD.effort_ctx(self.host.ws))
+            res = MD.export(R.M, path, self.d, self._effort_name(), ctx=__import__("skqt.matrixformat", fromlist=["x"]).ctx(self.host))
         except PermissionError:
             self.host.status("A workbook with that name is open in Excel: close it, then export again.")
             return None
@@ -604,7 +609,7 @@ class MatrixPage(QWidget):
             if not folder:
                 return None
         try:
-            res = MD.export_together(R.M, folder, self.d, self._effort_name(), ctx=MD.effort_ctx(self.host.ws))
+            res = MD.export_together(R.M, folder, self.d, self._effort_name(), ctx=__import__("skqt.matrixformat", fromlist=["x"]).ctx(self.host))
             stem = MD.safe_name(self._effort_name().replace(" ", "_"))
             p = os.path.join(res["folder"], f"{stem}_RFP_Coverage.docx")
             C.write_coverage_docx(R.M, p)

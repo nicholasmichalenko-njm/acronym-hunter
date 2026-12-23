@@ -179,7 +179,7 @@ check("... a Not needed document says how to read it (4.0.0: put it back)", w.li
       and "left out" in w.statusBar().currentMessage(), w.statusBar().currentMessage())
 DV.Library(ws.p("documents")).load().set_role(d["id"], "context")
 w.go("library"); w.library_page.refresh(); w.library_page.select(d["id"]); w.library_page.show_doc()
-check("the document's panel counts what was taken", "3 piece(s) taken" in w.library_page.d_taken.text(), w.library_page.d_taken.text())
+check("the document's panel counts what was taken", "3 pieces taken" in w.library_page.d_taken.text(), w.library_page.d_taken.text())
 # 3.16.0: the Library is where reading starts: a Review column, the review box's button, new files with Add and Ignore
 lp = w.library_page
 w.go("library"); lp.refresh(); app.processEvents()

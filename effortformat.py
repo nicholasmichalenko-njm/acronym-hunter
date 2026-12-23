@@ -287,7 +287,9 @@ def breaks(shown, key, rfp_map):
     except (TypeError, ValueError):
         return False
     if kind == "font":
-        return str(shown).strip().casefold() != str(want).strip().casefold()
+        import formatread as FT
+        some = [x.casefold() for x in FT.faces(r[1])] if len(r) > 1 else []          # 4.303.0: any face of the customer's list
+        return str(shown).strip().casefold() not in some + [str(want).strip().casefold()]
     return str(shown) != str(want)
 
 

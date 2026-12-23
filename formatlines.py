@@ -35,7 +35,8 @@ def lines(chk):
 def rules_of(rows):
     """{(scope, what): (the value, the customer's words)}"""
     import effortformat as EF
-    got, out = EF.rfp(rows or []), {}
+    rows = SR.holding(rows)                              # 4.303.0 (SF-1): a rule only read holds nothing
+    got, out = EF.rfp(rows), {}
     for key, at in (("body_font", ("body", "font")), ("body_size", ("body", "size")), ("table_font", ("table", "font")),
                     ("table_size", ("table", "size")), ("caption_size", ("caption", "size"))):
         if key in got:
@@ -43,7 +44,7 @@ def rules_of(rows):
     sides = {k: got["margin_" + k][0] for k in ("top", "bottom", "left", "right") if "margin_" + k in got}
     if sides:
         out[("page", "margins")] = (sides, got["margin_top"][1])
-    for r in rows or []:
+    for r in rows:
         subj, val = r.get("subject", ""), str(r.get("value") or "")
         if r.get("kind") != "Format" or not val:
             continue
@@ -94,7 +95,7 @@ def customer(path, rows, std=None):
         size, face = want.get((at, "size")), want.get((at, "font"))
         if size and r.size + CLOSE < float(size[0]):
             hit((at, "size"), f"{r.size:g} pt", r.chars)
-        if face and r.font.casefold() not in str(face[0]).casefold():
+        if face and r.font.casefold() not in f"{face[0]} | {face[1]}".casefold():     # 4.303.0: any face of the customer's list
             hit((at, "font"), r.font, r.chars)
         if r.scope in ("body", "table"):
             p = next(r.el.iterancestors(q("p")), None)

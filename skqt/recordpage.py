@@ -12,6 +12,7 @@ import effortrec as R
 import effortstate as ES
 from . import design as D
 from .stagesedit import StageTableMixin
+from counted import s as _pl
 
 
 def _table(cols):
@@ -146,7 +147,7 @@ class RecordPage(StageTableMixin, QWidget):
         form4.addRow("Saved in", frow)
         srow2 = QHBoxLayout(); srow2.setSpacing(D.SPACE["s"])
         srow2.addWidget(D.label("Effort Standards, over Global Standards", None), 1)
-        srow2.addWidget(D.button("Open", "ghost", lambda: self.host.go("effortfmt"), "Effort Formatting"))
+        srow2.addWidget(D.button("Open", "ghost", lambda: self.host.go("effortfmt"), "The effort's Formatting"))
         form4.addRow("Standards", srow2)
         self.sources = SourceRows(self, form4)              # 4.79.0 (E2): Template and Acronym sources
         v.addSpacing(D.SPACE["m"])
@@ -581,7 +582,7 @@ class RecordPage(StageTableMixin, QWidget):
                     size += os.path.getsize(p)
         box = QMessageBox(self)
         box.setWindowTitle("Save effort package")
-        box.setText(f"The library holds {len(others)} document(s) besides the customer documents and Q&A "
+        box.setText(f"The library holds {len(others)} document{_pl(len(others))} besides the customer documents and Q&A "
                     f"({size / 1e6:.0f} MB of original files).")
         box.setInformativeText("Either way the package carries every document's record, text, tags and role, so search and "
                                "the library still work; only the original files of the left-out documents stay behind, "

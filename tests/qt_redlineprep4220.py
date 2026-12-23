@@ -66,13 +66,13 @@ check("no More menu and no main button in the bar: one command", not pp.bar.more
 rP, rI = names.index("Section L, reviewed"), names.index("A page as a picture")
 pp.table.cellWidget(rP, 3).click(); app.processEvents()
 st = pp.table.item(rP, 2).text()
-check("Prepare on the row: the Word file is made and the row says so, with its comments", st.startswith("Prepared 20") and "comment(s) placed" in st
+check("Prepare on the row: the Word file is made and the row says so, with its comments", st.startswith("Prepared 20") and "comments placed" in st
       and pp.table.cellWidget(rP, 3).text() == "Prepare again", st)
-check("... and the message says what the comments became", toasts and "tracked change(s)" in toasts[-1] and "Word comment(s)" in toasts[-1], toasts[-1:])
+check("... and the message says what the comments became", toasts and "tracked change" in toasts[-1] and "Word comment" in toasts[-1], toasts[-1:])
 made = RP.state(pp._folders()[0], pp.rows[rP][2])["copy"]
 check("... in the effort's Redlines folder", os.path.basename(os.path.dirname(made)) == "Redlines")
 plain = pp.row_menu(rP, pick="Prepare it without the comments"); app.processEvents()
-check("right-click: Prepare it without the comments", plain and not RM.read_back(plain)["comments"] and "comment(s)" not in pp.table.item(rP, 2).text(),
+check("right-click: Prepare it without the comments", plain and not RM.read_back(plain)["comments"] and "comment" not in pp.table.item(rP, 2).text(),
       pp.table.item(rP, 2).text())
 pp.table.cellWidget(rI, 3).click(); app.processEvents()
 check("a picture is prepared from the words read on it", pp.table.item(rI, 2).text().startswith("Prepared 20") and "paragraphs" in toasts[-1], (toasts[-1:], said[-1:]))

@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogBut
                                QTableWidgetItem, QVBoxLayout)
 import diag
 import changereview as CR
+from saydate import day as say_day
 from . import design as D
 
 COLORS = {"changed": "warn", "added": "ok", "removed": "crit"}
@@ -95,7 +96,7 @@ class HistoryDialog(QDialog):
         names = {"updated": "Wording changed", "removed": "Removed", "added": "Added"}
         for k, (rid, e) in enumerate(rows):
             vals = (rid, names.get(e["kind"], e["kind"]), f"{e.get('doc', '')} {e.get('label', '')}", e.get("old", ""), e.get("new", ""),
-                    e.get("confirmed", "") or ("awaiting the owner" if e["kind"] in ("updated", "removed") else ""), e.get("when", "")[:10])
+                    e.get("confirmed", "") or ("awaiting the owner" if e["kind"] in ("updated", "removed") else ""), say_day(e.get("when", "")))
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(val)
                 if c == 5 and not e.get("confirmed") and e["kind"] in ("updated", "removed"):

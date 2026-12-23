@@ -282,24 +282,3 @@ def set_preview(config_dir, key, on):
         json.dump(d, f, indent=1)
     os.replace(tmp, _path(config_dir))
     return d["preview_on"]
-
-
-# ------------------------------------------------------------------ "For this stage"
-STAGE_TOOLS = ((("intake", "kickoff", "kick-off", "capture", "start", "rfp release", "solicitation"), ("library", "read", "requirements", "custqa")),
-               (("plan", "outline", "strategy", "storyboard"), ("structure", "outline", "setups", "assign", "place", "crosswalk", "storyboards", "truth")),
-               (("draft", "author", "writ"), ("setup", "assign", "truth", "acronyms", "compare")),
-               (("pink",), ("reviews", "matrix", "compare")),
-               (("red",), ("reviews", "prove", "qa", "truth")),
-               (("gold", "white", "final", "production", "pubs", "publish"), ("checks", "qa", "lists", "audit", "fixcopy")),
-               (("submit", "submitted", "post", "debrief", "lessons"), ("postsub", "keywords", "exportall")))
-
-
-def stage_tools(stage):
-    """The tools suggested for a stage: its own list (stage["tools"]) or, by its name, the defaults above."""
-    if isinstance(stage, dict) and stage.get("tools"):
-        return [k for k in stage["tools"] if isinstance(k, str)][:6]
-    name = (stage.get("name", "") if isinstance(stage, dict) else str(stage or "")).casefold()
-    for words, tools in STAGE_TOOLS:
-        if any(w in name for w in words):
-            return list(tools)
-    return []

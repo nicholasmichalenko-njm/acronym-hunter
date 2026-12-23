@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
 import diag
 import custqa as Q
 from . import design as D
+from counted import s as _pl
 
 FILTERS = ("All",) + Q.STATUSES + ("Not answered",)
 COLS = ("No.", "Status", "Category", "Document", "Where", "Their wording", "Our question", "Answer")
@@ -237,7 +238,7 @@ class CustQAPage(QWidget):
             Q.update(rec, q["id"], status=status)
         diag.activity("custqa_status", n=len(sel))
         self.fill()
-        self.host.toast(f"{len(sel)} question(s) {status.lower()}")
+        self.host.toast(f"{len(sel)} question{_pl(len(sel))} {status.lower()}")
         return len(sel)
 
     def move(self, delta):
@@ -256,7 +257,7 @@ class CustQAPage(QWidget):
             return False
         if confirm is None:
             from PySide6.QtWidgets import QMessageBox
-            confirm = QMessageBox.question(self, "Remove", f"Remove {len(sel)} question(s) from the list?") == QMessageBox.Yes
+            confirm = QMessageBox.question(self, "Remove", f"Remove {len(sel)} question{_pl(len(sel))} from the list?") == QMessageBox.Yes
         if not confirm:
             return False
         for q in sel:
@@ -317,7 +318,7 @@ class CustQAPage(QWidget):
                     Q.update(rec, q["id"], status="Submitted")
         diag.activity("custqa_exported", n=len(rows))
         self.fill()
-        self.host.toast(f"{len(rows)} question(s) saved: {os.path.basename(path)}")
+        self.host.toast(f"{len(rows)} question{_pl(len(rows))} saved: {os.path.basename(path)}")
         return path
 
 

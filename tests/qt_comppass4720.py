@@ -85,7 +85,7 @@ check("... the option is pressed", f.options["instruction"].isChecked())
 import assignlinks as ALX
 ALX.assign(M, [a["id"]], "1.1 Thermal Design"); app.processEvents(); fresh()
 a = next(x for x in rows if x["id"] == a["id"])
-check("a section given in Matrix > Assign: the menu says In Matrix under", "1.1 Thermal Design" in (bar().under.text() if bar().under else ""))
+check("a section given in Matrix > Assign: the menu's Goes to shows it (4.304.0, SF-2: his card answer of 2026-12-22 19:36 MT)", bar().sec is not None and bar().sec.currentData() == "1.1 Thermal Design")
 check("... Matrix > Assign reads the same link", [r["sections"] for r in ALZ.rows(M, "all") if r["id"] == a["id"]] == [["1.1 Thermal Design"]])
 SM.pick(pg, "instruction"); app.processEvents(); fresh()
 a = next(x for x in rows if x["id"] == a["id"])

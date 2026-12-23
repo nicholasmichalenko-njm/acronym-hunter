@@ -79,6 +79,8 @@ def tokens(base, colors, dark):
     if page and not dark:
         t["bg"] = page
         t["surface2"] = mix(page, WHITE, 0.5)
+        if "box" in t:                               # 4.309.0: an empty check box is seen on any page color
+            t["box"] = readable(t["box"], page, 3.0, INK)
     if acc:
         a = readable(acc, t["surface"], 6.5, WHITE) if dark else acc
         t["accent"] = a

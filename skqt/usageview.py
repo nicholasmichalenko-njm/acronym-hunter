@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 import diag
 from . import design as D
 from . import usage as U
+from counted import s as _pl
 
 
 def screen_name(key):
@@ -60,8 +61,8 @@ class UsageReport(QDialog):
         self.on.setEnabled(not U.scif())
         rows = U.rows(d)
         self.top.setText(("SCIF-ready: nothing is counted." if U.scif() else
-                          f"Counted on this PC since {d.get('since')}: {sum(n for _s, _w, n in rows)} press(es) on "
-                          f"{len({s for s, _w, _n in rows})} screen(s). Nothing leaves the PC unless you send the file."))
+                          f"Counted on this PC since {d.get('since')}: {sum(n for _s, _w, n in rows)} press{_pl(sum(n for _s, _w, n in rows), 'es')} on "
+                          f"{len({s for s, _w, _n in rows})} screen{_pl(len({s for s, _w, _n in rows}))}. Nothing leaves the PC unless you send the file."))
         keep = self.pick.currentData()
         self.pick.blockSignals(True); self.pick.clear(); self.pick.addItem("Every screen", "")
         for s in sorted({s for s, _w, _n in rows}, key=screen_name):

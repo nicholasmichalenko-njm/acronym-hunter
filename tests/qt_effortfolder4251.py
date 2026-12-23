@@ -60,7 +60,7 @@ a = put(os.path.join(root, "06_Cost and Pricing", "Kestrel rates.txt"), "Labor r
 b = put(os.path.join(root, "03_Briefings and Approvals", "Gate", "Kestrel gate brief.txt"), "The gate review approved the Kestrel bid.")
 put(os.path.join(root, "01_Proposal", "Volume I.txt"), "Our draft is not a document to add.")
 found = w.watch_now()
-check("a file put into the effort's folder is added by itself: a line says what came in", "2 file(s) came into the effort's folder" in w.last_came_in
+check("a file put into the effort's folder is added by itself: a line says what came in", "2 files came into the effort's folder" in w.last_came_in
       and "Kestrel rates.txt" in w.last_came_in and wait(lambda: not lp.running()), w.last_came_in)
 lib = DV.Library(w.ws.p("documents")).load()
 names = sorted(d["name"] for d in lib.all)
@@ -100,7 +100,7 @@ n0 = len(DV.Library(w.ws.p("documents")).load().all)
 lp.package_answer = None
 g = put(os.path.join(cd, "Heron Amendment 2.txt"), "AMENDMENT 2. Section L.3 is replaced. Volume I shall not exceed 40 pages.")
 f5 = w.watch_now()
-check("... a line says what came in and what it is for", "1 file(s) came into the customer's folder and was added to Documents as the customer's documents" in w.last_came_in
+check("... a line says what came in and what it is for", "1 file came into the customer's folder and was added to Documents as the customer's documents" in w.last_came_in
       and "Heron Amendment 2.txt" in w.last_came_in and wait(lambda: not lp.running()), w.last_came_in)
 lib = DV.Library(w.ws.p("documents")).load()
 dg = next((d for d in lib.all if d["category"] == "customer"), None)

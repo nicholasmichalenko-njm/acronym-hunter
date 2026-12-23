@@ -23,6 +23,7 @@ from prodengine.engine.ordered import q
 from prodengine.engine.ops import word_ops as WO
 from prodengine.engine.fingerprint import visible_text
 from prodengine.pe import sections as S, tables as T, hf as H
+from counted import s as _pl
 
 TW = 1440.0
 AREAS = OrderedDict([("styles", "Styles (every style's full definition)"), ("variables", "Format variables (fonts, sizes, spacing, margins)"),
@@ -452,7 +453,7 @@ def learn(path, std, data=None, parts_dir=None):
     except Exception:  # noqa: BLE001
         tst = {}
     if tst:
-        out.add("table_styles", {"table_styles": tst}, [f"{len(tst)} table style(s): " + ", ".join(sorted(tst))])
+        out.add("table_styles", {"table_styles": tst}, [f"{len(tst)} table style{_pl(len(tst))}: " + ", ".join(sorted(tst))])
     if parts_dir:
         import prodparts as PP
         got, said = {}, []
@@ -466,7 +467,7 @@ def learn(path, std, data=None, parts_dir=None):
             if b:
                 got[where] = PP.save_part(parts_dir, b, f"{os.path.splitext(os.path.basename(path))[0]}-{where}")
                 sig = PP.part_signature(b)
-                said.append(f"{label}: {len(sig[0]) if sig else 0} paragraph(s), {sig[2] if sig else 0} picture(s)")
+                said.append(f"{label}: {len(sig[0]) if sig else 0} paragraph{_pl(len(sig[0]) if sig else 0)}, {sig[2] if sig else 0} picture{_pl(sig[2] if sig else 0)}")
         if got:
             out.add("page_parts", {"page_parts": got}, said)
     toc = learn_toc(pkg)

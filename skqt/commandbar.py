@@ -54,6 +54,12 @@ class CommandBar(QWidget):
         self.commands.append(b)
         return b
 
+    def main_to(self, row):
+        """4.309.0: the main button ends this row, on the right, when the bar shares the row with more controls."""
+        self.row.removeWidget(self.main)
+        (getattr(row, "addRight", None) or row.addWidget)(self.main)
+        return self.main
+
     def more(self, text, fn=None, tip="", checkable=False):
         a = self.more_menu.addAction(text)
         if tip:
@@ -88,7 +94,7 @@ class CommandBar(QWidget):
         return None
 
     def visible_commands(self):
-        return [b for b in self.commands if b.isVisibleTo(self)]
+        return [b for b in self.commands if (b.isVisibleTo(self) if self.isAncestorOf(b) else not b.isHidden())]
 
     def labels(self):
         return [b.text() for b in self.commands] + [a.text() for a in self.more_menu.actions() if a.text()] + \

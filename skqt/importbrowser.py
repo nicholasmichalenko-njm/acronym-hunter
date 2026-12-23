@@ -20,6 +20,7 @@ import libcats as LC
 import libimport as LI
 import templatelib as TL
 from . import design as D
+from counted import s as _pl
 
 TONE = {"new": "accent", "same": "ok", "variant": "warn"}
 FILTERS = [("all", "Everything"), ("new", "New"), ("variant", "Differs"), ("same", "Same as the library")]
@@ -324,7 +325,7 @@ class ImportBrowser(QDialog):
     def count(self):
         n = len(self.ticked())
         keep = sum(1 for it in self.ticked() if it["action"] != "skip")
-        self.count_lab.setText(f"{n} item(s) ticked across every group; {keep} to keep in the libraries." if n else "Nothing ticked.")
+        self.count_lab.setText(f"{n} item{_pl(n)} ticked across every group; {keep} to keep in the libraries." if n else "Nothing ticked.")
         self.take_btn.setEnabled(bool(n) and (self.use_here.isChecked() or self.keep_lib.isChecked()))
 
     # ---- take, all at once
@@ -348,7 +349,7 @@ class ImportBrowser(QDialog):
             self.page.work.clear(); self.page.work.update(new_work)
             self.used += said
             if said and hasattr(self.page, "after_library"):
-                self.page.after_library(f"{len(said)} item(s) from {os.path.basename(self.path)}")
+                self.page.after_library(f"{len(said)} item{_pl(len(said))} from {os.path.basename(self.path)}")
         if rep is not None:
             self.report = rep
             self.saved["new"] += len(rep["added"]); self.saved["variant"] += len(rep["versions"]) + len(rep["replaced"])
@@ -357,7 +358,7 @@ class ImportBrowser(QDialog):
         for it in picked:
             it["take"] = False
         LI.restate(self.lib, self.items)
-        self.note.setText((f"Kept: {LI.report_words(rep)}." if rep else "") + (f" Used here: {len(said)} item(s)." if here else ""))
+        self.note.setText((f"Kept: {LI.report_words(rep)}." if rep else "") + (f" Used here: {len(said)} item{_pl(len(said))}." if here else ""))
         diag.activity("template_library_collected", n=self.saved["new"] + self.saved["variant"])
         refresh = getattr(self.page, "library_changed", None)
         if callable(refresh):
@@ -373,7 +374,7 @@ class ImportBrowser(QDialog):
         self.report = None
         self.undo_btn.setVisible(False)
         LI.restate(self.lib, self.items)
-        self.note.setText(f"Import taken back: {max(n, 0)} item(s).")
+        self.note.setText(f"Import taken back: {max(n, 0)} item{_pl(max(n, 0))}.")
         refresh = getattr(self.page, "library_changed", None)
         if callable(refresh):
             refresh()

@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QMainWind
 import diag
 from . import design as D
 from . import progress as PR
+from counted import s as _pl
 
 _OPEN = []
 
@@ -49,7 +50,7 @@ class ReadWorker(QThread):
                 self.progress.emit((i - 1) / max(1, n), os.path.basename(f))
                 t, _err = A.full_text_of(f, lambda m: (A.check_cancel(), self.progress.emit((i - 1) / max(1, n), str(m)[:90])), i, n)
                 self.one.emit(f, t)
-            self.finished_ok.emit(f"Done: {n} file(s).")
+            self.finished_ok.emit(f"Done: {n} file{_pl(n)}.")
         except A.ScanCancelled:
             self.finished_ok.emit("Stopped.")
         except Exception as e:  # noqa: BLE001
@@ -98,7 +99,7 @@ class FullTextWindow(QMainWindow):
     def set_files(self, fps):
         import app_gui as A
         self.files = [f for f in fps if os.path.splitext(f)[1].lower() in A.SUPPORTED_EXTS and not os.path.basename(f).startswith("~$")]
-        self.lbl.setText(f"{len(self.files)} file(s) chosen." if self.files else "No supported files chosen.")
+        self.lbl.setText(f"{len(self.files)} file{_pl(len(self.files))} chosen." if self.files else "No supported files chosen.")
         self.b_go.setEnabled(bool(self.files))
         return self.files
 
@@ -172,7 +173,7 @@ class FullTextWindow(QMainWindow):
             with open(os.path.join(folder, os.path.splitext(os.path.basename(f))[0] + "_fulltext.txt"), "w", encoding="utf-8") as fh:
                 fh.write(t)
             n += 1
-        self.stat.setText(f"Saved {n} file(s).")
+        self.stat.setText(f"Saved {n} file{_pl(n)}.")
         return n
 
     def copy_all(self):

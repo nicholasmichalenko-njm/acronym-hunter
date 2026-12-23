@@ -164,7 +164,7 @@ check("3.69.0: every section has another editor now", all(r["status"] == PSR.MOV
       and keys["graphics"]["where"].startswith("Rules") and keys["styles"]["where"].startswith("Formatting Standards")
       and keys["content_map"]["where"].startswith("Effort Profiles"))
 check("nothing at risk; ready, with the places that still use it until 3.71.0", rep["at_risk"] == 0 and rep["ready"]
-      and "2 place(s) below still use it" in rep["verdict"])
+      and "2 places below still use it" in rep["verdict"])
 d2 = PRL.load(cfg)
 d2["company"].setdefault("graphics", {})["min_ppi"] = 299
 d2["company"].setdefault("style_defs", {})["Kestrel Callout"] = {"font": "Arial", "size": 10}

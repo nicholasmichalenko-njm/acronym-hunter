@@ -86,7 +86,7 @@ def run():
     assert set(r["people"]) == {"R. Diaz", "J. Smith", "B. Chen"}, r["people"]
     assert r["counts"]["compliance"] == len(c["changed"]) + 1 + 3 and r["counts"]["deliverables"] == 2
     h = IM.headline(r)
-    assert h.startswith("Amendment 1 of RFP: 2 changed, 3 added, 1 removed. It touches 3 submission requirement(s), 2 deliverable(s)"), h
+    assert h.startswith("Amendment 1 of RFP: 2 changed, 3 added, 1 removed. It touches 3 submission requirements, 2 deliverables"), h
     # the Word report
     p = IM.export_word(os.path.join(d, "impact.docx"), r, "Kestrel")
     x = zipfile.ZipFile(p).read("word/document.xml").decode("utf-8")

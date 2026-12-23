@@ -3,6 +3,8 @@ the Meeting notes and Evaluation criteria cards, and the deliverables list with 
 from PySide6.QtWidgets import QHBoxLayout
 import diag
 from . import design as D
+from counted import s as _pl
+from saydate import day as say_day
 
 
 def install(hp):
@@ -65,8 +67,8 @@ def draw_meetings(hp, r):
         return
     for m in ms:
         open_t = [t for t in m.get("topics", []) if t.get("status", "open") == "open"]
-        hp.meet_box.addWidget(D.label(f"<b>{m.get('title', '')}</b>  ·  {str(m.get('date', ''))[:10]}"
-                                      + (f"  ·  {len(open_t)} open topic(s)" if open_t else ""), None))
+        hp.meet_box.addWidget(D.label(f"<b>{m.get('title', '')}</b>  ·  {say_day(str(m.get('date', '')))}"
+                                      + (f"  ·  {len(open_t)} open topic{_pl(len(open_t))}" if open_t else ""), None))
         notes = " ".join((m.get("notes") or "").split())
         if notes:
             hp.meet_box.addWidget(D.label(notes[:220] + ("..." if len(notes) > 220 else ""), "muted"))
@@ -114,7 +116,7 @@ def draw_deliverables(hp):
         comp = f"{c['reqs']} requirements, {c['owned']} with an author" if c.get("volume") else ""
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         row.addWidget(D.Pill(HEALTH[c["health"]], TONE[c["health"]]))
-        bits = [x for x in (c.get("owner") and f"owner {c['owner']}", parts and f"{parts} part(s)",
+        bits = [x for x in (c.get("owner") and f"owner {c['owner']}", parts and f"{parts} part{_pl(parts)}",
                             ppl and ", ".join(ppl[:4]) + (" and more" if len(ppl) > 4 else ""), comp) if x]
         line = f"<b>{c['name']}</b>  " + "  ·  ".join(bits)
         if c["missing"]:

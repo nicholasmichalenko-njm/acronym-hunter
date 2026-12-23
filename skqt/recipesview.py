@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
 import diag
 import fieldrecipes as FR
 from . import design as D
+from counted import s as _pl
 
 
 class RecipesView(QWidget):
@@ -189,8 +190,8 @@ class RecipesView(QWidget):
                 self.ftable.setItem(i, j, c)
         n = FR.summary(self.found)
         miss = FR.missing_bookmarks(path, self.rows)
-        self.found_lab.setText(f"{len(fields)} field(s): {n['matches']} match a recipe, {n['differs']} differ, {n['no recipe']} have none."
-                               + (f" Missing bookmark(s): {', '.join(miss)}." if miss else ""))
+        self.found_lab.setText(f"{len(fields)} field{_pl(len(fields))}: {n['matches']} match a recipe, {n['differs']} differ, {n['no recipe']} have none."
+                               + (f" Missing bookmark{_pl(len(miss))}: {', '.join(miss)}." if miss else ""))
         diag.activity("template_fields_read", n=len(fields))
         return self.found
 

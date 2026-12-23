@@ -127,8 +127,8 @@ got = SDR.finish(bp, heads, dlg.pieces, answer="cancel")
 a = bp._ask
 check("with a structure there, Add or Replace is asked first", a is not None and got is None
       and [b.text() for b in (a.b_add, a.b_rep, a.b_cancel)] == ["Add to our outline", "Replace our outline", "Cancel"])
-check("... the effect in counts and names", f"{len(heads)} heading(s) go in after the 2" in a.add_say.text()
-      and f"{len(heads)} heading(s) take the place of the 2" in a.rep_say.text() and "3 requirement(s)" in a.rep_say.text()
+check("... the effect in counts and names", f"{len(heads)} headings go in after the 2" in a.add_say.text()
+      and f"{len(heads)} headings take the place of the 2" in a.rep_say.text() and "3 requirements" in a.rep_say.text()
       and all(it["id"] in a.rep_say.text() for it in reqs), (a.add_say.text(), a.rep_say.text()))
 check("... Cancel changes nothing", [C.outline_label(o) for o in M.outline] == before)
 SDR.finish(bp, heads, dlg.pieces, answer="add"); pump()
@@ -203,7 +203,7 @@ sp = w.setup_page
 d = MakeDialog(sp, ST.ready(M, None))
 check("Make the setup: no reference-text rows", not d.findChildren(QLineEdit) and not d.findChildren(QCheckBox))
 check("... one line: what will be used, with the link", d.ref_line.text().startswith("Reference text: 9 kinds in the file, 9 hidden.")
-      and "Change in Effort Formatting" in d.ref_line.text(), d.ref_line.text())
+      and "Change in Formatting" in d.ref_line.text(), d.ref_line.text())
 links = [x.text() for x in d.lines if "href" in x.text()]
 check("... an open line links to where it is fixed", any("still open" in t and "href='assign'" in t for t in links), [x.text() for x in d.lines])
 d.go_fix("assign"); pump()

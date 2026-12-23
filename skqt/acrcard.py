@@ -11,6 +11,7 @@ import acrmore as AM
 import acrsay as SAY
 from . import design as D
 from . import acrextras as AX
+from counted import s as _pl
 
 
 def _fold(page, title, inner, open_=False):
@@ -32,7 +33,7 @@ def build(page, t, kind_tone):
     kind = "excluded" if d.get("excluded") else A.status_kind(d.get("status", ""))
     top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
     top.addWidget(D.Pill(SAY.shown(A.status_text(d.get("status", ""))), kind_tone.get(kind, "accent")))
-    top.addWidget(D.label(f"found {d.get('count', 0)} time(s)", "muted", wrap=False))
+    top.addWidget(D.label(f"found {d.get('count', 0)} time{_pl(d.get('count', 0))}", "muted", wrap=False))
     top.addStretch(1)
     body.addLayout(top)
 

@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QHBoxLayout, QHeaderView, QTableWidget, QTableWid
 import diag
 import compliance_read as CR
 from . import design as D
+from counted import s as _pl
 
 COLS = [("file", "File"), ("total", "Pieces"), ("Keep", "Requirements"), ("Context", "Context"), ("Customer", "Customer's"),
         ("unused", "Ignored"), ("needs_home", "No section yet")]
@@ -109,6 +110,6 @@ class ProvePage(QWidget):
         diag.activity("compliance_text_added", n=len(added))
         self.host.changed()
         self.host.assign_page.load()
-        self.host.toast(f"{len(added)} line(s) added to the shred in their place")
+        self.host.toast(f"{len(added)} line{_pl(len(added))} added to the shred in their place")
         self.run_check()
         return added

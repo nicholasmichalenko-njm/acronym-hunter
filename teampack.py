@@ -19,6 +19,7 @@ SHA-256, pictures that open as pictures. It holds names: keep it on the approved
 Rules only (No AI); nothing leaves the PC.
 """
 import datetime, getpass, hashlib, io, json, os, platform, shutil, zipfile
+from counted import s as _pl
 
 FORMAT = "sk-team-1"
 EXT = ".skteam"
@@ -118,7 +119,7 @@ def available(config_dir):
     try:
         n = len(AL.load(config_dir).names())
         if n:
-            out["authors"] = f"{n} name(s)"
+            out["authors"] = f"{n} name{_pl(n)}"
     except Exception:
         pass
     if os.path.isfile(os.path.join(config_dir, FILES["design"])):
@@ -128,39 +129,39 @@ def available(config_dir):
         with open(p, encoding="utf-8-sig") as f:
             n = max(0, sum(1 for ln in f if ln.strip()) - 1)
         if n:
-            out["banned"] = f"{n} phrase(s)"
+            out["banned"] = f"{n} phrase{_pl(n)}"
     g = (_read(os.path.join(config_dir, FILES["goals"]), {}) or {}).get("stages") or {}
     if g:
-        out["goals"] = f"{sum(len(v) for v in g.values())} goal(s) in {len(g)} stage(s)"
+        out["goals"] = f"{sum(len(v) for v in g.values())} goal{_pl(sum(len(v) for v in g.values()))} in {len(g)} stage{_pl(len(g))}"
     lg = BR.logos(config_dir)
     if lg:
-        out["logos"] = f"{len(lg)} logo(s)"
+        out["logos"] = f"{len(lg)} logo{_pl(len(lg))}"
     if roles(config_dir):
-        out["roles"] = f"{len(roles(config_dir))} role layout(s)"
+        out["roles"] = f"{len(roles(config_dir))} role layout{_pl(len(roles(config_dir)))}"
     if markings(config_dir):
         out["markings"] = ", ".join(markings(config_dir))
     if topics(config_dir):
-        out["topics"] = f"{len(topics(config_dir))} topic(s)"
+        out["topics"] = f"{len(topics(config_dir))} topic{_pl(len(topics(config_dir)))}"
     if os.path.isfile(os.path.join(config_dir, FILES["process"])):        # 2.93.0
         import process as PR
         P = PR.load(config_dir)
-        out["process"] = f"{len(P['stages'])} default stage(s), {len(P['gates'])} gate choice(s), {len(P['roles'])} role(s)"
+        out["process"] = f"{len(P['stages'])} default stage{_pl(len(P['stages']))}, {len(P['gates'])} gate choice{_pl(len(P['gates']))}, {len(P['roles'])} role{_pl(len(P['roles']))}"
     if os.path.isfile(os.path.join(config_dir, FILES["doctypes"])):       # 2.94.0
         import doctypes as DT
-        out["doctypes"] = f"{len(DT.load(config_dir)['types'])} document type(s)"
+        out["doctypes"] = f"{len(DT.load(config_dir)['types'])} document type{_pl(len(DT.load(config_dir)['types']))}"
     if os.path.isfile(os.path.join(config_dir, FILES["folders"])):        # 2.95.0
         import folderplan as FP
         P = FP.load(config_dir)
-        out["folders"] = f"{len(P['tree'])} folder(s), {len(P['names'])} name rule(s) changed"
+        out["folders"] = f"{len(P['tree'])} folder{_pl(len(P['tree']))}, {len(P['names'])} name rule{_pl(len(P['names']))} changed"
     ps = (_read(os.path.join(config_dir, FILES["postsub"]), {}) or {}).get("items") or []
     if ps:
-        out["postsub"] = f"{len(ps)} item(s)"
+        out["postsub"] = f"{len(ps)} item{_pl(len(ps))}"
     if os.path.isfile(os.path.join(config_dir, FILES["access"])):          # 3.13.0
         on = (_read(os.path.join(config_dir, FILES["access"]), {}) or {}).get("preview_on") or []
         out["access"] = ", ".join(on) + " on" if on else "every Preview tool off"
     import suggestrules as SR                                           # 3.18.0
     if SR.team_rules(config_dir):
-        out["suggest"] = f"{len(SR.team_rules(config_dir))} rule(s)"
+        out["suggest"] = f"{len(SR.team_rules(config_dir))} rule{_pl(len(SR.team_rules(config_dir)))}"
     import excerpts as EX                                               # 3.21.0
     if EX.team_bins(config_dir):
         out["bins"] = ", ".join(b["name"] for b in EX.team_bins(config_dir))
@@ -278,7 +279,7 @@ def preview(config_dir, info, data):
         have = {AL.key(n) for n in AL.load(config_dir).names()}
         theirs = [x.get("name", "") for x in json.loads(data[FILES["authors"]]).get("people", []) if isinstance(x, dict)]
         new = [n for n in theirs if AL.key(n) and AL.key(n) not in have]
-        out.append(("authors", f"{len(new)} name(s) added to the author list; the {len(have)} here stay as they are"))
+        out.append(("authors", f"{len(new)} name{_pl(len(new))} added to the author list; the {len(have)} here stay as they are"))
     if FILES["design"] in data:
         mine = os.path.isfile(os.path.join(config_dir, FILES["design"]))
         out.append(("design", "Replaces this PC's matrix design (locked by the team)" if "design" in lk else
@@ -287,31 +288,31 @@ def preview(config_dir, info, data):
         p = os.path.join(config_dir, FILES["banned"])
         have = {r[0].strip().casefold() for r in (_csv_rows(open(p, "rb").read())[1:] if os.path.isfile(p) else []) if r}
         new = [r for r in _csv_rows(data[FILES["banned"]])[1:] if r and r[0].strip() and r[0].strip().casefold() not in have]
-        out.append(("banned", f"{len(new)} banned word(s) or phrase(s) added"))
+        out.append(("banned", f"{len(new)} banned word{_pl(len(new))} or phrase{_pl(len(new))} added"))
     if FILES["goals"] in data:
         out.append(("goals", "Replaces the default gate goals (locked by the team)" if "goals" in lk else
-                    f"{_goals_new(config_dir, data)} default gate goal(s) added for new efforts"))
+                    f"{_goals_new(config_dir, data)} default gate goal{_pl(_goals_new(config_dir, data))} added for new efforts"))
     logos = sorted(n for n in data if n.startswith("brand/"))
     if logos:
         mine = BR.logos(config_dir)
         out.append(("logos", f"Replaces the logos here with the team's {len(logos)} (locked)" if "logos" in lk else
-                    f"Kept: this PC has its own logo(s)" if mine else f"{len(logos)} logo(s) at the top of the menu"))
+                    f"Kept: this PC has its own logo" if mine else f"{len(logos)} logo{_pl(len(logos))} at the top of the menu"))
     if FILES["roles"] in data:
         mine = roles(config_dir)
         out.append(("roles", "The team's role layouts replace this PC's (locked)" if "roles" in lk else
                     "Kept: this PC has its own role layouts" if mine else
-                    f"The team's layouts for {len(json.loads(data[FILES['roles']]))} role(s); a layout someone customized stays theirs"))
+                    f"The team's layouts for {len(json.loads(data[FILES['roles']]))} role{_pl(len(json.loads(data[FILES['roles']])))}; a layout someone customized stays theirs"))
     if FILES["markings"] in data:
         new = [m for m in json.loads(data[FILES["markings"]]) if m.casefold() not in {x.casefold() for x in markings(config_dir)}]
-        out.append(("markings", ("The team's markings replace this PC's (locked)" if "markings" in lk else f"{len(new)} marking(s) added")))
+        out.append(("markings", ("The team's markings replace this PC's (locked)" if "markings" in lk else f"{len(new)} marking{_pl(len(new))} added")))
     if FILES["topics"] in data:
         new = [t for t in json.loads(data[FILES["topics"]]) if t.casefold() not in {x.casefold() for x in topics(config_dir)}]
-        out.append(("topics", f"{len(new)} team topic(s) added"))
+        out.append(("topics", f"{len(new)} team topic{_pl(len(new))} added"))
     if FILES["bins"] in data:
         import excerpts as EX
         mine = {b["name"].casefold() for b in EX.team_bins(config_dir)}
         new = [b for b in json.loads(data[FILES["bins"]]) if isinstance(b, dict) and str(b.get("name", "")).casefold() not in mine]
-        out.append(("bins", f"{len(new)} Shred bin(s) added"))
+        out.append(("bins", f"{len(new)} Shred bin{_pl(len(new))} added"))
     if FILES["postsub"] in data:
         mine = os.path.isfile(os.path.join(config_dir, FILES["postsub"]))
         out.append(("postsub", "Replaces the default post-submission checklist (locked)" if "postsub" in lk else
@@ -320,7 +321,7 @@ def preview(config_dir, info, data):
         import suggestrules as SR
         have = {SR.norm(r["phrase"]) for r in SR.team_rules(config_dir)}
         theirs = (json.loads(data[FILES["suggest"]]) or {}).get("rules") or []
-        out.append(("suggest", f"{sum(1 for r in theirs if SR.norm(r.get('phrase', '')) not in have)} suggestion rule(s) added"))
+        out.append(("suggest", f"{sum(1 for r in theirs if SR.norm(r.get('phrase', '')) not in have)} suggestion rule{_pl(sum(1 for r in theirs if SR.norm(r.get('phrase', '')) not in have))} added"))
     if FILES["access"] in data:                                        # 3.13.0
         mine = os.path.isfile(os.path.join(config_dir, FILES["access"]))
         out.append(("access", "Sets which Preview tools are on (locked)" if "access" in lk else

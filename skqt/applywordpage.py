@@ -12,6 +12,7 @@ import diag
 import effortrec as R
 import wordlab as WL
 from . import design as D
+from counted import s as _pl
 
 
 class ApplyWordPage(QWidget):
@@ -94,7 +95,7 @@ class ApplyWordPage(QWidget):
         self.table.blockSignals(False)
         n = sum(1 for c in self.changes if c.get("on") and c.get("fix"))
         where = os.path.basename(self.live_doc or self.source)
-        self.what.setText(f"{where}: {len(self.changes)} phrase(s) found, {n} ticked to change. Untick any you keep; "
+        self.what.setText(f"{where}: {len(self.changes)} phrase{_pl(len(self.changes))} found, {n} ticked to change. Untick any you keep; "
                           "edit Replace with to change the words. Unticked phrases with advice become comments in the copy.")
         self._buttons()
 
@@ -138,9 +139,9 @@ class ApplyWordPage(QWidget):
             return None
         res = WL.to_copy(self.source, self.changes, out_path)
         diag.activity("applyword_copy", n=res["changes"])
-        self.host.toast(f"Copy made: {res['changes']} tracked change(s), {res['comments']} comment(s)")
-        self.what.setText(f"Made {os.path.basename(res['path'])} beside the draft: {res['changes']} tracked change(s), "
-                          f"{res['comments']} comment(s)" + (f", {res['skipped']} skipped (the words moved)" if res["skipped"] else "")
+        self.host.toast(f"Copy made: {res['changes']} tracked change{_pl(res['changes'])}, {res['comments']} comment{_pl(res['comments'])}")
+        self.what.setText(f"Made {os.path.basename(res['path'])} beside the draft: {res['changes']} tracked change{_pl(res['changes'])}, "
+                          f"{res['comments']} comment{_pl(res['comments'])}" + (f", {res['skipped']} skipped (the words moved)" if res["skipped"] else "")
                           + ". Send it to the author to accept or reject in Word.")
         return res
 
@@ -160,7 +161,7 @@ class ApplyWordPage(QWidget):
         if not res.get("ok"):
             self.host.status(res.get("why", "Word could not compare them."))
             return res
-        self.host.toast(f"{res.get('revisions', 0)} fix(es) as tracked changes: {os.path.basename(out_path)}")
+        self.host.toast(f"{res.get('revisions', 0)} fix{_pl(res.get('revisions', 0), 'es')} as tracked changes: {os.path.basename(out_path)}")
         return res
 
     # ------------------------------------------------------------ live in Word
@@ -200,12 +201,12 @@ class ApplyWordPage(QWidget):
         if r is not None:
             WL.log(r, self.live_doc, self.changes, res, who=getattr(self.host, "my_name", None))
         diag.activity("applyword_live", n=res["applied"])
-        self.host.toast(f"{res['applied']} tracked change(s) in Word" + (f", {res['skipped']} skipped" if res["skipped"] else "")
+        self.host.toast(f"{res['applied']} tracked change{_pl(res['applied'])} in Word" + (f", {res['skipped']} skipped" if res["skipped"] else "")
                         + ". Save in Word when the author is ready.")
         self.live_text = ""
         self.changes = []
         self.show_changes()
-        self.what.setText(f"{res['applied']} tracked change(s) put into {os.path.basename(self.live_doc)}"
+        self.what.setText(f"{res['applied']} tracked change{_pl(res['applied'])} put into {os.path.basename(self.live_doc)}"
                           + (f"; {res['skipped']} skipped (the words had changed)" if res["skipped"] else "")
                           + ". Read it again before more changes.")
         self.live_doc = ""

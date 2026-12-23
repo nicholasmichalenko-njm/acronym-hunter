@@ -29,7 +29,7 @@ import setupdoc as SD
 import structparts as SP
 from . import design as D
 from .structure import StructurePage
-
+from counted import s as _pl
 PART_COLOR = {"cover": "#64748B", "title": "#64748B", "front": "#6B4E9B", "body": "#2E7D5B", "appendix": "#A35A1E",
               "back": "#64748B"}
 
@@ -270,7 +270,7 @@ class BuilderPage(QWidget):
         self.lib_list = QListWidget(); rv.addWidget(self.lib_list, 2)
         self.lib_list.setDragEnabled(True); self.lib_list.setDragDropMode(QAbstractItemView.DragOnly)
         self.lib_list.itemDoubleClicked.connect(lambda _i: self.place_selected())
-        self.place_btn = D.button("Put in the section", "primary", lambda: self.place_selected(),
+        self.place_btn = D.button("Put in the section", None, lambda: self.place_selected(),
                                   "Put the library item in the selected section, before its requirements")
         rv.addWidget(self.place_btn)
         self.unp_label = D.label("Not placed yet", "title")     # 4.5.0: placing requirements is Place's (one home); the
@@ -464,7 +464,7 @@ class BuilderPage(QWidget):
         if keep is not None:
             self.btree.blockSignals(True); self.btree.setCurrentItem(keep); self.btree.blockSignals(False)
         n = len([o for o in M.outline if C.outline_label(o) in show])
-        self.sum.setText(f"{n} item(s) in {self.volume or 'the structure'}. Drag a section onto another to move it; "
+        self.sum.setText(f"{n} item{_pl(n)} in {self.volume or 'the structure'}. Drag a section onto another to move it; "
                          "Enter adds one below, Tab and Shift+Tab change its level.")
         self.sync_tools()
         self.fill_preview()
@@ -537,11 +537,11 @@ class BuilderPage(QWidget):
                                   "Word's layout. Exact preview in Word gives Word's own pages.")
         if ex is not None:
             self.preview.set_pages(ex["pages"], self.sel or "")
-            self.preview_sum.setText(f"{self._preview_volume() or 'The response'}: {ex['count']} page(s) in Word (the plan: {n})  ·  "
+            self.preview_sum.setText(f"{self._preview_volume() or 'The response'}: {ex['count']} page{_pl(ex['count'])} in Word (the plan: {n})  ·  "
                                      f"laid out by Word {ex['when']}")
             return
         self.preview.set_pages(pages, self.sel or "")
-        self.preview_sum.setText(f"{self._preview_volume() or 'The response'}: {n} page(s) planned  ·  "
+        self.preview_sum.setText(f"{self._preview_volume() or 'The response'}: {n} page{_pl(n)} planned  ·  "
                                  + "  ·  ".join(f"{SP.PART_NAME.get(k, k)} {v}" for k, v in by.items()) + stale)
 
     def _sig(self):
@@ -606,7 +606,7 @@ class BuilderPage(QWidget):
             if self.mid_tabs.currentIndex() != 1:
                 self.mid_tabs.setCurrentIndex(1)
             self.fill_preview()
-            self.host.toast(f"Exact preview: {self.exact['count']} page(s) in Word. The copy is in {folder}.")
+            self.host.toast(f"Exact preview: {self.exact['count']} page{_pl(self.exact['count'])} in Word. The copy is in {folder}.")
             return self.exact
 
         self.exact_btn.setEnabled(False)
@@ -1128,7 +1128,7 @@ class BuilderPage(QWidget):
                 for i in reqs:
                     SD.move_to_section(self.M, i, to, None, before)
                 return to
-            n += len(reqs) if self._change(f"{len(reqs)} item(s) into {to}", go) else 0
+            n += len(reqs) if self._change(f"{len(reqs)} item{_pl(len(reqs))} into {to}", go) else 0
         if caps:
             n += self.host.assign_page.place_captures(caps, to) or 0
             self.refresh()

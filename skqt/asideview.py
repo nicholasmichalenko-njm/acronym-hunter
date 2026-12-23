@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QAbstractItemView, QDialog, QDialogButtonBox, QTab
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 HEADER = "A page header or footer"
 
@@ -27,7 +28,7 @@ class AsideDialog(QDialog):
         self.host, self.entries = host, list(entries)
         self.setWindowTitle("What the read set aside"); self.resize(900, 520)
         v = QVBoxLayout(self)
-        v.addWidget(D.label(f"{len(self.entries)} line(s) not in the shred as pieces. Repeated lines are in it once. "
+        v.addWidget(D.label(f"{len(self.entries)} line{_pl(len(self.entries))} not in the shred as pieces. Repeated lines are in it once. "
                             "Select a header or footer and Put back if it says something the response must answer.", "muted"))
         self.t = QTableWidget(0, 4); self.t.setHorizontalHeaderLabels(["File", "Why", "Times", "Text"])
         self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -52,5 +53,5 @@ class AsideDialog(QDialog):
         got = put_back(R.M, [self.entries[r] for r in rows])
         diag.activity("set_aside_put_back", n=len(got))
         self.host.changed()
-        self.host.toast(f"{len(got)} line(s) put back in the shred" if got else "Only headers and footers can be put back")
+        self.host.toast(f"{len(got)} line{_pl(len(got))} put back in the shred" if got else "Only headers and footers can be put back")
         return got

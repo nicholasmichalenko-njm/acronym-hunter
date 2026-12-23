@@ -32,6 +32,7 @@ import xrefchanges as XC
 import xrefreview as XR
 from . import design as D
 from .techkeep import Keeps
+from counted import s as _pl
 
 COLS = ["Level", "Found", "Words", "Suggested", "Section", "Status"]
 STATUSES = ("Every status", "To decide", "Accepted", "Skipped")
@@ -66,11 +67,11 @@ class TechEditPage(QWidget, Keeps):
         for k, (t, _g) in T.LEVELS.items():
             self.level.addItem(t, k)
         top.addWidget(self.level)
-        self.b_run = D.button("Review", "primary", lambda: self.run()); top.addWidget(self.b_run)
+        self.b_run = D.button("Review", "primary", lambda: self.run())
         self.b_copy = D.button("Make the edited copy", None, lambda: self.make_copy(), "The accepted findings as tracked changes, "
                                "each with a comment, in a dated copy beside the draft; accepted cross-references go to Word's "
                                "Apply Cross-reference Fixes")
-        top.addWidget(self.b_copy)
+        top.addWidget(self.b_copy); top.addWidget(self.b_run)               # 4.309.0: last on the right
         flt = QHBoxLayout(); v.addLayout(flt)
         self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS) + [FSP.BY_EYE])
         self.f_level = QComboBox(); self.f_level.addItems(["Fix and Check", T.FIX, T.CHECK])
@@ -83,7 +84,7 @@ class TechEditPage(QWidget, Keeps):
         self.t.verticalHeader().setVisible(False); self.t.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.t.setSelectionBehavior(QAbstractItemView.SelectRows); self.t.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.t.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
-        for i, wd in ((0, 60), (2, 150), (3, 150), (4, 150), (5, 80)):
+        for i, wd in ((0, 60), (2, 130), (3, 130), (4, 120), (5, 80)):
             self.t.setColumnWidth(i, wd)
         self.t.itemSelectionChanged.connect(self.show_one)
         self.t.cellClicked.connect(self.fold)                 # 4.254.0 (XR4): a group's heading folds and opens it
@@ -93,7 +94,7 @@ class TechEditPage(QWidget, Keeps):
         right = QWidget(); rv = QVBoxLayout(right); rv.setContentsMargins(0, 0, 0, 0)
         self.detail = QTextBrowser(); rv.addWidget(self.detail, 1)
         b1 = QHBoxLayout(); rv.addLayout(b1)
-        self.b_acc = D.button("Accept", "primary", lambda: self.mark("Accepted"))
+        self.b_acc = D.button("Accept", None, lambda: self.mark("Accepted"))
         self.b_skip = D.button("Skip here", None, lambda: self.mark("Skipped"))
         self.b_off = D.button("Skip in this effort", None, lambda: self.third(), "Turn this rule off for this effort")
         self.b_sheet = D.button("Add to the style sheet", None, lambda: self.to_sheet())
@@ -221,7 +222,7 @@ class TechEditPage(QWidget, Keeps):
         self.note_work()
         self.fill()
         diag.activity("techedit_reviewed", n=len(self.found))
-        self.host.status(f"{len(self.found)} finding(s) in {os.path.basename(path)}.")
+        self.host.status(f"{len(self.found)} finding{_pl(len(self.found))} in {os.path.basename(path)}.")
         return self.found
 
     def compare_earlier(self, path, back=(), old_skips=()):
@@ -287,7 +288,7 @@ class TechEditPage(QWidget, Keeps):
         self.found = [f for f in self.found if f["rule"] != FSP.RULE] + list(findings)
         self.f_group.setCurrentIndex(0); self.f_status.setCurrentIndex(0)
         self.fill()
-        self.host.status(f"{len(findings)} word(s) to check in {name or 'the graphic'}.")
+        self.host.status(f"{len(findings)} word{_pl(len(findings))} to check in {name or 'the graphic'}.")
         return len(findings)
 
     def shown(self):
@@ -320,9 +321,13 @@ class TechEditPage(QWidget, Keeps):
                              + f" · {acc} accepted")
         else:
             self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {n_chk} Check · {acc} accepted"
-                             + (f" · {n_ref} cross-reference(s)" if n_ref else "") + self.kept_words()
+                             + (f" · {n_ref} cross-reference{_pl(n_ref)}" if n_ref else "") + self.kept_words()
                              if self.found or (self.cur and self.cur == self.draft.currentData()) else self.where_words())
         self.b_copy.setEnabled(acc > 0)
+        from .onebutton import only
+        only(self.b_acc if self.found else self.b_run, self.b_run, self.b_acc)     # 4.309.0: Review until it has run, then Accept
+        if not self.selected():
+            self._none_picked()
 
     def _row(self, f, fixed=""):
         r = self.t.rowCount(); self.t.insertRow(r)
@@ -374,6 +379,11 @@ class TechEditPage(QWidget, Keeps):
         keys = {str(self.t.item(i.row(), 0).data(Qt.UserRole) or "")[4:] for i in self.t.selectedIndexes() if self.t.item(i.row(), 0)}
         return [f for f in self.cmp["groups"][XC.FIXED] if f["key"] in keys]
 
+    def _none_picked(self):
+        """Nothing picked: nothing to answer."""
+        for b in (self.b_acc, self.b_skip, self.b_off, self.b_sheet):
+            b.setEnabled(False)
+
     def show_one(self):
         sel = self.selected()
         if not sel:
@@ -384,8 +394,7 @@ class TechEditPage(QWidget, Keeps):
                 how = self.cmp["how"].get(old[0]["key"], "fixed")
                 self.detail.append(f"<p><b>{'Fixed' if how == 'fixed' else 'Taken out'} since {html.escape(self.was['label'])}.</b> "
                                    + ("This draft has it right." if how == "fixed" else "This draft no longer has this reference.") + "</p>")
-                for b in (self.b_acc, self.b_skip, self.b_off, self.b_sheet):
-                    b.setEnabled(False)
+            self._none_picked()                           # after the words: showing a reference sets its own buttons
             return
         f = sel[0]
         fig = f["rule"] == FSP.RULE
@@ -524,7 +533,7 @@ class TechEditPage(QWidget, Keeps):
             self.host.status("That pack is open in another program. Close it, then send again.")
             return None
         diag.activity("figspell_sent_to_review", n=got["marks"])
-        self.host.toast(f"{os.path.basename(path)}: {got['marks']} word(s) boxed on {got['pictures']} picture(s)"
+        self.host.toast(f"{os.path.basename(path)}: {got['marks']} word{_pl(got['marks'])} boxed on {got['pictures']} picture{_pl(got['pictures'])}"
                         + (f"; {got['left_out']} in charts or SmartArt are in the edited copy's comments only" if got["left_out"] else "")
                         + ". The designer opens it in Graphics Review: File > Open a Review Pack.")
         return got
@@ -633,7 +642,7 @@ class TechEditPage(QWidget, Keeps):
             try:
                 n = len([r for r in map(XR.fix_of, refs) if r])
                 XR.write_fixes(self.fixes_folder(), self.cur, out, refs)
-                word = (f" {n} cross-reference fix(es) for Word: open the copy in Word and run Apply Cross-reference Fixes "
+                word = (f" {n} cross-reference fix{_pl(n, 'es')} for Word: open the copy in Word and run Apply Cross-reference Fixes "
                         "(Stationkeeper Macros, Technical Edit).")
                 made += refs
             except OSError:
@@ -641,7 +650,7 @@ class TechEditPage(QWidget, Keeps):
                 word = " The cross-reference fixes could not be written for Word."
         self.keep(made, made=True)
         diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
-        self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change(s), {got['comments']} comment(s)"
+        self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change{_pl(got['changes'])}, {got['comments']} comment{_pl(got['comments'])}"
                         + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + "." + word)
         return out
 

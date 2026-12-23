@@ -11,6 +11,7 @@ found, else the standard's styles, the setup's styles and Word's own): pasted te
 read(M, path, ...) returns a report; summary() keeps a line of it in the effort record; export_xlsx() writes it.
 Rules only; nothing leaves the PC."""
 import datetime, os, re, zipfile
+from counted import s as _pl
 
 WORDS_PER_PAGE = 450
 STATUSES = ("Not started", "Under way", "Near budget", "Over budget")
@@ -237,10 +238,10 @@ def read_own(path, std=None, template=None, wpp=WORDS_PER_PAGE, note=NO_STRUCTUR
 def summary_line(rep):
     if rep.get("own"):
         c = rep["counts"]
-        bits = [f"{rep.get('note') or NO_STRUCTURE} {len(rep['sections'])} heading(s)"
+        bits = [f"{rep.get('note') or NO_STRUCTURE} {len(rep['sections'])} heading{_pl(len(rep['sections']))}"
                 + (": " + ", ".join(f"{c[s]} {s.lower()}" for s in STATUSES if c.get(s)) if rep["sections"] else "")]
         if rep["styles"]:
-            bits.append(f"{len(rep['styles'])} style(s) brought in")
+            bits.append(f"{len(rep['styles'])} style{_pl(len(rep['styles']))} brought in")
         if rep.get("saved_pages"):
             bits.append(f"{rep['saved_pages']} pages when Word last saved it")
         return "; ".join(bits) + "."
@@ -249,11 +250,11 @@ def summary_line(rep):
     c = rep["counts"]
     bits = [f"{len(rep['sections'])} sections: " + ", ".join(f"{c[s]} {s.lower()}" for s in STATUSES if c.get(s))]
     if rep["removed"]:
-        bits.append(f"{rep['removed']} requirement(s) removed")
+        bits.append(f"{rep['removed']} requirement{_pl(rep['removed'])} removed")
     if rep["moved"]:
         bits.append(f"{rep['moved']} moved")
     if rep["styles"]:
-        bits.append(f"{len(rep['styles'])} style(s) brought in")
+        bits.append(f"{len(rep['styles'])} style{_pl(len(rep['styles']))} brought in")
     if rep.get("saved_pages"):
         bits.append(f"{rep['saved_pages']} pages when Word last saved it")
     return "; ".join(bits) + "."

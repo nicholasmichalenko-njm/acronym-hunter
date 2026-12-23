@@ -99,15 +99,15 @@ check("... and it opens the customer's document on the Shred page", w.stack.curr
 w.go("setups"); app.processEvents()
 sp = w.setups_page
 check("Setup's bar has Template Studio... (five commands at most)", sp.b_studio in sp.bar.commands and len(sp.bar.commands) <= 5)
-check("... and Effort Formatting... first in its More", sp.bar.more_menu.actions()[0].text() == "Effort Formatting...")
+check("... and Effort Formatting left its More (4.305.0: Formatting in the menu)", not any("Effort Formatting" in a.text() for a in sp.bar.more_menu.actions()))
 sp.b_studio.click(); app.processEvents()
 check("Template Studio opens with its own title, lighting Setup", w.stack.currentWidget() is w.studio_page and lit() == "Setup"
       and w.page_title.text() == "Template Studio" and w.step_btns["assign"].isChecked(), (lit(), w.page_title.text()))
-sp.a_effortfmt.trigger(); app.processEvents()
-check("Effort Formatting opens with its own title, lighting Setup", w.stack.currentWidget() is w.effortfmt_page and lit() == "Setup"
-      and w.page_title.text() == "Effort Formatting", (lit(), w.page_title.text()))
+w.rail_go("prodstd"); app.processEvents()
+check("Formatting opens the effort's page, titled with the effort's name, lighting Formatting", w.stack.currentWidget() is w.effortfmt_page
+      and w.page_title.text() == f"{w.effort_name} Formatting" and w.step_btns["prodstd"].isChecked(), w.page_title.text())
 w.go("prodstd"); app.processEvents()
-check("Formatting on This effort offers Effort Formatting...", not w.std_bar.b_effortfmt.isHidden() and w.std_bar.side() == "effort")
+check("the full editor on the effort's side offers What the Customer Requires", not w.std_bar.b_effortfmt.isHidden() and w.std_bar.side() == "effort")
 w.std_bar.b_effortfmt.click(); app.processEvents()
 check("... which opens it", w.stack.currentWidget() is w.effortfmt_page)
 w.go("globalstd"); w.go("prodstd"); app.processEvents()

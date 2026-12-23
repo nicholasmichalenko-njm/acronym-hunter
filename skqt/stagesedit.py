@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCalendarWidget, QComboBox, QD
 import diag
 import effortrec as R
 from . import design as D
+from counted import s as _pl
 
 ANY = "Any time"
 
@@ -508,7 +509,7 @@ class StageTableMixin:
         diag.activity("qt_stages_saved")
         self.host.toast("Stages saved")
         if outside:
-            self.host.status(f"{len(outside)} deadline(s) now fall outside their stage's dates: "
+            self.host.status(f"{len(outside)} deadline{_pl(len(outside))} now {_pl(len(outside), 'fall', 'falls')} outside their stage's dates: "
                              + "; ".join(f"{x['stage']}: {x['text'][:40]}" for x in outside[:3]) + ".")
         self.refresh()
         return True

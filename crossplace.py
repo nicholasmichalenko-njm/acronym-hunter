@@ -60,10 +60,17 @@ def section_for(M, it):
     then, for an M or work piece, from the instructions it goes with. '' when there is none."""
     if not M.outline:
         return ""
+    import goesto as GT                                  # 4.304.0 (SF-2): the heading matched once, then its number,
+    got = GT.matched(M, it)                              # then a section with the heading's own title, then its words
+    if got:
+        return got
     try:
-        got = C.suggest_map(it, M.outline)[0] or ""
+        got, score = C.suggest_map(it, M.outline)
     except Exception:  # noqa: BLE001
-        got = ""
+        got, score = "", 0.0
+    if got and score >= 2.0:
+        return got
+    got = GT.by_title(M, it) or got
     if got:
         return got
     sec = (it.get("section") or "").strip()

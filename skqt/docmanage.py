@@ -16,6 +16,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHBoxLay
                                QTableWidgetItem, QVBoxLayout)
 
 import diag
+from counted import s as _pl
+from saydate import moment as say_moment
 
 
 def _lib(host):
@@ -387,10 +389,10 @@ class TrashDialog(QDialog):
         self.items = self.T.entries(ws)
         self.table.setRowCount(len(self.items))
         for r, e in enumerate(self.items):
-            for c, val in enumerate((e["name"], KIND.get(e["kind"], e["kind"]), e["when"].replace("T", " ")[:16], e.get("who", ""))):
+            for c, val in enumerate((e["name"], KIND.get(e["kind"], e["kind"]), say_moment(e["when"]), e.get("who", ""))):
                 self.table.setItem(r, c, QTableWidgetItem(val))
         mb = self.T.size(ws) / 1e6
-        self.say.setText(f"{len(self.items)} item(s) in the effort's Trash ({mb:.1f} MB). Restore puts the selected one back "
+        self.say.setText(f"{len(self.items)} item{_pl(len(self.items))} in the effort's Trash ({mb:.1f} MB). Restore puts the selected one back "
                          "where it was." if self.items else "The Trash is empty.")
         if self.items:
             self.table.selectRow(0)
@@ -405,7 +407,7 @@ class TrashDialog(QDialog):
 
     def empty(self, answer=None):
         if answer is None:
-            box = QMessageBox(QMessageBox.Warning, "Empty the Trash", f"Remove the {len(self.items)} item(s) in the Trash for "
+            box = QMessageBox(QMessageBox.Warning, "Empty the Trash", f"Remove the {len(self.items)} item{_pl(len(self.items))} in the Trash for "
                               "good? Their files and records cannot be put back after this.", parent=self)
             yes = box.addButton("Empty the Trash", QMessageBox.DestructiveRole)
             no = box.addButton(QMessageBox.Cancel)
@@ -415,7 +417,7 @@ class TrashDialog(QDialog):
         if not answer:
             return 0
         n = self.T.empty(self.page.host.ws)
-        _log(self.page.host, f"Trash emptied: {n} item(s) removed for good")
+        _log(self.page.host, f"Trash emptied: {n} item{_pl(n)} removed for good")
         self.fill()
         return n
 

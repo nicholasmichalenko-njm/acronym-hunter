@@ -11,6 +11,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
+import saydate
 import pickversion as PV   # 4.234.0 (call b): his pick of the version
 import docintake as DI, docpackages as DP, docversions as DV, effort as E, workspace as W, pdfmini
 from PySide6.QtCore import QDate
@@ -125,7 +126,7 @@ rows = [lp.table.item(r, 0).text() for r in range(lp.table.rowCount())]
 check("Documents groups by the release, with its date and count", any(x.startswith("Solicitation: Final RFP   ·   2026-11-02   ·   2 documents") for x in rows), rows)
 check("... and our own file under Internal", any(x.startswith("Internal") for x in rows), rows)
 iL = next(r for r in range(lp.table.rowCount()) if lp.table.item(r, 0).data(0x0100) == dL["id"])
-check("the Version column reads the release and its date, the day it was added on hover", lp.table.item(iL, 3).text() == "Final RFP  ·  2026-11-02"
+check("the Version column reads the release and its date, the day it was added on hover", lp.table.item(iL, 3).text() == "Final RFP  ·  " + saydate.day("2026-11-02")
       and "added" in lp.table.item(iL, 3).toolTip(), (lp.table.item(iL, 3).text(), lp.table.item(iL, 3).toolTip()))
 
 # ---- the second add: an amendment re-posts Section L, with a new attachment and the SF 30

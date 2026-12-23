@@ -36,7 +36,7 @@ Q.move(rec, c, -1)
 check("moving one: the numbers follow", [x["id"] for x in Q.items(rec)] == [a, c, b] and [x["n"] for x in Q.items(rec)] == [1, 2, 3])
 Q.update(rec, b, answer="Monthly, per CDRL A003 block 10.", answer_doc="Amendment 2")
 check("an answer marks it Answered, with where it came", Q.get(rec, b)["status"] == "Answered" and Q.get(rec, b)["answer_doc"] == "Amendment 2")
-check("the summary", Q.summary(rec) == "3 question(s): 1 draft, 1 approved, 1 answered", Q.summary(rec))
+check("the summary", Q.summary(rec) == "3 questions: 1 draft, 1 approved, 1 answered", Q.summary(rec))
 check("where it is, in words", Q.where(Q.get(rec, a)) == "Section L.4.2, p.12, para 3", Q.where(Q.get(rec, a)))
 # Word
 wd = os.path.join(tmp, "q.docx")

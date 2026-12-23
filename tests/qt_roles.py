@@ -33,7 +33,7 @@ LIST = os.path.join(EDIR, "Kestrel_Effort_List.xlsx")
 L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
 E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 W.Workspace(W.data_dir_for(LIST), "Kestrel")
-MO.save(my_name="", home_layout={}, hide_other_roles=False, rail_collapsed=[], stage_tools=True)
+MO.save(my_name="", home_layout={}, hide_other_roles=False, rail_collapsed=[])
 app = QApplication([]); D.apply(app)
 from skqt import modes as _modes
 _modes.save(show_set_aside=False)   # 3.61.0: a test before may have left the pages set aside showing
@@ -44,14 +44,11 @@ w.open_effort("Kestrel"); app.processEvents()
 heads = [g for g, _i in RAIL]
 check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Effort", "Standards and Formatting", "Settings"], heads)
 r = RR.Record(w.ws.root)
-# 3.15.0: no separate stage group: each tool is in the menu once, the stage's tools marked with a dot in its color
+# 3.15.0: no separate stage group: each tool is in the menu once (4.309.0: and no dot for the stage)
 cur_stage = r.stages[r.index()]["name"]
-marked = [k for k, b in w.step_btns.items() if b.stage_dot.isVisibleTo(w)]
 names = [b.text() for b in w.findChildren(QPushButton) if b.objectName() in ("rail", "railstage") and b.isVisibleTo(w)]
 check("3.15.0: every tool is in the menu once (no stage group repeating them)", len(names) == len(set(names)) and not hasattr(w, "stage_btns"),
       [n for n in names if names.count(n) > 1])
-check("... the stage's tools carry a dot in the stage's color", marked and set(marked) == set(w.stage_tools_now)
-      and all("background:" in w.step_btns[k].stage_dot.styleSheet() for k in marked), (marked, w.stage_tools_now))
 check("... and each step says what is left (3.96.0), in its tip since 4.258.0 (AM1); 4.29.3: Documents carries no words in the menu",
       [b.badge.isVisibleTo(w) for k, b in w.step_btns.items() if k == "library"] == [False] and not w.step_btns["assign"].badge.isVisibleTo(w)
       and w.step_btns["assign"].left != "" and w.step_btns["assign"].left in w.step_btns["assign"].toolTip())
@@ -66,11 +63,8 @@ m.actions()[0].trigger(); app.processEvents()
 check("... and its menu opens the Overview; All Efforts is there too (3.96.0; 4.27.2: Quick tools is in the menu)",
       m.actions()[0].text() == "Overview" and w.stack.currentWidget() is w.overview_page
       and [a.text() for a in m.actions()][-1] == "Efforts and Programs")
-w.step_btns[marked[0]].click(); app.processEvents()
-check("a stage tool opens its page", w.stack.currentWidget() is not w.notice_page or w.notice_page.why is not None)
-MO.save(stage_tools=False); w.refresh_access(); app.processEvents()
-check("the stage marks can be turned off", not any(b.stage_dot.isVisibleTo(w) for b in w.step_btns.values()))
-MO.save(stage_tools=True); w.refresh_access()
+w.step_btns["library"].click(); app.processEvents()
+check("an entry opens its page", w.stack.currentWidget() is not w.notice_page or w.notice_page.why is not None)
 
 # ---------------------------------------------------------------- Preview tools
 check("with no role set, the person is the proposal manager: every tool opens", w.profile() == (RA.PM, "own")

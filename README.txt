@@ -1554,6 +1554,36 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+SHRED: NOT MARKED YET (4.306.0)
+  - The top line of Shred counts the pieces of the open document that say shall, must, should or will and carry no mark.
+    Click it to go to the next one after the piece selected. When none is left it says Everything is marked.
+  - Not a Requirement, in the menu, takes a piece out of the count. The label beside the page says so; choose it again to
+    take it back. Settings > Keyboard shortcuts can give it a key.
+  - The count never stops a document from being ticked done.
+
+FORMATTING: WHAT THE CUSTOMER REQUIRES (4.305.0)
+  - In Shred, a piece that sets a font, margins, spacing or a page limit shows what it sets, its value, where it applies,
+    its exceptions, and what the effort uses now. Confirm takes a rule the effort already meets. When it does not, choose
+    Use (the effort takes the customer's value) or Keep, and Flag It (nothing changes, and the rule shows Not met).
+    Enter never chooses between the two. A piece the app cannot read asks for the parts in the menu.
+  - Take the Mark Off removes the rule. A value the effort took stays until you change it on Formatting.
+  - Formatting in the menu opens on the open effort, under its name, with What the Customer Requires first. The switch at the
+    top goes to the Global Standards. Every setting opens the full editor on the effort. Setup no longer has a button for it.
+  - Matrix has a Formatting group under the table, and Export to Excel writes it on a sheet named Formatting. The rules in it
+    are not sections to write: they are in no count, not on Assign and not on Outline.
+
+SHRED: WHERE EACH PIECE GOES (4.304.0)
+  - Select a piece: Goes to, at the top of the menu, shows its section of the outline, or Formatting. Pick another section
+    from the list to change it. The label beside the page shows the section's number, or no section yet.
+  - Everything under L.4.1 is ticked the first time: the customer's heading is matched to the section, and what you mark
+    under it goes there by itself. After that a pick changes the one piece, unless you tick the box again.
+  - A heading with no section: Add as a New Section puts the customer's title in the outline, or pick a section you have.
+  - Show in Matrix opens the piece's row; Show in Formatting opens the effort's formatting.
+READ, NOT CONFIRMED (4.303.0)
+  - The app reads page limits, fonts, margins and spacing from the customer's documents. A rule it only read says Read,
+    Not Confirmed on Rules and the Submission Checklist, and holds nothing: not Submit, the template or the macros.
+  - Confirm it there, or mark the piece in Shred (Formatting Requirement), and it counts as the customer's rule.
+
 FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
   - The Page Limit window in Word counts a volume against its limit. The app sends it the limit, the pages that do not
     count (Submission Check's ticks, else Sections and numbering), each section's pages from the response structure, and
@@ -5666,6 +5696,14 @@ CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
     already reads its graphics.
   - The outlines stay on that version while the button is on. Another picture or version turns it off; press it there
     to read that one. The separate Graphics Review has no such button.
+
+ONE ORANGE BUTTON, EMPTY PAGES AND TABLES (4.309.0)
+  - A page has at most one orange button: the next thing to do. It is the last one on the right of the top bar, with the
+    item where you work through a list, and in the middle of a page with nothing on it.
+  - A table's name column takes the room the other columns leave. Drag a column's edge to change it: your widths are kept
+    while the page is open, and the last column fills the rest.
+  - The left menu lights the page you are on. It no longer shows a colored dot for the effort's stage.
+  - Dates on screen read Jan 16, with the year when it is not this one. Files the app writes keep their dates as they were.
 
 THE DRAFT'S OWN PAGES ON FIRST USE (4.311.0)
   - Acronyms > First use shows the draft's pages between the list of findings and the fix, every page in one view that

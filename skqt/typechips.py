@@ -10,7 +10,7 @@ from . import design as D
 
 # what a suggestion's category says the piece is (suggestrules categories)
 SUGGESTED = {"L": "instruction", "M": "evaluation", "SOW": "requirement", "I": "requirement", "ctx": "information",
-             "cust": "information", "ignore": "not_applicable"}
+             "cust": "information", "ignore": "not_applicable", "fmt": "rule"}
 COVERED = ("submit", "format", "keydate", "acronym", "question")   # the types (Rule, Date), Acros & Abs and Ask cover them
 
 
@@ -18,6 +18,8 @@ def suggested(page, it):
     """The type the suggestion gives an unsorted piece, or ""."""
     rec = (getattr(page, "sg", None) or {}).get(it.get("id"))
     if not rec or rec.get("state") != "shown" or ST._keys(it.get(ST.FIELD)) or it.get("decision"):
+        return ""
+    if getattr(page, "R", None) is not None and __import__("notmarked").is_not(page.R.M, it):      # 4.306.0 (SF-4)
         return ""
     return SUGGESTED.get(rec.get("cat") or "", "")
 

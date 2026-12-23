@@ -62,7 +62,7 @@ check("3.6.1: with no volume name, headers stay off and the page says what to se
 pg.vol.setText("Volume I Technical"); pg.vol.textEdited.emit("Volume I Technical")
 chk = pg.check(wait=True)
 check("Check reads the draft: findings, tables, captions, sections", chk is not None and chk.count() > 50 and len(chk.tables) == 35
-      and "35 table(s)" in pg.status.text(), pg.status.text())
+      and "35 tables" in pg.status.text(), pg.status.text())
 fixes = {}
 for i in range(pg.tree.topLevelItemCount()):
     top = pg.tree.topLevelItem(i)

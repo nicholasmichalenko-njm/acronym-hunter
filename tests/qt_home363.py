@@ -106,7 +106,7 @@ w.go("home"); app.processEvents()
 check("the Evaluation criteria card lists the factors", hp.eval_now == ["Technical Approach", "Past Performance"])
 # the deliverables list
 txt = " ".join(r_["text"] for r_ in getattr(hp, "deliv_rows", []))
-check("the deliverables list carries owners, parts and people", "owner A. Lee" in txt and "1 part(s)" in txt and "K. Park" in txt, txt)
+check("the deliverables list carries owners, parts and people", "owner A. Lee" in txt and "1 part" in txt and "K. Park" in txt, txt)
 # All Efforts
 s = ESUM.summarize("Kestrel", {"path": LIST}) if hasattr(ESUM, "summarize") else None
 if s is None:

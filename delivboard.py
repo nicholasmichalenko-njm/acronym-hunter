@@ -12,6 +12,7 @@ Rules only (No AI); nothing leaves the PC.
 """
 import os, re
 import deliverables as DL
+from counted import s as _pl
 
 ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8}
 
@@ -93,17 +94,17 @@ def card(d, rows=(), lib=None, vols=(), rec=None, M=None, ctx_counts=None, await
     if out["kind"] == "Volume" and M is not None and not out["volume"]:
         m.append(("warn", "Not linked to a volume of the response structure"))
     if out["volume"] and out["reqs"] and out["owned"] < out["reqs"]:
-        m.append(("warn", f"{out['reqs'] - out['owned']} requirement(s) with no author"))
+        m.append(("warn", f"{out['reqs'] - out['owned']} requirement{_pl(out['reqs'] - out['owned'])} with no author"))
     if out["awaiting"]:
-        m.append(("warn", f"{len(out['awaiting'])} requirement(s) a customer version changed, waiting for their owner"))
+        m.append(("warn", f"{len(out['awaiting'])} requirement{_pl(len(out['awaiting']))} a customer version changed, waiting for their owner"))
     for c in out["changed"]:
         m.append(("warn", c[0].upper() + c[1:]))
     if out["checked"] and out["list_open"]:
-        m.append(("warn", f"{out['list_open']} acronym list entr(ies) need a definition"))
+        m.append(("warn", f"{out['list_open']} acronym list entr{_pl(out['list_open'], 'ies need', 'y needs')} a definition"))
     if out["checked"] and out["first_use"]:
-        m.append(("warn", f"{out['first_use']} first-use problem(s) to fix"))
+        m.append(("warn", f"{out['first_use']} first-use problem{_pl(out['first_use'])} to fix"))
     if out["checked"] and out["banned"]:
-        m.append(("warn", f"{out['banned']} banned word(s) or phrase(s)"))
+        m.append(("warn", f"{out['banned']} banned word{_pl(out['banned'])} or phrase{_pl(out['banned'])}"))
     if out["kind"] == "Volume" and out["file"] and not out["checked"]:
         m.append(("info", "Not in the latest Submission check"))
     out["health"] = "crit" if any(k == "crit" for k, _t in m) else "warn" if any(k == "warn" for k, _t in m) else "ok"
@@ -140,7 +141,7 @@ def summary_line(cards):
     crit = sum(1 for c in cards if c["health"] == "crit")
     warn = sum(1 for c in cards if c["health"] == "warn")
     ok = sum(1 for c in cards if c["health"] == "ok")
-    parts = [f"{len(cards)} deliverable(s)"]
+    parts = [f"{len(cards)} deliverable{_pl(len(cards))}"]
     bits = []
     if over:
         bits.append(f"{over} over its page limit")

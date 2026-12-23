@@ -50,7 +50,7 @@ DETAIL = {"deliverables": ("qa", "checks", "requirements")}; HEAD_OF.update({"re
 # it keeps its own title, except Shred's passes and views, which are the Shred page itself
 SHOWN_AS = {"subpass": "assign", "comppass": "assign", "delivpass": "assign", "shredlist": "assign", "shredacc": "assign", "sort": "assign",
             "verify": "assign", "place": "matrix", "prove": "matrix", "crosswalk": "matrix", "structpass": "outline",
-            "setup": "setups", "structure": "setups", "storyboards": "setups", "effortfmt": "setups", "studio": "setups",
+            "setup": "setups", "structure": "setups", "storyboards": "setups", "studio": "setups",
             "keywords": "finalcheck", "qa": "finalcheck", "checks": "finalcheck", "requirements": "finalcheck"}
 HEAD_OF.update({k: HEAD_OF[t] for k, t in SHOWN_AS.items()})
 REVIEW_VIEWS = ("shredlist",)          # 4.54.0: On the page and As a table; Accuracy and Theme tags are Quick tools
@@ -65,7 +65,7 @@ RAIL_OF.update({k: "assign" for k in TOOL_PAGES})                       # 4.158.
 RAIL_OF.update({k: "drafts" for k in ("audit", "applyword", "fixcopy")})   # 4.126.0 (S1): Check a Draft; 4.158.0: a button on Drafts
 RAIL_OF.update({"storyboards": "assign", "setup": "assign", "structure": "assign", "exportall": "home", "lists": "acronyms",
                 "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home", "place": "assign", "prove": "assign"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
-RAIL_OF.update({"globalstd": "styles", "qpstd": "designs", "layoutstd": "formatstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
+RAIL_OF.update({"effortfmt": "prodstd", "globalstd": "styles", "qpstd": "designs", "layoutstd": "formatstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
 MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "prove", "crosswalk", "matrix", "setup", "setups", "outline"}   # 3.18.2:
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
 VIEWS = {}                     # 3.90.0 views of Review's maps; 4.3.0: place, crosswalk and prove are the Shred page (placemode)

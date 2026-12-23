@@ -68,7 +68,7 @@ check("4.26.0 (answer 30): the Structure view is off the page (Sort and Overview
 sp.stack.setCurrentIndex(2); app.processEvents()          # its machinery stays under the screen
 sv = sp.struct
 check("Sort > Structure lists every topic with its requirements and what it fills", sv.table.rowCount() == len(TP.topics(sp.rec()))
-      and "topic(s) with requirements and no section" in sv.gaps.text(), sv.gaps.text())
+      and "topics with requirements and no section" in sv.gaps.text(), sv.gaps.text())
 sv.rate("Strong", [cyber]); sv.rate("Gap", [trans])
 check("our fit per topic", TP.get(sp.rec(), cyber)["fit"] == "Strong" and TP.get(sp.rec(), trans)["fit"] == "Gap")
 got = sv.response_from_topics()

@@ -7,6 +7,7 @@ import os, re
 import diag
 import subreq
 import volcheck as V
+from counted import s as _pl
 
 WORD_ONLY = ("QA/QC checks the Word documents we produce (.docx), never customer documents. Run it on the Word files, "
              "not on PDF exports: a PDF loses the difference between running text, tables, captions, figures and "
@@ -53,7 +54,7 @@ def qa_report(results, L, vc, eng, reg_rows=(), volumes=()):
 def qa_log_text(report):
     s = report["summary"]
     pg = report.get("pages") or []
-    return (f"QA/QC checked {s['volumes']} volume(s): {s.get('first_use_problems', 0)} first-use fixes, "
+    return (f"QA/QC checked {s['volumes']} volume{_pl(s['volumes'])}: {s.get('first_use_problems', 0)} first-use fixes, "
             f"{sum(s.get('banned', {}).values()) if s.get('banned_checked') else 0} banned words"
             + (f", {sum(1 for p in pg if p['level'] == 'bad')} over a page limit" if pg else ""))
 

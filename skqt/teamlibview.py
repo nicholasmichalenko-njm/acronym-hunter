@@ -5,6 +5,7 @@ import os
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 INTERVAL_MS = 120000
 
@@ -41,7 +42,7 @@ def tick(w, ask=True):
         if w.ws is not None and getattr(w, "effort_path", ""):
             r = T.effort_tick(w.ws, w.effort_path, w.effort_name)
             if isinstance(r, dict) and r.get("changed"):
-                said.append(f"Read from this effort's formatting workbook: {len(r['changed'])} change(s).")
+                said.append(f"Read from this effort's formatting workbook: {len(r['changed'])} change{_pl(len(r['changed']))}.")
                 try:
                     w.changed()
                 except Exception:  # noqa: BLE001

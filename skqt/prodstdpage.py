@@ -18,6 +18,7 @@ import prodrules as PRL
 import numtext as NT
 from prodengine.pe import rules as PR
 from . import design as D
+from counted import s as _pl
 
 GROUPS = [                                               # 3.45.0: the menu across the top, by layer
     ("Template profile", [("profile_parts", "Parts and versions"), ("content_map", "Content map")]),     # 3.33.0
@@ -398,7 +399,7 @@ def WG_line(res):
     if not res.get("ok"):
         return "Word check not run: " + res.get("why", "")
     bad = sum(1 for e in res["entries"] if not e.get("ok"))
-    return f"Word check: {len(res['entries'])} Quick Part(s), {bad} with a problem; {len(res['field_errors'])} field error(s)"
+    return f"Word check: {len(res['entries'])} Quick Part{_pl(len(res['entries']))}, {bad} with a problem; {len(res['field_errors'])} field error{_pl(len(res['field_errors']))}"
 
 
 class StandardsPage(QWidget):
@@ -435,7 +436,7 @@ class StandardsPage(QWidget):
         self.mode, self._effort_next = "team", None
         self.band = QLabel(""); self.band.setTextFormat(Qt.RichText); self.band.setWordWrap(True)
         self.band.setObjectName("layerband")
-        self.band_back = D.button("Back to Effort Formatting", "ghost", lambda: self.host.go("effortfmt"))
+        self.band_back = D.button("Back to the Effort's Formatting", "ghost", lambda: self.host.go("effortfmt"))
         brow = QHBoxLayout(); brow.addWidget(self.band, 1); brow.addWidget(self.band_back)
         top.body.addLayout(brow)
         bar = QHBoxLayout()
@@ -624,7 +625,7 @@ class StandardsPage(QWidget):
             label = names.get(path) or " > ".join(str(x).replace("_", " ") for x in path[1:] or path)
             if isinstance(a, list) and a and isinstance(a[0], dict) or isinstance(b, list) and b and isinstance(b[0], dict):
                 a_n, b_n = len(a or []), len(b or [])
-                out.append((label, f"{b_n} row(s)", f"{a_n} row(s), changed"))
+                out.append((label, f"{b_n} row{_pl(b_n)}", f"{a_n} row{_pl(a_n)}, changed"))
                 return
             out.append((label, b, a))
         for key in self.SECTION_KEYS.get(section, ()):
@@ -1053,12 +1054,12 @@ class StandardsPage(QWidget):
         if picks is None:
             from PySide6.QtWidgets import QDialog, QDialogButtonBox, QListWidgetItem
             d = QDialog(self); d.setWindowTitle("Quick Parts to carry"); d.resize(720, 520); dv = QVBoxLayout(d)
-            dv.addWidget(D.label(f"{len(found)} Quick Part(s) in {os.path.basename(path)}. Tick the ones every template from this "
+            dv.addWidget(D.label(f"{len(found)} Quick Part{_pl(len(found))} in {os.path.basename(path)}. Tick the ones every template from this "
                                  "standard should carry.", "muted"))
             lst = QListWidget(); dv.addWidget(lst, 1)
             for e in found:
                 it = QListWidgetItem(f"{e['category'] or '(no category)'}  /  {e['name']}   [{QP.gallery_name(e['gallery'])}]"
-                                     + (f"   {e['pictures']} picture(s)" if e["pictures"] else ""))
+                                     + (f"   {e['pictures']} picture{_pl(e['pictures'])}" if e["pictures"] else ""))
                 it.setToolTip((e.get("text") or "")[:600]); it.setData(Qt.UserRole, e["name"])
                 it.setFlags(it.flags() | Qt.ItemIsUserCheckable); it.setCheckState(Qt.Checked); lst.addItem(it)
             bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject)
@@ -1079,7 +1080,7 @@ class StandardsPage(QWidget):
         qp["entries"] = entries
         self.work["quick_parts"] = qp
         self.changed(); self.load_tables()
-        self.qp_note.setText(f"{n} Quick Part(s) added from {os.path.basename(path)}. Make a .dotx template puts them in.")
+        self.qp_note.setText(f"{n} Quick Part{_pl(n)} added from {os.path.basename(path)}. Make a .dotx template puts them in.")
         diag.activity("std_quick_parts_added", n=n)
         return n
 
@@ -1796,8 +1797,8 @@ class StandardsPage(QWidget):
                               f"Global Standards and the template library stay as they are.</div>")
         else:
             self.band.setText(f"<div style='background:{t['accent_soft']};color:{t['text']};padding:6px 10px;border-radius:6px'>"
-                              f"<b>Editing the Global Standards: every effort that uses them.</b> One effort's formatting is in "
-                              f"Effort &gt; Effort Formatting.</div>")
+                              f"<b>Editing the Global Standards: every effort that uses them.</b> One effort's formatting is on "
+                              f"this page with the effort chosen at the top.</div>")
         self.band_back.setVisible(self.mode == "effort")
 
     def _sync_pickers(self):
@@ -2141,7 +2142,7 @@ class StandardsPage(QWidget):
             except Exception:  # noqa: BLE001
                 diag.swallowed()
         clean = sum(1 for j in out if j.check.count() == 0)
-        self.host.status(f"{len(out)} template(s) made in {folder}; {clean} pass their own check.")
+        self.host.status(f"{len(out)} template{_pl(len(out))} made in {folder}; {clean} pass their own check.")
         diag.activity("prod_templates_made", n=len(out))
         return out
 
@@ -2157,8 +2158,9 @@ class StandardsPage(QWidget):
         if self.host.ws is None:
             return {}
         try:
+            import subreq as SR
             from .custdocs import Ctx
-            rows = Ctx(self.host).reg.rows()
+            rows = SR.holding(Ctx(self.host).reg.rows())      # 4.303.0 (SF-1): confirmed rules only
         except Exception:
             diag.swallowed()
             rows = []
@@ -2169,8 +2171,8 @@ class StandardsPage(QWidget):
         eff["type"] = self.eff_type.currentData() or self.data["default"]
         self.host.ws.set("prod_std", eff)
         diag.activity("prod_standards_from_rfp", n=len(said))
-        self.host.status(f"{len(said)} formatting rule(s) read from the RFP." if said else
-                         "The RFP's formatting rules are not in Submission Checklist yet (capture them in the shred).")
+        self.host.status(f"{len(said)} formatting rule{_pl(len(said))} read from the RFP." if said else
+                         "No formatting rule is confirmed yet. Mark them in Shred, or confirm what the app read on Submission Checklist.")
         self.switch(force=True)
         return over
 
@@ -2427,7 +2429,7 @@ class StandardsPage(QWidget):
         self.changed()
         self.show_problems()
         diag.activity("prod_learned", n=len(keys))
-        self.host.status(f"Learned {len(keys)} area(s) from {os.path.basename(path)}. Review them, then Save.")
+        self.host.status(f"Learned {len(keys)} area{_pl(len(keys))} from {os.path.basename(path)}. Review them, then Save.")
         return keys
 
     def _pick_areas(self, got, name):
@@ -2560,8 +2562,8 @@ class StandardsPage(QWidget):
         except Exception:
             diag.swallowed()
         self.host.status(f"Template made: {os.path.basename(job.copy)} in {os.path.dirname(job.copy)}. Checked against this "
-                         f"standard: {job.check.count()} finding(s)" + (f"; {len(refused)} step(s) refused" if refused else "")
-                         + (f". Validation: {len(val.problems())} problem(s), {len(val.warnings())} warning(s) (report saved beside it)"
+                         f"standard: {job.check.count()} finding{_pl(job.check.count())}" + (f"; {len(refused)} step{_pl(len(refused))} refused" if refused else "")
+                         + (f". Validation: {len(val.problems())} problem{_pl(len(val.problems()))}, {len(val.warnings())} warning{_pl(len(val.warnings()))} (report saved beside it)"
                             if val is not None else "")
                          + (". " + WG_line(job.word_gate) if getattr(job, "word_gate", None) else "") + ".")
         diag.activity("prod_template_made", n=job.check.count())

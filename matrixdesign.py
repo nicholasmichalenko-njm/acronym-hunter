@@ -757,6 +757,8 @@ def export(M, path, design, effort_name="", when=None, ctx=None):
             vs.append([])
             _table(vs, design, [items[k] for k in pick], [data[k] for k in pick])
             tabs.append(vs)
+    if (ctx or {}).get("formatting"):             # 4.305.0 (SF-3): the customer's formatting rules, never a section to write
+        CR = __import__("custreq"); CR.sheet(wb, ctx["formatting"], _sheet_name(CR.GROUP, wb.sheetnames))
     cust = customer_rows(M) if design["customer_sheet"] else []
     if design["customer_sheet"]:
         cs = wb.create_sheet("Customer's")

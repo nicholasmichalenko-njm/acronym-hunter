@@ -191,7 +191,7 @@ TEAMLIB = ("teamlib", "Team", "Global Standards folder: the standards as files",
    "Status: only Approved rows reach templates and the macros. Columns you add are kept. Take a property column out and you "
    "are asked once whether to take it off every row.",
    "Each effort's own workbook sits in the effort's folder: a blank cell means the Global Standards value. "
-   "Effort Formatting > Open this effort's workbook.",
+   "Formatting, with the effort open > Open this effort's workbook.",
    "Field recipes show what a field gives on a sample page while you type it (a caption reads Table 2-2).",
    "The lists: Phrases, Authors, Compliance words, Piece types and Document types are sheets of the workbook; the acronym "
    "database is Lists\\Acronyms Database.csv and each dictionary a Word .dic file in Lists\\Dictionaries (4.7.1)."],

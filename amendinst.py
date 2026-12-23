@@ -14,6 +14,7 @@ found). The result is a conformed version of the base document that Changes, Wha
 reissued version; nothing in the original files changes. Rules only (No AI); nothing leaves the PC.
 """
 import re
+from counted import s as _pl
 
 Q_OPEN, Q_CLOSE = "\"“‘'", "\"”’'"
 _Q = r"[\"“‘](?P<{n}>.+?)[\"”’](?=[\s.,;:)]|$)"
@@ -160,7 +161,7 @@ def apply(sents, instrs, label="the amendment"):
 
 def summary(results):
     ok = sum(1 for r in results if r["status"] == "applied")
-    return f"{ok} of {len(results)} instruction(s) applied" + (f"; {len(results) - ok} not found" if ok < len(results) else "")
+    return f"{ok} of {len(results)} instruction{_pl(len(results))} applied" + (f"; {len(results) - ok} not found" if ok < len(results) else "")
 
 
 OP_WORDS = {"words": "Change words", "section": "Replace the paragraph", "add": "Add a paragraph", "delete": "Delete the paragraph"}

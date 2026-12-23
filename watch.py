@@ -12,6 +12,7 @@ when its size or time changed. Nothing is added, removed or renamed by a check i
 effort's app data (watch.json). Standard library plus the effort modules.
 """
 import datetime, getpass, os
+from counted import s as _pl
 
 FILE = "watch.json"
 KINDS = (".docx", ".pdf", ".pptx", ".xlsx", ".xls", ".doc", ".txt", ".csv", ".rtf", ".pptm", ".docm", ".xlsm", ".ppt",
@@ -347,11 +348,11 @@ def summary(found):
     """One line for the notice."""
     parts = []
     if found["new"]:
-        parts.append(f"{len(found['new'])} new file(s)")
+        parts.append(f"{len(found['new'])} new file{_pl(len(found['new']))}")
     if found["changed"]:
-        parts.append(f"{len(found['changed'])} changed file(s)")
+        parts.append(f"{len(found['changed'])} changed file{_pl(len(found['changed']))}")
     if found["missing"]:
-        parts.append(f"{len(found['missing'])} document file(s) missing")
+        parts.append(f"{len(found['missing'])} document file{_pl(len(found['missing']))} missing")
     if found.get("auto"):
-        parts.append(f"{len(found['auto'])} file(s) came into the effort's folder")
+        parts.append(f"{len(found['auto'])} file{_pl(len(found['auto']))} came into the effort's folder")
     return ", ".join(parts)

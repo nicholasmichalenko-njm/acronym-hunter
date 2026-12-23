@@ -24,6 +24,7 @@ import datetime, hashlib, re
 
 import datacalls as DC
 import kickoff as KO
+from saydate import day as say_day
 
 KEY = "author_packets"
 MARK = "StationkeeperAuthorPacket"
@@ -75,7 +76,7 @@ def last(rec, name):
 def last_text(rec, name):
     """"Packet last sent 2026-12-01", or '' when none was."""
     x = last(rec, name)
-    return f"Packet last sent {x.get('at', '')[:10]}" if x else ""
+    return f"Packet last sent {say_day(x.get('at', ''))}" if x else ""
 
 
 def section_due(M, label):

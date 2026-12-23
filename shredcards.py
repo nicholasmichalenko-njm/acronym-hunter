@@ -88,6 +88,13 @@ CARDS = {
         WORDS: "\"Contracting Officer\", \"point of contact\", \"submit questions to\"",
         GOES: "Customer information, on the Overview.",
     },
+    # ---- 4.306.0 (SF-4): said of a sentence nobody has to answer
+    "notreq": {
+        WHAT: "A piece that reads like a requirement and asks nothing of us, so it leaves the Not Marked Yet count.",
+        WHERE: "Background, notices, and what the customer itself will do.",
+        WORDS: "\"the Government will provide\", \"award will be made\", \"should there be a conflict\"",
+        GOES: "Nowhere. It stays on the page with its label, and choosing it again takes it back.",
+    },
     # ---- For our response: Objective (244, 245), Hot button (204), Graphic need (244, 245)
     "objective": {
         WHAT: "A result the customer says they want from this work.",

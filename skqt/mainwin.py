@@ -33,6 +33,7 @@ from .qapage import QAPage
 from .keywordspage import KeywordsPage
 from .exportallpage import ExportAllPage
 from .settingspage import SettingsPage
+from counted import s as _pl
 
 
 # 4.0.0 (claude/stationkeeper-six-steps-plan-4.0.md, canvas "Six Steps"): six steps. Documents makes the package complete,
@@ -99,7 +100,6 @@ class MainWindow(QMainWindow):
         # 3.96.0: the effort switcher at the top, then the effort's path, then Team and Settings (navrail)
         from .brandview import RailEffort
         self.rail_effort = RailEffort(self)                                 # 4.60.0: navrail.build places it under Quick tools
-        self.stage_tools_now = []
         from . import navrail
         navrail.build(self, rv, RAIL, BETA)
         self.rail_footer = RailFooter(version)                              # 2.88.0: the Stationkeeper mark, always in view
@@ -381,6 +381,8 @@ class MainWindow(QMainWindow):
     def rail_go(self, key):
         """4.51.0: with nothing open, a space that works on an effort goes to its page, which says no effort is open (from
         3.53.0 to 4.50.0 it opened Unfiled; Unfiled takes no new work). NO_EFFORT: the pages that need none."""
+        if key == "prodstd" and __import__("skqt.stdbar", fromlist=["x"]).opens_on_effort(self):
+            key = "effortfmt"                                    # 4.305.0 (SF-3): Formatting opens on what the customer requires
         return self.go(__import__("skqt.menudef", fromlist=["x"]).last_tab(self, {"home": "overview"}.get(key, key)))      # MP1 (call c): the tab last used; 4.27.0: the Overview; 4.114.0: Drafts opens on Status (Acronyms is its own item); 4.115.0: Matrix has no tabs
 
     def work_on(self, name):
@@ -682,7 +684,7 @@ class MainWindow(QMainWindow):
             return 0
         n = WA.set_aside(self.ws.root, paths)
         diag.activity("qt_watch_set_aside", n=n)
-        self.toast(f"{n} file(s) set aside: they come back only if they change")
+        self.toast(f"{n} file{_pl(n)} set aside: they come back only if they change")
         self.watch_show(dict(f, new=[], changed=[]))
         return n
 
@@ -845,7 +847,7 @@ class MainWindow(QMainWindow):
             got = CAP.add_lead_ins(M)
             if got:
                 diag.activity("compliance_lead_ins_added", n=len(got))
-                self.status(f"{len(got)} list lead-in(s) are now pieces of their own, ready to shred.")
+                self.status(f"{len(got)} list lead-in{_pl(len(got))} {_pl(len(got), 'are', 'is')} now pieces of their own, ready to shred.")
         except Exception:
             diag.swallowed()
         if self.ws is not None:
@@ -1007,10 +1009,6 @@ class MainWindow(QMainWindow):
         from . import navrail
         return navrail.refresh_access(self, RAIL_OF, members)
 
-    def refresh_stage_tools(self, prof=None, collapsed=None):
-        from . import navrail
-        return navrail.refresh_stage_tools(self, RAIL_OF, prof)
-
     def go(self, step):
         if step == "verify" and not getattr(self, "_page_check", False):    # 4.2.0: Text check is Fix text, in Shred
             ok = self.go("assign")
@@ -1073,11 +1071,7 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(pg)
         head = HEAD_OF.get(step, step)               # 3.16.0: a tab's page marks its menu item
         btn = self.step_btns.get(step) or self.step_btns.get(RAIL_OF.get(step, head))
-        if btn is not None:                          # 2.85.0: Customer versions and Impact review live inside other pages
-            btn.setChecked(True)
-        else:
-            for b in self.step_btns.values():
-                b.setChecked(False)
+        __import__("skqt.navrail", fromlist=["x"]).light(self, step, btn)     # 4.309.0: one entry, or the effort box
         _t, sub = TITLES[step]
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
         from .navrail import STEP_TITLES                          # 3.96.0: a step's pages carry the step's name
@@ -1085,6 +1079,8 @@ class MainWindow(QMainWindow):
         if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or (e == "assign" and SHOWN_AS.get(step, "assign") == "assign") or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
         self.page_crumb.setText(GROUP_OF.get(step, ""))
+        if step == "effortfmt" and self.effort_name:             # 4.305.0 (SF-3): his words, "the title should be that of the effort name"
+            t = f"{self.effort_name} Formatting"
         self.page_title.setText(t)
         self.beta_pill.setVisible(step in BETA)
         self.page_sub.setText(__import__("skqt.effortsetview", fromlist=["x"]).sub(self, step, sub))   # 4.32.0: which set a change goes to

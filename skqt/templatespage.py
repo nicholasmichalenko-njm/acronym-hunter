@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeade
 import diag
 import templatesboard as TB
 from . import design as D
+from counted import s as _pl
 
 TONE = {TB.READY: "ok", TB.REVIEW: "warn", TB.BLOCKED: "crit", TB.NEW: "muted"}
 COLS = ["Effort type", "Profile", "Volume", "State", "Why", ""]
@@ -87,7 +88,7 @@ class TemplatesPage(QWidget):
             self.t.setCellWidget(r, 5, cell)
         self.t.resizeRowsToContents()
         n = {s: sum(1 for x in rows if x["state"] == s) for s in (TB.READY, TB.REVIEW, TB.BLOCKED, TB.NEW)}
-        self.sum.setText(f"{len(rows)} template(s): {n[TB.READY]} ready, {n[TB.REVIEW]} need review, {n[TB.BLOCKED]} blocked, "
+        self.sum.setText(f"{len(rows)} template{_pl(len(rows))}: {n[TB.READY]} ready, {n[TB.REVIEW]} need review, {n[TB.BLOCKED]} blocked, "
                          f"{n[TB.NEW]} not made yet.")
 
     def _allowed(self):
@@ -155,7 +156,7 @@ class TemplatesPage(QWidget):
         if not self._allowed():
             return []
         out = [j for j in (self.make(r, word=word) for r in todo) if j is not None]
-        self.host.status(f"{len(out)} template(s) made in {self.folder()}.")
+        self.host.status(f"{len(out)} template{_pl(len(out))} made in {self.folder()}.")
         return out
 
     def open(self, row):

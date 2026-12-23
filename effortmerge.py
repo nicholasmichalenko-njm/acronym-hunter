@@ -21,6 +21,7 @@ resolve(registry, source) -> {"list", "data", "name", "root", "temp"}   (source:
 merge(registry, target, source, parts=PARTS, who=None) -> report        review items kept in rec.data["merge_review"]
 Rules only; nothing leaves the PC; nothing in the source is changed and nothing in this effort is deleted."""
 import copy, datetime, hashlib, os, shutil, tempfile
+from counted import s as _pl
 
 PARTS = ("documents", "acronyms", "files", "record")
 PART_NAMES = {"documents": "Customer documents", "acronyms": "Acronyms and keywords", "files": "Volumes and drafts",
@@ -361,15 +362,15 @@ def summary(out):
     bits = []
     d = out.get("documents")
     if d:
-        bits.append(f"{d['documents']} new document(s), {d['versions']} new version(s)")
+        bits.append(f"{d['documents']} new document{_pl(d['documents'])}, {d['versions']} new version{_pl(d['versions'])}")
     a = out.get("acronyms")
     if a:
-        bits.append(f"{a['added']} new term(s) or keyword(s), {a['filled']} term(s) filled in")
+        bits.append(f"{a['added']} new term{_pl(a['added'])} or keyword{_pl(a['added'])}, {a['filled']} term{_pl(a['filled'])} filled in")
     f = out.get("files")
     if f:
-        bits.append(f"{f['copied']} file(s) copied" + (f", {f['beside']} kept beside ours" if f["beside"] else ""))
+        bits.append(f"{f['copied']} file{_pl(f['copied'])} copied" + (f", {f['beside']} kept beside ours" if f["beside"] else ""))
     r = out.get("record")
     if r:
-        bits.append(f"{r['added']} record item(s) added")
+        bits.append(f"{r['added']} record item{_pl(r['added'])} added")
     bits.append(f"{len(out.get('review') or [])} to review")
     return "; ".join(bits)

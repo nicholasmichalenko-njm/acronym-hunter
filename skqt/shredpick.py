@@ -15,6 +15,7 @@ from Documents... for any other document. An effort from before keeps what is al
 Rules only (No AI); nothing leaves the PC."""
 import os
 import diag
+from counted import s as _pl
 
 TAIL = " (not extracted yet)"
 HINT = "Nothing is extracted until you pick it. Pick a document above to extract it and see its pages."
@@ -209,7 +210,7 @@ def extract_paths(host, paths, then_file="", out=None, go=True):
     elif go:
         host.go("assign")
     else:
-        host.status(f"Extracting {len(paths)} document(s) for the shred, in the background.")
+        host.status(f"Extracting {len(paths)} document{_pl(len(paths))} for the shred, in the background.")
     return w
 
 

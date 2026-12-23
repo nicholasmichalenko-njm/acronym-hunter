@@ -82,3 +82,18 @@ def text(kinds, names=None):
         elif str(k).startswith("bin:"):
             out.append((names or {}).get(k[4:], "BIN").upper()[:16])
     return ", ".join(out)
+
+
+def take_off(ws, marks, sid, kind):
+    """4.305.0 (SF-3): one mark of a sentence comes off (Take the Mark Off). True when it was there."""
+    was = kind in (marks.get(str(sid)) or [])
+    mine = ws.get(KEY) if ws is not None else None
+    for d in (marks, mine if isinstance(mine, dict) else {}):
+        left = [k for k in d.get(str(sid)) or [] if k != kind]
+        if left:
+            d[str(sid)] = left
+        else:
+            d.pop(str(sid), None)
+    if ws is not None and isinstance(mine, dict):
+        ws.set(KEY, mine)
+    return was

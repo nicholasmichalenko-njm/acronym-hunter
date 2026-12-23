@@ -101,6 +101,7 @@ def install(page):
     esc.activated.connect(lambda: escape(page) or __import__("skqt.headlines", fromlist=["x"]).escape(page))
     page.mark_count = D.label("", "muted", wrap=False)          # the count of marks, above the page (answer 7)
     page.top_bar.addWidget(page.mark_count); page.mark_count.setVisible(False)
+    __import__("skqt.shrednotyet", fromlist=["x"]).install(page)      # 4.306.0 (SF-4)
     page.menu_on = False
     return sc
 
@@ -142,10 +143,10 @@ def off(page):
     CV.hide(page)
     __import__("skqt.shredlinks", fromlist=["x"]).off(page)
     page.menu_scroll.setVisible(False)
-    page.mark_count.setVisible(False)
+    page.mark_count.setVisible(False); page.not_yet.setVisible(False)
     page.view.setMaximumWidth(16777215)
     keys(page, False)
-    for k in ("_q_ask", "_acr_ask", "_goes_ask"):
+    for k in ("_q_ask", "_acr_ask", "_goes_ask", "_fmt_ask"):
         setattr(page, k, None)
     return True
 
@@ -279,6 +280,10 @@ def _on(page, key, rows):
         return all(DM.of_piece(_rec(page), x) is not None for x in rows)
     if key == "goes":
         return __import__("goeswith").goes(M, rows)
+    if key == "notreq":                                      # 4.306.0 (SF-4)
+        return all(__import__("skqt.shrednotyet", fromlist=["x"]).is_not(page, x) for x in rows)
+    if key == "format":                                      # 4.304.0 (SF-2): the piece says so once it is filed
+        return all(__import__("skqt.shredgoesto", fromlist=["x"]).is_format(page, x) for x in rows)
     return False
 
 
@@ -335,6 +340,7 @@ def refresh(page):
             __import__("skqt.headlines", fromlist=["x"]).clear(page)     # a piece selected puts a picked heading line down
         c = counts(page)
         page.mark_count.setText(count_line(c))
+        __import__("skqt.shrednotyet", fromlist=["x"]).refresh(page)
         _top(page, f, rows)
         folded = _folded(page)
         f.bodies = {}
@@ -355,7 +361,7 @@ def refresh(page):
             keep_col = f.col; f.col = bl                 # the options and their follow-up questions sit inside the group
             for key, words, tip in opts:
                 k = key_of(key)                          # 4.256.0 (H3): a key he set shows in the hover
-                b = _btn(words, tip + (f"  Key: {k}" if k else ""), lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable", "goes"),
+                b = _btn(words, tip + (f"  Key: {k}" if k else ""), lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable", "goes", "format", "notreq"),
                          on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
                 row = QWidget(); rl = QHBoxLayout(row); rl.setContentsMargins(0, 0, 0, 0); rl.setSpacing(4)
                 rl.addWidget(b, 1)
@@ -376,7 +382,7 @@ def refresh(page):
 def _top(page, f, rows):
     """What is selected: its marks so far, its reference, and the suggestion, labelled Suggested in words."""
     col = f.col
-    f.selected = f.suggested = f.take = f.under = None
+    f.notreq = f.use = f.keep = f.unmark = f.selected = f.suggested = f.take = f.sec = f.every = f.goes_add = f.put = f.show = f.goes_to = None
     M = _M(page)
     HL = __import__("skqt.headlines", fromlist=["x"])
     if not rows and HL.picked(page) is not None:              # a heading line picked on the page
@@ -412,22 +418,25 @@ def _top(page, f, rows):
                              lambda _c=False, i=lead["id"]: __import__("skqt.shredlinks", fromlist=["x"]).jump(page, i))
             col.addWidget(f.goes_go)
     CP = __import__("skqt.comppass", fromlist=["x"])
+    GO2 = __import__("skqt.shredgoesto", fromlist=["x"])
     sug = CP._suggested_kind(page, it) if one and not CM.kinds_of(it) else ""
-    want = CM.suggested_section(M, it) if one and (CM.kinds_of(it) or sug) and M.outline and not CM.sections_of(M, it) else ""
-    if one and CM.sections_of(M, it):
-        f.under = QLabel("In Matrix under: " + ", ".join(CM.sections_of(M, it))); f.under.setWordWrap(True); col.addWidget(f.under)
-    if sug or want:
-        words = []
-        if sug:
-            words.append(dict(CM.KINDS).get(sug, sug))
-        if want:
-            words.append(f"under {want}, from the heading above")
-        f.suggested = QLabel("Suggested: " + "; ".join(words)); f.suggested.setWordWrap(True)
+    fmt = one and not CM.kinds_of(it) and not _on(page, "format", rows) and CP.suggests_format(page, it)      # 4.303.0 (SF-1)
+    if sug or fmt:
+        words = f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})" if fmt else dict(CM.KINDS).get(sug, sug)
+        f.suggested = QLabel("Suggested: " + words); f.suggested.setWordWrap(True)
         f.suggested.setStyleSheet(f"color:{D.tokens()['accent']};font-style:italic;")
         f.suggested.setToolTip("The app's suggestion. Nothing is marked until you take it")
         col.addWidget(f.suggested)
+    if one:
+        GO2.fill(page, f, col, it, sug, fmt)                          # 4.304.0 (SF-2): Goes to, on every piece
+    if sug:
         f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
         col.addWidget(f.take)
+    NY = __import__("skqt.shrednotyet", fromlist=["x"])
+    if one and (NY.is_not(page, it) or (not marks and NY.NM.obliges(it))):               # 4.306.0 (SF-4)
+        f.notreq = _btn("Take the Mark Off" if NY.is_not(page, it) else WHAT["notreq"], "The piece is to be marked again" if NY.is_not(page, it)
+                        else "Looked at, and nothing to answer", lambda: pick(page, "notreq"))
+        col.addWidget(f.notreq)
 
 
 # ------------------------------------------------------------------ an option picked
@@ -449,7 +458,11 @@ def pick(page, key):
     elif key == "deliverable":
         cur = DM.kind_of(_rec(page), rows[0]) if _on(page, "deliverable", rows) else ""
         out = __import__("skqt.delivpass", fromlist=["x"]).mark(page, cur or DM.ANY)
-    elif key in ("format", "submit"):
+    elif key == "format":                                    # 4.305.0 (SF-3): in the menu, no window
+        out = __import__("skqt.shredformat", fromlist=["x"]).pick(page, rows)
+    elif key == "notreq":
+        out = __import__("skqt.shrednotyet", fromlist=["x"]).pick(page, rows)
+    elif key == "submit":
         out = page._do_capture(key)
         CP.done(page)
     elif key == "contact":
@@ -493,6 +506,8 @@ def _clear_asks(page, keep=""):
         page._cust_ask = None
     if keep != "goes":
         page._goes_ask = None
+    if keep != "format":
+        page._fmt_ask = None
 
 
 def escape(page):
@@ -503,7 +518,7 @@ def escape(page):
         return True
     if __import__("skqt.shredlinks", fromlist=["x"]).cancel(page):     # 4.129.0 (SM4): held pieces are put down
         return True
-    if any(getattr(page, k, None) for k in ("_q_ask", "_acr_ask", "_key_ask", "_deliv_ask", "_deliv_file", "_cust_ask", "_goes_ask")):
+    if any(getattr(page, k, None) for k in ("_q_ask", "_acr_ask", "_key_ask", "_deliv_ask", "_deliv_file", "_cust_ask", "_goes_ask", "_fmt_ask")):
         _clear_asks(page)
         refresh(page)
         page.view.setFocus()
@@ -531,6 +546,9 @@ def _asks(page, key, rows):
         return bool(a) and a["ids"] == ids
     if key == "goes":
         return __import__("skqt.shredgoes", fromlist=["x"]).asking(page, rows) is not None
+    if key == "format":
+        a = getattr(page, "_fmt_ask", None)
+        return bool(a) and a["ids"] == ids
     return False
 
 
@@ -553,6 +571,8 @@ def _follow(page, f, key, rows):
             _ask_box(page, f, bc)
         elif key == "goes":
             __import__("skqt.shredgoes", fromlist=["x"]).buttons(page, f, bc)
+        elif key == "format":
+            __import__("skqt.shredformat", fromlist=["x"]).ask_box(page, f, bc)
         else:
             _acr_box(page, f, bc, key)
     finally:
@@ -671,6 +691,11 @@ def enter(page):
     """Enter while the menu holds a question of its own; None when it holds none."""
     if getattr(page, "_acr_ask", None):
         return acr_take(page)
+    if getattr(page, "_fmt_ask", None):                      # 4.305.0 (SF-3)
+        if page._fmt_ask["ids"] == [it["id"] for it in page.selected()]:
+            __import__("skqt.shredformat", fromlist=["x"]).ask_take(page)
+            return True
+        page._fmt_ask = None
     if getattr(page, "_goes_ask", None):                     # 4.128.0 (SM3): Enter takes the lead named
         G = __import__("skqt.shredgoes", fromlist=["x"])
         if G.asking(page, page.selected()) is not None:

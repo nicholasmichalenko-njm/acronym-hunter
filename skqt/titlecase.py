@@ -18,6 +18,7 @@ import re
 
 KEEP = "sk_case"                 # widget property: "keep" leaves its text as written; "title" on a list of sections draws
                                  # its rows in title case (Settings' section list)
+UNITS = frozenset({"pt", "in", "mm", "cm"})      # after a number, a unit is left as written
 TITLE_ROLES = frozenset({"title", "display", "h3"})
 _TOKEN = re.compile(r"[^\s]+|\s+")
 _CACHE = {}
@@ -82,7 +83,7 @@ def _line(text):
         if any(q in lead for q in "\"'\u2018\u201c"):  # a quoted word is said as written
             continue
         bare = tok.lstrip("([{+").rstrip(".\u2026,:;!?)]}").replace("'", "").replace("\u2019", "").replace("-", "")
-        if not core or _data_word(bare):
+        if not core or _data_word(bare) or (core in UNITS and re.search(r"\d\s*$", gap)):    # 4.305.0: "Use 12 pt"
             continue
         parts = core.split("-")
         for k, part in enumerate(parts):

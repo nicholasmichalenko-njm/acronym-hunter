@@ -73,7 +73,7 @@ check("the customer form part keeps its file and marking", p["marking"] == "Kest
       and "kept as it is" in PP.says(p))
 ch = st.where_choices()
 check("where a save goes: this effort first, then the broader saves with what each changes", ch[0][0] == "effort" and "This effort only (Kestrel)" in ch[0][1]
-      and any(k == "team" and "effort(s) on this PC follow it" in t for k, t in ch), ch)
+      and any(k == "team" and "efforts on this PC follow it" in t for k, t in ch), ch)
 eid, prof = st.ids()
 st.save_part(st.part_values(), where="type")
 check("saved for every effort of the effort type: kept by the profile, and this effort follows it",

@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QHBoxLayou
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import authorq as AQ
+from saydate import day as say_day
 from . import design as D
 
 COLS = ("No.", "From", "About", "Asked", "Status", "Question", "Answer")
@@ -25,7 +26,7 @@ class AnswerDialog(QDialog):
         self.setMinimumWidth(640)
         v = QVBoxLayout(self)
         who = q.get("author") or "An author not named by the file"
-        v.addWidget(D.label(f"{who}, {q.get('at', '')[:10]}. {AQ.about_text(rec, q)}.", "muted"))
+        v.addWidget(D.label(f"{who}, {say_day(q.get('at', ''))}. {AQ.about_text(rec, q)}.", "muted"))
         self.question = QPlainTextEdit(q.get("text", "")); self.question.setReadOnly(True); self.question.setMaximumHeight(120)
         v.addWidget(self.question)
         v.addWidget(D.label("Your answer", "label"))
@@ -88,7 +89,7 @@ class QuestionLog(QWidget):
         self.table.setRowCount(len(self.qs))
         for r, q in enumerate(self.qs):
             st = q.get("status", "Open") + (", to every author" if q.get("everyone") and q.get("status") != "Open" else "")
-            vals = (AQ.code_of(q), q.get("author") or "Not named", AQ.about_text(rec, q), q.get("at", "")[:10], st,
+            vals = (AQ.code_of(q), q.get("author") or "Not named", AQ.about_text(rec, q), say_day(q.get("at", "")), st,
                     q.get("text", ""), q.get("answer", ""))
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(str(val).replace("\n", " "))

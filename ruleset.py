@@ -482,6 +482,9 @@ def look(config_dir, ws=None):
                 if lim:
                     extra = {"std_value": got["team"], "limit": lim[0], "limit_said": lim[1], "limit_where": lim[2] if len(lim) > 2 else "",
                              "breaks": EFM.breaks(v, key, {key: (lim[0], lim[1])}), "fit": lim[0]}
+                elif limit_read(ws, key):                      # 4.303.0 (SF-1): shown, and it holds nothing
+                    rd = limit_read(ws, key)
+                    extra.update(read_said=rd[1], read_where=rd[2] if len(rd) > 2 else "", confirm=["Format | " + EFM.RFP_SUBJECT[key]])
             else:
                 v, src = EFM.value(data["company"], key), "Global Standards"
         except Exception:  # noqa: BLE001
@@ -737,7 +740,7 @@ def set_look(config_dir, key, v, ws=None):
 
 
 # ------------------------------------------------------------------ RU3: customer limits and presets (rulelimits.py)
-from rulelimits import (CUSTOMER_MIN, PAGE_LIMITED, PRESET_OPTIONS, PRESET_TEXT, customer_limits, fit, fit_to, limit_of,  # noqa: E402,F401
+from rulelimits import (CUSTOMER_MIN, PAGE_LIMITED, PRESET_OPTIONS, PRESET_TEXT, customer_limits, fit, fit_to, limit_of, limit_read,  # noqa: E402,F401
                         preset, preset_layer, refresh_effort, set_preset, sync_effort)
 
 

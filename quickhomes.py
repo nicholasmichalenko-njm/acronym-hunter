@@ -10,6 +10,7 @@ file in the work's Redlines folder. 4.108.0: the Submission Check on one file ke
 the same way (skqt/quickcheck). Nothing here moves or removes a file. Standard library plus the effort modules.
 """
 import datetime, os, re
+from saydate import day as say_day
 
 KEY = "quick"
 FOLDER = "Quick work"
@@ -115,7 +116,7 @@ def word_files(list_path):
 
 def row_text(registry, name):
     """Recent work's line for a home: its name, what it holds and the day it was made."""
-    made = str(_info(registry, name).get("made", ""))[:10]
+    made = say_day(str(_info(registry, name).get("made", "")))
     return f"{name}    ({holds_text(documents(registry, name), volumes=volumes(registry, name))}{', ' + made if made else ''})"
 
 

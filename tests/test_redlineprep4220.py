@@ -82,7 +82,7 @@ r2 = RP.prepare(os.path.join(COM, "R01_cover_figure_commented.pdf"), f2)
 check("a commented PDF: tracked changes and Word comments, none placed by position", r2["changes"] == 2 and r2["word_comments"] == 7
       and not r2["by_position"], {k: r2.get(k) for k in ("changes", "word_comments", "by_position")})
 check("... and its pictures and header are still there", RK.pictures(r2["path"]) >= 4 and r2["headers"] == 1)
-check("its state counts the comments", RP.said(RP.state(f2, os.path.join(COM, "R01_cover_figure_commented.pdf"))).endswith("9 comment(s) placed"))
+check("its state counts the comments", RP.said(RP.state(f2, os.path.join(COM, "R01_cover_figure_commented.pdf"))).endswith("9 comments placed"))
 plain = RP.prepare(os.path.join(COM, "R01_cover_figure_commented.pdf"), os.path.join(tmp, "plain"), comments=False)
 check("without the comments when asked", not plain.get("comments") and not RM.read_back(plain["path"])["comments"])
 

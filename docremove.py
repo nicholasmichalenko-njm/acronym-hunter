@@ -9,6 +9,7 @@ restore(ws, lib, M, eid): everything back where it was. Rules only (No AI); noth
 import copy, os
 
 import doctrash as T
+from counted import s as _pl
 
 
 def _decided(it):
@@ -58,7 +59,7 @@ def question(info, vid=None):
     if info["files"]:
         bits.append("the file" + ("s " if len(info["files"]) > 1 else " ") + ", ".join(info["files"]))
     if info["pieces"]:
-        bits.append(f"{info['pieces']} piece(s) of the shred" + (f", {info['decided']} with a decision" if info["decided"] else ""))
+        bits.append(f"{info['pieces']} piece{_pl(info['pieces'])} of the shred" + (f", {info['decided']} with a decision" if info["decided"] else ""))
     goes = ("; ".join(bits) + " go with it.") if bits else ""
     return (f"Delete {what}? {goes} They move to the effort's Trash (Documents: Trash, under the list), where Restore puts them "
             "back. Nothing is lost until the Trash is emptied.").replace("  ", " ")
@@ -81,7 +82,7 @@ def delete(ws, lib, M, doc_id, vid=None):
         M.items = [it for it in M.items if it.get("file") not in names]
         M.sources = [r for r in M.sources if not (r and r[0] in names)]
         M.headings = [h for h in getattr(M, "headings", []) if h.get("file") not in names]
-        M.log("matrix", f"{d['name']}: {len(payload['items'])} piece(s) moved to the Trash with the document")
+        M.log("matrix", f"{d['name']}: {len(payload['items'])} piece{_pl(len(payload['items']))} moved to the Trash with the document")
         M.pending = True
     if whole:
         lib.all.remove(d)
@@ -136,6 +137,6 @@ def restore(ws, lib, M, eid):
         M.headings += [h for h in p.get("headings", []) if h not in M.headings]
         import compliance as C
         C.assign_ids(M.items)
-        M.log("matrix", f"{e['name']}: {len(p['items'])} piece(s) put back from the Trash")
+        M.log("matrix", f"{e['name']}: {len(p['items'])} piece{_pl(len(p['items']))} put back from the Trash")
         M.pending = True
     return e

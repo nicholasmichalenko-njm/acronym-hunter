@@ -20,6 +20,7 @@ crowds out the other.
 """
 import datetime, hashlib, json, math, os, re
 from collections import defaultdict
+from counted import s as _pl
 
 STOP = set("""a an the and or nor but if then than so as at by for from in into of on onto to with within without via per
 upon over under up down out off about above below between among through during before after against across along
@@ -323,7 +324,7 @@ def suggest(chunks, acronyms=(), existing=(), limit=60, offerings=(), base=None,
             score += 1.0
             if bucket in ("Our solution", "Differentiator"):
                 bucket = "Our response"                              # past proposals can still make it a Differentiator
-        why = [f"{s['count']} times in {spread} section(s)" + (f" of {len(s['files'])} files" if len(s["files"]) > 1 else "")]
+        why = [f"{s['count']} times in {spread} section{_pl(spread)}" + (f" of {len(s['files'])} files" if len(s["files"]) > 1 else "")]
         if s["customer"] and s["ours"]:
             why.append(f"the customer's words, used in our volumes (customer {s['customer']}, ours {s['ours']})")
         elif s["customer"]:

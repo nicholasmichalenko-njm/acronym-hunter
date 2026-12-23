@@ -71,6 +71,13 @@ class _Style(QProxyStyle):
             if font is not None:
                 painter.restore()
 
+    def drawPrimitive(self, element, option, painter, widget=None):
+        """4.309.0 (FA-1): a check box or an option button is seen while it is empty (skqt/boxes.py)."""
+        from . import boxes
+        if element in boxes.KINDS:
+            return boxes.paint(element, option, painter)
+        return super().drawPrimitive(element, option, painter, widget)
+
     def drawControl(self, element, option, painter, widget=None):
         if element in (QStyle.CE_MenuItem, QStyle.CE_MenuBarItem):
             from . import titlecase as TC

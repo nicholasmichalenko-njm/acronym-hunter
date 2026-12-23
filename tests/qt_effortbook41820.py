@@ -14,7 +14,7 @@ A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.j
 A.DATA_DIR = os.path.join(tmp, "data")
 import openpyxl
 import effort as E, effortbook as EB, effortrec as R, meetings as MT
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 QMessageBox.warning = staticmethod(lambda *a, **k: None)
 from skqt import design as theme, effortbookview as BV
@@ -64,7 +64,8 @@ check("... and the open Tasks page shows it", any("Order the binders" in t for t
 # Meetings
 w.go("meetings"); app.processEvents()
 mp = w.meetings_page
-check("the Meetings page has Open in Excel beside + Meeting", mp.excel_btn.text() == "Open in Excel" and mp.excel_btn.isVisibleTo(w))
+check("the Meetings page has Open in Excel beside + Meeting", mp.excel_btn.text() == "Open in Excel" and mp.blank.isVisibleTo(w)
+      and [b.text() for b in mp.blank.findChildren(QPushButton)] == ["+ Meeting", "Open in Excel"])
 n0 = len(opened); mp.excel_btn.click(); app.processEvents()
 check("... which opens the workbook and names the Meetings tab", len(opened) == n0 + 1 and "Meetings tab" in w.statusBar().currentMessage())
 mid = mp.new_meeting("Kickoff", "2026-11-02"); app.processEvents()

@@ -16,6 +16,7 @@ find(paragraphs, items) -> [change]      a change: {para, start, end, hit, fix, 
 to_copy(src, changes, out) -> counts     open_documents() / read_open(full) / apply_open(full, text, changes)
 log(rec, file, changes, results)         every live change in rec.data["word_live"]. Rules only; nothing leaves the PC."""
 import datetime, json, os, re, subprocess, sys, tempfile
+from counted import s as _pl
 
 ADVICE = ("say ", "name ", "describe ", "state ", "commit ", "a ", "an ", "the ", "measured", "proof", "rewrite", "split",
           "fill ", "check ", "use spacing")
@@ -293,7 +294,7 @@ def log(rec, file, changes, res, who=None, when=None):
             r = done[n]
             book.append({"when": when, "file": os.path.basename(file), "old": c["hit"], "new": c["fix"], "rule": c["rule"],
                          "done": bool(r.get("done")), "why": r.get("why", "")})
-    rec.log("effort", f"Apply in Word: {res.get('applied', 0)} change(s) as tracked changes in {os.path.basename(file)}"
+    rec.log("effort", f"Apply in Word: {res.get('applied', 0)} change{_pl(res.get('applied', 0))} as tracked changes in {os.path.basename(file)}"
             + (f", {res.get('skipped')} skipped" if res.get("skipped") else ""), who=who)
     rec.save()
     return book

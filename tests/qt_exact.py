@@ -85,7 +85,7 @@ check("Word lays out the volume's setup, made in a dated folder of the setup doc
       res is not None and os.path.isfile(seen.get("SK_DOC", "")) and os.sep + "Exact preview" + os.sep in seen.get("SK_DOC", ""), seen.get("SK_DOC"))
 check("Word's pages show, each an image", len(b.preview.pages) == 7 and all(p.get("image") is not None and not p["image"].isNull()
                                                                             for p in b.preview.pages))
-check("the true page count, and the plan's beside it", f"7 page(s) in Word (the plan: {n_plan})" in b.preview_sum.text(), b.preview_sum.text())
+check("the true page count, and the plan's beside it", f"7 pages in Word (the plan: {n_plan})" in b.preview_sum.text(), b.preview_sum.text())
 check("Back to the plan shows", b.plan_btn.isVisible())
 check("nothing recorded: no export, no template version", len(SD.setup_of(M)["exports"]) == exports0 and not TR.names(cfg), TR.names(cfg))
 r = b.preview.rects[4]

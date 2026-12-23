@@ -18,6 +18,7 @@ from . import design as D
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .splitlines import SplitView
+from counted import s as _pl
 
 KEEP_COLS = (0, 5, 6)                       # Term, Status, Definition; the rest stay in Export and Details
 SHOWN_COUNTS = ("To decide", "In the list", "Not a term")   # 4.23.0: what is left and what is done; 4.26.1: and Not a term
@@ -439,7 +440,7 @@ def card_more(page, t):
     if lg and not d.get("part_of"):
         r = QHBoxLayout(); r.setSpacing(D.SPACE["s"])
         r.addWidget(D.label(f"Part of a longer term? Here {t} is inside <b>{lg['whole']}</b> in {lg['shared']} of {lg['places']} "
-                            "place(s).", None), 1)
+                            f"place{_pl(lg['places'])}.", None), 1)
         r.addWidget(D.button(f"Use {lg['whole']}, one term", None, lambda: use_whole(page, t, lg["whole"])))
         body.insertLayout(0, r)
         page.longer_line = lg
@@ -538,7 +539,7 @@ def set_hyphen(page, on=None):
         return 0
     on = (not P.hyphen_whole(s)) if on is None else bool(on)
     n = P.set_hyphen_whole(s, on)
-    page.host.toast((f"Letters joined by a hyphen are one term: {n} piece(s) joined" if on else
+    page.host.toast((f"Letters joined by a hyphen are one term: {n} piece{_pl(n)} joined" if on else
                      "Letters joined by a hyphen are read apart again"))
     page.fill()
     return n

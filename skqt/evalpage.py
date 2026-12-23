@@ -10,6 +10,7 @@ import diag
 import effortrec as R
 import shredtypes as ST
 from . import design as D
+from counted import s as _pl
 
 
 class EvalPage(QWidget):
@@ -83,7 +84,7 @@ class EvalPage(QWidget):
             if not f.get("parent"):
                 self.f_parent.addItem("under " + f["name"], f["id"])
         tops = sum(1 for f in fs if not f.get("parent"))
-        self.sumlab.setText(f"{tops} factor(s), {len(fs) - tops} subfactor(s)" if fs else "No evaluation factors yet")
+        self.sumlab.setText(f"{tops} factor{_pl(tops)}, {len(fs) - tops} subfactor{_pl(len(fs) - tops)}" if fs else "No evaluation factors yet")
         M = self.host.review.M if self.host.review is not None else None
         ms = F.m_items(M)
         tnames = {k: v["name"] for k, v in ST.load(self.host.config_dir).items()}      # 4.1.0: what the shred said it is

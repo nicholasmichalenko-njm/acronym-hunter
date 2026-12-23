@@ -7,6 +7,7 @@ import os
 from PySide6.QtWidgets import QFileDialog
 
 import diag
+from counted import s as _pl
 
 LABEL = "First use (Excel)..."
 TIP = "One workbook: each acronym's first use in each volume's draft, and the units and symbols found"
@@ -58,5 +59,5 @@ def export(page, path=None):
         host.status(f"First use (Excel) was not written: {e}")
         return None
     diag.activity("first_use_exported", n=n[0])
-    host.toast(f"{n[0]} acronym row(s) and {n[1]} unit or symbol row(s) from {len(vols)} draft(s), in {os.path.basename(path)}")
+    host.toast(f"{n[0]} acronym row{_pl(n[0])} and {n[1]} unit or symbol row{_pl(n[1])} from {len(vols)} draft{_pl(len(vols))}, in {os.path.basename(path)}")
     return path

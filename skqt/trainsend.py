@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFileDialog,
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 
 def _helper(host):
@@ -49,7 +50,7 @@ def send(page, out=None, areas=None, everything=False, text=False, acknowledged=
         tv = QCheckBox("Include the piece text (RFP pieces and section titles)"); v.addWidget(tv)
         v.addWidget(D.label("Left out always: customer information, team names, file paths, user and PC names.", "muted"))
         if left:
-            v.addWidget(D.label(f"Also left out: {len(left)} effort(s) marked above CUI or with no sensitivity set "
+            v.addWidget(D.label(f"Also left out: {len(left)} effort{_pl(len(left))} marked above CUI or with no sensitivity set "
                                 "(set it in Effort Home > Edit details): " + ", ".join(left[:6]) + (" ..." if len(left) > 6 else ""), "muted"))
         warn = D.label(TP.WARNING); t = D.tokens()
         warn.setStyleSheet(f"background:{t['warn_soft']};color:{t['warn']};border-radius:6px;padding:8px;")
@@ -70,7 +71,7 @@ def send(page, out=None, areas=None, everything=False, text=False, acknowledged=
             total = sum(c.get(a, 0) for a in chosen())
             for a, title in TP.AREAS:
                 boxes[a].setText(f"{title}  ({c.get(a, 0)} waiting)" if boxes[a].isChecked() else f"{title}  (left out)")
-            lbl.setText(("Nothing new to send." if not total else f"{total} item(s) to send.") + ("" if ack.isChecked() else "  Tick the box above to save."))
+            lbl.setText(("Nothing new to send." if not total else f"{total} item{_pl(total)} to send.") + ("" if ack.isChecked() else "  Tick the box above to save."))
             bb.button(QDialogButtonBox.Save).setEnabled(bool(ack.isChecked() and total))
         for w in list(boxes.values()) + [ev, tv, ack]:
             w.toggled.connect(lambda _on: refresh())

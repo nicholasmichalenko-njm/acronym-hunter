@@ -31,6 +31,7 @@ import diag
 import keys as K
 from . import design as D
 from .firstusepages import Pages as FirstUsePages, stamp
+from counted import s as _pl
 
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
         "few": "Below the first-use number", "differs": "Spelled out differently",       # FT-A (FT1, FT3)
@@ -649,7 +650,7 @@ class DraftsCheck(QWidget):
             return None
         diag.activity("first_use_copy_exported", n=len(self.taken))
         open_in_word(out)
-        self.host.status(f"{os.path.basename(out)}: {len(self.taken)} fix(es) as tracked changes, opened in Word.")
+        self.host.status(f"{os.path.basename(out)}: {len(self.taken)} fix{_pl(len(self.taken), 'es')} as tracked changes, opened in Word.")
         return out
 
     def change_fix(self, f=None, typed=None):

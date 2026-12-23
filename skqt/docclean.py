@@ -22,7 +22,7 @@ def apply(page, any_docs):
     """Called at the end of LibraryPage.fill. any_docs: the effort has at least one document."""
     if not getattr(page, "focus", True):             # the classic layout (SK_DOCS_CLASSIC) is left as it was
         return None
-    for w in [page.bar] + _find_row(page):               # 4.170.0 (DH1): the count is in the line under the list
+    for w in [page.bar, page.bar.main] + _find_row(page):               # 4.170.0 (DH1): the count is in the line under the list
         w.setVisible(any_docs)
     page.side_area.setVisible(any_docs and bool(getattr(page, "details_open", False)))
     lbl = getattr(page, "folder_lbl", None)          # the effort's folder: above the list, or under the button when empty

@@ -12,6 +12,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SHRED_CLASSIC"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
+import saydate
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
@@ -142,7 +143,7 @@ pg.select("Dana Ruiz"); app.processEvents()
 row = [pg.items.item(0, k).text() for k in range(pg.items.columnCount())]
 check("picking a row lists that person's items, the late one first, then the storyboard that is out (4.101.0)",
       pg.who.text() == "Dana Ruiz: 2 items" and row[0] == "Data call DC-1" and row[1] == "Out, late"
-      and row[4] == "Past performance on Osprey" and row[2] == days(-2) and pg.items.item(1, 0).text().startswith("Storyboard SB-")
+      and row[4] == "Past performance on Osprey" and row[2] == saydate.day(days(-2)) and pg.items.item(1, 0).text().startswith("Storyboard SB-")
       and pg.items.item(1, 1).text() == "Out", (pg.who.text(), row))
 
 

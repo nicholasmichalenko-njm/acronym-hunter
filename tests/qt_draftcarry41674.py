@@ -95,7 +95,7 @@ r0 = [r for r in rows if r["volume"] == vols[0]][0]
 unl = sorted(f["term"] for f in r0["report"]["findings"] if f["kind"] == "unlisted")
 check("first draft: only the new term is not in the list", unl == ["NWTX"], unl)
 check("... and only it is below to decide", sorted(DV.pending(s)) == ["NWTX"], sorted(DV.pending(s)))
-check("... the check says which earlier decisions held", "held for 3 term(s)" in pg.said.text() and "ZQX (Not a term)" in pg.said.text()
+check("... the check says which earlier decisions held", "held for 3 terms" in pg.said.text() and "ZQX (Not a term)" in pg.said.text()
       and "QQS (Plural of QQ)" in pg.said.text() and "TLMX-8" not in unl, pg.said.text())
 s.set_status(["NWTX"], "Not a term"); app.processEvents()   # 4.169.0: decided on Decide
 
@@ -107,7 +107,7 @@ r0 = [r for r in rows if r["volume"] == vols[0]][0]
 check("the next draft is the one checked", r0["file"].endswith("Tech_v2.docx"), r0["file"])
 unl = [f["term"] for f in r0["report"]["findings"] if f["kind"] == "unlisted"]
 check("next draft: nothing to decide again, the new term's Not a term held too", unl == [] and DV.pending(s) == {}, (unl, DV.pending(s)))
-check("... and the check names all four", "held for 4 term(s)" in pg.said.text() and "NWTX (Not a term)" in pg.said.text(), pg.said.text())
+check("... and the check names all four", "held for 4 terms" in pg.said.text() and "NWTX (Not a term)" in pg.said.text(), pg.said.text())
 fig = {"findings": [], "figures": {"unlisted": [{"term": "ZQX", "where": "In Figure 1 (read from the picture)"},
                                                 {"term": "FRESH", "where": "In Figure 1"}]}}
 got = DC.apply(s, fig)

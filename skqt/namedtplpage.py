@@ -17,6 +17,7 @@ import namedtemplates as NT
 import templateproof as TPF
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 TONE = {NT.READY: "ok", NT.REVIEW: "warn", NT.NEW: "muted"}
 
@@ -148,7 +149,7 @@ class NamedTemplatesPage(QWidget):
         for c in self.cards.values():
             c.b_dup.setVisible(can)
         self.sum.setText(("The archived templates. Right-click one to restore it." if self.archived else
-                          f"{len(self.rows)} template(s): {n[NT.READY]} ready, {n[NT.REVIEW]} need review, {n[NT.NEW]} not made yet. "
+                          f"{len(self.rows)} template{_pl(len(self.rows))}: {n[NT.READY]} ready, {n[NT.REVIEW]} need review, {n[NT.NEW]} not made yet. "
                           "Double-click one to see or change what goes in. An effort picks one for each volume in Setup > More > "
                           "Templates for the volumes...") if self.rows else "")
         if self.rows and not can:

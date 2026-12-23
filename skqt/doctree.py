@@ -24,6 +24,7 @@ import docfolders as F
 import foldercolors as FC
 from . import foldericons as FI
 from . import typetags as DTY
+from counted import s as _pl
 
 KEY = Qt.UserRole
 ALL, MADE, TRASH = "all", "made", "trash"
@@ -505,6 +506,6 @@ def move_kept(page):
     n, note = EL.do_moves(lib, plan, page.host.effort_path)
     diag.activity("library_moved_into_folders", n=n)
     if n:
-        page.host.toast(f"{n} file(s) kept in the app's working folder moved into the effort's folders; the list is in "
+        page.host.toast(f"{n} file{_pl(n)} kept in the app's working folder moved into the effort's folders; the list is in "
                         f"{os.path.basename(note)}.")
     return n

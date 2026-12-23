@@ -3,12 +3,14 @@
 His words, 2026-12-08 (hands-on sign-off of acronyms): "I want to be able to hide and reveal the columns but the scroll
 left and right is making it hard to move quickly." Right-click a column heading: each column with a tick; untick to
 hide it, tick to show it again; Show the usual columns puts back the ones the table opens with. What is shown is kept
-on this PC (settings, "columns_<name>"). The table never scrolls sideways: the last column shown takes the room left.
+on this PC (settings, "columns_<name>"). The table never scrolls sideways: the column that names the row
+(or the last one shown) takes the room left.
 Nothing leaves the PC."""
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHeaderView, QMenu
+from PySide6.QtWidgets import QMenu
 
 import diag
+from . import nameroom
 
 USUAL = "Show the usual columns"
 
@@ -41,27 +43,30 @@ def shown(table):
     return [c for c in range(table.columnCount()) if not table.isColumnHidden(c)]
 
 
-def apply(table, cols):
-    """Show only cols (at least one); the last one shown stretches, so nothing scrolls sideways."""
+def apply(table, cols, room=None):
+    """Show only cols (at least one); one of them stretches, so nothing scrolls sideways: the column that names the row
+    (room, kept for the next time; 4.309.0), or the last one shown."""
     cols = [c for c in cols if 0 <= c < table.columnCount()] or [0]
     hh = table.horizontalHeader()
-    last = max(cols)
+    if room is not None:
+        table.col_room = room
+    room = getattr(table, "col_room", None)
     for c in range(table.columnCount()):
         table.setColumnHidden(c, c not in cols)
-        hh.setSectionResizeMode(c, QHeaderView.Stretch if c == last else QHeaderView.Interactive)
+    nameroom.give(table, (room if room in cols else max(cols),))
     hh.setMinimumSectionSize(40)
     table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
     return cols
 
 
-def install(table, name, usual):
+def install(table, name, usual, room=None):
     """Right-click a heading to hide or show columns. usual: the columns the table opens with. Returns what shows."""
     table.col_usual, table.col_name = list(usual), name
     hh = table.horizontalHeader()
     hh.setContextMenuPolicy(Qt.CustomContextMenu)
     hh.customContextMenuRequested.connect(lambda pos: menu(table, hh.mapToGlobal(pos)))
     saved = _saved(name)
-    return apply(table, sorted(saved) if saved else list(usual))
+    return apply(table, sorted(saved) if saved else list(usual), room)
 
 
 def menu(table, at=None, run=True):

@@ -5,6 +5,7 @@ import os
 from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout
 import diag
 import drift as DR
+from saydate import moment as say_moment
 from . import design as D
 
 TONE = {DR.TAKEN: "ok", DR.OPEN: "warn", DR.MOVED: "crit"}
@@ -30,7 +31,7 @@ def show(page, draft=None, run=True, drafts=None):
     t.verticalHeader().setVisible(False); t.setEditTriggers(QTableWidget.NoEditTriggers)
     t.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch); t.setColumnWidth(0, 320)
     for i, r in enumerate(reps):
-        vals = [os.path.basename(r["copy"]), r["when"].strftime("%Y-%m-%d %H:%M") if r["when"] else "", str(r["taken"]),
+        vals = [os.path.basename(r["copy"]), say_moment(r["when"].isoformat()) if r["when"] else "", str(r["taken"]),
                 str(r["open"]), str(r["moved"]), f"{r['advice']} ({r['paras_changed']} of {r['paras']} paragraphs changed)"]
         for c, x in enumerate(vals):
             t.setItem(i, c, QTableWidgetItem(x))

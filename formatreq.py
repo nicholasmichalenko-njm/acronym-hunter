@@ -29,13 +29,17 @@ def _where(r):
 def card(rows, setting=""):
     """{"page_limited": True/False/None, "how": "set"/"found"/"", "limits": [{subject, value, where, row}],
     "lines": [{label, value, where, required, row}]}."""
-    limits = [{"subject": r["subject"], "value": r["value"], "where": _where(r), "row": r} for r in rows if r["kind"] == "Page limit"]
+    import subreq as SR
+    limits = [{"subject": r["subject"], "value": r["value"], "where": _where(r), "row": r, "read": SR.unconfirmed(r)}
+              for r in rows if r["kind"] == "Page limit"]
     if setting == "yes":
         pl, how = True, "set"
     elif setting == "no":
         pl, how = False, "set"
-    elif limits:
+    elif any(not x["read"] for x in limits):
         pl, how = True, "found"
+    elif limits:                                           # 4.303.0 (SF-1): read, not confirmed: it sets nothing
+        pl, how = None, "read"
     else:
         pl, how = None, ""
     by = {(r["kind"], r["subject"]): r for r in rows if r["kind"] in ("Format", "File")}
@@ -55,7 +59,7 @@ def flag_text(c):
         return "PAGE-LIMITED" + (f": {lim}" if lim else "")
     if c["page_limited"] is False:
         return "Not page-limited"
-    return "Page limits: none found yet"
+    return f"Page limit read, not confirmed: {limits_text(c)}" if c["limits"] else "Page limits: none found yet"
 
 
 def limits_text(c, most=4):
@@ -71,7 +75,7 @@ def spot_text(c):
     """The banner spot: 'Yes: 50 pages', 'No', or 'Not found yet'."""
     if c["page_limited"] is True:
         return "Yes" + (f": {limits_text(c)}" if c["limits"] else "")
-    return "No" if c["page_limited"] is False else "Not found yet"
+    return "No" if c["page_limited"] is False else f"Read, not confirmed: {limits_text(c)}" if c["limits"] else "Not found yet"
 
 
 SUBMIT_KINDS = ("Due", "Questions due", "Delivery", "Copies", "Contact")

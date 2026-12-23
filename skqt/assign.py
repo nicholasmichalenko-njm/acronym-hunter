@@ -30,6 +30,8 @@ import capture as CAP
 from rfpoutline import mapped as HS_mapped
 import office_pdf as OP
 from . import design as D
+from counted import s as _pl
+from saydate import day as say_day
 
 SCALE = 2.0          # pixels per PDF point in the page pictures (sharp when zoomed in)
 GAP = 24             # between pages, in points
@@ -56,9 +58,9 @@ def RI_decisions(cfg, et, show_all=False):
     return RI.decisions_for(cfg, et, show_all)
 
 
-SG_DEC = {"L": "Keep", "M": "Keep", "SOW": "Keep", "ctx": "Context", "cust": "Customer", "ignore": "Drop", "I": "Keep"}   # 3.18.0
+SG_DEC = {"L": "Keep", "M": "Keep", "SOW": "Keep", "ctx": "Context", "cust": "Customer", "ignore": "Drop", "I": "Keep", "fmt": "Rule"}   # 3.18.0; fmt 4.303.0
 SG_LM = {"L": "L", "M": "M", "SOW": "C", "I": "I"}
-SG_KEYS = {"L": "L", "M": "E", "SOW": "R", "ctx": "C", "cust": "G", "ignore": "X", "I": "I"}
+SG_KEYS = {"L": "L", "M": "E", "SOW": "R", "ctx": "C", "cust": "G", "ignore": "X", "I": "I", "fmt": "Enter"}
 
 
 def parse_area(text):
@@ -1206,10 +1208,10 @@ class AssignPage(QWidget):
         wait = sum(1 for ch in m["by"].values() if ch["kind"] == "changed") - sum(1 for ch in self.change_of.values()
                                                                                  if ch["kind"] == "changed")
         head = f"{m['to'].get('label', '')} of {m['doc'].get('name', '')}: "
-        later = (f"{wait} reworded passage(s) wait in Documents > Changes: Re-shred there brings one here to shred again."
+        later = (f"{wait} reworded passage{_pl(wait)} {_pl(wait, 'wait', 'waits')} in Documents > Changes: Re-shred there brings one here to shred again."
                  if wait > 0 else "")                # 4.187.4 (SH6): reworded sentences have no piece here until decided
         if n:
-            self.note.setText(head + f"{n} piece(s) changed or new since {m['from'].get('label', '')}, outlined on the page "
+            self.note.setText(head + f"{n} piece{_pl(n)} changed or new since {m['from'].get('label', '')}, outlined on the page "
                               "(amber: changed, green: new). Click one to see what it was." + (" " + later if later else ""))
             diag.activity("assign_changes_marked", n=n)
         elif later:
@@ -1453,6 +1455,7 @@ class AssignPage(QWidget):
                     return lab
                 put(("topic", iid, ttxt, tcol, ttip, r.right(), r.top()), mk)
         last_y = -100.0
+        NY = __import__("skqt.shrednotyet", fromlist=["x"])
         for iid, box in sorted(self.view.boxes.items(), key=lambda kv: kv[1].boundingRect().top()):
             it = self.R.item(iid)
             if it is None:
@@ -1460,13 +1463,14 @@ class AssignPage(QWidget):
             dec = it.get("decision", "")
             if dec == "Drop" and it.get("type") == "Heading":      # an RFP heading: not a sentence to answer
                 dec = "Heading"
-            rec = self.sg.get(iid) if self.sg_on else None          # 3.18.0: a suggestion still waiting shows on the page
+            nr = not dec and NY.is_not(self, it)                     # 4.306.0 (SF-4): Not a Requirement, said beside it
+            rec = self.sg.get(iid) if self.sg_on and not nr else None          # 3.18.0: a suggestion still waiting shows on the page
             box.sg = rec["cat"] if rec and rec.get("cat") and rec.get("state") == "shown" and not dec else ""
             box.lm = (it.get("lm") or "" if dec == "Keep" else _first_piece(it) if _first_piece(it) in D.PAGE_PIECE else "")   # 4.1.0
             kinds = self.marks.get(iid) or []
             box.mark = bool(kinds)
             box.style(dec if dec in D.PAGE_DEC else "", iid == self.cur)
-            tag = {"rule": "RULE", "date": "DATE"}.get(box.lm) or D.decision(dec)[2]      # 4.1.0: a Rule or a Date says so
+            tag = {"rule": "RULE", "date": "DATE"}.get(box.lm) or ("not a requirement" if nr else D.decision(dec)[2])      # 4.1.0: a Rule or a Date says so
             if kinds:                                               # 3.18.1: what was captured from it, in the margin
                 y = max(box.boundingRect().top(), last_y + 11)
                 last_y = y
@@ -1497,11 +1501,12 @@ class AssignPage(QWidget):
             y = max(box.boundingRect().top(), last_y + (9 if kinds else 11))
             last_y = y
             hosts = C.cf_ids(it.get("context_for", "")) if dec == "Context" else []
-            txt = f"{tag} {', '.join(hosts[:2])}" if hosts else f"{tag} {iid}"
+            txt = f"{tag} {', '.join(hosts[:2])}" if hosts else tag if nr else f"{tag} {iid}"
             if dec == "Keep":                                           # 2.68.0: L or M and its volumes in the margin
                 lmv = it.get("lm") or ""
                 vols = [v.split(" ")[1] if v.lower().startswith("volume ") and len(v.split(" ")) > 1 else v[:6] for v in O.volumes_of_item(self.M, it)]
-                txt = " ".join(x for x in (tag, lmv, iid, ("V " + "+".join(vols)) if vols else "") if x)
+                txt = " ".join(x for x in (tag, lmv, iid, ("V " + "+".join(vols)) if vols else "",
+                                           __import__("skqt.shredgoesto", fromlist=["x"]).margin(self, it)) if x)   # 4.304.0 (SF-2)
             gcol = D.page_color(dec, box.lm or it.get("lm") or "")
 
             def mk(txt=txt, gcol=gcol, y=y):
@@ -2049,7 +2054,7 @@ class AssignPage(QWidget):
             self.R.undo.pop()
         if n:
             diag.activity("captures_placed", n=n)
-            self.host.status(f"{n} capture(s) {'in' if on else 'out of'} {label}")
+            self.host.status(f"{n} capture{_pl(n)} {'in' if on else 'out of'} {label}")
             self.after_bins(); self.fill_tree()
         return n
 
@@ -2686,7 +2691,7 @@ class AssignPage(QWidget):
             b.setSelected(True); n += 1
         self._guard = False
         self.on_select()
-        self.host.status(f"{n} piece(s) selected." if n else ("Every piece here is shredded." if undecided else "Nothing to select."))
+        self.host.status(f"{n} piece{_pl(n)} selected." if n else ("Every piece here is shredded." if undecided else "Nothing to select."))
         return n
 
     def select_undecided(self):
@@ -2736,7 +2741,7 @@ class AssignPage(QWidget):
         n = self.R.put_in(rows, lab)                     # 3.18.2: decided sentences keep their decision
         out = sum(1 for it in rows if it.get("decision") == "Drop")
         diag.activity("compliance_assigned", n=n)
-        self.after(f"{n} piece(s) in {lab}" + (f"; {out} ignored left out of the response" if out else ""))
+        self.after(f"{n} piece{_pl(n)} in {lab}" + (f"; {out} ignored left out of the response" if out else ""))
         return n
 
     def bulk_author(self, name):
@@ -2746,7 +2751,7 @@ class AssignPage(QWidget):
         n = self.R.set_authors(rows, name) if rows else 0
         if n:
             diag.activity("assign_card_authors", n=n)
-            self.after(f"{n} piece(s): author {name or 'the section lead'}")
+            self.after(f"{n} piece{_pl(n)}: author {name or 'the section lead'}")
         else:
             self.refresh_bulk(rows)
             self.host.status("Authors go on requirements and support pieces: decide them first.")
@@ -2931,7 +2936,7 @@ class AssignPage(QWidget):
                 self.add(D.label("Authors go on requirements and context. Decide the piece first (L, E or R makes it a "
                                  "requirement; C makes it context), then choose one or more authors.", "muted"))
             elif len(can) < len(rows):
-                self.add(D.label(f"Authors go on the {len(can)} requirement and context piece(s) of the {len(rows)} selected.", "muted"))
+                self.add(D.label(f"Authors go on the {len(can)} requirement and context piece{_pl(len(can))} of the {len(rows)} selected.", "muted"))
             lead = SD.section_people(M, it.get("map", "")).get("lead", "") if it.get("map") else ""
             if on and not it.get("owner"):
                 self.add(D.label(f"Empty: the section lead writes it ({lead})." if lead else "Empty: the section's lead, once one is named (People...).", "muted"))
@@ -3011,7 +3016,7 @@ class AssignPage(QWidget):
             self.head(f"History ({len(hist)})")
             names = {"updated": "Wording changed", "removed": "Removed", "added": "Added"}
             for e in hist:
-                txt = f"{names.get(e['kind'], e['kind'])} by {e.get('doc', '')} {e.get('label', '')} ({e.get('when', '')[:10]})"
+                txt = f"{names.get(e['kind'], e['kind'])} by {e.get('doc', '')} {e.get('label', '')} ({say_day(e.get('when', ''))})"
                 if e["kind"] == "updated":
                     txt += f"\nWas: {e.get('old', '')[:200]}"
                 if e["kind"] in ("updated", "removed"):
@@ -3077,14 +3082,14 @@ class AssignPage(QWidget):
             lm = ""
         self.R.set_lm(rows, lm)
         diag.activity("compliance_lm_set", n=len(rows))
-        self.after(f"{len(rows)} piece(s): {SD.LM_SHORT.get(lm, lm) if lm else 'a requirement, neither L, M nor SOW'}")
+        self.after(f"{len(rows)} piece{_pl(len(rows))}: {SD.LM_SHORT.get(lm, lm) if lm else 'a requirement, neither L, M nor SOW'}")
 
     def set_authors(self, rows, text):
         n = self.R.set_authors(rows, text)
         if n:
             diag.activity("assign_card_authors", n=len(rows))
             self.host.changed()
-            self.host.status(f"Author(s) set on {n} piece(s).")
+            self.host.status(f"Author(s) set on {n} piece{_pl(n)}.")
 
     def act(self, fn, *a):
         fn(*a)
@@ -3203,9 +3208,9 @@ class AssignPage(QWidget):
                                        (" counts" if SP.item_count(self.M, lab) else " not counted")), str(capn.get(lab, "") or "")])
             if PB.pages(self.M, lab):                                     # 3.18.2: the RFP's limit in red, a guideline in blue
                 node.setForeground(3, QColor("#B91C1C" if PB.source(self.M, lab) == "rfp" else "#1D4ED8"))
-                node.setToolTip(3, f"{PB.SOURCE_NAME[PB.source(self.M, lab)]}: {PB.fmt(PB.pages(self.M, lab))} page(s), subsections included")
+                node.setToolTip(3, f"{PB.SOURCE_NAME[PB.source(self.M, lab)]}: {PB.fmt(PB.pages(self.M, lab))} page{_pl(PB.fmt(PB.pages(self.M, lab)))}, subsections included")
             if ctxn.get(lab):
-                node.setToolTip(2, f"{ctxn[lab]} piece(s) from library documents attached as context")
+                node.setToolTip(2, f"{ctxn[lab]} piece{_pl(ctxn[lab])} from library documents attached as context")
             node.setData(0, Qt.UserRole, lab)
             if lab == self.target:
                 f = node.font(0); f.setBold(True); node.setFont(0, f)
@@ -3283,7 +3288,7 @@ class AssignPage(QWidget):
                 return False
             self.R.snap(f"pages for {lab}")
             PB.set_pages(self.M, lab, v)
-            msg = f"{lab}: {PB.fmt(PB.pages(self.M, lab)) or 'no'} page(s)"
+            msg = f"{lab}: {PB.fmt(PB.pages(self.M, lab)) or 'no'} page{_pl(PB.fmt(PB.pages(self.M, lab)) or 'no')}"
         else:
             v = int(self.item_pct.value() if value is None else value)
             v = None if v < 0 else v
@@ -3443,12 +3448,12 @@ class AssignPage(QWidget):
         cov = TP.coverage(rec, self.M.items)
         if tid and tid != "-":
             c = cov.get(tid) or {}
-            self.topic_cov.setText(f"{c.get('sentences', 0)} piece(s): {c.get('decided', 0)} decided, {c.get('open', 0)} open, "
+            self.topic_cov.setText(f"{c.get('sentences', 0)} piece{_pl(c.get('sentences', 0))}: {c.get('decided', 0)} decided, {c.get('open', 0)} open, "
                                    f"{c.get('in_section', 0)} in a section")
         else:
             tagged = set(rec.data.get("topic_tags", {}))
             n = sum(1 for it in self.M.items if it.get("type") != "Heading" and it["id"] not in tagged)
-            self.topic_cov.setText(f"{len(TP.topics(rec))} topic(s); {n} piece(s) with no topic yet")
+            self.topic_cov.setText(f"{len(TP.topics(rec))} topic{_pl(len(TP.topics(rec)))}; {n} piece{_pl(n)} with no topic yet")
         return cov
 
     def tag_topic(self, n):
@@ -3464,7 +3469,7 @@ class AssignPage(QWidget):
         on = TP.tag(rec, [it["id"] for it in rows], lst[n]["id"])
         diag.activity("topic_tagged", n=len(rows))
         self.restyle(); self.show_coverage()
-        self.host.status(f"{len(rows)} piece(s) {'in' if on else 'out of'} {lst[n]['name']}.")
+        self.host.status(f"{len(rows)} piece{_pl(len(rows))} {'in' if on else 'out of'} {lst[n]['name']}.")
         return on
 
     def new_topic(self, name=None):
@@ -3489,7 +3494,7 @@ class AssignPage(QWidget):
         made = TP.from_headings(rec, self.M.items)
         diag.activity("topics_from_headings", n=len(made))
         self.fill_topics(); self.restyle()
-        self.host.status(f"{len(made)} topic(s) from the RFP's headings; the pieces under each carry it." if made
+        self.host.status(f"{len(made)} topic{_pl(len(made))} from the RFP's headings; the pieces under each carry it." if made
                          else "No headings found (pieces marked as RFP headings make topics).")
         return made
 
@@ -3506,7 +3511,7 @@ class AssignPage(QWidget):
             diag.swallowed(); names = []
         made = TP.from_tags(rec, names)
         self.fill_topics()
-        self.host.status(f"{len(made)} topic(s) from the library's tags." if made else "The library's documents have no tags yet.")
+        self.host.status(f"{len(made)} topic{_pl(len(made))} from the library's tags." if made else "The library's documents have no tags yet.")
         return made
 
     def manage_topics(self, run=True):
@@ -3537,7 +3542,7 @@ class AssignPage(QWidget):
             TP.update(rec, t["id"], sections=[lab])
             made.append(lab)
         diag.activity("sections_from_topics", n=len(made))
-        self.after(f"{len(made)} section(s) made, one per topic; a topic's requirements go to its section.")
+        self.after(f"{len(made)} section{_pl(len(made))} made, one per topic; a topic's requirements go to its section.")
         return made
 
     def place_reqs(self, rows):
@@ -3699,11 +3704,14 @@ class AssignPage(QWidget):
                         self.R.customer(its)
                     elif cat == "ignore":                            # 3.18.1: Ignore is a decision of its own
                         self.R.ignore(its)
+                    elif cat == "fmt":                               # 4.303.0: the customer's rule, confirmed
+                        for it in its:
+                            __import__("skqt.comppass", fromlist=["x"]).take_format(self, it)
                     for it in its:
                         self.sg[it["id"]].update(state="accepted", unchecked=True)
                         self.M.log(it["id"], f"accepted the suggestion: {SR.CAT_NAME.get(cat, cat)} ({self.sg[it['id']].get('why', '')})")
             SR.save_store(self.host.ws, self.sg)
-            self.after(f"{len(rows)} suggestion(s) accepted. They stay marked until someone checks them (Select unchecked).")
+            self.after(f"{len(rows)} suggestion{_pl(len(rows))} accepted. They stay marked until someone checks them (Select unchecked).")
         finally:
             self._accepting = False
         diag.activity("suggest_accepted", n=len(rows))
@@ -3746,7 +3754,7 @@ class AssignPage(QWidget):
         for iid in ids:
             self.view.boxes[iid].setSelected(True)
         self.show_card(self.selected())
-        self.host.status(f"{len(ids)} piece(s) here were decided from a suggestion and not checked yet." if ids else
+        self.host.status(f"{len(ids)} piece{_pl(len(ids))} here were decided from a suggestion and not checked yet." if ids else
                          "Every suggestion accepted here has been checked.")
         return len(ids)
 
@@ -3778,7 +3786,7 @@ class AssignPage(QWidget):
         c = SR.score(self.M.items, self.sg)
         here, clear = len(self.shown_here()), len(self.shown_here(True))
         pct = f"{c['right_pct']}% right" if c["right_pct"] is not None else "no score yet"
-        self.sg_text.setText(f"<b>{here} suggestion(s) waiting here</b> ({clear} clear). Whole matrix: {c['agreed']} kept, "
+        self.sg_text.setText(f"<b>{here} suggestion{_pl(here)} waiting here</b> ({clear} clear). Whole matrix: {c['agreed']} kept, "
                              f"{c['changed']} changed, {c['rejected']} not right, {c['missed']} missed: <b>{pct}</b>"
                              + (f". {c['unchecked']} accepted, not checked yet." if c["unchecked"] else "."))
         self.sg_clear_btn.setText(f"Accept the clear ones ({clear})"); self.sg_clear_btn.setEnabled(bool(clear))
@@ -4020,7 +4028,7 @@ class AssignPage(QWidget):
             with_subs = False
             if subs:
                 from PySide6.QtWidgets import QMessageBox
-                ans = QMessageBox.question(self, "Copy RFP section", f"Also copy the {len(subs)} subsection(s) under "
+                ans = QMessageBox.question(self, "Copy RFP section", f"Also copy the {len(subs)} subsection{_pl(len(subs))} under "
                                            f"{num} {title}?", QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel)
                 if ans == QMessageBox.Cancel:
                     return None
@@ -4034,7 +4042,7 @@ class AssignPage(QWidget):
         diag.activity("qt_rfp_section_copied", n=len(made))
         self.target = made[0]
         self.after(f"{num or 'RFP section'} copied into the structure as {made[0]}"
-                   + (f" with {len(made) - 1} subsection(s)" if len(made) > 1 else "") + ". Rename or move it to say it your way.")
+                   + (f" with {len(made) - 1} subsection{_pl(len(made) - 1)}" if len(made) > 1 else "") + ". Rename or move it to say it your way.")
         return made
 
     # ------------------------------------------------------------ 3.19.0: parts of the structure
@@ -4204,7 +4212,7 @@ class AssignPage(QWidget):
             SP.set_item_count(self.M, label, answer[2])
         diag.activity("section_pages_set")
         tag = PB.tag(self.M, label)
-        self.after(f"{label}: " + (f"{PB.fmt(PB.pages(self.M, label))} page(s), {PB.SOURCE_NAME[PB.source(self.M, label)].lower()}"
+        self.after(f"{label}: " + (f"{PB.fmt(PB.pages(self.M, label))} page{_pl(PB.fmt(PB.pages(self.M, label)))}, {PB.SOURCE_NAME[PB.source(self.M, label)].lower()}"
                                    if tag else "no page length"))
         return tag
 
@@ -4306,7 +4314,7 @@ class AssignPage(QWidget):
         if rows:
             self.R.ctx(rows)
             diag.activity("compliance_assigned", n=len(rows))
-            self.after(f"{len(rows)} piece(s): support for {rows[0].get('context_for') or 'nothing yet (+ Requirement on the card)'}")
+            self.after(f"{len(rows)} piece{_pl(len(rows))}: support for {rows[0].get('context_for') or 'nothing yet (+ Requirement on the card)'}")
 
     def do_customer(self):
         if self.cx is not None:
@@ -4314,7 +4322,7 @@ class AssignPage(QWidget):
         rows = self.selected()
         if rows:
             self.R.customer(rows)
-            self.after(f"{len(rows)} piece(s): the customer's")
+            self.after(f"{len(rows)} piece{_pl(len(rows))}: the customer's")
 
     def do_clear(self):
         """X: ignored, a decision of its own (3.18.1: grey on the page, counted as decided)."""
@@ -4324,7 +4332,7 @@ class AssignPage(QWidget):
         if rows:
             self.R.ignore(rows)
             diag.activity("compliance_ignored", n=len(rows))
-            self.after(f"{len(rows)} piece(s): ignored")
+            self.after(f"{len(rows)} piece{_pl(len(rows))}: ignored")
             return len(rows)
         return 0
 
@@ -4335,7 +4343,7 @@ class AssignPage(QWidget):
         rows = self.selected()
         if rows:
             self.R.clear(rows)
-            self.after(f"{len(rows)} piece(s): not shredded")
+            self.after(f"{len(rows)} piece{_pl(len(rows))}: not shredded")
             return len(rows)
         return 0
 
