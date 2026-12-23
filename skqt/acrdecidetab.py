@@ -277,6 +277,7 @@ def install(page):
     page.b_next = bar.primary("Next to decide", lambda: next_to_decide(page), "The next find still to decide")
     from . import acrfilter as FI
     page.b_filter = bar.add("Filter", lambda: FI.open_menu(page), "Show another kind of term, or one document's terms")
+    __import__("skqt.acrkey", fromlist=["x"]).install(page, bar)      # 4.310.0: the color key, on a click
     page.decide_bar = bar
     head = page.head_w.layout()
     page.bars.setVisible(False)                            # the two older bars: their buttons stay for the tools
@@ -291,7 +292,6 @@ def install(page):
     row.addWidget(bar)
     from .acrcommentsbox import box as comments_box    # 4.215.0 (CM1): comments counted only when ticked
     page.comments_box = comments_box(lambda: page, lambda: read_again(page))
-    row.addWidget(page.comments_box)
     page.read_said = D.label("", "muted", wrap=False)      # 4.169.2: what Scan again reads, and the file being read
     row.addWidget(page.read_said)
     bar.main_to(row)                                       # 4.309.0: Next to decide ends the row
@@ -302,8 +302,9 @@ def install(page):
     page.show_not_box = QCheckBox("Show Not a term")       # was in On the page's More
     page.show_not_box.setToolTip("Also box the finds you called Not a term, in gray")
     page.show_not_box.toggled.connect(lambda on: page.onpage.set_show_not(on))
-    page.onpage.legend_row.addWidget(page.show_not_box)
     __import__("skqt.acrviewkeep", fromlist=["x"]).install(page)   # 4.187.7: his zoom and place, or each find centered
+    for b in FI.ticks(page):                               # 4.310.0: in Filter; the boxes hold what is ticked, unseen
+        b.setParent(page); b.setVisible(False)
     _together(page)
     from . import acrwords as W
     page.f_status.blockSignals(True)
@@ -372,7 +373,7 @@ def _together(page):
     op.setVisible(True)                                    # the stack had hidden it while As a list showed
     page.decide_view = QWidget()                           # 4.292.0 (his words 2026-12-21 19:35 MT: "The legend also seems to
     dv = QVBoxLayout(page.decide_view); dv.setContentsMargins(0, 0, 0, 0); dv.setSpacing(D.SPACE["s"])   # get stuck with the
-    dv.addWidget(op.legend_w); dv.addWidget(page.decide_split, 1)       # bar ... I think it needs to be above this space")
+    dv.addWidget(page.decide_split, 1)                     # bar ... I think it needs to be above this space"); 4.310.0: on Key
     stack.insertWidget(0, page.decide_view)
     stack.setCurrentIndex(0)
     __import__("skqt.partnames", fromlist=["x"]).decide(page)   # PN-A (4.291.0): the parts name themselves in their hovers

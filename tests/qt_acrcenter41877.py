@@ -66,8 +66,10 @@ op = ap.onpage
 op.fill(keep=False); op.wait(120); pump(20)
 v = op.view
 check("a picture page is shown", op.state == "picture" and op.items, (op.state, len(op.items)))
-check("the box Keep my zoom and place is beside Show Not a term, off at first",
-      ap.keep_view_box.text() == VK.LABEL and not ap.keep_view_box.isChecked() and ap.keep_view_box.isVisibleTo(w))
+from skqt import acrfilter as FI
+check("Keep my zoom and place is in Filter beside Show Not a term, off at first (4.310.0)",
+      ap.keep_view_box.text() == VK.LABEL and not ap.keep_view_box.isChecked()
+      and [a.text() for a in FI.menu(ap).actions() if a.isCheckable()] == ["Include comments", "Show Not a term", VK.LABEL])
 
 
 def mid():

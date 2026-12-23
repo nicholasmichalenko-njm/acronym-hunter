@@ -378,7 +378,7 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   one to remove it, up to six, kept on this PC. Back to the usual four puts back Add, Not a term, Not text or
   Ordinary, and Edit.
 - Drag the bar between the term list and the page to make the list much narrower (4.292.0); the width is kept. The
-  color key is above both, and the Decision Card and those buttons follow the page. The bar shows for one term at a time,
+  Decision Card and those buttons follow the page. The bar shows for one term at a time,
   only while the Decision Card is minimized (4.296.0), and hides while Edit the find is open.
 - In every table, a heading lines up with what is under it (4.292.0).
 - Acronyms > Decide > Filter shows another kind of term, or one document's terms (4.292.0; these were two drop-downs over
@@ -1832,7 +1832,7 @@ ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
   - An other document ticked is read with the files read before, as a customer's document is.
 
 ACRONYMS: INCLUDE COMMENTS OR NOT (4.215.0)
-  - Decide and the Acronym Finder have an Include comments box beside Scan again. Unticked (the start), acronyms written
+  - The Acronym Finder has an Include comments box beside Scan again; on Decide it is in Filter. Unticked (the start), acronyms written
     only in Word comments and Excel cell comments are not found. Tick it and the scan runs again with them counted.
   - The choice is kept on this PC. The Word macros' Acronym Quick Check never reads comments.
 

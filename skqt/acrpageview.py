@@ -84,7 +84,9 @@ class OnPage(QWidget):
                                 ("skipped here", AG.COLORS["skipped"], "transparent"),
                                 ("selected", AG.COLORS["sel"], "rgba(46,123,224,60)")):
             sw = QFrame(); sw.setFixedSize(12, 12); sw.setStyleSheet(f"QFrame{{border:2px solid {col};background:{fill}}}")
-            top.addWidget(sw); top.addWidget(D.label(name, "muted", wrap=False))
+            pair = QWidget(); ph = QHBoxLayout(pair); ph.setContentsMargins(0, 0, 0, 0); ph.setSpacing(6)
+            ph.addWidget(sw); ph.addWidget(D.label(name, "muted", wrap=False)); ph.addStretch(1)
+            top.addWidget(pair)
         __import__("skqt.acrtag", fromlist=["x"]).legend(top)   # 4.169.0: what the tags and their fill mean, on the colours' line (it wraps when narrow)
         mid.addWidget(self.legend_w)
         self.where = D.label("", "muted"); CM.install(self, mid, self.where)    # SF12: its own line, wrapped; 4.296.0: Show Decision Card

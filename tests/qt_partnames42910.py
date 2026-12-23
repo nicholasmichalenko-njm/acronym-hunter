@@ -96,7 +96,7 @@ check("the Filter Button names itself (4.292.0; it was the Show Chooser)", ap.b_
 check("... and still does after the list is filled again", (ap.fill(), ap.b_filter.toolTip().startswith("Filter Button: "))[1], ap.b_filter.toolTip())
 op = ap.onpage
 check("the Place Line names itself", op.where.toolTip() == PN.hover("Place Line"), op.where.toolTip())
-keyed = [x for x in (op.legend_row.itemAt(i).widget() for i in range(op.legend_row.count())) if isinstance(x, QLabel)]
+keyed = op.legend_w.findChildren(QLabel)
 check("the Color Key names itself", keyed and all(PN.hover("Color Key") in x.toolTip() for x in keyed),
       [x.toolTip() for x in keyed][:3])
 from skqt import acrdecidetab as DT

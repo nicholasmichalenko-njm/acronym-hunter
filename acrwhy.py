@@ -100,7 +100,7 @@ def why(session, term, shown=None):
     out["read"], out["near"] = read, near
     if read.get("comments") and not (read["typed"] or read["picture"]):
         r.append(f"The last scan read {term} {read['comments']} time{_pl(read['comments'])}, only in comments, and comments are not counted. "
-                 "Tick Include comments beside Scan again to count them.")
+                 "Tick Include comments (on Decide it is in Filter) to count them.")
     elif read["typed"] or read["picture"]:
         r.append(f"The last scan read {term} {read['typed']} time{_pl(read['typed'])} in typed text and {read['picture']} time{_pl(read['picture'])} in pictures, "
                  "but the finding rules did not take it as a term (a common word, too short, or lower case). Add it by hand "

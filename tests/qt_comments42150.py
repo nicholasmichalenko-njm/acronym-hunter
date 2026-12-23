@@ -82,8 +82,9 @@ w.open_effort("Kestrel")
 w.go("acronyms"); app.processEvents()
 ap = w.acronym_page
 box = getattr(ap, "comments_box", None)
-check("Decide has an Include comments box, beside Scan again", box is not None and box.text() == "Include comments"
-      and box.parent() is ap.decide_row, box and box.text())
+from skqt import acrfilter as FI
+check("Decide has Include comments, in Filter (4.310.0)", box is not None and box.text() == "Include comments"
+      and "Include comments" in [a.text() for a in FI.menu(ap).actions()] and not box.isVisibleTo(w), box and box.text())
 check("it starts unticked", box is not None and not box.isChecked())
 ap.scan([DOC]); wait(ap)
 s = ap.session
