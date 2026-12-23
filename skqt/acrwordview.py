@@ -357,9 +357,14 @@ def _ensure(op, keys, at=None):
     lay["finds"].update(got["finds"]); lay["wants"].update(todo)
 
 
-def _box(op, key, f):
-    """A find's box on its page: the one he drew again (4.316.0), else where its words are."""
-    return __import__("acrfixbox").redrawn([dict(f, box=f["boxes"][0])], op.session.ws, key, f["page"])[0]["box"]
+def _finds(op, key, here):
+    """The finds of a place that are boxed, each with its box on its page: the one he drew again (4.316.0), else its words'."""
+    out = [dict(f, box=f["boxes"][0]) for f in op.wp["lay"]["finds"].get(key) or [] if f["term"] in here and f.get("boxes")]
+    if PD.on(op):
+        return out                                       # a PDF's boxes were moved as they were laid out
+    from acrfixbox import redrawn
+    return [f for pg in sorted({f["page"] for f in out})
+            for f in redrawn([f for f in out if f["page"] == pg], op.session.ws, key, pg)]
 
 
 def items_for(op, key):
@@ -374,10 +379,8 @@ def items_for(op, key):
     _ensure(op, [key], at)
     here = set(terms_at(op, key, at))
     out = []
-    for f in lay["finds"].get(key) or []:
-        if f["term"] not in here or not f.get("boxes"):
-            continue
-        b = op.doc_view.to_scene(f["page"], _box(op, key, f))
+    for f in _finds(op, key, here):
+        b = op.doc_view.to_scene(f["page"], f["box"])
         out.append({"term": f["term"], "box": b, "conf": None, "line": f["term"], "page": f["page"]})
     items = AG.resolve(out, op.session.results, op.gone_here())
     items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
@@ -404,9 +407,7 @@ def draw(op):
         if k == op.key:
             continue
         here, live = set(shown.get(k) or []), set(at.get(k) or [])
-        for f in (lay.get("finds") or {}).get(k) or []:
-            if not f.get("boxes") or f["term"] not in here:
-                continue
+        for f in _finds(op, k, here):
             st = AG.shown_state(res.get(f["term"]) or {})       # as acrpageview.kind: the colors of today
             st = "not" if f["term"] not in live else "list" if st == "tied" else st
             if st == "decide" and SH.has(s, k, f["term"]):
@@ -417,7 +418,7 @@ def draw(op):
                 st = "doubt"
             if st == "not" and not op.show_not:
                 continue
-            b = op.doc_view.to_scene(f["page"], f["boxes"][0] if pdf else _box(op, k, f))
+            b = op.doc_view.to_scene(f["page"], f["box"])
             it = QGraphicsRectItem(QRectF(b[0] - 3, b[1] - 3, b[2] - b[0] + 6, b[3] - b[1] + 6))
             pen = QPen(QColor(AG.COLORS.get(st, "#9CA3AF"))); pen.setWidthF(1.5); pen.setCosmetic(True)
             if st == "not":
