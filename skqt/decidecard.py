@@ -25,7 +25,7 @@ import acrlater as LT
 import acrpages as AG
 import diag
 import keys as K
-from . import design as D, findgrip as _GR
+from . import acrpdfview as PD, design as D, findgrip as _GR
 
 ALSO = "+ Also"
 ALSO_TIP = "Keep this meaning too"
@@ -488,7 +488,7 @@ def state_line(op, t, mk):
     st = (f"For later: {LT.label(m.get('reason'))[0].lower()}" + (f" ({m['note']})" if m.get("note") else "")
           if m else SB._state_words(op.session.results.get(t) or {}))
     st = st[:1].upper() + st[1:]
-    where = "Picture" if getattr(op, "state", "") == "picture" else "Text"
+    where = "Picture" if PD.pictured(op) else "Text"
     got = re.search(r"\(([^()]*)\)\s*$", str(getattr(op, "key", "") or ""))
     return f"{st}. {where}" + (f", {got.group(1)}." if got else ".")
 

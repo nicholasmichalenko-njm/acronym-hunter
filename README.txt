@@ -352,6 +352,10 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   selected; the page glides to it only when it is off screen. Back (or the mouse's back button) returns to the find
   just decided. Show as text switches the file to the text view; Go to page moves to a page. With no page copy yet the
   text shows until Word has made one.
+- PDFS SCROLL TOO (4.300.0): a PDF shows all its pages in the same scrolling view. Pages get their boxes as you scroll
+  to them. A box dragged on another page adds the term at that page. A scanned page that has not been read says "Not read
+  yet. Click to read it." Keep my zoom and place holds your zoom; the page moves only for a find off screen or under the
+  Decision Card. A picture file still shows as one picture, each find in the middle.
 - The card is one size for every find: the size you set with its corner (smaller too), or 410 wide by default (4.296.0; 360 before). What does
   not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
 - A find with parts (LH MLG) has a tab for each part under the term, with the full find last (4.297.0). Each tab takes

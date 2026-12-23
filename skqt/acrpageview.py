@@ -20,7 +20,7 @@ from . import acrdragkeep as _DK, findgrip as _GR
 from . import acrmargin as MG
 from . import acrmove as MV, cardmin as CM
 from . import decidecard as _EF, design as D, parttabs as PT
-from . import acrwordview as WV, cardclear as CC
+from . import acrpdfview as PD, acrwordview as WV, cardclear as CC
 from . import foundview as FV
 from .acrpagetext import PageText                    # 4.213.0: its own module (file size)
 from .acrpageread import _none_here, read_page       # 4.288.0: their own module (file size)
@@ -277,6 +277,8 @@ class OnPage(QWidget):
             srcs, idx = [], None
         if idx is None:                                  # WP-A: a Word file's pages, else its text
             return WV.show(self, path) or WV.text(self, path)
+        if path.lower().endswith(".pdf"):                # WP-B (4.300.0): a PDF's pages scroll like a Word file's
+            return PD.show(self, path, srcs[idx][1], idx)
         if key in _PICS:
             return self.paint(*_PICS[key])
         self.state = "reading"
@@ -288,9 +290,7 @@ class OnPage(QWidget):
 
         def done(res, want=key):
             if isinstance(res, tuple):
-                _PICS[want] = res
-                if len(_PICS) > 30:
-                    _PICS.pop(next(iter(_PICS)))
+                PD.keep(self, want, res)
             try:
                 if self.key == want:
                     self.paint(*res) if isinstance(res, tuple) else self.show_empty(f"The page could not be read ({type(res).__name__}).")
@@ -394,7 +394,7 @@ class OnPage(QWidget):
                 qc.setAlpha(90)                  # SF18: with a find selected, the decided ones fade back
             pen = QPen(qc); pen.setWidthF(3 if i in self.sel else 2); pen.setCosmetic(True)
             if i in self.sel:                    # SF18 (4.168.1; his words 2026-12-09: "The boxes for item being deducted
-                for grow, c_, w_ in ((14, "#FFFFFF", 7), (14, "#D6008F", 4)):     # upon needs to be way more prominent"):
+                for grow, c_, w_ in ((CC.RING * PD.big(self), "#FFFFFF", 7), (CC.RING * PD.big(self), "#D6008F", 4)):     # upon needs to be way more prominent"):
                     ring = QGraphicsRectItem(QRectF(x0 - grow, y0 - grow, (x1 - x0) + 2 * grow, (y1 - y0) + 2 * grow))
                     rp = QPen(QColor(c_)); rp.setWidthF(w_); rp.setCosmetic(True); ring.setPen(rp)   # a thick magenta
                     ring.setZValue(6); sc.addItem(ring); self._drawn.append(ring)                   # ring on white, on top
@@ -562,7 +562,7 @@ class OnPage(QWidget):
     def add_selected(self, words, box=None):
         """4.135.0: the words selected, as a term at this page, in the effort's list (acrselbar.add_words)."""
         from . import acrselbar as SB
-        pic = self.state == "picture"
+        pic = PD.pictured(self)
         return SB.add_words(self, words, read=words if pic else "", area=box if pic else None)
 
     def flag_selected(self, kind=None, note=None):

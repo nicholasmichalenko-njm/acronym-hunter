@@ -12,6 +12,7 @@ above or below the card where there is room. Pinned to the right nothing changes
 from PySide6.QtCore import QEvent, QObject, QRectF, QTimer
 from PySide6.QtGui import QTextCursor
 
+from . import acrpdfview as PD
 from .acrdocview import glide_at, stop_glide
 
 GAP = 8                      # the least room between a find's box and the card
@@ -114,7 +115,7 @@ def find_rect(op, i):
     if op.state == "text":
         return text_rect(op, i).adjusted(-2, -2, 2, 2)
     r = _box_rect(op, i)
-    ring = min(MOST_RING, RING * op.view.transform().m11())
+    ring = min(MOST_RING, RING * PD.big(op) * op.view.transform().m11())
     return r.adjusted(-ring, -ring, ring, ring)
 
 
