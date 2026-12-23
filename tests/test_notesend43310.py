@@ -132,6 +132,15 @@ check("a row for each piece: once in each section, an empty section too", [c.cou
 check("without the effort's notes the rows are as before", not any(says in str(c) for r in MD.rows(M, ds, {})[1] for c in r))
 pack = KO.section_pack(rec, M, labs[1])
 check("the author's packet has it", [(x["text"], x["line"]) for x in pack["notes"]] == [("Gate 3 is closed on Fridays.", says.split(": Gate")[0])] and KO.count(pack)["notes"] == 1)
+import authorpacket as AP
+roles = {"lead": [labs[1]], "with": []}
+before = AP.signature(rec, M, "Dana Ruiz", roles); NS.send(rec, NB.add(rec, "Bring two IDs.", name="Gate call"), "section:" + labs[1], who="R. Diaz")
+now = AP.signature(rec, M, "Dana Ruiz", roles)
+check("a note sent after the packet went out is a reason for the next one, which says so", AP.changes(before, now) == [f"{labs[1]}: the notes for it changed."], AP.changes(before, now))
+old = {"due": now["due"], "calls": [], "sections": {labs[1]: {k: v for k, v in now["sections"][labs[1]].items() if k != "notes"}}}
+NS.take_back(rec, NS.by_section(rec)[labs[1]][1]["id"]); NS.take_back(rec, NS.by_section(rec)[labs[1]][0]["id"])
+check("... a packet from an earlier version is not sent again for nothing", AP.changes(old, AP.signature(rec, M, "Dana Ruiz", roles)) == [])
+NS.send(rec, g, "section:" + labs[1], who="R. Diaz")
 check("... and so has Everything for this section", dict(KO.panel_groups(pack))["Notes for this section"] == [says])
 os.makedirs(os.path.join(eff, "setup")); paths = SD.export(M, os.path.join(eff, "setup"), bins=SD.review_bins(eff)); body = "\n".join(p.text for f in paths for p in Document(f).paragraphs)
 check("the setup document has the line in each section, and nothing that was not sent", body.count(says) == 3 and "Ours only" not in body and "Pointed here before" not in body, body)
