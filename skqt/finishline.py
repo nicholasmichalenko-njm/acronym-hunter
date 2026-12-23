@@ -201,9 +201,12 @@ class FinishLine(QPushButton):
         rec, place, s = self.read()
         ok = DL.tick(rec, s["job"], line, on, place, basis if part else self.basis.get(line), self.me(), part)
         if not ok:
-            self.main.status("The effort's work record cannot be written now, so the tick was not kept. Try again in a moment.")
+            self.main.status(NOT_KEPT)
         if ok and part and s["job"] == "shred":            # 4.325.0: Shred's own check box is the same tick
-            DF.mark_shredded(self.main.ws, part, on); self.main.assign_page.show_queue()
+            try:
+                DF.mark_shredded(self.main.ws, part, on); self.main.assign_page.show_queue()
+            except Exception:  # noqa: BLE001  4.329.0: the tick is kept; Shred reads it at its next refresh
+                diag.swallowed()
         self.worked(); self._keep_work()
         diag.activity("done_line_ticked", n=int(bool(on)))
         self.refresh()
@@ -220,11 +223,17 @@ class FinishLine(QPushButton):
         return True
 
 
+NOT_KEPT = "The effort's work record cannot be written now, so the tick was not kept. Try again in a moment."
+
+
 def shredded(host, file, on):
     """A document ticked on Shred: the line under the title and the board hold the same tick (4.325.0)."""
     line = getattr(host, "finish_line", None)
     try:
-        DF.shredded(WR.Record(host.ws), host.ws, file, on, line.me() if line is not None else None)
+        rec = WR.Record(host.ws)
+        DF.shredded(rec, host.ws, file, on, line.me() if line is not None else None)
+        if not rec.saved:                                  # 4.329.0: said, as the line under the title says it
+            host.status(NOT_KEPT)
         if line is not None:
             line.soon()
     except Exception:  # noqa: BLE001  the check box holds its own mark, which the line reads too

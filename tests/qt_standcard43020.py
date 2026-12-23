@@ -111,6 +111,19 @@ check("a document marked shredded on Shred is complete on the board", SB.every(w
 w.go("assign"); app.processEvents()
 w.finish_line.tick("read", False, c["id"], c["versions"][-1]["id"]); app.processEvents()
 check("... and unticked in the list, Shred's mark is off too", f_ not in w.assign_page.reviewed(), w.assign_page.reviewed())
+# 4.329.0: Shred cannot be told, or the record cannot be written
+real, said = DF.mark_shredded, []
+w.go("assign"); app.processEvents()
+DF.mark_shredded = lambda *a: (_ for _ in ()).throw(OSError("held"))
+check("the tick is kept when Shred's own mark cannot be written, and the line goes on", w.finish_line.tick("read", True, c["id"], c["versions"][-1]["id"]) is True
+      and next(x for x in w.finish_line.s["lines"] if x["line"] == "read")["done"], w.finish_line.s)
+DF.mark_shredded = real; w.finish_line.tick("read", False, c["id"], c["versions"][-1]["id"])
+save, status, w.status = W.write_json, w.status, lambda t, *a, **k: said.append(t)
+W.write_json = lambda p, d: (_ for _ in ()).throw(OSError("held")) if p.endswith(WR.FILE) else save(p, d)
+w.assign_page.file = f_; w.assign_page.mark_reviewed(True)
+W.write_json, w.status = save, status
+check("marked on Shred while the record cannot be written: it says so", any("was not kept" in t for t in said), said)
+w.assign_page.mark_reviewed(False)
 w.go("overview"); app.processEvents()
 check("... and the board says so", SB.every(w.board)[rid]["state"] != DL.COMPLETE, SB.every(w.board)[rid])
 

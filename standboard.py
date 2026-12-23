@@ -44,7 +44,7 @@ def says_of(s):
 
 
 def percent(r):
-    """0 to 100. Begun is never 0, and only Complete is 100: with every piece decided and a tick still owed it says 99."""
+    """0 to 100. Work counted is never 0 (begun with nothing finished yet is), and only Complete is 100: with every piece decided and a tick still owed it says 99."""
     if r["state"] == DL.COMPLETE:
         return 100
     if r["state"] == DL.NOT_STARTED or not r["part"]:
