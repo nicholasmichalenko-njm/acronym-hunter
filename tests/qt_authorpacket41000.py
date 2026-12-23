@@ -92,7 +92,7 @@ w.go("authors"); app.processEvents()
 cmds = [b.text() for b in pg.bar.visible_commands()]
 check("the bar: one main button, Send author packets..., then Read answers...; Send data calls... is gone",
       cmds[:2] == ["Send author packets...", "Read answers..."] and "Send data calls..." not in cmds and pg.bar.main.text() == "Send author packets..."
-      and pg.bar.action("Add a data call...") is not None and len(cmds) <= 5, cmds)
+      and pg.bar.action("Add people...") is not None and not pg.a_call.isVisible() and len(cmds) <= 5, cmds)
 c1 = pg.add({"question": "Past performance on Osprey", "section": TA, "owner": "Dana Ruiz", "due": days(-2)})
 c3 = pg.add({"question": "Risk register", "section": RISK, "owner": "Sam Whitlow", "due": days(3)})
 pg.table.clearSelection(); app.processEvents()

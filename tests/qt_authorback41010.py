@@ -235,8 +235,8 @@ before = copy.deepcopy(pg.rec().data)
 check("a packet sent by 4.100.0, which kept no marks, is read too: a box that says what the effort has changes nothing",
       pg.read([lee2])["storyboards"] == 0 and pg.rec().data == before)
 cmds = [b.text() for b in pg.bar.visible_commands()]
-check("the page has no new control: Send author packets..., Read answers..., and Add a data call... under More", cmds[:2] == ["Send author packets...", "Read answers..."]
-      and len(cmds) <= 5 and pg.bar.action("Add a data call...") is not None, cmds)
+check("the page has no new control: Send author packets..., Read answers..., and Add people... under More (4.319.0)", cmds[:2] == ["Send author packets...", "Read answers..."]
+      and len(cmds) <= 5 and pg.bar.action("Add people...") is not None and not pg.a_call.isVisible(), cmds)
 
 w.close()
 n = sum(checks)

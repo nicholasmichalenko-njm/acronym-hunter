@@ -5723,3 +5723,11 @@ WHAT THE APP ALREADY KNOWS, CARRIED FORWARD (4.312.0)
   - Technical Editing > Copy Review: Add as the next draft puts the edited copy on Documents. Until then no tool takes it
     for a draft.
   - Documents > Add Documents: Yes, it's a new version, on a file that looks like a document already here.
+
+AUTHORS STARTS WITH PEOPLE (4.319.0)
+  - Overview > Authors: Add people... puts names on the effort. It is the button on the empty tab, and under More after that.
+  - Everyone on the effort has a row. Sections says what they lead or write, or No Section Yet. People with no section and
+    nothing owed come last, and get no packet.
+  - Give a section in Matrix opens Matrix, By section: double-click a section's Lead and pick the person.
+  - Add a data call... is off the tab. One already in the effort still shows on its owner's row and goes in their packet.
+    With the pages set aside showing (Settings), the command is under More again.

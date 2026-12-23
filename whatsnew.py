@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.319.0": ["Authors, on the Overview, starts with people (your words of 2026-12-23: \"add a data call is not waht i was expecting in the authors tab\"; your pick: \"Add people first\"). Its first button is Add People..., which puts names on the effort. Everyone on the effort has a row: the sections they lead or write, or No Section Yet. Give a Section in Matrix opens the matrix where you set who leads each section.",
+                "Add a data call... is off the tab. A data call already in an effort still shows on its owner's row and goes in their packet. Settings > Show the pages set aside brings the command back under More."],
     "4.312.0": ["The proposal's due date is one date everywhere: Calendar, Overview, Submission Check, the kickoff packets and the printed effort. A date "
                 "the app read in the customer's documents shows at once as read, not confirmed, and Confirm the date settles it.",
                 "Submission Check knows that the customer's Vol I is your Volume I, reads page limits from the customer's tables, and offers the "
@@ -792,8 +794,6 @@ WHATS_NEW = {
     "3.58.0": ["Check and Submit > Final Check: one ready-to-send report per volume on its Word file and its PDF, with Pass, Fail or Needs a person on every line: compliance, page limits (every page counts until you tick one out), format rules, structure and the TOC's page numbers, acronyms, leftovers, the proprietary legend and page marking, and the PDF as the portal takes it. Export records it in the effort record. Submission Check and Final Checks are its tabs."],
     "3.57.0": ["The menu focuses on production: My Work, Draft Status, Wall of Truth, Storyboards, Data calls, Color Reviews and Kickoff packets are set aside for now (Settings > Roles shows them again). Final Checks > Leftovers finds the setup's reference text, hidden and white text, comments, tracked changes and placeholders before a volume goes out. Files in OneDrive or SharePoint folders, open in Word or holding others' tracked changes say so when read; Stationkeeper never saves over a file it read."],
     "3.56.0": ["Plan > Setup: the starting draft each author writes in. Start from headings typed, a Word outline or an RFP, no Review needed; set each section's lead, contributors, due date, pages and PM direction; choose what fills the sections; make it on each volume's template, and give authors already writing just their changes."],
-    "3.55.0": ["Shred > Requirements: every requirement in one file, labelled by kind, exported as a draft matrix or filed to an effort. Compare is one space: customer versions with decisions, or any two files with the redline."],
-    "3.54.0": ["Technical Edit: copy review of a Word draft by rules (Chicago with one to nine spelled out, plain language, the customer's words, leftovers, banned phrases, spelling), accept or skip each finding, and make an edited copy with tracked changes and comments. The style sheet keeps each effort's own decisions."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

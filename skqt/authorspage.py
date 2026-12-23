@@ -19,7 +19,12 @@ leaves the PC.
 
 4.117.0 (M3 of claude/stationkeeper-effort-menu-direction.md; Nicholas "Agreed", 2026-12-05 00:13 MT): Authors is a tab
 of the Overview, not a menu entry. The two tabs inside it are a switch at its top, Authors | Questions, the side that
-is on shown filled (switch()); the Overview's at-a-glance carries the whole-effort line and opens it."""
+is on shown filled (switch()); the Overview's at-a-glance carries the whole-effort line and opens it.
+
+4.319.0 (AU-1 of the same page, open item 251; his words 2026-12-23, "add a data call is not waht i was expecting in the
+authors tab", and his card pick, "Add people first"): the tab starts with people. Add people... puts names on the
+effort's own list (people.add_names); everyone on it has a row, No Section Yet until they lead or write one, with a
+button to Matrix, the one place a lead is set. Add a data call... is under More only while the pages set aside show."""
 import datetime, os
 
 from PySide6.QtCore import Qt
@@ -39,7 +44,7 @@ from saydate import day as say_day
 
 COLS = ("Author", "Out", "Back", "Late", "Not sent yet", "Next due", "Sections")
 ITEM_COLS = ("Item", "Status", "Due", "For", "What we need")
-EMPTY = ("No authors yet", "An author is anyone who leads or writes a section in Setup, or who owns a data call.", "Add a data call...")
+EMPTY = ("No authors yet", "Add the people on this effort, then give each a section in Matrix.", "Add people...")
 
 
 SB_NEED = "The storyboard: key message, approach, features with benefit and proof, a graphic idea"
@@ -88,19 +93,25 @@ class AuthorsPage(QWidget):
         v.setContentsMargins(0, D.SPACE["s"], 0, 0); v.setSpacing(D.SPACE["s"])
         self.bar = CommandBar()
         self.bar.primary("Send author packets...", lambda: self.send(),
-                         "One Word file per author: their assignment, their tasks (storyboards, then data calls) and what they "
+                         "One Word file per author: their assignment, their tasks and what they "
                          "need to know. For the authors picked, or for everyone with something owed or changed when no row is "
                          "picked. Nothing is sent by the app: you send the files.")
-        self.bar.add("Read answers...", lambda: self.read(), "Returned files, read in one go: each data call answer goes back on its "
-                     "data call, each storyboard box on its section's storyboard, and each question into the Question log. "
+        self.bar.add("Read answers...", lambda: self.read(), "Returned files, read in one go: each answer goes back to what was asked, "
+                     "each storyboard box to its section's storyboard, and each question into the Question log. "
                      "Reading a file twice changes nothing.")
-        self.bar.more("Add a data call...", lambda: self.add(), "Ask the author picked for what a section needs")
+        self.bar.more("Add people...", lambda: self.add_people(), "Put names on this effort's people. Each has a row here, and "
+                      "every list of names offers them.")
+        self.a_call = self.bar.more("Add a data call...", lambda: self.add(), "Ask the author picked for what a section needs")
         v.addWidget(self.bar)
         self.line = D.label("", "label"); v.addWidget(self.line)
         self.table = D.head_like(_table(COLS, (220, 70, 70, 70, 110, 120)), range(1, 6), Qt.AlignCenter)
         self.table.itemSelectionChanged.connect(self.fill_items)
         v.addWidget(self.table, 3)
-        self.who = D.label("", "muted", wrap=False); v.addWidget(self.who)
+        self.who = D.label("", "muted", wrap=False)
+        self.b_matrix = D.button("Give a section in Matrix", None, lambda: self.to_matrix(),        # 4.319.0
+                                 "Opens Matrix, By section, where each section's lead is set in its Lead column")
+        wr = QHBoxLayout(); wr.setContentsMargins(0, 0, 0, 0); wr.setSpacing(D.SPACE["m"])
+        wr.addWidget(self.who); wr.addWidget(self.b_matrix); wr.addStretch(1); v.addLayout(wr)
         self.sent = D.label("", "muted", wrap=False); v.addWidget(self.sent); self.sent.hide()
         self.items = _table(ITEM_COLS, (130, 120, 110, 280))
         self.items.setSelectionMode(QAbstractItemView.SingleSelection)
@@ -110,7 +121,7 @@ class AuthorsPage(QWidget):
         self.qlog = QuestionLog(self)
         self.tabs.addTab(first, "Authors"); self.tabs.addTab(self.qlog, "Question log")
         self.tabs.setTabToolTip(1, "What authors asked in their packets, and your answers. For a question to the customer, use the Q&A log.")
-        self.empty = D.EmptyState(EMPTY[0], EMPTY[1], EMPTY[2], lambda: self.add())
+        self.empty = D.EmptyState(EMPTY[0], EMPTY[1], EMPTY[2], lambda: self.add_people())
         outer.addWidget(self.empty, 1)
         self.mark_switch(0)
 
@@ -149,7 +160,10 @@ class AuthorsPage(QWidget):
     def fill(self):
         rec = self.rec()
         keep = [r["name"] for r in self.picked()]
-        self.rows = AO.rows(rec, self.M()) if rec is not None else []
+        self.rows = AO.rows(rec, self.M(), people=self.host.people()) if rec is not None else []
+        import menufocus as MF
+        from . import modes
+        self.a_call.setVisible("datacalls" not in MF.hidden(modes.settings()))      # 4.319.0: set aside with its page
         loose = len(AO.unowned(rec)) if rec is not None else 0
         nq = self.qlog.fill()                                    # 4.102.0: the Question log, and how many wait on him
         import authorq as AQ
@@ -164,7 +178,7 @@ class AuthorsPage(QWidget):
         self.empty.setVisible(none)
         self.line.setText(AO.line(self.rows, loose))
         t = D.tokens()
-        crit = QColor(t.get("crit", "#B91C1C"))
+        crit, muted = QColor(t.get("crit", "#B91C1C")), QColor(t["muted"])
         self.table.blockSignals(True)
         self.table.setRowCount(len(self.rows))
         for r, row in enumerate(self.rows):
@@ -178,6 +192,8 @@ class AuthorsPage(QWidget):
                     it.setToolTip(tip)
                 if row["late"] and c in (0, 3):
                     it.setForeground(crit)
+                if c == 6 and not AO.has_section(row):
+                    it.setForeground(muted)
                 self.table.setItem(r, c, it)
         self.table.clearSelection()
         self.table.blockSignals(False)
@@ -194,7 +210,9 @@ class AuthorsPage(QWidget):
         else:
             names = sel[0]["name"] if len(sel) == 1 else f"{len(sel)} authors"
             self.who.setText(f"{names}: {len(self.calls)} item" + ("" if len(self.calls) == 1 else "s") if self.calls
+                             else f"{names}: no section yet." if not any(AO.has_section(r) for r in sel)
                              else f"{names}: nothing out and nothing back yet.")
+        self.b_matrix.setVisible(any(not AO.has_section(r) for r in (sel or self.rows)))
         sent = AP.last_text(self.rec(), sel[0]["name"]) if len(sel) == 1 else ""       # 4.100.0: when their packet last went
         self.sent.setText(sent + "." if sent else ""); self.sent.setVisible(bool(sent))
         t = D.tokens()
@@ -223,6 +241,29 @@ class AuthorsPage(QWidget):
             return []
         import compliance as C
         return [C.outline_label(o) for o in M.outline]
+
+    def add_people(self, answer=None):
+        """4.319.0: names typed onto the effort's people (people.add_names, the one list every picker offers); the first one
+        added is picked. Returns the names. answer (tests): the text typed."""
+        from .people import add_names
+        got = add_names(self.host, "Add people", parent=self, answer=answer)
+        if got:
+            self.switch(0)
+            self.fill()
+            self.table.clearSelection()
+            self.select(got[0])
+        return got
+
+    def to_matrix(self):
+        """4.319.0: Matrix By section, where a section's lead is set; the status line says how, for the person picked."""
+        who = [r["name"] for r in self.picked() if not AO.has_section(r)]
+        if self.host.go("matrix") is False or self.host.review is None:
+            return False                                         # Matrix's own empty page says what it needs
+        mp = self.host.matrix_page
+        mp.switch("outline")
+        if mp._lead_col >= 0:
+            self.host.status("Double-click a section's Lead and pick " + (f"{who[0]}." if len(who) == 1 else "who writes it."))
+        return True
 
     def add(self, values=None):
         """A new data call, for the author picked. The Data calls page's own window and its own add."""
@@ -276,7 +317,7 @@ class AuthorsPage(QWidget):
         names = [n for n in ppl if (not sel or AO.key(n) in want) and AP.wanted(rec, M, n, ppl[n])]
         if not names:
             self.host.status("Nothing is owed by " + ", ".join(r["name"] for r in sel) + ", and nothing changed since their last packet."
-                             if sel else "Nobody is owed a packet: no section has a lead or a writer, and no open data call has an owner.")
+                             if sel else "Nobody is owed a packet: no section has a lead or a writer yet.")
             return []
         if folder is None:
             start = self.host.out_path("kickoff_packets") if self.host.effort_path else os.path.expanduser("~")

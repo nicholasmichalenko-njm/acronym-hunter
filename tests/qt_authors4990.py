@@ -99,7 +99,7 @@ w.go("authors"); app.processEvents()
 check("the tab opens the page under Overview, with Overview lit", w.stack.currentWidget() is pg and w.page_title.text() == "Overview"
       and w._tab_keys[-2:] == ["authors", "custqa"] and w.step_btns["home"].isChecked(), (w.page_title.text(), w._tab_keys))
 btns = [b.text() for b in pg.empty.findChildren(QPushButton)]
-check("with no author: one sentence and one button", pg.empty.isVisibleTo(w) and btns == ["Add a data call..."] and not pg.bar.isVisibleTo(w)
+check("with no author: one sentence and one button", pg.empty.isVisibleTo(w) and btns == ["Add people..."] and not pg.bar.isVisibleTo(w)
       and not pg.table.isVisibleTo(w) and not pg.items.isVisibleTo(w), btns)
 
 TA = "1.1 Technical Approach"
@@ -111,8 +111,9 @@ check("whoever leads or writes a section is an author, with nothing out", sorted
 lee = names.index("Lee Okafor")
 check("... the row says the sections, the labels on hover", pg.table.item(lee, 6).text() == "Leads 1, writes in 1"
       and "1.2 Risk" in pg.table.item(lee, 6).toolTip(), pg.table.item(lee, 6).text())
-check("the bar: one main button, Send author packets... (4.100.0: was Send data calls...), and Read answers...; Add a data call... under More",
-      [b.text() for b in pg.bar.visible_commands()][:2] == ["Send author packets...", "Read answers..."] and len(pg.bar.visible_commands()) <= 5,
+check("the bar: one main button, Send author packets... (4.100.0: was Send data calls...), and Read answers...; Add people... under More (4.319.0: Add a data call... only with the pages set aside showing)",
+      [b.text() for b in pg.bar.visible_commands()][:2] == ["Send author packets...", "Read answers..."] and len(pg.bar.visible_commands()) <= 5
+      and pg.bar.action("Add people...") is not None and not pg.a_call.isVisible(),
       [b.text() for b in pg.bar.visible_commands()])
 
 # data calls: one late for Dana, one not sent for Lee, one out for Sam (no section), one answered
