@@ -117,7 +117,7 @@ check("each row names its kind the pass's way", nx["SOW"]["kind"] == "Redline We
 check("one action each, worked out from the kind and the file", (nx["SOW"]["label"], nx["Pricing Form"]["label"], nx["Technical Volume"]["label"],
       nx["Signed Certification"]["label"]) == ("Make a Word file", "Attach a file...", "Open in Outline", "Attach a file..."), {n: x["label"] for n, x in nx.items()})
 check("the line: Nothing yet, its file, the proposal's due date", DN.line(nx["SOW"]).startswith("Nothing yet  ·  Its file: ")
-      and "Due 2027-04-02" in DN.line(nx["SOW"]) and "No file yet" in DN.line(nx["Pricing Form"]), DN.line(nx["SOW"]))
+      and "Due Apr 2, 2027" in DN.line(nx["SOW"]) and "No file yet" in DN.line(nx["Pricing Form"]), DN.line(nx["SOW"]))
 btns = {c: dp.board.cards[cards[c]["id"]].act for c in cards}
 check("each card carries its one action as a button", btns["SOW"] is not None and btns["SOW"].text() == "Make a Word file"
       and btns["Technical Volume"].text() == "Open in Outline")

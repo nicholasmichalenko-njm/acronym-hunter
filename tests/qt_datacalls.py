@@ -62,7 +62,7 @@ Rv.req([a], TA); SD.set_lm(M, [a], "L")
 check("Data calls is a tab of the Overview, as Customer Q&A is (4.170.0, DH1)", ("datacalls", "Data calls") in TABS["home"] and ("custqa", "Customer Q&A") in TABS["home"])
 w.go("datacalls"); app.processEvents()
 pg = w.datacalls_page
-check("the page opens, empty", w.stack.currentWidget() is pg and pg.empty.isVisible() and "No data calls" in pg.summary.text())
+check("the page opens, empty", w.stack.currentWidget() is pg and pg.blank.isVisible() and pg.blank.title.text() == "No data calls yet")
 check("the sections offered are the response structure's", TA in pg.sections())
 c1 = pg.add({"question": "Give the thermal vacuum test history of the Kestrel bus: dates, cycles, anomalies.", "section": TA,
              "req": "L.4.2", "words": "150 to 250 words", "example": "Three TVAC campaigns since 2024, each 8 cycles...",
