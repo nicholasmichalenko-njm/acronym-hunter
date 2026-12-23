@@ -356,6 +356,21 @@ class AnyOrder(unittest.TestCase):
         except (g.NotAllowed, g.NotYours, g.Locked):
             pass
 
+    def test_two_answers_in_the_same_second_end_the_same_everywhere(self):
+        st, pid = fresh(); g.add_person(st, AV)
+        m = g.add_mark(st, pid, 1, "pin", [1, 1], AV, "x"); v2(st, pid)
+        real, late = g.now, "2099-01-01T00:00:00"
+        a, b = g.clone(st), g.clone(st)
+        try:
+            g.now = lambda: late
+            J.answer(a, pid, m, AV, True); J.answer(b, pid, m, AV, False)
+        finally:
+            g.now = real
+        one, two = g.clone(a), g.clone(b)
+        J.merge(one, b, AV); J.merge(two, a, AV)
+        self.assertEqual(g.mark(one, pid, 1, m)["answers"], g.mark(two, pid, 1, m)["answers"])
+        self.assertEqual((len(g.mark(one, pid, 1, m)["answers"]), J.open_in(g.picture(one, pid))), (2, 1))   # Not Fixed keeps it open
+
     def test_the_printed_width_picked_last_wins(self):
         st, pid = fresh(); other = g.clone(st)
         J.set_printed(st, pid, "half"); J.merge(other, st, JO)
@@ -367,6 +382,17 @@ class AnyOrder(unittest.TestCase):
 
 
 class OnDisk(unittest.TestCase):
+    def test_a_pack_is_never_opened_over_a_review_that_cannot_be_read(self):
+        s = grstore.Store(tempfile.mkdtemp())
+        st, _pid = fresh(); eid = s.current(); st["effort"]["id"] = eid; s.save(eid, st)
+        pack = os.path.join(tempfile.mkdtemp(), "a.skrpack"); s.export_pack(eid, JO, pack)
+        path = os.path.join(s.folder(eid), "review.json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write('{"pics": [cut off')
+        with self.assertRaises(OSError):
+            s.import_pack(pack, into=eid)
+        self.assertEqual(open(path, encoding="utf-8").read(), '{"pics": [cut off')
+
     def test_a_format_3_file_is_read_as_format_4(self):
         s = grstore.Store(tempfile.mkdtemp())
         st, pid = fresh()

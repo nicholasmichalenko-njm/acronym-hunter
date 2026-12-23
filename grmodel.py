@@ -217,7 +217,7 @@ def live(st, pid, n, me):
 
 def last_answer(m):
     """The answer that counts for a thread checked on a later version (grjoin.answer): the latest."""
-    return max(m.get("answers") or [], key=lambda a: (a["at"], a["by"]), default=None)
+    return max(m.get("answers") or [], key=lambda a: (a["at"], not a["fixed"], a["by"]), default=None)
 
 
 def last_say(m):

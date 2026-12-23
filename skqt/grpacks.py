@@ -65,7 +65,8 @@ class Packs:
                                                                        folder), 8000)
         return paths
 
-    def open_pack(self, path=None):
+    def open_pack(self, path=None, came=()):
+        """came: what the packs opened just before it brought in, told together (several dropped at once)."""
         path = path or QFileDialog.getOpenFileName(self, "Open a Review Pack", os.path.expanduser("~"), PACKS)[0]
         if not path:
             return None
@@ -76,7 +77,8 @@ class Packs:
             D.tell(self, "Open a Review Pack", "That file could not be opened as a Review Pack: " + str(e))
             return None
         self.open_effort(eid)
-        self.news.tell(counts["news"])
+        self.news.tell(list(came) + counts["news"])
+        self.came = list(came) + counts["news"]
         self.statusBar().showMessage("Review Pack opened." if counts["news"] else "Review Pack opened: nothing new.", 8000)
         return eid
 
@@ -102,8 +104,9 @@ class Packs:
         packs = [p for p in paths if p.lower().endswith(".skrpack")]
         old = [p for p in paths if p.lower().endswith(".skreview")]
         pics = [p for p in paths if p not in packs and p not in old]
+        self.came = []
         for p in packs:
-            self.open_pack(p)
+            self.open_pack(p, self.came)
         for p in old:
             self.open_old(p)
         if not pics:

@@ -11,8 +11,8 @@ tmp = tempfile.mkdtemp()
 os.environ["SK_REVIEW_HOME"] = os.path.join(tmp, "home")
 import graphicsreview_main as G  # noqa: E402  (the network guard first, as the program does)
 import grjoin as J, grmodel as M, grstore  # noqa: E402
-from PySide6.QtCore import QEvent, QPointF, Qt  # noqa: E402
-from PySide6.QtGui import QColor, QFont, QImage, QMouseEvent, QPainter  # noqa: E402
+from PySide6.QtCore import QEvent, QMimeData, QPointF, Qt, QUrl  # noqa: E402
+from PySide6.QtGui import QColor, QDropEvent, QFont, QImage, QMouseEvent, QPainter  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QPushButton  # noqa: E402
 from skqt import grcompare as GC, grdialogs as D, grwin  # noqa: E402
@@ -128,6 +128,12 @@ check("late feedback on v1 is told and shows on v2", "1 late mark on v1" in d.ne
       and late in d.comments.cards and d.n == 2, d.news.said.text())
 check("... the late decision is under that person's name, and not v2's", "On v1: " + M.NOT_APPROVED in d.files.decisions.was.get(RI, "")
       and M.strictest(d.version()) == M.NO_DECISION and d.files.card_of[pid].tag.text() == M.NO_DECISION, d.files.decisions.was)
+two = [pack(a, "drop1"), pack(b, "drop2")]
+k = win("k", SA, designer=True)
+carry = QMimeData(); carry.setUrls([QUrl.fromLocalFile(x) for x in [p0] + two])
+drop = QDropEvent(QPointF(5, 5), Qt.CopyAction, carry, Qt.LeftButton, Qt.NoModifier); k.dropEvent(drop); app.processEvents()
+check("several packs dropped at once: what each brought in is told", "new, from " + JO in k.news.said.text() and "late" in k.news.toolTip() + k.news.said.text(),
+      k.news.said.text())
 d.news.close_btn.click(); check("the line about the pack can be closed", not d.news.isVisibleTo(d))
 
 # ---------------------------------------------------------------- two designers upload apart

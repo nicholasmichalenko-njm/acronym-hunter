@@ -368,7 +368,8 @@ class Store:
             next((e["id"] for e in self.s["efforts"] if e["name"].lower() == str(eff.get("name", "")).lower()), None)
         sender = str(head.get("from") or "")
         try:                                     # a trial merge first: a damaged pack changes nothing
-            J.merge(self.load(eid) if eid else g.new_state("trial", "trial"), g.clone(src), sender=sender)
+            saved = self.read_saved(eid) if eid else None        # one that cannot be read stops here: nothing is saved over it
+            J.merge(saved or g.new_state("trial", "trial"), g.clone(src), sender=sender)
         except (TypeError, AttributeError, KeyError, ValueError, IndexError) as e:
             raise NotAPack("the pack's review could not be read") from e
         if eid is None:
@@ -377,7 +378,7 @@ class Store:
             p = self.picture_path(eid, name)
             if not os.path.exists(p):
                 _write(p, data)
-        st = self.load(eid)
+        st = self.read_saved(eid) or self.load(eid)
         before = g.clone(st)
         counts = J.merge(st, src, sender=sender)
         counts["news"] = J.news(before, st, src)

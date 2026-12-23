@@ -40,7 +40,8 @@ def widths(std):
 
 def printed_width(std, key, pw, ph):
     """How wide a picture of pw by ph pixels prints: the width picked, less when it would run off the page's height."""
-    w, h = widths(std).get(key) or widths(std)["full"]
+    ways = widths(std)
+    w, h = ways.get(key) or ways["full"]
     return min(w, h * pw / ph) if pw and ph else w
 
 

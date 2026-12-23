@@ -293,6 +293,7 @@ class MarkItem(QGraphicsItem):
             self._pin(p, c, s)
         else:
             self._badge(p, c, s)
+        p.setOpacity(1.0)                            # what is picked shows plainly, an earlier version's mark too
         if self.selected_look:
             sel = QPen(QColor("#4dabf7"), 1, Qt.DashLine); sel.setCosmetic(True)
             p.setPen(sel); p.setBrush(Qt.NoBrush)
@@ -310,11 +311,13 @@ class MarkItem(QGraphicsItem):
         """AK 1 on the person's color, from left, the same as its comment thread's (4.323.0: initials, so two people's
         first marks are told apart)."""
         words = str(self.mark.get("label") or self.mark.get("no", ""))
-        p.setOpacity(0.85 if self.mark.get("old") else p.opacity())
+        whole = p.opacity()
+        p.setOpacity(0.85 if self.mark.get("old") else whole)
         f = QFont(); f.setPixelSize(max(1, int(d * 0.6))); f.setBold(True); p.setFont(f)
         r = QRectF(left, middle - d / 2, max(d, p.fontMetrics().horizontalAdvance(words) + d * 0.6), d)
         p.setPen(Qt.NoPen); p.setBrush(c); p.drawRoundedRect(r, d / 2, d / 2)
         p.setPen(QColor("#FFFFFF")); p.drawText(r, Qt.AlignCenter, words)
+        p.setOpacity(whole)
 
     def _badge(self, p, c, s):
         d = 22 / s

@@ -189,11 +189,12 @@ def _join_comments(dm, sm, own, n):
 
 
 def _join_answers(dm, sm):
-    have = {(a["by"], a["at"], a["on"]) for a in dm.get("answers", [])}
+    """Every answer is kept, once. In the same second Not Fixed comes last, so it counts: the thread stays open."""
+    have = {(a["by"], a["at"], a["on"], a["fixed"]) for a in dm.get("answers", [])}
     new = [{"by": str(a["by"]), "at": str(a["at"]), "on": str(a["on"]), "fixed": bool(a["fixed"])}
-           for a in sm.get("answers", []) if (a["by"], a["at"], a["on"]) not in have]
+           for a in sm.get("answers", []) if (a["by"], a["at"], a["on"], bool(a["fixed"])) not in have]
     if new:
-        dm["answers"] = sorted(dm.get("answers", []) + new, key=lambda a: (a["at"], a["by"]))
+        dm["answers"] = sorted(dm.get("answers", []) + new, key=lambda a: (a["at"], not a["fixed"], a["by"], a["on"]))
     return len(new)
 
 
