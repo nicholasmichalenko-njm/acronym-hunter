@@ -2,6 +2,12 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.305.0": ["Marking a formatting rule in Shred opens no window. The menu shows what the piece sets, its value, where it applies and what "
+                "the effort uses now. Confirm it, or choose Use 12 pt for Kestrel, or Keep 11 pt, and Flag It (with your effort's name).",
+                "Formatting in the menu opens on the effort, titled with its name, with What the Customer Requires first: each rule, a link to its "
+                "piece in Shred, what the effort uses, Met or Not met, and the button that settles it. Global Standards is one click away.",
+                "The matrix and its Excel export have a Formatting group: the customer's formatting rules, with their source and status. None of them "
+                "is a section to write, and none is counted."],
     "4.304.0": ["In Shred, every piece says where it goes: a section of the outline, or Formatting, at the top of the menu and beside "
                 "the page. Show in Matrix and Show in Formatting open it there.",
                 "Match a customer heading to a section once. With Everything under L.4.1 ticked, what you mark under it goes to the same "
@@ -783,10 +789,6 @@ WHATS_NEW = {
     "3.40.0": ["Covers, title pages and back covers: Word draws the preview on a PC with Word; each page keeps its kind (flow, "
                "table or placed) and is never converted; Edit in Word keeps what you save as a new version; the layout "
                "editor lists Text on the page with Add text and Add a field."],
-    "3.39.0": ["Data calls (beside Customer Q&A): ask experts for what a section needs, with how much and an example; one Word "
-               "file per person; answers read back and placed in the section for its author.",
-               "Color Reviews: every reviewer comment, from the packet or Word comments in the drafts, gets Accept, Reject with a "
-               "reason, or Done, with an owner and a due date; the recovery gates hold until every comment has one."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

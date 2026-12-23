@@ -107,7 +107,7 @@ def line(parent, host, after=None):
     lab.setOpenExternalLinks(False)
 
     def say():
-        lab.setText(summary(opts_now(host)) + " <a href='reftext'>Change in Effort Formatting</a>")
+        lab.setText(summary(opts_now(host)) + " <a href='reftext'>Change in Formatting</a>")
 
     def go(_h):
         open_window(parent, host)

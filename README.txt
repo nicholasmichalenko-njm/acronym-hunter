@@ -1549,6 +1549,17 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+FORMATTING: WHAT THE CUSTOMER REQUIRES (4.305.0)
+  - In Shred, a piece that sets a font, margins, spacing or a page limit shows what it sets, its value, where it applies,
+    its exceptions, and what the effort uses now. Confirm takes a rule the effort already meets. When it does not, choose
+    Use (the effort takes the customer's value) or Keep, and Flag It (nothing changes, and the rule shows Not met).
+    Enter never chooses between the two. A piece the app cannot read asks for the parts in the menu.
+  - Take the Mark Off removes the rule. A value the effort took stays until you change it on Formatting.
+  - Formatting in the menu opens on the open effort, under its name, with What the Customer Requires first. The switch at the
+    top goes to the Global Standards. Every setting opens the full editor on the effort. Setup no longer has a button for it.
+  - Matrix has a Formatting group under the table, and Export to Excel writes it on a sheet named Formatting. The rules in it
+    are not sections to write: they are in no count, not on Assign and not on Outline.
+
 SHRED: WHERE EACH PIECE GOES (4.304.0)
   - Select a piece: Goes to, at the top of the menu, shows its section of the outline, or Formatting. Pick another section
     from the list to change it. The label beside the page shows the section's number, or no section yet.

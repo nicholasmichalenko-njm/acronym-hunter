@@ -203,7 +203,7 @@ sp = w.setup_page
 d = MakeDialog(sp, ST.ready(M, None))
 check("Make the setup: no reference-text rows", not d.findChildren(QLineEdit) and not d.findChildren(QCheckBox))
 check("... one line: what will be used, with the link", d.ref_line.text().startswith("Reference text: 9 kinds in the file, 9 hidden.")
-      and "Change in Effort Formatting" in d.ref_line.text(), d.ref_line.text())
+      and "Change in Formatting" in d.ref_line.text(), d.ref_line.text())
 links = [x.text() for x in d.lines if "href" in x.text()]
 check("... an open line links to where it is fixed", any("still open" in t and "href='assign'" in t for t in links), [x.text() for x in d.lines])
 d.go_fix("assign"); pump()
