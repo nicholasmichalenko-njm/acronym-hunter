@@ -1046,14 +1046,6 @@
  "skqt/grwin.py": {
   "review": [
    {
-    "s": "Review Packs (*.skrpack)",
-    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
-   },
-   {
-    "s": "Stationkeeper Review files (*.skreview)",
-    "why": "GR1's first files, made by Stationkeeper Review (the program's earlier name), opened as an effort"
-   },
-   {
     "s": "Graphics Review",
     "why": "the program's own name, Graphics Review (GR1, a separate program for marking up graphics; his words 2026-12-14 23:59 MT: \"Graphics Review is a good name\"), not the Shred page"
    },
@@ -1074,35 +1066,11 @@
     "why": "the program's own name, Graphics Review (GR1, a separate program for marking up graphics; his words 2026-12-14 23:59 MT: \"Graphics Review is a good name\"), not the Shred page"
    },
    {
-    "s": "Delete %s from Files? It has %d version%s, %d mark%s and %d ",
-    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
-   },
-   {
-    "s": "Where to save the Review Packs",
-    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
-   },
-   {
-    "s": "Wrote %d Review Pack%s in %s.",
-    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
-   },
-   {
     "s": "Graphics Review ",
     "why": "the program's own name, Graphics Review (GR1, a separate program for marking up graphics; his words 2026-12-14 23:59 MT: \"Graphics Review is a good name\"), not the Shred page"
    },
    {
-    "s": "Open a Review Pack",
-    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
-   },
-   {
-    "s": "Review Pack opened: ",
-    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
-   },
-   {
-    "s": "The Review Packs could not be written: ",
-    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
-   },
-   {
-    "s": "That file could not be opened as a Review Pack: ",
+    "s": "Delete %s from Files? It has %d version%s, %d mark%s and %d ",
     "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
    }
   ]
@@ -1388,6 +1356,46 @@
    {
     "s": "sentence",
     "why": "a row's key 'sentence' (the submission register's data)"
+   }
+  ]
+ },
+ "skqt/grpacks.py": {
+  "review": [
+   {
+    "s": "Review Packs (*.skrpack)",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Stationkeeper Review files (*.skreview)",
+    "why": "GR1's first files, made by Stationkeeper Review (the program's earlier name), opened as an effort"
+   },
+   {
+    "s": "Where to save the Review Packs",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Wrote %d Review Pack%s in %s.",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Review Pack opened.",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Review Pack opened: nothing new.",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "Open a Review Pack",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "The Review Packs could not be written: ",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
+   },
+   {
+    "s": "That file could not be opened as a Review Pack: ",
+    "why": "a Review Pack, Graphics Review's file for sending an effort's review (GR1; his words 2026-12-14 22:19 MT, File > Export > Review Pack), not the Shred page"
    }
   ]
  }

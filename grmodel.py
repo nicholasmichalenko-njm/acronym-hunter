@@ -1,16 +1,18 @@
 """Graphics Review: one effort's review state and every change to it (GR1, open item 162; graphics direction page,
-"Graphics Review: the design as tried"). Standard library only, no files: grstore.py keeps the state on disk.
+"Graphics Review: the design as tried"). Standard library only, no files: grstore.py keeps the state on disk, grjoin.py
+joins two states and checks an earlier version's threads on the newest one (4.323.0).
 
 An effort's state is plain JSON. Pictures have versions (v1, v2, ...); only the newest version that is not deleted is
 open, and an earlier one is locked. Marks are drawn on a version in picture pixels; each mark has a thread of comments.
 Only the person who drew a mark moves, restyles or deletes it; only a comment's poster edits or deletes it; anyone may
-give a thumbs-up; only a Designer resolves a thread or (4.285.0) uploads a new version. Decisions are per person: a decision closes the version for the
-person who made it, and only them, until they undo it. Deletes leave the id in "gone" so a Review Pack carries them."""
+give a thumbs-up; only a Designer resolves a thread or (4.285.0) uploads a new version. Decisions are per person: a
+decision closes the version for the person who made it, and only them, until they undo it. Deletes leave the id in "gone"
+so a Review Pack carries them."""
 import copy
 import datetime
 import uuid
 
-FORMAT = 3                                   # formats.py "review file" (an effort's review.json); 3 adds Scribble
+FORMAT = 4                                   # formats.py "review file" (an effort's review.json); 4: grjoin.py
 APP = "Graphics Review"
 KINDS = ("box", "circle", "arrow", "highlight", "text", "pin", "strike", "replace", "scribble")
 KIND_NAMES = {"box": "Box", "circle": "Circle", "arrow": "Arrow", "highlight": "Highlight", "text": "Text",
@@ -50,6 +52,18 @@ def now():
     return datetime.datetime.now().replace(microsecond=0).isoformat()
 
 
+def after(*ats, at=None):
+    """A time (now, or at) later than every one given, so what happened next always sorts next: two changes in one
+    second, or a PC whose clock is behind."""
+    at, last = now() if at is None else at, max((a for a in ats if a), default="")
+    if at > last:
+        return at
+    try:
+        return (datetime.datetime.fromisoformat(last) + datetime.timedelta(seconds=1)).isoformat()
+    except ValueError:
+        return last + "+"
+
+
 def uid():
     return uuid.uuid4().hex[:12]
 
@@ -83,7 +97,9 @@ def add_person(st, name, role="Author", color=None):
     p = person(st, name)
     if p:
         return p
-    p = {"name": name, "role": role, "color": color or COLORS[len(st["people"]) % len(COLORS)]}
+    used = {x["color"] for x in st["people"]}
+    free = next((c for c in COLORS if c not in used), COLORS[len(st["people"]) % len(COLORS)])
+    p = {"name": name, "role": role, "color": color or free, "picked": bool(color)}   # picked: someone chose it (4.323.0)
     st["people"].append(p)
     return p
 
@@ -103,7 +119,7 @@ def color_of(st, name):
 
 
 def set_color(st, name, color):
-    add_person(st, name)["color"] = color
+    add_person(st, name).update(color=color, picked=True)
 
 
 def set_role(st, name, role, roles):
@@ -199,8 +215,23 @@ def live(st, pid, n, me):
     return not locked(st, pid, n) and not my_decision(version(st, pid, n), me)
 
 
+def last_answer(m):
+    """The answer that counts for a thread checked on a later version (grjoin.answer): the latest."""
+    return max(m.get("answers") or [], key=lambda a: (a["at"], a["by"]), default=None)
+
+
+def last_say(m):
+    """When a thread was last resolved, unresolved or answered."""
+    return max([(m.get(k) or {}).get("at", "") for k in ("resolved", "unresolved")] +
+               [a["at"] for a in m.get("answers") or []])
+
+
 def is_resolved(m):
-    return bool(m.get("resolved"))
+    """Closed: resolved by a Designer, or answered Fixed on a later version; whichever was said last."""
+    a = last_answer(m)
+    if a is None or a["at"] < last_say(m):
+        return bool(m.get("resolved"))
+    return a["fixed"]
 
 
 def open_count(v):
@@ -216,11 +247,28 @@ def strictest(v):
     return NO_DECISION
 
 
-def _live(st, pid, n, me):
+def need_live(st, pid, n, me):
     if locked(st, pid, n):
         raise Locked("v%d is locked." % n)
     if my_decision(version(st, pid, n), me):
         raise Locked("You have decided on this version. Undo Decision to change it.")
+
+
+def _talk(st, pid, n, me):
+    """May this person add to a thread of version n? As on any live version; and an earlier version's threads take
+    replies on the newest one (4.323.0). Returns the newest version's id then, else None."""
+    p = picture(st, pid)
+    v, cur = version(st, pid, n), newest(p)
+    if v is cur or v.get("deleted"):
+        need_live(st, pid, n, me)
+        return None
+    need_live(st, pid, cur["n"], me)
+    return cur["id"]
+
+
+def _said_here(c, on):
+    if on and c.get("on") != on:
+        raise Locked("This was written on an earlier version, which is locked.")
 
 
 def _own(m, me):
@@ -230,7 +278,7 @@ def _own(m, me):
 
 # ------------------------------------------------------------------------------------------------ pictures and versions
 def _version(n, name, file, w, h, by, at=None):
-    return {"n": n, "name": name, "file": file, "w": int(w), "h": int(h), "by": by, "at": at or now(), "marks": [],
+    return {"id": uid(), "n": n, "name": name, "file": file, "w": int(w), "h": int(h), "by": by, "at": at or now(), "marks": [],
             "next": 1, "decisions": {}, "dlog": []}
 
 
@@ -245,7 +293,9 @@ def add_version(st, pid, name, file, w, h, by):
         raise NotAllowed("Only a Designer uploads a new version.")
     p = picture(st, pid)
     n = max(v["n"] for v in p["versions"]) + 1
-    p["versions"].append(_version(n, name, file, w, h, by))
+    v = _version(n, name, file, w, h, by, after(*(x["at"] for x in p["versions"])))
+    v["next"] = max(x["next"] for x in p["versions"])     # 4.323.0: a mark's number is used once in a picture
+    p["versions"].append(v)
     return n
 
 
@@ -281,13 +331,22 @@ def revert(st, pid, to_n, by, keep_marks):
     moved = [m for m in cur["marks"]] if keep_marks else []
     for v in [x for x in p["versions"] if x["n"] > to_n]:
         st["gone"]["marks"].extend(m["id"] for m in v["marks"] if m not in moved)
+    gone = [x["id"] for x in p["versions"] if x["n"] > to_n]
+    last = max(x["next"] for x in p["versions"])
     p["versions"] = [x for x in p["versions"] if x["n"] <= to_n]
     target.pop("deleted", None)
     for m in moved:
-        m["no"] = target["next"]
-        target["next"] += 1
+        fit_number(target, m)
         target["marks"].append(m)
-    p.setdefault("reverts", []).append({"to": to_n, "by": by, "at": now()})
+    target["next"] = max(last, target["next"])
+    p.setdefault("reverts", []).append({"to": to_n, "to_id": target["id"], "gone": gone, "by": by, "at": now()})
+
+
+def fit_number(v, m):
+    """A mark joining version v keeps its number, unless the same person already has that number there."""
+    if any(x["by"] == m["by"] and x["no"] == m["no"] for x in v["marks"]):
+        m["no"] = max([v["next"]] + [x["no"] + 1 for x in v["marks"]])
+    v["next"] = max(v["next"], m["no"] + 1)
 
 
 def delete_version(st, pid, n, by):
@@ -337,7 +396,7 @@ def _clean_geom(kind, geom):
 def add_mark(st, pid, n, kind, geom, by, note="", text="", style=None, at=None):
     if kind not in KINDS:
         raise ValueError(kind)
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     v = version(st, pid, n)
     m = {"id": uid(), "no": v["next"], "kind": kind, "geom": _clean_geom(kind, geom), "by": by, "at": at or now(),
          "text": text, "style": dict(style or {}), "resolved": None, "comments": []}
@@ -349,7 +408,7 @@ def add_mark(st, pid, n, kind, geom, by, note="", text="", style=None, at=None):
 
 
 def move_mark(st, pid, n, mid, dx, dy, by):
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     m = mark(st, pid, n, mid)
     _own(m, by)
     g = m["geom"]
@@ -360,21 +419,21 @@ def move_mark(st, pid, n, mid, dx, dy, by):
 
 
 def set_geom(st, pid, n, mid, geom, by):
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     m = mark(st, pid, n, mid)
     _own(m, by)
     m["geom"] = _clean_geom(m["kind"], geom)
 
 
 def set_text(st, pid, n, mid, text, by):
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     m = mark(st, pid, n, mid)
     _own(m, by)
     m["text"] = text
 
 
 def set_style(st, pid, n, mid, style, by):
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     m = mark(st, pid, n, mid)
     _own(m, by)
     for k, (lo, hi) in STYLE_LIMITS.items():
@@ -384,7 +443,7 @@ def set_style(st, pid, n, mid, style, by):
 
 
 def delete_mark(st, pid, n, mid, by):
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     m = mark(st, pid, n, mid)
     _own(m, by)
     version(st, pid, n)["marks"].remove(m)
@@ -397,36 +456,40 @@ def _comment(by, text, at=None):
 
 
 def add_comment(st, pid, n, mid, by, text, at=None):
-    _live(st, pid, n, by)
+    on = _talk(st, pid, n, by)
     m = mark(st, pid, n, mid)
     if is_resolved(m):
         raise Locked("This thread is resolved.")
     if not text.strip():
         raise ValueError("Write something first.")
     c = _comment(by, text, at)
+    if on:
+        c["on"] = on                                     # a reply given on a later version
     m["comments"].append(c)
     return c["id"]
 
 
 def edit_comment(st, pid, n, mid, cid, by, text):
-    _live(st, pid, n, by)
+    on = _talk(st, pid, n, by)
     c = comment(st, pid, n, mid, cid)
     _own(c, by)
+    _said_here(c, on)
     c["text"] = text.strip()
     c["edited"] = now()
 
 
 def delete_comment(st, pid, n, mid, cid, by):
-    _live(st, pid, n, by)
+    on = _talk(st, pid, n, by)
     c = comment(st, pid, n, mid, cid)
     _own(c, by)
+    _said_here(c, on)
     mark(st, pid, n, mid)["comments"].remove(c)
     st["gone"]["comments"].append(cid)
 
 
 def toggle_ack(st, pid, n, mid, cid, by):
     """A thumbs-up: anyone, the poster included, as a passive 'seen'."""
-    _live(st, pid, n, by)
+    _talk(st, pid, n, by)
     c = comment(st, pid, n, mid, cid)
     if by in c["acks"]:
         c["acks"].remove(by)
@@ -437,28 +500,34 @@ def toggle_ack(st, pid, n, mid, cid, by):
 def resolve(st, pid, n, mid, by):
     if not is_designer(st, by):
         raise NotAllowed("Only a Designer resolves a thread.")
-    _live(st, pid, n, by)
-    mark(st, pid, n, mid)["resolved"] = {"by": by, "at": now()}
+    need_live(st, pid, n, by)
+    m = mark(st, pid, n, mid)
+    m["resolved"] = {"by": by, "at": after(last_say(m))}
 
 
 def unresolve(st, pid, n, mid, by):
     if not is_designer(st, by):
         raise NotAllowed("Only a Designer resolves a thread.")
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     m = mark(st, pid, n, mid)
+    at = after(last_say(m))
     m["resolved"] = None
-    m["unresolved"] = {"by": by, "at": now()}
+    m["unresolved"] = {"by": by, "at": at}
 
 
 # ------------------------------------------------------------------------------------------------ decisions
+def _next_say(v, by):
+    return after(*(r["at"] for r in v["dlog"] if r["by"] == by))
+
+
 def decide(st, pid, n, by, word):
     word = renamed(word)
     if word not in DECISIONS:
         raise ValueError(word)
-    _live(st, pid, n, by)
+    need_live(st, pid, n, by)
     v = version(st, pid, n)
     v["decisions"][by] = word
-    v["dlog"].append({"by": by, "d": word, "at": now()})
+    v["dlog"].append({"by": by, "d": word, "at": _next_say(v, by)})
 
 
 def undo_decision(st, pid, n, by):
@@ -466,15 +535,18 @@ def undo_decision(st, pid, n, by):
     if locked(st, pid, n) or by not in v["decisions"]:
         return False
     del v["decisions"][by]
-    v["dlog"].append({"by": by, "d": UNDONE, "at": now()})
+    v["dlog"].append({"by": by, "d": UNDONE, "at": _next_say(v, by)})
     return True
 
 
 def decision_rows(st, pid, n):
-    """The Decision List: one row per person, their current decision and when, deciders first (newest first)."""
-    v = version(st, pid, n)
+    """The Decision List: one row per person, their current decision and when, deciders first (newest first). was: for
+    someone with no decision here, (version, decision) of the last earlier version they decided on (4.323.0): shown,
+    never counted for this one."""
+    p, v = picture(st, pid), version(st, pid, n)
+    before = {k: (x["n"], d) for x in live_versions(p) if x["n"] < n for k, d in x["decisions"].items()}
     names = [p["name"] for p in st["people"]]
-    for k in list(v["decisions"]) + [r["by"] for r in v["dlog"]]:
+    for k in list(v["decisions"]) + [r["by"] for r in v["dlog"]] + list(before):
         if k not in names:
             names.append(k)
     rows = []
@@ -484,7 +556,7 @@ def decision_rows(st, pid, n):
         if d:
             hits = [r["at"] for r in v["dlog"] if r["by"] == k and r["d"] == d]
             at = hits[-1] if hits else None
-        rows.append({"by": k, "d": d or NO_DECISION, "at": at})
+        rows.append({"by": k, "d": d or NO_DECISION, "at": at, "was": None if d else before.get(k)})
     decided_rows = sorted([r for r in rows if r["d"] != NO_DECISION], key=lambda r: r["at"] or "", reverse=True)
     rest = sorted([r for r in rows if r["d"] == NO_DECISION], key=lambda r: r["by"].lower())
     return decided_rows + rest
@@ -541,110 +613,3 @@ def sort_label(how, people=()):
 def pack_state(st):
     """What a Review Pack carries of an effort: the whole state (pictures travel beside it, by fingerprint)."""
     return clone(st)
-
-
-def _merge_comments(dm, sm, sender, n):
-    for sc in sm["comments"]:
-        dc = next((c for c in dm["comments"] if c["id"] == sc["id"]), None)
-        if dc is None:
-            dm["comments"].append(clone(sc))
-            n["comments"] += 1
-        else:
-            if sc["by"] == sender:
-                dc["text"], dc["edited"] = sc["text"], sc.get("edited")
-            dc["acks"] = sorted(set(dc["acks"]) | set(sc["acks"])) if sc["by"] != sender else dc["acks"]
-            if sender in sc["acks"] and sender not in dc["acks"]:
-                dc["acks"].append(sender)
-            if sender in dc["acks"] and sender not in sc["acks"]:
-                dc["acks"].remove(sender)
-    dm["comments"].sort(key=lambda c: c["at"])
-
-
-def _merge_mark(dm, sm, sender, sender_role, n):
-    if sm["by"] == sender:
-        dm["geom"], dm["text"], dm["style"] = list(sm["geom"]), sm["text"], dict(sm["style"])
-    if sm.get("resolved") and not dm.get("resolved"):
-        u = dm.get("unresolved")
-        if not u or u["at"] < sm["resolved"]["at"]:
-            dm["resolved"] = dict(sm["resolved"])
-            n["res"] += 1
-    elif dm.get("resolved") and not sm.get("resolved") and sender_role == "Designer" and sm.get("unresolved") \
-            and sm["unresolved"]["at"] > dm["resolved"]["at"]:
-        dm["resolved"] = None
-        dm["unresolved"] = dict(sm["unresolved"])
-        n["res"] += 1
-    _merge_comments(dm, sm, sender, n)
-
-
-def _merge_version(dv, sv, sender, sender_role, gone, n):
-    dv["next"] = max(dv["next"], sv["next"])
-    if sv.get("deleted") and not dv.get("deleted"):
-        dv["deleted"] = dict(sv["deleted"])
-    elif dv.get("deleted") and not sv.get("deleted") and sender_role == "Designer":
-        dv.pop("deleted", None)
-    if sv.get("replaced") and (not dv.get("replaced") or sv["replaced"]["at"] > dv["replaced"]["at"]):
-        for k in ("name", "file", "w", "h", "replaced"):
-            dv[k] = clone(sv[k])
-    for k, d in sv["decisions"].items():
-        if k not in dv["decisions"] or k == sender:
-            dv["decisions"][k] = renamed(d)
-    if sender in dv["decisions"] and sender not in sv["decisions"] and \
-            any(r["by"] == sender and r["d"] == UNDONE for r in sv["dlog"]):
-        del dv["decisions"][sender]
-    have = {(r["by"], r["at"], r["d"]) for r in dv["dlog"]}
-    dv["dlog"].extend(clone(r) for r in sv["dlog"] if (r["by"], r["at"], r["d"]) not in have)
-    dv["dlog"].sort(key=lambda r: r["at"])
-    for sm in sv["marks"]:
-        if sm["id"] in gone["marks"]:
-            continue
-        dm = next((m for m in dv["marks"] if m["id"] == sm["id"]), None)
-        if dm is None:
-            dv["marks"].append(clone(sm))
-            n["marks"] += 1
-            n["comments"] += len(sm["comments"])
-        else:
-            _merge_mark(dm, sm, sender, sender_role, n)
-    dv["marks"] = [m for m in dv["marks"] if m["id"] not in gone["marks"]]
-    for m in dv["marks"]:
-        m["comments"] = [c for c in m["comments"] if c["id"] not in gone["comments"]]
-
-
-def merge(dst, src, sender):
-    """Fold a Review Pack's state into this effort's. New things are added; the sender's own edits and decisions win;
-    thumbs-up are joined; resolves come in, and a Designer's later unresolve is honoured; deletes are carried.
-    Opening the same pack twice changes nothing the second time. Returns counts for the message."""
-    n = {"pics": 0, "versions": 0, "marks": 0, "comments": 0, "res": 0}
-    sender_role = role_of(src, sender)
-    for pp in src["people"]:
-        if not person(dst, pp["name"]):
-            dst["people"].append(clone(pp))
-        elif pp["name"] == sender:
-            person(dst, sender)["color"] = pp["color"]
-    gone = {k: sorted(set(dst["gone"][k]) | set(src.get("gone", {}).get(k, []))) for k in dst["gone"]}
-    dst["gone"] = gone
-    for sp in src["pics"]:
-        if sp["id"] in gone["pics"]:
-            continue
-        dp = next((p for p in dst["pics"] if p["id"] == sp["id"]), None)
-        if dp is None:
-            dst["pics"].append(clone(sp))
-            n["pics"] += 1
-            continue
-        for rv in sp.get("reverts", []):
-            if rv not in dp.get("reverts", []):
-                dp.setdefault("reverts", []).append(clone(rv))
-                dp["versions"] = [v for v in dp["versions"] if v["n"] <= rv["to"] or
-                                  any(s["n"] == v["n"] and s["at"] == v["at"] for s in sp["versions"])]
-        for sv in sp["versions"]:
-            dv = next((v for v in dp["versions"] if v["n"] == sv["n"]), None)
-            if dv is None:
-                dp["versions"].append(clone(sv))
-                dp["versions"].sort(key=lambda v: v["n"])
-                n["versions"] += 1
-            else:
-                _merge_version(dv, sv, sender, sender_role, gone, n)
-    dst["pics"] = [p for p in dst["pics"] if p["id"] not in gone["pics"]]
-    for p in dst["pics"]:
-        for v in p["versions"]:
-            v["marks"] = [m for m in v["marks"] if m["id"] not in gone["marks"]]
-    return n

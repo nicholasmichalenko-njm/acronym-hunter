@@ -227,6 +227,7 @@ def decided(rec, left, total, who=None, by=None):
 
 # ------------------------------------------------------------------ graphics, redlines, submission
 def _graphics(ws, effort_path, M):
+    import grjoin as J
     import grmodel as G
     import grstore as GS
     folder = ws.p("graphics_review")
@@ -238,7 +239,7 @@ def _graphics(ws, effort_path, M):
     pics = [p for p in G.live_pictures(st.load(st.current())) if G.newest(p)]
     if not pics:
         return {}
-    n = sum(G.open_count(G.newest(p)) for p in pics)
+    n = sum(J.open_in(p) for p in pics)
     ok = sum(1 for p in pics if G.strictest(G.newest(p)) in (G.APPROVED_AS_IS, G.WITH_CHANGES))
     return {"threads": {"left": n, "detail": f"{n} open" if n else "None open"}, "approved": {"left": len(pics) - ok, "total": len(pics)}}
 

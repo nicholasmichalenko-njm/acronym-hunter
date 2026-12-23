@@ -59,8 +59,8 @@ rw = w.graphicsreview_page.win
 img = QImage(300, 60, QImage.Format_ARGB32); img.fill(QColor("#ffffff")); pic = os.path.join(tmp, "kestrel_ops.png"); img.save(pic)
 rw.upload([pic]); app.processEvents()
 pid = rw.pid
-check("the in-app review has Check acronyms beside the zoom", isinstance(rw.check_btn, QToolButton)
-      and rw.check_btn.isVisibleTo(w) and rw.check_btn.text() == "Check acronyms")
+check("the in-app review has Check Picture beside the zoom", isinstance(rw.check_btn, QToolButton)
+      and rw.check_btn.isVisibleTo(w) and rw.check_btn.text() == "Check Picture")
 review_before = open(os.path.join(rw.store.folder(rw.eid), "review.json"), encoding="utf-8").read()
 list_before = hashlib.sha1(open(LIST, "rb").read()).hexdigest()
 seen = []
@@ -111,8 +111,37 @@ check("... a GIF too, at its own size", got == ["png"])
 IC.run(rw, read=lambda data: [])
 check("a picture with no words read says so, not that every term is fine", rw.statusBar().currentMessage() == IC.NOTHING_READ)
 zw = ReviewWindow(grstore.Store(os.path.join(tmp, "zip")), "", edition="author")
-check("the Author edition has no Check acronyms", not hasattr(zw, "check_btn")
-      and not any(b.text() == "Check acronyms" for b in zw.findChildren(QToolButton)))
+check("the Author edition has no Check Picture", not hasattr(zw, "check_btn")
+      and not any(b.text() == "Check Picture" for b in zw.findChildren(QToolButton)))
+# 4.323.0 (GV-1): the same reading finds text too small at the printed width
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont, QPainter
+import grjoin as J
+sm = QImage(1950, 400, QImage.Format_RGB32); sm.fill(QColor("#ffffff"))
+p = QPainter(sm); p.setPen(QColor("#000000")); LINES = []
+for y, px, words in ((40, 25, "KTV pass times"), (160, 50, "KTV flight path")):       # 6 pt and 12 pt at 6.5 in
+    f = QFont("DejaVu Sans"); f.setPixelSize(px); p.setFont(f); m = p.fontMetrics()
+    p.drawText(40, y + m.ascent(), words); LINES.append(((35, y, 45 + m.horizontalAdvance(words), y + m.height()), words, 0.9, "read"))
+p.end(); pic4 = os.path.join(tmp, "kestrel_small.png"); sm.save(pic4); rw.upload([pic4]); app.processEvents()
+reads = []
+rw.check_btn.blockSignals(True); rw.check_btn.setChecked(True); rw.check_btn.blockSignals(False)
+found = IC.run(rw, read=lambda d: reads.append(1) or LINES)
+blue = [i for i in rw.check_items if i.pen().color().name() == IC.SMALL]
+check("a line under the effort's smallest graphic text at full width is outlined in blue, with its size", found == [] and len(blue) == 1
+      and blue[0].toolTip() == "About 6 pt when printed 6.5 in wide; the smallest allowed is 8 pt", [i.toolTip() for i in blue])
+check("... and the status line says so, as an estimate", "1 line that looks too small when printed (an estimate)" in rw.statusBar().currentMessage(),
+      rw.statusBar().currentMessage())
+IC.show_widths(rw)
+check("the button's menu has the three widths, from the effort's page", [a.text() for a in rw.width_acts.values()]
+      == ["Full Width (6.5 in)", "Half Width (3.25 in)", "Sideways Page (9 in)"] and rw.width_acts["full"].isChecked())
+rw.width_acts["half"].trigger(); app.processEvents()
+check("Half Width judges it again with no new reading, and is kept with the picture", len(rw.check_small) == 2 and reads == [1]
+      and J.printed(M.picture(rw.st, rw.pid)) == "half" and rw.check_btn.isChecked()
+      and grstore.Store(rw.store.home).load(rw.eid)["pics"][-1]["printed"]["w"] == "half", rw.check_small)
+rw.check_btn.setChecked(False)
+check("turning it off takes every outline away", rw.check_items == [] and rw.check_lines == [])
+
+
 def reader_here():
     try:
         A.scan_readings(open(pic, "rb").read())
@@ -133,5 +162,5 @@ if reader_here():
 
 MO.save(my_name="", home_layout={}, hide_other_roles=False, rail_collapsed=[])
 n = sum(checks)
-print(f"QT CHECK ACRONYMS 4.287.0 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
+print(f"QT CHECK PICTURE 4.287.0, 4.323.0 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")
 sys.exit(0 if n == len(checks) else 1)
