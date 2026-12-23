@@ -181,7 +181,7 @@ CM.minimize(op); app.processEvents()                       # 4.296.0: the bar an
 q = op.quick
 check("a clicked find: four icon buttons right under it", q is not None and q.isVisible() and len(q.btns) == 4)
 r = op.sel_rect().translated(op.text.viewport().geometry().topLeft())
-check("... under the find (or above it), never over it", q.geometry().top() >= r.bottom() or q.geometry().bottom() <= r.top(),
+check("... at the find, never over it (CC-A: beside it when that covers fewer finds)", not q.geometry().intersects(r),
       (q.geometry(), r))
 check("... a typed find: the third is Ordinary word", q.third == "ordinary")
 t = b.terms[0]
