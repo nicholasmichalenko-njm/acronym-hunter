@@ -21,6 +21,8 @@ check("days inside a saved line", SD.words("Task added: Draft 1.1 (owner K. Park
 check("a number that is not a day stays", SD.words("NOIA-26-R-0042, 2026-99-99", T) == "NOIA-26-R-0042, 2026-99-99")
 check("a file's name keeps its own date", all(SD.words(x, T) == x for x in ("Read Draft 2026-12-20.docx", "SOW_2026-12-20.pdf",
       "2026-12-20-notes.txt", "rev-2026-12-20")), [SD.words(x, T) for x in ("Read Draft 2026-12-20.docx", "2026-12-20-notes.txt")])
+check("a time with a zone or a fraction leaves no tail", [SD.words("at 2026-12-20T09:05:00" + x + ", done", T) for x in ("Z", ".123", ".5Z", "-07:00")]
+      == ["at Dec 20, 9:05 a.m., done"] * 4, [SD.words("at 2026-12-20T09:05:00" + x + ", done", T) for x in ("Z", ".123", ".5Z", "-07:00")])
 check("a day that ends a sentence is still read", SD.words("due 2026-12-20.", T) == "due Dec 20.", SD.words("due 2026-12-20.", T))
 
 # a cut date put straight in what a page says
