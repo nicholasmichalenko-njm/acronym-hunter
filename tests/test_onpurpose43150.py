@@ -97,6 +97,15 @@ sh = json.load(open(p, encoding="utf-8"))
 row = sh["volumes"][V]["choices"][0]
 check("the macros' file: each choice still in the draft, its place and its comment", sh["format"] == 1 and len(sh["volumes"][V]["choices"]) == 2 and row["context"][row["at"]:].startswith("GCS")
       and row["comment"].startswith("On purpose"), row)
+import leftovers as LO, donefacts as DF
+w1 = os.path.join(tmp, "with words.docx"); OP.with_comments(d1, w1, OP.choices(ws, V))
+r = LO.check(w1)
+check("Submission Check: comments on choices are named, apart from a person's and from the setup's references",
+      r["counts"][LO.CHOICE] == 2 and not r["counts"][LO.REFS] and not r["counts"][LO.COMMENT] and "First Use" in LO.WHY[LO.CHOICE], r["counts"])
+check("... in its one line", LO.summary(r) == "2 comments by Stationkeeper on choices", LO.summary(r))
+OP.write_shared(path, ws, V, d3, undone=2)
+check("the board: choices undone are still to answer, for the draft they were read in", DF.undone(path, V, "three.docx") == 2
+      and DF.undone(path, V, "four.docx") == 0 and DF.undone(path, "Volume II", "three.docx") == 0)
 OP.unmark(ws, V, got[0]); check("taken back", len(OP.choices(ws, V)) == 1 and OP.choices(ws, V)[0]["how"] == "both")
 ws.set(OP.KEY, "damaged"); check("a damaged setting reads as none", OP.choices(ws, V) == [])
 n = sum(checks); print(f"{n}/{len(checks)}")

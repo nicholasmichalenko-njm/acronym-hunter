@@ -33,7 +33,7 @@ MAKING = "Word is making the draft's pages; they show here when they are ready. 
 DRAWING = "Drawing the draft's pages..."
 AGAIN = "This draft was saved again since it was read, so its pages are not shown. <a href='again'>Read it again</a>"
 RING, PAD = "sel", 3
-STATE_COLOR = {"To decide": "decide", "Accepted": "list", "Denied": "skipped"}
+STATE_COLOR = {"To decide": "decide", "Accepted": "list", "Denied": "skipped", "On Purpose": "list"}
 
 
 def stamp(path):
@@ -231,6 +231,8 @@ class Pages(QObject):
         if f is None:
             return self.say("")
         p, term = self._main(f), html.escape(f["term"])
+        if p is None and f["kind"] == "gone":            # 4.315.0 (BD-E)
+            return self.say(f"{term} is no longer in this volume.")
         if p is None:
             where = f"in {html.escape(f['figure'])}" if f.get("figure") else "in a picture, a text box or words split across two pages"
             return self.say(f"{term} is {where}, so it is not marked on the pages.")

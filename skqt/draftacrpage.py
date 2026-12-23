@@ -19,6 +19,7 @@ import diag
 import draftvols as DV
 import firstusefix as FX
 from . import design as D, programdocpick as PDP
+from . import purposebox as PB
 from .commandbar import CommandBar
 
 COLS = ["Volume", "Draft", "Used before it is spelled out", "Spelled out again"]
@@ -81,7 +82,9 @@ class DraftAcrPage(QWidget):
         off (his answer UO2: each place is his to decide)."""
         fix, leave = self.review.words(f)
         self.b_fix.setText(fix); self.b_leave.setText(leave)
-        self.b_all.setEnabled(f is None or f.get("kind") != "once")
+        kind = (f or {}).get("kind")
+        self.b_all.setEnabled(kind not in ("once", *PB.KINDS))
+        self.b_fix.setEnabled(kind not in (PB.KEPT, PB.GONE))    # 4.315.0 (BD-E): nothing to put back
 
     # ------------------------------------------------------------ state
     def M(self):

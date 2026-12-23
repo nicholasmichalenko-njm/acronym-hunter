@@ -11,7 +11,7 @@ Before: with_comments writes a copy with a Word comment on each choice (setupcom
 them). After: check says which were undone, and put_back is the finding acrfix.fix writes as a tracked change in a copy.
 The draft itself is only read. Rules only (No AI); nothing leaves the PC.
 
-mark(ws, volume, path, term, meaning, para, start, end, reason, who) -> the choice; unmark(ws, volume, choice); choices(ws, volume)
+mark(ws, volume, path, term, meaning, para, start, end, reason, who) -> the choice; unmark and let_go(ws, volume, choice); choices(ws, volume)
 check(choices, path) -> [{"choice", "state": KEPT | UNDONE | GONE, "para", "start", "end", "was", "now", "text"}]
 with_comments(path, out, choices) -> how many; take_out(path) -> how many
 write_shared(effort_path, ws, volume, path) -> the macros' file, on_purpose.json"""
@@ -36,7 +36,8 @@ def _all(ws):
 
 
 def choices(ws, volume):
-    return _all(ws).get(volume or "", [])
+    """The volume's choices; one let go is left out."""
+    return [c for c in _all(ws).get(volume or "", []) if not c.get("let_go")]
 
 
 def _same(a, b):
@@ -63,6 +64,14 @@ def mark(ws, volume, path, term, meaning, para, start, end, reason="", who=""):
 def unmark(ws, volume, choice):
     allv = _all(ws)
     allv[volume or ""] = [x for x in allv.get(volume or "", []) if not _same(x, choice)]
+    ws.set(KEY, allv)
+
+
+def let_go(ws, volume, choice, on=True):
+    """Not on purpose anymore (on), or kept again as it was (Undo)."""
+    allv = _all(ws)
+    allv[volume or ""] = [{**{k: v for k, v in x.items() if k != "let_go"}, **({"let_go": True} if on else {})} if _same(x, choice) else x
+                          for x in allv.get(volume or "", [])]
     ws.set(KEY, allv)
 
 
@@ -102,6 +111,13 @@ def _places(texts, term, meaning):
             nth = count[k] = count.get(k, -1) + 1
             out.append({"para": i, "start": s, "end": e, "how": how, "text": tx[s:e], "nth": nth, "sentence": F.show(tx[cuts[k]:cuts[k + 1]]).strip()})
     return out
+
+
+def places(path, term, meaning):
+    """Each place of a term in a draft, to choose from: [{"para", "start", "end", "how", "text", "sentence", "first"}]."""
+    texts, body = _read(path)
+    first = next(iter(_places(body, term, meaning)), None)
+    return [dict(o, first=bool(first) and (o["para"], o["start"]) == (first["para"], first["start"])) for o in _places(texts, term, meaning)]
 
 
 def _bare(sentence, term, meaning):
@@ -184,12 +200,18 @@ def take_out(path):
 
 
 # ------------------------------------------------------------------ the macros' file
-def write_shared(effort_path, ws, volume, path):
-    """on_purpose.json: for each volume, the choices its draft still has, where Word finds them, and their comments."""
+def shared_path(effort_path):
+    import effortdata as ED
+    return os.path.join(ED.folder(effort_path), FILE)
+
+
+def write_shared(effort_path, ws, volume, path, undone=0):
+    """on_purpose.json: for each volume, the choices its draft still has, where Word finds them, and their comments;
+    undone: how many choices this draft undid are still to answer (the Overview board counts them)."""
     if not effort_path:
         return ""
     import effortdata as ED
-    p = os.path.join(ED.folder(effort_path), FILE)
+    p = shared_path(effort_path)
     try:
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
@@ -207,6 +229,6 @@ def write_shared(effort_path, ws, volume, path):
                          "find": r["text"][r["start"]:r["end"]], "comment": words(r["choice"])})
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     data = {"format": FORMAT, "written": now, "volumes": dict(data.get("volumes") or {})}
-    data["volumes"][volume or ""] = {"draft": os.path.basename(path), "checked": now, "choices": rows}
+    data["volumes"][volume or ""] = {"draft": os.path.basename(path), "checked": now, "choices": rows, "undone": int(undone)}
     ED._write(p, json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8"))
     return p

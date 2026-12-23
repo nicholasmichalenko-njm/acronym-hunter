@@ -143,8 +143,21 @@ def _readings(ws, effort_path, drafts, newest):
         e = kept.get(r["volume"]) or None
         reads[r["volume"]] = (any(c.get("version") == v.get("id") if c.get("version") else c.get("file") == base for c in h[-1:]),
                               bool(e) and e.get("draft") == base)
-        vols[r["volume"]] = None if e is None else [f for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+        vols[r["volume"]] = None if e is None else ([f for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+                                                    + [{"kind": "undone"}] * undone(effort_path, r["volume"], base))
     return reads, vols
+
+
+def undone(effort_path, volume, draft):
+    """4.315.0 (BD-E): choices made on purpose that this draft undid and nobody answered yet (on_purpose.json)."""
+    import json
+    import onpurpose as ONP
+    try:
+        with open(ONP.shared_path(effort_path), encoding="utf-8") as f:
+            e = (json.load(f).get("volumes") or {}).get(volume or "") or {}
+        return int(e.get("undone") or 0) if e.get("draft") == draft else 0
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0
 
 
 def draft_acronyms(ws, effort_path, M, drafts):
