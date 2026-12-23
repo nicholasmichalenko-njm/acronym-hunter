@@ -119,7 +119,7 @@ w.go("acronyms"); pump(10)
 
 # ---- C6, C10: the bar
 bar = ap.decide_bar
-check("Decide's bar is Scan again, Filter (4.292.0) and Next to decide (main), nothing else", [b.text() for b in bar.commands if b is not bar.main] == ["Scan again", "Filter"]
+check("Decide's bar is Scan again, Filter (4.292.0), Key (4.310.0) and Next to decide (main), nothing else", [b.text() for b in bar.commands if b is not bar.main] == ["Scan again", "Filter", "Key"]
       and bar.main.text() == "Next to decide", kids(bar))
 check("... no More, no Export", not bar.more_menu.actions() and not bar.export_menu.actions())
 # ---- C2, C13, C14: what goes
