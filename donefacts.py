@@ -1,0 +1,239 @@
+"""What the App lines of "Complete means" hold now (4.299.0, BD-B): the counts behind donelist.py, read from the effort's own
+files each time a page opens, and what a by-eye tick is given on (basis), so a tick says look again when that changed.
+A part that cannot be read, or that has nothing in it yet, is left out: it is not done, and never counted as done.
+
+facts(job, ws, effort_path, M) -> {line: {"left", "total", "detail", "wait", "none", "parts"}, "basis": {}, "label": ""}
+    for documents, shred, matrix, setup, acronyms, graphics, redline and submit; Technical edit and Formatting are
+    read from the work record, where Copy Review and Audit write them (by_draft adds the page limit)
+exported(rec, ws, effort_path, who), decided(rec, n, total, who): what the Acronyms pages tell the record
+Rules only (No AI); no Qt; nothing leaves the PC."""
+import hashlib, json, os
+
+import donelist as DL
+
+
+def _sig(x):
+    return hashlib.sha256(json.dumps(x, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+
+
+def _n(n, one, many=None):
+    return f"{n} {one if n == 1 else many or one + 's'}"
+
+
+def facts(job, ws, effort_path="", M=None):
+    fn = _JOBS.get(job)
+    if ws is None or fn is None:
+        return {}
+    try:
+        return fn(ws, effort_path, M)
+    except Exception:  # noqa: BLE001  not known is not done
+        import diag
+        diag.swallowed()
+        return {}
+
+
+def _lib(ws):
+    import draftvols as DV
+    lib = DV._library(ws)                                # with the effort's own folder, so a file is found where it is kept
+    if lib is None:
+        raise OSError("the effort's Documents could not be read")
+    return lib
+
+
+# ------------------------------------------------------------------ the customer's side
+def _documents(ws, effort_path, M):
+    import navsteps as NS
+    import typemarks as T
+    lib = _lib(ws)
+    docs = [d for d in lib.all if d.get("versions")]
+    if not docs:
+        return {}
+    unsure = {d["id"] for d in lib.undecided()}
+    left = sum(1 for d in docs if d["id"] in unsure or not T.of(lib, d))
+    changes = NS.changes_left(ws)
+    more = sum(len(d["versions"]) - 1 for d in lib.docs)
+    return {"typed": {"left": left, "total": len(docs)},
+            "changes": {"left": changes, "detail": f"{_n(changes, 'change')} left" if changes else "Done" if more else "No new versions"},
+            "basis": {"sent": _sig(sorted(v["id"] for d in docs if d in lib.docs for v in d["versions"]))}}
+
+
+def _shred(ws, effort_path, M):
+    import custqa as Q
+    import effortrec as R
+    import reshred as RS
+    import toollists as TL
+    lib, mine = _lib(ws), TL.on(ws, "shred")
+    docs = [d for d in lib.all if d["id"] in mine and d.get("versions")]
+    if not docs:
+        return {}
+    back = RS.Queue(ws.root).load().open_items()
+    qs = Q.items(R.Record(ws.root))
+    still = sum(1 for q in qs if q.get("status") != "Answered")
+    return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left"},
+            "questions": {"left": still, "detail": f"{still} open" if still else "None open"},
+            "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"]} for d in docs]}}
+
+
+# ------------------------------------------------------------------ the response's structure
+def _filled(M):
+    """{section label: it, or a section under it, holds a piece}"""
+    import setupdoc as SD
+    held = {lab for lab, ids in SD.placed_in(M).items() if ids}
+    up = {p for lab in held for p in SD._parents(M, lab)}
+    return {lab: lab in held or lab in up for lab in SD.labels(M)}
+
+
+def _matrix(ws, effort_path, M):
+    import setupdoc as SD
+    if M is None:
+        return {}
+    out = {}
+    keeps = [it for it in M.items if it.get("decision") == "Keep"]
+    if keeps:
+        out["placed"] = {"left": sum(1 for it in keeps if not it.get("map")), "total": len(keeps)}
+    if getattr(M, "outline", None):
+        full = _filled(M)
+        if keeps:
+            out["empty"] = {"left": sum(1 for x in full.values() if not x), "total": len(full)}
+        out["leads"] = {"left": sum(1 for lab in full if not SD.section_people(M, lab)["lead"]), "total": len(full)}
+    if keeps:
+        out["basis"] = {"sense": _sig([[it["id"], sorted(SD.item_sections(M, it))] for it in keeps])}
+    return out
+
+
+def _setup(ws, effort_path, M):
+    import navsteps as NS
+    import setupdoc as SD
+    if M is None or not getattr(M, "outline", None):
+        return {}
+    if not NS.made(M):
+        return {"made": {"left": 1, "detail": "Not made yet"}, "fresh": {"left": 1, "detail": "Not made yet"}}
+    last = (SD.setup_of(M).get("exports") or [None])[-1]
+    same = last is not None and list(last.get("blocks") or {}) == SD.labels(M)
+    return {"made": {"left": 0, "detail": "Made"},
+            "fresh": {"left": 0 if same else 1, "detail": "Same outline" if same else "The outline changed" if last else "Make it again"}}
+
+
+# ------------------------------------------------------------------ acronyms
+def _list_rows(effort_path):
+    import programdocs as PD
+    L = PD.merged(effort_path) if effort_path else None
+    return [r for r in (L.rows.values() if L is not None else ()) if (r.get("Status") or "In the list") != "Not a term"]
+
+
+def _list_sig(rows):
+    return _sig(sorted([str(r.get("Term") or ""), str(r.get("Definition") or "").strip()] for r in rows))
+
+
+def _acronyms(ws, effort_path, M):
+    import acrchecks as AK
+    import acrreview as AR
+    import draftvols as DV
+    import firstusefix as FX
+    lib = _lib(ws)
+    newest = {d["id"]: d["versions"][-1] for d in lib.all if d.get("versions")}
+    drafts = [r for r in DV.drafts(ws, M) if r.get("file")]
+    out, rec = {}, __import__("workrecord").Record(ws)
+    if drafts:
+        def read(r):
+            h, v = AK.history(ws, r["volume"]), newest.get(r.get("doc")) or {}
+            return any(c.get("version") == v.get("id") if c.get("version") else c.get("file") == os.path.basename(r["file"]) for c in h[-1:])
+        left = sum(1 for r in drafts if not read(r))
+        label = (newest.get(drafts[0].get("doc")) or {}).get("label", "") if len(drafts) == 1 else ""
+        out["label"] = label
+        out["scanned"] = {"left": left, "total": len(drafts), "detail": f"{_n(left, 'draft')} to scan" if left else label or f"{len(drafts)} of {len(drafts)}"}
+        vols = FX._read(FX.path(effort_path)).get("volumes", {}) if effort_path else {}
+        got = [(vols.get(r["volume"]) or {}, r) for r in drafts]
+        fresh = [e for e, r in got if e.get("draft") == os.path.basename(r["file"])]
+        if any(e for e, _r in got):
+            finds = [f for e in fresh for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+            old, still = len(drafts) - len(fresh), sum(1 for f in finds if not f.get("answer"))
+            out["firstuse"] = {"left": still + old, "total": len(finds) + old,
+                               "detail": f"{_n(old, 'draft')} to check" if old else f"{still} left" if still else f"{len(finds)} of {len(finds)}"}
+    was = ((rec.job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("exported") or {}
+    rows = _list_rows(effort_path)
+    if rows:
+        marked = set(AR.marked(ws))
+        none = [r for r in rows if not str(r.get("Definition") or "").strip()]
+        mine = sum(1 for r in none if r.get("Term") not in marked)
+        wait = sum(1 for r in rows if r.get("Term") in marked)
+        out["meaning"] = {"left": mine, "total": len(rows), "wait": wait}
+        if wait:
+            out["meaning"]["detail"] = (f"{mine} left, " if mine else "") + f"{wait} with their authors"
+        ok = was.get("sig") == _list_sig(rows)
+        out["exported"] = {"left": 0 if ok else 1, "detail": (DL.day(was.get("at")) or "Done") if ok else "Changed since" if was.get("sig") else "Not yet"}
+    return out
+
+
+def exported(rec, ws, effort_path, who=None):
+    """The acronym list was exported as it is now."""
+    return rec.note("acronyms", DL.EFFORT, {"exported": {"left": 0, "sig": _list_sig(_list_rows(effort_path))}}, who=who)
+
+
+def decided(rec, left, total, who=None):
+    """Decide's count, kept so it is known before the page is opened again. Written only when it changed."""
+    e = ((rec.job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("decided") or {}
+    if (e.get("left"), e.get("total")) == (left, total):
+        return False
+    return rec.note("acronyms", DL.EFFORT, {"decided": {"left": left, "total": total}}, who=who)
+
+
+# ------------------------------------------------------------------ graphics, redlines, submission
+def _graphics(ws, effort_path, M):
+    import grmodel as G
+    import grstore as GS
+    folder = ws.p("graphics_review")
+    if not os.path.isdir(folder):                        # looking makes no review
+        return {}
+    st = GS.Store(folder)
+    if not st.efforts():
+        return {}
+    pics = [p for p in G.live_pictures(st.load(st.current())) if G.newest(p)]
+    if not pics:
+        return {}
+    n = sum(G.open_count(G.newest(p)) for p in pics)
+    ok = sum(1 for p in pics if G.strictest(G.newest(p)) in (G.APPROVED_AS_IS, G.WITH_CHANGES))
+    return {"threads": {"left": n, "detail": f"{n} open" if n else "None open"}, "approved": {"left": len(pics) - ok, "total": len(pics)}}
+
+
+def _redline(ws, effort_path, M):
+    import effortfolders as EF
+    import redlinecopy as RC
+    import redlineprep as RP
+    import toollists as TL
+    rows = RP.rows_of(_lib(ws), TL.on(ws, "redline"))
+    if not rows:
+        return {k: {"none": "Nothing to redline"} for k in ("prepared", "agreed")}
+    folder, copies, bad = EF.folder(effort_path, "redlines", make=False) if effort_path else "", [], 0
+    for _id, _name, p, kind in rows:
+        c = RP.state(folder, p)["copy"] if p and kind != "file" and os.path.isdir(folder) else ""
+        side = (RC.sidecar(c) or {}) if c else {}
+        ok = bool(c) and (side.get("layout") == "word" or (side.get("checked") or {}).get("left") == 0)   # a Word file's working copy holds every word
+        bad += not ok
+        copies.append(os.path.basename(c))
+    return {"prepared": {"left": bad, "total": len(rows)}, "basis": {"agreed": _sig(sorted(copies))}}
+
+
+def _mtimes(paths):
+    return {os.path.basename(p): int(os.path.getmtime(p)) if os.path.isfile(p) else 0 for p in paths if p}
+
+
+def _submit(ws, effort_path, M):
+    import deliverables as DEL
+    import effortrec as R
+    import finalcheck as FC
+    out, last, items = {}, ws.get("final_last") or None, DEL.items(R.Record(ws.root))
+    pdfs = (ws.get("final_pdfs", {}) or {}).values()
+    if last:
+        fails, moved = sum((r.get("counts") or {}).get(FC.FAIL, 0) for r in last.get("reports") or []), len(FC.changed(last))
+        out["check"] = {"left": fails + moved, "detail": _n(fails, "fail") if fails else "A file changed since" if moved else "No fails"}
+    else:
+        out["check"] = {"left": 1, "detail": "Not run yet"}
+    if items:
+        out["deliverables"] = {"left": sum(1 for d in items if d.get("status") not in ("Final", "Submitted")), "total": len(items)}
+    out["basis"] = {"looked": _sig(_mtimes(pdfs))}
+    return out
+
+
+_JOBS = {"documents": _documents, "shred": _shred, "matrix": _matrix, "setup": _setup, "acronyms": _acronyms,
+         "graphics": _graphics, "redline": _redline, "submit": _submit}

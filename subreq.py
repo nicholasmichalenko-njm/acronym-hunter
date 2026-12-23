@@ -34,6 +34,9 @@ FACE = re.compile(r"\b(?:Times New Roman|Arial|Calibri|Helvetica|Garamond|Cambri
 MARGIN = re.compile(r"\b(\d(?:\.\d+)?|one|one-half)[- ]?inch(?:es)?\s+margins?|\bmargins?\s+(?:of|shall be)\s+(?:at least\s+)?(\d(?:\.\d+)?)[- ]?inch", re.I)
 PAGESIZE = re.compile(r"\b8[.,]5\s*(?:x|by|×)\s*11\b|\bletter[- ]size\b|\bA4\b", re.I)
 SPACING = re.compile(r"\b(single|double|1\.5)[- ]spaced\b|\b(single|double)\s+spacing\b", re.I)
+PARA_SPACE = re.compile(r"\b(\d{1,2}(?:\.\d)?)[- ]?(?:points?|pts?)\b[^.;]{0,30}?\b(?:between|before|after)\s+(?:each\s+)?paragraphs?\b|"
+                        r"\b(?:spac(?:e|ing)\s+between\s+paragraphs?|paragraph\s+spacing)\b[^.;]{0,40}?\b(\d{1,2}(?:\.\d)?)[- ]?(?:points?|pts?)\b", re.I)
+LINES_TABLES, BETWEEN = "Line spacing in tables and figures", "Space between paragraphs"   # 4.299.0 (BD-B): two rules the app lacked
 FILEFMT = re.compile(r"\bsearchable\s+PDF\b|\b(?:in|as)\s+(?:a\s+)?(?:PDF|Adobe PDF|Microsoft Excel|Excel|Microsoft Word|Word)\b(?:\s+(?:format|files?))?|"
                      r"\.(?:pdf|xlsx|docx)\b", re.I)
 FILESIZE = re.compile(r"\b(?:files?|uploads?|attachments?|volumes?|PDFs?)\b[^.;]{0,60}?\b(?:not\s+(?:to\s+)?exceed|no\s+(?:larger|more|greater)\s+than|"
@@ -85,6 +88,8 @@ def find(sentence):
         vk = volume_key(s[:m.start()][::-1][:120][::-1]) or volume_key(s) or "Proposal"
         out.append(("Page limit", vk, f"{n} pages"))
     f = FONT.search(s)
+    if f and PARA_SPACE.search(s) and "font" not in low and not FACE.search(s):
+        f = None                                          # 4.299.0: the points are between paragraphs, not a type size
     if f and ("font" in low or "point" in low or "pt" in low or f.group(3)):
         size = f.group(1)
         fm = FACE.search(s)
@@ -102,7 +107,11 @@ def find(sentence):
         out.append(("Format", "Page size", "8.5 x 11" if "8" in m.group(0) else m.group(0)))
     m = SPACING.search(s)
     if m:
-        out.append(("Format", "Line spacing", (m.group(1) or m.group(2)).lower() + "-spaced"))
+        tables = re.search(r"\b(?:tables?|figures?|graphics?|charts?)\b", s, re.I) and re.search(r"\b(?:may|can|allowed)\b", s, re.I)
+        out.append(("Format", LINES_TABLES if tables else "Line spacing", (m.group(1) or m.group(2)).lower() + "-spaced"))   # 4.299.0: the tables' own
+    m = PARA_SPACE.search(s)
+    if m:
+        out.append(("Format", BETWEEN, next(g for g in m.groups() if g) + " points"))
     if FILEFMT.search(s) and SUBMIT.search(s) or re.search(r"\bsearchable\s+PDF\b", s, re.I):
         names = {"pdf": "PDF", "searchable pdf": "Searchable PDF", "excel": "Excel", "word": "Word", "xlsx": "Excel", "docx": "Word"}
         fmts = sorted({names.get(" ".join(x.strip(".").lower().split()), x) for x in
