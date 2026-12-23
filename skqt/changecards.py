@@ -19,6 +19,8 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QListWidget, QListWidgetItem,
 
 import diag
 from . import design as D
+from counted import s as _pl
+from saydate import day as say_day
 
 CAP = 150                     # cards built at once; the rest wait behind a filter or the next ones decided
 
@@ -108,12 +110,12 @@ def open_in_word(page):
     if WC.available() and a.lower().endswith(".docx") and b.lower().endswith(".docx"):
         r = WC.compare(a, b, path, "Compare")
         if r.get("ok"):
-            page.host.toast(f"Tracked changes saved: {r.get('revisions', 0)} change(s), compared by Word")
+            page.host.toast(f"Tracked changes saved: {r.get('revisions', 0)} change{_pl(r.get('revisions', 0))}, compared by Word")
             _open(path)
             return path
     n = CA.export_tracked(path, CA.compare(a, b))
     diag.activity("changes_tracked_word", n=n)
-    page.host.toast(f"Tracked changes saved: {n} change(s)")
+    page.host.toast(f"Tracked changes saved: {n} change{_pl(n)}")
     _open(path)
     return path
 
@@ -234,7 +236,7 @@ class Cards(QWidget):
             n = len(RS.Queue(self.page.host.ws.root).load().open_items())
         except Exception:  # noqa: BLE001
             n = 0
-        self.foot.setText(f"{n} passage(s) wait in Shred to be shredded again. <a href='q'>Go to the re-shred queue</a>" if n else "")
+        self.foot.setText(f"{n} passage{_pl(n)} {_pl(n, 'wait', 'waits')} in Shred to be shredded again. <a href='q'>Go to the re-shred queue</a>" if n else "")
         self.foot.setVisible(bool(n))
 
     def to_queue(self, _href=""):
@@ -295,7 +297,7 @@ class Card(QFrame):
             self.setProperty("done", True)
             for x in decs:
                 row.addWidget(D.label(CR.KIND_NAMES[x["kind"]] + (f": {x['target']}" if x.get("target") else "")
-                                      + f"  ·  {x.get('who', '')} {x.get('when', '')[:10]}", "muted"))
+                                      + f"  ·  {x.get('who', '')} {say_day(x.get('when', ''))}", "muted"))
                 row.addWidget(D.button("Undo", "ghost", lambda _=False, did=x["id"]: cards.undo(did)))
         else:
             if s and s.get("kind") in dict(MORE):                 # the suggestion is one of More's: it leads the row

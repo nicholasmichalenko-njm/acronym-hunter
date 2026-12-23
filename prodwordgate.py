@@ -10,6 +10,7 @@ variables. Returns {"ok", "entries": [{"name", "category", "ok", "fields", "erro
 import json, os, subprocess, sys, time
 
 import prodword as PW
+from counted import s as _pl
 
 _SCRIPT = r"""
 $ErrorActionPreference = 'Stop'
@@ -128,8 +129,8 @@ def text(res):
     if not res.get("ok"):
         return "Word check: " + res.get("why", "not run")
     bad = [e for e in res["entries"] if not e.get("ok")]
-    lines = [f"Word check: {len(res['entries'])} Quick Part(s) put in, {len(bad)} with a problem; {res.get('fields', 0)} field(s) "
-             f"updated, {len(res['field_errors'])} with an error; {res.get('pages', 0)} page(s)."]
+    lines = [f"Word check: {len(res['entries'])} Quick Part{_pl(len(res['entries']))} put in, {len(bad)} with a problem; {res.get('fields', 0)} field{_pl(res.get('fields', 0))} "
+             f"updated, {len(res['field_errors'])} with an error; {res.get('pages', 0)} page{_pl(res.get('pages', 0))}."]
     for f in res["field_errors"]:
         lines.append(f"  field error: {f}")
     for e in bad:

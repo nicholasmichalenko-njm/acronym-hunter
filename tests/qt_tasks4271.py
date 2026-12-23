@@ -106,7 +106,7 @@ check("... and their days are marked on the month", cp.paint() >= 1)
 due_day = today + datetime.timedelta(days=12)
 got = cp.pick(due_day)
 check("pick a day: its list shows", any(k == "due" for k, _t in got) and str(due_day.day) in cp.day_card.title.text(), (got, cp.day_card.title.text()))
-cp.bar.main.click(); app.processEvents()
+cp.today_btn.click(); app.processEvents()
 check("Today brings today back", cp.day == today and cp.day_card.title.text() == "Today")
 # 4.29.1 (answer 17 of 2026-11-13): Add a date... on Calendar
 soon = today + datetime.timedelta(days=9)

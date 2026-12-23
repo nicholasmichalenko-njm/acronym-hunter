@@ -4,6 +4,8 @@ their tasks, the team's questions for them, the customer questions, deliverables
 its due date, soonest first. Read only: it never changes an effort. Rules only."""
 import datetime, os
 import setupdoc as SD
+from counted import s as _pl
+from saydate import day as say_day
 
 KIND_WORDS = {"task": "Task", "question": "Question for you", "custqa": "Customer question", "deliverable": "Deliverable",
               "graphic": "Graphic need", "section": "Section", "requirements": "Requirements", "stage": "Stage",
@@ -117,9 +119,9 @@ def for_effort(name, info, person, load_matrix=True):
                 out["sections"].append({"label": lab, "role": "lead" if p.get("lead") == person else "writer",
                                         "pages": PB.pages(M, lab), "draft": dr.get("status", "")})
                 if dr.get("status") in ("Not started", "Over budget", "Heading not found") or dr.get("removed"):
-                    bits = [dr["status"]] + ([f"{dr['removed']} requirement(s) removed"] if dr.get("removed") else [])
+                    bits = [dr["status"]] + ([f"{dr['removed']} requirement{_pl(dr['removed'])} removed"] if dr.get("removed") else [])
                     items.append({"kind": "draft", "text": f"{lab}: " + ", ".join(bits), "due": "", "id": lab,
-                                  "where": f"read {str(dr.get('when', ''))[:10]}"})
+                                  "where": f"read {say_day(str(dr.get('when', '')))}"})
             import qachanges as QC                    # 4.322.0 (QA-3): their sections' requirements an answer changed
             new = {}
             for e in QC.marks(rec):
@@ -141,7 +143,7 @@ def for_effort(name, info, person, load_matrix=True):
     # the stage the person's writing is due in: the current stage's planned end, when one is set
     st = rec.stage()
     if (out["reqs"] or out["sections"]) and st is not None:
-        items.append({"kind": "requirements", "text": f"{out['reqs']} compliance requirement(s) to answer" +
+        items.append({"kind": "requirements", "text": f"{out['reqs']} compliance requirement{_pl(out['reqs'])} to answer" +
                       (f", {out['awaiting']} changed by a customer version" if out["awaiting"] else ""),
                       "due": st.get("planned_end", ""), "id": "", "where": f"{st['name']} ends" if st.get("planned_end") else st["name"]})
     return out

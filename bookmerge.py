@@ -16,6 +16,7 @@ Styles (4.110.0) and Volume beside it in an effort's workbook. Rules only (No AI
 import hashlib, json, os, shutil
 
 import diag
+from counted import s as _pl
 
 IGNORE = ("ID", "Changed")                       # the app fills these; they never make a row "changed"
 KEYS = {"Phrases": "Phrase", "Suggestion rules": "Phrase", "Compliance words": "Word", "Piece types": "Key", "Rules": "ID"}
@@ -143,7 +144,7 @@ def said(what, rep):
     """The lines for the person: what was read first, and the rows changed in both places."""
     out = []
     if rep.get("taken"):
-        out.append(f"{what} changed while your changes were waiting: {rep['taken']} row(s) were read from it "
+        out.append(f"{what} changed while your changes were waiting: {rep['taken']} row{_pl(rep['taken'])} {_pl(rep['taken'], 'were', 'was')} read from it "
                    "before yours were written.")
     both = rep.get("both") or []
     if both:

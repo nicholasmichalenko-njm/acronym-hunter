@@ -11,6 +11,7 @@ the Submission Check reads this list. Rules only (No AI); nothing leaves the PC.
 import difflib, os, re
 
 import deliverables as DL
+from saydate import day as say_day
 
 NAME = {"write": "Document We Write", "form": "Form We Fill In", "file": "File We Submit", "redline": "Redline We Return"}
 STATES = ("Nothing yet", "In work", "Ready")
@@ -121,7 +122,7 @@ def line(nx):
     if nx.get("ref"):
         bits.append(nx["ref"])
     if nx.get("due"):
-        bits.append("Due " + nx["due"])
+        bits.append("Due " + say_day(nx["due"]))
     return "  ·  ".join(bits)
 
 

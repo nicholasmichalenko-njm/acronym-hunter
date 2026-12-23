@@ -13,6 +13,7 @@ import diag
 import templatefile as TF
 import templatesetup as TS
 from . import design as D
+from counted import s as _pl
 
 EVERY = "*"
 
@@ -202,7 +203,7 @@ class CheckView(QDialog):
         self.resize(900, 520)
         v = QVBoxLayout(self)
         bad = sum(1 for x in results for r in x["check"] if not r["ok"])
-        v.addWidget(D.label("Read back from each file before it is handed over. " + (f"{bad} thing(s) to look at." if bad else
+        v.addWidget(D.label("Read back from each file before it is handed over. " + (f"{bad} thing{_pl(bad)} to look at." if bad else
                                                                                        "Nothing to look at."), "muted"))
         self.table = QTableWidget(0, 4); self.table.setHorizontalHeaderLabels(["Volume", "Check", "Result", "Where"])
         self.table.verticalHeader().setVisible(False); self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)

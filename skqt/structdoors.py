@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFrame, QH
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 
 def card(page):
@@ -174,7 +175,7 @@ def more_items(page, m):
     for key, name in SF.STARTS[:-1]:
         dm.addAction(name, lambda k=key: drafts(page, k))
     if page.M is not None and SF.draft_count(page.M):
-        m.addAction(f"Use it as our structure ({SF.draft_count(page.M)} draft heading(s))", lambda: use_as_ours(page))
+        m.addAction(f"Use it as our structure ({SF.draft_count(page.M)} draft heading{_pl(SF.draft_count(page.M))})", lambda: use_as_ours(page))
     m.addAction("Check against the required structure", lambda: check(page))
 
 
@@ -265,14 +266,14 @@ class AddOrReplace(QDialog):
         self.setWindowTitle("Our outline already has a structure")
         self.choice = "cancel"
         v = QVBoxLayout(self)
-        self.add_say = D.label(f"Add: {eff['add']} heading(s) go in after the {eff['have']} in our outline. Nothing else "
+        self.add_say = D.label(f"Add: {eff['add']} heading{_pl(eff['add'])} {_pl(eff['add'], 'go', 'goes')} in after the {eff['have']} in our outline. Nothing else "
                                "changes.", None)
         lose = eff["lose"]
         names = ", ".join(lose[:10]) + (f" and {len(lose) - 10} more" if len(lose) > 10 else "")
-        rep = (f"Replace: {eff['add']} heading(s) take the place of the {eff['have']} in our outline. "
-               + (f"{len(lose)} requirement(s) placed in them lose their place and stay in the matrix as not placed: {names}."
+        rep = (f"Replace: {eff['add']} heading{_pl(eff['add'])} take the place of the {eff['have']} in our outline. "
+               + (f"{len(lose)} requirement{_pl(len(lose))} placed in them lose their place and stay in the matrix as not placed: {names}."
                   if lose else "No requirement loses its place.")
-               + (f" {eff['lose_other']} other placed piece(s) lose their place too." if eff.get("lose_other") else ""))
+               + (f" {eff['lose_other']} other placed piece{_pl(eff['lose_other'])} lose their place too." if eff.get("lose_other") else ""))
         self.rep_say = D.label(rep, None)
         for x in (self.add_say, self.rep_say):
             x.setWordWrap(True); v.addWidget(x)
@@ -326,7 +327,7 @@ def put(page, heads, replace=None, typed=()):
     page.host.changed()
     diag.activity("structure_required_put", n=len(ents))
     page.refresh()
-    page.host.status(f"{len(ents)} required heading(s) in our outline.")
+    page.host.status(f"{len(ents)} required heading{_pl(len(ents))} in our outline.")
     return ents
 
 
@@ -362,7 +363,7 @@ def drafts(page, start):
     page.host.changed()
     diag.activity("structure_drafts_put", n=len(got))
     page.refresh()
-    page.host.status(f"{len(got)} draft heading(s). In Shred, send pieces to them (R on a target); arrange them here, then "
+    page.host.status(f"{len(got)} draft heading{_pl(len(got))}. In Shred, send pieces to them (R on a target); arrange them here, then "
                      "More > Use it as our structure.")
     return got
 
@@ -373,7 +374,7 @@ def use_as_ours(page):
     n = SF.use_as_ours(page.M)
     page.host.changed()
     page.refresh()
-    page.host.status(f"{n} heading(s) are our structure now.")
+    page.host.status(f"{n} heading{_pl(n)} {_pl(n, 'are', 'is')} our structure now.")
     return n
 
 
@@ -386,5 +387,5 @@ def check(page, show=True):
     text = "\n".join(t for _k, t in got) if got else "Our outline holds every required heading, by its name and in its order."
     if show and not os.environ.get("AH_TEST"):
         QMessageBox.information(page, "Check against the required structure", text)
-    page.host.status(f"{len(got)} difference(s) from the required structure." if got else text)
+    page.host.status(f"{len(got)} difference{_pl(len(got))} from the required structure." if got else text)
     return got

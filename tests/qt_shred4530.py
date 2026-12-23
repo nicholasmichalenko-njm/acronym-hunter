@@ -104,7 +104,8 @@ ims = by("Integrated Master Schedule")
 check("Undo takes the mark off", not CM.kinds_of(ims), CM.kinds_of(ims))
 
 # ---- no suggestion: Enter does nothing
-nos = next(it for it in CM.open_rows(M, pg.file) if not CP._suggested_kind(pg, it))
+from skqt import typechips as TC
+nos = next(it for it in CM.open_rows(M, pg.file) if not TC.suggested(pg, it))     # 4.312.0 (G6): a due date is suggested as a Key Date
 pg.select(nos["id"]); app.processEvents()
 before = [(it["id"], it.get("decision"), it.get(ST.FIELD), it.get("marks")) for it in M.items]
 msgs = []

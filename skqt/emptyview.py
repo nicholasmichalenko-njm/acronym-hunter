@@ -6,6 +6,29 @@ shown until there is a list. Each function is called by its page when it fills. 
 from . import design as D
 
 
+def blank(page, layout, on, says, rest):
+    """4.309.0 (the page audit, fix 7): one look for a page with nothing on it. says: EmptyState's title, line, button,
+    function and (also=) a second way in; rest: what works on a list, hidden until there is one."""
+    w = getattr(page, "blank", None)
+    if w is None and on:
+        w = page.blank = D.EmptyState(*says[:4], also=says[4] if len(says) > 4 else ())
+        layout.insertWidget(0, w, 1)
+    if w is not None:
+        w.setVisible(on)
+    for x in rest:
+        for y in _widgets(x):
+            y.setVisible(not on)
+    return on
+
+
+def _widgets(x):
+    """A widget, or every widget of a row."""
+    if x.isWidgetType():
+        return [x]
+    return [w for i in range(x.count()) for w in ([x.itemAt(i).widget()] if x.itemAt(i).widget() else
+                                                  _widgets(x.itemAt(i).layout()) if x.itemAt(i).layout() else [])]
+
+
 def _state(page, title, body, action, fn, at=1):
     """The page's one-sentence block, made the first time it is needed."""
     w = getattr(page, "none", None)
@@ -34,7 +57,7 @@ def deliverables(page, empty):
     L = page.layout()
     for i in range(1, L.count()):                    # the board or the list (one stack), not the customer's suggestions
         x = L.itemAt(i).widget()
-        if x is not None and x is not w and x is not page.sugg:
+        if x is not None and x is not w and x not in (page.sugg, page.sugg_line):
             x.setVisible(not empty)
     w.setVisible(empty)
     return empty

@@ -76,7 +76,7 @@ import efftrain as ET, branding as BR, effortrec as RR, trainerlink as TL, secur
 BR.set_identity(RR.Record(s.ws.root), sensitivity="CUI"); w.apply_marking()
 ET.add(s, "misread", "KSTR", "KSTL", ["Kestrel.pdf (p.1)"])
 dlg = FR.window(ap, run=False)
-check("the line counts the corrections saved in the efforts allowed to give them", "Saved to teach the reader: 1 corrections from 1 effort(s)"
+check("the line counts the corrections saved in the efforts allowed to give them", "Saved to teach the reader: 1 corrections from 1 effort"
       in dlg.teach_text, dlg.teach_text)
 started = []
 check("where the trainer is installed (here, from the source), Teach the reader... opens it on Samples, every effort learned",

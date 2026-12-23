@@ -12,6 +12,8 @@ import diag
 import effortrec as R_
 import meetings as MT
 from . import design as D
+from counted import s as _pl
+from saydate import day as say_day
 
 TONE = {"open": "warn", "considered": "ok", "not_needed": "faint"}
 
@@ -26,12 +28,14 @@ class MeetingsPage(QWidget):
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         top = QHBoxLayout(); v.addLayout(top)
         self.summary = D.label("", "muted"); top.addWidget(self.summary, 1)
-        top.addWidget(D.button("+ Meeting", "primary", lambda: self.new_meeting(), "A meeting: title, date, participants, notes"))
         from .effortbookview import EXCEL, open_book            # 4.182.0 (ER2): add in the app or in Excel, side by side
         self.excel_btn = D.button(EXCEL, None, lambda: open_book(self.host, "Meetings"), "The effort's own workbook, on its Meetings "
                                   "tab; a meeting's topics are on the Topics tab. The app reads what you save within a few seconds")
         top.addWidget(self.excel_btn)
+        self.b_new = D.button("+ Meeting", "primary", lambda: self.new_meeting(), "A meeting: title, date, participants, notes")
+        top.addWidget(self.b_new)
         split = QSplitter(Qt.Horizontal); v.addWidget(split, 1)
+        self.rest = (top, split)
         split.setHandleWidth(D.SPACE["l"])            # 3.20.3: room between the list and the meeting
         left = QWidget(); lv = QVBoxLayout(left); lv.setContentsMargins(0, 0, D.SPACE["s"], 0)
         lv.addWidget(D.label("Meetings", "label"))
@@ -41,15 +45,14 @@ class MeetingsPage(QWidget):
         lv.addWidget(self.open_only)
         split.addWidget(left)
         right = QWidget(); rv = QVBoxLayout(right); rv.setContentsMargins(D.SPACE["l"], 0, 0, 0)
-        self.empty = D.EmptyState("No meeting open", "Press + Meeting to capture one: who was there, what was said, and the "
-                                  "topics to follow up.")
+        self.empty = D.EmptyState("No meeting open", "Pick a meeting in the list.")
         rv.addWidget(self.empty)
         self.form = QWidget(); fv = QVBoxLayout(self.form); fv.setContentsMargins(0, 0, 0, 0)
         f = QFormLayout(); fv.addLayout(f)
         self.title = QLineEdit(); self.title.editingFinished.connect(lambda: self.save_fields())
         f.addRow("Meeting", self.title)
         when = QWidget(); wh = QHBoxLayout(when); wh.setContentsMargins(0, 0, 0, 0)
-        self.date = QDateEdit(); self.date.setCalendarPopup(True); self.date.setDisplayFormat("yyyy-MM-dd")
+        self.date = QDateEdit(); self.date.setCalendarPopup(True); self.date.setDisplayFormat("MMM d, yyyy")
         self.start = QTimeEdit(); self.start.setDisplayFormat("HH:mm"); self.end = QTimeEdit(); self.end.setDisplayFormat("HH:mm")
         for wdg in (self.date, self.start, self.end):
             wdg.editingFinished.connect(lambda: self.save_fields())
@@ -126,16 +129,20 @@ class MeetingsPage(QWidget):
             n_open = sum(1 for t in m.get("topics", []) if t.get("status") == "open")
             if self.open_only.isChecked() and not n_open:
                 continue
-            it = QListWidgetItem(f"{m['date']}  {m['title']}" + (f"   ({n_open} open)" if n_open else ""))
+            it = QListWidgetItem(f"{say_day(m['date'])}  {m['title']}" + (f"   ({n_open} open)" if n_open else ""))
             it.setData(Qt.UserRole, m["id"])
             self.list.addItem(it)
             if m["id"] == keep:
                 self.list.setCurrentItem(it)
         self.list.blockSignals(False)
         n = MT.open_count(rec)
-        self.summary.setText(f"{len(MT.meetings(rec))} meeting(s); " + (f"{n} topic(s) still open: each stays open until "
+        self.summary.setText(f"{len(MT.meetings(rec))} meeting{_pl(len(MT.meetings(rec)))}; " + (f"{n} topic{_pl(n)} still open: each stays open until "
                              "someone marks it Considered or Not needed." if n else "every topic considered."))
         self.show(keep if keep and MT.get(rec, keep) else None)
+        from .emptyview import blank
+        blank(self, self.layout(), not MT.meetings(rec), ("No meetings yet", "Who was there, what was said, and the topics to follow up.",
+                                                          "+ Meeting", lambda: self.new_meeting(),
+              (self.excel_btn.text(), self.excel_btn.click, self.excel_btn.toolTip())), self.rest)       # Excel is a way in too (ER2)
 
     def show(self, mid):
         self.mid = mid
@@ -161,7 +168,7 @@ class MeetingsPage(QWidget):
         t.setRowCount(0)
         for x in m.get("topics", []):
             r = t.rowCount(); t.insertRow(r)
-            st = MT.STATUS_NAME.get(x.get("status"), "") + (f" ({x['by']}, {x['at'][:10]})" if x.get("by") else "")
+            st = MT.STATUS_NAME.get(x.get("status"), "") + (f" ({x['by']}, {say_day(x['at'])})" if x.get("by") else "")
             for c, val in enumerate((x["text"], x.get("kind") or MT.KINDS[0], x.get("target", ""), x.get("owner", ""), st)):
                 it = QTableWidgetItem(val); it.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
                 if c == 0:
@@ -194,7 +201,7 @@ class MeetingsPage(QWidget):
         m = MT.get(rec, self.mid) if rec is not None else None
         if cur is not None and m is not None:
             n_open = sum(1 for t in m.get("topics", []) if t.get("status") == "open")
-            cur.setText(f"{m['date']}  {m['title']}" + (f"   ({n_open} open)" if n_open else ""))
+            cur.setText(f"{say_day(m['date'])}  {m['title']}" + (f"   ({n_open} open)" if n_open else ""))
 
     # ------------------------------------------------------------ actions
     def new_meeting(self, title=None, date=None, participants=None):

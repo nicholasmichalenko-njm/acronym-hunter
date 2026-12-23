@@ -378,7 +378,7 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   one to remove it, up to six, kept on this PC. Back to the usual four puts back Add, Not a term, Not text or
   Ordinary, and Edit.
 - Drag the bar between the term list and the page to make the list much narrower (4.292.0); the width is kept. The
-  color key is above both, and the Decision Card and those buttons follow the page. The bar shows for one term at a time,
+  Decision Card and those buttons follow the page. The bar shows for one term at a time,
   only while the Decision Card is minimized (4.296.0), and hides while Edit the find is open.
 - In every table, a heading lines up with what is under it (4.292.0).
 - Acronyms > Decide > Filter shows another kind of term, or one document's terms (4.292.0; these were two drop-downs over
@@ -1879,7 +1879,7 @@ ACRONYMS: SELECT A FILE LISTS EVERY DOCUMENT (4.217.0)
   - An other document ticked is read with the files read before, as a customer's document is.
 
 ACRONYMS: INCLUDE COMMENTS OR NOT (4.215.0)
-  - Decide and the Acronym Finder have an Include comments box beside Scan again. Unticked (the start), acronyms written
+  - The Acronym Finder has an Include comments box beside Scan again; on Decide it is in Filter. Unticked (the start), acronyms written
     only in Word comments and Excel cell comments are not found. Tick it and the scan runs again with them counted.
   - The choice is kept on this PC. The Word macros' Acronym Quick Check never reads comments.
 
@@ -5743,3 +5743,38 @@ CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
     already reads its graphics.
   - The outlines stay on that version while the button is on. Another picture or version turns it off; press it there
     to read that one. The separate Graphics Review has no such button.
+
+ONE ORANGE BUTTON, EMPTY PAGES AND TABLES (4.309.0)
+  - A page has at most one orange button: the next thing to do. It is the last one on the right of the top bar, with the
+    item where you work through a list, and in the middle of a page with nothing on it.
+  - A table's name column takes the room the other columns leave. Drag a column's edge to change it: your widths are kept
+    while the page is open, and the last column fills the rest.
+  - The left menu lights the page you are on. It no longer shows a colored dot for the effort's stage.
+  - Dates on screen read Jan 16, with the year when it is not this one. Files the app writes keep their dates as they were.
+
+THE COLOR KEY, DELIVERABLES AND COPY REVIEW (4.310.0)
+  - Acronyms > Decide: Key, beside Filter, shows what each color means and folds away again. Include comments, Show
+    Not a term and Keep my zoom and place are in Filter.
+  - Technical Editing > Copy Review opens on the first finding not decided yet. Accept or Skip goes on to the next one.
+  - Submit > Deliverables lists yours first. Under them, one line says how many more the customer's documents name; click
+    it for the list, with Add and Not ours on each.
+
+WHAT THE APP ALREADY KNOWS, CARRIED FORWARD (4.312.0)
+  - The proposal's due date is one date on Calendar, Overview, Submission Check, the kickoff packets and the printed effort.
+    Read from the customer's documents, it says read, not confirmed until you confirm it.
+  - Submission Check matches the customer's volume names to yours (Vol I and Volume I), reads page limits from the
+    customer's tables, and offers the volumes and files the effort already has.
+  - Acronyms offers the customer's own acronym list when it is on Documents: Use it as the customer's list, or Not a list.
+  - Shred suggests Key Date for due dates, and How to Submit for the portal, file sizes, file kinds and file names. They go
+    to the calendar and Submission Check, never to the outline.
+  - Technical Editing > Copy Review: Add as the next draft puts the edited copy on Documents. Until then no tool takes it
+    for a draft.
+  - Documents > Add Documents: Yes, it's a new version, on a file that looks like a document already here.
+
+AUTHORS STARTS WITH PEOPLE (4.319.0)
+  - Overview > Authors: Add people... puts names on the effort. It is the button on the empty tab, and under More after that.
+  - Everyone on the effort has a row. Sections says what they lead or write, or No Section Yet. People with no section and
+    nothing owed come last, and get no packet.
+  - Give a section in Matrix opens Matrix, By section: double-click a section's Lead and pick the person.
+  - Add a data call... is off the tab. One already in the effort still shows on its owner's row and goes in their packet.
+    With the pages set aside showing (Settings), the command is under More again.

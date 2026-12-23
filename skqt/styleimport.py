@@ -20,6 +20,7 @@ import stylelib as SL
 import stylepull as SP
 from . import design as D
 from .stylespage import dot, preview
+from counted import s as _pl
 
 ALL_FIRST = "Answer every one that differs..."
 
@@ -288,7 +289,7 @@ class StyleImport(QDialog):
         if t["mine"]:
             bits.append(f"{t['mine']} differ and stay yours")
         self.n_lab.setText(", ".join(bits) + (f". {in_set} go into a set." if in_set else ". No set picked."))
-        self.b_go.setText(f"Bring in {n} style(s)")
+        self.b_go.setText(f"Bring in {n} style{_pl(n)}")
         self.b_go.setEnabled(n > 0)
         return n
 
@@ -300,7 +301,7 @@ class StyleImport(QDialog):
                      mode=self.mode.currentData())
         diag.activity("styles_brought_in", added=c["new"], items=c["variant"])
         n_set = sum(1 for r in self.rows if r["keep"] and r.get("set"))
-        self.page.host.toast(f"{c['new']} new style(s)"
+        self.page.host.toast(f"{c['new']} new style{_pl(c['new'])}"
                              + (f", {c['variant']} of yours took the file's ({dict(SH.MODES)[self.mode.currentData()].lower()})" if c["variant"] else "")
                              + (f", {c['both']} kept beside yours under a numbered name" if c.get("both") else "")
                              + (f", {c['mine']} that differ left as yours" if c.get("mine") else "")

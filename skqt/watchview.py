@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QDialogButtonBox, QFi
 import diag
 import watch as WA
 from . import design as D
+from counted import s as _pl
 
 
 class WatchStrip(QWidget):
@@ -39,7 +40,7 @@ class WatchStrip(QWidget):
             bits.append(f"<b>{WA.summary({'new': found['new'], 'changed': found['changed'], 'missing': []})}</b> in the watched "
                         f"folders: {', '.join(names)}{'...' if n_new + n_ch > len(names) else ''}.")
         if n_miss:
-            bits.append(f"<b>{n_miss} document file(s) missing</b>: " + ", ".join(d["name"] for d, _v, _p in found["missing"][:3])
+            bits.append(f"<b>{n_miss} document file{_pl(n_miss)} missing</b>: " + ", ".join(d["name"] for d, _v, _p in found["missing"][:3])
                         + ("..." if n_miss > 3 else "") + ". The documents stay; decide what happened.")
         self.text.setText(" ".join(bits))
         self.add_btn.setVisible(bool(n_new or n_ch)); self.skip_btn.setVisible(bool(n_new or n_ch)); self.miss_btn.setVisible(bool(n_miss))
@@ -189,6 +190,6 @@ class FoldersDialog(QDialog):
         self.host.toast(said)
         n = sum(len(WA.walk(p, self.host.ws.root)) for p, _c, _b in WA.folders(self.host.ws.root, self.host.watch_customer_dir()) if os.path.isdir(p))
         # 4.23.3: the answer is in this window too (the message sat behind it), with how many files were looked at
-        self.last.setText(f"Checked now: {n} file(s) in the watched folders. {said}." + (" Close this window: they are listed at the top of Documents." if WA.summary(found) else
+        self.last.setText(f"Checked now: {n} file{_pl(n)} in the watched folders. {said}." + (" Close this window: they are listed at the top of Documents." if WA.summary(found) else
                           " A file already in Documents, one set aside before, or a kind the program does not read is not listed as new."))
         return found

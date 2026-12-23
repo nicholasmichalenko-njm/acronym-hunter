@@ -78,6 +78,11 @@ def _sub(m, title, box, pick, skip=(), now=None):
     return sub
 
 
+def ticks(page):
+    """4.310.0 (the page audit, fix 5): the three tick boxes that stood on the page. The boxes stay, unseen, as their state."""
+    return [b for b in (getattr(page, n, None) for n in ("comments_box", "show_not_box", "keep_view_box")) if b is not None]
+
+
 def menu(page):
     """The Filter button's menu, made as it opens."""
     m = QMenu(page.b_filter)
@@ -94,6 +99,12 @@ def menu(page):
     if did:
         from . import toolask
         m.addAction("Take out of Acronyms...", lambda: toolask.take_out(page.host, DL.TOOL, did))
+    m.addSeparator()
+    for box in ticks(page):
+        a = m.addAction(box.text()); a.setCheckable(True); a.setChecked(box.isChecked()); a.setToolTip(box.toolTip())
+        a.triggered.connect(lambda on, box=box: box.setChecked(on))
+    m.setToolTipsVisible(True)
+    m.addSeparator()
     m.addAction(BACK, lambda: back(page)).setEnabled(bool(narrowed(page)))
     return m
 

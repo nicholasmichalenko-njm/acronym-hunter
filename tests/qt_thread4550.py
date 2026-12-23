@@ -127,8 +127,8 @@ got = SDR.finish(bp, heads, dlg.pieces, answer="cancel")
 a = bp._ask
 check("with a structure there, Add or Replace is asked first", a is not None and got is None
       and [b.text() for b in (a.b_add, a.b_rep, a.b_cancel)] == ["Add to our outline", "Replace our outline", "Cancel"])
-check("... the effect in counts and names", f"{len(heads)} heading(s) go in after the 2" in a.add_say.text()
-      and f"{len(heads)} heading(s) take the place of the 2" in a.rep_say.text() and "3 requirement(s)" in a.rep_say.text()
+check("... the effect in counts and names", f"{len(heads)} headings go in after the 2" in a.add_say.text()
+      and f"{len(heads)} headings take the place of the 2" in a.rep_say.text() and "3 requirements" in a.rep_say.text()
       and all(it["id"] in a.rep_say.text() for it in reqs), (a.add_say.text(), a.rep_say.text()))
 check("... Cancel changes nothing", [C.outline_label(o) for o in M.outline] == before)
 SDR.finish(bp, heads, dlg.pieces, answer="add"); pump()

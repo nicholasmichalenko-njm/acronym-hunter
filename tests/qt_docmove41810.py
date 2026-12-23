@@ -154,7 +154,7 @@ dlg = DT.PlaceDialog(pg, "Move to...", "Move 1 document to", DT.choices(pg), "",
 check("the row's Move to... window ends with Another effort...", dlg.place.itemText(dlg.place.count() - 1) == "Another effort...",
       [dlg.place.itemText(i) for i in range(dlg.place.count())])
 check("the bar holds no new button", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg) and b.text()]
-      == ["Add documents...", "New folder", "Move to..."], [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
+      == ["New folder", "Move to..."] and pg.bar.main.isVisibleTo(pg) and pg.bar.main.text() == "Add documents...", [b.text() for b in pg.bar.findChildren(QAbstractButton) if b.isVisibleTo(pg)])
 check("the efforts offered are the others on this PC", MV.targets(w.efforts, "Kestrel") == ["Osprey"], MV.targets(w.efforts, "Kestrel"))
 
 h = MV.holds(s, w.ws, pg.lib, pg.lib.doc(SOW))

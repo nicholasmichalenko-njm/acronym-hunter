@@ -90,8 +90,8 @@ check("the effort's acronym session", s is not None)
 
 # ---- Decide's bar: five commands, no More
 bar = ap.decide_bar
-check("Decide's bar (4.212.0, AM3): Next to decide (main), Scan again and Filter (4.292.0)", bar.main.text() == "Next to decide"
-      and [b.text() for b in bar.commands if b is not bar.main] == ["Scan again", "Filter"], [b.text() for b in bar.commands])
+check("Decide's bar (4.212.0, AM3): Next to decide (main), Scan again and Filter (4.292.0), and Key (4.310.0)", bar.main.text() == "Next to decide"
+      and [b.text() for b in bar.commands if b is not bar.main] == ["Scan again", "Filter", "Key"], [b.text() for b in bar.commands])
 check("... with no More and no Export menu", not bar.more_menu.actions() and not bar.export_menu.actions()
       and not ap.bars.isVisibleTo(w), [a.text() for a in bar.more_menu.actions()])
 check("Check the drafts and Customer's lists... are not on Decide's bar", not {"Check the drafts", "Customer's lists..."}
@@ -139,7 +139,8 @@ AL.pick_count(ap, "To decide"); pump()
 # ---- T7: Showing (4.212.0, AM3: gone from Decide; his comment C2, "Remove")
 check("Showing is not on Decide; the Document chooser opens on All documents (4.214.0, DP1)",
       ap.showing_box.itemText(0).startswith("All documents") and DT.choice(ap) == "")
-check("Show Not a term is a visible tick, not a More entry", ap.show_not_box.text() == "Show Not a term" and not ap.on_bar.isVisibleTo(w))
+from skqt import acrfilter as FI
+check("Show Not a term is a tick in Filter (4.310.0), not a More entry", "Show Not a term" in [a.text() for a in FI.menu(ap).actions()] and not ap.on_bar.isVisibleTo(w))
 
 # ---- NT3: the line across the top
 line = w.acr_topline
@@ -236,8 +237,10 @@ check("the legend says each tag's word, then filled and outline", [(t, f, wd) fo
       ("Abb", False, "outline: no definition yet")], TG.LEGEND)
 w.go("acronyms"); pump()
 ap.tabs.setCurrentIndex(0); pump()
-sw = [x for x in ap.onpage.legend_w.findChildren(TG.Swatch) if x.isVisibleTo(w)]
-check("the legend is above the page, with the status key", len(sw) == 6, len(sw))
+ap.b_key.click(); pump()
+sw = [x for x in ap.key_panel.findChildren(TG.Swatch) if x.isVisible()]
+ap.key_panel.hide()
+check("the legend is on the Key button, with the status key (4.310.0)", len(sw) == 6, len(sw))
 w.go("acrlist"); pump()
 check("... and above List", len([x for x in lp.findChildren(TG.Swatch) if x.isVisibleTo(w)]) == 6)
 check("a tag is wide enough for its word at this size", TG.width(app.font()) >= __import__("PySide6.QtGui", fromlist=["x"]).QFontMetrics(TG._font(app.font())).horizontalAdvance("Acro"))

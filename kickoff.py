@@ -8,6 +8,7 @@ effort's facts (Wall of Truth). The effort's marking sits at the top and bottom 
 section_pack() is also what Structure Builder's "Everything for this section" panel shows, so the packet and the panel
 always agree. Built from the effort's own records: rules only, no AI; nothing leaves the PC."""
 import re
+from counted import s as _pl
 
 GRAY, INK, NAVY = "64748B", "0F172A", "1E3A8A"
 LM_WORD = {"L": "L", "M": "M", "C": "SOW", "I": "Interest"}
@@ -140,10 +141,10 @@ def dates(rec):
         return []
     out = []
     try:
-        import effortrec as R
-        due = rec.data.get("due", "")
-        if due:
-            out.append(("Proposal due", R.due_text(due, rec.data.get("zone", ""))))
+        import duedate as DD
+        due = DD.of(rec)                                  # 4.312.0 (G3): the documents' date, marked, until one is set
+        if due.iso:
+            out.append(("Proposal due", due.words))
         cur = rec.index()
         for i, s in enumerate(rec.stages):
             if i >= max(cur, 0) and s.get("planned") and not s.get("ended"):
@@ -222,7 +223,7 @@ def panel_groups(pack):
     g.append(("People and pages", [who or "No lead or writers set yet",
                                    f"Page budget: {PB.fmt(pack['pages'])} pages" if pack["pages"] else "Page budget: not set"]))
     c = count(pack)
-    g.append(("What the customer asks for", [f"{c['reqs']} requirement(s), {c['support']} supporting piece(s)"]
+    g.append(("What the customer asks for", [f"{c['reqs']} requirement{_pl(c['reqs'])}, {c['support']} supporting piece{_pl(c['support'])}"]
               + [f"{r['ref']} ({r['lm']}): {r['text']}" if r["lm"] else f"{r['ref']}: {r['text']}" for r in pack["reqs"] if not r["support"]]))
     if pack["factors"]:
         g.append(("How it is scored (Section M)", pack["factors"].splitlines()))

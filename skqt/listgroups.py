@@ -10,6 +10,7 @@ In the list: the rest. Each heading folds; the first two open, In the list folde
 above names each draft checked. A meaning the draft writes another way is marked amber, the draft's words in its tip.
 Undo takes back the last of these. The checking is acrdraftlist (no Qt). Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
+from saydate import day as say_day
 from PySide6.QtGui import QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import QTableWidgetItem
 
@@ -146,12 +147,7 @@ def line(page):
 
 
 def _day(at):
-    import datetime
-    try:
-        d = datetime.datetime.fromisoformat(str(at)[:19])
-        return f"{d.day} {d.strftime('%b')}"
-    except ValueError:
-        return str(at or "")[:10]
+    return say_day(at)
 
 
 # ------------------------------------------------------------ the rows

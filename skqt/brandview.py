@@ -13,6 +13,7 @@ import branding as BR
 import diag
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 PIC = 132                    # the effort picture on the banner, square
 
@@ -228,28 +229,9 @@ class EffortBanner(QFrame):
         if not SP.pm_may(self.host, due=True):
             return False
         if answer is None:
-            from PySide6.QtCore import QDate, QTime
-            from PySide6.QtWidgets import QDateEdit, QTimeEdit
-            import effortrec as _R
-            due = self.due_iso or ""
-            dd = _R.parse_date(due[:10]) if due else None
-            d = QDialog(self); d.setWindowTitle("The customer's due date"); f = QFormLayout(d)
-            date = QDateEdit(); date.setCalendarPopup(True); date.setDisplayFormat("MMM d, yyyy")
-            date.setDate(QDate(dd.year, dd.month, dd.day) if dd else QDate.currentDate())
-            time = QTimeEdit(); time.setDisplayFormat("h:mm AP")
-            hm = due[11:16] if len(due) > 15 else "14:00"
-            time.setTime(QTime(int(hm[:2]), int(hm[3:5])))
-            row = QHBoxLayout(); row.addWidget(date); row.addWidget(time); row.addStretch(1)
-            f.addRow("Due", row)
-            f.addRow("", D.label("The official deadline, in the submission's time zone (Edit details sets the zone).", "muted"))
-            bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
-            clear = bb.addButton("No due date yet", QDialogButtonBox.ResetRole)
-            got = {"v": None}
-            clear.clicked.connect(lambda: (got.update(v=""), d.accept()))
-            bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)
-            if d.exec() != QDialog.Accepted:
-                return False
-            answer = got["v"] if got["v"] is not None else date.date().toPython().isoformat() + "T" + time.time().toString("HH:mm")
+            from .duedialog import DueDialog                            # 4.312.0 (G3): opens on the date read, with its sentence
+            d = DueDialog(self)
+            return d.confirm() if d.exec() == QDialog.Accepted else False
         return self.save_details({"due": answer})
 
     def _fold(self, condense):
@@ -383,11 +365,12 @@ class EffortBanner(QFrame):
         self.c_name.setText(__import__("homes").shown_name(h.efforts, h.effort_name))
         self.c_sens.setText(sens or "Sensitivity not set"); self.c_sens.set_tone(BR.tone(sens))
         self.c_client.setText(self.client or "")
-        self.due_iso = rec.data.get("due", "")
-        import effortrec as R
+        import duedate as DD
+        dd = DD.of(rec)                                                # 4.312.0 (G3): the documents' date until one is set
+        self.due_iso = dd.iso
         import tzones as TZ
         from .modes import settings
-        self.zone_key = rec.zone_key()
+        self.zone_key = dd.zone_key if dd.read else rec.zone_key()
         self.my_zone = TZ.my_zone(settings())
         if self.due_iso and self.zone_key and len(self.due_iso) > 10:          # 2.92.0: the customer's zone and yours
             import datetime as _dt
@@ -396,8 +379,13 @@ class EffortBanner(QFrame):
             self.due.setToolTip(f"The submission's time zone: {TZ.name(self.zone_key)}. Yours: {TZ.name(self.my_zone)} "
                                 "(Settings > Your time zone).")
         else:
-            self.due.setText(("Due " + R.due_text(self.due_iso, rec.data.get("zone", ""))) if self.due_iso else
-                             "No due date set yet. Click here to set it.")
+            self.due.setText("Due " + DD.say(dd.iso, dd.zone) if dd.iso else "No due date set yet. Click here to set it.")
+        if dd.read:
+            self.due.setText(self.due.text() + "\nRead, not confirmed. Click to confirm it.")
+        elif dd.now_iso:
+            self.due.setText(self.due.text() + f"\nThe documents now say {dd.now_words}")
+        self.due_box.setToolTip(f"Read from {dd.doc}: {dd.sentence}\nClick to confirm it or set another date" if dd.read or dd.now_iso else
+                                "Click to set the customer's due date and time")
         self.tick()
         if self.due_iso and not self.timer.isActive():
             self.timer.start()
@@ -410,7 +398,7 @@ class EffortBanner(QFrame):
         if c is None:
             self.due_head.setText("DUE DATE"); self.days.setText("-"); self.clock.setText("")
         elif c[0] == "passed":
-            self.due_head.setText("DUE DATE"); self.days.setText("Passed"); self.clock.setText(f"{c[1]} day(s) ago" if c[1] else "today")
+            self.due_head.setText("DUE DATE"); self.days.setText("Passed"); self.clock.setText(f"{c[1]} day{_pl(c[1])} ago" if c[1] else "today")
         else:
             d, hh, mm, ss = c
             self.due_head.setText("DUE IN"); self.days.setText(f"{d} day{'s' if d != 1 else ''}"); self.clock.setText(f"{hh:02d}:{mm:02d}:{ss:02d}")

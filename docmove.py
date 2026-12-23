@@ -11,6 +11,7 @@ decided stays. Rules only (No AI); nothing leaves the PC. No Qt."""
 import copy, os, shutil, tempfile
 
 import acrdocpart as P
+from counted import s as _pl
 
 VERSION_OWN = ("id", "path", "rel", "erel")                           # what a version has of its own effort
 DOC_OWN = ("id", "versions", "folder", "initial", "under")       # under: the document it sits under, by this effort's id
@@ -239,8 +240,8 @@ def move(registry, target, ws, lib, s, d, source, who=None, terms=True):
             import datetime
             when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
             rec.data.setdefault("merge_review", []).extend(dict(r, source=source, when=when) for r in out["review"])
-        rec.log("effort", f"{name} moved in from {source}: {holds_text(h)}; {out['finds']['added']} find(s) added, "
-                f"{len(out['listed'])} term(s) onto the list", who=who)
+        rec.log("effort", f"{name} moved in from {source}: {holds_text(h)}; {out['finds']['added']} find{_pl(out['finds']['added'])} added, "
+                f"{len(out['listed'])} term{_pl(len(out['listed']))} onto the list", who=who)
         rec.save()
         return out
     except E.ListLocked:

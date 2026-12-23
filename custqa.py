@@ -14,6 +14,7 @@ Rules only (No AI); files are only read and written here; nothing leaves the PC.
 """
 import datetime, getpass, os, re, uuid
 import zipfile
+from counted import s as _pl
 
 NOT_SENDING = "Not Sending"                               # 4.320.0 (QA-1, call c)
 STATUSES = ("Draft", "Approved", "Submitted", "Answered", NOT_SENDING)
@@ -151,7 +152,7 @@ def summary(rec):
     total = sum(c.values())
     if not total:
         return "No customer questions yet."
-    return f"{total} question(s): " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
+    return f"{total} question{_pl(total)}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
 
 
 def unsent(rec):

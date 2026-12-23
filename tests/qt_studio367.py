@@ -49,7 +49,7 @@ st.vol.setCurrentText("Volume I Technical"); st.fill()
 st.tabs.setCurrentWidget(st.readback); app.processEvents()
 rb = st.readback
 res = rb.read(T.vol)
-check("Read back: a row per thing checked, the summary on top", res and rb.table.rowCount() == len(res["rows"]) and "4 of 4 part(s)" in rb.what.text()
+check("Read back: a row per thing checked, the summary on top", res and rb.table.rowCount() == len(res["rows"]) and "4 of 4 parts" in rb.what.text()
       and rb.b_draw.isEnabled())
 check("... every part matches the usual plan", all(rb.table.item(i, 4).text() == "Matches" for i in range(rb.table.rowCount())
                                                    if rb.table.item(i, 0).text() != "Whole file"))
@@ -66,7 +66,7 @@ src = os.path.join(tmp, "Kestrel draft.docx"); d.save(src)
 ch = ap.read_draft(src)
 check("read a draft: each phrase with its sentence; plain replacements ticked", ap.table.rowCount() == 3
       and [ap.table.item(i, 0).checkState() == Qt.Checked for i in range(3)] == [True, True, False]
-      and "3 phrase(s) found, 2 ticked" in ap.what.text() and ap.b_copy.isEnabled())
+      and "3 phrases found, 2 ticked" in ap.what.text() and ap.b_copy.isEnabled())
 ap.table.item(0, 2).setText("employ"); ap.table.item(1, 0).setCheckState(Qt.Unchecked)
 check("edit the words and untick one", ch[0]["fix"] == "employ" and ch[1]["on"] is False)
 out = os.path.join(tmp, "copy.docx")

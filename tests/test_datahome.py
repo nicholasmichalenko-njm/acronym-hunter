@@ -113,7 +113,7 @@ os.environ["OneDriveCommercial"] = tmp
 check("a live effort in a folder OneDrive uploads: move it to this PC", any(i["kind"] == "live_synced" and i["fix"] == "move_local"
                                                                           for i in EC.check(ws, LP, M.path)))
 os.environ.pop("OneDriveCommercial")
-check("the summary", EC.summary([]) == "Effort health: everything checks out." and "1 problem(s) to fix" in EC.summary([{"severity": "error"}]))
+check("the summary", EC.summary([]) == "Effort health: everything checks out." and "1 problem to fix" in EC.summary([{"severity": "error"}]))
 shutil.rmtree(tmp, ignore_errors=True)
 n = sum(checks)
 print(f"DATA HOME PASS ({n}/{len(checks)})" if n == len(checks) else f"DATA HOME FAIL ({n}/{len(checks)})")

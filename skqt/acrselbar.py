@@ -20,6 +20,7 @@ import acrpages as AG
 import app_gui as A
 import diag
 from . import acrpdfview as PD, design as D
+from counted import s as _pl
 
 
 def _frame(op):
@@ -248,7 +249,7 @@ def partial_bar(op, host, items):
     lg = P.longer(s.results, t)
     f, v = _frame(op); f.kind = "partial"; f.terms = [t]; f.whole = lg["whole"]
     v.addWidget(D.label(f"<b>{html.escape(t)} is part of {html.escape(lg['whole'])} here</b>"))
-    v.addWidget(D.label(f"{html.escape(lg['whole'])} is in {lg['places']} place(s); {html.escape(t)} sits inside it in "
+    v.addWidget(D.label(f"{html.escape(lg['whole'])} is in {lg['places']} place{_pl(lg['places'])}; {html.escape(t)} sits inside it in "
                         f"{lg['shared']}.", "muted"))
     from . import acrkeepbar as KB                         # 4.96.0: the longer find is read right; only the part is the term
     only = KB.can_only(s, t, lg["whole"])

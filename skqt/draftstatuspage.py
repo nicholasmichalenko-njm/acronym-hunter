@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QFormL
 import diag
 import setupread as SR
 from . import design as D
+from counted import s as _pl
 
 STATUS_TONE = {"Not started": "muted", "Under way": "ctx", "Near budget": "ok", "Over budget": "crit", "Heading not found": "warn"}
 
@@ -77,7 +78,7 @@ class DraftStatusPage(QWidget):
         self.card.add(self.v_table)
         f = QFormLayout(); self.card.body.addLayout(f)
         self.wpp = QSpinBox(); self.wpp.setRange(100, 1500); self.wpp.setSingleStep(25); self.wpp.setValue(SR.WORDS_PER_PAGE)
-        self.wpp.setSuffix(" words a page")
+        self.wpp.setSuffix(" words a page"); self.wpp.setMaximumWidth(180)
         self.wpp.valueChanged.connect(lambda val: self._keep_wpp(val))
         f.addRow("Pages from words", self.wpp)
         self.sum = self.card.add(D.label("Not read yet.", "muted"))
@@ -96,6 +97,8 @@ class DraftStatusPage(QWidget):
         self.r_card = D.Card("Requirements removed or moved", "Requirements placed in a section whose text is no longer in "
                              "the draft (an author deleted the hidden RFP text), or now sits under another heading.")
         self.r_table = _table(["Section", "What happened", "Requirement", "Text"], 3, 160)
+        for c, wd in ((0, 220), (1, 160), (2, 180)):
+            self.r_table.setColumnWidth(c, wd)
         self.r_card.add(self.r_table)
         v.addWidget(self.r_card)
         self.y_card = D.Card("Styles brought in", "Styles the draft uses that the setup did not have: pasted text usually brings "
@@ -240,7 +243,7 @@ class DraftStatusPage(QWidget):
                              "volume's folder with Volume folders... and its newest file is offered here.")
         else:
             own = [r for r in got if r["rep"].get("own")]
-            self.sum.setText(f"{len(got)} of {len(self.vols)} draft(s) read."
+            self.sum.setText(f"{len(got)} of {len(self.vols)} draft{_pl(len(self.vols))} read."
                              + ((" Read by their own headings: there is no response structure yet." if M is None or not M.outline
                                  else f" {len(own)} read by their own headings: the response structure's headings are not in them.")
                                 if own else ""))

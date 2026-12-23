@@ -10,6 +10,7 @@ import diag
 import mywork as MW
 from . import design as D
 from . import progress as PR
+from counted import s as _pl
 
 GO = {"topic": "meetings", "task": "home", "question": "home", "graphic": "home", "custqa": "custqa", "deliverable": "deliverables", "requirements": "assign", "direction": "assign",
       "datacall": "datacalls", "draft": "drafts", "job": "overview"}                    # 3.46.0
@@ -61,6 +62,9 @@ class MyWorkPage(QWidget):
         self.eff_card = D.Card("By effort", "Where each effort stands, and the sections this person leads or writes with their page allocations.")
         self.eff_box = QVBoxLayout(); self.eff_box.setSpacing(D.SPACE["s"]); self.eff_card.body.addLayout(self.eff_box)
         v.addWidget(self.eff_card)
+        self.none = D.EmptyState("Nothing open", "No task, section or requirement in any effort on this PC is theirs.")
+        v.addWidget(self.none, 1); self.none.hide()
+        self.rest, self.inner = top, v
         v.addStretch(1)
 
     # ------------------------------------------------------------ state
@@ -83,7 +87,6 @@ class MyWorkPage(QWidget):
         p = self.person()
         if not p:
             self.show([])
-            self.summary.setText("Pick a name. Customize Home > I am sets yours, so My work opens on it.")
             return None
         if self.host.ws is not None and self.host.review is not None and self.host.review.M.pending:
             self.host.save_now()                      # the open effort as it stands now
@@ -99,8 +102,20 @@ class MyWorkPage(QWidget):
         self.loader.start()
         return None
 
+    def _name(self):
+        """Pick your name...: Customize Home, whose I am sets whose work this page opens on."""
+        ok = self.host.home_page.customize()
+        self.refresh()
+        return ok
+
     def show(self, work):
         self.work = work or []
+        from .emptyview import blank                       # 4.309.0: one look for a page with nothing on it
+        no_name = not self.person()
+        blank(self, self.inner, no_name, ("No name picked yet", "Pick your name once, and this page opens on your work.",
+                                          "Pick your name...", lambda: self._name()), (self.rest, self.summary))
+        self.none.setVisible(not self.work and not no_name)
+        self.list_card.setVisible(bool(self.work)); self.eff_card.setVisible(bool(self.work))
         self.rows = MW.soonest(self.work)
         t, tok = self.table, D.tokens()
         t.setRowCount(0)
@@ -138,7 +153,7 @@ class MyWorkPage(QWidget):
                                                       + (f", {x['draft'].lower()}" if x.get("draft") else "") + ")"
                                                       for x in w["sections"]))
             if w["reqs"]:
-                parts.append(f"{w['reqs']} requirement(s)" + (f", {w['awaiting']} changed by a customer version" if w["awaiting"] else ""))
+                parts.append(f"{w['reqs']} requirement{_pl(w['reqs'])}" + (f", {w['awaiting']} changed by a customer version" if w["awaiting"] else ""))
             counts = {}
             for it in w["items"]:
                 if it["kind"] != "requirements":

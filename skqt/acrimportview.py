@@ -5,13 +5,14 @@ from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFileDialog,
 import diag
 import acrimport as AI
 from . import design as D
+from counted import s as _pl
 
 
 def confirm_columns(page, book, run=True):
     """The columns dialog. Returns {field: index} or None (cancelled). run=False returns the dialog's guess untouched."""
     dlg = QDialog(page); dlg.setWindowTitle("Import a list: the columns")
     v = QVBoxLayout(dlg)
-    v.addWidget(D.label(f"{book['name']}: {len(book['rows'])} row(s). Say which column holds each part; the term is needed.", "muted"))
+    v.addWidget(D.label(f"{book['name']}: {len(book['rows'])} row{_pl(len(book['rows']))}. Say which column holds each part; the term is needed.", "muted"))
     form = QFormLayout(); v.addLayout(form)
     boxes = {}
     for field in AI.FIELDS:

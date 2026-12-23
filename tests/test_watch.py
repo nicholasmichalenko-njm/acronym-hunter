@@ -88,7 +88,7 @@ f = WA.check(lib, data, cust)
 check("... its files and subfolders too", [(os.path.basename(p), c) for p, c in f["new"]] == [("MIL-STD-1540.pdf", "bidders")], f)
 check("the folders listed: Customer Documents first", [b for _p, _c, b in WA.folders(data, cust)][0] is True and len(WA.folders(data, cust)) == 3)
 check("a folder can stop being watched", WA.remove_folder(data, extra) and len(WA.folders(data, cust)) == 2)
-check("the summary reads plainly", WA.summary({"new": [1, 2], "changed": [], "missing": [1]}) == "2 new file(s), 1 document file(s) missing")
+check("the summary reads plainly", WA.summary({"new": [1, 2], "changed": [], "missing": [1]}) == "2 new files, 1 document file missing")
 # 3.15.1: an outside watched folder: where each file came from, the same words not added twice, a file leaving it
 out = os.path.join(tmp, "SharePoint sync"); os.makedirs(out)
 src1 = os.path.join(out, "Section L.txt"); open(src1, "w").write("one")

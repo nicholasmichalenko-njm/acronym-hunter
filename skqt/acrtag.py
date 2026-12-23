@@ -238,7 +238,7 @@ def legend(row):
     for text, filled, words in LEGEND:
         sw = Swatch(text, filled); lab = D.label(words, "muted", wrap=False)
         pair = QWidget(); h = QHBoxLayout(pair); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(4)   # a tag never parts from its word when the line wraps
-        h.addWidget(sw); h.addWidget(lab)
+        h.addWidget(sw); h.addWidget(lab); h.addStretch(1)
         row.addWidget(pair)
         out += [sw, lab]
     return out

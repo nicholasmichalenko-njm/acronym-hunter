@@ -178,7 +178,7 @@ secure.ACTIVE = True
 A.run_selftest([sample])
 rep = open(os.path.join(A.SANDBOX_DIR, "selftest.txt"), encoding="utf-8").read()
 check("SCIF-ready self test: no logs folder, a content-free report", not os.path.exists(A.LOG_DIR) and "SELFTEST OK" in rep
-      and "1 file(s) read" in rep and "Kestrel" not in rep and "RESULTS" not in rep and "Reading" not in rep, rep)
+      and "1 file read" in rep and "Kestrel" not in rep and "RESULTS" not in rep and "Reading" not in rep, rep)
 check("... and the update and knowledge results go beside it, never to logs", A.admin_report("update.txt").startswith(A.SANDBOX_DIR)
       and not os.path.exists(A.LOG_DIR))
 secure.ACTIVE = False

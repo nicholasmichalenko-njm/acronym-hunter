@@ -19,8 +19,11 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QDial
 
 import diag
 import finalcheck as FC
+import subvols as SV
 from . import design as D
 from .commandbar import CommandBar
+from .offerline import Offer
+from counted import s as _pl
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
 NOTHING = "Nothing to fix, as of the last check"
@@ -43,6 +46,11 @@ class FinalCheckPage(QWidget):
         self.none = D.EmptyState("No volumes to check yet", "The Word files you will submit. The report checks each one as it "
                                  "stands, and its PDF once there is one.", "Add volumes...", lambda: self.add_volumes())
         v.addWidget(self.none, 1)
+        self.ready = D.EmptyState("Your newest drafts are ready to check", "The newest draft of each volume, from Documents.",   # 4.312.0 (G2)
+                                  "Check the newest drafts", lambda: self.check_newest(),
+                                  also=("Add volumes...", lambda: self.add_volumes(), "Other Word files you will submit"), width=640)
+        v.addWidget(self.ready, 1)
+        self.offer = Offer("Use the newest", lambda: self.check_newest(run=False)); v.addWidget(self.offer)
         self.top = QWidget(); top = QHBoxLayout(self.top); top.setContentsMargins(0, 0, 0, 0); top.setSpacing(D.SPACE["s"])
         v.addWidget(self.top)
         self.p_fail, self.p_human, self.p_pdf, self.p_pass = (D.Pill("0 fail", "ok"), D.Pill("0 need a person", "ok"),
@@ -121,7 +129,7 @@ class FinalCheckPage(QWidget):
         every = self.volumes()
         for w in (self.top, self.vcard, self.rcard):             # 4.62.0's rule: with nothing to list, one sentence and one button
             w.setVisible(bool(every))
-        self.none.setVisible(not every)
+        self.show_offers(every)
         self.quickline.setVisible(bool(every) and self.one_file())
         self.fit()
         last = (self._ws().get("final_last") if self._ws() is not None else None) or None
@@ -158,6 +166,36 @@ class FinalCheckPage(QWidget):
         got = self.host.qa_page.add_volumes(paths)
         self.refresh()
         return got
+
+    # 4.312.0 (UF-1, G2): the drafts Documents has are offered, never added on their own (subvols.py)
+    def offers(self, every=None):
+        try:
+            R = self.host.review
+            return [] if self.one_file() else SV.offers(self._ws(), R.M if R is not None else None,
+                                                        [v["docx"] for v in (self.volumes() if every is None else every)])
+        except Exception:  # noqa: BLE001  an offer is never worth a page that will not open
+            diag.swallowed()
+            return []
+
+    def show_offers(self, every):
+        got = self.offers(every)
+        self.none.setVisible(not every and not got)
+        self.ready.setVisible(not every and bool(got))
+        self.ready.line.setText("From Documents: " + ", ".join(os.path.basename(o["file"]) for o in got))
+        self.offer.show_text(SV.words(got) if every else "")
+
+    def check_newest(self, run=True):
+        """The newest drafts into the check, each in the place of the earlier version there. Returns how many."""
+        got = self.offers()
+        for o in got:
+            if o["instead"]:
+                self.host.qa_page.swap_volume(o["instead"], o["file"])
+        self.host.qa_page.add_volumes([o["file"] for o in got if not o["instead"]])
+        diag.activity("submission_newest_used", n=len(got))
+        self.refresh()
+        if run and got:
+            self.check()
+        return len(got)
 
     def set_pdf(self, path=None, docx=None):
         docx = docx or self._sel()
@@ -464,7 +502,7 @@ class FinalCheckPage(QWidget):
             import effortrec as R
             rec = R.Record(self.host.ws.root)
             tot = self.totals()
-            rec.log("check", f"{FC.TITLE}: {sum(1 for r in self.reports if not r.get('whole'))} volume(s), {tot[FC.FAIL]} fail, "
+            rec.log("check", f"{FC.TITLE}: {sum(1 for r in self.reports if not r.get('whole'))} volume{_pl(sum(1 for r in self.reports if not r.get('whole')))}, {tot[FC.FAIL]} fail, "
                     f"{tot[FC.HUMAN]} need a person ({os.path.basename(path)})", save=True)
         except Exception:  # noqa: BLE001
             diag.swallowed()

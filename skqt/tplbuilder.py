@@ -24,6 +24,7 @@ import templatesample as TSM
 import templatesets as TS
 from . import design as D
 from .tplsample import WHERE, SampleStrip
+from counted import s as _pl
 
 # key, tile title, group, the page that changes the piece
 TILES = (("layout", "Page Setup", "Page Layout", "layouts"), ("numbering", "Numbering", "Page Layout", "layouts"),
@@ -386,7 +387,7 @@ def _draw_exact(self, runner=None, wait=False):
         ok = isinstance(res, dict) and res.get("ok")
         diag.activity("template_pages_drawn", n=len(res.get("pages") or []) if ok else 0)
         self.fill()
-        self.said.setText(f"Word drew {len(res['pages'])} page(s). They are kept until a pick changes." if ok
+        self.said.setText(f"Word drew {len(res['pages'])} page{_pl(len(res['pages']))}. They are kept until a pick changes." if ok
                           else (res.get("why") if isinstance(res, dict) else "") or "Word could not draw the pages.")
 
     self._drawing = True

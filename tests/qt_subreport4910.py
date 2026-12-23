@@ -124,7 +124,7 @@ fp.refresh(); app.processEvents()
 check("after a restart the last report is shown again, with when it ran", fp.tree.topLevelItemCount() == 4 and fp.asof.text().startswith("As of the last check"))
 out = fp.export(os.path.join(tmp, "Submission Check.xlsx"))
 ev = RR.Record(w.ws.root).events(kinds=["check"])
-check("Export the report writes it and records it under today's name", os.path.isfile(out) and ev and ev[0]["text"].startswith("Submission Check: 2 volume(s)"), ev[:1])
+check("Export the report writes it and records it under today's name", os.path.isfile(out) and ev and ev[0]["text"].startswith("Submission Check: 2 volumes"), ev[:1])
 from skqt.pagetitles import TITLES
 check("no page is named Final Check or Final Checks", not any(t[0].startswith("Final Check") for t in TITLES.values())
       and not any(lbl.startswith("Final Check") for tabs in MW.TABS.values() for _k, lbl in tabs))

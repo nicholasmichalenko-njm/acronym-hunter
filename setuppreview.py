@@ -111,7 +111,7 @@ def html(opts, bl, show_styles=True):
             out.append(f"<p style=\"color:#6B7280;font-style:italic;margin:0 0 6px 0;\">[{t}]</p>")
         else:
             lk = looks.get(b["kind"]) or {"color": "000000"}
-            tag = (f" <span style=\"color:#9CA3AF;font-size:8pt;font-weight:normal;font-style:normal;\">&nbsp;{_html.escape(b['style'])}</span>"
+            tag = (f" <span style=\"color:#6B7280;font-size:8pt;font-weight:normal;font-style:normal;\">&nbsp;{_html.escape(b['style'])}</span>"
                    if show_styles and b.get("style") else "")
             out.append(f"<p style=\"{_css(lk, ind.get(b['kind'], 0))}\">{t}{tag}</p>")
     out.append("</body></html>")

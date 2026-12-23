@@ -16,6 +16,7 @@ from . import acrwords as W
 from . import acrlistmarks as LM
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 COLS = ["Term", "Definition", "Type", "Status", "Found in", "Volumes", "Flagged", "Notes"]   # 4.248.0 (WT2): Flagged   # 4.213.0 (AM4, C34): Volumes
 TONE = {"In the list": "ok", "Not a term": "faint", "Written out": "faint", "No definition yet": "warn"}   # 4.211.1: Written out
@@ -123,7 +124,7 @@ class EffortListPage(QWidget):
         for i, wd in enumerate((140, 0, 110, 110, 260, 200, 160)):     # 4.168.3 (VS1): the term has its tag before it
             if i != 1:
                 self.table.setColumnWidth(i, wd)
-        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist3", range(len(COLS) - 1))   # 4.213.0: a new key (Volumes moved Notes); 4.187.9: Notes hidden; colors say it   # SF12: hide or show
+        __import__("skqt.colpick", fromlist=["x"]).install(self.table, "thelist3", range(len(COLS) - 1), room=1)   # 4.213.0: a new key (Volumes moved Notes); 4.187.9: Notes hidden; colors say it   # SF12: hide or show
         from . import acrtag as TG                                    # 4.168.3 (VS1): the type tag before the term
         self.table.setItemDelegateForColumn(0, TG.TagDelegate(self.table))
         # 4.213.0 (AM4, C15: "DOuble clicking should open the current meanings window"): anywhere on the row
@@ -486,7 +487,7 @@ class EffortListPage(QWidget):
             import donefacts as DF
             import workrecord as WR
             DF.exported(WR.Record(self.host.ws), self.host.ws, self.host.effort_path, self.host.finish_line.me(), s.effort); self.host.finish_line.soon()
-        self.host.toast(f"Acronym lists exported: {len(made or [])} file(s)")
+        self.host.toast(f"Acronym lists exported: {len(made or [])} file{_pl(len(made or []))}")
         return made
 
 

@@ -11,11 +11,12 @@ Where a suggestion comes from, in order:
   3. No suggestion when the rules are not sure (no clear actor, Optional, a plain statement): the person decides.
 
 Categories: L, M, SOW (a compliance requirement and its designation), ctx (support), cust (the customer's own
-sentence), ignore (not used), fmt (4.303.0: it only sets formatting, never something to write to), none (a rule that says: never suggest anything for this). Nothing leaves the PC."""
+sentence), ignore (not used), fmt (4.303.0: it only sets formatting, never something to write to), sub and date
+(4.312.0: how and when the proposal is handed in), none (a rule that says: never suggest anything for this). Nothing leaves the PC."""
 import datetime, getpass, json, os, re
 
 CATS = (("L", "L (Instructions)"), ("M", "M (Evaluation)"), ("SOW", "SOW (Work)"), ("ctx", "Support"),
-        ("cust", "Customer's"), ("ignore", "Ignore"), ("fmt", "Formatting Requirement"), ("none", "No suggestion"), ("I", "Customer interest (RFI)"))
+        ("cust", "Customer's"), ("ignore", "Ignore"), ("fmt", "Formatting Requirement"), ("sub", "How to Submit"), ("date", "Key Date"), ("none", "No suggestion"), ("I", "Customer interest (RFI)"))
 CAT_NAME = dict(CATS)
 FILE = "suggestion_rules.json"
 _WS = re.compile(r"\s+")
@@ -139,6 +140,10 @@ def suggest(M, it, rules=(), inherited=None, rfi=False):
     import formatread as FT                                    # 4.303.0 (SF-1): fonts, margins, page limits: never L
     if it.get("type") != "Heading" and FT.only(it.get("text", "")):
         return {"cat": "fmt", "why": "it sets " + FT.words(it["text"]), "clear": False, "rule": ""}
+    import howsubmit as HS                                     # 4.312.0 (G6): handing it in is not something to write to
+    how = HS.kind(it.get("text", "")) if it.get("type") not in ("Heading", "SOW") and it.get("actor") not in ("Government", "Contractor") else ""
+    if how:
+        return {"cat": how, "why": "it sets " + HS.words(it["text"]), "clear": False, "rule": ""}
     actor, typ, strength = it.get("actor", ""), it.get("type", ""), it.get("strength", "")
     sug, modal = it.get("suggest", ""), it.get("modal", "")
     sec = it.get("section", "")

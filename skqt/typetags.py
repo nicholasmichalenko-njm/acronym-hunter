@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QMenu, QStyle, QStyledItemDelegate
 
 import diag
 import typemarks as T
+from counted import s as _pl
 
 COL_TYPE, COL_USED = 4, 6
 KEYS = Qt.UserRole + 5               # on the Type cell: the document's types; on the Used by cell: [(tool, page)]
@@ -205,7 +206,7 @@ def _set_type(page, key, ids=None, answer=None, deliverable=None, volume=None, t
             n += bool(T.set_flag(lib, i, key, on))
     diag.activity("library_type_set", n=n)
     tools = " and ".join(x for x, _p in T.used_by([key]))
-    page.host.toast(f"{n} document(s): " + ("" if on else "not ") + T.NAMES[key]
+    page.host.toast(f"{n} document{_pl(n)}: " + ("" if on else "not ") + T.NAMES[key]
                     + (f". {tools} can read " + ("it" if n == 1 else "them") if on and n and tools else ""))
     if not n and on and key == "draft":
         page.host.toast(NO_DRAFT)

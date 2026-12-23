@@ -116,16 +116,17 @@ w.go("library"); app.processEvents()
 # ------------------------------------------------------------------ one row: three buttons, Show, Find; no More
 vis = [b for b in pg.bar.commands if b.isVisibleTo(w)]
 vis.sort(key=lambda b: b.mapTo(pg, b.rect().topLeft()).x())
-check("the bar holds Add documents..., New folder and Move to..., in that order", [b.text() for b in vis]
-      == ["Add documents...", "New folder", "Move to..."] and all(seen(b) for b in vis), [b.text() for b in vis])
-check("... Add documents... is the main button", pg.bar.main is vis[0] and vis[0].property("variant") in ("primary", None)
-      and vis[0].text() == "Add documents...")
+check("the bar holds New folder and Move to..., and ends with Add documents... on the right (4.309.0)", [b.text() for b in vis]
+      == ["New folder", "Move to...", "Add documents..."] and all(seen(b) for b in vis), [b.text() for b in vis])
+check("... Add documents... is the main button", pg.bar.main is vis[-1] and vis[-1].property("kind") == "primary"
+      and vis[-1].text() == "Add documents...")
 check("there is no More, and nothing left in one", not pg.bar.b_more.isVisibleTo(w) and not pg.bar.more_menu.actions()
       and not pg.bar.b_export.isVisibleTo(w), [a.text() for a in pg.bar.more_menu.actions()])
 ys = {x.mapTo(pg, x.rect().center()).y() // 12 for x in vis + [pg.show_f, pg.search]}
 check("Show and Find are on the same row as the buttons, and can be seen", seen(pg.show_f) and seen(pg.search) and len(ys) == 1
-      and pg.show_f.mapTo(pg, pg.show_f.rect().topLeft()).x() > vis[-1].mapTo(pg, vis[-1].rect().topLeft()).x()
-      and pg.search.mapTo(pg, pg.search.rect().topLeft()).x() > pg.show_f.mapTo(pg, pg.show_f.rect().topLeft()).x(), ys)
+      and pg.show_f.mapTo(pg, pg.show_f.rect().topLeft()).x() > vis[1].mapTo(pg, vis[1].rect().topLeft()).x()
+      and pg.search.mapTo(pg, pg.search.rect().topLeft()).x() > pg.show_f.mapTo(pg, pg.show_f.rect().topLeft()).x()
+      and vis[-1].mapTo(pg, vis[-1].rect().topLeft()).x() > pg.search.mapTo(pg, pg.search.rect().topLeft()).x(), ys)
 check("... Show is named for a screen reader", pg.show_f.accessibleName() == "Show" and seen(pg.show_lbl) and pg.show_lbl.text() == "Show")
 check("the All, Customer and Internal buttons are gone (they are in Show)", not getattr(pg, "side_btns", {})
       and [pg.show_f.itemText(i) for i in (0, pg.show_f.count() - 2, pg.show_f.count() - 1)] == ["Every type", "From the customer", "Internal"],   # 4.172.0 (DH3): after the types

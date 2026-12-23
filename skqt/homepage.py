@@ -13,6 +13,8 @@ import diag
 import effortrec as R
 import effortstate as ES
 from . import design as D
+from counted import s as _pl
+from saydate import words as say_words
 
 CAL_TONE = {"due": "crit", "deadline": "warn", "questions": "cust", "key": "cust", "meeting": "ctx", "stage": "accent", "task": "warn", "done": "ok", "event": "muted",
             "review": "ctx", "orals": "ctx", "milestone": "ctx", "other": "ctx"}     # 4.187.3 (OV5)
@@ -644,7 +646,7 @@ class HomePage(QWidget):
         if dlg.saved:
             out = R.Record(self.host.ws.root).deadlines_outside()
             if out:
-                self.host.toast(f"Dates set. {len(out)} goal(s) or task(s) now fall outside their stage's dates: see Edit stages...")
+                self.host.toast(f"Dates set. {len(out)} goal{_pl(len(out))} or task{_pl(len(out))} now fall outside their stage's dates: see Edit stages...")
             self.refresh()
         return dlg.saved
 
@@ -1338,12 +1340,13 @@ class HomePage(QWidget):
         out = []
         try:
             import deliverables as DL
-            import effortfolders as EF
+            import editednext, effortfolders as EF
             h = self.host
             vdir = (h.efforts.get(h.effort_name) or {}).get("volumes_dir") or EF.folder(h.effort_path, "volumes", make=False)
             if vdir and os.path.isdir(vdir):
                 for f in sorted(os.listdir(vdir)):
-                    if f.lower().endswith(".docx") and not f.startswith("~$"):
+                    if f.lower().endswith(".docx") and not f.startswith("~$") \
+                            and not editednext.loose(h.ws, os.path.join(vdir, f)):       # 4.312.0 (G7)
                         out.append((os.path.splitext(f)[0], os.path.join(vdir, f)))
             for d in (DL.items(self.rec) if self.rec is not None else []):   # 4.23.1: no effort record yet
                 p = d.get("file", "")
@@ -1367,7 +1370,7 @@ class HomePage(QWidget):
         self.theme_check = {c["id"]: c for c in got}
         miss = sum(1 for c in got if not c["found"] or c["missing"])
         diag.activity("themes_checked", n=len(got))
-        self.host.toast(f"Themes checked in {len(drafts)} draft(s): " + (f"{miss} need attention" if miss else "every theme is there"))
+        self.host.toast(f"Themes checked in {len(drafts)} draft{_pl(len(drafts))}: " + (f"{miss} need attention" if miss else "every theme is there"))
         self.draw_themes(r)
         return self.theme_check
 
@@ -1601,7 +1604,7 @@ class HomePage(QWidget):
         lay = self.sections["info"]; clear(lay)
         info = r.customer_info()
         people = r.contacts()                                            # 2.96.0: points of contact, captured in Review
-        self.info.title.setText(f"Customer information   {len(people)} contact(s), {len(info)} other")
+        self.info.title.setText(f"Customer information   {len(people)} contact{_pl(len(people))}, {len(info)} other")
         t = D.tokens()
         for c in people:
             box = QFrame(); box.setObjectName("contact")
@@ -1693,7 +1696,7 @@ class HomePage(QWidget):
         r = R.Record(h.ws.root)
         _p, nt, nq = TQ.export(r, path, h.effort_name, who, sensitivity=BR.identity(r)["sensitivity"] if BR.marking(BR.identity(r)["sensitivity"]) else "")
         diag.activity("qt_tq_exported", n=nt + nq)
-        h.toast(f"Tasks and questions for {who or 'the full team'}: {nt} task(s), {nq} question(s)")
+        h.toast(f"Tasks and questions for {who or 'the full team'}: {nt} task{_pl(nt)}, {nq} question{_pl(nq)}")
         return path
 
     def my_zone_key(self):
@@ -1784,6 +1787,6 @@ class HomePage(QWidget):
             when.setFixedWidth(110); row.addWidget(when, 0, Qt.AlignTop)
             k = D.label(KIND_WORDS.get(e["kind"], e["kind"].upper()), "label", wrap=False); k.setFixedWidth(110)
             row.addWidget(k, 0, Qt.AlignTop)
-            row.addWidget(D.label(e["text"]), 1)
+            row.addWidget(D.label(say_words(e["text"])), 1)
             row.addWidget(D.label(e["who"], "muted", wrap=False), 0, Qt.AlignTop)
             lay.addLayout(row)

@@ -102,7 +102,7 @@ v2 = lib.values(n2); x2 = v2["_xml"]
 check("exactly 14 points", v2["line"] == 14.0 and v2["line_rule"] == "exact" and 'w:line="280"' in x2 and 'w:lineRule="exact"' in x2, x2)
 check("a first-line indent takes the place of the hanging one", v2.get("first") == 21.6 and "hanging" not in v2 and 'w:firstLine="432"' in x2 and "w:hanging" not in x2)
 check("two tabs, in order, the second with dots", v2["tabs"] == [[234.0, "center", "none"], [468.0, "right", "dot"]]
-      and x2.index('w:pos="4680"') < x2.index('w:pos="9360"') and 'w:leader="dot"' in x2 and "exactly" in SL.describe(v2)["paragraph"] and "2 tab(s)" in SL.describe(v2)["paragraph"])
+      and x2.index('w:pos="4680"') < x2.index('w:pos="9360"') and 'w:leader="dot"' in x2 and "exactly" in SL.describe(v2)["paragraph"] and "2 tabs" in SL.describe(v2)["paragraph"])
 from lxml import etree
 ppr = etree.fromstring(x2.encode()).find("{%s}pPr" % SL.W)
 order = [c.tag.split("}")[1] for c in ppr]

@@ -12,6 +12,7 @@ import effortfolders as EF
 import effortcal as EC
 import effortrec as R
 from . import design as D
+from counted import s as _pl
 
 
 class ImportDialog(QDialog):
@@ -119,7 +120,7 @@ class CalendarFiles:
         diag.activity("qt_calendar_imported", n=sum(n.values()))
         h.apply_marking()
         self.page.refresh()
-        h.toast(f"Calendar imported: {sum(n.values())} change(s)")
+        h.toast(f"Calendar imported: {sum(n.values())} change{_pl(sum(n.values()))}")
         return pl
 
     def undo(self):
@@ -151,7 +152,7 @@ class CalendarFiles:
         rows = EC.rows_of(self._rec(), st.cal_extra() if st is not None else ())
         (EC.write_xlsx if kind == "xlsx" else EC.write_ics)(path, rows, h.effort_name)
         diag.activity("qt_calendar_exported", n=len(rows))
-        h.toast(f"Calendar exported: {len(rows)} date(s)")
+        h.toast(f"Calendar exported: {len(rows)} date{_pl(len(rows))}")
         return path
 
 

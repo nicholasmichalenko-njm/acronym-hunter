@@ -15,6 +15,7 @@ import qacheck as VU                 # 3.14.0: was the classic window's volcheck
 from . import design as D
 from . import progress as PR
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 LEVEL_TONE = {V.BAD: "crit", V.WARN: "warn", V.INFO: "accent", V.OK: "ok"}
 RANK = {V.BAD: 0, V.WARN: 1, V.INFO: 2, V.OK: 3}
@@ -147,6 +148,30 @@ class QAPage(QWidget):
         diag.activity("submission_volumes_added", files=len(add))
         self.fill_volumes()
         return len(add)
+
+    def swap_volume(self, old, new):
+        """4.312.0 (UF-1, G2): a newer draft takes the earlier one's place, with the pages that do not count. The PDF was
+        the earlier one's: it is not kept."""
+        ws, k = self.host.ws, os.path.normcase(os.path.abspath(old))
+        have = list(ws.get("submission_volumes", []) or [])
+        at = next((i for i, p in enumerate(have) if os.path.normcase(os.path.abspath(p)) == k), None)
+        if at is None:                                      # it came from Deliverables: the deliverable's own file is the newer one
+            import effortrec as R
+            rec = R.Record(ws.root)
+            for dl in rec.data.get("deliverables", []):
+                if dl.get("file") and os.path.normcase(os.path.abspath(dl["file"])) == k:
+                    dl["file"] = new
+            rec.save()
+        else:
+            have[at] = new
+        ws.set("submission_volumes", have)
+        for key, keep in (("final_exclude", True), ("final_pdfs", False)):
+            d = dict(ws.get(key, {}) or {})
+            got = d.pop(old, None)
+            if keep and got:
+                d[new] = got
+            ws.set(key, d)
+        self.fill_volumes()
 
     def remove_volume(self, path=None):
         it = self.vol_list.currentItem()
@@ -367,7 +392,7 @@ class QAPage(QWidget):
             self.host.status("A list with that name is open in Word. Close it, then try again.")
             return None
         diag.activity("volume_lists_exported", files=len(written))
-        self.host.toast(f"{len(written)} acronym list(s) written" + (f"; {open_items} entries without a definition" if open_items else ""))
+        self.host.toast(f"{len(written)} acronym list{_pl(len(written))} written" + (f"; {open_items} entries without a definition" if open_items else ""))
         return written
 
     def add_missing(self):

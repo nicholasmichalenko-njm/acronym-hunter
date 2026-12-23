@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QHeaderV
 import acrskip as SK
 import diag
 from . import design as D
+from counted import s as _pl
 
 COLS = ("Term", "Inside the word", "Since")
 TITLE = "Skipped and corrected terms"
@@ -134,7 +135,7 @@ def teach_line(dlg, v, page=None):
         diag.swallowed(); n = {"corrections": 0, "confirmed": 0, "efforts": 0}
     dlg.teach_cmd = TL.command(app_gui.BASE_DIR)
     words = (f"Saved to teach the reader: {n['corrections']} corrections"
-             + (f" and {n['confirmed']} confirmed readings" if n["confirmed"] else "") + f" from {n['efforts']} effort(s) on this PC.")
+             + (f" and {n['confirmed']} confirmed readings" if n["confirmed"] else "") + f" from {n['efforts']} effort{_pl(n['efforts'])} on this PC.")
     if not dlg.teach_cmd:
         words += " The reader trainer is not on this PC: Tools > Training library > Send to the trainer... sends them to the person who trains it."
     dlg.teach_text = words

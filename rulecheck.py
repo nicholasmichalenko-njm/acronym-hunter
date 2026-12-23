@@ -13,6 +13,7 @@ RU8 a caption or notes row indented from the left or right (Rule 8)
 The A number's style and the restriction block's style come from Production Standards (std["style_roles"]); where a
 style is used (std["style_defs"][name]["used_on"]) is set there too: a style's name decides nothing. Rules only."""
 import re
+from counted import s as _pl
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -229,7 +230,7 @@ def check(pkg, std, marking="", response_type=""):
             rows = tbl.findall("w:tr", NS)
             cells = rows[0].findall("w:tc", NS) if rows else []
             if len(rows) != 1 or len(cells) != 3:
-                out.append(("RU7", f"Section {k + 1}: the footer table has {len(rows)} row(s) and {len(cells)} column(s), not 1 and 3"))
+                out.append(("RU7", f"Section {k + 1}: the footer table has {len(rows)} row{_pl(len(rows))} and {len(cells)} column{_pl(len(cells))}, not 1 and 3"))
                 continue
             left = " ".join(_instr(cells[0])); right = " ".join(_instr(cells[2]))
             if a_style and a_style not in styleref_names(_instr(cells[0])):

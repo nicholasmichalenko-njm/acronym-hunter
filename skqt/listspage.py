@@ -11,6 +11,7 @@ import effortfolders as EF
 import volcheck as V
 import acrsay as SAY                 # 4.46.0: the decision in the page's words, on screen and in the export
 from . import design as D
+from counted import s as _pl
 
 MODES = (("per", "One list per volume"), ("master", "One master list for all volumes"), ("both", "Both"))
 MASTER = "All volumes"
@@ -118,11 +119,11 @@ class ListsPage(QWidget):
             return []
         sets = lists_of(r, m)
         opened = sum(len(open_items(rows)) for name, rows in sets if name != MASTER)
-        self.p_check.setText(f"From the check of {len(r['volumes'])} volume(s)")
+        self.p_check.setText(f"From the check of {len(r['volumes'])} volume{_pl(len(r['volumes']))}")
         self.p_open.setText(f"{opened} need a definition" if opened else "every term defined")
         self.p_open.set_tone("warn" if opened else "ok")
         unused = r.get("unused", [])
-        self.p_out.setText(f"{len(unused)} effort-list term(s) left out: no volume uses them")
+        self.p_out.setText(f"{len(unused)} effort-list term{_pl(len(unused))} left out: no volume uses them")
         for name, rows in sets:
             self.tabs.addTab(self._table(rows), f"{os.path.splitext(name)[0]} ({len(rows)})")
         if unused:
@@ -175,7 +176,7 @@ class ListsPage(QWidget):
             return None
         diag.activity("volume_lists_exported", files=len(written))
         n_open = sum(len(open_items(rows)) for name, rows in lists_of(r, self.current_mode()) if name != MASTER)
-        self.host.toast(f"{len(written)} acronym list(s) written" + (f"; {n_open} entries need a definition or approval" if n_open else ""))
+        self.host.toast(f"{len(written)} acronym list{_pl(len(written))} written" + (f"; {n_open} entries need a definition or approval" if n_open else ""))
         return written
 
     def export_excel(self, path=None):

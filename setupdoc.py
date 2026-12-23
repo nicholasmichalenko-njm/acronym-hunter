@@ -13,6 +13,7 @@ and saved in the workbook (Setup sheets). Pure Python, no network.
 """
 import datetime, hashlib, os, re, zipfile
 import cwords
+from counted import s as _pl
 
 PURPLE, GREEN = "7030A0", "00B050"
 CONTEXT_BLUE = "2E74B5"                  # 2.29.0: RFP sentences decided Context (not requirements) print in blue
@@ -642,7 +643,7 @@ def sort_doc_order(M, labels_=None):
             S["order"][lab] = new                  # support sentences are not in the order: they follow their requirement
             n += 1
     if n:
-        _log(M, "(setup)", f"sorted in document order: {n} section(s)")
+        _log(M, "(setup)", f"sorted in document order: {n} section{_pl(n)}")
         if hasattr(M, "pending"):
             M.pending = True
     return n
@@ -1025,7 +1026,7 @@ def export(M, folder, when=None, context=None, part_rules=None, bins=None, extra
     snap = snapshot(M)
     snap.update(time=stamp, files=[os.path.basename(p) for p in paths])
     S["exports"] = (S["exports"] + [snap])[-10:]
-    _log(M, "(setup)", f"setup exported: {len(paths)} file(s)")
+    _log(M, "(setup)", f"setup exported: {len(paths)} file{_pl(len(paths))}")
     return paths
 
 

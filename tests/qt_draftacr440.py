@@ -102,10 +102,10 @@ shown = [ap.table.item(i, 0).text() for i in range(ap.table.rowCount())]
 check("4.169.0 (NT1): ... shown on Decide until it is decided (Showing: our drafts)", DV.pending(s) == {"WVR": [vols[1]], "ZQX": vols}
       and shown == ["WVR", "ZQX"] and not hasattr(pg, "pending_list"), shown)
 ap.showing_box.setCurrentIndex(0); w.go("draftacr"); app.processEvents()
-check("... said in a sentence", "2 term(s) not in the list are on Decide" in pg.said.text(), pg.said.text())
+check("... said in a sentence", "2 terms not in the list are on Decide" in pg.said.text(), pg.said.text())
 file_drafts(); pg.check()
 check("checking again adds nothing twice; the count says what is listed (WF5)", len([t for t in s.results if t == "ZQX"]) == 1
-      and "2 term(s) not in the list are on Decide" in pg.said.text(), pg.said.text())
+      and "2 terms not in the list are on Decide" in pg.said.text(), pg.said.text())
 # 4.169.0 (NT1): a term from our drafts is decided on Decide like any other find (the list of them on this tab is gone)
 check("4.233.0 (FT4): First use's bar is five commands with no More (4.250.0, AM5: Accept and Deny)", pg.bar.labels() == ["Accept", "Deny",
       "Accept all of this kind", "Next first use", "Export copy with first-use changes"] and not pg.bar.more_menu.actions(), pg.bar.labels())

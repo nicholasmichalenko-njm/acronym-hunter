@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QHeaderView, QTableWidget,
 import diag
 import techedit as T
 from . import design as D
+from counted import s as _pl
 
 COLS = ["Section", "Grade", "Words a sentence", "Passive", "Words"]
 
@@ -31,6 +32,7 @@ class ReadabilityPage(QWidget):
         self.sum = D.label("", "muted"); v.addWidget(self.sum)
         self.t = QTableWidget(0, len(COLS)); self.t.setHorizontalHeaderLabels(COLS)
         self.t.verticalHeader().setVisible(False); self.t.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.t.setColumnWidth(2, 130)                              # its heading in full
         v.addWidget(self.t, 1)
 
     def files(self):
@@ -73,6 +75,6 @@ class ReadabilityPage(QWidget):
                     it.setForeground(D.color("warn"))
                 self.t.setItem(r, c, it)
         words = sum(s["words"] for s in self.stats)
-        self.sum.setText(f"{os.path.basename(path)}: {len(self.stats)} section(s), {words} words." if self.stats else
+        self.sum.setText(f"{os.path.basename(path)}: {len(self.stats)} section{_pl(len(self.stats))}, {words} words." if self.stats else
                          f"{os.path.basename(path)} has no running text to read.")
         return self.stats

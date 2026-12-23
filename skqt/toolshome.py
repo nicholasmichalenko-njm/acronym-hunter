@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QFileDialog
 import diag
 import doors as DR
 import recentfiles as RF
+from saydate import day as say_day
 from . import design as D
 from .adaptive import FlowLayout
 
@@ -307,7 +308,7 @@ class ToolsHome(QWidget):
             self.tl.addWidget(b)
         self.recent.clear()
         for r in RF.shown(cfg):
-            it = QListWidgetItem(f"{os.path.basename(r['path'])}    ({r.get('tool', '')}, {str(r.get('at', ''))[:10]})")
+            it = QListWidgetItem(f"{os.path.basename(r['path'])}    ({r.get('tool', '')}, {say_day(str(r.get('at', '')))})")
             it.setData(Qt.UserRole, r["path"]); it.setToolTip(r["path"])
             self.recent.addItem(it)
         if not self.recent.count():

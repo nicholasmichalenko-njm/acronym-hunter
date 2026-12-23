@@ -8,7 +8,7 @@ The cause: a decision that moved to the next page (a picture) fitted the new pag
 the find was centered, so the zoom was lost and the find was off center. Now:
 - Off (the default): each find to decide is put in the middle of the view, at the zoom the person set; a new page keeps
   that zoom (the first page is fitted as before).
-- Keep my zoom and place (a box beside Show Not a term, kept on this PC): the view does not move or zoom for a find; a
+- Keep my zoom and place (a tick in Filter, kept on this PC): the view does not move or zoom for a find; a
   new page opens at the same zoom and place.
 
 keeps(op) / set_keep(op, on) / leaving(op) before another page is shown / arrive(op) when a picture is painted /
@@ -89,6 +89,5 @@ def install(page):
     box.setToolTip(TIP)
     box.setChecked(keeps(page.onpage))
     box.toggled.connect(lambda on: set_keep(page.onpage, on))
-    page.onpage.legend_row.addWidget(box)
     page.keep_view_box = box
     return box

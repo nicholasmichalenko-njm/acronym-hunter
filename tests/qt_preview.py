@@ -94,7 +94,7 @@ b = w.structure_page
 w.go("structure"); app.processEvents()
 b.volume = vol; b.refresh()
 b.mid_tabs.setCurrentIndex(1); app.processEvents()
-check("the Preview tab draws the volume's pages", len(b.preview.pages) >= 8 and "page(s) planned" in b.preview_sum.text(), b.preview_sum.text())
+check("the Preview tab draws the volume's pages", len(b.preview.pages) >= 8 and "pages planned" in b.preview_sum.text(), b.preview_sum.text())
 r = next(rr for rr, p in zip(b.preview.rects, b.preview.pages) if p["label"] == "2 Management")
 got_lab = []
 b.preview.page_clicked.connect(lambda lab: got_lab.append(lab))

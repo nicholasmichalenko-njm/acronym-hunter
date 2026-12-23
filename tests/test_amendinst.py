@@ -59,7 +59,7 @@ check("a paragraph deleted", "Past performance will be rated" not in text and "P
 check("a paragraph added after the one named", [s["s"] for s in out].index("L.5.6") == max(i for i, s in enumerate(out) if s["s"] == "L.5.5") + 1)
 check("words changed everywhere", "quarterly per CDRL A008" in text)
 check("what was not found says why", res[6]["status"] == "not found" and "L.9.9 is not in the document" in res[6]["why"], res[6])
-check("the summary", AI.summary(res) == "6 of 7 instruction(s) applied; 1 not found", AI.summary(res))
+check("the summary", AI.summary(res) == "6 of 7 instructions applied; 1 not found", AI.summary(res))
 d, v, res2 = AI.conform(lib, amend, base)
 check("the conformed version is the base document's next version", v and v["label"] == "Conformed (A1)" and d["id"] == base["id"]
       and len(base["versions"]) == 2 and v["conformed_from"] == amend["versions"][-1]["id"])

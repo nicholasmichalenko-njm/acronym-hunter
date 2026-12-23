@@ -65,7 +65,7 @@ check("New since: the problems this draft has that the earlier did not", new == 
 still = got[got.index(heads[1]) + 1:got.index(heads[2])]
 check("Still there: open, the problems in both", still == [(a, b) for a, b in F.GROUPS["still"]], still)
 check("Fixed since and OK start folded", got.index(heads[3]) == got.index(heads[2]) + 1 and got[-1] == heads[3], got[-3:])
-check("the line names the draft compared and the counts", f"Compared with {lab} of Technical Volume, filed 18 Dec" in pg.sum.text()
+check("the line names the draft compared and the counts", f"Compared with {lab} of Technical Volume, filed Dec 18" in pg.sum.text()
       and f"3 new, 4 still there, 2 fixed since {lab}" in pg.sum.text(), pg.sum.text())
 r_sec = next(r for r in range(pg.t.rowCount()) if pg.t.columnSpan(r, 0) == 1 and pg.t.item(r, 2).text() == "Section 2.1")
 check("skipped on the earlier draft stays skipped", pg.t.item(r_sec, 5).text() == "Skipped", pg.t.item(r_sec, 5).text())

@@ -18,6 +18,7 @@ import diag
 import graphiclog as GL
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 SIDE = {"customer": "Customer", "ours": "Internal"}
 TONE = {"swept": "ok", "decide": "warn", "decided": "warn", "none": "warn", "not": "muted", "": "muted"}
@@ -322,7 +323,7 @@ class GraphicsPage(QWidget):
         if r["not_listed"]:
             lines.append("Not in the list: " + ", ".join(r["not_listed"]) + ". Decide them on Acronyms > Decide.")
         if spell is not None:
-            lines.append(f"Spelling: {len(spell)} word(s) to check." if spell else "Spelling: no words to check.")
+            lines.append(f"Spelling: {len(spell)} word{_pl(len(spell))} to check." if spell else "Spelling: no words to check.")
         r["spelling"] = spell or []
         title = f"{g['name']} against the acronym list"
         if spell:

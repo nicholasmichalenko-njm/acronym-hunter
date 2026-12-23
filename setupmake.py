@@ -10,6 +10,7 @@ Kept in the matrix's setup (layers, layer_skip, due: additive keys). Rules only;
 import os, re, zipfile
 
 import setupdoc as SD
+from counted import s as _pl
 
 # key, what it is, the kinds it leaves out when off (setupdoc's kinds; req, eval, pages, author are the Setup page's own
 # markers: requirements and evaluation both print as RFP text), on by default
@@ -109,7 +110,7 @@ def preview(M, label):
         n[SD.kind_of(it)] = n.get(SD.kind_of(it), 0) + 1
     out = []
     if on["requirements"]:
-        out.append(("Requirements", f"{n.get('Requirement', 0)} requirement(s), {n.get('Context', 0)} support"))
+        out.append(("Requirements", f"{n.get('Requirement', 0)} requirement{_pl(n.get('Requirement', 0))}, {n.get('Context', 0)} support"))
     if on["evaluation"]:
         out.append(("Evaluation criteria", f"{n.get('Evaluation', 0)} placed here"))
     if on["pm"]:
@@ -126,7 +127,7 @@ def preview(M, label):
         out.append(("Author and due date", who + (f", contributors {p['with']}" if p["with"] else "")
                     + ", due " + (due(M, label) or "not set")))
     if on["customer"]:
-        out.append(("Customer context", f"{n.get('Customer', 0)} customer piece(s), objectives and library context"))
+        out.append(("Customer context", f"{n.get('Customer', 0)} customer piece{_pl(n.get('Customer', 0))}, objectives and library context"))
     if on["captures"]:
         out.append(("Meeting notes and captures", "the captures placed here in Shred"))
     if on["topics"]:

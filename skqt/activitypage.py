@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QHBoxLayout, QHeade
 
 import diag
 import worklists as WL
+from saydate import words as say_words
 from . import design as D
 
 COLS = ["When", "Who", "Kind", "What happened"]
@@ -83,7 +84,7 @@ class ActivityPage(QWidget):
             t.setSpan(r, 0, 1, len(COLS))
             self.rows.append(None); r += 1
             for at, who, kind, text, ref in rows:
-                for c, val in enumerate((at, who, kind, text)):
+                for c, val in enumerate((at, who, kind, say_words(text))):
                     ci = QTableWidgetItem(val)
                     if c == 3 and WL.page_of(ref):
                         ci.setForeground(D.color("accent")); ci.setToolTip("Double-click to open it")

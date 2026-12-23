@@ -44,7 +44,7 @@ r = AGR.check(GP, [("KDL", "Kestrel Data Link"), ("KGS", "Kestrel Ground Segment
 check("a graphic's file against the list: its words read exactly", r["how"] == "exact" and r["terms"].get("KGS") == 1, r)
 check("... a term not in the list", r["not_listed"] == ["KZQ"], r["not_listed"])
 check("... a meaning it spells out that is not the list's", r["differ"] == [("KDL", "Kestrel Downlink", "Kestrel Data Link")], r["differ"])
-check("... said in one line", AGR.said(r) == "Checked: 1 not in the list (KZQ); 1 meaning(s) differ (KDL)", AGR.said(r))
+check("... said in one line", AGR.said(r) == "Checked: 1 not in the list (KZQ); 1 meaning differs (KDL)", AGR.said(r))
 
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
@@ -74,7 +74,7 @@ snap = AK.snapshot({"use": {"KDL": 1}, "first_at": {"KDL": {"para": 2, "head": "
 ctx = {"acr_checks": {"Tech.docx": snap}, "acr_listed": {"KDL": "Kestrel Data Link", "KGS": "Kestrel Ground Segment"}}
 ln = FC.acr_figure_lines(docx, ctx)[0]
 check("Submission Check: terms only in figures and meanings that differ fail the line", ln["status"] == FC.FAIL
-      and "1 term only in figures (KGS)" in ln["detail"] and "1 meaning differ (KDL)" in ln["detail"]
+      and "1 term only in figures (KGS)" in ln["detail"] and "1 meaning differs (KDL)" in ln["detail"]
       and "1 figure could not be read (Figure 1-3)" in ln["detail"] and ln["open"] == "acrlist", ln)
 snap2 = AK.snapshot({"use": {"KDL": 1, "KGS": 1}, "first_at": {}, "figures": {"use": {"KGS": 1}, "where": {"KGS": ["Figure 1-2"]}}}, docx)
 ln = FC.acr_figure_lines(docx, dict(ctx, acr_checks={"Tech.docx": snap2}))[0]

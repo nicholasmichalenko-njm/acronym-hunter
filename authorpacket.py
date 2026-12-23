@@ -24,6 +24,7 @@ import datetime, hashlib, re
 
 import datacalls as DC
 import kickoff as KO
+from saydate import day as say_day
 
 KEY = "author_packets"
 MARK = "StationkeeperAuthorPacket"
@@ -75,7 +76,7 @@ def last(rec, name):
 def last_text(rec, name):
     """"Packet last sent 2026-12-01", or '' when none was."""
     x = last(rec, name)
-    return f"Packet last sent {x.get('at', '')[:10]}" if x else ""
+    return f"Packet last sent {say_day(x.get('at', ''))}" if x else ""
 
 
 def section_due(M, label):
@@ -330,7 +331,8 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
     info = []
     try:
         import custinfo as CI
-        info = [(lab, CI.fact(rec, lab, effort_list).get("value", "")) for lab in ("Customer", "Solicitation number", "Proposal due")]
+        info = [(lab, CI.fact(rec, lab, effort_list).get("value", "")) for lab in ("Customer", "Solicitation number")]
+        info += [x for x in KO.dates(rec) if x[0] == "Proposal due"]
     except Exception:  # noqa: BLE001
         import diag
         diag.swallowed()

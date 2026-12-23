@@ -423,15 +423,19 @@ def _top(page, f, rows):
     GO2 = __import__("skqt.shredgoesto", fromlist=["x"])
     sug = CP._suggested_kind(page, it) if one and not CM.kinds_of(it) else ""
     fmt = one and not CM.kinds_of(it) and not _on(page, "format", rows) and CP.suggests_format(page, it)      # 4.303.0 (SF-1)
-    if sug or fmt:
-        words = f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})" if fmt else dict(CM.KINDS).get(sug, sug)
+    SH = __import__("skqt.shredhow", fromlist=["x"])
+    how = SH.cat(page, it) if one and not CM.kinds_of(it) else ""      # 4.312.0 (G6): how or when it is handed in
+    if sug or fmt or how:
+        words = SH.words(it, how) if how else f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})" if fmt else dict(CM.KINDS).get(sug, sug)
         f.suggested = QLabel("Suggested: " + words); f.suggested.setWordWrap(True)
         f.suggested.setStyleSheet(f"color:{D.tokens()['accent']};font-style:italic;")
         f.suggested.setToolTip("The app's suggestion. Nothing is marked until you take it")
         col.addWidget(f.suggested)
     if one:
         GO2.fill(page, f, col, it, sug, fmt)                          # 4.304.0 (SF-2): Goes to, on every piece
-    if sug:
+    if how:
+        f.goes_to = QLabel("Goes to: " + SH.GOES[how]); col.addWidget(f.goes_to)
+    if sug or how:
         f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
         col.addWidget(f.take)
     NY = __import__("skqt.shrednotyet", fromlist=["x"])

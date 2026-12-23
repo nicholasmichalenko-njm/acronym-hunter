@@ -23,6 +23,7 @@ import diag
 import lastchanged as LC
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 SHOWS = (("unplaced", "Not assigned"), ("all", "All"), ("section", "In the section picked"), ("open", "Not yet addressed"))
 NONE = "(not assigned)"
@@ -298,7 +299,7 @@ class AssignView(QWidget):
             return 0
         sec = self.section() if self.show_box.currentData() == "section" else ""
         n = self._step("take out", lambda: AL.take_out(self._M(), ids, sec))
-        return self._done(n, (f"{n} taken out of {sec}." if sec else f"{len(ids)} piece(s) taken out of their sections.") if n else "Not in a section.")
+        return self._done(n, (f"{n} taken out of {sec}." if sec else f"{len(ids)} piece{_pl(len(ids))} taken out of their sections.") if n else "Not in a section.")
 
     def mark(self, mark):
         """4.68.0: the pieces picked are Not started (''), Drafted or Addressed."""

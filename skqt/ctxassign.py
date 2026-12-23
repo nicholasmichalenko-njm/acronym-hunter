@@ -20,6 +20,7 @@ import effortrec as R_
 import office_pdf as OP
 import pagesent as PS
 from . import design as D
+from counted import s as _pl
 
 PREFIX = "Library: "
 CTX_COLOR = "#0F766E"                     # teal on the page: taken from a library document
@@ -252,7 +253,7 @@ class CtxMode:
         for r in rows:
             self.store.attach(r, kind, target or "", save=False)
         self.store.save()
-        self._done(f"{len(rows)} piece(s): {CX.KIND_NAMES[kind].lower()}" + (f" {target}" if target else ""), len(rows))
+        self._done(f"{len(rows)} piece{_pl(len(rows))}: {CX.KIND_NAMES[kind].lower()}" + (f" {target}" if target else ""), len(rows))
         return len(rows)
 
     def for_requirement(self, req_id=None, rows=None):
@@ -277,7 +278,7 @@ class CtxMode:
         for r in rows:
             self.store.attach(r, "requirement", req_id, save=False)
         self.store.save()
-        self._done(f"{len(rows)} piece(s): context for {req_id}", len(rows))
+        self._done(f"{len(rows)} piece{_pl(len(rows))}: context for {req_id}", len(rows))
         return len(rows)
 
     def record(self, kind, rows=None, owner=""):
@@ -332,7 +333,7 @@ class CtxMode:
             self.store.save()
             self.host.changed()
             pg.load_files_keep()
-        self._done(f"{len(made)} piece(s) made compliance requirements" + (f" in {pg.target}" if pg.target else "")
+        self._done(f"{len(made)} piece{_pl(len(made))} made compliance requirements" + (f" in {pg.target}" if pg.target else "")
                    + (": " + ", ".join(it["id"] for it in made) if made else ""), len(made))
         return made
 
@@ -345,7 +346,7 @@ class CtxMode:
         for r in rows:
             self.store.ignore(self.doc["id"], r["id"])
         self.store.save()
-        self._done(f"{len(rows)} piece(s) ignored" + (f"; {n} attachment(s) taken off" if n else ""))
+        self._done(f"{len(rows)} piece{_pl(len(rows))} ignored" + (f"; {n} attachment{_pl(n)} taken off" if n else ""))
         return n if n else len(rows)
 
     def undecide(self, rows=None):
@@ -356,7 +357,7 @@ class CtxMode:
         n = sum(self.store.remove(doc=self.doc["id"], iid=r["id"], save=False) + self.store.unignore(self.doc["id"], r["id"])
                 for r in rows)
         self.store.save()
-        self._done(f"{len(rows)} piece(s): nothing attached, not ignored")
+        self._done(f"{len(rows)} piece{_pl(len(rows))}: nothing attached, not ignored")
         return n
 
     def remove(self, att_id):

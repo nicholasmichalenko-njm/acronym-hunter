@@ -34,7 +34,7 @@ def pick_font(have):
 # next: the main button, the menu's "waiting on you" dot (rail_go) and a small next-step mark (go_mark, call b: darker in
 # light so it reaches 3:1). Nothing else is orange. Direction page: claude/stationkeeper-look-and-feel-direction.md.
 LIGHT = {
-    "bg": "#F3F4F6", "surface": "#FFFFFF", "surface2": "#F6F7F9", "border": "#DDE0E5", "border_strong": "#B4BAC3",
+    "bg": "#F3F4F6", "surface": "#FFFFFF", "surface2": "#F6F7F9", "border": "#DDE0E5", "border_strong": "#B4BAC3", "box": "#7A828E",   # box: an empty check box's edge (4.309.0)
     "text": "#14171C", "muted": "#5B6470", "faint": "#6B7480",
     "accent": "#1F5FAD", "accent_hover": "#184E90", "accent_fg": "#FFFFFF", "accent_soft": "#E2ECF8",
     "go": "#F08C00", "go_hover": "#F59F26", "go_fg": "#1A1103", "go_mark": "#B86A00",
@@ -49,7 +49,7 @@ LIGHT = {
     "border_soft": "#E5E7EB", "accent_line": "#9DB6D9", "accent_tint": "#F2F7FD",
 }
 DARK = {
-    "bg": "#14171C", "surface": "#1C2027", "surface2": "#232832", "border": "#2A303A", "border_strong": "#3D4450",
+    "bg": "#14171C", "surface": "#1C2027", "surface2": "#232832", "border": "#2A303A", "border_strong": "#3D4450", "box": "#7C8593",
     "text": "#ECEEF1", "muted": "#A0A7B1", "faint": "#8C939D",
     "accent": "#5B9BEB", "accent_hover": "#76ADF0", "accent_fg": "#06101F", "accent_soft": "#1E2A3A",
     "go": "#F08C00", "go_hover": "#F59F26", "go_fg": "#1A1103", "go_mark": "#F08C00",
@@ -160,6 +160,9 @@ def qss(t):
 QWidget {{ color: {t['text']}; }}
 QMainWindow, QDialog, QWidget#page {{ background: {t['bg']}; }}
 QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; border: none; }}
+QCalendarWidget QWidget#qt_calendar_navigationbar {{ background: {t['surface2']}; }}
+QCalendarWidget QToolButton {{ background: transparent; border: none; color: {t['text']}; font-weight: 600; padding: 4px 8px; }}
+QCalendarWidget QToolButton:hover {{ color: {t['accent']}; }}
 QToolTip {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border']}; padding: 4px 6px; }}
 QLabel[role="display"] {{ font-size: {TYPE['display']}pt; font-weight: 700; }}
 QLabel[role="title"] {{ font-size: {TYPE['title']}pt; font-weight: 600; }}
@@ -228,6 +231,7 @@ QTabBar#sectionbar::tab:selected {{ color: {t['accent']}; border-bottom: 3px sol
 QTabBar#sectionbar::tab:hover:!selected {{ color: {t['accent']}; }}
 QFrame#railEffort {{ background: {t['rail_card']}; border: 1px solid {t['rail_rule']}; border-radius: 8px; margin: 8px 0 2px 0; }}
 QFrame#railEffort:hover {{ border-color: {t['rail_sel_bar']}; }}
+QFrame#railEffort[here="true"] {{ background: {t['rail_sel_bg']}; border-color: {t['rail_sel_bar']}; }}
 QLabel#railEffortCap {{ background: transparent; color: {t['rail_group']}; font-size: {TYPE['label']}pt; font-weight: 600; }}
 QLabel#railEffortName {{ background: transparent; color: {t['rail_active_text']}; font-size: {TYPE['body'] + 1}pt; font-weight: 600; }}
 QWidget#railbox {{ background: {t['rail']}; }}
@@ -525,23 +529,27 @@ class SectionTitle(QLabel):
 class EmptyState(QFrame):
     """What goes here, and the one action that fills it."""
 
-    def __init__(self, title, body, action_text="", on_action=None):
+    def __init__(self, title, body, action_text="", on_action=None, also=(), width=440):
+        """also: (text, function, tooltip) of a second, plain way in, under the orange one (4.309.0). width: the line's, less
+        in a side panel."""
         super().__init__()
         v = QVBoxLayout(self)
         v.setAlignment(Qt.AlignCenter)
         v.setSpacing(SPACE["s"])
-        t = label(title, "title", wrap=False); t.setAlignment(Qt.AlignCenter); v.addWidget(t)
+        t = self.title = label(title, "title", wrap=False); t.setAlignment(Qt.AlignCenter); v.addWidget(t)
         line, tip = short_line(body)                # 4.242.0 (LF3): one heading, at most one short line, one button
         if tip:
             t.setToolTip(tip)
         self.body_text = body
-        b = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(440)
-        b.setMinimumHeight(b.heightForWidth(440) + 4)               # a wrapped line is never cut off
+        b = self.line = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(width)
+        b.setMinimumHeight(b.heightForWidth(width) + 4)               # a wrapped line is never cut off
         v.addWidget(b, 0, Qt.AlignCenter)
         if not line:
             b.hide()                                # never setVisible(True) before it has a parent: that is a window
         if action_text and on_action:
             v.addWidget(button(action_text, "primary", on_action), 0, Qt.AlignCenter)
+        if also:
+            v.addWidget(button(also[0], None, *also[1:]), 0, Qt.AlignCenter)
 
 
 class Toast(QLabel):

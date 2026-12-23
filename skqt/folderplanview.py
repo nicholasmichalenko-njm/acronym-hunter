@@ -7,6 +7,7 @@ import diag
 import folderplan as FP
 from . import design as D
 from .stagesedit import clear_table
+from counted import s as _pl
 
 
 class FolderPlanCard(D.Card):
@@ -327,7 +328,7 @@ class FolderPlanCard(D.Card):
             return []
         made = [p for p in EF.create_all(h.effort_path, h.effort_fields())]
         diag.activity("qt_folder_plan_made", n=len(made))
-        h.toast(f"{len(made)} folder(s) in {h.effort_name}")
+        h.toast(f"{len(made)} folder{_pl(len(made))} in {h.effort_name}")
         return made
 
     def reset(self, answer=None):

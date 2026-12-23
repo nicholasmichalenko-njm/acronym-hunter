@@ -14,6 +14,7 @@
 Saved as record.json in the effort's app data folder (beside settings.json). Rules only (No AI); nothing leaves the PC.
 """
 import datetime, getpass, os, re, uuid
+from saydate import words as say_words
 
 DEFAULT_STAGES = ("Intake", "Author drafts", "Red team", "Red team recovery", "Gold team", "Gold team recovery", "Final to pubs")
 TASK_STATUS = ("Not started", "In progress", "Done")
@@ -784,7 +785,7 @@ class Record:
         for e in self.data.get("timeline", []):
             if e["kind"] in ("document", "stage", "deliverable", "assign") and e.get("at") and not e["text"].startswith("Goal ") \
                     and (stages or e["kind"] != "stage"):
-                put(parse_date(e["at"][:10]), "event", e["text"][:80])
+                put(parse_date(e["at"][:10]), "event", say_words(e["text"])[:80])
         for x in extra:
             put(*x)
         return out

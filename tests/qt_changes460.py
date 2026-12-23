@@ -163,7 +163,7 @@ dec = cp.cards.decide(hit, "reshred"); app.processEvents()
 check("Re-shred on the card: into Shred's queue, and the next change to decide is selected", dec and len(RS.Queue(w.ws.root).load().open_items()) == 1
       and cp.i != hit and not cp.decided(cp.i), cp.i)
 check("... the decided card turns pale and offers Undo", cp.cards.boxes[hit].property("done") is True)
-check("the footer says a passage waits in Shred, with the link", "1 passage(s) wait in Shred" in cp.cards.foot.text() and cp.cards.foot.isVisibleTo(w),
+check("the footer says a passage waits in Shred, with the link", "1 passage waits in Shred" in cp.cards.foot.text() and cp.cards.foot.isVisibleTo(w),
       cp.cards.foot.text())
 n0 = len([i for i in cp.shown if not cp.decided(i)])
 cp.bar.main.click(); app.processEvents()

@@ -15,6 +15,8 @@ import effortrec as R
 import subreq as SR
 from . import design as D
 from .doctypeui import follow, type_box
+from counted import s as _pl
+from saydate import day as say_day
 
 # 4.6.0 (the six-steps board 3): three groups, and what uses each rule
 REQ_GROUPS = (("structure", "Structure and page limits", ("Deliverable", "Page limit")), ("format", "Format", ("Format", "File")),
@@ -213,7 +215,7 @@ class DocsPage(QWidget):
         self.tree.itemDoubleClicked.connect(lambda i, c: self.identity() if c in (1, 2) else None)
         card.add(self.tree)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
-        for text, kind, fn in (("Mark reviewed", "primary", lambda: self.mark_reviewed()),
+        for text, kind, fn in (("Mark reviewed", None, lambda: self.mark_reviewed()),
                                ("Initial and type...", None, lambda: self.identity()), ("Rename...", None, lambda: self.rename()),
                                ("A version of another document...", None, lambda: self.move()),
                                ("Compare with the one before", None, lambda: self.compare()), ("Impact review", None, lambda: self.impact())):
@@ -243,7 +245,7 @@ class DocsPage(QWidget):
         worked = False
         for d in c.lib.docs:
             top = QTreeWidgetItem([d["name"], d.get("initial", "") or "needed", d.get("type", "") or "needed", "", "", "",
-                                   f"{len(d['versions'])} version(s)", ""])
+                                   f"{len(d['versions'])} version{_pl(len(d['versions']))}", ""])
             f = top.font(0); f.setBold(True); top.setFont(0, f); top.setFont(1, f)
             for k in (1, 2):
                 if not d.get(("initial", "type")[k - 1]):
@@ -259,7 +261,7 @@ class DocsPage(QWidget):
                     except Exception:
                         diag.swallowed()
                 rv = "first version" if not i else (ver.get("reviewed", "") or "not yet")
-                it = QTreeWidgetItem([ver["label"], "", "", ver.get("file", ""), ver.get("added", "")[:10], str(ver.get("sentences", "")), ch, rv])
+                it = QTreeWidgetItem([ver["label"], "", "", ver.get("file", ""), say_day(ver.get("added", "")), str(ver.get("sentences", "")), ch, rv])
                 if i and not ver.get("reviewed"):
                     it.setForeground(7, D.color("warn"))
                 it.setData(0, Qt.UserRole, ("version", d["id"], ver["id"]))
@@ -319,11 +321,11 @@ class DocsPage(QWidget):
             got = SE.acknowledgment_rows(self.host.review.M, made)
             if got:
                 self.host.changed()
-                self.host.status(f"{len(got)} acknowledgment row(s) added to the matrix: place each like an instruction.")
+                self.host.status(f"{len(got)} acknowledgment row{_pl(len(got))} added to the matrix: place each like an instruction.")
         self.host.refresh_level()                  # 2.97.0: the effort's level follows its documents
         from .whatview import after_added          # 2.98.0: what each new version changed, at once
         after_added(self.host, made, c.lib)
-        self.host.toast(f"{len(made)} document version(s) added")
+        self.host.toast(f"{len(made)} document version{_pl(len(made))} added")
         self.refresh()
         if made:
             self.select_version(made[-1][1]["id"])
@@ -629,7 +631,7 @@ class RequirementsPage(QWidget):
             self.body.addWidget(D.SectionTitle("Each version"))
             for e in r["history"]:
                 what = {"first": "set it", "same": "kept it", "changed": "changed it", "removed": "took it out"}.get(e["change"], e["change"])
-                self.body.addWidget(D.label(f"{e['version']} ({e['added'][:10]}) {what}" + (f": {e['value']}" if e["value"] else ""),
+                self.body.addWidget(D.label(f"{e['version']} ({say_day(e['added'])}) {what}" + (f": {e['value']}" if e["value"] else ""),
                                             None if e["change"] in ("changed", "removed") else "muted"))
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         k = r["key"]
@@ -940,7 +942,7 @@ class ImpactPage(QWidget):
         for n in names:
             c = BR.counts(bs[n])
             people.addItem(("The team (everyone)" if n == BR.EVERYONE else n) + "\n" + (
-                f"{c['lines']} change(s) in {c['sections']} section(s)" if c["sections"] else f"{c['everyone']} change(s) for everyone"))
+                f"{c['lines']} change{_pl(c['lines'])} in {c['sections']} section{_pl(c['sections'])}" if c["sections"] else f"{c['everyone']} change{_pl(c['everyone'])} for everyone"))
         people.currentRowChanged.connect(lambda i: txt.setPlainText(BR.text(self.r, bs[names[i]], due)) if 0 <= i < len(names) else None)
         people.setCurrentRow(0)
         row = QHBoxLayout(); row.addStretch(1)
@@ -1019,13 +1021,12 @@ class DeliverablesPage(QWidget):
         self.view = QComboBox(); self.view.addItems(["Board", "List"])                  # 2.87.0: the board first
         self.view.currentIndexChanged.connect(lambda i: self.show_view(i))
         top.addWidget(self.view)
-        top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))
         top.addWidget(D.button("Export (Excel)...", None, lambda: self.export()))
+        top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))     # 4.309.0: last on the right, the only orange one
         from .custqaline import QuestionsLine                 # 4.320.0 (QA-1): due by itself, never a card on the board
         self.questions = QuestionsLine(host); v.addWidget(self.questions)
         self.sugg = D.Card("The customer documents name these", "Add each one the effort owes, or say it is not ours.")
         self.sugg_box = QVBoxLayout(); self.sugg.body.addLayout(self.sugg_box)
-        v.addWidget(self.sugg)
         from .delivboardview import Board, Detail
         self.board_split = QSplitter(Qt.Horizontal)
         bsa = QScrollArea(); bsa.setWidgetResizable(True); bsa.setFrameShape(QFrame.NoFrame)
@@ -1047,7 +1048,7 @@ class DeliverablesPage(QWidget):
         self.table.cellDoubleClicked.connect(lambda r, _c: self.open_deliverable(self.ids[r]))   # 3.62.0: its own page
         lv.addWidget(self.table, 1)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); lv.addLayout(row)
-        self.next_btn = D.button("", "primary", lambda: self.current() and self.act(self.current()))   # 4.81.0: the selected row's action
+        self.next_btn = D.button("", None, lambda: self.current() and self.act(self.current()))   # 4.81.0: the selected row's action
         self.next_btn.hide(); row.addWidget(self.next_btn)
         self.table.currentCellChanged.connect(lambda *_a: self.show_next())
         row.addWidget(D.button("Edit...", None, lambda: self.edit(self.current())))
@@ -1056,8 +1057,18 @@ class DeliverablesPage(QWidget):
         row.addStretch(1)
         v.addWidget(self.list_box, 1)
         self.list_box.hide()
+        self.sugg_line = D.button("", "ghost", lambda: self.show_named(not self.sugg_open))    # 4.310.0 (the page audit, fix 9):
+        v.addWidget(self.sugg_line, 0, Qt.AlignLeft)                    # the effort's own first; what the customer names is one
+        v.addWidget(self.sugg); self.sugg_open = False                  # line under them that opens the list
         from . import delivextras as DX                              # 3.62.0: each deliverable's page, groups, Arrange
         DX.install(self)
+
+    def show_named(self, on):
+        self.sugg_open = bool(on) and self.sugg_box.count() > 0
+        self.sugg.setVisible(self.sugg_open)
+        self.sugg_line.setToolTip("Fold the list" if self.sugg_open else "Deliverables the customer's documents name that are "
+                                  "not on this page yet: add each one the effort owes, or say it is not ours")
+        return self.sugg_open
 
     def open_deliverable(self, did, tab=None):
         from . import delivextras as DX
@@ -1201,7 +1212,7 @@ class DeliverablesPage(QWidget):
             if w is not None:
                 w.setParent(None); w.deleteLater()
         sg = DL.suggestions(rec, rows)
-        self.sugg.setVisible(bool(sg))
+        self.sugg_line.setText(f"The customer names {len(sg)} more"); self.sugg_line.setVisible(bool(sg))
         __import__("skqt.emptyview", fromlist=["x"]).deliverables(self, not self.cards and not sg)   # 4.62.0
         self.questions.fill(__import__("skqt.custqaline", fromlist=["x"]).read(h, rec))
         for r in sg:
@@ -1210,6 +1221,7 @@ class DeliverablesPage(QWidget):
             hl.addWidget(D.button("Add", None, lambda _=False, k=r["key"]: self.add_suggested(k)))
             hl.addWidget(D.button("Not ours", "ghost", lambda _=False, k=r["key"], s=r["subject"]: self.dismiss(k, s)))
             self.sugg_box.addWidget(line)
+        self.show_named(self.sugg_open)
 
     def add_suggested(self, key):
         import deliverables as DL

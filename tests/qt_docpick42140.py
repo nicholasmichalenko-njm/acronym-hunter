@@ -92,11 +92,7 @@ sp.setSizes([10, 3000]); app.processEvents()
 check("Decide: the list drags much narrower than before (was 359 at least)", sp.sizes()[0] <= 200, sp.sizes())
 check("Decide: nothing over the list is cut off when it is narrow", all(x.mapTo(ap.decide_list, x.rect().topRight()).x()
       <= ap.decide_list.width() for x in (ap.showing, ap.table) if x.isVisibleTo(w)) and ap.table.y() <= 2, ap.table.geometry())
-lg = ap.onpage.legend_w
-check("Decide: the legend is above the list and the page, across both, not inside the bar's reach", lg.isVisibleTo(w)
-      and not sp.isAncestorOf(lg) and lg.width() == sp.width() and lg.geometry().bottom() <= sp.geometry().top(), (lg.geometry(), sp.geometry()))
-g0 = lg.geometry(); sp.setSizes([900, 400]); app.processEvents()
-check("Decide: dragging the bar leaves the legend where it is", lg.geometry() == g0, (g0, lg.geometry()))
+check("Decide: the list and the page start right under the bar; the color key is on its button (4.310.0)", sp.y() <= 2, sp.geometry())
 MO.save(**{DP.LIST_KEY: 150})
 check("Decide: a narrow width is kept for next time", DP.list_width() == 150, DP.list_width())
 

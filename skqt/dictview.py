@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDia
 import diag
 import customdict as CD
 from . import design as D
+from counted import s as _pl
 
 
 class DictionariesCard(D.Card):
@@ -18,7 +19,7 @@ class DictionariesCard(D.Card):
                          "The Global words for Word's spelling check: acronyms, product and program names. Export one as a "
                          ".dic file and add it in Word (File > Options > Proofing > Custom Dictionaries).",
                          actions=[D.button("+ Dictionary...", None, lambda: self.new_dict()),
-                                  D.button("Export for Word...", "primary", lambda: self.export())])
+                                  D.button("Export for Word...", None, lambda: self.export())])
         self.host = host
         top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
         self.pick = QComboBox(); self.pick.setMinimumWidth(220); self.pick.currentIndexChanged.connect(lambda _i: self.show_words())
@@ -148,7 +149,7 @@ class DictionariesCard(D.Card):
         n = self.store.add_words(d["id"], words)
         self.new_words.clear()
         diag.activity("dict_words_added", n=n)
-        self.host.status(f"{n} word(s) added to {d['name']}." if n else "Those words are already in it.")
+        self.host.status(f"{n} word{_pl(n)} added to {d['name']}." if n else "Those words are already in it.")
         self.refresh(d["id"])
         return n
 
@@ -160,7 +161,7 @@ class DictionariesCard(D.Card):
         n = self.store.remove_words(d["id"], words)
         if n:
             diag.activity("dict_words_removed", n=n)
-            self.host.status(f"{n} word(s) removed from {d['name']}.")
+            self.host.status(f"{n} word{_pl(n)} removed from {d['name']}.")
         self.refresh(d["id"])
         return n
 
@@ -196,7 +197,7 @@ class DictionariesCard(D.Card):
             return 0
         n = self.store.add_words(d["id"], words)
         diag.activity("dict_imported", n=n)
-        self.host.toast(f"{n} new word(s) from {os.path.basename(path)} ({len(words)} in the file)")
+        self.host.toast(f"{n} new word{_pl(n)} from {os.path.basename(path)} ({len(words)} in the file)")
         self.refresh(d["id"])
         return n
 
@@ -208,7 +209,7 @@ class DictionariesCard(D.Card):
         words = CD.from_effort(lst) if lst is not None else []
         n = self.store.add_words(d["id"], words)
         diag.activity("dict_from_effort", n=n)
-        self.host.toast(f"{n} new word(s) from {self.host.effort_name}'s approved acronyms" if words else
+        self.host.toast(f"{n} new word{_pl(n)} from {self.host.effort_name}'s approved acronyms" if words else
                         f"{self.host.effort_name} has no approved acronyms yet")
         self.refresh(d["id"])
         return n

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
 import diag
 import issuelog as IL
 import walknotes as WN
+from saydate import day as say_day, moment as say_moment
 from . import design as D
 
 COLS = ["No.", "Written", "Kind", "Where", "Status", "Line"]
@@ -20,7 +21,7 @@ COLS = ["No.", "Written", "Kind", "Where", "Status", "Line"]
 def status_of(note):
     if note.get("held"):
         return "Held: reword it"
-    return ("Exported " + str(note["exported"])[:10]) if note.get("exported") else "Not exported yet"
+    return ("Exported " + say_day(str(note["exported"]))) if note.get("exported") else "Not exported yet"
 
 
 class WalkNotes(QDialog):
@@ -66,7 +67,7 @@ class WalkNotes(QDialog):
             if isinstance(n.get("thread"), dict):   # 4.105.0: a thread is one note with several places
                 k = len(WN.places(n))
                 place = f"Thread, {k} place" + ("" if k == 1 else "s") + (", open" if n["thread"].get("open") else "") + ": " + place
-            for c, val in enumerate((str(n["n"]), str(s.get("time", ""))[:16].replace("T", " "), n.get("kind", ""), place,
+            for c, val in enumerate((str(n["n"]), say_moment(str(s.get("time", ""))), n.get("kind", ""), place,
                                      status_of(n), n.get("text", ""))):
                 it = QTableWidgetItem(val); it.setData(Qt.UserRole, p); self.table.setItem(r, c, it)
             if n.get("held"):

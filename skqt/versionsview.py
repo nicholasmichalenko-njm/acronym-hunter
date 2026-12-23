@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
 import diag
 import outlineversions as OV
 from . import design as D
+from counted import s as _pl
 
 KEPT = ("Row left out of the workbook",)                 # MP6 (4.261.0): listed only; the effort keeps the row
 
@@ -130,7 +131,7 @@ class NewVersion(QDialog):
     def ready(self):
         w = self.table.waiting()
         self.b_ok.setEnabled(not w)
-        self.wait.setText(f"{len(w)} change(s) in both wait for your pick." if w else
+        self.wait.setText(f"{len(w)} change{_pl(len(w))} in both wait for your pick." if w else
                           ("Every change has its pick." if self.changes else "This version holds nothing new."))
 
     def apply(self):
@@ -226,7 +227,7 @@ class History(QDialog):
             self.host.status(str(e))
             return None
         diag.activity("outline_written_back", n=res["rows"])
-        self.host.toast(f"Written: {os.path.basename(out)}, {res['rows']} row(s), {res['changes']} change(s) on its Changes sheet")
+        self.host.toast(f"Written: {os.path.basename(out)}, {res['rows']} row{_pl(res['rows'])}, {res['changes']} change{_pl(res['changes'])} on its Changes sheet")
         return res
 
 

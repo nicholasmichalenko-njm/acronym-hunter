@@ -25,6 +25,8 @@ amendments (n), qa_report (Submission Check's report on the volumes), other_name
 allowed_sizes, marking."""
 import os, re
 import formcheck as FM          # 3.68.0: customer forms
+from counted import s as _pl
+from saydate import moment as say_moment
 
 PASS, FAIL, HUMAN, NEEDPDF = "Pass", "Fail", "Needs a person", "Needs the PDF"
 STATUSES = (PASS, FAIL, HUMAN, NEEDPDF)
@@ -229,11 +231,11 @@ def run(volume, ctx=None):
         import setupdoc as SD
         unp = SD.export_check(M)["unplaced"]
         lines.append(_line("Compliance", "Requirements placed in a section", FAIL if unp else PASS,
-                           (f"{len(unp)} requirement(s) not placed: " + ", ".join(unp[:10]) + (" ..." if len(unp) > 10 else ""))
+                           (f"{len(unp)} requirement{_pl(len(unp))} not placed: " + ", ".join(unp[:10]) + (" ..." if len(unp) > 10 else ""))
                            if unp else "Every requirement and context is placed.", "place"))
     if ctx.get("amendments") and not one:
         lines.append(_line("Compliance", "Amendments acknowledged", HUMAN,
-                           f"The Library holds {ctx['amendments']} amendment(s): confirm each is acknowledged where the RFP asks.", "library"))
+                           f"The Library holds {ctx['amendments']} amendment{_pl(ctx['amendments'])}: confirm each is acknowledged where the RFP asks.", "library"))
 
     # 2 page limits
     limit, subject = limit_for(ctx.get("rows"), name)
@@ -266,7 +268,7 @@ def run(volume, ctx=None):
     if not has_docx:
         lines.append(_line("Format rules", "Against the standards", HUMAN, "No Word file for this volume."))
     elif std is None:
-        lines.append(_line("Format rules", "Against the standards", HUMAN, "No standard for this volume (Team > Effort Profiles)."))
+        lines.append(_line("Format rules", "Against the standards", HUMAN, "No standard for this volume (Templates > Effort Profiles)."))
     else:
         try:
             import prodfix as PF
@@ -278,7 +280,7 @@ def run(volume, ctx=None):
             lines.append(_line("Format rules", "Against the standards", FAIL if errs else PASS,
                                ("; ".join(f"{n} in {a}" for a, n in sorted(areas.items(), key=lambda x: -x[1])) + ". Audit lists each one.")
                                if errs else f"No errors against {std.get('name', 'the standard')}"
-                               + (f" ({len(chk.findings)} warning(s) or note(s) in Audit)." if chk.findings else "."), "audit"))
+                               + (f" ({len(chk.findings)} warning{_pl(len(chk.findings))} or note{_pl(len(chk.findings))} in Audit)." if chk.findings else "."), "audit"))
         except Exception as e:  # noqa: BLE001
             lines.append(_line("Format rules", "Against the standards", HUMAN, f"The Word file could not be checked ({type(e).__name__})."))
     if has_pdf:
@@ -308,7 +310,7 @@ def run(volume, ctx=None):
                                "; ".join([f"{r['part']}: {r['code']} (the recipe {r['recipe']} says {r['expected']})" for r in bad[:5]]
                                          + [f"the bookmark {b} is missing" for b in miss])
                                + (" ..." if len(bad) > 5 else "") if bad or miss else
-                               f"{FR.summary(rows)['matches']} field(s) match a recipe."))
+                               f"{FR.summary(rows)['matches']} field{_pl(FR.summary(rows)['matches'])} match a recipe."))
     if has_pdf:
         mm = toc_mismatches(texts)
         lines.append(_line("Structure", "Table of contents page numbers", FAIL if mm else (PASS if classify(texts)["toc"] else HUMAN),
@@ -457,7 +459,7 @@ def whole(ctx=None):
         rest = ([f"{untick} for a person to tick"] if untick else []) + ([f"{nofile} with no Word volume to look in"] if nofile else [])
         lines.append(_line("Written rules", "The RFP's written rules", FAIL if gone else HUMAN if rest else PASS,
                            ((said + ". ") if gone else "") + ("; ".join(rest).capitalize() + "." if rest else "")
-                           if gone or rest else f"{len(wr)} written rule(s): each phrase is in every volume, each of the others is ticked.",
+                           if gone or rest else f"{len(wr)} written rule{_pl(len(wr))}: each phrase is in every volume, each of the others is ticked.",
                            "checks"))
     if "elements" in ctx:
         el = ctx["elements"]
@@ -475,8 +477,8 @@ def whole(ctx=None):
         else:
             n, miss = pk.get("problems", 0), list(pk.get("missing") or [])
             lines.append(_line("Files", "The package folder", FAIL if n or miss else PASS,
-                               (f"{n} problem(s) in {len(pk.get('files') or [])} PDF(s)" + (". No file for: " + ", ".join(miss[:6]) if miss else "") + ".")
-                               if n or miss else f"{len(pk.get('files') or [])} PDF(s), each as the portal takes it; every required file is there.",
+                               (f"{n} problem{_pl(n)} in {len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}" + (". No file for: " + ", ".join(miss[:6]) if miss else "") + ".")
+                               if n or miss else f"{len(pk.get('files') or [])} PDF{_pl(len(pk.get('files') or []))}, each as the portal takes it; every required file is there.",
                                "checks"))
     return {"volume": WHOLE, "docx": "", "pdf": "", "whole": True, "lines": lines, "counts": _counts(lines)}
 
@@ -576,9 +578,9 @@ def acr_figure_lines(docx, ctx, volume=""):
     differ = [r["term"] for r in AK.changes(None, snap, ctx.get("acr_listed") or {}, ctx.get("acr_customer") or {}) if r["kind"] == AK.DIFFER]
     unread = list(snap.get("unread") or [])
     bits = ([f"{len(only)} term{'s' if len(only) != 1 else ''} only in figures ({', '.join(only[:6])})"] if only else []) + \
-           ([f"{len(differ)} meaning{'s' if len(differ) != 1 else ''} differ ({', '.join(differ[:6])})"] if differ else []) + \
+           ([f"{len(differ)} meaning{'s differ' if len(differ) != 1 else ' differs'} ({', '.join(differ[:6])})"] if differ else []) + \
            ([f"{len(unread)} figure{'s' if len(unread) != 1 else ''} could not be read ({', '.join(unread[:4])})"] if unread else [])
-    when = f" As of the check of {snap.get('at', '')[:16].replace('T', ' ')}; Acronyms > Lists marks each meaning that differs, First use each term only in a figure."
+    when = f" As of the check of {say_moment(snap.get('at', ''))}; Acronyms > Lists marks each meaning that differs, First use each term only in a figure."
     status = FAIL if only or differ else (HUMAN if unread else PASS)
     return [_line("Acronyms", chk, status, ("; ".join(bits) + "." if bits else "Every figure read; no term only in a figure; "
                   "no meaning differs.") + when, "acrlist")]

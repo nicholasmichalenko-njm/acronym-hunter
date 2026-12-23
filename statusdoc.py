@@ -19,6 +19,7 @@ Rules only (No AI); nothing leaves the PC.
 """
 import datetime
 import docxw
+from counted import s as _pl
 
 NAVY, GREEN, AMBER, RED, GRAY, INK = "1E3A8A", "15803D", "B45309", "B91C1C", "64748B", "0F172A"
 FILL = {"done": "DCFCE7", "current": "1E3A8A", "ahead": "E2E8F0"}
@@ -152,7 +153,7 @@ def build(snap, path, final=False):
                  for p in ppl], [1800, 2860, 1100, 1200, 1400, 1000])
         d.rich([("Waiting on them: requirements a customer version changed that their owner has not confirmed yet.", {"color": GRAY, "size": 16})])
         if s.get("no_owner"):
-            d.rich([(f"{s['no_owner']} compliance requirement(s) have no owner yet.", {"color": RED, "bold": True})])
+            d.rich([(f"{s['no_owner']} compliance requirement{_pl(s['no_owner'])} {_pl(s['no_owner'], 'have', 'has')} no owner yet.", {"color": RED, "bold": True})])
     tasks = s.get("tasks") or []
     if tasks:
         _head(d, "Tasks")
@@ -190,7 +191,7 @@ def build(snap, path, final=False):
         rows = []
         for x in st:
             if x["state"] == "ahead":
-                rows.append([x["name"], x.get("dates", ""), "not started", f"{x.get('goals', 0)} goal(s) set"])
+                rows.append([x["name"], x.get("dates", ""), "not started", f"{x.get('goals', 0)} goal{_pl(x.get('goals', 0))} set"])
             else:
                 rows.append([x["name"], x.get("dates", ""), f"{x.get('met', 0)} of {x.get('goals', 0)}", "; ".join(x.get("open", [])) or "nothing left"])
         d.table(["Stage", "Dates", "Goals met", "Left"], rows, [2100, 2300, 1100, 3860])

@@ -52,7 +52,7 @@ _PATTERNS = (
     (re.compile(r"^CHOOSE \(defined (\d+) ways?\)$"),
      lambda m: f"Choose: defined {_n(m.group(1), 'way', 'ways')} in the document"),
     (re.compile(r"^CUSTOMER DOCS DIFFER \((\d+)\)$"), lambda m: f"Customer documents differ ({m.group(1)})"),
-    (re.compile(r"^EQUATION: (\d+) symbol\(s\) not defined$"),
+    (re.compile(r"^EQUATION: (\d+) symbol(?:\(s\)|s)? not defined$"),
      lambda m: f"Equation: {_n(m.group(1), 'symbol', 'symbols')} not defined"),
     (re.compile(r"^Alt form of (.+?) \(effort list: (.+)\)$"),
      lambda m: f"Another form of {m.group(1)} ({decision(m.group(2)).lower()})"),

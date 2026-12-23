@@ -276,24 +276,28 @@ GLOBALSTD = \
 
 AUTHORS = ("authors", "Overview", "Authors",
   "The proposal manager's tab on the Overview (the at-a-glance line opens it): one row per author with what is out, what is back and what is late, late first, and a "
-  "line for the whole effort above. An author is anyone who leads or writes a section in Setup, or who owns a data call.",
+  "line for the whole effort above. Everyone on the effort's people has a row; someone with no section and nothing owed comes last."
+  " A section's lead is set in Matrix.",
   "Any day you ask: who owes me what, and who is late?",
-  ["Read the line at the top, then the rows: Out is what the author has, Back is what came back, Late is out and past its "
+  ["Add people... puts names on the effort: type them once, and every list of names offers them. It is the button on the empty "
+   "tab, and under More after that.",
+   "Sections says what each person leads or writes, or No Section Yet. Give a section in Matrix opens the matrix By section: "
+   "double-click a section's Lead and pick the person.",
+   "Read the line at the top, then the rows: Out is what the author has, Back is what came back, Late is out and past its "
    "due date, Not sent yet is waiting for you.",
    "Pick an author: their items are listed below, the late ones first, with a line saying when their packet was last "
    "sent. Double-click an item to see or change it.",
    "Send author packets... writes one Word file per author, the author packet, for the authors picked, or for everyone "
    "with something owed or changed when no row is picked. You send the files; the app contacts nobody.",
    "The packet reads in the order an author works: Your assignment (sections, role, pages, dates and a numbered list of "
-   "what to hand back), Your tasks (a storyboard for each section they lead, then their data calls, each with boxes to "
-   "fill), and What you need to know (the customer's words, how each section is scored, objectives, hot buttons, themes, "
+   "what to hand back), Your tasks (a storyboard for each section they lead, with boxes to fill, then anything else you asked them "
+   "for), and What you need to know (the customer's words, how each section is scored, objectives, hot buttons, themes, "
    "answers and facts).",
    "A second packet asks only for what is still owed and starts with what changed since the last one.",
-   "Read answers... takes the returned files and reads each in one go: a data call answer goes back on its data call, "
+   "Read answers... takes the returned files and reads each in one go: an answer goes back to what was asked, "
    "and a storyboard's boxes go onto its section's storyboard. Reading a file twice changes nothing.",
    "A storyboard that went out is on its lead's row: Out until all four boxes are back, then Back; Late once its "
    "section's date has passed. Double-click it under the rows to read what it holds.",
-   "More > Add a data call... asks the author picked for what a section needs.",
    "An author can ask back: every task in a packet has a box under it named A question for the proposal manager, and Your "
    "assignment has one for anything general. Read answers... puts them in the Question log, the second tab: pick one "
    "and press Answer... The answer goes out at the top of that author's next packet, once; one tick sends it to every "

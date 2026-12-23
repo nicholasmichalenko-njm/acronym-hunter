@@ -129,7 +129,7 @@ w.go("graphics"); app.processEvents()
 gp = w.graphics_page
 gp.select("doc:" + dG["id"])
 got = gp.check_list(); app.processEvents()
-check("a picture's Check says its spelling", asked and "Spelling: 1 word(s) to check." in asked[-1], asked)
+check("a picture's Check says its spelling", asked and "Spelling: 1 word to check." in asked[-1], asked)
 check("... and shows the words in Copy Review", w.stack.currentWidget() is pg and [f["hit"] for f in pg.found if f["rule"] == FSP.RULE] == ["Uplnk"]
       and got["spelling"][0]["fix"] == "Uplink", [f["hit"] for f in pg.found])
 pg.status = {f["key"]: "Accepted" for f in pg.found if f["rule"] == FSP.RULE}

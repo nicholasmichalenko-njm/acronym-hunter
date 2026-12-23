@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFileDialog,
 
 import acrflags as FL
 import diag
+from counted import s as _pl
 
 FLAG = "Flag this place..."
 FLAG_DRAFT = "Flag for the author..."
@@ -123,5 +124,5 @@ def export(page, path=None):
         page.host.status("That file is open in Excel. Close it, then export again.")
         return None
     diag.activity("acronym_flags_exported", n=n)
-    page.host.toast(f"{n} flag(s) exported")
+    page.host.toast(f"{n} flag{_pl(n)} exported")
     return path

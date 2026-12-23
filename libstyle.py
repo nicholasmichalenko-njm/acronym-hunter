@@ -10,6 +10,7 @@ XML and pictures are kept whole and shown by size. Rules only; no Qt."""
 import copy, json
 
 import stylecells as SC
+from counted import s as _pl
 
 # (key, label, kind): kind text, num, bool, align, line_rule, stylename, type
 PROPS = (("type", "Type", "type"), ("based_on", "Based on", "stylename"), ("next", "Next style", "stylename"),
@@ -136,7 +137,7 @@ def rows(values, path=()):
             size = len(json.dumps(x)) if not isinstance(x, str) else len(x)
             out.append((p, what, f"kept whole ({size:,} characters)", False))
         elif isinstance(x, (dict, list)):
-            out.append((p, what, f"{len(x)} value(s)" if x else "none", False))
+            out.append((p, what, f"{len(x)} value{_pl(len(x))}" if x else "none", False))
             out += rows(x, p)
         else:
             out.append((p, what, "" if x is None else ("yes" if x is True else "no" if x is False else str(x)), True))

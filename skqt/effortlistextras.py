@@ -20,6 +20,7 @@ from PySide6.QtCore import Qt
 import diag
 import effort as E
 from . import design as D
+from counted import s as _pl
 
 FORMATS = (("docx", "Word table"), ("xlsx", "Excel"), ("csv", "CSV"))
 
@@ -143,7 +144,7 @@ def export_picker(page, path=None, columns=None, statuses=None, volumes=None, ru
         page.host.status("That file is open. Close it, then export again.")
         return None
     diag.activity("effort_list_exported", n=n)
-    page.host.toast(f"{n} term(s) exported.")
+    page.host.toast(f"{n} term{_pl(n)} exported.")
     return path
 
 
@@ -204,7 +205,7 @@ def import_volume(page, path=None):
         s.apply_effort()
         s.save()
     page.fill()
-    page.host.toast(f"{n} term(s) added from {vol}'s acronym list, as Proposed.")
+    page.host.toast(f"{n} term{_pl(n)} added from {vol}'s acronym list, as Proposed.")
     return n
 
 
@@ -217,7 +218,7 @@ def assign_volumes(page, terms=None, volumes=None):
     if volumes is None:
         from PySide6.QtWidgets import QInputDialog
         have = _volumes(L)
-        text, ok = QInputDialog.getText(page, "Volumes", "The volumes that use the selected term(s), separated by ; "
+        text, ok = QInputDialog.getText(page, "Volumes", "The volumes that use the selected terms, separated by ; "
                                         f"(known: {'; '.join(have) or 'none yet'}):", text="; ".join(have[:1]))
         if not ok:
             return 0
@@ -253,7 +254,7 @@ def new_terms(page):
     got = [t for t in L.order if str(L.rows[t].get("Scan status") or "").startswith(E.SCAN_NEW)]
     page.f_status.setCurrentIndex(0); page.f_search.setText(""); page.fill()
     page.select(got)
-    page.host.toast(f"{len(got)} term(s) new in the latest scan" + (": selected." if got else "."))
+    page.host.toast(f"{len(got)} term{_pl(len(got))} new in the latest scan" + (": selected." if got else "."))
     return got
 
 

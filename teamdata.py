@@ -19,6 +19,7 @@ back. Every part merges add-only: this PC's own entries, edits and Exclude choic
 and each part its own; a newer Stationkeeper reads every older file, and a part this version does not know is reported
 and left in the file, never dropped. Nothing leaves the PC."""
 import datetime, getpass, hashlib, io, json, os, platform, shutil, zipfile
+from counted import s as _pl
 
 FORMAT = "sk-data-1"
 EXT = ".skdata"
@@ -310,7 +311,7 @@ def _merge_dictionaries(config_dir, b):
             if new:
                 mine["words"] = CD.sort_words(mine["words"] + new); added_w += len(new)
     st.save()
-    return f"{added_d} dictionar{'ies' if added_d != 1 else 'y'} added, {added_w} word(s) added to ones you have"
+    return f"{added_d} dictionar{'ies' if added_d != 1 else 'y'} added, {added_w} word{_pl(added_w)} added to ones you have"
 
 
 def _merge_standards(config_dir, b):
@@ -338,7 +339,7 @@ def _merge_standards(config_dir, b):
     for e in new_e:
         e["profiles"] = [x for x in e.get("profiles", []) if x in valid] or [mine["default"]]
     mine["effort_types"] += new_e
-    said.append(f"{len(new_t)} profile(s) and {len(new_e)} effort type(s) added")
+    said.append(f"{len(new_t)} profile{_pl(len(new_t))} and {len(new_e)} effort type{_pl(len(new_e))} added")
     if not PRL.diff(mine["company"], PRL.COMPANY) and (theirs_raw.get("company") or {}):
         mine["company"] = theirs["company"]
         said.append("the Global Standards taken (this PC had not changed its own)")
@@ -372,7 +373,7 @@ def install(config_dir, man, data, parts=None, who=None):
                 if not os.path.isfile(app_gui.DB_FILE):
                     _write(app_gui.DB_FILE, data[files[0]]); out.append((k, "the acronym database written"))
                 else:
-                    out.append((k, f"{app_gui.merge_pack_database(data[files[0]])} term(s) added"))
+                    out.append((k, f"{app_gui.merge_pack_database(data[files[0]])} term{_pl(app_gui.merge_pack_database(data[files[0]]))} added"))
             elif k == "dictionaries":
                 out.append((k, _merge_dictionaries(config_dir, data[files[0]])))
             elif k == "banned":
@@ -381,13 +382,13 @@ def install(config_dir, man, data, parts=None, who=None):
             elif k == "standards":
                 said = []
                 js = [f for f in files if f.endswith("/production_standards.json")]
-                said.append(f"{_merge_files(config_dir, [f for f in files if f not in js], data)} cover, back cover or Quick Parts file(s) added")
+                said.append(f"{_merge_files(config_dir, [f for f in files if f not in js], data)} cover, back cover or Quick Parts files added")
                 if js:
                     said.insert(0, _merge_standards(config_dir, data[js[0]]))
                 out.append((k, "; ".join(said)))
             elif k == "ocr":
                 n = sum(_merge_csv_rows(_local_path(config_dir, f), data[f]) for f in files)
-                out.append((k, f"{n} OCR fix(es) and ignore row(s) added"))
+                out.append((k, f"{n} OCR fix{_pl(n, 'es')} and ignore row{_pl(n)} added"))
             elif k == "synonyms":
                 import placelearn as PL
                 pth = _local_path(config_dir, files[0])
@@ -395,7 +396,7 @@ def install(config_dir, man, data, parts=None, who=None):
                 text, n = PL.merge_synonym_text(mine, data[files[0]].decode("utf-8"))
                 if n or not mine:
                     _write(pth, text.encode("utf-8"))
-                out.append((k, f"{n} synonym group(s) added"))
+                out.append((k, f"{n} synonym group{_pl(n)} added"))
             elif k == "offerings":
                 pth = _local_path(config_dir, files[0])
                 if not os.path.isfile(pth):
@@ -409,7 +410,7 @@ def install(config_dir, man, data, parts=None, who=None):
                     out.append((k, f"offerings merged ({r if isinstance(r, (int, str)) else 'done'})"))
             else:                                               # library, schedule, cwords: new files only
                 n = _merge_files(config_dir, files, data)
-                out.append((k, f"{n} file(s) added" if n else "this PC's own kept"))
+                out.append((k, f"{n} file{_pl(n)} added" if n else "this PC's own kept"))
         except Exception as e:                                  # noqa: BLE001  one part's trouble never stops the rest
             import diag
             diag.swallowed()

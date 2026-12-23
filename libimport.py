@@ -19,6 +19,7 @@ import diag
 import importbrowse as IB
 import libcats as LC
 import templatelib as TL
+from counted import s as _pl
 
 ACTIONS = (("add", "Add"), ("version", "Add as a new version"), ("both", "Keep both (renamed)"), ("replace", "Replace"),
            ("skip", "Do not keep in the library"))
@@ -230,7 +231,7 @@ def apply_here(config_dir, items, work, path):
 
 def report_words(rep):
     """One line of what an import kept."""
-    bits = [f"{len(rep['added'])} added" if rep["added"] else "", f"{len(rep['versions'])} new version(s)" if rep["versions"] else "",
+    bits = [f"{len(rep['added'])} added" if rep["added"] else "", f"{len(rep['versions'])} new version{_pl(len(rep['versions']))}" if rep["versions"] else "",
             f"{len(rep['replaced'])} replaced" if rep["replaced"] else "", f"{len(rep['renamed'])} kept both, renamed" if rep["renamed"] else "",
             f"{rep['skipped']} not kept" if rep["skipped"] else "", f"{rep['same']} already in the library" if rep["same"] else ""]
     return "; ".join(b for b in bits if b) or "Nothing was kept."

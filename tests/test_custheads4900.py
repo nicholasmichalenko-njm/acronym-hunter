@@ -140,7 +140,7 @@ class Lib:
 va, vb = {"id": "a", "file": F, "label": "Final RFP"}, {"id": "b", "file": "Kestrel_Section_L_Amd1.pdf", "label": "Amendment 0001"}
 sm = WC.summary(Lib(), {"id": "d1", "name": "Section L", "versions": [va, vb]}, vb, M=M)
 check("What changed's summary carries them, and says so", [x["label"] for x in sm["headings"]] == [x["label"] for x in t]
-      and "3 marked customer heading(s) touched" in sm["text"], sm["text"])
+      and "3 marked customer headings touched" in sm["text"], sm["text"])
 sm0 = WC.summary(Lib(), {"id": "d1", "name": "Section L", "versions": [va, vb]}, vb, M=None)
 check("... with no matrix, none", sm0["headings"] == [] and "customer heading" not in sm0["text"])
 print(f"TEST CUSTHEADS 4900 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

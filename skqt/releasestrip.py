@@ -54,7 +54,7 @@ class ReleaseStrip(QWidget):
         h.addWidget(self.kind)
         self.num = _Number(); h.addWidget(self.num)
         h.addWidget(D.label("on", "label", wrap=False))
-        self.date = QDateEdit(QDate.currentDate()); self.date.setCalendarPopup(True); self.date.setDisplayFormat("yyyy-MM-dd")
+        self.date = QDateEdit(QDate.currentDate()); self.date.setCalendarPopup(True); self.date.setDisplayFormat("MMM d, yyyy")
         self.date.setToolTip("The date the customer issued it")
         h.addWidget(self.date)
         h.addSpacing(12)

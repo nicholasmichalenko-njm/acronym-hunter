@@ -15,6 +15,7 @@ import compliance_read as CR
 import docversions as DV
 import setupdoc as SD
 import structstart as SS
+from counted import s as _pl
 
 
 class ReadWorker(QThread):
@@ -148,9 +149,9 @@ class ReadPage(QWidget):
         if R is not None:
             left = CR.unread_docs(R.M, docs)
             c = R.M.counts()
-            self.info.setText(f"The compliance matrix holds {len(R.M.items)} pieces from {len(R.M.sources)} file(s): "
+            self.info.setText(f"The compliance matrix holds {len(R.M.items)} pieces from {len(R.M.sources)} file{_pl(len(R.M.sources))}: "
                               f"{c['Keep']} compliance requirements, {c['Context']} context. "
-                              + (f"{len(left)} customer document(s) are not in it yet: tick them and Read adds them (decisions are kept)."
+                              + (f"{len(left)} customer document{_pl(len(left))} {_pl(len(left), 'are', 'is')} not in it yet: tick them and Read adds them (decisions are kept)."
                                  if left else "Every customer document of this effort is in it."))
             docs = left
         else:
@@ -524,7 +525,7 @@ class ReadPage(QWidget):
         self._out = out
         self._root = self.host.ws.root if self.host.ws is not None else None
         self._new = self.host.review is None
-        self.host.status(f"Reading {len(paths)} file(s)...")
+        self.host.status(f"Reading {len(paths)} file{_pl(len(paths))}...")
         if self.host.review is None:
             diag.activity("compliance_new", files=len(paths))
         else:
@@ -533,7 +534,7 @@ class ReadPage(QWidget):
         self.worker.done.connect(self.read_done)
         self.worker.progress.connect(self.panel.step)
         self.panel.start(("Starting the compliance matrix" if self._new else "Adding documents to the compliance matrix")
-                         + f": {len(paths)} file(s)", "Getting ready")
+                         + f": {len(paths)} file{_pl(len(paths))}", "Getting ready")
         self.lock_controls()
         self.worker.start()
         return self.worker
@@ -606,7 +607,7 @@ class ReadPage(QWidget):
             self._apply_pending(M)
             start_msg = self._start_structure(M, getattr(self, "_start", "auto"))
             self.host.set_matrix(M, new=True)
-            msg = f"{len(items)} pieces from {len(src)} file(s). {start_msg}".strip()
+            msg = f"{len(items)} pieces from {len(src)} file{_pl(len(src))}. {start_msg}".strip()
         else:
             merge, self._merge = getattr(self, "_merge", None), None       # 4.2.0: a new version (newversion.merge)
             import complink as CL                       # 4.95.2 (E2): the linking waits and is done off the window's thread
@@ -624,11 +625,11 @@ class ReadPage(QWidget):
                 diag.swallowed()
             msg = f"{len(add)} pieces added."
         if fixed:
-            msg += f" {fixed} line(s) the reader did not split out were added in their place."
+            msg += f" {fixed} line{_pl(fixed)} the reader did not split out were added in their place."
         if empty:
-            msg += f" {len(empty)} file(s) have no typed text (scanned pages?)."
+            msg += f" {len(empty)} file{_pl(len(empty))} {_pl(len(empty), 'have', 'has')} no typed text (scanned pages?)."
         if self.aside:
-            msg += f" {len(self.aside)} header, footer or repeated line(s) set aside: Set aside... lists them."
+            msg += f" {len(self.aside)} header, footer or repeated line{_pl(len(self.aside))} set aside: Set aside... lists them."
         diag.activity("compliance_read", files=len(src), items=len(items))
         if checked is None:                     # lines were added (or the check failed): it is worked out again
             from . import offthread as OT

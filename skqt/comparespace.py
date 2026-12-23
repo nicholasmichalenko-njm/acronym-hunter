@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDia
 import diag
 import compareany as CA
 from . import design as D
+from counted import s as _pl
 
 KIND_TONE = {"changed": "warn", "added": "ok", "removed": "crit", "same": "muted"}
 
@@ -132,13 +133,13 @@ class FilesCompare(QWidget):
             self.host.status("Word is comparing the two files...")
             r = WC.compare(a, b, path, "Compare")
             if r.get("ok"):
-                self.host.toast(f"Tracked changes saved: {r.get('revisions', 0)} change(s), compared by Word")
+                self.host.toast(f"Tracked changes saved: {r.get('revisions', 0)} change{_pl(r.get('revisions', 0))}, compared by Word")
                 diag.activity("compare_tracked_word", n=r.get("revisions", 0))
                 return path
             self.host.status(r.get("why", "Word could not compare the two files.") + " The text comparison was saved instead.")
         n = CA.export_tracked(path, self.result)
         diag.activity("compare_tracked_text", n=n)
-        self.host.toast(f"Tracked changes saved: {n} change(s), the text of both files")
+        self.host.toast(f"Tracked changes saved: {n} change{_pl(n)}, the text of both files")
         return path
 
 

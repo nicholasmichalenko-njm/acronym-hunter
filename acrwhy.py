@@ -8,6 +8,7 @@ Rules only; nothing leaves the PC."""
 import re
 
 import app_gui as A
+from counted import s as _pl
 
 
 def _db_rule(term):
@@ -85,7 +86,7 @@ def why(session, term, shown=None):
         docs = [l[: -len(" (whole document)")] for l in ex if l.endswith(" (whole document)")]   # 4.220.0
         ex = [l for l in ex if not l.endswith(" (whole document)")]
         if ex:
-            r.append(f"{len(ex)} place(s) of {term} were excluded one by one in this effort.")
+            r.append(f"{len(ex)} place{_pl(len(ex))} of {term} were excluded one by one in this effort.")
         if docs:
             r.append(f"{term} is Not a term in {', '.join(docs)}.")
         out["verdict"] = (f"{term} is listed." if not r else f"{term} was found and is held back.")
@@ -98,10 +99,10 @@ def why(session, term, shown=None):
     read, other_case, near = scan_reads(session, term)
     out["read"], out["near"] = read, near
     if read.get("comments") and not (read["typed"] or read["picture"]):
-        r.append(f"The last scan read {term} {read['comments']} time(s), only in comments, and comments are not counted. "
-                 "Tick Include comments beside Scan again to count them.")
+        r.append(f"The last scan read {term} {read['comments']} time{_pl(read['comments'])}, only in comments, and comments are not counted. "
+                 "Tick Include comments (on Decide it is in Filter) to count them.")
     elif read["typed"] or read["picture"]:
-        r.append(f"The last scan read {term} {read['typed']} time(s) in typed text and {read['picture']} time(s) in pictures, "
+        r.append(f"The last scan read {term} {read['typed']} time{_pl(read['typed'])} in typed text and {read['picture']} time{_pl(read['picture'])} in pictures, "
                  "but the finding rules did not take it as a term (a common word, too short, or lower case). Add it by hand "
                  "to keep it.")
     elif other_case:

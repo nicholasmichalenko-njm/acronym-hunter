@@ -13,6 +13,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SHRED_CLASSIC"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
+import saydate
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
@@ -91,7 +92,7 @@ w.go("authors"); app.processEvents()
 cmds = [b.text() for b in pg.bar.visible_commands()]
 check("the bar: one main button, Send author packets..., then Read answers...; Send data calls... is gone",
       cmds[:2] == ["Send author packets...", "Read answers..."] and "Send data calls..." not in cmds and pg.bar.main.text() == "Send author packets..."
-      and pg.bar.action("Add a data call...") is not None and len(cmds) <= 5, cmds)
+      and pg.bar.action("Add people...") is not None and not pg.a_call.isVisible() and len(cmds) <= 5, cmds)
 c1 = pg.add({"question": "Past performance on Osprey", "section": TA, "owner": "Dana Ruiz", "due": days(-2)})
 c3 = pg.add({"question": "Risk register", "section": RISK, "owner": "Sam Whitlow", "due": days(3)})
 pg.table.clearSelection(); app.processEvents()
@@ -151,7 +152,7 @@ check("the send is kept in the effort record: who, when, the file and its tasks"
       and x["file"] == os.path.basename(names["Dana Ruiz"]) and len(AP.sends(rec)) == 3, x)
 check("... a section's code never changes", AP.sb_code(rec, TA) == "SB-1" and AP.sb_code(rec, RISK) == "SB-2")
 pg.select("Dana Ruiz"); app.processEvents()
-check("picking an author says when their packet was last sent", pg.who.text() == "Dana Ruiz: 2 items" and pg.sent.text() == f"Packet last sent {today}." and pg.sent.isVisibleTo(w), pg.sent.text())
+check("picking an author says when their packet was last sent", pg.who.text() == "Dana Ruiz: 2 items" and pg.sent.text() == f"Packet last sent {saydate.day(today)}." and pg.sent.isVisibleTo(w), pg.sent.text())
 
 # a returned packet: Sam's answer typed into the Your answer box
 back = os.path.join(tmp, "sam_back.docx")

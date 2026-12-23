@@ -66,8 +66,10 @@ op = ap.onpage
 op.fill(keep=False); op.wait(120); pump(20)
 v = op.view
 check("a picture page is shown", op.state == "picture" and op.items, (op.state, len(op.items)))
-check("the box Keep my zoom and place is beside Show Not a term, off at first",
-      ap.keep_view_box.text() == VK.LABEL and not ap.keep_view_box.isChecked() and ap.keep_view_box.isVisibleTo(w))
+from skqt import acrfilter as FI
+check("Keep my zoom and place is in Filter beside Show Not a term, off at first (4.310.0)",
+      ap.keep_view_box.text() == VK.LABEL and not ap.keep_view_box.isChecked()
+      and [a.text() for a in FI.menu(ap).actions() if a.isCheckable()] == ["Include comments", "Show Not a term", VK.LABEL])
 
 
 def mid():
@@ -88,7 +90,7 @@ MV.serve(op, MV.next_here(op)); pump(10)
 check("a find served is in the middle of the view", op.sel and centered(op.sel[0]), (mid(), op.items[op.sel[0]]["box"]))
 pages, ok_mid, ok_zoom = set(), True, True
 for _ in range(8):
-    MV.skip(op); pump(25)
+    MV.skip(op); op.wait(60); pump(25)
     if not op.sel:
         break
     pages.add(op.key)
@@ -103,7 +105,7 @@ v.scale(0.8, 0.8); v.centerOn(250, 250); pump(5)
 here, z2 = mid(), v.transform().m11()
 still = True
 for _ in range(4):
-    MV.skip(op); pump(25)
+    MV.skip(op); op.wait(60); pump(25)
     still &= abs(mid()[0] - here[0]) * z2 <= 6 and abs(mid()[1] - here[1]) * z2 <= 6 and abs(v.transform().m11() - z2) < 1e-3
 check("ticked: the view does not move or zoom between finds, nor on a new page", still, (mid(), here))
 ap.keep_view_box.setChecked(False); pump(3)

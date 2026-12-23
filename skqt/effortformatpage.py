@@ -110,7 +110,7 @@ class EffortFormatPage(QWidget):
         lp.add(self.parts)
         iv.addWidget(lp)
         # 3.38.0: the one place an effort departs from a production rule
-        rc = D.Card("Rules this effort follows", "The production rules (Team > Rules). Untick a rule this effort "
+        rc = D.Card("Rules this effort follows", "The production rules (the Rules page). Untick a rule this effort "
                     "departs from: Audit and Fix a Copy stop reporting it, for this effort only. A rule turned off for every "
                     "effort shows greyed.")                         # 3.75.0: the menu opens the Rules page
         self.rules_list = QListWidget(); self.rules_list.setMinimumHeight(260)

@@ -17,6 +17,7 @@ import datetime, os, shutil, sys, threading, time
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 import diag
+from counted import s as _pl
 
 BACKUP_AFTER_S = 180.0          # a burst of work backs up once, a few minutes after it stops
 TICK_MS = 15000
@@ -416,7 +417,7 @@ class Safety:
         ans = self.recovery_answer
         if ans is None:
             box = QMessageBox(h); box.setWindowTitle("Unsaved changes found")
-            box.setText(f"Stationkeeper closed before {n or 'some'} change(s) to the compliance matrix were saved "
+            box.setText(f"Stationkeeper closed before {n or 'some'} change{_pl(n or 'some')} to the compliance matrix were saved "
                         f"(last at {when}). Put them back?")
             put = box.addButton("Put them back", QMessageBox.AcceptRole); box.addButton("Leave them out", QMessageBox.RejectRole)
             box.exec()
@@ -428,7 +429,7 @@ class Safety:
             setattr(M, k, v)
         M.pending = True
         diag.activity("qt_recovery_used", n=n)
-        self.recovered_text = f"{n} unsaved change(s) put back." if n else "Unsaved changes put back."
+        self.recovered_text = f"{n} unsaved change{_pl(n)} put back." if n else "Unsaved changes put back."
         return True
 
     # ------------------------------------------------------------ where you were

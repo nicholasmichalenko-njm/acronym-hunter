@@ -10,6 +10,7 @@ Rules only (No AI); nothing leaves the PC."""
 import datetime, json, os, shutil
 
 import redlinecopy as RC
+from counted import s as _pl
 
 
 WORD = (".docx", ".docm")
@@ -111,8 +112,8 @@ def said(st):
     if st["into"]:
         out += f", into {st['into']}"
     if st["comments"]:
-        out += f", {st['comments']} comment(s) placed" if not st["listed"] else \
-            f", {st['comments'] - st['listed']} of {st['comments']} comment(s) placed"
+        out += f", {st['comments']} comment{_pl(st['comments'])} placed" if not st["listed"] else \
+            f", {st['comments'] - st['listed']} of {st['comments']} comment{_pl(st['comments'])} placed"
     return out
 
 

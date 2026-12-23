@@ -7,6 +7,7 @@ diff_matrices says what differs between two compliance matrices, sentence by sen
 Pure Python, no network.
 """
 import datetime, getpass, json, os, uuid
+from counted import s as _pl
 
 FILE = "revision.json"
 KEEP = 400
@@ -107,14 +108,14 @@ def describe(c):
     if r == "same":
         return "This package holds the same work as your copy."
     if r == "newer":
-        return (f"This package is {c['ahead']} save(s) newer than your copy (last saved by {t['who']}, {_when(t)}). "
+        return (f"This package is {c['ahead']} save{_pl(c['ahead'])} newer than your copy (last saved by {t['who']}, {_when(t)}). "
                 "Using it brings your copy up to date.")
     if r == "older":
-        return (f"This package is {c['behind']} save(s) older than your copy (yours was last saved by {m['who']}, {_when(m)}). "
+        return (f"This package is {c['behind']} save{_pl(c['behind'])} older than your copy (yours was last saved by {m['who']}, {_when(m)}). "
                 "Using it would undo that work; keep both, or keep yours.")
     if r == "diverged":
         since = f" since {_when(c['common'])}" if c.get("common") else ""
-        return (f"You and {t['who']} both changed this effort{since}: the package has {c['ahead']} save(s) yours does not, "
+        return (f"You and {t['who']} both changed this effort{since}: the package has {c['ahead']} save{_pl(c['ahead'])} yours does not, "
                 f"and yours has {c['behind']} it does not. Keep both and compare, so no one's work is lost.")
     if r == "unrelated":
         return "This package is a different effort with the same name. Keep both."
@@ -148,9 +149,9 @@ def diff_text(d):
         return "The compliance matrices match."
     parts = []
     if d["changed"]:
-        parts.append(f"{d['changed']} piece(s) typed, placed or noted differently")
+        parts.append(f"{d['changed']} piece{_pl(d['changed'])} typed, placed or noted differently")
     if d["only_theirs"]:
-        parts.append(f"{d['only_theirs']} piece(s) only in the package")
+        parts.append(f"{d['only_theirs']} piece{_pl(d['only_theirs'])} only in the package")
     if d["only_mine"]:
         parts.append(f"{d['only_mine']} only in your copy")
     return "Compliance matrix: " + "; ".join(parts) + "."

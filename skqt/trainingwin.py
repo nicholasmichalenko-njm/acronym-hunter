@@ -20,6 +20,7 @@ import studio as ST
 from . import design as D
 from . import progress as PR
 from .commandbar import CommandBar
+from counted import s as _pl
 
 STEPS = (("samples", "1 Samples"), ("check", "2 Check"), ("teach", "3 Teach"), ("keep", "4 Keep it?"))
 TITLES = {"samples": ("Samples", "What the reader learns from: your efforts, colleagues' files and past compliance matrices"),
@@ -196,7 +197,7 @@ class TrainingWindow(QMainWindow):
         smp = kept.get("samples", [])
         self.lbl_samples.setText(
             f"Corrected lines: {len(all_)} ({sum(s['rejected'] for s in all_)} dropped)\n"
-            f"Fixes from efforts: {len(smp)} from {len({x.get('effort', '') for x in smp})} effort(s)\n"
+            f"Fixes from efforts: {len(smp)} from {len({x.get('effort', '') for x in smp})} effort{_pl(len({x.get('effort', '') for x in smp}))}\n"
             f"Colleagues' files added: {len(CO.packs())}\n"
             f"Past compliance matrices: {len(st['matrices'])}; compliance decisions learned: {cs['decisions']}")
 
@@ -285,8 +286,8 @@ class TrainingWindow(QMainWindow):
         diag.activity("training_learned_from_effort", n=len(got))
         self.refresh()
         if ask:
-            QMessageBox.information(self, "Learn from every effort", f"{out['new']} new fix(es) from {len(roots)} effort(s): "
-                                    f"{out['fixes']} fix(es) for misread text; {out['lines']} line(s) to teach the reader; "
+            QMessageBox.information(self, "Learn from every effort", f"{out['new']} new fix{_pl(out['new'], 'es')} from {len(roots)} effort{_pl(len(roots))}: "
+                                    f"{out['fixes']} fix{_pl(out['fixes'], 'es')} for misread text; {out['lines']} line{_pl(out['lines'])} to teach the reader; "
                                     f"{out['same']} already learned."
                                     + (f"\nLeft out (sensitivity not set or above CUI): {', '.join(self.left_out[:6])}"
                                        if getattr(self, "left_out", None) else ""))
@@ -407,7 +408,7 @@ class TrainingWindow(QMainWindow):
             else:
                 diag.activity("corrections_accepted", n=len(rels))
             self.refresh()
-            self.toast(f"{len(rels)} line(s) " + ("dropped: never taught" if on else "kept: taught"))
+            self.toast(f"{len(rels)} line{_pl(len(rels))} " + ("dropped: never taught" if on else "kept: taught"))
         return len(rels)
 
     def fix_text(self, rel=None, text=None):
@@ -570,7 +571,7 @@ class TrainingWindow(QMainWindow):
         from .fixshareview import open_dialog
         got = open_dialog(self, eng.CONFIG_DIR, eng.read_ocr_fix_rows(), answer)
         if got is not None:
-            self.status(f"{len(got)} misread fix(es) go out with the next reader; the rest stay on this PC.")
+            self.status(f"{len(got)} misread fix{_pl(len(got), 'es go', ' goes')} out with the next reader; the rest stay on this PC.")
         return got
 
     def keep_refresh(self):
