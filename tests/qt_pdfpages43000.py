@@ -100,7 +100,7 @@ NAME = "Kestrel_Pump_SOW.pdf"
 DOC, PNG = os.path.join(tmp, NAME), os.path.join(A.BASE_DIR, "test_samples", "Kestrel_System_Diagram.png")
 pdf(DOC, 12)
 app = QApplication([]); theme.apply(app)
-w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1700, 1000); w.show()
+w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1700, 948); w.show()     # 4.310.0: 52 less, the lines the key took over the pages
 P = lambda n: f"{NAME} (p.{n})"               # noqa: E731
 
 
@@ -328,6 +328,10 @@ def run():
         v.verticalScrollBar().setValue(v.verticalScrollBar().maximum()); PD.later(op); settle()
         check("Decide out of sight: no page is read ahead", not v.isVisible() and calls == [], (v.isVisible(), calls))
         w.go("acronyms"); settle()
+        t0 = time.time()
+        while P(11) not in calls and time.time() - t0 < 10:        # the pages are read one after another: settle can fall between two
+            pump(5)
+        settle()
         check("... back on Decide: the pages in view are read", v.isVisible() and P(11) in calls, (v.isVisible(), calls))
     finally:
         PV.read_page = real

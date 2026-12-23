@@ -19,6 +19,9 @@ check("nothing, and words, come back as they are", SD.day("") == "" and SD.day(N
 
 check("days inside a saved line", SD.words("Task added: Draft 1.1 (owner K. Park, due 2026-12-20)", T).endswith("due Dec 20)"))
 check("a number that is not a day stays", SD.words("NOIA-26-R-0042, 2026-99-99", T) == "NOIA-26-R-0042, 2026-99-99")
+check("a file's name keeps its own date", all(SD.words(x, T) == x for x in ("Read Draft 2026-12-20.docx", "SOW_2026-12-20.pdf",
+      "2026-12-20-notes.txt", "rev-2026-12-20")), [SD.words(x, T) for x in ("Read Draft 2026-12-20.docx", "2026-12-20-notes.txt")])
+check("a day that ends a sentence is still read", SD.words("due 2026-12-20.", T) == "due Dec 20.", SD.words("due 2026-12-20.", T))
 
 # a cut date put straight in what a page says
 CUT = re.compile(r"""\{[^{}]*(?:at|when|added|made|date|exported|until|arrived_on|created)['"](?:, *['"]{2})?[\])]+\)?\[:1[06]\][^{}]*\}|strftime\(['"]%Y-%m-%d %H:%M['"]\) if""")

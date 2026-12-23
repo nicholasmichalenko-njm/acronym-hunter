@@ -31,7 +31,8 @@ def install(page, bar):
 def show(page):
     p, b = page.key_panel, page.b_key
     p.adjustSize()
-    p.move(b.mapToGlobal(QPoint(0, b.height() + 4)))
+    at, room = b.mapToGlobal(QPoint(0, b.height() + 4)), b.screen().availableGeometry()
+    p.move(max(room.left(), min(at.x(), room.right() - p.width())), at.y())      # never off the side of the screen
     p.show()
     diag.activity("acronym_key")
     return p
