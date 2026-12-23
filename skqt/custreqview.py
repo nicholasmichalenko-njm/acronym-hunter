@@ -81,7 +81,7 @@ def show(page):
         t.setItem(i, 2, QTableWidgetItem(x["from"] if not x["sid"] else ""))
         if x["sid"]:
             t.setCellWidget(i, 2, __import__("skqt.titlecase", fromlist=["x"]).keep(D.button((x["from"] or "Show in Shred").replace("&", "&&"), "ghost", lambda _c=False, s=x["sid"]: show_piece(page, s),
-                                           "Opens the sentence in Shred: " + x["sentence"][:200])))
+                                           "Opens the piece in Shred: " + x["sentence"][:200])))
         w = QWidget(); hb = QHBoxLayout(w); hb.setContentsMargins(4, 2, 4, 2); hb.setSpacing(4)
         got = {}
         if x["want"]:

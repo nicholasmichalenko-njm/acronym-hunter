@@ -23,7 +23,7 @@ def add(page, card):
     hh = t.horizontalHeader()
     hh.setSectionResizeMode(0, QHeaderView.ResizeToContents); hh.setSectionResizeMode(1, QHeaderView.Stretch)
     hh.setSectionResizeMode(2, QHeaderView.ResizeToContents)
-    t.setToolTip("Double-click From to open the sentence in Shred, anything else to open Formatting")
+    t.setToolTip("Double-click From to open the piece in Shred, anything else to open Formatting")
     t.cellDoubleClicked.connect(lambda r, c: opened(page, r, c))
     tuned(t)
     page.fmt_rows = []

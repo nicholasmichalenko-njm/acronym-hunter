@@ -120,11 +120,9 @@ TOPICS = [
    "from the customer's words; Open in Shred shows the piece in place."],
   ["Set importance changes a factor's relative importance (Significantly more important to Pass/fail)."]),
  ("effortfmt", "Advanced", "An effort's Formatting",
-  "What the customer requires, beside what the effort uses; then the effort's formatting on top of the Global Standards: the values efforts change most, each "
-  "with the Global Standards value, the customer's and Reset; every other setting in the full editor, on this effort only.",
+  "What the customer requires, beside what the effort uses; then the effort's formatting on top of the Global Standards, on this effort only.",
   "An effort needs its own fonts, sizes, margins or header text, or the RFP sets formatting rules.",
-  ["What the Customer Requires lists each rule with Met, Not met or Read, Not Confirmed. Use takes the customer's value for the effort; Keep Ours or "
-   "Confirm settles a rule the app read; From opens the piece in Shred.",
+  ["What the Customer Requires lists each rule and whether it is met. Use takes its value for the effort; Keep Ours or Confirm settles one the app read.",
    "Changes apply to: Every volume, or one volume of the effort.",
    "Set a value, or press Use it beside what the RFP says. A value that breaks the RFP's rule shows in red.",
    "Make it a standard writes this effort's value into the Global Standards, a volume profile or the effort type; Undo the "
