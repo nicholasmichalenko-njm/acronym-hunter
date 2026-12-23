@@ -66,7 +66,8 @@ class Packs:
         return paths
 
     def open_pack(self, path=None, came=()):
-        """came: what the packs opened just before it brought in, told together (several dropped at once)."""
+        """came: [(effort id, line)] the packs opened just before it brought in, told together (several dropped
+        at once); another effort's lines say its name."""
         path = path or QFileDialog.getOpenFileName(self, "Open a Review Pack", os.path.expanduser("~"), PACKS)[0]
         if not path:
             return None
@@ -77,8 +78,8 @@ class Packs:
             D.tell(self, "Open a Review Pack", "That file could not be opened as a Review Pack: " + str(e))
             return None
         self.open_effort(eid)
-        self.news.tell(list(came) + counts["news"])
-        self.came = list(came) + counts["news"]
+        self.came = list(came) + [(eid, line) for line in counts["news"]]
+        self.news.tell([line if e == eid else "%s, %s" % (self.store.effort(e)["name"], line) for e, line in self.came])
         self.statusBar().showMessage("Review Pack opened." if counts["news"] else "Review Pack opened: nothing new.", 8000)
         return eid
 

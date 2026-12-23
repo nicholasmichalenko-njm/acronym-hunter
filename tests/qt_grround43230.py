@@ -134,6 +134,13 @@ carry = QMimeData(); carry.setUrls([QUrl.fromLocalFile(x) for x in [p0] + two])
 drop = QDropEvent(QPointF(5, 5), Qt.CopyAction, carry, Qt.LeftButton, Qt.NoModifier); k.dropEvent(drop); app.processEvents()
 check("several packs dropped at once: what each brought in is told", "new, from " + JO in k.news.said.text() and "late" in k.news.toolTip() + k.news.said.text(),
       k.news.said.text())
+o = win("o", JO, designer=True); o.eid = o.store.new_effort("Harrier"); o.open_effort(o.eid); o.upload([F3])
+carry = QMimeData(); carry.setUrls([QUrl.fromLocalFile(x) for x in (p0, pack(o, "drop3"))])
+k = win("k2", SA, designer=True)
+k.dropEvent(QDropEvent(QPointF(5, 5), Qt.CopyAction, carry, Qt.LeftButton, Qt.NoModifier)); app.processEvents()
+said = k.news.said.text().split("\n")[1:]
+check("... and a pack of another effort's says which effort", len(said) == 2 and said[0].startswith("My effort, ")
+      and not said[1].startswith("Harrier"), said)
 d.news.close_btn.click(); check("the line about the pack can be closed", not d.news.isVisibleTo(d))
 
 # ---------------------------------------------------------------- two designers upload apart
