@@ -294,7 +294,7 @@ def change_contact(rec, cid, name="", role="", title="", org="", email="", phone
     many = CC._lists(c)
     changed = []
     for f, v, n in (("name", name, 120), ("title", title, 120), ("org", org, 160)):
-        if _clean(v, n) != (c.get(f) or ""):
+        if _clean(v) != _clean(c.get(f)):              # one longer than a typed one may be stays whole until it is changed
             c[f] = _clean(v, n); c["field_sources"].pop(f, None); changed.append(f)
     for f, v, n in (("email", email, 160), ("phone", phone, 60)):
         v = _clean(v, n)
