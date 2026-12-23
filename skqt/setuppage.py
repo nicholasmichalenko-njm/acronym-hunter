@@ -157,7 +157,7 @@ class SetupPage(QWidget):
         if go is None:                                  # 4.55.0: readiness and Make; the reference text is set in Effort Formatting
             d = MakeDialog(self, rd + [__import__("skqt.datummark", fromlist=["x"]).ready_row(self.host)])   # 4.47.1
             self._make_dlg = d
-            if d.exec() != d.Accepted:
+            if d.exec() != QDialog.Accepted:
                 return None
             go = True
         if not go and not all(ok for ok, _w, _n in rd):

@@ -56,17 +56,19 @@ def _caption(std, label):
     return next((c for c in std.get("captions") or [] if c.get("label") == label and c.get("part", "body") == "body"), {})
 
 
-def _page_limits(ws, effort_path):
+def _page_limits(ws, effort_path, rows=None, config_dir=None):
+    """Each page limit, with the pages it leaves out (4.301.0, PL-1)."""
     out = []
     try:
-        import docversions as DV
-        import subreq as SR
-        reg = SR.Register(DV.Library(ws.p("documents")).load())
-        for r in reg.rows():
+        import pagefit as PF
+        import partplan as PP
+        ticks, plans = ws.get("final_exclude") or {}, PP.for_effort(config_dir, ws)
+        for r in __import__("ruleguard").shred_rows(ws) if rows is None else rows:
             if r.get("kind") == "Page limit":
                 n = next((int(t) for t in str(r.get("value", "")).split() if t.isdigit()), None)
                 if n:
-                    out.append({"heading": str(r.get("subject") or ""), "max_pages": n})
+                    subj = str(r.get("subject") or "")
+                    out.append({"heading": subj, "max_pages": n, **PF.counts(subj, ticks, plans)})
     except Exception:  # noqa: BLE001
         diag.swallowed()
     return out
@@ -98,7 +100,8 @@ def rules(config_dir, ws, effort_path, std=None):
     tcap, fcap = _caption(std, "Table"), _caption(std, "Figure")
     tts = std.get("table_types") or {}
     rows = std.get("row_types") or {}
-    limits = _page_limits(ws, effort_path)
+    shred = __import__("ruleguard").shred_rows(ws)
+    limits = _page_limits(ws, effort_path, shred, config_dir)
     out = {"schema_version": SCHEMA_VERSION, "manifest_revision": 0,
            "settings": {"StylePrefix": "", "CaptionStyle": tcap.get("style") or "Caption",
                         "CaptionInFirstRow": (std.get("checks") or {}).get("table_caption_position") == "first row",
@@ -141,8 +144,11 @@ def rules(config_dir, ws, effort_path, std=None):
     vals = RS.writing_values(config_dir, ws)
     out["settings"].update(NumberedPartsCapitalized=vals.get("numbered_parts") != "Lower case",
                            PercentStyle=vals.get("percent") or "%", LongSentenceWords=int(vals.get("long_sentence") or 25))
+    import pagefit as PF                                        # 4.301.0 (PL-1): what the Page Limit window in Word reads
+    out["page_fit"] = PF.fit_rows(config_dir, shred)
     if limits:
         out["page_limits"] = limits
+        out["page_budgets"] = PF.budgets(ws)
     RS.refresh_effort(ws)
     out["rules"] = RS.for_macros(config_dir, ws)                # RU4 (4.246.0): the rules in use, as the Rules tab has them
     out["settings"]["RulesFrom"] = "This effort"
@@ -385,10 +391,13 @@ def publish(config_dir, ws, effort_path, effort_name, app_version="", force=Fals
 def _inputs_stamp(w):
     """The times and sizes of every file the snapshot is made from, and the effort's own formatting."""
     import app_gui as A
+    import rulebook as RB
     paths = [w.effort_path, os.path.join(w.config_dir, "production_standards.json"), os.path.join(w.config_dir, "banned_words.csv"),
              os.path.join(A.CONFIG_DIR, "banned_words.csv"), os.path.join(w.config_dir, "custom_dictionaries.json"),
              os.path.join(w.ws.p("documents"), "index.json"), os.path.join(folder(w.effort_path), "manifest.json"),
-             os.path.join(w.ws.root, "record.json")]                   # 4.249.0 (M-TF): the Wall of Truth's right forms
+             os.path.join(w.ws.root, "record.json"),                   # 4.249.0 (M-TF): the Wall of Truth's right forms
+             os.path.join(w.ws.p("documents"), "register.json"), RB._path(w.config_dir),   # 4.301.0 (PL-1): rules typed on Shred, the page-limited values
+             w.ws.get("compliance_path") or os.path.join(w.ws.root, "no matrix")]
     out = []
     for p in paths:
         try:
@@ -396,7 +405,7 @@ def _inputs_stamp(w):
             out.append((p, s_.st_size, s_.st_mtime_ns))
         except OSError:
             out.append((p, None, None))
-    out.append(json.dumps(w.ws.get("prod_std") or {}, sort_keys=True, default=str))
+    out.append(json.dumps([w.ws.get("prod_std") or {}, w.ws.get("final_exclude") or {}], sort_keys=True, default=str))
     return tuple(out)
 
 
