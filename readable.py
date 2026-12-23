@@ -102,10 +102,13 @@ def build(effort=None, rec=None, lib=None, req_rows=(), matrix=None, info=None, 
                             [[t["title"], t.get("owner", ""), t.get("due", "").replace("T", " "), names.get(t.get("stage"), ""), t.get("status", ""),
                               t.get("about", ""), t.get("notes", ""), _when(t.get("created")), t.get("by", ""), t.get("done", "")]
                              for t in rec.data.get("tasks", [])])
-        out["Notes and open questions.csv"] = (["When", "Who", "Kind", "About", "Text", "Answer", "Resolved", "Stage"],
+        import notebook as NB, notetopics as NT, quicknote as QN     # 4.330.0: the note's name, topics and where it went
+        look = NT.book(rec, None)
+        out["Notes and open questions.csv"] = (["When", "Who", "Kind", "About", "Name", "Topics", "Text", "Answer", "Resolved", "Stage", "Sent to"],
                                                [[_when(n.get("at")), n.get("who", ""), "Open question" if n.get("question") and not n.get("resolved")
-                                                 else "Question (answered)" if n.get("question") else "Note", n.get("label", "") or n.get("on", ""),
-                                                 n.get("text", ""), n.get("answer", ""), n.get("resolved", ""), names.get(n.get("stage"), "")]
+                                                 else "Question (answered)" if n.get("question") else "Note", n.get("label", "") or n.get("on", ""), NB.name_of(n), ", ".join(t["name"] for t in NT.of(rec, None, n, look)),
+                                                 n.get("text", ""), n.get("answer", ""), n.get("resolved", ""), names.get(n.get("stage"), ""),
+                                                 ", ".join(w for _k, w in QN.placed(rec, n))]
                                                 for n in rec.data.get("notes", [])])
         out["Deliverables.csv"] = (["Deliverable", "Kind", "Owner", "Status", "Format", "Limit", "Our file", "Customer form",
                                     "Done for stages", "Notes", "Added", "Added by"],

@@ -36,6 +36,7 @@ def install(page):
     bar = page.bar
     bar.more_menu.clear(); bar.b_more.setVisible(False)
     page.a_check = page.a_submit = None                          # they were More's; the buttons below take their place
+    __import__("skqt.loosetools", fromlist=["x"]).fill_bar(bar, page.host)       # 4.330.0: once the top bar's Tools menu
     page.b_newfolder = bar.add("New folder", lambda: new_folder(page), "A folder inside the folder that is open")
     page.b_move = bar.add("Move to...", lambda: move_to(page), "Move the selected documents, and their files, to another folder")
     page.b_check = bar.add(OF.CHECK, lambda: OF.check_draft(page.host, OF.selected_docs(page, (".docx", ".xlsx", ".pptx")) or None),

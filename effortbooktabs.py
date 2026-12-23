@@ -8,7 +8,7 @@ Each tab is one row a thing, with a hidden ID the app fills:
 - Meetings: Date, Start time, End time, Time zone, Title, Who came, Notes. A date and a title are enough.
 - Topics: Meeting, Topic, Kind, Owner, Status, Points at. The topic and its meeting (the meeting's title, or its
   date and title as the drop-down offers) are enough.
-- Notes: Note, About, Who, When, Kind, Status, Answer. The note is enough.
+- Notes: Note, Name, Topics, About, Who, When, Kind, Status, Answer, and Sent To, which the app fills. The note is enough.
 A row with less is kept as typed and listed with what it lacks; nothing is made up for it.
 
 A Tab says how its rows are read from the effort's record (items), read from a typed row (parse), written as cells
@@ -502,19 +502,24 @@ def place_topics(rows, meetings, known):
 # ------------------------------------------------------------------ Notes
 class _Notes(Tab):
     name, key, table, one = NOTES, "notes", "EffortNotes", "note"
-    cols = ("Note", "About", "Who", "When", "Kind", "Status", "Answer")
-    fields = ("text", "label", "who", "at", "kind", "status", "answer")
+    cols = ("Note", "Name", "Topics", "About", "Who", "When", "Kind", "Status", "Answer", "Sent To")     # 4.330.0: Name, Topics, Sent To
+    fields = ("text", "name", "topics", "label", "who", "at", "kind", "status", "answer")
+    FILLED = ("Sent To",)                                 # the app's own: filled, never read
     wrap = ("Note", "Answer")
 
     def items(self, rec, ctx):
-        out = []
+        import notetopics as NT
+        import quicknote as QN
+        out, look = [], NT.book(rec, None)
         for n in rec.data.get("notes", []):
             if not isinstance(n, dict) or not n.get("id"):
                 continue
             q = bool(n.get("question"))
             out.append({"id": n["id"], "text": text(n.get("text")), "label": words(n.get("label")), "who": words(n.get("who"), 80),
                         "at": words(n.get("at"), 16), "kind": NOTE_KINDS[1] if q else NOTE_KINDS[0],
-                        "status": "Resolved" if n.get("resolved") else ("Open" if q else ""), "answer": text(n.get("answer"))})
+                        "status": "Resolved" if n.get("resolved") else ("Open" if q else ""), "answer": text(n.get("answer")),
+                        "name": words(n.get("name")), "topics": ", ".join(t["name"] for t in NT.of(rec, None, n, look)),
+                        "filled": [words(", ".join(w for _k, w in QN.placed(rec, n)), 600)]})
         return out
 
     def parse(self, raw, ctx):
@@ -542,7 +547,9 @@ class _Notes(Tab):
         elif status == "Open":
             status = ""
         return {"text": note, "label": words(raw.get("About")), "who": words(raw.get("Who"), 80), "at": at, "kind": kind,
-                "status": status, "answer": text(raw.get("Answer"))}, []
+                "status": status, "answer": text(raw.get("Answer")), "name": words(raw.get("Name")),
+                "topics": ", ".join(words(t, 40) for t in text(raw.get("Topics")).replace(";", ",").replace("\n", ",").split(",") if words(t)),
+                "filled": [words(raw.get("Sent To"), 600)]}, []
 
     def cells(self, x, ctx):
         at = None
@@ -550,8 +557,8 @@ class _Notes(Tab):
             at = datetime.datetime.fromisoformat(x["at"]) if x.get("at") else None
         except ValueError:
             at = x["at"]
-        return [x["text"], x.get("label") or None, x.get("who") or None, at, x.get("kind") or None, x.get("status") or None,
-                x.get("answer") or None]
+        return [x["text"], x.get("name") or None, x.get("topics") or None, x.get("label") or None, x.get("who") or None, at,
+                x.get("kind") or None, x.get("status") or None, x.get("answer") or None, (x.get("filled") or [""])[0] or None]
 
     def order(self, x):
         return (x.get("at") or "9999",)
@@ -572,12 +579,21 @@ class _Notes(Tab):
         elif status != "Resolved":
             n["resolved"] = ""
 
+    @staticmethod
+    def _topics(rec, n, x):
+        """4.330.0: topics by their names; one nobody has is the effort's own from here."""
+        import notetopics as NT
+        n["topics"] = NT.named(rec, x.get("topics"))
+        NT.remember(rec, n["topics"], NT.book(rec, None))
+
     def add(self, rec, x, who, ctx):
         n = {"id": x["id"], "at": x["at"] or _now(), "who": x["who"] or ctx.get("by") or who or getpass.getuser(), "on": "effort",
              "on_id": "", "label": x["label"], "text": x["text"], "question": x["kind"] == NOTE_KINDS[1], "resolved": "",
              "stage": rec.data.get("stage", "")}
         if x["answer"]:
             n["answer"] = x["answer"]
+        n["name"] = x.get("name") or ""
+        self._topics(rec, n, x)
         self._resolved(n, x["status"], who, ctx)
         rec.data.setdefault("notes", []).append(n)
         return True
@@ -592,8 +608,11 @@ class _Notes(Tab):
                 if x[f]:                                 # a cell emptied says nothing: the note keeps what it had
                     n[f] = x[f]
                     done = True
-            elif f in ("label", "answer"):
+            elif f in ("label", "answer", "name"):
                 n[f] = x[f]
+                done = True
+            elif f == "topics":
+                self._topics(rec, n, x)
                 done = True
             elif f == "kind":
                 n["question"] = x["kind"] == NOTE_KINDS[1]
@@ -619,7 +638,7 @@ README = (
     "Meetings tab: one row a meeting, its notes in one cell (Alt+Enter starts a new line). A date and a title are enough.",
     "Topics tab: one row for each action, decision or topic a meeting raised. Type the topic and pick its meeting; "
     "the meeting's title is enough when you have just typed the meeting.",
-    "Notes tab: one row a note or a question. The note is enough; the app fills who and when.",
+    "Notes tab: one row a note or a question. The note is enough; the app fills who and when. Topics: names with commas between; Sent To is the app's.",
 )
 
 

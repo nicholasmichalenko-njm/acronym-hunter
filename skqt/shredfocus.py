@@ -38,6 +38,7 @@ def install(page):
                      ("Fit width", lambda: page.view.fit())):
         page.more_acts[name.split("  ")[0]] = m.addAction(name, fn)
     page.focus_more.setMenu(m)
+    __import__("skqt.loosetools", fromlist=["x"]).fill_shred(page)     # 4.330.0: Themes and Shred Accuracy
     bar.addWidget(page.focus_more)
     bar.addWidget(page.shred_check)
     __import__("skqt.shredband", fromlist=["x"]).install(page)

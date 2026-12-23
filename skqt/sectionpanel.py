@@ -6,7 +6,7 @@ for the selected section, in this order.
                                          setup as a Word comment on the section's heading. Act on the row.
     Notes and context for this section   notes pointed at the section, meeting topics aimed at it, captures placed in
                                          it: Copy into guidance, Send to authors, or Keep as context. Act on the row.
-    Notes waiting for a section          quick notes not pointed anywhere yet: Point at this section.
+    Notes waiting for a section          notes not sent anywhere yet: Point at this section.
 
 SectionPanel(host, get_M, get_rec) / show_section(label) / flush(). The records are sectionnotes'. Nothing leaves the PC."""
 import os

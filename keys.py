@@ -17,7 +17,7 @@ KEYS = {
     "search": (EVERYWHERE, "Find a piece by its words or number", "Ctrl+F"),
     "finder": (EVERYWHERE, "Find a page, an effort, a piece or a person, or start a door, a new effort or a new program", "Ctrl+K"),
     "guide": (EVERYWHERE, "The Guide, open at the page you are on", "F1"),
-    "quick_note": (EVERYWHERE, "Quick note", "Ctrl+Shift+N"),
+    "quick_note": (EVERYWHERE, "Add a Note", "Ctrl+Shift+N"),
     "note_this": (EVERYWHERE, "Note this: one line about the app, kept on this PC", "Ctrl+Shift+F"),
     "walk_notes": (EVERYWHERE, "Walk notes: the notes kept with Note this", "Ctrl+Shift+I"),
     "shred_fit": ("Shred", "Fit the page to the window", "Ctrl+0"),

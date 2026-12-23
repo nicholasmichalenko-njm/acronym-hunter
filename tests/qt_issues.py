@@ -47,7 +47,7 @@ w.go("fixcopy"); app.processEvents()
 import importlib.util
 check("4.103.0: the Issues and ideas window is gone (no skqt.issueview, no Issue or idea button, no open_issues)",
       importlib.util.find_spec("skqt.issueview") is None and not hasattr(w, "issue_btn") and not hasattr(w, "open_issues"))
-check("the top bar's button is still Quick note, with no menu under it", w.note_btn.menu() is None and w.note_btn.text() == "Quick note")
+check("the top bar's button is Add a Note, with no menu under it", w.note_btn.menu() is None and w.note_btn.text() == "Add a Note")
 g = IL.guard_for(w, cfg)
 for words, label in (("The Osprey Lancer effort fails", "effort name"), ("FA8810-26-R-0042 header is wrong", "solicitation"),
                      ("Kestrel Thermal Technical will not copy", "draft file name"), ("Dana Whitfield saw it", "author"),

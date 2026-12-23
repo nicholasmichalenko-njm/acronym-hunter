@@ -93,9 +93,13 @@ class Landing(QWidget):
             self.flow.addWidget(c)
         v.addWidget(self.cards_w)
         quiet = QHBoxLayout(); quiet.setSpacing(D.SPACE["s"]); v.addLayout(quiet)
-        # 4.158.0 (QT2): All tools went with Quick tools; the loose-file tools are in the top bar's Tools menu
+        # 4.330.0: the tools that work on a file with nothing open, once the top bar's Tools menu
         self.efforts_btn = D.button("Efforts and Programs", "ghost", lambda: host.go("efforts"), "Every effort and program on this PC")
-        quiet.addWidget(self.efforts_btn); quiet.addStretch(1)
+        quiet.addWidget(self.efforts_btn)
+        self.loose_btns = __import__("skqt.loosetools", fromlist=["x"]).buttons(host)
+        for b in self.loose_btns:
+            quiet.addWidget(b)
+        quiet.addStretch(1)
         v.addStretch(1)
 
     def refresh(self):

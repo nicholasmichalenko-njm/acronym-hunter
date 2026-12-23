@@ -10,11 +10,11 @@ import diag
 import roleaccess as RA
 from . import design as D
 
-# the rows: a menu entry (or the standards pages, or the Training library in Tools) and its name on the card
+# the rows: a menu entry (or the standards pages, or the Training Library, on Settings) and its name on the card
 ROWS = (("home", "Overview (its first tab always opens)"), ("library", "Documents"), ("assign", "Shred"),
         ("acronyms", "Acronyms"), ("techedit", "Technical Editing"), ("graphicsreview", "Graphics Review"),
         ("drafts", "Drafts"), ("redline", "Redlining"), ("deliverables", "Submit"), ("standards", "Standards pages"),
-        ("training", "Training library (Tools)"))
+        ("training", "Training library (Settings)"))
 
 
 def pages_of(row):

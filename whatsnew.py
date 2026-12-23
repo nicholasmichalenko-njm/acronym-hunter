@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.330.0": ["Add a Note is a button at the top right of every page (your words of 2026-12-23: \"the add a note tool is valuable and should be more "
+                "prominent\"). Ctrl+Shift+N opens it too. It opens over the page and leaves you where you were.",
+                "Notes is a tab of Overview, the last one. To Sort is on top. Each note has a name, who wrote it and when; with no name typed, its first "
+                "words are its name. Filter or group by topic, person, date or place, and Find looks in the words.",
+                "Topics are yours to name and color. Six start every effort, kept under Global Lists; an effort can add its own.",
+                "The Tools menu is gone. Make a Word File from a PDF and Full Text are on Documents and on the start page, Themes and Shred Accuracy are "
+                "on Shred, and the Training library is in Settings."],
     "4.329.0": ["On Where Things Stand, a new draft's row now says how far the last draft got, such as Draft 1 was 100%. Draft 2 is not checked yet.",
                 "It shows for Technical Edit, Formatting and Acronyms, and for the draft itself under By Document, until you run the tool on the new draft."],
     "4.328.0": ["What you know about the customer now goes where it is needed (your pick of 2026-12-23: \"Author files and Submission Check\"). An author's file says the contract "

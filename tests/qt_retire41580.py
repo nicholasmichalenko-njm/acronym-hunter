@@ -19,7 +19,7 @@ import quickhomes as QH, docxw, office_pdf as OP
 OP.available = lambda: False
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
-from skqt import design as D, programsview as PV, toolsmenu as TMN, onefile as OF, quickoffer as QO, quickview as QV
+from skqt import design as D, programsview as PV, loosetools as TMN, onefile as OF, quickoffer as QO, quickview as QV
 from skqt import mainwin as MW, helpcenter as HC
 from skqt.mainwin import MainWindow
 
@@ -43,13 +43,12 @@ check("Quick tools is not in the menu or the switcher; the zones are four", "too
       and "tools" not in dict(MW.SWITCHER) and [g for g, _i in MW.RAIL] == ["Effort", MW.FORMATTING, "Settings"]
       and set(MW.STEP_KEYS) >= {"home", "library", "assign", "matrix", "setups", "drafts", "finalcheck"})
 check("... nor in Ctrl+K", not HC.page_now(w, "tools"))
-check("the top bar's Tools menu: the four loose-file tools, then Themes, Shred accuracy and (4.272.0) Training library",
-      TMN.labels(w) == ["Make a Word file from a PDF...", "Full Text...", "Reviewer markups", "What changed", "Themes",
-                        "Shred accuracy", "Training library"] and w.tools_btn.isVisibleTo(w), TMN.labels(w))
+check("the loose-file tools are on their own pages; the top bar has no Tools menu (4.330.0)", not hasattr(w, "tools_btn")
+      and [x[0] for x in TMN.FILES + TMN.SHRED] == ["redline", "fulltext", "sort", "shredacc"])
 check("Themes, Accuracy and Check a Draft light Shred and Drafts", MW.RAIL_OF["sort"] == "assign"
       and MW.RAIL_OF["shredacc"] == "assign" and MW.RAIL_OF["audit"] == "drafts")
 TMN.run(w, "compare"); pump()
-check("What changed opens from Tools", w.stack.currentWidget() is w.pages["compare"])
+check("What changed opens", w.stack.currentWidget() is w.pages["compare"])
 base = os.path.join(A.DATA_DIR, "Efforts")
 w.efforts_page.add_effort({"name": "Kestrel", "path": os.path.join(base, "Kestrel", "Kestrel_Effort_List.xlsx")}); pump()
 w.go("drafts"); pump()

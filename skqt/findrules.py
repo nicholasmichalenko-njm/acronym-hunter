@@ -137,7 +137,7 @@ def teach_line(dlg, v, page=None):
     words = (f"Saved to teach the reader: {n['corrections']} corrections"
              + (f" and {n['confirmed']} confirmed readings" if n["confirmed"] else "") + f" from {n['efforts']} effort{_pl(n['efforts'])} on this PC.")
     if not dlg.teach_cmd:
-        words += " The reader trainer is not on this PC: Tools > Training library > Send to the trainer... sends them to the person who trains it."
+        words += " The reader trainer is not on this PC: Settings > Training library > Send to the trainer... sends them to the person who trains it."
     dlg.teach_text = words
     v.addWidget(D.label(words, "muted"))
 

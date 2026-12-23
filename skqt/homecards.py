@@ -62,7 +62,7 @@ def draw_meetings(hp, r):
     ms = MT.meetings(r)[:3]
     hp.meetings_now = [m.get("title", "") for m in ms]
     if not ms:
-        hp.meet_box.addWidget(D.label("No meetings yet. + Meeting notes records one; Quick note (Ctrl+Shift+N) catches a line "
+        hp.meet_box.addWidget(D.label("No meetings yet. + Meeting notes records one; Add a Note (Ctrl+Shift+N) catches a line "
                                       "from any page.", "muted"))
         return
     for m in ms:

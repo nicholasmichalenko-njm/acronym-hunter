@@ -101,7 +101,7 @@ APPEARANCE AND PEOPLE (4.27.3)
   - The customer's pages and Word previews stay white in both, as before.
 
 THE TOP BAR AND QUICK TOOLS (4.27.2)
-  - Quick note. The top bar's button opens the note at once (Ctrl+Shift+N). Issue or idea left the bar; since
+  - Add a Note (it was Quick note). The top bar's button opens the note at once (Ctrl+Shift+N). Issue or idea left the bar; since
     4.103.0 Note this takes its place (see NOTE THIS).
   - Undo left the top bar. Ctrl+Z undoes the last change on the page, as before. After a change the foot of the
     window says what Undo would put back; click it to undo. History, beside it, lists what the page can still undo,
@@ -279,7 +279,7 @@ NOTE THIS: A LINE ABOUT THE APP, FROM ANY PAGE (4.103.0)
   - Note this takes the place of Issues and ideas. Reports written there are in the list as notes; their files were
     left where they were.
   - Not kept in SCIF-ready, nor while an effort marked above CUI is open.
-  - Quick note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
+  - Add a Note (Ctrl+Shift+N) is a different thing: a note about the effort, kept with the effort.
 
 SHRED: ONE MENU ON THE RIGHT (4.112.0)
 - Shred is one page. Its tabs are gone: every way to mark the customer's document is in one menu on the right, beside
@@ -5862,3 +5862,14 @@ A NEW DRAFT ON WHERE THINGS STAND (4.329.0)
   - When a new draft comes in, its row says how far the last draft got: "Draft 1 was 100%. Draft 2 is not checked yet".
     The new draft's own percentage starts at 0% and climbs as you run the tools on it.
   - By Document, the draft's own row says the same over its three jobs together.
+
+NOTES ACROSS THE APP (4.330.0)
+  - Add a Note is at the top right of every page (Ctrl+Shift+N). Type the note and press Save. A name, topics and a place
+    to send it are optional. It opens over the page and leaves the page as it was.
+  - Overview > Notes lists every note of the effort, To Sort on top. Click one to read or change it. Filter by topic,
+    person, date or place, or group by one of them. Find looks in the words.
+  - Topics... names and colors the topics. The Global ones start every effort (also under Global Lists); an effort can add
+    its own. Taking a topic away never takes it off a note that has it.
+  - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
+  - The Tools menu is gone. Its tools are on the pages they belong to: Documents and the start page (Make a Word File from
+    a PDF, Full Text), Shred (Themes, Shred Accuracy) and Settings (Training library).

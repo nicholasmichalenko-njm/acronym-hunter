@@ -1,4 +1,4 @@
-"""The path strip on the Effort Dashboard (3.63.0): the request type, how and when it is submitted, Notes to sort, and
+"""The path strip on the Effort Dashboard (3.63.0): the request type, how and when it is submitted, the notes to sort, and
 the effort's moves with a live count each. Every step opens its page; nothing is locked. effortpath holds the rules."""
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFrame, QHBoxLayout, QPushButton, QVBoxLayout
@@ -22,7 +22,7 @@ class PathStrip(QFrame):
         self.type.activated.connect(lambda _i: self.set_type(self.type.currentText()))
         top.addWidget(self.type)
         self.sub = D.label("", None); self.sub.setMinimumWidth(80); top.addWidget(self.sub, 1)   # wraps: never widens the window
-        self.inbox_btn = D.button("Notes to sort", "ghost", lambda: self.open_inbox())
+        self.inbox_btn = D.button("Notes", "ghost", lambda: self.host.go("notes"), "Every note of the effort; what waits is under To Sort")
         top.addWidget(self.inbox_btn)
         # 3.75.0: Steps... is in the Effort Dashboard's More
         self.row = QHBoxLayout(); self.row.setSpacing(D.SPACE["s"]); v.addLayout(self.row)
@@ -54,7 +54,7 @@ class PathStrip(QFrame):
         self.sub.setText(EP.submission_line(rec, rows) or "How and when it is sent: not found in the customer documents yet")
         import quicknote as QN
         n = len(QN.inbox(rec))
-        self.inbox_btn.setText(f"Notes to sort ({n})" if n else "Notes to sort")
+        self.inbox_btn.setText(f"Notes: {n} to Sort" if n else "Notes")
         while self.row.count():
             it = self.row.takeAt(0)
             if it.widget() is not None:
@@ -113,8 +113,3 @@ class PathStrip(QFrame):
         self.refresh()
         return answer
 
-    def open_inbox(self, run=True):
-        from .quicknote import inbox_dialog
-        d = inbox_dialog(self.host, run=run)
-        self.refresh()
-        return d

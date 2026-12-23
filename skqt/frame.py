@@ -9,10 +9,8 @@ SENTENCES = {"assign", "structpass", "comppass", "delivpass", "subpass", "prove"
 
 
 def simplify(w):
-    # 4.27.2 (Nicholas's recording 07:05): the button is Quick note and opens the note; Undo is Ctrl+Z, with a line at
+    # 4.27.2 (Nicholas's recording 07:05): the button opens the note (4.330.0: Add a Note); Undo is Ctrl+Z, with a line at
     # the foot and History (skqt/undoline). 4.103.0: Issue or idea is gone; Note this (Ctrl+Shift+F) takes its place
-    w.note_btn.setText("Quick note")
-    w.note_btn.setToolTip("A note from this page, kept with the effort (Ctrl+Shift+N)")
     __import__("skqt.undoline", fromlist=["x"]).install(w)
     w.effort_box.setVisible(False)
     w.statusBar().addPermanentWidget(w.saved)

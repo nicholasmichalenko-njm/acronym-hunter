@@ -1,21 +1,28 @@
-"""Capture from anywhere (3.63.0): Ctrl+Shift+N or Note in the top bar opens a quick note on any page; send it to the
-effort's notes, an open question, a deliverable or (3.83.0) a section now, or leave it in Notes to sort (the Effort
-Dashboard's path strip, and the tray under any section's panel). Started on a selected section, it points there.
-quicknote holds the rules."""
+"""Add a Note (3.63.0; 4.330.0, his words 2026-12-23: "the add a note tool is valuable and should be more prominent"): the button at
+the top right of every page, and Ctrl+Shift+N. It opens over the page and leaves the page as it was. The note, and three
+optional things: a name, topics, and where to send it. Saved alone it waits under To Sort on Overview's Notes tab.
+Started on a selected section, that section is offered.
+
+open_note(host, text, target, run)   the box; with text given (tests) it is saved at once
+SendTo(host, targets)                the places a note goes, as chips a person takes off again, and the menu that adds one
+send_menu(menu, host, pick)          that menu; the Notes tab uses it too
+quicknote.py and notebook.py hold the rules; nothing leaves the PC."""
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QListWidget, QListWidgetItem, QPlainTextEdit,
-                               QVBoxLayout)
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
+
 import diag
 import effortrec as R
 import quicknote as QN
 from . import design as D
+from .adaptive import FlowLayout
+from .notetopicsview import Topics
+from .titlecase import keep
 
 LATER = "later"
 
 
 def install(host):
-    """The shortcut on the main window and the Note button in its top bar."""
+    """The shortcut on the main window."""
     host.note_shortcut = __import__("keys").make("quick_note", host, lambda: open_note(host))   # 4.133.0: settable
     return host.note_shortcut
 
@@ -48,92 +55,134 @@ def _here(host):
     return None
 
 
-def open_note(host, text=None, target=None, run=True):
-    """The quick note. With text given (tests) it is sent to target ('later' keeps it in Notes to sort). Returns what it
-    became, or the dialog when run is False and no text is given."""
+def places(host):
+    """[(target, words)] a note can go to here."""
     rec = _rec(host)
-    if rec is None:
+    return [t for t in QN.targets(rec, _sections(host)) if t[0] != "effort"] if rec is not None else []
+
+
+def send_menu(m, host, pick):
+    """The places, in m: pick(target, words) is called with the one chosen."""
+    m.clear()
+    subs = {}
+    for k, words in places(host):
+        kind, _s, _to = k.partition(":")
+        at = m
+        if kind in ("section", "deliverable"):
+            if kind not in subs:
+                subs[kind] = m.addMenu({"section": "A Section", "deliverable": "A Deliverable's Discussion"}[kind])
+            at, name = subs[kind], words.split(": ", 1)[-1]
+        else:
+            name = words
+        at.addAction(name.replace("&", "&&"), lambda k=k, words=words: pick(k, words))
+    return m
+
+
+class SendTo(QWidget):
+    def __init__(self, host, targets=()):
+        super().__init__()
+        from PySide6.QtWidgets import QMenu
+        self.host, self.now = host, []
+        self.flow = FlowLayout(self, D.SPACE["s"])
+        self.btn = D.button("Choose...", "ghost", None, "Where the note is also needed. The note stays under Notes and says where it went")
+        self.menu = QMenu(self.btn); self.menu.aboutToShow.connect(lambda: send_menu(self.menu, host, self.add)); self.btn.setMenu(self.menu)
+        self.chips = []
+        self.flow.addWidget(self.btn)
+        names = dict(places(host))
+        for k in targets:
+            if k in names:
+                self.add(k, names[k])
+
+    def targets(self):
+        return [k for k, _w in self.now]
+
+    def add(self, key, words):
+        if key.startswith("section:"):                     # one section, as before
+            self.now = [x for x in self.now if not x[0].startswith("section:")]
+        if key not in self.targets():
+            self.now.append((key, words))
+        self.draw()
+
+    def take_off(self, key):
+        self.now = [x for x in self.now if x[0] != key]
+        self.draw()
+        self.btn.setFocus()
+
+    def draw(self):
+        for c in self.chips:
+            self.flow.removeWidget(c); c.hide(); c.deleteLater()
+        self.flow.removeWidget(self.btn)
+        self.chips = []
+        for k, words in self.now:
+            b = keep(QPushButton(words.replace("&", "&&") + "  \u00d7")); b.setProperty("kind", "chip"); b.setToolTip("Do not send it there")
+            b.setAccessibleName(f"{words}. Press to take it off"); b.clicked.connect(lambda _c=False, k=k: self.take_off(k))
+            self.chips.append(b); self.flow.addWidget(b)
+        self.flow.addWidget(self.btn)
+
+
+class NoteBox(QDialog):
+    def __init__(self, host):
+        super().__init__(host)
+        self.host, self.made = host, None
+        self.setWindowTitle("Add a Note"); self.setMinimumWidth(560)
+        v = QVBoxLayout(self); v.setSpacing(D.SPACE["m"])
+        self.box = QPlainTextEdit(); self.box.setPlaceholderText("What you heard, decided or need to remember"); self.box.setAccessibleName("The note")
+        self.box.setMinimumHeight(130); self.box.setTabChangesFocus(True); v.addWidget(self.box, 1)
+        f = QFormLayout(); f.setHorizontalSpacing(D.SPACE["m"]); f.setVerticalSpacing(D.SPACE["s"]); v.addLayout(f)
+        self.name = QLineEdit(); self.name.setPlaceholderText("Optional. Left empty, it is the first words"); f.addRow("Name", self.name)
+        self.topics = Topics(host, words="Choose..."); f.addRow("Topics", self.topics)
+        here = _here(host)
+        self.send_to = SendTo(host, ["section:" + here] if here else []); f.addRow("Send To", self.send_to)
+        v.addWidget(D.label("Topics and Send To can wait: a note saved without a place is under To Sort on Overview, Notes.", "muted"))
+        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(self.keep); bb.rejected.connect(self.reject); v.addWidget(bb)
+        self.save_btn = bb.button(QDialogButtonBox.Save); self.save_btn.setEnabled(False)
+        self.box.textChanged.connect(lambda: self.save_btn.setEnabled(bool(self.box.toPlainText().strip())))
+        self.box.setFocus()
+
+    def keep(self):
+        self.made = _save(self.host, self.box.toPlainText(), self.send_to.targets(), self.name.text(), self.topics.ids())
+        if self.made:
+            self.accept()
+        return self.made
+
+
+def _save(host, text, targets, name="", topics=()):
+    from . import sharedfacts as SF
+    rec, who = _rec(host), SF.who() or None
+    nid = QN.add(rec, text, who, name, topics, host.config_dir)
+    if not nid:
+        return None
+    sent = [t for t in targets if QN.send_from_inbox(rec, nid, t, who=who)]
+    diag.activity("quick_note", n=1)
+    host.toast("Note saved" + (" and sent" if [t for t in sent if t != "effort"] else ". It is under To Sort on Overview, Notes" if not sent else ""))
+    told(host)
+    return nid
+
+
+def told(host):
+    """What shows notes shows the new one at once."""
+    try:
+        host.home_page.path.refresh()
+    except Exception:  # noqa: BLE001  the page may not be built
+        diag.swallowed()
+    pg = getattr(host, "notes_page", None)
+    if pg is not None and host.stack.currentWidget() is pg:
+        pg.refresh()
+    for pg, name in ((getattr(host, "assign_page", None), "section_panel"), (getattr(host, "setups_page", None), "panel")):
+        if pg is not None and getattr(pg, name, None) is not None and getattr(pg, name).label:
+            getattr(pg, name).fill()                # 3.83.0: the section's notes and the tray show it at once
+
+
+def open_note(host, text=None, target=None, run=True):
+    """The box over the page. With text given (tests) it is saved, and sent to target. Returns the note's id, or the box when
+    run is False and no text is given."""
+    if _rec(host) is None:
         host.status("Open an effort first: a note goes in an effort.")
         return None
-    if text is None:
-        d = QDialog(host); d.setWindowTitle("Quick note"); d.setMinimumWidth(520)
-        v = QVBoxLayout(d)
-        d.box = QPlainTextEdit(); d.box.setPlaceholderText("What you heard, decided or need to remember"); v.addWidget(d.box, 1)
-        r = QHBoxLayout(); v.addLayout(r)
-        r.addWidget(D.label("Send to", None, wrap=False))
-        d.where = QComboBox(); d.where.addItem("Notes to sort (decide later)", LATER)
-        for k, lab in QN.targets(rec, _sections(host)):
-            d.where.addItem(lab, k)
-        here = _here(host)
-        if here:                                       # 3.83.0: started on a section, it points there
-            d.where.setCurrentIndex(max(0, d.where.findData("section:" + here)))
-        elif getattr(host, "_note_to", None):
-            d.where.setCurrentIndex(max(0, d.where.findData(host._note_to)))
-        r.addWidget(d.where, 1)
-        bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject)
-        v.addWidget(bb)
-        d.box.setFocus()
-        if not run:
-            return d
-        if d.exec() != QDialog.Accepted:
-            return None
-        text, target = d.box.toPlainText(), d.where.currentData()
-    target = target or LATER
-    host._note_to = target
-    got = QN.add(rec, text) if target == LATER else QN.send(rec, text, target)
-    if got:
-        diag.activity("quick_note", n=1)
-        host.toast("Kept in Notes to sort" if target == LATER else "Note sent")
-        try:
-            host.home_page.path.refresh()
-        except Exception:  # noqa: BLE001  the dashboard may not be built
-            diag.swallowed()
-        for pg, name in ((getattr(host, "assign_page", None), "section_panel"), (getattr(host, "setups_page", None), "panel")):
-            if pg is not None and getattr(pg, name, None) is not None and getattr(pg, name).label:
-                getattr(pg, name).fill()                # 3.83.0: the section's notes and the tray show it at once
-    return got
-
-
-def inbox_dialog(host, run=True):
-    """Notes to sort: each note with Send to and Remove."""
-    rec = _rec(host)
-    if rec is None:
-        return None
-    d = QDialog(host); d.setWindowTitle("Notes to sort"); d.resize(620, 420)
-    v = QVBoxLayout(d)
-    v.addWidget(D.label("Quick notes kept for later. Pick one, choose where it goes, and Send.", "muted"))
-    d.list = QListWidget(); d.list.setWordWrap(True); v.addWidget(d.list, 1)
-    r = QHBoxLayout(); v.addLayout(r)
-    d.where = QComboBox()
-    for k, lab in QN.targets(rec, _sections(host)):
-        d.where.addItem(lab, k)
-    r.addWidget(d.where, 1)
-
-    def fill():
-        d.list.clear()
-        for n in R.Record(host.ws.root).data.get("inbox", []):
-            it = QListWidgetItem(f"{n['at'].replace('T', ' ')}  {n['by']}\n{n['text']}"); it.setData(Qt.UserRole, n["id"]); d.list.addItem(it)
-
-    def send(nid=None, target=None):
-        it = d.list.currentItem()
-        nid = nid or (it.data(Qt.UserRole) if it is not None else None)
-        if not nid:
-            return None
-        got = QN.send_from_inbox(R.Record(host.ws.root), nid, target or d.where.currentData())
-        fill()
-        return got
-
-    def remove(nid=None):
-        it = d.list.currentItem()
-        nid = nid or (it.data(Qt.UserRole) if it is not None else None)
-        ok = QN.remove(R.Record(host.ws.root), nid) if nid else False
-        fill()
-        return ok
-    r.addWidget(D.button("Send", "primary", lambda: send()))
-    r.addWidget(D.button("Remove", "danger", lambda: remove()))
-    bb = QDialogButtonBox(QDialogButtonBox.Close); bb.rejected.connect(d.reject); v.addWidget(bb)
-    d.fill, d.send, d.remove = fill, send, remove
-    fill()
-    if run:
-        d.exec()
-    return d
+    if text is not None:
+        return _save(host, text, [] if target in (None, LATER) else [target])
+    d = NoteBox(host)
+    if not run:
+        return d
+    d.exec()
+    return d.made
