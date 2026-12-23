@@ -114,7 +114,7 @@ def settle(secs=20):
     while time.time() - t < secs:
         pump(20)
         g = op.doc_view.glide
-        if op.state != "reading" and not [x for x in FV._ALIVE if x.isRunning()] and (g is None or g.state() != g.State.Running) \
+        if op.state != "reading" and op._pd_job is None and not [x for x in FV._ALIVE if x.isRunning()] and (g is None or g.state() != g.State.Running) \
                 and not (getattr(op, "_pd_later", None) is not None and op._pd_later.isActive()) and not op._wp_follow.isActive():
             break
     pump(5)
