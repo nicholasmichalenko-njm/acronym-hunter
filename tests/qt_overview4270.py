@@ -5,6 +5,7 @@ happened. The cards the Dashboard had are the next tab, All cards. Fictional (Os
 import datetime, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
+import saydate as SD
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
@@ -50,7 +51,7 @@ check("the customer: who, the solicitation, a contact with one way to reach them
       cu[0] == ("Customer", "Osprey Systems Command") and cu[1][1] == "OSC-26-R-0042" and "Pat Ray, Contracting Officer" in cu[2][1]
       and "pat.ray@example.test" in cu[2][1] and cu[3][1].startswith("1 fact"), cu)
 check("the last three things that happened", OV.activity([{"at": "2026-11-13T09:05", "who": "nm", "text": "Due date set"}] * 5) ==
-      [("2026-11-13 09:05", "nm", "Due date set")] * 3)
+      [(SD.moment("2026-11-13T09:05"), "nm", "Due date set")] * 3 and SD.moment("2026-11-13T09:05").startswith("Nov 13"))
 
 # ---- the page
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)

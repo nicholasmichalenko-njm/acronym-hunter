@@ -10,7 +10,7 @@ import sys
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPointF, QPropertyAnimation, QRect, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import QGraphicsDropShadowEffect, QHeaderView, QProxyStyle, QStyle, QStyleFactory, QWidget
+from PySide6.QtWidgets import QCalendarWidget, QGraphicsDropShadowEffect, QHeaderView, QProxyStyle, QStyle, QStyleFactory, QWidget
 
 FAST, MID, SLOW = 83, 167, 250            # ms: Windows motion timing (Microsoft Learn, Timing and easing)
 TIP_WAIT = 500                            # ms before a tooltip shows
@@ -77,6 +77,12 @@ class _Style(QProxyStyle):
         if element in boxes.KINDS:
             return boxes.paint(element, option, painter)
         return super().drawPrimitive(element, option, painter, widget)
+
+    def standardIcon(self, which, option=None, widget=None):
+        """4.310.0: a calendar's month arrows in the page's text color (Qt's own are black, unseen in the dark look)."""
+        if which in (QStyle.SP_ArrowLeft, QStyle.SP_ArrowRight) and isinstance(widget, QCalendarWidget):
+            return _month_arrow(which == QStyle.SP_ArrowRight)
+        return super().standardIcon(which, option, widget)
 
     def drawControl(self, element, option, painter, widget=None):
         if element in (QStyle.CE_MenuItem, QStyle.CE_MenuBarItem):
@@ -181,6 +187,16 @@ def rail_marker(rail, group):
     m = RailMarker(rail, group)
     rail.installEventFilter(_Relayout(m))
     return m
+
+
+def _month_arrow(right, size=16):
+    from . import design as D
+    pm = QPixmap(size * 2, size * 2); pm.setDevicePixelRatio(2); pm.fill(Qt.transparent)
+    p = QPainter(pm); p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(QPen(QColor(D.tokens()["text"]), 2.0, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    a, b = (6, 10) if right else (10, 6)
+    p.drawPolyline([QPointF(a, 4), QPointF(b, 8), QPointF(a, 12)]); p.end()
+    return QIcon(pm)
 
 
 # ------------------------------------------------------------------ a plus that turns
