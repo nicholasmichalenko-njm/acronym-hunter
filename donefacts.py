@@ -6,7 +6,7 @@ facts(job, ws, effort_path, M, L) -> {line: {"left", "total", "detail", "wait", 
     for documents, shred, matrix, setup, acronyms, graphics, redline and submit; Technical edit and Formatting are
     read from the work record, where Copy Review and Audit write them (by_draft adds the page limit)
     L: the effort's acronym list when it is open already (reading a long one from its workbook takes half a second)
-exported(rec, ws, effort_path, who, L), decided(rec, n, total, who): what the Acronyms pages tell the record
+exported(rec, ws, effort_path, who, L), decided(rec, n, total, who, by): what the Acronyms pages tell the record
 Rules only (No AI); no Qt; nothing leaves the PC."""
 import hashlib, json, os
 
@@ -39,6 +39,12 @@ def _lib(ws):
     if lib is None:
         raise OSError("the effort's Documents could not be read")
     return lib
+
+
+def customer_rows(ws):
+    """What the customer requires, as Shred holds it."""
+    import subreq as SR
+    return SR.Register(_lib(ws)).rows()
 
 
 # ------------------------------------------------------------------ the customer's side
@@ -127,29 +133,64 @@ def _list_sig(rows):
     return _sig(sorted([str(r.get("Term") or ""), str(r.get("Definition") or "").strip()] for r in rows))
 
 
-def _acronyms(ws, effort_path, M, L=None):
+def _readings(ws, effort_path, drafts, newest):
+    """({volume: (this draft is scanned, its first use is checked)}, {volume: its first uses, None: never checked})"""
     import acrchecks as AK
+    import firstusefix as FX
+    kept, reads, vols = FX._read(FX.path(effort_path)).get("volumes", {}) if effort_path else {}, {}, {}
+    for r in drafts:
+        v, h, base = newest.get(r.get("doc")) or {}, AK.history(ws, r["volume"]), os.path.basename(r["file"])
+        e = kept.get(r["volume"]) or None
+        reads[r["volume"]] = (any(c.get("version") == v.get("id") if c.get("version") else c.get("file") == base for c in h[-1:]),
+                              bool(e) and e.get("draft") == base)
+        vols[r["volume"]] = None if e is None else [f for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+    return reads, vols
+
+
+def draft_acronyms(ws, effort_path, M, drafts):
+    """What each draft's acronyms hold (4.302.0, BD-C), for the board: {volume: {"scanned", "decided", "firstuse": (left,
+    total) or None when not known, "was": the earlier draft scanned, when this one is not or was not the first}}."""
+    import acrchecks as AK
+    import draftvols as DV
+    out = {}
+    try:
+        lib = _lib(ws)
+        labels = {v["id"]: v.get("label") or v.get("file") or "" for d in lib.all for v in d.get("versions") or []}
+        reads, vols = _readings(ws, effort_path, drafts, {d["id"]: d["versions"][-1] for d in lib.all if d.get("versions")})
+        e = ((__import__("workrecord").Record(ws).job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("decided") or {}
+        by = e.get("docs") or {}
+        for r in drafts:
+            ok, fresh = reads[r["volume"]]
+            h = AK.history(ws, r["volume"])
+            was = h[-1] if h and not ok else h[-2] if len(h) > 1 else None
+            n = by.get(f"{DV.FROM}: {r['volume']}") or by.get(os.path.basename(r["file"]))
+            fs = vols[r["volume"]] if fresh else None
+            out[r["volume"]] = {"scanned": (0 if ok else 1, 1), "was": (labels.get(was.get("version")) or was.get("file") or "an earlier draft") if was else "",
+                                "decided": (tuple(n) if n else (0, 0) if by or e.get("left") == 0 else None) if ok else None,
+                                "firstuse": None if fs is None else (sum(1 for f in fs if not f.get("answer")), len(fs))}
+    except Exception:  # noqa: BLE001  not known is not done
+        import diag
+        diag.swallowed()
+    return out
+
+
+def _acronyms(ws, effort_path, M, L=None):
     import acrreview as AR
     import draftvols as DV
-    import firstusefix as FX
     lib = _lib(ws)
     newest = {d["id"]: d["versions"][-1] for d in lib.all if d.get("versions")}
     drafts = [r for r in DV.drafts(ws, M) if r.get("file")]
     out, rec = {}, __import__("workrecord").Record(ws)
     if drafts:
-        def read(r):
-            h, v = AK.history(ws, r["volume"]), newest.get(r.get("doc")) or {}
-            return any(c.get("version") == v.get("id") if c.get("version") else c.get("file") == os.path.basename(r["file"]) for c in h[-1:])
-        left = sum(1 for r in drafts if not read(r))
+        reads, vols = _readings(ws, effort_path, drafts, newest)
+        left = sum(1 for r in drafts if not reads[r["volume"]][0])
         label = (newest.get(drafts[0].get("doc")) or {}).get("label", "") if len(drafts) == 1 else ""
         out["label"] = label
         out["scanned"] = {"left": left, "total": len(drafts), "detail": f"{_n(left, 'draft')} to scan" if left else label or f"{len(drafts)} of {len(drafts)}"}
-        vols = FX._read(FX.path(effort_path)).get("volumes", {}) if effort_path else {}
-        got = [(vols.get(r["volume"]) or {}, r) for r in drafts]
-        fresh = [e for e, r in got if e.get("draft") == os.path.basename(r["file"])]
-        if any(e for e, _r in got):
-            finds = [f for e in fresh for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
-            old, still = len(drafts) - len(fresh), sum(1 for f in finds if not f.get("answer"))
+        if any(v is not None for v in vols.values()):
+            got = [vols[r["volume"]] for r in drafts if reads[r["volume"]][1]]
+            finds = [f for fs in got for f in fs]
+            old, still = len(drafts) - len(got), sum(1 for f in finds if not f.get("answer"))
             out["firstuse"] = {"left": still + old, "total": len(finds) + old,
                                "detail": f"{_n(old, 'draft')} to check" if old else f"{still} left" if still else f"{len(finds)} of {len(finds)}"}
     else:
@@ -174,12 +215,14 @@ def exported(rec, ws, effort_path, who=None, L=None):
     return rec.note("acronyms", DL.EFFORT, {"exported": {"left": 0, "sig": _list_sig(_list_rows(effort_path, L))}}, who=who)
 
 
-def decided(rec, left, total, who=None):
-    """Decide's count, kept so it is known before the page is opened again. Written only when it changed."""
+def decided(rec, left, total, who=None, by=None):
+    """Decide's count, kept so it is known before the page is opened again. Written only when it changed. by (4.302.0):
+    {a document's name on Decide: [left, total]}, for the board's row of each draft."""
     e = ((rec.job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("decided") or {}
-    if (e.get("left"), e.get("total")) == (left, total):
+    if (e.get("left"), e.get("total")) == (left, total) and (by is None or e.get("docs") == by):
         return False
-    return rec.note("acronyms", DL.EFFORT, {"decided": {"left": left, "total": total}}, who=who)
+    by = e.get("docs") if by is None else by
+    return rec.note("acronyms", DL.EFFORT, {"decided": {"left": left, "total": total, **({"docs": by} if by else {})}}, who=who)
 
 
 # ------------------------------------------------------------------ graphics, redlines, submission

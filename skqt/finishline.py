@@ -30,16 +30,10 @@ WIDE = 560                                               # px of words before th
 PAUSE = 800                                              # ms after the last change
 
 
-def customer_rows(ws):
-    """What the customer requires, as Shred holds it."""
-    import subreq as SR
-    return SR.Register(DF._lib(ws)).rows()
-
-
 class FinishLine(QPushButton):
     def __init__(self, main):
         super().__init__("")
-        self.main, self.step, self.s, self.panel, self._due = main, "", None, None, None
+        self.main, self.step, self.s, self.panel, self._due, self._work = main, "", None, None, None, None
         self.setObjectName("finishLine"); self.setCursor(Qt.PointingHandCursor); self.setFlat(True)
         self.setToolTip("What complete means for this tool, and what is left")
         keep(self)                                       # a state and a draft's name, as written
@@ -65,9 +59,12 @@ class FinishLine(QPushButton):
         return JOB_OF.get(self.step)
 
     def draft(self):
+        return self.draft_of(self.step)
+
+    def draft_of(self, step):
         """The draft the page is on, for a job done draft by draft."""
         h = self.main
-        return {"techedit": lambda: h.techedit_page.draft.currentData(), "audit": lambda: h.audit_page.shown_path()}[self.step]() or ""
+        return {"techedit": lambda: h.techedit_page.draft.currentData(), "audit": lambda: h.audit_page.shown_path()}[step]() or ""
 
     def listing(self):
         """The effort's acronym list as the Acronyms page holds it now, or None (then it is read from its file)."""
@@ -91,7 +88,7 @@ class FinishLine(QPushButton):
             if not path:
                 return None
             place = WR.where(ws, path)
-            facts = DF.by_draft(job, ws, rec, place, path, customer_rows(ws)) if job == "formatting" else {}
+            facts = DF.by_draft(job, ws, rec, place, path, DF.customer_rows(ws)) if job == "formatting" else {}
         else:
             facts = DF.facts(job, ws, getattr(h, "effort_path", "") or "", h.review.M if h.review is not None else None,
                              self.listing() if job == "acronyms" else None)
@@ -119,13 +116,49 @@ class FinishLine(QPushButton):
             self.setText(self.fontMetrics().elidedText(s["says"], Qt.ElideMiddle, WIDE) + "  ▾")   # a long file name
             self.setToolTip(s["says"] + "\nClick for what complete means and what is left"); self.setAccessibleName(s["says"] + ". Open what complete means")
             self._style()
+            self._board(s, place)
         self.setVisible(bool(got))
         if self.panel is not None and self.panel.isVisible() and got:
             self.panel.fill(got[2])
         return self.s
 
-    def soon(self):
-        """Something the lines count changed: read again once the person pauses."""
+    def _board(self, s, place):
+        """4.302.0 (BD-C): the board's row and the menu's words say what this line says."""
+        import standboard as SB
+        from . import navrail as NR
+        b = getattr(self.main, "board", None)
+        if b is not None:
+            SB.put(b, s, place["doc"] if place else "")
+            NR.show_left(self.main)
+
+    def worked(self):
+        """4.302.0 (BD-C): the person did some work here: the board's orange button comes back to it."""
+        job = self.job()
+        if job is not None:
+            self._work = (self.main.ws, job, self.step)
+
+    def _keep_work(self):
+        got, self._work = self._work, None
+        if not got:
+            return
+        import sincelast
+        import standboard as SB
+        from . import standcard as SC
+        ws, job, step = got
+        at = {"job": job}
+        try:
+            if ws is self.main.ws:
+                at.update(SC.place(self.main, step))
+                if job in DL.BY_DRAFT and self.draft_of(step):
+                    at["doc"] = WR.where(ws, self.draft_of(step))["doc"]
+            SB.worked(ws, self.me() or sincelast.me(), at)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+
+    def soon(self, work=True):
+        """Something the lines count changed: read again once the person pauses. work: the person changed it."""
+        if work:
+            self.worked()
         if self.isVisible() or self._due:
             self.timer.start()
 
@@ -133,18 +166,24 @@ class FinishLine(QPushButton):
         self.flush()
         self.refresh()
 
-    def decided(self, left, total):
+    def decided(self, left, total, docs=None):
+        """docs (4.302.0): asked for {document: [left, total]} when the count is written."""
         if self.job() == "acronyms" and total:
-            self._due = (self.main.ws, left, total)
+            self._due = (self.main.ws, left, total, docs)
             self.timer.start()
 
     def flush(self):
         due, self._due = self._due, None
         if due:
             try:
-                DF.decided(WR.Record(due[0]), due[1], due[2], self.me())
+                ws, left, total, docs = due
+                rec = WR.Record(ws)
+                was = ((rec.job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("decided")
+                if DF.decided(rec, left, total, self.me(), docs() if docs else None) and was:
+                    self.worked()                        # a count that moved is work; the first one read is not
             except Exception:  # noqa: BLE001
                 diag.swallowed()
+        self._keep_work()
 
     # ------------------------------------------------------------ the list
     def open(self):
@@ -162,6 +201,7 @@ class FinishLine(QPushButton):
         ok = DL.tick(rec, s["job"], line, on, place, basis if part else self.basis.get(line), self.me(), part)
         if not ok:
             self.main.status("The effort's work record cannot be written now, so the tick was not kept. Try again in a moment.")
+        self.worked(); self._keep_work()
         diag.activity("done_line_ticked", n=int(bool(on)))
         self.refresh()
         return ok
