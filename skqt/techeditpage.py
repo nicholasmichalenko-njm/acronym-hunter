@@ -389,12 +389,12 @@ class TechEditPage(QWidget, Keeps):
         if not sel:
             old = self.selected_fixed()
             self.detail.setHtml("")
-            self._none_picked()
             if old:                                       # read only: nothing to accept on a fixed one
                 self._show_xref(old[0])
                 how = self.cmp["how"].get(old[0]["key"], "fixed")
                 self.detail.append(f"<p><b>{'Fixed' if how == 'fixed' else 'Taken out'} since {html.escape(self.was['label'])}.</b> "
                                    + ("This draft has it right." if how == "fixed" else "This draft no longer has this reference.") + "</p>")
+            self._none_picked()                           # after the words: showing a reference sets its own buttons
             return
         f = sel[0]
         fig = f["rule"] == FSP.RULE
