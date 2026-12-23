@@ -68,7 +68,7 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
              "door: Acronyms (the customer's document or ours), Shred to setup (the customer's; efforts only) or Check a "
              "document (ours, against the standards; it changes nothing). The door and where the work goes are asked in one "
              "step: the one open now first, another effort or program, a new effort or a new program."),
-    ("home", "With an effort open, Where Things Stand shows how far each job and each draft is; its one orange button goes to where you stopped. The doors are a row under it; a program shows Acronyms and Check a document. "
+    ("home", "With an effort open, Where Things Stand shows how far each job and each draft is; its one orange button goes to where you stopped. Mine shows only your jobs. The doors are a row under it; a program shows Acronyms and Check a document. "
              "All tools opens Quick tools. The effort's steps show in the menu while an effort is open."),
     ("tools", "The Overview's three doors lead to what is most often done with a document; Quick tools keeps every tool."),
     ("assign", "Select a piece and its bar opens in the right margin, level with it: the suggested type first, then the other "

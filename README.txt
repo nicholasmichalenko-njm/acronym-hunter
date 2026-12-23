@@ -1592,6 +1592,13 @@ FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
     too when the customer gives them none of their own.
   - Rules shows the customer's space between paragraphs and their line spacing in tables.
 
+WHOSE JOB EACH ONE IS (4.314.0)
+  - On the board on the Overview, Mine shows the jobs that are yours and Everyone shows them all; the one you pick is kept.
+    Yours are the ones given to you by name (your name in Settings) and the ones given to nobody that your role opens.
+  - Whose Jobs, on the board, is for the proposal manager and Admin: pick a person beside a job. By document gives one draft
+    of it to someone else; a draft with nobody named follows its job. A pick is kept at once.
+  - The name shows on the row, and My Work lists the job for that person until it is complete. It locks nothing.
+
 WHERE THINGS STAND, ON THE OVERVIEW (4.302.0)
   - One board says how far every job is, in place of Your next step and the six steps. By Job lists Documents, Shred, Matrix
     and the rest; By Document lists each volume's newest draft, each customer document sent to Shred, and the whole effort.
