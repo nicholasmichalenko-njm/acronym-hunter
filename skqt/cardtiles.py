@@ -100,7 +100,7 @@ class Tile(QPushButton):
 
     def setText(self, text):                               # the full name; the hover follows it
         super().setText(text)
-        self.name = text
+        self.name, self.heard = text, None                # renamed: the new name is what is heard
         if hasattr(self, "says"):
             self.setToolTip(tip(text, self.says))
             self._say_name()
