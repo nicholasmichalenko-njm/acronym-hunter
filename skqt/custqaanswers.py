@@ -9,7 +9,7 @@ Rules only (No AI); nothing leaves the PC."""
 import os
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QComboBox, QCompleter, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLineEdit, QPlainTextEdit, QRadioButton,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QComboBox, QCompleter, QFormLayout, QFrame, QHBoxLayout, QLineEdit, QPlainTextEdit, QRadioButton,
                                QScrollArea, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 import custqa as Q
@@ -127,9 +127,9 @@ class AnswersView(QWidget):
         self.table = QTableWidget(0, len(COLS)); self.table.setHorizontalHeaderLabels(COLS); self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows); self.table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.setWordWrap(True)
-        for k, wd in enumerate((80, 50, 200, 180)):
+        for k, wd in enumerate((78, 44, 215, 180)):                 # fits beside the answer on a 1440 screen; What It Does takes the rest
             self.table.setColumnWidth(k, wd)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
+        self.table.horizontalHeader().setStretchLastSection(True)
         self.table.itemSelectionChanged.connect(self._picked); lv.addWidget(self.table, 1)
         self.none = D.label("", "muted"); lv.addWidget(self.none); lv.addStretch(0)
         self.split.addWidget(left)

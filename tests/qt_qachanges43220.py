@@ -99,6 +99,8 @@ ov.questions.btn.click(); app.processEvents()
 check("Open goes to them", av.isVisibleTo(w) and av.key == key and av.mark_box.isVisibleTo(w) and av.table.rowCount() == 1)
 check("the amendment and its closest words are there", "Amendment 0002" in av.mark_says.text() and "Volume II is limited to 30 pages." in av.mark_near.text(), (av.mark_says.text(), av.mark_near.text()))
 shot("changes_amendment")
+hh = av.table.horizontalHeader()
+check("every column of the list is in view", hh.length() <= av.table.viewport().width(), (hh.length(), av.table.viewport().width()))
 import roleaccess as RA
 was = w.profile; w.profile = lambda: ("Author", "own"); av.select(key); app.processEvents()
 check("only the proposal manager clears it", not any(b.isEnabled() for b in av.mark_btns.values()))
