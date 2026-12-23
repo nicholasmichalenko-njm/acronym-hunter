@@ -2,7 +2,7 @@
 scrolls only when the window is smaller than the page needs; every table and tree is compact, its columns resize by
 dragging (double-click a column edge to fit it), long text ends in "..." with the full text on hover, and a table
 wider than its space scrolls left and right. Nothing here changes what a page does."""
-from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt
+from PySide6.QtCore import QTimer, QEvent, QObject, QPoint, QRect, QSize, Qt
 from PySide6.QtWidgets import (QAbstractItemView, QCalendarWidget, QComboBox, QFrame, QHeaderView, QLayout, QScrollArea, QStackedWidget, QTableWidget,
                                QTreeView, QTreeWidget, QWidgetItem)
 
@@ -299,7 +299,23 @@ def tune(view):
         sized_to_text = vh.count() > 0 and vh.sectionResizeMode(0) == QHeaderView.ResizeToContents
         if not sized_to_text and not view.property("sk_rows_fixed"):     # 2.93.0: tables of pickers keep their row height
             vh.setDefaultSectionSize(ROW_H)                 # rows a table sizes to their text keep that size
+            view.model().rowsInserted.connect(lambda *_a: QTimer.singleShot(0, view, lambda: roomy(view)))
+            roomy(view)
         _hover_text(view)
+
+
+def roomy(view):
+    """4.324.0: rows that hold drop-downs, boxes to type in or buttons are tall enough for them, so their words are not
+    cut at the top and bottom (Add Documents, on ROW_H rows)."""
+    tall = 0
+    for r in range(min(view.rowCount(), 3)):               # every row of a table holds the same controls
+        for c in range(view.columnCount()):
+            w = view.cellWidget(r, c)
+            if w is not None:
+                tall = max(tall, w.sizeHint().height())
+    vh = view.verticalHeader()
+    if tall + 2 > vh.defaultSectionSize() and tall <= 40:   # a taller cell (a list, a picture) sets its own row
+        vh.setDefaultSectionSize(tall + 2)
 
 
 def _hover_text(view):

@@ -125,6 +125,7 @@ class MainWindow(QMainWindow):
         tcol.addWidget(self.page_crumb)
         trow = QHBoxLayout(); trow.setSpacing(D.SPACE["s"]); tcol.addLayout(trow)
         self.page_title = D.label("", "display", wrap=False); trow.addWidget(self.page_title)
+        self.page_title.setMinimumWidth(180)                            # 4.324.0: a long title ends in "..." on a narrow screen; it never holds the window wider than the screen
         self.beta_pill = D.Pill("Beta", "warn"); self.beta_pill.setVisible(False)          # 3.16.0
         self.beta_pill.setToolTip("Still being proven on real documents: check what it makes before you rely on it")
         trow.addWidget(self.beta_pill, 0, Qt.AlignVCenter); trow.addStretch(1)

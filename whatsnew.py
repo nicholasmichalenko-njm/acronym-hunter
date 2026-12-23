@@ -2,6 +2,12 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.324.0": ["Buttons are always wide enough for their words. The words on the buttons of a question, such as Update Now, were cut at both ends; "
+                "so were those of a button you had picked or reached with Tab. A button no longer changes size when it is picked.",
+                "At Size 110 to 150%, or on a small screen, the Acronyms page no longer runs off the right side of the screen: its title gets smaller "
+                "and the line beside the tabs says less.",
+                "In Add Documents and other tables with choices in their rows, the rows are tall enough for the words. A choice too long for its "
+                "box ends in \"...\"."],
     "4.309.0": ["Every page has one orange button, the next thing to do. It is the last one on the right of the top bar, or in the middle of a "
                 "page with nothing on it. On Copy Review it is Review, then Accept once the draft has been reviewed.",
                 "A page with nothing on it says so in one line, with the button that starts it, on Redline Check, Exceptions, My Work, Style Sheet, "
@@ -788,10 +794,6 @@ WHATS_NEW = {
     "3.49.0": ["Production > Formatting Standards: the fundamentals as a library, each item named, tagged by effort type and fully editable. Import from a Word file keeps everything at once or nothing, and can be taken back. Your standards are brought in as library items."],
     "3.48.0": ["Quick Parts take the template's fonts unless you keep their own. Insert a field lists header and footer fields by name. Drag a library item onto a section. Effort Formatting's footer box sets Rule 7's team line."],
     "3.47.0": ["Pictures are prepared for reading by this program's own code instead of OpenCV. It reads the same words, and the program is about 86 MB smaller."],
-    "3.46.1": ["The program comes with a complete, cited record of what it is built from: every package and bundled library, its license, who maintains it and from where. Nothing you use changes."],
-    "3.46.0": ["My Work lists the data calls you owe and your sections' draft status (not started, over budget, requirements "
-               "removed). The Effort Dashboard has a Drafts and data calls card. New efforts' Author drafts stage has the gate "
-               "goal Every section drafted, from Draft Status."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

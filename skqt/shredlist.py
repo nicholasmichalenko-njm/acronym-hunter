@@ -136,7 +136,7 @@ class ListPage(QWidget):
         self.bar.export("Draft compliance matrix...", lambda: self.export(), "The rows shown, in the order shown, as an Excel workbook")
         self.doc = QComboBox(); self.doc.setMinimumWidth(220); self.doc.currentIndexChanged.connect(lambda _i: self.fill())
         top.addWidget(self.doc)
-        self.kind = QComboBox(); self.kind.currentIndexChanged.connect(lambda _i: self.fill()); top.addWidget(self.kind)
+        self.kind = QComboBox(); self.kind.setMinimumContentsLength(10); self.kind.currentIndexChanged.connect(lambda _i: self.fill()); top.addWidget(self.kind)
         self.only = QCheckBox("Not shredded only"); self.only.toggled.connect(lambda _on: self.fill()); top.addWidget(self.only)
         self.say = D.label("", "muted"); v.addWidget(self.say)
         self.t = QTableWidget(0, len(COLS)); self.t.setHorizontalHeaderLabels(COLS)

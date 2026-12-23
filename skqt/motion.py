@@ -10,7 +10,7 @@ import sys
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPointF, QPropertyAnimation, QRect, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import QGraphicsDropShadowEffect, QHeaderView, QProxyStyle, QStyle, QStyleFactory, QWidget
+from PySide6.QtWidgets import QGraphicsDropShadowEffect, QHeaderView, QProxyStyle, QPushButton, QStyle, QStyleFactory, QWidget
 
 FAST, MID, SLOW = 83, 167, 250            # ms: Windows motion timing (Microsoft Learn, Timing and easing)
 TIP_WAIT = 500                            # ms before a tooltip shows
@@ -60,6 +60,8 @@ class _Style(QProxyStyle):
     def drawItemText(self, painter, rect, flags, pal, enabled, text, role=None):
         from . import titlecase as TC
         text, font = TC.item_text(painter, rect, flags, text)
+        from . import fitwords
+        flags = fitwords.flags_for(painter, flags)    # 4.324.0: a button's words may use its padding
         if font is not None:
             painter.save(); painter.setFont(font)
         try:
@@ -98,6 +100,9 @@ class _Style(QProxyStyle):
         right or center says so with design.head_like."""
         if isinstance(what, QHeaderView) and what.orientation() == Qt.Horizontal:
             what.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        elif isinstance(what, QPushButton):           # 4.324.0: a button Qt made itself (a question's Update now)
+            from . import fitwords
+            fitwords.own_room(what)
         return super().polish(what)
 
 
