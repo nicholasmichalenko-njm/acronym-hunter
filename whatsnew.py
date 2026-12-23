@@ -2,6 +2,14 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.309.0": ["Every page has one orange button, the next thing to do. It is the last one on the right of the top bar, or in the middle of a "
+                "page with nothing on it. On Copy Review it is Review, then Accept once the draft has been reviewed.",
+                "A page with nothing on it says so in one line, with the button that starts it, on Redline Check, Exceptions, My Work, Style Sheet, "
+                "Wall of Truth, Reviewer Markups and Check a Draft. The empty tables are gone.",
+                "In a table, the name takes the room that is left; a number or a date takes what it needs. Drag any edge to change it.",
+                "An empty check box can be seen in the dark look and the light one. The left menu lights the page you are on, on every page, and "
+                "its purple stage dots are gone.",
+                "Counts and dates read plainly: 1 effort, 2 efforts, Jan 16."],
     "4.306.0": ["Shred shows what may be missed: Not Marked Yet, on the top line, counts the pieces with shall, must, should or will that nobody "
                 "has marked. Click it to go to the next one. It never keeps you from ticking a document done.",
                 "Not a Requirement, in Shred's menu, takes a piece out of the count. It is kept on the piece, says so beside the page, and can be "
@@ -781,16 +789,6 @@ WHATS_NEW = {
     "3.46.0": ["My Work lists the data calls you owe and your sections' draft status (not started, over budget, requirements "
                "removed). The Effort Dashboard has a Drafts and data calls card. New efforts' Author drafts stage has the gate "
                "goal Every section drafted, from Draft Status."],
-    "3.45.0": ["Production Standards goes by layer: Building blocks, Components, Document sections, Checks, Library. Document "
-               "sections (Document parts before): each section's page setup and what it starts with (response elements, Quick "
-               "Parts, placeholders), put in by Make templates and kept in the setup. Sections in order edits your own sections too."],
-    "3.44.0": ["Import from a file is one browser of the file: by layer (building blocks, components, sections), each item "
-               "New, Same as the library or Differs (saying what differs), with a picture; take items from every group at "
-               "once. Each Word section of a file can be kept. The template library is a page of Production Standards with "
-               "pictures, a search, layers and where each item is used."],
-    "3.43.0": ["Writing > Draft Status reads a volume's draft back by the response structure's headings: each section's "
-               "status (Not started, Under way, Near budget, Over budget), its words and pages against its page budget, the "
-               "requirements whose text was removed or moved, and the styles pasted text brought in. Nothing is changed."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

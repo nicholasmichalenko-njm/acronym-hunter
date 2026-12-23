@@ -32,6 +32,7 @@ class ReadabilityPage(QWidget):
         self.sum = D.label("", "muted"); v.addWidget(self.sum)
         self.t = QTableWidget(0, len(COLS)); self.t.setHorizontalHeaderLabels(COLS)
         self.t.verticalHeader().setVisible(False); self.t.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self.t.setColumnWidth(2, 130)                              # its heading in full
         v.addWidget(self.t, 1)
 
     def files(self):

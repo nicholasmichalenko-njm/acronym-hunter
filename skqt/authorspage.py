@@ -169,7 +169,7 @@ class AuthorsPage(QWidget):
         self.table.setRowCount(len(self.rows))
         for r, row in enumerate(self.rows):
             secs, tip = AO.sections_text(row)
-            vals = (row["name"], row["out"] or "", row["back"] or "", row["late"] or "", row["tosend"] or "", row["next"], secs)
+            vals = (row["name"], row["out"] or "", row["back"] or "", row["late"] or "", row["tosend"] or "", say_day(row["next"]), secs)
             for c, val in enumerate(vals):
                 it = QTableWidgetItem(str(val))
                 if 1 <= c <= 5:

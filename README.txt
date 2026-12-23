@@ -5696,3 +5696,11 @@ CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
     already reads its graphics.
   - The outlines stay on that version while the button is on. Another picture or version turns it off; press it there
     to read that one. The separate Graphics Review has no such button.
+
+ONE ORANGE BUTTON, EMPTY PAGES AND TABLES (4.309.0)
+  - A page has at most one orange button: the next thing to do. It is the last one on the right of the top bar, with the
+    item where you work through a list, and in the middle of a page with nothing on it.
+  - A table's name column takes the room the other columns leave. Drag a column's edge to change it: your widths are kept
+    while the page is open, and the last column fills the rest.
+  - The left menu lights the page you are on. It no longer shows a colored dot for the effort's stage.
+  - Dates on screen read Jan 16, with the year when it is not this one. Files the app writes keep their dates as they were.
