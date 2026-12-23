@@ -1358,5 +1358,37 @@
     "why": "dict key of a submission requirement and its history"
    }
   ]
+ },
+ "custreq.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "a row's key 'sentence' (the submission register's data)"
+   }
+  ]
+ },
+ "skqt/custreqview.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "a row's key 'sentence' (the submission register's data)"
+   }
+  ]
+ },
+ "skqt/matrixformat.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "a row's key 'sentence' (the submission register's data)"
+   }
+  ]
+ },
+ "skqt/shredformat.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "a row's key 'sentence' (the submission register's data)"
+   }
+  ]
  }
 }
