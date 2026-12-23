@@ -17,6 +17,8 @@ WHATS_NEW = {
                 "An empty check box can be seen in the dark look and the light one. The left menu lights the page you are on, on every page, and "
                 "its purple stage dots are gone.",
                 "Counts and dates read plainly: 1 effort, 2 efforts, Jan 16."],
+    "4.306.1": ["Fixed: the app could close by itself while opening, or whenever its window stopped answering for five seconds. The part of the app "
+                "that records a freeze was ending it. It still records where the app was busy, and the app carries on."],
     "4.306.0": ["Shred shows what may be missed: Not Marked Yet, on the top line, counts the pieces with shall, must, should or will that nobody "
                 "has marked. Click it to go to the next one. It never keeps you from ticking a document done.",
                 "Not a Requirement, in Shred's menu, takes a piece out of the count. It is kept on the piece, says so beside the page, and can be "

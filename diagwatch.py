@@ -5,16 +5,18 @@
                       another thread, painting outside a paint event...). The message's text is never kept: Qt puts
                       object names and paths in it. A message that is not on the list is recorded as "other".
   a window that stops answering
-                      beat() is called by a timer on the window's thread. Each beat re-arms Python's own watchdog
-                      (faulthandler.dump_traceback_later, which runs below Python and so fires even while the window's
-                      thread is stuck inside a library). After HANG seconds with no beat, where every thread is gets
-                      written to hang_raw.txt; the next beat, or the next start, keeps file name, line and function
-                      only and records how long the window was away.
+                      beat() is called by a timer on the window's thread. A thread of its own (_watch) looks at the time
+                      of the last beat. After HANG seconds with none, where every thread is gets written to hang_raw.txt;
+                      the next beat, or the next start, keeps file name, line and function only and records how long the
+                      window was away. 4.306.1 (D39): the stacks are read in Python, holding its lock, so no thread
+                      moves while it is read. Python's own watchdog (faulthandler.dump_traceback_later) reads them while
+                      they run, and ended the program when a start took more than HANG seconds: never use it here. A
+                      library that keeps Python's lock for the whole freeze is written down as soon as it lets go.
   errors while Python cleans up
                       sys.unraisablehook: an error in an object's cleanup, where a PDF page or document is closed.
 
 Nothing here reads a document, and nothing leaves the PC. diag holds the files."""
-import faulthandler, os, re, sys, time
+import os, re, sys, threading, time
 
 import diag
 
@@ -40,7 +42,8 @@ TEMPLATES = (("QObject::startTimer: Timers cannot be started from another thread
              ("This plugin does not support", "plugin_does_not_support"), ("qt.qpa.", "platform"))
 NAMES = {n for _p, n in TEMPLATES} | {"other"}
 _seen = {}
-_state = {"fh": None, "last": None, "path": None, "on": False}
+_state = {"fh": None, "last": None, "path": None, "on": False, "stop": None}
+_lock = threading.Lock()                     # the hang file and the time of the last beat, between the window's thread and _watch
 
 
 def template_of(message):
@@ -87,8 +90,22 @@ def install_cleanup():
 _FRAME = re.compile(r'File "(?P<f>[^"]+)", line (?P<l>\d+) in (?P<fn>\S+)')
 
 
+def places(skip=()):
+    """Where every thread is now, as text hang_where() reads. Only while this thread holds Python's lock is a stack read."""
+    out = []
+    for ident, frame in sys._current_frames().items():
+        if ident in skip:
+            continue
+        out.append(f"Thread 0x{ident:08x} (most recent call first):")
+        while frame is not None:
+            out.append(f'  File "{frame.f_code.co_filename}", line {frame.f_lineno or 0} in {frame.f_code.co_name}')
+            frame = frame.f_back
+        out.append("")
+    return "\n".join(out) + "\n" if out else ""
+
+
 def hang_where(raw, threads=8, frames=8):
-    """Where each thread was, from faulthandler's text: file name, line and function only; the window's thread is the
+    """Where each thread was, from places()' text: file name, line and function only; the window's thread is the
     one that holds skqt_main or the event loop, listed first."""
     blocks, cur = [], None
     for line in raw.splitlines():
@@ -130,10 +147,35 @@ def collect(now=None):
     return secs
 
 
+def _watch(stop):
+    """The watch's thread: HANG seconds after the last beat, writes where every thread is, once for each freeze."""
+    written = None                                   # the beat whose freeze is already written down
+    while True:
+        last = _state["last"]
+        left = HANG if last in (None, written) else last + HANG - time.monotonic()
+        if left > 0:
+            if stop.wait(left):
+                return
+            continue
+        text = places(skip=(threading.get_ident(),))
+        with _lock:
+            if stop.is_set():
+                return
+            if text and _state["last"] == last:      # still away: no beat came while the places were read (no text: the
+                # program is on its way out and has no thread left)
+                try:
+                    _state["fh"].write(text); _state["fh"].flush()
+                except (OSError, ValueError, AttributeError):
+                    pass
+        written = last
+
+
 def start():
-    """Opens the hang file and arms the watchdog. Call once the window exists; beat() then keeps it quiet."""
+    """Opens the hang file and starts the watch. Call once the window exists; beat() then keeps it quiet."""
     if not diag.LOG_DIR or diag.OFF:
         return False
+    if _state["on"]:
+        return True
     _state["path"] = os.path.join(diag.LOG_DIR, "hang_raw.txt")
     collect()                                        # one left by a session that never answered again
     try:
@@ -142,33 +184,33 @@ def start():
         return False
     _state["on"] = True
     beat()
+    _state["stop"] = threading.Event()
+    threading.Thread(target=_watch, args=(_state["stop"],), name="hang-watch", daemon=True).start()
     return True
 
 
 def beat():
-    """The window's thread is answering: record a hang that just ended, and give the watchdog another HANG seconds."""
+    """The window's thread is answering: record a hang that just ended, and give the watch another HANG seconds."""
     if not _state["on"]:
         return
     now = time.monotonic()
-    if _state["last"] is not None and now - _state["last"] >= HANG:
-        collect(now)
-    _state["last"] = now
-    try:
-        faulthandler.dump_traceback_later(HANG, repeat=False, file=_state["fh"])
-    except (ValueError, RuntimeError, OSError):
-        pass
+    with _lock:
+        if _state["last"] is not None and now - _state["last"] >= HANG:
+            collect(now)
+        _state["last"] = now
 
 
 def stop():
     if _state["on"]:
-        try:
-            faulthandler.cancel_dump_traceback_later()
-            _state["fh"].close()
-            if os.path.getsize(_state["path"]) == 0:
-                os.remove(_state["path"])
-        except (OSError, ValueError):
-            pass
-    _state.update(on=False, fh=None, last=None)
+        _state["stop"].set()
+        with _lock:
+            try:
+                _state["fh"].close()
+                if os.path.getsize(_state["path"]) == 0:
+                    os.remove(_state["path"])
+            except (OSError, ValueError):
+                pass
+    _state.update(on=False, fh=None, last=None, stop=None)
 
 
 def install(app):
