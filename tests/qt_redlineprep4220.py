@@ -94,6 +94,8 @@ k = cp.copy.findData(res["path"])
 check("Check lists the prepared files, the person's Word file among them", k >= 0 and cp.copy.count() >= 2)
 cp.copy.setCurrentIndex(k)
 got = cp.check_copy()
+side = __import__("redlinecopy").sidecar(res["path"]) or {}
+check("4.299.0: the copy says it was checked", (side.get("checked") or {}).get("left") == 0, side.get("checked"))
 check("Check: the Word file against the PDF, and each comment with how it was placed", got and not got["differences"] and len(got["comments"]) >= 15
       and any(cp.table.item(r, 0).text().startswith("PDF ") for r in range(cp.table.rowCount())), got and got["differences"][:2])
 # Documents

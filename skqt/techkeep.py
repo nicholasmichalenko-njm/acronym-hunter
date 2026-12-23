@@ -158,6 +158,7 @@ class Keeps:
                     rec.note(job, pl, lines, who=self.me())
             rec.note("techedit", pl, jobs.get("techedit", {}), who=self.me(), level=self.read_level,
                      **({} if others else {"seen": seen, "total": total}))
+        self.host.finish_line.soon()
 
     def compare_work(self):
         """How many findings to decide the earlier draft did not have (when it was read at this level, or in full)."""

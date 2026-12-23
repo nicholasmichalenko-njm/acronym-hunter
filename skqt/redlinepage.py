@@ -429,6 +429,11 @@ class CheckPage(QWidget):
                          + (f" {len(pics)} line(s) are a picture's own words and stay in the picture." if pics else "")
                          + (f" {len(cms)} comment(s) from the PDF are listed below the differences; look at the ones not "
                             "placed on their own words." if cms else ""))
+        try:                                              # 4.299.0 (BD-B): Redlining's line knows this copy was checked
+            __import__("redlineprep")._side_update(copy, checked={"at": datetime.datetime.now().isoformat(timespec="seconds"), "left": n})
+        except OSError:
+            diag.swallowed()
+        self.host.finish_line.soon()
         diag.activity("redline_copy_checked", n=n)
         return res
 

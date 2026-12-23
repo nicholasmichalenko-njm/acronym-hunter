@@ -150,6 +150,8 @@ def _acronyms(ws, effort_path, M):
             old, still = len(drafts) - len(fresh), sum(1 for f in finds if not f.get("answer"))
             out["firstuse"] = {"left": still + old, "total": len(finds) + old,
                                "detail": f"{_n(old, 'draft')} to check" if old else f"{still} left" if still else f"{len(finds)} of {len(finds)}"}
+    else:
+        out["scanned"] = {"left": 1, "detail": "No draft yet"}
     was = ((rec.job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("exported") or {}
     rows = _list_rows(effort_path)
     if rows:
@@ -233,6 +235,33 @@ def _submit(ws, effort_path, M):
         out["deliverables"] = {"left": sum(1 for d in items if d.get("status") not in ("Final", "Submitted")), "total": len(items)}
     out["basis"] = {"looked": _sig(_mtimes(pdfs))}
     return out
+
+
+def by_draft(job, ws, rec, place, path, rows):
+    """What Formatting's lines need besides the record: the page limit, and whether the customer has format rules (and
+    the same ones as when Audit checked)."""
+    if job != "formatting":
+        return {}
+    import formatlines as FL
+    out, want = {"pages": FL.pages(ws, path, rows)}, FL.rules_of(rows)
+    was = ((rec.job(job, place) or {}).get("lines") or {}).get("customer")
+    if not want:
+        out["customer"] = {"none": "No customer rule"}
+    elif was and was.get("rules") != _sig(sorted(map(repr, want.items()))):
+        out["customer"] = {"left": 1, "detail": "The customer's rules changed, audit again"}
+    return out
+
+
+def audited(rec, place, chk, broken, rows, who=None):
+    """An Audit of one draft, on Formatting's lines. broken: formatlines.customer's list, None when no rule applies or it
+    could not be checked. Copy Review's cross-references keep their own answers."""
+    import formatlines as FL
+    lines = FL.lines(chk)
+    if "accepted" in (((rec.job("formatting", place) or {}).get("lines") or {}).get("xrefs") or {}):
+        lines.pop("xrefs", None)
+    if broken is not None:
+        lines["customer"] = {"left": len(broken), "says": [b["says"] for b in broken], "rules": _sig(sorted(map(repr, FL.rules_of(rows).items())))}
+    return rec.note("formatting", place, lines, who=who) if lines else False
 
 
 _JOBS = {"documents": _documents, "shred": _shred, "matrix": _matrix, "setup": _setup, "acronyms": _acronyms,

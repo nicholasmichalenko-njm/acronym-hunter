@@ -128,6 +128,7 @@ class MainWindow(QMainWindow):
         self.beta_pill = D.Pill("Beta", "warn"); self.beta_pill.setVisible(False)          # 3.16.0
         self.beta_pill.setToolTip("Still being proven on real documents: check what it makes before you rely on it")
         trow.addWidget(self.beta_pill, 0, Qt.AlignVCenter); trow.addStretch(1)
+        self.finish_line = __import__("skqt.finishline", fromlist=["x"]).FinishLine(self); tcol.addWidget(self.finish_line, 0, Qt.AlignLeft)   # 4.299.0 (BD-B)
         self.page_sub = D.label("", "muted"); self.page_sub.setMinimumWidth(120); tcol.addWidget(self.page_sub)   # 3.0.4: wraps; 3.9.0: 120 so the bar fits 1280
         bh.addLayout(tcol, 1)
         self.undo_btn = D.button("Undo", "ghost", lambda: self.undo_here(), "Undo the last change on this page (Ctrl+Z)")   # 3.18.2
@@ -942,6 +943,7 @@ class MainWindow(QMainWindow):
             self.review.M.pending = True
             self.save_timer.start()
             self.safety.changed()                  # 2.78.0: the recovery copy, written as you work
+        self.finish_line.soon()
         self.title()
         try:
             self.refresh_undo()
@@ -1048,7 +1050,7 @@ class MainWindow(QMainWindow):
             b0 = self.step_btns.get(step) or self.step_btns.get(RAIL_OF.get(step, step))
             if b0 is not None:
                 b0.setChecked(True)
-            self.show_tabs(step); self.std_bar.show_for("")
+            self.show_tabs(step); self.std_bar.show_for(""); self.finish_line.show_for("")
             self.beta_pill.setVisible(False)
             t, _sub = TITLES[step]
             self.page_crumb.setText(GROUP_OF.get(step, ""))
@@ -1094,6 +1096,7 @@ class MainWindow(QMainWindow):
             diag.swallowed()
         self.show_tabs(step)
         self.std_bar.show_for(step)                  # 4.175.0: on a standards page, which set a change goes to
+        self.finish_line.show_for(step)              # 4.299.0 (BD-B): where this tool's job stands
         if pg is self.assign_page:                   # 4.3.0: Shred types; Place places (placemode)
             __import__("skqt.placemode", fromlist=["x"]).apply(self, step); __import__("skqt.structpass", fromlist=["x"]).apply(self, step)   # 4.70.0: the Response Structure pass
         self.next_bar.show_for(step, RAIL_OF)      # 3.96.0: the step's next step at the bottom

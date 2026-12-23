@@ -4,9 +4,9 @@ workrecord.py for what a tool found on a draft); a person ticks the by-eye ones,
 at the top of each tool (skqt/finishline.py) shows it; nothing here locks anything (call d).
 
 status(job, facts, rec, place, out) -> {"job", "name", "lines", "done", "of", "state", "says", "label"}
-    facts {line: {"left", "total", "detail", "wait", "none", "parts"}, "basis": {line: what a tick is given on}}
+    facts {line: {"left", "total", "detail", "wait", "none", "parts", "says"}, "basis": {line: what a tick is given on}}
         left 0 is done; wait: how many are with other people; none: why the line does not apply (it is not counted);
-        parts [{"key", "name", "basis"}]: one tick each. A line the facts do not name is read from the record.
+        parts [{"key", "name", "basis"}]: one tick each; says: what is wrong, in words. A line the facts do not name is read from the record.
     place: the document and draft (workrecord.where) for the jobs done draft by draft (BY_DRAFT); the others are the
         effort's (EFFORT)
 Rules only (No AI); no Qt; nothing leaves the PC."""
@@ -171,6 +171,8 @@ def status(job, facts, rec, place=None, out=None):
                 begun = begun or (f.get("total") or 0) > (f.get("left") or 0)
             elif o:
                 row.update(again=True, detail=f"{'Done' if o.get('done') else 'Checked'} on {was.get('label') or 'the last draft'}, look again")
+        if f and f.get("says"):
+            row["says"] = f["says"]
         if line in off:
             row.update(counts=False, done=False, again=False, wait=0, detail=OUT_SAYS)
     mine = [r for r in rows if r["counts"]]

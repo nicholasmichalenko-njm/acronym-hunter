@@ -73,7 +73,7 @@ TOPICS = [
    "When the team is ready, press Move stage... It lists what is not done, with owners. Ticked goals carry into the next "
    "stage, marked as carried, and count at its gate. A hard gate holds the move; only the proposal manager can override "
    "it, with a reason. Every move is in the timeline."],
-  ["Click the effort image, or drop a picture file on it, to set or change it.",
+  ["Under each tool's title, one line says how much of its job is done. Click it for the list: the app ticks what it can check; you tick the lines read by eye.", "Click the effort image, or drop a picture file on it, to set or change it.",
    "Customize... picks which cards show, their order (drag them) and full or half width.",
    "Each stage has a color: the header's top line, the stage pill and the current stage on the track show it.",
    "Export overview... writes one Word file each time: due dates and your summary first. All overviews... lists every "

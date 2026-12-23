@@ -158,6 +158,7 @@ def fill_counts(page):
     c = P.count_of(s.results, kind_of) if s else {k: 0 for k in P.COUNTS}
     import acrlater as LT                                  # 4.56.0: a term marked Later is not to decide; counted by reason
     mk = LT.marks(s) if s else {}
+    undecided = c["To decide"]                             # one marked Later is still not decided
     c["To decide"] -= sum(1 for t in mk if P.passes(s.results[t], "To decide", kind_of(s.results[t]))
                           and not (s.results[t].get("plural_of") or s.results[t].get("form_of") or s.results[t].get("part_of")))
     by = LT.counts(s) if s else {}
@@ -167,6 +168,9 @@ def fill_counts(page):
             page.count_btns[name].setVisible(False)        # 4.140.0 (OL1): For later is a Status in the one list
     page._counts = c
     __import__("skqt.acrtabcount", fromlist=["x"]).refresh(getattr(page, "host", None), {"acronyms": c["To decide"]})   # 4.179.0 (DC3): Decide (14)
+    fl = getattr(getattr(page, "host", None), "finish_line", None)
+    if fl is not None and page is getattr(page.host, "acronym_page", None):   # 4.299.0 (BD-B): Every find is decided
+        fl.decided(undecided, len(s.results) if s else 0)
     want = current_count(page)
     for name, b in page.count_btns.items():
         b.setText(f"{SAYS.get(name, name)} {c[name]}")

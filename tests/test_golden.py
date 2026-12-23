@@ -193,6 +193,12 @@ for ver in sets:                                            # 4.298.0 (BD-A): th
         e = rec.earlier("techedit", d2) or {}
         check(f"{ver}: the draft before keeps its finished lines", e.get("draft") == g["versions"][0]
               and e["lines"]["spelling"]["done"] and rec.job("techedit", d1) and not rec.job("techedit", d2), e)
+        if g.get("ticks"):                                  # 4.299.0 (BD-B): what a person ticked and an Audit found
+            import donelist as DNG
+            t = {x["line"]: x for x in DNG.status("techedit", {}, rec, d1)["lines"]}["voice"]
+            c = {x["line"]: x for x in DNG.status("formatting", {}, rec, d1)["lines"]}["customer"]
+            check(f"{ver}: a line ticked by eye keeps its name; the customer's rule keeps its words", t["done"] and "golden" in t["detail"]
+                  and not c["done"] and "12" in c["says"][0], (t, c))
 for ver in sets:                                            # DF1: the folder plan and the documents' folder types
     ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))
     import folderplan as FPG, typemarks as TMG, foldercolors as FCG, docversions as DVG
