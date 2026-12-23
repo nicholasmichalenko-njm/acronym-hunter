@@ -167,6 +167,12 @@ if pics:
     check("a picture: the page slides the find out from under a moved bar", clear_of_find(), (op.quick.geometry(), QB._rect(op)))
     QB.set_free(None)
 
+    x = op.items[pics[0]]; op.session.results[x["term"]]["effort"] = "Not a term"; op.show_term(x["term"]); pump()
+    from PySide6.QtGui import QColor
+    ring = [r for r in op._drawn if r.pen().color() == QColor("#D6008F")]
+    check("a left-out find picked from the Term List has its box, though the tick is off", op.sel and len(ring) == 1, (op.sel, len(ring)))
+    del op.session.results[x["term"]]["effort"]; op.redraw(); show(PKEY)
+
 # ---- Not text on a picture
 from skqt import acrpart
 pick(pics[0]); t = op.bar.terms[0]

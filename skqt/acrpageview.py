@@ -390,7 +390,7 @@ class OnPage(QWidget):
         self._drawn = []
         for i, x in enumerate(self.items):
             st = self.kind(x)
-            if (st == "not" and not self.show_not) or _RB.hides(self, x):    # 4.316.0: its box is being drawn again
+            if (st == "not" and not self.show_not and i not in self.sel) or _RB.hides(self, x):    # 4.316.0: its box is being drawn again
                 continue
             col = AG.COLORS["sel"] if i in self.sel else AG.COLORS.get(st, "#9CA3AF")
             x0, y0, x1, y1 = _GR.box_of(self, x)      # RB-A: a box resized on its card
