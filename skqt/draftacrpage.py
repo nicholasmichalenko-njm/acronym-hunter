@@ -274,6 +274,7 @@ class DraftAcrPage(QWidget):
             want = keep if 0 <= keep < len(self.rows) else next((i for i, r in enumerate(self.rows) if r["file"]), 0)
             t.selectRow(want)
         t.blockSignals(False)
+        t.setMaximumHeight(max(84, min(150, t.horizontalHeader().sizeHint().height() + t.verticalHeader().length() + 24)))   # 4.311.0: the draft's pages get the room
         has = any(r["file"] for r in self.rows)
         PDP.first_use_empty(self, not has)
         self.card.setVisible(has); self.review.setVisible(has); self.bar.setVisible(has)      # 4.309.0: nothing to accept yet

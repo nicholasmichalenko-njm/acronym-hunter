@@ -716,15 +716,18 @@ def _say(op, line):
     return line
 
 
-def _make_copy(op, path, folder):
+def _make_copy(op, path, folder, then=None):
     """Word makes the file's page copy in the background; when it is ready and the file is still shown as text, the
-    view switches to the pages at the same find. Returns the line to show."""
+    view switches to the pages at the same find. Returns the line to show. then (4.311.0, First use's pages): called when
+    this copy is done, whoever asked for it first (one Word at a time for a file)."""
     import office_pdf as OP
     import wordpages as WPG
     if path in WPG.FAILED:
         return f"Word could not make the pages ({WPG.FAILED[path]}), so this file shows as its text."
     if not OP.available() or (os.environ.get("AH_TEST") and not TEST_WORD):
         return NO_WORD                               # checks never start the real Word (one would outlive the check)
+    if then is not None:
+        op.wp.setdefault("then", {}).setdefault(path, []).append(then)
     if path in op.wp["making"]:
         return MAKING
     op.wp["making"].add(path)
@@ -742,6 +745,11 @@ def _make_copy(op, path, folder):
                 _say(op, f"Word could not make the pages ({WPG.FAILED[path]}), so this file shows as its text.")
         except RuntimeError:                         # closed meanwhile
             pass
+        for fn in op.wp.get("then", {}).pop(path, []):
+            try:
+                fn()
+            except RuntimeError:
+                pass
     w.done.connect(done)
     FV._ALIVE.append(w); w.finished.connect(lambda w=w: FV._ALIVE.remove(w) if w in FV._ALIVE else None)
     diag.activity("acronym_word_copy")

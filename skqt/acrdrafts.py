@@ -30,6 +30,7 @@ import acrpage as P
 import diag
 import keys as K
 from . import design as D
+from .firstusepages import Pages as FirstUsePages, stamp
 from counted import s as _pl
 
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
@@ -77,12 +78,14 @@ class DraftsCheck(QWidget):
             b = QPushButton(name); b.setCheckable(True); b.setObjectName("chip")
             b.clicked.connect(lambda _c=False, n=name: self.set_filter(n))
             crow.addWidget(b); self.count_btns[name] = b
-        crow.addStretch(1)
-        body = QHBoxLayout(); v.addLayout(body, 1)
+        self.pages = FirstUsePages(self)                     # 4.311.0 (WP-C): the draft's own pages, their line beside the counts
+        crow.addSpacing(D.SPACE["m"]); crow.addWidget(self.pages.line, 1); crow.addStretch(0)
+        body = self.body = QHBoxLayout(); v.addLayout(body, 1)
         self.list = QListWidget(); self.list.setMinimumWidth(320); self.list.currentRowChanged.connect(lambda _r: self.show_card())
         self.list.setContextMenuPolicy(Qt.CustomContextMenu)
         self.list.customContextMenuRequested.connect(lambda pos: self.row_menu().exec(self.list.viewport().mapToGlobal(pos)))
         body.addWidget(self.list, 1)
+        body.addWidget(self.pages.view)
         self.card = QTextBrowser(); self.card.setOpenLinks(False)
         self.card.anchorClicked.connect(self._card_link)     # FT-B: Change the fix..., Back to the suggested fix
         body.addWidget(self.card, 2)
@@ -136,6 +139,7 @@ class DraftsCheck(QWidget):
         figure is not Used once, and one used once only in a picture is."""
         s = self.page.session
         from .acrlayout import list_entries, first_use_terms
+        read = stamp(path)                                     # 4.311.0 (WP-C): the pages must be of the text read here
         try:
             self.report = F.check(path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
                                   first_use_terms(s) if s else None,                    # 4.150.0 (FU0): acronyms only
@@ -171,6 +175,7 @@ class DraftsCheck(QWidget):
         self.where.setText(f"{os.path.basename(path)}: checked against the list. Export copy with first-use changes "
                            f"writes your fixes into {os.path.basename(self.copy_path())} as tracked changes; the draft is not changed.")
         self.fill()
+        self.pages.load(path, read)
         return self.report
 
     def open_folder(self):
@@ -314,7 +319,7 @@ class DraftsCheck(QWidget):
         return [F.show(lines[i]).strip() for i in p["paras"] if 0 <= i < len(lines) and lines[i].strip()]
 
     def show_part(self, part):
-        """Show: the paragraphs of one part left out, in a window (First use has no page view of the draft)."""
+        """Show: the paragraphs of one part left out, in a window."""
         got = self.part_lines(part)
         if os.environ.get("AH_TEST"):
             return got
@@ -397,12 +402,26 @@ class DraftsCheck(QWidget):
         order = {id(f): i for i, f in enumerate((self.report or {}).get("findings", []))}
         return sorted(got, key=lambda f: (at.get(self.group(f), 99), order.get(id(f), 0)))
 
+    def state_of(self, f):
+        """The state a finding is listed under: To decide, Accepted (fixed in Word too) or Denied."""
+        if any(x is f for x in self.taken + getattr(self, "fixed", [])):
+            return ACCEPTED
+        return DENIED if any(x is f for x in self.left) else TO_DECIDE
+
+    def pick(self, f):
+        """4.311.0 (WP-C): a finding picked on the draft's pages, listed under its own state."""
+        if not any(x is f for x in self.rows):
+            self.filter = self.state_of(f)
+            self.fill(f)
+        return self.select(next((i for i, x in enumerate(self.rows) if x is f), 0))
+
     def set_filter(self, name):
         self.filter = name
         self.fill()
         return name
 
-    def fill(self):
+    def fill(self, at=0):
+        """at: the row, or the finding, made current (4.311.0: after a decision the list goes on from where it was)."""
         for name, b in self.count_btns.items():
             b.setText(f"{name} {len(self.shown(name))}"); b.setChecked(name == self.filter)
         self.rows = self.shown()
@@ -422,8 +441,10 @@ class DraftsCheck(QWidget):
             it.setData(Qt.UserRole, i)
         self.list.blockSignals(False)
         if self.rows:
-            self.select(0)
+            self.select(min(at, len(self.rows) - 1) if isinstance(at, int)
+                        else next((i for i, f in enumerate(self.rows) if f is at), 0))
         self.show_card()
+        self.pages.draw()
         st = (self.report or {}).get("start")
         self.counted.setVisible(st is not None)
         if st is not None:
@@ -448,6 +469,7 @@ class DraftsCheck(QWidget):
         f = self.current()
         if callable(self.on_current):
             self.on_current(f)
+        self.pages.select(f)
         if f is None:
             self.card.setHtml("<p style='color:gray'>Nothing to fix here.</p>" if self.report else "")
             return
@@ -563,9 +585,10 @@ class DraftsCheck(QWidget):
     def _decide(self, fs, what):
         """AM5 (C41): one decision on one finding or several (Accept all), kept so Undo can take it back."""
         self.history.append([(f, self._answer_of(f)) for f in fs])
+        at = next((i for i, x in enumerate(self.rows) if any(x is f for f in fs)), 0)
         for f in fs:
             self._place(f, what)
-        self.fill()
+        self.fill(at)
 
     def take(self, f=None):
         """Accept (was Fix): the finding's fix goes in the copy at Export."""
@@ -603,7 +626,7 @@ class DraftsCheck(QWidget):
         last = self.history.pop()
         for f, was in reversed(last):
             self._place(f, was)
-        self.fill()
+        self.fill(last[0][0] if last else 0)
         return last[0][0] if len(last) == 1 else [f for f, _w in last]
 
     # ------------------------------------------------------------ FT-B: the copy, and a changed fix
