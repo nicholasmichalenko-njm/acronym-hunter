@@ -106,6 +106,15 @@ def _acronym_kid(r, got):
     return k
 
 
+def _pieces(row, reqs):
+    """Shred's row also says how many pieces of the customer's text are decided."""
+    if reqs and reqs.get("sentences"):
+        row["says"] = f"{reqs['decided']} of {reqs['sentences']} pieces decided. " + row["says"]
+        if row["state"] == DL.NOT_STARTED and reqs["decided"]:
+            row.update(state=DL.IN_PROGRESS, button=BUTTON[DL.IN_PROGRESS])
+    return row
+
+
 def board(ws, effort_path="", M=None, L=None, reqs=None):
     import diag
     import donefacts as DF
@@ -147,14 +156,11 @@ def board(ws, effort_path="", M=None, L=None, reqs=None):
                          1.0 if p["done"] else 0.0, PAGE[job], "doc")
                 k["go"].update(doc=p["key"], name=p["name"])
                 row["kids"].append(k)
-            if reqs and reqs.get("sentences"):
-                row["says"] = f"{reqs['decided']} of {reqs['sentences']} pieces decided. " + row["says"]
-                if row["state"] == DL.NOT_STARTED and reqs["decided"]:
-                    row.update(state=DL.IN_PROGRESS, button=BUTTON[DL.IN_PROGRESS])
+            _pieces(row, reqs)
         elif job == "acronyms":
             row["kids"] = [_acronym_kid(r, acr[r["volume"]]) for r in have if r["volume"] in acr]
         jobs.append(row)
-    b = {"jobs": jobs, "docs": [], "drafts": [{k: r.get(k) for k in ("id", "shown", "file", "volume")} for r in drafts], "pages": {}}
+    b = {"jobs": jobs, "docs": [], "drafts": [{k: r.get(k) for k in ("id", "shown", "file", "volume")} for r in drafts], "pages": {}, "reqs": reqs}
     for r in have:
         try:
             b["pages"][r["id"]] = PC.of(ws, effort_path, r["file"], rules)
@@ -189,6 +195,9 @@ def _by_document(b):
         for _j, k in got:
             docs.append(dict(k))
     rest = [dict(j, kids=[]) for j in b["jobs"] if j["key"] not in DL.BY_DRAFT]
+    if not rest:                                           # every line of theirs left out
+        b["docs"] = docs
+        return b
     whole = _rolled(_row(WHOLE, WHOLE_NAME, DL.NOT_STARTED, "", 0.0, "library", "doc"), rest, "job", "jobs")
     whole["go"] = dict(next((k for k in rest if k["state"] != DL.COMPLETE), rest[0])["go"])
     b["docs"] = docs + [whole]
@@ -208,7 +217,7 @@ def put(b, s, doc=""):
             k.update({x: new[x] for x in ("state", "says", "part", "button")})
             _rolled(row, row["kids"], "draft", "drafts")
         else:
-            new = job_row(s)
+            new = _pieces(job_row(s), b["reqs"]) if s["job"] == "shred" else job_row(s)
             row.update({x: new[x] for x in ("state", "says", "part", "button")})
     return _by_document(b)
 

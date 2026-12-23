@@ -24,6 +24,20 @@ E_ = E.EffortList(path, "Kestrel"); E_.pending = True; E_.save()
 ws = W.Workspace(W.data_dir_for(path), "Kestrel")
 row = lambda b, key: SB.every(b).get(key)
 
+# review of 4.302.0: the tool's line keeps Shred's pieces on the board; every line left out is no crash
+b = SB.board(ws, path, reqs={"sentences": 240, "decided": 180})
+says = row(b, "shred")["says"]
+SB.put(b, DL.status("shred", DF.facts("shred", ws, path, None, None), WR.Record(ws), None, DL.left_out(ws)))
+check("Shred's row keeps its pieces and its state after its tool's line is read", row(b, "shred")["says"] == says and says.startswith("180 of 240 pieces")
+      and row(b, "shred")["state"] == DL.IN_PROGRESS, (says, row(b, "shred")))
+ws.set(DL.OUT, {j: [x[0] for x in ls] for j, _n, ls in DL.JOBS})
+try:
+    b = SB.board(ws, path); ok = not [r for r in b["jobs"] if r["key"] not in DL.BY_DRAFT] and SB.next_key(b) is not None
+except Exception as e:  # noqa: BLE001
+    ok = repr(e)
+check("every line left out: a board with no such rows, and no error", ok is True, ok)
+ws.set(DL.OUT, {})
+
 # an empty effort
 b = SB.board(ws, path)
 check("the jobs in their order; with nothing to redline that one has no row", [r["key"] for r in b["jobs"]] == [j for j, _n, _l in DL.JOBS if j != "redline"])

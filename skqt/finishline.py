@@ -131,10 +131,11 @@ class FinishLine(QPushButton):
             SB.put(b, s, place["doc"] if place else "")
             NR.show_left(self.main)
 
-    def worked(self):
-        """4.302.0 (BD-C): the person did some work here: the board's orange button comes back to it."""
+    def worked(self, step=None):
+        """4.302.0 (BD-C): the person did some work here: the board's orange button comes back to it. step: the page the
+        work was on, when it can end after the person has left it."""
         job = self.job()
-        if job is not None:
+        if job is not None and step in (None, self.step):
             self._work = (self.main.ws, job, self.step)
 
     def _keep_work(self):

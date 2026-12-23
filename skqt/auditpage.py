@@ -185,7 +185,7 @@ class AuditPage(QWidget):
         self._work = None
         self.results.update(out)
         self.note_work(out)
-        self.host.finish_line.worked()
+        self.host.finish_line.worked("audit")
         self.fill()
         total = sum(c.count() for _n, c in out.values())
         self.status.setText(f"{len(out)} file(s) audited: {total} finding(s). Nothing was changed.")

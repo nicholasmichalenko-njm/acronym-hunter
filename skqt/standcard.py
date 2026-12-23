@@ -99,7 +99,7 @@ class StandCard(D.Card):
                                   f"QPushButton#standView:checked{{background:{t['accent_soft']};color:{t['accent']};font-weight:600}}"
                                   f"QPushButton#standView:focus{{border:2px solid {t['accent']}}}")
             b.clicked.connect(lambda _c=False, k_=k: self.by(k_)); grp.addButton(b); h.addWidget(b); self.tabs[k] = b
-        self.settings_link = QPushButton("Effort Settings"); self.settings_link.setObjectName("link"); self.settings_link.setFlat(True)   # 4.61.0
+        self.settings_link = QPushButton("Effort settings"); self.settings_link.setObjectName("link"); self.settings_link.setFlat(True)   # 4.61.0
         self.settings_link.setCursor(Qt.PointingHandCursor); self.settings_link.setToolTip("What the effort is, who works on it, its stages, and where its files are")
         self.settings_link.clicked.connect(lambda: host.go("record"))
         super().__init__(TITLE, SAYS, actions=[seg, self.settings_link], key=True)
