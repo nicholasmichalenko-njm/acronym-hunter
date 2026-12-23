@@ -1,6 +1,9 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.39.0 (moved in 4.304.0 and 4.305.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.40.0 (moved in 4.303.0 to 4.305.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.40.0": ["Covers, title pages and back covers: Word draws the preview on a PC with Word; each page keeps its kind (flow, "
+               "table or placed) and is never converted; Edit in Word keeps what you save as a new version; the layout "
+               "editor lists Text on the page with Add text and Add a field."],
     "3.39.0": ["Data calls (beside Customer Q&A): ask experts for what a section needs, with how much and an example; one Word "
                "file per person; answers read back and placed in the section for its author.",
                "Color Reviews: every reviewer comment, from the packet or Word comments in the drafts, gets Accept, Reject with a "

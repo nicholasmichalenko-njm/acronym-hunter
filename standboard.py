@@ -1,0 +1,287 @@
+"""Where things stand (4.302.0, BD-C; claude/stationkeeper-where-things-stand-direction.md): every job of the effort with its state,
+its count and where its button goes, by job and by document, from the same record the line in each tool reads (donelist.py),
+so the two cannot disagree. It takes the place of the next step and the six steps. Nothing here locks anything (call d).
+
+board(ws, effort_path, M, L, reqs) -> {"jobs": [row], "docs": [row]}; a job with nothing to do on this effort has no row
+    row {"key", "name", "says", "state", "part" (0 to 1), "go": {"page", "doc", "path"}, "pages", "over", "kids": [row], "level"}
+    a kid's key is "job|document" in both views, so the place a person stopped is found in either
+next_key(board, stop, may) -> the key the one orange button is on, or ""
+worked(ws, who, place), stopped(ws, who): what each person worked on last {"job", "doc", "at", "file", "page", "term"}
+put(board, status, doc): one job's new status, on both views (the line in a tool was read again)
+Rules only (No AI); no Qt; nothing leaves the PC."""
+import datetime
+
+import donelist as DL
+
+PAGE = {"documents": "library", "shred": "assign", "matrix": "matrix", "setup": "setups", "acronyms": "acronyms", "techedit": "techedit",
+        "formatting": "audit", "graphics": "graphicsreview", "redline": "redline", "submit": "deliverables"}
+ENTRY = {"library": ("documents",), "assign": ("shred", "matrix", "setup"), "acronyms": ("acronyms",), "techedit": ("techedit",),
+         "graphicsreview": ("graphics",), "drafts": ("formatting",), "redline": ("redline",), "deliverables": ("submit",)}   # the menu's entries
+BUTTON = {DL.NOT_STARTED: "Start", DL.IN_PROGRESS: "Continue", DL.LOOK_AGAIN: "Look Again", DL.WAITING: "Open", DL.COMPLETE: "Open"}
+WHOLE, WHOLE_NAME = "effort", "The whole effort"
+NO_DRAFT = "No draft yet"
+STOP = "stopped_at"                                       # workspace key: {person: where they worked last}
+
+
+def _row(key, name, state, says, part, page, level="job", **more):
+    return {"key": key, "name": name, "says": says, "state": state, "part": part, "go": {"page": page, "doc": "", "path": ""},
+            "pages": "", "over": False, "kids": [], "level": level, "button": BUTTON[state], **more}
+
+
+def _left(s):
+    """The first line not done, in words: what to do next on the job."""
+    x = next((x for x in s["lines"] if x["counts"] and not x["done"] and not x["wait"]), None)
+    if x is None or s["state"] == DL.NOT_STARTED:
+        return ""
+    tail = f" ({x['detail']})" if x.get("detail") and not x["eye"] else ""
+    return f" Next: {x['words']}{tail}."
+
+
+def says_of(s):
+    return f"{s['done']} of {s['of']} done." + _left(s)
+
+
+def job_row(s, key=None, name=None, level="job"):
+    return _row(key or s["job"], name or s["name"], s["state"], says_of(s), s["done"] / s["of"] if s["of"] else 0.0, PAGE[s["job"]], level)
+
+
+def roll(kids):
+    """(state, part) of a row from the rows under it."""
+    st = [k["state"] for k in kids]
+    part = sum(k["part"] for k in kids) / len(kids) if kids else 0.0
+    rest = [x for x in st if x != DL.COMPLETE]
+    if not kids or all(x == DL.NOT_STARTED for x in st):
+        return DL.NOT_STARTED, part
+    if not rest:
+        return DL.COMPLETE, part
+    if DL.LOOK_AGAIN in rest:
+        return DL.LOOK_AGAIN, part
+    return (DL.WAITING if all(x == DL.WAITING for x in rest) else DL.IN_PROGRESS), part
+
+
+def _rolled(row, kids, one, many):
+    row["kids"] = kids
+    row["state"], row["part"] = roll(kids)
+    n = sum(k["state"] == DL.COMPLETE for k in kids)
+    row["says"] = f"{n} of {len(kids)} {one if len(kids) == 1 else many} complete"
+    row["button"] = "Start" if row["state"] == DL.NOT_STARTED else "Open"
+    return row
+
+
+# ------------------------------------------------------------------ reading it
+def _drafts(ws, M):
+    import draftvols as DV
+    import workrecord as WR
+    out = []
+    for r in DV.drafts(ws, M):
+        if r.get("file"):
+            pl = WR.where(ws, r["file"])
+            label = pl["label"] if pl["label"] != pl["file"] else ""
+            out.append(dict(r, place=pl, id=pl["doc"], shown=r["volume"] + (f", {label}" if label else "")))
+        elif r["volume"] not in (DV.LOOSE, getattr(DV, "PROGRAM", None)):
+            out.append(dict(r, place=None, id="volume:" + r["volume"], shown=r["volume"]))
+    return out
+
+
+def _acronym_kid(r, got):
+    """One draft's acronyms: scanned, its finds decided, its first use answered. got: donefacts.draft_acronyms()[volume]."""
+    lines = [("scanned", got["scanned"], "scan the draft"), ("decided", got["decided"], "decide its finds"), ("firstuse", got["firstuse"], "answer first use")]
+    n = sum(1 for _k, x, _w in lines if x and not x[0])
+    if not got["scanned"][0] and n == 3:
+        state = DL.COMPLETE
+    elif got["was"]:                                       # an earlier draft was read: this one only needs what is new
+        state = DL.LOOK_AGAIN if got["scanned"][0] else DL.IN_PROGRESS
+    else:
+        state = DL.IN_PROGRESS if not got["scanned"][0] else DL.NOT_STARTED
+    if got["scanned"][0]:
+        says = f"Scanned on {got['was']}. This draft is not scanned yet" if got["was"] else "Not scanned yet"
+    else:
+        bits = []
+        for k, x, _w in lines[1:]:
+            what = {"decided": "finds decided", "firstuse": "first uses answered"}[k]
+            bits.append(f"{x[1] - x[0]} of {x[1]} {what}" if x and x[1] else f"No {what.split()[0]} left" if x else f"{what.capitalize()}: not known yet")
+        says = ". ".join(bits)
+    k = _row(f"acronyms|{r['id']}", r["shown"], state, says, n / 3, PAGE["acronyms"], "doc")
+    k["go"].update(doc=r["id"], path=r["file"], volume=r["volume"])
+    return k
+
+
+def _pieces(row, reqs):
+    """Shred's row also says how many pieces of the customer's text are decided."""
+    if reqs and reqs.get("sentences"):
+        row["says"] = f"{reqs['decided']} of {reqs['sentences']} pieces decided. " + row["says"]
+        if row["state"] == DL.NOT_STARTED and reqs["decided"]:
+            row.update(state=DL.IN_PROGRESS, button=BUTTON[DL.IN_PROGRESS])
+    return row
+
+
+def board(ws, effort_path="", M=None, L=None, reqs=None):
+    import diag
+    import donefacts as DF
+    import pagecounts as PC
+    import workrecord as WR
+    rec, out = WR.Record(ws), DL.left_out(ws)
+    try:
+        drafts = _drafts(ws, M)
+    except Exception:  # noqa: BLE001  Documents could not be read: the jobs still show
+        diag.swallowed()
+        drafts = []
+    have = [r for r in drafts if r["place"]]
+    try:
+        rules = DF.customer_rows(ws)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        rules = []
+    acr, jobs = DF.draft_acronyms(ws, effort_path, M, have), []
+    for job, name, _lines in DL.JOBS:
+        if job in DL.BY_DRAFT:
+            kids = []
+            for r in have:
+                f = DF.by_draft(job, ws, rec, r["place"], r["file"], rules)
+                k = job_row(DL.status(job, f, rec, r["place"], out), f"{job}|{r['id']}", r["shown"], "doc")
+                k["go"].update(doc=r["id"], path=r["file"])
+                kids.append(k)
+            row = _row(job, name, DL.NOT_STARTED, NO_DRAFT, 0.0, PAGE[job])
+            jobs.append(_rolled(row, kids, "draft", "drafts") if kids else dict(row, button="Add a Draft", go={"page": "library", "doc": "", "path": ""}))
+            continue
+        f = DF.facts(job, ws, effort_path, M, L)
+        s = DL.status(job, f, rec, None, out)
+        if not s["of"]:                                     # nothing to redline, or every line left out: no row
+            continue
+        row = job_row(s)
+        if job == "shred":
+            for p in next((x.get("parts") or [] for x in s["lines"] if x["line"] == "read" and x["counts"]), []):
+                k = _row(f"shred|{p['key']}", p["name"], DL.COMPLETE if p["done"] else DL.LOOK_AGAIN if p["again"] else DL.NOT_STARTED,
+                         f"Read to the end. {p['detail']}" if p["done"] else p["detail"] if p["again"] else "Not read to the end yet",
+                         1.0 if p["done"] else 0.0, PAGE[job], "doc")
+                k["go"].update(doc=p["key"], name=p["name"])
+                row["kids"].append(k)
+            _pieces(row, reqs)
+        elif job == "acronyms":
+            row["kids"] = [_acronym_kid(r, acr[r["volume"]]) for r in have if r["volume"] in acr]
+        jobs.append(row)
+    b = {"jobs": jobs, "docs": [], "drafts": [{k: r.get(k) for k in ("id", "shown", "file", "volume")} for r in drafts], "pages": {}, "reqs": reqs}
+    for r in have:
+        try:
+            b["pages"][r["id"]] = PC.of(ws, effort_path, r["file"], rules)
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+    _by_document(b)
+    return b
+
+
+def _by_document(b):
+    """The same rows the other way: each draft with its jobs, each customer document Shred reads, then the whole effort."""
+    kids, name, docs = {}, {j: n for j, n, _l in DL.JOBS}, []
+    for row in b["jobs"]:
+        for k in row["kids"]:
+            kids.setdefault(k["go"]["doc"], []).append((row["key"], k))
+    for r in b["drafts"]:
+        row = _row(r["id"], r["shown"], DL.NOT_STARTED, NO_DRAFT, 0.0, "library", "doc", button="Add a Draft")
+        mine = [dict(k, name=name[j], level="job") for j, k in kids.pop(r["id"], []) if j != "shred"]
+        if mine:
+            _rolled(row, mine, "job", "jobs")
+            first = next((k for k in mine if k["state"] != DL.COMPLETE), mine[0])
+            row["go"] = dict(first["go"])
+        pg = b["pages"].get(r["id"])
+        if pg:
+            row.update(pages=pg["says"], over=bool(pg["over"]))
+            for j in b["jobs"]:
+                for k in j["kids"] if j["key"] == "formatting" else []:
+                    if k["go"]["doc"] == r["id"]:
+                        k.update(pages=pg["says"], over=bool(pg["over"]))
+        docs.append(row)
+    for got in kids.values():
+        for _j, k in got:
+            docs.append(dict(k))
+    rest = [dict(j, kids=[]) for j in b["jobs"] if j["key"] not in DL.BY_DRAFT]
+    if not rest:                                           # every line of theirs left out
+        b["docs"] = docs
+        return b
+    whole = _rolled(_row(WHOLE, WHOLE_NAME, DL.NOT_STARTED, "", 0.0, "library", "doc"), rest, "job", "jobs")
+    whole["go"] = dict(next((k for k in rest if k["state"] != DL.COMPLETE), rest[0])["go"])
+    b["docs"] = docs + [whole]
+    return b
+
+
+def put(b, s, doc=""):
+    """One job's status as the line in its tool just read it."""
+    for row in b["jobs"]:
+        if row["key"] != s["job"]:
+            continue
+        if s["job"] in DL.BY_DRAFT:
+            k = next((k for k in row["kids"] if k["go"]["doc"] == doc), None)
+            if k is None:
+                return b
+            new = job_row(s, k["key"], k["name"], "doc")
+            k.update({x: new[x] for x in ("state", "says", "part", "button")})
+            _rolled(row, row["kids"], "draft", "drafts")
+        else:
+            new = _pieces(job_row(s), b["reqs"]) if s["job"] == "shred" else job_row(s)
+            row.update({x: new[x] for x in ("state", "says", "part", "button")})
+    return _by_document(b)
+
+
+def of_entry(b, entry):
+    """The menu's words for one of its entries: "In progress: 3 of 5 done", a line for each job when it holds several."""
+    by = {r["key"]: r for r in (b or {}).get("jobs") or []}
+    rows = [by[j] for j in ENTRY.get(entry, ()) if j in by]
+    if len(rows) == 1:
+        return f"{rows[0]['state']}: {_short(rows[0])}"
+    return "\n".join(f"{r['name']}: {r['state']}, {_short(r)}" for r in rows)
+
+
+def _short(r):
+    return r["says"].split(" Next: ")[0].rstrip(".")
+
+
+# ------------------------------------------------------------------ where the person stopped
+def leaves(b):
+    """Every row a person works on, in the jobs' order: a job done draft by draft gives its drafts."""
+    out = []
+    for r in (b or {}).get("jobs") or []:
+        out += r["kids"] if r["key"] in DL.BY_DRAFT and r["kids"] else [r]
+    return out
+
+
+def every(b):
+    """{key: row}; a row in both views is the jobs' own, with the rows under it."""
+    return {r["key"]: r for top in (b["docs"], b["jobs"]) for x in top for r in x["kids"] + [x]}
+
+
+def next_key(b, stop=None, may=lambda page: True):
+    rows, ok = every(b), lambda r: r["state"] not in (DL.COMPLETE, DL.WAITING) and may(r["go"]["page"])
+    if stop:
+        for key in (f"{stop.get('job')}|{stop.get('doc')}" if stop.get("doc") else "", stop.get("job") or ""):
+            r = rows.get(key)
+            if r is not None and ok(r) and not (r["kids"] and r["key"] in DL.BY_DRAFT):
+                return key
+    todo = [r for r in leaves(b) if ok(r)]
+    begun = next((r for r in todo if r["state"] in (DL.IN_PROGRESS, DL.LOOK_AGAIN)), None)
+    r = begun or (todo[0] if todo else None)
+    return r["key"] if r else ""
+
+
+def worked(ws, who, place):
+    """Keeps where this person worked last on the effort."""
+    got = ws.get(STOP, {})
+    got = dict(got) if isinstance(got, dict) else {}
+    got[who] = dict(place, at=datetime.datetime.now().isoformat(timespec="seconds"))
+    ws.set(STOP, got)
+
+
+def stopped(ws, who):
+    got = ws.get(STOP, {}) if ws is not None else {}
+    got = got.get(who) if isinstance(got, dict) else None
+    return got if isinstance(got, dict) and got.get("job") in PAGE else None
+
+
+def stop_says(stop, today=None):
+    """"You stopped here today on page 14"."""
+    try:
+        d = datetime.datetime.fromisoformat(str(stop.get("at")))
+    except ValueError:
+        return ""
+    when = "today" if d.date() == (today or datetime.date.today()) else f"{d:%b} {d.day}"
+    where = f" on page {stop['page']}" if stop.get("page") else f" at {stop['term']}" if stop.get("term") else ""
+    return f"You stopped here {when}{where}."

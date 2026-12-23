@@ -153,6 +153,18 @@ def kind_of(d):
     return "excluded" if d.get("excluded") else A.status_kind(d.get("status", ""))
 
 
+def by_document(s):
+    """{a document's name on Decide: [its terms still to decide, its terms]} (4.302.0, BD-C), for the board."""
+    from . import acrdocpick as DP
+    out = {}
+    for t, d in s.results.items():
+        left = P.passes(d, "To decide", kind_of(d))
+        for name in DP.docs_of(d):
+            n = out.setdefault(name, [0, 0])
+            n[0] += bool(left); n[1] += 1
+    return out
+
+
 def fill_counts(page):
     s = page.session
     c = P.count_of(s.results, kind_of) if s else {k: 0 for k in P.COUNTS}
@@ -170,7 +182,7 @@ def fill_counts(page):
     __import__("skqt.acrtabcount", fromlist=["x"]).refresh(getattr(page, "host", None), {"acronyms": c["To decide"]})   # 4.179.0 (DC3): Decide (14)
     fl = getattr(getattr(page, "host", None), "finish_line", None)
     if fl is not None and page is getattr(page.host, "acronym_page", None):   # 4.299.0 (BD-B): Every find is decided
-        fl.decided(undecided, len(s.results) if s else 0)
+        fl.decided(undecided, len(s.results) if s else 0, lambda: by_document(s))
     want = current_count(page)
     for name, b in page.count_btns.items():
         b.setText(f"{SAYS.get(name, name)} {c[name]}")

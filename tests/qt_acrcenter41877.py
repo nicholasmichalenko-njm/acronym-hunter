@@ -2,7 +2,9 @@
 "Keep my zoom and place" leaves the view where he put it. Nicholas, 2026-12-14 11:25 MT: "everytime I make a selection
 the preview on a graphic jumps up and away ... it should snap the item in question dead center ... This should be
 toggleable to so the user has the option to set the zoom and position themselves and it not move at all for each
-candidate." Offscreen, on the fictional Kestrel program manual. Fictional content only."""
+candidate." Offscreen, on the fictional Kestrel program manual. Fictional content only.
+4.300.0 (WP-B): a PDF's pages scroll in one view now, as a Word file's (qt_pdfpages43000), so the pages here are picture
+files of the same manual's pages: a picture is what this rule still holds for."""
 import os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
@@ -43,11 +45,22 @@ def pump(n=10):
 
 w.open_effort("Kestrel"); pump(); w.go("acronyms"); pump()
 ap = w.acronym_page
-ap.scan([os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Program_Manual.pdf")])
+import acrmore as AM, pictures as PIC, picreadings as PR, re, wordbox as WB
+MANUAL, PAGES, READ = os.path.join(A.BASE_DIR, "test_samples", "Kestrel_Program_Manual.pdf"), [], {}
+for n in range(1, 6):                          # pages 2 to 6 as pictures, with the readings a reader would give
+    im = PIC._render_pdf_page(MANUAL, n)
+    PAGES.append(os.path.join(tmp, f"Kestrel_Manual_Page_{n + 1}.png")); im.save(PAGES[-1])
+    READ[PR.key_of(im)] = [(tuple(c * 300 / 72 for c in b), t, 0.97, "read") for b, t in WB.page_words(MANUAL, n)]
+A.scan_readings = lambda png: READ[PR.key_of_bytes(png)]
+ap.scan(PAGES)
 t0 = time.time()
 while ap.worker is not None and time.time() - t0 < 300:
     pump()
 pump(20)
+for f, words in zip(PAGES, READ.values()):     # the scan here reads no pictures: its terms are listed by hand
+    for t in sorted({m for _b, x, _c, _h in words for m in re.findall(r"\b[A-Z]{2,}\b", x)}):
+        AM.add_manual(ap.session, t, "Acronym", "", document=f"{os.path.basename(f)} (Image)", to=("results",))
+ap.fill()
 from skqt import acrmove as MV, acrviewkeep as VK
 op = ap.onpage
 op.fill(keep=False); op.wait(120); pump(20)

@@ -18,20 +18,36 @@ def _none_here(view):
             if vol else "This place cannot be shown here. As a list shows each find and where it was found.")
 
 
-def read_page(path, loader, key, terms):
+def _typed(path, key):
+    """True when the PDF page has words of its own."""
+    import pypdfium2 as pdfium
+    doc = pdfium.PdfDocument(path)
+    try:
+        return doc[int(key.rsplit("(p.", 1)[1].split(")")[0].split(",")[0]) - 1].get_textpage().count_chars() > 0
+    except (IndexError, ValueError):
+        return False
+    finally:
+        doc.close()
+
+
+def read_page(path, loader, key, terms, ocr=True):
     """(QImage, readings, typed finds, note) for one page: a PDF page's typed text is found where it is written; a picture
-    or a scanned page is read (the scan's readings, kept with the effort, are drawn without reading again)."""
+    or a scanned page is read (the scan's readings, kept with the effort, are drawn without reading again).
+    4.300.0 (WP-B): a page with no terms and words of its own (a box dragged on it) needs no reading; ocr=False (a page only
+    scrolled past): None instead of a new reading."""
     img = loader()
     typed, lines, note = [], [], ""
     if path.lower().endswith(".pdf"):
         for t in terms:
             for b in FV.pdf_hits(path, key, img.height, t):
                 typed.append({"term": t, "box": b, "conf": None, "line": t})
-    if not typed:
+    if not typed and not (path.lower().endswith(".pdf") and not terms and _typed(path, key)):
         try:
             import picreadings as PR
             k = PR.key_of(img)
             kept = PR.get(k)
+            if kept is None and not ocr:
+                return None
             if kept is None:
                 kept = A.scan_readings(A._pil_png(img))
                 PR.put(k, kept); PR.flush()
