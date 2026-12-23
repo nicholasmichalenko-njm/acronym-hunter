@@ -1549,6 +1549,13 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+SHRED: NOT MARKED YET (4.306.0)
+  - The top line of Shred counts the pieces of the open document that say shall, must, should or will and carry no mark.
+    Click it to go to the next one after the piece selected. When none is left it says Everything is marked.
+  - Not a Requirement, in the menu, takes a piece out of the count. The label beside the page says so; choose it again to
+    take it back. Settings > Keyboard shortcuts can give it a key.
+  - The count never stops a document from being ticked done.
+
 FORMATTING: WHAT THE CUSTOMER REQUIRES (4.305.0)
   - In Shred, a piece that sets a font, margins, spacing or a page limit shows what it sets, its value, where it applies,
     its exceptions, and what the effort uses now. Confirm takes a rule the effort already meets. When it does not, choose
