@@ -1,5 +1,5 @@
 """The pages of a Word file's page copy in one scrolling view, for Decide (4.288.0, step WP-A; acrwordview holds the
-rules). Pages are drawn by PDFium as they come into view (one thread at a time: foundview.READ_LOCK); the view glides,
+rules) and, from 4.300.0 (WP-B, acrpdfview), of a PDF itself. Pages are drawn by PDFium as they come into view (one thread at a time: foundview.READ_LOCK); the view glides,
 eased in and out, to a find out of view (his words 2026-12-21 17:42 MT: "ease in and out into the next one"); the
 mouse's Back button is Back. Plain Qt; no AI; files are only read."""
 from PySide6.QtCore import QEasingCurve, QRectF, Qt, QTimer, QVariantAnimation
@@ -11,8 +11,9 @@ from . import foundview as FV
 from . import motion as MO
 
 S = 2.0                      # scene units a point (a page drawn at 144 dots an inch, like a page picture)
-GAP = 18                     # between two pages, in scene units
+GAP = 18                     # between two pages, in scene units at S
 KEEP = 14                    # pages kept drawn
+KEEP_SHARP = 4               # ... while they are drawn sharper (a PDF zoomed in)
 GLIDE = 333                  # ms: the move to a find out of view
 
 
@@ -66,7 +67,8 @@ class _Whole:
 
 
 class DocView(FV.PicView):
-    """Every page of a page copy, one under another, in one scrolling view (scene units: S a point)."""
+    """Every page of a page copy, one under another, in one scrolling view (scene units: self.s a point: S for a page copy; a
+    PDF's are the pixels its pages are read at, so a box is the same number in both)."""
 
     ROOM = 0.04                  # a little room past the pages' edges (a picture has half a view)
 
@@ -74,25 +76,29 @@ class DocView(FV.PicView):
         super().__init__()
         self.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self.pdf, self.sizes, self.tops, self.drawn, self.fitted = None, [], [], {}, True
+        self.s, self.hold, self.res = S, True, {}        # res: page -> pixels a point it is drawn at
         self.on_back = None
         self._doc = None
         self._later = QTimer(self, singleShot=True, interval=40, timeout=self.draw_visible)
         self.verticalScrollBar().valueChanged.connect(lambda _v: self._later.start())
         self.glide = None
 
-    def load(self, pdf, sizes):
-        """A new copy: blank pages at their sizes; each is drawn when it comes into view."""
+    def load(self, pdf, sizes, s=S, hold=True):
+        """A new copy: blank pages at their sizes; each is drawn when it comes into view. hold=False (the customer's own
+        PDF): the file is closed again after each drawing, so it can be moved or replaced while it shows."""
         self.close_doc()
         self.scene_.clear(); self._mark = None; self._area_item = None; self.area = None; self._marks = []
         self.pdf, self.sizes, self.tops, self.drawn = pdf, list(sizes), [], {}
-        y, wide = 0.0, max([w for w, _h in sizes] or [612.0]) * S
+        self.s, self.hold, self.res = s, hold, {}
+        gap = GAP * s / S
+        y, wide = 0.0, max([w for w, _h in sizes] or [612.0]) * s
         for w, h in sizes:
             self.tops.append(y)
-            sheet = QGraphicsRectItem(QRectF(0, y, w * S, h * S))
+            sheet = QGraphicsRectItem(QRectF(0, y, w * s, h * s))
             sheet.setBrush(QBrush(QColor("#FFFFFF"))); pen = QPen(QColor("#C8CDD4")); pen.setCosmetic(True); sheet.setPen(pen)
             sheet.setZValue(-2); self.scene_.addItem(sheet)
-            y += h * S + GAP
-        self.scene_.setSceneRect(QRectF(0, 0, wide, max(1.0, y - GAP)))
+            y += h * s + gap
+        self.scene_.setSceneRect(QRectF(0, 0, wide, max(1.0, y - gap)))
         self.pix = _Whole(self)
         self.fitted = True
         return len(sizes)
@@ -108,7 +114,17 @@ class DocView(FV.PicView):
 
     def to_scene(self, pg, box):
         top = self.tops[pg] if 0 <= pg < len(self.tops) else 0.0
-        return (box[0] * S, top + box[1] * S, box[2] * S, top + box[3] * S)
+        s = self.s
+        return (box[0] * s, top + box[1] * s, box[2] * s, top + box[3] * s)
+
+    def page_rect(self, pg):
+        w, h = self.sizes[pg]
+        return QRectF(0, self.tops[pg], w * self.s, h * self.s)
+
+    def in_view(self, more=0.0):
+        """The pages in view, and those within `more` points of it."""
+        r, d = self.shown(), more * self.s
+        return [i for i, t in enumerate(self.tops) if t < r.bottom() + d and t + self.sizes[i][1] * self.s > r.top() - d]
 
     def page_at(self, y):
         k = 0
@@ -134,7 +150,7 @@ class DocView(FV.PicView):
     def _fit_scale(self):
         """Zooming out stops at half of one whole page in view (not the whole document: its pages would all be
         drawn at once)."""
-        tall = max([h for _w, h in self.sizes] or [792.0]) * S
+        tall = max([h for _w, h in self.sizes] or [792.0]) * self.s
         r = self.scene_.sceneRect()
         return min(self.viewport().width() / max(1.0, r.width()), self.viewport().height() / max(1.0, tall))
 
@@ -153,14 +169,20 @@ class DocView(FV.PicView):
             v.setValue(int(v.value() + (y - self.shown().top()) * self.transform().m11()))
         self._later.start()
 
-    def draw_visible(self):
-        """The pages in view (and one each side) drawn; far ones let go. PDFium is used by one thread at a time
+    def _res(self):
+        """Pixels a point to draw at: a page copy always S; a PDF zoomed in past that, as sharp as its page is read."""
+        if self.hold or self.transform().m11() * self.s * self.devicePixelRatioF() <= S * 1.15:
+            return S
+        return max(S, self.s)
+
+    def draw_visible(self, also=None):
+        """The pages in view (and one each side; also: one more, about to be shown) drawn; far ones let go. PDFium is used by one thread at a time
         (foundview.READ_LOCK): when a page is being read elsewhere, this tries again in a moment."""
         if not self.pdf or not self.sizes:
             return 0
-        r = self.shown()
-        want = [i for i, t in enumerate(self.tops) if t < r.bottom() + 800 and t + self.sizes[i][1] * S > r.top() - 800]
-        todo = [i for i in want if i not in self.drawn]
+        r, res = self.shown(), self._res()
+        want = self.in_view(400 if res == S else 40) + ([also] if also is not None else [])
+        todo = [i for i in dict.fromkeys(want) if self.res.get(i, 0) < res or i not in self.drawn]
         if todo and not FV.READ_LOCK.acquire(blocking=False):
             self._later.start(); return 0
         try:
@@ -168,19 +190,25 @@ class DocView(FV.PicView):
                 if self._doc is None:
                     import pypdfium2 as pdfium
                     self._doc = pdfium.PdfDocument(self.pdf)
-                pil = self._doc[i].render(scale=S).to_pil()
+                pil = self._doc[i].render(scale=res).to_pil()
                 it = QGraphicsPixmapItem(QPixmap.fromImage(FV._qimage(pil)))
                 it.setTransformationMode(Qt.SmoothTransformation); it.setPos(0, self.tops[i]); it.setZValue(-1)
-                self.scene_.addItem(it); self.drawn[i] = it
+                it.setScale(self.s / res)
+                old = self.drawn.pop(i, None)
+                if old is not None and old.scene() is self.scene_:
+                    self.scene_.removeItem(old)
+                self.scene_.addItem(it); self.drawn[i], self.res[i] = it, res
         except Exception:  # noqa: BLE001  the page stays blank; its boxes still show
             diag.swallowed()
         finally:
             if todo:
                 FV.READ_LOCK.release()
+                if not self.hold:
+                    self.close_doc()
         mid = (r.top() + r.bottom()) / 2
         far = [k for k in self.drawn if k not in want]           # a page in view is never let go
-        for i in sorted(far, key=lambda k: -abs(self.tops[k] - mid))[:max(0, len(self.drawn) - max(KEEP, len(want)))]:
-            it = self.drawn.pop(i)
+        for i in sorted(far, key=lambda k: -abs(self.tops[k] - mid))[:max(0, len(self.drawn) - max(KEEP if res == S else KEEP_SHARP, len(want)))]:
+            it = self.drawn.pop(i); self.res.pop(i, None)
             if it.scene() is self.scene_:
                 self.scene_.removeItem(it)
         return len(todo)
