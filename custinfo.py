@@ -335,6 +335,11 @@ def profile(rec, effort=None):
     import saydate as SD
     by = {r["label"]: {"label": r["label"], "value": r["value"], "from": r["from"] if r["how"] == "captured" else SD.words(r["from"]),
                        "hint": r["hint"], "uses": USES.get(r["label"], "")} for r in rows(rec, effort)}
+    if not by["Proposal due"]["value"]:                       # 4.312.0 (G3): the documents' own date until somebody sets one
+        import duedate as DD
+        d = DD.of(rec)
+        if d.iso:
+            by["Proposal due"].update({"value": DD.say(d.iso, d.zone), "from": ", ".join(x for x in (d.doc, DD.READ if d.read else "") if x)})
     full = lambda labels: [by[x] for x in labels if by[x]["value"]]
     kind, issued = by["Solicitation type"]["value"], by["Issue date"]["value"]
     order = HEAD + tuple(x for _t, labels in SECTIONS for x in labels)
