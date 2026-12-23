@@ -5711,3 +5711,10 @@ THE COLOR KEY, DELIVERABLES AND COPY REVIEW (4.310.0)
   - Technical Editing > Copy Review opens on the first finding not decided yet. Accept or Skip goes on to the next one.
   - Submit > Deliverables lists yours first. Under them, one line says how many more the customer's documents name; click
     it for the list, with Add and Not ours on each.
+
+PROGRESS ON WHERE THINGS STAND (4.325.0)
+  - Every row on the Overview's Where Things Stand has a percentage beside its state. It counts the work itself, so a
+    job half done reads 50%. Only a Complete row reads 100%.
+  - Open Shred's row for each document: how many of its pieces are decided, and whether it was read to the end. When
+    every piece is decided and the document is not ticked done yet, it reads 99%.
+  - Ticking a document done on Shred, or in the list under Shred's title, is the same tick.

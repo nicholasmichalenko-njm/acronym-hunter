@@ -5,6 +5,7 @@ so the two cannot disagree. It takes the place of the next step and the six step
 board(ws, effort_path, M, L, reqs) -> {"jobs": [row], "docs": [row]}; a job with nothing to do on this effort has no row
     row {"key", "name", "says", "state", "part" (0 to 1), "go": {"page", "doc", "path"}, "pages", "over", "kids": [row], "level"}
     a kid's key is "job|document" in both views, so the place a person stopped is found in either
+percent(row): the row's bar and its number (4.325.0)
 next_key(board, stop, may) -> the key the one orange button is on, or ""
 worked(ws, who, place), stopped(ws, who): what each person worked on last {"job", "doc", "at", "file", "page", "term"}
 put(board, status, doc): one job's new status, on both views (the line in a tool was read again)
@@ -41,8 +42,17 @@ def says_of(s):
     return f"{s['done']} of {s['of']} done." + _left(s)
 
 
+def percent(r):
+    """0 to 100. Begun is never 0, and only Complete is 100: with every piece decided and a tick still owed it says 99."""
+    if r["state"] == DL.COMPLETE:
+        return 100
+    if r["state"] == DL.NOT_STARTED or not r["part"]:
+        return 0
+    return min(99, max(1, round(100 * r["part"])))
+
+
 def job_row(s, key=None, name=None, level="job"):
-    return _row(key or s["job"], name or s["name"], s["state"], says_of(s), s["done"] / s["of"] if s["of"] else 0.0, PAGE[s["job"]], level)
+    return _row(key or s["job"], name or s["name"], s["state"], says_of(s), s["part"], PAGE[s["job"]], level)
 
 
 def roll(kids):
@@ -87,6 +97,7 @@ def _acronym_kid(r, got):
     """One draft's acronyms: scanned, its finds decided, its first use answered. got: donefacts.draft_acronyms()[volume]."""
     lines = [("scanned", got["scanned"], "scan the draft"), ("decided", got["decided"], "decide its finds"), ("firstuse", got["firstuse"], "answer first use")]
     n = sum(1 for _k, x, _w in lines if x and not x[0])
+    part = sum((1.0 if not x[0] else max(0.0, (x[1] - x[0]) / x[1]) if x[1] else 0.0) for _k, x, _w in lines if x) / 3
     if not got["scanned"][0] and n == 3:
         state = DL.COMPLETE
     elif got["was"]:                                       # an earlier draft was read: this one only needs what is new
@@ -101,7 +112,7 @@ def _acronym_kid(r, got):
             what = {"decided": "finds decided", "firstuse": "first uses answered"}[k]
             bits.append(f"{x[1] - x[0]} of {x[1]} {what}" if x and x[1] else f"No {what.split()[0]} left" if x else f"{what.capitalize()}: not known yet")
         says = ". ".join(bits)
-    k = _row(f"acronyms|{r['id']}", r["shown"], state, says, n / 3, PAGE["acronyms"], "doc")
+    k = _row(f"acronyms|{r['id']}", r["shown"], state, says, part, PAGE["acronyms"], "doc")
     k["go"].update(doc=r["id"], path=r["file"], volume=r["volume"])
     return k
 
@@ -113,6 +124,33 @@ def _pieces(row, reqs):
         if row["state"] == DL.NOT_STARTED and reqs["decided"]:
             row.update(state=DL.IN_PROGRESS, button=BUTTON[DL.IN_PROGRESS])
     return row
+
+
+def _shred_kid(p, n):
+    """One document of Shred: its tick, and its pieces decided. n: (decided, total), None when the matrix is not open."""
+    done, total = n or (0, 0)
+    state = DL.COMPLETE if p["done"] else DL.LOOK_AGAIN if p["again"] else DL.IN_PROGRESS if done else DL.NOT_STARTED
+    says = f"Read to the end. {p['detail']}" if p["done"] else p["detail"] if p["again"] else "Not extracted yet" if n and not total else "Not read to the end yet"
+    k = _row(f"shred|{p['key']}", p["name"], state, (f"{done} of {total} pieces decided. " if total else "") + says,
+             1.0 if p["done"] else done / total if total else 0.0, PAGE["shred"], "doc")
+    k["go"].update(doc=p["key"], name=p["name"])
+    return k
+
+
+def _shred_row(s, reqs, pieces):
+    """Shred: its documents, each by its share of the pieces; one not extracted yet weighs as much as the others do."""
+    row, pieces = job_row(s), pieces or {}
+    parts = next((x.get("parts") or [] for x in s["lines"] if x["line"] == "read" and x["counts"]), [])
+    row["kids"] = kids = [_shred_kid(p, pieces.get(p["key"])) for p in parts]
+    sizes = [(pieces.get(p["key"]) or (0, 0))[1] for p in parts]
+    known = [n for n in sizes if n]
+    if row["state"] != DL.COMPLETE and kids:
+        usual = sum(known) / len(known) if known else 1
+        sizes = [n or usual for n in sizes]
+        row["part"] = sum(k["part"] * n for k, n in zip(kids, sizes)) / sum(sizes)
+    elif row["state"] != DL.COMPLETE and reqs and reqs.get("sentences"):
+        row["part"] = reqs["decided"] / reqs["sentences"]
+    return _pieces(row, reqs)
 
 
 def board(ws, effort_path="", M=None, L=None, reqs=None):
@@ -132,6 +170,11 @@ def board(ws, effort_path="", M=None, L=None, reqs=None):
     except Exception:  # noqa: BLE001
         diag.swallowed()
         rules = []
+    try:
+        pieces = DF.shred_pieces(ws, M)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+        pieces = None
     acr, jobs = DF.draft_acronyms(ws, effort_path, M, have), []
     for job, name, _lines in DL.JOBS:
         if job in DL.BY_DRAFT:
@@ -148,19 +191,11 @@ def board(ws, effort_path="", M=None, L=None, reqs=None):
         s = DL.status(job, f, rec, None, out)
         if not s["of"]:                                     # nothing to redline, or every line left out: no row
             continue
-        row = job_row(s)
-        if job == "shred":
-            for p in next((x.get("parts") or [] for x in s["lines"] if x["line"] == "read" and x["counts"]), []):
-                k = _row(f"shred|{p['key']}", p["name"], DL.COMPLETE if p["done"] else DL.LOOK_AGAIN if p["again"] else DL.NOT_STARTED,
-                         f"Read to the end. {p['detail']}" if p["done"] else p["detail"] if p["again"] else "Not read to the end yet",
-                         1.0 if p["done"] else 0.0, PAGE[job], "doc")
-                k["go"].update(doc=p["key"], name=p["name"])
-                row["kids"].append(k)
-            _pieces(row, reqs)
-        elif job == "acronyms":
+        row = _shred_row(s, reqs, pieces) if job == "shred" else job_row(s)
+        if job == "acronyms":
             row["kids"] = [_acronym_kid(r, acr[r["volume"]]) for r in have if r["volume"] in acr]
         jobs.append(row)
-    b = {"jobs": jobs, "docs": [], "drafts": [{k: r.get(k) for k in ("id", "shown", "file", "volume")} for r in drafts], "pages": {}, "reqs": reqs}
+    b = {"jobs": jobs, "docs": [], "drafts": [{k: r.get(k) for k in ("id", "shown", "file", "volume")} for r in drafts], "pages": {}, "reqs": reqs, "pieces": pieces}
     for r in have:
         try:
             b["pages"][r["id"]] = PC.of(ws, effort_path, r["file"], rules)
@@ -217,8 +252,8 @@ def put(b, s, doc=""):
             k.update({x: new[x] for x in ("state", "says", "part", "button")})
             _rolled(row, row["kids"], "draft", "drafts")
         else:
-            new = _pieces(job_row(s), b["reqs"]) if s["job"] == "shred" else job_row(s)
-            row.update({x: new[x] for x in ("state", "says", "part", "button")})
+            new = _shred_row(s, b["reqs"], b.get("pieces")) if s["job"] == "shred" else dict(job_row(s), kids=row["kids"])
+            row.update({x: new[x] for x in ("state", "says", "part", "button", "kids")})
     return _by_document(b)
 
 

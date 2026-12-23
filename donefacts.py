@@ -6,6 +6,7 @@ facts(job, ws, effort_path, M, L) -> {line: {"left", "total", "detail", "wait", 
     for documents, shred, matrix, setup, acronyms, graphics, redline and submit; Technical edit and Formatting are
     read from the work record, where Copy Review and Audit write them (by_draft adds the page limit)
     L: the effort's acronym list when it is open already (reading a long one from its workbook takes half a second)
+shred_pieces(ws, M) -> {document id: (decided, total)}; shredded(...), mark_shredded(...): one tick says a document is read (4.325.0)
 exported(rec, ws, effort_path, who, L), decided(rec, n, total, who, by): what the Acronyms pages tell the record
 Rules only (No AI); no Qt; nothing leaves the PC."""
 import hashlib, json, os
@@ -64,13 +65,55 @@ def _documents(ws, effort_path, M):
             "basis": {"sent": _sig(sorted(v["id"] for d in docs if d in lib.docs for v in d["versions"]))}}
 
 
+def _shred_docs(ws):
+    import toollists as TL
+    lib, mine = _lib(ws), TL.on(ws, "shred")
+    return [d for d in lib.all if d["id"] in mine and d.get("versions")]
+
+
+def shred_pieces(ws, M):
+    """{document id: (its pieces decided, its pieces)}, or None when the matrix is not open. A piece a new version changed
+    stays under the old file until Changes decides it, so a document's versions count together, as Shred's total does."""
+    if M is None:
+        return None
+    import compliance as C
+    per = {d["file"]: (d["decided"], d["total"]) for d in C.progress(M.items)["files"]}
+    out = {}
+    for d in _shred_docs(ws):
+        got = [per[f] for f in {v.get("file") for v in d["versions"]} if f in per]
+        out[d["id"]] = (sum(a for a, _t in got), sum(t for _a, t in got))
+    return out
+
+
+MARKED = "assign_reviewed"                                # workspace key: {file: when}, Shred's own check box (2.96.0)
+
+
+def shredded(rec, ws, file, on, who=None):
+    """Shred's check box on a document: the same tick as "Each document is read to the end"."""
+    d = next((d for d in _shred_docs(ws) if d["versions"][-1].get("file") == file), None)
+    return DL.tick(rec, "shred", "read", on, None, d["versions"][-1]["id"], who, part=d["id"]) if d else False
+
+
+def mark_shredded(ws, doc_id, on):
+    """... and the other way: the line's tick sets Shred's check box."""
+    import datetime
+    d = next((d for d in _shred_docs(ws) if d["id"] == doc_id), None)
+    if d is None:
+        return False
+    file, got = d["versions"][-1].get("file"), dict(ws.get(MARKED) or {})
+    if on:
+        got[file] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    else:
+        got.pop(file, None)
+    ws.set(MARKED, got)
+    return True
+
+
 def _shred(ws, effort_path, M):
     import custqa as Q
     import effortrec as R
     import reshred as RS
-    import toollists as TL
-    lib, mine = _lib(ws), TL.on(ws, "shred")
-    docs = [d for d in lib.all if d["id"] in mine and d.get("versions")]
+    docs, marked = _shred_docs(ws), ws.get(MARKED) or {}
     if not docs:
         return {}
     back = RS.Queue(ws.root).load().open_items()
@@ -78,7 +121,8 @@ def _shred(ws, effort_path, M):
     still = sum(1 for q in qs if q.get("status") != "Answered")
     return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left"},
             "questions": {"left": still, "detail": f"{still} open" if still else "None open"},
-            "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"]} for d in docs]}}
+            "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"],
+                                "marked": marked.get(d["versions"][-1].get("file")) or ""} for d in docs]}}
 
 
 # ------------------------------------------------------------------ the response's structure
