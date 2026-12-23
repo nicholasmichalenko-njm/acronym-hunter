@@ -69,6 +69,9 @@ def seen(t):
 check("what the customer names is one line, not a list", pg.sugg_line.isVisibleTo(w) and pg.sugg_line.text() == "The customer names 9 more"
       and not pg.sugg.isVisibleTo(w) and not seen("Not ours"), pg.sugg_line.text())
 check("the effort's own deliverables start above it", pg.board_split.mapTo(pg, QPoint(0, 0)).y() < pg.sugg_line.mapTo(pg, QPoint(0, 0)).y())
+check("... and lines up with them at the left", pg.sugg_line.mapTo(pg, QPoint(0, 0)).x() <= pg.board_split.mapTo(pg, QPoint(0, 0)).x() + 2)
+check("the panel beside the board fits with nothing picked: no scroll bar", pg.detail.horizontalScrollBar().maximum() == 0,
+      pg.detail.horizontalScrollBar().maximum())
 pg.sugg_line.click(); pump()
 check("a click opens the list, each with Add and Not Ours", pg.sugg.isVisibleTo(w) and len(seen("Add")) == 9 and len(seen("Not ours")) == 9,
       (len(seen("Add")), len(seen("Not ours"))))
@@ -95,6 +98,15 @@ im = bar.grab().toImage(); c = im.pixelColor(im.width() // 6, im.height() // 2)
 t = D.tokens()
 check("Calendar's month bar is quiet: the panel's color, not the accent", c.name() == t["surface2"].lower(), (c.name(), t["accent"]))
 check("... and its month reads (4.5 to 1)", ratio(t["text"], c.name()) >= 4.5, c.name())
+import time
+from skqt.motion import RailMarker
+m = w.findChild(RailMarker)
+for key in ("rules", "calendar", "drafts"):
+    w.go(key); end = time.time() + 1.2
+    while time.time() < end:
+        app.processEvents(); time.sleep(0.02)
+    b = m.group.checkedButton()
+    check(f"the menu's marker ends on the page's own row ({key})", m.geometry() == m.target(b), (m.geometry(), b.text()))
 n = sum(checks)
 print("OK" if n == len(checks) else "FAILED", f"{n}/{len(checks)}", flush=True)
 hangguard.end(0 if n == len(checks) else 1)

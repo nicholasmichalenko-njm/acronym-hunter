@@ -39,6 +39,7 @@ class PreviewPane(QWidget):
         split.addWidget(self.heads)
         self.view = QTextBrowser(); self.view.setOpenLinks(False)
         self.view.setStyleSheet("QTextBrowser{background:#FFFFFF;color:#111111}")   # 4.310.0: the document's paper, in both looks
+        self.view.setViewportMargins(D.SPACE["l"], D.SPACE["m"], D.SPACE["l"], 0)
         split.addWidget(self.view)
         split.setStretchFactor(0, 0); split.setStretchFactor(1, 1); split.setSizes([240, 900])
 

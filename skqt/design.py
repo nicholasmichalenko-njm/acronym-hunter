@@ -529,8 +529,9 @@ class SectionTitle(QLabel):
 class EmptyState(QFrame):
     """What goes here, and the one action that fills it."""
 
-    def __init__(self, title, body, action_text="", on_action=None, also=()):
-        """also: (text, function, tooltip) of a second, plain way in, under the orange one (4.309.0)."""
+    def __init__(self, title, body, action_text="", on_action=None, also=(), width=440):
+        """also: (text, function, tooltip) of a second, plain way in, under the orange one (4.309.0). width: the line's, less
+        in a side panel."""
         super().__init__()
         v = QVBoxLayout(self)
         v.setAlignment(Qt.AlignCenter)
@@ -540,8 +541,8 @@ class EmptyState(QFrame):
         if tip:
             t.setToolTip(tip)
         self.body_text = body
-        b = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(440)
-        b.setMinimumHeight(b.heightForWidth(440) + 4)               # a wrapped line is never cut off
+        b = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(width)
+        b.setMinimumHeight(b.heightForWidth(width) + 4)               # a wrapped line is never cut off
         v.addWidget(b, 0, Qt.AlignCenter)
         if not line:
             b.hide()                                # never setVisible(True) before it has a parent: that is a window

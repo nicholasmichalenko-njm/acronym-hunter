@@ -140,7 +140,7 @@ class Detail(QScrollArea):
         self.c = c
         if c is None:
             self.v.addWidget(D.EmptyState("Pick a deliverable", "Click a card to see its requirements, what changed, its checks, "
-                                          "its context and its files."))
+                                          "its context and its files.", width=360))
             return
         pg = self.page
         top = QHBoxLayout(); self.v.addLayout(top)
