@@ -2,6 +2,12 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.304.0": ["In Shred, every piece says where it goes: a section of the outline, or Formatting, at the top of the menu and beside "
+                "the page. Show in Matrix and Show in Formatting open it there.",
+                "Match a customer heading to a section once. With Everything under L.4.1 ticked, what you mark under it goes to the same "
+                "section, now and later. Any one piece can be changed on its own.",
+                "A customer heading with no section can be added to the outline from the menu, with the customer's title, or matched to a "
+                "section you have. The outline changes only when you choose it."],
     "4.303.0": ["The app reads the customer's formatting rules more exactly: whose page limit it is (the proposal, a volume, a section "
                 "or each resume), table text apart from body text, every font of a list, what a limit leaves out, foldouts, headers and "
                 "footers, and fonts that are not allowed.",
@@ -781,15 +787,6 @@ WHATS_NEW = {
                "file per person; answers read back and placed in the section for its author.",
                "Color Reviews: every reviewer comment, from the packet or Word comments in the drafts, gets Accept, Reject with a "
                "reason, or Done, with an owner and a due date; the recovery gates hold until every comment has one."],
-    "3.38.1": ["Guardrails for the program itself: every release is checked to open what earlier versions saved, to use only "
-               "approved packages, to stay offline, and to read the test documents as well as before."],
-    "3.38.0": ["Production > Rules: every production rule in one list (Rule 1 to 13 and your own), how each is kept, on or off "
-               "for every effort, and where its values live. Audit and Fix a Copy report each finding under its rule.",
-               "Rule 6: Fix a Copy puts every heading level's number at 0 and its text at one position; templates follow it. "
-               "Styles get a Used on column; an effort's response type renames styles (Rule 4)."],
-    "3.37.0": ["Kickoff packets: one Word file per author with everything for the sections they lead or write: the customer's "
-               "words with their source, how each is scored, objectives, hot buttons, themes, topics, answers, pages and dates.",
-               "Structure Builder shows Everything for this section. Lists to Submit is now part of the Acronym List."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

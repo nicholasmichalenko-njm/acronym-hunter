@@ -180,7 +180,19 @@ def take_format(page, it):
     if got and rec is not None:
         rec["state"] = "accepted"
         SR.save_store(page.host.ws, page.sg)
+    if got:
+        filed_format(page, [it])
     return got
+
+
+def filed_format(page, rows):
+    """4.304.0 (SF-2): the piece says it goes to Formatting, and the pass has dealt with it."""
+    M = M_of(page)
+    page.mark_rows("format", [x["id"] for x in rows])
+    for x in rows:
+        if not CM.kinds_of(x):
+            CM.marks(M)[x["id"]] = __import__("goesto").FORMATTING
+    M.pending = True
 
 
 def heads_menu(page, parent, fn):
@@ -463,7 +475,10 @@ def kind(page, key):
         return None
     for it in rows:
         CM.marks(M).pop(it["id"], None)
-    out = SB.toggle_piece(page, key, rows)
+    with page.R.group():
+        out = SB.toggle_piece(page, key, rows)
+        if out:                                                            # 4.304.0 (SF-2): where its heading is matched
+            __import__("skqt.shredgoesto", fromlist=["x"]).marked(page, rows)
     if out and len(rows) == 1 and rows[0].get("decision") == "Keep":     # 4.128.0 (SM3): the last lead marked
         page.R.last_req = rows[0]["id"]
         if key == "evaluation" and not rows[0].get("goes_with"):       # decision 172: an M is offered the L above it
@@ -602,10 +617,10 @@ def enter(page):
                 return took
             it = next((x for x in M_of(page).items if x["id"] == it["id"]), it)
     M = M_of(page)
-    if CM.kinds_of(it) and it.get("decision") == "Keep" and not CM.sections_of(M, it):
-        want = CM.suggested_section(M, it)
-        if want:
-            place(page, want); took += 1
+    own = (getattr(page, "_goes_pick", None) or {}).get("id") == it["id"]        # 4.304.0: a section he picked in the menu
+    if CM.kinds_of(it) and it.get("decision") == "Keep" and (own or not CM.sections_of(M, it)):
+        if __import__("skqt.shredgoesto", fromlist=["x"]).put(page, it["id"]):      # 4.304.0 (SF-2): the section shown,
+            took += 1                                                               # and its heading matched when ticked
     if not took:
         page.host.status("Nothing suggested for this piece: pick a mark in the menu." if SM.active(page)    # 4.112.0: no number keys
                          else "Nothing suggested for this piece: press 1 to 3, or N for the next piece.")

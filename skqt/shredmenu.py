@@ -279,6 +279,8 @@ def _on(page, key, rows):
         return all(DM.of_piece(_rec(page), x) is not None for x in rows)
     if key == "goes":
         return __import__("goeswith").goes(M, rows)
+    if key == "format":                                      # 4.304.0 (SF-2): the piece says so once it is filed
+        return all(__import__("skqt.shredgoesto", fromlist=["x"]).is_format(page, x) for x in rows)
     return False
 
 
@@ -376,7 +378,7 @@ def refresh(page):
 def _top(page, f, rows):
     """What is selected: its marks so far, its reference, and the suggestion, labelled Suggested in words."""
     col = f.col
-    f.selected = f.suggested = f.take = f.under = None
+    f.selected = f.suggested = f.take = f.sec = f.every = f.goes_add = f.put = f.show = f.goes_to = None
     M = _M(page)
     HL = __import__("skqt.headlines", fromlist=["x"])
     if not rows and HL.picked(page) is not None:              # a heading line picked on the page
@@ -412,21 +414,18 @@ def _top(page, f, rows):
                              lambda _c=False, i=lead["id"]: __import__("skqt.shredlinks", fromlist=["x"]).jump(page, i))
             col.addWidget(f.goes_go)
     CP = __import__("skqt.comppass", fromlist=["x"])
+    GO2 = __import__("skqt.shredgoesto", fromlist=["x"])
     sug = CP._suggested_kind(page, it) if one and not CM.kinds_of(it) else ""
-    want = CM.suggested_section(M, it) if one and (CM.kinds_of(it) or sug) and M.outline and not CM.sections_of(M, it) else ""
-    if one and CM.sections_of(M, it):
-        f.under = QLabel("In Matrix under: " + ", ".join(CM.sections_of(M, it))); f.under.setWordWrap(True); col.addWidget(f.under)
     fmt = one and not CM.kinds_of(it) and not _on(page, "format", rows) and CP.suggests_format(page, it)      # 4.303.0 (SF-1)
-    if sug or want or fmt:
-        words = [f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})"] if fmt else []
-        if sug:
-            words.append(dict(CM.KINDS).get(sug, sug))
-        if want:
-            words.append(f"under {want}, from the heading above")
-        f.suggested = QLabel("Suggested: " + "; ".join(words)); f.suggested.setWordWrap(True)
+    if sug or fmt:
+        words = f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})" if fmt else dict(CM.KINDS).get(sug, sug)
+        f.suggested = QLabel("Suggested: " + words); f.suggested.setWordWrap(True)
         f.suggested.setStyleSheet(f"color:{D.tokens()['accent']};font-style:italic;")
         f.suggested.setToolTip("The app's suggestion. Nothing is marked until you take it")
         col.addWidget(f.suggested)
+    if one:
+        GO2.fill(page, f, col, it, sug, fmt)                          # 4.304.0 (SF-2): Goes to, on every piece
+    if sug or fmt:
         f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
         col.addWidget(f.take)
 
@@ -456,6 +455,8 @@ def pick(page, key):
         if out and key == "format" and rec and rec.get("cat") == "fmt":      # 4.303.0: said by hand: no longer suggested
             rec["state"] = "accepted"
             __import__("suggestrules").save_store(page.host.ws, page.sg)
+        if out and key == "format":
+            CP.filed_format(page, rows)                                       # 4.304.0
         CP.done(page)
     elif key == "contact":
         out = CP.capture(page, "contact")

@@ -1549,6 +1549,13 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+SHRED: WHERE EACH PIECE GOES (4.304.0)
+  - Select a piece: Goes to, at the top of the menu, shows its section of the outline, or Formatting. Pick another section
+    from the list to change it. The label beside the page shows the section's number, or no section yet.
+  - Everything under L.4.1 is ticked the first time: the customer's heading is matched to the section, and what you mark
+    under it goes there by itself. After that a pick changes the one piece, unless you tick the box again.
+  - A heading with no section: Add as a New Section puts the customer's title in the outline, or pick a section you have.
+  - Show in Matrix opens the piece's row; Show in Formatting opens the effort's formatting.
 READ, NOT CONFIRMED (4.303.0)
   - The app reads page limits, fonts, margins and spacing from the customer's documents. A rule it only read says Read,
     Not Confirmed on Rules and the Submission Checklist, and holds nothing: not Submit, the template or the macros.

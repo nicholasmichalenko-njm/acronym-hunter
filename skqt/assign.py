@@ -1501,7 +1501,8 @@ class AssignPage(QWidget):
             if dec == "Keep":                                           # 2.68.0: L or M and its volumes in the margin
                 lmv = it.get("lm") or ""
                 vols = [v.split(" ")[1] if v.lower().startswith("volume ") and len(v.split(" ")) > 1 else v[:6] for v in O.volumes_of_item(self.M, it)]
-                txt = " ".join(x for x in (tag, lmv, iid, ("V " + "+".join(vols)) if vols else "") if x)
+                txt = " ".join(x for x in (tag, lmv, iid, ("V " + "+".join(vols)) if vols else "",
+                                           __import__("skqt.shredgoesto", fromlist=["x"]).margin(self, it)) if x)   # 4.304.0 (SF-2)
             gcol = D.page_color(dec, box.lm or it.get("lm") or "")
 
             def mk(txt=txt, gcol=gcol, y=y):

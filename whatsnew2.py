@@ -1,6 +1,15 @@
 """What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.38.1": ["Guardrails for the program itself: every release is checked to open what earlier versions saved, to use only "
+               "approved packages, to stay offline, and to read the test documents as well as before."],
+    "3.38.0": ["Production > Rules: every production rule in one list (Rule 1 to 13 and your own), how each is kept, on or off "
+               "for every effort, and where its values live. Audit and Fix a Copy report each finding under its rule.",
+               "Rule 6: Fix a Copy puts every heading level's number at 0 and its text at one position; templates follow it. "
+               "Styles get a Used on column; an effort's response type renames styles (Rule 4)."],
+    "3.37.0": ["Kickoff packets: one Word file per author with everything for the sections they lead or write: the customer's "
+               "words with their source, how each is scored, objectives, hot buttons, themes, topics, answers, pages and dates.",
+               "Structure Builder shows Everything for this section. Lists to Submit is now part of the Acronym List."],
     "3.36.0": ["Effort > Effort Formatting: this effort's fonts, sizes, margins, headings and header and footer on top of the "
                "Company Standards (Default), for every volume or one, with the RFP's rules beside each value.",
                "Make it global sends an effort's value to the Company Standards (Default) (with Undo). Production Standards now edits "
