@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.319.0": ["Authors, on the Overview, starts with people (your words of 2026-12-23: \"add a data call is not waht i was expecting in the authors tab\"; your pick: \"Add people first\"). Its first button is Add People..., which puts names on the effort. Everyone on the effort has a row: the sections they lead or write, or No Section Yet. Give a Section in Matrix opens the matrix where you set who leads each section.",
+                "Add a data call... is off the tab. A data call already in an effort still shows on its owner's row and goes in their packet. Settings > Show the pages set aside brings the command back under More."],
     "4.318.0": ["The Decision Card is quicker to click. The four choices used most are large buttons in strong colors, right under Add to Effort "
                 "List: Not in This Effort, Not Text, Ordinary Word and Edit the Find. The rest sit below them, smaller, in rows by kind.",
                 "Never a Term is now red, so it no longer looks like the orange Add button. The Quick Bar uses the same red."],
