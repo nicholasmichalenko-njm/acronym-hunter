@@ -1025,7 +1025,6 @@ class DeliverablesPage(QWidget):
         top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))     # 4.309.0: last on the right, the only orange one
         self.sugg = D.Card("The customer documents name these", "Add each one the effort owes, or say it is not ours.")
         self.sugg_box = QVBoxLayout(); self.sugg.body.addLayout(self.sugg_box)
-        v.addWidget(self.sugg)
         from .delivboardview import Board, Detail
         self.board_split = QSplitter(Qt.Horizontal)
         bsa = QScrollArea(); bsa.setWidgetResizable(True); bsa.setFrameShape(QFrame.NoFrame)
@@ -1056,8 +1055,18 @@ class DeliverablesPage(QWidget):
         row.addStretch(1)
         v.addWidget(self.list_box, 1)
         self.list_box.hide()
+        self.sugg_line = D.button("", "ghost", lambda: self.show_named(not self.sugg_open))    # 4.310.0 (the page audit, fix 9):
+        v.addWidget(self.sugg_line, 0, Qt.AlignLeft)                    # the effort's own first; what the customer names is one
+        v.addWidget(self.sugg); self.sugg_open = False                  # line under them that opens the list
         from . import delivextras as DX                              # 3.62.0: each deliverable's page, groups, Arrange
         DX.install(self)
+
+    def show_named(self, on):
+        self.sugg_open = bool(on) and self.sugg_box.count() > 0
+        self.sugg.setVisible(self.sugg_open)
+        self.sugg_line.setToolTip("Fold the list" if self.sugg_open else "Deliverables the customer's documents name that are "
+                                  "not on this page yet: add each one the effort owes, or say it is not ours")
+        return self.sugg_open
 
     def open_deliverable(self, did, tab=None):
         from . import delivextras as DX
@@ -1201,7 +1210,7 @@ class DeliverablesPage(QWidget):
             if w is not None:
                 w.setParent(None); w.deleteLater()
         sg = DL.suggestions(rec, rows)
-        self.sugg.setVisible(bool(sg))
+        self.sugg_line.setText(f"The customer names {len(sg)} more"); self.sugg_line.setVisible(bool(sg))
         __import__("skqt.emptyview", fromlist=["x"]).deliverables(self, not self.cards and not sg)   # 4.62.0
         for r in sg:
             line = QWidget(); hl = QHBoxLayout(line); hl.setContentsMargins(0, 0, 0, 0)
@@ -1209,6 +1218,7 @@ class DeliverablesPage(QWidget):
             hl.addWidget(D.button("Add", None, lambda _=False, k=r["key"]: self.add_suggested(k)))
             hl.addWidget(D.button("Not ours", "ghost", lambda _=False, k=r["key"], s=r["subject"]: self.dismiss(k, s)))
             self.sugg_box.addWidget(line)
+        self.show_named(self.sugg_open)
 
     def add_suggested(self, key):
         import deliverables as DL

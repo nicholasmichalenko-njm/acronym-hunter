@@ -160,6 +160,9 @@ def qss(t):
 QWidget {{ color: {t['text']}; }}
 QMainWindow, QDialog, QWidget#page {{ background: {t['bg']}; }}
 QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; border: none; }}
+QCalendarWidget QWidget#qt_calendar_navigationbar {{ background: {t['surface2']}; }}
+QCalendarWidget QToolButton {{ background: transparent; border: none; color: {t['text']}; font-weight: 600; padding: 4px 8px; }}
+QCalendarWidget QToolButton:hover {{ color: {t['accent']}; }}
 QToolTip {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border']}; padding: 4px 6px; }}
 QLabel[role="display"] {{ font-size: {TYPE['display']}pt; font-weight: 700; }}
 QLabel[role="title"] {{ font-size: {TYPE['title']}pt; font-weight: 600; }}

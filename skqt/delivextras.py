@@ -15,8 +15,8 @@ def install(page):
     from .delivpage import DeliverableView
     lay = page.layout()
     page.all_box = QWidget(); av = V(page.all_box); av.setContentsMargins(0, 0, 0, 0)
-    for w in (page.sugg, page.board_split, page.list_box):
-        lay.removeWidget(w); av.addWidget(w, 1 if w is not page.sugg else 0)
+    for w in (page.board_split, page.list_box, page.sugg_line, page.sugg):
+        lay.removeWidget(w); av.addWidget(w, 0 if w in (page.sugg_line, page.sugg) else 1)
     page.stack = QStackedWidget(); page.stack.addWidget(page.all_box)
     page.one = DeliverableView(page); page.stack.addWidget(page.one)
     lay.addWidget(page.stack, 1)

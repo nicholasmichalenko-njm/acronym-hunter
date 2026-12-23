@@ -57,7 +57,7 @@ def deliverables(page, empty):
     L = page.layout()
     for i in range(1, L.count()):                    # the board or the list (one stack), not the customer's suggestions
         x = L.itemAt(i).widget()
-        if x is not None and x is not w and x is not page.sugg:
+        if x is not None and x is not w and x not in (page.sugg, page.sugg_line):
             x.setVisible(not empty)
     w.setVisible(empty)
     return empty

@@ -48,7 +48,7 @@ class RulesPage(QWidget):
         super().__init__()
         self.host = host
         self._loading = False
-        outer = QVBoxLayout(self); outer.setContentsMargins(0, 0, 0, 0); outer.setSpacing(D.SPACE["m"])
+        outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); outer.setSpacing(D.SPACE["m"])
         top = D.Card("Rules", "Every rule that shapes a document: what it says, the value you can change, where the value "
                      "came from and how it is kept.")
         self.summary = QLabel(""); self.summary.setTextFormat(Qt.RichText); self.summary.setWordWrap(True); top.add(self.summary)

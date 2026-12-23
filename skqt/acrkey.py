@@ -14,7 +14,7 @@ def install(page, bar):
     """The Key button on Decide's bar; the page's own key (op.legend_w) moves into what it opens."""
     op = page.onpage
     panel = QFrame(page, Qt.Popup)
-    panel.setObjectName("card")
+    panel.setProperty("card", "true")
     v = QVBoxLayout(panel); v.setContentsMargins(D.SPACE["m"], D.SPACE["m"], D.SPACE["m"], D.SPACE["m"]); v.setSpacing(D.SPACE["s"])
     row = op.legend_row
     while row.count():

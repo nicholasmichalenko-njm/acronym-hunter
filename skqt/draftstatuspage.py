@@ -78,7 +78,7 @@ class DraftStatusPage(QWidget):
         self.card.add(self.v_table)
         f = QFormLayout(); self.card.body.addLayout(f)
         self.wpp = QSpinBox(); self.wpp.setRange(100, 1500); self.wpp.setSingleStep(25); self.wpp.setValue(SR.WORDS_PER_PAGE)
-        self.wpp.setSuffix(" words a page")
+        self.wpp.setSuffix(" words a page"); self.wpp.setMaximumWidth(180)
         self.wpp.valueChanged.connect(lambda val: self._keep_wpp(val))
         f.addRow("Pages from words", self.wpp)
         self.sum = self.card.add(D.label("Not read yet.", "muted"))
