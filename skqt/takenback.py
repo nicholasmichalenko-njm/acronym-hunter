@@ -46,7 +46,8 @@ def bring(op, t):
     def undo():
         GO.again(s, t, locs)
         for x, crop in old:
-            ET.add(s, "not text", t, "", [key], crop=crop)
+            kept = {k: v for k, v in x.items() if k not in ("id", "crop")}         # its time and any other key, as they were
+            ET.add(s, "not text", t, x.get("right", ""), [key], crop=crop, extra=kept)
         try:
             NT.put_back(off)
         except OSError:                                    # the list is open in Excel: the page is still as it was

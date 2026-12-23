@@ -37,16 +37,16 @@ CROPS = "training_crops"
 CROP_NAME = re.compile(r"^[0-9a-f]{12}\.png$")
 
 
-def add(s, kind, read, right="", places=(), crop=None):
+def add(s, kind, read, right="", places=(), crop=None, extra=None):
     """One sample for the effort of session s (no effort: nothing is kept). crop (3.80.0): the picture's part as a PIL
-    image, kept as training_crops/<id>.png beside the samples. Returns the sample or None.
+    image, kept as training_crops/<id>.png beside the samples. extra: as add_at. Returns the sample or None.
     4.159.0 (D27): nothing is kept in SCIF-ready, nor for an effort above CUI or with its sensitivity not set
     (secure.training_ok, the rule the status line states)."""
     import secure
     root = _root(s)
     if not root or getattr(s, "effort", None) is None or not secure.training_ok():
         return None
-    return add_at(root, kind, read, right, places, crop)
+    return add_at(root, kind, read, right, places, crop, extra)
 
 
 def add_at(root, kind, read, right="", places=(), crop=None, extra=None):
