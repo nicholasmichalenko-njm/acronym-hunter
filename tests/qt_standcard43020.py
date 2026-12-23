@@ -55,6 +55,11 @@ n_, of_ = w.finish_line.s["done"], w.finish_line.s["of"]
 w.go("overview"); app.processEvents()
 check("the counts agree with the tool's line", S.rows["documents"].r["says"].startswith(f"{n_} of {of_} done"), (n_, of_, S.rows["documents"].r["says"]))
 
+check("every row has its percentage, and its bar is the same (4.325.0)", all(r.pct.text() == f"{r.bar.value()}%" and r.pct.isVisibleTo(w) for r in S.rows.values()),
+      [(k, r.pct.text(), r.bar.value()) for k, r in S.rows.items()])
+check("... the state and the percentage never touch", all(r.state.fontMetrics().horizontalAdvance(st) + r.pct.fontMetrics().horizontalAdvance("99%") + 8 <= SC.WIDE
+      for r in S.rows.values() for st in DL.STATES))
+
 # opening a row, by mouse and by keyboard
 S.rows["techedit"].name.setFocus(); QTest.mouseClick(S.rows["techedit"].name, Qt.LeftButton); app.processEvents()
 k1, k2 = f"techedit|{ids['I']}", f"techedit|{ids['II']}"
@@ -97,6 +102,17 @@ check("... opened: on the job itself, and only there", orange() == [k2] and not 
 check("the view is kept for the next time", modes.settings().get(SC.VIEW_KEY) == "docs" and SC.StandCard(w).view == "docs")
 S.rows[f"shred|{c['id']}"].btn.click(); app.processEvents()
 check("a customer's document opens Shred", w.stack.currentWidget() is w.assign_page)
+
+# 4.325.0: one tick, on Shred's check box or in the line's list
+import donefacts as DF
+f_, rid = "Section L.docx", f"shred|{c['id']}"
+w.assign_page.file = f_; w.assign_page.mark_reviewed(True); w.go("overview"); app.processEvents()
+check("a document marked shredded on Shred is complete on the board", SB.every(w.board)[rid]["state"] == DL.COMPLETE and S.rows[rid].pct.text() == "100%", SB.every(w.board)[rid])
+w.go("assign"); app.processEvents()
+w.finish_line.tick("read", False, c["id"], c["versions"][-1]["id"]); app.processEvents()
+check("... and unticked in the list, Shred's mark is off too", f_ not in w.assign_page.reviewed(), w.assign_page.reviewed())
+w.go("overview"); app.processEvents()
+check("... and the board says so", SB.every(w.board)[rid]["state"] != DL.COMPLETE, SB.every(w.board)[rid])
 
 # formatting: Audit on the draft, listed for it
 w.go("overview"); S.go(SB.every(w.board)[f"formatting|{ids['I']}"]); app.processEvents()

@@ -5830,3 +5830,10 @@ AUTHORS STARTS WITH PEOPLE (4.319.0)
   - Give a section in Matrix opens Matrix, By section: double-click a section's Lead and pick the person.
   - Add a data call... is off the tab. One already in the effort still shows on its owner's row and goes in their packet.
     With the pages set aside showing (Settings), the command is under More again.
+
+PROGRESS ON WHERE THINGS STAND (4.325.0)
+  - Every row on the Overview's Where Things Stand has a percentage beside its state. It counts the work itself, so a
+    job half done reads 50%. Only a Complete row reads 100%.
+  - Open Shred's row for each document: how many of its pieces are decided, and whether it was read to the end. When
+    every piece is decided and the document is not ticked done yet, it reads 99%.
+  - Ticking a document done on Shred, or in the list under Shred's title, is the same tick.

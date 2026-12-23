@@ -1,5 +1,5 @@
 """The board "Where things stand" on the Overview (4.302.0, BD-C; claude/stationkeeper-where-things-stand-direction.md): a switch, By
-Job or By Document; each row says its count and its state in words, with a bar, and has one button; a row with rows under it
+Job or By Document; each row says its count, its state in words and its percentage (4.325.0), with a bar, and has one button; a row with rows under it
 opens to them. The one orange button goes to where the person stopped. What the rows are: standboard.py. Nothing leaves
 the PC.
 
@@ -26,6 +26,7 @@ TONE = {DL.COMPLETE: "ok", DL.IN_PROGRESS: "warn", DL.LOOK_AGAIN: "accent", DL.W
 
 JOBS = frozenset(DL.NAME.values()) | {SB.WHOLE_NAME}
 HIGH = 50                                                # a row: a name and a line under it
+WIDE = 176                                               # the state, its percentage and the bar
 IN = 14                                                  # where the words start, past the arrow
 
 
@@ -91,9 +92,11 @@ class Row(QFrame):
         self.pages.setVisible(bool(r["pages"])); g.addWidget(self.pages, *((1, 1, 1, 1) if name else (0, 1, 2, 1)), Qt.AlignRight | Qt.AlignVCenter)
         tone = TONE[r["state"]]
         self.state = D.label(("✓ " if r["state"] == DL.COMPLETE else "") + r["state"], None, wrap=False)
-        D.themed(self.state, lambda t: f"color:{t[tone]};font-weight:600"); self.state.setFixedWidth(150); g.addWidget(self.state, 0, 2)
-        self.bar = QProgressBar(); self.bar.setRange(0, 100); self.bar.setValue(int(round(100 * r["part"]))); self.bar.setTextVisible(False)
-        self.bar.setFixedSize(150, 6); self.bar.setAccessibleName(f"{r['name']}: {self.bar.value()} percent")
+        D.themed(self.state, lambda t: f"color:{t[tone]};font-weight:600"); self.state.setFixedWidth(WIDE); g.addWidget(self.state, 0, 2)
+        n = SB.percent(r)
+        self.pct = D.label(f"{n}%", "muted", wrap=False); g.addWidget(self.pct, 0, 2, Qt.AlignRight)
+        self.bar = QProgressBar(); self.bar.setRange(0, 100); self.bar.setValue(n); self.bar.setTextVisible(False)
+        self.bar.setFixedSize(WIDE, 6); self.bar.setAccessibleName(f"{r['name']}: {self.bar.value()} percent")
         D.themed(self.bar, lambda t: f"QProgressBar{{background:{t['border']};border:none;border-radius:3px;}}QProgressBar::chunk{{background:{t[tone]};border-radius:3px;}}")
         g.addWidget(self.bar, 1, 2)
         go = card.orange(r)

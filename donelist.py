@@ -3,10 +3,11 @@ one's lines, and where a job stands. The app ticks the lines it can count (donef
 workrecord.py for what a tool found on a draft); a person ticks the by-eye ones, with their name and the draft. The line
 at the top of each tool (skqt/finishline.py) shows it; nothing here locks anything (call d).
 
-status(job, facts, rec, place, out) -> {"job", "name", "lines", "done", "of", "state", "says", "label"}
+status(job, facts, rec, place, out) -> {"job", "name", "lines", "done", "of", "part", "state", "says", "label"}
+    part (4.325.0): 0 to 1, how much is done, where a line half done counts as half
     facts {line: {"left", "total", "detail", "wait", "none", "parts", "says"}, "basis": {line: what a tick is given on}}
         left 0 is done; wait: how many are with other people; none: why the line does not apply (it is not counted);
-        begun: the work was started, whatever is done; parts [{"key", "name", "basis"}]: one tick each; says: what is wrong, in words. A line the facts do not name is read from the record.
+        begun: the work was started, whatever is done; parts [{"key", "name", "basis", "marked"}]: one tick each (marked: when it was ticked on the tool's own page); says: what is wrong, in words. A line the facts do not name is read from the record.
     place: the document and draft (workrecord.where) for the jobs done draft by draft (BY_DRAFT); the others are the
         effort's (EFFORT)
 Rules only (No AI); no Qt; nothing leaves the PC."""
@@ -128,14 +129,27 @@ def _count(f):
     return f"{total} of {total}" if left == 0 and total else "Done" if left == 0 else "Not yet"
 
 
-def _ticked(e, basis):
-    """(done, look again, the words) for a by-eye tick."""
+def _ticked(e, basis, marked=""):
+    """(done, look again, the words) for a by-eye tick. marked: ticked on the tool's own page, for what is there now."""
+    if marked and (not e or e.get("basis") != basis):
+        return True, False, day(marked) or "Done"
     if not e or not e.get("done"):
         return False, False, "Tick when checked"
     by = ", ".join(x for x in (e.get("by"), day(e.get("at"))) if x)
     if basis is not None and e.get("basis") != basis:
         return False, True, f"{by}. Changed since, look again"
     return True, False, by
+
+
+def _share(r):
+    """How much of one line is done, 0 to 1: what is left of its total, or of its documents."""
+    if r["done"]:
+        return 1.0
+    if r.get("parts"):
+        return sum(p["done"] for p in r["parts"]) / len(r["parts"])
+    if not r.get("total") or r.get("left") is None:
+        return 0.0
+    return max(0.0, (r["total"] - r["left"] - r["wait"]) / r["total"])
 
 
 def status(job, facts, rec, place=None, out=None):
@@ -154,7 +168,7 @@ def status(job, facts, rec, place=None, out=None):
         elif f and "parts" in f:
             row["parts"] = parts = []
             for p in f["parts"]:
-                done, again, says = _ticked(have.get(_key(line, p["key"])), p.get("basis"))
+                done, again, says = _ticked(have.get(_key(line, p["key"])), p.get("basis"), p.get("marked"))
                 parts.append(dict(p, done=done, again=again, detail=says))
             n = sum(p["done"] for p in parts)
             row.update(done=bool(parts) and n == len(parts), again=any(p["again"] for p in parts),
@@ -167,7 +181,7 @@ def status(job, facts, rec, place=None, out=None):
         else:
             f = f if f is not None else e
             if f is not None:
-                row.update(done=f.get("left") == 0 and not f.get("wait"), wait=f.get("wait") or 0, detail=_count(f), left=f.get("left"))
+                row.update(done=f.get("left") == 0 and not f.get("wait"), wait=f.get("wait") or 0, detail=_count(f), left=f.get("left"), total=f.get("total"))
                 begun = begun or bool(f.get("begun")) or (f.get("total") or 0) > (f.get("left") or 0)
             elif o:
                 row.update(again=True, detail=f"{'Done' if o.get('done') else 'Checked'} on {was.get('label') or 'the last draft'}, look again")
@@ -188,4 +202,4 @@ def status(job, facts, rec, place=None, out=None):
         state = IN_PROGRESS if of and (n or begun) else NOT_STARTED
     label = place.get("label") or facts.get("label") or ""
     says = f"{state}: {n} of {of} done" + (f" on {label}" if label else "") if of else f"{state}: no lines apply"
-    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "state": state, "says": says, "label": label}
+    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "part": sum(map(_share, mine)) / of if of else 0.0, "state": state, "says": says, "label": label}

@@ -1,6 +1,10 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.324.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.325.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.26.1": ["Acros & Abs: select finds side by side and the bar combines them into one term, said before you press.",
+               "Not a term is for this page only; everywhere in this effort is the second choice.",
+               "The tabs are On the page, Everything found and Effort list. The page shows beside the list.",
+               "On the page has a document picker that follows the document open in Shred."],
     "4.26.0": ["Shred: select pieces and a bar shows above them with the types, Combine, Split and Take the selected suggestions.",
                "This document is shredded is a checkbox. Add missed text: drag a box, right-click inside it.",
                "A piece typed Rule or Date has Make it checked... on its pane. Counts say not shredded.",

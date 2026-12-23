@@ -993,6 +993,7 @@ class AssignPage(QWidget):
         else:
             done.pop(self.file, None)
         self.host.ws.set("assign_reviewed", done)
+        __import__("skqt.finishline", fromlist=["x"]).shredded(self.host, self.file, on)     # 4.325.0: the same tick as the line's
         if on:
             diag.activity("assign_file_reviewed")
         else:

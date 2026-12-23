@@ -203,6 +203,8 @@ class FinishLine(QPushButton):
         ok = DL.tick(rec, s["job"], line, on, place, basis if part else self.basis.get(line), self.me(), part)
         if not ok:
             self.main.status("The effort's work record cannot be written now, so the tick was not kept. Try again in a moment.")
+        if ok and part and s["job"] == "shred":            # 4.325.0: Shred's own check box is the same tick
+            DF.mark_shredded(self.main.ws, part, on); self.main.assign_page.show_queue()
         self.worked(); self._keep_work()
         diag.activity("done_line_ticked", n=int(bool(on)))
         self.refresh()
@@ -217,6 +219,17 @@ class FinishLine(QPushButton):
         DL.leave_out(self.main.ws, self.s["job"], line, on)
         self.refresh()
         return True
+
+
+def shredded(host, file, on):
+    """A document ticked on Shred: the line under the title and the board hold the same tick (4.325.0)."""
+    line = getattr(host, "finish_line", None)
+    try:
+        DF.shredded(WR.Record(host.ws), host.ws, file, on, line.me() if line is not None else None)
+        if line is not None:
+            line.soon()
+    except Exception:  # noqa: BLE001  the check box holds its own mark, which the line reads too
+        diag.swallowed()
 
 
 class Panel(QDialog):

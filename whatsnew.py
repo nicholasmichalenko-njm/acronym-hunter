@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.325.0": ["Fixed: on Where Things Stand, a document in Shred now shows its own progress, such as 54 of 93 pieces decided, in place of Not started.",
+                "Every row shows its percentage beside its state. It counts the work itself, so a job half done reads 50%, and 100% means Complete.",
+                "Ticking a document done on Shred is now the same tick as Each document is read to the end, in either place."],
     "4.324.0": ["Buttons are always wide enough for their words. The words on the buttons of a question, such as Update Now, were cut at both ends; "
                 "so were those of a button you had picked or reached with Tab. A button no longer changes size when it is picked.",
                 "At Size 110 to 150%, or on a small screen, the Acronyms page no longer runs off the right side of the screen: its title gets smaller "
@@ -768,10 +771,6 @@ WHATS_NEW = {
                "Your next step and the path, up to four counts that open where each is fixed, the deliverables, the Wall of Truth line.",
                "The calendar's next dated things, the customer, and the last three things that happened.",
                "The cards the Dashboard had are the next tab, All cards."],
-    "4.26.1": ["Acros & Abs: select finds side by side and the bar combines them into one term, said before you press.",
-               "Not a term is for this page only; everywhere in this effort is the second choice.",
-               "The tabs are On the page, Everything found and Effort list. The page shows beside the list.",
-               "On the page has a document picker that follows the document open in Shred."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
