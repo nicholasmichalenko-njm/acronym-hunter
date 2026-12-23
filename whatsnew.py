@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.314.0": ["Whose job each one is (your pick of 2026-12-22: \"Role first, then assign by name\"). On the Overview's board, Mine shows the jobs that are yours and Everyone shows them all. Yours are the ones given to you by name, and the ones given to nobody that your role opens. The orange button goes to one of yours first.",
+                "Whose Jobs, on the board, is where the proposal manager gives a job to a person, or one draft of it to someone else. The name shows on its row, and the job is on that person's My Work until it is complete."],
     "4.306.1": ["Fixed: the app could close by itself while opening, or whenever its window stopped answering for five seconds. The part of the app "
                 "that records a freeze was ending it. It still records where the app was busy, and the app carries on."],
     "4.306.0": ["Shred shows what may be missed: Not Marked Yet, on the top line, counts the pieces with shall, must, should or will that nobody "
@@ -780,17 +782,6 @@ WHATS_NEW = {
     "3.49.0": ["Production > Formatting Standards: the fundamentals as a library, each item named, tagged by effort type and fully editable. Import from a Word file keeps everything at once or nothing, and can be taken back. Your standards are brought in as library items."],
     "3.48.0": ["Quick Parts take the template's fonts unless you keep their own. Insert a field lists header and footer fields by name. Drag a library item onto a section. Effort Formatting's footer box sets Rule 7's team line."],
     "3.47.0": ["Pictures are prepared for reading by this program's own code instead of OpenCV. It reads the same words, and the program is about 86 MB smaller."],
-    "3.46.1": ["The program comes with a complete, cited record of what it is built from: every package and bundled library, its license, who maintains it and from where. Nothing you use changes."],
-    "3.46.0": ["My Work lists the data calls you owe and your sections' draft status (not started, over budget, requirements "
-               "removed). The Effort Dashboard has a Drafts and data calls card. New efforts' Author drafts stage has the gate "
-               "goal Every section drafted, from Draft Status."],
-    "3.45.0": ["Production Standards goes by layer: Building blocks, Components, Document sections, Checks, Library. Document "
-               "sections (Document parts before): each section's page setup and what it starts with (response elements, Quick "
-               "Parts, placeholders), put in by Make templates and kept in the setup. Sections in order edits your own sections too."],
-    "3.44.0": ["Import from a file is one browser of the file: by layer (building blocks, components, sections), each item "
-               "New, Same as the library or Differs (saying what differs), with a picture; take items from every group at "
-               "once. Each Word section of a file can be kept. The template library is a page of Production Standards with "
-               "pictures, a search, layers and where each item is used."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
