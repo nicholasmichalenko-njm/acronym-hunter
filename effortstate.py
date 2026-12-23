@@ -287,8 +287,7 @@ class State:
         d = nxt or dates[-1]
         try:
             import custqa as CQ
-            c = CQ.counts(self.rec)
-            pending = c.get("Draft", 0) + c.get("Approved", 0)
+            pending = len(CQ.unsent(self.rec))
         except Exception:
             diag.swallowed()
             pending = 0
@@ -335,10 +334,9 @@ class State:
                 out.append(("stage", f"{s['name']} is {s['over']} day{'s' if s['over'] != 1 else ''} past its planned end", s["end"]))
             if s["late_start"]:
                 out.append(("stage", f"{s['name']} was planned to start {R.short_date(s['start'].isoformat())}", s["start"]))
-        q = next((x for x in self.cal_extra() if x[1] == "questions"), None)
-        if q and q[0] < today and r.open_questions():
-            out.append(("questions", f"Questions were due to the customer {R.short_date(q[0].isoformat())}; "
-                                     f"{len(r.open_questions())} still open here", q[0]))
+        q = self.questions_due(today)                       # 4.320.0 (QA-1): the customer questions; it counted our own open notes
+        if q and q["days"] < 0 and q["pending"]:
+            out.append(("questions", f"Questions were due to the customer {R.short_date(q['date'].isoformat())}; {q['pending']} not sent", q["date"]))
         return sorted(out, key=lambda x: (x[2] or today))
 
     def dashboard(self, today=None):

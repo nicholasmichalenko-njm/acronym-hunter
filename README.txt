@@ -1607,6 +1607,46 @@ CHOICES MADE ON PURPOSE (4.315.0)
   - Submission Check says when comments by Stationkeeper are left in a file. Copy without Them, under On Purpose, makes a
     copy without them; comments by people stay. The draft itself is never changed.
 
+QUESTIONS TO THE CUSTOMER, UNTIL THEY ARE SENT (4.320.0)
+  - A line at the top of the Overview says how many customer questions there are, how many are approved and when they are
+    due. It appears by itself with the first question, or with a Questions due date in the Calendar, and turns to a warning
+    color when they are late. Open goes to Customer Q&A.
+  - The same line is on Deliverables. It is worked out from Customer Q&A, so there is nothing to keep up to date, and it is
+    never one of the volumes to submit.
+  - Once they are sent the line is quiet and says how many are answered. New questions bring it back for those only.
+  - Customer Q&A > More: Mark as Submitted, and Not Sending. A question marked Not Sending stays on the list, holds nothing
+    open and is left out of an export.
+
+THE CUSTOMER'S ANSWERS (4.321.0)
+  - Put the customer's Q&A file (Excel, Word or PDF) in Documents with the type Q&A. The Overview says answers are in, and
+    Customer Q&A offers the file: Read the Answers. Nothing is read until you press it. Not This One sets the file aside.
+  - Customer Q&A has two views: Our Questions, and Answers. Answers lists what the customer answered, to you and to every
+    other company. An answer to one of your questions fills it in. When the words are only close, or a number in them
+    differs, the app asks whether it is yours.
+  - Nothing takes effect until it is reviewed. The proposal manager reviews; a question's owner can review that one. Pick
+    what the answer does and press Save and Next:
+      Explains a Requirement: it stays with that requirement in Shred, the Matrix and the author's packet.
+      Gives a Fact We Will Repeat: it goes on this effort's Wall of Truth, with the answer as its source.
+      Nothing for Us: it is marked reviewed.
+  - A reviewed answer can be changed later: Show All, click it, pick again. What the first pick did is taken back.
+  - A second file repeats nothing. An answer that changed comes back to be reviewed, with the one before it shown.
+  - An answer typed by hand, in the app or the effort workbook, waits for its review too. Answers from before 4.321.0 do not.
+
+AN ANSWER THAT CHANGES A REQUIREMENT (4.322.0)
+  - On Customer Q&A, Answers, pick Changes a Requirement, find the requirement, and write the new direction. It starts from
+    the customer's words; make it yours. It is used at once: beside the requirement in Shred, the Matrix, the setup document
+    and the author's packet, and on the section lead's My Work. The requirement's own words never change.
+  - It is marked "Not in an amendment yet". The customer changes a requirement by amending the solicitation, so an answer
+    alone can still be taken back.
+  - When an amendment is added to Documents (or a final RFP or conformed copy arrives), the Overview says how many marked
+    requirements to check against it. Open lists them, each with the amendment's closest words. Pick one:
+      It Is in the Amendment: the mark comes off and the answer stays with the requirement.
+      The Amendment Says Otherwise: the amendment is what counts. The new direction leaves the Matrix and the packet; the
+      record keeps it.
+      Not in This One: the mark stays, and the next amendment asks again.
+    Mark It Again undoes a clear.
+  - Submission Check warns about each requirement still marked. It does not count as a fail.
+
 WHOSE JOB EACH ONE IS (4.314.0)
   - On the board on the Overview, Mine shows the jobs that are yours and Everyone shows them all; the one you pick is kept.
     Yours are the ones given to you by name (your name in Settings) and the ones given to nobody that your role opens.

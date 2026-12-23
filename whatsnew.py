@@ -2,6 +2,21 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.322.0": ["When the customer's answer changes a requirement, say so: Changes a Requirement puts the new direction beside it in Shred, the Matrix, the "
+                "setup document and the author's packet, marked Not in an amendment yet. The customer's own words are not changed.",
+                "When an amendment comes in, the Overview asks you to check the marked requirements against it, with its closest words shown. A person clears each "
+                "mark: it is in the amendment, the amendment says otherwise, or not in this one.",
+                "Submission Check warns about any requirement still marked."],
+    "4.321.0": ["The customer's Q&A file is read for you. When it is in Documents with the type Q&A, Customer Q&A offers it: Read the Answers fills in the "
+                "answers to your questions and lists every other company's question and answer too. It reads Excel, Word and PDF.",
+                "Each answer waits for a person, who says what it does: explains a requirement (it stays with it in Shred, the Matrix and the author's packet), "
+                "gives a fact we will repeat (the effort's Wall of Truth, with the answer as its source), or nothing for us.",
+                "When a question is only close to one of yours, the app asks instead of guessing. The Overview counts what is left: Answers in, 9 to review."],
+    "4.320.0": ["Questions to the Customer has its own line at the top of the Overview until the questions are sent: how many there are, how many "
+                "are approved, and when they are due. Open goes to Customer Q&A. It is on Deliverables too, and never counts as a volume to submit. "
+                "New questions after a set went out bring the line back for those only.",
+                "Customer Q&A has Mark as Submitted, and Not Sending for a question you decided to keep to yourselves.",
+                "Fixed: \"Questions were due\" counted your own open notes. It now counts the questions for the customer that were not sent."],
     "4.319.0": ["Authors, on the Overview, starts with people (your words of 2026-12-23: \"add a data call is not waht i was expecting in the authors tab\"; your pick: \"Add people first\"). Its first button is Add People..., which puts names on the effort. Everyone on the effort has a row: the sections they lead or write, or No Section Yet. Give a Section in Matrix opens the matrix where you set who leads each section.",
                 "Add a data call... is off the tab. A data call already in an effort still shows on its owner's row and goes in their packet. Settings > Show the pages set aside brings the command back under More."],
     "4.318.0": ["The Decision Card is quicker to click. The four choices used most are large buttons in strong colors, right under Add to Effort "
@@ -757,20 +772,6 @@ WHATS_NEW = {
                "Pages still to look at stop a redline and nothing else. Right-click the row: Prepare it anyway.",
                "An amendment shows on the tile: the source changed, the old redline is kept, prepare a new one.",
                "Drafts > Reviewer markups: a reviewer's commented PDF of a draft, into a copy of your Word file."],
-    "4.25.2": ["Documents: Used for. Right-click a document > Used for and tick For the shred, Reference, Redlined Deliverable, Filled-in Deliverable. Several may be ticked.",
-               "The marks take the place of Role. Shred extracts only what is marked For the shred.",
-               "The filter beside Find shows what is For the shred or Returned to the customer, or one folder.",
-               "Source (Customer or Internal) comes from the folder and can be changed for one file. Folders took the place of categories.",
-               "Add a folder... keeps its nested folders and takes every kind of file."],
-    "4.25.1": ["Put a file into the effort's folder and it is added to Documents by itself, for reference, where it sits. Any kind of file. A line says what came in.",
-               "Documents names the effort's folder above the list; click the path to open it.",
-               "The Trash is a folder you can see: Deleted, in the effort's folder. Only Empty the Trash, in the app, removes anything from it.",
-               "A pasted picture is saved in the effort's folder, with its graphics.",
-               "Left out of the watch: our volumes, Response Setup, Exports, Redlines, Deleted. The customer's folder keeps its table."],
-    "4.25.0": ["Documents is one list. All, Customer and Internal (the new word for Ours) are chips above it; the two tabs are gone.",
-               "The columns: Document, Type, Source, Version, Status. Status is empty unless a document needs you.",
-               "Pages to look at no longer stand before the shred: the panel offers Shred it first.",
-               "The panel says Not shredded, Shred in progress, Shredded."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

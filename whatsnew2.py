@@ -1,6 +1,20 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.319.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.322.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.25.2": ["Documents: Used for. Right-click a document > Used for and tick For the shred, Reference, Redlined Deliverable, Filled-in Deliverable. Several may be ticked.",
+               "The marks take the place of Role. Shred extracts only what is marked For the shred.",
+               "The filter beside Find shows what is For the shred or Returned to the customer, or one folder.",
+               "Source (Customer or Internal) comes from the folder and can be changed for one file. Folders took the place of categories.",
+               "Add a folder... keeps its nested folders and takes every kind of file."],
+    "4.25.1": ["Put a file into the effort's folder and it is added to Documents by itself, for reference, where it sits. Any kind of file. A line says what came in.",
+               "Documents names the effort's folder above the list; click the path to open it.",
+               "The Trash is a folder you can see: Deleted, in the effort's folder. Only Empty the Trash, in the app, removes anything from it.",
+               "A pasted picture is saved in the effort's folder, with its graphics.",
+               "Left out of the watch: our volumes, Response Setup, Exports, Redlines, Deleted. The customer's folder keeps its table."],
+    "4.25.0": ["Documents is one list. All, Customer and Internal (the new word for Ours) are chips above it; the two tabs are gone.",
+               "The columns: Document, Type, Source, Version, Status. Status is empty unless a document needs you.",
+               "Pages to look at no longer stand before the shred: the panel offers Shred it first.",
+               "The panel says Not shredded, Shred in progress, Shredded."],
     "4.24.0": ["All Efforts: Efforts and Archived are two buttons. An archived effort can be deleted from Stationkeeper (right-click); its files stay unless you tick the box.",
                "Dashboard: click the due date to set it. The fold button stays in one place.",
                "Settings is in sections by subject: Appearance, General, Efforts, People, Document types, Shred and responses, Team data and training, Updates and help. Stages, gates and roles and Roles and Preview tools are not shown for now.",

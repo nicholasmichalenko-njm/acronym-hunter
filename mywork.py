@@ -9,7 +9,7 @@ from saydate import day as say_day
 
 KIND_WORDS = {"task": "Task", "question": "Question for you", "custqa": "Customer question", "deliverable": "Deliverable",
               "graphic": "Graphic need", "section": "Section", "requirements": "Requirements", "stage": "Stage",
-              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status", "job": "Job"}
+              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status", "direction": "New direction", "job": "Job"}
 
 
 def _is(person, names):
@@ -66,7 +66,10 @@ def for_effort(name, info, person, load_matrix=True):
     try:
         import custqa as Q
         for q in Q.items(rec):
-            if _is(person, q.get("owner")) and q.get("status") in ("Draft", "Approved"):
+            if _is(person, q.get("owner")) and q.get("to_review"):     # 4.321.0 (QA-2, call d): the owner can review that one
+                items.append({"kind": "custqa", "text": "Review the answer: " + (q.get("question", "") or q.get("quote", "")), "due": "", "id": q.get("id", ""),
+                              "where": q.get("answer_doc", "")})
+            elif _is(person, q.get("owner")) and q.get("status") in ("Draft", "Approved"):
                 items.append({"kind": "custqa", "text": q.get("question", "") or q.get("quote", ""), "due": "", "id": q.get("id", ""),
                               "where": f"{q.get('status', '')}, {q.get('doc', '')}".strip(", ")})
     except Exception:
@@ -119,6 +122,14 @@ def for_effort(name, info, person, load_matrix=True):
                     bits = [dr["status"]] + ([f"{dr['removed']} requirement{_pl(dr['removed'])} removed"] if dr.get("removed") else [])
                     items.append({"kind": "draft", "text": f"{lab}: " + ", ".join(bits), "due": "", "id": lab,
                                   "where": f"read {say_day(str(dr.get('when', '')))}"})
+            import qachanges as QC                    # 4.322.0 (QA-3): their sections' requirements an answer changed
+            new = {}
+            for e in QC.marks(rec):
+                new.setdefault(e["place"].get("id"), []).append(e["text"])
+            for it in (M.items if new else ()):
+                lab = next((s_ for s_ in SD.item_sections(M, it) if s_ in {x["label"] for x in out["sections"]}), "") if it.get("id") in new else ""
+                if lab:
+                    items.append({"kind": "direction", "text": f"{lab}: " + "; ".join(new[it["id"]]), "due": "", "id": it["id"], "where": QC.FLAG})
             mine = [it for it in M.items if it.get("decision") == "Keep" and _is(person, SD.owner_of(M, it))]
             out["reqs"] = len(mine)
             try:

@@ -56,7 +56,7 @@ def _relabel_record(root, mapping):
     import excerpts as EX
     import sectionnotes as SN                      # 3.83.0: notes pointed at a section follow it too
     rec = RR.Record(root)
-    return EX.relabel(rec, mapping) + SN.relabel(rec, mapping)
+    return EX.relabel(rec, mapping) + SN.relabel(rec, mapping) + __import__("sendto").relabel(rec, mapping)   # 4.321.0: what was sent to one
 
 class MainWindow(QMainWindow):
     def __init__(self, app, config_dir, version=""):

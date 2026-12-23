@@ -112,10 +112,8 @@ def section_pack(rec, M, label):
         import diag
         diag.swallowed()
     try:
-        import custqa as Q
-        for q in Q.items(rec):
-            if q.get("sid") in ids and q.get("answer"):
-                out["qa"].append({"question": q.get("question", ""), "answer": q.get("answer", ""), "doc": q.get("answer_doc", "")})
+        import qaanswers as QA                             # 4.321.0 (QA-2): the reviewed ones that stay with a requirement here
+        out["qa"] = [{k: x[k] for k in ("question", "answer", "doc")} for x in QA.for_requirements(rec, ids)]
     except Exception:  # noqa: BLE001
         import diag
         diag.swallowed()
@@ -205,7 +203,7 @@ def _section(d, pack, role):
                 [5360, 1600, 2400])
     if pack["qa"]:
         d.heading("The customer's answers", 2)
-        d.table(["Our question", "The customer's answer", "In"], [[q["question"], q["answer"], q["doc"]] for q in pack["qa"]],
+        d.table(["The question", "The customer's answer", "In"], [[q["question"], q["answer"], q["doc"]] for q in pack["qa"]],
                 [3400, 4360, 1600])
     sb = pack["storyboard"] or {}
     if sb.get("message") or sb.get("approach"):

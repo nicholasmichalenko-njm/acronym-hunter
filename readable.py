@@ -386,6 +386,10 @@ def more(rec, lib, data_dir="", info=None):
                                          [[q.get("n", ""), q.get("status", ""), q.get("category", ""), q.get("doc", ""), Q.where(q),
                                            q.get("quote", ""), q.get("question", ""), q.get("answer", ""), q.get("answer_doc", "")]
                                           for q in Q.items(rec)])
+        import qaanswers as QA, qachanges as QC                                                                                            # 4.321.0
+        out["Customer answers.csv"] = (["Whose question", "Their No.", "Question", "Answer", "Answered in", "What it does", "Where", "In an amendment", "Reviewed by"],
+                                       [["Ours" if x["mine"] else "Another company's", x["no"], x["question"], x["answer"], x["doc"],
+                                         QA.NAME.get(x["pick"], "To review" if x["to_review"] else ""), x["where"], QC.in_words(rec, x["key"]), x["reviewed_by"]] for x in QA.items(rec)])
         import custfocus as F                                                                                             # 2.99.0
         out["Evaluation factors.csv"] = (["Factor", "Subfactor of", "Relative importance", "Their words", "Found in"],
                                          [[f["name"], next((p["name"] for p in F.factors(rec) if p["id"] == f.get("parent")), ""),

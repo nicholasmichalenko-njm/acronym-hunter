@@ -12,7 +12,7 @@ from . import design as D
 from . import progress as PR
 from counted import s as _pl
 
-GO = {"topic": "meetings", "task": "home", "question": "home", "graphic": "home", "custqa": "custqa", "deliverable": "deliverables", "requirements": "assign",
+GO = {"topic": "meetings", "task": "home", "question": "home", "graphic": "home", "custqa": "custqa", "deliverable": "deliverables", "requirements": "assign", "direction": "assign",
       "datacall": "datacalls", "draft": "drafts", "job": "overview"}                    # 3.46.0
 
 

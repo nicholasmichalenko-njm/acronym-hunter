@@ -66,6 +66,12 @@ def now_rows(M, design, ctx=None):
 
 
 # ------------------------------------------------------------------ matching
+def _own(row):
+    """The requirement's words: an answer that came or went since the export does not make it another row (4.321.0)."""
+    import qaanswers as QA
+    return QA.own_words(row.get("text", ""))
+
+
 def _key(row, layout, ref_of=None):
     if layout == "outline":
         if row.get("item"):
@@ -73,7 +79,7 @@ def _key(row, layout, ref_of=None):
         return ("item", _n(" ".join(str(row.get(k, "")) for k in ("section_no", "section_name"))))
     if row.get("id"):
         return ("id", str(row["id"]).strip())
-    return ("ref", _n(row.get("ref") or row.get("reference") or row.get("rfp_ref") or ""), _n(row.get("text", ""))[:200])
+    return ("ref", _n(row.get("ref") or row.get("reference") or row.get("rfp_ref") or ""), _n(_own(row))[:200])
 
 
 def match(a, b, layout):
@@ -95,7 +101,7 @@ def match(a, b, layout):
             for j, s in enumerate(b):
                 if j in used or not s.get("text"):
                     continue
-                rt = difflib.SequenceMatcher(None, _n(r["text"]), _n(s["text"])).ratio()
+                rt = difflib.SequenceMatcher(None, _n(_own(r)), _n(_own(s))).ratio()
                 if rt >= 0.9:
                     cands.append((rt, i, j))
         for _rt, i, j in sorted(cands, reverse=True):

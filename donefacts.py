@@ -75,11 +75,13 @@ def _shred(ws, effort_path, M):
         return {}
     queue = RS.Queue(ws.root).load()
     back = queue.open_items()
-    qs = Q.items(R.Record(ws.root))
-    still = sum(1 for q in qs if q.get("status") != "Answered")
+    rec = R.Record(ws.root)
+    qs = Q.items(rec)
+    new, wait = len(Q.unsent(rec)), len(Q.waiting(rec))   # 4.320.0 (QA-1, call i): one with the customer waits on others
+    came = len(__import__("qaanswers").to_review(rec))     # 4.321.0 (QA-2): an answer nobody reviewed is ours to do
     # 4.313.0 (G11): a line with nothing to do is not counted, so Shred is not 2 of 3 done before it is opened
     return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left", "begun": True} if queue.items else {"none": "No amendment changed a marked piece"},
-            "questions": {"left": still, "detail": f"{still} open" if still else "None open", "begun": True} if qs else {"none": "No question asked"},
+            "questions": {"left": new + came, "wait": wait, "detail": ", ".join(x for x in (f"{new} to send" if new else "", f"{_n(came, 'answer')} to review" if came else "", f"{wait} with the customer" if wait else "") if x) or "None open", "begun": True} if qs or came else {"none": "No question asked"},
             "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"]} for d in docs]}}
 
 
