@@ -231,6 +231,17 @@ GRAPHICS = ("graphics", "Drafts", "Graphics",
    "Needed, In work, Done, and Answered by to link the picture that answers it (or Answers the need on the picture)."],
   ["Documents", "Acronyms"])
 
+CUSTOMER = ("custinfo", "Overview", "Customer",
+  "The customer as a profile: who they are and who buys, the people there, what is being bought, the dates and where the "
+  "proposal goes, and what they stress.",
+  "You need a name, a number or a date of the customer's, or found one to add.",
+  ["Click a value to change it. Enter keeps it; Esc leaves it as it was. Only the proposal manager changes Proposal due.",
+   "Under each value is where it came from. In Shred, Customer info takes a value from the customer's own words, with its page.",
+   "A tag names what in the app uses a value. No tag: only this page, the effort workbook and the backup's copy have it.",
+   "+ Contact adds a person. Click a person's name to change them.",
+   "The line at the end says how many are not filled in. Click it for the list, with where each is usually found."],
+  ["Customer, Solicitation number and Proposal due are the same values as on Effort Settings."])
+
 CALENDAR = ("calendar", "The effort", "Calendar",
   "Every dated thing in the effort on one page: the month with each such day marked, the list of the day you pick, "
   "and the next dated things. The due date, questions due, stages, gate goals, tasks, reviews and meetings feed it "

@@ -34,7 +34,7 @@ TITLE = "Submission Check"                 # 4.91.0: the name on the screen, in 
 WHOLE = "The whole effort"
 OPENS = {"place": "Matrix > Place", "library": "Documents", "audit": "Check a Draft", "checks": "Checks in detail",
          "outline": "Outline", "qa": "Acronyms in the volumes", "studio": "Template Studio",
-         "deliverables": "Deliverables", "custqa": "Customer Q&A", "setups": "Setup",
+         "deliverables": "Deliverables", "custqa": "Customer Q&A", "custinfo": "Customer", "setups": "Setup",
          "draftacr": "Acronyms > First use", "acronyms": "Acronyms > Decide", "acrlist": "Acronyms > Lists"}   # where a line is fixed (4.125.0: the last two; 4.230.0: Lists, the Changes tab is gone)
 FIRST = ("Outline", "Template")            # 4.92.0: a volume's part of the report leads with these two (subsections.py)
 SECTIONS = ("Compliance", "Page limits", "Format rules", "Structure", "Acronyms", "Leftovers", "Markings", "Files")
@@ -426,7 +426,7 @@ def run(volume, ctx=None):
 # ------------------------------------------------------------------ 4.91.0: the whole effort
 def whole(ctx=None):
     """The lines that belong to the effort and not to one volume, which the Final Checks page held: the RFP's written
-    rules (ctx written: [{"text", "check", "phrase", "done"}], docx: the volumes' Word files), the response elements
+    rules (ctx delivery: custinfo.delivery, where the proposal goes, for a person to confirm; written: [{"text", "check", "phrase", "done"}], docx: the volumes' Word files), the response elements
     (ctx elements: elementcheck's rows, or None with no response structure) and the package folder (ctx package:
     pkgcheck's result, or None with no folder chosen). Reads only: a phrase found is not ticked here. Same shape as run()."""
     ctx = ctx or {}
@@ -436,6 +436,10 @@ def whole(ctx=None):
         lines.append(_line("Compliance", "Requirements changed by an answer", HUMAN,
                            f"{len(nay)} not in an amendment yet: " + ", ".join(nay[:6]) + (" ..." if len(nay) > 6 else "")
                            + ". Confirm the amendment has them, or answer the requirement as the solicitation has it.", "custqa"))
+    for x in ctx.get("delivery") or []:                      # 4.328.0 (OS-3): where it goes, for a person to confirm; never a fail
+        goes = "Confirm this is where the proposal goes." if x["label"] == "Submit to" else "Confirm this is where the work is delivered."
+        lines.append(_line("Delivery", x["label"], HUMAN, f"{x['value'].rstrip('. ')} ({x['from']}). {goes}" if x["value"]
+                           else f"Not filled in. Usually: {x['hint']}.", "custinfo"))
     wr = ctx.get("written") or []
     if wr:
         import excerpts as EX

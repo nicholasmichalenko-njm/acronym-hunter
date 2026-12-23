@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.328.0": ["What you know about the customer now goes where it is needed (your pick of 2026-12-23: \"Author files and Submission Check\"). An author's file says the contract "
+                "type, the period and place of performance and the security clearance. One that is not filled in is left out.",
+                "Submission Check shows Submit To and Deliver To for a person to confirm. With no Submit To it asks for one. It never counts as a fail."],
     "4.327.0": ["The Customer tab is a profile (your words of 2026-12-23: \"the way I imagine it should be like a profile\"). The customer's name, department and buying "
                 "office are at the top, with the solicitation beside them. Then People, The Buy, Dates and Delivery, and What They Stress.",
                 "Click a value to change it. Under it is where it came from, and a tag names what in the app uses it. Click a person's name to change that contact.",
@@ -785,7 +788,6 @@ WHATS_NEW = {
     "3.94.0": ["Team > Standards > Styles: every style you keep, one row each with its font, paragraph and character treatment and a preview; its versions are tabs on the row.", "Sets group styles by use, each with a color: drag rows onto a set. A set holds one version of each style and says when a newer one comes in.", "Bring in from a document reads only the styles of a Word file: New, Different from yours (a new version) or Already have it, side by side. Each style keeps Word's own definition."],
     "3.93.0": ["Acronyms has two tabs. On the page: the customer's pages one at a time, every find boxed (yellow to decide, green in the list, orange read with doubt); click a box or drag around finds to select them, and decide in the bar under them. Page done goes on to the next page.", "The drag box is gone when you let go. Drag around words the scan never found to add them as the reader sees them now; a find read with doubt can be fixed in place; DC inside DC-RVM offers Use DC-RVM.", "Not a term takes every place of the term off the page at once; Undo puts it back. The list: the effort's terms, In our drafts as the main button, and Show on the page on each card."],
     "3.92.2": ["Setup from a workbook: a left click selects text, a column's tag or a paragraph (Ctrl or Shift adds more); click a style in the Styles row to give it to what is selected. A right click opens the menu.", "Drag a paragraph on the Word page above or below another to move its kind of text, in every section or that section only. Drag a column's tag onto another to change the order."],
-    "3.92.1": ["Verify: a heading on the same line as its text (L.4.2.1 Title. The Offeror shall...) is flagged; Split the heading off makes it a heading and leaves the rest as text for Review. It has no heading puts the suggestion away.", "Notes on a calendar event: Notes beside each meeting in the Effort Dashboard's day list opens its notes (made from the event the first time); Action, Decision and Topic lines become topics you keep and mark done."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

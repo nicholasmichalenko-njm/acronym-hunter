@@ -323,7 +323,10 @@ USES = {
     "Solicitation number": "Word headers and covers",
     "Proposal due": "Countdown, calendar, author files",
     "Questions due": "Calendar",
+    "Contract type": "Author files", "Period of performance": "Author files", "Place of performance": "Author files", "Security clearance": "Author files",
+    "Submit to": "Submission Check", "Deliver to": "Submission Check",
 }
+PACKET = ("Contract type", "Period of performance", "Place of performance", "Security clearance")      # 4.328.0 (OS-3): what an author's file says too
 
 
 def profile(rec, effort=None):
@@ -338,6 +341,18 @@ def profile(rec, effort=None):
     return {"head": full(HEAD), "number": by["Solicitation number"]["value"],
             "about": ", ".join(x for x in (kind, ("issued " + issued) if issued else "") if x),
             "sections": [(t, full(labels)) for t, labels in SECTIONS if full(labels)], "missing": [by[x] for x in order if not by[x]["value"]]}
+
+
+def delivery(rec):
+    """What Submission Check asks a person to confirm: [{"label", "value", "from", "hint"}], Submit to always, Deliver to
+    when it is filled in."""
+    import saydate as SD
+    out = []
+    for lab in ("Submit to", "Deliver to"):
+        f = fact(rec, lab)
+        if f["value"] or lab == "Submit to":
+            out.append({"label": lab, "value": f["value"], "from": where(f) if f.get("how") == "captured" else SD.words(where(f)), "hint": HINT[lab]})
+    return out
 
 
 def stressed(rec):

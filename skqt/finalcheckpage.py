@@ -352,6 +352,11 @@ class FinalCheckPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
         try:
+            import custinfo as CI, effortrec as RR                   # 4.328.0 (OS-3)
+            out["delivery"] = CI.delivery(RR.Record(h.ws.root)) if h.ws is not None else []
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+        try:
             import elementcheck as EC, responseelements as RE
             M = h.review.M if h.review is not None else None
             out["elements"] = EC.check(M, RE.load(h.config_dir)) if M is not None and getattr(M, "outline", None) else None

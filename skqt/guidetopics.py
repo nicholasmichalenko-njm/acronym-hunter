@@ -89,16 +89,6 @@ TOPICS = [
    "Press Add a rule... for a rule you found yourself.",
    "Use the new due date takes a changed due date into the effort."],
   ["Rule and Date in Shred fill this page from the customer's words."]),
- ("custinfo", "Overview", "Customer",
-  "The customer as a profile: who they are and who buys, the people there, what is being bought, the dates and where the "
-  "proposal goes, and what they stress.",
-  "You need a name, a number or a date of the customer's, or found one to add.",
-  ["Click a value to change it. Enter keeps it; Esc leaves it as it was. Only the proposal manager changes Proposal due.",
-   "Under each value is where it came from. In Shred, Customer info takes a value from the customer's own words, with its page.",
-   "A tag names what in the app uses a value. No tag: only this page, the effort workbook and the backup's copy have it.",
-   "+ Contact adds a person. Click a person's name to change them.",
-   "The line at the end says how many are not filled in. Click it for the list, with where each is usually found."],
-  ["Customer, Solicitation number and Proposal due are the same values as on Effort Settings."]),
  ("deliverables", "Overview", "Deliverables",
   "Every deliverable of the effort on one board: volumes, forms, plans and CDRLs, with owner, status, pages against "
   "the limit and what is missing.",
@@ -526,7 +516,7 @@ TOPICS = [
    "Pages that do not count...: tick only what the RFP leaves out of the page limit (the cover, the TOC, the acronym "
    "list, resumes, dividers). Every page counts until you do.",
    "Press Check now. A section with nothing to fix is closed and says so, as of the last check; the others are open. A "
-   "fail says where and what to do, and Needs a person asks what only a person can answer.",
+   "fail says where and what to do, and Needs a person asks what only a person can answer, such as where the proposal goes.",
    "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. The line "
    "beside the counts says when the last check ran and which volume changed since. More > Export the report... writes Excel."],
   ["Markings checked: the proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)); the "
@@ -790,8 +780,8 @@ TOPICS = [
   [], []),
 ]
 
-from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW      # 3.66.0: kept apart so this file stays under 800 lines
-TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
+from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CUSTOMER, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW      # 3.66.0: kept apart so this file stays under 800 lines
+TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CUSTOMER, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
 TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "fixcopy") + 1, APPLYWORD)   # 3.67.0
 for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections in their new homes
     for _t in TOPICS:

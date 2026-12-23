@@ -5792,3 +5792,9 @@ THE CUSTOMER AS A PROFILE (4.327.0)
     contact. Under each value is where it came from. A tag names what in the app uses it.
   - What is not filled in is one line at the end. Click it for the list, with where each is usually found.
   - The readable copy in the effort's backup (Effort details.csv) has every filled fact.
+
+THE CUSTOMER'S FACTS AT WORK (4.328.0)
+  - An author's file lists the contract type, the period and place of performance and the security clearance under The
+    effort. One that is not filled in is left out.
+  - Submission Check, under The whole effort, shows Submit To and Deliver To for a person to confirm. With no Submit To it
+    asks for one. Neither is ever a fail. Double-click the line to open the Customer tab.

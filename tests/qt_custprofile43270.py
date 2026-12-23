@@ -95,7 +95,7 @@ check("the head: who they are, who buys, the number, the type and its date", cp.
 check("the sections, in order", [t for t in seen(cp) if t in ("People", "What they stress", "The buy", "Dates and delivery", "Their other offices")] and
       [cp.sections_v.itemAt(i).widget().title.text() for i in range(cp.sections_v.count())] == ["The buy", "Dates and delivery", "Their other offices"])
 check("a tag names what uses a fact; no tag where nothing does", cp.rows["Solicitation number"].tag.text() == "Word headers and covers" and cp.rows["Questions due"].tag.isVisibleTo(cp)
-      and not cp.rows["Contract type"].tag.isVisibleTo(cp))
+      and not cp.rows["Solicitation type"].tag.isVisibleTo(cp))
 CI.set_fact(record(), "Place of performance", "Kestrel Range", "captured", source={"doc": "Kestrel RFP", "page": 9}); go("custinfo")
 check("under a captured value, where it came from", cp.rows["Place of performance"].src.text() == "Kestrel RFP, page 9")
 check("under a typed one, who and a day as people read it", cp.rows["Contract type"].src.text().startswith("typed by") and "-" not in cp.rows["Contract type"].src.text().split(",")[-1], cp.rows["Contract type"].src.text())
