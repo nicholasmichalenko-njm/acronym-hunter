@@ -132,7 +132,7 @@ def key_of(kind, subject):
 # ------------------------------------------------------------------ the register
 RULES = 3                      # 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
 _FOUND = {}                    # (library folder, version id, fingerprint) -> what that version's text sets
-_MOVED = {}                    # the same key -> {old key: new key}, where a newer reader gave a sentence another subject
+_MOVED = {}                    # the same key -> ({old key: new key}, {old key: its row}), where a newer reader gave a sentence another subject
 GATED = ("Page limit", "Format", "File")   # SF-1, his card of 2026-12-22 19:37 MT, "Show it, but hold nothing": until confirmed
 _BUILT = {}                    # (library folder, library signature) -> build(lib)
 
@@ -148,9 +148,10 @@ def _found_for(lib, v):
     p = os.path.join(lib.folder, "found", v["id"] + ".json")
     d = W.read_json(p, None)
     kept = isinstance(d, dict) and d.get("sha") == v.get("sha256", "") and isinstance(d.get("found"), dict)
-    moved = {}
+    moved, lost = {}, {}
     if kept and d.get("rules") == RULES:
         found, moved = {k: tuple(x) for k, x in d["found"].items()}, dict(d.get("moved") or {})
+        lost = dict(d.get("lost") or {})
     else:
         found = {}
         for s in lib.text(v):
@@ -160,13 +161,14 @@ def _found_for(lib, v):
                     found[k] = (kind, subj, val, s["x"], s.get("l", ""))
         if kept:
             moved = _moved(d["found"], found)
+            lost = {k: list(d["found"][k]) for k, n in moved.items() if not n and k not in found}
         try:
             os.makedirs(os.path.dirname(p), exist_ok=True)
             W.write_json(p, {"rules": RULES, "sha": v.get("sha256", ""), "found": {k: list(x) for k, x in found.items()},
-                             **({"moved": moved} if moved else {})})
+                             **({"moved": moved} if moved else {}), **({"lost": lost} if lost else {})})
         except OSError:
             pass
-    _FOUND[key], _MOVED[key] = found, moved
+    _FOUND[key], _MOVED[key] = found, (moved, lost)
     return found
 
 
@@ -266,15 +268,23 @@ class Register:
         Kept with the next save, and never done twice."""
         if self.state.get("read") == RULES:
             return
-        moves = {}
+        moves, lost = {}, {}
         for v in sorted((v for d in self.lib.docs for v in d["versions"]), key=lambda v: v.get("added", "")):
             key = (self.lib.folder, v["id"], v.get("sha256", ""))
             moves.update({k: "" for k in _FOUND.get(key, {}) if k in moves})     # a later version says it as before
-            moves.update(_MOVED.get(key, {}))
+            now = _MOVED.get(key, ({}, {}))
+            moves.update(now[0]); lost.update({k: (x, v) for k, x in now[1].items()})
         items = self.state["items"]
         for old, new in moves.items():
             if new and old in items and new not in items:
                 items[new] = items.pop(old)
+        for k, (x, v) in lost.items():                     # confirmed, and the new reader finds nothing there: kept as typed
+            st = items.get(k) or {}
+            if k in self._built[1] or moves.get(k) or not (st.get("confirmed") or st.get("edit")) or st.get("hidden"):
+                continue
+            items.pop(k)
+            self.state["manual"].append({"key": k, "kind": x[0], "subject": x[1], "value": st.get("edit") or x[2], "who": st.get("confirmed", ""),
+                                         "source": {"doc": v.get("file", ""), "loc": x[4], "text": x[3], "sid": ""}})
         self.state["read"] = RULES
 
     @property

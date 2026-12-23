@@ -1549,6 +1549,10 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+READ, NOT CONFIRMED (4.303.0)
+  - The app reads page limits, fonts, margins and spacing from the customer's documents. A rule it only read says Read,
+    Not Confirmed on Rules and the Submission Checklist, and holds nothing: not Submit, the template or the macros.
+  - Confirm it there, or mark the piece in Shred (Formatting Requirement), and it counts as the customer's rule.
 FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
   - The Page Limit window in Word counts a volume against its limit. The app sends it the limit, the pages that do not
     count (Submission Check's ticks, else Sections and numbering), each section's pages from the response structure, and
@@ -1613,11 +1617,6 @@ ACRONYMS: SEVERAL DATABASES, EACH TICKED ON OR OFF (4.252.0)
   with a tick for each one, the same ticks as Settings. A customer's list
   ticked off is kept with the effort, but its meanings are not used. Add a file
   is gone from that line: customer's lists come in through Documents.
-
-READ, NOT CONFIRMED (4.303.0)
-The app reads page limits, fonts, margins and spacing from the customer's documents. A rule it only read says Read, Not
-Confirmed on Rules and the Submission Checklist, and holds nothing: not Submit, the template or the macros. Confirm it
-there, or mark the piece in Shred (Formatting Requirement), and it counts as the customer's rule.
 
 ACRONYMS: THE CUSTOMER'S DOCUMENTS BESIDE OURS ON LISTS (4.251.0)
   - Select one term on Lists: a line beside it says how the customer's documents use it and spell it out, and

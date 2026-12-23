@@ -153,7 +153,8 @@ _doc, v = lib2.add(src, DV.snapshot("Kestrel_L.txt", [("p. 3", t) for t in SENT]
 os.makedirs(os.path.join(lib2.folder, "found"), exist_ok=True)
 old = {"Page limit | Proposal": ["Page limit", "Proposal", "2 pages", SENT[0], ""],
        "Format | Font": ["Format", "Font", "10-point", SENT[2], ""],
-       "Format | Margins": ["Format", "Margins", "1-inch margins", SENT[3], ""]}
+       "Format | Margins": ["Format", "Margins", "1-inch margins", SENT[3], ""],
+       "Page limit | Volume IX": ["Page limit", "Volume IX", "7 pages", "A line the new reader finds nothing in.", ""]}
 json.dump({"rules": 2, "sha": v.get("sha256", ""), "found": old}, open(os.path.join(lib2.folder, "found", v["id"] + ".json"), "w"))
 json.dump({"v": 1, "items": {k: {"confirmed": "2026-12-01 tester"} for k in old}, "manual": []},
           open(os.path.join(lib2.folder, "register.json"), "w"))
@@ -165,6 +166,8 @@ for turn in ("first opening", "again, from what was kept"):
           and not rows["Page limit | Proposal"]["holds"])
     check(f"{turn}: ... the table text too", rows["Format | Font in tables and figures"]["holds"] is True)
     check(f"{turn}: ... what did not move stays confirmed", rows["Format | Margins"]["holds"] is True)
+    check(f"{turn}: ... and a confirmed limit the new reader does not find is kept", rows.get("Page limit | Volume IX", {}).get("value") == "7 pages"
+          and rows["Page limit | Volume IX"]["holds"] and [r["key"] for r in S.Register(DV.Library(lib2.folder).load()).rows()].count("Page limit | Volume IX") == 1)
 R = S.Register(DV.Library(lib2.folder).load())
 R.confirm("Page limit | Proposal", who="tester")
 S._FOUND.clear(); S._BUILT.clear()
