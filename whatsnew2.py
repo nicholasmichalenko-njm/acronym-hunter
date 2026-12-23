@@ -1,6 +1,10 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.43.0 (moved in 4.303.0 to 4.306.1) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.44.0 (moved in 4.303.0 to 4.316.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.44.0": ["Import from a file is one browser of the file: by layer (building blocks, components, sections), each item "
+               "New, Same as the library or Differs (saying what differs), with a picture; take items from every group at "
+               "once. Each Word section of a file can be kept. The template library is a page of Production Standards with "
+               "pictures, a search, layers and where each item is used."],
     "3.43.0": ["Writing > Draft Status reads a volume's draft back by the response structure's headings: each section's "
                "status (Not started, Under way, Near budget, Over budget), its words and pages against its page budget, the "
                "requirements whose text was removed or moved, and the styles pasted text brought in. Nothing is changed."],
