@@ -1340,12 +1340,13 @@ class HomePage(QWidget):
         out = []
         try:
             import deliverables as DL
-            import effortfolders as EF
+            import editednext, effortfolders as EF
             h = self.host
             vdir = (h.efforts.get(h.effort_name) or {}).get("volumes_dir") or EF.folder(h.effort_path, "volumes", make=False)
             if vdir and os.path.isdir(vdir):
                 for f in sorted(os.listdir(vdir)):
-                    if f.lower().endswith(".docx") and not f.startswith("~$"):
+                    if f.lower().endswith(".docx") and not f.startswith("~$") \
+                            and not editednext.loose(h.ws, os.path.join(vdir, f)):       # 4.312.0 (G7)
                         out.append((os.path.splitext(f)[0], os.path.join(vdir, f)))
             for d in (DL.items(self.rec) if self.rec is not None else []):   # 4.23.1: no effort record yet
                 p = d.get("file", "")

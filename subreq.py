@@ -29,13 +29,15 @@ QUESTIONS = re.compile(r"\b(?:questions?|clarifications?|inquir(?:y|ies))\b", re
 VOLUME = re.compile(r"\bvolume\s+(viii|vii|vi|iv|v|iii|ii|i|[1-8])\b(?:\s*[-–—:,(]?\s*((?-i:(?!Volume\b)[A-Z][a-z]+)(?:\s(?-i:(?!Volume\b)[A-Z][a-z]+)){0,2}))?|"
                     r"\b(technical|management|cost|price|past performance|small business|executive summary|oral)\s+(?:volume|proposal)\b", re.I)
 from formatread import BETWEEN, LINES_TABLES  # noqa: E402,F401  the two rules 4.299.0 added, named here for their readers
-FILEFMT = re.compile(r"\bsearchable\s+PDF\b|\b(?:in|as)\s+(?:a\s+)?(?:PDF|Adobe PDF|Microsoft Excel|Excel|Microsoft Word|Word)\b(?:\s+(?:format|files?))?|"
+FILEFMT = re.compile(r"\bsearchable\s+PDF\b|\b(?:in|as)\s+(?:an?\s+|the\s+(?:completed\s+)?)?(?:PDF|Adobe PDF|Microsoft Excel|Excel|Microsoft Word|Word)\b(?:\s+(?:format|files?))?|"
                      r"\.(?:pdf|xlsx|docx)\b", re.I)
 FILESIZE = re.compile(r"\b(?:files?|uploads?|attachments?|volumes?|PDFs?)\b[^.;]{0,60}?\b(?:not\s+(?:to\s+)?exceed|no\s+(?:larger|more|greater)\s+than|"
-                      r"limited\s+to|maximum(?:\s+size)?\s+(?:of|is)|under|less\s+than)\s+(\d+(?:\.\d+)?)\s*(MB|megabytes?|GB|gigabytes?)\b", re.I)   # RC-B (4.270.0)
+                      r"limited\s+to|maximum(?:\s+size)?\s+(?:of|is)|under|less\s+than|(?<=shall\s)exceed|(?<=may\s)exceed)\s+(\d+(?:\.\d+)?)\s*(MB|megabytes?|GB|gigabytes?)\b", re.I)   # RC-B (4.270.0)
 NAMING = re.compile(r"\b(?:file\s+names?|naming\s+convention|shall\s+be\s+named|name\s+(?:each|the)\s+files?)\b", re.I)
 COPIES = re.compile(r"\b(\w+)\s+\(?(\d+)?\)?\s*(?:hard|paper|printed|electronic)\s+cop(?:y|ies)\b|\b(\d+)\s+cop(?:y|ies)\b", re.I)
-DELIVERY = re.compile(r"\b(?:submitted|delivered|sent|uploaded|e-?mailed)\s+(?:electronically\s+)?(?:via|to|through|by|using)\s+([^.;]{3,80})", re.I)
+DELIVERY = re.compile(r"\b(?:submitted|delivered|sent|uploaded|e-?mailed)\s+(?:electronically\s+)?(?:via|to|through|by|using)\s+([^.;]{3,80})|"
+                      r"\b(?:submit|upload|send|deliver)\s+(?:[\w-]+\s+){1,5}?(?:via|through|by|using)\s+([^.;]{3,80})", re.I)   # 4.312.0 (G6)
+REFUSED = re.compile(r"\b(?:will|shall|may|can|is|are)\s+not\s+(?:be\s+)?(?:accepted|acceptable|considered|permitted|allowed)\b|\bnot\s+accept", re.I)
 ATTACH = re.compile(r"\b(?:Attachment|Exhibit|Enclosure|Annex)\s+[A-Z]?-?\d{1,3}[a-z]?\b(?:\s*,?\s*(?:the\s+)?((?:[A-Z][a-z]+\s?){1,4}))?")
 FORMS = re.compile(r"\b(?:SF|DD|Standard Form)\s?-?\s?\d{2,4}\b|\bRepresentations and Certifications\b|\bSmall Business Subcontracting Plan\b|"
                    r"\bCover (?:letter|page)\b", re.I)
@@ -98,10 +100,11 @@ def find(sentence):
         who = " ".join(x for x in ((role.group(2) or "") if role else "", f"({role.group(1)})" if role else "") if x)
         out.append(("Contact", "Questions contact" if QUESTIONS.search(s) and not re.search(r"\bproposals?\b", s, re.I)
                     else "Submission contact", (who + " " + em.group(0)).strip()))
-    m = DELIVERY.search(s)
+    m = next((x for x in DELIVERY.finditer(s) if not REFUSED.search(x.group(0))), None)
     if m and re.search(r"\bproposals?|\bvolumes?|\bofferors?|\bresponses?|\bquotes?", s, re.I):
-        how = re.split(r"\s+(?:to the|to|at|no later than|not later than|by|on or before)\s+", _clean(m.group(1)), maxsplit=1)[0]
-        out.append(("Delivery", "Delivery", (how or _clean(m.group(1)))[:80]))
+        way = m.group(1) or m.group(2)
+        how = re.split(r"\s+(?:to the|to|at|no later than|not later than|by|on or before)\s+", _clean(way), maxsplit=1)[0]
+        out.append(("Delivery", "Delivery", (how or _clean(way))[:80]))
     if SUBMIT.search(s):
         for m in ATTACH.finditer(s):
             name = re.match(r"\w+\s+[A-Z]?-?\d{1,3}[a-z]?", m.group(0)).group(0)

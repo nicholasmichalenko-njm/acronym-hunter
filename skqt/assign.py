@@ -58,9 +58,9 @@ def RI_decisions(cfg, et, show_all=False):
     return RI.decisions_for(cfg, et, show_all)
 
 
-SG_DEC = {"L": "Keep", "M": "Keep", "SOW": "Keep", "ctx": "Context", "cust": "Customer", "ignore": "Drop", "I": "Keep", "fmt": "Rule"}   # 3.18.0; fmt 4.303.0
+SG_DEC = {"L": "Keep", "M": "Keep", "SOW": "Keep", "ctx": "Context", "cust": "Customer", "ignore": "Drop", "I": "Keep", "fmt": "Rule", "sub": "Rule", "date": "Rule"}   # 3.18.0; fmt 4.303.0
 SG_LM = {"L": "L", "M": "M", "SOW": "C", "I": "I"}
-SG_KEYS = {"L": "L", "M": "E", "SOW": "R", "ctx": "C", "cust": "G", "ignore": "X", "I": "I", "fmt": "Enter"}
+SG_KEYS = {"L": "L", "M": "E", "SOW": "R", "ctx": "C", "cust": "G", "ignore": "X", "I": "I", "fmt": "Enter", "sub": "Enter", "date": "Enter"}
 
 
 def parse_area(text):
@@ -3685,6 +3685,10 @@ class AssignPage(QWidget):
             return 0
         rows = [it for it in (rows if rows is not None else self.shown_here(clear_only))
                 if (self.sg.get(it["id"]) or {}).get("cat") and (self.sg[it["id"]].get("state") == "shown")]
+        SH = __import__("skqt.shredhow", fromlist=["x"])             # 4.312.0 (G6): a date is looked at one at a time
+        if len(rows) == 1 and SH.cat(self, rows[0]):
+            return 1 if SH.take(self, rows[0]) else 0
+        rows = [it for it in rows if self.sg[it["id"]]["cat"] != "date"]
         if not rows:
             self.host.status("No suggestion waiting here." if rows is not None else "No suggestion to accept.")
             return 0
@@ -3707,6 +3711,8 @@ class AssignPage(QWidget):
                     elif cat == "fmt":                               # 4.303.0: the customer's rule, confirmed
                         for it in its:
                             __import__("skqt.comppass", fromlist=["x"]).take_format(self, it)
+                    elif cat == "sub":
+                        its = by[cat] = [it for it in its if SH.file(self, it)]
                     for it in its:
                         self.sg[it["id"]].update(state="accepted", unchecked=True)
                         self.M.log(it["id"], f"accepted the suggestion: {SR.CAT_NAME.get(cat, cat)} ({self.sg[it['id']].get('why', '')})")

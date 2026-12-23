@@ -71,7 +71,9 @@ PARA_SPACE = re.compile(r"\b(\d{1,2}(?:\.\d)?)[- ]?(?:points?|pts?)\b[^.;]{0,30}
 _FOLD = re.compile(r"\bfold[- ]?outs?\b", re.I)
 _FOLD_AS = re.compile(r"\bcount(?:s|ed)?\s+(?:as|for)\s+(?:\w+\s+\()?(\w+)\)?\s+pages?\b", re.I)
 _RUN = re.compile(r"\b(?:in|on|within)\s+(?:the|each|every|a)\s+(?:(?:page|document)\s+)?(?:headers?|footers?)\b|"
-                  r"\b(?:headers?|footers?)\b(?:\s+(?:and|or)\s+(?:headers?|footers?))?\s+(?:shall|must|will|should|may)\b", re.I)
+                  r"\b(?:headers?|footers?)\b(?:\s+(?:and|or)\s+(?:headers?|footers?))?\s+(?:shall|must|will|should|may)\b|"
+                  r"\bpages?\s+(?:shall|must|will|should)\s+(?:carry|bear|have|be\s+marked\s+with)\s+(?:an?\s+)?(?:headers?|footers?)\b|"
+                  r"\bpages?\s+(?:shall|must|will|should)\s+be\s+(?:\w+ly\s+)?numbered\b", re.I)   # 4.312.0 (G6): each page carries a header
 _UNCOUNTED = re.compile(r"^(?P<what>.{3,160}?)\s+(?:do(?:es)?|will|shall|are|is)\s+not\s+(?:be\s+)?(?:count(?:ed)?|included?)\s+(?:toward|against|in|within|as\s+part\s+of)s?\s+"
                         r"(?:the\s+|any\s+|this\s+)?(?:page|\d+[- ]page)|^(?P<what2>.{3,160}?)\s+(?:is|are)\s+(?:excluded|exempt)\s+from\s+(?:the\s+|any\s+|this\s+)?page\b", re.I)
 _EXCEPT = re.compile(r"\b(?:excluding|not\s+including|exclusive\s+of|not\s+counting|except(?:\s+for|\s+that|\s+in)?|with\s+the\s+exception\s+of|other\s+than)\s+"
