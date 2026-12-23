@@ -27,7 +27,8 @@ def hold(op, f):
 
 
 def bring(op, t):
-    """The find back on the page; a Not text one also comes off this PC's list and the effort's samples. Undo takes it out."""
+    """The find back on the page; a Not text one also comes off this PC's list (only the page's own row) and the effort's
+    samples. Undo takes it out, the list and the samples as they were."""
     import efftrain as ET
     import notext as NT
     s, key = op.session, op.key
@@ -39,20 +40,21 @@ def bring(op, t):
            if x.get("kind") == "not text" and x.get("read") == t and x.get("where") == key]
     for x, _c in old:
         ET.remove(s, x["id"])
-    try:
-        off = NT.remove([t])
-    except OSError:                                        # the list is open in Excel: the find still comes back
-        diag.swallowed()
-        off = 0
+    off, still = NT.take_mine(t)
     diag.activity("acronym_bring_back")
 
     def undo():
         GO.again(s, t, locs)
         for x, crop in old:
             ET.add(s, "not text", t, "", [key], crop=crop)
-        if off:
-            NT.add(t)
-    return op.decided("", undo=undo, line=f"{t} is a find again.", move=False)
+        try:
+            NT.put_back(off)
+        except OSError:                                    # the list is open in Excel: the page is still as it was
+            diag.swallowed()
+    line = f"{t} is a find again."
+    if still:                                              # another tool's row, or the list is open in Excel
+        line += " It is still on this PC's Not Text list, so later scans of pictures may skip it."
+    return op.decided("", undo=undo, line=line, move=False)
 
 
 def _crop(root, x):

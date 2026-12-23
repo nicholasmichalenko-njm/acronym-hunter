@@ -34,7 +34,7 @@ def _lists(s, t, d):
 
 
 def _here(s, t, key):
-    """Taken out on this page: Not text, or Not a term for the page or the document."""
+    """Taken out on this page (key: the page's own key): Not text, or Not a term for the page or the document."""
     got = _picture(s, t, key)
     if got and got[0][0] == "nottext":
         return got

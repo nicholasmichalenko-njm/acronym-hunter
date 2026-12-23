@@ -80,8 +80,11 @@ class Tile(QPushButton):
     def set_now(self, on):
         """4.317.0: this choice is the find's label now: a thicker outline and a check in the corner."""
         self.now = bool(on)
-        self.setAccessibleName((self.heard or self.name) + (", its label now" if on else ""))
+        self._say_name()
         self.update()
+
+    def _say_name(self):
+        self.setAccessibleName((self.heard or self.name) + (", its label now" if self.now else ""))
 
     def _paint_now(self, p, ink):
         p.setRenderHint(QPainter.Antialiasing)
@@ -100,7 +103,7 @@ class Tile(QPushButton):
         self.name = text
         if hasattr(self, "says"):
             self.setToolTip(tip(text, self.says))
-            self.setAccessibleName(text)
+            self._say_name()
 
     def sizeHint(self):
         return QSize(*LOOKS[self.look][:2])
