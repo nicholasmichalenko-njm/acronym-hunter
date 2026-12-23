@@ -277,11 +277,83 @@
      },
      "max_pages": {
       "type": "integer"
+     },
+     "leaves_out": {
+      "type": "string"
+     },
+     "foldout": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "counted_from": {
+      "type": "string"
      }
     },
     "required": [
      "heading",
      "max_pages"
+    ]
+   }
+  },
+  "page_fit": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "item": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "unit": {
+      "type": "string"
+     },
+     "least": {
+      "type": "string"
+     },
+     "says": {
+      "type": "string"
+     },
+     "where": {
+      "type": "string"
+     },
+     "tight": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "item",
+     "label",
+     "unit",
+     "least",
+     "to"
+    ]
+   }
+  },
+  "page_budgets": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "volume": {
+      "type": "string"
+     },
+     "heading": {
+      "type": "string"
+     },
+     "pages": {
+      "type": "number",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "volume",
+     "heading",
+     "pages"
     ]
    }
   },

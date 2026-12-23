@@ -1549,6 +1549,13 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
+  - The Page Limit window in Word counts a volume against its limit. The app sends it the limit, the pages that do not
+    count (Submission Check's ticks, else Sections and numbering), each section's pages from the response structure, and
+    the customer's smallest type, spacing and margins beside the page-limited values on Rules.
+  - A value is offered in Word only down to the customer's smallest. A general font rule holds for tables and captions
+    too when the customer gives them none of their own.
+  - Rules shows the customer's space between paragraphs and their line spacing in tables.
 WHAT COMPLETE MEANS, IN EACH TOOL (4.299.0)
   - Under the page title of each tool, one line says where its job stands: Not started, In progress with how many lines
     are done, Look again, Waiting on others or Complete. Click it for the list, Complete means.
