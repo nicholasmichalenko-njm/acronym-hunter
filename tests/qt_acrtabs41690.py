@@ -217,8 +217,8 @@ rv = fp.review
 check("the findings, in reading order: KGS and ZNT are used once (UO-A); nothing says Not in the list here", [f["term"] for f in rv.rows] == ["KGS", "ZNT"]
       and "Not in the list" not in rv.count_btns, [(f["term"], f["kind"]) for f in rv.rows])
 # 4.250.0 (AM5, his C40 and C42): Flag for the author... and Count first use from here left the right-click
-check("a finding's right-click: its two answers and Change the fix...", [t for t, _f in rv.row_actions()]
-      == ["Write it out here", "Keep the acronym", "Change the fix..."])   # 4.233.0 (FT5)
+check("a finding's right-click: its two answers, Change the fix..., On Purpose... (4.315.0)", [t for t, _f in rv.row_actions()]
+      == ["Write it out here", "Keep the acronym", "Change the fix...", "On Purpose..."])   # 4.233.0 (FT5)
 rv.take(); pump()
 check("4.233.0 (FT4): Fix writes no file; the line says so with Undo the last decision (4.250.0)", not os.path.isfile(rv.copy_path())
       and "Undo the last decision" in rv.copy_line.text(), rv.copy_line.text())

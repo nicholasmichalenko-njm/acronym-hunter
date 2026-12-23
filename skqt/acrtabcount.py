@@ -25,7 +25,7 @@ def _lists(main):
 def _first_use(main):
     fp = getattr(main, "draftacr_page", None)
     return sum(1 for r in (getattr(fp, "rows", None) or []) for f in ((r.get("report") or {}).get("findings") or [])
-               if f.get("kind") != "unlisted")
+               if f.get("kind") not in ("unlisted", "kept", "gone"))      # 4.315.0: a choice kept, or gone, asks nothing
 
 
 def of(main, key):

@@ -1402,5 +1402,21 @@
     "why": "dict key of a submission requirement's row"
    }
   ]
+ },
+ "onpurpose.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a choice kept in the effort's settings (on_purpose), and grammar: the sentence a term is written in"
+   }
+  ]
+ },
+ "skqt/purposebox.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a choice made on purpose (onpurpose.py)"
+   }
+  ]
  }
 }

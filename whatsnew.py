@@ -16,6 +16,10 @@ WHATS_NEW = {
                 "keep or correct the find. Esc brings the old box back. It works on pictures, PDFs and Word pages.",
                 "A box you resize or draw again is kept when the letters stay the same, and setting a find to other letters takes the old box "
                 "off the page."],
+    "4.315.0": ["Choices made on purpose (your words of 2026-12-22: \"some of what we had as first use and some not were deliberate choices we made\"; your pick: \"Warn before, catch after\"). On Acronyms > First use, On Purpose... on a finding keeps the words as they are, with a short reason. Mark a Term..., under the On Purpose button, does it for any place of any term.",
+                "Before: Copy with Comments makes a copy of the draft with a Word comment on each choice, for the person editing it. After: a choice the next draft undid is the first thing to decide, with what it was, what it is now and why. Put It Back makes it a tracked change in the exported copy. Submission Check names Stationkeeper's comments left in a file, and Copy without Them takes them out."],
+    "4.314.0": ["Whose job each one is (your pick of 2026-12-22: \"Role first, then assign by name\"). On the Overview's board, Mine shows the jobs that are yours and Everyone shows them all. Yours are the ones given to you by name, and the ones given to nobody that your role opens. The orange button goes to one of yours first.",
+                "Whose Jobs, on the board, is where the proposal manager gives a job to a person, or one draft of it to someone else. The name shows on its row, and the job is on that person's My Work until it is complete."],
     "4.313.0": ["An acronym check on one file needs no effort: with nothing open, choose Acronyms and the finds open straight away. When you close them, "
                 "add the file and your decisions to an effort or program, or let them go. Nothing is kept unless you add it.",
                 "A file that cannot be read says so as you add it, with why: empty, locked with a password, or damaged. A file no tool will read "
@@ -765,15 +769,6 @@ WHATS_NEW = {
                "The columns: Document, Type, Source, Version, Status. Status is empty unless a document needs you.",
                "Pages to look at no longer stand before the shred: the panel offers Shred it first.",
                "The panel says Not shredded, Shred in progress, Shredded."],
-    "4.24.0": ["All Efforts: Efforts and Archived are two buttons. An archived effort can be deleted from Stationkeeper (right-click); its files stay unless you tick the box.",
-               "Dashboard: click the due date to set it. The fold button stays in one place.",
-               "Settings is in sections by subject: Appearance, General, Efforts, People, Document types, Shred and responses, Team data and training, Updates and help. Stages, gates and roles and Roles and Preview tools are not shown for now.",
-               "One work setting, the team folder (Settings > General). Nothing is asked at first start.",
-               "A new effort gets eleven numbered folders (Settings > Efforts > Folders and file names changes them). An effort made before keeps its folders.",
-               "Document types: the initial is the type's short name (RFP, Sec L, Amd). Add a type... is the first line of every type box. Numbering is by itself.",
-               "The scan finds four more shapes: 5G, mA with no number, Wi-Fi, xApp.",
-               "Prepare for Redline: a cover's large lines are plain paragraphs, not headings."],
-    "3.98.0": ["Parts lists Quick Parts by what they are: Tables, Callouts, Headers and footers. The Quick Parts tab is gone from Standards; a part's details open from its row.", "Right-click a Quick Part, Change it...: the style first (Let the styles decide), Make a variant (padding, widths, row height, table style, a style swapped), or Open in Word and Bring back. Each is a new version.", "Paragraph and character styles are on Styles only; Every value... opens Formatting on one."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
