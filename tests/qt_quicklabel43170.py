@@ -191,6 +191,33 @@ if op.bar.why["nottext"].isEnabled():
     check("Bring It Back: to decide again, off the Not text list", AG.state_of(d) == "decide" and d["locations"] and t not in [r[0] for r in NT.rows()], (d, on_list))
     op.undo_last(); pump()
     check("... and Undo leaves it Not text", AG.state_of(s.results[t]) == "not" and [r[0] for r in NT.rows()] == on_list, NT.rows())
+    # a reading another tool put on the list stays there, and the line says so; ours comes back on Undo exactly as it was
+    import app_gui as A
+    said = []; real_decided = op.decided
+    op.decided = lambda *a, **k: (said.append(k.get("line", "")), real_decided(*a, **k))[1]
+    ours = [r for r in NT.rows() if r[0] == t]
+    ours[0][1] = NT.NOTE + " 2026-01-02, kept"
+    A.write_ocr_ignore_rows([r for r in NT.rows() if r[0] != t] + ours); before = NT.rows()
+    at_term(t); op.quick.back.click(); pump(20); op.undo_last(); pump()
+    check("Undo puts the list's own row back, note and all", NT.rows() == before, (before, NT.rows()))
+    A.write_ocr_ignore_rows([[t, "Stationkeeper Training"]])
+    at_term(t); op.quick.back.click(); pump(20)
+    check("another tool's row stays on the list", NT.rows() == [[t, "Stationkeeper Training"]], NT.rows())
+    check("... and the line says so", "still on this PC" in said[-1], said)
+    op.undo_last(); pump(); A.write_ocr_ignore_rows(before)
+    real_write = A.write_ocr_ignore_rows
+    def locked(_rows): raise PermissionError("open in Excel")
+    A.write_ocr_ignore_rows = locked
+    at_term(t); op.quick.back.click(); pump(20)
+    check("the list open in Excel: the find is back and the line says the reading is still on the list",
+          AG.state_of(s.results[t]) == "decide" and "still on this PC" in said[-1], said)
+    A.write_ocr_ignore_rows = real_write; op.undo_last(); pump(); op.decided = real_decided
+    from skqt import cardtiles as CT
+    b = next(b for b in op.bar.why.values() if isinstance(b, CT.Tile))
+    was, name = b.now, b.name
+    b.set_now(True); b.setText("Kestrel")
+    check("a choice renamed while it is the label still says so to a screen reader", b.accessibleName() == "Kestrel, its label now", b.accessibleName())
+    b.setText(name); b.set_now(was)
     at_term(t); op.set_show_not(False); pump()
     check("its card closes with it", not op.sel and op.bar is None and not bar_on(), op.sel)
     check("Not text: gone again when the tick is off", not [x for x in op.items if x["term"] == t])
