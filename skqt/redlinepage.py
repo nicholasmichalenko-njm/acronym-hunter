@@ -276,7 +276,7 @@ class PreparePage(QWidget):
         except PermissionError:
             self.host.status("The prepared file is open in Word: close it, then prepare it again.")
             return None
-        self.host.toast(f"Prepared: {res['slides']} slide{_pl(res['slides'])}, {res['paragraphs']} paragraphs" if res.get("slides") else
+        self.host.toast(f"Prepared: {res['slides']} slide{_pl(res['slides'])}, {res['paragraphs']} paragraphs" + said_comments(res) if res.get("slides") else
                         f"Prepared: {res['paragraphs']} paragraphs, {res['headings']} headings"
                         + (f", {res['tables']} table{_pl(res['tables'])}" if res.get("tables") else "")
                         + (f", {res['pictures']} picture{_pl(res['pictures'])}" if res.get("pictures") else "") + said_comments(res))
