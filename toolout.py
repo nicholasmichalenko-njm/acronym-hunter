@@ -14,6 +14,7 @@ question(info, type_change=False) -> the words asked     remove(ws, lib, M, sess
 leaving(lib, d, before) -> the tools whose list holds the document and that its new types no longer suggest
 Rules only; nothing leaves the PC. No Qt."""
 import toollists as TL
+from counted import s as _pl
 
 
 def _files(d):
@@ -92,7 +93,7 @@ def remove(ws, lib, M, session, tool, doc_id):
             M.items = [it for it in M.items if it.get("file") not in names]
             M.sources = [r for r in M.sources if not (r and r[0] in names)]
             M.headings = [h for h in getattr(M, "headings", []) if h.get("file") not in names]
-            M.log("matrix", f"{d['name']}: {len(items)} piece(s) taken out of Shred, into the Trash")
+            M.log("matrix", f"{d['name']}: {len(items)} piece{_pl(len(items))} taken out of Shred, into the Trash")
             M.pending = True
             out["trash"] = T.put(ws, "pieces", f"{d['name']}: pieces taken out of Shred", payload)
             out["count"] = len(items)

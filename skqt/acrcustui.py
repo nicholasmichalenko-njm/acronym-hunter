@@ -79,7 +79,7 @@ def client_lists(self, add_paths=None, paste=None, remove=None, run=True):
 
     def do_add():
         exts = " ".join("*" + e for e in sorted(A.CLIENT_IMAGE_EXTS))
-        paths, _ = QFileDialog.getOpenFileNames(dlg, "Add customer acronym list(s)", "",
+        paths, _ = QFileDialog.getOpenFileNames(dlg, "Add customer acronym lists", "",
                                                 f"Acronym lists (*.csv *.tsv *.txt *.xlsx *.docx *.pdf);;Pictures of a list ({exts})")
         if paths:
             add_files(paths); fill()

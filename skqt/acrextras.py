@@ -19,6 +19,7 @@ import acrsay as SAY
 import app_gui as A
 import diag
 from . import design as D
+from counted import s as _pl
 
 SORT_KEYS = {0: lambda t, d: t.casefold(), 1: lambda t, d: str(d.get("category", "")), 2: lambda t, d: -int(d.get("count") or 0),
              3: None, 4: lambda t, d: str(d.get("change", "") or "~"), 5: lambda t, d: SAY.shown(A.status_text(d.get("status", ""))),
@@ -138,7 +139,7 @@ def details(page, run=True):
         return None
     d = s.results[t]
     lines = [f"Term: {t}", f"Type: {d.get('category', '')}", f"Status: {SAY.shown(A.status_text(d.get('status', '')))}",
-             f"Meaning: {SAY.definition(d.get('selected_definition', ''))}", f"Found: {d.get('count', 0)} time(s)", f"Change: {d.get('change', '')}",
+             f"Meaning: {SAY.definition(d.get('selected_definition', ''))}", f"Found: {d.get('count', 0)} time{_pl(d.get('count', 0))}", f"Change: {d.get('change', '')}",
              f"Known in: {s.known_cell(t, d)}", f"Acronym list: {SAY.decision(d.get('effort', ''))}", "", "Possible meanings:"]
     for x in d.get("definitions", []) or []:
         src = AM.sources_of(d, x)
@@ -218,7 +219,7 @@ def remove_manual(page, term):
 def exclusion_add(page, terms, reason=None):
     if reason is None:
         from PySide6.QtWidgets import QInputDialog
-        reason, ok = QInputDialog.getText(page, "Add to Ordinary words", f"{len(terms)} term(s) go on the shared Ordinary Words "
+        reason, ok = QInputDialog.getText(page, "Add to Ordinary words", f"{len(terms)} term{_pl(len(terms))} {_pl(len(terms), 'go', 'goes')} on the shared Ordinary Words "
                                           "list and are never shown to decide, in any effort. Why (optional)?")
         if not ok:
             return 0
@@ -227,7 +228,7 @@ def exclusion_add(page, terms, reason=None):
     except PermissionError:
         page.host.status(__import__("exclusionlists").LOCKED)
         return 0
-    page.host.toast(f"{n} term(s) on Ordinary words: never shown to decide, in any effort.")
+    page.host.toast(f"{n} term{_pl(n)} on Ordinary words: never shown to decide, in any effort.")
     page.fill()
     return n
 
@@ -288,7 +289,7 @@ def add_to_db(page, terms):
 def remove_from_list(page, terms):
     n = page.session.list_remove([t for t in terms if page.session.effort is not None and t in page.session.effort.rows])
     page.fill()
-    page.host.toast(f"{n} term(s) taken out of the acronym list.")
+    page.host.toast(f"{n} term{_pl(n)} taken out of the acronym list.")
     return n
 
 
@@ -298,7 +299,7 @@ def suggest_context(page):
         return 0
     n = AM.suggest_context(s, page.path_of)
     page.fill()
-    page.host.toast(f"Meaning from context: a suggestion for {n} term(s). Accept each on its Decision Card, or right-click several." if n else
+    page.host.toast(f"Meaning from context: a suggestion for {n} term{_pl(n)}. Accept each on its Decision Card, or right-click several." if n else
                     "No term with several meanings had a clear answer from the words around it.")
     return n
 
@@ -306,7 +307,7 @@ def suggest_context(page):
 def accept_context(page, terms=None):
     n = AM.accept_context(page.session, terms)
     page.fill()
-    page.host.toast(f"Context suggestion accepted for {n} term(s), each saved like a choice.")
+    page.host.toast(f"Context suggestion accepted for {n} term{_pl(n)}, each saved like a choice.")
     return n
 
 

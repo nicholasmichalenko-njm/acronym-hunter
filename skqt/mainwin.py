@@ -33,6 +33,7 @@ from .qapage import QAPage
 from .keywordspage import KeywordsPage
 from .exportallpage import ExportAllPage
 from .settingspage import SettingsPage
+from counted import s as _pl
 
 
 # 4.0.0 (claude/stationkeeper-six-steps-plan-4.0.md, canvas "Six Steps"): six steps. Documents makes the package complete,
@@ -683,7 +684,7 @@ class MainWindow(QMainWindow):
             return 0
         n = WA.set_aside(self.ws.root, paths)
         diag.activity("qt_watch_set_aside", n=n)
-        self.toast(f"{n} file(s) set aside: they come back only if they change")
+        self.toast(f"{n} file{_pl(n)} set aside: they come back only if they change")
         self.watch_show(dict(f, new=[], changed=[]))
         return n
 
@@ -846,7 +847,7 @@ class MainWindow(QMainWindow):
             got = CAP.add_lead_ins(M)
             if got:
                 diag.activity("compliance_lead_ins_added", n=len(got))
-                self.status(f"{len(got)} list lead-in(s) are now pieces of their own, ready to shred.")
+                self.status(f"{len(got)} list lead-in{_pl(len(got))} {_pl(len(got), 'are', 'is')} now pieces of their own, ready to shred.")
         except Exception:
             diag.swallowed()
         if self.ws is not None:

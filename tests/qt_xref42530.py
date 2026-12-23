@@ -45,7 +45,7 @@ pg.f_group.setCurrentText(XR.GROUP); app.processEvents()
 check("the Cross-references kind lists every reference, fine ones too", pg.t.rowCount() == len(refs), pg.t.rowCount())
 states = [pg.t.item(r, 1).text() for r in range(pg.t.rowCount())]
 check("the Found column says the state", states == [s for s, _w in F.EXPECTED], states)
-check("the summary counts the cross-references", f"{len(refs)} cross-reference(s)" in pg.sum.text(), pg.sum.text())
+check("the summary counts the cross-references", f"{len(refs)} cross-references" in pg.sum.text(), pg.sum.text())
 
 
 def select(state, words):

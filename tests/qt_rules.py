@@ -73,7 +73,7 @@ check("your own rule can be removed", pg.remove_own() is True and RB.get(cfg, "1
 v.set_scope("effort"); app.processEvents()
 v.select("R2"); v.switch(False); app.processEvents()
 check("this effort departs from a rule: the row says This effort, the summary counts it", v.select("R2")["source"] == "This effort"
-      and not v.select("R2")["on"] and "Kestrel: 1 rule(s) set for effort" in pg.summary.text(),
+      and not v.select("R2")["on"] and "Kestrel: 1 rule set for effort" in pg.summary.text(),
       pg.summary.text())
 RB.set_effort_on(w.ws, 2, True)
 v.set_scope("standards"); app.processEvents()

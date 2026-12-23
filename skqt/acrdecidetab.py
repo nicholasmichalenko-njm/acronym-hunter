@@ -23,6 +23,7 @@ from PySide6.QtWidgets import QCheckBox
 import diag
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 EVERY, CUST, OURS = "Showing: everything", "Showing: the customer's documents", "Showing: our drafts"
 VIEWS = ("On the page", "As a list")
@@ -187,9 +188,9 @@ def reads_line(page, lead="Scan again reads"):
     cust, drafts = what_reads(page)
     named = draft_words(page)                             # 4.176.0 (DC1): the drafts in Documents' words
     dfiles = named if len(named) == len(drafts) else [f for _v, f in drafts]
-    parts = ([f"{len(cust)} file(s) read before ({_some(cust)})"] if cust else []) + \
+    parts = ([f"{len(cust)} file{_pl(len(cust))} read before ({_some(cust)})"] if cust else []) + \
             (["; ".join(dfiles[:2]) + (f" and {len(dfiles) - 2} more" if len(dfiles) > 2 else "")] if drafts and dfiles is named
-             else [f"{len(drafts)} draft(s) ({_some(dfiles)})"] if drafts else ["no draft yet"])
+             else [f"{len(drafts)} draft{_pl(len(drafts))} ({_some(dfiles)})"] if drafts else ["no draft yet"])
     line = f"{lead}: " + "; ".join(parts) + "."
     tip = "\n".join(["Read before:"] + [f"  {n}" for n in cust] + ["Drafts:"] + [f"  {v}: {f}" for v, f in drafts]) if cust or drafts else ""
     return line, tip

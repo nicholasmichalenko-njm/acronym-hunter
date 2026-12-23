@@ -32,6 +32,7 @@ import xrefchanges as XC
 import xrefreview as XR
 from . import design as D
 from .techkeep import Keeps
+from counted import s as _pl
 
 COLS = ["Level", "Found", "Words", "Suggested", "Section", "Status"]
 STATUSES = ("Every status", "To decide", "Accepted", "Skipped")
@@ -221,7 +222,7 @@ class TechEditPage(QWidget, Keeps):
         self.note_work()
         self.fill()
         diag.activity("techedit_reviewed", n=len(self.found))
-        self.host.status(f"{len(self.found)} finding(s) in {os.path.basename(path)}.")
+        self.host.status(f"{len(self.found)} finding{_pl(len(self.found))} in {os.path.basename(path)}.")
         return self.found
 
     def compare_earlier(self, path, back=(), old_skips=()):
@@ -287,7 +288,7 @@ class TechEditPage(QWidget, Keeps):
         self.found = [f for f in self.found if f["rule"] != FSP.RULE] + list(findings)
         self.f_group.setCurrentIndex(0); self.f_status.setCurrentIndex(0)
         self.fill()
-        self.host.status(f"{len(findings)} word(s) to check in {name or 'the graphic'}.")
+        self.host.status(f"{len(findings)} word{_pl(len(findings))} to check in {name or 'the graphic'}.")
         return len(findings)
 
     def shown(self):
@@ -320,7 +321,7 @@ class TechEditPage(QWidget, Keeps):
                              + f" · {acc} accepted")
         else:
             self.sum.setText(f"{len(rows)} shown · {n_fix} Fix, {n_chk} Check · {acc} accepted"
-                             + (f" · {n_ref} cross-reference(s)" if n_ref else "") + self.kept_words()
+                             + (f" · {n_ref} cross-reference{_pl(n_ref)}" if n_ref else "") + self.kept_words()
                              if self.found or (self.cur and self.cur == self.draft.currentData()) else self.where_words())
         self.b_copy.setEnabled(acc > 0)
 
@@ -524,7 +525,7 @@ class TechEditPage(QWidget, Keeps):
             self.host.status("That pack is open in another program. Close it, then send again.")
             return None
         diag.activity("figspell_sent_to_review", n=got["marks"])
-        self.host.toast(f"{os.path.basename(path)}: {got['marks']} word(s) boxed on {got['pictures']} picture(s)"
+        self.host.toast(f"{os.path.basename(path)}: {got['marks']} word{_pl(got['marks'])} boxed on {got['pictures']} picture{_pl(got['pictures'])}"
                         + (f"; {got['left_out']} in charts or SmartArt are in the edited copy's comments only" if got["left_out"] else "")
                         + ". The designer opens it in Graphics Review: File > Open a Review Pack.")
         return got
@@ -633,7 +634,7 @@ class TechEditPage(QWidget, Keeps):
             try:
                 n = len([r for r in map(XR.fix_of, refs) if r])
                 XR.write_fixes(self.fixes_folder(), self.cur, out, refs)
-                word = (f" {n} cross-reference fix(es) for Word: open the copy in Word and run Apply Cross-reference Fixes "
+                word = (f" {n} cross-reference fix{_pl(n, 'es')} for Word: open the copy in Word and run Apply Cross-reference Fixes "
                         "(Stationkeeper Macros, Technical Edit).")
                 made += refs
             except OSError:
@@ -641,7 +642,7 @@ class TechEditPage(QWidget, Keeps):
                 word = " The cross-reference fixes could not be written for Word."
         self.keep(made, made=True)
         diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
-        self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change(s), {got['comments']} comment(s)"
+        self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change{_pl(got['changes'])}, {got['comments']} comment{_pl(got['comments'])}"
                         + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + "." + word)
         return out
 

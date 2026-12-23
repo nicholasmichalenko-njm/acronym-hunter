@@ -17,6 +17,7 @@ import acrlists as AL
 import acrversions as AV
 import diag
 from . import design as D
+from counted import s as _pl
 
 SAME, VERSION, SEPARATE = "Another file for this job", "A new version of", "The start of a separate job"
 
@@ -110,7 +111,7 @@ def compared(tool, rec):
            "changes": AV.compare(rec["before"], after, listed)}
     AV.save(tool.host.ws.root, out)
     show(tool)
-    tool.host.status(f"{rec['new']} compared with {rec['old']}: {len(out['changes'])} change(s) on the Changes tab.")
+    tool.host.status(f"{rec['new']} compared with {rec['old']}: {len(out['changes'])} change{_pl(len(out['changes']))} on the Changes tab.")
     return out
 
 

@@ -92,7 +92,7 @@ check("Prepare for Redline, from the tile: the document is the row", dp.prepare_
 check("only what is marked is listed (the form is not)", [r[1] for r in RP.sources(DV.Library(ws.p("documents")).load())] == ["Model contract"]
       and len(RP.sources(DV.Library(ws.p("documents")).load(), marked=False)) == 2)
 pp.to_look_at = lambda path: 3
-check("pages still to look at stop a redline, and say what to do", pp.prepare(0) is None and "3 page(s) to look at first" in said[-1]
+check("pages still to look at stop a redline, and say what to do", pp.prepare(0) is None and "3 pages to look at first" in said[-1]
       and "Prepare it anyway" in said[-1], said[-1:])
 out = pp.row_menu(0, pick="Prepare it anyway (pages still to look at)")
 check("Prepare it anyway, on the row, prepares it as read", out and os.path.isfile(out) and os.path.basename(os.path.dirname(out)) == "Redlines", out)

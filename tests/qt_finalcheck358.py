@@ -72,7 +72,7 @@ out = fp.export(os.path.join(tmp, "Submission Check.xlsx"))
 check("Export writes the report", os.path.isfile(out))
 import effortrec as R
 ev = R.Record(w.ws.root).events(kinds=["check"])
-check("... and records it in the effort record", ev and ev[0]["text"].startswith("Submission Check: 1 volume(s)"), ev[:1])
+check("... and records it in the effort record", ev and ev[0]["text"].startswith("Submission Check: 1 volume"), ev[:1])
 check("guide topic and title", "finalcheck" in __import__("skqt.guide", fromlist=["TOPIC"]).TOPIC
       and "finalcheck" in __import__("skqt.pagetitles", fromlist=["TITLES"]).TITLES)
 w.close()

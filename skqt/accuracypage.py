@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QFileDialog, QHBoxLayout, QHea
 import diag
 import shredeval as SE
 from . import design as D
+from counted import s as _pl
 
 HIST_FILE = "shred_history.csv"
 
@@ -94,7 +95,7 @@ class AccuracyPage(QWidget):
             self.files.setRowCount(0)
             for p, kp in files:
                 self._row([os.path.relpath(p, d), "labeled" if kp else "not labeled yet", "", "", "", ""])
-            self.p_set.setText(f"{len(files)} RFP file(s), {sum(1 for _p_, k in files if k)} labeled")
+            self.p_set.setText(f"{len(files)} RFP file{_pl(len(files))}, {sum(1 for _p_, k in files if k)} labeled")
         self.fill_hist()
 
     def _row(self, vals):
@@ -124,7 +125,7 @@ class AccuracyPage(QWidget):
             return []
         open_ = sum(n - d for _p, _k, n, d in got)
         self.result = None
-        self.host.toast(f"{len(got)} answer key(s) saved" + (f"; {open_} piece(s) still undecided are left out" if open_ else ""))
+        self.host.toast(f"{len(got)} answer key{_pl(len(got))} saved" + (f"; {open_} piece{_pl(open_)} still undecided are left out" if open_ else ""))
         self.refresh()
         return got
 
@@ -141,7 +142,7 @@ class AccuracyPage(QWidget):
             else:
                 self._row([os.path.relpath(f["path"], d), f"{f['decided']} of {f['sentences']} decided", f["truth"],
                            _p(f["recall"]), _p(f["precision"]), _p(round(100 * f["kind_right"] / f["kind_total"], 1) if f["kind_total"] else None)])
-        self.p_set.setText(f"{r['rfps']} RFP file(s), {r['labeled']} labeled")
+        self.p_set.setText(f"{r['rfps']} RFP file{_pl(r['rfps'])}, {r['labeled']} labeled")
         rec = r["recall"]
         self.p_recall.setText(f"Recall: {_p(rec) or 'nothing labeled'}" + (f" (target {SE.TARGET:g}%)" if rec is not None else ""))
         self.p_recall.set_tone("muted" if rec is None else ("ok" if rec >= SE.TARGET else "warn"))

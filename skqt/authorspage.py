@@ -34,6 +34,7 @@ import datacalls as DC
 import diag
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 COLS = ("Author", "Out", "Back", "Late", "Not sent yet", "Next due", "Sections")
 ITEM_COLS = ("Item", "Status", "Due", "For", "What we need")
@@ -291,7 +292,7 @@ class AuthorsPage(QWidget):
             self.host.status("A packet with that name is open in Word. Close it, then send again.")
             return []
         diag.activity("author_packets_sent", n=len(out))
-        self.host.status(f"{len(out)} author packet(s), one Word file per author, in {folder}. Send each to its author.")
+        self.host.status(f"{len(out)} author packet{_pl(len(out))}, one Word file per author, in {folder}. Send each to its author.")
         self.fill()
         return out
 

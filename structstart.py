@@ -6,6 +6,7 @@ follows:"), and the RFP's numbering is whatever the document uses. Rules only (N
 """
 import re
 import compliance as C
+from counted import s as _pl
 
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
 _VOL_HEAD = re.compile(r"^\s*Volume\s+(?P<n>[IVX]{1,4}|\d{1,2})\b\s*(?:[-–—:.,]\s*)?(?P<t>.*)$", re.I)
@@ -112,17 +113,17 @@ def prescribed(M):
         why.append(f"Volume {_roman(n)} {v['title']}".strip() + f": {v['why']}")
         entries = [(t, 1) for t, _l in listed.get(n, [])]       # an organized list says it outright: it comes first
         if entries:
-            why.append(f"  {len(entries)} section(s) listed after \"{listed[n][0][1][:70]}\"")
+            why.append(f"  {len(entries)} section{_pl(len(entries))} listed after \"{listed[n][0][1][:70]}\"")
         if v["children"]:
             base = v["children"][0]["num"].count(".")
             have = {t.lower() for t, _d in entries}
             kids = [(_title(ch.get("title", "")), ch["num"].count(".") - base + 1) for ch in v["children"]]
             entries += [(t, d) for t, d in kids if t.lower() not in have]
-            why.append(f"  section(s) from the RFP headings under {v['why']}")
+            why.append(f"  sections from the RFP headings under {v['why']}")
         put(entries, 1)
     if listed.get(0):
         put([(t, 1) for t, _l in listed[0]], 0)
-        why.append(f"{len(listed[0])} section(s) listed after \"{listed[0][0][1][:70]}\"")
+        why.append(f"{len(listed[0])} section{_pl(len(listed[0]))} listed after \"{listed[0][0][1][:70]}\"")
     return out, why
 
 
@@ -212,7 +213,7 @@ def copy_section(M, it, parent=None, with_subsections=True, place=True):
             if x.get("decision") == "Keep" and not x.get("map") and x.get("file") == f and x.get("section") in rfp:
                 x["map"] = rfp[x["section"]]
                 moved += 1
-    M.log("outline", f"RFP section {num or title} copied into the structure as {top}" + (f"; {moved} requirement(s) placed" if moved else ""))
+    M.log("outline", f"RFP section {num or title} copied into the structure as {top}" + (f"; {moved} requirement{_pl(moved)} placed" if moved else ""))
     M.pending = True
     return made
 

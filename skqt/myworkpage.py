@@ -10,6 +10,7 @@ import diag
 import mywork as MW
 from . import design as D
 from . import progress as PR
+from counted import s as _pl
 
 GO = {"topic": "meetings", "task": "home", "question": "home", "graphic": "home", "custqa": "custqa", "deliverable": "deliverables", "requirements": "assign",
       "datacall": "datacalls", "draft": "drafts"}                    # 3.46.0
@@ -138,7 +139,7 @@ class MyWorkPage(QWidget):
                                                       + (f", {x['draft'].lower()}" if x.get("draft") else "") + ")"
                                                       for x in w["sections"]))
             if w["reqs"]:
-                parts.append(f"{w['reqs']} requirement(s)" + (f", {w['awaiting']} changed by a customer version" if w["awaiting"] else ""))
+                parts.append(f"{w['reqs']} requirement{_pl(w['reqs'])}" + (f", {w['awaiting']} changed by a customer version" if w["awaiting"] else ""))
             counts = {}
             for it in w["items"]:
                 if it["kind"] != "requirements":

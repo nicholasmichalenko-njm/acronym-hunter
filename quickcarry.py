@@ -19,6 +19,7 @@ changed), then the record and the page marks. Moving twice adds nothing twice. R
 the quick work's own files are only read. Standard library plus the effort modules.
 """
 import copy, os, shutil, zipfile
+from counted import s as _pl
 
 MARKS = ("decision", "map", "owner", "status", "notes", "response_page", "context_for", "draft", "draft_cf", "context",
          "orig_text", "lm", "type", "piece", "left_out", "hlevel", "base", "cl")
@@ -223,7 +224,7 @@ def lay_matrix(S, T, files=None, paths=None):
         h2 = dict(h, file=files.get(h.get("file", ""), h.get("file", "")))
         if (h2.get("num"), h2.get("title"), h2.get("file")) not in seen:
             T.headings.append(h2)
-    T.log("matrix", f"Quick work moved in from {S.name}: {out['added']} piece(s) added, {out['filled']} mark(s) laid on our pieces, "
+    T.log("matrix", f"Quick work moved in from {S.name}: {out['added']} piece{_pl(out['added'])} added, {out['filled']} mark{_pl(out['filled'])} laid on our pieces, "
                     f"{out['kept']} kept as ours")
     T.pending = True
     return out
@@ -318,8 +319,8 @@ def carry(registry, target, quick, matrix_path, who=None):
     import datetime
     when = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     rec.data.setdefault("merge_review", []).extend(dict(r, source=src["name"], when=when) for r in out["review"])
-    rec.log("effort", f"Moved in from Quick tools ({src['name']}): " + EM.summary(out) + f"; {out['pieces']['added']} piece(s) added, "
-            f"{out['pieces']['filled']} mark(s) laid on our pieces, {out['pieces']['kept']} kept as ours", who=who)
+    rec.log("effort", f"Moved in from Quick tools ({src['name']}): " + EM.summary(out) + f"; {out['pieces']['added']} piece{_pl(out['pieces']['added'])} added, "
+            f"{out['pieces']['filled']} mark{_pl(out['pieces']['filled'])} laid on our pieces, {out['pieces']['kept']} kept as ours", who=who)
     rec.save()
     return out
 

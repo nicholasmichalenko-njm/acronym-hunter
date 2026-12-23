@@ -20,6 +20,7 @@ from . import design as D, partuses, partversions
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .stylespage import Rows, SetList, dot
+from counted import s as _pl
 
 THUMB = (84, 108)
 ONE = {"covers": "cover", "marking": "marking page", "titles": "title page", "front": "front matter page", "back": "back cover",
@@ -527,7 +528,7 @@ class PartsPage(QWidget):
         gone = PT.add_to_set(self.cfg(), self.lib, sid, ids)
         k = SL.get_set(self.lib, sid)
         diag.activity("part_set_added", n=len(ids))
-        self.host.toast(f"{len(ids)} part(s) in {k['name']}" + (f"; {len(gone)} other version(s) of them taken out" if gone else ""))
+        self.host.toast(f"{len(ids)} part{_pl(len(ids))} in {k['name']}" + (f"; {len(gone)} other version{_pl(len(gone))} of them taken out" if gone else ""))
         self.fill_sets(); self.fill_rows()
         return gone
 

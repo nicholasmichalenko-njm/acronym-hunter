@@ -19,6 +19,7 @@ How it installs, offline and as the user (no admin):
 Uses only the Python standard library and edsign (pure Python), so it can run at the very start of the program.
 """
 import datetime, hashlib, json, os, re, shutil, subprocess, sys, time, zipfile
+from counted import s as _pl
 
 FORMAT = 1
 EXT = ".skupdate"
@@ -289,7 +290,7 @@ def check(pack, app_dir, program, edition=None):
         else:
             (replace if os.path.isfile(p) else add).append(rel)
     if missing:
-        raise UpdateError(f"This update pack does not hold {len(missing)} program file(s) this copy needs (it was made "
+        raise UpdateError(f"This update pack does not hold {len(missing)} program file{_pl(len(missing))} this copy needs (it was made "
                           f"for copies from {info['min_version']} on, and this copy's files differ). Nothing was installed. "
                           "Use Verify program files, or download the full copy.")
     (replace if os.path.isfile(_abs(app_dir, MANIFEST)) else add).append(MANIFEST)
@@ -311,7 +312,7 @@ def _order(rels, program):
 def summary(plan):
     n = len(plan["replace"]) + len(plan["add"])
     mb = plan["bytes"] / 1024 / 1024
-    return (f"Update {plan['program']} from {plan['from']} to {plan['to']}: {n} program file(s) to copy in ({mb:.1f} MB)"
+    return (f"Update {plan['program']} from {plan['from']} to {plan['to']}: {n} program file{_pl(n)} to copy in ({mb:.1f} MB)"
             + (f", {len(plan['remove'])} to remove" if plan["remove"] else "") + f"; {plan['keep']} stay as they are.")
 
 

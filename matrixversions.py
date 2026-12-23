@@ -9,6 +9,7 @@ Each difference is a change against the version exported (base), and against the
 workbook and also in the app since the export is "Changed in both" and waits for a pick. Rows added or removed in the
 workbook are listed, never applied: requirements come and go in the app. Rules only; nothing leaves the PC."""
 import datetime, difflib, os, re, shutil
+from counted import s as _pl
 
 KEY = "matrix_versions"
 ITEM_FIELDS = ("assigned_to", "page_alloc", "pct_complete")
@@ -252,5 +253,5 @@ def accept(M, changes, picks=None, path="", design=None, effort_path=""):
         S.setdefault(KEY, {"versions": []}).setdefault("brought_back", []).append(
             {"file": os.path.basename(path), "when": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "values": n})
     M.pending = True
-    SD._log(M, "(setup)", f"matrix workbook brought back: {n} value(s) in")
+    SD._log(M, "(setup)", f"matrix workbook brought back: {n} value{_pl(n)} in")
     return n

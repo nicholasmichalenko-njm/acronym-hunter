@@ -10,6 +10,7 @@ report(registry_path) -> {"efforts": n, "read": n, "sections": [{"key", "title",
 write_text(rep) -> plain text to copy into the chat
 Rules only (No AI); nothing leaves the PC."""
 import json, os
+from counted import s as _pl
 
 TITLES = {"variables": "Base fonts and sizes", "style_defs": "Styles", "fonts": "Font rules", "styles": "Allowed styles",
           "heading_numbering": "Heading numbering", "lists": "Lists", "setups": "Page setups", "quickparts": "Quick Parts",
@@ -76,9 +77,9 @@ def report(registry_path):
 
 
 def write_text(rep):
-    lines = [f"Effort values beyond Effort Formatting's list: {rep['read']} of {rep['efforts']} effort(s) read."]
+    lines = [f"Effort values beyond Effort Formatting's list: {rep['read']} of {rep['efforts']} effort{_pl(rep['efforts'])} read."]
     if not rep["sections"]:
         lines.append("No effort sets a value outside Effort Formatting's list.")
     for r in rep["sections"]:
-        lines.append(f"- {r['title']}: {r['efforts']} effort(s), {len(r['values'])} setting(s)")
+        lines.append(f"- {r['title']}: {r['efforts']} effort{_pl(r['efforts'])}, {len(r['values'])} setting{_pl(len(r['values']))}")
     return "\n".join(lines)

@@ -11,6 +11,7 @@ Rules only (No AI); nothing leaves the PC."""
 import os
 
 import diag
+from counted import s as _pl
 
 
 def where(win):
@@ -116,7 +117,7 @@ def came_in(win, found):
     tried.update(os.path.normcase(p) for p in paths)
     rel = WA.relative_folders(paths, win.ws.root, win.watch_customer_dir(), where(win).get("effort_root", ""))
     names = ", ".join(os.path.basename(p) for p in paths[:4]) + ("..." if len(paths) > 4 else "")
-    win.last_came_in = (f"{len(paths)} file(s) came into the " + ("customer's" if cust else "effort's") + " folder and "
+    win.last_came_in = (f"{len(paths)} file{_pl(len(paths))} came into the " + ("customer's" if cust else "effort's") + " folder and "
                         + ("was" if len(paths) == 1 else "were") + " added to Documents "
                         + ("as the customer's documents" if cust else "with no type yet") + f": {names}")   # 4.234.0 (NR1): nothing runs
     win.status(win.last_came_in)
@@ -145,7 +146,7 @@ def follow(win, found):
         return []
     found["moved"] = []
     if names:
-        win.status(f"{len(names)} document file(s) moved, and the documents follow them: " + ", ".join(names[:4])
+        win.status(f"{len(names)} document file{_pl(len(names))} moved, and the documents follow them: " + ", ".join(names[:4])
                    + ("..." if len(names) > 4 else ""))
         diag.activity("qt_watch_followed", n=len(names))
         if page is not None and page.lib is not None and not page.running():

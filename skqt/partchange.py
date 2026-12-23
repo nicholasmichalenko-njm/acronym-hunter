@@ -13,6 +13,7 @@ import diag
 import partvariant as PV
 import stylelib as SL
 from . import design as D
+from counted import s as _pl
 
 
 def _col(title):
@@ -45,7 +46,7 @@ class ChangePart(QDialog):
         self.b_styles = D.button("Open Styles", "ghost", lambda: self.open_styles()); v1.addWidget(self.b_styles)
         self.n_typed = PV.typed(self.path, self.name)
         self.typed_box = QFrame(); tv = QVBoxLayout(self.typed_box); tv.setContentsMargins(0, 8, 0, 0)
-        tv.addWidget(D.label(f"<b>Typed formatting found</b><br>{self.n_typed} run(s) have a size, font or color typed in, so "
+        tv.addWidget(D.label(f"<b>Typed formatting found</b><br>{self.n_typed} run{_pl(self.n_typed)} {_pl(self.n_typed, 'have', 'has')} a size, font or color typed in, so "
                              "the styles cannot change them.", None))
         self.b_decide = D.button("Let the styles decide (new version)", None, lambda: self.decide()); tv.addWidget(self.b_decide)
         self.typed_box.setVisible(self.n_typed > 0)

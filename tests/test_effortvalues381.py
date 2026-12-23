@@ -34,7 +34,7 @@ check("values Effort Formatting lists are not counted", "variables" not in by an
 check("sections set for one volume count too", by.get("graphics", {}).get("efforts") == 1 and by.get("terms", {}).get("efforts") == 1)
 txt = EV.write_text(rep)
 check("the text shows counts only: no setting's name or value", "Jordan" not in txt and "levels" not in txt
-      and "Table of contents: 2 effort(s)" in txt, txt)
+      and "Table of contents: 2 efforts" in txt, txt)
 check("an effort no longer on this PC is not made again", not os.path.exists(os.path.join(tmp, "Gone")))
 n = sum(checks)
 print(f"EFFORT VALUES 381 {'PASS' if n == len(checks) else 'FAIL'} ({n}/{len(checks)})")

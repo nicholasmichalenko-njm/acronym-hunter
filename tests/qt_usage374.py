@@ -30,7 +30,7 @@ cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Kestrel"); os.makedirs(ED)
 LIST = os.path.join(ED, "Kestrel_Effort_List.xlsx"); L = E.EffortList(LIST, "Kestrel"); L.pending = True; L.save()
 E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
-check("the words counted", U.words("Read 12 document(s)") == "Read # document(s)" and U.words("Kestrel Outline.xlsx") == "(a file)"
+check("the words counted", U.words("Read 12 documents") == "Read # documents" and U.words("Kestrel Outline.xlsx") == "(a file)"
       and U.words(r"C:\efforts\x") == "(a file)" and U.words("Choose files...") == "Choose files..." and U.words("") == "")
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()

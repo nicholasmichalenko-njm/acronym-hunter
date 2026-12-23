@@ -16,6 +16,7 @@ import diag
 import trainlib as TL
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 COLS = ("Picture", "Read", "Right text", "From", "Kind", "Date", "Taught yet")
 
@@ -90,10 +91,10 @@ class TrainingLibraryPage(QWidget):
         self.lines = TL.rows(srcs, TL.sent_ids(cfg), TL.trainer_ids(data))
         self._fill()
         c = TL.counts(self.lines)
-        self.p_lines.setText(f"{c['lines']} line(s) in the library")
+        self.p_lines.setText(f"{c['lines']} line{_pl(c['lines'])} in the library")
         self.p_wait.setText(f"{c['waiting']} waiting to be taught"); self.p_wait.set_tone("warn" if c["waiting"] else "muted")
         st = TL.reader_state(cfg, data)
-        self.p_reader.setText(f"Reader in use: taught from {st['lines']} line(s)" if st["lines"] else
+        self.p_reader.setText(f"Reader in use: taught from {st['lines']} line{_pl(st['lines'])}" if st["lines"] else
                               (f"Reader in use: shared version {st['version']}" if st["version"] else "Reader in use: Google's English"))
         self.p_score.setText(f"Last score: {st['score']:g}% of words right" if st["score"] is not None else
                              "Last score: measured where the reader is taught")

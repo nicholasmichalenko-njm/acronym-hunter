@@ -16,6 +16,7 @@ import diag
 from . import design as D
 from .commandbar import CommandBar
 from .redlinepage import _open, _table, folder
+from counted import s as _pl
 
 BECAME = {"deletion": "Tracked deletion", "insertion": "Tracked insertion", "replacement": "Tracked replacement",
           "comment": "Word comment", "listed only": "Listed only (not placed)"}
@@ -128,8 +129,8 @@ class MarkupsPage(QWidget):
             return res
         pdf_w, got = res["words"]
         self._back(res["path"])
-        self.host.status(f"{len(res['comments'])} comment(s) from {os.path.basename(pdf)} put into {os.path.basename(res['path'])}: "
-                         f"{res['changes']} tracked change(s), {res['word_comments']} Word comment(s)"
+        self.host.status(f"{len(res['comments'])} comment{_pl(len(res['comments']))} from {os.path.basename(pdf)} put into {os.path.basename(res['path'])}: "
+                         f"{res['changes']} tracked change{_pl(res['changes'])}, {res['word_comments']} Word comment{_pl(res['word_comments'])}"
                          + (f", {res['listed']} listed only" if res["listed"] else "")
                          + f". The Word file holds {got} of the PDF's {pdf_w} words.")
         diag.activity("qt_markups_page_into_word")

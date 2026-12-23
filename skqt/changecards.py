@@ -19,6 +19,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QListWidget, QListWidgetItem,
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 CAP = 150                     # cards built at once; the rest wait behind a filter or the next ones decided
 
@@ -108,12 +109,12 @@ def open_in_word(page):
     if WC.available() and a.lower().endswith(".docx") and b.lower().endswith(".docx"):
         r = WC.compare(a, b, path, "Compare")
         if r.get("ok"):
-            page.host.toast(f"Tracked changes saved: {r.get('revisions', 0)} change(s), compared by Word")
+            page.host.toast(f"Tracked changes saved: {r.get('revisions', 0)} change{_pl(r.get('revisions', 0))}, compared by Word")
             _open(path)
             return path
     n = CA.export_tracked(path, CA.compare(a, b))
     diag.activity("changes_tracked_word", n=n)
-    page.host.toast(f"Tracked changes saved: {n} change(s)")
+    page.host.toast(f"Tracked changes saved: {n} change{_pl(n)}")
     _open(path)
     return path
 
@@ -234,7 +235,7 @@ class Cards(QWidget):
             n = len(RS.Queue(self.page.host.ws.root).load().open_items())
         except Exception:  # noqa: BLE001
             n = 0
-        self.foot.setText(f"{n} passage(s) wait in Shred to be shredded again. <a href='q'>Go to the re-shred queue</a>" if n else "")
+        self.foot.setText(f"{n} passage{_pl(n)} {_pl(n, 'wait', 'waits')} in Shred to be shredded again. <a href='q'>Go to the re-shred queue</a>" if n else "")
         self.foot.setVisible(bool(n))
 
     def to_queue(self, _href=""):

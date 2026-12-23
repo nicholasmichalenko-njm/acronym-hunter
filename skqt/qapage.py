@@ -15,6 +15,7 @@ import qacheck as VU                 # 3.14.0: was the classic window's volcheck
 from . import design as D
 from . import progress as PR
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 LEVEL_TONE = {V.BAD: "crit", V.WARN: "warn", V.INFO: "accent", V.OK: "ok"}
 RANK = {V.BAD: 0, V.WARN: 1, V.INFO: 2, V.OK: 3}
@@ -367,7 +368,7 @@ class QAPage(QWidget):
             self.host.status("A list with that name is open in Word. Close it, then try again.")
             return None
         diag.activity("volume_lists_exported", files=len(written))
-        self.host.toast(f"{len(written)} acronym list(s) written" + (f"; {open_items} entries without a definition" if open_items else ""))
+        self.host.toast(f"{len(written)} acronym list{_pl(len(written))} written" + (f"; {open_items} entries without a definition" if open_items else ""))
         return written
 
     def add_missing(self):

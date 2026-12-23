@@ -6,6 +6,7 @@ kept; nothing moves on disk. Rules only; nothing leaves the PC."""
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QHBoxLayout, QHeaderView, QScrollArea, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
+from counted import s as _pl
 import diag
 from . import design as D
 from .adaptive import FlowLayout
@@ -143,9 +144,9 @@ class TeamReferencesPage(QWidget):
                     __import__("teamsheet")))}                    # 4.260.0 (WT4): the workbook's terms and facts
 
     def refresh(self):
-        words = {"banned": "phrase(s)", "database": "term(s)", "exclusion": "term(s)", "ordinary": "word(s)", "ocrfix": "fix(es)", "truth": "row(s)"}
+        words = {"banned": "phrase", "database": "term", "exclusion": "term", "ordinary": "word", "ocrfix": "fix", "truth": "row"}
         for k, n in self.counts().items():
-            self.cards[k].count.setText("" if n is None else f"{n} {words[k]}")
+            self.cards[k].count.setText("" if n is None else f"{n} {words[k]}{_pl(n, 'es' if k == 'ocrfix' else 's')}")
         try:
             self.dict_card.refresh()
         except Exception:  # noqa: BLE001

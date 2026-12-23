@@ -19,6 +19,7 @@ from . import design as D
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from . import stylestockview as SV          # 4.97.0 (FS1): where each style is kept, the count line, Rename
+from counted import s as _pl
 
 MIME = "application/x-sk-style-ids"
 SAMPLE_PARA = "Our ground segment hands each pass between the two sites in under 90 seconds."
@@ -287,7 +288,7 @@ class StylesPage(QWidget):
         self.rows.setVisible(has); self.empty.setVisible(not has)
         self.b_rename.setVisible(any(i["kind"] == "style" for i in self.lib.items))     # 4.97.0: nothing to rename, no button
         k = SL.get_set(self.lib, self.sid) if self.sid else None
-        self.count.setText((f"{k['name']}: {len(rows)} style(s)" if k else f"{len(rows)} style(s) · {len(SL.sets(self.lib))} set(s)")
+        self.count.setText((f"{k['name']}: {len(rows)} style{_pl(len(rows))}" if k else f"{len(rows)} style{_pl(len(rows))} · {len(SL.sets(self.lib))} set{_pl(len(SL.sets(self.lib)))}")
                            if has else "")
         items = rows
         self.fill_notice()
@@ -465,7 +466,7 @@ class StylesPage(QWidget):
         gone = SL.add_to_set(self.lib, sid, ids)
         k = SL.get_set(self.lib, sid)
         diag.activity("style_set_added", n=len(ids))
-        self.host.toast(f"{len(ids)} style(s) in {k['name']}" + (f"; {len(gone)} of the same name it had came out" if gone else ""))
+        self.host.toast(f"{len(ids)} style{_pl(len(ids))} in {k['name']}" + (f"; {len(gone)} of the same name it had came out" if gone else ""))
         self.fill_sets(); self.fill_rows()
         return gone
 

@@ -17,6 +17,7 @@ import programs as PG
 import unfiled as UF
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 
 class EffortCard(QFrame):
@@ -66,11 +67,11 @@ class EffortCard(QFrame):
                                 "crit" if s.get("gate_mode") == "hard" and s.get("goals_open") else ("warn" if s.get("goals_open") else "ok"))
                     gp.setToolTip("The stage's gate, and its goals not ticked yet (goals the app checks count when the effort is open)")
                     srow.addWidget(gp)
-            bits = [f"{s['tasks']} open task(s)" + (f", {s['late']} late" if s["late"] else ""), f"{s['questions']} open question(s)"]
+            bits = [f"{s['tasks']} open task{_pl(s['tasks'])}" + (f", {s['late']} late" if s["late"] else ""), f"{s['questions']} open question{_pl(s['questions'])}"]
             if s["deliverables"]:
-                bits.append(f"{s['deliverables']} deliverable(s)" + (f", {s['no_owner']} with no owner" if s["no_owner"] else ""))
+                bits.append(f"{s['deliverables']} deliverable{_pl(s['deliverables'])}" + (f", {s['no_owner']} with no owner" if s["no_owner"] else ""))
             if s.get("factors"):                                     # 3.63.0: the evaluation factors, and the request type
-                bits.append(f"{s['factors']} evaluation factor(s)")
+                bits.append(f"{s['factors']} evaluation factor{_pl(s['factors'])}")
             if s.get("request"):
                 bits.insert(0, s["request"])
             lab = D.label("  ·  ".join(bits), "muted"); v.addWidget(lab)
@@ -214,7 +215,7 @@ class EffortsHome(QWidget):
         self.show_arch.setText(f"Archived ({n_arch})")
         self.show_live.blockSignals(True); self.show_live.setChecked(not arch and not prog); self.show_live.blockSignals(False)
         self.show_live.setText(f"Efforts ({len(ES.all_efforts(reg))})")
-        self.count.setText((f"{len(rows)} archived effort(s)" if arch else f"{len(rows)} effort(s)") if rows else ("No archived efforts" if arch else ""))
+        self.count.setText((f"{len(rows)} archived effort{_pl(len(rows))}" if arch else f"{len(rows)} effort{_pl(len(rows))}") if rows else ("No archived efforts" if arch else ""))
         if prog:
             self.count.setText(f"{len(progs)} program{'' if len(progs) == 1 else 's'}" if progs else "")
         c = UF.counts(reg)
@@ -381,6 +382,6 @@ class EffortsHome(QWidget):
         diag.activity("qt_unfiled_added", n=n["documents"] + n["terms"])
         if was == target:
             h.open_effort(target)
-        h.toast(f"Added to {target}: {n['documents']} document(s), {n['terms']} term(s). Unfiled, from before keeps its copies until it is cleared.")
+        h.toast(f"Added to {target}: {n['documents']} document{_pl(n['documents'])}, {n['terms']} term{_pl(n['terms'])}. Unfiled, from before keeps its copies until it is cleared.")
         self.refresh()
         return n

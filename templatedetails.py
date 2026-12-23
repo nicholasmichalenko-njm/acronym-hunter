@@ -9,6 +9,7 @@ import html
 import numtext as NT
 import prodrules as PRL
 from prodengine.pe import rules as PR
+from counted import s as _pl
 
 SECTIONS = ("Fix first", "Styles", "Pages and margins", "Pagination by part", "Headers and footers", "Heading numbering",
             "List numbering", "Tables", "Captions", "Table of contents", "Cover and back cover", "Quick Parts", "Fields",
@@ -60,7 +61,7 @@ def sections(std, problems=(), installed_fonts=None):
         rows.append([name] + [("yes" if d.get(k) is True else "no" if d.get(k) is False else _num(d.get(k)) if k in
                                ("size", "before", "after", "left", "hanging") else d.get(k, "")) for k, _h in STYLE_KEYS])
     hidden = [n for n, d in spec.items() if d.get("hidden")]
-    out.append(("Styles", f"<p>{len(spec)} style(s) defined" + (f"; hidden text: {_e(', '.join(sorted(hidden)))}" if hidden else "")
+    out.append(("Styles", f"<p>{len(spec)} style{_pl(len(spec))} defined" + (f"; hidden text: {_e(', '.join(sorted(hidden)))}" if hidden else "")
                 + ".</p>" + _table(["Style"] + [h for _k, h in STYLE_KEYS], rows)))
     ps = std.get("page_setups") or {}
     out.append(("Pages and margins", _table(["Page setup", "Size (in)", "Orientation", "Top", "Bottom", "Left", "Right", "Header", "Footer"],

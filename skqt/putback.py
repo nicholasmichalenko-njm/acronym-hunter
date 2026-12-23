@@ -11,6 +11,7 @@ back. Rules only (No AI); nothing leaves the PC."""
 import copy, os
 
 import diag
+from counted import s as _pl
 
 
 def _renamed(loc, old, new):
@@ -109,7 +110,7 @@ def bring_back(page, made):
             page.refresh()
         except Exception:  # noqa: BLE001
             diag.swallowed()
-        host.toast(f"{len(out)} deleted document(s) came back with what was decided before. Only new finds are to decide.")
+        host.toast(f"{len(out)} deleted document{_pl(len(out))} came back with what was decided before. Only new finds are to decide.")
     return out
 
 

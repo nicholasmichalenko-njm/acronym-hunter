@@ -23,6 +23,7 @@ import acrpages as AG
 from . import design as D
 from .findtext import page_line, typed_html
 from .whereview import parse_loc
+from counted import s as _pl
 
 PENS = {"sel": ("#F59E0B", 4), "find": ("#FACC15", 3), "line": ("#22C55E", 1), "low": ("#EF4444", 1), "typed": ("#F97316", 2),
         "pick": ("#3B82F6", 3), "area": ("#3B82F6", 2), "inarea": ("#60A5FA", 2)}
@@ -503,7 +504,7 @@ class FoundView(QWidget):
         text = " ".join(t for _b, t in inside)
         self.area_read = text
         self.set_reading(text)
-        self.area_lab.setText(f"Box: {len(inside)} reading(s) inside" if inside else "Box: nothing read inside yet; Read this area again")
+        self.area_lab.setText(f"Box: {len(inside)} reading{_pl(len(inside))} inside" if inside else "Box: nothing read inside yet; Read this area again")
         self.b_readarea.setVisible(True)
         diag.activity("preview_area_drawn")
         return text
@@ -742,7 +743,7 @@ class FoundView(QWidget):
             go = (lambda: __import__("skqt.acrpick", fromlist=["x"]).hold(self.view, keep)) if keep else \
                 (lambda b=finds[self.find_k]: self._refocus(b))
             go(); QTimer.singleShot(0, go)
-            self.info.setText(f"{len(lines)} reading(s) on this picture" if lines else "Typed text on this page")
+            self.info.setText(f"{len(lines)} reading{_pl(len(lines))} on this picture" if lines else "Typed text on this page")
             self._find_line(finds[self.find_k])
         else:
             self.view.fit()

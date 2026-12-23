@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFileDia
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 ALL = "Every document"
 
@@ -494,5 +495,5 @@ class ListPage(QWidget):
         except PermissionError:
             h.status("That file is open in Excel. Close it, then export again.")
             return None
-        h.toast(f"{n} row(s) exported to {os.path.basename(path)}.")
+        h.toast(f"{n} row{_pl(n)} exported to {os.path.basename(path)}.")
         return path

@@ -10,6 +10,7 @@ import deliverables as DL
 import delivmore as DM
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 TABS = ("Overview", "Format and submission", "Parts and people", "Requirements", "Attachments and files", "Discussion", "Dates")
 
@@ -278,7 +279,7 @@ class DeliverableView(QWidget):
             lay.addWidget(D.label("Requirements show here once it is a Structure volume (Overview) and requirements are placed in "
                                   "its sections.", "muted"))
             return
-        lay.addWidget(D.label(f"{len(rr)} requirement(s) placed in {d['volume']}. Double-click one to open it in Shred.", "muted"))
+        lay.addWidget(D.label(f"{len(rr)} requirement{_pl(len(rr))} placed in {d['volume']}. Double-click one to open it in Shred.", "muted"))
         self.req_table = _table(["ID", "Section", "Author", "The customer's words"],
                                 [(x["id"], x["section"], x["owner"] or "no author", x["text"]) for x in rr], stretch=3)
         self.req_table.cellDoubleClicked.connect(lambda r, _c, rr=rr: self.page.open_requirement(rr[r]["id"]))
@@ -292,7 +293,7 @@ class DeliverableView(QWidget):
                                   "muted"))
             self.piece_table = None
             return
-        lay.addWidget(D.label(f"{len(ps)} piece(s) of the customer's documents describe it. Double-click one to open it in Shred.",
+        lay.addWidget(D.label(f"{len(ps)} piece{_pl(len(ps))} of the customer's documents describe it. Double-click one to open it in Shred.",
                               "muted"))
         self.piece_table = _table(["ID", "Document", "Page", "The customer's words"],
                                   [(p.get("sid", ""), p.get("doc", ""), p.get("page", ""), p.get("text", "")) for p in ps], stretch=3)

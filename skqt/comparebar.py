@@ -15,6 +15,7 @@ import diag
 import changereview as CR
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 # 4.1.0 (claude/stationkeeper-shred-plan-4.1.md, step 7): three ways lead; the full list is under More
 MAIN = (("none", "No impact", "Recorded with the reason, so the question never comes back"),
@@ -265,7 +266,7 @@ class DecideBar(QFrame):
                 from . import stagesplan as SP                          # 4.187.1 (OV2): the proposal manager's
                 if iso and SP.pm_may(pg.host, due=True):
                     pg.ctx.rec.set_due(iso, zone)
-        pg.host.status(f"{len(keys)} submission rule(s) updated" if keys else "Marked: this change updates a submission rule.")
+        pg.host.status(f"{len(keys)} submission rule{_pl(len(keys))} updated" if keys else "Marked: this change updates a submission rule.")
         return ",".join(keys)
 
     def _quote(self, d, vb, r):

@@ -16,6 +16,7 @@ import trainlib as TL
 import trainsession as TS
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 
 class SessionView(QWidget):
@@ -71,7 +72,7 @@ class SessionView(QWidget):
             return len(s.lines)
         if self.resumable() and getattr(self, "ask_drop", True):
             from PySide6.QtWidgets import QMessageBox
-            if QMessageBox.question(self, "Start a new session", f"The session you stopped has {s.left()} line(s) not "
+            if QMessageBox.question(self, "Start a new session", f"The session you stopped has {s.left()} line{_pl(s.left())} not "
                                     "answered. Start a new one and drop them? The answers you gave stay.",
                                     QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel) != QMessageBox.Yes:
                 return None
@@ -146,7 +147,7 @@ class SessionView(QWidget):
             got, _ = QFileDialog.getOpenFileNames(dlg, "Pictures or documents", "",
                                                   "Pictures and documents (" + " ".join("*" + e for e in TS.TAKES) + ")")
             files.extend(p for p in got if p not in files)
-            flbl.setText(f"{len(files)} file(s) added." if files else "No files added.")
+            flbl.setText(f"{len(files)} file{_pl(len(files))} added." if files else "No files added.")
             lvl.setVisible(bool(files))
         row.addWidget(D.button("Add files...", None, add))
         lvl = QComboBox(); lvl.addItem("How sensitive are the files? Choose..."); lvl.addItems(S.LEVELS[:S.TRAINING_MAX + 1])
@@ -170,10 +171,10 @@ class SessionView(QWidget):
             s.end()
             self.page.stack.setCurrentWidget(self.page.list_view)
             self.page.refresh()
-            self.host.toast(f"Session done: {n} line(s) saved")
+            self.host.toast(f"Session done: {n} line{_pl(n)} saved")
             return None
         x = self.line
-        self.p_left.setText(f"{s.left()} line(s) left")
+        self.p_left.setText(f"{s.left()} line{_pl(s.left())} left")
         self.p_sure.setText("The readers disagree" if x["other"] and x["other"] != x["read"] else
                             ("Only the second reader found this" if x["other"] else f"Sure: {round(100 * x['score'])}%"))
         self.p_sure.set_tone("warn" if x["other"] else "muted")

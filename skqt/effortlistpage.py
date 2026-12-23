@@ -16,6 +16,7 @@ from . import acrwords as W
 from . import acrlistmarks as LM
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 COLS = ["Term", "Definition", "Type", "Status", "Found in", "Volumes", "Flagged", "Notes"]   # 4.248.0 (WT2): Flagged   # 4.213.0 (AM4, C34): Volumes
 TONE = {"In the list": "ok", "Not a term": "faint", "Written out": "faint", "No definition yet": "warn"}   # 4.211.1: Written out
@@ -486,7 +487,7 @@ class EffortListPage(QWidget):
             import donefacts as DF
             import workrecord as WR
             DF.exported(WR.Record(self.host.ws), self.host.ws, self.host.effort_path, self.host.finish_line.me(), s.effort); self.host.finish_line.soon()
-        self.host.toast(f"Acronym lists exported: {len(made or [])} file(s)")
+        self.host.toast(f"Acronym lists exported: {len(made or [])} file{_pl(len(made or []))}")
         return made
 
 

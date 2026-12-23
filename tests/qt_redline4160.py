@@ -46,13 +46,13 @@ check("4.22.0: no More menu; the bar has one command, for a Word file you alread
       and pp.bar.labels() == ["Put its comments into my Word file..."], pp.bar.labels())
 copy = pp.make(); app.processEvents()
 said = toasts[-1] if toasts else ""
-check("Prepare says what the PDF's comments became", copy and "comment(s) from the PDF" in said
-      and "tracked change(s)" in said and "Word comment(s)" in said and "placed by position" in said, said)
+check("Prepare says what the PDF's comments became", copy and "comments from the PDF" in said
+      and "tracked change" in said and "Word comment" in said and "placed by position" in said, said)
 w.go("rcheck"); cp = w.rcheck_page; cp.refresh(); app.processEvents()
 res = cp.check_copy(copy)
 rows = [cp.table.item(r, 0).text() for r in range(cp.table.rowCount())]
 check("Check: no difference, and every comment listed", res and not res["differences"] and len(rows) == len(res["comments"])
-      and all(t.startswith("PDF ") for t in rows) and "comment(s) from the PDF" in cp.say.text(), (rows[:3], cp.say.text()))
+      and all(t.startswith("PDF ") for t in rows) and "comments from the PDF" in cp.say.text(), (rows[:3], cp.say.text()))
 check("... each with what it became and its page", any("replacement: three" in cp.table.item(r, 2).text() for r in range(cp.table.rowCount()))
       and all(cp.table.item(r, 3).text() for r in range(cp.table.rowCount())))
 check("... one placed by position says so", any(t.endswith("by position") for t in rows), rows)
@@ -63,9 +63,9 @@ if ex is None:
 got = ex.read(copy)
 kinds = {r["Kind"] for r in got}
 check("Exceptions: the copy's tracked changes and comments are rows", {"Replaced", "Deleted", "Inserted", "Comment"} <= kinds
-      and "comment(s)" in ex.say.text(), (kinds, ex.say.text()))
+      and "comment" in ex.say.text(), (kinds, ex.say.text()))
 plain = pp.make(comments=False); app.processEvents()
-check("Prepare it without the comments: a clean copy", plain and "comment(s) from the PDF" not in toasts[-1], toasts[-1])
+check("Prepare it without the comments: a clean copy", plain and "comments from the PDF" not in toasts[-1], toasts[-1])
 k = sum(checks)
 print(f"QT REDLINE 4160 {'PASS' if k == len(checks) else 'FAIL'} ({k}/{len(checks)})")
 w.close(); app.quit()

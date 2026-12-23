@@ -100,8 +100,8 @@ check("the requirement left in place is neither", not by["1.1 Thermal Design"]["
 check("the pasted style is listed as brought in, with where it first shows", [(s["style"], s["count"], s["first"]) for s in rep["styles"]]
       == [("Normal (Web)", 1, "1.1 Thermal Design")], rep["styles"])
 check("the template's and the setup's own styles are not", not [s for s in rep["styles"] if s["style"].startswith("SK ") or s["style"].startswith("Heading")])
-check("the summary line says it in a sentence", "1 near budget" in SR.summary_line(rep) and "1 requirement(s) removed" in SR.summary_line(rep)
-      and "1 style(s) brought in" in SR.summary_line(rep), SR.summary_line(rep))
+check("the summary line says it in a sentence", "1 near budget" in SR.summary_line(rep) and "1 requirement removed" in SR.summary_line(rep)
+      and "1 style brought in" in SR.summary_line(rep), SR.summary_line(rep))
 check("the draft is never changed", hashlib.sha256(open(filled, "rb").read()).hexdigest() == before)
 check("the setup as written: every section Not started, nothing removed", all(r["status"] == "Not started" and not r["removed"]
       for r in SR.read(M, vol1)["sections"]), [(r["section"], r["status"], r["removed"]) for r in SR.read(M, vol1)["sections"]])

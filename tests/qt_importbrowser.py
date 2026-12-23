@@ -65,7 +65,7 @@ for it in d.items:
     it["take"] = it in paras or it is sec1
 d.use_here.setChecked(False)
 d.count()
-check("the count says how many are ticked across every group", f"{len(paras) + 1} item(s)" in d.count_lab.text(), d.count_lab.text())
+check("the count says how many are ticked across every group", f"{len(paras) + 1} items" in d.count_lab.text(), d.count_lab.text())
 got = d.take()
 lib = TL.Library(cfg)
 check("Take the ticked keeps them in the library in one go, as Draft", got["new"] == len(paras) + 1 and len(lib.shelf("section")) == 1

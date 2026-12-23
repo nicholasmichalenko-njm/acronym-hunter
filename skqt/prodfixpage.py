@@ -19,6 +19,7 @@ import prodcopy as PCY
 import prodfix as PF
 import prodrules as PRL
 from . import design as D
+from counted import s as _pl
 
 ROLE_KEYS = {"C": "caption", "H": "header", "2": "header2", "S": "subhead", "B": "body", "U": "subtotal", "T": "total",
              "N": "note", "K": "keep"}
@@ -427,8 +428,8 @@ class FixPage(QWidget):
             return
         self.plan = PF.default_plan(chk)
         n = chk.count()
-        self.status.setText(f"Read in {chk.seconds:.1f} s: {n} finding{'s' if n != 1 else ''}, {len(chk.tables)} table(s), "
-                            f"{chk.stats.get('captions', 0)} caption(s), {chk.stats.get('sections', 0)} section(s)."
+        self.status.setText(f"Read in {chk.seconds:.1f} s: {n} finding{'s' if n != 1 else ''}, {len(chk.tables)} table{_pl(len(chk.tables))}, "
+                            f"{chk.stats.get('captions', 0)} caption{_pl(chk.stats.get('captions', 0))}, {chk.stats.get('sections', 0)} section{_pl(chk.stats.get('sections', 0))}."
                             + (f" Note: {chk.error.strip()}" if chk.error else ""))
         while self.tiles.count():
             x = self.tiles.takeAt(0)
@@ -770,7 +771,7 @@ class FixPage(QWidget):
         if self._work is not None and self._work.is_alive():
             return None
         stds = {p: self.std_for(p) for p in paths}
-        self.status.setText(f"Reading {len(paths)} draft(s)...")
+        self.status.setText(f"Reading {len(paths)} draft{_pl(len(paths))}...")
         self._result = None
         self._progress = ""
 
@@ -805,7 +806,7 @@ class FixPage(QWidget):
                 it = QTableWidgetItem(text); it.setToolTip(chk.error.strip() if chk.error else p); t.setItem(k, c, it)
         self.all_card.setVisible(True)
         total = sum(c.count() for _n, c in out.values())
-        self.status.setText(f"{len(out)} draft(s) read: {total} finding(s). Double-click a draft to see its fixes.")
+        self.status.setText(f"{len(out)} draft{_pl(len(out))} read: {total} finding{_pl(total)}. Double-click a draft to see its fixes.")
         diag.activity("prod_checked_all", n=len(out), rows=total)
 
     def open_checked(self, row):
@@ -922,7 +923,7 @@ class FixPage(QWidget):
         changed = [s for s in job.steps if s.get("changed")]
         ok = "The original is unchanged (checked byte for byte)." if job.original_ok else \
             "Warning: the original changed while Stationkeeper worked. Stationkeeper never opened it for writing: someone else saved it."
-        self.res_text.setText(f"{os.path.basename(job.copy)}\n{len(changed)} fix(es) changed the copy"
+        self.res_text.setText(f"{os.path.basename(job.copy)}\n{len(changed)} fix{_pl(len(changed), 'es')} changed the copy"
                               + (f", {len(refused)} refused (the copy kept as it was before each)" if refused else "")
                               + f". {job.before_check.count()} found before, {job.after_check.count()} left. {ok}"
                               + (f"\n{job.page_note}" if getattr(job, "page_note", "") else ""))
@@ -941,7 +942,7 @@ class FixPage(QWidget):
         if rec is not None:
             try:
                 rec.log("production", f"Fix a Copy: {os.path.basename(job.copy)} made from {os.path.basename(job.original)}; "
-                        f"{len(changed)} fix(es), {job.before_check.count()} found, {job.after_check.count()} left; original "
+                        f"{len(changed)} fix{_pl(len(changed), 'es')}, {job.before_check.count()} found, {job.after_check.count()} left; original "
                         + ("unchanged" if job.original_ok else "changed by someone else while it was copied")
                         + (f". {job.page_note}" if getattr(job, "page_note", "") else ""),
                         ref={"copy": job.copy, "original": job.original}, save=True)

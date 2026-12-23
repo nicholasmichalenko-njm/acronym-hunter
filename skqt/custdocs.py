@@ -15,6 +15,7 @@ import effortrec as R
 import subreq as SR
 from . import design as D
 from .doctypeui import follow, type_box
+from counted import s as _pl
 
 # 4.6.0 (the six-steps board 3): three groups, and what uses each rule
 REQ_GROUPS = (("structure", "Structure and page limits", ("Deliverable", "Page limit")), ("format", "Format", ("Format", "File")),
@@ -243,7 +244,7 @@ class DocsPage(QWidget):
         worked = False
         for d in c.lib.docs:
             top = QTreeWidgetItem([d["name"], d.get("initial", "") or "needed", d.get("type", "") or "needed", "", "", "",
-                                   f"{len(d['versions'])} version(s)", ""])
+                                   f"{len(d['versions'])} version{_pl(len(d['versions']))}", ""])
             f = top.font(0); f.setBold(True); top.setFont(0, f); top.setFont(1, f)
             for k in (1, 2):
                 if not d.get(("initial", "type")[k - 1]):
@@ -319,11 +320,11 @@ class DocsPage(QWidget):
             got = SE.acknowledgment_rows(self.host.review.M, made)
             if got:
                 self.host.changed()
-                self.host.status(f"{len(got)} acknowledgment row(s) added to the matrix: place each like an instruction.")
+                self.host.status(f"{len(got)} acknowledgment row{_pl(len(got))} added to the matrix: place each like an instruction.")
         self.host.refresh_level()                  # 2.97.0: the effort's level follows its documents
         from .whatview import after_added          # 2.98.0: what each new version changed, at once
         after_added(self.host, made, c.lib)
-        self.host.toast(f"{len(made)} document version(s) added")
+        self.host.toast(f"{len(made)} document version{_pl(len(made))} added")
         self.refresh()
         if made:
             self.select_version(made[-1][1]["id"])
@@ -940,7 +941,7 @@ class ImpactPage(QWidget):
         for n in names:
             c = BR.counts(bs[n])
             people.addItem(("The team (everyone)" if n == BR.EVERYONE else n) + "\n" + (
-                f"{c['lines']} change(s) in {c['sections']} section(s)" if c["sections"] else f"{c['everyone']} change(s) for everyone"))
+                f"{c['lines']} change{_pl(c['lines'])} in {c['sections']} section{_pl(c['sections'])}" if c["sections"] else f"{c['everyone']} change{_pl(c['everyone'])} for everyone"))
         people.currentRowChanged.connect(lambda i: txt.setPlainText(BR.text(self.r, bs[names[i]], due)) if 0 <= i < len(names) else None)
         people.setCurrentRow(0)
         row = QHBoxLayout(); row.addStretch(1)

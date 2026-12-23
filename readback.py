@@ -12,6 +12,7 @@ The file is only read; draw_parts lays out a temporary copy. Rules only; nothing
 import json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 from lxml import etree
+from counted import s as _pl
 
 NS_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -188,7 +189,7 @@ def check(path, parts, recipes=None):
                      "file": link, "status": "matches" if link == "Yes" else "differs"})
     n = {k: sum(1 for r in rows if r["status"] == k) for k in STATUS}
     return {"rows": rows, "sections": secs, "matched": [(p["id"], idx) for p, idx in matched],
-            "summary": f"{len(secs)} section(s) in {sum(1 for _p, i in matched if i)} of {len(parts)} part(s): "
+            "summary": f"{len(secs)} section{_pl(len(secs))} in {sum(1 for _p, i in matched if i)} of {len(parts)} part{_pl(len(parts))}: "
                        f"{n['matches']} match, {n['differs']} differ, {n['missing']} missing"}
 
 

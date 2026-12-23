@@ -21,6 +21,7 @@ import diag
 import finalcheck as FC
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 TONE = {FC.PASS: "ok", FC.FAIL: "crit", FC.HUMAN: "warn", FC.NEEDPDF: "accent"}
 NOTHING = "Nothing to fix, as of the last check"
@@ -459,7 +460,7 @@ class FinalCheckPage(QWidget):
             import effortrec as R
             rec = R.Record(self.host.ws.root)
             tot = self.totals()
-            rec.log("check", f"{FC.TITLE}: {sum(1 for r in self.reports if not r.get('whole'))} volume(s), {tot[FC.FAIL]} fail, "
+            rec.log("check", f"{FC.TITLE}: {sum(1 for r in self.reports if not r.get('whole'))} volume{_pl(sum(1 for r in self.reports if not r.get('whole')))}, {tot[FC.FAIL]} fail, "
                     f"{tot[FC.HUMAN]} need a person ({os.path.basename(path)})", save=True)
         except Exception:  # noqa: BLE001
             diag.swallowed()

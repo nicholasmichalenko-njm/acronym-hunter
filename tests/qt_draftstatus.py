@@ -110,7 +110,7 @@ w.go("dashboard"); app.processEvents()
 dp = w.dash_page
 txt = " ".join(l.text() for l in dp.draft_labels)
 check("Overview shows the drafts and the data calls", "1 near budget" in txt and "Not started: " + RK in txt
-      and "1 data call(s)" in txt and "Overdue: DC-1" in txt, txt)
+      and "1 data call" in txt and "Overdue: DC-1" in txt, txt)
 memo = docxw.Doc(); memo.rich([("A Kestrel memo with no structure in it.", None)]); mp = os.path.join(tmp, "memo.docx"); memo.save(mp)
 pg.pick(mp); pg.read()
 # 4.144.3: rewritten at Nicholas's word of 2026-12-07 ("If it notices a discrepancy against the response structure, fine,

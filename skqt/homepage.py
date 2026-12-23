@@ -13,6 +13,7 @@ import diag
 import effortrec as R
 import effortstate as ES
 from . import design as D
+from counted import s as _pl
 
 CAL_TONE = {"due": "crit", "deadline": "warn", "questions": "cust", "key": "cust", "meeting": "ctx", "stage": "accent", "task": "warn", "done": "ok", "event": "muted",
             "review": "ctx", "orals": "ctx", "milestone": "ctx", "other": "ctx"}     # 4.187.3 (OV5)
@@ -644,7 +645,7 @@ class HomePage(QWidget):
         if dlg.saved:
             out = R.Record(self.host.ws.root).deadlines_outside()
             if out:
-                self.host.toast(f"Dates set. {len(out)} goal(s) or task(s) now fall outside their stage's dates: see Edit stages...")
+                self.host.toast(f"Dates set. {len(out)} goal{_pl(len(out))} or task{_pl(len(out))} now fall outside their stage's dates: see Edit stages...")
             self.refresh()
         return dlg.saved
 
@@ -1367,7 +1368,7 @@ class HomePage(QWidget):
         self.theme_check = {c["id"]: c for c in got}
         miss = sum(1 for c in got if not c["found"] or c["missing"])
         diag.activity("themes_checked", n=len(got))
-        self.host.toast(f"Themes checked in {len(drafts)} draft(s): " + (f"{miss} need attention" if miss else "every theme is there"))
+        self.host.toast(f"Themes checked in {len(drafts)} draft{_pl(len(drafts))}: " + (f"{miss} need attention" if miss else "every theme is there"))
         self.draw_themes(r)
         return self.theme_check
 
@@ -1601,7 +1602,7 @@ class HomePage(QWidget):
         lay = self.sections["info"]; clear(lay)
         info = r.customer_info()
         people = r.contacts()                                            # 2.96.0: points of contact, captured in Review
-        self.info.title.setText(f"Customer information   {len(people)} contact(s), {len(info)} other")
+        self.info.title.setText(f"Customer information   {len(people)} contact{_pl(len(people))}, {len(info)} other")
         t = D.tokens()
         for c in people:
             box = QFrame(); box.setObjectName("contact")
@@ -1693,7 +1694,7 @@ class HomePage(QWidget):
         r = R.Record(h.ws.root)
         _p, nt, nq = TQ.export(r, path, h.effort_name, who, sensitivity=BR.identity(r)["sensitivity"] if BR.marking(BR.identity(r)["sensitivity"]) else "")
         diag.activity("qt_tq_exported", n=nt + nq)
-        h.toast(f"Tasks and questions for {who or 'the full team'}: {nt} task(s), {nq} question(s)")
+        h.toast(f"Tasks and questions for {who or 'the full team'}: {nt} task{_pl(nt)}, {nq} question{_pl(nq)}")
         return path
 
     def my_zone_key(self):

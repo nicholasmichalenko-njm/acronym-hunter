@@ -11,6 +11,7 @@ import effortfolders as EF
 import compliance as C
 import setupdoc as SD
 from . import design as D
+from counted import s as _pl
 
 
 class SetupPage(QWidget):
@@ -140,7 +141,7 @@ class SetupPage(QWidget):
         diag.activity("setup_exported", files=len(paths))
         R.M.pending = True
         self.host.changed()
-        self.host.toast(f"Setup exported: {len(paths)} document(s). RFP text is purple, direction green.")
+        self.host.toast(f"Setup exported: {len(paths)} document{_pl(len(paths))}. RFP text is purple, direction green.")
         return paths
 
     def make_on_templates(self, folder=None, opts=None, go=None, starts=None, volumes=None):
@@ -181,10 +182,10 @@ class SetupPage(QWidget):
             self.host.status("A file with that name is open in Word: close it, then make again.")
             return None
         diag.activity("setup_on_templates", files=len(out))
-        SD._log(R.M, "(setup)", f"setup made: {len(out)} file(s)")         # 3.96.0: the path's Setup step is done
+        SD._log(R.M, "(setup)", f"setup made: {len(out)} file{_pl(len(out))}")         # 3.96.0: the path's Setup step is done
         R.M.pending = True
         self.host.changed()
-        self.host.toast(f"{len(out)} template(s) and setup(s) made in {folder}. Show/Hide shows the RFP's words and your notes.")
+        self.host.toast(f"{len(out)} template{_pl(len(out))} and setup{_pl(len(out))} made in {folder}. Show/Hide shows the RFP's words and your notes.")
         self.last_made = out
         return out
 
@@ -209,7 +210,7 @@ class SetupPage(QWidget):
         diag.activity("setup_changes_exported", n=len(ch))
         R.M.pending = True
         self.host.changed()
-        self.host.toast(f"{len(ch)} change(s) exported")
+        self.host.toast(f"{len(ch)} change{_pl(len(ch))} exported")
         return ch
 
 

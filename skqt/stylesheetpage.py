@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QFileDialog, QGridLayout, QHBoxLayout, QHeaderVie
 import techedit as T
 import techsheet as TS
 from . import design as D
+from counted import s as _pl
 
 
 class StyleSheetPage(QWidget):
@@ -100,7 +101,7 @@ class StyleSheetPage(QWidget):
         import effortdata as ED
         new = TS.take_in_word(self.host.ws, ED.folder(path))
         if new:
-            self.host.status(f"{len(new)} proper noun(s) added from Word: {', '.join(new[:5])}.")
+            self.host.status(f"{len(new)} proper noun{_pl(len(new))} added from Word: {', '.join(new[:5])}.")
         return new
 
     def fill_sheet(self):
@@ -112,7 +113,7 @@ class StyleSheetPage(QWidget):
         try:
             import ruleset as RS
             off = RS.writing_off(self.host.config_dir, self.host.ws)
-            self.rules_said.setText(f"{len(off)} writing rule(s) off in this effort." if off else "Every writing rule is on.")
+            self.rules_said.setText(f"{len(off)} writing rule{_pl(len(off))} off in this effort." if off else "Every writing rule is on.")
         except Exception:  # noqa: BLE001
             self.rules_said.setText("")
         self.words.clear(); self.words.addItems(s["words"])

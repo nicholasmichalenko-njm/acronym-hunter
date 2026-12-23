@@ -109,7 +109,7 @@ f = w.watch_now()
 if os.environ.get("SHOT_DIR"):
     app.processEvents(); w.grab().save(os.path.join(os.environ["SHOT_DIR"], "watch_strip.png"))
 check("a new file in a subfolder of Customer Documents shows in the strip", [os.path.basename(p) for p, _c in f["new"]] == ["Kestrel Amendment 01.txt"]
-      and w.watch_strip.isVisible() and w.watch_strip.add_btn.isVisible() and "1 new file(s)" in w.watch_strip.text.text(), w.watch_strip.text.text())
+      and w.watch_strip.isVisible() and w.watch_strip.add_btn.isVisible() and "1 new file" in w.watch_strip.text.text(), w.watch_strip.text.text())
 w.watch_set_aside()
 check("Not these: the strip goes and the file is not offered again", not w.watch_strip.isVisible() and not w.watch_now()["new"])
 time.sleep(1.1); open(amd, "w").write("Amendment 01, revised. The page limit for Volume I changes to 45 pages.")
@@ -140,7 +140,7 @@ else:
     open(src, "a").write("\nOne more sentence was added by the customer.")
 f = w.watch_now()
 check("the file a document was read from changed: shown as changed", [d["id"] for _p, d, _v in f["changed"]] == [DOCX]
-      and "1 changed file(s)" in w.watch_strip.text.text(), w.watch_strip.text.text())
+      and "1 changed file" in w.watch_strip.text.text(), w.watch_strip.text.text())
 pl = DI.plan(DV.Library(w.ws.p("documents")).load(), [src])
 check("... offered as a new version of its document", pl[0]["choice"] == "version" and pl[0]["doc"] == DOCX, (pl[0]["choice"], pl[0].get("doc")))
 w.watch_add(choices={})
@@ -185,13 +185,13 @@ fd.t.setCurrentCell(0, 0)
 check("the Customer Documents folder cannot be removed, and the window says why", not fd.remove() and "always watched" in fd.last.text(), fd.last.text())
 fd.check()
 check("4.23.3: Check now answers in the window, with how many files it looked at", fd.last.text().startswith("Checked now: ")
-      and "file(s) in the watched folders" in fd.last.text(), fd.last.text())
+      and " in the watched folders" in fd.last.text(), fd.last.text())
 fd.t.setCurrentCell(1, 0)
 check("Stop watching", fd.remove() and fd.t.rowCount() == 1 and fd.last.text().startswith("No longer watched: "), fd.last.text())
 fd.deleteLater()
 # 4.23.3: the roles pill is off Documents
 lp_ = w.library_page; lp_.refresh()
-check("4.23.3: Documents shows no 'role(s) to confirm' pill", lp_.p_und.isHidden() and lp_.p_docs.isHidden() and "document" in lp_.foot.text())   # 4.170.0 (DH1): the count is under the list
+check("4.23.3: Documents shows no 'roles to confirm' pill", lp_.p_und.isHidden() and lp_.p_docs.isHidden() and "document" in lp_.foot.text())   # 4.170.0 (DH1): the count is under the list
 # background check
 w.watch_found = None
 th = w.watch_start(force=True)

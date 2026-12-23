@@ -7,6 +7,7 @@ how many have no owner, when it was last worked on, and whether someone has it o
 left to its own card. Standard library plus the effort record.
 """
 import datetime, os
+from counted import s as _pl
 
 ORDER = ("due_soon", "open", "later", "no_date")
 
@@ -87,7 +88,7 @@ def days_text(days):
     if days is None:
         return "No due date"
     if days < 0:
-        return f"Due {-days} day(s) ago"
+        return f"Due {-days} day{_pl(-days)} ago"
     if days == 0:
         return "Due today"
     return f"{days} day{'s' if days != 1 else ''} left"

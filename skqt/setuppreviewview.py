@@ -13,6 +13,7 @@ import diag
 import setuporder as SO
 import setuppreview as SP
 from . import design as D
+from counted import s as _pl
 
 START = "preview"          # what Setup opens on; a test of the sections view sets "sections"
 
@@ -91,7 +92,7 @@ class PreviewPane(QWidget):
         n = SP.counts(self.bl)
         S = getattr(M, "setup", None) or {} if M is not None else {}
         order = "in the order you set" if SO.order_for(S, "") else "in the usual order"
-        self.said.setText((f"{len(self.rows)} heading(s), {sum(n.values())} piece(s) of text, {order}. As Make the setup will write it; "
+        self.said.setText((f"{len(self.rows)} heading{_pl(len(self.rows))}, {sum(n.values())} piece{_pl(sum(n.values()))} of text, {order}. As Make the setup will write it; "
                            "Word's own pages are More > Exact preview in Word.") if self.bl else
                           "Nothing to show yet: the setup is made from the outline and the pieces placed in Shred.")
         self.draw()

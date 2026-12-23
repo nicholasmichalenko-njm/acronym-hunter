@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
 import diag
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 
 def folder(host):
@@ -145,7 +146,7 @@ class PreparePage(QWidget):
             self.table.selectRow(keep if 0 <= keep < len(self.rows) else 0)
         anyr = bool(self.rows or self.sugg)
         self.table.setVisible(anyr); self.empty.setVisible(not anyr); self.bar.setVisible(anyr); self.say.setVisible(anyr)
-        self.say.setText(f"{len(self.rows)} document(s) on Redlining's list, {done} prepared. Prepared files go to "
+        self.say.setText(f"{len(self.rows)} document{_pl(len(self.rows))} on Redlining's list, {done} prepared. Prepared files go to "
                          "the effort's Redlines folder." + (f" {len(self.sugg)} more marked To redline are suggested."
                                                             if self.sugg else "") if anyr else "")
 
@@ -246,7 +247,7 @@ class PreparePage(QWidget):
                 return None
             look = 0 if anyway or row[3] == "word" else self.to_look_at(path)
             if look:
-                self.host.status(f"{row[1]} has {look} page(s) to look at first: the Word file is made from that reading. "
+                self.host.status(f"{row[1]} has {look} page{_pl(look)} to look at first: the Word file is made from that reading. "
                                  "Look at them in Shred (Fix text), or right-click the row: Prepare it anyway.")
                 return None
         elif not self.rows and self.host.ws is not None:
@@ -273,10 +274,10 @@ class PreparePage(QWidget):
         except PermissionError:
             self.host.status("The prepared file is open in Word: close it, then prepare it again.")
             return None
-        self.host.toast(f"Prepared: {res['slides']} slide(s), {res['paragraphs']} paragraphs" if res.get("slides") else
+        self.host.toast(f"Prepared: {res['slides']} slide{_pl(res['slides'])}, {res['paragraphs']} paragraphs" if res.get("slides") else
                         f"Prepared: {res['paragraphs']} paragraphs, {res['headings']} headings"
-                        + (f", {res['tables']} table(s)" if res.get("tables") else "")
-                        + (f", {res['pictures']} picture(s)" if res.get("pictures") else "") + said_comments(res))
+                        + (f", {res['tables']} table{_pl(res['tables'])}" if res.get("tables") else "")
+                        + (f", {res['pictures']} picture{_pl(res['pictures'])}" if res.get("pictures") else "") + said_comments(res))
         diag.activity("redline_copy_made", n=res["paragraphs"])
         self.refresh()
         return res["path"]
@@ -311,8 +312,8 @@ class PreparePage(QWidget):
             self.host.status("This PDF has no comments to put into a Word file.")
             return res
         pdf_w, got = res["words"]
-        self.host.toast(f"{len(res['comments'])} comment(s) put into a copy of {os.path.basename(docx)}: {res['changes']} tracked "
-                        f"change(s), {res['word_comments']} Word comment(s)"
+        self.host.toast(f"{len(res['comments'])} comment{_pl(len(res['comments']))} put into a copy of {os.path.basename(docx)}: {res['changes']} tracked "
+                        f"change{_pl(res['changes'])}, {res['word_comments']} Word comment{_pl(res['word_comments'])}"
                         + (f"; {res['nearby']} placed by position (Check lists them)" if res["nearby"] else "")
                         + (f". The Word file does not hold {pdf_w - got} of the PDF's {pdf_w} words: look at Check."
                            if pdf_w and got < 0.98 * pdf_w else ""))
@@ -326,7 +327,7 @@ def said_comments(res):
     recs = res.get("comments") or []
     if not recs:
         return ""
-    out = f". {len(recs)} comment(s) from the PDF: {res.get('changes', 0)} tracked change(s), {res.get('word_comments', 0)} Word comment(s)"
+    out = f". {len(recs)} comment{_pl(len(recs))} from the PDF: {res.get('changes', 0)} tracked change{_pl(res.get('changes', 0))}, {res.get('word_comments', 0)} Word comment{_pl(res.get('word_comments', 0))}"
     if res.get("by_position"):
         out += f"; {res['by_position']} placed by position (Check lists them)"
     return out
@@ -422,12 +423,12 @@ class CheckPage(QWidget):
         pics = res.get("in_pictures") or []
         self.fill(res["differences"], res["set_aside"], cms, pics)
         n = len(res["differences"])
-        self.say.setText((f"{n} difference(s) between the copy and its PDF." if n else "The copy holds every word of its PDF, in order.")
-                         + (f" {len(res['set_aside'])} line(s) set aside on purpose in Fix text." if res["set_aside"] else "")
-                         + (f" {res['tables']} table(s) were made as Word tables from where the PDF's columns sit: look at "
+        self.say.setText((f"{n} difference{_pl(n)} between the copy and its PDF." if n else "The copy holds every word of its PDF, in order.")
+                         + (f" {len(res['set_aside'])} line{_pl(len(res['set_aside']))} set aside on purpose in Fix text." if res["set_aside"] else "")
+                         + (f" {res['tables']} table{_pl(res['tables'])} {_pl(res['tables'], 'were', 'was')} made as Word tables from where the PDF's columns sit: look at "
                             "each beside the PDF (a cell that wrapped, a merged cell)." if res["tables"] else "")
-                         + (f" {len(pics)} line(s) are a picture's own words and stay in the picture." if pics else "")
-                         + (f" {len(cms)} comment(s) from the PDF are listed below the differences; look at the ones not "
+                         + (f" {len(pics)} line{_pl(len(pics))} {_pl(len(pics), 'are', 'is')} a picture's own words and stay in the picture." if pics else "")
+                         + (f" {len(cms)} comment{_pl(len(cms))} from the PDF are listed below the differences; look at the ones not "
                             "placed on their own words." if cms else ""))
         try:                                              # 4.299.0 (BD-B): Redlining's line knows this copy was checked
             __import__("redlineprep")._side_update(copy, checked={"at": datetime.datetime.now().isoformat(timespec="seconds"), "left": n})
@@ -451,7 +452,7 @@ class CheckPage(QWidget):
         self.source = self._source_of(copy)
         self.fill(res["differences"])
         n = len(res["differences"])
-        self.say.setText(f"{n} edit(s) made with Track Changes off: Word cannot show them as changes." if n else
+        self.say.setText(f"{n} edit{_pl(n)} made with Track Changes off: Word cannot show them as changes." if n else
                          "Every edit in the returned redline is a tracked change.")
         diag.activity("redline_returned_checked", n=n)
         return res
@@ -511,7 +512,7 @@ class ExceptionsPage(QWidget):
                 self.table.setItem(r, c, QTableWidgetItem(str(row.get(col, ""))))
         self.table.resizeRowsToContents()
         k = sum(1 for r in self.rows if r.get("Kind") == "Comment")
-        self.say.setText(f"{len(self.rows) - k} tracked change(s)" + (f" and {k} comment(s)" if k else "")
+        self.say.setText(f"{len(self.rows) - k} tracked change{_pl(len(self.rows) - k)}" + (f" and {k} comment{_pl(k)}" if k else "")
                          + f" in {os.path.basename(path)}.")
         diag.activity("redline_exceptions_read", n=len(self.rows))
         return self.rows

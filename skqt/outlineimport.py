@@ -13,6 +13,7 @@ import outlinelayouts as OL
 import outlinexl as OX
 import setuptemplate as ST
 from . import design as D
+from counted import s as _pl
 
 MIXED_ROLES = OX.TEXT_ROLES
 # 3.73.0 (decision 10): one pick for each row of What's in your workbook, the kinds of text first, then the structure
@@ -253,7 +254,7 @@ class OutlineImport(QDialog):
         un = self.profile.get("unknown") or []
         self.b_keep_new.setVisible(bool(un))
         self.new_cols.setText(("Layout: " + (self.profile.get("name") or "none yet") + ". ")
-                              + (f"New column(s) the layout does not know: {', '.join(un)}. Say what each holds; it is remembered."
+                              + (f"New column{_pl(len(un))} the layout does not know: {', '.join(un)}. Say what each holds; it is remembered."
                                  if un else "Every column is in the layout. What you pick is kept when you use the structure."))
 
     # ------------------------------------------------------------ preview
@@ -278,7 +279,7 @@ class OutlineImport(QDialog):
         self.problems.clear()
         self.problems.addItems(self.parsed["problems"] or ["Nothing to look at: every row has a home and a style."])
         n = sum(1 for s in self.parsed["sections"] for b in s["blocks"] if b["kind"] == "rfp")
-        self.top.setText(f"{os.path.basename(self.path)}: {len(self.parsed['sections'])} section(s), {n} requirement(s). "
+        self.top.setText(f"{os.path.basename(self.path)}: {len(self.parsed['sections'])} section{_pl(len(self.parsed['sections']))}, {n} requirement{_pl(n)}. "
                          "Hidden text shows on a gray band (Word shows it with Show/Hide on).")
 
     def styles(self):

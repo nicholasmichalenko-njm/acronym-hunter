@@ -14,6 +14,7 @@ Read-only: the file is opened from bytes and never written. Returns a Report; Re
 Rules only; nothing leaves the PC."""
 import io, re, zipfile
 from lxml import etree
+from counted import s as _pl
 
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 NS = {"w": W}
@@ -43,7 +44,7 @@ class Report:
     def text(self):
         import os
         lines = [f"Validation report: {os.path.basename(self.path)}",
-                 f"{len(self.problems())} problem(s), {len(self.warnings())} warning(s). "
+                 f"{len(self.problems())} problem{_pl(len(self.problems()))}, {len(self.warnings())} warning{_pl(len(self.warnings()))}. "
                  + ", ".join(f"{k} {v}" for k, v in self.stats.items()), ""]
         for sev, title in (("problem", "Problems (fix before authors use it)"), ("warning", "Warnings"), ("note", "Notes")):
             its = [i for i in self.items if i["severity"] == sev]
@@ -127,7 +128,7 @@ def validate(path=None, data=None, installed_fonts=None):
             n = sum(1 for rpr in body.iter(_w("rPr")) if any(rpr.find(f"w:{t}", NS) is not None for t in DIRECT)
                     and rpr.getparent() is not None and rpr.getparent().tag == _w("r"))
             if n:
-                rep.add("quickparts", "warning", f"Quick Part {name}: {n} run(s) carry direct formatting that overrides their style")
+                rep.add("quickparts", "warning", f"Quick Part {name}: {n} run{_pl(n)} {_pl(n, 'carry', 'carries')} direct formatting that overrides their style")
             for el in body.iter(_w("pStyle"), _w("rStyle")):
                 sid = el.get(_w("val"))
                 if sid in styles and sid in gstyles and etree.tostring(styles[sid][1]) != etree.tostring(gstyles[sid][1]):
@@ -229,10 +230,10 @@ def _web(rep, z, stories, by_name):
         for tb in root.iter(_w("txbxContent")):
             kinds = sorted({i.split()[0].upper() for i in _instrs(tb)})
             if kinds:
-                rep.add("web", "warning", f"field(s) in a text box ({', '.join(kinds)}): Word for the web does not update them", where)
+                rep.add("web", "warning", f"field{_pl(len(kinds))} in a text box ({', '.join(kinds)}): Word for the web does not update them", where)
             held = sorted({el.get(_w("val")) for el in tb.iter(_w("pStyle")) if el.get(_w("val")) in targets})
             if held:
                 rep.add("web", "problem", f"a text box holds {', '.join(held)}, which a STYLEREF reads: STYLEREF does not look into text boxes", where)
         nsdt = sum(1 for _ in root.iter(_w("sdt")))
         if nsdt:
-            rep.add("web", "note", f"{nsdt} content control(s): they work in Word for the web, but their settings cannot be changed there", where)
+            rep.add("web", "note", f"{nsdt} content control{_pl(nsdt)}: they work in Word for the web, but their settings cannot be changed there", where)

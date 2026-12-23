@@ -6,6 +6,7 @@ the effort dashboard. Plain counts and dates from rules; nothing leaves the PC.
 import datetime
 import diag
 import effortrec as R
+from counted import s as _pl
 
 KIND_WORDS = {"customer": "CUSTOMER", "ours": "OURS", "stage": "STAGE", "note": "NOTE", "task": "TASK", "assign": "PEOPLE",
               "requirement": "REQUIREMENT", "effort": "EFFORT", "qa": "QA/QC", "compliance": "COMPLIANCE", "deliverable": "DELIVERABLE",
@@ -457,7 +458,7 @@ def status_snapshot(st, final=False, app_version="", name="", client="", solicit
     snap["tiles"] = tiles
     here = [t for t in ts if t["stage"] == cur["id"]]
     snap["current"] = {"name": cur["name"], "since": R.short_date(cur["started"]),
-                       "summary": f"{met} of {total} gate goals met" + (f"; {len(late)} task(s) late" if late else ""),
+                       "summary": f"{met} of {total} gate goals met" + (f"; {len(late)} task{_pl(len(late))} late" if late else ""),
                        "done": [g["text"] for g in cur["goals"] if r.goal_done(g, checks)] + [f"{t['title']} ({t['owner']})" if t["owner"] else t["title"] for t in here if t["status"] == "Done"],
                        "in_progress": [f"{t['title']}" + (f" ({t['owner']}" + (f", due {R.nice_date(t['due'])}" if t["due"] else "") + ")" if t["owner"] else "") for t in here if t["status"] == "In progress"],
                        "left": [g["text"] for g in cur["goals"] if not r.goal_done(g, checks)] + [f"{t['title']}" + (f" ({t['owner']})" if t["owner"] else "") for t in here if t["status"] == "Not started"]}

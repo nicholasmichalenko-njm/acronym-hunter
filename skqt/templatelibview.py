@@ -10,6 +10,7 @@ import diag
 import templatelib as TL
 from . import design as D
 from .collectview import StyleDialog, ValuesDialog, VersionsDialog, preview_html
+from counted import s as _pl
 
 LAYERS = (("blocks", "Building blocks"), ("components", "Components"), ("sections", "Sections"))
 SHELF_LAYER = {"style": "blocks", "page_setup": "blocks", "heading_numbering": "blocks", "list_numbering": "blocks",
@@ -178,7 +179,7 @@ class LibraryView(QWidget):
             for k in self.lib.kits:
                 r = self.t.rowCount(); self.t.insertRow(r)
                 names = [self.lib.get(i)["name"] for i in k["items"] if self.lib.get(i)]
-                for c, s in enumerate((k["name"], ", ".join(k.get("tags", {}).get("use", [])), f"{len(names)} item(s)", ", ".join(names))):
+                for c, s in enumerate((k["name"], ", ".join(k.get("tags", {}).get("use", [])), f"{len(names)} item{_pl(len(names))}", ", ".join(names))):
                     cell = QTableWidgetItem(s); cell.setToolTip(s)
                     if c == 0:
                         cell.setData(Qt.UserRole, "kit:" + k["id"])
@@ -272,7 +273,7 @@ class LibraryView(QWidget):
         if str(iid).startswith("kit:"):            # a kit: every item in it
             said = TL.use_kit(self.lib, iid[4:], self.page.work)
             if said:
-                self.page.after_library(f"kit with {len(said)} item(s)")
+                self.page.after_library(f"kit with {len(said)} item{_pl(len(said))}")
             return "; ".join(said)
         it = self.lib.get(iid)
         if it["kind"] == "hf_design" and category is None:          # 3.24.0: which part it heads
@@ -397,7 +398,7 @@ class LibraryView(QWidget):
         self.lib.load(); self.fill()
         n = sum(1 for v in res.values() if isinstance(v, int))
         bad = [v for v in res.values() if not isinstance(v, int)]
-        self.page.host.toast(f"{n} Quick Part(s) measured." + (f" {len(bad)} not: {bad[0]}" if bad else ""))
+        self.page.host.toast(f"{n} Quick Part{_pl(n)} measured." + (f" {len(bad)} not: {bad[0]}" if bad else ""))
         diag.activity("quickparts_measured", n=n)
 
     def type_pages(self, pages=None):

@@ -179,7 +179,7 @@ plan = U.check(P77, APP, "Stationkeeper")
 check("the plan: three files and the manifest to copy, the rest stay", sorted(plan["replace"]) ==
       sorted(["Stationkeeper.exe", "_internal/base_library.zip", "README.txt", U.MANIFEST]) and plan["keep"] == 3
       and plan["replace"][-1] == "Stationkeeper.exe", plan["replace"])
-check("the summary says what happens", "from 2.76.0 to 2.77.0" in U.summary(plan) and "4 program file(s)" in U.summary(plan))
+check("the summary says what happens", "from 2.76.0 to 2.77.0" in U.summary(plan) and "4 program files" in U.summary(plan))
 U.stage(plan, P77, APP)
 check("stopped part-way: everything put back", raises(lambda: U.apply(plan, APP, fail_after=5), "put back") and snapshot(APP) == before)
 # a crash part-way (the program ended): the next start puts it back

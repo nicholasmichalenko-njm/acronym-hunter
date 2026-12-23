@@ -12,6 +12,7 @@ import diag
 import effortrec as R_
 import meetings as MT
 from . import design as D
+from counted import s as _pl
 
 TONE = {"open": "warn", "considered": "ok", "not_needed": "faint"}
 
@@ -133,7 +134,7 @@ class MeetingsPage(QWidget):
                 self.list.setCurrentItem(it)
         self.list.blockSignals(False)
         n = MT.open_count(rec)
-        self.summary.setText(f"{len(MT.meetings(rec))} meeting(s); " + (f"{n} topic(s) still open: each stays open until "
+        self.summary.setText(f"{len(MT.meetings(rec))} meeting{_pl(len(MT.meetings(rec)))}; " + (f"{n} topic{_pl(n)} still open: each stays open until "
                              "someone marks it Considered or Not needed." if n else "every topic considered."))
         self.show(keep if keep and MT.get(rec, keep) else None)
 

@@ -6,6 +6,7 @@ import html
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 
 def why_window(page, term=None, run=True):
@@ -53,6 +54,6 @@ def save_key(page, folder=None):
         if not folder:
             return ""
     p, n = AE.save_key(s, folder)
-    page.host.toast(f"Answer key saved: {n} row(s) for these files in {os.path.basename(folder)}. Each build scores the set.")
+    page.host.toast(f"Answer key saved: {n} row{_pl(n)} for these files in {os.path.basename(folder)}. Each build scores the set.")
     diag.activity("acronym_key_saved", n=n)
     return p

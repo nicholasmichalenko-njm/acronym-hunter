@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QDialogButtonBox, Q
 import diag
 import app_gui as A
 from . import design as D
+from counted import s as _pl
 
 FIRST = ("customer", "graphics")
 
@@ -33,7 +34,7 @@ class FolderDialog(QDialog):
         super().__init__(page)
         self.setWindowTitle("Add to the Effort Library")
         v = QVBoxLayout(self)
-        v.addWidget(D.label(f"{len(paths)} of these file(s) are not in the Effort Library. Add them first, so they stay with "
+        v.addWidget(D.label(f"{len(paths)} file{_pl(len(paths))} {_pl(len(paths), 'are', 'is')} not in the Effort Library. Add them first, so they stay with "
                             "the effort. Pick the Library folder for each.", "muted"))
         f = QFormLayout(); v.addLayout(f)
         self.boxes = {}
@@ -98,7 +99,7 @@ def add_first(page, paths, answer=None):
     made = DI.apply(lib, plan, cd)
     diag.activity("acronym_files_to_library", n=len(made))
     if made:
-        page.host.toast(f"{len(made)} file(s) added to the Effort Library")
+        page.host.toast(f"{len(made)} file{_pl(len(made))} added to the Effort Library")
     return len(made)
 
 

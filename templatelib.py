@@ -15,6 +15,7 @@ overwritten. Items go into a standard being edited (Use in this standard), and a
 Kept in <config>\\template_library (index.json, items\\<id>.json and sources\\ for kept files): the team's data, never
 in the program folder or the code, and carried by the Our data file. Nothing leaves the PC."""
 import contextlib, copy, datetime, getpass, hashlib, json, os, re, shutil, uuid
+from counted import s as _pl
 
 FOLDER = "template_library"
 SHELVES = (("style", "Styles"), ("page_setup", "Page setups"), ("hf", "Headers and footers"), ("heading_numbering", "Heading numbering"),
@@ -598,7 +599,7 @@ def collect(path, std, lib, installed_fonts=None):
                           [item("quickpart", e["name"], {"entry": e["name"], "category": e["category"] or "", "gallery": e["gallery"] or "",
                                                          "source_sha": h, "description": e.get("description") or ""},
                                 f"{e['category'] or 'no category'} / {QP.gallery_name(e['gallery'])}"
-                                + (f", {e['pictures']} picture(s)" if e["pictures"] else "") + (f": {e['text'][:80]}" if e.get("text") else ""))
+                                + (f", {e['pictures']} picture{_pl(e['pictures'])}" if e["pictures"] else "") + (f": {e['text'][:80]}" if e.get("text") else ""))
                            for e in qps],
                           "Copied whole when used: field codes, content controls, pictures and the styles they use."))
     try:                                                # 3.24.0: each part's header and footer, kept whole

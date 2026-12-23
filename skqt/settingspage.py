@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFileDialog
 import diag
 import effort as E
 from . import design as D
+from counted import s as _pl
 
 
 def _folder_row(edit, parent, title):
@@ -291,7 +292,7 @@ class SettingsPage(QWidget):
         try:                                                # 3.18.0
             import suggestrules as SR
             nt, ne = len(SR.team_rules(h.config_dir)), len(SR.effort_rules(h.ws))
-            self.sg_text.setText(f"{nt} team rule(s)" + (f", {ne} for this effort" if h.ws is not None else "") + ".")
+            self.sg_text.setText(f"{nt} team rule{_pl(nt)}" + (f", {ne} for this effort" if h.ws is not None else "") + ".")
         except Exception:
             diag.swallowed()
         for w in (self.cust, self.vols, self.rule):
@@ -323,7 +324,7 @@ class SettingsPage(QWidget):
                 self.tr_text.setText("SCIF-ready: no training data is kept or sent. Knowledge Packs still install.")
             else:
                 n = sum(self._tp_gather(None, False, False)["counts"].values())
-                self.tr_text.setText(f"{n} item(s) waiting to be sent." if n else "Nothing new to send.")
+                self.tr_text.setText(f"{n} item{_pl(n)} waiting to be sent." if n else "Nothing new to send.")
         except Exception:
             diag.swallowed()
 
@@ -517,7 +518,7 @@ class SettingsPage(QWidget):
             self.host.status(str(e))
             return None
         diag.activity("our_data_exported", n=len(man["parts"]))
-        self.host.toast(f"Our data saved: {len(man['parts'])} part(s). Share it through the approved SharePoint folder, never GitHub.")
+        self.host.toast(f"Our data saved: {len(man['parts'])} part{_pl(len(man['parts']))}. Share it through the approved SharePoint folder, never GitHub.")
         self.show_ourdata()
         return path
 
@@ -553,14 +554,14 @@ class SettingsPage(QWidget):
         said = TD.install(self.host.config_dir, man, data, parts=picks)
         diag.activity("our_data_imported", n=len(said))
         self.after_data_change()
-        self.host.toast(f"Our data imported: {len(picks)} part(s). Undo the last import puts it back.")
+        self.host.toast(f"Our data imported: {len(picks)} part{_pl(len(picks))}. Undo the last import puts it back.")
         return said
 
     def undo_data(self):
         import teamdata as TD
         n = TD.undo(self.host.config_dir)
         self.after_data_change()
-        self.host.status(f"The last import was undone ({n} file(s) put back)." if n else "No import to undo.")
+        self.host.status(f"The last import was undone ({n} file{_pl(n)} put back)." if n else "No import to undo.")
         return n
 
     def after_data_change(self):

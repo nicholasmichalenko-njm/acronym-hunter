@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QFormL
 import diag
 import setupread as SR
 from . import design as D
+from counted import s as _pl
 
 STATUS_TONE = {"Not started": "muted", "Under way": "ctx", "Near budget": "ok", "Over budget": "crit", "Heading not found": "warn"}
 
@@ -240,7 +241,7 @@ class DraftStatusPage(QWidget):
                              "volume's folder with Volume folders... and its newest file is offered here.")
         else:
             own = [r for r in got if r["rep"].get("own")]
-            self.sum.setText(f"{len(got)} of {len(self.vols)} draft(s) read."
+            self.sum.setText(f"{len(got)} of {len(self.vols)} draft{_pl(len(self.vols))} read."
                              + ((" Read by their own headings: there is no response structure yet." if M is None or not M.outline
                                  else f" {len(own)} read by their own headings: the response structure's headings are not in them.")
                                 if own else ""))

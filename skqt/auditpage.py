@@ -14,6 +14,7 @@ import effortfolders as EF
 import formatlines as FL
 import prodfix as PF
 from . import design as D
+from counted import s as _pl
 
 EXTS = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm")
 
@@ -113,7 +114,7 @@ class AuditPage(QWidget):
         paths = [os.path.join(d, f) for f in sorted(os.listdir(d))] if os.path.isdir(d) else []
         n = self.add_paths(paths)
         if not quiet:
-            self.status.setText(f"{n} file(s) added from the Volumes folder." if n else "No new Word, Excel or PowerPoint files in the Volumes folder.")
+            self.status.setText(f"{n} file{_pl(n)} added from the Volumes folder." if n else "No new Word, Excel or PowerPoint files in the Volumes folder.")
         return n
 
     def add_files(self, paths=None):
@@ -149,7 +150,7 @@ class AuditPage(QWidget):
         self._result, self._progress = None, ""
         rows = self.customer_rows()                          # 4.299.0 (BD-B): the customer's own format rules
         self._for = (self.host.ws, rows)                      # the effort this audit is for, should another be opened meanwhile
-        self.status.setText(f"Auditing {len(paths)} file(s)...")
+        self.status.setText(f"Auditing {len(paths)} file{_pl(len(paths))}...")
         self.run_btn.setEnabled(False)
 
         def job():
@@ -188,7 +189,7 @@ class AuditPage(QWidget):
         self.host.finish_line.worked("audit")
         self.fill()
         total = sum(c.count() for _n, c in out.values())
-        self.status.setText(f"{len(out)} file(s) audited: {total} finding(s). Nothing was changed.")
+        self.status.setText(f"{len(out)} file{_pl(len(out))} audited: {total} finding{_pl(total)}. Nothing was changed.")
         diag.activity("audit_done", n=len(out), rows=total)
         self.empty_state()
         return out

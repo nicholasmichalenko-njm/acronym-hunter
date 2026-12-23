@@ -7,6 +7,7 @@ volumes: Volume I's sections are 1.1, 1.2... and each keeps its RFP reference in
 types the structure; the result is plain outline text the compliance matrix and Setup read.
 """
 import re
+from counted import s as _pl
 
 _ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8}
 _VOL = re.compile(r"\bVolume\s+(VIII|VII|VI|IV|V|III|II|I|[1-8])\b(?:\s*[-–—:,(]\s*|\s+)"
@@ -103,7 +104,7 @@ def suggest(files_chunks, headings=None):
     rest = [h for h in heads if h["num"] not in used and not _GENERAL.search(h["title"])]
     if rest:
         if lines:
-            notes.append(f"{len(rest)} Section L heading(s) did not name a volume; they are listed last for you to place.")
+            notes.append(f"{len(rest)} Section L heading{_pl(len(rest))} did not name a volume; they are listed last for you to place.")
         start = len(vols) + 1 if vols else 1
         k = 0
         for h in rest:
@@ -112,7 +113,7 @@ def suggest(files_chunks, headings=None):
             lines.append(f"{start}.{k} {_title(h['title'])} [{h['num']}]" if vols else f"{k} {_title(h['title'])} [{h['num']}]")
     if vols:
         files = sorted({v["file"] for v in vols.values()})
-        notes.insert(0, f"Found {len(vols)} volume(s) in {', '.join(files)}"
+        notes.insert(0, f"Found {len(vols)} volume{_pl(len(vols))} in {', '.join(files)}"
                         + (f"; page limits for {sum(1 for v in vols.values() if v['pages'])}" if any(v["pages"] for v in vols.values()) else "")
                         + ".")
     total = None
@@ -124,7 +125,7 @@ def suggest(files_chunks, headings=None):
     if total:
         notes.append(f"Page limit for the whole proposal: {total} pages.")
     if heads:
-        notes.append(f"Sections come from {len(heads)} Section L heading(s); RFP references are in brackets.")
+        notes.append(f"Sections come from {len(heads)} Section L heading{_pl(len(heads))}; RFP references are in brackets.")
     if not lines:
         notes.append("No volume instructions or Section L headings were found in the customer documents. Type the structure.")
     return {"text": "\n".join(lines), "notes": notes, "volumes": len(vols), "sections": sections, "total_pages": total}

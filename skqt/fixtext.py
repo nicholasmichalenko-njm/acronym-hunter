@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu
 
 import diag
 from . import design as D
+from counted import s as _pl
 
 KEY = "F2"
 ASIDE_NOTE = "Set aside: a page header, footer or banner"
@@ -248,8 +249,8 @@ def heading(page, level=None):
         page.M.log(it["id"], f"fix text: a heading, H{lv}")
     page.M.pending = True
     page.host.changed()
-    page.after(f"{len(rows)} heading(s); {moved} piece(s) below now read " + HL.found_under(rows[-1]) if moved else
-               f"{len(rows)} heading(s)")
+    page.after(f"{len(rows)} heading{_pl(len(rows))}; {moved} piece{_pl(moved)} below now read " + HL.found_under(rows[-1]) if moved else
+               f"{len(rows)} heading{_pl(len(rows))}")
     return len(rows)
 
 
@@ -267,7 +268,7 @@ def not_heading(page):
         page.M.log(it["id"], "fix text: not a heading")
     page.M.pending = True
     page.host.changed()
-    page.after(f"{len(rows)} piece(s) back to shred")
+    page.after(f"{len(rows)} piece{_pl(len(rows))} back to shred")
     return len(rows)
 
 

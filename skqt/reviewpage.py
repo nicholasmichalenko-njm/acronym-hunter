@@ -11,6 +11,7 @@ import effortfolders as EF
 import effortrec as R
 import reviewpkt as RP
 from . import design as D
+from counted import s as _pl
 
 TONE = {"Compliant": "ok", "Partly": "warn", "Not compliant": "crit", "Not addressed": "cust", "not_reviewed": "border_strong"}
 
@@ -206,7 +207,7 @@ class ReviewPage(QWidget):
         res = DP.from_drafts(R.Record(h.ws.root), paths, stage)
         diag.activity("draft_comments_read", n=res["added"])
         n_files = sum(1 for _f, k in res["files"] if k > 0)
-        h.status(f"{res['added']} new comment(s) from {n_files} draft(s), each under its heading.")
+        h.status(f"{res['added']} new comment{_pl(res['added'])} from {n_files} draft{_pl(n_files)}, each under its heading.")
         self.fill_disp()
         return res
 

@@ -5,6 +5,7 @@ import sys
 import shutil
 import atexit
 import time
+from counted import s as _pl
 
 # ==============================================================================
 # 1. ZERO-FOOTPRINT FOLDER SANDBOX & OFFLINE NETWORK KILL-SWITCH
@@ -2185,7 +2186,7 @@ def summarize_equations(findings):
             continue
         undefined = [x for x in d["symbols"] if x in findings and status_kind(findings[x]["status"]) == "candidate"]
         d["selected_definition"] = "Symbols: " + ", ".join(d["symbols"]) + (f"  |  not defined: {', '.join(undefined)}" if undefined else "")
-        d["status"] = f"EQUATION: {len(undefined)} symbol(s) not defined" if undefined else "EQUATION (all symbols defined)"
+        d["status"] = f"EQUATION: {len(undefined)} symbol{_pl(len(undefined))} not defined" if undefined else "EQUATION (all symbols defined)"
 
 def match_chunks(findings, chunks, m):
     """Run the three gates over [(location label, text)] and record findings."""
@@ -3521,7 +3522,7 @@ def run_selftest(paths):
             security = (f"Security: network guard={socket.socket.connect is _guarded_connect}, "
                         f"office XML entities disabled={_SAFE_XML is not None}, openpyxl defusedxml={_oxml.DEFUSEDXML}\n")
             if scif:
-                f.write(f"SCIF-ready self test: {len(paths)} file(s) read, {len(res)} term(s) found. Nothing about the files "
+                f.write(f"SCIF-ready self test: {len(paths)} file{_pl(len(paths))} read, {len(res)} term{_pl(len(res))} found. Nothing about the files "
                         "or what they hold is kept.\n" + security)
                 if OCR_BACKEND == "tesseract":
                     f.write(f"OCR sandbox: {OCR_SANDBOX_STATUS}\n")

@@ -11,6 +11,7 @@ import effortfolders as EF
 import effort as E
 from . import design as D
 from . import progress as PR
+from counted import s as _pl
 
 COLS = ["Keyword", "Category", "Status", "Source", "Why", "Added by", "Date"]
 TONE = {"Keep": "ok", "Proposed": "accent", "Reject": "faint"}
@@ -171,7 +172,7 @@ class KeywordsPage(QWidget):
         except PermissionError:
             self.host.status("That file is open in Excel. Close it, then export again.")
             return None
-        self.host.toast(f"{n} keyword(s) exported")
+        self.host.toast(f"{n} keyword{_pl(n)} exported")
         return path
 
     # ------------------------------------------------------------ suggestions

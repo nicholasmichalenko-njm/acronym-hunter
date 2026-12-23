@@ -20,6 +20,7 @@ import draftvols as DV
 import firstusefix as FX
 from . import design as D, programdocpick as PDP
 from .commandbar import CommandBar
+from counted import s as _pl
 
 COLS = ["Volume", "Draft", "Used before it is spelled out", "Spelled out again"]
 
@@ -227,10 +228,10 @@ class DraftAcrPage(QWidget):
         figs = [(r["report"] or {}).get("figures") or {} for r in self.rows if r["report"] is not None]
         pics, kept = sum(f.get("pictures", 0) for f in figs), sum(f.get("kept", 0) for f in figs)
         only = sorted({t for r in self.rows for t in ((r["report"] or {}).get("only_in_figure") or [])})
-        self.said.setText(f"{got} of {len(self.rows)} volume(s) read, text and figures."
-                          + (f" {pics} picture(s) in the drafts" + (f", {kept} unchanged since the last check." if kept else ".")
+        self.said.setText(f"{got} of {len(self.rows)} volume{_pl(len(self.rows))} read, text and figures."
+                          + (f" {pics} picture{_pl(pics)} in the drafts" + (f", {kept} unchanged since the last check." if kept else ".")
                              if pics else "")
-                          + (f" {n_pend} term(s) not in the list are on Decide." if n_pend else "")
+                          + (f" {n_pend} term{_pl(n_pend)} not in the list are on Decide." if n_pend else "")
                           + DC.said(held)
                           + (f" Used only in a figure, so still to spell out in the text: {', '.join(only)}." if only else ""))
         try:

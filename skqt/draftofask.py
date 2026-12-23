@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QInputDialog
 import diag
 import draftof as DO
 from . import design as D
+from counted import s as _pl
 
 ITEM = "Draft of..."
 NEW = "*new"
@@ -130,7 +131,7 @@ def change(page, d, answer=None, taken=None, run=True):
                 return None
             n = DR.merge(lib, page.host.ws, _session(page), d, other)
             _done(page, f"{d.get('name')} is now a newer version of {other.get('name')}, the draft of {DO.words(value)}."
-                  + (f" Its {n['checks']} check(s) went with it." if n["checks"] else ""))
+                  + (f" Its {n['checks']} check{_pl(n['checks'])} went with it." if n["checks"] else ""))
             return DO.name_of(lib, other)
         was, now = DO.set_volume(lib, d, value)
         n = DR.rename(page.host.ws, _session(page), was, now)
@@ -139,7 +140,7 @@ def change(page, d, answer=None, taken=None, run=True):
         page.host.toast("Draft of could not be changed. Nothing was lost.")
         return None
     _done(page, f"{d.get('name')} is now the draft of {DO.words(value)}."
-          + (f" Its {n['checks']} check(s) went with it." if n["checks"] else ""))
+          + (f" Its {n['checks']} check{_pl(n['checks'])} went with it." if n["checks"] else ""))
     return now
 
 

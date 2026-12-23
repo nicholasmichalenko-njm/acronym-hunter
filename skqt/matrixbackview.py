@@ -9,6 +9,7 @@ import diag
 import matrixversions as MV
 from . import design as D
 from .versionsview import ChangesTable
+from counted import s as _pl
 
 
 class MatrixBack(QDialog):
@@ -29,7 +30,7 @@ class MatrixBack(QDialog):
                             + " Rows added or left out in the workbook, and a team column's values By section, are listed, never applied.", "muted"))
         top = QHBoxLayout(); v.addLayout(top)
         n = sum(1 for c in self.changes if c["kind"] == "Changed")
-        self.sum = D.label(f"{n} value(s) to bring in, {sum(1 for c in self.changes if c['both'])} changed in both, "
+        self.sum = D.label(f"{n} value{_pl(n)} to bring in, {sum(1 for c in self.changes if c['both'])} changed in both, "
                            f"{len(self.changes) - n} listed only (never brought in)", None)
         top.addWidget(self.sum, 1)
         self.only = QCheckBox("Only changed in both"); self.only.toggled.connect(lambda on: self.table.fill(True, on))
@@ -50,7 +51,7 @@ class MatrixBack(QDialog):
     def ready(self):
         w = self.table.waiting()
         self.b_ok.setEnabled(not w)
-        self.wait.setText(f"{len(w)} change(s) in both wait for your pick." if w else "Ready.")
+        self.wait.setText(f"{len(w)} change{_pl(len(w))} in both wait for your pick." if w else "Ready.")
 
     def apply(self):
         R = self.host.review
@@ -60,7 +61,7 @@ class MatrixBack(QDialog):
         diag.activity("matrix_brought_back", n=n)
         self.host.changed()
         self.page.refresh()
-        self.host.toast(f"{n} value(s) brought in from {os.path.basename(self.path)}")
+        self.host.toast(f"{n} value{_pl(n)} brought in from {os.path.basename(self.path)}")
         return n
 
 

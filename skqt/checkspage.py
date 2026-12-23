@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDoubleSpinBox, QFi
 import diag
 import effortrec as R
 from . import design as D
+from counted import s as _pl
 
 
 def _table(cols, widths, stretch, h=220):
@@ -182,7 +183,7 @@ class ChecksPage(QWidget):
                 t.setItem(i, c, QTableWidgetItem(val))
         t.blockSignals(False)
         open_n = sum(1 for r in rules if not r["done"])
-        self.w_sum.setText(f"{len(rules)} written rule(s); {open_n} not done yet." if rules else
+        self.w_sum.setText(f"{len(rules)} written rule{_pl(len(rules))}; {open_n} not done yet." if rules else
                            "None yet: capture one from a piece in Shred (Written formatting rule).")
         self.w_card.setVisible(True)
         return rules

@@ -11,6 +11,7 @@ two ways:
 Nothing is filed by itself; the window reminds while Unfiled holds work. Standard library plus the effort modules.
 """
 import os, shutil
+from counted import s as _pl
 
 NAME = "Unfiled"
 
@@ -149,8 +150,8 @@ def add_to(registry, target, doc_ids, terms=True, who=None):
             T.pending = True
             T.save()
     if any(n.values()):
-        R.Record(ddata).log("document", f"From Unfiled work: {n['documents']} document(s), {n['versions']} version(s), "
-                                        f"{n['terms']} term(s)", who=who, save=True)
+        R.Record(ddata).log("document", f"From Unfiled work: {n['documents']} document{_pl(n['documents'])}, {n['versions']} version{_pl(n['versions'])}, "
+                                        f"{n['terms']} term{_pl(n['terms'])}", who=who, save=True)
     return n
 
 

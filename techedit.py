@@ -9,6 +9,7 @@ hit inside that paragraph's text, so techeditdocx can write the accepted ones as
 read(path) / rules() / LEVELS / review(path or paras, level, sheet, refs) / section_stats(paras) / grade(text).
 Nothing leaves the PC."""
 import os, re, zipfile
+from counted import s as _pl
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 FIX, CHECK = "Fix", "Check"
@@ -523,7 +524,7 @@ def _caps_and_keep(out, paras, sheet, acr, words, on, sec_of):
         for g, places in TC.keep_places([p for p in paras if not p.get("table")], keeps).items():
             i, a, b, span = places[0]
             _f(out, "keep_together", by[i], a, b, "Keep Together in Word (Stationkeeper Macros, Technical Edit)",
-               f"{g}: {len(places)} place(s) with a plain space. Word's Keep Together lists them; tick and Join.",
+               f"{g}: {len(places)} place{_pl(len(places))} with a plain space. Word's Keep Together lists them; tick and Join.",
                section=sec_of.get(i, ""))
     import techlater as TLG                                    # 4.262.0 to 4.264.0 (TE5 to TE7): the later groups
     TLG.review(paras, sheet, acr, on, lambda rid, i, a, b, fix, why, level=None, hit=None:

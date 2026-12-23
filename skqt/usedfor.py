@@ -10,6 +10,7 @@ graphics and a team's own), so an effort made before reads the same; "returns" i
 Rules only (No AI); nothing leaves the PC."""
 import diag
 import docversions as DV
+from counted import s as _pl
 
 FILTERS = (("shred", "Customer document"), ("returned", "Returned to the customer"))
 
@@ -73,8 +74,8 @@ def toggle(page, key, ids=None, answer=None, deliverable=None):
     diag.activity("library_used_for_set", n=n)
     more = ""
     if key in DOOR:       # 4.25.3: the tile on Deliverables
-        more = (f". {tiles} tile(s) made on Deliverables" if tiles else "") if on else (f". {gone} removed from Deliverables" if gone else "")
-    page.host.toast(f"{n} document(s): " + ("" if on else "not ") + dict(MARKS)[key] + more)
+        more = (f". {tiles} tile{_pl(tiles)} made on Deliverables" if tiles else "") if on else (f". {gone} removed from Deliverables" if gone else "")
+    page.host.toast(f"{n} document{_pl(n)}: " + ("" if on else "not ") + dict(MARKS)[key] + more)
     page.fill_tree(); page.fill()
     try:
         page.host.assign_page.fill_files() if hasattr(page.host.assign_page, "fill_files") else None
@@ -273,6 +274,6 @@ def set_source(page, side, ids=None):
         n += bool(lib.set_category(i, key))     # a document with no type and initial yet reads as the customer's, for reference
     diag.activity("library_source_set", n=n)
     if n:
-        page.host.toast(f"{n} document(s): " + ("Customer" if side == "customer" else "Internal"))
+        page.host.toast(f"{n} document{_pl(n)}: " + ("Customer" if side == "customer" else "Internal"))
         page.fill_tree(); page.fill()
     return n

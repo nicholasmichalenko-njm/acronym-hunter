@@ -25,6 +25,7 @@ from . import progress as PR
 from .doctypeui import type_box
 from .adaptive import FlowLayout
 from .progress import JobWorker, TaskPanel
+from counted import s as _pl
 
 CAT_TONE = {"customer": "crit", "bidders": "warn", "qa": "ok", "ours": "cust"}
 ROLE_TONE = {"matrix": "req", "context": "ctx", "reference": "accent", "not_needed": "faint"}
@@ -292,8 +293,8 @@ class LibraryPage(QWidget):
         n_docs = len([d for d in lib.all if __import__("skqt.docfocus", fromlist=["x"]).in_side(self, d)]) \
             if getattr(self, "focus", False) else len(lib.all)                 # 4.6.0: this tab's documents
         self.p_docs.setText(f"{n_docs} document" + ("" if n_docs == 1 else "s"))
-        self.p_und.setText(f"{len(und)} role(s) to confirm" if und else "every role confirmed"); self.p_und.set_tone("warn" if und else "ok")
-        self.p_miss.setText(f"{len(miss)} original(s) not here" if miss else "every original here"); self.p_miss.set_tone("warn" if miss else "ok")
+        self.p_und.setText(f"{len(und)} role{_pl(len(und))} to confirm" if und else "every role confirmed"); self.p_und.set_tone("warn" if und else "ok")
+        self.p_miss.setText(f"{len(miss)} original{_pl(len(miss))} not here" if miss else "every original here"); self.p_miss.set_tone("warn" if miss else "ok")
         # 4.23.3 (Nicholas 2026-11-12 17:25): "N role(s) to confirm" is off the page. It counted the documents whose role
         # (Builds the matrix, Context, Reference only) the program had suggested and nobody had confirmed; the Role column
         # still shows a suggested role, and the Dashboard's tile still counts them.
@@ -489,14 +490,14 @@ class LibraryPage(QWidget):
         if d.get("under") and lib.doc(d["under"]):
             bits.append(f"under {lib.doc(d['under'])['name']}")
         if kids:
-            bits.append(f"{len(kids)} order(s) under it")
+            bits.append(f"{len(kids)} order{_pl(len(kids))} under it")
         self.d_info.setText("  ·  ".join(bits))
         try:
             import ctxdocs as CX
             nt = len(CX.Store(self.host.ws.root).load().of_doc(d["id"]))
         except Exception:
             nt = 0
-        self.d_taken.setText(f"{nt} piece(s) taken from it" if nt else "")
+        self.d_taken.setText(f"{nt} piece{_pl(nt)} taken from it" if nt else "")
         self.d_taken.setVisible(bool(nt))
         self.show_review(d)
         self.b_ident.setVisible(d.get("category", "customer") == "customer" and not getattr(self, "focus", False))   # 4.6.0: right-click
@@ -524,7 +525,7 @@ class LibraryPage(QWidget):
         n = sum(1 for i in ids if self.lib.set_role(i, role, why))
         diag.activity("library_role_set", n=n)
         self.why.clear()
-        self.host.toast(f"{n} document(s): {DV.ROLE_NAMES[role]}")
+        self.host.toast(f"{n} document{_pl(n)}: {DV.ROLE_NAMES[role]}")
         self.fill_tree(); self.fill()
         return n
 
@@ -707,7 +708,7 @@ class LibraryPage(QWidget):
         if n:
             names = [os.path.basename(p) for p, _c in found.get("new", [])[:3]] + \
                     [os.path.basename(p) for p, _d, _v in found.get("changed", [])[:2]]
-            self.new_lbl.setText(f"<b>{n} new or changed file(s)</b> in the watched folders: {', '.join(names)}"
+            self.new_lbl.setText(f"<b>{n} new or changed file{_pl(n)}</b> in the watched folders: {', '.join(names)}"
                                  + ("..." if n > len(names) else "") + ". Add them to read and review them.")
         self.new_box.setVisible(bool(n))
         return n
@@ -895,7 +896,7 @@ class LibraryPage(QWidget):
         self.worker = JobWorker(lambda prog, stop: DI.plan(lib, list(paths), rd, prog, stop, folders, category, edited, by_likeness))
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(self._planned)
-        self.panel.start(f"Reading {len(paths)} document(s)", "Getting ready")
+        self.panel.start(f"Reading {len(paths)} document{_pl(len(paths))}", "Getting ready")
         self.lock(True)
         diag.activity("library_intake_started", files=len(paths))
         self.worker.start()
@@ -926,7 +927,7 @@ class LibraryPage(QWidget):
                 e.update(pre)
         choices = getattr(self, "_choices", None)
         if choices is None:
-            self.panel.done("Read", f"{len(plan)} file(s) read. Check them in the table.")
+            self.panel.done("Read", f"{len(plan)} file{_pl(len(plan))} read. Check them in the table.")
             dlg = (__import__("skqt.adddocs", fromlist=["x"]).window(self, plan) if getattr(self, "focus", False)   # 4.173.0 (DH4)
                    else IntakeDialog(self, plan, self.lib, self.effort_rec()))
             if dlg.exec() != QDialog.Accepted:
@@ -959,7 +960,7 @@ class LibraryPage(QWidget):
         self.worker = JobWorker(job)
         self.worker.progress.connect(self.panel.step)
         self.worker.done.connect(lambda made, lines=lines: (__import__("skqt.usedfor", fromlist=["x"]).after_added(self, plan, made), self._added(made, lines)))
-        self.panel.start(f"Adding {sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip'))} document(s)", "Copying into the effort")
+        self.panel.start(f"Adding {sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip'))} document{_pl(sum(1 for e in plan if not (e.get('dup') or e['choice'] == 'skip')))}", "Copying into the effort")
         self.worker.start()
 
     def _added(self, made, lines):
@@ -983,7 +984,7 @@ class LibraryPage(QWidget):
             sums = after_added(self.host, made, DV.Library(self.lib.folder).load(), run=None if self.effort_rec() is None else False)
         except Exception:
             diag.swallowed()
-        self.panel.done("Added", f"{len(made)} document version(s) added: {text}.")
+        self.panel.done("Added", f"{len(made)} document version{_pl(len(made))} added: {text}.")
         self.host.toast(f"{len(made)} added to the library")
         self.refresh()
         added, focus = made, getattr(self, "focus", False)
@@ -1155,7 +1156,7 @@ class ConformDialog(QDialog):
         self.setWindowTitle(f"Apply {amend['name']}'s instructions")
         self.setMinimumWidth(760)
         v = QVBoxLayout(self)
-        v.addWidget(D.label(f"{len(ins)} change instruction(s) found in {amend['name']}. Each is applied to the latest version "
+        v.addWidget(D.label(f"{len(ins)} change instruction{_pl(len(ins))} found in {amend['name']}. Each is applied to the latest version "
                             "of the document it changes; the result is its next version, Conformed, which What changed and Shred "
                             "show like any reissued version. Nothing in the files changes.", "muted"))
         row = QHBoxLayout(); v.addLayout(row)
@@ -1195,7 +1196,7 @@ class ConformDialog(QDialog):
             it = self.list.item(k); i = it.data(Qt.UserRole)
             r = next((x for j, x in zip(pick, res) if j == i), None)
             it.setForeground(D.color("muted") if r is None else (D.color("ok") if r["status"] == "applied" else D.color("crit")))
-            it.setToolTip("" if r is None else (r["why"] or f"applied to {r['n']} piece(s)"))
+            it.setToolTip("" if r is None else (r["why"] or f"applied to {r['n']} piece{_pl(r['n'])}"))
         self.result.setText(AI.summary(res) + ". Red ones were not found in " + base["name"] + "; hover for why." if res else "Tick an instruction.")
         self.go.setEnabled(any(r["status"] == "applied" for r in res))
 

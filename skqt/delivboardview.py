@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QProgress
                                QVBoxLayout, QWidget)
 from . import design as D
 from .adaptive import FlowLayout
+from counted import s as _pl
 
 TONE = {"crit": "crit", "warn": "warn", "ok": "ok", "info": "accent"}
 HEALTH = {"crit": "Needs action", "warn": "Needs attention", "ok": "On track"}
@@ -202,7 +203,7 @@ class Detail(QScrollArea):
             for x in c["changed"]:
                 self.v.addWidget(D.label(x[0].upper() + x[1:]))
             if c["changed_reqs"]:
-                self.v.addWidget(D.label(f"{len(c['changed_reqs'])} requirement(s) changed by a customer version: " + ", ".join(c["changed_reqs"][:8])))
+                self.v.addWidget(D.label(f"{len(c['changed_reqs'])} requirement{_pl(len(c['changed_reqs']))} changed by a customer version: " + ", ".join(c["changed_reqs"][:8])))
             self.v.addWidget(D.button("Open What changed", None, lambda: pg.host.go("compare")), 0, Qt.AlignLeft)
         # checks
         self.v.addWidget(D.SectionTitle("Submission check"))
@@ -214,7 +215,7 @@ class Detail(QScrollArea):
         # context
         if c["context"]:
             self.v.addWidget(D.SectionTitle("Context from the library"))
-            self.v.addWidget(D.label(f"{c['context']} piece(s) from library documents are attached to its sections; they print in "
+            self.v.addWidget(D.label(f"{c['context']} piece{_pl(c['context'])} from library documents are attached to its sections; they print in "
                                      "Response Setup under each section."))
         # files
         self.v.addWidget(D.SectionTitle("Files"))

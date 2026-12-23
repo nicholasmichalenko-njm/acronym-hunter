@@ -12,6 +12,7 @@ import effortrec as R
 import teamsheet as TSH
 import walloftruth as WT
 from . import design as D
+from counted import s as _pl
 
 
 def _table(cols, widths, stretch):
@@ -198,7 +199,7 @@ class WallPage(QWidget):
             self.host.status("The Global Wall of Truth could not be written: is the Global Standards folder reachable?")
         if n:
             diag.activity("truth_to_global", n=n)
-            self.host.toast(f"{n} truth(s) put on the Global Wall: every effort reads them")
+            self.host.toast(f"{n} truth{_pl(n)} put on the Global Wall: every effort reads them")
         self.refresh()
         return n
 
@@ -210,7 +211,7 @@ class WallPage(QWidget):
             diag.swallowed()
             n = 0
         diag.activity("truth_from_team", n=n)
-        self.host.status(f"{n} truth(s) added from the Global facts." if n else "Nothing new in the Global facts for this effort.")
+        self.host.status(f"{n} truth{_pl(n)} added from the Global facts." if n else "Nothing new in the Global facts for this effort.")
         self.refresh()
         return n
 
@@ -297,5 +298,5 @@ class WallPage(QWidget):
             if not path:
                 return ""
         WT.export_findings(path, self.findings, self.host.effort_name)
-        self.host.toast(f"{len(self.findings)} finding(s) exported")
+        self.host.toast(f"{len(self.findings)} finding{_pl(len(self.findings))} exported")
         return path

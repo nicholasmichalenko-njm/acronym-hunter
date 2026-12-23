@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDateEdit, QDialog,
 import diag
 import datacalls as DC
 from . import design as D
+from counted import s as _pl
 
 COLS = ("Call", "Status", "What we need", "For", "Owner", "Due", "Answer")
 TONE = {"Draft": "head", "Sent": "warn", "Answered": "accent", "Placed": "ok"}
@@ -242,7 +243,7 @@ class DataCallsPage(QWidget):
         info = export_info(self.host, rec)
         out = DC.export_all(folder, rec, effort=self.host.effort_name or "", marking=info.get("marking", ""))
         diag.activity("data_calls_sent", n=len(out))
-        self.host.status(f"{len(out)} Word file(s), one per person, in {folder}.")
+        self.host.status(f"{len(out)} Word file{_pl(len(out))}, one per person, in {folder}.")
         self.fill()
         return out
 
@@ -263,6 +264,6 @@ class DataCallsPage(QWidget):
                 continue
             total += got["answered"]; unknown += got["unknown"]
         diag.activity("data_call_answers_read", n=total)
-        self.host.status(f"{total} answer(s) read back" + (f"; not in this effort: {', '.join(unknown)}" if unknown else "") + ".")
+        self.host.status(f"{total} answer{_pl(total)} read back" + (f"; not in this effort: {', '.join(unknown)}" if unknown else "") + ".")
         self.fill()
         return {"answered": total, "unknown": unknown}

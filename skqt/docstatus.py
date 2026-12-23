@@ -8,6 +8,7 @@ import os
 
 import diag
 import shredwords as SW
+from counted import s as _pl
 
 OK, WARN, NONE = "ok", "warn", "none"
 
@@ -154,7 +155,7 @@ def status(page, d, st=None):
         out.append(("Used as context", f"{SW.pieces(nt)} taken from it in the shred", OK))
     n = len(d.get("versions") or [])
     if not getattr(page, "focus", False):                    # 4.6.0: the panel lists the versions once
-        out.append(("Versions", f"{n} version(s); the latest is the one in use" if n > 1 else "1 version", NONE))
+        out.append(("Versions", f"{n} version{_pl(n)}; the latest is the one in use" if n > 1 else "1 version", NONE))
     try:                                                       # 4.8.0: Redline's copy of it
         from . import redlinepage as RLP
         import redlineprep as RP
@@ -173,11 +174,11 @@ def status(page, d, st=None):
     elif key == "unread":
         nxt = ("Shred it", "read")
     elif _queued(page, d):
-        nxt = (f"Re-shred {_queued(page, d)} passage(s)", "reshred")
+        nxt = (f"Re-shred {_queued(page, d)} passage{_pl(_queued(page, d))}", "reshred")
     elif key == "needs":
         nxt = ("Continue the shred", "assign")
     elif key == "reviewed":
-        nxt = (f"Look at {look} page(s)", "verify") if look else ("Open in Shred", "assign")
+        nxt = (f"Look at {look} page{_pl(look)}", "verify") if look else ("Open in Shred", "assign")
     return out, nxt
 
 

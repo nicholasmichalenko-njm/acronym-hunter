@@ -17,6 +17,7 @@ import outlinexl as OX
 import workbooksetup as WB
 from . import design as D
 from .commandbar import CommandBar
+from counted import s as _pl
 
 TINT = {"heading": "#E6EBF1", "guidance": "#DCF3E4", "source": "#FCEFD9", "rfp": "#EDE6F7", "support": "#E2ECF8",
         "authors": "#F1F5F9", "skip": "#EEEEEE"}
@@ -174,8 +175,8 @@ class WorkbookPage(QDialog):
         self.paras = WB.paragraphs(self.book, self.profile, self.pg, CW.load(self.cfg))
         self.draw_left(); self.draw_right(); self.draw_styles()
         n = sum(1 for p in self.paras if p["tag"] == "heading")
-        self.top.setText(f"{os.path.basename(self.path)}: {len(self.book['rows'])} row(s), {n} heading(s), "
-                         f"{len(self.paras)} paragraph(s). Layout: {self.layout_name}. Template: "
+        self.top.setText(f"{os.path.basename(self.path)}: {len(self.book['rows'])} row{_pl(len(self.book['rows']))}, {n} heading{_pl(n)}, "
+                         f"{len(self.paras)} paragraph{_pl(len(self.paras))}. Layout: {self.layout_name}. Template: "
                          + (os.path.basename(self.pg["template"]) if self.pg.get("template") else "none (a plain document)") + ".")
 
     def draw_left(self):
@@ -240,7 +241,7 @@ class WorkbookPage(QDialog):
         own = len(self.pg["sections"])
         self.page_note.setText("The page Word gets. Hidden text shows on a gray band (Word shows it with Show/Hide on). "
                                "Drag a paragraph to move its kind of text; right-click for more."
-                               + (f" {own} section(s) have their own order." if own else ""))
+                               + (f" {own} section{_pl(own)} {_pl(own, 'have', 'has')} their own order." if own else ""))
 
     def draw_styles(self):
         while self.style_row.count():

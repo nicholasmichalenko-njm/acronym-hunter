@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
 import diag
 import templatelib as TL
 from . import design as D
+from counted import s as _pl
 
 STATE = {"new": ("New", "accent"), "same": ("Already in the library", "ok"), "variant": ("Variant (same name, other values)", "warn")}
 
@@ -124,7 +125,7 @@ def _esc(s):
 def preview_html(lib, iid):
     if not iid or str(iid).startswith("kit:"):
         k = lib.kit(str(iid)[4:]) if iid else None
-        return f"<b>{_esc(k['name'])}</b>: {len(k['items'])} item(s)" if k else ""
+        return f"<b>{_esc(k['name'])}</b>: {len(k['items'])} item{_pl(len(k['items']))}" if k else ""
     it = lib.get(iid)
     v = lib.values(it) if it else None
     if it is None or v is None:
