@@ -236,8 +236,15 @@ def make(version, out_root=None):
             with rec.once():
                 rec.answer(at, [TA.answer(f, TA.SKIPPED)], who="golden")
                 rec.note("techedit", at, {"spelling": {"left": 0, "accepted": 0, "skipped": 1}}, seen={f["sig"]: 1}, who="golden")
+                try:                                         # 4.299.0 (BD-B): a tick by eye, and what an Audit found of the customer's rules
+                    import donelist as DN
+                    DN.tick(rec, "techedit", "voice", True, at, None, "golden")
+                    rec.note("formatting", at, {"customer": {"left": 1, "says": ["Body text is 10 point; the customer asks for 12"], "rules": "x"}}, who="golden")
+                except ImportError:
+                    pass
             shutil.copy2(rec.path, os.path.join(out, "drafts", WR.FILE))
-            extra["work_record"] = {"folder": "drafts", "doc": doc["id"], "versions": ids, "sentence": f["sentence"], "hit": f["hit"]}
+            extra["work_record"] = {"folder": "drafts", "doc": doc["id"], "versions": ids, "sentence": f["sentence"], "hit": f["hit"],
+                                    "ticks": "donelist" in sys.modules}
         except ImportError:
             pass
     except ImportError:

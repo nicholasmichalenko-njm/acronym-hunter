@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxL
 import bgwork
 import diag
 import effortfolders as EF
+import formatlines as FL
 import prodfix as PF
 from . import design as D
 
@@ -53,6 +54,7 @@ class AuditPage(QWidget):
             self.table.setColumnWidth(c, 64 if c == 2 else 110)
             self.table.horizontalHeaderItem(c).setToolTip(self.table.horizontalHeaderItem(c).text())
         self.table.itemSelectionChanged.connect(self.show_findings)
+        self.table.itemSelectionChanged.connect(lambda: self.host.finish_line.soon())
         res.add(self.table)
         split.addWidget(res)
         det = D.Card("Findings")
@@ -145,6 +147,8 @@ class AuditPage(QWidget):
             except Exception:  # noqa: BLE001
                 diag.swallowed()
         self._result, self._progress = None, ""
+        rows = self.customer_rows()                          # 4.299.0 (BD-B): the customer's own format rules
+        self._for = (self.host.ws, rows)                      # the effort this audit is for, should another be opened meanwhile
         self.status.setText(f"Auditing {len(paths)} file(s)...")
         self.run_btn.setEnabled(False)
 
@@ -157,6 +161,11 @@ class AuditPage(QWidget):
                 try:
                     out[p] = (stds[p].get("name", ""), PF.check(p, stds[p]))
                 except Exception:  # noqa: BLE001
+                    diag.swallowed()
+                    continue
+                try:
+                    out[p][1].customer = FL.customer(p, rows, stds[p]) if p.lower().endswith((".docx", ".docm")) else None
+                except Exception:  # noqa: BLE001  not checked: the line stays as it was
                     diag.swallowed()
             self._result = out
         self._work = bgwork.start(job, "stationkeeper-audit")
@@ -175,12 +184,41 @@ class AuditPage(QWidget):
         out = self._result or {}
         self._work = None
         self.results.update(out)
+        self.note_work(out)
         self.fill()
         total = sum(c.count() for _n, c in out.values())
         self.status.setText(f"{len(out)} file(s) audited: {total} finding(s). Nothing was changed.")
         diag.activity("audit_done", n=len(out), rows=total)
         self.empty_state()
         return out
+
+    def customer_rows(self):
+        try:
+            return __import__("skqt.finishline", fromlist=["x"]).customer_rows(self.host.ws) if self.host.ws is not None else []
+        except Exception:  # noqa: BLE001
+            diag.swallowed()
+            return []
+
+    def shown_path(self):
+        """The Word file whose findings show, else the first one listed (Formatting's line is about it)."""
+        r = self.table.currentRow()
+        mine = [p for p in ([self._rows[r]] if 0 <= r < len(getattr(self, "_rows", [])) else []) + self.paths() if p.lower().endswith((".docx", ".docm"))]
+        return mine[0] if mine else ""
+
+    def note_work(self, out):
+        """4.299.0 (BD-B): what each Word file's Audit found, on Formatting's lines in the effort's work record."""
+        ws, rows = getattr(self, "_for", None) or (None, [])
+        if ws is None:
+            return
+        import donefacts as DF
+        import workrecord as WR
+        rec, me = WR.Record(ws), self.host.finish_line.me()
+        for p, (_n, chk) in out.items():
+            if p.lower().endswith((".docx", ".docm")):
+                try:
+                    DF.audited(rec, WR.where(ws, p), chk, getattr(chk, "customer", None), rows, me)
+                except Exception:  # noqa: BLE001
+                    diag.swallowed()
 
     def fill(self):
         t = self.table
@@ -203,6 +241,7 @@ class AuditPage(QWidget):
         if t.rowCount():
             t.selectRow(0)
         self.show_findings()
+        self.host.finish_line.soon()
 
     def show_findings(self):
         r = self.table.currentRow()

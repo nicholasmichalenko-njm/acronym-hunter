@@ -25,7 +25,7 @@ from . import design as D
 SUBMIT_SUBJECTS = [("Due", "Proposal"), ("Questions due", "Questions"), ("Delivery", "Delivery"), ("Copies", "Copies"),
                    ("File", "File format"), ("File", "File naming")]
 FORMAT_SUBJECTS = [("Page limit", "Proposal"), ("Format", "Font"), ("Format", "Font in tables and figures"), ("Format", "Margins"),
-                   ("Format", "Page size"), ("Format", "Line spacing"), ("Format", "Headers and footers"), ("Format", "Page numbering")]
+                   ("Format", "Page size"), ("Format", "Line spacing"), ("Format", "Line spacing in tables and figures"), ("Format", "Space between paragraphs"), ("Format", "Headers and footers"), ("Format", "Page numbering")]
 
 
 class ContactDialog(QDialog):

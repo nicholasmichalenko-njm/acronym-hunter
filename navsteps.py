@@ -32,6 +32,26 @@ def _plural(n, word, many=None):
 _PAIR_COUNT = {}                                       # (effort folder, pair key): changes in a version not opened yet
 
 
+def changes_left(ws):
+    """How many changes new versions made that nobody has reviewed yet."""
+    import changereview as CHR
+    import docversions as DV
+    rv = CHR.Review(ws.root).load()
+    n = sum(k for _a, _b, k in rv.undecided())
+    for d in DV.Library(ws.p("documents")).load().docs:    # 4.6.0: a new version not opened yet counts its changes too
+        vs = d.get("versions") or []
+        for k in range(1, len(vs)):
+            key = CHR.pair_key(vs[k - 1], vs[k])
+            if not vs[k].get("reviewed") and key not in rv.pairs:
+                ck = (ws.root, key)                        # 4.7.1: versions never change, so a pair is compared once
+                if ck not in _PAIR_COUNT:
+                    lib = DV.Library(ws.p("documents"))
+                    c = DV.summary(DV.compare(lib.text(vs[k - 1]), lib.text(vs[k])))
+                    _PAIR_COUNT[ck] = c["changed"] + c["added"] + c["removed"]
+                n += _PAIR_COUNT[ck]
+    return n
+
+
 def facts(ws, effort_path="", M=None, acronyms_left=None, today=None, drafts_on=True):
     """What the effort holds, as plain numbers (each part on its own: one that cannot be read is left as None)."""
     today = today or datetime.date.today()
@@ -59,21 +79,7 @@ def facts(ws, effort_path="", M=None, acronyms_left=None, today=None, drafts_on=
     except Exception:  # noqa: BLE001
         diag.swallowed()
     try:
-        import changereview as CHR
-        rv = CHR.Review(ws.root).load()
-        f["compare"] = sum(n for _a, _b, n in rv.undecided())
-        import docversions as DV                     # 4.6.0: a new version not opened yet counts its changes too
-        lib = DV.Library(ws.p("documents")).load()
-        for d in lib.docs:
-            vs = d.get("versions") or []
-            for k in range(1, len(vs)):
-                key = CHR.pair_key(vs[k - 1], vs[k])
-                if not vs[k].get("reviewed") and key not in rv.pairs:
-                    ck = (ws.root, key)                    # 4.7.1: versions never change, so a pair is compared once
-                    if ck not in _PAIR_COUNT:
-                        c = DV.summary(DV.compare(lib.text(vs[k - 1]), lib.text(vs[k])))
-                        _PAIR_COUNT[ck] = c["changed"] + c["added"] + c["removed"]
-                    f["compare"] += _PAIR_COUNT[ck]
+        f["compare"] = changes_left(ws)
     except Exception:  # noqa: BLE001
         diag.swallowed()
     try:                                                   # 4.6.0: the passages Changes sent back to Shred

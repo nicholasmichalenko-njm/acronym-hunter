@@ -1553,6 +1553,18 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+WHAT COMPLETE MEANS, IN EACH TOOL (4.299.0)
+  - Under the page title of each tool, one line says where its job stands: Not started, In progress with how many lines
+    are done, Look again, Waiting on others or Complete. Click it for the list, Complete means.
+  - The app ticks the lines it can count. The lines read by eye are boxes a person ticks; each keeps the name, the day and
+    the draft it was given on. Shred's Each document is read to the end has one box for each document.
+  - Technical Editing and Drafts > Audit are counted for each draft; the other jobs are counted for the effort.
+  - Leave out a line, at the bottom of the list, is for the proposal manager and Admin. A line left out is not counted.
+  - The list locks nothing: every button works as before. A program has no line, since it has no proposal to finish.
+  - Audit checks a Word draft against the customer's fonts, sizes, line spacing, space between paragraphs and margins
+    from Submission rules, in the body and in tables. The page limit line is counted by Submission
+    Check, from the final PDF; until it has run, the line says the limit and Not counted yet.
+  - Kept in work_record.json in the effort's working folder, with no text from the draft.
 COPY REVIEW KEEPS YOUR PLACE (4.298.0)
   - Every Accept and Skip is saved with the effort as you make it, with who and when. Pick a draft: before you press
     Review, the line above the list says when it was reviewed and how many findings are to decide, accepted and skipped.

@@ -59,6 +59,7 @@ class TechEditPage(QWidget, Keeps):
         top.addWidget(D.label("Draft", "label", wrap=False))
         self.draft = QComboBox(); self.draft.setMinimumWidth(260); top.addWidget(self.draft, 1)
         self.draft.currentIndexChanged.connect(lambda _i: None if self.found else self.fill())   # 4.298.0: where it stands
+        self.draft.currentIndexChanged.connect(lambda _i: self.host.finish_line.soon())
         top.addWidget(D.button("Add files...", None, lambda: self.add_files()))
         top.addWidget(D.label("Level", "label", wrap=False))
         self.level = QComboBox()
