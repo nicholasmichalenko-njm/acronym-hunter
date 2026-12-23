@@ -86,10 +86,15 @@ def typed(op, x):
 
 
 def _words(op, term, box):
-    """The page's own words in the box; the term itself when that is all they are, but for marks around it."""
+    """The page's own words in the box, without the marks around them: "(IMS)." is IMS. A full stop stays when it may be
+    the term's own (No., U.S.): it goes only when the letters without it are the find or a term the effort knows."""
     import acrpages as AG
     got = " ".join(AG.area_text(op.lines, box).split()).strip(EDGES)
-    return term if got.rstrip(".") == term else got
+    bare = got.rstrip(".")
+    if bare.rstrip(EDGES) != bare:                   # "IMS).": the stop ends the sentence, after the bracket
+        return bare.rstrip(EDGES)
+    known = getattr(op.session, "results", None) or {}
+    return bare if got not in known and got != term and (bare == term or bare in known) else got
 
 
 def off_page(op, box):
