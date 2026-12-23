@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDoubleSpinBox, QFi
 import diag
 import effortrec as R
 from . import design as D
+from .draftfollow import follow
 from counted import s as _pl
 
 
@@ -154,7 +155,7 @@ class ChecksPage(QWidget):
             it = QListWidgetItem(name); it.setData(Qt.UserRole, p); it.setFlags(it.flags() | Qt.ItemIsUserCheckable)
             it.setCheckState(Qt.Checked); self.drafts.addItem(it)
         for cb in (self.older, self.newer):
-            keep = cb.currentData()
+            keep = cb.currentData() if cb is self.older else follow(self, cb.currentData())      # 4.313.0 (G13)
             cb.clear()
             for name, p in drafts:
                 cb.addItem(name, p)
@@ -164,6 +165,7 @@ class ChecksPage(QWidget):
                 cb.setCurrentIndex(cb.findData(keep))
         if self.newer.count() > 1 and self.newer.currentIndex() == self.older.currentIndex():
             self.newer.setCurrentIndex(1)
+        follow(self, self.newer.currentData())
         self.fill_written()
 
     # ------------------------------------------------------------ 3.29.0: written rules

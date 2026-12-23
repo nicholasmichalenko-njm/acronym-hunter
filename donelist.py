@@ -6,7 +6,7 @@ at the top of each tool (skqt/finishline.py) shows it; nothing here locks anythi
 status(job, facts, rec, place, out) -> {"job", "name", "lines", "done", "of", "state", "says", "label"}
     facts {line: {"left", "total", "detail", "wait", "none", "parts", "says"}, "basis": {line: what a tick is given on}}
         left 0 is done; wait: how many are with other people; none: why the line does not apply (it is not counted);
-        parts [{"key", "name", "basis"}]: one tick each; says: what is wrong, in words. A line the facts do not name is read from the record.
+        begun: the work was started, whatever is done; parts [{"key", "name", "basis"}]: one tick each; says: what is wrong, in words. A line the facts do not name is read from the record.
     place: the document and draft (workrecord.where) for the jobs done draft by draft (BY_DRAFT); the others are the
         effort's (EFFORT)
 Rules only (No AI); no Qt; nothing leaves the PC."""
@@ -50,7 +50,7 @@ JOBS = (
         ("voice", "Sounds like one writer", _eye),
         ("figures", "Each figure and table matches the text", _eye),
         ("facts", "Facts and numbers agree section to section", _eye))),
-    ("formatting", "Formatting", (
+    ("formatting", "Check a draft", (          # 4.313.0 (UF-2): named as the page it opens; Formatting is the standards page
         ("styles", "Only approved styles, nothing by hand on top", False),
         ("captions", "Captions numbered by fields, in order, on the right side", False),
         ("xrefs", next(w for _j, line, w, _r in WL.CHECKED if line == "xrefs"), False),
@@ -168,7 +168,7 @@ def status(job, facts, rec, place=None, out=None):
             f = f if f is not None else e
             if f is not None:
                 row.update(done=f.get("left") == 0 and not f.get("wait"), wait=f.get("wait") or 0, detail=_count(f), left=f.get("left"))
-                begun = begun or (f.get("total") or 0) > (f.get("left") or 0)
+                begun = begun or bool(f.get("begun")) or (f.get("total") or 0) > (f.get("left") or 0)
             elif o:
                 row.update(again=True, detail=f"{'Done' if o.get('done') else 'Checked'} on {was.get('label') or 'the last draft'}, look again")
         if f and f.get("says"):

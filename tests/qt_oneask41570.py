@@ -55,7 +55,7 @@ check("with an effort open nothing is asked about where: it goes to that effort"
 dlg.close()
 w.close_effort(); pump()
 check("closing it keeps it as the home open last", HM.last_open(w.efforts) == "Heron" and w.ws is None)
-dlg = DV.DoorDialog(w, w, [p])
+dlg = DV.DoorDialog(w, w, [p], "check")          # 4.313.0 (G14): Acronyms asks for no home with nothing open
 labels = [dlg.where.combo.itemText(i) for i in range(dlg.where.combo.count())]
 check("with nothing open: one question, the home open last first and picked", dlg.where.isVisibleTo(dlg)
       and not dlg.goes.isVisibleTo(dlg) and labels[0] == "Heron (last open)" and dlg.where.picked() == ("home", "Heron"), labels)

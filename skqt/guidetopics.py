@@ -326,7 +326,7 @@ TOPICS = [
   "the customer prescribes it, or we build it.",
   "When the shred has reached the pieces that say how the response is organized, or as soon as you have headings.",
   ["The customer prescribes it: in Shred, select the piece that sets the structure (\"shall be organized as follows\", the "
-   "volumes) and type it Structure (O). Outline lists it in the customer's words; Use it shows the headings to fix.",
+   "volumes) and type it Structure (O). Outline lists it in the customer's words; Use it shows the headings to fix. When no piece sets it, Use the customer's headings... takes all of them or some; with no headings either, it says No piece sets the structure yet.",
    "We build it: Draft headings from... the customer's headings, the SOW or PWS, the evaluation factors, or blank. "
    "Arrange them, then Structure... > Use it as our structure.",
    "+ H1, + H2 and H4 to H9... add sections; + Volume adds a volume. Structure... > Check against the required "

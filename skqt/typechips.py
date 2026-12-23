@@ -10,7 +10,7 @@ from . import design as D
 
 # what a suggestion's category says the piece is (suggestrules categories)
 SUGGESTED = {"L": "instruction", "M": "evaluation", "SOW": "requirement", "I": "requirement", "ctx": "information",
-             "cust": "information", "ignore": "not_applicable", "fmt": "rule"}
+             "cust": "information", "ignore": "not_applicable", "fmt": "rule", "sub": "rule", "date": "date"}
 COVERED = ("submit", "format", "keydate", "acronym", "question")   # the types (Rule, Date), Acros & Abs and Ask cover them
 
 

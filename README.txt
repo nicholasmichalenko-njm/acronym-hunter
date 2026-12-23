@@ -5722,3 +5722,27 @@ THE DRAFT'S OWN PAGES ON FIRST USE (4.311.0)
     or without Word, First use works as before and the line says why. A draft saved again since it was read is not shown
     until you read it again (the line offers it).
   - A finding in a picture, a text box, or words split across two pages is not marked on the pages; it is still in the list.
+
+WHAT THE APP ALREADY KNOWS, CARRIED FORWARD (4.312.0)
+  - The proposal's due date is one date on Calendar, Overview, Submission Check, the kickoff packets and the printed effort.
+    Read from the customer's documents, it says read, not confirmed until you confirm it.
+  - Submission Check matches the customer's volume names to yours (Vol I and Volume I), reads page limits from the
+    customer's tables, and offers the volumes and files the effort already has.
+  - Acronyms offers the customer's own acronym list when it is on Documents: Use it as the customer's list, or Not a list.
+  - Shred suggests Key Date for due dates, and How to Submit for the portal, file sizes, file kinds and file names. They go
+    to the calendar and Submission Check, never to the outline.
+  - Technical Editing > Copy Review: Add as the next draft puts the edited copy on Documents. Until then no tool takes it
+    for a draft.
+  - Documents > Add Documents: Yes, it's a new version, on a file that looks like a document already here.
+
+ALWAYS A NEXT STEP (4.313.0)
+  - With nothing open, Acronyms reads a file with no effort asked for: Choose a file..., or drop one. The finds open in a
+    window of their own. Closing it asks: Add to an effort or program..., Let them go, or Go back. Nothing is kept unless
+    you add it, and the file itself is never changed. The Acronym Finder still keeps its jobs.
+  - Documents > Add Documents: a file that is empty, locked with a password or damaged says so and is left out unless you
+    pick Add it anyway, to keep the file. A file with no type yet says no tool will read it until you pick one.
+  - Shred > Outline: Use the customer's headings... lists the headings of the marked piece; untick what is not a section.
+  - Shred, Acronyms > Decide and Documents show one line with the next step when nothing is left to do there.
+  - Checks, Copy Review, Draft Status, Readability and Fix a Copy take a draft's newest version when one is added. Copy
+    Review stays on the older one while it has findings you have not decided.
+  - Overview > Where Things Stand opens the page and the line that is not done, and says when a job has nothing to do.

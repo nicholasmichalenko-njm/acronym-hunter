@@ -606,7 +606,9 @@ class SetupsPage(QWidget):
         SM.ensure_skip(M)
         import templatesetup as TS
         if not TS.choice(M):
-            return self.host.setup_page.make_on_templates(opts=opts, go=go)
+            got = self.host.setup_page.make_on_templates(opts=opts, go=go)
+            self.refresh()                                           # 4.313.0 (G11): it said No setup made yet after one was made
+            return got
         return self.make_on_file(folder)
 
     # ------------------------------------------------------------ 3.72.0: a template file the team brought

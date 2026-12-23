@@ -3,6 +3,7 @@ landing (nothing open), its compact row (something open) and Ctrl+K. A door and 
 window, every time: the doors that take the files, then the 4.51.0 where-question (the open effort or program first and
 picked; 4.157.0, QT1: with nothing open the home open last comes first, and with one open nothing is asked about where:
 the work goes to it). run() opens the home picked (homeask.settle) and hands the files on:
+- 4.313.0 (UF-2, G14): Acronyms with nothing open asks for no home: the finds open in a window of their own (loosecheck).
 - Acronyms: the Acronyms page scans them in that home (toolshome.hand, the use "acronyms", shared with Quick tools).
 - Shred to setup: Documents adds them as the customer's documents (its own reading, the table to check them and Add);
   once added, the window goes to Shred, where each is extracted for the shred. Efforts only.
@@ -19,6 +20,7 @@ import homes as HM
 from . import design as D
 
 REFUSE_SHRED = "Shred to setup works in an effort. Pick an effort, or a new one."
+NO_EFFORT = "No effort is needed: the finds open straight away, and nothing is kept unless you add it at the end."
 CANNOT_READ = "Stationkeeper does not read that kind of file."
 
 
@@ -47,6 +49,11 @@ def run(host, door, paths, picked, choices=None):
         return None
     if door == "shred" and _is_program_pick(host, picked):
         host.status(REFUSE_SHRED)
+        return None
+    if door == "acronyms" and picked is None and host.ws is None:   # 4.313.0 (G14): the finds, with no effort asked for
+        from .loosecheck import open_on
+        diag.activity("door_used", n=DR.KEYS.index(door))
+        host.loose_check = open_on(paths, host.config_dir)
         return None
     name = settle(host, picked)
     if not name:
@@ -123,12 +130,21 @@ class DoorDialog(QDialog):
         d = self.picked()
         if d is not None:
             self.where.fill(programs=DR.wants_programs(d))
+        loose = self.loose()                                 # 4.313.0 (G14)
+        self.where.setVisible(self.host.ws is None and not loose)
+        self.goes.setVisible(self.host.ws is not None or loose)
+        if loose:
+            self.goes.setText(NO_EFFORT)
         return self.settle_ok()
 
     def settle_ok(self):
-        ok = self.picked() is not None and self.where.ok()
+        ok = self.picked() is not None and (self.loose() or self.where.ok())
         self.ok_btn.setEnabled(ok)
         return ok
+
+    def loose(self):
+        """Acronyms with nothing open: no effort is asked for."""
+        return self.host.ws is None and self.picked() == "acronyms"
 
     def picked(self):
         it = self.list.currentItem()
@@ -141,6 +157,8 @@ def ask(host, paths, door=None, answer=None):
     paths = [p for p in (paths or []) if p]
     if not paths:
         return None
+    if answer is None and door == "acronyms" and host.ws is None:   # 4.313.0 (G14): the Acronyms card: nothing left to ask
+        answer = (door, None)
     if answer is None:
         if not DR.doors_for(kind_now(host), paths):
             host.status(CANNOT_READ)
@@ -148,7 +166,7 @@ def ask(host, paths, door=None, answer=None):
         d = DoorDialog(host, host, paths, door)
         if d.exec() != QDialog.Accepted:
             return None
-        answer = (d.picked(), d.where.picked())
+        answer = (d.picked(), None if d.loose() else d.where.picked())
     return run(host, answer[0], paths, answer[1])
 
 

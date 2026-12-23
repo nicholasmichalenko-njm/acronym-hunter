@@ -118,6 +118,7 @@ class FinishLine(QPushButton):
             self._style()
             self._board(s, place)
         self.setVisible(bool(got))
+        __import__("skqt.nextline", fromlist=["x"]).show(self.main, self.step)       # 4.313.0 (G12): the job here has nothing left
         if self.panel is not None and self.panel.isVisible() and got:
             self.panel.fill(got[2])
         return self.s

@@ -27,10 +27,10 @@ _OPEN = []                      # the open tool windows (kept while open)
 
 class ToolHost:
     """What the acronym page needs from a main window, for the tool's own list."""
-    def __init__(self, win, config_dir, name=None):
+    def __init__(self, win, config_dir, name=None, root=None):
         import acrlists as AL
         self.win, self.config_dir = win, config_dir
-        self.root = os.path.join(config_dir, FOLDER)
+        self.root = root or os.path.join(config_dir, FOLDER)       # root (4.313.0): a check that is not kept has its own
         self.efforts = {}
         self.use(name or AL.last(self.root))
 
@@ -99,19 +99,21 @@ def export_list(rows, path):
 
 
 class AcronymToolWindow(QMainWindow):
+    HOST = ToolHost
+
     def __init__(self, config_dir):
         super().__init__()
         self.setWindowTitle("Acronym Finder - Stationkeeper")
         self.resize(1440, 900)
-        self.host = ToolHost(self, config_dir)
+        self.host = self.HOST(self, config_dir)
         from .acronympage import AcronymPage
         root = QWidget(); v = QVBoxLayout(root); v.setContentsMargins(D.SPACE["m"], D.SPACE["m"], D.SPACE["m"], D.SPACE["m"])
         # QF1 (4.145.0; Nicholas 2026-12-07 07:22 MT: "I also just don't want a 'More' menu"): the title row names the
         # job; under it, what goes in on the left and what comes out on the right. Seven commands, none hidden
         top = QHBoxLayout(); v.addLayout(top)
-        top.addWidget(D.label("Acronym Finder", "title"))
+        self.head = D.label("Acronym Finder", "title"); top.addWidget(self.head)
         top.addSpacing(D.SPACE["l"])
-        top.addWidget(D.label("Job", "label"))
+        self.job_word = D.label("Job", "label"); top.addWidget(self.job_word)
         self.pick = QComboBox(); self.pick.setMinimumWidth(260)
         self.pick.setToolTip("Each job is named by the first file it read. Save a job to an effort and it leaves this list")
         self.pick.activated.connect(lambda i: self.picked_job(i))

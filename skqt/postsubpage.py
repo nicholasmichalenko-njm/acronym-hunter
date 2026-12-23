@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QInputDialog, QSpinBox, Q
 import diag
 import effortfolders as EF
 import effortrec as R
+import duedate as DD
 import postsub as PS
 from . import design as D
 from .adaptive import FlowLayout
@@ -82,8 +83,9 @@ class PostSubPage(QWidget):
         self.items = d["items"]
         done, total, nlate = PS.progress(r)
         b = PS.base_date(r)
+        read = f" ({DD.READ})" if DD.of(r).read else ""
         self.state.setText((f"Submitted {d['submitted'].replace('T', ' ')}. " if d.get("submitted") else
-                            (f"Not marked submitted; due dates count from the due date, {R.short_date(b.isoformat())}. " if b else
+                            (f"Not marked submitted; due dates count from the due date, {R.short_date(b.isoformat())}{read}. " if b else
                              "Not marked submitted and no due date: set either for due dates. "))
                            + f"{done} of {total} done" + (f", {nlate} late." if nlate else "."))
         self.people = [""] + (h.people() if hasattr(h, "people") else [])

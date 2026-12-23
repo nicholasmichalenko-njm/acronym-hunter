@@ -60,7 +60,7 @@ def _documents(ws, effort_path, M):
     changes = NS.changes_left(ws)
     more = sum(len(d["versions"]) - 1 for d in lib.docs)
     return {"typed": {"left": left, "total": len(docs)},
-            "changes": {"left": changes, "detail": f"{_n(changes, 'change')} left" if changes else "Done" if more else "No new versions"},
+            "changes": {"left": changes, "detail": f"{_n(changes, 'change')} left" if changes else "Done"} if more else {"none": "No new versions"},   # 4.313.0 (G11)
             "basis": {"sent": _sig(sorted(v["id"] for d in docs if d in lib.docs for v in d["versions"]))}}
 
 
@@ -73,11 +73,13 @@ def _shred(ws, effort_path, M):
     docs = [d for d in lib.all if d["id"] in mine and d.get("versions")]
     if not docs:
         return {}
-    back = RS.Queue(ws.root).load().open_items()
+    queue = RS.Queue(ws.root).load()
+    back = queue.open_items()
     qs = Q.items(R.Record(ws.root))
     still = sum(1 for q in qs if q.get("status") != "Answered")
-    return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left"},
-            "questions": {"left": still, "detail": f"{still} open" if still else "None open"},
+    # 4.313.0 (G11): a line with nothing to do is not counted, so Shred is not 2 of 3 done before it is opened
+    return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left", "begun": True} if queue.items else {"none": "No amendment changed a marked piece"},
+            "questions": {"left": still, "detail": f"{still} open" if still else "None open", "begun": True} if qs else {"none": "No question asked"},
             "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"]} for d in docs]}}
 
 

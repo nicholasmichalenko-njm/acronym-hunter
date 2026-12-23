@@ -149,6 +149,30 @@ class QAPage(QWidget):
         self.fill_volumes()
         return len(add)
 
+    def swap_volume(self, old, new):
+        """4.312.0 (UF-1, G2): a newer draft takes the earlier one's place, with the pages that do not count. The PDF was
+        the earlier one's: it is not kept."""
+        ws, k = self.host.ws, os.path.normcase(os.path.abspath(old))
+        have = list(ws.get("submission_volumes", []) or [])
+        at = next((i for i, p in enumerate(have) if os.path.normcase(os.path.abspath(p)) == k), None)
+        if at is None:                                      # it came from Deliverables: the deliverable's own file is the newer one
+            import effortrec as R
+            rec = R.Record(ws.root)
+            for dl in rec.data.get("deliverables", []):
+                if dl.get("file") and os.path.normcase(os.path.abspath(dl["file"])) == k:
+                    dl["file"] = new
+            rec.save()
+        else:
+            have[at] = new
+        ws.set("submission_volumes", have)
+        for key, keep in (("final_exclude", True), ("final_pdfs", False)):
+            d = dict(ws.get(key, {}) or {})
+            got = d.pop(old, None)
+            if keep and got:
+                d[new] = got
+            ws.set(key, d)
+        self.fill_volumes()
+
     def remove_volume(self, path=None):
         it = self.vol_list.currentItem()
         path = path or (it.data(0x0100) if it else None)

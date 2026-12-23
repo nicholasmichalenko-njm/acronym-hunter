@@ -236,4 +236,5 @@ def show(main, head):
     box.setVisible(on)
     if on:
         refresh(main)
+    __import__("skqt.acrlistoffer", fromlist=["x"]).show(main, on)       # 4.312.0 (G4): the customer's list seen on Documents
     return box
