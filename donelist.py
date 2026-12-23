@@ -50,7 +50,7 @@ JOBS = (
         ("voice", "Sounds like one writer", _eye),
         ("figures", "Each figure and table matches the text", _eye),
         ("facts", "Facts and numbers agree section to section", _eye))),
-    ("formatting", "Formatting", (
+    ("formatting", "Check a draft", (          # 4.313.0 (UF-2): named as the page it opens; Formatting is the standards page
         ("styles", "Only approved styles, nothing by hand on top", False),
         ("captions", "Captions numbered by fields, in order, on the right side", False),
         ("xrefs", next(w for _j, line, w, _r in WL.CHECKED if line == "xrefs"), False),

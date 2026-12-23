@@ -65,7 +65,8 @@ def pick(tool, name, answer=None, run=True, seen=None):
     into = {NEW: "", NEW_PROGRAM: TE.A_PROGRAM}.get(name, name)
     if answer is not None:
         answer = dict(answer, **({"into": into} if into not in ("", TE.A_PROGRAM) else {}))
-    return TE.ask_move(tool, answer, preset=into, run=run, seen=seen)
+    got = TE.ask_move(tool, answer, preset=into, run=run, seen=seen)
+    return tool.added(got) if hasattr(tool, "added") else got       # 4.313.0 (G14): a check that is not kept closes once it is in
 
 
 class Tag(QWidget):
