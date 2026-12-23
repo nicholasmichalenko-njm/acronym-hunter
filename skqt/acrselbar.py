@@ -19,7 +19,7 @@ import acrpage as P
 import acrpages as AG
 import app_gui as A
 import diag
-from . import design as D
+from . import acrpdfview as PD, design as D
 
 
 def _frame(op):
@@ -402,7 +402,7 @@ def new_bar(op, host):
     newmeans.attach(f, v, s)
     _chips(f, v, "Acronym")
     spec = [(combine_label(f.term.text()) if f.combine else "Add as a term", "primary", lambda: add_new(op, f))]
-    if op.state == "picture" and op.new_area is not None:
+    if PD.pictured(op) and op.new_area is not None:
         spec.append(("Read this area again", None, lambda: read_again(op, f, op.new_area)))
         spec.append(("Not text", None, lambda: area_not_text(op)))
     got = _buttons(v, spec)
@@ -499,8 +499,8 @@ def add_words(op, term, kind="Acronym", dfn="", read=None, area=None):
     area = op.new_area if area is None else area
     to = ("results", "list") if s.effort is not None else ("results",)
     said = AM.add_manual(s, term, kind, dfn, document=op.key, to=to)
-    if area and op.state == "picture":                   # SF18 (4.168.1): the box stays drawn on the page as this term
-        AG.add_drawn(s.ws, op.key, term, area)
+    if area and PD.pictured(op):                         # SF18 (4.168.1): the box stays drawn on the page as this term
+        AG.add_drawn(s.ws, op.key, term, PD.to_px(op, area))
     __import__("acrsought").seek(s, term)                # 4.297.0 (FP-A): boxed wherever else it is written, at once
     ET.add(s, "missed", op.new_text if read is None else read, term, [op.key], crop=crop(op, area) if area else None)
     diag.activity("acronym_page_new_added")
@@ -525,11 +525,12 @@ def add_words(op, term, kind="Acronym", dfn="", read=None, area=None):
 # ------------------------------------------------------------------ the picture's parts
 def crop(op, box):
     """Part of the page shown, as a PIL image (for Read again and the effort's training samples), or None."""
-    pix = getattr(op.view, "pix", None)
-    if box is None or pix is None or op.state != "picture":
+    q = PD.picture(op)
+    if box is None or q is None:
         return None
     from PIL import Image
-    q = pix.pixmap().toImage().convertToFormat(QImage.Format_RGB888)
+    box = PD.to_px(op, box)
+    q = q.convertToFormat(QImage.Format_RGB888)
     w, h, bpl = q.width(), q.height(), q.bytesPerLine()
     im = Image.frombuffer("RGB", (w, h), bytes(q.constBits()), "raw", "RGB", bpl, 1)
     x0, y0, x1, y1 = [int(round(c)) for c in box]
