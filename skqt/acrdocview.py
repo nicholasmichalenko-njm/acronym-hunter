@@ -2,7 +2,7 @@
 rules) and, from 4.300.0 (WP-B, acrpdfview), of a PDF itself. Pages are drawn by PDFium as they come into view (one thread at a time: foundview.READ_LOCK); the view glides,
 eased in and out, to a find out of view (his words 2026-12-21 17:42 MT: "ease in and out into the next one"); the
 mouse's Back button is Back. Plain Qt; no AI; files are only read."""
-from PySide6.QtCore import QEasingCurve, QRectF, Qt, QTimer, QVariantAnimation
+from PySide6.QtCore import QEasingCurve, QRectF, Qt, QTimer, Signal, QVariantAnimation
 from PySide6.QtGui import QBrush, QColor, QPen, QPixmap
 from PySide6.QtWidgets import QGraphicsPixmapItem, QGraphicsRectItem
 
@@ -70,7 +70,12 @@ class DocView(FV.PicView):
     """Every page of a page copy, one under another, in one scrolling view (scene units: self.s a point: S for a page copy; a
     PDF's are the pixels its pages are read at, so a box is the same number in both)."""
 
+    seen = Signal()              # the view came into sight
     ROOM = 0.04                  # a little room past the pages' edges (a picture has half a view)
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self.seen.emit()
 
     def __init__(self):
         super().__init__()

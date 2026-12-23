@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
-from skqt import acrpageview as PV, acrwordview as WV, acrmove as MV, acrselbar as SB, findgrip as GR, foundview as FV
+from skqt import acrpageview as PV, acrwordview as WV, acrmove as MV, acrselbar as SB, findgrip as GR, foundview as FV, acrpdfview as PD
 
 checks = []
 
@@ -318,6 +318,20 @@ def run():
     show(P(3))
     check("and back to the PDF's pages", op.state == "pages" and op.items, op.state)
 
+    # ---- pages are read ahead only while someone can see them
+    w.go("home"); pump()
+    for k in (P(11), P(12)):
+        PV._PICS.pop(k, None); op.wp["lay"]["wants"].pop(k, None); op.wp["lay"]["finds"].pop(k, None)
+    calls, real = [], PV.read_page
+    PV.read_page = lambda *a, **k: (calls.append(a[2]), real(*a, **k))[1]
+    try:
+        v.verticalScrollBar().setValue(v.verticalScrollBar().maximum()); PD.later(op); settle()
+        check("Decide out of sight: no page is read ahead", not v.isVisible() and calls == [], (v.isVisible(), calls))
+        w.go("acronyms"); settle()
+        check("... back on Decide: the pages in view are read", v.isVisible() and P(11) in calls, (v.isVisible(), calls))
+    finally:
+        PV.read_page = real
+
     # ---- a page that cannot be read, then the file changed or gone
     real_read = PV.read_page
     try:
@@ -346,6 +360,13 @@ try:
 except Exception:  # noqa: BLE001  a fault here is named, not a crash
     import traceback
     check("the checks ran to the end", False, traceback.format_exc())
+
+# ---- the window closed while a page is read: the reading ends first (a job cut off ends the program with an error)
+job = PD._job(lambda: time.sleep(1.5), lambda _r: None)
+pump(3)
+busy = job.isRunning()
+w.close()
+check("closing the window waits for a page being read", busy and not job.isRunning() and not [x for x in FV._ALIVE if x.isRunning()], busy)
 
 print(f"QT PDFPAGES 43000 {'OK' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

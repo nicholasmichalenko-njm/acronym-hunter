@@ -121,6 +121,7 @@ def install(op):
     op._pd_job = None
     op._pd_later = QTimer(op, singleShot=True, interval=SETTLED, timeout=lambda: near(op))
     op.doc_view.verticalScrollBar().valueChanged.connect(lambda _v: later(op))
+    op.doc_view.seen.connect(lambda: later(op))
     op.grip.watch(op.doc_view)                       # RB-A: a find's box resized here too
 
 
@@ -280,8 +281,8 @@ def items(op):
 def near(op):
     """The next page near the view whose finds are not known yet is read (not by the picture reader: only its typed text
     and the scan's kept readings), then the next one, until every page in view has its boxes."""
-    if not on(op) or op.state != "pages" or op._pd_job is not None or op.session is None:
-        return None
+    if not on(op) or op.state != "pages" or op._pd_job is not None or op.session is None or not op.doc_view.isVisible():
+        return None                                  # out of sight: nothing is read ahead (seen starts it again)
     WV, v, lay = _wv(), op.doc_view, op.wp["lay"]
     path, at = op.wp["path"], WV.places(op)
     pages = v.in_view(400)
