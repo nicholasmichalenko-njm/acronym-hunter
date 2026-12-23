@@ -92,7 +92,7 @@ SD.set_volumes(M, "several", "", [vol])
 from skqt.maketemplates import MakeTemplatesDialog
 md = MakeTemplatesDialog(sp, start="effort"); app.processEvents()
 check("Make templates: one line for the reference text, set in Effort Formatting (4.55.0)", not hasattr(md, "ref_rows")
-      and md.ref_line.text().startswith("Reference text: 9 kinds in the file") and "Effort Formatting" in md.ref_line.text(), md.ref_line.text())
+      and md.ref_line.text().startswith("Reference text: 9 kinds in the file") and "Change in Formatting" in md.ref_line.text(), md.ref_line.text())
 md.close()
 from skqt import reftext as RT
 rd = RT.open_window(w.effortfmt_page, w, modal=False)

@@ -146,7 +146,7 @@ class RecordPage(StageTableMixin, QWidget):
         form4.addRow("Saved in", frow)
         srow2 = QHBoxLayout(); srow2.setSpacing(D.SPACE["s"])
         srow2.addWidget(D.label("Effort Standards, over Global Standards", None), 1)
-        srow2.addWidget(D.button("Open", "ghost", lambda: self.host.go("effortfmt"), "Effort Formatting"))
+        srow2.addWidget(D.button("Open", "ghost", lambda: self.host.go("effortfmt"), "The effort's Formatting"))
         form4.addRow("Standards", srow2)
         self.sources = SourceRows(self, form4)              # 4.79.0 (E2): Template and Acronym sources
         v.addSpacing(D.SPACE["m"])

@@ -94,7 +94,7 @@ class EffortProfilesPage(QWidget):
             self.t.setColumnWidth(i, w)
         card.add(self.t)
         lim = D.Card("RFP limits for this profile", "The smallest size the RFP allows for each kind of text, checked against the "
-                     "size the profile gives it. An effort's own limits stay in Effort Formatting.")
+                     "size the profile gives it. An effort's own limits stay on its Formatting.")
         rv.addWidget(lim, 2)
         self.lt = QTableWidget(0, 4); self.lt.setHorizontalHeaderLabels(["Text", "Smallest allowed (pt)", "This profile", "Check"])
         self.lt.verticalHeader().setVisible(False); self.lt.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
