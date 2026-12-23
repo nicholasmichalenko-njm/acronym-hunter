@@ -39,8 +39,8 @@ class ChecksPage(QWidget):
         v = QVBoxLayout(inner); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         # ---- the final PDF package
         self.pkg_card = D.Card("Final PDF package", "Every PDF in the package folder, checked the way the portal and the evaluators "
-                               "will see it.", actions=[D.button("Check the package", "primary", lambda: self.check_package()),
-                                                        D.button("Export...", None, lambda: self.export_package())])
+                               "will see it.", actions=[D.button("Export...", None, lambda: self.export_package()),
+                                                        D.button("Check the package", "primary", lambda: self.check_package())])
         f = QFormLayout(); self.pkg_card.body.addLayout(f)
         self.folder = QLineEdit(); self.folder.setPlaceholderText("The folder that holds the PDFs you will upload")
         frow = QHBoxLayout(); frow.addWidget(self.folder, 1)
@@ -62,7 +62,7 @@ class ChecksPage(QWidget):
         # ---- 3.29.0: the RFP's written formatting rules (from Review): a phrase looked for, or an item someone ticks
         self.w_card = D.Card("The RFP's written rules", "Formatting rules the RFP states in words (a marking, a legend, a "
                              "label), taken in Shred. One that quotes the words to carry is looked for in the drafts below; "
-                             "the rest are ticked by a person.", actions=[D.button("Look for the phrases", "primary", lambda: self.check_written())])
+                             "the rest are ticked by a person.", actions=[D.button("Look for the phrases", None, lambda: self.check_written())])
         self.w_sum = self.w_card.add(D.label("", "muted"))
         self.w_table = _table(["Done", "Rule (the RFP's words)", "Where", "Checked by", "Result"], [50, 0, 200, 150, 220], 1, 180)
         self.w_table.itemChanged.connect(lambda it: self.tick_written(it))
@@ -71,7 +71,7 @@ class ChecksPage(QWidget):
         # ---- 3.32.0: the response elements (the TOC, the lists, Acronyms...) the RFP names, and their order
         self.e_card = D.Card("Response elements", "Each volume against the RFP: an element the RFP names that the volume does "
                              "not have, elements out of the order the RFP lists them in, and an element outside its part.",
-                             actions=[D.button("Check the elements", "primary", lambda: self.check_elements()),
+                             actions=[D.button("Check the elements", None, lambda: self.check_elements()),
                                       D.button("Export...", None, lambda: self.export_elements())])
         self.e_sum = self.e_card.add(D.label("Not checked yet.", "muted"))
         self.e_table = _table(["Volume", "Check", "Element", "What", "Where"], [170, 70, 170, 0, 200], 3, 160)
@@ -81,7 +81,7 @@ class ChecksPage(QWidget):
         # ---- cross-references
         self.l_card = D.Card("Leftovers", "What must not go out: the setup's reference text and file properties, hidden "  # 3.57.0
                              "text, white text, comments, tracked changes and placeholders. Changes nothing.",
-                             actions=[D.button("Check for leftovers", "primary", lambda: self.check_leftovers()),
+                             actions=[D.button("Check for leftovers", None, lambda: self.check_leftovers()),
                                       D.button("Add files...", None, lambda: self.add_leftover_files()),
                                       D.button("Export...", None, lambda: self.export_leftovers())])
         self.l_files = QListWidget(); self.l_files.setFixedHeight(90); self.l_card.add(self.l_files)
@@ -92,7 +92,7 @@ class ChecksPage(QWidget):
         v.addWidget(self.l_card)
         self.x_card = D.Card("Cross-references and numbering", "Figure, table and exhibit numbers in order; every one the text "
                              "mentions has a caption, every caption is mentioned; pictures and tables with no caption; Word's "
-                             "broken references.", actions=[D.button("Check the drafts", "primary", lambda: self.check_xref()),
+                             "broken references.", actions=[D.button("Check the drafts", None, lambda: self.check_xref()),
                                                             D.button("Export...", None, lambda: self.export_xref())])
         self.drafts = QListWidget(); self.drafts.setFixedHeight(110); self.x_card.add(self.drafts)
         self.x_sum = self.x_card.add(D.label("Not checked yet.", "muted"))
@@ -102,7 +102,7 @@ class ChecksPage(QWidget):
         # ---- compare two drafts
         self.c_card = D.Card("Compare two drafts", "What changed between two versions of a volume: the red team copy and today's, "
                              "say. Open in What changed shows them side by side, with the redline in Word.",       # 3.55.0: one Compare
-                             actions=[D.button("Open in What changed", "primary", lambda: self.open_compare())])
+                             actions=[D.button("Open in What changed", None, lambda: self.open_compare())])
         cf = QFormLayout(); self.c_card.body.addLayout(cf)
         self.older, self.newer = QComboBox(), QComboBox()
         for label, cb in (("Earlier version", self.older), ("Later version", self.newer)):

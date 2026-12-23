@@ -416,10 +416,10 @@ class SetupsPage(QWidget):
             pl = ST.plan(M, self.host.config_dir, self.host.ws, self.host.effort_name or "", info)
         except Exception:  # noqa: BLE001
             diag.swallowed()
-            return "Templates: set in Team > Effort Profiles > Templates."
+            return "Templates: set in Templates > Effort Profiles."
         return ("Made with the setup, each volume's template: "               # 4.20.0: one plain line
                 + "; ".join(f"{p['template_name']}, version {p['version']}" for p in pl)
-                + ". Its formatting is on Formatting; its profile is in Team > Effort Profiles.")
+                + ". Its formatting is on Formatting; its profile is in Templates > Effort Profiles.")
 
     def pick(self, label):
         self.cur = label

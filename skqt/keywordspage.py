@@ -47,7 +47,7 @@ class KeywordsPage(QWidget):
         self.f_status = QComboBox(); self.f_status.addItems(["All keywords", "Keep", "Proposed", "Reject"])
         self.f_status.currentIndexChanged.connect(lambda _i: self.fill())
         top.addWidget(self.f_status)
-        for text, kind, fn in (("+ Keyword...", "primary", lambda: self.add_dialog()), ("Keep", None, lambda: self.set_status("Keep")),
+        for text, kind, fn in (("Keep", None, lambda: self.set_status("Keep")),
                                ("Proposed", None, lambda: self.set_status("Proposed")), ("Reject", "danger", lambda: self.set_status("Reject")),
                                ("Remove", "ghost", lambda: self.remove())):
             top.addWidget(D.button(text, kind, fn))
@@ -55,6 +55,7 @@ class KeywordsPage(QWidget):
         self.b_suggest = D.button("Suggest keywords", None, lambda: self.suggest(), "From the customer documents and our volumes")
         top.addWidget(self.b_suggest)
         top.addWidget(D.button("Export for SharePoint...", None, lambda: self.export(), "Keywords marked Keep (Excel or CSV)"))
+        top.addWidget(D.button("+ Keyword...", "primary", lambda: self.add_dialog()))
         split = QSplitter(Qt.Vertical)
         self.table = self._make(COLS)
         split.addWidget(self.table)
@@ -65,7 +66,7 @@ class KeywordsPage(QWidget):
         self.s_side = QComboBox(); self.s_side.addItems(["All", "From the customer", "In both", "From our volumes"])
         self.s_side.currentIndexChanged.connect(lambda _i: self.fill_suggestions())
         sh.addWidget(self.s_side)
-        sh.addWidget(D.button("Add selected", "primary", lambda: self.add_suggested()))
+        sh.addWidget(D.button("Add selected", None, lambda: self.add_suggested()))
         sh.addWidget(D.button("Not a keyword", "danger", lambda: self.reject_suggested()))
         inner = QSplitter(Qt.Horizontal)
         self.s_table = self._make(["Phrase", "Kind", "Answers", "Score", "Why"])

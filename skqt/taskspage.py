@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QDialogBut
 
 import diag
 import worklists as WL
+from saydate import day as say_day, moment as say_moment
 from . import design as D
 from .commandbar import CommandBar
 
@@ -57,6 +58,8 @@ class TasksPage(QWidget):
         self.empty = D.EmptyState("No tasks yet", "A task is something one person does by a date: a data call to chase, a section "
                                   "to send back, a form to sign.", "Add a task...", lambda: self.add())
         v.addWidget(self.empty, 1)
+        from .onebutton import gives_way
+        gives_way(self.bar.main, self.empty, hide=True)
 
     # ------------------------------------------------------------------ the data
     def rec(self):
@@ -167,14 +170,14 @@ class TasksPage(QWidget):
 
     @staticmethod
     def _effort_row(t):
-        return (t.get("title", ""), t.get("owner", "") or "No owner", (t.get("due", "") or "").replace("T", " ") + ("  LATE" if t.get("late") else ""),
+        return (t.get("title", ""), t.get("owner", "") or "No owner", say_moment(t.get("due", "")) + ("  LATE" if t.get("late") else ""),
                 t.get("about", ""), t.get("status", ""))
 
     @staticmethod
     def _mine_row(r):
         import mywork as MW
         due = r.get("due_date")
-        when = f"{due.strftime('%b')} {due.day}" if due else ""
+        when = say_day(due.isoformat()[:10]) if due else ""
         return (when + ("  LATE" if r.get("late") else ""), r.get("effort", ""), MW.KIND_WORDS.get(r.get("kind"), str(r.get("kind", ""))),
                 r.get("text", ""), r.get("where", ""))
 

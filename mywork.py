@@ -5,6 +5,7 @@ its due date, soonest first. Read only: it never changes an effort. Rules only."
 import datetime, os
 import setupdoc as SD
 from counted import s as _pl
+from saydate import day as say_day
 
 KIND_WORDS = {"task": "Task", "question": "Question for you", "custqa": "Customer question", "deliverable": "Deliverable",
               "graphic": "Graphic need", "section": "Section", "requirements": "Requirements", "stage": "Stage",
@@ -106,7 +107,7 @@ def for_effort(name, info, person, load_matrix=True):
                     if dr.get("status") in ("Not started", "Over budget", "Heading not found") or dr.get("removed"):
                         bits = [dr["status"]] + ([f"{dr['removed']} requirement{_pl(dr['removed'])} removed"] if dr.get("removed") else [])
                         items.append({"kind": "draft", "text": f"{lab}: " + ", ".join(bits), "due": "", "id": lab,
-                                      "where": f"read {str(dr.get('when', ''))[:10]}"})
+                                      "where": f"read {say_day(str(dr.get('when', '')))}"})
                 mine = [it for it in M.items if it.get("decision") == "Keep" and _is(person, SD.owner_of(M, it))]
                 out["reqs"] = len(mine)
                 try:

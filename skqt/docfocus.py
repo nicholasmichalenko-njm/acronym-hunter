@@ -13,6 +13,7 @@ keeps the page as it was, for the tests written before 4.6.0 that drive its tree
 import os
 
 import diag
+from saydate import day as say_day
 
 CUSTOMER_SIDE = ("customer", "bidders", "qa")
 # 4.25.0 (Documents board 2026-11-12, step A): one list. All, Customer and Internal are chips over it, not two tabs;
@@ -274,9 +275,9 @@ def fill_row(page, r, d, st, terms, item):
     side = side_of(d)
     page.table.setItem(r, 2, item(SIDE_NAMES[side]))
     gv = vs[-1] if vs else {}
-    when = gv.get("arrived_on") or (gv.get("added") or "")[:10]     # 4.84.0: the release's date, when it has one
+    when = say_day(gv.get("arrived_on") or gv.get("added"))     # 4.84.0: the release's date, when it has one
     gov = (gv.get("label") or "") + (f"  ·  {when}" if when else "")
-    tip = gv.get("file", "") + (f"\nArrived {gv['arrived_on']}; added {gv.get('added', '')[:10]}" if gv.get("arrived_on") else "")
+    tip = gv.get("file", "") + (f"\nArrived {say_day(gv['arrived_on'])}; added {say_day(gv.get('added', ''))}" if gv.get("arrived_on") else "")
     page.table.setItem(r, 3, item(gov, None, tip))
     __import__("skqt.typetags", fromlist=["x"]).fill_cells(page, r, d, item)    # 4.172.0 (DH3): Type and Used by
     txt, tone = needs(page, d)

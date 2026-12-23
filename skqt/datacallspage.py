@@ -12,6 +12,7 @@ import diag
 import datacalls as DC
 from . import design as D
 from counted import s as _pl
+from saydate import day as say_day
 
 COLS = ("Call", "Status", "What we need", "For", "Owner", "Due", "Answer")
 TONE = {"Draft": "head", "Sent": "warn", "Answered": "accent", "Placed": "ok"}
@@ -40,7 +41,7 @@ class CallDialog(QDialog):
         f.addRow("An example", self.example)
         self.owner = QComboBox(); self.owner.setEditable(True); self.owner.addItem(""); self.owner.addItems(list(people))
         self.owner.setCurrentText(c.get("owner", "")); f.addRow("Owner", self.owner)
-        self.due = QDateEdit(); self.due.setCalendarPopup(True); self.due.setDisplayFormat("yyyy-MM-dd")
+        self.due = QDateEdit(); self.due.setCalendarPopup(True); self.due.setDisplayFormat("MMM d, yyyy")
         d = QDate.fromString((c.get("due") or "")[:10], "yyyy-MM-dd")
         self.due.setDate(d if d.isValid() else QDate.currentDate().addDays(3)); f.addRow("Due", self.due)
         self.status = QComboBox(); self.status.addItems(DC.STATUSES); self.status.setCurrentText(c.get("status", "Draft"))
@@ -72,8 +73,7 @@ class DataCallsPage(QWidget):
         self.filter = QComboBox(); self.filter.addItems(("All",) + DC.STATUSES + ("Overdue",))
         self.filter.currentIndexChanged.connect(lambda _i: self.fill()); top.addWidget(self.filter)
         bar = QHBoxLayout(); v.addLayout(bar)
-        for text, kind, fn, tip in (("+ Data call", "primary", lambda: self.add(), "Ask an expert for what a section needs"),
-                                    ("Edit", None, lambda: self.edit(), "Every field, the answer included"),
+        for text, kind, fn, tip in (("Edit", None, lambda: self.edit(), "Every field, the answer included"),
                                     ("Place in the section", None, lambda: self.place(),
                                      "Put the answer into the response structure as context for the section's author"),
                                     ("Remove", "danger", lambda: self.remove(), "Take it out of the list")):
@@ -81,6 +81,7 @@ class DataCallsPage(QWidget):
         bar.addStretch(1)
         bar.addWidget(D.button("Send Word files...", None, lambda: self.send(), "One Word file per person with their open calls; they become Sent"))
         bar.addWidget(D.button("Read answers...", None, lambda: self.read(), "Returned files: each answer goes back on its call"))
+        bar.addWidget(D.button("+ Data call", "primary", lambda: self.add(), "Ask an expert for what a section needs"))
         self.table = QTableWidget(0, len(COLS)); self.table.setHorizontalHeaderLabels(COLS)
         self.table.verticalHeader().setVisible(False); self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers); self.table.setWordWrap(True)
@@ -88,9 +89,7 @@ class DataCallsPage(QWidget):
             self.table.setColumnWidth(k, w)
         self.table.itemDoubleClicked.connect(lambda _i: self.edit())
         v.addWidget(self.table, 1)
-        self.empty = D.label("No data calls yet. Press + Data call to ask an expert for what a section needs: say how much, give an "
-                             "example, set an owner and a due date, then Send Word files...", "muted")
-        v.addWidget(self.empty)
+        self.rest = (top, bar, self.table)
 
     # ------------------------------------------------------------ data
     def rec(self):
@@ -115,7 +114,7 @@ class DataCallsPage(QWidget):
         self.table.setRowCount(0)
         self.rows = []
         if rec is None:
-            self.summary.setText("Open an effort"); self.empty.setVisible(False)
+            self.summary.setText("Open an effort")
             return
         self.summary.setText(DC.summary(rec))
         f = self.filter.currentText()
@@ -130,7 +129,7 @@ class DataCallsPage(QWidget):
         t = D.tokens()
         for r, c in enumerate(self.rows):
             vals = [DC.code_of(c), c.get("status", ""), c.get("question", ""), " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x),
-                    c.get("owner", ""), (c.get("due", "") + ("  late" if c["id"] in late else "")), c.get("answer", "")]
+                    c.get("owner", ""), (say_day(c.get("due", "")) + ("  late" if c["id"] in late else "")), c.get("answer", "")]
             for k, val in enumerate(vals):
                 it = QTableWidgetItem(val)
                 if k == 1:
@@ -140,7 +139,9 @@ class DataCallsPage(QWidget):
                     it.setForeground(QColor(t.get("crit", "#B91C1C")))
                 self.table.setItem(r, k, it)
         self.table.resizeRowsToContents()
-        self.empty.setVisible(not DC.items(rec))
+        from .emptyview import blank
+        blank(self, self.layout(), not DC.items(rec), ("No data calls yet", "Ask an expert for what a section needs, with an owner and a due date.",
+                                                       "+ Data call", lambda: self.add()), self.rest)
 
     def selected(self):
         rows = sorted({i.row() for i in self.table.selectedIndexes()})

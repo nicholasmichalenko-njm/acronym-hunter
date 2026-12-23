@@ -140,6 +140,9 @@ class MatrixPage(QWidget):
         self.live_line = MLV.MatrixLine(host)
         self.b_design.toggled.connect(lambda on: self.show_design_panel(on))
         self.bar.primary("Export to Excel...", self.export, "The matrix as an Excel workbook")   # 4.115.0: the direction's words
+        from .onebutton import gives_way                        # 4.309.0: Open Shred is the one while nothing is kept
+        way = gives_way(self.bar.main, self.grid.none, when=lambda: self.grids.currentWidget() is self.grid)
+        self.grids.currentChanged.connect(way.again)
         self.ver_btn = self.bar.more("Save as a new version", lambda: self.save_version(),
                                     "A new version of the view in use, with this design; the old version stays")
         self.type_btn = self.bar.more("Start this effort type with it", lambda: self.type_start(),

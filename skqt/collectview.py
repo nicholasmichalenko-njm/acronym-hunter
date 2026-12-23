@@ -11,6 +11,7 @@ import diag
 import templatelib as TL
 from . import design as D
 from counted import s as _pl
+from saydate import moment as say_moment
 
 STATE = {"new": ("New", "accent"), "same": ("Already in the library", "ok"), "variant": ("Variant (same name, other values)", "warn")}
 
@@ -191,7 +192,7 @@ class VersionsDialog(QDialog):
         self.t.setRowCount(0)
         for i in self.fam:
             r = self.t.rowCount(); self.t.insertRow(r)
-            for c, s in enumerate((f"v{i.get('version', 1)}", i.get("label", ""), f"{str(i.get('at', ''))[:16]} {i.get('by', '')}".strip(),
+            for c, s in enumerate((f"v{i.get('version', 1)}", i.get("label", ""), f"{say_moment(str(i.get('at', '')))} {i.get('by', '')}".strip(),
                                    i.get("note", ""))):
                 cell = QTableWidgetItem(s)
                 if c == 0:

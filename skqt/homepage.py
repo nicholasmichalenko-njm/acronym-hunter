@@ -14,6 +14,7 @@ import effortrec as R
 import effortstate as ES
 from . import design as D
 from counted import s as _pl
+from saydate import words as say_words
 
 CAL_TONE = {"due": "crit", "deadline": "warn", "questions": "cust", "key": "cust", "meeting": "ctx", "stage": "accent", "task": "warn", "done": "ok", "event": "muted",
             "review": "ctx", "orals": "ctx", "milestone": "ctx", "other": "ctx"}     # 4.187.3 (OV5)
@@ -1785,6 +1786,6 @@ class HomePage(QWidget):
             when.setFixedWidth(110); row.addWidget(when, 0, Qt.AlignTop)
             k = D.label(KIND_WORDS.get(e["kind"], e["kind"].upper()), "label", wrap=False); k.setFixedWidth(110)
             row.addWidget(k, 0, Qt.AlignTop)
-            row.addWidget(D.label(e["text"]), 1)
+            row.addWidget(D.label(say_words(e["text"])), 1)
             row.addWidget(D.label(e["who"], "muted", wrap=False), 0, Qt.AlignTop)
             lay.addLayout(row)

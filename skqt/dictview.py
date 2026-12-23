@@ -19,7 +19,7 @@ class DictionariesCard(D.Card):
                          "The Global words for Word's spelling check: acronyms, product and program names. Export one as a "
                          ".dic file and add it in Word (File > Options > Proofing > Custom Dictionaries).",
                          actions=[D.button("+ Dictionary...", None, lambda: self.new_dict()),
-                                  D.button("Export for Word...", "primary", lambda: self.export())])
+                                  D.button("Export for Word...", None, lambda: self.export())])
         self.host = host
         top = QHBoxLayout(); top.setSpacing(D.SPACE["s"])
         self.pick = QComboBox(); self.pick.setMinimumWidth(220); self.pick.currentIndexChanged.connect(lambda _i: self.show_words())

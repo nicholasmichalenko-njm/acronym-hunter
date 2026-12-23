@@ -16,6 +16,7 @@ import changereview as CR
 from . import design as D
 from .adaptive import FlowLayout
 from counted import s as _pl
+from saydate import day as say_day
 
 # 4.1.0 (claude/stationkeeper-shred-plan-4.1.md, step 7): three ways lead; the full list is under More
 MAIN = (("none", "No impact", "Recorded with the reason, so the question never comes back"),
@@ -126,7 +127,7 @@ class DecideBar(QFrame):
         from .assign import Chip
         for x in decs:
             text = CR.KIND_NAMES[x["kind"]] + (f": {x['target']}" if x.get("target") else "") + (f" ({x['why']})" if x.get("why") else "") \
-                + f"  ·  {x.get('who', '')} {x.get('when', '')[:10]}"
+                + f"  ·  {x.get('who', '')} {say_day(x.get('when', ''))}"
             self.chips_l.addWidget(Chip(text, "ok", on_remove=lambda _=False, did=x["id"]: self.undo(did)))
         self.say_target()
 

@@ -35,6 +35,7 @@ import diag
 from . import design as D
 from .commandbar import CommandBar
 from counted import s as _pl
+from saydate import day as say_day
 
 COLS = ("Author", "Out", "Back", "Late", "Not sent yet", "Next due", "Sections")
 ITEM_COLS = ("Item", "Status", "Due", "For", "What we need")
@@ -204,10 +205,10 @@ class AuthorsPage(QWidget):
             if "code" in c:                                      # 4.101.0: a storyboard that went out in a packet
                 status = ("Back, approved" if c["status"] == "Approved" else "Back") if c["back"] else \
                          "Out, begun" if c["status"] == "Drafting" else "Out"
-                vals = (f"Storyboard {c['code']}", status + (", late" if late else ""), c["due"], c["label"], SB_NEED)
+                vals = (f"Storyboard {c['code']}", status + (", late" if late else ""), say_day(c["due"]), c["label"], SB_NEED)
             else:
                 status = {"Draft": "Not sent yet", "Sent": "Out", "Answered": "Back", "Placed": "Back, placed"}.get(c.get("status", "Draft"), "")
-                vals = (f"Data call {DC.code_of(c)}", status + (", late" if late else ""), c.get("due", ""),
+                vals = (f"Data call {DC.code_of(c)}", status + (", late" if late else ""), say_day(c.get("due", "")),
                         " / ".join(x for x in (c.get("section", ""), c.get("req", "")) if x), c.get("question", ""))
             for k, val in enumerate(vals):
                 it = QTableWidgetItem(val)
@@ -302,7 +303,7 @@ class AuthorsPage(QWidget):
         sb = SB.get(self.rec(), x["label"])
         cur = AB.held(self.rec(), x["label"])
         text = "\n\n".join(f"{lab}\n{cur[k] or '(nothing yet)'}" for k, lab, _p in AP.BOXES)
-        text += f"\n\nStatus: {sb['status']}" + (f". Last changed by {sb['by']}, {sb['at'][:10]}." if sb.get("by") else ".")
+        text += f"\n\nStatus: {sb['status']}" + (f". Last changed by {sb['by']}, {say_day(sb['at'])}." if sb.get("by") else ".")
         if show:
             d = QDialog(self); d.setWindowTitle(f"Storyboard {x['code']}: {x['label']}"); d.resize(640, 520)
             lay = QVBoxLayout(d)

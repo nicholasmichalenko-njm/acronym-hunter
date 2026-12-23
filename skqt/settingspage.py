@@ -8,6 +8,7 @@ import diag
 import effort as E
 from . import design as D
 from counted import s as _pl
+from saydate import day as say_day
 
 
 def _folder_row(edit, parent, title):
@@ -700,7 +701,7 @@ def install_pack(self, path=None, answer=None):
         adds = [f"{n} {words.get(k, k.replace('_', ' '))}" for k, n in counts.items() if isinstance(n, int) and n]
         dlg = QDialog(self); dlg.setWindowTitle("Install Knowledge Pack"); dlg.setMinimumWidth(600)
         v = QVBoxLayout(dlg)
-        v.addWidget(D.label(f"Install Knowledge Pack {info.get('created', info.get('version', ''))[:10]}?", "title"))
+        v.addWidget(D.label(f"Install Knowledge Pack {say_day(info.get('created', info.get('version', '')))}?", "title"))
         v.addWidget(D.label(f"From the training team ({info.get('created_by', '?')}), made {info.get('created', '?')}"
                             + (f" with Stationkeeper {info['app_version']}" if info.get("app_version") else "") + ".", "muted"))
         tested = ST.card_lines(info)

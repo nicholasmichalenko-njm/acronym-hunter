@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QHBoxLayout
 import diag
 from . import design as D
 from counted import s as _pl
+from saydate import day as say_day
 
 
 def install(hp):
@@ -66,7 +67,7 @@ def draw_meetings(hp, r):
         return
     for m in ms:
         open_t = [t for t in m.get("topics", []) if t.get("status", "open") == "open"]
-        hp.meet_box.addWidget(D.label(f"<b>{m.get('title', '')}</b>  ·  {str(m.get('date', ''))[:10]}"
+        hp.meet_box.addWidget(D.label(f"<b>{m.get('title', '')}</b>  ·  {say_day(str(m.get('date', '')))}"
                                       + (f"  ·  {len(open_t)} open topic{_pl(len(open_t))}" if open_t else ""), None))
         notes = " ".join((m.get("notes") or "").split())
         if notes:

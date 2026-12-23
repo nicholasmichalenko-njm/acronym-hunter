@@ -120,7 +120,7 @@ class PreparePage(QWidget):
                 self.table.setItem(r, c, it)
             self.table.setCellWidget(r, 3, D.button("Add", None, lambda _=False, did=did: self.take_in(did),
                                                     "Puts it on Redlining's list. Nothing is prepared until you press Prepare"))
-        done = 0
+        done, lead = 0, False
         for r, (did, name, p, k) in enumerate(self.rows):
             st = RP.state(f, p) if k not in ("missing", "file") else RP.state("", "")
             done += bool(st["copy"])
@@ -134,7 +134,9 @@ class PreparePage(QWidget):
             if k == "file":
                 b = D.button("Open", None, lambda _=False, p=p: _open(p), "Opens the file in its own program")
             else:
-                b = D.button("Prepare again" if st["copy"] else "Prepare", None if st["copy"] else "primary",
+                first = not st["copy"] and not lead              # 4.309.0: one orange button, on the next document to prepare
+                lead = lead or first
+                b = D.button("Prepare again" if st["copy"] else "Prepare", "primary" if first else None,
                              lambda _=False, r=r: self.prepare(r), WORD_TIP if k == "word" else
                              "A Word file of this document that reads like it: its pictures, headers and footers, fonts and "
                              "tables, as text that flows. A reviewer's comments on the PDF come in where they were made, as "
@@ -368,6 +370,15 @@ class CheckPage(QWidget):
             self.copy.addItem(os.path.basename(p), p)
         if keep and self.copy.findData(keep) >= 0:
             self.copy.setCurrentIndex(self.copy.findData(keep))
+        self._look()
+
+    def _look(self):
+        """4.309.0: with no Word copy, the sentence and the way to make one; the list once a check has found something."""
+        from .emptyview import blank
+        none = not self.copy.count() and not self.found
+        blank(self, self.layout(), none, ("No Word copy to check yet", "Prepare a document first; its copy is checked here.",
+                                          "Open Prepare", lambda: self.host.go("redline")), (self.copy, self.bar, self.say, self.table))
+        self.table.setVisible(not none and bool(self.found))
 
     def _source_of(self, copy):
         """The PDF a prepared file is checked against: its document's PDF, or the page copy a picture was read from."""
@@ -403,6 +414,7 @@ class CheckPage(QWidget):
                         val, "warn" if val.startswith("PDF") and not val.endswith("on its words") else "muted")))
                 self.table.setItem(r, c, it)
         self.table.resizeRowsToContents()
+        self._look()
 
     def check_copy(self, copy=None):
         import redlinecheck as CK
@@ -497,6 +509,11 @@ class ExceptionsPage(QWidget):
         self.rows, self.src = [], ""
 
     def refresh(self):
+        from .emptyview import blank
+        none = not self.src
+        blank(self, self.layout(), none, ("No redline read yet", "Its tracked changes and comments become one table.",
+                                          "Read the redline's changes...", lambda: self.read()), (self.say, self.bar, self.table))
+        self.table.setVisible(bool(self.rows))
         return None
 
     def read(self, path=None):
@@ -511,6 +528,7 @@ class ExceptionsPage(QWidget):
             for c, col in enumerate(EX.COLS[:7]):
                 self.table.setItem(r, c, QTableWidgetItem(str(row.get(col, ""))))
         self.table.resizeRowsToContents()
+        self.refresh()
         k = sum(1 for r in self.rows if r.get("Kind") == "Comment")
         self.say.setText(f"{len(self.rows) - k} tracked change{_pl(len(self.rows) - k)}" + (f" and {k} comment{_pl(k)}" if k else "")
                          + f" in {os.path.basename(path)}.")

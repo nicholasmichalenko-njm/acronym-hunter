@@ -6,6 +6,7 @@ A block is on that screen only when it changes what someone does today or this w
 links to where the problem is fixed. So: the board Where things stand (standboard.py, 4.302.0); up to four counts, each with the page that fixes it; the deliverables, one row each; the Wall of Truth as one line; the next ten dated
 things; the customer; the last three things that happened. Standard library only; rules only."""
 import datetime
+from saydate import moment as say_moment, words as say_words
 
 MOST_NUMBERS = 4
 MOST_DATES = 10
@@ -104,4 +105,4 @@ def _values(v):
 
 def activity(events, n=3):
     """The last things that happened: [(when, who, what)]."""
-    return [((e.get("at") or "").replace("T", " ")[:16], e.get("who", ""), e.get("text", "")) for e in (events or [])[:n]]
+    return [(say_moment(e.get("at") or ""), e.get("who", ""), say_words(e.get("text", ""))) for e in (events or [])[:n]]

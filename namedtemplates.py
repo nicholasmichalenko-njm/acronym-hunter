@@ -8,6 +8,7 @@ version in it (templatereg). An effort picks one for each volume: the pick is ke
 
 <config>\\templates_named.json: {id: {name, sets, made: {fp, path, version, at}}}. Rules only; nothing leaves the PC."""
 import copy, datetime, hashlib, json, os, uuid
+from saydate import moment as say_moment
 
 FILE = "templates_named.json"
 PICKS = "volume_templates"                         # in the effort's settings: {volume: {id, name, v}}
@@ -185,7 +186,7 @@ def state(config_dir, t, data=None, lib=None):
         return NEW, "Make it to use it in an effort" if not m else "Its file is gone from the folder: make it again"
     if m.get("fp") != fingerprint(config_dir, t, data, lib):
         return REVIEW, "What goes in changed since it was made"
-    return READY, f"Made {str(m.get('at', ''))[:16].replace('T', ' ')}, version {m.get('version', 1)}"
+    return READY, f"Made {say_moment(str(m.get('at', '')))}, version {m.get('version', 1)}"
 
 
 def folder(out_root):

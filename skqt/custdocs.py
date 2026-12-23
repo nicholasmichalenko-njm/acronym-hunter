@@ -16,6 +16,7 @@ import subreq as SR
 from . import design as D
 from .doctypeui import follow, type_box
 from counted import s as _pl
+from saydate import day as say_day
 
 # 4.6.0 (the six-steps board 3): three groups, and what uses each rule
 REQ_GROUPS = (("structure", "Structure and page limits", ("Deliverable", "Page limit")), ("format", "Format", ("Format", "File")),
@@ -214,7 +215,7 @@ class DocsPage(QWidget):
         self.tree.itemDoubleClicked.connect(lambda i, c: self.identity() if c in (1, 2) else None)
         card.add(self.tree)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
-        for text, kind, fn in (("Mark reviewed", "primary", lambda: self.mark_reviewed()),
+        for text, kind, fn in (("Mark reviewed", None, lambda: self.mark_reviewed()),
                                ("Initial and type...", None, lambda: self.identity()), ("Rename...", None, lambda: self.rename()),
                                ("A version of another document...", None, lambda: self.move()),
                                ("Compare with the one before", None, lambda: self.compare()), ("Impact review", None, lambda: self.impact())):
@@ -260,7 +261,7 @@ class DocsPage(QWidget):
                     except Exception:
                         diag.swallowed()
                 rv = "first version" if not i else (ver.get("reviewed", "") or "not yet")
-                it = QTreeWidgetItem([ver["label"], "", "", ver.get("file", ""), ver.get("added", "")[:10], str(ver.get("sentences", "")), ch, rv])
+                it = QTreeWidgetItem([ver["label"], "", "", ver.get("file", ""), say_day(ver.get("added", "")), str(ver.get("sentences", "")), ch, rv])
                 if i and not ver.get("reviewed"):
                     it.setForeground(7, D.color("warn"))
                 it.setData(0, Qt.UserRole, ("version", d["id"], ver["id"]))
@@ -630,7 +631,7 @@ class RequirementsPage(QWidget):
             self.body.addWidget(D.SectionTitle("Each version"))
             for e in r["history"]:
                 what = {"first": "set it", "same": "kept it", "changed": "changed it", "removed": "took it out"}.get(e["change"], e["change"])
-                self.body.addWidget(D.label(f"{e['version']} ({e['added'][:10]}) {what}" + (f": {e['value']}" if e["value"] else ""),
+                self.body.addWidget(D.label(f"{e['version']} ({say_day(e['added'])}) {what}" + (f": {e['value']}" if e["value"] else ""),
                                             None if e["change"] in ("changed", "removed") else "muted"))
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
         k = r["key"]
@@ -1020,8 +1021,8 @@ class DeliverablesPage(QWidget):
         self.view = QComboBox(); self.view.addItems(["Board", "List"])                  # 2.87.0: the board first
         self.view.currentIndexChanged.connect(lambda i: self.show_view(i))
         top.addWidget(self.view)
-        top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))
         top.addWidget(D.button("Export (Excel)...", None, lambda: self.export()))
+        top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))     # 4.309.0: last on the right, the only orange one
         self.sugg = D.Card("The customer documents name these", "Add each one the effort owes, or say it is not ours.")
         self.sugg_box = QVBoxLayout(); self.sugg.body.addLayout(self.sugg_box)
         v.addWidget(self.sugg)
@@ -1046,7 +1047,7 @@ class DeliverablesPage(QWidget):
         self.table.cellDoubleClicked.connect(lambda r, _c: self.open_deliverable(self.ids[r]))   # 3.62.0: its own page
         lv.addWidget(self.table, 1)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); lv.addLayout(row)
-        self.next_btn = D.button("", "primary", lambda: self.current() and self.act(self.current()))   # 4.81.0: the selected row's action
+        self.next_btn = D.button("", None, lambda: self.current() and self.act(self.current()))   # 4.81.0: the selected row's action
         self.next_btn.hide(); row.addWidget(self.next_btn)
         self.table.currentCellChanged.connect(lambda *_a: self.show_next())
         row.addWidget(D.button("Edit...", None, lambda: self.edit(self.current())))

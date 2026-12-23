@@ -17,6 +17,7 @@ from . import design as D
 from .commandbar import CommandBar
 from .redlinepage import _open, _table, folder
 from counted import s as _pl
+from saydate import moment as say_moment
 
 BECAME = {"deletion": "Tracked deletion", "insertion": "Tracked insertion", "replacement": "Tracked replacement",
           "comment": "Word comment", "listed only": "Listed only (not placed)"}
@@ -59,14 +60,19 @@ class MarkupsPage(QWidget):
         self.rows = QM.kept(folder(self.host)) if self.host.ws is not None else []
         self.files.setRowCount(len(self.rows))
         for r, (c, side) in enumerate(self.rows):
-            made = (side.get("made") or "")[:16].replace("T", " ")
+            made = say_moment(side.get("made") or "")
             word = os.path.basename(c) + (f" (from {side['into']})" if side.get("into") else "")
             for col, val in enumerate((side.get("source") or "", word, made, QM.said(side))):
                 self.files.setItem(r, col, QTableWidgetItem(val))
         keep = next((i for i, (c, _s) in enumerate(self.rows) if c == select), 0)
         if self.rows:
             self.files.selectRow(keep)
-        self.files.setVisible(bool(self.rows)); self.marks.setVisible(bool(self.rows))
+        from .emptyview import blank
+        blank(self, self.layout(), not self.rows,
+              ("No markups yet", "A reviewer's PDF comments, as tracked changes in a copy of your Word file.",
+               "Put a PDF's comments into my Word file...", lambda: self.into_word(),
+               ("Make a Word file from the PDF...", lambda: self.from_pdf(), "When you do not have the Word file")),
+              (self.bar, self.card, self.files, self.marks))
         n = len(self.rows)
         self.last.setText(f"{n} Word file{'' if n == 1 else 's'} kept here, in the Redlines folder. Pick one to see its markups; "
                           "double-click to open it." if n else "Nothing kept here yet.")

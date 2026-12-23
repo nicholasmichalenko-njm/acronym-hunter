@@ -13,6 +13,7 @@ import teamsheet as TSH
 import walloftruth as WT
 from . import design as D
 from counted import s as _pl
+from saydate import day as say_day
 
 
 def _table(cols, widths, stretch):
@@ -41,10 +42,10 @@ class WallPage(QWidget):
         page_v.addWidget(self.body)
         self.wall = D.Card("The wall", "One approved way to state each fact. Double-click a row to change it; a new value keeps the "
                            "old one, so the check finds it still in a draft.",
-                           actions=[D.button("+ Truth...", "primary", lambda: self.truth_dialog()),
-                                    D.button("Add the Global facts", None, lambda: self.add_team(),
+                           actions=[D.button("Add the Global facts", None, lambda: self.add_team(),
                                              "The Global facts (company facts every effort shares, on the Global Wall of Truth) that this effort does not have yet"),
-                                    D.button("Export the wall...", None, lambda: self.export_wall(), "A page or two in Word to post and hand to writers")])
+                                    D.button("Export the wall...", None, lambda: self.export_wall(), "A page or two in Word to post and hand to writers"),
+                                    D.button("+ Truth...", "primary", lambda: self.truth_dialog())])
         self.table = _table(["Kind", "What", "Write it as", "Beside these words", "Not", "Owner", "Confirmed"],
                             [80, 190, 160, 0, 170, 110, 100], 3)
         self.table.setMinimumHeight(260)
@@ -62,7 +63,7 @@ class WallPage(QWidget):
         v.addWidget(self.wall)
         self.check_card = D.Card("Check the drafts", "Every number beside a truth's words that does not match, every old value still "
                                  "in use, and every wrong form, in the Word files of the Volumes folder.",
-                                 actions=[D.button("Check the drafts", "primary", lambda: self.check()),
+                                 actions=[D.button("Check the drafts", None, lambda: self.check()),
                                           D.button("Export...", None, lambda: self.export_findings(), "The findings as a workbook for the editors")])
         self.summary = self.check_card.add(D.label("Not checked yet.", "muted"))
         self.found = _table(["Truth", "Volume", "Section", "Problem", "Sentence"], [160, 150, 150, 230, 0], 4)
@@ -116,6 +117,11 @@ class WallPage(QWidget):
             diag.swallowed()
             new = 0
         n = self.table.rowCount()
+        from .emptyview import blank
+        blank(self, self.body.layout(), not n, ("No truths yet", "One approved way to state each fact, checked in every draft.",
+                                                "+ Truth...", lambda: self.truth_dialog(),
+                                                ("Add the Global facts", lambda: self.add_team(), "The company facts every effort shares")),
+              (self.wall, self.check_card))
         self.note.setText((f"{n} truth{'s' if n != 1 else ''}" if n else "No truths yet: + Truth... adds the first.")
                           + (f"  ·  The Global facts have {new} more for this effort (Add the Global facts)." if new else "")
                           + (f"  ·  {sum(1 for t in WT.items(r) if WT.stale(t))} not confirmed for 30 days" if any(WT.stale(t) for t in WT.items(r)) else ""))
@@ -156,7 +162,7 @@ class WallPage(QWidget):
             src = QLineEdit(t0.get("source", "") if t0 else ""); src.setPlaceholderText("Where the value comes from"); f.addRow("Source", src)
             notes = QLineEdit(t0.get("notes", "") if t0 else ""); f.addRow("Notes", notes)
             if t and t.get("old"):
-                f.addRow(D.label("Before: " + "; ".join(f"{o['value']} (until {o['until'][:10]})" for o in t["old"]), "muted"))
+                f.addRow(D.label("Before: " + "; ".join(f"{o['value']} (until {say_day(o['until'])})" for o in t["old"]), "muted"))
             bb = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject)
             f.addRow(bb)
             if d.exec() != QDialog.Accepted:

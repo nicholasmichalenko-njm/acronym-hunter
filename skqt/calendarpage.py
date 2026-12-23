@@ -37,8 +37,8 @@ class CalendarPage(QWidget):
         self.day = datetime.date.today()
         v = QVBoxLayout(self); v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         self.bar = CommandBar()
-        self.bar.primary("Today", lambda: self.pick(datetime.date.today()), "This month, and today's list")
-        self.add_btn = self.bar.add("Add a date...", lambda: self.add_date(),      # 4.29.1 (Nicholas 2026-11-13 answer 17)
+        self.today_btn = self.bar.add("Today", lambda: self.pick(datetime.date.today()), "This month, and today's list")
+        self.add_btn = self.bar.primary("Add a date...", lambda: self.add_date(),      # 4.29.1 (Nicholas 2026-11-13 answer 17)
                                     "A due date, a meeting, a review or a milestone on the day picked")
         from .effortbookview import BookLine, EXCEL             # 4.177.0 (ER1): add in the app or in Excel, side by side
         self.bar.add(EXCEL, lambda: self.open_excel(), "The effort's own workbook, on its Calendar tab. Type a date in the first "

@@ -276,7 +276,7 @@ class DraftAcrPage(QWidget):
         t.blockSignals(False)
         has = any(r["file"] for r in self.rows)
         PDP.first_use_empty(self, not has)
-        self.card.setVisible(has); self.review.setVisible(has)
+        self.card.setVisible(has); self.review.setVisible(has); self.bar.setVisible(has)      # 4.309.0: nothing to accept yet
         __import__("skqt.acrtabcount", fromlist=["x"]).refresh(self.host)   # 4.179.0 (DC3): First use (3)
         return len(self.rows)
 

@@ -1,5 +1,5 @@
 """Global Lists (3.53.0, plan decision 7: one space): every list the team keeps and the spaces read, in one place.
-Custom dictionaries (Word's, built here), banned phrases (Submission Check now, Technical Edit from 3.54.0), this PC's
+Custom dictionaries (Word's, built here), banned phrases (Submission Check now, Copy Review), this PC's
 acronym database, the Exclusion List, fixes for misread text (every picture read on this PC) and the Global Wall of
 Truth. Each card says what the list is, how many it holds, who reads it, and opens it. The lists stay where they are
 kept; nothing moves on disk. Rules only; nothing leaves the PC."""
@@ -95,8 +95,8 @@ class TeamReferencesPage(QWidget):
             c.count = D.label("", "label"); c.add(c.count)
             c.add(D.label("Read by: " + readers, "muted"))
             row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["s"])
-            for i, (label, fn) in enumerate(actions):
-                h.addWidget(D.button(label, "primary" if i == 0 else None, fn))
+            for label, fn in actions:
+                h.addWidget(D.button(label, None, fn))
             h.addStretch(1); c.add(row)
             grid.addWidget(c)
             self.cards[key] = c
@@ -113,7 +113,7 @@ class TeamReferencesPage(QWidget):
         h = self.host
         return (
             ("banned", "Banned phrases", "Words and phrases the team does not write, and what to write instead.",
-             "Submission Check (Technical Edit from 3.54.0)", [("Open...", lambda: self.open_banned())]),
+             "Submission Check, Copy Review", [("Open...", lambda: self.open_banned())]),
             ("database", "This PC's acronym database", "Every term and meaning known on this PC: the provided database and the "
              "terms you added (usually after submission).", "Acronyms, Acronym Finder, First Use Check",
              [("Load a database...", lambda: h.settings_page.load_master()), ("Open in Excel", lambda: self.open_db()),

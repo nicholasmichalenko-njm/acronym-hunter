@@ -12,6 +12,7 @@ import effortstate as ES
 from . import design as D
 from .homepage import clear, plural
 from counted import s as _pl
+from saydate import day as say_day
 
 
 def _table(cols, widths=(), stretch=0):
@@ -198,7 +199,7 @@ class DashPage(QWidget):
         lines = []
         if ds["read"]:
             c = ds["counts"]
-            lines.append((f"Drafts read {ds['when'][:10]}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
+            lines.append((f"Drafts read {say_day(ds['when'])}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
                           + (f"; {ds['removed']} requirement{_pl(ds['removed'])} removed" if ds["removed"] else ""), None))
             if ds["not_started"]:
                 lines.append(("Not started: " + ", ".join(ds["not_started"][:6]) + (f" and {len(ds['not_started']) - 6} more"

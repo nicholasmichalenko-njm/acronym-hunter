@@ -26,6 +26,7 @@ allowed_sizes, marking."""
 import os, re
 import formcheck as FM          # 3.68.0: customer forms
 from counted import s as _pl
+from saydate import moment as say_moment
 
 PASS, FAIL, HUMAN, NEEDPDF = "Pass", "Fail", "Needs a person", "Needs the PDF"
 STATUSES = (PASS, FAIL, HUMAN, NEEDPDF)
@@ -267,7 +268,7 @@ def run(volume, ctx=None):
     if not has_docx:
         lines.append(_line("Format rules", "Against the standards", HUMAN, "No Word file for this volume."))
     elif std is None:
-        lines.append(_line("Format rules", "Against the standards", HUMAN, "No standard for this volume (Team > Effort Profiles)."))
+        lines.append(_line("Format rules", "Against the standards", HUMAN, "No standard for this volume (Templates > Effort Profiles)."))
     else:
         try:
             import prodfix as PF
@@ -572,9 +573,9 @@ def acr_figure_lines(docx, ctx, volume=""):
     differ = [r["term"] for r in AK.changes(None, snap, ctx.get("acr_listed") or {}, ctx.get("acr_customer") or {}) if r["kind"] == AK.DIFFER]
     unread = list(snap.get("unread") or [])
     bits = ([f"{len(only)} term{'s' if len(only) != 1 else ''} only in figures ({', '.join(only[:6])})"] if only else []) + \
-           ([f"{len(differ)} meaning{'s' if len(differ) != 1 else ''} differ ({', '.join(differ[:6])})"] if differ else []) + \
+           ([f"{len(differ)} meaning{'s differ' if len(differ) != 1 else ' differs'} ({', '.join(differ[:6])})"] if differ else []) + \
            ([f"{len(unread)} figure{'s' if len(unread) != 1 else ''} could not be read ({', '.join(unread[:4])})"] if unread else [])
-    when = f" As of the check of {snap.get('at', '')[:16].replace('T', ' ')}; Acronyms > Lists marks each meaning that differs, First use each term only in a figure."
+    when = f" As of the check of {say_moment(snap.get('at', ''))}; Acronyms > Lists marks each meaning that differs, First use each term only in a figure."
     status = FAIL if only or differ else (HUMAN if unread else PASS)
     return [_line("Acronyms", chk, status, ("; ".join(bits) + "." if bits else "Every figure read; no term only in a figure; "
                   "no meaning differs.") + when, "acrlist")]

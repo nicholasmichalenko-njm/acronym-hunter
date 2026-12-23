@@ -67,11 +67,11 @@ class TechEditPage(QWidget, Keeps):
         for k, (t, _g) in T.LEVELS.items():
             self.level.addItem(t, k)
         top.addWidget(self.level)
-        self.b_run = D.button("Review", "primary", lambda: self.run()); top.addWidget(self.b_run)
+        self.b_run = D.button("Review", "primary", lambda: self.run())
         self.b_copy = D.button("Make the edited copy", None, lambda: self.make_copy(), "The accepted findings as tracked changes, "
                                "each with a comment, in a dated copy beside the draft; accepted cross-references go to Word's "
                                "Apply Cross-reference Fixes")
-        top.addWidget(self.b_copy)
+        top.addWidget(self.b_copy); top.addWidget(self.b_run)               # 4.309.0: last on the right
         flt = QHBoxLayout(); v.addLayout(flt)
         self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS) + [FSP.BY_EYE])
         self.f_level = QComboBox(); self.f_level.addItems(["Fix and Check", T.FIX, T.CHECK])
@@ -94,7 +94,7 @@ class TechEditPage(QWidget, Keeps):
         right = QWidget(); rv = QVBoxLayout(right); rv.setContentsMargins(0, 0, 0, 0)
         self.detail = QTextBrowser(); rv.addWidget(self.detail, 1)
         b1 = QHBoxLayout(); rv.addLayout(b1)
-        self.b_acc = D.button("Accept", "primary", lambda: self.mark("Accepted"))
+        self.b_acc = D.button("Accept", None, lambda: self.mark("Accepted"))
         self.b_skip = D.button("Skip here", None, lambda: self.mark("Skipped"))
         self.b_off = D.button("Skip in this effort", None, lambda: self.third(), "Turn this rule off for this effort")
         self.b_sheet = D.button("Add to the style sheet", None, lambda: self.to_sheet())
@@ -324,6 +324,10 @@ class TechEditPage(QWidget, Keeps):
                              + (f" · {n_ref} cross-reference{_pl(n_ref)}" if n_ref else "") + self.kept_words()
                              if self.found or (self.cur and self.cur == self.draft.currentData()) else self.where_words())
         self.b_copy.setEnabled(acc > 0)
+        from .onebutton import only
+        only(self.b_acc if self.found else self.b_run, self.b_run, self.b_acc)     # 4.309.0: Review until it has run, then Accept
+        if not self.selected():
+            self._none_picked()
 
     def _row(self, f, fixed=""):
         r = self.t.rowCount(); self.t.insertRow(r)
@@ -375,18 +379,22 @@ class TechEditPage(QWidget, Keeps):
         keys = {str(self.t.item(i.row(), 0).data(Qt.UserRole) or "")[4:] for i in self.t.selectedIndexes() if self.t.item(i.row(), 0)}
         return [f for f in self.cmp["groups"][XC.FIXED] if f["key"] in keys]
 
+    def _none_picked(self):
+        """Nothing picked: nothing to answer."""
+        for b in (self.b_acc, self.b_skip, self.b_off, self.b_sheet):
+            b.setEnabled(False)
+
     def show_one(self):
         sel = self.selected()
         if not sel:
             old = self.selected_fixed()
             self.detail.setHtml("")
+            self._none_picked()
             if old:                                       # read only: nothing to accept on a fixed one
                 self._show_xref(old[0])
                 how = self.cmp["how"].get(old[0]["key"], "fixed")
                 self.detail.append(f"<p><b>{'Fixed' if how == 'fixed' else 'Taken out'} since {html.escape(self.was['label'])}.</b> "
                                    + ("This draft has it right." if how == "fixed" else "This draft no longer has this reference.") + "</p>")
-                for b in (self.b_acc, self.b_skip, self.b_off, self.b_sheet):
-                    b.setEnabled(False)
             return
         f = sel[0]
         fig = f["rule"] == FSP.RULE

@@ -42,8 +42,8 @@ class AuditPage(QWidget):
         self.run_btn = D.button("Audit", "primary", lambda: self.run(), "Check every listed file against its standards")
         row.addWidget(self.export_btn); row.addWidget(self.run_btn)
         top.body.addLayout(row)
-        v.addWidget(top)
-        split = QSplitter(Qt.Vertical)
+        v.addWidget(top); self.top_card = top
+        split = self.split = QSplitter(Qt.Vertical)
         res = D.Card("Results", "One row per file: what each area found. Click a file to see its findings.")
         self.areas = list(PF.AREAS.keys())
         self.table = QTableWidget(0, 3 + len(self.areas))
@@ -66,7 +66,7 @@ class AuditPage(QWidget):
         self.area_f.currentIndexChanged.connect(lambda _i: self.show_findings()); frow.addWidget(self.area_f)
         frow.addWidget(D.label("Group by", "label", wrap=False))                       # 3.38.0: findings by production rule
         self.group_f = QComboBox(); self.group_f.addItem("Area", "area"); self.group_f.addItem("Rule", "rule")
-        self.group_f.setToolTip("Rule: each production rule (Team > Rules) with its findings; checks no rule names come last")
+        self.group_f.setToolTip("Rule: each production rule (the Rules page) with its findings; checks no rule names come last")
         self.group_f.currentIndexChanged.connect(lambda _i: self.show_findings()); frow.addWidget(self.group_f)
         frow.addStretch(1)
         det.body.addLayout(frow)
@@ -91,6 +91,13 @@ class AuditPage(QWidget):
     def empty_state(self):
         self.run_btn.setEnabled(bool(self.files.count()) and not self.running())
         self.export_btn.setEnabled(bool(self.results))
+        from .emptyview import blank                       # 4.309.0: no files, the sentence and its button; the lists after an audit
+        none = not self.files.count() and not self.results
+        blank(self, self.layout(), none, ("No files to check yet", "Each file is checked against its volume's rules. Nothing is changed.",
+                                          "Add files...", lambda: self.add_files(),
+                                          ("Add the Volumes folder", lambda: self.add_volumes(), "Every file in the effort's Volumes folder")),
+              (self.top_card, self.split))
+        self.split.setVisible(bool(self.results))
 
     def paths(self):
         return [self.files.item(i).data(Qt.UserRole) for i in range(self.files.count())]

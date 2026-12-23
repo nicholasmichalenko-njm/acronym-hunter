@@ -294,6 +294,7 @@ def install(page):
     row.addWidget(page.comments_box)
     page.read_said = D.label("", "muted", wrap=False)      # 4.169.2: what Scan again reads, and the file being read
     row.addWidget(page.read_said)
+    bar.main_to(row)                                       # 4.309.0: Next to decide ends the row
     head.insertWidget(1, page.decide_row, 8)
     page.tabs.setVisible(False)                            # C5: no On the page / As a list switch
     page.one_view = True                                   # acrtabs keeps the page (index 0) in view

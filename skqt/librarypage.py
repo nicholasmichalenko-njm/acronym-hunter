@@ -26,6 +26,7 @@ from .doctypeui import type_box
 from .adaptive import FlowLayout
 from .progress import JobWorker, TaskPanel
 from counted import s as _pl
+from saydate import day as say_day
 
 CAT_TONE = {"customer": "crit", "bidders": "warn", "qa": "ok", "ours": "cust"}
 ROLE_TONE = {"matrix": "req", "context": "ctx", "reference": "accent", "not_needed": "faint"}
@@ -99,7 +100,7 @@ class LibraryPage(QWidget):
         self.new_box = QFrame(); self.new_box.setObjectName("newfiles"); self.new_box.setProperty("card", True)   # 3.16.0
         nb = QHBoxLayout(self.new_box); nb.setContentsMargins(D.SPACE["m"], D.SPACE["s"], D.SPACE["m"], D.SPACE["s"]); nb.setSpacing(D.SPACE["m"])
         self.new_lbl = D.label("", "body"); nb.addWidget(self.new_lbl, 1)
-        self.b_new_add = D.button("Add to Documents...", "primary", lambda: self.host.watch_add(),
+        self.b_new_add = D.button("Add to Documents...", None, lambda: self.host.watch_add(),
                                   "Look at the new and changed files in a table, then add them (a changed file is a new version)")
         self.b_new_skip = D.button("Ignore", None, lambda: self.host.watch_set_aside(), "Do not offer these files again unless they change")
         nb.addWidget(self.b_new_add); nb.addWidget(self.b_new_skip)
@@ -159,7 +160,7 @@ class LibraryPage(QWidget):
         rvl.addWidget(D.label("What has been done", "label", wrap=False))   # 4.0.0: the status panel (docstatus)
         self.rv_state = D.label("", "title"); rvl.addWidget(self.rv_state); self.rv_state.setVisible(False)
         self.st_lines = QVBoxLayout(); self.st_lines.setSpacing(6); rvl.addLayout(self.st_lines)
-        self.b_read = D.button("Extract it", "primary", lambda: self.review_selected(), "This document's next thing")
+        self.b_read = D.button("Extract it", None, lambda: self.review_selected(), "This document's next thing")
         rvl.addWidget(self.b_read)
         self.b_more = D.button("More about this document...", "ghost", lambda: self.doc_menu(self.b_more.mapToGlobal(
             self.b_more.rect().bottomLeft())), "Role, folder, tags, its name, where it is filed, its instructions, where its text went")
@@ -475,7 +476,7 @@ class LibraryPage(QWidget):
             b.setProperty("kind", "primary" if k == role else None); b.style().unpolish(b); b.style().polish(b)
         rb = d.get("role_by") or {}
         self.role_by.setText("Suggested from its category and type: confirm it or pick another." if rb.get("suggested", True) else
-                             f"Set by {rb.get('who', '')} on {rb.get('when', '')[:10]}" + (f": {rb['why']}" if rb.get("why") else ""))
+                             f"Set by {rb.get('who', '')} on {say_day(rb.get('when', ''))}" + (f": {rb['why']}" if rb.get("why") else ""))
         self.d_cat.blockSignals(True); self.d_cat.clear()
         for k, n in lib.categories():
             self.d_cat.addItem(n, k)
@@ -504,7 +505,7 @@ class LibraryPage(QWidget):
         self.d_versions.clear()
         for i, ver in enumerate(reversed(d["versions"])):
             here = lib.has_original(ver)
-            txt = f"{ver['label']}  ·  {ver.get('file', '')}  ·  {ver.get('added', '')[:10]}"
+            txt = f"{ver['label']}  ·  {ver.get('file', '')}  ·  {say_day(ver.get('added', ''))}"
             if i:
                 txt += "  (superseded)"
             if not here:

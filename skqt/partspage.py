@@ -21,6 +21,7 @@ from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .stylespage import Rows, SetList, dot
 from counted import s as _pl
+from saydate import day as say_day
 
 THUMB = (84, 108)
 ONE = {"covers": "cover", "marking": "marking page", "titles": "title page", "front": "front matter page", "back": "back cover",
@@ -194,13 +195,13 @@ class PartsPage(QWidget):
             x = SDZ.get(self.cfg(), pid[2:])
             if x:
                 return {"name": x["name"], "what": PT.PAGE_WORDS.get(x["shelf"], x["shelf"]), "from": x.get("from", ""),
-                        "at": (x.get("added") or "")[:10], "version": PT.version(x), "label": x.get("label", ""), "x": x}
+                        "at": say_day(x.get("added") or ""), "version": PT.version(x), "label": x.get("label", ""), "x": x}
         if pid and pid.startswith("q:"):
             it = self.lib.get(pid[2:])
             if it:
                 v = self.lib.values(it) or {}
                 return {"name": self.lib.base_of(it), "what": f"Quick Part · {v.get('category') or 'no category'}",
-                        "from": it.get("source", ""), "at": (it.get("at") or "")[:10], "version": int(it.get("version") or 1),
+                        "from": it.get("source", ""), "at": say_day(it.get("at") or ""), "version": int(it.get("version") or 1),
                         "label": it.get("label", ""), "it": it, "values": v}
         return None
 

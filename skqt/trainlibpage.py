@@ -17,6 +17,7 @@ import trainlib as TL
 from . import design as D
 from .commandbar import CommandBar
 from counted import s as _pl
+from saydate import day as say_day
 
 COLS = ("Picture", "Read", "Right text", "From", "Kind", "Date", "Taught yet")
 
@@ -67,6 +68,8 @@ class TrainingLibraryPage(QWidget):
                                   "and from sessions. Start a session to correct what the reader is least sure of.",
                                   "Start a session", lambda: self.start_session())
         lv.addWidget(self.empty, 1)
+        from .onebutton import gives_way
+        gives_way(self.bar.main, self.empty, hide=True)
         self.note = D.label("", "muted"); lv.addWidget(self.note)
         self.stack.addWidget(self.list_view)
         from .trainsessview import SessionView
@@ -116,7 +119,7 @@ class TrainingLibraryPage(QWidget):
             it.setData(Qt.UserRole, r["id"])
             self.table.setItem(k, 0, it)
             for c, x in enumerate((r["read"], r["right"], r["from"], TL.KIND_WORDS.get(r["kind"], r["kind"]),
-                                   r["when"][:10], r["taught"]), start=1):
+                                   say_day(r["when"]), r["taught"]), start=1):
                 self.table.setItem(k, c, QTableWidgetItem(x))
             self.table.setRowHeight(k, 46)
         has = bool(self.lines)

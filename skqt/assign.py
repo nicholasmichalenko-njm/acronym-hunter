@@ -31,6 +31,7 @@ from rfpoutline import mapped as HS_mapped
 import office_pdf as OP
 from . import design as D
 from counted import s as _pl
+from saydate import day as say_day
 
 SCALE = 2.0          # pixels per PDF point in the page pictures (sharp when zoomed in)
 GAP = 24             # between pages, in points
@@ -3015,7 +3016,7 @@ class AssignPage(QWidget):
             self.head(f"History ({len(hist)})")
             names = {"updated": "Wording changed", "removed": "Removed", "added": "Added"}
             for e in hist:
-                txt = f"{names.get(e['kind'], e['kind'])} by {e.get('doc', '')} {e.get('label', '')} ({e.get('when', '')[:10]})"
+                txt = f"{names.get(e['kind'], e['kind'])} by {e.get('doc', '')} {e.get('label', '')} ({say_day(e.get('when', ''))})"
                 if e["kind"] == "updated":
                     txt += f"\nWas: {e.get('old', '')[:200]}"
                 if e["kind"] in ("updated", "removed"):

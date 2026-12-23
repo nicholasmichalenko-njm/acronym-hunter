@@ -271,7 +271,7 @@ class BuilderPage(QWidget):
         self.lib_list = QListWidget(); rv.addWidget(self.lib_list, 2)
         self.lib_list.setDragEnabled(True); self.lib_list.setDragDropMode(QAbstractItemView.DragOnly)
         self.lib_list.itemDoubleClicked.connect(lambda _i: self.place_selected())
-        self.place_btn = D.button("Put in the section", "primary", lambda: self.place_selected(),
+        self.place_btn = D.button("Put in the section", None, lambda: self.place_selected(),
                                   "Put the library item in the selected section, before its requirements")
         rv.addWidget(self.place_btn)
         self.unp_label = D.label("Not placed yet", "title")     # 4.5.0: placing requirements is Place's (one home); the

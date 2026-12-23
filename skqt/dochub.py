@@ -19,6 +19,7 @@ from PySide6.QtCore import QEvent, QObject, QSize, Qt
 from PySide6.QtWidgets import QComboBox, QSizePolicy
 
 import diag
+from saydate import day as say_day
 
 VERSION = Qt.UserRole + 2            # on an older version's row: the version's id
 ARROW = Qt.UserRole + 3              # on a document's row with older versions: "open" or "closed"
@@ -35,7 +36,6 @@ def install(page):
     bar = page.bar
     bar.more_menu.clear(); bar.b_more.setVisible(False)
     page.a_check = page.a_submit = None                          # they were More's; the buttons below take their place
-    bar.row.insertWidget(0, bar.main); bar._n += 1               # the main button first, as the page is drawn
     page.b_newfolder = bar.add("New folder", lambda: new_folder(page), "A folder inside the folder that is open")
     page.b_move = bar.add("Move to...", lambda: move_to(page), "Move the selected documents, and their files, to another folder")
     page.b_check = bar.add(OF.CHECK, lambda: OF.check_draft(page.host, OF.selected_docs(page, (".docx", ".xlsx", ".pptx")) or None),
@@ -53,6 +53,7 @@ def install(page):
     page.show_f.setAccessibleName("Show"); page.show_f.setToolTip("Which documents the list shows")
     page.show_lbl.setBuddy(page.show_f)
     row.insertWidget(1, page.show_lbl); row.insertWidget(2, page.show_f)
+    bar.main_to(row)                                             # 4.309.0: Add documents... ends the row, as on every page
     page.show_f.setSizeAdjustPolicy(QComboBox.AdjustToContents)
     page.p_docs.setVisible(False)
     page.foot = D.label("", "muted", wrap=False)
@@ -177,7 +178,7 @@ def version_row(page, r, d, v, item, ncol):
     from . import design as D
     t = page.table
     grey = D.color("faint")
-    when = v.get("arrived_on") or (v.get("added") or "")[:10]
+    when = say_day(v.get("arrived_on") or v.get("added"))
     it = item(INDENT + (v.get("label") or v.get("file", "")), d["id"], v.get("file", ""))
     it.setData(VERSION, v["id"]); it.setIcon(_arrow("")); it.setForeground(grey)
     it.setData(Qt.AccessibleTextRole, f"{d['name']}, older version {v.get('label') or v.get('file', '')}")

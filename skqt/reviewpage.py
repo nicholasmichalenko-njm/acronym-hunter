@@ -38,8 +38,8 @@ class ReviewPage(QWidget):
         row.addWidget(self.stage)
         row.addWidget(D.label("Reviewers", "label", wrap=False))
         self.reviewers = QLineEdit(); self.reviewers.setPlaceholderText("Names, separated by commas"); row.addWidget(self.reviewers, 1)
-        row.addWidget(D.button("Build the packet...", "primary", lambda: self.build()))
         row.addWidget(D.button("Read back a packet...", None, lambda: self.read_back()))
+        row.addWidget(D.button("Build the packet...", "primary", lambda: self.build()))
         self.top.body.addLayout(row)
         v.addWidget(self.top)
         self.tiles = {k: D.Tile("-", lab, TONE[k]) for k, lab in (("Compliant", "compliant"), ("Partly", "partly compliant"),

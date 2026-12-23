@@ -11,6 +11,7 @@ import delivmore as DM
 from . import design as D
 from .adaptive import FlowLayout
 from counted import s as _pl
+from saydate import day as say_day
 
 TABS = ("Overview", "Format and submission", "Parts and people", "Requirements", "Attachments and files", "Discussion", "Dates")
 
@@ -431,7 +432,7 @@ class DeliverableView(QWidget):
     # ------------------------------------------------------------ Dates
     def _dates(self, lay, d):
         lay.addWidget(D.label("Its due date (Overview) and its own dates show on the effort's calendar, with its owner.", "muted"))
-        rows = ([((d.get("due") or "")[:10], "Due")] if d.get("due") else []) + [(x["date"], x["what"]) for x in sorted(d.get("dates", []), key=lambda x: x["date"])]
+        rows = ([(say_day(d.get("due") or ""), "Due")] if d.get("due") else []) + [(say_day(x["date"]), x["what"]) for x in sorted(d.get("dates", []), key=lambda x: x["date"])]
         self.date_table = _table(["Date", "What"], rows, stretch=1)
         lay.addWidget(self.date_table)
         r = QHBoxLayout(); lay.addLayout(r)

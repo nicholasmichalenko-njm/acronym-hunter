@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QHBoxLay
 
 import diag
 from counted import s as _pl
+from saydate import moment as say_moment
 
 
 def _lib(host):
@@ -388,7 +389,7 @@ class TrashDialog(QDialog):
         self.items = self.T.entries(ws)
         self.table.setRowCount(len(self.items))
         for r, e in enumerate(self.items):
-            for c, val in enumerate((e["name"], KIND.get(e["kind"], e["kind"]), e["when"].replace("T", " ")[:16], e.get("who", ""))):
+            for c, val in enumerate((e["name"], KIND.get(e["kind"], e["kind"]), say_moment(e["when"]), e.get("who", ""))):
                 self.table.setItem(r, c, QTableWidgetItem(val))
         mb = self.T.size(ws) / 1e6
         self.say.setText(f"{len(self.items)} item{_pl(len(self.items))} in the effort's Trash ({mb:.1f} MB). Restore puts the selected one back "

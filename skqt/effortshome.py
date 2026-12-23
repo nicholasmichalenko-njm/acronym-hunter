@@ -18,6 +18,7 @@ import unfiled as UF
 from . import design as D
 from .adaptive import FlowLayout
 from counted import s as _pl
+from saydate import day as say_day
 
 
 class EffortCard(QFrame):
@@ -78,7 +79,7 @@ class EffortCard(QFrame):
             if s["open_by"] and not current:
                 v.addWidget(D.label(f"Open by {s['open_by']}", "warn"))
             if s["last"]:
-                v.addWidget(D.label("Last worked on " + s["last"][:10], "muted"))
+                v.addWidget(D.label("Last worked on " + say_day(s["last"]), "muted"))
 
     def contextMenuEvent(self, e):                       # 3.70.0: open, add to it, archive or restore
         self.page.card_menu(self.s["name"]).exec(e.globalPos())
@@ -126,7 +127,6 @@ class EffortsHome(QWidget):
         top = FlowLayout(None, D.SPACE["s"]); outer.addLayout(top)
         self.add_btn = D.button("Start an effort", "primary", lambda: self.primary(), "A new effort, with its own folder")
         self.add_btn.setMinimumHeight(36)
-        top.addWidget(self.add_btn)
         self.imp_btn = D.button("Import effort package...", None, lambda: self.host.import_package())
         self.folder_btn = D.button("Open an effort from its folder...", None, lambda: self.open_folder(),       # 3.68.0
                                    "Pick an effort's folder (or its Effort List): it opens wherever the folder now lives")
@@ -144,6 +144,7 @@ class EffortsHome(QWidget):
         self.show_prog.toggled.connect(lambda on: self.view("prog" if on else "live"))
         top.addWidget(self.show_live); top.addWidget(self.show_prog); top.addWidget(self.show_arch)
         self.count = D.label("", "muted", wrap=False); top.addWidget(self.count)
+        top.addRight(self.add_btn)                                     # 4.309.0: the orange button ends the row
         # Unfiled work, from before (4.51.0)
         import homes as HM
         self.uf_card = D.Card(HM.SHOWN, "What was made with a tool before every document had a named home.")

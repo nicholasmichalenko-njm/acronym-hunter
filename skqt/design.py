@@ -526,12 +526,13 @@ class SectionTitle(QLabel):
 class EmptyState(QFrame):
     """What goes here, and the one action that fills it."""
 
-    def __init__(self, title, body, action_text="", on_action=None):
+    def __init__(self, title, body, action_text="", on_action=None, also=()):
+        """also: (text, function, tooltip) of a second, plain way in, under the orange one (4.309.0)."""
         super().__init__()
         v = QVBoxLayout(self)
         v.setAlignment(Qt.AlignCenter)
         v.setSpacing(SPACE["s"])
-        t = label(title, "title", wrap=False); t.setAlignment(Qt.AlignCenter); v.addWidget(t)
+        t = self.title = label(title, "title", wrap=False); t.setAlignment(Qt.AlignCenter); v.addWidget(t)
         line, tip = short_line(body)                # 4.242.0 (LF3): one heading, at most one short line, one button
         if tip:
             t.setToolTip(tip)
@@ -543,6 +544,8 @@ class EmptyState(QFrame):
             b.hide()                                # never setVisible(True) before it has a parent: that is a window
         if action_text and on_action:
             v.addWidget(button(action_text, "primary", on_action), 0, Qt.AlignCenter)
+        if also:
+            v.addWidget(button(also[0], None, *also[1:]), 0, Qt.AlignCenter)
 
 
 class Toast(QLabel):

@@ -15,6 +15,7 @@ class FlowLayout(QLayout):
         super().__init__(parent)
         self._items = []
         self._gap_after = set()
+        self._right = None                          # 4.309.0: the control that ends the row at the right edge
         self.setSpacing(spacing)
         self.setContentsMargins(0, 0, 0, 0)
 
@@ -31,6 +32,11 @@ class FlowLayout(QLayout):
         self.invalidate()
 
     def addWidget(self, w, *_a):
+        super().addWidget(w)
+
+    def addRight(self, w):
+        """The row's main button: at the right edge, last."""
+        self._right = w
         super().addWidget(w)
 
     def addItem(self, item):
@@ -86,6 +92,8 @@ class FlowLayout(QLayout):
             if nx > rect.right() + 1 and line > 0:
                 x, y, line = rect.x(), y + line + sp, 0
                 nx = x + hint.width()
+            if self._right is not None and it.widget() is self._right:
+                x = max(x, rect.right() + 1 - hint.width()); nx = x + hint.width()
             if not test:
                 it.setGeometry(QRect(QPoint(x, y), hint))
             x = nx + sp + (sp * 2 if k in self._gap_after else 0)

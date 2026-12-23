@@ -7,6 +7,7 @@ which steps matter and their words, never the rules. Kept in the effort record (
 claude/stationkeeper-sort-decisions-2026-11-05.md"""
 
 from counted import s as _pl
+from saydate import day as say_day, moment as say_moment
 TYPES = {
     "RFP": {"note": "Structure starts from Section L; the sections fill from the requirements.",
             "steps": {"read": "core", "reqs": "core", "structure": "core", "setup": "core", "check": "core"}},
@@ -113,7 +114,7 @@ def steps(rec, lib=None, M=None, unadded=0):
             count = f"{led} of {len(sections)} section{_pl(len(sections))} have a lead" if sections else "No sections yet"
             done = bool(sections) and led == len(sections)
         else:
-            count = (f"Last run {last_check.get('at', '')[:10]}" if last_check else "Not run yet")
+            count = (f"Last run {say_day(last_check.get('at', ''))}" if last_check else "Not run yet")
             done = bool(last_check) and " 0 fail" in str(last_check.get("text", ""))
         out.append({"key": key, "label": label, "page": page, "what": what, "state": state, "on": bool(on),
                     "done": bool(done) or not on, "count": count if on else "Not needed for this effort"})
@@ -132,7 +133,7 @@ def submission_line(rec, rows=()):
     bits = []
     due = (rec.data.get("due") if rec is not None else "") or (s["due"]["value"] if s.get("due") else "")
     if due:
-        bits.append("Due " + due.replace("T", " "))
+        bits.append("Due " + say_moment(due))
     if s.get("delivery"):
         bits.append("Sent: " + s["delivery"][0]["value"])
     elif s.get("files"):
