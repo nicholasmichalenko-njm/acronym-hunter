@@ -66,7 +66,7 @@ def fill(page, f, col, it, marked):
                                         ("Except", x["except"]), (f"{_name(page)} uses now", x["uses"]),
                                         ("Status", x["status"] if marked and x["uses"] else ""))))
     want = ", ".join(x["want"] for x in rows if x["want"])
-    ours = ", ".join(x["uses"] for x in rows if not x["met"])
+    ours = ", ".join(x["ours"] for x in rows if not x["met"])
     f.goes_to = QLabel("Goes to: Formatting"); col.addWidget(f.goes_to)
     if want:
         f.use = _btn(f"Use {_short(want)} for {_name(page)}", f"{page.host.effort_name} takes the customer's value: {want}. The Global Standards stay as they are",

@@ -10,7 +10,7 @@ import custreq as CR
 import diag
 import matrixdesign as MD
 from . import design as D
-from .custreqview import COLOR, _matrix, show_piece
+from .custreqview import COLOR, _matrix, show_piece, tuned
 
 
 def add(page, card):
@@ -25,6 +25,7 @@ def add(page, card):
     hh.setSectionResizeMode(2, QHeaderView.ResizeToContents)
     t.setToolTip("Double-click From to open the sentence in Shred, anything else to open Formatting")
     t.cellDoubleClicked.connect(lambda r, c: opened(page, r, c))
+    tuned(t)
     page.fmt_rows = []
     for x in (page.fmt_head, page.fmt_note, t):
         card.add(x); x.setVisible(False)

@@ -65,6 +65,9 @@ check("the switch says Kestrel, never This effort", w.std_bar.isVisible() and w.
 sts = [x["status"] for x in ep.cr_rows]
 check("it opens on What the Customer Requires, what is not met first", ep.cr_card.isVisible() and ep.cr_card.mapTo(ep, ep.cr_card.rect().topLeft()).y() < 160
       and sts == sorted(sts, key=CR.ORDER.get) and sts[0] == CR.NOT_MET and CR.READ in sts, sts)
+tb = ep.cr_table
+check("the columns fit their words and the page scrolls, not the table", all(tb.columnWidth(c) > 60 for c in (0, 2, 4, 5)) and tb.columnWidth(5) < 420
+      and tb.height() >= tb.verticalHeader().length(), [tb.columnWidth(c) for c in range(6)])
 check("the count line", re.match(r"\d+ rules found\. 2 not met\. \d+ read, not confirmed\.", ep.cr_count.text()), ep.cr_count.text())
 k = rule("Font")["key"]; ep.cr_buttons[k]["use"].click(); settle()
 check("Use on a row sets the value and settles it", EFM.get(cfg, w.ws, "body_size")["shown"] == 12 and next(x for x in ep.cr_rows if x["key"] == k)["status"] == CR.MET

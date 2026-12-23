@@ -5,7 +5,7 @@ they never say different things. The app writes a value of the effort's only whe
 2026-11-19).
 
 rows(config_dir, ws, reg_rows, M) -> [row]: "key", "setting", "requires", "applies", "where", "except", "uses", "status"
-    (MET, NOT_MET, READ or CONFIRMED), "want" (what Use would set, "" when nothing), "sid" (its piece in the matrix),
+    (MET, NOT_MET, READ or CONFIRMED), "ours" (what breaks it), "want" (what Use would set, "" when nothing), "sid" (its piece in the matrix),
     "from" (the customer's heading or place), "sentence", "doc"
 settle(config_dir, ws, keys, use) -> [what was set]: the rules are confirmed, and with use the effort takes their values
 Rules only (No AI); nothing leaves the PC. Standard library only."""
@@ -126,6 +126,7 @@ def row_of(config_dir, ws, r, M=None):
     can = [k for k in broken if k in want] if not vol or tid else []
     return {"key": r["key"], "kind": kind, "subject": r.get("subject", ""), "setting": setting, "requires": FT.say(p),
             "applies": p["applies"], "where": p["where"], "except": p["except"], "uses": uses, "status": status, "met": met != NOT_MET,
+            "ours": _words({k: now[k] for k in broken}) or ("" if met != NOT_MET else uses),        # what breaks the rule
             "want": _words({k: want[k][0] for k in can}), "fields": {k: want[k][0] for k in can}, "tid": tid,
             "sid": r.get("sid", ""), "from": _from(r), "sentence": r.get("sentence", ""), "doc": r.get("doc", ""), "manual": bool(r.get("manual"))}
 

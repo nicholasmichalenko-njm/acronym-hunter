@@ -3,7 +3,7 @@ claude/stationkeeper-shred-one-menu-direction.md, "Shred feeds the matrix and th
 customer's with a link to its sentence in Shred, what the effort uses, Met, Not met or Read, Not Confirmed, and the button
 that settles it. What is not met comes first. The effort's value changes only on Use. The rows are custreq.py's.
 Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QAbstractItemView, QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QWidget
 
@@ -28,10 +28,27 @@ def add_card(page, v):
     for c, mode in enumerate((QHeaderView.ResizeToContents, QHeaderView.Stretch, QHeaderView.ResizeToContents, QHeaderView.Stretch,
                               QHeaderView.ResizeToContents, QHeaderView.ResizeToContents)):
         hh.setSectionResizeMode(c, mode)
+    tuned(t)
+    vh = t.verticalHeader(); vh.setMinimumSectionSize(40); vh.setSectionResizeMode(QHeaderView.ResizeToContents)
+    t.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)                  # the page scrolls, not the table
+    page.cr_timer = QTimer(page); page.cr_timer.setSingleShot(True); page.cr_timer.setInterval(0)
+    page.cr_timer.timeout.connect(lambda: _fit(t))
+    vh.sectionResized.connect(lambda *_a: page.cr_timer.start())
     page.cr_card.add(t)
     page.cr_rows, page.cr_buttons = [], {}
     v.addWidget(page.cr_card)
     return page.cr_card
+
+
+def tuned(t):
+    """The columns keep the widths set here: they fit their words (skqt/adaptive.py leaves a tuned table alone)."""
+    t.setProperty("sk_tuned", True)
+    t.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel); t.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
+
+
+def _fit(t):
+    """As tall as its rows."""
+    t.setFixedHeight(t.horizontalHeader().sizeHint().height() + t.verticalHeader().length() + 2 * t.frameWidth() + 2)
 
 
 def count_line(rows):
@@ -63,8 +80,8 @@ def show(page):
             t.setItem(i, c, it)
         t.setItem(i, 2, QTableWidgetItem(x["from"] if not x["sid"] else ""))
         if x["sid"]:
-            t.setCellWidget(i, 2, D.button((x["from"] or "Show in Shred").replace("&", "&&"), "ghost", lambda _c=False, s=x["sid"]: show_piece(page, s),
-                                           "Opens the sentence in Shred: " + x["sentence"][:200]))
+            t.setCellWidget(i, 2, __import__("skqt.titlecase", fromlist=["x"]).keep(D.button((x["from"] or "Show in Shred").replace("&", "&&"), "ghost", lambda _c=False, s=x["sid"]: show_piece(page, s),
+                                           "Opens the sentence in Shred: " + x["sentence"][:200])))
         w = QWidget(); hb = QHBoxLayout(w); hb.setContentsMargins(4, 2, 4, 2); hb.setSpacing(4)
         got = {}
         if x["want"]:
@@ -77,11 +94,7 @@ def show(page):
         for b in got.values():
             hb.addWidget(b)
         hb.addStretch(1); t.setCellWidget(i, 5, w); page.cr_buttons[x["key"]] = got
-    t.resizeRowsToContents()
-    t.setFixedHeight(min(420, t.horizontalHeader().sizeHint().height() + sum(max(t.rowHeight(i), 40) for i in range(len(rows))) + 6))
-    for i in range(len(rows)):
-        t.setRowHeight(i, max(t.rowHeight(i), 40))
-    t.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+    page.cr_timer.start()
     return rows
 
 
