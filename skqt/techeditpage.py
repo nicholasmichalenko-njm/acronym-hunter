@@ -303,6 +303,7 @@ class TechEditPage(QWidget, Keeps):
         return out
 
     def fill(self):
+        was = self._listed(), [f["key"] for f in self.selected()]
         rows = self.shown()
         self.t.clearSpans(); self.t.setRowCount(0)
         if self.grouped():
@@ -326,8 +327,32 @@ class TechEditPage(QWidget, Keeps):
         self.b_copy.setEnabled(acc > 0)
         from .onebutton import only
         only(self.b_acc if self.found else self.b_run, self.b_run, self.b_acc)     # 4.309.0: Review until it has run, then Accept
-        if not self.selected():
+        self.next_open(*was)
+
+    def _listed(self):
+        """The findings' keys in the list's order; a group's heading has none."""
+        return [self.t.item(r, 0).data(Qt.UserRole) if self.t.item(r, 0) else None for r in range(self.t.rowCount())]
+
+    def next_open(self, before=(), picked=()):
+        """4.310.0 (the page audit, fix 6): the finding to answer is always picked: the one picked before if it is still
+        open, else the next open one after it, else the first."""
+        keys = self._listed()
+        ok = {f["key"] for f in self.found if f["level"] != XR.OK and not self.status.get(f["key"])}
+        opened = [k for k in keys if k in ok]
+        if not opened:
             self._none_picked()
+            if self.found and self.shown():
+                self.detail.setHtml("<p>Every finding shown is answered.</p>")
+            return None
+        go = None
+        if picked:
+            before = list(before)
+            i = max((before.index(k) for k in picked if k in before), default=-1)
+            after = [k for k in before[i + 1:] if k in opened]
+            go = picked[0] if len(picked) == 1 and picked[0] in opened else after[0] if after else None
+        r = keys.index(go or opened[0])
+        self.t.selectRow(r); self.t.scrollToItem(self.t.item(r, 0))
+        return keys[r]
 
     def _row(self, f, fixed=""):
         r = self.t.rowCount(); self.t.insertRow(r)
