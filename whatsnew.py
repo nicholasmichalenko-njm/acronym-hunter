@@ -2,6 +2,8 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.306.1": ["Fixed: the app could close by itself while opening, or whenever its window stopped answering for five seconds. The part of the app "
+                "that records a freeze was ending it. It still records where the app was busy, and the app carries on."],
     "4.306.0": ["Shred shows what may be missed: Not Marked Yet, on the top line, counts the pieces with shall, must, should or will that nobody "
                 "has marked. Click it to go to the next one. It never keeps you from ticking a document done.",
                 "Not a Requirement, in Shred's menu, takes a piece out of the count. It is kept on the piece, says so beside the page, and can be "
@@ -789,9 +791,6 @@ WHATS_NEW = {
                "New, Same as the library or Differs (saying what differs), with a picture; take items from every group at "
                "once. Each Word section of a file can be kept. The template library is a page of Production Standards with "
                "pictures, a search, layers and where each item is used."],
-    "3.43.0": ["Writing > Draft Status reads a volume's draft back by the response structure's headings: each section's "
-               "status (Not started, Under way, Near budget, Over budget), its words and pages against its page budget, the "
-               "requirements whose text was removed or moved, and the styles pasted text brought in. Nothing is changed."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
