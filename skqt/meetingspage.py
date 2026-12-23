@@ -141,7 +141,8 @@ class MeetingsPage(QWidget):
         self.show(keep if keep and MT.get(rec, keep) else None)
         from .emptyview import blank
         blank(self, self.layout(), not MT.meetings(rec), ("No meetings yet", "Who was there, what was said, and the topics to follow up.",
-                                                          "+ Meeting", lambda: self.new_meeting()), self.rest)
+                                                          "+ Meeting", lambda: self.new_meeting(),
+              (self.excel_btn.text(), self.excel_btn.click, self.excel_btn.toolTip())), self.rest)       # Excel is a way in too (ER2)
 
     def show(self, mid):
         self.mid = mid

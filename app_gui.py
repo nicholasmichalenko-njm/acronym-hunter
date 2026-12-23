@@ -6,7 +6,6 @@ import shutil
 import atexit
 import time
 from counted import s as _pl
-
 # ==============================================================================
 # 1. ZERO-FOOTPRINT FOLDER SANDBOX & OFFLINE NETWORK KILL-SWITCH
 #    (Must execute BEFORE importing OCR, OpenCV, or Office libraries)

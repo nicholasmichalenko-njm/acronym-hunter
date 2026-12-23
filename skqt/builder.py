@@ -30,7 +30,6 @@ import structparts as SP
 from . import design as D
 from .structure import StructurePage
 from counted import s as _pl
-
 PART_COLOR = {"cover": "#64748B", "title": "#64748B", "front": "#6B4E9B", "body": "#2E7D5B", "appendix": "#A35A1E",
               "back": "#64748B"}
 

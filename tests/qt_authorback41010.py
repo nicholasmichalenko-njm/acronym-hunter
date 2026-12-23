@@ -13,6 +13,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SHRED_CLASSIC"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
+import saydate
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
@@ -173,7 +174,7 @@ check("an empty box never empties what the effort holds", SB.get(pg.rec(), RISK)
 SD.setup_of(M).setdefault("due", {})[RISK] = days(-1)
 pg.refresh(); app.processEvents()
 check("past its section's date, a storyboard still out is Late, and its author is first", pg.line.text() == "2 authors: 1 out, 2 back, 1 late (Lee Okafor)."
-      and pg.table.item(0, 0).text() == "Lee Okafor" and pg.table.item(0, 3).text() == "1" and pg.table.item(0, 5).text() == days(-1), pg.line.text())
+      and pg.table.item(0, 0).text() == "Lee Okafor" and pg.table.item(0, 3).text() == "1" and pg.table.item(0, 5).text() == saydate.day(days(-1)), pg.line.text())
 SD.setup_of(M)["due"][RISK] = "Pink Team"
 pg.refresh(); app.processEvents()
 check("... a due date that is a stage's name is never late", pg.line.text() == "2 authors: 1 out, 2 back, 0 late.", pg.line.text())
