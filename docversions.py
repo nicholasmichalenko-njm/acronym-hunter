@@ -20,8 +20,7 @@ from docpaths import PathsMixin                    # 3.78.0: where the files are
 
 VERSION_WORDS = re.compile(
     r"(?<![a-z])(?:amend(?:ment)?|amd|mod(?:ification)?)[\s_.-]*(?:no\.?\s*)?\d{4}(?![a-z0-9])|"     # 4.83.0: Amendment 0002
-    r"(?<![a-z])(?!(?<=[a-z0-9]-\d\d-)r-?\d{3})"                     # 4.310.0 (D38): NOIA-26-R-0042 is a solicitation number, not
-    r"(?:amend(?:ment)?|amd|mod(?:ification)?|ver(?:sion)?|v|r)[\s_.-]*(?:no\.?\s*)?\d{1,3}(?![a-z0-9])|"     # revision 4
+    r"(?<![a-z])(?!(?<=[a-z0-9]-\d\d-)r-?\d{3})(?:amend(?:ment)?|amd|mod(?:ification)?|ver(?:sion)?|v|r)[\s_.-]*(?:no\.?\s*)?\d{1,3}(?![a-z0-9])|"  # D38: not 26-R-0042
     r"(?<![a-z])rev(?:ision)?[\s_.-]*(?:\d{1,3}|[a-z])?(?![a-z])|"
     r"(?<![a-z])(?:draft|final|updated?|conformed|clean|redline|copy)(?![a-z])|\(\d+\)|"
     r"\b\d{4}[-_.]\d{2}[-_.]\d{2}\b|\b\d{1,2}[-_.]\d{1,2}[-_.]\d{2,4}\b|"

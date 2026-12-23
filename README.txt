@@ -5706,8 +5706,8 @@ ONE ORANGE BUTTON, EMPTY PAGES AND TABLES (4.309.0)
   - Dates on screen read Jan 16, with the year when it is not this one. Files the app writes keep their dates as they were.
 
 THE COLOR KEY, DELIVERABLES AND COPY REVIEW (4.310.0)
-  - Acronyms > Decide: Key, beside Filter, shows what each color means and folds away again. Current page only and the
-    two other check boxes are in Filter.
+  - Acronyms > Decide: Key, beside Filter, shows what each color means and folds away again. Include comments, Show
+    Not a term and Keep my zoom and place are in Filter.
   - Technical Editing > Copy Review opens on the first finding not decided yet. Accept or Skip goes on to the next one.
   - Submit > Deliverables lists yours first. Under them, one line says how many more the customer's documents name; click
     it for the list, with Add and Not ours on each.

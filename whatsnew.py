@@ -8,7 +8,7 @@ WHATS_NEW = {
                 "click it for the list.",
                 "Setup's preview is on white paper in both looks. Calendar's month bar is quieter, and Rules and Drafts keep the same margins as "
                 "the other pages.",
-                "A solicitation number with a hyphen before its version word stays whole in a document's name."],
+                "A solicitation number such as NOIA-26-R-0042 stays whole in a document's name."],
     "4.309.0": ["Every page has one orange button, the next thing to do. It is the last one on the right of the top bar, or in the middle of a "
                 "page with nothing on it. On Copy Review it is Review, then Accept once the draft has been reviewed.",
                 "A page with nothing on it says so in one line, with the button that starts it, on Redline Check, Exceptions, My Work, Style Sheet, "
