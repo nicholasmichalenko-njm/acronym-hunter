@@ -7,7 +7,7 @@ import setupdoc as SD
 
 KIND_WORDS = {"task": "Task", "question": "Question for you", "custqa": "Customer question", "deliverable": "Deliverable",
               "graphic": "Graphic need", "section": "Section", "requirements": "Requirements", "stage": "Stage",
-              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status"}
+              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status", "job": "Job"}
 
 
 def _is(person, names):
@@ -83,6 +83,12 @@ def for_effort(name, info, person, load_matrix=True):
             if _is(person, g.get("owner")) and g.get("status") != "Done":
                 items.append({"kind": "graphic", "text": g.get("concept", ""), "due": "", "id": g["id"],
                               "where": " ".join(x for x in (g.get("status", ""), g.get("section", "")) if x)})
+    except Exception:
+        pass
+    try:                                                  # 4.307.0 (BD-D): jobs of the effort given to them by name
+        import jobpeople as JP
+        for key, text, state in JP.named(W.Workspace(root, name), path, person):
+            items.append({"kind": "job", "text": text, "due": "", "id": key, "where": state})
     except Exception:
         pass
     if load_matrix:

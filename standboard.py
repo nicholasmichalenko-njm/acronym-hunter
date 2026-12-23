@@ -194,7 +194,7 @@ def _by_document(b):
     for got in kids.values():
         for _j, k in got:
             docs.append(dict(k))
-    rest = [dict(j, kids=[]) for j in b["jobs"] if j["key"] not in DL.BY_DRAFT]
+    rest = [dict(j, kids=[]) for j in b["jobs"] if j["key"] not in DL.BY_DRAFT and not j.get("partly")]
     if not rest:                                           # every line of theirs left out
         b["docs"] = docs
         return b
@@ -202,6 +202,20 @@ def _by_document(b):
     whole["go"] = dict(next((k for k in rest if k["state"] != DL.COMPLETE), rest[0])["go"])
     b["docs"] = docs + [whole]
     return b
+
+
+def pick(b, keep):
+    """The board with only the rows keep(key) says yes to (4.307.0, BD-D: Mine). A job kept only for some of its documents is
+    marked partly: it holds those, and what a person works on is them, not the job."""
+    jobs = []
+    for r in b["jobs"]:
+        kids = [dict(k) for k in r["kids"] if keep(k["key"])]
+        if keep(r["key"]) and (len(kids) == len(r["kids"]) or r["key"] not in DL.BY_DRAFT):
+            jobs.append(dict(r, kids=kids))
+        elif kids:
+            jobs.append(_rolled(dict(r, partly=True), kids, "document" if r["key"] == "shred" else "draft", "documents" if r["key"] == "shred" else "drafts"))
+    have = {k["go"]["doc"] for r in jobs for k in r["kids"]}
+    return _by_document(dict(b, jobs=jobs, drafts=[d for d in b["drafts"] if d["id"] in have or not d["file"] and keep("documents")]))
 
 
 def put(b, s, doc=""):
@@ -240,7 +254,7 @@ def leaves(b):
     """Every row a person works on, in the jobs' order: a job done draft by draft gives its drafts."""
     out = []
     for r in (b or {}).get("jobs") or []:
-        out += r["kids"] if r["key"] in DL.BY_DRAFT and r["kids"] else [r]
+        out += r["kids"] if (r["key"] in DL.BY_DRAFT or r.get("partly")) and r["kids"] else [r]
     return out
 
 
@@ -254,7 +268,7 @@ def next_key(b, stop=None, may=lambda page: True):
     if stop:
         for key in (f"{stop.get('job')}|{stop.get('doc')}" if stop.get("doc") else "", stop.get("job") or ""):
             r = rows.get(key)
-            if r is not None and ok(r) and not (r["kids"] and r["key"] in DL.BY_DRAFT):
+            if r is not None and ok(r) and not (r["kids"] and (r["key"] in DL.BY_DRAFT or r.get("partly"))):
                 return key
     todo = [r for r in leaves(b) if ok(r)]
     begun = next((r for r in todo if r["state"] in (DL.IN_PROGRESS, DL.LOOK_AGAIN)), None)
