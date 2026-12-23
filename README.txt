@@ -1558,8 +1558,9 @@ WHAT COMPLETE MEANS, IN EACH TOOL (4.299.0)
   - Leave out a line, at the bottom of the list, is for the proposal manager and Admin. A line left out is not counted.
   - The list locks nothing: every button works as before. A program has no line, since it has no proposal to finish.
   - Audit checks a Word draft against the customer's fonts, sizes, line spacing, space between paragraphs and margins
-    from Submission rules, in the body and in tables. The page limit is read from the page count Word saved in the file.
-  - Kept in work_record.json in the effort's working folder, with no document text.
+    from Submission rules, in the body and in tables. The page limit line is counted by Submission
+    Check, from the final PDF; until it has run, the line says the limit and Not counted yet.
+  - Kept in work_record.json in the effort's working folder, with no text from the draft.
 COPY REVIEW KEEPS YOUR PLACE (4.298.0)
   - Every Accept and Skip is saved with the effort as you make it, with who and when. Pick a draft: before you press
     Review, the line above the list says when it was reviewed and how many findings are to decide, accepted and skipped.

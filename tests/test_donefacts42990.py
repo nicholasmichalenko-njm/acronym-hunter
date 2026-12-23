@@ -108,6 +108,11 @@ check("the list was never exported", f["exported"]["left"] == 1)
 DF.exported(WR.Record(ws), ws, path)
 check("exported", facts("acronyms")["exported"]["left"] == 0)
 L = E.EffortList(path, "Kestrel").load(); L.rows["KSF"]["Definition"] = "Kestrel Science Facility"; L.pending = True; L.save()
+import programdocs as PDX
+_was, PDX.merged = PDX.merged, None                       # a list already open is used as it is, its workbook not read again
+got = DF.facts("acronyms", ws, path, None, L)
+PDX.merged = _was
+check("the open list counts the same as its file", got.get("meaning") == facts("acronyms")["meaning"] and got.get("exported") == facts("acronyms")["exported"], got)
 check("a meaning changed since: export again", facts("acronyms")["exported"]["left"] == 1)
 lib.add(docx("Kestrel Volume I rev 2.docx", "The KTV flies twice."), [{"x": "The KTV flies twice."}], doc_id=vol["id"], role="reference", category="ours", draft=True)
 f = facts("acronyms")

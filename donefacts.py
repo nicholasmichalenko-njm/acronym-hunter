@@ -2,10 +2,11 @@
 files each time a page opens, and what a by-eye tick is given on (basis), so a tick says look again when that changed.
 A part that cannot be read, or that has nothing in it yet, is left out: it is not done, and never counted as done.
 
-facts(job, ws, effort_path, M) -> {line: {"left", "total", "detail", "wait", "none", "parts"}, "basis": {}, "label": ""}
+facts(job, ws, effort_path, M, L) -> {line: {"left", "total", "detail", "wait", "none", "parts"}, "basis": {}, "label": ""}
     for documents, shred, matrix, setup, acronyms, graphics, redline and submit; Technical edit and Formatting are
     read from the work record, where Copy Review and Audit write them (by_draft adds the page limit)
-exported(rec, ws, effort_path, who), decided(rec, n, total, who): what the Acronyms pages tell the record
+    L: the effort's acronym list when it is open already (reading a long one from its workbook takes half a second)
+exported(rec, ws, effort_path, who, L), decided(rec, n, total, who): what the Acronyms pages tell the record
 Rules only (No AI); no Qt; nothing leaves the PC."""
 import hashlib, json, os
 
@@ -20,8 +21,8 @@ def _n(n, one, many=None):
     return f"{n} {one if n == 1 else many or one + 's'}"
 
 
-def facts(job, ws, effort_path="", M=None):
-    fn = _JOBS.get(job)
+def facts(job, ws, effort_path="", M=None, L=None):
+    fn = _JOBS.get(job) if job != "acronyms" else lambda *a: _acronyms(*a, L=L)
     if ws is None or fn is None:
         return {}
     try:
@@ -78,7 +79,7 @@ def _shred(ws, effort_path, M):
 def _filled(M):
     """{section label: it, or a section under it, holds a piece}"""
     import setupdoc as SD
-    held = {lab for lab, ids in SD.placed_in(M).items() if ids}
+    held = {lab for it in SD.all_items(M) for lab in SD.item_sections(M, it)} & set(SD.labels(M))
     up = {p for lab in held for p in SD._parents(M, lab)}
     return {lab: lab in held or lab in up for lab in SD.labels(M)}
 
@@ -115,9 +116,10 @@ def _setup(ws, effort_path, M):
 
 
 # ------------------------------------------------------------------ acronyms
-def _list_rows(effort_path):
+def _list_rows(effort_path, L=None):
     import programdocs as PD
-    L = PD.merged(effort_path) if effort_path else None
+    if L is None and effort_path:
+        L = PD.merged(effort_path)
     return [r for r in (L.rows.values() if L is not None else ()) if (r.get("Status") or "In the list") != "Not a term"]
 
 
@@ -125,7 +127,7 @@ def _list_sig(rows):
     return _sig(sorted([str(r.get("Term") or ""), str(r.get("Definition") or "").strip()] for r in rows))
 
 
-def _acronyms(ws, effort_path, M):
+def _acronyms(ws, effort_path, M, L=None):
     import acrchecks as AK
     import acrreview as AR
     import draftvols as DV
@@ -153,7 +155,7 @@ def _acronyms(ws, effort_path, M):
     else:
         out["scanned"] = {"left": 1, "detail": "No draft yet"}
     was = ((rec.job("acronyms", DL.EFFORT) or {}).get("lines") or {}).get("exported") or {}
-    rows = _list_rows(effort_path)
+    rows = _list_rows(effort_path, L)
     if rows:
         marked = set(AR.marked(ws))
         none = [r for r in rows if not str(r.get("Definition") or "").strip()]
@@ -167,9 +169,9 @@ def _acronyms(ws, effort_path, M):
     return out
 
 
-def exported(rec, ws, effort_path, who=None):
+def exported(rec, ws, effort_path, who=None, L=None):
     """The acronym list was exported as it is now."""
-    return rec.note("acronyms", DL.EFFORT, {"exported": {"left": 0, "sig": _list_sig(_list_rows(effort_path))}}, who=who)
+    return rec.note("acronyms", DL.EFFORT, {"exported": {"left": 0, "sig": _list_sig(_list_rows(effort_path, L))}}, who=who)
 
 
 def decided(rec, left, total, who=None):

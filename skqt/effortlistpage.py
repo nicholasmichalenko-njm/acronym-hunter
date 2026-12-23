@@ -485,7 +485,7 @@ class EffortListPage(QWidget):
         if made and self.host.ws is not None and os.path.normcase(s.effort.path) == os.path.normcase(self.host.effort_path or ""):            # 4.299.0 (BD-B): exported as it is now
             import donefacts as DF
             import workrecord as WR
-            DF.exported(WR.Record(self.host.ws), self.host.ws, self.host.effort_path, self.host.finish_line.me()); self.host.finish_line.soon()
+            DF.exported(WR.Record(self.host.ws), self.host.ws, self.host.effort_path, self.host.finish_line.me(), s.effort); self.host.finish_line.soon()
         self.host.toast(f"Acronym lists exported: {len(made or [])} file(s)")
         return made
 

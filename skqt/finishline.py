@@ -6,6 +6,8 @@ donefacts.py, and the effort's work record. Nothing leaves the PC.
 
 JOB_OF {page: job}. FinishLine(window): show_for(step), refresh(), soon() (after a change, once the person pauses),
 decided(left, total) (Decide's count, written a moment later so deciding stays fast)."""
+import os
+
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFrame, QGridLayout, QMenu, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
@@ -67,6 +69,12 @@ class FinishLine(QPushButton):
         h = self.main
         return {"techedit": lambda: h.techedit_page.draft.currentData(), "audit": lambda: h.audit_page.shown_path()}[self.step]() or ""
 
+    def listing(self):
+        """The effort's acronym list as the Acronyms page holds it now, or None (then it is read from its file)."""
+        L = getattr(getattr(getattr(self.main, "acronym_page", None), "session", None), "effort", None)
+        same = L is not None and os.path.normcase(L.path or "") == os.path.normcase(getattr(self.main, "effort_path", "") or "")
+        return L if same else None
+
     def me(self):
         from .modes import settings
         return ((settings() or {}).get("my_name") or "").strip() or None
@@ -85,7 +93,8 @@ class FinishLine(QPushButton):
             place = WR.where(ws, path)
             facts = DF.by_draft(job, ws, rec, place, path, customer_rows(ws)) if job == "formatting" else {}
         else:
-            facts = DF.facts(job, ws, getattr(h, "effort_path", "") or "", h.review.M if h.review is not None else None)
+            facts = DF.facts(job, ws, getattr(h, "effort_path", "") or "", h.review.M if h.review is not None else None,
+                             self.listing() if job == "acronyms" else None)
         self.basis = facts.get("basis") or {}
         return rec, place, DL.status(job, facts, rec, place, DL.left_out(ws))
 
@@ -153,7 +162,7 @@ class FinishLine(QPushButton):
         ok = DL.tick(rec, s["job"], line, on, place, basis if part else self.basis.get(line), self.me(), part)
         if not ok:
             self.main.status("The effort's work record cannot be written now, so the tick was not kept. Try again in a moment.")
-        diag.activity("done_line_ticked", on=on)
+        diag.activity("done_line_ticked", n=int(bool(on)))
         self.refresh()
         return ok
 
@@ -187,6 +196,7 @@ class Panel(QDialog):
         """rows {line, or line:document: (the tick or mark, the words on the right)}"""
         body = QWidget(); g = QGridLayout(body); g.setContentsMargins(0, 0, D.SPACE["s"], 0)
         g.setHorizontalSpacing(D.SPACE["m"]); g.setVerticalSpacing(D.SPACE["s"]); g.setColumnStretch(1, 1)
+        on = next((k for k, (m, _r) in self.rows.items() if m.hasFocus()), None)
         self.rows = {}
         for x in s["lines"]:
             parts = x.get("parts")
@@ -195,7 +205,12 @@ class Panel(QDialog):
                 self._row(g, f"{x['line']}:{p['key']}", p["name"], p, tick=True, part=p, line=x["line"])
             for says in (x.get("says") or [])[:4]:
                 g.addWidget(D.label(says, "muted"), g.rowCount(), 1, 1, 2)
+        was = self.scroll.takeWidget()                   # the box just ticked is in it: let its click finish first
+        if was is not None:
+            was.hide(); was.deleteLater()
         self.scroll.setWidget(body)
+        if on in self.rows:                              # the keyboard stays on the line it was on
+            self.rows[on][0].setFocus()
         self.scroll.setMinimumHeight(min(body.sizeHint().height() + 4, 460))
 
     def _row(self, g, key, words, x, tick, part=None, line=None):
