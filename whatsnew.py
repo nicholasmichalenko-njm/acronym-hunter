@@ -3,7 +3,7 @@ Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Te
 
 WHATS_NEW = {
     "4.305.0": ["Marking a formatting rule in Shred opens no window. The menu shows what the piece sets, its value, where it applies and what "
-                "the effort uses now. Confirm it, or choose Use 12 pt for Kestrel, or Keep 11 pt, and Flag It (with your effort's name).",
+                "the effort uses now. Confirm it, or choose Use 12 pt (the button names your effort) or Keep 11 pt, and Flag It.",
                 "Formatting in the menu opens on the effort, titled with its name, with What the Customer Requires first: each rule, a link to its "
                 "piece in Shred, what the effort uses, Met or Not met, and the button that settles it. Global Standards is one click away.",
                 "The matrix and its Excel export have a Formatting group: the customer's formatting rules, with their source and status. None of them "
