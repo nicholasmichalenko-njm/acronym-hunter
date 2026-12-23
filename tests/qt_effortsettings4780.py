@@ -53,9 +53,8 @@ check("... Customer information shows the same values", CI.fact(rec, "Customer",
       and CI.fact(rec, "Solicitation number", L2)["value"] == "FA8811-26-R-0099")
 check("... and Customer is the first fact on Customer information", CI.LABELS[0] == "Customer")
 w.go("custinfo"); app.processEvents()
-row = lambda lab: next(r for r in range(cp.facts.rowCount()) if cp.facts.item(r, 0).text() == lab)
-check("... on the page itself", cp.facts.item(row("Solicitation number"), 1).text() == "FA8811-26-R-0099"
-      and cp.facts.item(row("Customer"), 1).text() == "Office of Orbital Logistics")
+check("... on the page itself", cp.shown("Solicitation number") == "FA8811-26-R-0099"
+      and cp.shown("Customer") == "Office of Orbital Logistics")
 
 # typed on Customer information: Effort Settings and the effort list follow
 cp.set_value("Solicitation number", "FA8811-26-R-0100"); app.processEvents()
@@ -71,8 +70,8 @@ cp.set_value("Proposal due", "December 15, 2026, 2:00 p.m. Eastern Time"); app.p
 rec = RR.Record(w.ws.root)
 check("Proposal due typed on Customer information sets the effort's due date and zone", rec.data["due"] == "2026-12-15T14:00"
       and rec.data["zone"] == "ET", (rec.data["due"], rec.data["zone"]))
-check("... and reads back as the same value", cp.facts.item(row("Proposal due"), 1).text() == RR.due_text("2026-12-15T14:00", "ET"),
-      cp.facts.item(row("Proposal due"), 1).text())
+check("... and reads back as the same value", cp.shown("Proposal due") == RR.due_text("2026-12-15T14:00", "ET"),
+      cp.shown("Proposal due"))
 cp.set_value("Proposal due", "sometime next month"); app.processEvents()
 check("... words with no date change nothing", RR.Record(w.ws.root).data["due"] == "2026-12-15T14:00")
 w.go("record"); app.processEvents()
@@ -80,7 +79,7 @@ check("Effort Settings shows that due date", rp.due_date.date() == QDate(2026, 1
 rp.due_date.setDate(QDate(2026, 12, 18)); rp.flush()
 check("changing the date on Effort Settings is kept a moment later", RR.Record(w.ws.root).data["due"] == "2026-12-18T14:00")
 w.go("custinfo"); app.processEvents()
-check("... and Customer information shows the new date", cp.facts.item(row("Proposal due"), 1).text() == RR.due_text("2026-12-18T14:00", "ET"))
+check("... and Customer information shows the new date", cp.shown("Proposal due") == RR.due_text("2026-12-18T14:00", "ET"))
 
 # stages: kept without Save stages
 w.go("record"); app.processEvents()

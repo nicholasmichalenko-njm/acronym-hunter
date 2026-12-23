@@ -346,7 +346,7 @@ def write(folder, parts, lib=None):
 
 # ------------------------------------------------------------------ 2.92.0: everything newer, kept in the readable copy
 MORE_FILES = [
-    ("Effort details.csv", "The effort's banner: proposal manager, client, solicitation, sensitivity, the submission's time zone and the effort's own spots."),
+    ("Effort details.csv", "The effort's banner: proposal manager, customer, solicitation, sensitivity, the submission's time zone and the effort's own spots; and every filled fact of the customer profile."),
     ("Calendar.xlsx", "Every date the effort has (the due date, stage plans, tasks, due dates, reviews and meetings) with times, time zones, owners, places and details. Calendar.csv is the same; Calendar.ics opens in Outlook."),
     ("Post-submission checklist.xlsx", "What the team does after submission: owners, due dates, status, who finished each and when, notes."),
     ("Library documents.csv", "Every document in the effort's library (customer, bidders, Q&A, ours): category, folder, tags, role, versions and where each file is."),
@@ -373,7 +373,10 @@ def more(rec, lib, data_dir="", info=None):
         rows = [["Proposal manager", idt.get("pm", "")], ["Customer", info.get("client", "")], ["Solicitation", info.get("solicitation", "")],
                 ["Sensitivity", idt.get("sensitivity", "")], ["Submission time zone", rec.zone_key() if hasattr(rec, "zone_key") else rec.data.get("zone", "")],
                 ["Proposal due", rec.data.get("due", "").replace("T", " ")]]
-        rows += [[f.get("label", ""), f.get("value", "")] for f in idt.get("fields", [])]
+        import custinfo as CI                                              # 4.327.0 (OS-2, call h): the customer profile's facts too
+        known = {x.casefold() for x in CI.LABELS}
+        rows += [[f.get("label", ""), f.get("value", "")] for f in idt.get("fields", []) if str(f.get("label", "")).casefold() not in known]
+        rows += [[x["label"], x["value"]] for x in CI.rows(rec) if x["value"] and x["label"] not in CI.SHARED]
         out["Effort details.csv"] = (["Detail", "Value"], rows)
         out["Effort Response Team.csv"] = (["Name", "Role"], [[m.get("name", ""), m.get("role", "")] for m in rec.data.get("team", [])])
         out["Customer contacts.csv"] = (["Name", "Title", "Organization", "E-mail", "Phone", "Address", "Other", "Found in"],   # 2.96.0

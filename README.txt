@@ -5784,3 +5784,11 @@ OVERVIEW'S TABS AND THE CUSTOMER'S CARD (4.326.0)
   - Schedule holds Calendar, Tasks and Meetings. The switch at the top picks one, and it opens on the one you used last.
   - The customer's card is at the top right of Where Things Stand, with the next dates under it. Open the Profile goes to
     the Customer tab.
+
+THE CUSTOMER AS A PROFILE (4.327.0)
+  - Overview > Customer: the customer's name, department and buying office at the top, the solicitation beside them, then
+    People, The Buy, Dates and Delivery, and What They Stress (the hot buttons marked in Shred).
+  - Click a value to change it: Enter or a click elsewhere keeps it, Esc leaves it. Click a person's name to change the
+    contact. Under each value is where it came from. A tag names what in the app uses it.
+  - What is not filled in is one line at the end. Click it for the list, with where each is usually found.
+  - The readable copy in the effort's backup (Effort details.csv) has every filled fact.

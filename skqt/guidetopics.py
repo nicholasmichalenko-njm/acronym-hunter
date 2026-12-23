@@ -89,6 +89,16 @@ TOPICS = [
    "Press Add a rule... for a rule you found yourself.",
    "Use the new due date takes a changed due date into the effort."],
   ["Rule and Date in Shred fill this page from the customer's words."]),
+ ("custinfo", "Overview", "Customer",
+  "The customer as a profile: who they are and who buys, the people there, what is being bought, the dates and where the "
+  "proposal goes, and what they stress.",
+  "You need a name, a number or a date of the customer's, or found one to add.",
+  ["Click a value to change it. Enter keeps it; Esc leaves it as it was. Only the proposal manager changes Proposal due.",
+   "Under each value is where it came from. In Shred, Customer info takes a value from the customer's own words, with its page.",
+   "A tag names what in the app uses a value. No tag: only this page, the effort workbook and the backup's copy have it.",
+   "+ Contact adds a person. Click a person's name to change them.",
+   "The line at the end says how many are not filled in. Click it for the list, with where each is usually found."],
+  ["Customer, Solicitation number and Proposal due are the same values as on Effort Settings."]),
  ("deliverables", "Overview", "Deliverables",
   "Every deliverable of the effort on one board: volumes, forms, plans and CDRLs, with owner, status, pages against "
   "the limit and what is missing.",
@@ -788,7 +798,7 @@ for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections i
         if _t[0] == _k and isinstance(_t[5], list):
             _t[5].append(_line)
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
-_ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home calendar tasks record meetings exportall library read compare "
+_ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home custinfo calendar tasks meetings record exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
           "acronyms acrlist lists techedit stylesheet readability graphicsreview drafts reviews truth redline rcheck exceptions "
           "deliverables finalcheck qa checks postsub keywords globalstd styles prodstd formatstd layoutstd designs qpstd studio templates profiles rules refs "
