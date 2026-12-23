@@ -96,4 +96,17 @@ got = FL.pages(WS(last(v, FC.FAIL, "53 of 53 pages counted, every page counted; 
 check("over", got == {"left": 3, "detail": "3 over: 53 of 50 pages"}, got)
 w = WS(last(v, FC.PASS, "48 of 52 pages counted; the limit is 50 (Volume I).")); os.utime(v, (1, 1))
 check("the file was saved since: count again", FL.pages(w, v, rows)["left"] == 1, FL.pages(w, v, rows))
+# a document read before 4.299.0: its saved results are worked out again, so the new customer values appear
+import json as _J, tempfile as _T, docversions as _DV
+_d = os.path.join(_T.mkdtemp(), "documents"); _lib = _DV.Library(_d)
+_x = "Tables shall be single-spaced. Use at least 6 points between paragraphs."
+_src = os.path.join(os.path.dirname(_d), "Section L.txt"); open(_src, "w").write(_x)
+_doc, _v = _lib.add(_src, [{"x": t} for t in _x.split(". ")], role="matrix")
+os.makedirs(os.path.join(_d, "found"), exist_ok=True)
+_p = os.path.join(_d, "found", _v["id"] + ".json")
+_J.dump({"rules": 1, "sha": _v.get("sha256", ""), "found": {}}, open(_p, "w"))
+SR._FOUND.clear(); SR._BUILT.clear()
+_got = {k[1] for k in (tuple(x[:2]) for x in SR._found_for(_lib, _v).values())}
+check("results saved by the older rules are read again", {SR.LINES_TABLES, SR.BETWEEN} == _got, _got)
+check("... and kept under the new number", _J.load(open(_p))["rules"] == SR.RULES > 1)
 print(f"{sum(checks)}/{len(checks)}"); sys.exit(0 if all(checks) else 1)

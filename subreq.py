@@ -107,7 +107,8 @@ def find(sentence):
         out.append(("Format", "Page size", "8.5 x 11" if "8" in m.group(0) else m.group(0)))
     m = SPACING.search(s)
     if m:
-        tables = re.search(r"\b(?:tables?|figures?|graphics?|charts?)\b", s, re.I) and re.search(r"\b(?:may|can|allowed)\b", s, re.I)
+        tables = re.search(r"\b(?:tables?|figures?|graphics?|charts?)\b", s, re.I) and (
+            re.search(r"\b(?:may|can|allowed)\b", s, re.I) or re.match(r"\W*(?:(?:all\s+)?text\s+(?:in|within)\s+)?(?:the\s+|all\s+)?(?:tables?|figures?|graphics?|charts?)\b", s, re.I))
         out.append(("Format", LINES_TABLES if tables else "Line spacing", (m.group(1) or m.group(2)).lower() + "-spaced"))   # 4.299.0: the tables' own
     m = PARA_SPACE.search(s)
     if m:
@@ -168,7 +169,7 @@ def key_of(kind, subject):
 
 
 # ------------------------------------------------------------------ the register
-RULES = 1                      # 2.82.0: bump when find() changes, so saved results are worked out again
+RULES = 2                      # 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0, spacing in tables and between paragraphs
 _FOUND = {}                    # (library folder, version id, fingerprint) -> what that version's text sets
 _BUILT = {}                    # (library folder, library signature) -> build(lib)
 
