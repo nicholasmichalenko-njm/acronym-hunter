@@ -28,7 +28,7 @@ import keydatemark as KM
 from . import design as D
 from . import shredcardview as CV
 
-WIDTH = 300                      # the menu's width; the page keeps the rest
+WIDTH = 304                      # the menu's width; the page keeps the rest (4.324.0: 300 to 304, for the focus edge in a button's size)
 OWN = 96 / 72                    # the page at its own size: a point of the PDF at the screen's 96 pixels to the inch
 KEEP_KEYS = ("Return", "Esc", "Ctrl+A")     # the page's keys that stay in the menu's mode (answer 1: Enter and Esc)
 FOLD_FILE = "shred_menu.json"    # the groups folded, on this PC (To confirm 2)
