@@ -98,6 +98,9 @@ im = bar.grab().toImage(); c = im.pixelColor(im.width() // 6, im.height() // 2)
 t = D.tokens()
 check("Calendar's month bar is quiet: the panel's color, not the accent", c.name() == t["surface2"].lower(), (c.name(), t["accent"]))
 check("... and its month reads (4.5 to 1)", ratio(t["text"], c.name()) >= 4.5, c.name())
+arrow = cal.findChild(QWidget, "qt_calendar_nextmonth").grab().toImage()
+best = max(ratio(arrow.pixelColor(x, y).name(), c.name()) for x in range(arrow.width()) for y in range(arrow.height()))
+check("... and so do its arrows (3 to 1)", best >= 3, round(best, 1))
 import time
 from skqt.motion import RailMarker
 m = w.findChild(RailMarker)
