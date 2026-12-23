@@ -246,5 +246,31 @@ got = AFB.redrawn(two, {AFB.MOVED: {"p": [["QZT", [0, 0, 100, 100], [200, 0, 240
 check("a large old box around a smaller find: the large one is the one that moves",
       [x["box"] for x in got] == [(200, 0, 240, 20), (10, 10, 30, 20)], got)
 
+# ---- Graphify review of PR 143: one Undo takes back one move, though the same move was made before
+class Ws(dict):
+    def set(self, k, v):
+        self[k] = v
+
+
+a, b = ["QZT", [0, 0, 10, 10], [5, 0, 15, 10], 0], ["QZT", [5, 0, 15, 10], [0, 0, 10, 10], 0]
+ws = Ws({AFB.MOVED: {"p": [a, b, list(a)]}})
+AFB._drop(ws, AFB.MOVED, "p", a)
+check("Undo takes back the last move only, though the first was the same", ws[AFB.MOVED]["p"] == [a, b], ws[AFB.MOVED])
+
+# ---- ... and a find set to letters a reading already boxes: its old box goes, that reading takes the box drawn
+READ["text"] = "KVM"
+op.go(PKEY); op.wait(); app.processEvents()
+kvm = shown("KVM")[0]
+i, f = pick("TWAS")
+was = shown("TWAS")
+tile(f).click(); app.processEvents()
+nb = (kvm[0] - 4, kvm[1] - 4, kvm[2] + 6, kvm[3] + 4)
+op.dragged(nb); app.processEvents(); wait_read(f)
+f.fix_add.click(); app.processEvents()
+check("set to KVM where KVM is boxed already: one KVM box, the one drawn, and the old TWAS box gone",
+      shown("KVM") == [tuple(nb)] and not shown("TWAS"), (shown("KVM"), nb, shown("TWAS")))
+press_undo()
+check("Undo: both as they were", shown("KVM") == [kvm] and shown("TWAS") == was, (shown("KVM"), shown("TWAS")))
+
 print(f"{sum(checks)}/{len(checks)} passed")
 hangguard.end(0 if all(checks) else 1)
