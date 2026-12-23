@@ -43,9 +43,9 @@ check("the effort switcher is there with nothing open", w.rail_effort.isVisibleT
 check("Ctrl+K is named at the foot of the menu", "Ctrl+K" in w.rail_hint.text())
 w.open_effort("Kestrel"); app.processEvents()
 NR.refresh_steps(w, force=True)
-check("each step says what is left (next), in its tip since 4.258.0 (AM1); 4.29.3: Documents carries no words in the menu",
+check("each entry says where its jobs stand, in its tip (4.302.0: as the board does; AM1: no words in the menu)",
       w.step_btns["library"].badge.text() == "" and not w.step_btns["library"].badge.isVisibleTo(w)
-      and w.step_btns["assign"].toolTip().startswith("next") and not w.step_btns["assign"].badge.isVisibleTo(w))
+      and w.step_btns["assign"].toolTip().startswith("Shred: Not started") and not w.step_btns["assign"].badge.isVisibleTo(w))
 check("the switcher names the effort", w.rail_effort.name.text().startswith("Kestrel"))
 from skqt import frame as FR
 acts = [a.text() for a in FR.effort_menu(w).actions() if a.text()]
@@ -90,17 +90,13 @@ w.rail_go("home"); app.processEvents()
 check("4.27.0: the Overview entry opens the Overview", w.stack.currentWidget() is w.overview_page and w.step_btns["home"].isChecked())
 w.go("home"); app.processEvents()                       # All cards: the Dashboard as it was
 hp = w.home_page
-check("the Overview: six step cards", [c.name.text() for c in hp.map.cards.values()] ==
-      ["Documents", "Shred", "Matrix & Outline", "Setup", "Drafts", "Submit"]
-      and hp.map.cards["library"].cap.text() == "1  NOW" and hp.map.isVisibleTo(w))
-check("... Your next step with one button", hp.map.next_title.text() == "Add the customer's documents" and "Open Documents" in hp.map.next_btn.text())
+check("All cards: no step cards and no next step (4.302.0: the board on the Overview has them)", not hasattr(hp.map, "cards") and not hasattr(hp.map, "next_btn"))
 check("... This week", hp.map.week.isVisibleTo(w))
 check("... Overview, All cards, Calendar, Tasks, the Effort Record and Meetings are its tabs (4.60.0)", w._tab_keys == [])   # 4.61.0: All cards is no tab; the Overview's are Overview, Calendar, Tasks, Meetings
 check("... no bar at the bottom of the Overview", not w.next_bar.isVisibleTo(w))
-hp.map.cards["assign"].click(); app.processEvents()
-check("a card opens its step", w.step_btns["assign"].isChecked())
-hp.map.go_next(); app.processEvents()
-check("Your next step's button opens it", w.stack.currentWidget() is w.library_page)
+w.go("overview"); app.processEvents()
+w.overview_page.stand.open_next(); app.processEvents()
+check("the board's orange button starts a new effort at Documents", w.stack.currentWidget() is w.library_page)
 # Team
 check("4.60.0: no Team entry; what it held is in the menu", "team" not in w.step_btns and {"rules", "refs"} <= set(w.step_btns))   # 4.126.0: Check a Draft is a Quick tool
 w.rail_go("rules"); app.processEvents()

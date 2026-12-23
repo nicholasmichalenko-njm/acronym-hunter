@@ -68,7 +68,7 @@ check("Draft RFP: Setup and Check are not needed and count as done", not st["set
 hp.path.steps_dialog({"check": True})
 st = {s["key"]: s for s in hp.path.now}
 check("Steps...: switch a step on for this effort", st["check"]["on"])
-check("the strip keeps the request type's note; the map above names the next step (3.96.0)", hp.path.note.text() and hp.map.next_title.text())
+check("the strip keeps the request type's note", hp.path.note.text())
 hp.path.set_type("RFP")
 # quick note
 check("Note in the top bar and Ctrl+Shift+N", w.note_btn.isVisibleTo(w) and w.note_shortcut.key().toString() == "Ctrl+Shift+N")

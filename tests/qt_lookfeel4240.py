@@ -67,10 +67,8 @@ for theme in ("light", "dark"):
     check(f"{theme}: a main button builds", b.isVisible() and b.property("kind") == "primary")
     b.close()
 
-src = open(os.path.join(os.path.dirname(HERE), "skqt", "pathmap.py"), encoding="utf-8").read()
-check("Overview: the step you are on is outlined in orange", "2px solid {t['go_mark']}" in src)
-src = open(os.path.join(os.path.dirname(HERE), "skqt", "navrail.py"), encoding="utf-8").read()
-check("the menu: a step waiting on you is marked in orange", '"now": t["rail_go"]' in src)
+src = open(os.path.join(os.path.dirname(HERE), "skqt", "standcard.py"), encoding="utf-8").read()
+check("Overview: where to go next is the one orange button (4.302.0: the board)", '"primary" if go is not None else None' in src)
 from skqt import grstyle as G
 check("Graphics Review: the plus is the same orange", G.ORANGE.upper() == D.DARK["go"])
 check("Graphics Review: its page and panels are the same charcoal", G.PAGE == D.DARK["bg"] and neutral(G.PAGE))
