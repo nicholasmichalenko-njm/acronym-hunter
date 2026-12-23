@@ -9,6 +9,9 @@ WHATS_NEW = {
                 "holds nothing until you confirm it: not Submit, the template or the macros. Rules you confirmed or marked stay as they were.",
                 "In Shred, a piece that only sets formatting is suggested as a Formatting Requirement, never as a Response Instruction. "
                 "Take the suggestion files the rule with its values."],
+    "4.302.0": ["Where Things Stand, on the Overview (your words of 2026-12-22: \"I don't know if I'd know where to begin or wait was done or half done?\"; your picks: \"A switch between the two\", \"The board replaces them\"). One board shows how far every job is, in place of your next step and the six steps. By Job lists each job; By Document lists each draft and what is left on it. A row has its count, its state and one button. Click a name with an arrow to see each draft under it.",
+                "Pick up where you stopped. The one orange button goes back to the last job you worked on, and that draft: Copy Review with the draft picked, Audit with it in the list, Shred at the page. The row says when you stopped. The line at the top of each tool and the menu's hover text give the same counts.",
+                "A draft's row shows its pages against its limit, from Submission Check's PDF or, before there is one, the Word macros' count. Over the limit, it stands out."],
     "4.301.0": ["For the Page Limit window in Word (Stationkeeper Macros 1.56.0): the app now sends Word which pages each volume's limit leaves out, the customer's smallest type, spacing and margins beside your page-limited values on Rules, and the pages each section was given in the response structure.",
                 "Rules shows the customer's space between paragraphs beside Body text's space after, in red with Fit when ours is closer than they allow, and the customer's line spacing in tables under Submission."],
     "4.300.0": ["A PDF on Acronyms > Decide scrolls like a Word file (your words of 2026-12-22: \"I def want PDF scrolling like word especially for acronyms and first use\"). Every page is in one view, one under another. The finds are the same as before, each boxed on its own page in the usual colors, and the pages you scroll to get their boxes as you reach them. After a decision the next find is selected, and the view glides to it only when it is off screen. Back, Go to page and the list beside the page work as they do on a Word file.",
@@ -786,13 +789,6 @@ WHATS_NEW = {
                "reason, or Done, with an owner and a due date; the recovery gates hold until every comment has one."],
     "3.38.1": ["Guardrails for the program itself: every release is checked to open what earlier versions saved, to use only "
                "approved packages, to stay offline, and to read the test documents as well as before."],
-    "3.38.0": ["Production > Rules: every production rule in one list (Rule 1 to 13 and your own), how each is kept, on or off "
-               "for every effort, and where its values live. Audit and Fix a Copy report each finding under its rule.",
-               "Rule 6: Fix a Copy puts every heading level's number at 0 and its text at one position; templates follow it. "
-               "Styles get a Used on column; an effort's response type renames styles (Rule 4)."],
-    "3.37.0": ["Kickoff packets: one Word file per author with everything for the sections they lead or write: the customer's "
-               "words with their source, how each is scored, objectives, hot buttons, themes, topics, answers, pages and dates.",
-               "Structure Builder shows Everything for this section. Lists to Submit is now part of the Acronym List."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

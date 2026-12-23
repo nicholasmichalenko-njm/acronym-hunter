@@ -51,8 +51,8 @@ check("Overview opens the one page, with Calendar, Tasks and Meetings beside it"
       and [w.page_tabs.tabText(i).replace("&&", "&") for i in range(w.page_tabs.count())] == ["Overview", "Customer information", "Calendar", "Tasks", "Meetings", "Authors", "Customer Q&A"],   # 4.170.0 (DH1): Customer Q&A is the Overview's   # 4.75.0; 4.117.0: Authors (M3)
       [w.page_tabs.tabText(i) for i in range(w.page_tabs.count())])
 ov = w.overview_page
-check("Overview has the link Effort settings", ov.settings_link.text() == "Effort settings" and ov.settings_link.isVisibleTo(w))
-ov.settings_link.click(); app.processEvents()
+check("Overview has the link Effort settings", ov.stand.settings_link.text() == "Effort settings" and ov.stand.settings_link.isVisibleTo(w))
+ov.stand.settings_link.click(); app.processEvents()
 rp = w.record_page
 check("... which opens the effort's settings, lit under Overview, with no tabs", w.stack.currentWidget() is rp and w.page_title.text() == "Effort Settings"
       and w.step_btns["home"].isChecked() and w._tab_keys == [], (w.page_title.text(), w._tab_keys))

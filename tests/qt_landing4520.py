@@ -75,7 +75,7 @@ check("... a place to drop a document and Choose a file...", ov.landing.drop.isV
       and ov.landing.choose_btn.text() == "Choose a file..." and ov.landing.choose_btn.isVisibleTo(w))
 check("... no All tools (4.158.0, Quick tools retired); All Efforts waits until an effort or program exists",
       not hasattr(ov.landing, "tools_btn") and not ov.landing.efforts_btn.isVisibleTo(w))
-check("... no path, no step, no counts", not ov.next_card.isVisibleTo(w) and not ov.door_row.isVisibleTo(w))
+check("... no path, no step, no counts", not ov.stand.isVisibleTo(w) and not ov.door_row.isVisibleTo(w))
 check("the menu (4.60.0): every step shows with nothing open; Calendar and Tasks are not entries", all(shown(k) for k in STEPS)
       and not {"calendar", "tasks"} & set(w.step_btns))
 check("... it shows Overview, the Standards and Formatting entries and Settings (4.158.0: Quick tools retired)",
@@ -112,11 +112,11 @@ check("... the file is in the effort's Documents (4.224.0)", any(x["name"].start
       for x in w.library_page.lib.all), [x["name"] for x in w.library_page.lib.all])
 check("the menu shows the steps, as it did before (4.60.0)", all(shown(k) for k in STEPS))
 w.go("overview"); pump()
-check("the Overview: the next step, and the doors' row with three doors under it", ov.body.isVisibleTo(w) and ov.next_card.isVisibleTo(w)
+check("the Overview: the board, and the doors' row with three doors under it", ov.body.isVisibleTo(w) and ov.stand.isVisibleTo(w)
       and not ov.landing.isVisibleTo(w) and ov.door_row.isVisibleTo(w) and list(ov.door_row.btns) == ["acronyms", "shred", "check"]
       and not hasattr(ov.door_row, "tools_btn") and ov.door_row.acceptDrops())
-check("... the row sits directly under the next step", ov.door_row.y() > ov.next_card.y()
-      and ov.door_row.y() - (ov.next_card.y() + ov.next_card.height()) < 40, (ov.next_card.geometry(), ov.door_row.geometry()))
+check("... the row sits directly under the board", ov.door_row.y() > ov.stand.y()
+      and ov.door_row.y() - (ov.stand.y() + ov.stand.height()) < 40, (ov.stand.geometry(), ov.door_row.geometry()))
 d = DVW.DoorDialog(w, w, [docx])
 labels = [d.where.combo.itemText(i) for i in range(d.where.combo.count())]
 check("the door window: the doors that take the file, the open effort first and picked", d.picked() == "acronyms" and d.list.count() == 3

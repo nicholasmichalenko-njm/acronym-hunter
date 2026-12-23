@@ -9,9 +9,9 @@ def install(hp):
     """Called while the page is built: the strip goes under the header; the two cards join the page's cards."""
     from .pathstrip import PathStrip
     hp.path = PathStrip(hp.host)
-    hp.path.compact = True                          # 3.96.0: the request type and how it is sent; the map shows the steps
+    hp.path.compact = True                          # 3.96.0: the request type and how it is sent
     hp.head.layout().addWidget(hp.path)
-    from .pathmap import PathMap                    # 3.96.0: the Dashboard as the map (canvas "Navigation", board 2)
+    from .pathmap import PathMap                    # 3.96.0; 4.302.0: This week
     hp.map = PathMap(hp)
     hp.bar.parentWidget().layout().insertWidget(0, hp.map)
     hp.meet_card = D.Card("Meeting notes", "The latest meetings and the topics they left open. Notes are taken on Meetings "
