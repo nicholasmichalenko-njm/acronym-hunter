@@ -2,7 +2,7 @@
 scrolls only when the window is smaller than the page needs; every table and tree is compact, its columns resize by
 dragging (double-click a column edge to fit it), long text ends in "..." with the full text on hover, and a table
 wider than its space scrolls left and right. Nothing here changes what a page does."""
-from PySide6.QtCore import QTimer, QEvent, QObject, QPoint, QRect, QSize, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import (QAbstractItemView, QCalendarWidget, QComboBox, QFrame, QHeaderView, QLayout, QScrollArea, QStackedWidget, QTableWidget,
                                QTreeView, QTreeWidget, QVBoxLayout, QWidgetItem)
 
@@ -186,7 +186,6 @@ class ViewTuner(QObject):
         self.app = app
         self._whole = set()
         self._held = {}                                    # 4.103.1: see hold()
-        from PySide6.QtCore import QTimer
         self.timer = QTimer(self); self.timer.setSingleShot(True); self.timer.setInterval(0); self.timer.timeout.connect(lambda: self.sweep(True))
         app.focusChanged.connect(lambda *_a: self.timer.start())
         self.tick = QTimer(self); self.tick.setInterval(2000)          # a box or a table made on a page already shown
@@ -311,7 +310,8 @@ def tune(view):
         sized_to_text = vh.count() > 0 and vh.sectionResizeMode(0) == QHeaderView.ResizeToContents
         if not sized_to_text and not view.property("sk_rows_fixed"):     # 2.93.0: tables of pickers keep their row height
             vh.setDefaultSectionSize(ROW_H)                 # rows a table sizes to their text keep that size
-            view.model().rowsInserted.connect(lambda *_a: QTimer.singleShot(0, view, lambda: roomy(view)))
+            soon = QTimer(view); soon.setSingleShot(True); soon.setInterval(0); soon.timeout.connect(lambda: roomy(view))
+            view.model().rowsInserted.connect(lambda *_a: soon.start())     # once, however many rows were added
             roomy(view)
         _hover_text(view)
 
