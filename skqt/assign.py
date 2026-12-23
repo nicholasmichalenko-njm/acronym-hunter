@@ -654,7 +654,7 @@ class AssignPage(QWidget):
         right = QSplitter(Qt.Vertical)
         self.card_area = QScrollArea(); self.card_area.setWidgetResizable(True)
         self.card_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.card = QWidget(); self.card_lay = QVBoxLayout(self.card); self.card_lay.setAlignment(Qt.AlignTop)
+        self.card = QWidget(); self.card_lay = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(self.card)
         self.card_area.viewport().installEventFilter(self)              # wrapped text keeps its height; the card scrolls
         self.card_area.setWidget(self.card)
         sw = QWidget(); sv = QVBoxLayout(sw); sv.setContentsMargins(0, 0, 0, 0)

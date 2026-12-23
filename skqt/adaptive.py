@@ -2,9 +2,9 @@
 scrolls only when the window is smaller than the page needs; every table and tree is compact, its columns resize by
 dragging (double-click a column edge to fit it), long text ends in "..." with the full text on hover, and a table
 wider than its space scrolls left and right. Nothing here changes what a page does."""
-from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import (QAbstractItemView, QCalendarWidget, QComboBox, QFrame, QHeaderView, QLayout, QScrollArea, QStackedWidget, QTableWidget,
-                               QTreeView, QTreeWidget, QWidgetItem)
+                               QTreeView, QTreeWidget, QVBoxLayout, QWidgetItem)
 
 from . import nameroom
 
@@ -103,6 +103,18 @@ class FlowLayout(QLayout):
         return y + line - rect.y()
 
 
+class TopColumn(QVBoxLayout):
+    """A column that starts at the top and gives each part the height its words need at the width it has. 4.324.0: a
+    column set to AlignTop is measured by Qt at the width the words would like, so in a narrower panel (a small
+    screen, Size 125%) a note of three lines got the height of two and was cut at the top and bottom."""
+
+    def setGeometry(self, r):
+        if not self.expandingDirections() & Qt.Vertical:
+            tall = self.heightForWidth(r.width()) if self.hasHeightForWidth() else self.sizeHint().height()
+            r = QRect(r.x(), r.y(), r.width(), min(tall, r.height()))
+        super().setGeometry(r)
+
+
 class _FitArea(QScrollArea):
     """4.187.7: a fixed page is given exactly the room the window has. A page with a wrapping row (FlowLayout) asked
     QScrollArea for its height-for-width, which could be taller than the window, so its foot (the Acronyms preview)
@@ -174,7 +186,6 @@ class ViewTuner(QObject):
         self.app = app
         self._whole = set()
         self._held = {}                                    # 4.103.1: see hold()
-        from PySide6.QtCore import QTimer
         self.timer = QTimer(self); self.timer.setSingleShot(True); self.timer.setInterval(0); self.timer.timeout.connect(lambda: self.sweep(True))
         app.focusChanged.connect(lambda *_a: self.timer.start())
         self.tick = QTimer(self); self.tick.setInterval(2000)          # a box or a table made on a page already shown
@@ -299,7 +310,24 @@ def tune(view):
         sized_to_text = vh.count() > 0 and vh.sectionResizeMode(0) == QHeaderView.ResizeToContents
         if not sized_to_text and not view.property("sk_rows_fixed"):     # 2.93.0: tables of pickers keep their row height
             vh.setDefaultSectionSize(ROW_H)                 # rows a table sizes to their text keep that size
+            soon = QTimer(view); soon.setSingleShot(True); soon.setInterval(0); soon.timeout.connect(lambda: roomy(view))
+            view.model().rowsInserted.connect(lambda *_a: soon.start())     # once, however many rows were added
+            roomy(view)
         _hover_text(view)
+
+
+def roomy(view):
+    """4.324.0: rows that hold drop-downs, boxes to type in or buttons are tall enough for them, so their words are not
+    cut at the top and bottom (Add Documents, on ROW_H rows)."""
+    tall = 0
+    for r in range(min(view.rowCount(), 3)):               # every row of a table holds the same controls
+        for c in range(view.columnCount()):
+            w = view.cellWidget(r, c)
+            if w is not None:
+                tall = max(tall, w.sizeHint().height())
+    vh = view.verticalHeader()
+    if tall + 2 > vh.defaultSectionSize() and tall <= 40:   # a taller cell (a list, a picture) sets its own row
+        vh.setDefaultSectionSize(tall + 2)
 
 
 def _hover_text(view):

@@ -57,7 +57,7 @@ class DeliverableView(QWidget):
         from PySide6.QtWidgets import QScrollArea, QFrame
         for name in TABS:
             sa = QScrollArea(); sa.setWidgetResizable(True); sa.setFrameShape(QFrame.NoFrame)
-            w = QWidget(); lay = QVBoxLayout(w); lay.setAlignment(Qt.AlignTop); lay.setSpacing(D.SPACE["s"])
+            w = QWidget(); lay = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(w); lay.setSpacing(D.SPACE["s"])
             sa.setWidget(w)
             self.tabs.addTab(sa, name)
             self.panes[name] = lay

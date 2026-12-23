@@ -158,7 +158,7 @@ class Cards(QWidget):
         self.versions = QListWidget(); self.versions.itemClicked.connect(self.pick); lv.addWidget(self.versions, 1)
         split.addWidget(left)
         self.area = QScrollArea(); self.area.setWidgetResizable(True); self.area.setFrameShape(QFrame.NoFrame)
-        self.inner = QWidget(); self.col = QVBoxLayout(self.inner); self.col.setAlignment(Qt.AlignTop)
+        self.inner = QWidget(); self.col = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(self.inner)
         self.col.setSpacing(D.SPACE["s"]); self.col.setContentsMargins(0, 0, D.SPACE["s"], 0)
         self.area.setWidget(self.inner)
         split.addWidget(self.area)

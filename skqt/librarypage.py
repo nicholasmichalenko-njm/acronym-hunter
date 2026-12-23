@@ -150,7 +150,7 @@ class LibraryPage(QWidget):
         split.addWidget(mid)
         # the selected document
         self.side_area = QScrollArea(); self.side_area.setWidgetResizable(True); self.side_area.setMinimumWidth(330)
-        side = QWidget(); self.side = QVBoxLayout(side); self.side.setAlignment(Qt.AlignTop); self.side.setSpacing(D.SPACE["s"])
+        side = QWidget(); self.side = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(side); self.side.setSpacing(D.SPACE["s"])
         self.side_area.setWidget(side)
         self.d_name = D.label("Click a document", "title"); self.side.addWidget(self.d_name)
         self.d_info = D.label("", "muted"); self.side.addWidget(self.d_info)

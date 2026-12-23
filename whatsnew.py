@@ -2,6 +2,12 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.324.0": ["Buttons are always wide enough for their words. The words on the buttons of a question, such as Update Now, were cut at both ends; "
+                "so were those of a button you had picked or reached with Tab. A button no longer changes size when it is picked.",
+                "At Size 110 to 150%, or on a small screen, the Acronyms page no longer runs off the right side of the screen: its title gets smaller "
+                "and the line beside the tabs says less.",
+                "In Add Documents and other tables with choices in their rows, the rows are tall enough for the words. A choice too long for its "
+                "box ends in \"...\"."],
     "4.323.0": ["Graphics Review checks the last round (your words of 2026-12-23: \"Proceed with all and in the most efficient way\"). Comments "
                 "still open on v1 show on v2, first in Comments and faint on the picture. Whoever opened one, or a designer, presses Fixed or Not "
                 "Fixed. Deciding with some not checked asks once.",
@@ -766,13 +772,6 @@ WHATS_NEW = {
                "Not a term is for this page only; everywhere in this effort is the second choice.",
                "The tabs are On the page, Everything found and Effort list. The page shows beside the list.",
                "On the page has a document picker that follows the document open in Shred."],
-    "4.26.0": ["Shred: select pieces and a bar shows above them with the types, Combine, Split and Take the selected suggestions.",
-               "This document is shredded is a checkbox. Add missed text: drag a box, right-click inside it.",
-               "A piece typed Rule or Date has Make it checked... on its pane. Counts say not shredded.",
-               "The compliance bar moved from the Dashboard to Shred. Next: Matrix & Outline is gone from Shred."],
-    "4.25.5": ["Graphics is a page of its own, under Documents: one row per graphic, the customer's and ours.",
-               "Each row says, for its current version, whether its words are read and its acros and abs are swept.",
-               "A graphic need tagged in Shred is a row there too, with its status."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
