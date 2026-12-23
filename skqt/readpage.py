@@ -589,7 +589,7 @@ class ReadPage(QWidget):
             diag.activity("compliance_read_stopped")
             return
         if isinstance(res, CR.ReadFailed):
-            self.panel.failed("A file could not be read", f"{res.name} stopped the read ({type(res.cause).__name__}). "
+            self.panel.failed("A file could not be read", f"{res.name} was not read: {res.why}. "
                               + ("No compliance matrix was made." if self._new else "Your matrix is as it was before Read."),
                               "Open the file to check it, save it again (or as PDF), then pick it in Shred again.")
             self.host.status(f"Not read: {res.name} could not be read.")
