@@ -188,11 +188,11 @@ TOPICS = [
    "Every extraction runs the text check: Matrix & Outline > Coverage shows it file by file."]),
  ("custqa", "Overview", "The Q&A log",
   "The formal questions you submit to the customer: their exact words and where they are, your question, its status and the answer. It is the Customer Q&A tab of the Overview.",
-  "Before the questions-due date, and when the answers come back.",
+  "Before the questions-due date, and when the answers come back. Until they are sent, the Overview has a line for them.",
   ["In Shred, select a piece (or drag across words) and use Capture > Question. It quotes the customer and the "
    "place for you.",
    "Here, edit the question, its category and owner, and move it from Draft to Approved.",
-   "Export to Word or Excel, or fill the customer's own Q&A form. Exporting can mark the questions Submitted.",
+   "Export to Word or Excel, or fill the customer's own Q&A form. Exporting can mark the questions Submitted; so does Mark as Submitted.",
    "When answers arrive, add each answer and the document it came in."],
   ["Every exported question names the customer file it is about. Owner, status and notes never go out."]),
  ("datacalls", "Overview", "Data calls",

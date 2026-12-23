@@ -1,5 +1,5 @@
 """Customer Q&A (2.98.0): the formal list of questions we submit to the customer. Each row quotes the customer's exact
-wording and where it is, then our question, its category, owner and status (Draft, Approved, Submitted, Answered) and,
+wording and where it is, then our question, its category, owner and status (Draft, Approved, Submitted, Answered, Not Sending) and,
 when the answer comes back, the answer and the document it came in. Capture > Question in Review adds them from the
 page; + Question adds one by hand. Export as a polished Word document, the government Excel layout, or into the
 customer's own template; exporting can mark the questions Submitted. Rules only (No AI); nothing leaves the PC."""
@@ -14,7 +14,7 @@ from . import design as D
 
 FILTERS = ("All",) + Q.STATUSES + ("Not answered",)
 COLS = ("No.", "Status", "Category", "Document", "Where", "Their wording", "Our question", "Answer")
-TONE = {"Draft": "head", "Approved": "accent", "Submitted": "warn", "Answered": "ok"}
+TONE = {"Draft": "head", "Approved": "accent", "Submitted": "warn", "Answered": "ok"}      # Not Sending: as a heading, quiet
 
 
 class EditDialog(QDialog):
@@ -109,6 +109,9 @@ class CustQAPage(QWidget):
         self.bar.add("Approve", lambda: self.set_status("Approved"), "Ready to send")
         self.bar.add("Capture the answer...", lambda: self.capture_answer(),                 # 3.41.0
                      "The customer's answer as a capture (an objective, a key point...), its source this question")
+        self.bar.more("Mark as Submitted", lambda: self.set_status("Submitted", only=("Draft", "Approved")), "They went to the customer (an export can say so too)")   # 4.320.0
+        self.bar.more("Not Sending", lambda: self.set_status(Q.NOT_SENDING), "Keep it on the list. It holds nothing open and is left out of an export")
+        self.bar.more_sep()
         self.bar.more("Show on the page", lambda: self.show_page(), "The piece in Shred")
         self.bar.more("Earlier in the list", lambda: self.move(-1), "The numbers follow")
         self.bar.more("Later in the list", lambda: self.move(1))
@@ -156,7 +159,7 @@ class CustQAPage(QWidget):
         for q in Q.items(rec):
             if f in Q.STATUSES and q.get("status") != f:
                 continue
-            if f == "Not answered" and q.get("status") == "Answered":
+            if f == "Not answered" and q.get("status") in ("Answered", Q.NOT_SENDING):
                 continue
             if words and words not in " ".join(str(q.get(k, "")) for k in ("quote", "question", "answer", "doc", "section")).casefold():
                 continue
@@ -228,11 +231,15 @@ class CustQAPage(QWidget):
         self.fill(); self.select_id(q["id"])
         return True
 
-    def set_status(self, status):
+    def set_status(self, status, only=None):
+        """only: the statuses it applies to; a question with another one is left as it is."""
         rec = self.rec()
         sel = self.selected()
         if not sel or rec is None:
             return self.host.status("Select one or more questions first.")
+        sel = [q for q in sel if only is None or q.get("status") in only]
+        if not sel:
+            return self.host.status("Those were sent already, or are marked Not Sending.")
         for q in sel:
             Q.update(rec, q["id"], status=status)
         diag.activity("custqa_status", n=len(sel))
@@ -322,15 +329,15 @@ class CustQAPage(QWidget):
 
 
 def questions_due(rec):
-    """'Nov 20, 2026 2:00 p.m. ET' from the calendar's Questions due entry, or ''."""
+    """'Nov 20, 2026 2:00 p.m. ET' from the calendar's Questions due entry: the next one, else the last gone by; or ''."""
+    import datetime
     import effortcal as EC
     import effortrec as R
-    for e in rec.data.get("events", []):
-        if e.get("kind") == "Questions due" and e.get("date"):
-            d = R.parse_date(e["date"])
-            if d is None:
-                continue
-            return f"{d.strftime('%b')} {d.day}, {d.year}" + (f" {EC.entry_times(e)}" if e.get("start") else "")
+    got = [(R.parse_date(e["date"]), e) for e in rec.data.get("events", []) if e.get("kind") == "Questions due" and e.get("date")]
+    got = sorted((x for x in got if x[0]), key=lambda x: x[0])
+    if got:
+        d, e = next((x for x in got if x[0] >= datetime.date.today()), got[-1])
+        return f"{d.strftime('%b')} {d.day}, {d.year}" + (f" {EC.entry_times(e)}" if e.get("start") else "")
     return ""
 
 

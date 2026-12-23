@@ -910,7 +910,7 @@ class HomePage(QWidget):
         self.qa_now = Q.counts(r)
         due = questions_due(r)
         lay.addWidget(D.label(Q.summary(r) + (f"  \u00b7  Questions due {due}" if due else ""), None))
-        open_ = [q for q in Q.items(r) if q.get("status") != "Answered"]
+        open_ = Q.unsent(r) + Q.waiting(r)
         t = D.tokens()
         for q in open_[:5]:
             row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])

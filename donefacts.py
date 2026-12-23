@@ -74,10 +74,10 @@ def _shred(ws, effort_path, M):
     if not docs:
         return {}
     back = RS.Queue(ws.root).load().open_items()
-    qs = Q.items(R.Record(ws.root))
-    still = sum(1 for q in qs if q.get("status") != "Answered")
+    rec = R.Record(ws.root)
+    new, wait = len(Q.unsent(rec)), len(Q.waiting(rec))   # 4.320.0 (QA-1, call i): one with the customer waits on others
     return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left"},
-            "questions": {"left": still, "detail": f"{still} open" if still else "None open"},
+            "questions": {"left": new, "wait": wait, "detail": ", ".join(x for x in (f"{new} to send" if new else "", f"{wait} with the customer" if wait else "") if x) or "None open"},
             "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"]} for d in docs]}}
 
 

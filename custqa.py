@@ -1,6 +1,6 @@
 """The formal customer Q&A list (2.98.0): the questions we submit to the customer, each with the customer's exact
 wording quoted, where it is (document, section, page, paragraph), our question kept separate from the quote, a
-category, a status (Draft, Approved, Submitted, Answered) and, once it comes back, the customer's answer with the
+category, a status (Draft, Approved, Submitted, Answered, or Not Sending: kept, but it holds nothing open, 4.320.0) and, once it comes back, the customer's answer with the
 document it came in (usually an amendment).
 
 Kept in the effort record (record.json, "customer_qa"), numbered in the order they will be submitted. Exports:
@@ -15,7 +15,8 @@ Rules only (No AI); files are only read and written here; nothing leaves the PC.
 import datetime, getpass, os, re, uuid
 import zipfile
 
-STATUSES = ("Draft", "Approved", "Submitted", "Answered")
+NOT_SENDING = "Not Sending"                               # 4.320.0 (QA-1, call c)
+STATUSES = ("Draft", "Approved", "Submitted", "Answered", NOT_SENDING)
 CATEGORIES = ("Technical", "Management", "Contractual", "Pricing", "Format and submission", "Schedule", "Other")
 FIELDS = ("question", "quote", "doc", "section", "page", "para", "category", "status", "answer", "answer_doc", "note", "owner")
 KEY = "customer_qa"
@@ -142,13 +143,30 @@ def summary(rec):
     return f"{total} question(s): " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
 
 
+def unsent(rec):
+    """Those still to go to the customer."""
+    return [q for q in items(rec) if q.get("status", "Draft") in ("Draft", "Approved")]
+
+
+def sent(rec):
+    """Those that went, answered or not."""
+    return [q for q in items(rec) if q.get("status") in ("Submitted", "Answered")]
+
+
+def waiting(rec):
+    """Those that went and have no answer yet."""
+    return [q for q in items(rec) if q.get("status") == "Submitted"]
+
+
 def chosen(rec, statuses=None, ids=None):
-    """The questions to export: those with the statuses given (all when None), or the ids given."""
+    """The questions to export: those with the statuses given (when None, all but Not Sending), or the ids given."""
     out = items(rec)
     if ids:
         out = [q for q in out if q["id"] in ids]
     elif statuses:
         out = [q for q in out if q.get("status") in statuses]
+    else:
+        out = [q for q in out if q.get("status") != NOT_SENDING]
     return out
 
 

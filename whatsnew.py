@@ -2,6 +2,11 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.320.0": ["Questions to the Customer has its own line at the top of the Overview until the questions are sent: how many there are, how many "
+                "are approved, and when they are due. Open goes to Customer Q&A. It is on Deliverables too, and never counts as a volume to submit. "
+                "New questions after a set went out bring the line back for those only.",
+                "Customer Q&A has Mark as Submitted, and Not Sending for a question you decided to keep to yourselves.",
+                "Fixed: \"Questions were due\" counted your own open notes. It now counts the questions for the customer that were not sent."],
     "4.314.0": ["Whose job each one is (your pick of 2026-12-22: \"Role first, then assign by name\"). On the Overview's board, Mine shows the jobs that are yours and Everyone shows them all. Yours are the ones given to you by name, and the ones given to nobody that your role opens. The orange button goes to one of yours first.",
                 "Whose Jobs, on the board, is where the proposal manager gives a job to a person, or one draft of it to someone else. The name shows on its row, and the job is on that person's My Work until it is complete."],
     "4.306.1": ["Fixed: the app could close by itself while opening, or whenever its window stopped answering for five seconds. The part of the app "

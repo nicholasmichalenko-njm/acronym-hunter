@@ -1592,6 +1592,16 @@ FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
     too when the customer gives them none of their own.
   - Rules shows the customer's space between paragraphs and their line spacing in tables.
 
+QUESTIONS TO THE CUSTOMER, UNTIL THEY ARE SENT (4.320.0)
+  - A line at the top of the Overview says how many customer questions there are, how many are approved and when they are
+    due. It appears by itself with the first question, or with a Questions due date in the Calendar, and turns to a warning
+    color when they are late. Open goes to Customer Q&A.
+  - The same line is on Deliverables. It is worked out from Customer Q&A, so there is nothing to keep up to date, and it is
+    never one of the volumes to submit.
+  - Once they are sent the line is quiet and says how many are answered. New questions bring it back for those only.
+  - Customer Q&A > More: Mark as Submitted, and Not Sending. A question marked Not Sending stays on the list, holds nothing
+    open and is left out of an export.
+
 WHOSE JOB EACH ONE IS (4.314.0)
   - On the board on the Overview, Mine shows the jobs that are yours and Everyone shows them all; the one you pick is kept.
     Yours are the ones given to you by name (your name in Settings) and the ones given to nobody that your role opens.

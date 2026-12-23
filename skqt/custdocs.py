@@ -1021,6 +1021,8 @@ class DeliverablesPage(QWidget):
         top.addWidget(self.view)
         top.addWidget(D.button("+ Deliverable...", "primary", lambda: self.edit()))
         top.addWidget(D.button("Export (Excel)...", None, lambda: self.export()))
+        from .custqaline import QuestionsLine                 # 4.320.0 (QA-1): due by itself, never a card on the board
+        self.questions = QuestionsLine(host); v.addWidget(self.questions)
         self.sugg = D.Card("The customer documents name these", "Add each one the effort owes, or say it is not ours.")
         self.sugg_box = QVBoxLayout(); self.sugg.body.addLayout(self.sugg_box)
         v.addWidget(self.sugg)
@@ -1201,6 +1203,7 @@ class DeliverablesPage(QWidget):
         sg = DL.suggestions(rec, rows)
         self.sugg.setVisible(bool(sg))
         __import__("skqt.emptyview", fromlist=["x"]).deliverables(self, not self.cards and not sg)   # 4.62.0
+        self.questions.fill(__import__("skqt.custqaline", fromlist=["x"]).read(h, rec))
         for r in sg:
             line = QWidget(); hl = QHBoxLayout(line); hl.setContentsMargins(0, 0, 0, 0)
             hl.addWidget(D.label(f"{r['subject']}: {r['value']}  ({r['doc']}, {r['version']})"), 1)

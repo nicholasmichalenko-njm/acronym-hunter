@@ -64,6 +64,8 @@ class OverviewPage(QWidget):
         right = QVBoxLayout(); right.setSpacing(D.SPACE["m"]); cols.addLayout(right, 2)
         # ---- left
         from .standcard import StandCard                      # 4.302.0 (BD-C): in place of the next step and the six steps
+        from .custqaline import QuestionsLine                 # 4.320.0 (QA-1): the customer questions, until they are sent
+        self.questions = QuestionsLine(host); left.addWidget(self.questions)
         self.stand = StandCard(host); left.addWidget(self.stand)
         self.door_row = DoorRow(host, "effort"); left.addWidget(self.door_row)   # 4.52.0 (decision 8): the doors, under the board
         self.num_row = QHBoxLayout(); self.num_row.setSpacing(D.SPACE["m"]); self.num_row.setContentsMargins(0, 0, 0, 0)
@@ -145,6 +147,11 @@ class OverviewPage(QWidget):
         except Exception:  # noqa: BLE001
             diag.swallowed()
             out["deliverables"] = []
+        from . import custqaline as CQL
+        q = out["questions"] = CQL.read(h, rec, today, st)
+        if q:                                                # 4.320.0: a deliverable too, worked out and never one of the volumes
+            due = q["row"]["due"]
+            out["deliverables"].insert(0, ("", q["row"]["name"], f"Due {due:%b} {due.day}" if due else "Customer Q&A", q["row"]["status"], ""))
         try:
             import walloftruth as WT
             out["truth"] = [(x.get("label", ""), str(x.get("value", ""))) for x in WT.items(rec)]
@@ -213,6 +220,7 @@ class OverviewPage(QWidget):
         import standboard as SB
         h.finish_line.flush()
         self.stand.fill(d["board"], SB.stopped(h.ws, h.finish_line.me() or sincelast.me()))
+        self.questions.fill(d["questions"])
         # the counts
         _clear(self.num_row)
         self.num_btns = []

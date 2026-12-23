@@ -27,7 +27,8 @@ def count(w):
         import effortrec as R
         if w.ws is None:
             return 0
-        return sum(1 for q in Q.items(R.Record(w.ws.root)) if q.get("status") != "Answered")
+        rec = R.Record(w.ws.root)
+        return len(Q.unsent(rec)) + len(Q.waiting(rec))
     except Exception:  # noqa: BLE001
         diag.swallowed()
         return 0
