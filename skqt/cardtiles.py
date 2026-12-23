@@ -15,8 +15,8 @@ Change the term blue (accent), Author review purple (cust, the page's author-rev
 card's one orange (the primary button). Each tile's full name and what it does are in its hover; a choice that does not
 apply to this find is greyed in its place, its hover saying why, never removed, so nothing moves from find to find.
 Every color sits beside its words. Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtCore import QRect, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtCore import QPoint, QRect, QSize, Qt
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QSizePolicy, QStyle, QStyleOptionButton, QVBoxLayout
 
 from . import cardicons as CI, design as D
@@ -67,6 +67,7 @@ class Tile(QPushButton):
         super().__init__(name)
         self.look = look
         self.kind, self.icon_key, self.words, self.name, self.says = kind, icon, words, name, says
+        self.now, self.heard = False, None                # heard: a longer name for a screen reader (the big ones, away from their heading)
         self.setFixedSize(*LOOKS[look][:2])
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self.setCursor(Qt.PointingHandCursor)
@@ -75,6 +76,24 @@ class Tile(QPushButton):
         self.setAccessibleName(name)
         if on_click is not None:
             self.clicked.connect(lambda _c=False: on_click())
+
+    def set_now(self, on):
+        """4.317.0: this choice is the find's label now: a thicker outline and a check in the corner."""
+        self.now = bool(on)
+        self.setAccessibleName((self.heard or self.name) + (", its label now" if on else ""))
+        self.update()
+
+    def _paint_now(self, p, ink):
+        p.setRenderHint(QPainter.Antialiasing)
+        big = self.look == BIG and self.isEnabled()        # its white ring sits inside the color: at the edge it would melt into a white card
+        p.setPen(QPen(QColor(ink), 2 if big else 3)); p.setBrush(Qt.NoBrush)
+        p.drawRoundedRect(self.rect().adjusted(3, 3, -4, -4) if big else self.rect().adjusted(1, 1, -2, -2), 5, 5)
+        p.setPen(Qt.NoPen); p.setBrush(QColor(ink))
+        x, y = (LINE_X, (self.height() - 14) // 2) if self.look == LINE else (self.width() - (19 if big else 17), 5 if big else 3)   # LINE: over its icon, clear of its words
+        p.drawEllipse(x, y, 14, 14)
+        mark = SOLID[self.kind] if big else D.tokens()["surface"]
+        p.setPen(QPen(QColor(mark), 2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.drawPolyline([QPoint(x + 4, y + 7), QPoint(x + 6, y + 10), QPoint(x + 10, y + 4)])
 
     def setText(self, text):                               # the full name; the hover follows it
         super().setText(text)
@@ -108,7 +127,8 @@ class Tile(QPushButton):
         p.setPen(QColor(ink))
         icon = CI.pixmap(self.icon_key, ink, size)
         if self.look == LINE:
-            p.drawPixmap(QRect(LINE_X, (self.height() - size) // 2, size, size), icon)
+            if not self.now:
+                p.drawPixmap(QRect(LINE_X, (self.height() - size) // 2, size, size), icon)
             p.drawText(QRect(size + 2 * LINE_X - 1, 0, words_w(LINE), self.height()), Qt.AlignVCenter | Qt.AlignLeft, words)
         elif self.look == BIG:                            # the icon and its words centered together
             words_h = (words.count("\n") + 1) * p.fontMetrics().lineSpacing()
@@ -119,6 +139,8 @@ class Tile(QPushButton):
             p.drawPixmap(QRect((self.width() - size) // 2, ICON_Y, size, size), icon)
             p.drawText(QRect(1, WORDS_Y, self.width() - 2, self.height() - WORDS_Y),
                        Qt.AlignHCenter | Qt.AlignTop | Qt.TextWordWrap, words)
+        if self.now:
+            self._paint_now(p, ink)
         p.end()
 
 

@@ -1,4 +1,10 @@
-"""4.296.0 (his words 2026-12-22 14:09 MT; cardmin.py): the bar shows only while the Decision Card is minimized, never with it;
+"""4.317.0 (his words 2026-12-23 11:45 MT: "the tools that appear near the find dont clearly allow the user to see if the find
+is labeled as not text, exclusion for the effrot or for everything. That menu needs to also be moveable and I think it needs
+to allow all the tools in it maybe in an expandable menu"): the bar says how the find is labeled (findlabel) and marks that
+button; More opens every choice of the card in place (quickmore; his card "A. The bar opens up in place"); it drags by its
+grip or any empty spot, and stays there for every find until Back to the Find ("It stays where you put it").
+
+4.296.0 (his words 2026-12-22 14:09 MT; cardmin.py): the bar shows only while the Decision Card is minimized, never with it;
 its top line says the term and the meaning Add would add; its buttons are taller and further apart; with several meanings
 known, Add reads Pick meaning and opens the card. Every find of one term picked (a click in the Term List) counts as one.
 
@@ -15,20 +21,107 @@ Not a term: this effort, Not text on a picture find or Ordinary word on a typed 
 the card). Each press is the card's own button, so what it does, its line and its Undo are the card's. Same icons and
 colors as the card's tiles; the hover names each. One find at a time, not several picked, and hidden while Edit the find or
 another panel is open (call d). Rules only (No AI); nothing leaves the PC."""
-from PySide6.QtCore import QRect, QRectF, QSize, Qt
-from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QLabel, QToolButton, QVBoxLayout, QWidget
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QPoint, QRect, QRectF, QSize, Qt
+from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QScrollArea, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtGui import QColor, QPainter
 
 import diag
-from . import acrpdfview as PD, cardicons as CI, cardtiles as CT, design as D
+from . import acrmargin as MG, acrpdfview as PD, cardicons as CI, cardtiles as CT, design as D, takenback as TB
 
 GAP = 6
 LINE = 5
 BTN = 34                  # 4.296.0: 34 high and 8 apart (30 and 3 before; "Buttons are also cramped and crowded")
 APART, EDGE = 8, 8
-LEAST = 190               # the bar is never narrower, so its top line can be read
+LEAST = 300               # the bar is never narrower, so its top line can be read
 ADD_WAIT = "Several meanings known: opens the Decision Card to pick one"
 PICK = "Pick meaning"
+
+
+GRIP = 10
+HOME = "Back to the Find"
+HOME_TIP = "Puts the Quick Bar beside each find again"
+GRIP_TIP = "Drag to move the Quick Bar; it stays where you put it"
+AT = "acr_quick_at"
+_AT = []                   # the spot once read: the bar is placed again at every scroll
+
+
+def free_at():
+    """Where he put the bar ((x, y) in the page view, this PC), or None: beside each find."""
+    if not _AT:
+        try:
+            import app_gui as A
+            got = (A.load_settings() or {}).get(AT)
+            _AT.append((int(got[0]), int(got[1])) if isinstance(got, list) and len(got) == 2 else None)
+        except Exception:  # noqa: BLE001  settings unreadable: beside the find
+            diag.swallowed()
+            _AT.append(None)
+    return _AT[0]
+
+
+def set_free(at):
+    _AT[:] = [(int(at[0]), int(at[1])) if at else None]
+    try:
+        import app_gui as A
+        st = A.load_settings() or {}
+        st[AT] = [int(at[0]), int(at[1])] if at else None
+        A.save_settings(st)
+    except Exception:  # noqa: BLE001
+        diag.swallowed()
+
+
+def home(op):
+    """Back to the Find."""
+    set_free(None)
+    op._quick_off = None
+    diag.activity("acronym_quick_bar_home")
+    return place(op)
+
+
+def _held(at, size, vp):
+    """(x, y) kept inside the page's view."""
+    return (int(max(vp.left(), min(at[0], vp.right() - size[0] + 1))), int(max(vp.top(), min(at[1], vp.bottom() - size[1] + 1))))
+
+
+def free_rect(op):
+    """The room a bar he moved takes over the page (cardclear slides a find out from under it), or None."""
+    from . import cardmin as CM
+    q, at = getattr(op, "quick", None), free_at()
+    try:
+        if at is None or q is None or _card(op) is None or not CM.hidden(op):
+            return None
+        return QRect(QPoint(*_held(at, (q.width(), q.height()), MG.host(op).viewport().geometry())), q.size())
+    except RuntimeError:                                   # the view closed under it
+        return None
+
+
+class Grip(QWidget):
+    """Six dots at the bar's left."""
+
+    def __init__(self):
+        super().__init__()
+        self.setFixedWidth(GRIP); self.setToolTip(GRIP_TIP); self.setAccessibleName(GRIP_TIP)
+
+    def paintEvent(self, _e):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen); p.setBrush(QColor(D.tokens()["muted"]))
+        for x in (0, 5):
+            for y in (-7, 0, 7):
+                p.drawEllipse(x, self.height() // 2 + y - 1, 3, 3)
+        p.end()
+
+
+class Mover(MG.Mover):
+    """A press on the grip, the top line or an empty spot moves the bar, as it does the Decision Card."""
+
+    def put(self, at, save=True):
+        q = self.card
+        at = _held(at, (q.width(), q.height()), MG.host(self.op).viewport().geometry())
+        q.move(*at)
+        if save:
+            set_free(at)
+            diag.activity("acronym_quick_bar_moved")
+            place(self.op)
+        return at
 
 
 def _card(op):
@@ -73,6 +166,7 @@ MENU = {"not": "Not a term: this effort", "third": "Not text on a picture, Ordin
 USUAL = ["add", "not", "third", "edit"]
 MOST = 6
 SETTING = "acr_quick_bar"
+CHECK = "\u2713 "
 CHOOSE_TIP = "Right-click to choose these buttons"
 
 
@@ -154,7 +248,9 @@ def _button(bar, key, icon, kind, fn, word):
     b.setFixedHeight(BTN); b.setCursor(Qt.PointingHandCursor)
     b.setStyleSheet(f"QToolButton{{background:{bg};color:{fg};border:1px solid {line};border-radius:5px;"
                     f"padding:0 11px 0 8px;font-size:9pt;font-weight:600}}"
-                    f"QToolButton:hover{{border:1px solid {fg}}}" + off)
+                    f"QToolButton:hover{{border:1px solid {fg}}}"
+                    f"QToolButton[now=\"true\"]{{border:2px solid {fg if kind != 'add' else t['go_fg']}}}" + off
+                    + f"QToolButton[now=\"true\"]:disabled{{border:2px solid {fg};color:{fg}}}")
     b.clicked.connect(lambda _c=False: press(bar.op, key, fn))
     bar.flow.addWidget(b)
     bar.btns[key] = b
@@ -185,10 +281,21 @@ class Bar(QFrame):
         self.setStyleSheet(f"QFrame#quickBar{{background:{t['surface']};border:1px solid {t['border']};border-radius:7px}}")
         sh = QGraphicsDropShadowEffect(self); sh.setBlurRadius(8); sh.setOffset(0, 1); sh.setColor(QColor(0, 0, 0, 45))
         self.setGraphicsEffect(sh)
-        h = QVBoxLayout(self); h.setContentsMargins(EDGE, EDGE - 2, EDGE, EDGE); h.setSpacing(LINE)
+        out = QHBoxLayout(self); out.setContentsMargins(EDGE, EDGE - 2, EDGE, EDGE); out.setSpacing(EDGE)
+        self.grip = Grip(); out.addWidget(self.grip)
+        h = QVBoxLayout(); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(LINE); out.addLayout(h)
+        top = QHBoxLayout(); top.setContentsMargins(0, 0, 0, 0); top.setSpacing(EDGE); h.addLayout(top)
         self.says = QLabel(""); self.says.setTextFormat(Qt.PlainText)      # what Add would add, now that the card is out of view
         self.says.setStyleSheet(f"color:{t['text']};font-size:9pt;border:0;background:transparent")
-        h.addWidget(self.says)
+        top.addWidget(self.says)
+        self.chip = QLabel(""); self.chip.setTextFormat(Qt.PlainText); top.addWidget(self.chip)      # 4.317.0: the find's label
+        top.addStretch(1)
+        self.home = QToolButton(self); self.home.setText(HOME); self.home.setToolTip(HOME_TIP); self.home.setCursor(Qt.PointingHandCursor)
+        self.home.setStyleSheet(f"QToolButton{{border:0;background:transparent;color:{t['accent']};font-size:9pt}}"
+                                f"QToolButton:hover{{text-decoration:underline}}")
+        self.back = QToolButton(self); self.back.setText(TB.BACK); self.back.setToolTip(TB.TIP); self.back.setCursor(Qt.PointingHandCursor)
+        self.back.setStyleSheet(self.home.styleSheet()); self.back.clicked.connect(lambda _c=False: _click(op.bar.b_back)); top.addWidget(self.back)
+        self.home.clicked.connect(lambda _c=False: home(op)); top.addWidget(self.home)
         from .adaptive import FlowLayout
         self.inner = QWidget(self); self.inner.setStyleSheet("background:transparent")
         self.flow = FlowLayout(self.inner, spacing=APART)                # 4.292.0: more buttons wrap onto a second line
@@ -197,6 +304,14 @@ class Bar(QFrame):
         for key in self.keys:
             word, icon, kind, _how = CHOICES[key]
             _button(self, key, icon, kind, lambda f, key=key: _press_key(op, f, key), word)
+        from . import quickmore as QM
+        self.more = QM.button(self); self.flow.addWidget(self.more)
+        self.panel = QM.Panel(self)
+        self.scroll = QScrollArea(self); self.scroll.setFrameShape(QFrame.NoFrame); self.scroll.setWidget(self.panel)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroll.setStyleSheet("QScrollArea{background:transparent}")
+        h.addWidget(self.scroll)
+        self.mover = Mover(op, self); self.mover.watch(self.grip)
         self.third = "nottext"
         self.setToolTip(__import__("skqt.partnames", fromlist=["x"]).hover("Quick Bar") + " " + CHOOSE_TIP)   # PN-A (4.291.0)
         self.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -261,13 +376,11 @@ def _get(op):
     q = getattr(op, "quick", None)
     try:
         if q is not None and q.parentWidget() is not None:
-            from . import acrmargin as MG
             if q.parentWidget() is MG.host(op):
                 return q
             q.hide(); q.deleteLater()
     except RuntimeError:
         pass
-    from . import acrmargin as MG
     op.quick = Bar(op, MG.host(op))
     return op.quick
 
@@ -296,15 +409,27 @@ def _fill(q, op, f):
     third = q.btns.get("third")
     if third is not None:
         third.setIcon(CI.icon(q.third, CT.colors("never")[0], D.tokens()["muted"]))
-        third.setText(WORDS[q.third])
+        third.setText(WORDS[q.third])                      # _mark puts the check back
+    from . import findlabel as FL, quickmore as QM
+    labels = FL.on_card(op, f)
+    _key, words, kind = labels[0]
+    if q.chip.text() != words or not q.chip.styleSheet():
+        fg, bg = FL.colors(kind)
+        q.chip.setText(words); q.chip.setToolTip("How this find is labeled now: " + "; ".join(x[1] for x in labels))
+        q.chip.setStyleSheet(f"background:{bg};color:{fg};border:1px solid {fg};border-radius:4px;padding:1px 6px;font-size:9pt;font-weight:600")
+    now = FL.keys(labels)
+    for key, b in q.btns.items():
+        _mark(b, ("effort" if key == "not" else q.third if key == "third" else key) in now)
+    q.back.setVisible(getattr(f, "b_back", None) is not None)
+    QM.fill(q, op, f)
     doubt = DD.several_known(op.session, t)
     meaning = DD.picked_text(f)
     q.line = f"{t}: " + ("several meanings known" if doubt else meaning or "no meaning yet")
     for key, b in q.btns.items():
         if key == "add":
-            b.setText(PICK if doubt else WORDS["add"])
+            b.setText(PICK if doubt else (CHECK if b.property("now") else "") + WORDS["add"])
             b.setEnabled(f.main.isEnabled())
-            b.setToolTip((ADD_WAIT if doubt else
+            b.setToolTip(TB.FIRST.capitalize() if getattr(f, "b_back", None) is not None else (ADD_WAIT if doubt else
                           "Add to effort list" + (f" as {meaning}" if meaning else " with no meaning yet"))
                          + ". " + CHOOSE_TIP)
             continue
@@ -326,18 +451,36 @@ def _fill(q, op, f):
         b.setToolTip(tip + ". " + CHOOSE_TIP if not tip.endswith(".") else tip + " " + CHOOSE_TIP)
 
 
+def _mark(b, on):
+    """4.317.0: the button that is the find's label now: a thicker outline, and a check before its word (_fill keeps it)."""
+    if bool(b.property("now")) != bool(on):
+        b.setProperty("now", bool(on))
+        b.style().unpolish(b); b.style().polish(b)
+    word = b.text().removeprefix(CHECK)
+    b.setText((CHECK if on else "") + word)
+
+
 def _fit(q, op):
     """As wide as its buttons in one line, or as wide as the page and on two lines when they do not fit beside the card."""
-    from . import acrmargin as MG
-    pad = 2 * EDGE
+    pad = 3 * EDGE + GRIP
     room = MG.host(op).viewport().width() - 4
     one = q.flow.sizeHint().width()
     w = max(min(max(one, LEAST), room - pad), max((b.sizeHint().width() for b in q.btns.values()), default=0))
     q.inner.setFixedSize(w, q.flow.heightForWidth(w))
-    q.says.setFixedSize(w, q.says.fontMetrics().height() + 2)
-    q.says.setText(q.says.fontMetrics().elidedText(q.line, Qt.ElideRight, w))
+    q.home.setVisible(free_at() is not None)
+    chip = q.chip.sizeHint()
+    links = [x for x, on in ((q.home, free_at() is not None), (q.back, getattr(op.bar, "b_back", None) is not None)) if on]
+    left = w - chip.width() - EDGE - sum(x.sizeHint().width() + EDGE for x in links)
+    line = max(q.says.fontMetrics().height() + 2, chip.height())
+    fm = q.says.fontMetrics()
+    q.says.setFixedSize(max(30, min(left, fm.horizontalAdvance(q.line) + 4)), line)
+    q.says.setText(fm.elidedText(q.line, Qt.ElideRight, q.says.width()))
     q.says.setToolTip(q.line)
-    q.setFixedSize(w + pad, q.inner.height() + q.says.height() + LINE + pad - 2)
+    high = q.inner.height() + line + LINE + 2 * EDGE - 2
+    from . import quickmore as QM
+    tall = QM.fit(q, w, MG.host(op).viewport().height() - high - LINE - 4)
+    q.setFixedSize(w + pad, high + (tall + LINE if tall else 0))
+    q.layout().activate()
 
 
 def pick(r, size, vp, others, card):
@@ -396,7 +539,6 @@ def _rect(op):
 
 def _spot(q, op):
     """The clearest spot at the find, in the host's coordinates; None when the find is out of view."""
-    from . import acrmargin as MG
     r = _rect(op)
     h_ = MG.host(op)
     vp = h_.viewport().geometry()
@@ -406,8 +548,24 @@ def _spot(q, op):
     if r.bottom() + at.y() < vp.top() or r.top() + at.y() > vp.bottom():
         return None                                        # the find is scrolled out of view
     w, h = q.width(), q.height()
+    r = r.translated(at)
+    off = getattr(op, "_quick_off", None)                  # 4.317.0: More and Less leave the bar's corner where it was
+    if off is not None and off[0] is op.bar:
+        p = r.topLeft() + off[1]
+        kept = _held((p.x(), p.y()), (w, h), vp)
+        if not QRect(*kept, w, h).intersects(r):
+            return kept
+    r = r.translated(-at)
     others = [o.translated(at) for o in _others(op, r.adjusted(-2 * w, -2 * h, 2 * w, 2 * h))]
-    return pick(r.translated(at), (w, h), vp, others, None)     # 4.296.0: the card is out of view while the bar shows
+    r = r.translated(at)
+    return pick(r, (w, h), vp, others, None) or _corner(r, (w, h), vp)     # 4.296.0: the card is out of view while the bar shows
+
+
+def _corner(r, size, vp):
+    """4.317.0: no spot beside the find is big enough (More open): the corner of the page that covers least of it."""
+    spots = [_held((x, y), size, vp) for x in (vp.left(), vp.right()) for y in (vp.bottom(), vp.top())]
+    under = lambda s: (lambda o: o.width() * o.height() if o.isValid() else 0)(QRect(*s, *size).intersected(r))   # noqa: E731
+    return min(spots, key=under)
 
 
 def place(op):
@@ -419,7 +577,8 @@ def place(op):
         q = _get(op)
         _fill(q, op, f)
         _fit(q, op)
-        at = _spot(q, op)
+        at = free_at()
+        at = _held(at, (q.width(), q.height()), MG.host(op).viewport().geometry()) if at is not None else _spot(q, op)
         if at is None:
             return hide(op)
         q.move(*at); q.show(); q.raise_()

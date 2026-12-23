@@ -409,12 +409,15 @@ def build(op, host, items):
         f.b_each = D.button("Add each as its own term", "ghost", lambda: DC.press(op, f, "add")); m.addWidget(f.b_each)
         SB._say_combine(f)
     _change(op, f, m, terms, items, mk)
+    if one:
+        __import__("skqt.findlabel", fromlist=["x"]).mark(op, f)     # 4.317.0: the find's label, on its own button
     SB._later_row(op, f, v)
     if one:
         _fix_panel(op, f, v, terms[0])
     refresh(f)
+    taken = __import__("skqt.takenback", fromlist=["x"]).hold(op, f)     # 4.317.0: taken out here: Bring It Back first
     f.keys["enter"] = f.main.click
-    f.keys["X"] = lambda: DC.press(op, f, "not")         # the key still marks it Not a term in this effort
+    f.keys["X"] = (lambda: None) if taken else lambda: DC.press(op, f, "not")         # the key still marks it Not a term in this effort
     f.keys["R"] = f.b_later.click
     if one:
         for k in range(1, 6):
@@ -488,11 +491,14 @@ def state_line(op, t, mk):
     st = (f"For later: {LT.label(m.get('reason'))[0].lower()}" + (f" ({m['note']})" if m.get("note") else "")
           if m else SB._state_words(op.session.results.get(t) or {}))
     st = st[:1].upper() + st[1:]
+    if not m and (got := __import__("skqt.findlabel", fromlist=["x"]).main(op.session, t, getattr(op, "key", None)))[0] in LEFT_OUT:
+        st = got[1]                                        # 4.317.0: which list, and for which efforts
     where = "Picture" if PD.pictured(op) else "Text"
     got = re.search(r"\(([^()]*)\)\s*$", str(getattr(op, "key", "") or ""))
     return f"{st}. {where}" + (f", {got.group(1)}." if got else ".")
 
 
+LEFT_OUT = ("here", "doc", "excl_effort", "excl_every", "ordinary", "nottext", "misread", "inword")
 SHORT = {"Acronym": "Acro.", "Abbreviation": "Abb."}
 
 
@@ -552,6 +558,9 @@ def _rare(op, f, m, terms, mk):
     if any(t in mk for t in terms):
         f.b_take_off = D.button(DC.TAKE_OFF, "ghost", lambda: DC.take_off(op, [t for t in f.terms if t in LT.marks(op.session)]))
         btns.append(f.b_take_off)
+    f.b_back = __import__("skqt.takenback", fromlist=["x"]).button(op, f)    # 4.317.0
+    if f.b_back is not None:
+        btns.append(f.b_back)
     extra = __import__("skqt.exclask", fromlist=["x"]).rare(op, f, terms)      # 4.192.0 (EL3): its line, then buttons
     for b in btns + extra:
         if isinstance(b, QPushButton):

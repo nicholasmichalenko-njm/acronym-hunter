@@ -239,5 +239,12 @@ b = tile(op.bar)
 check("plain text has no boxes: Redraw Box is greyed and says why", b is not None and not b.isEnabled() and RB.WHY_NOT in b.toolTip(),
       b and b.toolTip())
 
+# ---- a large box around a smaller find of the same term: only the one drawn again moves
+import acrfixbox as AFB
+two = [{"term": "QZT", "box": (0, 0, 100, 100)}, {"term": "QZT", "box": (10, 10, 30, 20)}]
+got = AFB.redrawn(two, {AFB.MOVED: {"p": [["QZT", [0, 0, 100, 100], [200, 0, 240, 20], 0]]}}, "p")
+check("a large old box around a smaller find: the large one is the one that moves",
+      [x["box"] for x in got] == [(200, 0, 240, 20), (10, 10, 30, 20)], got)
+
 print(f"{sum(checks)}/{len(checks)} passed")
 hangguard.end(0 if all(checks) else 1)

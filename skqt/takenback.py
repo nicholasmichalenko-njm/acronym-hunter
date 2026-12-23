@@ -1,0 +1,69 @@
+"""Bring It Back (4.317.0): the one step on the card and the Quick Bar of a find taken out on this page (Not text, this page,
+this document; acrgone). Its other choices wait, greyed, until it is a find again. Rules only (No AI)."""
+import acrgone as GO
+import diag
+from . import cardtiles as CT, design as D
+
+BACK = "Bring It Back"
+TIP = "Makes it a find to decide again, where it was taken out"
+FIRST = "bring this find back first"
+
+
+def _taken(op, f):
+    return len(f.terms) == 1 and bool(f.items) and all(x.get("taken") for x in f.items)
+
+
+def button(op, f):
+    return D.button(BACK, "ghost", lambda: bring(op, f.terms[0]), TIP) if _taken(op, f) else None
+
+
+def hold(op, f):
+    """Greys every choice of a card whose find was taken out here. True when it did."""
+    if not _taken(op, f):
+        return False
+    for b in [f.main, f.b_later] + list(f.why.values()) + list(f.choices or []):
+        CT.grey(b, FIRST)
+    return True
+
+
+def bring(op, t):
+    """The find back on the page; a Not text one also comes off this PC's list and the effort's samples. Undo takes it out."""
+    import efftrain as ET
+    import notext as NT
+    s, key = op.session, op.key
+    locs = GO.back(s, t, key)
+    if not locs:
+        return None
+    root = ET._root(s)
+    old = [(x, _crop(root, x)) for x in (ET.load(root) if root else [])
+           if x.get("kind") == "not text" and x.get("read") == t and x.get("where") == key]
+    for x, _c in old:
+        ET.remove(s, x["id"])
+    try:
+        off = NT.remove([t])
+    except OSError:                                        # the list is open in Excel: the find still comes back
+        diag.swallowed()
+        off = 0
+    diag.activity("acronym_bring_back")
+
+    def undo():
+        GO.again(s, t, locs)
+        for x, crop in old:
+            ET.add(s, "not text", t, "", [key], crop=crop)
+        if off:
+            NT.add(t)
+    return op.decided("", undo=undo, line=f"{t} is a find again.", move=False)
+
+
+def _crop(root, x):
+    """The sample's own picture, kept for Undo."""
+    import os
+    import efftrain as ET
+    if not ET.own_crop(x):
+        return None
+    try:
+        from PIL import Image
+        with Image.open(os.path.join(root, x["crop"])) as im:
+            return im.copy()
+    except OSError:
+        return None

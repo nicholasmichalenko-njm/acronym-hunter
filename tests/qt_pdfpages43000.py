@@ -322,6 +322,8 @@ def run():
     WV.drag(op, nb); pump()
     check("a typed word's box drawn again reads the page's own word", f.cand.text() == "JQXR" and not cuts, (f.cand.text(), cuts))
     f.fix_add.click(); settle()
+    now = [tuple(round(c) for c in x["box"]) for x in op.items if x["term"] == "JQXR"]
+    check("... in the new box at once, before the page is opened again", now == [tuple(round(c) for c in nb)], (now, nb))
     show(P(1)); show(P(3))
     got = [tuple(round(c) for c in x["box"]) for x in op.items if x["term"] == "JQXR"]
     check("... and keeps the new box, with no training line", got == [tuple(round(c) for c in nb)]

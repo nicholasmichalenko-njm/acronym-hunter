@@ -201,7 +201,11 @@ def fix(op, term, right, box=None, sample=True):
 
 def already(s, t):
     """The sentence when a corrected term is decided in this effort already, or ""."""
-    st = AG.state_of(s.results.get(t) or {})
+    d = s.results.get(t) or {}
+    st = AG.state_of(d)
+    if AG.shown_state(d) != st:                          # 4.317.0
+        from . import findlabel as FL
+        return f"{t} is already left out. {FL.main(s, t)[1]}."
     if st in ("list", "tied"):
         return f"{t} is already in the effort list."
     if st == "not":

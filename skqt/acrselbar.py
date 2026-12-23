@@ -72,6 +72,8 @@ def build(op, host=None):
     s = op.session
     kind = "decide" if getattr(op, "force_decide", False) or (T is not None and (T.asked or T.lit != T.find)) else AG.bar_kind(items, s.results, A.ocr_cutoff())
     op.force_decide = False
+    if kind in ("doubt", "partial") and (items[0].get("taken") or AG.shown_state(s.results.get(items[0]["term"]) or {}) == "not"):
+        kind = "decide"                                  # 4.317.0: answered already: its label, not the doubt
     f = {"partial": partial_bar, "doubt": doubt_bar}.get(kind, decide_bar)(op, host, items)
     diag.activity("acronym_page_bar")
     return f

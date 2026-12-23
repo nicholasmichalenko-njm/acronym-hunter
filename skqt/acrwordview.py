@@ -129,6 +129,15 @@ def _folder(op):
     return copies_dir(op.page) or __import__("wordpages").pc_folder()
 
 
+def shown_places(op):
+    """places, and with Show Not a Term ticked the terms taken out there too (4.317.0); counts use places."""
+    got = places(op)
+    if op.show_not:
+        for k, ts in __import__("acrgone").by_place(op.session).items():
+            got[k] = sorted(set(got.get(k, [])) | set(ts))
+    return got
+
+
 def places(op):
     """{place: [terms found there]} for every place, in one pass over the terms (a long file has hundreds of places)."""
     out = {}
@@ -361,7 +370,7 @@ def items_for(op, key):
     lay = op.wp.get("lay")
     if lay is None or not WP.SPAN.search(key or ""):
         return []
-    at = places(op)
+    at = shown_places(op)
     _ensure(op, [key], at)
     here = set(terms_at(op, key, at))
     out = []
@@ -370,7 +379,7 @@ def items_for(op, key):
             continue
         b = op.doc_view.to_scene(f["page"], _box(op, key, f))
         out.append({"term": f["term"], "box": b, "conf": None, "line": f["term"], "page": f["page"]})
-    items = AG.resolve(out, op.session.results)
+    items = AG.resolve(out, op.session.results, op.gone_here())
     items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
     return items
 
@@ -386,20 +395,20 @@ def draw(op):
     op._wp_others, op._wp_hits, op._wp_todo = [], [], []
     lay = op.wp.get("lay") or {}
     keys, at = doc_keys(op, op.wp.get("path") or ""), places(op)
-    pdf = PD.on(op)
+    pdf, shown = PD.on(op), shown_places(op)
     if not pdf:
-        _ensure(op, [k for k in keys if k in lay.get("wants", {})], at)
+        _ensure(op, [k for k in keys if k in lay.get("wants", {})], shown)
     s, res = op.session, op.session.results
     marks, SH = __import__("acrlater").marks(s), __import__("acrskiphere")
     for k in keys:
         if k == op.key:
             continue
-        here = set(at.get(k) or [])
+        here, live = set(shown.get(k) or []), set(at.get(k) or [])
         for f in (lay.get("finds") or {}).get(k) or []:
             if not f.get("boxes") or f["term"] not in here:
                 continue
-            st = AG.state_of(res.get(f["term"]) or {})          # as acrpageview.kind: the colors of today
-            st = "list" if st == "tied" else st
+            st = AG.shown_state(res.get(f["term"]) or {})       # as acrpageview.kind: the colors of today
+            st = "not" if f["term"] not in live else "list" if st == "tied" else st
             if st == "decide" and SH.has(s, k, f["term"]):
                 st = "skipped"
             elif st == "decide" and f["term"] in marks:

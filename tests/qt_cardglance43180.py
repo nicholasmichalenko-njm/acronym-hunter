@@ -108,6 +108,7 @@ show(PKEY)
 pi = open_finds()
 b = pick(pi[0])
 big = b.big_row.tiles
+check("at its own size every choice shows with no scrolling", b.scroll.verticalScrollBar().maximum() == 0, (b.height(), b.scroll.verticalScrollBar().maximum()))
 check("the big four, in order: Not in this effort, Not text, Ordinary word, Edit the find",
       big == [b.why["effort"], b.why["nottext"], b.why["ordinary"], b.b_fix], [x.words for x in big])
 check("... on one line right under Add", len({top(x).y() for x in big}) == 1 and top(big[0]).y() > top(b.main).y()
@@ -140,6 +141,12 @@ show(next(k for k in (op.list.item(i).data(0x0100) for i in range(op.list.count(
 ti = open_finds()
 b = pick(ti[0])
 big = b.big_row.tiles; rest = b.here_row.tiles + b.never_row.tiles + b.change_row.tiles
+def cut():
+    v = b.scroll.viewport(); x = b.change_row.tiles[-1]
+    return x.mapTo(v, QPoint(0, 0)).y() + x.height() - v.height(), b.scroll.verticalScrollBar().maximum(), b.height(), MG.needed(b)
+
+
+check("... its last row shows whole", cut()[0] <= 0, cut())
 now = [(top(x).x(), top(x).y()) for x in big + rest][:len(at)]
 check("a typed find: every choice in the same spot", now == at[:len(now)], [(x, y) for x, y in zip(at, now) if x != y])
 check("... Not text greyed in its place, saying why", not big[1].isEnabled() and "picture" in big[1].toolTip())
@@ -167,6 +174,41 @@ b = pick(ti[0]); b.why["effort"].click(); t0 = time.time()
 while time.time() - t0 < 5 and (s.results[term].get("effort") or "") != "Not a term":
     app.processEvents(); time.sleep(0.02)
 check("the big Not in this effort does what This effort did", s.results[term].get("effort") == "Not a term", s.results[term].get("effort"))
+
+# ---- 5. with the find's label (4.317.0): the check on every look, and More on the Quick Bar mirrors the Big Four
+def white(x, at):
+    x.repaint(); im = x.grab().toImage(); r = im.devicePixelRatio()
+    return im.pixelColor(int(at[0] * r), int(at[1] * r)).name()
+
+
+b = pick(ti[1]); hears = b.why["effort"].accessibleName()
+for x in (b.why["effort"], b.why["doc"]):
+    x.set_now(True)
+check("the label is heard too, the big one with its whole choice", b.why["effort"].accessibleName() == "Not a term: this effort, its label now",
+      b.why["effort"].accessibleName())
+got = [white(b.why["effort"], (b.why["effort"].width() - 16, 8)), white(b.why["effort"], (40, 3))]
+check("a big tile's label: a white ring and a white disc on its solid color", got[1] == "#ffffff" and got[0] == "#ffffff", got)
+d_ = b.why["doc"].grab().toImage(); r_ = d_.devicePixelRatio()
+check("a small tile's label: the disc sits where its icon was, clear of its words",
+      d_.pixelColor(int((CT.LINE_X + 2) * r_), int(13 * r_)).name() == CT.colors("here")[0].lower(), d_.pixelColor(int((CT.LINE_X + 2) * r_), int(13 * r_)).name())
+if os.environ.get("SK_SHOT"):
+    b.setGraphicsEffect(None); b.grab().save(os.environ["SK_SHOT"] + "-card.png")
+for x in (b.why["effort"], b.why["doc"]):
+    x.set_now(False)
+check("... and off again", b.why["effort"].accessibleName() == hears)
+import skqt.quickmore as QM
+CM.set_hidden(op, True) if hasattr(CM, "set_hidden") else CM.minimize(op)
+QM.set_open(True); pick(ti[1]); QB.place(op); app.processEvents()
+f = op.bar
+check("More on the Quick Bar has the Big Four first, as the card draws them",
+      [(x.icon_key, x.look) for x in op.quick.panel.tiles][:4] == [(x.icon_key, x.look) for x in f.big_row.tiles]
+      and len(op.quick.panel.tiles) == sum(len(r.tiles) for r in (f.big_row, f.here_row, f.never_row, f.change_row)),
+      [(x.icon_key, x.look) for x in op.quick.panel.tiles])
+check("... none past the bar's edge", all(x.mapTo(op.quick, QPoint(0, 0)).x() + x.width() <= op.quick.width() for x in op.quick.panel.tiles),
+      (op.quick.width(), [x.mapTo(op.quick, QPoint(0, 0)).x() + x.width() for x in op.quick.panel.tiles]))
+if os.environ.get("SK_SHOT"):
+    op.quick.grab().save(os.environ["SK_SHOT"] + "-quick.png")
+QM.set_open(False)
 MG.set_size(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")
 hangguard.end(0 if checks and all(checks) else 1)

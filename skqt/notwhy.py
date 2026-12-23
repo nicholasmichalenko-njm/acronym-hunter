@@ -78,7 +78,7 @@ def _tiles(f, kind, keys, fns):
         look = CT.BIG if k in BIG else CT.LINE
         b = CT.Tile(kind, icon, BIG.get(k) or LINE.get(k) or words.replace("\n", " "), name, says, fn, look)
         if k == "effort":                                  # away from its heading: a screen reader hears the whole choice
-            b.setAccessibleName("Not a term: this effort")
+            b.heard = "Not a term: this effort"; b.setAccessibleName(b.heard)
         b.na = None
         if fn is None:
             b.na = WHY_NOT.get(k, "not for this find")
