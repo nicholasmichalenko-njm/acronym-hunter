@@ -29,6 +29,10 @@ def own(g, key):
     return g.get(key, "")
 
 
+def _same(name, person):
+    return " ".join(name.split()).casefold() == " ".join((person or "").split()).casefold()
+
+
 def who(g, key):
     """The name on this row, else on its job."""
     return g.get(key) or g.get(key.split("|", 1)[0], "")
@@ -38,23 +42,23 @@ def mine(g, key, me, opens):
     """me: the person's name in Settings. opens(page): their role opens that page."""
     name = who(g, key)
     if name:
-        return bool(me) and name.casefold() == me.strip().casefold()
+        return _same(name, me)
     return opens(SB.PAGE[key.split("|", 1)[0]])
 
 
-def named(ws, effort_path, person):
-    """[(key, words, state)] of what is given to this person by name and not complete, for My Work."""
-    g, p = given(ws), (person or "").strip().casefold()
-    keys = [k for k, v in g.items() if p and v.casefold() == p and k.split("|", 1)[0] in DL.NAME]
+def named(ws, effort_path, person, M=None):
+    """[(key, words, state)] of what is given to this person by name and not complete, for My Work. M: the effort's matrix;
+    without it, Matrix and Outline and Setup are listed with no state."""
+    keys = [k for k, v in given(ws).items() if _same(v, person) and k.split("|", 1)[0] in DL.NAME]
     if not keys:
         return []
-    rows, out = SB.every(SB.board(ws, effort_path)), []
+    rows, out = SB.every(SB.board(ws, effort_path, M)), []
     for job, name, _l in DL.JOBS:
         for k in [k for k in keys if k.split("|", 1)[0] == job]:
             r = rows.get(k)
             if r is None and "|" in k:                    # that document is gone
                 continue
-            state = "" if r is None or job in ("matrix", "setup") else r["state"]    # those two need the matrix, which is not read here
+            state = "" if r is None or (M is None and job in ("matrix", "setup")) else r["state"]
             if state != DL.COMPLETE:
                 out.append((k, name + (f": {r['name']}" if "|" in k else ""), state))
     return out
