@@ -1,7 +1,7 @@
 """A formatting rule in Shred's menu (4.305.0; step SF-3 of claude/stationkeeper-shred-one-menu-direction.md, "Shred feeds
 the matrix and the formatting"), in place of the window that asked for it. The rule is read from the sentence into its
 parts (what, value, applies to, where, exceptions), beside what the effort uses now. A rule the effort meets has one
-button, Confirm. One it does not meet has two: Use 12 pt for Kestrel, or Keep 11 pt, and Flag It. The effort's value
+button, Confirm. One it does not meet has two: Use 12 pt for the effort (by its name), or Keep 11 pt, and Flag It. The effort's value
 changes only on Use (K2, agreed 2026-11-19); Enter never chooses between them. A sentence the app cannot read asks for
 the parts here, under the option. The rules are custreq.py and formatread.py. Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit
@@ -121,7 +121,7 @@ def take(page, iid, use, go_on=True):
     if not got:
         return []
     done = CR.settle(h.config_dir, h.ws, rows, use)
-    diag.activity("shred_format_used" if use else "shred_format_kept")
+    diag.activity("shred_format", used=bool(use))
     want = ", ".join(x["want"] for x in rows if x["want"])
     msg = f"{h.effort_name} now uses {want}." if done else \
         f"{h.effort_name} keeps its own. The rule is {CR.NOT_MET} on Formatting." if any(not x["met"] for x in rows) else "Confirmed. It is on Formatting."
