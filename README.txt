@@ -5666,3 +5666,14 @@ CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
     already reads its graphics.
   - The outlines stay on that version while the button is on. Another picture or version turns it off; press it there
     to read that one. The separate Graphics Review has no such button.
+
+THE DRAFT'S OWN PAGES ON FIRST USE (4.311.0)
+  - Acronyms > First use shows the draft's pages between the list of findings and the fix, every page in one view that
+    scrolls. Each finding is boxed where it is: yellow to decide, green accepted, gray denied. The one picked has a blue
+    ring, at every place its fix changes.
+  - Pick a finding, or answer one, and the next glides into view only when it is off screen. Click a box to go to its
+    finding. The line beside the counts says the page.
+  - Word makes the pages on this PC, once for each version of a draft, the same copy Decide uses. Until they are ready,
+    or without Word, First use works as before and the line says why. A draft saved again since it was read is not shown
+    until you read it again (the line offers it).
+  - A finding in a picture, a text box, or words split across two pages is not marked on the pages; it is still in the list.
