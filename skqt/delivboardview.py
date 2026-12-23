@@ -121,7 +121,7 @@ class Detail(QScrollArea):
         self.page = page
         self.setWidgetResizable(True); self.setMinimumWidth(420)
         w = QWidget(); self.setWidget(w)
-        self.v = QVBoxLayout(w); self.v.setAlignment(Qt.AlignTop); self.v.setSpacing(D.SPACE["s"])
+        self.v = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(w); self.v.setSpacing(D.SPACE["s"])
         self.show_card(None)
 
     def _clear(self):

@@ -4,7 +4,7 @@ dragging (double-click a column edge to fit it), long text ends in "..." with th
 wider than its space scrolls left and right. Nothing here changes what a page does."""
 from PySide6.QtCore import QTimer, QEvent, QObject, QPoint, QRect, QSize, Qt
 from PySide6.QtWidgets import (QAbstractItemView, QCalendarWidget, QComboBox, QFrame, QHeaderView, QLayout, QScrollArea, QStackedWidget, QTableWidget,
-                               QTreeView, QTreeWidget, QWidgetItem)
+                               QTreeView, QTreeWidget, QVBoxLayout, QWidgetItem)
 
 from . import nameroom
 
@@ -101,6 +101,18 @@ class FlowLayout(QLayout):
             x = nx + sp + (sp * 2 if k in self._gap_after else 0)
             line = max(line, hint.height())
         return y + line - rect.y()
+
+
+class TopColumn(QVBoxLayout):
+    """A column that starts at the top and gives each part the height its words need at the width it has. 4.324.0: a
+    column set to AlignTop is measured by Qt at the width the words would like, so in a narrower panel (a small
+    screen, Size 125%) a note of three lines got the height of two and was cut at the top and bottom."""
+
+    def setGeometry(self, r):
+        if not self.expandingDirections() & Qt.Vertical:
+            tall = self.heightForWidth(r.width()) if self.hasHeightForWidth() else self.sizeHint().height()
+            r = QRect(r.x(), r.y(), r.width(), min(tall, r.height()))
+        super().setGeometry(r)
 
 
 class _FitArea(QScrollArea):

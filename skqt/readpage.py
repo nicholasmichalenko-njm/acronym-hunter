@@ -110,7 +110,7 @@ class ReadPage(QWidget):
         self.tree.installEventFilter(self)
         card.add(self.tree)
         self.area = QScrollArea(); self.area.setWidgetResizable(True)
-        self.inner = QWidget(); self.list = QVBoxLayout(self.inner); self.list.setAlignment(Qt.AlignTop)
+        self.inner = QWidget(); self.list = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(self.inner)
         self.area.setWidget(self.inner); self.area.hide()
         card.add(self.area)
         v.addWidget(card, 1)

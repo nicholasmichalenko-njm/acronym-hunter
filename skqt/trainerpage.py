@@ -126,7 +126,7 @@ class TrainerPage(QWidget):
                              "first; typing picks it) or Not text (lines, arrows or specks read as letters). Then Save "
                              "choices.", "muted"))
         self.lines_area = QScrollArea(); self.lines_area.setWidgetResizable(True); self.lines_area.setFrameShape(QFrame.NoFrame)
-        self.lines_box = QWidget(); self.lines_lay = QVBoxLayout(self.lines_box); self.lines_lay.setAlignment(Qt.AlignTop)
+        self.lines_box = QWidget(); self.lines_lay = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(self.lines_box)
         self.lines_area.setWidget(self.lines_box)
         rv.addWidget(self.lines_area, 1)
         one = D.Card("Whole box as one line", "When the reader found nothing or split the text.")

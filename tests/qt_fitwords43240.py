@@ -104,6 +104,11 @@ check("rows that hold drop-downs are tall enough for their words", not got and t
 plain = QTableWidget(3, 2); plain.show(); adaptive.tune(plain); app.processEvents()
 check("... a table of words keeps its compact rows", plain.verticalHeader().defaultSectionSize() == adaptive.ROW_H)
 
+panel = QWidget(); col = adaptive.TopColumn(panel)
+note = D.label("Select a requirement to see the customer's words, where it came from and its topics.", "muted"); col.addWidget(note)
+panel.resize(230, 400); panel.show(); got = drawn(panel)
+check("a note in a narrow panel gets the height its lines need, at the top", not got and note.y() < 30, (note.geometry(), got))
+
 title = D.label("Acronyms, Abbreviations, Measurements and Units", "display", wrap=False); title.show(); app.processEvents()
 title.setFixedWidth(int(title.sizeHint().width() * 0.75)); got = drawn(title)
 check("a page's long title gets smaller on a narrow screen, with every word", not got, got)
