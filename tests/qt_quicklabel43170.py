@@ -177,6 +177,8 @@ if pics:
 from skqt import acrpart
 pick(pics[0]); t = op.bar.terms[0]
 if op.bar.why["nottext"].isEnabled():
+    import branding, effortrec                             # training samples are kept only for an effort at most CUI
+    branding.set_identity(effortrec.Record(w.ws.root), sensitivity="CUI"); w.apply_marking(); pump()
     op.bar.why["nottext"].click(); pump(20)
     op.set_show_not(True); at_term(t)
     check("Not text: the bar says so, even for a read with doubt", bar_on() and op.quick.chip.text().startswith("Not text"),
@@ -198,7 +200,16 @@ if op.bar.why["nottext"].isEnabled():
     ours = [r for r in NT.rows() if r[0] == t]
     ours[0][1] = NT.NOTE + " 2026-01-02, kept"
     A.write_ocr_ignore_rows([r for r in NT.rows() if r[0] != t] + ours); before = NT.rows()
-    at_term(t); op.quick.back.click(); pump(20); op.undo_last(); pump()
+    import efftrain as ET
+    import workspace as W
+    root = ET._root(s); kept = ET.load(root)
+    mine = [x for x in kept if x["read"] == t and x["kind"] == "not text"]
+    check("the Not text find has its training sample", len(mine) == 1, kept)
+    mine[0].update(when="2026-01-02T03:04:05", level="kept"); W.write_json(ET.path_of(root), {"format": ET.FORMAT, "samples": kept})
+    at_term(t); op.quick.back.click(); pump(20)
+    check("Bring It Back takes the sample out", mine[0] not in ET.load(root))
+    op.undo_last(); pump()
+    check("Undo puts the training sample back as it was", mine[0] in ET.load(root) and os.path.isfile(os.path.join(root, mine[0]["crop"])), (mine, ET.load(root)))
     check("Undo puts the list's own row back, note and all", NT.rows() == before, (before, NT.rows()))
     A.write_ocr_ignore_rows([[t, "Stationkeeper Training"]])
     at_term(t); op.quick.back.click(); pump(20)
