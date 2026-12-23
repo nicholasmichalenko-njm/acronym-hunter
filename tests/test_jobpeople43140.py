@@ -65,5 +65,36 @@ check("My Work lists a job given by name", [i["text"] for i in mine] == ["Techni
 got = MW.for_effort("Kestrel", {"path": path}, "Lee Park")
 check("... and one document of it, named", [i["text"] for i in got["items"] if i["kind"] == "job"] == ["Technical edit: Volume II Management, Draft 1"], got["items"])
 
+# a name typed with two spaces is the same person
+JP.give(ws, "techedit", "Dana  Reed"); g = JP.given(ws)
+check("a name with extra spaces in Settings is still that person", JP.mine(g, t1, " Dana  Reed ", lambda page: False) and [k for k, _w, _s in JP.named(ws, path, "Dana   Reed")] == ["techedit"], g)
+
+# Outline and Setup, and Matrix, need the matrix: My Work reads it, so a finished one is not listed
+import compliance as C, setupdoc as SD
+
+
+class Made:
+    def __init__(self, _path=""):
+        self.name, self.setup, self.history, self.path, self.pending, self.items = "Kestrel", {}, [], "", False, []
+        self.outline = C.parse_outline("1 Technical\n1.1 Approach\n")
+        if Made.fresh:
+            SD.setup_of(self)["exports"] = [dict(SD.snapshot(self), time="2026-12-01 09:00")]
+            self.history.append(["2026-12-01 09:00", "x", "(setup)", "setup made: 1 file(s)"])
+
+    def load(self):
+        return self
+
+
+mp = os.path.join(eff, "Matrix.xlsx"); open(mp, "w").close(); ws.set("compliance_path", mp)
+real, C.Matrix = C.Matrix, Made
+JP.give(ws, "setup", "Dana Reed")
+jobs = lambda **k: [(i["id"], i["where"]) for i in MW.for_effort("Kestrel", {"path": path}, "Dana Reed", **k)["items"] if i["kind"] == "job" and i["id"] == "setup"]
+Made.fresh = False
+check("My Work: a setup not made yet is listed with its state", jobs() == [("setup", DL.NOT_STARTED)], jobs())
+Made.fresh = True
+check("... a finished one is not", jobs() == [], jobs())
+check("... where the matrix is not read, it is listed and no state is claimed", jobs(load_matrix=False) == [("setup", "")], jobs(load_matrix=False))
+C.Matrix = real
+
 n = sum(checks); print(f"{n}/{len(checks)}")
 sys.exit(0 if n == len(checks) else 1)
