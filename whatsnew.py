@@ -2,6 +2,9 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.318.0": ["The Decision Card is quicker to click. The four choices used most are large buttons in strong colors, right under Add to Effort "
+                "List: Not in This Effort, Not Text, Ordinary Word and Edit the Find. The rest sit below them, smaller, in rows by kind.",
+                "Never a Term is now red, so it no longer looks like the orange Add button. The Quick Bar uses the same red."],
     "4.316.0": ["Redraw Box, on the Decision Card: takes a find's box off the page so you can drag a new one. The app reads the new box, and you "
                 "keep or correct the find. Esc brings the old box back. It works on pictures, PDFs and Word pages.",
                 "A box you resize or draw again is kept when the letters stay the same, and setting a find to other letters takes the old box "

@@ -52,6 +52,10 @@ TILE = {"effort": ("effort", "This\neffort"), "doc": ("doc", "This\ndocument"), 
         "inword": ("inword", "In a\nword"), "misread": ("misread", "Misread"), "nottext": ("nottext", "Not text"),
         "ordinary": ("ordinary", "Ordinary\nword"), "excl_effort": ("excl_effort", "Exclude:\nthis effort"),
         "excl_every": ("excl_every", "Exclude:\nall efforts"), "excl_only": ("excl_only", "Only as\nmeaning")}
+# 4.318.0 (his card 2026-12-23 11:51 MT: "B. Big four, then the rest"): the four he uses most, large at the top; the rest
+# under their headings, the words on one line. Edit the find joins the big row in cardrows.change_row.
+BIG = {"effort": "Not in\nthis effort", "nottext": "Not\ntext", "ordinary": "Ordinary\nword"}
+LINE = {"excl_effort": "Exclude: effort", "excl_every": "Exclude: all"}
 HERE_KEYS = ("effort", "doc", "here", "inword")
 NEVER_KEYS = ("misread", "nottext", "ordinary", "excl_effort", "excl_every", "excl_only")
 WHY_NOT = {"doc": "this find is not in a document of the effort",
@@ -62,22 +66,25 @@ WHY_NOT = {"doc": "this find is not in a document of the effort",
            "excl_only": "pick one find for this"}
 
 
-def _row(op, f, m, kind, head, keys, fns):
+def _tiles(f, kind, keys, fns):
+    """{key: its tile}, BIG or LINE."""
     from . import cardtiles as CT
-    tiles = []
+    tiles = {}
     for k in keys:
         icon, words = TILE[k]
         name, says = SAYS[k]
         says += __import__("keys").tip("acr:not") if k == "effort" else ""    # 4.281.0: a key named only once set
         fn = fns.get(k)
-        b = CT.Tile(kind, icon, words, name, says, fn)
+        look = CT.BIG if k in BIG else CT.LINE
+        b = CT.Tile(kind, icon, BIG.get(k) or LINE.get(k) or words.replace("\n", " "), name, says, fn, look)
+        if k == "effort":                                  # away from its heading: a screen reader hears the whole choice
+            b.setAccessibleName("Not a term: this effort")
         b.na = None
         if fn is None:
             b.na = WHY_NOT.get(k, "not for this find")
             CT.grey(b, b.na)
-        tiles.append(b)
-        f.why[k] = b
-    return CT.row(m, kind, head, tiles)
+        tiles[k] = f.why[k] = b
+    return tiles
 
 
 def read_finds(items):
@@ -87,9 +94,9 @@ def read_finds(items):
 
 
 def build(op, f, m, pictures, reads=()):
-    """The two rows, in the card's middle m (under Add and Author review). pictures: the picture finds of the one term
+    """The big row, then the two rows, in the card's middle m (under Add and Author review). pictures: the picture finds of the one term
     picked (Not text); reads: the picked finds when all were read from a picture (Misread, first on Never a term)."""
-    from . import acrdecide as DC, acrselbar as SB, exclask as XA
+    from . import acrdecide as DC, acrselbar as SB, cardtiles as CT, exclask as XA
     f.why = {}
     one = len(f.terms) == 1
     here = {"effort": lambda: DC.press(op, f, "not"),
@@ -102,8 +109,11 @@ def build(op, f, m, pictures, reads=()):
              "excl_every": lambda: DC.exclude(op, f, "every"),
              "excl_only": (lambda: DC.exclude_only(op, f)) if one else None,
              "nottext": (lambda: SB.not_text(op, pictures[0])) if pictures else None}
-    f.here_row = _row(op, f, m, "here", HERE_HEAD, HERE_KEYS, here)
-    f.never_row = _row(op, f, m, "never", NEVER_HEAD, NEVER_KEYS, never)
+    made = {**_tiles(f, "here", HERE_KEYS, here), **_tiles(f, "never", NEVER_KEYS, never)}
+    rest = lambda ks: [made[k] for k in ks if k not in BIG]  # noqa: E731
+    f.big_row = CT.row(m, "here", "", [made[k] for k in BIG])
+    f.here_row = CT.row(m, "here", HERE_HEAD, rest(HERE_KEYS))
+    f.never_row = CT.row(m, "never", NEVER_HEAD, rest(NEVER_KEYS))
     f.b_here, f.b_doc, f.b_nottext = f.why.get("here"), f.why.get("doc"), f.why.get("nottext")
     f.excl = {k[5:]: f.why[k] for k in ("excl_effort", "excl_every") if k in f.why}
     f.b_only = f.why.get("excl_only")                       # 4.280.0 (OM1)

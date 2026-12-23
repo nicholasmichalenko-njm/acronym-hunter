@@ -6,7 +6,7 @@ clicking it multiple times, the window doesn't change size and they could accide
 notes(f, v)          the state line and warning lines in a box of one height on every card (it scrolls when a find has
                      more to say), so the meanings and the tiles under it never move from find to find
 add_row(...)         Add to effort list (the card's one orange) with Author review (purple) beside it
-change_row(...)      Change the term: Edit the find, Pick letters, Plural of, A form of, Wrong form of (blue tiles)
+change_row(...)      Change the term: Edit the find, Pick letters, Plural of, A form of, Wrong form of (blue tiles; Edit the find on the big row, 4.318.0)
 fix_tiles(...)       Edit the find's own choices as tiles, so nothing is cut off at the default width
 Rules only (No AI); nothing leaves the PC."""
 from PySide6.QtCore import Qt
@@ -63,8 +63,8 @@ def review_words(b, kind, name, says):
         pass
 
 
-def tile(kind, icon, words, name, says, fn, why=None):
-    b = CT.Tile(kind, icon, words, name, says, fn)
+def tile(kind, icon, words, name, says, fn, why=None, look=CT.LINE):
+    b = CT.Tile(kind, icon, words if look == CT.BIG else words.replace("\n", " "), name, says, fn, look)
     b.na = None
     if fn is None:
         b.na = why or "not for this find"
@@ -74,14 +74,16 @@ def tile(kind, icon, words, name, says, fn, why=None):
 
 def change_row(op, f, m, t, fix_fn):
     """Change the term, one find: Edit the find first (one of his three most-used), then Pick letters (call c), Redraw Box, Plural of,
-    A form of, Wrong form of, and the one-press Misspelling of X? when there is one."""
+    A form of, Wrong form of, and the one-press Misspelling of X? when there is one. 4.318.0: Edit the find is on the big row."""
     from . import acrselbar as SB, addparts as AP, redrawbox as RB, wrongform as WF
     s = op.session
     g = s.singular_guess(t)
     can_pick = AP.can_pick(s, t)
     import keys as K
-    f.b_fix = tile("change", "edit", "Edit the\nfind", __import__("skqt.decidecard", fromlist=["x"]).FIX,
-                   __import__("skqt.decidecard", fromlist=["x"]).FIX_TIP + K.tip("acr:fix"), fix_fn)
+    f.b_fix = tile("change", "edit", "Edit\nthe find", __import__("skqt.decidecard", fromlist=["x"]).FIX,
+                   __import__("skqt.decidecard", fromlist=["x"]).FIX_TIP + K.tip("acr:fix"), fix_fn, look=CT.BIG)
+    f.big_row.flow.addWidget(f.b_fix); f.big_row.tiles.append(f.b_fix)    # 4.318.0: one of the big four
+    QWidget.setTabOrder(f.big_row.tiles[-2], f.b_fix)     # Tab goes along the big row, then down
     f.b_keep = tile("change", "pick", "Pick\nletters", AP.PICK,
                     "Only a part of what was read is the term: pick its letters and numbers, or type it",
                     (lambda: AP.pick(op, f, t)) if can_pick else None, WHY_NOT["pick"])
@@ -103,7 +105,7 @@ def change_row(op, f, m, t, fix_fn):
         f.b_quick = tile("change", "spell", f"Spelling\nof {short}", text, "One press: opens the right form, filled in", fn)
         tiles.append(f.b_quick)
     f.choices = list(tiles)
-    f.change_row = CT.row(m, "change", CHANGE_HEAD, tiles)
+    f.change_row = CT.row(m, "change", CHANGE_HEAD, tiles[1:])
     return f.change_row
 
 
