@@ -91,6 +91,15 @@ rec3 = R.Record(os.path.join(tmp, "none")); QA.take(rec3, FILE[:1], "Q&A.xlsx")
 check("we asked nothing: the others' answers still show", S.state(rec3, None, today)["show"] and S.state(rec3, None, today)["says"] == "Answers in, 1 to review", S.state(rec3, None, today))
 check("a file not read yet shows on the line", S.state(R.Record(os.path.join(tmp, "n2")), None, today, files=1) ["says"] == "Answers are in, not read yet")
 
+# ---- a matrix brought back from Excel is matched by the requirement's own words
+import matrixversions as MV
+rec4 = R.Record(os.path.join(tmp, "mv")); QA.take(rec4, [row(4, "How is the plan graded?", "It is graded pass or fail.\nSee M.2 for the scale and the reasons used.")], "Q&A.xlsx")
+QA.review(rec4, QA.items(rec4)[0]["key"], "explains", place="R1", label="L.1")
+said = QA.notes(rec4)["R1"][0]
+check("an answer is one line in a cell", "\n" not in said, said)
+check("... and its words are left out when rows are matched", QA.own_words("Submit a plan.\n" + said) == "Submit a plan." and QA.own_words("Submit a plan.\nNew direction, not in an amendment yet (Q&A.xlsx, question 4): No plan.") == "Submit a plan.")
+check("a row exported with an answer matches the same row without it", MV.match([{"text": "Submit a plan.\n" + said, "ref": "L.1"}], [{"text": "Submit a plan.", "ref": "L.1"}], "sentences") == {0: 0})
+
 # ---- sendto itself
 n = rec.data.get("notes", []); i = ST.send(rec, "note", "n1", "the note", "words", "section", "1.1 Approach", who="A")
 check("a place moves with its section", ST.relabel(rec, {"1.1 Approach": "1.2 Approach"}) == 1 and ST.received(rec, "section", "1.2 Approach")[0]["id"] == i)

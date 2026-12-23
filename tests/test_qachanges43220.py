@@ -55,6 +55,7 @@ s = S.state(rec, None, today, amended=due)
 check("the line stands out again", s["loud"] and s["answers"] and s["says"] == f"Amendment 0002 is in, 3 requirements to check against it", s)
 m1, m2, m3 = QC.marks(rec)
 check("the closest words in it are found", QC.closest(lib, due[0]["key"], m1["text"]) == "Volume II is limited to 30 pages.", QC.closest(lib, due[0]["key"], m1["text"]))
+check("... not a heading that only shares its number", QC._like("Volume II may be up to 30 pages.", "Volume II is limited to 30 pages.") > QC._like("Volume II may be up to 30 pages.", "Volume II Pages"))
 check("... and nothing when nothing is close", QC.closest(lib, due[0]["key"], "Offerors attend the industry day in person") == "")
 
 check("a way to clear there is no such thing as is refused", not QC.clear(rec, m1["id"], "maybe"))

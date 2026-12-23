@@ -261,5 +261,14 @@ def notes(rec):
     """{requirement id: [line]} for the matrix: "Customer's answer (Q&A Set 1.xlsx, question 4): Monthly." """
     out = {}
     for e in _with_requirements(rec):
-        out.setdefault(e["place"]["id"], []).append(QC.line(e) if e.get("use") == CHANGES else f"Customer's answer ({e['from'].get('words', '')}): {e['text']}")
+        out.setdefault(e["place"]["id"], []).append(QC.line(e) if e.get("use") == CHANGES else
+                                                       f"Customer's answer ({e['from'].get('words', '')}): {' '.join(e['text'].split())}")
     return out
+
+
+_LINE = re.compile(r"^(?:Customer's answer(?:, now in [^\n]+?)?|New direction, not in an amendment yet) \([^\n]+\): ")
+
+
+def own_words(text):
+    """A matrix cell's words without the lines notes() put under them: a row brought back from Excel is matched by the requirement."""
+    return "\n".join(x for x in str(text or "").split("\n") if not _LINE.match(x))

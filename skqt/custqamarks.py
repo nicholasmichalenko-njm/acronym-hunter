@@ -58,7 +58,7 @@ class MarkBox(QWidget):
     def clear(self, how):
         from . import sharedfacts as SF
         if self.mark is not None and QC.clear(self.view.page.rec(), self.mark["id"], how, *self.against, who=SF.who() or None):
-            diag.activity("qa_mark_cleared", how=how)
+            diag.activity("qa_mark_cleared")
             self.view.after_mark()
 
     def unclear(self):

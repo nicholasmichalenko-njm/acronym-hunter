@@ -22,7 +22,7 @@ HOW = ((IN, "It Is in the Amendment", "The mark comes off. The answer stays with
        (NOT_IN, "Not in This One", "The mark stays, and the next amendment asks again"))
 FLAG = "Not in an amendment yet"
 AMENDING = ("Amendment", "Conformed copy", "Final RFP")          # the releases that change the solicitation
-CLOSE = 62                                                       # how alike, of 100, a sentence of the amendment must be to be shown
+CLOSE = 58                                                       # how alike, of 100, a sentence of the amendment must be to be shown
 
 
 def _all(rec):
@@ -78,10 +78,16 @@ def due(rec, lib):
     return [a for a in out if a["marks"]]
 
 
+def _like(a, b):
+    """0 to 100: the words they share, less for the words only one has, so a heading does not beat a sentence."""
+    from rapidfuzz import fuzz
+    a, b = a.casefold(), b.casefold()
+    return (fuzz.token_set_ratio(a, b) + fuzz.token_sort_ratio(a, b)) / 2
+
+
 def closest(lib, key, words):
     """The sentence of that amendment most like the new direction, or "". Shown to the person who decides; it decides nothing."""
     import docpackages as DP
-    from rapidfuzz import fuzz
     best = (CLOSE, "")
     for d in lib.all:
         for v in d.get("versions") or []:
@@ -89,7 +95,7 @@ def closest(lib, key, words):
                 continue
             for s in lib.text(v):
                 t = " ".join((s.get("text", "") if isinstance(s, dict) else str(s)).split())
-                n = fuzz.token_set_ratio(words.casefold(), t.casefold()) if len(t) > 12 else 0
+                n = _like(words, t) if len(t) > 12 else 0
                 if n > best[0]:
                     best = (n, t)
     return best[1]
@@ -130,7 +136,7 @@ def lead(e):
 def line(e):
     """The one line, or "" when an amendment replaced it."""
     first = lead(e)
-    return f"{first} ({e['from'].get('words', '')}): {e['text']}" if first else ""
+    return f"{first} ({e['from'].get('words', '')}): {' '.join(e['text'].split())}" if first else ""
 
 
 def in_words(rec, key):
