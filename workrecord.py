@@ -205,11 +205,12 @@ class Record:
         e.update(label=place["label"], file=place["file"], at=_now(), by=self._who(who))
         return e
 
-    def note(self, job, place, lines, seen=None, level=None, total=None, who=None):
+    def note(self, job, place, lines, seen=None, level=None, total=None, who=None, **extra):
         """The app's own lines, from their counts ({line: {"left": n, ...}}): done when nothing is left. Other lines stay.
         seen: {sig: how many} of the finds this draft had, so the next draft can say what is new. total: all counts of the
-        last review; level: the level it was read at."""
-        lines, more = copy.deepcopy(lines), copy.deepcopy({"seen": seen, "level": level, "total": total})
+        last review; level: the level it was read at. extra (4.299.0): complete, once every
+        line was done (donelist.remember)."""
+        lines, more = copy.deepcopy(lines), copy.deepcopy({"seen": seen, "level": level, "total": total, **extra})
 
         def change(data):
             e = self._entry(data, job, place, who)
@@ -218,11 +219,11 @@ class Record:
             e.update({k: v for k, v in more.items() if v is not None})
         return self._write(change)
 
-    def tick(self, job, place, line, on=True, who=None):
-        """A by-eye line, ticked (or not) by a person."""
+    def tick(self, job, place, line, on=True, who=None, basis=None):
+        """A by-eye line, ticked (or not) by a person. basis (4.299.0): what it was given on (donelist)."""
         def change(data):
             e = self._entry(data, job, place, who)
-            e["lines"][line] = {"done": bool(on), "at": e["at"], "by": e["by"]}
+            e["lines"][line] = {"done": bool(on), "at": e["at"], "by": e["by"], **({"basis": basis} if basis is not None else {})}
         return self._write(change)
 
     def job(self, job, place):
