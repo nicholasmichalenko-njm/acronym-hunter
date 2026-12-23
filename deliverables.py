@@ -308,17 +308,21 @@ def _applies(subject, d, volumes=()):
 def spec_suggest(d, rows=(), volumes=()):
     """{field: requirement row} the customer documents set for this deliverable (its own volume first, then the whole
     proposal)."""
+    import formatread as FT
     out = {}
     for f in SPEC:
         best, score = None, 0
         for r in rows:
             if r.get("hidden"):
                 continue
-            hit = (r["kind"] == "Page limit" and f == "Page limit") or (r["kind"] == "Format" and r["subject"] == f) or \
+            hit = (r["kind"] == "Page limit" and f == "Page limit") or (r["kind"] == "Format" and FT.base(r["subject"]) == f) or \
                   (r["kind"] == "File" and f == "File format") or (r["kind"] == f and f in ("Copies", "Delivery", "Due"))
             if not hit:
                 continue
-            sc = _applies(r["subject"] if r["kind"] in ("Page limit", "Copies", "Delivery", "Due") else "", d, volumes)
+            vol = FT.volume_in(r["subject"]) if r["kind"] == "Format" else ""              # 4.305.0: one volume's own
+            sc = _applies(r["subject"] if r["kind"] in ("Page limit", "Copies", "Delivery", "Due") else vol, d, volumes)
+            if vol and sc == 1:
+                sc = 0
             if r["kind"] == "Page limit" and sc == 1 and r["subject"].lower() != "proposal":
                 sc = 0                                # another volume's limit
             if sc > score:

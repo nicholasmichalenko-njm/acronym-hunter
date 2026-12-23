@@ -96,7 +96,7 @@ def check(paths, limits=(), size_mb=None, must_contain=(), required=(), allowed_
         elif info["encrypted"]:
             probs.append("is password-protected or restricted: portals often refuse these")
         limit = None
-        for r in limits:
+        for r in SR.holding(limits):                    # 4.303.0 (SF-1): confirmed limits only
             if r.get("kind", "Page limit") == "Page limit" and SR.match_volume(r.get("subject", ""), name):
                 limit = SR._limit_n(r.get("value", ""))
                 if limit:

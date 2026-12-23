@@ -119,15 +119,15 @@ TOPICS = [
    "Evaluation pieces are listed below: Make it a factor reads the factor's name and importance "
    "from the customer's words; Open in Shred shows the piece in place."],
   ["Set importance changes a factor's relative importance (Significantly more important to Pass/fail)."]),
- ("effortfmt", "Setup", "Effort Formatting",
-  "This effort's formatting on top of the Global Standards: the values efforts change most up front, each with the "
-  "Global Standards value, what the RFP says and Reset; every other setting in the full editor, on this effort only.",
+ ("effortfmt", "Advanced", "An effort's Formatting",
+  "What the customer requires, beside what the effort uses; then the effort's formatting on top of the Global Standards, on this effort only.",
   "An effort needs its own fonts, sizes, margins or header text, or the RFP sets formatting rules.",
-  ["Changes apply to: Every volume, or one volume of the effort.",
+  ["What the Customer Requires lists each rule and whether it is met. Use takes its value for the effort; Keep Ours or Confirm settles one the app read.",
+   "Changes apply to: Every volume, or one volume of the effort.",
    "Set a value, or press Use it beside what the RFP says. A value that breaks the RFP's rule shows in red.",
    "Make it a standard writes this effort's value into the Global Standards, a volume profile or the effort type; Undo the "
    "last Make it a standard puts it back.",
-   "Every setting... opens Formatting on this effort (an amber band says so); Back to Effort Formatting returns.",
+   "Every setting... opens Formatting on this effort (an amber band says so); Back to the Effort's Formatting returns.",
    "Footer, the team's line (Rule 7) sets the line under the marking in every Rule 7 footer of this effort. Field, beside "
    "each header and footer box, puts a field (page number, A number, volume values, your fields) where the cursor is."],
   ["Library parts this effort uses lists each part's source: the Global Standards version, a version this effort chose, or its own copy.",
@@ -520,7 +520,7 @@ TOPICS = [
    "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. The line "
    "beside the counts says when the last check ran and which volume changed since. More > Export the report... writes Excel."],
   ["Markings checked: the proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)); the "
-   "effort's own marking text when Effort Formatting sets one.",
+   "effort's own marking text when its Formatting sets one.",
    "Nothing is changed or ticked for you. Two pages hold a check in full and open from a line: Acronyms in the volumes, "
    "and Checks in detail (the PDF package, written rules, response elements, leftovers, cross-references, two drafts)."]),
  ("qa", "Submission Check", "Acronyms in the volumes",
@@ -582,7 +582,7 @@ TOPICS = [
    "RFP limits: the smallest size the RFP allows for each kind of text. The check says met or under the limit against the "
    "size the profile gives that text."],
   ["A profile in several effort types keeps its own parts and limits in each.",
-   "An effort's own changes stay in Effort Formatting, on top of its profile."]),
+   "An effort's own changes stay in its Formatting, on top of its profile."]),
  ("templates", "Templates", "Templates",
   "The gallery of the templates you name (4.43.0), one card each. New template... opens the builder, which picks what goes in and "
   "changes no piece; a double-click opens it on a template. Export writes the .dotx and checks it. From profiles lists the Effort Profiles' own.",
@@ -712,8 +712,8 @@ TOPICS = [
   ["Editing (3.25.0): two boxes, Effort type and Volume. Any and Any is the Global Standards; a volume alone is that volume "
    "everywhere; an effort type alone is every volume in it; both is that volume in that effort type. This effort only "
    "edits the open effort's values. A value set at that layer shows in bold with what it was; Reset takes it back. "
-   "3.36.0: Formatting edits the Global Standards only (a blue band says so); one effort's formatting is in "
-   "Effort > Effort Formatting, and its Every setting opens this editor on that effort (an amber band).",
+   "3.36.0: Formatting edits the Global Standards only (a blue band says so); one effort's formatting is on "
+   "Formatting with the effort open, and its Every setting opens this editor on that effort (an amber band).",
    "Document sections (Document parts before 3.45.0): Cover, Front matter, Response, Appendices and Back cover. Each section "
    "shows what applies to it: where it starts and how its pages are numbered, its header and footer, its page, TOC or captions, "
    "and what every section shares. Page setup and contents: the page setup the section follows, and what it starts with, in "
@@ -747,7 +747,7 @@ TOPICS = [
    "fields with their alignment, size and bold, and a logo. Use Rule 7's footer puts the A number, the marking and the "
    "team's line, and the page number. Save as a Quick Part... keeps it in the standard's Quick Parts for every template. "
    "Insert a field lists the fields by name and puts one in the line chosen. The team's line comes from Base fonts and "
-   "sizes (The team's line in the footer), or per effort from Effort Formatting.",
+   "sizes (The team's line in the footer), or per effort from its Formatting.",
    "What Check reports: each section that has checks (Captions, Table of contents, Headers and footers, Page sizes and "
    "margins) lists them at the bottom. Check reads them; nothing is changed.",
    "Quick Parts: Add from a template or document... lists the Quick Parts every template from this standard carries, "

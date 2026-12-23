@@ -49,8 +49,6 @@ class SetupsPage(QWidget):
         self.b_make = bar.primary("Make the setup", lambda: self.make(),
                                   "Each volume's template with the setup written on it: the customer's words and your notes in "
                                   "hidden reference styles")
-        self.a_effortfmt = bar.more("Effort Formatting...", lambda: self.host.go("effortfmt"),   # MP1: was Setup's second tab
-                                    "This effort's own standards and its formatting on top of them")
         bar.more("Exact preview in Word", lambda: self.exact_in_word(),          # 4.64.0
                  "Word on this PC lays the volume out: its own pages, from a dated copy of the template and the setup")
         bar.more("Templates for the volumes...", lambda: __import__("skqt.namedtplpage", fromlist=["x"]).volume_templates(self),
@@ -420,7 +418,7 @@ class SetupsPage(QWidget):
             return "Templates: set in Team > Effort Profiles > Templates."
         return ("Made with the setup, each volume's template: "               # 4.20.0: one plain line
                 + "; ".join(f"{p['template_name']}, version {p['version']}" for p in pl)
-                + ". Its formatting is Effort Formatting; its profile is in Team > Effort Profiles.")
+                + ". Its formatting is on Formatting; its profile is in Team > Effort Profiles.")
 
     def pick(self, label):
         self.cur = label

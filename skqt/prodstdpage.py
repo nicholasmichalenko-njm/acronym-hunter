@@ -435,7 +435,7 @@ class StandardsPage(QWidget):
         self.mode, self._effort_next = "team", None
         self.band = QLabel(""); self.band.setTextFormat(Qt.RichText); self.band.setWordWrap(True)
         self.band.setObjectName("layerband")
-        self.band_back = D.button("Back to Effort Formatting", "ghost", lambda: self.host.go("effortfmt"))
+        self.band_back = D.button("Back to the Effort's Formatting", "ghost", lambda: self.host.go("effortfmt"))
         brow = QHBoxLayout(); brow.addWidget(self.band, 1); brow.addWidget(self.band_back)
         top.body.addLayout(brow)
         bar = QHBoxLayout()
@@ -1796,8 +1796,8 @@ class StandardsPage(QWidget):
                               f"Global Standards and the template library stay as they are.</div>")
         else:
             self.band.setText(f"<div style='background:{t['accent_soft']};color:{t['text']};padding:6px 10px;border-radius:6px'>"
-                              f"<b>Editing the Global Standards: every effort that uses them.</b> One effort's formatting is in "
-                              f"Effort &gt; Effort Formatting.</div>")
+                              f"<b>Editing the Global Standards: every effort that uses them.</b> One effort's formatting is on "
+                              f"this page with the effort chosen at the top.</div>")
         self.band_back.setVisible(self.mode == "effort")
 
     def _sync_pickers(self):
@@ -2157,8 +2157,9 @@ class StandardsPage(QWidget):
         if self.host.ws is None:
             return {}
         try:
+            import subreq as SR
             from .custdocs import Ctx
-            rows = Ctx(self.host).reg.rows()
+            rows = SR.holding(Ctx(self.host).reg.rows())      # 4.303.0 (SF-1): confirmed rules only
         except Exception:
             diag.swallowed()
             rows = []
@@ -2170,7 +2171,7 @@ class StandardsPage(QWidget):
         self.host.ws.set("prod_std", eff)
         diag.activity("prod_standards_from_rfp", n=len(said))
         self.host.status(f"{len(said)} formatting rule(s) read from the RFP." if said else
-                         "The RFP's formatting rules are not in Submission Checklist yet (capture them in the shred).")
+                         "No formatting rule is confirmed yet. Mark them in Shred, or confirm what the app read on Submission Checklist.")
         self.switch(force=True)
         return over
 

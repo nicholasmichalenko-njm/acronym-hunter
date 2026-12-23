@@ -148,12 +148,19 @@ def plan_rules(ctx, name):
 
 def limit_for(rows, name):
     import subreq as SR
-    for r in rows or ():
+    for r in SR.holding(rows):                          # 4.303.0 (SF-1): a limit only read holds nothing
         if r.get("kind", "Page limit") == "Page limit" and SR.match_volume(r.get("subject", ""), name):
             n = SR._limit_n(r.get("value", ""))
             if n:
                 return n, r.get("subject", "")
     return None, ""
+
+
+def limit_read(rows, name):
+    """A page limit the app read for this volume and nobody confirmed: ' The app read a limit of 25 pages...' or ''."""
+    import subreq as SR
+    r = next((r for r in rows or () if SR.unconfirmed(r) and r.get("kind") == "Page limit" and SR.match_volume(r.get("subject", ""), name)), None)
+    return f" The app read a limit of {r['value']} ({r['subject']}): confirm it on Submission Checklist to check against it." if r else ""
 
 
 def toc_mismatches(texts):
@@ -242,7 +249,7 @@ def run(volume, ctx=None):
         if rules and not volume.get("exclude"):
             detail += f" (by the sections and numbering of {rules['volume']})"
         if not limit:
-            lines.append(_line("Page limits", "Pages against the limit", HUMAN, detail + ". No page limit found for this volume."))
+            lines.append(_line("Page limits", "Pages against the limit", HUMAN, detail + "." + (limit_read(ctx.get("rows"), name) or " No page limit found for this volume.")))
         else:
             lines.append(_line("Page limits", "Pages against the limit", FAIL if n > limit else PASS,
                                detail + f"; the limit is {limit} ({subject})" + (f": {n - limit} over." if n > limit else ".")))

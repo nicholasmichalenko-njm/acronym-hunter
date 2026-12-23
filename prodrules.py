@@ -421,6 +421,9 @@ def from_rfp(rows):
         if subj in ("Font", "Font in tables and figures"):
             scope = "body" if subj == "Font" else "table"
             m = re.search(r"(\d+(?:\.\d+)?)\s*-?\s*(?:point|pt)", val, re.I)
+            if re.match(r"no larger than\b", val, re.I):      # 4.303.0: the largest allowed is never taken as the smallest
+                m = None
+                val = re.sub(r"^no larger than\s+[\d.]+\s*-?\s*(?:points?|pts?)\b", "", val, flags=re.I)
             face = re.sub(r"(\d+(?:\.\d+)?)\s*-?\s*(?:point|pt)\b", "", val, flags=re.I)
             face = re.sub(r"\b(no smaller|minimum|at least|or larger|or greater|font|type|size)\b", "", face, flags=re.I).strip(" ,;-.")
             fr = over.setdefault("fonts", {}).setdefault(scope, {})
@@ -432,8 +435,10 @@ def from_rfp(rows):
                 if scope == "table":
                     over["fonts"].setdefault("caption", {})["min_size"] = size
             if face and re.search(r"[A-Za-z]{3,}", face):
-                fr["fonts"] = [face]
-                over.setdefault("variables", {})[fv] = face
+                import formatread as FT
+                some = FT.faces(face) if re.search(r",|\bor\b|\band\b", face) else []      # 4.303.0: a list allows each
+                fr["fonts"] = some or [face]
+                over.setdefault("variables", {})[fv] = fr["fonts"][0]
             said.append(f"{subj}: {val}")
         elif subj == "Margins":
             m = re.search(r"(\d+(?:\.\d+)?)", val)

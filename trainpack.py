@@ -146,7 +146,8 @@ def _outline(M, text):
     rfp = [{"num": h["num"], "level": h["level"], **({"title": h["title"]} if text else {})} for h in RO.headers(M)]
     ours = [{"num": o.get("num", ""), "level": o.get("level", 1), **({"title": o.get("title", "")} if text else {})}
             for o in (M.outline or [])]
-    mp = {k: (v if text else "") for k, v in RO._S(M).get("rfp_map", {}).items()}
+    mp = {k: (v if text else "") for k, v in RO._S(M).get("rfp_map", {}).items()
+          if text or " | " not in k}                              # 4.304.0: a match kept with its document's name stays out
     return {"m": code(os.path.basename(M.path)), "rfp_outline": rfp, "response_structure": ours, "rfp_map": mp}
 
 

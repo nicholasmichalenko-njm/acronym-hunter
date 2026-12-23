@@ -1,6 +1,30 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.43.0 (moved in 4.303.0 to 4.306.1) and 4.0.0 to 4.10.0 versions (4.139.0 and 4.140.0 moved those here), in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "3.43.0": ["Writing > Draft Status reads a volume's draft back by the response structure's headings: each section's "
+               "status (Not started, Under way, Near budget, Over budget), its words and pages against its page budget, the "
+               "requirements whose text was removed or moved, and the styles pasted text brought in. Nothing is changed."],
+    "3.42.0": ["Headers and footers built here as tables: columns at inch widths, lines of words and fields (each with its "
+               "alignment, size and bold) and logos. Rule 7's footer (the A number, the marking and the team's line, the page "
+               "number) is the default, and templates now check Rule 7. Save a built header or footer as a Quick Part."],
+    "3.41.0": ["Captures from meetings (select words in the notes), capture files (Word, PDF or text: tick the paragraphs) and "
+               "the customer's answers, each with its source type: Customer document, Meeting, Capture intel or Customer Q&A answer."],
+    "3.40.0": ["Covers, title pages and back covers: Word draws the preview on a PC with Word; each page keeps its kind (flow, "
+               "table or placed) and is never converted; Edit in Word keeps what you save as a new version; the layout "
+               "editor lists Text on the page with Add text and Add a field."],
+    "3.39.0": ["Data calls (beside Customer Q&A): ask experts for what a section needs, with how much and an example; one Word "
+               "file per person; answers read back and placed in the section for its author.",
+               "Color Reviews: every reviewer comment, from the packet or Word comments in the drafts, gets Accept, Reject with a "
+               "reason, or Done, with an owner and a due date; the recovery gates hold until every comment has one."],
+    "3.38.1": ["Guardrails for the program itself: every release is checked to open what earlier versions saved, to use only "
+               "approved packages, to stay offline, and to read the test documents as well as before."],
+    "3.38.0": ["Production > Rules: every production rule in one list (Rule 1 to 13 and your own), how each is kept, on or off "
+               "for every effort, and where its values live. Audit and Fix a Copy report each finding under its rule.",
+               "Rule 6: Fix a Copy puts every heading level's number at 0 and its text at one position; templates follow it. "
+               "Styles get a Used on column; an effort's response type renames styles (Rule 4)."],
+    "3.37.0": ["Kickoff packets: one Word file per author with everything for the sections they lead or write: the customer's "
+               "words with their source, how each is scored, objectives, hot buttons, themes, topics, answers, pages and dates.",
+               "Structure Builder shows Everything for this section. Lists to Submit is now part of the Acronym List."],
     "3.36.0": ["Effort > Effort Formatting: this effort's fonts, sizes, margins, headings and header and footer on top of the "
                "Company Standards (Default), for every volume or one, with the RFP's rules beside each value.",
                "Make it global sends an effort's value to the Company Standards (Default) (with Undo). Production Standards now edits "

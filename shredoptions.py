@@ -17,7 +17,8 @@ def groups():
             ("instruction", "Response Instruction (L)", "What the proposal must contain or how it is laid out"),
             ("evaluation", "Evaluation Criterion (M)", "How the customer will judge the proposal"),
             ("requirement", "Work Requirement", "Work we must do after award, wherever it is written"),
-            ("goes", "Goes with", "Supporting text: it goes with the requirement above (SM3)")]),
+            ("goes", "Goes with", "Supporting text: it goes with the requirement above (SM3)"),
+            ("notreq", "Not a Requirement", "Looked at, and nothing to answer. It leaves the Not Marked Yet count; choose it again to take it back")]),
         ("submission", "Submission", [
             ("format", "Formatting Requirement", "Fonts, margins, page limits: into the Submission Check"),
             ("submit", "How to Submit", "The portal, copies, file names: into the Submission Check"),

@@ -2,6 +2,31 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.306.1": ["Fixed: the app could close by itself while opening, or whenever its window stopped answering for five seconds. The part of the app "
+                "that records a freeze was ending it. It still records where the app was busy, and the app carries on."],
+    "4.306.0": ["Shred shows what may be missed: Not Marked Yet, on the top line, counts the pieces with shall, must, should or will that nobody "
+                "has marked. Click it to go to the next one. It never keeps you from ticking a document done.",
+                "Not a Requirement, in Shred's menu, takes a piece out of the count. It is kept on the piece, says so beside the page, and can be "
+                "taken back."],
+    "4.305.0": ["Marking a formatting rule in Shred opens no window. The menu shows what the piece sets, its value, where it applies and what "
+                "the effort uses now. Confirm it, or choose Use 12 pt (the button names your effort) or Keep 11 pt, and Flag It.",
+                "Formatting in the menu opens on the effort, titled with its name, with What the Customer Requires first: each rule, a link to its "
+                "piece in Shred, what the effort uses, Met or Not met, and the button that settles it. Global Standards is one click away.",
+                "The matrix and its Excel export have a Formatting group: the customer's formatting rules, with their source and status. None of them "
+                "is a section to write, and none is counted."],
+    "4.304.0": ["In Shred, every piece says where it goes: a section of the outline, or Formatting, at the top of the menu and beside "
+                "the page. Show in Matrix and Show in Formatting open it there.",
+                "Match a customer heading to a section once. With Everything under L.4.1 ticked, what you mark under it goes to the same "
+                "section, now and later. Any one piece can be changed on its own.",
+                "A customer heading with no section can be added to the outline from the menu, with the customer's title, or matched to a "
+                "section you have. The outline changes only when you choose it."],
+    "4.303.0": ["The app reads the customer's formatting rules more exactly: whose page limit it is (the proposal, a volume, a section "
+                "or each resume), table text apart from body text, every font of a list, what a limit leaves out, foldouts, headers and "
+                "footers, and fonts that are not allowed.",
+                "A formatting rule the app only read now says Read, Not Confirmed. It shows on Rules and the Submission Checklist, and "
+                "holds nothing until you confirm it: not Submit, the template or the macros. Rules you confirmed or marked stay as they were.",
+                "In Shred, a piece that only sets formatting is suggested as a Formatting Requirement, never as a Response Instruction. "
+                "Take the suggestion files the rule with its values."],
     "4.302.0": ["Where Things Stand, on the Overview (your words of 2026-12-22: \"I don't know if I'd know where to begin or wait was done or half done?\"; your picks: \"A switch between the two\", \"The board replaces them\"). One board shows how far every job is, in place of your next step and the six steps. By Job lists each job; By Document lists each draft and what is left on it. A row has its count, its state and one button. Click a name with an arrow to see each draft under it.",
                 "Pick up where you stopped. The one orange button goes back to the last job you worked on, and that draft: Copy Review with the draft picked, Audit with it in the list, Shred at the page. The row says when you stopped. The line at the top of each tool and the menu's hover text give the same counts.",
                 "A draft's row shows its pages against its limit, from Submission Check's PDF or, before there is one, the Word macros' count. Over the limit, it stands out."],
@@ -766,30 +791,6 @@ WHATS_NEW = {
                "New, Same as the library or Differs (saying what differs), with a picture; take items from every group at "
                "once. Each Word section of a file can be kept. The template library is a page of Production Standards with "
                "pictures, a search, layers and where each item is used."],
-    "3.43.0": ["Writing > Draft Status reads a volume's draft back by the response structure's headings: each section's "
-               "status (Not started, Under way, Near budget, Over budget), its words and pages against its page budget, the "
-               "requirements whose text was removed or moved, and the styles pasted text brought in. Nothing is changed."],
-    "3.42.0": ["Headers and footers built here as tables: columns at inch widths, lines of words and fields (each with its "
-               "alignment, size and bold) and logos. Rule 7's footer (the A number, the marking and the team's line, the page "
-               "number) is the default, and templates now check Rule 7. Save a built header or footer as a Quick Part."],
-    "3.41.0": ["Captures from meetings (select words in the notes), capture files (Word, PDF or text: tick the paragraphs) and "
-               "the customer's answers, each with its source type: Customer document, Meeting, Capture intel or Customer Q&A answer."],
-    "3.40.0": ["Covers, title pages and back covers: Word draws the preview on a PC with Word; each page keeps its kind (flow, "
-               "table or placed) and is never converted; Edit in Word keeps what you save as a new version; the layout "
-               "editor lists Text on the page with Add text and Add a field."],
-    "3.39.0": ["Data calls (beside Customer Q&A): ask experts for what a section needs, with how much and an example; one Word "
-               "file per person; answers read back and placed in the section for its author.",
-               "Color Reviews: every reviewer comment, from the packet or Word comments in the drafts, gets Accept, Reject with a "
-               "reason, or Done, with an owner and a due date; the recovery gates hold until every comment has one."],
-    "3.38.1": ["Guardrails for the program itself: every release is checked to open what earlier versions saved, to use only "
-               "approved packages, to stay offline, and to read the test documents as well as before."],
-    "3.38.0": ["Production > Rules: every production rule in one list (Rule 1 to 13 and your own), how each is kept, on or off "
-               "for every effort, and where its values live. Audit and Fix a Copy report each finding under its rule.",
-               "Rule 6: Fix a Copy puts every heading level's number at 0 and its text at one position; templates follow it. "
-               "Styles get a Used on column; an effort's response type renames styles (Rule 4)."],
-    "3.37.0": ["Kickoff packets: one Word file per author with everything for the sections they lead or write: the customer's "
-               "words with their source, how each is scored, objectives, hot buttons, themes, topics, answers, pages and dates.",
-               "Structure Builder shows Everything for this section. Lists to Submit is now part of the Acronym List."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

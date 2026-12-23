@@ -1,6 +1,7 @@
-"""Effort Formatting (3.36.0): this effort's formatting on top of the Global Standards, on a page of its own under
+"""The effort's side of Formatting (4.305.0, SF-3: titled with the effort's name, opens on What the Customer Requires,
+skqt/custreqview.py). Effort Formatting (3.36.0): this effort's formatting on top of the Global Standards, on a page of its own under
 Effort. The values efforts change most are up front (body, table and caption fonts and sizes, headings, paper and
-margins, header and footer), each with the Global Standards value beside it, what the RFP says with Use it, Reset, and Make it
+margins, header and footer), each with the Global Standards value beside it, what the customer requires with Use it, Reset, and Make it
 global. Changes apply to every volume of the effort or to one. Every setting opens the full Production Standards
 editor on this effort's layer. Nothing here changes the Global Standards except Make it global. Rules only."""
 from PySide6.QtCore import Qt
@@ -34,7 +35,7 @@ class EffortFormatPage(QWidget):
         self.host = host
         self.rows, self._loading, self.rfp_map = {}, False, {}
         outer = QVBoxLayout(self); outer.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"])
-        self.empty = D.EmptyState("Open an effort", "Effort Formatting holds one effort's formatting on top of the Global "
+        self.empty = D.EmptyState("Open an effort", "Formatting shows what the customer requires beside what one effort uses, on top of the Global "
                                   "Standards. Open an effort from Efforts and Programs.")
         outer.addWidget(self.empty)
         self.body = QWidget(); outer.addWidget(self.body, 1)
@@ -43,8 +44,12 @@ class EffortFormatPage(QWidget):
         self.bar = CommandBar(); bv.addWidget(self.bar)
         self.bar.more("Reference text in the setup...", lambda: __import__("skqt.reftext", fromlist=["x"]).open_window(self, self.host),
                       "The style each kind of reference text takes in the setup, whether it is hidden, and whether it is in the file")
-        __import__("skqt.effortsetview", fromlist=["x"]).add_card(self, bv)   # 4.32.0: the effort's own set
-        top = D.Card("Effort Formatting", "This effort's formatting. It starts from this effort's standards (Production "
+        sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame); bv.addWidget(sc, 1)
+        sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); self.scroll = sc
+        inner = QWidget(); sc.setWidget(inner)
+        iv = QVBoxLayout(inner); iv.setContentsMargins(0, 0, 0, 0); iv.setSpacing(D.SPACE["m"])
+        __import__("skqt.custreqview", fromlist=["x"]).add_card(self, iv)     # 4.305.0 (SF-3): the customer's rules first
+        top = D.Card("Everything Else", "This effort's formatting. It starts from this effort's standards (Production "
                      "Standards) and keeps its own changes here, for every volume or for one.",
                      actions=[D.button("Every setting...", "primary", lambda: self.every_setting(),
                                        "The full Formatting editor on this effort's formatting: every value, table and part")])
@@ -63,17 +68,15 @@ class EffortFormatPage(QWidget):
         r1.addWidget(self.scope); r1.addStretch(1)
         top.body.addLayout(r1)
         self.inherits = D.label("", "muted"); top.add(self.inherits)
-        bv.addWidget(top)
-        sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame); bv.addWidget(sc, 1)
-        sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        inner = QWidget(); sc.setWidget(inner)
-        iv = QVBoxLayout(inner); iv.setContentsMargins(0, 0, 0, 0); iv.setSpacing(D.SPACE["m"])
+        iv.addWidget(top)
         vals = D.Card("The values efforts change most", "The Global Standards value is in grey. Set this effort's own; Reset takes "
                       "it back to the Global Standards value. Where the RFP has a rule, it shows beside the value, in red when the value breaks it.")
         self.grid = QGridLayout(); self.grid.setHorizontalSpacing(D.SPACE["m"]); self.grid.setVerticalSpacing(D.SPACE["xs"])
-        for c, h in enumerate(("", "Global Standards", "This effort", "The RFP says", "", "")):
+        for c, h in enumerate(("", "Global Standards", "This effort", "The Customer Requires", "", "")):
             if h:
-                self.grid.addWidget(D.label(h, "label", wrap=False), 0, c)
+                x = D.label(h, "label", wrap=False); self.grid.addWidget(x, 0, c)
+                if c == 2:
+                    self.mine_head = x                       # 4.305.0 (SF-3): the effort's name
         r = 1
         last = None
         for key, group, label, _path, kind in EFM.FIELDS:
@@ -94,6 +97,7 @@ class EffortFormatPage(QWidget):
                                       "Put the Global Standards back as they were before the last Make it a standard")])
         self.changes = QLabel(""); self.changes.setTextFormat(Qt.RichText); self.changes.setWordWrap(True); ch.add(self.changes)
         iv.addWidget(ch)
+        __import__("skqt.effortsetview", fromlist=["x"]).add_card(self, iv)   # 4.32.0: the effort's own set
         lp = D.Card("Library items this effort uses", "Covers, headers and footers, numbering, table looks: the Global Standards' "
                     "pinned version, a version this effort chose, or this effort's own copy (kept in the effort, never added "
                     "to the library unless you save it there).",
@@ -204,11 +208,12 @@ class EffortFormatPage(QWidget):
         row["team"].setText(self._label(kind, g["team"]))
         f = ed.font(); f.setBold(g["effort"] is not None); ed.setFont(f)
         rv = self.rfp_map.get(key)
-        bad = EFM.breaks(g["shown"], key, self.rfp_map)
+        waiting = rv[2] if rv and len(rv) > 2 else ""
+        bad = not waiting and EFM.breaks(g["shown"], key, self.rfp_map)
         t = D.tokens()
         if rv:
             row["rfp"].setText(f"<span style='color:{t['crit'] if bad else t['muted']}'>{rv[1]}"
-                               + (" (this value breaks it)" if bad else "") + "</span>")
+                               + (" (this value breaks it)" if bad else f" ({waiting})" if waiting else "") + "</span>")
             row["rfp"].setTextFormat(Qt.RichText)
         else:
             row["rfp"].setText("")
@@ -292,6 +297,7 @@ class EffortFormatPage(QWidget):
 
     def after(self):
         self.fill()
+        __import__("skqt.custreqview", fromlist=["x"]).show(self)
         try:
             self.host.changed()
         except Exception:  # noqa: BLE001
@@ -372,10 +378,16 @@ class EffortFormatPage(QWidget):
             return
         try:
             from .custdocs import Ctx
-            self.rfp_map = EFM.rfp(Ctx(self.host).reg.rows())
+            import subreq as SR
+            rows = Ctx(self.host).reg.rows()
+            self.rfp_map = EFM.rfp(SR.holding(rows))
+            for k, (val, said) in EFM.rfp([r for r in rows if SR.unconfirmed(r)]).items():     # 4.303.0 (SF-1): shown, never red
+                self.rfp_map.setdefault(k, (val, said, SR.NOT_CONFIRMED))
         except Exception:  # noqa: BLE001
             diag.swallowed()
             self.rfp_map = {}
+        self.mine_head.setText(self.host.effort_name)
+        __import__("skqt.custreqview", fromlist=["x"]).show(self)
         self.fill(); __import__("skqt.effortsetview", fromlist=["x"]).show(self)
 
     def fill(self):

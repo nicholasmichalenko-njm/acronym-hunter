@@ -271,8 +271,20 @@ S_ROWS = (
 )
 
 
+# 4.303.0 (SF-1): the Shred rows each Submission rule reads, so Rules can confirm what the app only read
+S_FROM = {"S-pages": lambda r: r.get("kind") == "Page limit", "S-page_size": lambda r: r.get("subject") == "Page size",
+          "S-table_lines": lambda r: r.get("subject") == "Line spacing in tables and figures",
+          "S-file_size": lambda r: r.get("subject") == "File size", "S-file_name": lambda r: r.get("subject") == "File naming"}
+
+
 def _from_shred(rid, rows, config_dir, ws):
-    """What the effort's own value is, in words, read from Shred (or Formatting for the paper)."""
+    """What the effort's own value is, in words, read from Shred (or Formatting for the paper). 4.303.0 (SF-1): a value
+    nobody confirmed says so, and gives way to a confirmed one."""
+    import subreq as SR
+    sure = SR.holding(rows)
+    have = {(r.get("kind"), r.get("subject")) for r in sure}
+    rows = sure + [dict(r, value=f"{r.get('value')} ({SR.NOT_CONFIRMED})") for r in rows
+                   if SR.unconfirmed(r) and (r.get("kind"), r.get("subject")) not in have]
     if rid == "S-pages":
         got = [f"{r.get('subject')}: {r.get('value')}" for r in rows if r.get("kind") == "Page limit"]
         return "; ".join(got) or "No page limit found in Shred"
@@ -309,6 +321,7 @@ def submission(config_dir, ws=None, rows=None):
         if kind == READ:
             r["shown_value"] = _from_shred(rid, rows, config_dir, ws) if ws is not None else "Each effort's own, read from Shred"
             r["read_from"] = "Submission Check" if rid == "S-left_out" else "Shred"
+            r["confirm"] = [x["key"] for x in rows if x.get("key") and __import__("subreq").unconfirmed(x) and S_FROM.get(rid, lambda _x: False)(x)]
         out.append(r)
     return out
 
