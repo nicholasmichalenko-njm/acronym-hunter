@@ -7,6 +7,7 @@ the PC.
 import datetime, os, re, shutil
 import diag
 import docversions as DV
+import filecheck
 import versionlabel as VL
 import sensitivity as S
 
@@ -148,7 +149,7 @@ def plan(lib, paths, reader=read, progress=None, stop=None, folders=None, catego
                     "doc": same_file or (best[0]["id"] if best and by_likeness else came[0]["id"] if came else None), "replace_of": came[0]["id"] if came else None, "name": DV.display_name(p, getattr(lib, "numbers", ()) or ()), "label": "",
                     "type": dtype, "initial": lib.suggest_initial(dtype, taken) if cat == "customer" else "",
                     "category": cat, "folder": rel, "tags": DV.folder_tags(rel), "role": role,
-                    "suggested_role": role, "sensitivity": level,
+                    "suggested_role": role, "sensitivity": level, "cannot": "" if sents else filecheck.why(p),    # 4.313.0 (G9)
                     "under": (lib.base_for_orders() or {}).get("id", "") if dtype in DV.ORDER_TYPES else ""})
     if progress is not None:
         progress(1.0, "Read")

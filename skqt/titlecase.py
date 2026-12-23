@@ -134,21 +134,32 @@ def item_text(painter, rect, flags, text):
         dev = painter.device()
     except RuntimeError:
         return text, None
-    from PySide6.QtWidgets import QWidget
-    if not isinstance(dev, QWidget) or not widget_wants(dev):
+    from PySide6.QtWidgets import QComboBox, QTabBar, QWidget
+    if not isinstance(dev, QWidget):
+        return text, None
+    from . import fitwords
+    if isinstance(dev, QComboBox):                    # 4.324.0: a drop-down's choice is data: as written, never cut
+        return fitwords.fit(painter, rect, flags, text, text)
+    if not widget_wants(dev):
+        if fitwords.is_button(dev):                   # a button whose words are data: as written, never cut
+            return fitwords.fit(painter, rect, flags, text, text)
         return text, None
     t = tc(text)
-    if t == text:
-        return t, None
+    if fitwords.is_button(dev):                       # 4.324.0: never cut on both sides, whatever its room
+        return fitwords.fit(painter, rect, flags, text, t)
     from PySide6.QtCore import Qt
     if flags & Qt.TextWordWrap or "\n" in t:
         return t, None
     fm = painter.fontMetrics()
     room = rect.width()
+    if isinstance(dev, QTabBar):                      # 4.324.0: the tabs Qt makes itself are sized without title case
+        room += fitwords.TAB_SPILL
     need, had = fm.horizontalAdvance(t), fm.horizontalAdvance(text)
     if need <= room:
         return t, None
-    if had > room:                                    # the words did not fit as written either (elided or clipped)
+    from PySide6.QtWidgets import QLabel
+    label = isinstance(dev, QLabel)
+    if had > room and not label:                      # a tab or a box title: Qt has already shortened it
         return t, None
     from PySide6.QtGui import QFont, QFontMetrics
     for pct in (98, 96, 94, 92):
@@ -156,6 +167,12 @@ def item_text(painter, rect, flags, text):
         f.setLetterSpacing(QFont.PercentageSpacing, pct)
         if QFontMetrics(f).horizontalAdvance(t) <= room:
             return t, f
+    if dev.property("role") == "display":             # 4.324.0: a page's title gets smaller before it loses a word
+        got = fitwords.smaller(painter.font(), t, room)
+        if got is not None:
+            return t, got
+    if had > room:                                    # 4.324.0: a title a narrow window squeezes ends in "..."
+        return fm.elidedText(t, Qt.ElideRight, room), None
     return text, None
 
 
@@ -237,10 +254,11 @@ def install_sizes():
     from PySide6.QtWidgets import QGroupBox, QLabel, QPushButton, QTabBar, QToolButton
     if getattr(QPushButton.sizeHint, "_sk_title", False):
         return
-    for cls in (QPushButton, QToolButton):
-        cls.sizeHint = _wider_hint(cls.sizeHint, lambda w: w.text())
+    from . import fitwords
+    for cls in (QPushButton, QToolButton):            # 4.324.0: with the thicker edge and the heavier letters too
+        cls.sizeHint = fitwords.button_hint(cls.sizeHint)
     QLabel.sizeHint = _wider_hint(QLabel.sizeHint, lambda w: "" if w.wordWrap() else w.text())
-    QTabBar.tabSizeHint = _wider_hint(QTabBar.tabSizeHint, lambda w, i: w.tabText(i))
+    QTabBar.tabSizeHint = fitwords.tab_hint(QTabBar.tabSizeHint)
     orig = QGroupBox.initStyleOption
 
     def group_option(self, option):

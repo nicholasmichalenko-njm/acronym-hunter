@@ -290,6 +290,61 @@ check("leaving the pages takes their boxes off them (none left behind)",
 op.go(HEAD); op.wait(); settle()
 check("a header's place shows as text (it is not on the pages)", op.state == "text")
 
+# ---- 4.316.0: a find's box drawn again on a Word file's pages
+try:
+    from skqt import redrawbox as RB
+    op.go(P1); op.wait(); settle()
+    i = next(k for k, x in enumerate(op.items) if op.visible(k) and AG.state_of(s.results[x["term"]]) == "decide"
+             and sum(y["term"] == x["term"] for y in op.items) == 1)
+    op.select([i]); op.into_view(i); settle()
+    f, t, old = op.bar, op.items[i]["term"], tuple(op.items[i]["box"])
+    next(b for b in f.choices if b.icon_key == "redraw").click(); pump()
+    nb = (old[0] - 1, old[1] - 3, old[2] + 1, old[3] + 3)
+    WV.drag(op, nb); pump()
+    check("a Word page: the box drawn again reads the words in it", f.cand.text() == t and op.bar is f, (f.cand.text(), t))
+    f.fix_btns["skip"].click(); settle()
+    op.go(TABLE); op.wait(); settle(); op.go(P1); op.wait(); settle()
+    got = [x["box"] for x in op.items if x["term"] == t]
+    check("... and the new box is kept", len(got) == 1 and max(abs(a - b) for a, b in zip(got[0], nb)) < 0.01, (got, nb))
+    # Graphify review of PR 143: a find set to other letters on a Word page leaves no old box behind
+    i = next(k for k, x in enumerate(op.items) if x["term"] == "RFP" and op.visible(k))
+    op.select([i]); op.into_view(i); settle()
+    f, old = op.bar, tuple(op.items[i]["box"])
+    rfps = sum(x["term"] == "RFP" for x in op.items)
+    w = next(w for w in WV._words_in(op, old) if abs(w[0][1] - old[1]) < 8 and 0 < w[0][0] - old[2] < 30)
+    next(b for b in f.choices if b.icon_key == "redraw").click(); pump()
+    nb = (old[0] - 1, old[1] - 3, w[0][2] + 1, old[3] + 3)
+    WV.drag(op, nb); pump()
+    right = f.cand.text()
+    check("a Word page: a wider box reads both words", right.startswith("RFP ") and len(right) > 4, right)
+    f.fix_add.click(); settle()
+    op.go(TABLE); op.wait(); settle(); op.go(P1); op.wait(); settle()
+    got = [x["box"] for x in op.items if x["term"] == right]
+    check("... set to both, that term has the box drawn and the old RFP box is gone",
+          any(max(abs(a - b) for a, b in zip(g, nb)) < 0.01 for g in got) and sum(x["term"] == "RFP" for x in op.items) == rfps - 1,
+          (right, got, nb, [x["box"] for x in op.items if x["term"] == "RFP"], old))
+    op.undo_last(); settle(); op.go(P1); op.wait(); settle()
+    i = next(k for k, x in enumerate(op.items) if x["term"] == "LEO" and op.visible(k))
+    work = next(tuple(x["box"]) for x in op.items if x["term"] == "IMS")
+    op.select([i]); op.into_view(i); settle()
+    f, n = op.bar, sum(x["term"] == "LEO" for x in op.items)
+    next(b for b in f.choices if b.icon_key == "redraw").click(); pump()
+    nb = (work[0] - 2, work[1] - 3, work[2] + 2, work[3] + 3)
+    WV.drag(op, nb); pump()
+    check("a Word page: drawn around another word reads that word", f.cand.text() == "IMS", f.cand.text())
+    f.fix_btns["skip"].click(); settle()
+    op.go(TABLE); op.wait(); settle(); op.go(P1); op.wait(); settle()
+    got = [x["box"] for x in op.items if x["term"] == "IMS"]
+    check("... set to it, the word has the box drawn and the old box is gone",
+          any(max(abs(a - b) for a, b in zip(g, nb)) < 0.01 for g in got) and sum(x["term"] == "LEO" for x in op.items) == n - 1,
+          (got, nb, n, [x["box"] for x in op.items if x["term"] == "LEO"]))
+    op.undo_last(); settle()
+    check("... and Undo brings both back", sum(x["term"] == "LEO" for x in op.items) == n
+          and any(max(abs(a - b) for a, b in zip(x["box"], work)) < 0.01 for x in op.items if x["term"] == "IMS"), n)
+except Exception:  # noqa: BLE001  a fault here is named, not a crash
+    import traceback
+    check("the redraw checks ran to the end", False, traceback.format_exc())
+
 # ---- review fixes: Back across the two views; a passage with nothing boxed shows as text; zoomed out stays drawn
 try:
     op.go(P1); op.wait(); settle()

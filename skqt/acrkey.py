@@ -32,7 +32,8 @@ def show(page):
     p, b = page.key_panel, page.b_key
     p.adjustSize()
     at, room = b.mapToGlobal(QPoint(0, b.height() + 4)), b.screen().availableGeometry()
-    p.move(max(room.left(), min(at.x(), room.right() - p.width())), at.y())      # never off the side of the screen
+    y = at.y() if at.y() + p.height() <= room.bottom() else at.y() - b.height() - 8 - p.height()      # over the button when there is no room under it
+    p.move(max(room.left(), min(at.x(), room.right() - p.width())), max(room.top(), min(y, room.bottom() - p.height())))      # never off the screen
     p.show()
     diag.activity("acronym_key")
     return p

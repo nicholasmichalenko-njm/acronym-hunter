@@ -101,6 +101,13 @@ check("... and its month reads (4.5 to 1)", ratio(t["text"], c.name()) >= 4.5, c
 arrow = cal.findChild(QWidget, "qt_calendar_nextmonth").grab().toImage()
 best = max(ratio(arrow.pixelColor(x, y).name(), c.name()) for x in range(arrow.width()) for y in range(arrow.height()))
 check("... and so do its arrows (3 to 1)", best >= 3, round(best, 1))
+was = D.tokens()["text"]
+os.environ.pop("SK_THEME"); D.apply(app, "light"); pump()
+arrow = cal.findChild(QWidget, "qt_calendar_nextmonth").grab().toImage()
+c = bar.grab().toImage().pixelColor(im.width() // 6, im.height() // 2)
+best = max(ratio(arrow.pixelColor(x, y).name(), c.name()) for x in range(arrow.width()) for y in range(arrow.height()))
+check("... also right after the look is changed", D.tokens()["text"] != was and best >= 3, (round(best, 1), c.name(), was))
+os.environ["SK_THEME"] = "dark"; D.apply(app, "dark"); pump()
 import time
 from skqt.motion import RailMarker
 m = w.findChild(RailMarker)

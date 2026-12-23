@@ -7,6 +7,7 @@ from PySide6.QtGui import QColor, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy, QSplitter,
                                QToolButton, QVBoxLayout, QWidget, QWidgetAction)
 
+import grjoin as J
 import grmodel as M
 
 from . import grstyle as S
@@ -142,7 +143,7 @@ class FileCard(QFrame):
         tag = QLabel(word); tag.setObjectName("tag"); tag.setStyleSheet(S.tag_sheet(word))
         foot.addWidget(tag)
         self.tag = tag
-        n_open = M.open_count(v)
+        n_open = J.open_in(p)                    # 4.323.0: the picture's, earlier versions' open threads included
         self.open_tag = None
         if n_open:
             ot = QPushButton("%d Open Comment%s" % (n_open, "" if n_open == 1 else "s")); ot.setObjectName("openTag")
@@ -231,6 +232,7 @@ class DecisionList(QWidget):
         self.scroll = sc
         lay.addWidget(sc, 1)
         self.open = True
+        self.was = {}
 
     def _flip(self):
         self.open = not self.open
@@ -239,6 +241,7 @@ class DecisionList(QWidget):
 
     def fill(self, st, rows):
         S.clear(self.rows)
+        self.was = {}
         for r in rows:
             row = QWidget(); g = QGridLayout(row); g.setContentsMargins(0, 0, 0, 2); g.setHorizontalSpacing(6)
             g.setVerticalSpacing(0)
@@ -249,6 +252,9 @@ class DecisionList(QWidget):
             g.addWidget(dot, 0, 0); g.addWidget(name, 0, 1); g.addWidget(word, 0, 2, Qt.AlignRight)
             if r["at"]:
                 t = QLabel(S.when(r["at"])); t.setObjectName("dlWhen"); g.addWidget(t, 1, 1, 1, 2)
+            if r.get("was"):                              # 4.323.0: shown, never counted for this version
+                self.was[r["by"]] = "On v%d: %s" % r["was"]
+                t = QLabel(self.was[r["by"]]); t.setObjectName("dlWhen"); t.setWordWrap(True); g.addWidget(t, 1, 1, 1, 2)
             g.setColumnStretch(1, 1)
             self.rows.addWidget(row)
         self.rows.addStretch(1)

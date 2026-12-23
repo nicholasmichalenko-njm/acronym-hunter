@@ -11,6 +11,7 @@ unique things that come with being a graphic designer should remain in the app v
             go out and come back into the open effort"""
 import json
 
+import grjoin as J
 import grmodel as M
 import grstore
 
@@ -50,6 +51,8 @@ effort at the top left, or make one: File &gt; New effort.</li>
 <li><b>Talk it through</b>: every mark has a thread in Comments. Post replies; press the thumbs-up to say you saw one.</li>
 <li><b>Decide</b> with the three buttons above the picture. Your decision closes the picture for you only;
 Undo Decision is in the file's three-dot menu.</li>
+<li><b>Check the last round</b>: your comments still open on an earlier version show on the newest one. Press Fixed or
+Not Fixed. Above the picture, the version before, Slide and What Changed compare the two; the outlines are a guide only.</li>
 <li><b>Send it back</b>: File &gt; Export &gt; Review Pack. The designer resolves threads and uploads new versions in
 Stationkeeper; open their next pack to see them.</li>
 </ol>"""
@@ -60,6 +63,8 @@ HELP_APP = """<h3>How Graphics Review works</h3>
 <li><b>Mark up</b>: pick a tool above the picture and draw. Every mark has a thread in Comments.</li>
 <li><b>Designers</b> (Graphic designer, Production, the proposal manager, Admin) resolve a thread from its menu and
 upload a new version on the file's card. Earlier versions are locked.</li>
+<li><b>Check the last round</b>: comments still open on an earlier version show on the newest one. Whoever
+opened a comment, or a designer, presses Fixed or Not Fixed. Above the picture, the version before, Slide and What Changed compare the two; the outlines are a guide only.</li>
 <li><b>Decide</b> with the three buttons above the picture; your decision closes the picture for you only.</li>
 <li><b>Authors</b>: File &gt; Export &gt; Review Pack writes the review for them; File &gt; Open a Review Pack brings
 what they send back into this effort.</li>
@@ -136,13 +141,13 @@ def apply(win):
                 raise grstore.NotAPack("it is from the effort %s, so it was left out" % (pname or "with no name"))
         return import_pack(path, into=win.eid)
     win.store.import_pack = into_open
-    shared(win.store)
+    shared(win.store, win.me)
 
 
-def shared(store):
+def shared(store, me=None):
     """The effort's folder is shared by every PC that opens the effort (review): before each save, what another PC
     saved since this one last read or wrote is folded in, as a Review Pack's would be; an unreadable file is never
-    saved over."""
+    saved over. store.folded: (what came in, the state it came from), for the window to tell (4.323.0)."""
     load, save, last = store.load, store.save, {}
 
     def mark(st):
@@ -159,7 +164,9 @@ def shared(store):
     def save_merged(eid, st):
         disk = store.read_saved(eid)
         if disk is not None and mark(disk) != last.get(eid):
-            M.merge(st, disk, sender="")
+            before = M.clone(st)
+            J.merge(st, disk, sender="", me=me)
+            store.folded = (J.news(before, st, disk), disk)
         save(eid, st)
         last[eid] = mark(store.read_saved(eid))
     store.load, store.save = load_noting, save_merged

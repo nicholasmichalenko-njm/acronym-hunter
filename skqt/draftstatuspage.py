@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QFormL
 import diag
 import setupread as SR
 from . import design as D
+from .draftfollow import follow
 from counted import s as _pl
 
 STATUS_TONE = {"Not started": "muted", "Under way": "ctx", "Near budget": "ok", "Over budget": "crit", "Heading not found": "warn"}
@@ -134,10 +135,12 @@ class DraftStatusPage(QWidget):
             drafts = []
         for name, p in drafts:
             self.draft.addItem(name, p)
+        keep = follow(self, keep)                                # 4.313.0 (G13)
         if keep:
             if self.draft.findData(keep) < 0:
                 self.draft.addItem(os.path.basename(keep), keep)
             self.draft.setCurrentIndex(self.draft.findData(keep))
+        follow(self, self.draft.currentData())
         self.fill_volumes()
         if self.rep is None:
             last = SR.latest(self.rec()) if self.rec() is not None else []

@@ -229,7 +229,7 @@ class BuilderPage(QWidget):
         self.sum = D.label("", "muted"); lv.addWidget(self.sum)
         split.addWidget(left)
         mid = QScrollArea(); mid.setWidgetResizable(True); mid.setFrameShape(QFrame.NoFrame)
-        self.mid = QWidget(); self.mv = QVBoxLayout(self.mid); self.mv.setAlignment(Qt.AlignTop)
+        self.mid = QWidget(); self.mv = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(self.mid)
         from PySide6.QtWidgets import QLayout
         self.mv.setSizeConstraint(QLayout.SetMinimumSize)            # 3.74.0: the panel scrolls, never squeezes
         mid.setWidget(self.mid)

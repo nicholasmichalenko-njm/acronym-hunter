@@ -654,7 +654,7 @@ class AssignPage(QWidget):
         right = QSplitter(Qt.Vertical)
         self.card_area = QScrollArea(); self.card_area.setWidgetResizable(True)
         self.card_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.card = QWidget(); self.card_lay = QVBoxLayout(self.card); self.card_lay.setAlignment(Qt.AlignTop)
+        self.card = QWidget(); self.card_lay = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(self.card)
         self.card_area.viewport().installEventFilter(self)              # wrapped text keeps its height; the card scrolls
         self.card_area.setWidget(self.card)
         sw = QWidget(); sv = QVBoxLayout(sw); sv.setContentsMargins(0, 0, 0, 0)
@@ -993,6 +993,7 @@ class AssignPage(QWidget):
         else:
             done.pop(self.file, None)
         self.host.ws.set("assign_reviewed", done)
+        __import__("skqt.finishline", fromlist=["x"]).shredded(self.host, self.file, on)     # 4.325.0: the same tick as the line's
         if on:
             diag.activity("assign_file_reviewed")
         else:

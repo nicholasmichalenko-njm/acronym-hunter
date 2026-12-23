@@ -31,6 +31,7 @@ import techsheet as TS
 import xrefchanges as XC
 import xrefreview as XR
 from . import design as D, editedoffer
+from .draftfollow import follow
 from .techkeep import Keeps
 from counted import s as _pl
 
@@ -175,8 +176,13 @@ class TechEditPage(QWidget, Keeps):
         self.draft.blockSignals(True); self.draft.clear()
         for f in self.files:
             self.draft.addItem(os.path.basename(f), f)
-        i = self.draft.findData(keep)
+        new = follow(self, keep)
+        if new != keep and self.found:                       # 4.313.0 (G13): findings are open, so the draft stays until he picks
+            self.host.status(f"The next draft is in: {os.path.basename(new)}. Pick it in Draft when you are done with these findings.")
+            new = keep
+        i = self.draft.findData(new)
         self.draft.setCurrentIndex(max(0, i)); self.draft.blockSignals(False)
+        follow(self, self.draft.currentData())
         editedoffer.show(self)
         self.fill()
 
@@ -268,7 +274,7 @@ class TechEditPage(QWidget, Keeps):
         g = it.data(Qt.UserRole + 1) if it is not None else None
         if g:
             self.folded[g] = not self.folded.get(g, False)
-            self.fill()
+            self.fill(group=g)
         return g
 
     def figure_findings(self, path, sheet, refs, figs=None):
@@ -305,7 +311,7 @@ class TechEditPage(QWidget, Keeps):
                 out.append(f)
         return out
 
-    def fill(self):
+    def fill(self, group=None):
         was = self._listed(), [f["key"] for f in self.selected()]
         rows = self.shown()
         self.t.clearSpans(); self.t.setRowCount(0)
@@ -330,15 +336,16 @@ class TechEditPage(QWidget, Keeps):
         self.b_copy.setEnabled(acc > 0)
         from .onebutton import only
         only(self.b_acc if self.found else self.b_run, self.b_run, self.b_acc)     # 4.309.0: Review until it has run, then Accept
-        self.next_open(*was)
+        self.next_open(*was, group=group)
 
     def _listed(self):
         """The findings' keys in the list's order; a group's heading has none."""
         return [self.t.item(r, 0).data(Qt.UserRole) if self.t.item(r, 0) else None for r in range(self.t.rowCount())]
 
-    def next_open(self, before=(), picked=()):
+    def next_open(self, before=(), picked=(), group=None):
         """4.310.0 (the page audit, fix 6): the finding to answer is always picked: the one picked before if it is still
-        open, else the next open one after it, else the first."""
+        open, else the next open one after it, else the first. A click on a group's heading (group) picks the next open
+        one from that heading on, and the heading stays in view."""
         keys = self._listed()
         ok = {f["key"] for f in self.found if f["level"] != XR.OK and not self.status.get(f["key"])}
         opened = [k for k in keys if k in ok]
@@ -352,9 +359,12 @@ class TechEditPage(QWidget, Keeps):
             before = list(before)
             i = max((before.index(k) for k in picked if k in before), default=-1)
             after = [k for k in before[i + 1:] if k in opened]
-            go = picked[0] if len(picked) == 1 and picked[0] in opened else after[0] if after else None
+            go = next((k for k in before if k in picked and k in opened), after[0] if after else None)
+        head = next((r for r in range(len(keys)) if self.t.item(r, 0) and self.t.item(r, 0).data(Qt.UserRole + 1) == group), None) if group else None
+        if head is not None:
+            go = next((k for k in keys[head:] if k in ok), None)
         r = keys.index(go or opened[0])
-        self.t.selectRow(r); self.t.scrollToItem(self.t.item(r, 0))
+        self.t.selectRow(r); self.t.scrollToItem(self.t.item(r if head is None else head, 0))
         return keys[r]
 
     def _row(self, f, fixed=""):

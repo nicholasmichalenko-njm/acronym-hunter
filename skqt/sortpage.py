@@ -75,7 +75,7 @@ class SortPage(QWidget):
         fr.addWidget(D.button("Take the suggestions", "ghost", lambda: self.take_suggestions(),
                               "File the selected rows (or every row shown) under their suggested topic; each shows why"))
         split.addWidget(mid)
-        right = QWidget(); self.card = QVBoxLayout(right); self.card.setAlignment(Qt.AlignTop)
+        right = QWidget(); self.card = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(right)
         split.addWidget(right)
         split.setSizes([260, 700, 320])
         self.stack.addWidget(sw)

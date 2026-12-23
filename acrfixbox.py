@@ -14,8 +14,9 @@ def _overlaps(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-def keep(op, right, x):
-    """Keeps the selected find x's box (or span) as the fixed term `right` on this page. Returns the undo, or None."""
+def keep(op, right, x, there=_overlaps):
+    """Keeps the selected find x's box (or span) as the fixed term `right` on this page, unless one is `there` already.
+    Returns the undo, or None."""
     s = op.session
     ws = getattr(s, "ws", None)
     if ws is None or not right or not x:
@@ -25,10 +26,10 @@ def keep(op, right, x):
     from skqt import acrpdfview as PD
     if PD.pictured(op) and x.get("box"):
         box = tuple(float(c) for c in PD.to_px(op, x["box"]))
-        if any(f["term"] == right and _overlaps(f["box"], box)
+        if any(f["term"] == right and there(f["box"], box)
                for f in AG.line_finds(PD.lines_px(op), here, getattr(op, "gray", None))):
             return None                              # a reading boxes it there already
-        if any(d["term"] == right and _overlaps(d["box"], box) for d in AG.drawn(ws, key)):
+        if any(d["term"] == right and there(d["box"], box) for d in AG.drawn(ws, key)):
             return None
         AG.add_drawn(ws, key, right, box)
         row = [right, list(box)]
@@ -48,9 +49,86 @@ def keep(op, right, x):
     return None
 
 
+# ------------------------------------------------------------------ 4.316.0: a box resized or drawn again
+MOVED = "acr_redrawn_boxes"      # page key -> [[term, the box it had, the box drawn, page]]; pixels of the page's picture,
+                                 # or on a Word file points on page `page` (else 0). With a fifth, the letters the find was
+                                 # set to: the reading's box is off the page while those letters are boxed where he drew
+
+
+def _over(a, b):
+    """How much of the smaller of two boxes the other covers (0 to 1)."""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    small = min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]))
+    return w * h / small if w > 0 and h > 0 and small > 0 else 0.0
+
+
+def _same(a, b):
+    """How alike two boxes are (0 to 1): what they share, of all they cover."""
+    w, h = min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])
+    both = w * h if w > 0 and h > 0 else 0.0
+    return both / max((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - both, 1e-9)
+
+
+def redrawn(finds, ws, key, page=0):
+    """The finds of a page, each one he drew again in the box he drew. In order, so a box drawn twice follows both; a find
+    that is no longer where its old box was keeps its own."""
+    try:
+        rows = (ws.get(MOVED) or {}).get(key, []) if ws is not None else []
+    except Exception:  # noqa: BLE001
+        rows = []
+    out = list(finds)
+    for t, old, new, pg, *right in rows:
+        if pg != page or (right and not any(f.get("term") == right[0] and f.get("box") and _over(f["box"], new) >= 0.5 for f in out)):
+            continue
+        at = [(_same(f["box"], old), k) for k, f in enumerate(out)
+              if f.get("term") == t and f.get("box") and _over(f["box"], old) >= 0.5]
+        if not at:
+            continue
+        k = max(at)[1]
+        if right:
+            del out[k]
+        else:
+            out[k] = dict(out[k], box=tuple(new))
+    return out
+
+
+def keep_new(op, term, x, box):
+    """Keeps the box drawn (or resized) for the find x, now `term`, with the effort. Returns the undo, or None."""
+    ws = getattr(op.session, "ws", None)
+    if ws is None or not x or not x.get("box") or not box:
+        return None
+    if x["term"] == term:
+        return _move(op, x, [term, x["box"], box])
+    got = keep(op, term, dict(x, box=box), lambda a, b: _over(a, b) >= 0.5)           # set to other letters: a box of its own, or the reading's there
+    if got is None:
+        got = _move(op, x, [term, box, box])
+    off = _move(op, x, [x["term"], x["box"], box], term)
+    return lambda: [fn() for fn in (off, got) if fn]
+
+
+def _move(op, x, row, *right):
+    """Keeps one line of MOVED (term, old box, new box) for the page of the find x. Returns the undo, or None."""
+    from skqt import acrpdfview as PD
+    if PD.pictured(op):
+        put, page = (lambda b: PD.to_px(op, b)), 0
+    elif op.state == "pages" and x.get("page") is not None:
+        page = x["page"]
+        put = lambda b: op.doc_view.on_page(page, b)  # noqa: E731
+    else:
+        return None
+    ws, key = op.session.ws, op.key
+    row = [row[0]] + [[float(c) for c in put(b)] for b in row[1:]] + [page, *right]
+    got = dict(ws.get(MOVED) or {})
+    got[key] = list(got.get(key, [])) + [row]
+    ws.set(MOVED, got)
+    return lambda: _drop(ws, MOVED, key, row)
+
+
 def _drop(ws, name, key, row):
     got = dict(ws.get(name) or {})
-    rows = [r for r in got.get(key, []) if r != row]
+    rows = list(got.get(key, []))
+    if row in rows:                                  # the last one: the same box may have been drawn before
+        del rows[len(rows) - 1 - rows[::-1].index(row)]
     if rows:
         got[key] = rows
     else:

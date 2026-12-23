@@ -37,6 +37,8 @@ def card(op):
         if len(getattr(f, "terms", []) or []) != 1 or getattr(op.view, "pix", None) is None:
             return None
         x = op.items[op.sel[0]]
+        if getattr(f, "redraw", None) is not None and getattr(f, "resized", None) is None:    # 4.316.0: waiting for a new box
+            return None
         if __import__("skqt.parttabs", fromlist=["x"]).on_part(op):    # 4.297.0: a part's tab, the full find's box
             return None
     except (RuntimeError, IndexError, AttributeError):
@@ -61,12 +63,17 @@ def forget(op):
     """A new selection: the card's resize is gone with it (the card is replaced)."""
     f = getattr(op, "bar", None)
     if f is not None:
+        _stop(op, f)
         f.resized, f.reread = None, None
+
+
+def _stop(op, f):
+    return __import__("skqt.redrawbox", fromlist=["x"]).stop(op, f)      # 4.316.0: Redraw Box is over
 
 
 def drop(op, f):
     """Back on Edit the find: the box as it was read."""
-    if getattr(f, "resized", None):
+    if _stop(op, f) or getattr(f, "resized", None):
         f.resized, f.reread = None, None
         op.draw_boxes()
 
@@ -313,7 +320,7 @@ def train(op, f, term, right):
     from . import acrselbar as SB
     x = op.selected()[0] if op.selected() else None
     box = resized(op, x)
-    if box is None or not right:
+    if box is None or not right or (x.get("conf") is None and not x.get("drawn")):    # 4.316.0: typed words teach nothing
         return None
     read = getattr(f, "reread", None) or term            # nothing read in the box: what the scan first read
     kind = "confirmed" if read == right else "misread"

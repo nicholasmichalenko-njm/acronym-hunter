@@ -15,6 +15,24 @@ WHATS_NEW = {
                 "Schedule holds Calendar, Tasks and Meetings, with a switch at the top. It opens on the one you used last.",
                 "The customer has a card at the top right of Where Things Stand, always open: name, solicitation, contract type, who questions go to and "
                 "where the proposal goes. Open the Profile goes to the rest. \"Client\" now reads Customer everywhere."],
+    "4.325.0": ["Fixed: on Where Things Stand, a document in Shred now shows its own progress, such as 54 of 93 pieces decided, in place of Not started.",
+                "Every row shows its percentage beside its state. It counts the work itself, so a job half done reads 50%, and 100% means Complete.",
+                "Ticking a document done on Shred is now the same tick as Each document is read to the end, in either place."],
+    "4.324.0": ["Buttons are always wide enough for their words. The words on the buttons of a question, such as Update Now, were cut at both ends; "
+                "so were those of a button you had picked or reached with Tab. A button no longer changes size when it is picked.",
+                "At Size 110 to 150%, or on a small screen, the Acronyms page no longer runs off the right side of the screen: its title gets smaller "
+                "and the line beside the tabs says less.",
+                "In Add Documents and other tables with choices in their rows, the rows are tall enough for the words. A choice too long for its "
+                "box ends in \"...\"."],
+    "4.323.0": ["Graphics Review checks the last round (your words of 2026-12-23: \"Proceed with all and in the most efficient way\"). Comments "
+                "still open on v1 show on v2, first in Comments and faint on the picture. Whoever opened one, or a designer, presses Fixed or Not "
+                "Fixed. Deciding with some not checked asks once.",
+                "Nothing sent back is lost: feedback on v1 that comes in after v2 is told and shown, two people's v2 are both kept (the later one "
+                "becomes v3), and marks carry initials (AK 1) so two authors' marks are told apart. Opening a Review Pack says what came in.",
+                "Compare a version with the one before it, above the picture: v2, v1, Slide (drag the line across) and What Changed, which "
+                "outlines what looks different. A guide only.",
+                "Check Picture (it was Check acronyms) also outlines text that looks too small when printed, at full width, half width or on a "
+                "sideways page. Three questions sit under the decision buttons until you decide. Authors need the new Graphics Review Authors zip."],
     "4.322.0": ["When the customer's answer changes a requirement, say so: Changes a Requirement puts the new direction beside it in Shred, the Matrix, the "
                 "setup document and the author's packet, marked Not in an amendment yet. The customer's own words are not changed.",
                 "When an amendment comes in, the Overview asks you to check the marked requirements against it, with its closest words shown. A person clears each "
@@ -32,8 +50,33 @@ WHATS_NEW = {
                 "Fixed: \"Questions were due\" counted your own open notes. It now counts the questions for the customer that were not sent."],
     "4.319.0": ["Authors, on the Overview, starts with people (your words of 2026-12-23: \"add a data call is not waht i was expecting in the authors tab\"; your pick: \"Add people first\"). Its first button is Add People..., which puts names on the effort. Everyone on the effort has a row: the sections they lead or write, or No Section Yet. Give a Section in Matrix opens the matrix where you set who leads each section.",
                 "Add a data call... is off the tab. A data call already in an effort still shows on its owner's row and goes in their packet. Settings > Show the pages set aside brings the command back under More."],
+    "4.318.0": ["The Decision Card is quicker to click. The four choices used most are large buttons in strong colors, right under Add to Effort "
+                "List: Not in This Effort, Not Text, Ordinary Word and Edit the Find. The rest sit below them, smaller, in rows by kind.",
+                "Never a Term is now red, so it no longer looks like the orange Add button. The Quick Bar uses the same red."],
+    "4.317.0": ["The Quick Bar says how a find is labeled now (your words of 2026-12-23): To decide, On the effort list, Not a term, Ordinary word, Excluded "
+                "for this effort or every effort, or Not text. The button that made the label has a check.",
+                "More on the Quick Bar opens every choice of the Decision Card, in place. Less closes it.",
+                "Drag the Quick Bar by its dots or any empty spot. It stays where you put it for every find, until you click Back to the Find.",
+                "Finds on an exclusion list or the Ordinary Words list leave the page, as Not a term finds do. They no longer read Added to effort list.",
+                "Show Not a Term brings them all back in gray, and now also what you took out as Not text, for one page or for one document. "
+                "Bring It Back makes one of those a find to decide again."],
+    "4.316.0": ["Redraw Box, on the Decision Card: takes a find's box off the page so you can drag a new one. The app reads the new box, and you "
+                "keep or correct the find. Esc brings the old box back. It works on pictures, PDFs and Word pages.",
+                "A box you resize or draw again is kept when the letters stay the same, and setting a find to other letters takes the old box "
+                "off the page."],
+    "4.315.0": ["Choices made on purpose (your words of 2026-12-22: \"some of what we had as first use and some not were deliberate choices we made\"; your pick: \"Warn before, catch after\"). On Acronyms > First use, On Purpose... on a finding keeps the words as they are, with a short reason. Mark a Term..., under the On Purpose button, does it for any place of any term.",
+                "Before: Copy with Comments makes a copy of the draft with a Word comment on each choice, for the person editing it. After: a choice the next draft undid is the first thing to decide, with what it was, what it is now and why. Put It Back makes it a tracked change in the exported copy. Submission Check names Stationkeeper's comments left in a file, and Copy without Them takes them out."],
     "4.314.0": ["Whose job each one is (your pick of 2026-12-22: \"Role first, then assign by name\"). On the Overview's board, Mine shows the jobs that are yours and Everyone shows them all. Yours are the ones given to you by name, and the ones given to nobody that your role opens. The orange button goes to one of yours first.",
                 "Whose Jobs, on the board, is where the proposal manager gives a job to a person, or one draft of it to someone else. The name shows on its row, and the job is on that person's My Work until it is complete."],
+    "4.313.0": ["An acronym check on one file needs no effort: with nothing open, choose Acronyms and the finds open straight away. When you close them, "
+                "add the file and your decisions to an effort or program, or let them go. Nothing is kept unless you add it.",
+                "A file that cannot be read says so as you add it, with why: empty, locked with a password, or damaged. A file no tool will read "
+                "until you pick its type says that too.",
+                "Outline uses the headings of the piece Shred marked: pick which become sections, all at once.",
+                "Shred, Decide and Documents say the next step in one line once there is nothing left to do there.",
+                "A new draft shows on every page that held the one before.",
+                "On Overview, Where Things Stand opens the page and the line that is not done, and a job with nothing to do says so. A draft's "
+                "Formatting job is now Check a Draft, the name of the page it opens."],
     "4.312.0": ["The proposal's due date is one date everywhere: Calendar, Overview, Submission Check, the kickoff packets and the printed effort. A date "
                 "the app read in the customer's documents shows at once as read, not confirmed, and Confirm the date settles it.",
                 "Submission Check knows that the customer's Vol I is your Volume I, reads page limits from the customer's tables, and offers the "
@@ -43,6 +86,8 @@ WHATS_NEW = {
                 "sections of the outline.",
                 "Copy Review offers its edited copy as the next draft, with one button.",
                 "Adding a file that looks like a document already here takes one click: Yes, it's a new version."],
+    "4.311.0": ["Acronyms > First use shows the draft's own pages beside the findings (your words of 2026-12-22: \"I def want PDF scrolling like word especially for acronyms and first use\"; your pick: \"Draft's own pages beside the findings\"). Every page is in one view that scrolls, between the list and the fix. Each finding is boxed where it is, in the color of its answer, and the one you are on has a blue ring, at the other place its fix changes too. The next finding glides into view only when it is off screen. Click a box to go to its finding.",
+                "The findings and your answers are the same as before. Word makes the pages in the background the first time; you can answer meanwhile. After an answer, the list goes on from where you were instead of the top, and Undo goes back to the finding it took back."],
     "4.310.0": ["Acronyms > Decide shows what the colors mean when you press Key, beside Filter. Its three check boxes are now in Filter.",
                 "Copy Review opens on the first finding you have not decided, and Accept or Skip goes on to the next one.",
                 "Submit > Deliverables starts with yours. What the customer's documents name is one line under them, The customer names 9 more; "
@@ -729,65 +774,6 @@ WHATS_NEW = {
     "4.28.0": ["Templates is its own group in the menu: Styles, Quick Parts, Page Layout, Template.",
                "Formatting and Layout are one screen, Page Layout. Parts is named Quick Parts.",
                "Team keeps Rules, Check a Draft and Team References."],
-    "4.27.2": ["The top bar's button is Quick note. Undo left the bar: Ctrl+Z, a line at the foot, and History.",
-               "Quick tools is at the bottom of the menu.",
-               "Unfiled is a list on Quick tools, not an effort to switch to."],
-    "4.27.1": ["Tasks is in the menu: this effort's tasks by gate, and yours across efforts as Late, Today, This week, Later.",
-               "Calendar is in the menu: the month, the day's list, and what is coming up.",
-               "Activity is a tab of the Dashboard: what happened, by day, with filters; a row opens its thing."],
-    "4.27.0": ["The Dashboard entry opens the Overview: the effort on one screen.",
-               "Your next step and the path, up to four counts that open where each is fixed, the deliverables, the Wall of Truth line.",
-               "The calendar's next dated things, the customer, and the last three things that happened.",
-               "The cards the Dashboard had are the next tab, All cards."],
-    "4.26.1": ["Acros & Abs: select finds side by side and the bar combines them into one term, said before you press.",
-               "Not a term is for this page only; everywhere in this effort is the second choice.",
-               "The tabs are On the page, Everything found and Effort list. The page shows beside the list.",
-               "On the page has a document picker that follows the document open in Shred."],
-    "4.26.0": ["Shred: select pieces and a bar shows above them with the types, Combine, Split and Take the selected suggestions.",
-               "This document is shredded is a checkbox. Add missed text: drag a box, right-click inside it.",
-               "A piece typed Rule or Date has Make it checked... on its pane. Counts say not shredded.",
-               "The compliance bar moved from the Dashboard to Shred. Next: Matrix & Outline is gone from Shred."],
-    "4.25.5": ["Graphics is a page of its own, under Documents: one row per graphic, the customer's and ours.",
-               "Each row says, for its current version, whether its words are read and its acros and abs are swept.",
-               "A graphic need tagged in Shred is a row there too, with its status."],
-    "4.25.4": ["Documents is in packages once an amendment is in: As issued, each amendment in the order issued, then Internal.",
-               "A document's earlier versions sit on lines under it.",
-               "Right-click a customer document > Package to say which amendment brought it."],
-    "4.25.3": ["A document marked Redlined Deliverable or Filled-in Deliverable gets a tile on Deliverables, linked both ways, with no owner until someone takes it.",
-               "Prepare for Redline left the menu: it opens from that tile and lists only documents marked Redlined Deliverable.",
-               "Pages still to look at stop a redline and nothing else. Right-click the row: Prepare it anyway.",
-               "An amendment shows on the tile: the source changed, the old redline is kept, prepare a new one.",
-               "Drafts > Reviewer markups: a reviewer's commented PDF of a draft, into a copy of your Word file."],
-    "4.25.2": ["Documents: Used for. Right-click a document > Used for and tick For the shred, Reference, Redlined Deliverable, Filled-in Deliverable. Several may be ticked.",
-               "The marks take the place of Role. Shred extracts only what is marked For the shred.",
-               "The filter beside Find shows what is For the shred or Returned to the customer, or one folder.",
-               "Source (Customer or Internal) comes from the folder and can be changed for one file. Folders took the place of categories.",
-               "Add a folder... keeps its nested folders and takes every kind of file."],
-    "4.25.1": ["Put a file into the effort's folder and it is added to Documents by itself, for reference, where it sits. Any kind of file. A line says what came in.",
-               "Documents names the effort's folder above the list; click the path to open it.",
-               "The Trash is a folder you can see: Deleted, in the effort's folder. Only Empty the Trash, in the app, removes anything from it.",
-               "A pasted picture is saved in the effort's folder, with its graphics.",
-               "Left out of the watch: our volumes, Response Setup, Exports, Redlines, Deleted. The customer's folder keeps its table."],
-    "4.25.0": ["Documents is one list. All, Customer and Internal (the new word for Ours) are chips above it; the two tabs are gone.",
-               "The columns: Document, Type, Source, Version, Status. Status is empty unless a document needs you.",
-               "Pages to look at no longer stand before the shred: the panel offers Shred it first.",
-               "The panel says Not shredded, Shred in progress, Shredded."],
-    "4.24.0": ["All Efforts: Efforts and Archived are two buttons. An archived effort can be deleted from Stationkeeper (right-click); its files stay unless you tick the box.",
-               "Dashboard: click the due date to set it. The fold button stays in one place.",
-               "Settings is in sections by subject: Appearance, General, Efforts, People, Document types, Shred and responses, Team data and training, Updates and help. Stages, gates and roles and Roles and Preview tools are not shown for now.",
-               "One work setting, the team folder (Settings > General). Nothing is asked at first start.",
-               "A new effort gets eleven numbered folders (Settings > Efforts > Folders and file names changes them). An effort made before keeps its folders.",
-               "Document types: the initial is the type's short name (RFP, Sec L, Amd). Add a type... is the first line of every type box. Numbering is by itself.",
-               "The scan finds four more shapes: 5G, mA with no number, Wi-Fi, xApp.",
-               "Prepare for Redline: a cover's large lines are plain paragraphs, not headings."],
-    "3.98.0": ["Parts lists Quick Parts by what they are: Tables, Callouts, Headers and footers. The Quick Parts tab is gone from Standards; a part's details open from its row.", "Right-click a Quick Part, Change it...: the style first (Let the styles decide), Make a variant (padding, widths, row height, table style, a style swapped), or Open in Word and Bring back. Each is a new version.", "Paragraph and character styles are on Styles only; Every value... opens Formatting on one."],
-    "3.97.1": ["A workbook brought into Setup takes the compliance words list, as an outline built in the app does. One order decides each piece: what you selected, then a rule saved with the layout, then the words list, then the column's own style.", "Select words in the workbook, right-click: Compliance language (Just this, Everywhere it looks like this, This word everywhere).", "The setup styles live in Styles, in the Setup set: a look changed on the setup screen is saved there and every setup takes it."],
-    "3.97.0": ["Make templates > What goes in: style sets in order (the lower one wins), the Setup styles (hidden) and a Quick Part set, picked from the libraries; nothing is edited there.", "The document starts with: pages from Parts in order (a cover, a CUI page, a title page, contents, acronyms), each in its own Word section before the body and also in the Quick Parts gallery unless its switch is off.", "Each style goes into the template exactly as Word wrote it. The checks before it is made say what is missing."],
-    "3.96.0": ["The menu is the effort's path: Dashboard, 1 Customer files, 2 Review, 3 Setup, 4 Write, 5 Submit, then Team and Settings; each step says what is left. The effort switcher at the top holds another effort, All Efforts and Your Tools; Ctrl+K goes to any page.", "Review's tabs are steps with counts (Verify, Read, Compare, Place), and See it as shows Our structure, Requirements, Sort, Matrix, L to M or Coverage. Every page in a step ends with its next step.", "The Dashboard is the map: five step cards, Your next step and this week. Team is one page of tiles by role."],
-    "3.95.0": ["Team > Standards > Parts (was Section designs): covers, CUI pages, title pages, front matter, back covers and Quick Parts, each kind a tab; one row per part with its versions as tabs and the part sets it is in.", "Bring in from a document reads a Word file once: its pages (one per Word section, each said to be a cover, a CUI page, a title page...) and its Quick Parts gallery; tick what you keep and pick the part set.", "Open in Word, then Bring back as a new version: the first version stays, what fills it carries over. Part sets hold one version of each part."],
-    "3.94.0": ["Team > Standards > Styles: every style you keep, one row each with its font, paragraph and character treatment and a preview; its versions are tabs on the row.", "Sets group styles by use, each with a color: drag rows onto a set. A set holds one version of each style and says when a newer one comes in.", "Bring in from a document reads only the styles of a Word file: New, Different from yours (a new version) or Already have it, side by side. Each style keeps Word's own definition."],
-    "3.93.0": ["Acronyms has two tabs. On the page: the customer's pages one at a time, every find boxed (yellow to decide, green in the list, orange read with doubt); click a box or drag around finds to select them, and decide in the bar under them. Page done goes on to the next page.", "The drag box is gone when you let go. Drag around words the scan never found to add them as the reader sees them now; a find read with doubt can be fixed in place; DC inside DC-RVM offers Use DC-RVM.", "Not a term takes every place of the term off the page at once; Undo puts it back. The list: the effort's terms, In our drafts as the main button, and Show on the page on each card."],
-    "3.92.2": ["Setup from a workbook: a left click selects text, a column's tag or a paragraph (Ctrl or Shift adds more); click a style in the Styles row to give it to what is selected. A right click opens the menu.", "Drag a paragraph on the Word page above or below another to move its kind of text, in every section or that section only. Drag a column's tag onto another to change the order."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

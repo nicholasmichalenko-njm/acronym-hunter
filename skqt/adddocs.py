@@ -18,7 +18,8 @@ After the add, finish() puts each new document's file in its folder and sets the
 b): Type starts on No type unless the folder gives one; it is never guessed from a file's name or from looking like
 another document. A file that looks like a document here says "New document, looks like a version of <name>" and is
 added as a new document unless its row is set to that version. 4.312.0 (UF-1, G10): the row has the button for it, Yes,
-it's a new version; it is still his to say, and not asked where the types differ (a Draft that quotes the RFP). No type adds the file with no mark (no tool reads it).
+it's a new version; it is still his to say, and not asked where the types differ (a Draft that quotes the RFP). No type adds the file with no mark, and the top line says no tool will read it, beside the Type (4.313.0, G8). A file that is
+empty, locked or damaged says so here and is left out unless its row says Add it anyway (4.313.0, G9; filecheck).
 Rules only (No AI); nothing leaves the PC."""
 import os
 
@@ -158,6 +159,9 @@ class AddDialog(QDialog):
         for n, k in TYPE_ITEMS:
             self.type.addItem(n, k)
         top.addWidget(self.type)
+        self.no_tool = D.label("No tool will read these until you pick a type.", "", wrap=False)         # 4.313.0 (G8)
+        D.themed(self.no_tool, lambda t: f"color: {t['warn']}; font-weight: 600;")
+        top.addWidget(self.no_tool)
         top.addSpacing(12)
         names = [os.path.basename(e["path"]) for e in plan]
         self.strip = RS.ReleaseStrip(lib, names)               # Part of and Arrived as, for a Customer document
@@ -250,7 +254,10 @@ class AddDialog(QDialog):
         else:
             back = e.get("back") or {}                       # 4.187.8: a deleted document come back
             like = like_of(e) if not back else None          # 4.234.0 (NR1, call b): said, never chosen
-            what.addItem(f"Comes back: {back['name']}, with what was decided" if back else
+            if e.get("cannot"):                              # 4.313.0 (G9): said at the door; kept only if asked
+                what.addItem("Cannot be read", ("skip", None))
+            what.addItem("Add it anyway, to keep the file" if e.get("cannot") and not back else
+                         f"Comes back: {back['name']}, with what was decided" if back else
                          f"New document, looks like a version of {like['name']}" if like else
                          "New document", ("new", None))
             if e.get("replace_of"):
@@ -259,7 +266,7 @@ class AddDialog(QDialog):
                     what.addItem(f"Replaces the file of {rd['name']} (edited)", ("replace", rd["id"]))
             for d, _sc, how in e.get("cands", [])[:6]:
                 what.addItem(f"New version of {d['name']}  ({how})", ("version", d["id"]))
-            if e["choice"] in ("version", "replace") and e.get("doc"):
+            if e["choice"] in ("version", "replace") and e.get("doc") and not e.get("cannot"):
                 what.setCurrentIndex(max(0, next((k for k in range(what.count()) if what.itemData(k) == (e["choice"], e["doc"])), 0)))
         typ = Differs(TYPE_ITEMS, "type")
         fol = Differs([(place_words(p), p) for p in self.places], "folder")
@@ -465,12 +472,16 @@ class AddDialog(QDialog):
             w["cmp"].setText("Compare with " + (cv.get("label") or cv.get("file", "the version before")))
             w["cmp"].setToolTip("After the add, see in What changed what this version changed")
         why = ""
-        if new and k == "draft" and not e["path"].lower().endswith(".docx"):
+        if e.get("cannot"):
+            why = "Not read: " + e["cannot"] + "."
+        elif new and k == "draft" and not e["path"].lower().endswith(".docx"):
             why = "A draft is a Word file."
         elif kind == "version" and d is not None and d.get("initial"):
             why = f"{d['initial']}, kept"
+        elif new and typ.value() == "":                          # 4.313.0 (G8): this file's own No type
+            why = "No tool will read it."
         w["says"].setText(why); w["says"].setVisible(bool(why))
-        w["says"].setProperty("role", "crit" if why.startswith("A draft") else "muted")
+        w["says"].setProperty("role", "crit" if why.startswith(("A draft", "Not read")) else "muted")
         w["says"].style().unpolish(w["says"]); w["says"].style().polish(w["says"])
         self.show_top()
 
@@ -483,6 +494,8 @@ class AddDialog(QDialog):
         if len(self.rows) < len(self.plan):
             return
         self.strip.setVisible(self.strip_wanted())
+        self.no_tool.setVisible(not self.type.currentData() and any(self.type_of(r) == "" and not w["typ"].differs() and not w["out"]
+                                                                    for r, w in enumerate(self.rows)))
         n = sum(1 for r, w in enumerate(self.rows) if not w["out"] and self.kind(r) != "skip")
         self.ok.setText(f"Add {n} document" + ("" if n == 1 else "s"))
         wait = self.unpicked()                                   # 4.193.0 (DV2): a draft with no volume yet keeps Add off

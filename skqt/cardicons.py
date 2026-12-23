@@ -94,6 +94,11 @@ def pick(p):          # Pick letters: a box around some letters
         p.drawLine(QPointF(x, 10), QPointF(x, 14))
 
 
+def redraw(p):        # Redraw box: a box half drawn, with the pointer's cross at its corner
+    path = QPainterPath(QPointF(16, 5)); path.lineTo(4, 5); path.lineTo(4, 17); path.lineTo(11, 17); p.drawPath(path)
+    p.drawLine(QPointF(18, 12), QPointF(18, 22)); p.drawLine(QPointF(13, 17), QPointF(23, 17))
+
+
 def plural(p):        # Plural of: two pages, one behind
     p.drawRoundedRect(QRectF(8, 3, 12, 14), 1.5, 1.5)
     path = QPainterPath(QPointF(8, 7)); path.lineTo(4, 7); path.lineTo(4, 21); path.lineTo(16, 21); path.lineTo(16, 17)
@@ -129,7 +134,7 @@ def takeoff(p):       # Take the mark off: a tag with a minus
 
 
 DRAW = {f.__name__: f for f in (add, review, effort, doc, page, inword, misread, nottext, ordinary, excl_effort, excl_every,
-                                excl_only, edit, pick, plural, form, wrong, spell, fixonly, notterm, takeoff)}
+                                excl_only, edit, pick, redraw, plural, form, wrong, spell, fixonly, notterm, takeoff)}
 
 
 def pixmap(key, color, size=SIZE):

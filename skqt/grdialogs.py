@@ -9,26 +9,29 @@ from PySide6.QtWidgets import (QCheckBox, QColorDialog, QComboBox, QDialog, QDia
 import grmodel as M
 
 
+BACK = ("Cancel", "Go Back")
+
+
 def ask(parent, title, text, buttons, danger=None):
-    """A question with its own button words; returns the word pressed, or None for Cancel or Esc."""
+    """A question with its own button words; returns the word pressed, or None for Cancel, Go Back or Esc."""
     box = QMessageBox(parent)
     box.setWindowTitle(title)
     box.setText(text)
     box.setIcon(QMessageBox.Question)
     made = {}
     for word in buttons:
-        role = QMessageBox.RejectRole if word == "Cancel" else QMessageBox.AcceptRole
+        role = QMessageBox.RejectRole if word in BACK else QMessageBox.AcceptRole
         b = box.addButton(word, role)
         made[b] = word
         if word == danger:
             b.setStyleSheet("QPushButton { background: #e03131; color: #ffffff; padding: 4px 14px; border-radius: 4px; }")
-    cancel = next((b for b, w in made.items() if w == "Cancel"), None)
+    cancel = next((b for b, w in made.items() if w in BACK), None)
     if cancel:
         box.setEscapeButton(cancel)
         box.setDefaultButton(cancel)
     box.exec()
     word = made.get(box.clickedButton())
-    return None if word in (None, "Cancel") else word
+    return None if word is None or word in BACK else word
 
 
 def tell(parent, title, text):
@@ -223,6 +226,9 @@ HELP = """<h3>How Graphics Review works</h3>
 Undo Decision is in the file's three-dot menu.</li>
 <li><b>New versions</b>: Upload new version on the file's card. Earlier versions are locked; pick them in the version
 dropdown to look back.</li>
+<li><b>Check the last round</b>: comments still open on an earlier version show on the newest one. Whoever opened a
+comment, or a Designer, presses Fixed or Not Fixed.</li>
+<li><b>See what changed</b>: above the picture, the version before, Slide, and What Changed. The outlines are a guide only.</li>
 <li><b>Send it</b>: File &gt; Export &gt; Review Pack. The other side opens it with File &gt; Open a Review Pack.</li>
 </ol>"""
 

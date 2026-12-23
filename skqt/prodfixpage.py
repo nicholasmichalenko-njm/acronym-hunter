@@ -19,6 +19,7 @@ import prodcopy as PCY
 import prodfix as PF
 import prodrules as PRL
 from . import design as D
+from .draftfollow import follow
 from counted import s as _pl
 
 ROLE_KEYS = {"C": "caption", "H": "header", "2": "header2", "S": "subhead", "B": "body", "U": "subtotal", "T": "total",
@@ -296,7 +297,7 @@ class FixPage(QWidget):
         self.out_lbl.setText(self.effort_folder())
         self.refresh_std()
         keep = [self.files.item(i).data(Qt.UserRole) for i in range(self.files.count())]
-        cur = self.path
+        cur = follow(self, self.path)               # 4.313.0 (G13): its next draft, when that came in since
         self.files.blockSignals(True)
         self.files.clear()
         drafts = []
@@ -325,6 +326,8 @@ class FixPage(QWidget):
             if self.files.item(i).data(Qt.UserRole) == cur:
                 self.files.setCurrentRow(i)
         self.files.blockSignals(False)
+        if cur != self.path and self.files.currentItem() is not None:
+            self.file_changed()
         self.word_cb.setEnabled(sys.platform.startswith("win"))
         if not sys.platform.startswith("win"):
             self.word_note.setText("Updating fields needs Word on Windows; open the copy in Word and press Ctrl+A, F9.")
@@ -343,6 +346,7 @@ class FixPage(QWidget):
     def file_changed(self):
         it = self.files.currentItem()
         self.path = it.data(Qt.UserRole) if it else ""
+        follow(self, self.path)
         try:
             self.show_context(self.context())
             self.refresh_std()

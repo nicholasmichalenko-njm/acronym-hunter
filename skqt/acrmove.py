@@ -59,7 +59,7 @@ def _open_here(op, i, later=False):
     Later only when later is True (and then only those)."""
     s = op.session
     x = op.items[i]
-    if x.get("behind") or not op.visible(i) or not x.get("term"):
+    if x.get("behind") or x.get("taken") or not op.visible(i) or not x.get("term"):
         return False
     d = s.results.get(x["term"]) or {}
     if AG.state_of(d) != "decide":

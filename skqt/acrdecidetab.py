@@ -204,6 +204,13 @@ def say_reads(page, lead="Scan again reads"):
     return line
 
 
+def reads_again(page):
+    """4.313.0 (G13): the line beside the bar names the drafts as they are now, when it is up."""
+    said = page.read_said.text() if getattr(page, "read_said", None) is not None else ""
+    lead = "Scan again reads" if said.startswith("Scan again reads: ") else said[:len("Read at 00:00")] if said.startswith("Read at ") else ""
+    return say_reads(page, lead) if lead else None
+
+
 def read_drafts(page, only=None):
     """Each volume's newest draft against the list (only: those volumes); the reading is kept for Changes. Then what is
     left to decide."""
@@ -300,7 +307,7 @@ def install(page):
     page.one_view = True                                   # acrtabs keeps the page (index 0) in view
     page.onpage.doc_pick.setVisible(False)
     page.show_not_box = QCheckBox("Show Not a term")       # was in On the page's More
-    page.show_not_box.setToolTip("Also box the finds you called Not a term, in gray")
+    page.show_not_box.setToolTip("Also box the finds you called Not a term or left out (an exclusion list, an ordinary word), in gray")
     page.show_not_box.toggled.connect(lambda on: page.onpage.set_show_not(on))
     __import__("skqt.acrviewkeep", fromlist=["x"]).install(page)   # 4.187.7: his zoom and place, or each find centered
     for b in FI.ticks(page):                               # 4.310.0: in Filter; the boxes hold what is ticked, unseen

@@ -6,6 +6,7 @@ facts(job, ws, effort_path, M, L) -> {line: {"left", "total", "detail", "wait", 
     for documents, shred, matrix, setup, acronyms, graphics, redline and submit; Technical edit and Formatting are
     read from the work record, where Copy Review and Audit write them (by_draft adds the page limit)
     L: the effort's acronym list when it is open already (reading a long one from its workbook takes half a second)
+shred_pieces(ws, M) -> {document id: (decided, total)}; shredded(...), mark_shredded(...): one tick says a document is read (4.325.0)
 exported(rec, ws, effort_path, who, L), decided(rec, n, total, who, by): what the Acronyms pages tell the record
 Rules only (No AI); no Qt; nothing leaves the PC."""
 import hashlib, json, os
@@ -60,26 +61,72 @@ def _documents(ws, effort_path, M):
     changes = NS.changes_left(ws)
     more = sum(len(d["versions"]) - 1 for d in lib.docs)
     return {"typed": {"left": left, "total": len(docs)},
-            "changes": {"left": changes, "detail": f"{_n(changes, 'change')} left" if changes else "Done" if more else "No new versions"},
+            "changes": {"left": changes, "detail": f"{_n(changes, 'change')} left" if changes else "Done"} if more else {"none": "No new versions"},   # 4.313.0 (G11)
             "basis": {"sent": _sig(sorted(v["id"] for d in docs if d in lib.docs for v in d["versions"]))}}
+
+
+def _shred_docs(ws):
+    import toollists as TL
+    lib, mine = _lib(ws), TL.on(ws, "shred")
+    return [d for d in lib.all if d["id"] in mine and d.get("versions")]
+
+
+def shred_pieces(ws, M):
+    """{document id: (its pieces decided, its pieces)}, or None when the matrix is not open. A piece a new version changed
+    stays under the old file until Changes decides it, so a document's versions count together, as Shred's total does."""
+    if M is None:
+        return None
+    import compliance as C
+    per = {d["file"]: (d["decided"], d["total"]) for d in C.progress(M.items)["files"]}
+    out = {}
+    for d in _shred_docs(ws):
+        got = [per[f] for f in {v.get("file") for v in d["versions"]} if f in per]
+        out[d["id"]] = (sum(a for a, _t in got), sum(t for _a, t in got))
+    return out
+
+
+MARKED = "assign_reviewed"                                # workspace key: {file: when}, Shred's own check box (2.96.0)
+
+
+def shredded(rec, ws, file, on, who=None):
+    """Shred's check box on a document: the same tick as "Each document is read to the end"."""
+    d = next((d for d in _shred_docs(ws) if d["versions"][-1].get("file") == file), None)
+    return DL.tick(rec, "shred", "read", on, None, d["versions"][-1]["id"], who, part=d["id"]) if d else False
+
+
+def mark_shredded(ws, doc_id, on):
+    """... and the other way: the line's tick sets Shred's check box."""
+    import datetime
+    d = next((d for d in _shred_docs(ws) if d["id"] == doc_id), None)
+    if d is None:
+        return False
+    file, got = d["versions"][-1].get("file"), dict(ws.get(MARKED) or {})
+    if on:
+        got[file] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    else:
+        got.pop(file, None)
+    ws.set(MARKED, got)
+    return True
 
 
 def _shred(ws, effort_path, M):
     import custqa as Q
     import effortrec as R
     import reshred as RS
-    import toollists as TL
-    lib, mine = _lib(ws), TL.on(ws, "shred")
-    docs = [d for d in lib.all if d["id"] in mine and d.get("versions")]
+    docs, marked = _shred_docs(ws), ws.get(MARKED) or {}
     if not docs:
         return {}
-    back = RS.Queue(ws.root).load().open_items()
+    queue = RS.Queue(ws.root).load()
+    back = queue.open_items()
     rec = R.Record(ws.root)
+    qs = Q.items(rec)
     new, wait = len(Q.unsent(rec)), len(Q.waiting(rec))   # 4.320.0 (QA-1, call i): one with the customer waits on others
     came = len(__import__("qaanswers").to_review(rec))     # 4.321.0 (QA-2): an answer nobody reviewed is ours to do
-    return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left"},
-            "questions": {"left": new + came, "wait": wait, "detail": ", ".join(x for x in (f"{new} to send" if new else "", f"{_n(came, 'answer')} to review" if came else "", f"{wait} with the customer" if wait else "") if x) or "None open"},
-            "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"]} for d in docs]}}
+    # 4.313.0 (G11): a line with nothing to do is not counted, so Shred is not 2 of 3 done before it is opened
+    return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left", "begun": True} if queue.items else {"none": "No amendment changed a marked piece"},
+            "questions": {"left": new + came, "wait": wait, "detail": ", ".join(x for x in (f"{new} to send" if new else "", f"{_n(came, 'answer')} to review" if came else "", f"{wait} with the customer" if wait else "") if x) or "None open", "begun": True} if qs or came else {"none": "No question asked"},
+            "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"],
+                                "marked": marked.get(d["versions"][-1].get("file")) or ""} for d in docs]}}
 
 
 # ------------------------------------------------------------------ the response's structure
@@ -144,8 +191,21 @@ def _readings(ws, effort_path, drafts, newest):
         e = kept.get(r["volume"]) or None
         reads[r["volume"]] = (any(c.get("version") == v.get("id") if c.get("version") else c.get("file") == base for c in h[-1:]),
                               bool(e) and e.get("draft") == base)
-        vols[r["volume"]] = None if e is None else [f for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+        vols[r["volume"]] = None if e is None else ([f for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+                                                    + [{"kind": "undone"}] * undone(effort_path, r["volume"], base))
     return reads, vols
+
+
+def undone(effort_path, volume, draft):
+    """4.315.0 (BD-E): choices made on purpose that this draft undid and nobody answered yet (on_purpose.json)."""
+    import json
+    import onpurpose as ONP
+    try:
+        with open(ONP.shared_path(effort_path), encoding="utf-8") as f:
+            e = (json.load(f).get("volumes") or {}).get(volume or "") or {}
+        return int(e.get("undone") or 0) if e.get("draft") == draft else 0
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0
 
 
 def draft_acronyms(ws, effort_path, M, drafts):
@@ -228,6 +288,7 @@ def decided(rec, left, total, who=None, by=None):
 
 # ------------------------------------------------------------------ graphics, redlines, submission
 def _graphics(ws, effort_path, M):
+    import grjoin as J
     import grmodel as G
     import grstore as GS
     folder = ws.p("graphics_review")
@@ -239,7 +300,7 @@ def _graphics(ws, effort_path, M):
     pics = [p for p in G.live_pictures(st.load(st.current())) if G.newest(p)]
     if not pics:
         return {}
-    n = sum(G.open_count(G.newest(p)) for p in pics)
+    n = sum(J.open_in(p) for p in pics)
     ok = sum(1 for p in pics if G.strictest(G.newest(p)) in (G.APPROVED_AS_IS, G.WITH_CHANGES))
     return {"threads": {"left": n, "detail": f"{n} open" if n else "None open"}, "approved": {"left": len(pics) - ok, "total": len(pics)}}
 

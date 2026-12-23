@@ -112,6 +112,8 @@ SK.exclude(s, ["HZQV"], "every")
 got = AL.show(ap, AL.LEFT); app.processEvents()
 check("Show: Excluded lists both lists' finds", AL.LEFT == "Excluded" and set(got) == {"ZQPM", "HZQV"}, got)
 check("... and the Show list names it Excluded", ap.show_box.findData("Excluded") >= 0)
+check("4.317.0: an excluded find is off the page until Show Not a Term (his card 2026-12-23)", pick("ZQPM") is None)
+op.set_show_not(True)
 b = pick("ZQPM"); MG.place(op); app.processEvents()
 words = [x.text() for x in b.findChildren(QAbstractButton) if x.isVisibleTo(b)]
 lines = [x.text() for x in b.findChildren(__import__("PySide6.QtWidgets", fromlist=["QLabel"]).QLabel) if x.isVisibleTo(b)]

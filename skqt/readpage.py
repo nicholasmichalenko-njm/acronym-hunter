@@ -110,7 +110,7 @@ class ReadPage(QWidget):
         self.tree.installEventFilter(self)
         card.add(self.tree)
         self.area = QScrollArea(); self.area.setWidgetResizable(True)
-        self.inner = QWidget(); self.list = QVBoxLayout(self.inner); self.list.setAlignment(Qt.AlignTop)
+        self.inner = QWidget(); self.list = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(self.inner)
         self.area.setWidget(self.inner); self.area.hide()
         card.add(self.area)
         v.addWidget(card, 1)
@@ -589,7 +589,7 @@ class ReadPage(QWidget):
             diag.activity("compliance_read_stopped")
             return
         if isinstance(res, CR.ReadFailed):
-            self.panel.failed("A file could not be read", f"{res.name} stopped the read ({type(res.cause).__name__}). "
+            self.panel.failed("A file could not be read", f"{res.name} was not read: {res.why}. "
                               + ("No compliance matrix was made." if self._new else "Your matrix is as it was before Read."),
                               "Open the file to check it, save it again (or as PDF), then pick it in Shred again.")
             self.host.status(f"Not read: {res.name} could not be read.")

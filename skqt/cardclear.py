@@ -88,6 +88,9 @@ def shown_view(op):
 def card_rect(op):
     """The Decision Card over the page, in the viewport's coordinates; None when it is closed, or pinned to its margin."""
     b, v = getattr(op, "bar", None), shown_view(op)
+    q = __import__("skqt.quickbar", fromlist=["x"]).free_rect(op)      # 4.317.0: a Quick Bar he moved stays; the page slides
+    if q is not None and v is not None:
+        return QRectF(q.translated(-v.viewport().geometry().topLeft()))
     if b is None or v is None or not free(op) or b.parentWidget() is not v:
         return None
     return QRectF(b.geometry().translated(-v.viewport().geometry().topLeft()))

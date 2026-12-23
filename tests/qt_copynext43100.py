@@ -53,6 +53,15 @@ pg.t.selectRow(n - 1); pg.b_acc.click(); app.processEvents()
 check("after the last row it goes back to the first open one", at() == 1, at())
 pg.t.selectRow(3); pg.f_level.setCurrentText("Fix"); pg.f_level.setCurrentText("Fix and Check"); app.processEvents()
 check("a filter shows its first open finding", at() is not None and not pg.status.get(pg.selected()[0]["key"]), at())
+from PySide6.QtCore import QItemSelectionModel as M
+for k in keys()[-2:]:
+    pg.status.pop(k, None)
+pg.fill(); left = [r for r in range(n) if not pg.status.get(keys()[r])]
+pg.t.clearSelection()
+for r in left[-2:]:
+    pg.t.selectionModel().select(pg.t.model().index(r, 0), M.Select | M.Rows)
+pg.fill(); app.processEvents()
+check("with two picked, a refresh keeps the first of them still open", at() == left[-2], (at(), left))
 for _ in range(n):
     if pg.selected():
         pg.b_skip.click(); app.processEvents()

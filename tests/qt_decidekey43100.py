@@ -32,6 +32,11 @@ words = [x.text() for x in ap.key_panel.findChildren(QLabel) if x.isVisible()]
 check("Key shows every meaning", ap.key_panel.isVisible() and all(any(k in x for x in words) for k in
       ("to decide", "added to effort list", "read with doubt", "for author review", "skipped here", "selected", "Acronym", "outline: no definition yet")), words)
 ap.key_panel.hide()
+room = w.screen().availableGeometry()
+w.move(room.left(), room.bottom() - 260); app.processEvents(); ap.b_key.click(); app.processEvents()
+g = ap.key_panel.geometry()
+check("with the window low on the screen, Key's panel stays on the screen", g.top() >= room.top() and g.bottom() <= room.bottom(), (g, room))
+ap.key_panel.hide(); w.move(room.topLeft()); app.processEvents()
 ticks = {a.text(): a for a in FI.menu(ap).actions() if a.isCheckable()}
 check("Filter has the three ticks, off at first", list(ticks) == ["Include comments", "Show Not a term", "Keep my zoom and place"]
       and not any(a.isChecked() for a in ticks.values()), list(ticks))

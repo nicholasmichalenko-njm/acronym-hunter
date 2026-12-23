@@ -205,7 +205,7 @@ class Mover(QObject):
                 return True                                # a click, not a drag: a pinned card stays pinned
             self.moving = True
             p = g - self.start
-            move_to(self.op, (p.x(), p.y()), save=False)
+            self.put((p.x(), p.y()), save=False)
             return True
         if t == QEvent.MouseButtonRelease and self.start is not None:
             self.start = None
@@ -216,9 +216,12 @@ class Mover(QObject):
                 pass
             if self.moving:
                 self.moving = False
-                move_to(self.op, (self.card.x(), self.card.y()))
+                self.put((self.card.x(), self.card.y()))
             return True
         return False
+
+    def put(self, at, save=True):
+        return move_to(self.op, at, save=save)
 
 
 def move_to(op, at, save=True):

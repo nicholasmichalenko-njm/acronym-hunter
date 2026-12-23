@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QHeaderView, QTableWidget,
 import diag
 import techedit as T
 from . import design as D
+from .draftfollow import follow
 from counted import s as _pl
 
 COLS = ["Section", "Grade", "Words a sentence", "Passive", "Words"]
@@ -48,8 +49,9 @@ class ReadabilityPage(QWidget):
         self.draft.blockSignals(True); self.draft.clear()
         for f in fs:
             self.draft.addItem(os.path.basename(f), f)
-        self.draft.setCurrentIndex(max(0, self.draft.findData(keep)))
+        self.draft.setCurrentIndex(max(0, self.draft.findData(follow(self, keep))))      # 4.313.0 (G13)
         self.draft.blockSignals(False)
+        follow(self, self.draft.currentData())
         self.b_read.setEnabled(bool(fs))
         if not fs:
             self.sum.setText("No draft yet: put drafts in the effort's Volumes folder, or Add files... on Copy Review.")

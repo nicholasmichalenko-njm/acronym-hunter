@@ -67,7 +67,8 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
     ("home", "The app opens here. With nothing open, drop a document on the dashed box, use Choose a file..., or click a "
              "door: Acronyms (the customer's document or ours), Shred to setup (the customer's; efforts only) or Check a "
              "document (ours, against the standards; it changes nothing). The door and where the work goes are asked in one "
-             "step: the one open now first, another effort or program, a new effort or a new program."),
+             "step: the one open now first, another effort or program, a new effort or a new program. With nothing open, Acronyms "
+             "asks for no effort: the finds open straight away, and closing them asks whether to add them to an effort or let them go."),
     ("home", "With an effort open, Where Things Stand shows how far each job and each draft is; its one orange button goes to where you stopped. Mine shows only your jobs. The doors are a row under it; a program shows Acronyms and Check a document. "
              "All tools opens Quick tools. The effort's steps show in the menu while an effort is open."),
     ("tools", "The Overview's three doors lead to what is most often done with a document; Quick tools keeps every tool."),
@@ -103,8 +104,10 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
                "a title typed in a row is a new heading, and a deleted heading waits in the same list."),
     ("outline", "Until a start is chosen, Outline lists each piece typed Structure, then each piece only suggested as "
                   "Structure (marked Suggested), in the customer's words with where it is: Use it, or Show on its page. Using a "
-                  "suggested piece types it Structure. Use all of them... reads every typed piece. With none, Outline says No "
-                  "piece sets the structure yet; Go to Shred opens Shred to type one."),
+                  "suggested piece types it Structure. Use all of them... reads every typed piece. With none, Use the "
+                  "customer's headings... lists every heading they wrote: tick all of them or some. Mark a piece in Shred is "
+                  "there for a piece that was missed. With no headings of theirs, No piece sets the structure yet: Go to Shred "
+                  "opens Shred."),
     ("outline", "Use it on an outline that already has a structure asks first: Add to our outline, or Replace our outline, "
                   "with how many headings each adds or replaces and which placed requirements would lose their place. A "
                   "requirement that loses its place stays in the matrix, not placed."),
@@ -357,6 +360,8 @@ GRAPHICSREVIEW = ("graphicsreview", "Effort", "Graphics Review",
   ["Upload pictures with the plus beside FILES, or drop them on the page.",
    "Pick a tool above the picture and draw; every mark has a thread in Comments.",
    "File > Export sends a pack to authors; open the pack they send back to bring their marks into this effort.",
-   "Check acronyms (beside the zoom) outlines terms not on the effort's list (amber) or in a wrong form (red). It saves "
-   "and decides nothing: acronyms are decided on the draft."],
+   "On a new version, press Fixed or Not Fixed on each comment from the version before, and use the row above the picture "
+   "to compare the two.",
+   "Check Picture (beside the zoom) outlines terms not on the effort's list (amber) or in a wrong form (red), and text that "
+   "looks too small when printed (blue). It decides nothing: acronyms are decided on the draft."],
   ["The review is kept in the effort's folder and moves with the effort."])
