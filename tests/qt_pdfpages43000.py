@@ -40,7 +40,7 @@ FILL = "The bay holds the plan and the crew follows it on every shift of the wee
 TERMS = {0: ["QVRP", "HZQT"], 1: ["KVMX"], 2: ["QVRP", "JQXR"], 5: ["WZQP"], 7: ["HZQT"], 10: ["XQVB"]}
 SCANNED = 4                                   # a page that is only a picture: read by the stand-in reader
 # the readings: page picture pixels, words, how sure the reader is
-READ = [((300, 400, 1100, 460), "ZQVK PLAN", 0.97), ((300, 700, 1100, 760), "PVJQ BAY", 0.30)]
+READ = [((300, 400, 1100, 460), "ZQVK PLAN", 0.97), ((300, 700, 1100, 760), "PVJQ BAY", 0.10)]
 
 
 def scan_page():

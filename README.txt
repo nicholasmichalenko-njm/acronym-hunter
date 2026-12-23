@@ -1566,6 +1566,14 @@ READ, NOT CONFIRMED (4.303.0)
     Not Confirmed on Rules and the Submission Checklist, and holds nothing: not Submit, the template or the macros.
   - Confirm it there, or mark the piece in Shred (Formatting Requirement), and it counts as the customer's rule.
 
+FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
+  - The Page Limit window in Word counts a volume against its limit. The app sends it the limit, the pages that do not
+    count (Submission Check's ticks, else Sections and numbering), each section's pages from the response structure, and
+    the customer's smallest type, spacing and margins beside the page-limited values on Rules.
+  - A value is offered in Word only down to the customer's smallest. A general font rule holds for tables and captions
+    too when the customer gives them none of their own.
+  - Rules shows the customer's space between paragraphs and their line spacing in tables.
+
 WHERE THINGS STAND, ON THE OVERVIEW (4.302.0)
   - One board says how far every job is, in place of Your next step and the six steps. By Job lists Documents, Shred, Matrix
     and the rest; By Document lists each volume's newest draft, each customer document sent to Shred, and the whole effort.
@@ -1579,14 +1587,6 @@ WHERE THINGS STAND, ON THE OVERVIEW (4.302.0)
     comes from Submission Check's PDF, or from the Word macros when there is no PDF yet.
   - The same counts are on the line at the top of each tool and in each menu entry's hover text.
   - Redlining has a row once something is to redline. A program has no board. The board locks nothing.
-
-FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
-  - The Page Limit window in Word counts a volume against its limit. The app sends it the limit, the pages that do not
-    count (Submission Check's ticks, else Sections and numbering), each section's pages from the response structure, and
-    the customer's smallest type, spacing and margins beside the page-limited values on Rules.
-  - A value is offered in Word only down to the customer's smallest. A general font rule holds for tables and captions
-    too when the customer gives them none of their own.
-  - Rules shows the customer's space between paragraphs and their line spacing in tables.
 
 WHAT COMPLETE MEANS, IN EACH TOOL (4.299.0)
   - Under the page title of each tool, one line says where its job stands: Not started, In progress with how many lines
