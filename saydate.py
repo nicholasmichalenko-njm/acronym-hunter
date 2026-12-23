@@ -2,7 +2,7 @@
 What is saved, exported or typed keeps its own form (2026-01-16); only what a person reads goes through here."""
 import datetime, re
 
-_SAVED = re.compile(r"(?<![\w-])20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?)?(?![\w-]|\.\w)")      # a file's name keeps its date
+_SAVED = re.compile(r"(?<![\w-])20\d\d-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?(?![\w-]|\.\w)")      # a file's name keeps its date
 
 
 def _read(text):
