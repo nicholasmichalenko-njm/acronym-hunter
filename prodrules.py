@@ -453,6 +453,11 @@ def from_rfp(rows):
             if sp:
                 over.setdefault("variables", {})["line_spacing"] = sp
                 said.append(f"Line spacing: {val}")
+        elif subj == "Space between paragraphs":              # 4.301.0 (PL-1)
+            m = re.search(r"\d+(?:\.\d+)?", val)
+            if m:
+                over.setdefault("variables", {})["space_after_body"] = float(m.group(0))
+                said.append(f"{subj}: {val}")
     return over, said
 
 

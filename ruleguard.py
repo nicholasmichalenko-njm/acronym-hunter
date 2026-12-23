@@ -262,6 +262,7 @@ S_ROWS = (
     ("S-left_out", "Page budget", "Pages left out of the count (the cover, contents, acronym list, forms) are ticked "
      "for each volume.", READ, "Page limits"),
     ("S-page_size", "Files", "Every page is the paper size the customer asks for.", READ, "Format rules"),
+    ("S-table_lines", "Page budget", "Lines in tables and figures are no closer than the customer allows.", READ, "Format rules"),   # 4.301.0 (PL-1)
     ("S-file_size", "Files", "Each file is under the customer's size limit.", READ, "Files"),
     ("S-file_name", "Files", "File names follow the customer's naming rule.", READ, "Files"),
     ("S-text", "Files", "Every page has searchable text and every font is embedded.", RS.FIXED, "Files"),
@@ -287,6 +288,8 @@ def _from_shred(rid, rows, config_dir, ws):
         except Exception:  # noqa: BLE001
             diag.swallowed()
             return "Look: Paper"
+    if rid == "S-table_lines":
+        return next((r.get("value") for r in rows if r.get("subject") == "Line spacing in tables and figures"), "") or "No rule found in Shred"
     if rid == "S-file_size":
         return next((r.get("value") for r in rows if r.get("subject") == "File size"), "") or "No limit found in Shred"
     if rid == "S-file_name":
@@ -299,7 +302,7 @@ def submission(config_dir, ws=None, rows=None):
     out = []
     for rid, group, text, kind, sec in S_ROWS:
         r = {"id": rid, "tab": SUBMISSION, "group": group, "kind": kind, "text": text, "chicago": "", "customer": "",
-             "kept": f"Checked by Submission Check ({sec})" + ("; the page limits come from Shred" if rid == "S-pages" else ""),
+             "kept": "Checked by Audit on each draft" if rid == "S-table_lines" else f"Checked by Submission Check ({sec})" + ("; the page limits come from Shred" if rid == "S-pages" else ""),
              "where": "Shred" if kind == READ and rid != "S-left_out" else "", "example": "", "source": "Global Standards",
              "choices": (), "options": (), "on": True, "value": None, "reach": "Submission Check, which holds Submit on a Required rule",
              "set": False}

@@ -46,7 +46,7 @@ FIELD = {f[0]: f for f in FIELDS}
 RFP_SUBJECT = {"body_font": "Font", "body_size": "Font", "table_font": "Font in tables and figures",
                "table_size": "Font in tables and figures", "caption_size": "Font in tables and figures",
                "margin_top": "Margins", "margin_bottom": "Margins", "margin_left": "Margins", "margin_right": "Margins",
-               "paper": "Page size", "line_spacing": "Line spacing"}
+               "paper": "Page size", "line_spacing": "Line spacing", "space_after_body": "Space between paragraphs"}   # the last: 4.301.0 (PL-1)
 HISTORY = "production_standards_history.jsonl"
 
 
