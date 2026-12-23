@@ -88,6 +88,22 @@ check("... Skip here on it", any(isinstance(x, tuple) and x[0] == "Mismatch" for
       and pg.status.get(pg.cmp["groups"][XC.NEW][0]["key"]) == "Skipped")
 pg.fold(next(r for r in range(pg.t.rowCount()) if pg.t.item(r, 0).text() == heads[0])); app.processEvents()
 check("a click on New since folds it", rows()[1] == heads[1], rows()[:2])
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+def click(head):
+    r = next(r for r in range(pg.t.rowCount()) if pg.t.item(r, 0).text() == head)
+    QTest.mouseClick(pg.t.viewport(), Qt.LeftButton, Qt.NoModifier, pg.t.visualItemRect(pg.t.item(r, 0)).center()); app.processEvents()
+click(heads[0]); pg.t.setFixedHeight(120); app.processEvents()
+r1 = next(r for r in range(pg.t.rowCount()) if pg.t.item(r, 0).text() == heads[1])
+pg.t.scrollToItem(pg.t.item(r1, 0), pg.t.ScrollHint.PositionAtTop); app.processEvents()
+low = pg.t.verticalScrollBar().value()
+click(heads[1])
+r1 = next(r for r in range(pg.t.rowCount()) if pg.t.item(r, 0).text() == heads[1])
+check("folding a lower group leaves the list where it is (4.310.0)", low > 0 and pg.t.visualItemRect(pg.t.item(r1, 0)).intersects(pg.t.viewport().rect()),
+      (low, pg.t.verticalScrollBar().value(), r1))
+click(heads[1]); at = [i.row() for i in pg.t.selectionModel().selectedRows()]
+check("opening it picks its first finding, not the list's first", at == [r1 + 1], (at, r1))
+pg.t.setMinimumHeight(0); pg.t.setMaximumHeight(16777215); click(heads[0])
 pg.f_group.setCurrentText("Every kind"); app.processEvents()
 check("other kinds: the list as before, no groups", all(pg.t.columnSpan(r, 0) == 1 for r in range(pg.t.rowCount()))
       and "Compared with" not in pg.sum.text())
