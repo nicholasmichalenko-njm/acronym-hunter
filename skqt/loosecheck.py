@@ -14,6 +14,8 @@ import time
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 import diag
+import picreadings as PR
+from . import acrtoeffort as TE
 from .acrtool import AcronymToolWindow, ToolHost
 
 PRE = "sk_check_"
@@ -47,12 +49,28 @@ class LooseWindow(AcronymToolWindow):
         self.head.setText("Acronym check"); self.job_word.setVisible(False); self.pick.setVisible(False)
         self.effort_tag.said.setText(KEPT)
         self.b_add.setToolTip("Read more files into this check, with the files already read")
-        self.done = False
+        self.done, self.before = False, None
+        self.page_scan, self.page_end = self.page.scan, self.page._end
+        self.page.scan, self.page._end = self.scan, self.scan_end
         QApplication.instance().aboutToQuit.connect(self.forget)
 
     def fill_lists(self):
         super().fill_lists()
         self.setWindowTitle(f"Acronym check: {self.job()} - Stationkeeper")
+
+    def scan(self, *a, **k):
+        """What is read here is kept in this check's own folder, also with an effort opened meanwhile; that effort's own
+        readings are in use again after."""
+        main = TE.main_window()
+        self.before = getattr(getattr(main, "ws", None), "root", None)
+        PR.use(self.host.ws.root)
+        return self.page_scan(*a, **k)
+
+    def scan_end(self):
+        self.page_end()
+        back = self.before
+        if back and PR._state["folder"] == self.host.ws.root:
+            PR.use(back)
 
     def holds(self):
         """Something was read, so there is something to keep or let go."""
@@ -101,6 +119,9 @@ class LooseWindow(AcronymToolWindow):
     def forget(self):
         """The finds, the decisions and the readings go; the files that were read are untouched."""
         self.page.session = None
+        if (PR._state["folder"] or "").startswith(self.host.root):    # else its last readings are written back later
+            main = TE.main_window()
+            PR.use(getattr(getattr(main, "ws", None), "root", None) or None)
         shutil.rmtree(self.host.root, ignore_errors=True)
 
 

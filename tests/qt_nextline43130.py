@@ -8,6 +8,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import hangguard
 import app_gui as A
 import deliverables as DL, docfolders as F, docintake as DI, docxw, effortfolders as EF, effortrec as RR, pdfmini, typemarks as T
 from PySide6.QtCore import QMimeData, QUrl, Qt
@@ -116,4 +117,4 @@ w.finish_line.refresh(); app.processEvents()
 check("a piece opened again: the line goes", not w.next_line.isVisibleTo(w))
 
 print(f"QT NEXT LINE 43130 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)

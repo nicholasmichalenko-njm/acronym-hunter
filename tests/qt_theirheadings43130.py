@@ -9,6 +9,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import hangguard
 import app_gui as A
 import compliance as C, effort as E, workspace as W, pdfmini, office_pdf as OP
 import setupdoc as SD, setuptemplate as ST, shredtypes as ST2, structfrom as SF
@@ -90,4 +91,4 @@ w.outline_page.refresh(); pump()
 check("... the start card leaves", not bp.start_card.isVisibleTo(w) and not w.outline_page.started.isVisibleTo(w))
 
 print(f"THEIR HEADINGS 43130 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)

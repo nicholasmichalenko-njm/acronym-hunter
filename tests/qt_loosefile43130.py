@@ -13,7 +13,7 @@ os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import hangguard
 import app_gui as A
 A.CHOICES_FILE = os.path.join(tmp, "choices.json")
-import acrlists as AL, docxw, effort as E, recentfiles as RF
+import docxw, effort as E, picreadings as PR
 from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme, doorsview as DV
@@ -88,8 +88,9 @@ tw.ask_end = lambda: "add"
 real, tw.move_to_effort = tw.move_to_effort, lambda answer=None: moved.append(1)
 tw.close(); pump()
 check("Add to an effort asks which, and the window stays until it is in", moved == [1] and tw.isVisible())
+PR.put("a-picture", [((0, 0, 9, 9), "KRT", 0.9, "test")])
 tw.ask_end = lambda: "go"
-tw.close(); pump()
+tw.close(); pump(); PR.flush()                           # the readings are written later: never back into a folder let go
 check("Let them go: closed, and its folder is gone", not tw.isVisible() and not os.path.exists(root))
 check("... the file itself is untouched", os.path.isfile(doc))
 check("... and nothing on this PC names the file", not everything(), everything())
@@ -109,6 +110,23 @@ got = tw.move_to_effort({"into": "Osprey", "what": "customer", "doc_name": "Kest
 check("added to an effort: the effort is open with the file", got == "Osprey" and w.effort_name == "Osprey", got)
 check("... with the finds, not read again", w.acronym_page.session is not None and "GRT" in w.acronym_page.session.results)
 check("... and the check's window and folder are gone, with no question", not tw.isVisible() and not os.path.exists(root))
+
+# ---- a check left open while an effort is opened: each keeps to its own readings
+w.close_effort(); pump()
+DV.choose(w, "acronyms", [doc]); tw = w.loose_check; read(tw)
+w.open_effort("Osprey"); pump(); w.go("acronyms"); pump(20)
+mine = w.ws.root
+seen = []
+end = tw.page._end
+tw.page._end = lambda: (seen.append(PR._state["folder"]), end())[1]
+tw.page.scan([doc]); t = time.time()
+while not seen and time.time() - t < 60:
+    app.processEvents(); time.sleep(0.02)
+pump()
+check("read again, the check's readings are its own, then the effort's are back in use",
+      seen == [tw.host.ws.root] and PR._state["folder"] == mine, (mine, seen, PR._state["folder"]))
+tw.ask_end = lambda: "go"; tw.close(); pump()
+check("letting it go leaves the effort's readings in use", PR._state["folder"] == mine)
 
 # ---- with an effort open nothing changes
 w.loose_check = None

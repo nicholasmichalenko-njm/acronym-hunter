@@ -9,6 +9,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import hangguard
 import app_gui as A
 import deliverables as DL, docfolders as F, docintake as DI, docxw, effortfolders as EF, effortrec as RR, pdfmini, typemarks as T
 from PySide6.QtCore import QMimeData, QUrl, Qt
@@ -108,4 +109,4 @@ DRR.install(w); DRR.show_line(w, True)
 check("... and keeps when it was read", ap.read_said.text().startswith("Read at 09:15: ") and "Draft 1 of" not in ap.read_said.text(), ap.read_said.text())
 
 print(f"NEW DRAFT 43130 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)
