@@ -19,6 +19,8 @@ PAGE = {"documents": "library", "shred": "assign", "matrix": "matrix", "setup": 
         "formatting": "audit", "graphics": "graphicsreview", "redline": "redline", "submit": "deliverables"}
 ENTRY = {"library": ("documents",), "assign": ("shred", "matrix", "setup"), "acronyms": ("acronyms",), "techedit": ("techedit",),
          "graphicsreview": ("graphics",), "drafts": ("formatting",), "redline": ("redline",), "deliverables": ("submit",)}   # the menu's entries
+LINE_PAGE = {("documents", "changes"): "compare", ("shred", "questions"): "custqa", ("acronyms", "meaning"): "acrlist", ("acronyms", "exported"): "acrlist",
+             ("acronyms", "firstuse"): "draftacr", ("submit", "check"): "finalcheck"}   # 4.313.0 (G11): a line done on a page of its own
 BUTTON = {DL.NOT_STARTED: "Start", DL.IN_PROGRESS: "Continue", DL.LOOK_AGAIN: "Look Again", DL.WAITING: "Open", DL.COMPLETE: "Open"}
 WHOLE, WHOLE_NAME = "effort", "The whole effort"
 NO_DRAFT = "No draft yet"
@@ -30,9 +32,13 @@ def _row(key, name, state, says, part, page, level="job", **more):
             "pages": "", "over": False, "kids": [], "level": level, "button": BUTTON[state], **more}
 
 
+def _next(s):
+    """The first line not done: what to do next on the job."""
+    return next((x for x in s["lines"] if x["counts"] and not x["done"] and not x["wait"]), None)
+
+
 def _left(s):
-    """The first line not done, in words: what to do next on the job."""
-    x = next((x for x in s["lines"] if x["counts"] and not x["done"] and not x["wait"]), None)
+    x = _next(s)
     if x is None or s["state"] == DL.NOT_STARTED:
         return ""
     tail = f" ({x['detail']})" if x.get("detail") and not x["eye"] else ""
@@ -58,7 +64,10 @@ def last_says(last, label, what="checked"):
 
 def job_row(s, key=None, name=None, level="job"):
     last = dict(s["last"], now=s["label"]) if s.get("last") else None
-    return _row(key or s["job"], name or s["name"], s["state"], last_says(last, s["label"]) if last else says_of(s), s["part"], PAGE[s["job"]], level, last=last)
+    row = _row(key or s["job"], name or s["name"], s["state"], last_says(last, s["label"]) if last else says_of(s), s["part"], PAGE[s["job"]], level, last=last)
+    line = (_next(s) or {}).get("line", "") if _left(s) else ""            # 4.313.0 (G11): the button opens what the line names
+    row["go"].update(page=LINE_PAGE.get((s["job"], line), row["go"]["page"]), line=line)
+    return row
 
 
 def roll(kids):
@@ -258,7 +267,7 @@ def _by_document(b):
     for got in kids.values():
         for _j, k in got:
             docs.append(dict(k))
-    rest = [dict(j, kids=[]) for j in b["jobs"] if j["key"] not in DL.BY_DRAFT]
+    rest = [dict(j, kids=[]) for j in b["jobs"] if j["key"] not in DL.BY_DRAFT and not j.get("partly")]
     if not rest:                                           # every line of theirs left out
         b["docs"] = docs
         return b
@@ -266,6 +275,20 @@ def _by_document(b):
     whole["go"] = dict(next((k for k in rest if k["state"] != DL.COMPLETE), rest[0])["go"])
     b["docs"] = docs + [whole]
     return b
+
+
+def pick(b, keep):
+    """The board with only the rows keep(key) says yes to (4.314.0, BD-D: Mine). A job kept only for some of its documents is
+    marked partly: it holds those, and what a person works on is them, not the job."""
+    jobs = []
+    for r in b["jobs"]:
+        kids = [dict(k) for k in r["kids"] if keep(k["key"])]
+        if keep(r["key"]) and (len(kids) == len(r["kids"]) or r["key"] not in DL.BY_DRAFT):
+            jobs.append(dict(r, kids=kids))
+        elif kids:
+            jobs.append(_rolled(dict(r, partly=True), kids, "document" if r["key"] == "shred" else "draft", "documents" if r["key"] == "shred" else "drafts"))
+    have = {k["go"]["doc"] for r in jobs for k in r["kids"]}
+    return _by_document(dict(b, jobs=jobs, drafts=[d for d in b["drafts"] if d["id"] in have or not d["file"] and keep("documents")]))
 
 
 def put(b, s, doc=""):
@@ -282,7 +305,7 @@ def put(b, s, doc=""):
             _rolled(row, row["kids"], "draft", "drafts")
         else:
             new = _shred_row(s, b["reqs"], b.get("pieces")) if s["job"] == "shred" else dict(job_row(s), kids=row["kids"])
-            row.update({x: new[x] for x in ("state", "says", "part", "button", "kids")})
+            row.update({x: new[x] for x in ("state", "says", "part", "button", "go", "kids")})
     return _by_document(b)
 
 
@@ -304,7 +327,7 @@ def leaves(b):
     """Every row a person works on, in the jobs' order: a job done draft by draft gives its drafts."""
     out = []
     for r in (b or {}).get("jobs") or []:
-        out += r["kids"] if r["key"] in DL.BY_DRAFT and r["kids"] else [r]
+        out += r["kids"] if (r["key"] in DL.BY_DRAFT or r.get("partly")) and r["kids"] else [r]
     return out
 
 
@@ -318,7 +341,7 @@ def next_key(b, stop=None, may=lambda page: True):
     if stop:
         for key in (f"{stop.get('job')}|{stop.get('doc')}" if stop.get("doc") else "", stop.get("job") or ""):
             r = rows.get(key)
-            if r is not None and ok(r) and not (r["kids"] and r["key"] in DL.BY_DRAFT):
+            if r is not None and ok(r) and not (r["kids"] and (r["key"] in DL.BY_DRAFT or r.get("partly"))):
                 return key
     todo = [r for r in leaves(b) if ok(r)]
     begun = next((r for r in todo if r["state"] in (DL.IN_PROGRESS, DL.LOOK_AGAIN)), None)

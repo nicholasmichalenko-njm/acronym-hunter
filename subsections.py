@@ -160,6 +160,14 @@ def volume_for(name, names, n_volumes=1):
         b = _norm(k)
         if a and b and (a == b or a in b or b in a or SR.match_volume(k, name)):
             return k
+    at = SR.volume_key(re.sub(r"[_.]+", " ", name or "")) or ""     # 4.312.0 (G2): "Vol I" is "L.5 Volume I: Technical"
+    nums = [k for k in names if re.match(r"Volume ", SR.volume_key(k)) and SR.match_volume(SR.volume_key(k), name)]
+    if len(nums) == 1:
+        return nums[0]
+    word = re.sub(r" volume$", "", at, flags=re.I).casefold() if at and not at.startswith("Volume ") else ""
+    titled = [k for k in names if word and re.search(rf"\b{re.escape(word)}\b", k.casefold())]
+    if len(titled) == 1:
+        return titled[0]
     return names[0] if len(names) == 1 and n_volumes == 1 else None
 
 

@@ -12,6 +12,7 @@ import bgwork
 import diag
 import effortfolders as EF
 import formatlines as FL
+import newestdraft as ND
 import prodfix as PF
 from . import design as D
 from counted import s as _pl
@@ -84,9 +85,32 @@ class AuditPage(QWidget):
 
     # ------------------------------------------------------------------ the files
     def refresh(self):
-        if not self.files.count() and self.host.ws is not None:
-            self.add_volumes(quiet=True)
+        if self.host.ws is not None and not self.running():
+            self.newer_drafts()
         self.empty_state()
+
+    def newer_drafts(self):
+        """4.313.0 (G13): a listed draft gives way to its next draft, and a volume's first draft joins the list. What was
+        added or removed by hand is left as it is."""
+        ws = self.host.ws
+        if getattr(self, "_new_for", None) is not ws:
+            self._new_for, self._new_seen, self._vols = ws, {}, set()
+            if self.files.count():                           # files picked before this effort was opened: only they are checked
+                d = EF.folder(self.host.effort_path, "volumes", make=False)
+                self._vols = {os.path.join(d, f) for f in os.listdir(d)} if os.path.isdir(d) else set()
+        lib, n = ND.DV._library(ws), 0
+        for i in range(self.files.count()):
+            it = self.files.item(i)
+            p = it.data(Qt.UserRole)
+            q = ND.follow(ws, p, self._new_seen, lib)
+            if q != p and os.path.normcase(q) not in {os.path.normcase(x) for x in self.paths()}:
+                it.setText(os.path.basename(q)); it.setData(Qt.UserRole, q); it.setToolTip(q)
+                self.results.pop(p, None); n += 1
+        if n:
+            self.fill()
+        self.add_volumes(quiet=True)
+        for p in self.paths():
+            ND.follow(ws, p, self._new_seen, lib)
 
     def empty_state(self):
         self.run_btn.setEnabled(bool(self.files.count()) and not self.running())
@@ -119,6 +143,10 @@ class AuditPage(QWidget):
             return 0
         d = EF.folder(self.host.effort_path, "volumes", make=False)   # 4.52.0: looking makes no folder (a program has none)
         paths = [os.path.join(d, f) for f in sorted(os.listdir(d))] if os.path.isdir(d) else []
+        if quiet:                                            # 4.313.0 (G13): once each, and never a draft's earlier version
+            old = ND.older(self.host.ws, paths) if len(paths) > 1 else set()
+            paths, fresh = [p for p in paths if p not in old], getattr(self, "_vols", set())
+            paths = [p for p in paths if p not in fresh]; fresh.update(paths)
         n = self.add_paths(paths)
         if not quiet:
             self.status.setText(f"{n} file{_pl(n)} added from the Volumes folder." if n else "No new Word, Excel or PowerPoint files in the Volumes folder.")

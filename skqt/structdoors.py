@@ -5,7 +5,9 @@ the app made from the customer's headings when it first read them (either door r
   (structfrom.suggested), each in the customer's words with where it is, Use it and Show on its page; Use all of them...
   with two or more typed. Use it reads that piece (structfrom.read), shows the preview, then puts the headings in: at
   once while our outline is untouched, else after Add or Replace, asked with the effect in counts (structfrom.effect).
-  With none: "No piece sets the structure yet." and Go to Shred (the how-to is in the Guide).
+  With none (4.313.0, UF-2 G5): it is decided here. Use the customer's headings... lists every heading they wrote, all
+  ticked, so all of them or some go in; We build it is beside it; Mark a piece in Shred stays for a piece that was missed.
+  With no headings of theirs either: "No piece sets the structure yet." and Go to Shred.
 - We build it: Draft headings from... the customer's headings, the SOW or PWS headings, the evaluation factors, or blank.
 The builder's More keeps both for later (the required frame first, our drafts under it), Use it as our structure (takes
 Draft off) and Check against the required structure (structfrom.drift). Rules only (No AI); nothing leaves the PC."""
@@ -37,6 +39,9 @@ def card(page):
     one = QVBoxLayout(); row.addLayout(one, 2)
     one.addWidget(D.label("The customer prescribes it", "label"))
     page.door1_say = D.label("No piece sets the structure yet.", "muted"); one.addWidget(page.door1_say)
+    page.use_heads = D.button("Use the customer's headings...", "primary", lambda: their_headings(page),
+                              "Every heading in the customer's documents, to tick all of them or some before they go in")
+    one.addWidget(page.use_heads)
     page.go_shred = D.button("Go to Shred", "primary", lambda: page.host.go("assign"),
                              "Shred, where a piece is typed Response Structure")
     one.addWidget(page.go_shred)
@@ -142,6 +147,12 @@ def refresh(page):
     page.doors_w.setVisible(here); page.start_line.setVisible(not here)
     got = fill(page)
     typed = sum(1 for _it, sug in got if not sug)
+    heads = not got and bool(SF.drafts(M, "headings"))        # 4.313.0 (G5): decided here, not sent away to Shred
+    page.door1_say.setText("No piece of theirs sets it. Take their headings, all or some, or build your own." if heads
+                           else "No piece sets the structure yet.")
+    page.use_heads.setVisible(heads)
+    page.go_shred.setText("Mark a piece in Shred" if heads else "Go to Shred")
+    __import__("skqt.onebutton", fromlist=["x"]).kind(page.go_shred, "ghost" if heads else "primary")
     page.door1_say.setVisible(not got); page.go_shred.setVisible(not got)
     page.door1.setVisible(typed >= 2)
     page.pieces_w.setVisible(bool(got))
@@ -181,15 +192,21 @@ def more_items(page, m):
 
 class Preview(QDialog):
     """The headings read from the Structure pieces: H level, title, page limit and where each came from, to fix before
-    they go in. + Add a heading, Remove, Put in our outline."""
-    def __init__(self, page, heads):
+    they go in. + Add a heading, Remove, Put in our outline. pick (4.313.0): each has a tick, and only the ticked go in."""
+    USE = 4
+
+    def __init__(self, page, heads, pick=False):
         super().__init__(page)
         self.setWindowTitle("The required structure")
         self.resize(900, 460)
         v = QVBoxLayout(self)
         v.addWidget(D.label("Read from the customer's words. Fix a level or a title the reading got wrong, add what it "
                             "missed, then put them in. Each keeps where the customer required it.", "muted"))
-        self.t = QTableWidget(0, 4); self.t.setHorizontalHeaderLabels(["Level", "Heading", "Page limit", "Source"])
+        self.pick = pick
+        cols = ["Level", "Heading", "Page limit", "Source"] + (["Use"] if pick else [])
+        self.t = QTableWidget(0, len(cols)); self.t.setHorizontalHeaderLabels(cols)
+        if pick:
+            self.t.setColumnWidth(self.USE, 50); self.t.horizontalHeader().moveSection(self.USE, 0)
         self.t.verticalHeader().setVisible(False); self.t.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.t.setColumnWidth(0, 70); self.t.setColumnWidth(1, 360); self.t.setColumnWidth(2, 90)
         self.t.horizontalHeader().setStretchLastSection(True)
@@ -199,6 +216,8 @@ class Preview(QDialog):
         row = QHBoxLayout(); v.addLayout(row)
         row.addWidget(D.button("+ Add a heading", None, lambda: self.add_row({"title": "", "level": 2})))
         row.addWidget(D.button("Remove", None, lambda: self.remove()))
+        if pick:
+            self.all_btn = D.button("Untick all", None, self.tick_all); row.addWidget(self.all_btn)
         row.addStretch(1)
         row.addWidget(D.button("Cancel", None, self.reject))
         row.addWidget(D.button("Put in our outline", "primary", self.accept))
@@ -213,7 +232,17 @@ class Preview(QDialog):
         it = QTableWidgetItem(h.get("ref", "") or "added here"); it.setData(Qt.UserRole, h.get("req", ""))
         it.setFlags(it.flags() & ~Qt.ItemIsEditable)
         self.t.setItem(r, 3, it)
+        if self.pick:
+            use = QTableWidgetItem(); use.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled | Qt.ItemIsSelectable)
+            use.setCheckState(Qt.Checked); use.setToolTip("Ticked headings go in our outline"); self.t.setItem(r, self.USE, use)
         return r
+
+    def tick_all(self):
+        """Every tick off, to take a few; then every tick on again."""
+        on = self.all_btn.text() == "Tick all"
+        for r in range(self.t.rowCount()):
+            self.t.item(r, self.USE).setCheckState(Qt.Checked if on else Qt.Unchecked)
+        self.all_btn.setText("Untick all" if on else "Tick all")
 
     def remove(self):
         for r in sorted({i.row() for i in self.t.selectedIndexes()}, reverse=True):
@@ -223,7 +252,7 @@ class Preview(QDialog):
         out = []
         for r in range(self.t.rowCount()):
             title = self.t.cellWidget(r, 1).text().strip()
-            if not title:
+            if not title or (self.pick and self.t.item(r, self.USE).checkState() != Qt.Checked):
                 continue
             it = self.t.item(r, 3)
             out.append({"title": title, "level": self.t.cellWidget(r, 0).currentIndex() + 1, "limit": self.t.cellWidget(r, 2).value(),
@@ -249,6 +278,20 @@ def preview(page, run=True, its=None):
     if dlg.exec() != QDialog.Accepted:
         return None
     return finish(page, dlg.heads(), dlg.pieces)
+
+
+def their_headings(page, run=True):
+    """4.313.0 (UF-2, G5): no piece sets the structure: the customer's headings, all or some, are the structure. The same
+    window as the pieces' headings, each with a tick. Returns the entries put in, or the dialog (run=False)."""
+    import structfrom as SF
+    if page.M is None:
+        return None
+    heads = [{"title": h["title"], "level": h["level"], "ref": h.get("num") or "their heading"} for h in SF.drafts(page.M, "headings")]
+    dlg = page._preview = Preview(page, heads, pick=True)
+    dlg.setWindowTitle("The customer's headings"); dlg.pieces = []
+    if not run:
+        return dlg
+    return finish(page, dlg.heads()) if dlg.exec() == QDialog.Accepted else None
 
 
 def use_piece(page, it, run=True):

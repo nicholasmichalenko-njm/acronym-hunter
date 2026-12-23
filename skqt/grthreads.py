@@ -3,12 +3,16 @@ A thread is resolved as a whole, by a Designer, from the thread menu at the card
 comment dots); each comment has its poster's three-dot menu (Edit, Delete) with a thumbs-up beneath it that anyone
 may press. Post adds a reply. Names and badges take each person's dot color. Filter All / Open / Resolved, and Sort
 with tick boxes for people whose threads go to the top. The same card shows over the picture when the panel is
-folded away. Every request goes out through one ThreadBus, so the window handles it once."""
+folded away. Every request goes out through one ThreadBus, so the window handles it once.
+
+4.323.0 (GV-1): on the newest version, an earlier version's open threads come first, each with Fixed and Not Fixed for
+the person who opened it or a Designer; the ones closed before are folded under "Resolved on v1"."""
 from PySide6.QtCore import QObject, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QScrollArea,
                                QSizePolicy, QToolButton, QVBoxLayout, QWidget)
 
+import grjoin as J
 import grmodel as M
 
 from . import grstyle as S
@@ -25,6 +29,7 @@ class ThreadBus(QObject):
     delete_mark = Signal(str)
     words = Signal(str, str)                # a Text or Replace text mark's words
     style_asked = Signal(str)
+    fixed = Signal(str, bool)               # an earlier version's thread, checked on the newest one
 
 
 def thumb_icon(color):
@@ -48,7 +53,9 @@ def _dots(name):
 
 
 class ThreadCard(QFrame):
-    def __init__(self, bus, st, m, me, live):
+    """p: the picture, when the thread is from an earlier version and shown on the newest; live is then the newest's."""
+
+    def __init__(self, bus, st, m, me, live, p=None, tags=None):
         super().__init__()
         self.setObjectName("thread")
         self.mid = m["id"]
@@ -61,12 +68,13 @@ class ThreadCard(QFrame):
         bar.addStretch(1)
         self.thread_menu = None
         menu = QMenu(self)
-        if live and M.is_designer(st, me):
+        self.on = M.newest(p)["id"] if p else None
+        if live and not p and M.is_designer(st, me):
             if resolved:
                 menu.addAction("Unresolve", lambda: bus.unresolve.emit(self.mid))
             else:
                 menu.addAction("Resolve", lambda: bus.resolve.emit(self.mid))
-        if live and m["by"] == me:
+        if live and not p and m["by"] == me:
             menu.addAction("Delete mark and thread", lambda: bus.delete_mark.emit(self.mid))
         if menu.actions():
             tm = QToolButton(); tm.setText("•••"); tm.setAccessibleName("Thread menu")
@@ -78,23 +86,31 @@ class ThreadCard(QFrame):
             bar.addWidget(tm)
             self.thread_menu = tm
         lay.addLayout(bar)
-        head = QLabel('<span style="background:%s; color:#ffffff; font-weight:700">&nbsp;%d&nbsp;</span>&nbsp; '
+        head = QLabel('<span style="background:%s; color:#ffffff; font-weight:700">&nbsp;%s&nbsp;</span>&nbsp; '
                       '<b style="color:%s">%s</b> &nbsp;<span style="color:%s">%s &middot; %s</span>'
-                      % (col, m["no"], S.readable(col), S.esc(m["by"]), S.MUTED, M.KIND_NAMES.get(m["kind"], m["kind"]),
-                         S.when(m["at"])))
+                      % (col, S.esc(J.label(st, m, tags)).replace(" ", "&nbsp;"), S.readable(col), S.esc(m["by"]), S.MUTED,
+                         M.KIND_NAMES.get(m["kind"], m["kind"]), S.when(m["at"])))
+        self.head = head
         head.setTextFormat(Qt.RichText)
         lay.addWidget(head)
-        if resolved:
-            r = m["resolved"]
-            done = QLabel("✓ Resolved by %s, %s" % (r["by"], S.when(r["at"])))
-            done.setStyleSheet("color: %s; font-weight: 600;" % S.CURRENT)
-            lay.addWidget(done)
+        self.checked = None
+        a, r = J.last_answer(m), m.get("resolved")
+        if resolved and r and not (a and a["at"] > r["at"]):
+            self.checked = QLabel("✓ Resolved by %s, %s" % (r["by"], S.when(r["at"])))
+        elif a:
+            n = next((J.number_of(x, a["on"]) for x in st["pics"] if J.home_of(x, m["id"])), None)
+            self.checked = QLabel("%s%s by %s, %s" % ("✓ Fixed" if a["fixed"] else "Not fixed", " on v%d" % n if n else "",
+                                                      a["by"], S.when(a["at"])))
+        if self.checked:
+            self.checked.setWordWrap(True)
+            self.checked.setStyleSheet("color: %s; font-weight: 600;" % (S.CURRENT if resolved else S.LOCKED))
+            lay.addWidget(self.checked)
         self.words = None
         if m["kind"] in ("text", "replace"):
             row = QHBoxLayout(); row.setSpacing(4)
             self.words = QLineEdit(m.get("text") or "")
             self.words.setPlaceholderText("New words" if m["kind"] == "replace" else "Words on the picture")
-            mine = live and m["by"] == me
+            mine = live and not p and m["by"] == me
             self.words.setReadOnly(not mine)
             self.words.editingFinished.connect(lambda: bus.words.emit(self.mid, self.words.text()))
             row.addWidget(self.words, 1)
@@ -105,12 +121,22 @@ class ThreadCard(QFrame):
         self.comment_rows = {}
         for c in m["comments"]:
             lay.addWidget(self._comment(st, c, me, live))
+        if p and live and J.may_answer(st, m, me):
+            here = a["fixed"] if a and a["on"] == self.on else None
+            row = QHBoxLayout(); row.setSpacing(6)
+            for word, yes in (("Fixed", True), ("Not Fixed", False)):
+                b = QPushButton(word); b.setCheckable(True); b.setChecked(here is yes)
+                b.setStyleSheet(S.compare_sheet())
+                b.clicked.connect(lambda _=False, yes=yes: bus.fixed.emit(self.mid, yes))
+                row.addWidget(b)
+            row.addStretch(1)
+            lay.addLayout(row)
         self.reply = QLineEdit(); self.reply.setPlaceholderText("Reply")
         self.post = QPushButton("Post")
         can = live and not resolved
         self.reply.setEnabled(can); self.post.setEnabled(can)
         if not can:
-            self.reply.setPlaceholderText("Resolved" if resolved and live else "Read only")
+            self.reply.setPlaceholderText(("Fixed" if a and not r else "Resolved") if resolved and live else "Read only")
         self.post.clicked.connect(self._post)
         self.reply.returnPressed.connect(self._post)
         row = QHBoxLayout(); row.setSpacing(4); row.addWidget(self.reply, 1); row.addWidget(self.post)
@@ -128,7 +154,7 @@ class ThreadCard(QFrame):
         text.setTextInteractionFlags(Qt.TextSelectableByMouse)
         h.addWidget(text, 1)
         side = QVBoxLayout(); side.setSpacing(0); side.setContentsMargins(0, 0, 0, 0)
-        if live and c["by"] == me:
+        if live and c["by"] == me and (not self.on or c.get("on") == self.on):
             d = _dots("Comment menu")
             menu = QMenu(d)
             menu.addAction("Edit", lambda cid=c["id"]: self.bus.edit_comment.emit(self.mid, cid))
@@ -206,6 +232,8 @@ class CommentsPanel(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         lay.addWidget(self.scroll, 1)
         self.cards = {}
+        self.old_head = None
+        self.unfolded = set()               # "Resolved on v1" lines pressed open
         self._names = []
 
     def _filter(self):
@@ -250,8 +278,42 @@ class CommentsPanel(QWidget):
     def _label(self):
         self.sort_btn.setText("Sort: " + M.sort_label(self.sort, self.people))
 
-    def fill(self, st, marks, me, live, current_mid):
-        """marks: the version's marks as stored; sorted and filtered here."""
+    def _show(self, marks):
+        return M.sort_marks(M.filter_marks(marks, self.filter), self.sort, self.people)
+
+    def _line(self, words):
+        t = QLabel(words); t.setObjectName("commentsHead"); t.setWordWrap(True)
+        self.list.addWidget(t)
+        return t
+
+    def _add(self, m, p=None):
+        st, me, live, current, tags = self._with
+        card = ThreadCard(self.bus, st, m, me, live, p, tags)
+        card.set_current(m["id"] == current)
+        self.list.addWidget(card)
+        self.cards[m["id"]] = card
+
+    def _fold(self, word, marks, p):
+        """'Resolved on v1 (2)': the threads closed on an earlier version, folded until it is pressed."""
+        on = word in self.unfolded
+        b = QPushButton("%s (%d)  %s" % (word, len(marks), "▾" if on else "▸")); b.setFlat(True)
+        b.setCursor(Qt.PointingHandCursor); b.setToolTip("Show or hide these comments")
+        b.setStyleSheet("QPushButton { text-align: left; border: none; color: %s; padding: 2px 0; }" % S.MUTED)
+
+        def flip():
+            self.unfolded ^= {word}
+            self.view_changed.emit()
+        b.clicked.connect(flip)
+        self.list.addWidget(b)
+        for m in marks if on else []:
+            self._add(m, p)
+
+    def fill(self, st, marks, me, live, current_mid, p=None):
+        """marks: the version's marks as stored; sorted and filtered here. p: the picture, when its newest version is
+        shown: its earlier versions' threads come first."""
+        old, shut = (J.carried(p), J.closed_before(p)) if p else ([], [])
+        self._with = (st, me, live, current_mid, J.initials(st))
+        fresh, marks = marks, marks + old + shut
         self._names = sorted({p["name"] for p in st["people"]} |
                              {m["by"] for m in marks} | {c["by"] for m in marks for c in m["comments"]}, key=str.lower)
         self.people = [p for p in self.people if p in self._names]
@@ -259,17 +321,26 @@ class CommentsPanel(QWidget):
         bar = self.scroll.verticalScrollBar().value()
         S.clear(self.list)
         self.cards = {}
-        shown = M.sort_marks(M.filter_marks(marks, self.filter), self.sort, self.people)
+        self.old_head = None
+        if old or shut:
+            k = len(J.to_check(p))
+            self.old_head = self._line("From earlier versions: " + ("%d left to check" % k if k else "all checked"))
+            for m in self._show(old):
+                self._add(m, p)
+            groups = {}
+            for m in self._show(shut):
+                groups.setdefault(J.closed_word(p, m), []).append(m)
+            for word in sorted(groups):
+                self._fold(word, groups[word], p)
+            self._line("New on v%d" % M.newest(p)["n"])
+        shown = self._show(fresh)
         if not shown:
             word = {"open": "No open comments.", "resolved": "No resolved comments."}.get(
                 self.filter, "No marks yet. Pick a tool above the picture and draw on it.")
             empty = QLabel(word); empty.setWordWrap(True); empty.setStyleSheet("color: %s; padding: 8px;" % S.MUTED)
             self.list.addWidget(empty)
         for m in shown:
-            card = ThreadCard(self.bus, st, m, me, live)
-            card.set_current(m["id"] == current_mid)
-            self.list.addWidget(card)
-            self.cards[m["id"]] = card
+            self._add(m)
         self.list.addStretch(1)
         self.list.activate()
         self.scroll.verticalScrollBar().setValue(bar)
@@ -302,11 +373,11 @@ class FloatingThread(QFrame):
         self.card = None
         self.hide()
 
-    def show_thread(self, st, m, me, live, at):
+    def show_thread(self, st, m, me, live, at, p=None):
         old = self.scroll.takeWidget()
         if old is not None:
             old.deleteLater()
-        self.card = ThreadCard(self.bus, st, m, me, live)
+        self.card = ThreadCard(self.bus, st, m, me, live, p)
         box = QWidget(); v = QVBoxLayout(box); v.setContentsMargins(0, 0, 0, 0)
         v.addWidget(self.card); v.addStretch(1)
         self.scroll.setWidget(box)

@@ -912,7 +912,7 @@ class HomePage(QWidget):
         self.qa_now = Q.counts(r)
         due = questions_due(r)
         lay.addWidget(D.label(Q.summary(r) + (f"  \u00b7  Questions due {due}" if due else ""), None))
-        open_ = [q for q in Q.items(r) if q.get("status") != "Answered"]
+        open_ = Q.unsent(r) + Q.waiting(r)
         t = D.tokens()
         for q in open_[:5]:
             row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
@@ -1340,12 +1340,13 @@ class HomePage(QWidget):
         out = []
         try:
             import deliverables as DL
-            import effortfolders as EF
+            import editednext, effortfolders as EF
             h = self.host
             vdir = (h.efforts.get(h.effort_name) or {}).get("volumes_dir") or EF.folder(h.effort_path, "volumes", make=False)
             if vdir and os.path.isdir(vdir):
                 for f in sorted(os.listdir(vdir)):
-                    if f.lower().endswith(".docx") and not f.startswith("~$"):
+                    if f.lower().endswith(".docx") and not f.startswith("~$") \
+                            and not editednext.loose(h.ws, os.path.join(vdir, f)):       # 4.312.0 (G7)
                         out.append((os.path.splitext(f)[0], os.path.join(vdir, f)))
             for d in (DL.items(self.rec) if self.rec is not None else []):   # 4.23.1: no effort record yet
                 p = d.get("file", "")

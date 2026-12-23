@@ -129,6 +129,15 @@ def _folder(op):
     return copies_dir(op.page) or __import__("wordpages").pc_folder()
 
 
+def shown_places(op):
+    """places, and with Show Not a Term ticked the terms taken out there too (4.317.0); counts use places."""
+    got = places(op)
+    if op.show_not:
+        for k, ts in __import__("acrgone").by_place(op.session).items():
+            got[k] = sorted(set(got.get(k, [])) | set(ts))
+    return got
+
+
 def places(op):
     """{place: [terms found there]} for every place, in one pass over the terms (a long file has hundreds of places)."""
     out = {}
@@ -348,6 +357,16 @@ def _ensure(op, keys, at=None):
     lay["finds"].update(got["finds"]); lay["wants"].update(todo)
 
 
+def _finds(op, key, here):
+    """The finds of a place that are boxed, each with its box on its page: the one he drew again (4.316.0), else its words'."""
+    out = [dict(f, box=f["boxes"][0]) for f in op.wp["lay"]["finds"].get(key) or [] if f["term"] in here and f.get("boxes")]
+    if PD.on(op):
+        return out                                       # a PDF's boxes were moved as they were laid out
+    from acrfixbox import redrawn
+    return [f for pg in sorted({f["page"] for f in out})
+            for f in redrawn([f for f in out if f["page"] == pg], op.session.ws, key, pg)]
+
+
 def items_for(op, key):
     """The finds of one place as boxes on the pages: [{term, box (scene), conf None, line, page}] in reading order."""
     if PD.on(op):
@@ -356,16 +375,14 @@ def items_for(op, key):
     lay = op.wp.get("lay")
     if lay is None or not WP.SPAN.search(key or ""):
         return []
-    at = places(op)
+    at = shown_places(op)
     _ensure(op, [key], at)
     here = set(terms_at(op, key, at))
     out = []
-    for f in lay["finds"].get(key) or []:
-        if f["term"] not in here or not f.get("boxes"):
-            continue
-        b = op.doc_view.to_scene(f["page"], f["boxes"][0])
+    for f in _finds(op, key, here):
+        b = op.doc_view.to_scene(f["page"], f["box"])
         out.append({"term": f["term"], "box": b, "conf": None, "line": f["term"], "page": f["page"]})
-    items = AG.resolve(out, op.session.results)
+    items = AG.resolve(out, op.session.results, op.gone_here())
     items.sort(key=lambda x: (round(x["box"][1] / 12), x["box"][0]))
     return items
 
@@ -381,20 +398,18 @@ def draw(op):
     op._wp_others, op._wp_hits, op._wp_todo = [], [], []
     lay = op.wp.get("lay") or {}
     keys, at = doc_keys(op, op.wp.get("path") or ""), places(op)
-    pdf = PD.on(op)
+    pdf, shown = PD.on(op), shown_places(op)
     if not pdf:
-        _ensure(op, [k for k in keys if k in lay.get("wants", {})], at)
+        _ensure(op, [k for k in keys if k in lay.get("wants", {})], shown)
     s, res = op.session, op.session.results
     marks, SH = __import__("acrlater").marks(s), __import__("acrskiphere")
     for k in keys:
         if k == op.key:
             continue
-        here = set(at.get(k) or [])
-        for f in (lay.get("finds") or {}).get(k) or []:
-            if not f.get("boxes") or f["term"] not in here:
-                continue
-            st = AG.state_of(res.get(f["term"]) or {})          # as acrpageview.kind: the colors of today
-            st = "list" if st == "tied" else st
+        here, live = set(shown.get(k) or []), set(at.get(k) or [])
+        for f in _finds(op, k, here):
+            st = AG.shown_state(res.get(f["term"]) or {})       # as acrpageview.kind: the colors of today
+            st = "not" if f["term"] not in live else "list" if st == "tied" else st
             if st == "decide" and SH.has(s, k, f["term"]):
                 st = "skipped"
             elif st == "decide" and f["term"] in marks:
@@ -403,7 +418,7 @@ def draw(op):
                 st = "doubt"
             if st == "not" and not op.show_not:
                 continue
-            b = op.doc_view.to_scene(f["page"], f["boxes"][0])
+            b = op.doc_view.to_scene(f["page"], f["box"])
             it = QGraphicsRectItem(QRectF(b[0] - 3, b[1] - 3, b[2] - b[0] + 6, b[3] - b[1] + 6))
             pen = QPen(QColor(AG.COLORS.get(st, "#9CA3AF"))); pen.setWidthF(1.5); pen.setCosmetic(True)
             if st == "not":
@@ -425,7 +440,8 @@ def draw(op):
 def trim_tags(op):
     """A typed page stays readable: the type tag only on the find selected (op.draw_boxes tags every find)."""
     sc = op.doc_view.scene_
-    keep = {(round(op.items[i]["box"][0] - 3), round(op.items[i]["box"][1] - 3)) for i in op.sel if 0 <= i < len(op.items)}
+    from .findgrip import box_of                     # 4.316.0: a box resized or drawn again has its tag on it
+    keep = {(round(b[0] - 3), round(b[1] - 3)) for b in (box_of(op, op.items[i]) for i in op.sel if 0 <= i < len(op.items))}
     for t in list(getattr(op, "_tags", [])):
         if (round(t.pos().x()), round(t.pos().y())) not in keep:
             if t.scene() is sc:
@@ -609,6 +625,8 @@ def drag(op, box):
     found), then as on a picture."""
     if PD.on(op):
         return PD.drag(op, box)
+    if __import__("skqt.redrawbox", fromlist=["x"]).off_page(op, box):
+        return op.bar
     op.lines = _words_in(op, box)
     return op.dragged(box)
 
@@ -698,15 +716,18 @@ def _say(op, line):
     return line
 
 
-def _make_copy(op, path, folder):
+def _make_copy(op, path, folder, then=None):
     """Word makes the file's page copy in the background; when it is ready and the file is still shown as text, the
-    view switches to the pages at the same find. Returns the line to show."""
+    view switches to the pages at the same find. Returns the line to show. then (4.311.0, First use's pages): called when
+    this copy is done, whoever asked for it first (one Word at a time for a file)."""
     import office_pdf as OP
     import wordpages as WPG
     if path in WPG.FAILED:
         return f"Word could not make the pages ({WPG.FAILED[path]}), so this file shows as its text."
     if not OP.available() or (os.environ.get("AH_TEST") and not TEST_WORD):
         return NO_WORD                               # checks never start the real Word (one would outlive the check)
+    if then is not None:
+        op.wp.setdefault("then", {}).setdefault(path, []).append(then)
     if path in op.wp["making"]:
         return MAKING
     op.wp["making"].add(path)
@@ -724,6 +745,11 @@ def _make_copy(op, path, folder):
                 _say(op, f"Word could not make the pages ({WPG.FAILED[path]}), so this file shows as its text.")
         except RuntimeError:                         # closed meanwhile
             pass
+        for fn in op.wp.get("then", {}).pop(path, []):
+            try:
+                fn()
+            except RuntimeError:
+                pass
     w.done.connect(done)
     FV._ALIVE.append(w); w.finished.connect(lambda w=w: FV._ALIVE.remove(w) if w in FV._ALIVE else None)
     diag.activity("acronym_word_copy")

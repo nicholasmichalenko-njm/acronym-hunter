@@ -347,7 +347,14 @@ def _sref(M, it, inh):
 
 def _stext(it):
     t = ((it.get("lead") + " ") if it.get("lead") else "") + it.get("text", "")
-    return ("(Supporting context) " + t) if it.get("decision") == "Context" else t
+    t = ("(Supporting context) " + t) if it.get("decision") == "Context" else t
+    return "\n".join([t] + list(it.get("_said") or []))     # 4.321.0 (QA-2): the customer's answers that stay with it
+
+
+def _with_answers(M, ctx):
+    """The matrix's pieces, each with what the customer answered about it ("_said"); copies, so the matrix's own are not touched."""
+    said = (ctx or {}).get("answers") or {}
+    return [dict(it, _said=said[it["id"]]) if it.get("id") in said else it for it in M.items] if said else M.items
 
 
 def _refs_cell(M, its, inh):
@@ -508,7 +515,7 @@ def _value(M, it, key, inh, people, ctx=None, vols=None):
         names = [p.get("lead", "")] + [x.strip() for x in (p.get("with", "") or "").split(",")]
         return ", ".join(dict.fromkeys(n for n in names if n))
     if key == "text":
-        base = ((it.get("lead") + " ") if it.get("lead") else "") + it.get("text", "")
+        base = "\n".join([((it.get("lead") + " ") if it.get("lead") else "") + it.get("text", "")] + list(it.get("_said") or []))
         if it.get("_ctx"):                       # 2.58.0: its support in the same cell, each with where it is in the RFP
             base += "\n\nSupporting context:" + "".join(f"\n({ctx_ref(M, c, inh)}) " + _value(M, c, "text", inh, people, ctx, vols)
                                                           for c in it["_ctx"])
@@ -589,9 +596,9 @@ def rows(M, design, ctx=None):
     pos0 = {it.get("id"): i for i, it in enumerate(M.items)}
     roles = design["roles"]
     # 2.56.0: a sentence in several sections is a row in each of them (one row per section)
-    keep = SD.expand(M, [it for it in M.items if it.get("decision") == "Keep" and "Keep" in roles
+    keep = SD.expand(M, [it for it in _with_answers(M, ctx) if it.get("decision") == "Keep" and "Keep" in roles
                          and not it.get("left_out")])           # 4.3.0: left out on Place: on its own sheet
-    ctxs = SD.expand(M, [it for it in M.items if it.get("decision") == "Context" and "Context" in roles])
+    ctxs = SD.expand(M, [it for it in _with_answers(M, ctx) if it.get("decision") == "Context" and "Context" in roles])
     pos = {id(it): (pos0.get(it.get("id"), 0), 1 if it.get("_also") else 0) for it in keep + ctxs}
     keep_ids = {it["id"] for it in keep}
     under, loose = {}, []
@@ -668,7 +675,7 @@ def outline_rows(M, design, ctx=None):
     roles = design["roles"]
     pos = {it.get("id"): i for i, it in enumerate(M.items)}
     secmap = {}
-    for it in M.items:
+    for it in _with_answers(M, ctx):
         if it.get("decision") in ("Keep", "Context") and it.get("decision") in roles and not it.get("left_out"):
             for lab in SD.item_sections(M, it):
                 secmap.setdefault(lab, []).append(it)
@@ -687,7 +694,7 @@ def outline_rows(M, design, ctx=None):
         Ms = [x for x in its if _side(M, x, inh) == "M" or x.get("lm_both")]     # 3.90.0: a workbook's L and M sentence
         out.append({"_kind": "item", "map": lab, "id": "", "decision": "", "_level": int(o.get("level", 1) or 1),
                     "_L": Ls, "_M": Ms, "_parent": lab in parents})
-    loose = [it for it in M.items if it.get("decision") == "Keep" and "Keep" in roles and not SD.item_sections(M, it)
+    loose = [it for it in _with_answers(M, ctx) if it.get("decision") == "Keep" and "Keep" in roles and not SD.item_sections(M, it)
              and not it.get("left_out")]
     if loose:                                     # requirements in no item yet are never left out of the matrix
         loose.sort(key=lambda x: pos.get(x.get("id"), 0))
@@ -919,6 +926,7 @@ def effort_ctx(ws):
     try:
         import effortrec as R, deliverables as DL, docversions as DV, subreq as SR
         r = R.Record(ws.root)
+        out["answers"] = __import__("qaanswers").notes(r)     # 4.321.0 (QA-2): the customer's answers that stay with a requirement
         lib = DV.Library(ws.p("documents")).load()
         rows = SR.Register(lib).rows() if lib.docs else []
         vols = [x for x in (ws.get("volumes", []) or []) if isinstance(x, dict) and x.get("name")]

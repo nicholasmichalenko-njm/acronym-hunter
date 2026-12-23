@@ -56,7 +56,7 @@ def _relabel_record(root, mapping):
     import excerpts as EX
     import sectionnotes as SN                      # 3.83.0: notes pointed at a section follow it too
     rec = RR.Record(root)
-    return EX.relabel(rec, mapping) + SN.relabel(rec, mapping)
+    return EX.relabel(rec, mapping) + SN.relabel(rec, mapping) + __import__("sendto").relabel(rec, mapping)   # 4.321.0: what was sent to one
 
 class MainWindow(QMainWindow):
     def __init__(self, app, config_dir, version=""):
@@ -125,6 +125,7 @@ class MainWindow(QMainWindow):
         tcol.addWidget(self.page_crumb)
         trow = QHBoxLayout(); trow.setSpacing(D.SPACE["s"]); tcol.addLayout(trow)
         self.page_title = D.label("", "display", wrap=False); trow.addWidget(self.page_title)
+        self.page_title.setMinimumWidth(180)                            # 4.324.0: a long title ends in "..." on a narrow screen; it never holds the window wider than the screen
         self.beta_pill = D.Pill("Beta", "warn"); self.beta_pill.setVisible(False)          # 3.16.0
         self.beta_pill.setToolTip("Still being proven on real documents: check what it makes before you rely on it")
         trow.addWidget(self.beta_pill, 0, Qt.AlignVCenter); trow.addStretch(1)
@@ -170,6 +171,7 @@ class MainWindow(QMainWindow):
         cv.addWidget(tw)
         from .stdbar import StdBar                  # 4.175.0 (RA1): the switch, the version line and the three buttons
         self.std_bar = StdBar(self); cv.addWidget(self.std_bar)
+        self.schedule_bar = __import__("skqt.schedule", fromlist=["x"]).Switch(self); cv.addWidget(self.schedule_bar)   # 4.326.0 (OS-1)
         from .adaptive import PageStack
         self.stack = PageStack()                   # 2.86.0: a page scrolls only when the window is smaller than it needs
         from .effortshome import EffortsHome
@@ -1023,6 +1025,8 @@ class MainWindow(QMainWindow):
         if step == "globalstd":                      # 4.175.0 (RA1): no page of its own; Styles with the Global Standards in view
             __import__("effortset").view_global(True)
             return self.go("styles")
+        if step == "schedule":                       # 4.326.0 (OS-1): Calendar, Tasks or Meetings, the one last used
+            step = self.schedule_bar.last()
         if step in GONE:                             # 4.112.0: Evaluation Criteria is on Matrix > Assign's M rows
             return self.go(GONE[step])
         if step in ON_MATRIX:                        # 4.115.0 (M1): the Matrix page, By requirement
@@ -1076,7 +1080,7 @@ class MainWindow(QMainWindow):
         t = TITLES[head][0] if step in HEAD_OF and head in TITLES and step in dict(TABS.get(head, [])) else TITLES[step][0]
         from .navrail import STEP_TITLES                          # 3.96.0: a step's pages carry the step's name
         e = RAIL_OF.get(step, step)
-        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or (e == "assign" and SHOWN_AS.get(step, "assign") == "assign") or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
+        if e in STEP_TITLES and (step in dict(TABS.get(e, [])) or (e == "assign" and SHOWN_AS.get(step, "assign") == "assign") or SHOWN_AS.get(step) == "schedule" or step in DETAIL.get(HEAD_OF.get(step), ())) and not __import__("skqt.programsview", fromlist=["x"]).hidden_head(self, e):
             t = STEP_TITLES[e][0]
         self.page_crumb.setText(GROUP_OF.get(step, ""))
         if step == "effortfmt" and self.effort_name:             # 4.305.0 (SF-3): his words, "the title should be that of the effort name"
@@ -1139,7 +1143,7 @@ class MainWindow(QMainWindow):
                 self.page_tabs.setCurrentIndex(self._tab_keys.index(lit if lit in self._tab_keys else step)); remember(self, step, lit)
         finally:
             self._tab_sync = False
-        self.page_tabs_box.setVisible(bool(tabs))
+        self.page_tabs_box.setVisible(bool(tabs)); self.schedule_bar.show_for(step if tabs else "")
         __import__("skqt.efforttag", fromlist=["x"]).inside(self, head); __import__("skqt.acrtopline", fromlist=["x"]).show(self, head)   # 4.168.2 (EF1): In: the effort's name; 4.169.0 (NT3): the line across the top
         return self._tab_keys
 

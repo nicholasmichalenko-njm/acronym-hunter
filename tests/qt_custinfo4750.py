@@ -1,4 +1,4 @@
-"""4.75.0: Customer information on the screen, and More in the Compliance pass. Overview > Customer information lists
+"""4.75.0: the customer facts on the screen (since 4.327.0 the profile), and More in the Compliance pass. Overview > Customer shows
 the people and the facts; a fact is typed there or taken in Shred (More > Customer info); a filled one asks before it is
 replaced. More holds four captures. Fictional (Kestrel)."""
 # 4.112.0 (SM1): checks rewritten at Nicholas's word of 2026-12-04, on a card, "Rewrite them (Recommended)": the one menu.
@@ -44,26 +44,22 @@ import custinfo as CI, effortrec as RR
 from skqt import comppass as CP, shredselbar as SSB
 pg = w.assign_page
 cp = w.custinfo_page
-check("Overview's tabs: Overview, Customer information, Calendar, Tasks, Meetings", [t for _k, t in MW.TABS["home"]] ==
-      ["Overview", "Customer information", "Calendar", "Tasks", "Meetings", "Authors", "Customer Q&A", "Data calls"])   # 4.117.0: Authors is a tab of the Overview (M3), rewritten at Nicholas's card answer of 2026-12-05
+check("Overview's tabs (4.326.0): Where Things Stand, Customer, Customer Q&A, Schedule, Authors", [t for _k, t in MW.TABS["home"]] ==
+      ["Where Things Stand", "Customer", "Customer Q&A", "Schedule", "Authors", "Data calls"])   # 4.117.0: Authors is a tab of the Overview (M3), rewritten at Nicholas's card answer of 2026-12-05
 w.go("custinfo"); app.processEvents()
 check("the tab opens the page under the Overview", w.stack.currentWidget() is cp and w.step_btns["home"].isChecked() and w.page_title.text() == "Overview",
       w.page_title.text())
-check("one main button, + Contact; People says no one yet; every fact is listed, empty, with where it usually is", cp.b_add.text() == "+ Contact"
-      and cp.people_none.isVisibleTo(cp) and not cp.people.isVisibleTo(cp)
-      and cp.facts.rowCount() == len(CI.LABELS) + len(CI.GROUPS) and "0 of" in cp.said.text(), (cp.facts.rowCount(), cp.said.text()))
-r_sol = next(r for r in range(cp.facts.rowCount()) if cp.facts.item(r, 0).text() == "Solicitation number")
-check("... an empty fact shows its usual place", cp.facts.item(r_sol, 2).text() == "Usually: SF 33 block 3, SF 1449 block 5" and cp.facts.item(r_sol, 1).text() == "")
-check("... the groups are headings across the table", cp.facts.item(0, 0).text() == "Who the customer is" and cp.facts.columnSpan(0, 0) == 3)
+check("one main button, + Contact; People says no one yet; nothing is filled in, so every fact shows with where it usually is", cp.b_add.text() == "+ Contact"
+      and not cp.people and "No one yet" in cp.people_v.itemAt(0).widget().text() and cp.missing_card.isVisibleTo(cp)
+      and set(cp.rows) == set(CI.LABELS) and cp.more.text().startswith("21 facts not filled in."), cp.more.text())
+check("... an empty fact shows its usual place", cp.rows["Solicitation number"].src.text() == "Usually: SF 33 block 3, SF 1449 block 5" and cp.shown("Solicitation number") == "")
 cp.set_value("Solicitation number", "FA8811-26-R-0099"); app.processEvents()
 rec = RR.Record(w.ws.root)
-r_sol = next(r for r in range(cp.facts.rowCount()) if cp.facts.item(r, 0).text() == "Solicitation number")
 check("typed on the page: kept at once, with who and when", CI.fact(rec, "Solicitation number")["value"] == "FA8811-26-R-0099"
-      and cp.facts.item(r_sol, 2).text().startswith("typed") and "1 of" in cp.said.text(), cp.facts.item(r_sol, 2).text())
+      and cp.rows["Solicitation number"].src.text().startswith("typed") and cp.more.text().startswith("20 facts"), cp.rows["Solicitation number"].src.text())
 cid = cp.add_contact({"role": "Contracting Officer", "name": "Jordan Reyes", "title": "", "org": "NOIA", "email": "jordan.reyes@noia.example", "phone": ""})
-check("+ Contact: the person is listed with a role", cid and cp.people.isVisibleTo(cp) and cp.people.rowCount() == 1
-      and [cp.people.item(0, k).text() for k in range(2)] == ["Contracting Officer", "Jordan Reyes"])
-check("a contact with no name is not added", cp.add_contact({"role": "", "name": " ", "title": "", "org": "", "email": "", "phone": ""}) is None and cp.people.rowCount() == 1)
+check("+ Contact: the person is listed with a role", cid and [(c["role"], c["name"]) for c in cp.people] == [("Contracting Officer", "Jordan Reyes")])
+check("a contact with no name is not added", cp.add_contact({"role": "", "name": " ", "title": "", "org": "", "email": "", "phone": ""}) is None and len(cp.people) == 1)
 # More, in the Compliance pass
 w.go("comppass"); app.processEvents()
 rows = [it for it in pg.R.rows_of(pg.file) if it.get("type") != "Heading"]
@@ -87,9 +83,8 @@ rec = RR.Record(w.ws.root)
 check("... it holds what it held", CI.fact(rec, "Submit to")["value"] == " ".join(a["text"].split())[:300])
 check("... Replace takes the new words", CP.fact(pg, "Submit to", replace=True) == "set" and CI.fact(RR.Record(w.ws.root), "Submit to")["value"] == " ".join(b_["text"].split())[:300])
 w.go("custinfo"); app.processEvents()
-r_sub = next(r for r in range(cp.facts.rowCount()) if cp.facts.item(r, 0).text() == "Submit to")
-check("back on the page: the captured fact, and where it came from", cp.facts.item(r_sub, 1).text() == " ".join(b_["text"].split())[:300]
-      and cp.facts.item(r_sub, 2).text() == CI.where(CI.fact(RR.Record(w.ws.root), "Submit to")) and "2 of" in cp.said.text(), cp.facts.item(r_sub, 2).text())
+check("back on the page: the captured fact, and where it came from", cp.shown("Submit to") == " ".join(b_["text"].split())[:300]
+      and cp.rows["Submit to"].src.text() == CI.where(CI.fact(RR.Record(w.ws.root), "Submit to")) and cp.more.text().startswith("19 facts"), cp.rows["Submit to"].src.text())
 w.close()
 print(f"QT CUSTINFO 4750 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

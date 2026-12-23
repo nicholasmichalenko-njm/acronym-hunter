@@ -40,7 +40,7 @@ for n in ast.walk(tree):
         excludes = ast.literal_eval(n.value)
 mods = {"skqt." + f[:-3] for f in os.listdir(os.path.join(ROOT, "skqt"))
         if f.startswith("gr") and f.endswith(".py") and f != "graphicspage.py"}
-check("the spec names every module of the program", hidden and mods | {"grmodel", "grstore", "skreviewfile", "netguard"}
+check("the spec names every module of the program", hidden and mods | {"grmodel", "grjoin", "grstore", "skreviewfile", "netguard"}
       <= set(hidden), (mods, hidden))
 check("the spec starts graphicsreview_main.py", "['graphicsreview_main.py']" in spec)
 check("the spec keeps every picture kind's reader", all(k in spec for k in ("qjpeg", "qgif", "qwebp", "qtiff", "qsvg")))

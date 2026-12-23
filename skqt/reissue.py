@@ -35,7 +35,7 @@ class ReissueDialog(QDialog):
         v.addLayout(f)
         self.use = QCheckBox("Make it the effort's solicitation number")
         self.use.setChecked(True)
-        self.use.setToolTip("The one value on Customer information and Effort Settings")
+        self.use.setToolTip("The one value in the customer profile and on Effort Settings")
         self.use.setVisible(DR.origin(lib, part) == DP.PACKAGES[0] and page.effort_rec() is not None)
         v.addWidget(self.use)
         self.why = D.label("", "muted")

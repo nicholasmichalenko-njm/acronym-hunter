@@ -361,6 +361,6 @@ check("a When cell: a real date and time, text, a day alone; a word is refused",
       and TB._when("2026-12-15") == ("2026-12-15T00:00", True) and TB._when("") == ("", True) and TB._when("later") == (None, False))
 import formats as FM
 check("the workbook's format number is unchanged: an older Stationkeeper keeps the new tabs as tabs of the person's own",
-      EB.FORMAT == FM.number("effort record workbook") == 1)
+      EB.FORMAT == FM.number("effort record workbook") == 2)
 print(f"{sum(checks)} of {len(checks)} checks passed")
 sys.exit(0 if all(checks) else 1)

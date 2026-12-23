@@ -209,7 +209,7 @@ def _doc_name(lib, doc_id):
 
 def summary_text(info, rec, out, app_version=""):
     L = [f"EFFORT: {info.get('effort', '')}"]
-    for lab, k in (("Client", "client"), ("Solicitation or opportunity", "solicitation"), ("Internal number", "internal")):
+    for lab, k in (("Customer", "client"), ("Solicitation or opportunity", "solicitation"), ("Internal number", "internal")):
         if info.get(k):
             L.append(f"{lab}: {info[k]}")
     if info.get("due"):
@@ -346,7 +346,7 @@ def write(folder, parts, lib=None):
 
 # ------------------------------------------------------------------ 2.92.0: everything newer, kept in the readable copy
 MORE_FILES = [
-    ("Effort details.csv", "The effort's banner: proposal manager, client, solicitation, sensitivity, the submission's time zone and the effort's own spots."),
+    ("Effort details.csv", "The effort's banner: proposal manager, customer, solicitation, sensitivity, the submission's time zone and the effort's own spots; and every filled fact of the customer profile."),
     ("Calendar.xlsx", "Every date the effort has (the due date, stage plans, tasks, due dates, reviews and meetings) with times, time zones, owners, places and details. Calendar.csv is the same; Calendar.ics opens in Outlook."),
     ("Post-submission checklist.xlsx", "What the team does after submission: owners, due dates, status, who finished each and when, notes."),
     ("Library documents.csv", "Every document in the effort's library (customer, bidders, Q&A, ours): category, folder, tags, role, versions and where each file is."),
@@ -370,10 +370,13 @@ def more(rec, lib, data_dir="", info=None):
     info = info or {}
     if rec is not None:
         idt = rec.data.get("identity") or {}
-        rows = [["Proposal manager", idt.get("pm", "")], ["Client", info.get("client", "")], ["Solicitation", info.get("solicitation", "")],
+        rows = [["Proposal manager", idt.get("pm", "")], ["Customer", info.get("client", "")], ["Solicitation", info.get("solicitation", "")],
                 ["Sensitivity", idt.get("sensitivity", "")], ["Submission time zone", rec.zone_key() if hasattr(rec, "zone_key") else rec.data.get("zone", "")],
                 ["Proposal due", rec.data.get("due", "").replace("T", " ")]]
-        rows += [[f.get("label", ""), f.get("value", "")] for f in idt.get("fields", [])]
+        import custinfo as CI                                              # 4.327.0 (OS-2, call h): the customer profile's facts too
+        known = {x.casefold() for x in CI.LABELS if x not in CI.SHARED}      # an older spot under a shared name is kept as it is
+        rows += [[f.get("label", ""), f.get("value", "")] for f in idt.get("fields", []) if str(f.get("label", "")).casefold() not in known]
+        rows += [[x["label"], x["value"]] for x in CI.rows(rec) if x["value"] and x["label"] not in CI.SHARED]
         out["Effort details.csv"] = (["Detail", "Value"], rows)
         out["Effort Response Team.csv"] = (["Name", "Role"], [[m.get("name", ""), m.get("role", "")] for m in rec.data.get("team", [])])
         out["Customer contacts.csv"] = (["Name", "Title", "Organization", "E-mail", "Phone", "Address", "Other", "Found in"],   # 2.96.0
@@ -386,6 +389,10 @@ def more(rec, lib, data_dir="", info=None):
                                          [[q.get("n", ""), q.get("status", ""), q.get("category", ""), q.get("doc", ""), Q.where(q),
                                            q.get("quote", ""), q.get("question", ""), q.get("answer", ""), q.get("answer_doc", "")]
                                           for q in Q.items(rec)])
+        import qaanswers as QA, qachanges as QC                                                                                            # 4.321.0
+        out["Customer answers.csv"] = (["Whose question", "Their No.", "Question", "Answer", "Answered in", "What it does", "Where", "In an amendment", "Reviewed by"],
+                                       [["Ours" if x["mine"] else "Another company's", x["no"], x["question"], x["answer"], x["doc"],
+                                         QA.NAME.get(x["pick"], "To review" if x["to_review"] else ""), x["where"], QC.in_words(rec, x["key"]), x["reviewed_by"]] for x in QA.items(rec)])
         import custfocus as F                                                                                             # 2.99.0
         out["Evaluation factors.csv"] = (["Factor", "Subfactor of", "Relative importance", "Their words", "Found in"],
                                          [[f["name"], next((p["name"] for p in F.factors(rec) if p["id"] == f.get("parent")), ""),

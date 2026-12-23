@@ -331,7 +331,9 @@ def write(path, rec, M, name, roles, effort="", marking=None, when=None, from_na
     info = []
     try:
         import custinfo as CI
-        info = [(lab, CI.fact(rec, lab, effort_list).get("value", "")) for lab in ("Customer", "Solicitation number", "Proposal due")]
+        info = [(lab, CI.fact(rec, lab, effort_list).get("value", "")) for lab in ("Customer", "Solicitation number")]
+        info += [x for x in KO.dates(rec) if x[0] == "Proposal due"]
+        info += [(lab, CI.fact(rec, lab, effort_list).get("value", "")) for lab in CI.PACKET]      # 4.328.0 (OS-3); an empty one is left out
     except Exception:  # noqa: BLE001
         import diag
         diag.swallowed()

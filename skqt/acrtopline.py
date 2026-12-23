@@ -179,6 +179,8 @@ def fit(main):
             box.cust.setText(f"{CUST}: {n_lists[0]} of {n_lists[1]}" + ("" if short else " in use (this effort)"))
         box.db.setText(f"{DB}: {n_db[0]} of {n_db[1]}" + ("" if short else " in use (this PC)"))
 
+    say(True)                                            # 4.324.0: the short words are the least the row asks of the window
+    box.setMinimumWidth(box.sizeHint().width())
     say(False)
     m = lay.contentsMargins()
     others = sum(lay.itemAt(i).widget().sizeHint().width() + lay.spacing() for i in range(lay.count())
@@ -236,4 +238,5 @@ def show(main, head):
     box.setVisible(on)
     if on:
         refresh(main)
+    __import__("skqt.acrlistoffer", fromlist=["x"]).show(main, on)       # 4.312.0 (G4): the customer's list seen on Documents
     return box

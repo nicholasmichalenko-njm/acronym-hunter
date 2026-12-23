@@ -63,7 +63,7 @@ check("Shred holds each document to read", [k["name"] for k in row(b, "shred")["
 check("by document: the drafts, the customer's document, the whole effort", [r["key"] for r in b["docs"]] == [ids["I"], ids["II"], f"shred|{c['id']}", SB.WHOLE],
       [r["key"] for r in b["docs"]])
 d1 = row(b, ids["I"])
-check("a draft holds its three jobs", [k["name"] for k in d1["kids"]] == ["Acronyms", "Technical edit", "Formatting"], d1)
+check("a draft holds its three jobs", [k["name"] for k in d1["kids"]] == ["Acronyms", "Technical edit", "Check a draft"], d1)
 leaf = lambda rows: {k["key"] for r in rows for k in (r["kids"] or [r])}
 check("nothing in one view is missing from the other", {r["key"] for r in SB.leaves(b)} <= leaf(b["docs"]) and {k["key"] for r in b["docs"][:-1] for k in (r["kids"] or [r])}
       <= {k["key"] for r in b["jobs"] for k in r["kids"]}, (leaf(b["docs"]), leaf(b["jobs"])))

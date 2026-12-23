@@ -8,16 +8,20 @@ import os
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPainter
-from PySide6.QtWidgets import QButtonGroup, QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 import diag
 import donelist as DL
+import jobpeople as JP
 import standboard as SB
 from . import design as D
+from .adaptive import FlowLayout
 from .titlecase import keep, tc
+from .viewswitch import switch
 
-TITLE, SAYS = "Where Things Stand", "Every job of the effort. Click a name to open its row"
 VIEWS = (("jobs", "By Job"), ("docs", "By Document"))
+WHOS = (("me", "Mine"), ("all", "Everyone"))             # 4.314.0 (BD-D, call a): whose rows are shown
+WHOSE_KEY = "board_whose"                                # the person's own setting; Everyone until they pick
 VIEW_KEY = "board_view"                                  # the person's own setting
 TONE = {DL.COMPLETE: "ok", DL.IN_PROGRESS: "warn", DL.LOOK_AGAIN: "accent", DL.WAITING: "muted", DL.NOT_STARTED: "muted"}
 
@@ -77,13 +81,16 @@ class Row(QFrame):
         if not kids and not under:
             self.name.setContentsMargins(IN, 0, 0, 0)
         g.addWidget(self.name, 0, 0)
+        name = JP.own(card.given, r["key"])              # 4.314.0: given to a person; a draft that follows its job does not repeat it
+        self.who = D.label(name, "muted", wrap=False); keep(self.who); self.who.setToolTip(f"Given to {name}"); self.who.setVisible(bool(name))
+        g.addWidget(self.who, 0, 1, Qt.AlignRight | Qt.AlignVCenter)
         says = " ".join(x for x in (card.stop_words(r), r["says"]) if x)
         self.says = Line(says, "muted"); self.says.setFixedHeight(18); self.says.setContentsMargins(0 if under else IN, 0, 0, 0)
         g.addWidget(self.says, 1, 0)
         self.pages = D.label(r["pages"].split(" (")[0].split(",")[0], None, wrap=False); keep(self.pages)   # 33 of 30 pages
         self.pages.setToolTip(r["pages"])
         D.themed(self.pages, lambda t, k="warn" if r["over"] else "muted": f"color:{t[k]}")
-        self.pages.setVisible(bool(r["pages"])); g.addWidget(self.pages, 0, 1, 2, 1, Qt.AlignRight | Qt.AlignVCenter)
+        self.pages.setVisible(bool(r["pages"])); g.addWidget(self.pages, *((1, 1, 1, 1) if name else (0, 1, 2, 1)), Qt.AlignRight | Qt.AlignVCenter)
         tone = TONE[r["state"]]
         self.state = D.label(("✓ " if r["state"] == DL.COMPLETE else "") + r["state"], None, wrap=False)
         D.themed(self.state, lambda t: f"color:{t[tone]};font-weight:600"); self.state.setFixedWidth(WIDE); g.addWidget(self.state, 0, 2)
@@ -104,21 +111,25 @@ class Row(QFrame):
 class StandCard(D.Card):
     def __init__(self, host):
         from .modes import settings
-        self.host, self.board, self.stop, self.next, self.opened, self.rows = host, None, None, "", set(), {}
+        self.host, self.board, self.shown, self.stop, self.next, self.opened, self.rows, self.given = host, None, None, None, "", set(), {}, {}
         self.view = (settings() or {}).get(VIEW_KEY) or "jobs"
-        self.tabs, grp, seg = {}, QButtonGroup(host), QWidget()
-        h = QHBoxLayout(seg); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(0)
-        for k, words in VIEWS:
-            b = QPushButton(words); b.setCheckable(True); b.setObjectName("standView"); b.setCursor(Qt.PointingHandCursor); b.setChecked(k == self.view)
-            D.themed(b, lambda t: f"QPushButton#standView{{border:1px solid {t['border_strong']};padding:3px 12px;background:{t['surface']};color:{t['text']};border-radius:0}}"
-                                  f"QPushButton#standView:checked{{background:{t['accent_soft']};color:{t['accent']};font-weight:600}}"
-                                  f"QPushButton#standView:focus{{border:2px solid {t['accent']}}}")
-            b.clicked.connect(lambda _c=False, k_=k: self.by(k_)); grp.addButton(b); h.addWidget(b); self.tabs[k] = b
-        self.settings_link = QPushButton("Effort settings"); self.settings_link.setObjectName("link"); self.settings_link.setFlat(True)   # 4.61.0
-        self.settings_link.setCursor(Qt.PointingHandCursor); self.settings_link.setToolTip("What the effort is, who works on it, its stages, and where its files are")
-        self.settings_link.clicked.connect(lambda: host.go("record"))
-        super().__init__(TITLE, SAYS, actions=[seg, self.settings_link], key=True)
+        self.whose = (settings() or {}).get(WHOSE_KEY) or "all"
+        self.tabs, seg = switch(host, VIEWS, self.view, self.by)
+        self.whos, seg2 = switch(host, WHOS, self.whose, self.of)
+        self.give_link = self._link("Whose jobs", "Give a job, or one document of it, to a person", self.give)
+        self.settings_link = self._link("Effort settings", "What the effort is, who works on it, its stages, and where its files are", lambda: host.go("record"))   # 4.61.0
+        super().__init__(key=True)                       # 4.326.0 (OS-1, call c): no heading; the tab says what it is
+        row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["m"])
+        self.acts = QWidget(); fl = FlowLayout(self.acts, D.SPACE["s"]); fl.addWidget(self.give_link); fl.addWidget(self.settings_link)
+        h.addWidget(seg2); h.addWidget(seg); h.addStretch(1); h.addWidget(self.acts); self.add(row)
+        self.none = D.label("", "muted"); self.none.hide(); self.add(self.none)
         self.box = QWidget(); QVBoxLayout(self.box); self.add(self.box)
+
+    @staticmethod
+    def _link(words, tip, does):
+        b = QPushButton(words); b.setObjectName("link"); b.setFlat(True); b.setCursor(Qt.PointingHandCursor); b.setToolTip(tip)
+        b.clicked.connect(lambda _c=False: does())
+        return b
 
     # ------------------------------------------------------------ what the rows ask
     def stop_key(self):
@@ -141,9 +152,24 @@ class StandCard(D.Card):
     # ------------------------------------------------------------ showing it
     def fill(self, board, stop=None):
         import roleaccess as RA
+        from . import whosejobs as WJ
+        from .modes import settings
         self.board, self.stop = board, stop
-        prof = self.host.profile()[0]
-        self.next = SB.next_key(board, stop, lambda page: RA.allowed(prof, page)) if board else ""
+        prof, me = self.host.profile()[0], ((settings() or {}).get("my_name") or "").strip()
+        may = lambda page: RA.allowed(prof, page)
+        self.given = JP.given(self.host.ws) if board else {}
+        self.give_link.setVisible(bool(board) and WJ.may_give(self.host))
+        mine = SB.pick(board, lambda k: JP.mine(self.given, k, me, may)) if board else None
+        self.shown = mine if self.whose == "me" else board
+        self.next = SB.next_key(mine, stop) or (SB.next_key(board, stop, may) if self.whose != "me" else "") if board else ""
+        words = ""
+        if board and self.whose == "me":
+            words = ("Put your name in Settings to see the jobs given to you." if not me else
+                     "" if self.shown["jobs"] else "No job here is yours. Everyone shows them all.")
+        elif board and not self.shown["jobs"]:
+            words = "Every line of every job is left out."
+        self.none.setText(words)
+        self.none.setVisible(bool(self.none.text()))
         self.draw()
         return self.next
 
@@ -154,7 +180,7 @@ class StandCard(D.Card):
             w = v.takeAt(0).widget()
             w.hide(); w.deleteLater()
         self.rows, seen = {}, False
-        for r in (self.board or {}).get(self.view) or []:
+        for r in (self.shown or {}).get(self.view) or []:
             for x, under in [(r, False)] + [(k, True) for k in r["kids"] if r["key"] in self.opened]:
                 w = Row(self, x, under)
                 if w.btn.property("kind") == "primary":
@@ -174,6 +200,20 @@ class StandCard(D.Card):
         save(**{VIEW_KEY: view})
         return self.draw()
 
+    def of(self, whose):
+        from .modes import save
+        self.whose = whose
+        for k, b in self.whos.items():
+            b.setChecked(k == whose)
+        save(**{WHOSE_KEY: whose})
+        self.fill(self.board, self.stop)
+        return list(self.rows)
+
+    def give(self):
+        from . import whosejobs as WJ
+        if WJ.ask(self.host):
+            self.fill(self.board, self.stop)
+
     def toggle(self, key):
         self.opened ^= {key}
         return self.draw()
@@ -191,6 +231,8 @@ class StandCard(D.Card):
 def go_to(host, r, stop=None):
     """Opens the row's tool, on its document when it has one and it is still there. stop: where the person was in it."""
     page, path = r["go"]["page"], r["go"].get("path") or ""
+    if stop and (stop.get("page") or stop.get("term")) and r["state"] != DL.NOT_STARTED:
+        page = SB.PAGE.get(stop.get("job"), page)            # back to the page or the term he stopped at
     ok = host.go(page)
     if ok is False:
         return ok
@@ -201,6 +243,8 @@ def go_to(host, r, stop=None):
             host.audit_page.show_file(path)
         elif page == "assign":
             _shred(host, r["go"].get("doc") or (stop or {}).get("doc"), stop or {})
+            if r["go"].get("line") == "resolved" and not stop:              # 4.313.0 (G11): the passage itself
+                __import__("skqt.reshredbar", fromlist=["x"]).open_next(host.assign_page)
         elif page == "acronyms":
             _acronyms(host.acronym_page, r["go"].get("volume"), (stop or {}).get("term"))
     except Exception:  # noqa: BLE001  the tool is open; the place in it is a help, not a need

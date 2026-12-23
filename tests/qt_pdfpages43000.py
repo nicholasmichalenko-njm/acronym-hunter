@@ -26,7 +26,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 QMessageBox.information = staticmethod(lambda *a, **k: None)
 from skqt import design as theme
 from skqt.mainwin import MainWindow
-from skqt import acrpageview as PV, acrwordview as WV, acrmove as MV, acrselbar as SB, findgrip as GR, foundview as FV, acrpdfview as PD
+from skqt import acrpageview as PV, acrwordview as WV, acrmove as MV, acrselbar as SB, findgrip as GR, foundview as FV, acrpdfview as PD, redrawbox as RB
 
 checks = []
 
@@ -114,7 +114,7 @@ def settle(secs=20):
     while time.time() - t < secs:
         pump(20)
         g = op.doc_view.glide
-        if op.state != "reading" and not [x for x in FV._ALIVE if x.isRunning()] and (g is None or g.state() != g.State.Running) \
+        if op.state != "reading" and op._pd_job is None and not [x for x in FV._ALIVE if x.isRunning()] and (g is None or g.state() != g.State.Running) \
                 and not (getattr(op, "_pd_later", None) is not None and op._pd_later.isActive()) and not op._wp_follow.isActive():
             break
     pump(5)
@@ -306,6 +306,32 @@ def run():
     op.wp_goto.setValue(8); settle()
     check("a term added since a page was read is boxed on it", (P(8), "pump") in {(k, t) for _b, k, t in op._wp_hits},
           (op.key, op.wp["lay"]["wants"].get(P(8)), op.wp["lay"]["finds"].get(P(8)), WV.places(op).get(P(8)), s.results.get("pump")))
+
+    # ---- 4.316.0: a typed word's box drawn again (its own words are read, never the picture reader; no training line)
+    show(P(3)); i = pick("JQXR"); f = op.bar
+    old = tuple(op.items[i]["box"])
+    cuts, real_cut = [], PIC.read_region_lines
+    PIC.read_region_lines = lambda c: (cuts.append(1), real_cut(c))[1]
+    import efftrain as ET
+    n_lines = len(ET.load(ET._root(s))) if ET._root(s) else 0
+    next(b for b in f.choices if b.icon_key == "redraw").click(); pump()
+    WV.drag(op, v.to_scene(0, (72, 40, 140, 60))); pump()
+    check("a box drawn on another page is not taken; the card still waits", op.key == P(3) and op.bar is f and RB.waiting(op)
+          and f.fix_hint.text() == RB.SAME_PAGE, (op.key, f.fix_hint.text()))
+    nb = (old[0] - 4, old[1] - 5, old[2] + 4, old[3] + 5)
+    WV.drag(op, nb); pump()
+    check("a typed word's box drawn again reads the page's own word", f.cand.text() == "JQXR" and not cuts, (f.cand.text(), cuts))
+    f.fix_add.click(); settle()
+    now = [tuple(round(c) for c in x["box"]) for x in op.items if x["term"] == "JQXR"]
+    check("... in the new box at once, before the page is opened again", now == [tuple(round(c) for c in nb)], (now, nb))
+    on3 = lambda: [tuple(round(c) for c in b) for b, k, t in op._wp_hits if k == P(3) and t == "JQXR"]  # noqa: E731
+    show(P(4))
+    check("... and there still, seen from the next page", on3() == [tuple(round(c) for c in nb)], (on3(), nb))
+    show(P(3))
+    got = [tuple(round(c) for c in x["box"]) for x in op.items if x["term"] == "JQXR"]
+    check("... and keeps the new box, with no training line", got == [tuple(round(c) for c in nb)]
+          and (len(ET.load(ET._root(s))) if ET._root(s) else 0) == n_lines, (got, nb))
+    PIC.read_region_lines = real_cut
 
     # ---- a picture file stays one picture, and the pages keep nothing behind
     show("Kestrel_System_Diagram.png (Image)")

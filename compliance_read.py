@@ -32,9 +32,10 @@ class Stopped(Exception):
 class ReadFailed(Exception):
     """2.82.0: one file could not be read; nothing was read into the matrix. .name: the file; .cause: the error."""
 
-    def __init__(self, name, cause):
+    def __init__(self, name, cause, path=""):
         super().__init__(f"{name}: {type(cause).__name__}")
         self.name, self.cause = name, cause
+        self.why = __import__("filecheck").unread(path, cause)      # 4.313.0 (G9): the reason in words, never a code name
 
 
 _PAGE = re.compile(r"page (\d+)/(\d+)", re.I)
@@ -110,7 +111,7 @@ def read_files(paths, chunks_of, progress=None, stop=None, page_copy=None):
             raise
         except Exception as ex:
             diag.swallowed()
-            raise ReadFailed(name, ex)
+            raise ReadFailed(name, ex, p)
     if stop is not None and stop():
         raise Stopped()
     say(len(paths) / n, "Finding the requirements in every piece")

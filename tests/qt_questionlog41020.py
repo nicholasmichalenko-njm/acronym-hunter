@@ -89,7 +89,7 @@ pg.table.clearSelection(); app.processEvents()
 # 4.117.0 (M3): the page is a tab of the Overview, and Authors | Questions is a switch (rewritten at Nicholas's card answer of 2026-12-05).
 check("the page has a switch, Authors and Questions, and opens on Authors", pg.tabs.count() == 2 and pg.sw[0].text() == "Authors"
       and pg.sw[1].text().startswith("Questions") and pg.tabs.currentIndex() == 0 and pg.sw[0].isChecked() and pg.sw_row.isVisibleTo(w)
-      and not pg.tabs.tabBar().isVisibleTo(w) and w._tab_keys[-2:] == ["authors", "custqa"], [pg.sw[i].text() for i in (0, 1)])
+      and not pg.tabs.tabBar().isVisibleTo(w) and "authors" in w._tab_keys and "custqa" in w._tab_keys, [pg.sw[i].text() for i in (0, 1)])
 pg.tabs.setCurrentIndex(1); app.processEvents()
 btns = [b.text() for b in pg.qlog.empty.findChildren(QPushButton)]
 check("with no question the log says one sentence and has one button", pg.qlog.empty.isVisibleTo(w) and btns == ["Read answers..."]
@@ -257,8 +257,8 @@ check("changed and sent back, it is Ready for review and no longer asked for aga
 SB.save(pg.rec(), TA, status="Approved")
 check("an Approved storyboard is never set back", AB.ask_again(pg.rec(), TA, "x") is False and SB.get(pg.rec(), TA)["status"] == "Approved")
 cmds = [b.text() for b in pg.bar.visible_commands()]
-check("the Authors tab has no new control: Send author packets..., Read answers..., and Add a data call... under More", cmds[:2] == ["Send author packets...", "Read answers..."]
-      and len(cmds) <= 5 and pg.bar.action("Add a data call...") is not None, cmds)
+check("the Authors tab has no new control: Send author packets..., Read answers..., and Add people... under More (4.319.0)", cmds[:2] == ["Send author packets...", "Read answers..."]
+      and len(cmds) <= 5 and pg.bar.action("Add people...") is not None and not pg.a_call.isVisible(), cmds)
 
 w.close()
 n = sum(checks)

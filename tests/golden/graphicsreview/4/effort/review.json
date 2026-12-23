@@ -1,0 +1,322 @@
+{
+ "format": 4,
+ "app": "Graphics Review",
+ "effort": {
+  "id": "d83b416d84ad",
+  "name": "Kestrel Flight Test"
+ },
+ "people": [
+  {
+   "name": "Avery Kestrel",
+   "role": "Author",
+   "color": "#e8590c",
+   "picked": false
+  },
+  {
+   "name": "Jordan Pike",
+   "role": "Designer",
+   "color": "#7048e8",
+   "picked": false
+  }
+ ],
+ "pics": [
+  {
+   "id": "ed813ebc36ad",
+   "name": "Kestrel_Figure_1_Flight_Path.png",
+   "by": "Avery Kestrel",
+   "at": "2026-12-23T19:37:02",
+   "versions": [
+    {
+     "id": "f1bc34d8ea43",
+     "n": 1,
+     "name": "Kestrel_Figure_1_Flight_Path.png",
+     "file": "0dce1b8bf2395959e986a75909202ac947832885a0a36a0a773d31eac998f60d.png",
+     "w": 1200,
+     "h": 750,
+     "by": "Avery Kestrel",
+     "at": "2026-12-23T19:37:02",
+     "marks": [
+      {
+       "id": "be1a5f03238b",
+       "no": 1,
+       "kind": "box",
+       "geom": [
+        40,
+        40,
+        120,
+        80
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-23T19:37:02",
+       "text": "",
+       "style": {},
+       "resolved": {
+        "by": "Jordan Pike",
+        "at": "2026-12-23T19:37:02"
+       },
+       "comments": [
+        {
+         "id": "5d333db19c58",
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "text": "Use the 2026 logo.",
+         "acks": []
+        },
+        {
+         "id": "1d4f3acd0191",
+         "by": "Jordan Pike",
+         "at": "2026-12-23T19:37:02",
+         "text": "Done in v2.",
+         "acks": []
+        }
+       ]
+      },
+      {
+       "id": "12b9fa0de7d9",
+       "no": 2,
+       "kind": "pin",
+       "geom": [
+        300,
+        200
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-23T19:37:02",
+       "text": "",
+       "style": {},
+       "resolved": null,
+       "comments": [
+        {
+         "id": "21c106d00144",
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "text": "Check this label.",
+         "acks": []
+        }
+       ]
+      },
+      {
+       "id": "695892901867",
+       "no": 3,
+       "kind": "pin",
+       "geom": [
+        340,
+        220
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-23T19:37:02",
+       "text": "",
+       "style": {},
+       "resolved": null,
+       "comments": [
+        {
+         "id": "5715a5804118",
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "text": "Spell out the site.",
+         "acks": []
+        }
+       ],
+       "answers": [
+        {
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "on": "c93451f07b01",
+         "fixed": true
+        }
+       ]
+      },
+      {
+       "id": "08e8c077b761",
+       "no": 4,
+       "kind": "pin",
+       "geom": [
+        380,
+        240
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-23T19:37:02",
+       "text": "",
+       "style": {},
+       "resolved": null,
+       "comments": [
+        {
+         "id": "a726cb04e9a6",
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "text": "Move the arrow.",
+         "acks": []
+        },
+        {
+         "id": "eedac2ab2596",
+         "by": "Jordan Pike",
+         "at": "2026-12-23T19:37:02",
+         "text": "It moves in v3.",
+         "acks": [],
+         "on": "c93451f07b01"
+        }
+       ],
+       "answers": [
+        {
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "on": "c93451f07b01",
+         "fixed": false
+        }
+       ]
+      }
+     ],
+     "next": 5,
+     "decisions": {
+      "Avery Kestrel": "Not Approved, Changes Required"
+     },
+     "dlog": [
+      {
+       "by": "Avery Kestrel",
+       "d": "Not Approved, Changes Required",
+       "at": "2026-12-23T19:37:02"
+      }
+     ]
+    },
+    {
+     "id": "c93451f07b01",
+     "n": 2,
+     "name": "Kestrel_Figure_1_Flight_Path_v2.png",
+     "file": "0c4a1885715f6310e95d4c2e89bdd8cdab9cee80f72b2a4486b2d9cda8e4eccf.png",
+     "w": 1200,
+     "h": 750,
+     "by": "Jordan Pike",
+     "at": "2026-12-23T19:37:03",
+     "marks": [
+      {
+       "id": "14668e7136d9",
+       "no": 5,
+       "kind": "replace",
+       "geom": [
+        100,
+        300,
+        160,
+        30
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-23T19:37:02",
+       "text": "Ground segment",
+       "style": {},
+       "resolved": null,
+       "comments": [
+        {
+         "id": "9b32856aaef3",
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "text": "Wrong word.",
+         "acks": []
+        }
+       ]
+      },
+      {
+       "id": "29798d8fd2c0",
+       "no": 6,
+       "kind": "text",
+       "geom": [
+        400,
+        300,
+        200,
+        40
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-23T19:37:02",
+       "text": "Move up",
+       "style": {
+        "size": 20,
+        "italic": true
+       },
+       "resolved": null,
+       "comments": []
+      },
+      {
+       "id": "ccbf859dde12",
+       "no": 7,
+       "kind": "scribble",
+       "geom": [
+        520,
+        120,
+        540,
+        104,
+        566,
+        112,
+        590,
+        98,
+        612,
+        118
+       ],
+       "by": "Avery Kestrel",
+       "at": "2026-12-23T19:37:02",
+       "text": "",
+       "style": {},
+       "resolved": null,
+       "comments": [
+        {
+         "id": "eb21031c7239",
+         "by": "Avery Kestrel",
+         "at": "2026-12-23T19:37:02",
+         "text": "Circle the antenna like this.",
+         "acks": []
+        }
+       ]
+      }
+     ],
+     "next": 8,
+     "decisions": {
+      "Avery Kestrel": "Approved with Changes"
+     },
+     "dlog": [
+      {
+       "by": "Avery Kestrel",
+       "d": "Approved with Changes",
+       "at": "2026-12-23T19:37:02"
+      }
+     ]
+    }
+   ],
+   "printed": {
+    "w": "half",
+    "at": "2026-12-23T19:37:02"
+   }
+  },
+  {
+   "id": "d97c2d28c2ba",
+   "name": "Kestrel_Figure_2_Ground_Station.jpg",
+   "by": "Avery Kestrel",
+   "at": "2026-12-23T19:37:02",
+   "versions": [
+    {
+     "id": "f89e7f5496c9",
+     "n": 1,
+     "name": "Kestrel_Figure_2_Ground_Station.jpg",
+     "file": "b36a31d8d9f62fcb2190ec026a7849ead1d1ead8c59eabc73fd91876a5301a6d.jpg",
+     "w": 1200,
+     "h": 750,
+     "by": "Avery Kestrel",
+     "at": "2026-12-23T19:37:02",
+     "marks": [],
+     "next": 1,
+     "decisions": {
+      "Jordan Pike": "Approved As-Is"
+     },
+     "dlog": [
+      {
+       "by": "Jordan Pike",
+       "d": "Approved As-Is",
+       "at": "2026-12-23T19:37:02"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "gone": {
+  "pics": [],
+  "marks": [],
+  "comments": []
+ },
+ "saved": "2026-12-23T19:37:02"
+}

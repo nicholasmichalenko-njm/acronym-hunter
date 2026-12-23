@@ -62,7 +62,7 @@ EX.add(rec, "hot", [EX.part_of(a, words="testing the spacecraft bus")], sections
 TH.add(rec, "Flight heritage", "Proven on 12 buses", discriminator="Only flight-proven bus", proof=["12 launches"], sections=[TA])
 mid = MT.add_meeting(rec, "Kickoff", "2026-11-03"); MT.add_topic(rec, mid, "Confirm the test campaign scope", owner="Dana Ruiz", target=TA)
 Q.add(rec, "Is environmental testing at the unit level required?", sid=a["id"])
-qid = Q.items(rec)[0]["id"]; Q.update(rec, qid, answer="Yes, at the unit level.", answer_doc="Amendment 1", status="Answered")
+qid = Q.items(rec)[0]["id"]; Q.update(rec, qid, answer="Yes, at the unit level.", answer_doc="Amendment 1", status="Answered"); __import__("qaanswers").review(rec, "q:" + qid, "explains", place=Q.get(rec, qid)["sid"])   # 4.321.0: reviewed first
 WT.add(rec, "Buses delivered", "12")
 BR.set_identity(rec, sensitivity="CUI")
 w.changed(); app.processEvents()

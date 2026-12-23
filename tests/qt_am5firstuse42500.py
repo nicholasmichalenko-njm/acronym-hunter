@@ -68,7 +68,7 @@ bar = pg.bar.labels()
 check("the bar: Accept (main), Deny, Accept all of this kind, Next first use, Export copy",
       pg.b_fix.text() == "Accept" and pg.b_leave.text() == "Deny" and "Accept all of this kind" in bar
       and "Fix" not in bar and "Leave as it is" not in bar, bar)
-check("the states: To decide, Accepted, Denied (no To fix)", sorted(rv.count_btns) == ["Accepted", "Denied", "To decide"],
+check("the states: To decide, Accepted, Denied, On Purpose (4.315.0) (no To fix)", sorted(rv.count_btns) == ["Accepted", "Denied", "On Purpose", "To decide"],
       sorted(rv.count_btns))
 heads = rv.group_heads()
 check("grouped by kind, Missing first use first", heads[:3] == ["Missing first use", "Used before it is spelled out",

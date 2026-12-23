@@ -150,7 +150,7 @@ b = card((MG.MIN_W, 420))    # CS-A: the card is the size he sets and scrolls in
 
 def cut_off(x):
     if isinstance(x, CT.Tile):                    # CS-A: a tile shows its short word, its full name is its hover
-        return not CT.fits(x.words, x.font())
+        return not x.fits()
     return x.fontMetrics().horizontalAdvance(x.text()) > x.width() - 6
 
 
@@ -187,8 +187,8 @@ b = card()
 check("no Skip on the decision card (his card, 2026-12-15: Remove Skip); its row is Not a term and Author review",
       "skip" not in b.four and getattr(b, "b_skip", None) is None and "N" not in b.keys
       and not any(x.text() == "Skip" for x in b.findChildren(QAbstractButton)), list(b.four))
-check("Fix the reading sits with the other buttons, first under Change the term, not beside the term (his note, 2026-12-15)",
-      b.b_fix.mapTo(b, QPoint(0, 0)).y() > b.b_here.mapTo(b, QPoint(0, 0)).y() and b.b_fix in b.choices and b.choices[0] is b.b_fix,
+check("Fix the reading sits with the other buttons, on the big row under Add (4.318.0), not beside the term (his note, 2026-12-15)",
+      b.b_fix.mapTo(b, QPoint(0, 0)).y() > b.main.mapTo(b, QPoint(0, 0)).y() and b.b_fix in b.choices and b.choices[0] is b.b_fix,
       (b.b_fix.mapTo(b, QPoint(0, 0)).y(), b.b_here.mapTo(b, QPoint(0, 0)).y()))
 MG.set_size(None); MG.set_free(None)
 print(f"\n{sum(checks)} of {len(checks)} checks passed")

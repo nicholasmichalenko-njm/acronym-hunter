@@ -48,6 +48,19 @@ def state_of(d):
     return "decide"
 
 
+def left_out(d):
+    """4.317.0: on an exclusion list, an ordinary word, or part of a word, and not in the effort's list. The scan keeps such
+    a term as known, so state_of calls it "list"; the page and the card must not say it was added."""
+    return bool(d.get("skipped_always") or d.get("excluded_here") or d.get("excluded_listed") or d.get("part_of_word")) \
+        and d.get("effort") != "In the list"
+
+
+def shown_state(d):
+    """state_of as the page shows it: a term left out is "not", gray and only with Show Not a Term (his card 2026-12-23)."""
+    st = state_of(d)
+    return "not" if st == "list" and left_out(d) else st
+
+
 def _real(t, d):
     return not str(t).startswith("[") and not d.get("tab") and "Not Scanned" not in str(d.get("category", ""))
 
@@ -214,7 +227,14 @@ def _split(finds, results):
     return sorted([f for f in out if id(f) not in gone], key=key)
 
 
-def resolve(finds, results):
+def resolve(finds, results, gone=()):
+    """_resolve, with the finds taken out on this page (gone, acrgone; shown with Show Not a Term) beside it: they never
+    hide or hold another find. Each says so (taken)."""
+    return _resolve([f for f in finds if f.get("term") not in gone], results) + \
+        [dict(f, taken=True) for f in finds if f.get("term") in gone]
+
+
+def _resolve(finds, results):
     """Two terms on the same spot (DC inside DC-RVM): while the part is still to decide it stays, with the whole term
     behind it (drawn dashed: partly found); once the part is decided, the whole term takes the spot."""
     out = []
@@ -303,7 +323,7 @@ def with_drawn(finds, ws, key, here):
     for d in drawn(ws, key):
         if d["term"] in here and not any(f.get("term") == d["term"] and inside(f["box"], d["box"]) for f in finds):
             out.append(d)
-    return out
+    return __import__("acrfixbox").redrawn(out, ws, key)     # 4.316.0: a box he drew again
 
 
 def line_part(box, text, area):

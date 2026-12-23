@@ -5,6 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import grjoin as J  # noqa: E402
 import grmodel as g  # noqa: E402
 
 AV, JO = "Avery Kestrel", "Jordan Kestrel"
@@ -221,7 +222,7 @@ class Packs(unittest.TestCase):
         g.add_comment(other, pid, 1, m, JO, "reply from the designer")
         g.resolve(other, pid, 1, m, JO)
         g.decide(other, pid, 1, JO, g.WITH_CHANGES)
-        n = g.merge(st, g.pack_state(other), sender=JO)
+        n = J.merge(st, g.pack_state(other), sender=JO)
         mk = g.mark(st, pid, 1, m)
         self.assertEqual(len(mk["comments"]), 2)
         self.assertTrue(g.is_resolved(mk))
@@ -235,10 +236,10 @@ class Packs(unittest.TestCase):
         other = g.clone(st)
         g.delete_mark(other, pid, 1, m, AV)
         g.undo_decision(other, pid, 1, JO)
-        g.merge(st, g.pack_state(other), sender=AV)
+        J.merge(st, g.pack_state(other), sender=AV)
         self.assertEqual(g.version(st, pid, 1)["marks"], [])
         self.assertIn(JO, g.version(st, pid, 1)["decisions"])     # only Jordan's own pack takes it back
-        g.merge(st, g.pack_state(other), sender=JO)
+        J.merge(st, g.pack_state(other), sender=JO)
         self.assertNotIn(JO, g.version(st, pid, 1)["decisions"])
 
     def test_merge_is_repeatable(self):
@@ -246,9 +247,9 @@ class Packs(unittest.TestCase):
         g.add_mark(st, pid, 1, "box", [1, 1, 9, 9], AV, note="x")
         other = g.clone(st)
         g.add_version(other, pid, "v2.png", "bb.png", 800, 600, JO)
-        g.merge(st, g.pack_state(other), sender=JO)
+        J.merge(st, g.pack_state(other), sender=JO)
         before = g.clone(st)
-        g.merge(st, g.pack_state(other), sender=JO)
+        J.merge(st, g.pack_state(other), sender=JO)
         self.assertEqual(before, st)
 
 
@@ -289,7 +290,7 @@ class Scribble(unittest.TestCase):
         st, pid = fresh()
         other = g.clone(st)
         mid = g.add_mark(other, pid, 1, "scribble", [1, 2, 3, 4, 5, 6], AV, note="Thin this line")
-        g.merge(st, g.pack_state(other), sender=AV)
+        J.merge(st, g.pack_state(other), sender=AV)
         self.assertEqual(g.mark(st, pid, 1, mid)["geom"], [1, 2, 3, 4, 5, 6])
 
 

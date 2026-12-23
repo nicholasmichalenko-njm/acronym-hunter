@@ -61,7 +61,7 @@ def _documents(ws, effort_path, M):
     changes = NS.changes_left(ws)
     more = sum(len(d["versions"]) - 1 for d in lib.docs)
     return {"typed": {"left": left, "total": len(docs)},
-            "changes": {"left": changes, "detail": f"{_n(changes, 'change')} left" if changes else "Done" if more else "No new versions"},
+            "changes": {"left": changes, "detail": f"{_n(changes, 'change')} left" if changes else "Done"} if more else {"none": "No new versions"},   # 4.313.0 (G11)
             "basis": {"sent": _sig(sorted(v["id"] for d in docs if d in lib.docs for v in d["versions"]))}}
 
 
@@ -116,11 +116,15 @@ def _shred(ws, effort_path, M):
     docs, marked = _shred_docs(ws), ws.get(MARKED) or {}
     if not docs:
         return {}
-    back = RS.Queue(ws.root).load().open_items()
-    qs = Q.items(R.Record(ws.root))
-    still = sum(1 for q in qs if q.get("status") != "Answered")
-    return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left"},
-            "questions": {"left": still, "detail": f"{still} open" if still else "None open"},
+    queue = RS.Queue(ws.root).load()
+    back = queue.open_items()
+    rec = R.Record(ws.root)
+    qs = Q.items(rec)
+    new, wait = len(Q.unsent(rec)), len(Q.waiting(rec))   # 4.320.0 (QA-1, call i): one with the customer waits on others
+    came = len(__import__("qaanswers").to_review(rec))     # 4.321.0 (QA-2): an answer nobody reviewed is ours to do
+    # 4.313.0 (G11): a line with nothing to do is not counted, so Shred is not 2 of 3 done before it is opened
+    return {"resolved": {"left": len(back), "detail": f"{len(back)} left" if back else "None left", "begun": True} if queue.items else {"none": "No amendment changed a marked piece"},
+            "questions": {"left": new + came, "wait": wait, "detail": ", ".join(x for x in (f"{new} to send" if new else "", f"{_n(came, 'answer')} to review" if came else "", f"{wait} with the customer" if wait else "") if x) or "None open", "begun": True} if qs or came else {"none": "No question asked"},
             "read": {"parts": [{"key": d["id"], "name": d["name"], "basis": d["versions"][-1]["id"],
                                 "marked": marked.get(d["versions"][-1].get("file")) or ""} for d in docs]}}
 
@@ -194,12 +198,25 @@ def _readings(ws, effort_path, drafts, newest):
         e = kept.get(r["volume"]) or None
         reads[r["volume"]] = (any(c.get("version") == v.get("id") if c.get("version") else c.get("file") == base for c in h[-1:]),
                               bool(e) and e.get("draft") == base)
-        vols[r["volume"]] = None if e is None else [f for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+        vols[r["volume"]] = None if e is None else ([f for f in e.get("findings") or [] if f.get("kind") in FX.KINDS]
+                                                    + [{"kind": "undone"}] * undone(effort_path, r["volume"], base))
     return reads, vols
 
 
 def _unanswered(finds):
     return None if finds is None else (sum(1 for f in finds if not f.get("answer")), len(finds))
+
+
+def undone(effort_path, volume, draft):
+    """4.315.0 (BD-E): choices made on purpose that this draft undid and nobody answered yet (on_purpose.json)."""
+    import json
+    import onpurpose as ONP
+    try:
+        with open(ONP.shared_path(effort_path), encoding="utf-8") as f:
+            e = (json.load(f).get("volumes") or {}).get(volume or "") or {}
+        return int(e.get("undone") or 0) if e.get("draft") == draft else 0
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0
 
 
 def draft_acronyms(ws, effort_path, M, drafts):
@@ -222,7 +239,7 @@ def draft_acronyms(ws, effort_path, M, drafts):
             n = by.get(f"{DV.FROM}: {r['volume']}") or by.get(os.path.basename(r["file"])) or (by.get(was.get("file")) if was and not ok else None)
             decided = tuple(n) if n else (0, 0) if by or e.get("left") == 0 else None
             fs = vols[r["volume"]] if fresh else None
-            old = vols[r["volume"]] if was and not ok and first.get(r["volume"]) == was.get("file") else None
+            old = [f for f in vols[r["volume"]] or [] if f.get("kind") != "undone"] if was and not ok and first.get(r["volume"]) == was.get("file") else None   # an undone choice is the new draft's
             out[r["volume"]] = {"scanned": (0 if ok else 1, 1), "was": (labels.get(was.get("version")) or was.get("file") or "an earlier draft") if was else "",
                                 "decided": decided if ok else None, "firstuse": _unanswered(fs),
                                 "last": {"scanned": (0, 1), "decided": decided, "firstuse": _unanswered(old)} if was and not ok else None}
@@ -285,6 +302,7 @@ def decided(rec, left, total, who=None, by=None):
 
 # ------------------------------------------------------------------ graphics, redlines, submission
 def _graphics(ws, effort_path, M):
+    import grjoin as J
     import grmodel as G
     import grstore as GS
     folder = ws.p("graphics_review")
@@ -296,7 +314,7 @@ def _graphics(ws, effort_path, M):
     pics = [p for p in G.live_pictures(st.load(st.current())) if G.newest(p)]
     if not pics:
         return {}
-    n = sum(G.open_count(G.newest(p)) for p in pics)
+    n = sum(J.open_in(p) for p in pics)
     ok = sum(1 for p in pics if G.strictest(G.newest(p)) in (G.APPROVED_AS_IS, G.WITH_CHANGES))
     return {"threads": {"left": n, "detail": f"{n} open" if n else "None open"}, "approved": {"left": len(pics) - ok, "total": len(pics)}}
 

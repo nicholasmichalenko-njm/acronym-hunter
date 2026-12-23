@@ -8,6 +8,8 @@ the effort's folder. Kept in the effort's record (record.json "postsub"). Rules 
 """
 import datetime, getpass, json, os, uuid
 
+import duedate as DD
+
 STATUS = ("Not started", "In progress", "Done", "Not needed")
 DEFAULT_FILE = "postsub_default.json"
 BUILT_IN = (
@@ -71,13 +73,13 @@ def _item(text, owner="", days=0):
 
 
 def base_date(rec):
-    """The day due dates count from: when it was submitted, else the effort's due date; None without either."""
+    """The day due dates count from: when it was submitted, else the effort's due date (its own, or the
+    one the customer's documents give); None without either."""
     import effortrec as R
     d = rec.data.get("postsub") or {}
-    for v in (d.get("submitted", ""), rec.data.get("due", "")):
-        if v:
-            return R.parse_date(v[:10])
-    return None
+    if d.get("submitted"):
+        return R.parse_date(d["submitted"][:10])
+    return DD.of(rec).date                               # 4.312.0 (G3): the date read from the documents counts too
 
 
 def due_of(rec, it):
@@ -174,9 +176,9 @@ def export_xlsx(rec, path, effort="", who=None):
     ws["A1"] = f"{effort} post-submission checklist" if effort else "Post-submission checklist"
     ws["A1"].font = Font(bold=True, size=16, color=navy)
     sub = d.get("submitted", "")
-    due = rec.data.get("due", "")
+    due = DD.of(rec)
     meta = [("Submitted", sub.replace("T", " ") if sub else "Not marked yet"),
-            ("Proposal due", R.due_text(due, rec.data.get("zone", "")) if due else "Not set"),
+            ("Proposal due", due.words or "Not set"),
             ("Exported", f"{datetime.datetime.now():%Y-%m-%d %H:%M} by {who or getpass.getuser()}")]
     done, total, nlate = progress(rec)
     meta.append(("Progress", f"{done} of {total} done" + (f", {nlate} late" if nlate else "")))

@@ -30,7 +30,8 @@ import techedit as T
 import techsheet as TS
 import xrefchanges as XC
 import xrefreview as XR
-from . import design as D
+from . import design as D, editedoffer
+from .draftfollow import follow
 from .techkeep import Keeps
 from counted import s as _pl
 
@@ -72,6 +73,8 @@ class TechEditPage(QWidget, Keeps):
                                "each with a comment, in a dated copy beside the draft; accepted cross-references go to Word's "
                                "Apply Cross-reference Fixes")
         top.addWidget(self.b_copy); top.addWidget(self.b_run)               # 4.309.0: last on the right
+        v.addWidget(editedoffer.line(self))                                 # 4.312.0 (G7): the edited copy, the next draft
+        self.draft.currentIndexChanged.connect(lambda _i: editedoffer.show(self))
         flt = QHBoxLayout(); v.addLayout(flt)
         self.f_group = QComboBox(); self.f_group.addItem("Every kind"); self.f_group.addItems(list(T.GROUPS) + [FSP.BY_EYE])
         self.f_level = QComboBox(); self.f_level.addItems(["Fix and Check", T.FIX, T.CHECK])
@@ -173,8 +176,14 @@ class TechEditPage(QWidget, Keeps):
         self.draft.blockSignals(True); self.draft.clear()
         for f in self.files:
             self.draft.addItem(os.path.basename(f), f)
-        i = self.draft.findData(keep)
+        new = follow(self, keep)
+        if new != keep and self.found:                       # 4.313.0 (G13): findings are open, so the draft stays until he picks
+            self.host.status(f"The next draft is in: {os.path.basename(new)}. Pick it in Draft when you are done with these findings.")
+            new = keep
+        i = self.draft.findData(new)
         self.draft.setCurrentIndex(max(0, i)); self.draft.blockSignals(False)
+        follow(self, self.draft.currentData())
+        editedoffer.show(self)
         self.fill()
 
     def add_files(self, paths=None, run=False):
@@ -678,6 +687,7 @@ class TechEditPage(QWidget, Keeps):
                 diag.swallowed()
                 word = " The cross-reference fixes could not be written for Word."
         self.keep(made, made=True)
+        editedoffer.show(self)
         diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])
         self.host.toast(f"{os.path.basename(out)}: {got['changes']} tracked change{_pl(got['changes'])}, {got['comments']} comment{_pl(got['comments'])}"
                         + (f", {got['skipped']} left out (the draft changed since the review)" if got["skipped"] else "") + "." + word)

@@ -28,7 +28,7 @@ import keydatemark as KM
 from . import design as D
 from . import shredcardview as CV
 
-WIDTH = 300                      # the menu's width; the page keeps the rest
+WIDTH = 304                      # the menu's width; the page keeps the rest (4.324.0: 300 to 304, for the focus edge in a button's size)
 OWN = 96 / 72                    # the page at its own size: a point of the PDF at the screen's 96 pixels to the inch
 KEEP_KEYS = ("Return", "Esc", "Ctrl+A")     # the page's keys that stay in the menu's mode (answer 1: Enter and Esc)
 FOLD_FILE = "shred_menu.json"    # the groups folded, on this PC (To confirm 2)
@@ -405,6 +405,8 @@ def _top(page, f, rows):
         marks = [w for w in marks if w != WHAT["heading"]] + ["Customer Doc Heading: " + CS.label(CS.heads(M)[it["id"]])]
     m = QLabel("Marked: " + (", ".join(marks) if marks else "nothing yet")); m.setWordWrap(True)
     m.setStyleSheet(f"color:{D.tokens()['muted']};"); col.addWidget(m); f.marked = m
+    if one:
+        __import__("skqt.shredanswers", fromlist=["x"]).fill(page, f, col, it)      # 4.321.0 (QA-2)
     GO = __import__("skqt.shredgoes", fromlist=["x"])
     gl = GO.top_line(page, rows)                         # 4.128.0 (SM3): its lead, or what goes with it
     f.goes_line = QLabel(gl) if gl else None
@@ -421,15 +423,19 @@ def _top(page, f, rows):
     GO2 = __import__("skqt.shredgoesto", fromlist=["x"])
     sug = CP._suggested_kind(page, it) if one and not CM.kinds_of(it) else ""
     fmt = one and not CM.kinds_of(it) and not _on(page, "format", rows) and CP.suggests_format(page, it)      # 4.303.0 (SF-1)
-    if sug or fmt:
-        words = f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})" if fmt else dict(CM.KINDS).get(sug, sug)
+    SH = __import__("skqt.shredhow", fromlist=["x"])
+    how = SH.cat(page, it) if one and not CM.kinds_of(it) else ""      # 4.312.0 (G6): how or when it is handed in
+    if sug or fmt or how:
+        words = SH.words(it, how) if how else f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})" if fmt else dict(CM.KINDS).get(sug, sug)
         f.suggested = QLabel("Suggested: " + words); f.suggested.setWordWrap(True)
         f.suggested.setStyleSheet(f"color:{D.tokens()['accent']};font-style:italic;")
         f.suggested.setToolTip("The app's suggestion. Nothing is marked until you take it")
         col.addWidget(f.suggested)
     if one:
         GO2.fill(page, f, col, it, sug, fmt)                          # 4.304.0 (SF-2): Goes to, on every piece
-    if sug:
+    if how:
+        f.goes_to = QLabel("Goes to: " + SH.GOES[how]); col.addWidget(f.goes_to)
+    if sug or how:
         f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
         col.addWidget(f.take)
     NY = __import__("skqt.shrednotyet", fromlist=["x"])

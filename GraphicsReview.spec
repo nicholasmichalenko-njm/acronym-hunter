@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 # Graphics Review (GR1, open item 162), built by build.ps1 -App review (AH_APP=review). A second program from
 # Stationkeeper's code, like Stationkeeper Training, but slim: graphicsreview_main.py, its skqt modules (gr*.py),
-# grmodel.py, grstore.py, skreviewfile.py (reads GR1's first .skreview files) and the shared network guard
+# grmodel.py, grjoin.py, grstore.py, skreviewfile.py (reads GR1's first .skreview files) and the shared network guard
 # (netguard.py), on Qt Core, Gui, Widgets and Svg (SVG pictures). No engine (app_gui), no reader (Tesseract, docTR),
 # no Word engine, no PDF, Excel or picture packages. Its own spec because it shares no payload with
 # Stationkeeper.spec; the lean and network rules below are the same as Stationkeeper's.
@@ -78,8 +78,8 @@ a = Analysis(
            ('README.txt', 'docs'), ('OVERVIEW.md', 'docs'), ('SECURITY.md', 'docs')]
           + [('assets/brand/' + f, 'assets/brand') for f in (sorted(os.listdir('assets/brand'))
              if os.path.isdir('assets/brand') else []) if f.startswith('logo_') and f.lower().endswith('.png')],   # 4.202.0: every look's file; branding keeps three logos
-    hiddenimports=['skqt.grwin', 'skqt.grcanvas', 'skqt.grfiles', 'skqt.grthreads', 'skqt.grdialogs', 'skqt.grstyle', 'skqt.gredition',
-                   'skqt.logoplate', 'skqt.grsize', 'skqt.winfit', 'skqt.motion', 'skqt.titlecase', 'techheads', 'grmodel', 'grstore', 'skreviewfile', 'netguard', 'PySide6.QtSvg'],
+    hiddenimports=['skqt.grwin', 'skqt.grcanvas', 'skqt.grfiles', 'skqt.grthreads', 'skqt.grdialogs', 'skqt.grstyle', 'skqt.gredition', 'skqt.grcompare', 'skqt.grpacks',
+                   'skqt.logoplate', 'skqt.grsize', 'skqt.winfit', 'skqt.motion', 'skqt.titlecase', 'techheads', 'grmodel', 'grjoin', 'grstore', 'skreviewfile', 'netguard', 'PySide6.QtSvg'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

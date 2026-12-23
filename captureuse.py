@@ -46,7 +46,7 @@ MARKS = {
 # capture in Shred's Capture menu, where it is kept in the words the menu shows, and the page that reads it with its
 # proof. tests/test_captureuse4210.py fails when a capture has no entry or its reader is gone.
 CAPTURES = {
-    "contact": ("the Overview's Customer card", [("overview", "skqt/overviewpage.py", "rec.contacts()")]),
+    "contact": ("the Overview's Customer tab, under People", [("custinfo", "skqt/custinfopage.py", "CI.contacts(rec)")]),
     "submit": ("Submission Check > Submission Checklist", [("requirements", "skqt/custdocs.py", "c.reg.rows()")]),
     "format": ("Submission Check > Submission Checklist", [("requirements", "skqt/custdocs.py", "c.reg.rows()")]),
     "acronym": ("Acronyms > List", [("acrlist", "skqt/effortlistpage.py", "self.L.rows")]),
@@ -62,7 +62,8 @@ CAPTURES = {
                   [("requirements", "skqt/custdocs.py", "c.reg.rows()"), ("drafts", "pagebudget.py", '"Page limit"')]),
     "deliverable": ("Overview > Deliverables", [("deliverables", "skqt/custdocs.py", "DL.items(")]),
     "detail": ("the Overview's banner, under the effort's name", [("overview", "skqt/brandview.py", "BR.identity(rec)")]),
-    "hot": ("The Overview's Evaluation criteria card, under Hot buttons", [("evalcrit", "skqt/evalpage.py", "F.hot_buttons(r)")]),
+    "hot": ("Evaluation Criteria, under Hot buttons, and the Overview's Customer tab, under What They Stress",
+            [("evalcrit", "skqt/evalpage.py", "F.hot_buttons(r)"), ("custinfo", "skqt/custinfopage.py", "CI.stressed(rec)")]),
     "other": ("Submission Check > Submission Checklist", [("requirements", "skqt/rulesdates.py", "Other submission detail")]),
     "written": ("Submission Check > the report > The RFP's written rules", [("checks", "skqt/checkspage.py", "The RFP's written rules")]),
     "unit": ("Acronyms > List, as Type Unit, and the Units of Measurement table", [("acrlist", "units.py", "to_effort_list")]),   # 4.153.0

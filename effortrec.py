@@ -860,7 +860,7 @@ class Record:
             c = {"id": _id(), "kind": kind, "value": value, "source": _clean(source), "at": _now(), "who": _who(who)}
             lst.append(c); have.add((kind, value.casefold())); added.append(c)
         if added:
-            self.log("customer", f"Customer information added: {', '.join(c['kind'].lower() for c in added)}", who=who)
+            self.log("customer", f"Added to the customer profile: {', '.join(c['kind'].lower() for c in added)}", who=who)
             self.save()
         return added
 

@@ -67,8 +67,9 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
     ("home", "The app opens here. With nothing open, drop a document on the dashed box, use Choose a file..., or click a "
              "door: Acronyms (the customer's document or ours), Shred to setup (the customer's; efforts only) or Check a "
              "document (ours, against the standards; it changes nothing). The door and where the work goes are asked in one "
-             "step: the one open now first, another effort or program, a new effort or a new program."),
-    ("home", "With an effort open, Where Things Stand shows how far each job and each draft is; its one orange button goes to where you stopped. The doors are a row under it; a program shows Acronyms and Check a document. "
+             "step: the one open now first, another effort or program, a new effort or a new program. With nothing open, Acronyms "
+             "asks for no effort: the finds open straight away, and closing them asks whether to add them to an effort or let them go."),
+    ("home", "With an effort open, Where Things Stand shows how far each job and each draft is; its one orange button goes to where you stopped. Mine shows only your jobs. The doors are a row under it; a program shows Acronyms and Check a document. "
              "All tools opens Quick tools. The effort's steps show in the menu while an effort is open."),
     ("tools", "The Overview's three doors lead to what is most often done with a document; Quick tools keeps every tool."),
     ("assign", "Select a piece and its bar opens in the right margin, level with it: the suggested type first, then the other "
@@ -103,8 +104,10 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
                "a title typed in a row is a new heading, and a deleted heading waits in the same list."),
     ("outline", "Until a start is chosen, Outline lists each piece typed Structure, then each piece only suggested as "
                   "Structure (marked Suggested), in the customer's words with where it is: Use it, or Show on its page. Using a "
-                  "suggested piece types it Structure. Use all of them... reads every typed piece. With none, Outline says No "
-                  "piece sets the structure yet; Go to Shred opens Shred to type one."),
+                  "suggested piece types it Structure. Use all of them... reads every typed piece. With none, Use the "
+                  "customer's headings... lists every heading they wrote: tick all of them or some. Mark a piece in Shred is "
+                  "there for a piece that was missed. With no headings of theirs, No piece sets the structure yet: Go to Shred "
+                  "opens Shred."),
     ("outline", "Use it on an outline that already has a structure asks first: Add to our outline, or Replace our outline, "
                   "with how many headings each adds or replaces and which placed requirements would lose their place. A "
                   "requirement that loses its place stays in the matrix, not placed."),
@@ -231,11 +234,22 @@ GRAPHICS = ("graphics", "Drafts", "Graphics",
    "Needed, In work, Done, and Answered by to link the picture that answers it (or Answers the need on the picture)."],
   ["Documents", "Acronyms"])
 
+CUSTOMER = ("custinfo", "Overview", "Customer",
+  "The customer as a profile: who they are and who buys, the people there, what is being bought, the dates and where the "
+  "proposal goes, and what they stress.",
+  "You need a name, a number or a date of the customer's, or found one to add.",
+  ["Click a value to change it. Enter keeps it; Esc leaves it as it was. Only the proposal manager changes Proposal due.",
+   "Under each value is where it came from. In Shred, Customer info takes a value from the customer's own words, with its page.",
+   "A tag names what in the app uses a value. No tag: only this page, the effort workbook and the backup's copy have it.",
+   "+ Contact adds a person. Click a person's name to change them.",
+   "The line at the end says how many are not filled in. Click it for the list, with where each is usually found."],
+  ["Customer, Solicitation number and Proposal due are the same values as on Effort Settings."])
+
 CALENDAR = ("calendar", "The effort", "Calendar",
   "Every dated thing in the effort on one page: the month with each such day marked, the list of the day you pick, "
   "and the next dated things. The due date, questions due, stages, gate goals, tasks, reviews and meetings feed it "
   "by themselves.",
-  "Daily. It is also the right column of the Overview.",
+  "Daily. It is the first view of Schedule, a tab of the Overview; the next dates also show beside Where Things Stand.",
   ["Click a day for its list. Today brings the month and the list back to today. Add a date... adds a due date, a "
    "meeting, a review or a milestone on the day picked.",
    "Set the due date by clicking it at the top of the Overview. A task's date is set on Tasks.",
@@ -243,10 +257,10 @@ CALENDAR = ("calendar", "The effort", "Calendar",
    "on this page a few seconds after you save. A due date or a stage typed in Excel waits for the proposal manager.",
    "With no effort open the page lists every effort's dates, each naming its effort; Open on a row (or a double-click) "
    "opens that effort on its Calendar. With one open, Other efforts lists the rest under it. A program has no calendar."],
-  ["The Overview's All cards tab keeps the calendar card with the calendar file (.ics)."])
+  ["Schedule opens on the view you used last: Calendar, Tasks or Meetings."])
 
 TASKS = ("tasks", "The effort", "Tasks",
-  "One page, two views. This effort lists its tasks by gate, late ones first. Mine, across efforts lists one person's "
+  "The second view of Schedule, a tab of the Overview. This effort lists its tasks by gate, late ones first. Mine, across efforts lists one person's "
   "items in every effort on this PC as Late, Today, This week and Later.",
   "Many times a day: what is mine, what is late, what to chase.",
   ["Add a task... takes what, who, by when and what it is about.",
@@ -276,24 +290,28 @@ GLOBALSTD = \
 
 AUTHORS = ("authors", "Overview", "Authors",
   "The proposal manager's tab on the Overview (the at-a-glance line opens it): one row per author with what is out, what is back and what is late, late first, and a "
-  "line for the whole effort above. An author is anyone who leads or writes a section in Setup, or who owns a data call.",
+  "line for the whole effort above. Everyone on the effort's people has a row; someone with no section and nothing owed comes last."
+  " A section's lead is set in Matrix.",
   "Any day you ask: who owes me what, and who is late?",
-  ["Read the line at the top, then the rows: Out is what the author has, Back is what came back, Late is out and past its "
+  ["Add people... puts names on the effort: type them once, and every list of names offers them. It is the button on the empty "
+   "tab, and under More after that.",
+   "Sections says what each person leads or writes, or No Section Yet. Give a section in Matrix opens the matrix By section: "
+   "double-click a section's Lead and pick the person.",
+   "Read the line at the top, then the rows: Out is what the author has, Back is what came back, Late is out and past its "
    "due date, Not sent yet is waiting for you.",
    "Pick an author: their items are listed below, the late ones first, with a line saying when their packet was last "
    "sent. Double-click an item to see or change it.",
    "Send author packets... writes one Word file per author, the author packet, for the authors picked, or for everyone "
    "with something owed or changed when no row is picked. You send the files; the app contacts nobody.",
    "The packet reads in the order an author works: Your assignment (sections, role, pages, dates and a numbered list of "
-   "what to hand back), Your tasks (a storyboard for each section they lead, then their data calls, each with boxes to "
-   "fill), and What you need to know (the customer's words, how each section is scored, objectives, hot buttons, themes, "
+   "what to hand back), Your tasks (a storyboard for each section they lead, with boxes to fill, then anything else you asked them "
+   "for), and What you need to know (the customer's words, how each section is scored, objectives, hot buttons, themes, "
    "answers and facts).",
    "A second packet asks only for what is still owed and starts with what changed since the last one.",
-   "Read answers... takes the returned files and reads each in one go: a data call answer goes back on its data call, "
+   "Read answers... takes the returned files and reads each in one go: an answer goes back to what was asked, "
    "and a storyboard's boxes go onto its section's storyboard. Reading a file twice changes nothing.",
    "A storyboard that went out is on its lead's row: Out until all four boxes are back, then Back; Late once its "
    "section's date has passed. Double-click it under the rows to read what it holds.",
-   "More > Add a data call... asks the author picked for what a section needs.",
    "An author can ask back: every task in a packet has a box under it named A question for the proposal manager, and Your "
    "assignment has one for anything general. Read answers... puts them in the Question log, the second tab: pick one "
    "and press Answer... The answer goes out at the top of that author's next packet, once; one tick sends it to every "
@@ -342,6 +360,8 @@ GRAPHICSREVIEW = ("graphicsreview", "Effort", "Graphics Review",
   ["Upload pictures with the plus beside FILES, or drop them on the page.",
    "Pick a tool above the picture and draw; every mark has a thread in Comments.",
    "File > Export sends a pack to authors; open the pack they send back to bring their marks into this effort.",
-   "Check acronyms (beside the zoom) outlines terms not on the effort's list (amber) or in a wrong form (red). It saves "
-   "and decides nothing: acronyms are decided on the draft."],
+   "On a new version, press Fixed or Not Fixed on each comment from the version before, and use the row above the picture "
+   "to compare the two.",
+   "Check Picture (beside the zoom) outlines terms not on the effort's list (amber) or in a wrong form (red), and text that "
+   "looks too small when printed (blue). It decides nothing: acronyms are decided on the draft."],
   ["The review is kept in the effort's folder and moves with the effort."])

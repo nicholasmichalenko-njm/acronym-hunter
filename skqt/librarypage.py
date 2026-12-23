@@ -150,7 +150,7 @@ class LibraryPage(QWidget):
         split.addWidget(mid)
         # the selected document
         self.side_area = QScrollArea(); self.side_area.setWidgetResizable(True); self.side_area.setMinimumWidth(330)
-        side = QWidget(); self.side = QVBoxLayout(side); self.side.setAlignment(Qt.AlignTop); self.side.setSpacing(D.SPACE["s"])
+        side = QWidget(); self.side = __import__("skqt.adaptive", fromlist=["x"]).TopColumn(side); self.side.setSpacing(D.SPACE["s"])
         self.side_area.setWidget(side)
         self.d_name = D.label("Click a document", "title"); self.side.addWidget(self.d_name)
         self.d_info = D.label("", "muted"); self.side.addWidget(self.d_info)
@@ -1003,6 +1003,8 @@ class LibraryPage(QWidget):
                 __import__("skqt.docgroups", fromlist=["x"]).ask_package(self, made, getattr(self, "package_answer", None))
             from .intakesummary import after_add                     # 4.85.0
             self.last_summary = after_add(self, plan, made, sums)
+            if focus:                                                # 4.313.0 (G12): one line with the next step
+                __import__("skqt.nextline", fromlist=["x"]).added(self.host, plan, made)
         then, self.then = getattr(self, "then", None), None   # 4.52.0: Shred to setup goes on to Shred once the add ends
         then(made) if then is not None else None
 

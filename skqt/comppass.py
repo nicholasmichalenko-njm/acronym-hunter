@@ -161,7 +161,7 @@ def _suggested_kind(page, it):
 def suggests_format(page, it):
     """4.303.0 (SF-1): the piece only sets formatting (a font, margins, a page limit), and nobody has said so yet."""
     from . import typechips as TC
-    return TC.suggested(page, it) == "rule"
+    return TC.suggested(page, it) == "rule" and page.sg[it["id"]].get("cat") == "fmt"
 
 
 def take_format(page, it):
@@ -455,7 +455,7 @@ def fact(page, label, replace=None):
         return None
     if out == "set":
         diag.activity("customer_fact_captured")
-        page.host.status(f"Customer information: {label} is \u201c{value[:80]}\u201d. Change it on Overview > Customer information.")
+        page.host.status(f"Customer profile: {label} is \u201c{value[:80]}\u201d. Change it on Overview > Customer.")
     elif out == "same":
         page.host.status(f"{label} is unchanged.")
     return out
@@ -603,6 +603,9 @@ def enter(page):
         return go_next(page)
     it = rows[0]
     took = 0
+    SH = __import__("skqt.shredhow", fromlist=["x"])                  # 4.312.0 (G6): how or when it is handed in
+    if not CM.kinds_of(it) and SH.cat(page, it):
+        return 1 if SH.take(page, it) else 0
     if not CM.kinds_of(it) and suggests_format(page, it):  # 4.303.0; 4.305.0 (SF-3): one the effort does not meet is his to choose
         SFM = __import__("skqt.shredformat", fromlist=["x"])
         if SFM.waits(page, it):

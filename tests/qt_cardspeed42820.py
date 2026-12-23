@@ -115,18 +115,18 @@ check("layout A: a row per kind under its heading: Not a term here, Never a term
 check("... each choice a tile with its icon; Add orange, Author review purple beside it", b.main.property("kind") == "primary"
       and isinstance(b.four["later"], CT.Tile) and b.four["later"].kind == "review"
       and abs(b.four["later"].geometry().center().y() - b.main.geometry().center().y()) <= 3)
-check("... the rows' colors: slate, amber, blue", [r.tiles[0].kind for r in (b.here_row, b.never_row, b.change_row)]
+check("... the rows' colors: slate, red (4.318.0; amber before), blue", [r.tiles[0].kind for r in (b.here_row, b.never_row, b.change_row)]
       == ["here", "never", "change"])
 tiles = b.findChildren(CT.Tile)
-check("every tile's short word fits it; its full name and what it does are its hover", tiles and all(CT.fits(x.words, x.font())
+check("every tile's short word fits it; its full name and what it does are its hover", tiles and all(x.fits()
       for x in tiles) and all(x.toolTip().startswith(x.text()) for x in tiles if x.isEnabled()),
-      [x.words for x in tiles if not CT.fits(x.words, x.font())])
+      [x.words for x in tiles if not x.fits()])
 check("... and there is room for two lines of the Windows type, 26 px (the first PC build's fault)", CT.TILE_H - CT.WORDS_Y - 2 >= 26
       and CT.ICON_Y + 18 <= CT.WORDS_Y, (CT.TILE_H, CT.WORDS_Y))
 check("... no hover names a key that is not set (4.281.0)", not any("(key" in x.toolTip() or "(X)" in x.toolTip() for x in tiles))
 for r in (b.here_row, b.never_row, b.change_row):
-    ys = {x.mapTo(b, QPoint(0, 0)).y() for x in r.tiles}
-    check(f"at the default width the {r.head} row is one line", len(ys) == 1, ys)
+    ys = [x.mapTo(b, QPoint(0, 0)).y() for x in r.tiles]     # 4.318.0: three small ones to a line
+    check(f"at the default width the {r.head} row has three to a line", all(ys[i] == ys[i // 3 * 3] for i in range(len(ys))), ys)
 check("a picture find: Misread and Not text can be pressed", b.why["misread"].isEnabled() and b.why["nottext"].isEnabled())
 h_pic, order_pic = b.height(), [x.text() for x in b.never_row.tiles]
 y_edit_pic = b.b_fix.mapTo(b, QPoint(0, 0)).y()
@@ -181,7 +181,7 @@ CM.minimize(op); app.processEvents()                       # 4.296.0: the bar an
 q = op.quick
 check("a clicked find: four icon buttons right under it", q is not None and q.isVisible() and len(q.btns) == 4)
 r = op.sel_rect().translated(op.text.viewport().geometry().topLeft())
-check("... under the find (or above it), never over it", q.geometry().top() >= r.bottom() or q.geometry().bottom() <= r.top(),
+check("... at the find, never over it (CC-A: beside it when that covers fewer finds)", not q.geometry().intersects(r),
       (q.geometry(), r))
 check("... a typed find: the third is Ordinary word", q.third == "ordinary")
 t = b.terms[0]

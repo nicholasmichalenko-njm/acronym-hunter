@@ -96,7 +96,7 @@ class _CustFacts(_Row):
         lab = _pick(typed, self.labels())
         if lab is None:
             where = "on the Effort tab" if _pick(typed, CI.SHARED) else "one of the facts listed on Allowed values"
-            return None, [("Fact", raw.get("Fact"), f"a fact of Customer information: {where}")]
+            return None, [("Fact", raw.get("Fact"), f"a fact of the customer profile: {where}")]
         return {"label": lab, "value": words(raw.get("Value"), 400), "filled": self._filled(raw)}, []
 
     def cells(self, x, ctx):
@@ -115,7 +115,7 @@ class _CustFacts(_Row):
 
     def rules(self, ctx):
         labs = tuple(self.labels())
-        return [("Fact", "list", "a fact of Customer information", labs, True)]
+        return [("Fact", "list", "a fact of the customer profile", labs, True)]
 
     def add(self, rec, x, who, ctx):
         return self.change(rec, x, ["value"], who, ctx)
@@ -464,6 +464,7 @@ class _CustQA(_Row):
         import custqa as QA
         q = {"id": x["id"], "n": len(QA.items(rec)) + 1, "status": "Draft", "sid": "", "who": _who(who, ctx), "at": _now(), "history": []}
         q.update({f: x[f] for f in self.fields if f != "status"})
+        q["to_review"] = bool(q["answer"])                   # 4.321.0 (QA-2)
         rec.data.setdefault(QA.KEY, []).append(q)
         self._status(q, x["status"], who, ctx)
         if q["answer"] and q["status"] != "Answered":
@@ -480,6 +481,8 @@ class _CustQA(_Row):
                 self._status(q, x[f], who, ctx)
             else:
                 q[f] = x[f]
+        if "answer" in fields:                               # 4.321.0 (QA-2): typed in Excel, reviewed in the app
+            q["to_review"] = bool(x["answer"])
         if "answer" in fields and x["answer"] and q.get("status") != "Answered":
             self._status(q, "Answered", who, ctx)
         return True
@@ -709,12 +712,13 @@ TABS = (_CustFacts(), _People(), _Team(), _DataCalls(), _CustQA(), _Deliverables
 KEYS = tuple(t.key for t in TABS)
 README = (
     "Customer tab: one row a fact about the customer and the buy. Type in Value; From and Where to look are the app's. "
-    "Customer, Solicitation number and the due date are on the Effort tab. In the app: Overview, Customer information.",
+    "Customer, Solicitation number and the due date are on the Effort tab. In the app: Overview, Customer.",
     "Customer people tab: one row a person at the customer. A name, or an e-mail or phone, is enough; pick a role or type your own.",
     "Effort Response Team tab: one row a person on our team, with their role on this effort. A name is enough.",
     "Data calls tab: one row a data call. What we need is enough; the app fills the code (DC-1, DC-2 ...) and a Draft status.",
     "Customer Q&A tab: one row a question for the customer, in the order they will be sent. A question, or the customer's "
-    "wording in RFP text, is enough; the app fills the number.",
+    "wording in RFP text, is enough; the app fills the number. An answer typed here is reviewed in the app (Customer Q&A, Answers), "
+    "where the other companies' questions and answers are too.",
     "Deliverables tab: one row a deliverable. A name is enough; the app reads its kind from the name.",
     "Wall of Truth tab: this effort's facts and the one way to write them. What and Value are enough. The team's wall stays in the app.",
     "A row deleted from these tabs, or from Calendar, Tasks, Meetings, Topics or Notes, stays in the effort and waits for the "

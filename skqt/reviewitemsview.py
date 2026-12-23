@@ -34,7 +34,7 @@ class ReviewItemsDialog(QDialog):
         self.setWindowTitle("Shred: decisions and captures"); self.resize(1080, 680)
         v = QVBoxLayout(self)
         v.addWidget(D.label("What Shred offers and how it looks. A built-in still does what it always did (a contact goes to "
-                            "Customer information); its name, key, color and showing are yours. Saved on this PC; the Global defaults "
+                            "the customer profile); its name, key, color and showing are yours. Saved on this PC; the Global defaults "
                             "carries the team's captures.", "muted"))
         self.tabs = QTabWidget(); v.addWidget(self.tabs, 1)
         # decisions

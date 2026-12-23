@@ -12,7 +12,7 @@ TOPICS = [
    "Redlining, Submission Check). Any of them can be used at any point. With no effort open, such a page says what it is for and offers Open or create an effort.",
    "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Global Lists, Templates, "
    "Page Layout, Styles and Quick Parts. Settings is last. Check a Draft is a Quick tool and a button on Drafts. A page's "
-   "parts are tabs under its title: Calendar and Tasks are tabs of Overview.",
+   "parts are tabs under its title: Schedule, a tab of Overview, holds Calendar, Tasks and Meetings.",
    "Working on, at the top of the menu, starts an effort or a program, switches to another, and opens Efforts and Programs and My Work.",
    "Your role decides which of the team's tools show.",
    "Start an effort or a program from the top of the menu or from the Overview with nothing open, or open one you already have. An effort holds a proposal's work; a program holds a program's documents.",
@@ -57,9 +57,9 @@ TOPICS = [
   ["Each effort keeps its own decisions, lists and settings. Nothing crosses between efforts.",
    "The card shows the stage, the due date and what needs attention."]),
  ("home", "Overview", "Overview",
-  "Where the effort stands, on one page: the numbers on top, the stage and its gate, submission requirements, gate "
-  "goals, tasks, questions, the calendar, deliverables, compliance coverage, who has what, and the timeline. The header "
-  "stays at the top while the cards scroll.",
+  "Where the effort stands. Its tabs are Where Things Stand, Customer, Customer Q&A, Schedule (Calendar, Tasks and "
+  "Meetings) and Authors. The first one opens by itself: a row for every job, the customer's card, the next dates and "
+  "the deliverables. The header stays at the top while the page scrolls.",
   "Every day: see what is due and what is behind, add tasks and questions, and move the effort to its next stage.",
   ["Read the header: the stage with its gate and how many goals are open (click it for the goals), sensitivity, the "
    "countdown to the customer's due date in your time zone and the submission's. Condense keeps only the essentials.",
@@ -148,7 +148,7 @@ TOPICS = [
   ["Open Effort Backup at the foot of the menu. Back up now makes a backup at once. Change the folder... picks where every effort's backup is kept.",
    "Put back an earlier copy... lists the copies; what you have now is kept as a copy first."], ["Backups also run on their own after each change."]),
  ("meetings", "Overview", "Meetings",
-  "Meetings for this effort: who was there, the notes, and the topics to follow up, each open until someone marks it "
+  "The third view of Schedule, a tab of the Overview: who was there, the notes, and the topics to follow up, each open until someone marks it "
   "considered.",
   "After a kickoff, a color team debrief, a customer call or a working session: anything said that must reach the response.",
   ["+ Meeting: give it a name, then set the date and time, the participants (Choose...) and the notes.",
@@ -188,12 +188,12 @@ TOPICS = [
    "Every extraction runs the text check: Matrix & Outline > Coverage shows it file by file."]),
  ("custqa", "Overview", "The Q&A log",
   "The formal questions you submit to the customer: their exact words and where they are, your question, its status and the answer. It is the Customer Q&A tab of the Overview.",
-  "Before the questions-due date, and when the answers come back.",
+  "Before the questions-due date, and when the answers come back. Until they are sent, the Overview has a line for them.",
   ["In Shred, select a piece (or drag across words) and use Capture > Question. It quotes the customer and the "
    "place for you.",
    "Here, edit the question, its category and owner, and move it from Draft to Approved.",
-   "Export to Word or Excel, or fill the customer's own Q&A form. Exporting can mark the questions Submitted.",
-   "When answers arrive, add each answer and the document it came in."],
+   "Export to Word or Excel, or fill the customer's own Q&A form. Exporting can mark the questions Submitted; so does Mark as Submitted.",
+   "When the customer's Q&A file is in Documents, press Read the Answers, then say what each answer does on the Answers view."],
   ["Every exported question names the customer file it is about. Owner, status and notes never go out."]),
  ("datacalls", "Overview", "Data calls",
   "What the team needs from its own experts, asked so it gets answered: what is needed, the section or requirement it "
@@ -326,7 +326,7 @@ TOPICS = [
   "the customer prescribes it, or we build it.",
   "When the shred has reached the pieces that say how the response is organized, or as soon as you have headings.",
   ["The customer prescribes it: in Shred, select the piece that sets the structure (\"shall be organized as follows\", the "
-   "volumes) and type it Structure (O). Outline lists it in the customer's words; Use it shows the headings to fix.",
+   "volumes) and type it Structure (O). Outline lists it in the customer's words; Use it shows the headings to fix. When no piece sets it, Use the customer's headings... takes all of them or some; with no headings either, it says No piece sets the structure yet.",
    "We build it: Draft headings from... the customer's headings, the SOW or PWS, the evaluation factors, or blank. "
    "Arrange them, then Structure... > Use it as our structure.",
    "+ H1, + H2 and H4 to H9... add sections; + Volume adds a volume. Structure... > Check against the required "
@@ -397,7 +397,7 @@ TOPICS = [
    "List's bar: Export the list... (Lists... and Flags (Excel)... are inside it), Add a term, Open in Excel. Notes says New or Removed since the last draft; Show: Differs from the volume's Acronyms table lists what a volume's own table and its text disagree on.",
    "First use: pick a volume; its findings are grouped by kind, Missing first use first, each group in reading order, under To decide, Accepted and Denied. Accept or Deny, here or on the First Use form in Word: one set of answers, each kept at once for the other side. Undo the last decision takes back the last Accept, Deny or Accept all. Each finding shows its words now and after the fix; Change the fix... types your own. Export copy with first-use changes writes the copy with every accepted fix as tracked changes and opens it in Word. A term needs first use only at the first-use number of uses in the running text (3 unless changed); Not counted lists the parts left out. First use is judged in paragraphs only: never a picture, a text box or a table.",
    "The small tag before a term says its type: Acro, Abb, Unit or Sym. Filled, the term has a definition; an outline, it has none yet. The legend is above the page and above each list.",
-   "Decide has two views: On the page and As a list. On the page the Decision Card opens beside the Preview, level with the find; drag it by any spot that is not a button or a box. Minimize, the short line at its top right, puts it out of view and the Quick Bar shows at each find instead; Show Decision Card brings it back. When a find has parts (LH MLG), each part has a tab under the term, with the full find last: decide any of them, one at a time, and + Part adds a tab for any other part. A part you add is boxed everywhere it is written at once, with no new scan. Add to effort list, the Not a term choices and Author review each move to the next find to decide, then the next page with finds. "
+   "Decide has two views: On the page and As a list. On the page the Decision Card opens beside the Preview, level with the find; drag it by any spot that is not a button or a box. Minimize, the short line at its top right, puts it out of view and the Quick Bar shows at each find instead, with the find's label (drag it anywhere; More opens every choice); Show Decision Card brings it back. When a find has parts (LH MLG), each part has a tab under the term, with the full find last: decide any of them, one at a time, and + Part adds a tab for any other part. A part you add is boxed everywhere it is written at once, with no new scan. Add to effort list, the Not a term choices and Author review each move to the next find to decide, then the next page with finds. "
    "The Not a term choices are Choice Rows on the Decision Card, one Choice Button each (hover one to see what it does): Not a term here (This effort, This document, This page only, Part of a word...) and Never a term (Ordinary word, Exclusion list: this effort or every effort, Not text on a picture). Ordinary words go on the shared Ordinary Words list; the Exclusion Lists hold only what you put there on purpose. Highlight a find with the words around it (18 SDS) and the Decision Card offers Make one term: 18 SDS. Under Add to effort list, a find like FAT/OAT shows its pieces as tick boxes: Add adds every one ticked; with the whole unticked, the find is tied to its first piece. Pick letters... keeps any other part. Every meaning is on the Decision Card, in the Meanings Box, which scrolls. Edit the find...: type or highlight what it should be (a longer term such as 18 SDS, or what a misread should say), and the decisions read Fix and add to effort list, Fix and mark Not a term, Fix only and Fix and mark for author review. Select finds side by side to combine them into one term.",
    "From a picture, The picture says something else... offers Part of a longer term... (VW in MOC-VW, held where they "
    "sit together), Misread letters... and Not text. Each fix also saves a training sample with the effort.",
@@ -516,7 +516,7 @@ TOPICS = [
    "Pages that do not count...: tick only what the RFP leaves out of the page limit (the cover, the TOC, the acronym "
    "list, resumes, dividers). Every page counts until you do.",
    "Press Check now. A section with nothing to fix is closed and says so, as of the last check; the others are open. A "
-   "fail says where and what to do, and Needs a person asks what only a person can answer.",
+   "fail says where and what to do, and Needs a person asks what only a person can answer, such as where the proposal goes.",
    "Double-click a line to open the page where it is fixed (the last column names it); the Report tab goes back. The line "
    "beside the counts says when the last check ran and which volume changed since. More > Export the report... writes Excel."],
   ["Markings checked: the proprietary legend on the cover and the page marking on every page (FAR 52.215-1(e)); the "
@@ -780,15 +780,15 @@ TOPICS = [
   [], []),
 ]
 
-from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW      # 3.66.0: kept apart so this file stays under 800 lines
-TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
+from .guidestudio import STUDIO, FORMATSTD, APPLYWORD, CHECKS369, VERIFY, DESIGNS, STYLES, TEAM, PATH, TEAMLIB, REDLINE, GRAPHICS, CUSTOMER, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW      # 3.66.0: kept apart so this file stays under 800 lines
+TOPICS[next(i for i, t in enumerate(TOPICS) if t[0] == "qpstd"):0] = [STUDIO, FORMATSTD, STYLES, VERIFY, DESIGNS, TEAM, TEAMLIB, PATH, REDLINE, GRAPHICS, CUSTOMER, CALENDAR, TASKS, GLOBALSTD, AUTHORS, STYLESHEET, READABILITY, TRAINING, GRAPHICSREVIEW]     # 3.84.0: Verify; 3.96.0: Team, the path
 TOPICS.insert(next(i for i, t in enumerate(TOPICS) if t[0] == "fixcopy") + 1, APPLYWORD)   # 3.67.0
 for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections in their new homes
     for _t in TOPICS:
         if _t[0] == _k and isinstance(_t[5], list):
             _t[5].append(_line)
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
-_ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home calendar tasks record meetings exportall library read compare "
+_ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home custinfo calendar tasks meetings record exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
           "acronyms acrlist lists techedit stylesheet readability graphicsreview drafts reviews truth redline rcheck exceptions "
           "deliverables finalcheck qa checks postsub keywords globalstd styles prodstd formatstd layoutstd designs qpstd studio templates profiles rules refs "

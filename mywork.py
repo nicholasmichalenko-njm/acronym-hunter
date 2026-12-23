@@ -9,7 +9,7 @@ from saydate import day as say_day
 
 KIND_WORDS = {"task": "Task", "question": "Question for you", "custqa": "Customer question", "deliverable": "Deliverable",
               "graphic": "Graphic need", "section": "Section", "requirements": "Requirements", "stage": "Stage",
-              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status"}
+              "topic": "Meeting topic", "datacall": "Data call", "draft": "Draft status", "direction": "New direction", "job": "Job"}
 
 
 def _is(person, names):
@@ -66,7 +66,10 @@ def for_effort(name, info, person, load_matrix=True):
     try:
         import custqa as Q
         for q in Q.items(rec):
-            if _is(person, q.get("owner")) and q.get("status") in ("Draft", "Approved"):
+            if _is(person, q.get("owner")) and q.get("to_review"):     # 4.321.0 (QA-2, call d): the owner can review that one
+                items.append({"kind": "custqa", "text": "Review the answer: " + (q.get("question", "") or q.get("quote", "")), "due": "", "id": q.get("id", ""),
+                              "where": q.get("answer_doc", "")})
+            elif _is(person, q.get("owner")) and q.get("status") in ("Draft", "Approved"):
                 items.append({"kind": "custqa", "text": q.get("question", "") or q.get("quote", ""), "due": "", "id": q.get("id", ""),
                               "where": f"{q.get('status', '')}, {q.get('doc', '')}".strip(", ")})
     except Exception:
@@ -87,37 +90,56 @@ def for_effort(name, info, person, load_matrix=True):
                               "where": " ".join(x for x in (g.get("status", ""), g.get("section", "")) if x)})
     except Exception:
         pass
+    M = None
     if load_matrix:
         mp = W.read_json(os.path.join(root, "settings.json"), {}).get("compliance_path") or ""
         if mp and os.path.isfile(mp):
             try:
                 import compliance as C
-                import pagebudget as PB
                 M = C.Matrix(mp).load()
-                try:                                      # 3.46.0: each section's status from the newest Draft Status read
-                    import setupread as SRD
-                    drafts = SRD.section_status(rec)
-                except Exception:
-                    drafts = {}
-                for lab in SD.sections_of(M, person):
-                    p = SD.section_people(M, lab)
-                    dr = drafts.get(lab) or {}
-                    out["sections"].append({"label": lab, "role": "lead" if p.get("lead") == person else "writer",
-                                            "pages": PB.pages(M, lab), "draft": dr.get("status", "")})
-                    if dr.get("status") in ("Not started", "Over budget", "Heading not found") or dr.get("removed"):
-                        bits = [dr["status"]] + ([f"{dr['removed']} requirement{_pl(dr['removed'])} removed"] if dr.get("removed") else [])
-                        items.append({"kind": "draft", "text": f"{lab}: " + ", ".join(bits), "due": "", "id": lab,
-                                      "where": f"read {say_day(str(dr.get('when', '')))}"})
-                mine = [it for it in M.items if it.get("decision") == "Keep" and _is(person, SD.owner_of(M, it))]
-                out["reqs"] = len(mine)
-                try:
-                    import changereview as CR
-                    wait = set(CR.Review(root).load().awaiting())
-                    out["awaiting"] = sum(1 for it in mine if it["id"] in wait)
-                except Exception:
-                    pass
+            except Exception:
+                M = None
+    try:                                                  # 4.314.0 (BD-D): jobs of the effort given to them by name
+        import jobpeople as JP
+        for key, text, state in JP.named(W.Workspace(root, name), path, person, M):
+            items.append({"kind": "job", "text": text, "due": "", "id": key, "where": state})
+    except Exception:
+        pass
+    if M is not None:
+        try:
+            import pagebudget as PB
+            try:                                      # 3.46.0: each section's status from the newest Draft Status read
+                import setupread as SRD
+                drafts = SRD.section_status(rec)
+            except Exception:
+                drafts = {}
+            for lab in SD.sections_of(M, person):
+                p = SD.section_people(M, lab)
+                dr = drafts.get(lab) or {}
+                out["sections"].append({"label": lab, "role": "lead" if p.get("lead") == person else "writer",
+                                        "pages": PB.pages(M, lab), "draft": dr.get("status", "")})
+                if dr.get("status") in ("Not started", "Over budget", "Heading not found") or dr.get("removed"):
+                    bits = [dr["status"]] + ([f"{dr['removed']} requirement{_pl(dr['removed'])} removed"] if dr.get("removed") else [])
+                    items.append({"kind": "draft", "text": f"{lab}: " + ", ".join(bits), "due": "", "id": lab,
+                                  "where": f"read {say_day(str(dr.get('when', '')))}"})
+            import qachanges as QC                    # 4.322.0 (QA-3): their sections' requirements an answer changed
+            new = {}
+            for e in QC.marks(rec):
+                new.setdefault(e["place"].get("id"), []).append(e["text"])
+            for it in (M.items if new else ()):
+                lab = next((s_ for s_ in SD.item_sections(M, it) if s_ in {x["label"] for x in out["sections"]}), "") if it.get("id") in new else ""
+                if lab:
+                    items.append({"kind": "direction", "text": f"{lab}: " + "; ".join(new[it["id"]]), "due": "", "id": it["id"], "where": QC.FLAG})
+            mine = [it for it in M.items if it.get("decision") == "Keep" and _is(person, SD.owner_of(M, it))]
+            out["reqs"] = len(mine)
+            try:
+                import changereview as CR
+                wait = set(CR.Review(root).load().awaiting())
+                out["awaiting"] = sum(1 for it in mine if it["id"] in wait)
             except Exception:
                 pass
+        except Exception:
+            pass
     # the stage the person's writing is due in: the current stage's planned end, when one is set
     st = rec.stage()
     if (out["reqs"] or out["sections"]) and st is not None:

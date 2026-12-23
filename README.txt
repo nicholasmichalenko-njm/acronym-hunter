@@ -1554,6 +1554,20 @@ SMALL FIXES: REMOVED ROWS BACK, SHRED KEYS, SCIF (4.256.0)
   - SCIF-ready warns of a synced Production Datum folder. The SCIF download leaves out Note this, Walk notes, the issue
     log, Send training data and the reader trainer.
 
+GRAPHICS REVIEW: CHECK THE LAST ROUND (4.323.0)
+  - Comments still open on v1 show on v2: first in Comments, faint on the picture. Whoever opened one, or a designer,
+    presses Fixed or Not Fixed. Not Fixed keeps it open, and it is asked again on the next version.
+  - Feedback on v1 that comes in after v2 is told and shown, never lost. When two people each upload a v2, both are kept
+    and the later one becomes v3. Opening a Review Pack says what came in, by picture.
+  - Marks carry initials (AK 1), so two authors' first marks are told apart.
+  - Above the picture: this version, the one before, Slide (drag the line across, or use the arrow keys) and What
+    Changed, which outlines what looks different. The outlines are a guide: nothing is saved and they are not marks.
+  - In Stationkeeper, Check Picture (it was Check acronyms) also outlines, in blue, text that looks smaller than the
+    effort's smallest graphic text when printed. The arrow on the button picks Full Width, Half Width or Sideways Page.
+    It is an estimate; near the limit it says to check by eye.
+  - Three questions sit under the decision buttons until you decide. There is nothing to tick.
+  - Authors need the Graphics Review Authors zip of this version to open the packs it writes. Older packs still open.
+
 SHRED: NOT MARKED YET (4.306.0)
   - The top line of Shred counts the pieces of the open document that say shall, must, should or will and carry no mark.
     Click it to go to the next one after the piece selected. When none is left it says Everything is marked.
@@ -1591,6 +1605,68 @@ FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
   - A value is offered in Word only down to the customer's smallest. A general font rule holds for tables and captions
     too when the customer gives them none of their own.
   - Rules shows the customer's space between paragraphs and their line spacing in tables.
+
+CHOICES MADE ON PURPOSE (4.315.0)
+  - On Acronyms > First use, On Purpose... (on a finding's card and its right-click) keeps the draft's words there, with a
+    short reason if you want one, and answers the finding. The On Purpose button beside the counts lists what is kept in
+    the volume; Mark a Term..., under it, keeps any place of any term on the list, one with no finding too.
+  - A choice is kept with its term and its sentence, for its volume, so a reworked sentence in the next draft is still
+    found. Its draft, the person and the day are kept with it.
+  - Copy with Comments makes a copy, <draft> (on purpose).docx, with a Word comment on each choice, to give the person
+    editing it. Only choices marked On Purpose get one.
+  - When the next draft undid a choice, it is first under To decide with what it was, what it is now and why. Put It Back
+    makes it a tracked change in the exported copy; Not on Purpose Anymore keeps the draft's words. Other findings on that
+    term wait until you answer. The Overview's board counts it as left to do.
+  - A term that is gone from the volume is listed under On Purpose, with nothing to put back.
+  - Submission Check says when comments by Stationkeeper are left in a file. Copy without Them, under On Purpose, makes a
+    copy without them; comments by people stay. The draft itself is never changed.
+
+QUESTIONS TO THE CUSTOMER, UNTIL THEY ARE SENT (4.320.0)
+  - A line at the top of the Overview says how many customer questions there are, how many are approved and when they are
+    due. It appears by itself with the first question, or with a Questions due date in the Calendar, and turns to a warning
+    color when they are late. Open goes to Customer Q&A.
+  - The same line is on Deliverables. It is worked out from Customer Q&A, so there is nothing to keep up to date, and it is
+    never one of the volumes to submit.
+  - Once they are sent the line is quiet and says how many are answered. New questions bring it back for those only.
+  - Customer Q&A > More: Mark as Submitted, and Not Sending. A question marked Not Sending stays on the list, holds nothing
+    open and is left out of an export.
+
+THE CUSTOMER'S ANSWERS (4.321.0)
+  - Put the customer's Q&A file (Excel, Word or PDF) in Documents with the type Q&A. The Overview says answers are in, and
+    Customer Q&A offers the file: Read the Answers. Nothing is read until you press it. Not This One sets the file aside.
+  - Customer Q&A has two views: Our Questions, and Answers. Answers lists what the customer answered, to you and to every
+    other company. An answer to one of your questions fills it in. When the words are only close, or a number in them
+    differs, the app asks whether it is yours.
+  - Nothing takes effect until it is reviewed. The proposal manager reviews; a question's owner can review that one. Pick
+    what the answer does and press Save and Next:
+      Explains a Requirement: it stays with that requirement in Shred, the Matrix and the author's packet.
+      Gives a Fact We Will Repeat: it goes on this effort's Wall of Truth, with the answer as its source.
+      Nothing for Us: it is marked reviewed.
+  - A reviewed answer can be changed later: Show All, click it, pick again. What the first pick did is taken back.
+  - A second file repeats nothing. An answer that changed comes back to be reviewed, with the one before it shown.
+  - An answer typed by hand, in the app or the effort workbook, waits for its review too. Answers from before 4.321.0 do not.
+
+AN ANSWER THAT CHANGES A REQUIREMENT (4.322.0)
+  - On Customer Q&A, Answers, pick Changes a Requirement, find the requirement, and write the new direction. It starts from
+    the customer's words; make it yours. It is used at once: beside the requirement in Shred, the Matrix, the setup document
+    and the author's packet, and on the section lead's My Work. The requirement's own words never change.
+  - It is marked "Not in an amendment yet". The customer changes a requirement by amending the solicitation, so an answer
+    alone can still be taken back.
+  - When an amendment is added to Documents (or a final RFP or conformed copy arrives), the Overview says how many marked
+    requirements to check against it. Open lists them, each with the amendment's closest words. Pick one:
+      It Is in the Amendment: the mark comes off and the answer stays with the requirement.
+      The Amendment Says Otherwise: the amendment is what counts. The new direction leaves the Matrix and the packet; the
+      record keeps it.
+      Not in This One: the mark stays, and the next amendment asks again.
+    Mark It Again undoes a clear.
+  - Submission Check warns about each requirement still marked. It does not count as a fail.
+
+WHOSE JOB EACH ONE IS (4.314.0)
+  - On the board on the Overview, Mine shows the jobs that are yours and Everyone shows them all; the one you pick is kept.
+    Yours are the ones given to you by name (your name in Settings) and the ones given to nobody that your role opens.
+  - Whose Jobs, on the board, is for the proposal manager and Admin: pick a person beside a job. By document gives one draft
+    of it to someone else; a draft with nobody named follows its job. A pick is kept at once.
+  - The name shows on the row, and My Work lists the job for that person until it is complete. It locks nothing.
 
 WHERE THINGS STAND, ON THE OVERVIEW (4.302.0)
   - One board says how far every job is, in place of Your next step and the six steps. By Job lists Documents, Shred, Matrix
@@ -5689,7 +5765,7 @@ GRAPHICS REVIEW INSIDE STATIONKEEPER (4.285.0)
   - Uploading a new version of a picture is now the designer's alone, here and in the separate Graphics Review.
 
 CHECK ACRONYMS IN GRAPHICS REVIEW (4.287.0)
-  - In Graphics Review inside Stationkeeper, Check acronyms beside the zoom reads the picture in view and outlines each
+  - In Graphics Review inside Stationkeeper, Check acronyms (Check Picture since 4.323.0) beside the zoom reads the picture in view and outlines each
     term that is not on the effort's list (amber) or is written in a form the Wall of Truth says is wrong (red; its tip
     gives the right form).
   - It is read only: nothing is saved or decided, and the outlines are not marks. Decide acronyms on the draft, which
@@ -5712,12 +5788,75 @@ THE COLOR KEY, DELIVERABLES AND COPY REVIEW (4.310.0)
   - Submit > Deliverables lists yours first. Under them, one line says how many more the customer's documents name; click
     it for the list, with Add and Not ours on each.
 
+THE DRAFT'S OWN PAGES ON FIRST USE (4.311.0)
+  - Acronyms > First use shows the draft's pages between the list of findings and the fix, every page in one view that
+    scrolls. Each finding is boxed where it is: yellow to decide, green accepted, gray denied. The one picked has a blue
+    ring, at every place its fix changes.
+  - Pick a finding, or answer one, and the next glides into view only when it is off screen. Click a box to go to its
+    finding. The line beside the counts says the page.
+  - Word makes the pages on this PC, once for each version of a draft, the same copy Decide uses. Until they are ready,
+    or without Word, First use works as before and the line says why. A draft saved again since it was read is not shown
+    until you read it again (the line offers it).
+  - A finding in a picture, a text box, or words split across two pages is not marked on the pages; it is still in the list.
+
+WHAT THE APP ALREADY KNOWS, CARRIED FORWARD (4.312.0)
+  - The proposal's due date is one date on Calendar, Overview, Submission Check, the kickoff packets and the printed effort.
+    Read from the customer's documents, it says read, not confirmed until you confirm it.
+  - Submission Check matches the customer's volume names to yours (Vol I and Volume I), reads page limits from the
+    customer's tables, and offers the volumes and files the effort already has.
+  - Acronyms offers the customer's own acronym list when it is on Documents: Use it as the customer's list, or Not a list.
+  - Shred suggests Key Date for due dates, and How to Submit for the portal, file sizes, file kinds and file names. They go
+    to the calendar and Submission Check, never to the outline.
+  - Technical Editing > Copy Review: Add as the next draft puts the edited copy on Documents. Until then no tool takes it
+    for a draft.
+  - Documents > Add Documents: Yes, it's a new version, on a file that looks like a document already here.
+
+ALWAYS A NEXT STEP (4.313.0)
+  - With nothing open, Acronyms reads a file with no effort asked for: Choose a file..., or drop one. The finds open in a
+    window of their own. Closing it asks: Add to an effort or program..., Let them go, or Go back. Nothing is kept unless
+    you add it, and the file itself is never changed. The Acronym Finder still keeps its jobs.
+  - Documents > Add Documents: a file that is empty, locked with a password or damaged says so and is left out unless you
+    pick Add it anyway, to keep the file. A file with no type yet says no tool will read it until you pick one.
+  - Shred > Outline: Use the customer's headings... lists the headings of the marked piece; untick what is not a section.
+  - Shred, Acronyms > Decide and Documents show one line with the next step when nothing is left to do there.
+  - Checks, Copy Review, Draft Status, Readability and Fix a Copy take a draft's newest version when one is added. Copy
+    Review stays on the older one while it has findings you have not decided.
+  - Overview > Where Things Stand opens the page and the line that is not done, and says when a job has nothing to do.
+
+AUTHORS STARTS WITH PEOPLE (4.319.0)
+  - Overview > Authors: Add people... puts names on the effort. It is the button on the empty tab, and under More after that.
+  - Everyone on the effort has a row. Sections says what they lead or write, or No Section Yet. People with no section and
+    nothing owed come last, and get no packet.
+  - Give a section in Matrix opens Matrix, By section: double-click a section's Lead and pick the person.
+  - Add a data call... is off the tab. One already in the effort still shows on its owner's row and goes in their packet.
+    With the pages set aside showing (Settings), the command is under More again.
+
 PROGRESS ON WHERE THINGS STAND (4.325.0)
   - Every row on the Overview's Where Things Stand has a percentage beside its state. It counts the work itself, so a
     job half done reads 50%. Only a Complete row reads 100%.
   - Open Shred's row for each document: how many of its pieces are decided, and whether it was read to the end. When
     every piece is decided and the document is not ticked done yet, it reads 99%.
   - Ticking a document done on Shred, or in the list under Shred's title, is the same tick.
+
+OVERVIEW'S TABS AND THE CUSTOMER'S CARD (4.326.0)
+  - Overview opens on Where Things Stand. Its other tabs are Customer, Customer Q&A, Schedule and Authors.
+  - Schedule holds Calendar, Tasks and Meetings. The switch at the top picks one, and it opens on the one you used last.
+  - The customer's card is at the top right of Where Things Stand, with the next dates under it. Open the Profile goes to
+    the Customer tab.
+
+THE CUSTOMER AS A PROFILE (4.327.0)
+  - Overview > Customer: the customer's name, department and buying office at the top, the solicitation beside them, then
+    People, The Buy, Dates and Delivery, and What They Stress (the hot buttons marked in Shred).
+  - Click a value to change it: Enter or a click elsewhere keeps it, Esc leaves it. Click a person's name to change the
+    contact. Under each value is where it came from. A tag names what in the app uses it.
+  - What is not filled in is one line at the end. Click it for the list, with where each is usually found.
+  - The readable copy in the effort's backup (Effort details.csv) has every filled fact.
+
+THE CUSTOMER'S FACTS AT WORK (4.328.0)
+  - An author's file lists the contract type, the period and place of performance and the security clearance under The
+    effort. One that is not filled in is left out.
+  - Submission Check, under The whole effort, shows Submit To and Deliver To for a person to confirm. With no Submit To it
+    asks for one. Neither is ever a fail. Double-click the line to open the Customer tab.
 
 A NEW DRAFT ON WHERE THINGS STAND (4.329.0)
   - When a new draft comes in, its row says how far the last draft got: "Draft 1 was 100%. Draft 2 is not checked yet".

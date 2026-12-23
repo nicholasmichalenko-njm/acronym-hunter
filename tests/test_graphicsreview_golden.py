@@ -6,6 +6,7 @@ GR1's first files (.skreview, format 1, tests/golden/skreview/1) are opened as a
 import json, os, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+import grjoin as J
 import grmodel as M
 import grstore
 
@@ -35,6 +36,11 @@ def holds(st, ex, label):
                                           for c in m["comments"]) == ex["comments"])
     check(label + ": the resolved threads", sum(1 for p in pics for v in p["versions"] for m in v["marks"]
                                                 if M.is_resolved(m)) == ex["resolved"])
+    if "answers" in ex:                           # format 4
+        check(label + ": what was checked on a later version", sorted([a["by"], a["fixed"]] for p in pics for v in p["versions"]
+                                                                     for m in v["marks"] for a in m.get("answers", [])) == ex["answers"]
+              and [J.open_in(p) for p in pics] == ex["open"] and [J.printed(p) for p in pics] == ex["printed"])
+    check(label + ": every version has its id, the same each time it is read", all(v["id"] for p in pics for v in p["versions"]))
     check(label + ": a Replace text mark's words", any(m.get("text") == ex["replace_text"] for p in pics
                                                        for v in p["versions"] for m in v["marks"]))
     check(label + ": the people and roles", {p["name"]: p["role"] for p in st["people"]} == ex["people"])

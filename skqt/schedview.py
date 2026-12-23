@@ -26,10 +26,10 @@ class ScheduleDialog(QDialog):
         self.defaults = S.load_defaults(host.config_dir)
         self.saved = False
         v = QVBoxLayout(self)
-        due = R.parse_when(rec.data.get("due", ""))
-        self.due = due.date() if due else None
+        due = __import__("duedate").of(rec)                       # 4.312.0 (G3): the documents' date until one is set
+        self.due = due.date
         head = D.label("", None); head.setTextFormat(Qt.RichText); v.addWidget(head)
-        head.setText(f"<b>Proposal due:</b> {_d(self.due)}" if self.due else
+        head.setText(f"<b>Proposal due:</b> {_d(self.due)}{' (read, not confirmed)' if due.read else ''}" if self.due else
                      "<b>No due date yet.</b> Set it on Effort Home (click the due date in the banner), then come back.")
         mode = QHBoxLayout(); v.addLayout(mode)
         self.back = QRadioButton("Back from the due date (each stage takes its days)"); self.back.setChecked(True)

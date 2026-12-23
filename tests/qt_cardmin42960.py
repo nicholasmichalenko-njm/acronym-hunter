@@ -116,7 +116,7 @@ check("Pin to the Right: the card is open for every find again, in its margin", 
 b = pick(ti[0]); pump()
 for r in (b.here_row, b.never_row, b.change_row):
     g = [x.geometry() for x in r.tiles[:CT.COLS]]
-    check(f"{r.head}: one line, at least 6 between buttons", len({x.top() for x in g}) == 1
+    check(f"{r.head}: three on a line (4.318.0), at least 6 between buttons", len({x.top() for x in g}) == 1
           and all(y.left() - x.right() - 1 >= 6 for x, y in zip(g, g[1:])), g)
 CM.minimize(op); pump()
 q = op.quick

@@ -53,14 +53,37 @@ def _heading_ids(styles_root):
 def add(path, by_heading, when=None):
     by = {_norm(k): [c for c in v if (c or "").strip()] for k, v in (by_heading or {}).items()}
     by = {k: v for k, v in by.items() if k and v}
-    if not by:
-        return 0
+
+    def headings(droot, sroot):
+        hids, done = _heading_ids(sroot), set()
+        for p in droot.iter(W + "p"):
+            key = _norm(_ptext(p))
+            if (hids and not _is_heading(p, hids)) or key not in by or key in done:
+                continue
+            done.add(key)
+            yield p, by[key]
+    return _write(path, headings, when) if by else 0
+
+
+def add_at(path, by_para, when=None):
+    """4.315.0 (BD-E): the same comments on paragraphs named by their place in the document's body: {index: [text]}."""
+    by = {i: [c for c in v if (c or "").strip()] for i, v in (by_para or {}).items()}
+
+    def places(droot, _sroot):
+        body = droot.find(W + "body")
+        for i, p in enumerate(list(body.iter(W + "p")) if body is not None else []):
+            if by.get(i):
+                yield p, by[i]
+    return _write(path, places, when) if any(by.values()) else 0
+
+
+def _write(path, places, when):
+    """places(document, styles) gives (paragraph, [comment text]). Returns how many comments were added."""
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
         data = {n: z.read(n) for n in names}
     droot = etree.fromstring(data["word/document.xml"], parser=_parser())
     sroot = etree.fromstring(data["word/styles.xml"], parser=_parser()) if "word/styles.xml" in data else None
-    hids = _heading_ids(sroot)
     if "word/comments.xml" in data:
         croot = etree.fromstring(data["word/comments.xml"], parser=_parser())
     else:
@@ -71,15 +94,9 @@ def add(path, by_heading, when=None):
             used.append(int(el.get(W + "id")))
     nid = max(used, default=-1) + 1
     stamp = (when or datetime.datetime.now()).strftime("%Y-%m-%dT%H:%M:%SZ")
-    added, done = 0, set()
-    for p in droot.iter(W + "p"):
-        if hids and not _is_heading(p, hids):
-            continue
-        key = _norm(_ptext(p))
-        if key not in by or key in done:
-            continue
-        done.add(key)
-        for text in by[key]:
+    added = 0
+    for p, says in places(droot, sroot):
+        for text in says:
             c = etree.SubElement(croot, W + "comment")
             c.set(W + "id", str(nid)); c.set(W + "author", AUTHOR); c.set(W + "initials", INITIALS); c.set(W + "date", stamp)
             for k, line in enumerate(text.splitlines() or [text]):
@@ -157,6 +174,20 @@ def strip_tree(data):
         if hit:
             data[n] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     return len(ids)
+
+
+def strip(path):
+    """4.315.0: strip_tree on a file, written back in one step. Returns how many."""
+    import os
+    with zipfile.ZipFile(path) as z:
+        infos = z.infolist(); data = {i.filename: z.read(i.filename) for i in infos}
+    n = strip_tree(data)
+    if n:
+        with zipfile.ZipFile(path + ".part", "w", zipfile.ZIP_DEFLATED) as out:
+            for i in infos:
+                out.writestr(i.filename, data[i.filename])
+        os.replace(path + ".part", path)
+    return n
 
 
 def count(path):

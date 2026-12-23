@@ -81,7 +81,7 @@ def run():
     assert all(f in readme for f in ("Compliance assignments.csv", "Tasks.csv", "IF STATIONKEEPER CANNOT RUN", "Kestrel_Matrix.xlsx",
                                      "record.json"))
     summ = open(os.path.join(folder, "Effort summary.txt"), encoding="utf-8-sig").read()
-    assert "EFFORT: Kestrel" in summ and "Client: USSF SSC" in summ and "Proposal due: Dec 15, 2026" in summ
+    assert "EFFORT: Kestrel" in summ and "Customer: USSF SSC" in summ and "Proposal due: Dec 15, 2026" in summ
     assert "OPEN QUESTIONS (1)" in summ and "Does the 50-page limit" in summ and "Draft the thermal design section, J. Smith" in summ
     stages = read_csv(folder, "Stages and gate goals.csv")
     assert [r["Stage"] for r in stages if r["Gate goal"] == g0["text"]][:1] == [st0["name"]]

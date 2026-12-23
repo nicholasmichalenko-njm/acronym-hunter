@@ -30,6 +30,8 @@ import acrpage as P
 import diag
 import keys as K
 from . import design as D
+from . import purposebox as PB
+from .firstusepages import Pages as FirstUsePages, stamp
 from counted import s as _pl
 
 KIND = {"before": "Used before it is spelled out", "again": "Spelled out again", "once": "Used once",
@@ -39,8 +41,9 @@ WRITE_KINDS = ("once", "few")                         # FT-A: written out at eac
 # 4.250.0 (AM5, his card 2026-12-20 09:24 MT "Accept / Deny, Undo, Missing group"; C41, C43): the findings grouped by
 # kind, Missing first use first (a term used but never spelled out in the volume), under the states To decide,
 # Accepted and Denied. Accept and Deny keep the answers "fix" and "leave", as the Word form reads them
-GROUPS = (("missing", "Missing first use"), ("before", KIND["before"]), ("differs", KIND["differs"]),
-          ("again", KIND["again"]), ("few", KIND["few"]), ("once", KIND["once"]))
+GROUPS = ((PB.UNDONE, PB.HEADS[PB.UNDONE]), ("missing", "Missing first use"), ("before", KIND["before"]), ("differs", KIND["differs"]),
+          ("again", KIND["again"]), ("few", KIND["few"]), ("once", KIND["once"]),
+          (PB.KEPT, PB.HEADS[PB.KEPT]), (PB.GONE, PB.HEADS[PB.GONE]))      # 4.315.0 (BD-E): the choices made on purpose
 GROUP = dict(GROUPS)
 TO_DECIDE, ACCEPTED, DENIED = "To decide", "Accepted", "Denied"
 COUNTS = (TO_DECIDE, ACCEPTED, DENIED)                # 4.169.0: Not in the list is on Decide
@@ -73,16 +76,20 @@ class DraftsCheck(QWidget):
         v.addWidget(self.not_counted)
         crow = QHBoxLayout(); v.addLayout(crow)
         self.count_btns = {}
-        for name in COUNTS:
+        for name in (*COUNTS, PB.CHIP):
             b = QPushButton(name); b.setCheckable(True); b.setObjectName("chip")
             b.clicked.connect(lambda _c=False, n=name: self.set_filter(n))
             crow.addWidget(b); self.count_btns[name] = b
-        crow.addStretch(1)
-        body = QHBoxLayout(); v.addLayout(body, 1)
+        self.purpose = PB.Purpose(self)                      # 4.315.0 (BD-E)
+        self.pages = FirstUsePages(self)                     # 4.311.0 (WP-C): the draft's own pages, their line beside the counts
+        crow.addSpacing(D.SPACE["m"]); crow.addWidget(self.pages.line, 1); crow.addStretch(0)
+        v.addWidget(self.purpose.line)
+        body = self.body = QHBoxLayout(); v.addLayout(body, 1)
         self.list = QListWidget(); self.list.setMinimumWidth(320); self.list.currentRowChanged.connect(lambda _r: self.show_card())
         self.list.setContextMenuPolicy(Qt.CustomContextMenu)
         self.list.customContextMenuRequested.connect(lambda pos: self.row_menu().exec(self.list.viewport().mapToGlobal(pos)))
         body.addWidget(self.list, 1)
+        body.addWidget(self.pages.view)
         self.card = QTextBrowser(); self.card.setOpenLinks(False)
         self.card.anchorClicked.connect(self._card_link)     # FT-B: Change the fix..., Back to the suggested fix
         body.addWidget(self.card, 2)
@@ -99,6 +106,8 @@ class DraftsCheck(QWidget):
         """UO-A: the two answers' words for a finding: (Write it out here, Keep the acronym) for Used once and below the
         number, else (Accept, Deny) (4.250.0, AM5)."""
         f = f if f is not None else self.current()
+        if f is not None and f.get("kind") in PB.KINDS:
+            return PB.BACK, PB.NOT
         return (WRITE_OUT, KEEP) if f is not None and f.get("kind") in WRITE_KINDS else (ACCEPT, DENY)
 
     @staticmethod
@@ -116,9 +125,13 @@ class DraftsCheck(QWidget):
     def row_actions(self):
         """What a finding's right-click offers: (words, what it does)."""
         fix, leave = self.words()
+        f = self.current()
+        if f is not None and f["kind"] in PB.KINDS:            # 4.315.0 (BD-E): a choice's own two answers
+            return [(fix, self.take), (leave, self.leave)][f["kind"] != PB.UNDONE:]
         # 4.250.0 (AM5): no Flag for the author (C42) and no Count first use from here (C40: counting starts from a
         # heading, chosen with Count from another paragraph... on the Counted from line, never from a find)
-        return [(fix, self.take), (leave, self.leave), (CHANGE, lambda: self.change_fix())]    # FT-B (FT5)
+        return [(fix, self.take), (leave, self.leave), (CHANGE, lambda: self.change_fix()),
+                (PB.MARK, lambda: self.purpose.mark())]    # FT-B (FT5)
 
     def row_menu(self):
         m = QMenu(self.list)
@@ -136,6 +149,7 @@ class DraftsCheck(QWidget):
         figure is not Used once, and one used once only in a picture is."""
         s = self.page.session
         from .acrlayout import list_entries, first_use_terms
+        read = stamp(path)                                     # 4.311.0 (WP-C): the pages must be of the text read here
         try:
             self.report = F.check(path, list_entries(s) if s else [], __import__("acrkeep").reads(s) if s else None,   # 4.96.0
                                   first_use_terms(s) if s else None,                    # 4.150.0 (FU0): acronyms only
@@ -145,12 +159,15 @@ class DraftsCheck(QWidget):
             diag.swallowed()
             self.host.status("That draft does not read as a Word file.")
             return None
+        if path != self.path and self.filter == PB.CHIP:       # 4.315.0 (BD-E): another draft opens on what it asks
+            self.filter = TO_DECIDE
         self.path, self.taken, self.left, self.history = path, [], [], []
         if figures is not None:
             self.report["figures"] = figures
             F.settle_once(self.report)
         self.report["findings"] = FX.ordered(self.report["findings"])            # 4.155.0 (FU1): in reading order
         FX.apply_changed(self._ws(), self.vol(), self.report["findings"])          # FT-B (FT5): his changed fixes
+        self.purpose.load()                                    # 4.315.0 (BD-E): the choices, as rows among the findings
         had = FX.answers(self._ws(), self.vol())
         self.from_word = FX.merge_word(self._ws(), getattr(self.host, "effort_path", ""), self.vol())   # 4.197.0 (FU4)
         try:                                                   # 4.211.1 (UO-B): Word's new answers on Used once mark the list too
@@ -159,6 +176,7 @@ class DraftsCheck(QWidget):
         except Exception:                                      # noqa: BLE001  the answers stay kept for First use
             diag.swallowed()
         self._kept(s)
+        self.purpose.settle()
         self._share()
         name = os.path.splitext(os.path.basename(path))[0]
         if s is not None and s.ws is not None and not self.volume:   # a volume's uses are kept by Read again (acrfound)
@@ -166,12 +184,20 @@ class DraftsCheck(QWidget):
             for t, n in self.report["use"].items():
                 use.setdefault(t, {})[name] = n
             s.ws.set("acronym_volume_use", use)
-            P.note(s.ws, f"{name} checked", to_fix=len([f for f in self.report["findings"] if f["kind"] != "unlisted"]))
+            P.note(s.ws, f"{name} checked", to_fix=len([f for f in self.report["findings"] if f["kind"] not in ("unlisted", PB.KEPT, PB.GONE)]))
         diag.activity("acronym_drafts_checked", items=len(self.report["findings"]))
         self.where.setText(f"{os.path.basename(path)}: checked against the list. Export copy with first-use changes "
                            f"writes your fixes into {os.path.basename(self.copy_path())} as tracked changes; the draft is not changed.")
         self.fill()
+        self.pages.load(path, read)
         return self.report
+
+    def again(self):
+        """4.315.0 (BD-E): the same draft read again, the list where it was."""
+        at, state, was = self.list.currentRow(), self.filter, self.report or {}
+        self.load(self.path, was.get("figures"))
+        self.filter = state
+        self.fill(max(0, at - 1))
 
     def open_folder(self):
         if self.path:
@@ -194,9 +220,9 @@ class DraftsCheck(QWidget):
         self.fixed = []                                      # 4.197.0 (FU4): fixed in Word, so not asked again
         for f in self.report["findings"]:
             a = got.get(FX.key(f))
-            if a == FX.FIX and f["kind"] in FX.KINDS:
+            if a == FX.FIX and f["kind"] in (*FX.KINDS, PB.UNDONE):
                 self.taken.append(f)
-            elif a == FX.LEAVE:
+            elif a == FX.LEAVE and f["kind"] not in PB.KINDS:
                 self.left.append(f)
             elif a == FX.FIXED:
                 self.fixed.append(f)
@@ -204,6 +230,8 @@ class DraftsCheck(QWidget):
 
     def _keep(self, f, what):
         FX.answer(self._ws(), self.vol(), f, what)
+        if f["kind"] in PB.KINDS:                              # 4.315.0 (BD-E)
+            self.purpose.answer(f, what)
         self._share()
         if f.get("kind") == "few":                             # FT-A: Written out once every place of it is written out
             got = FX.answers(self._ws(), self.vol())
@@ -225,6 +253,7 @@ class DraftsCheck(QWidget):
             return
         try:
             FX.write_shared(getattr(self.host, "effort_path", ""), self._ws(), self.vol(), self.path, self.report["findings"])
+            self.purpose.share()
         except Exception:                                      # noqa: BLE001  the answer stays kept in the effort
             diag.swallowed()
 
@@ -314,7 +343,7 @@ class DraftsCheck(QWidget):
         return [F.show(lines[i]).strip() for i in p["paras"] if 0 <= i < len(lines) and lines[i].strip()]
 
     def show_part(self, part):
-        """Show: the paragraphs of one part left out, in a window (First use has no page view of the draft)."""
+        """Show: the paragraphs of one part left out, in a window."""
         got = self.part_lines(part)
         if os.environ.get("AH_TEST"):
             return got
@@ -380,7 +409,8 @@ class DraftsCheck(QWidget):
 
     def open_findings(self):
         done = {id(f) for f in self.taken + self.left + getattr(self, "fixed", [])}
-        return [f for f in (self.report or {}).get("findings", []) if id(f) not in done]
+        return [f for f in (self.report or {}).get("findings", []) if id(f) not in done
+                and f["kind"] not in (PB.KEPT, PB.GONE) and not self.purpose.waits(f)]
 
     def shown(self, state=None):
         """The findings under a state (To decide, Accepted, Denied), grouped by kind in GROUPS order, each group in
@@ -390,6 +420,8 @@ class DraftsCheck(QWidget):
             got = list(self.taken) + list(getattr(self, "fixed", []))
         elif state == DENIED:
             got = list(self.left)
+        elif state == PB.CHIP:
+            return self.purpose.listed()
         else:
             got = self.open_findings()
         got = [f for f in got if f["kind"] != "unlisted"]       # 4.169.0 (NT4): decided on Decide
@@ -397,15 +429,32 @@ class DraftsCheck(QWidget):
         order = {id(f): i for i, f in enumerate((self.report or {}).get("findings", []))}
         return sorted(got, key=lambda f: (at.get(self.group(f), 99), order.get(id(f), 0)))
 
+    def state_of(self, f):
+        """The state a finding is listed under: To decide, Accepted (fixed in Word too) or Denied."""
+        if any(x is f for x in self.taken + getattr(self, "fixed", [])):
+            return ACCEPTED
+        if any(x is f for x in self.left):
+            return DENIED
+        return PB.CHIP if f["kind"] in (PB.KEPT, PB.GONE) else TO_DECIDE
+
+    def pick(self, f):
+        """4.311.0 (WP-C): a finding picked on the draft's pages, listed under its own state."""
+        if not any(x is f for x in self.rows):
+            self.filter = self.state_of(f)
+            self.fill(f)
+        return self.select(next((i for i, x in enumerate(self.rows) if x is f), 0))
+
     def set_filter(self, name):
         self.filter = name
         self.fill()
         return name
 
-    def fill(self):
+    def fill(self, at=0):
+        """at: the row, or the finding, made current (4.311.0: after a decision the list goes on from where it was)."""
         for name, b in self.count_btns.items():
-            b.setText(f"{name} {len(self.shown(name))}"); b.setChecked(name == self.filter)
+            b.setText(f"{name} {len(self.shown(name)) if name != PB.CHIP else self.purpose.count()}"); b.setChecked(name == self.filter)
         self.rows = self.shown()
+        self.purpose.fill(self.filter == PB.CHIP)
         fixed = {id(f) for f in getattr(self, "fixed", [])}
         self.list.blockSignals(True); self.list.clear()
         head = None
@@ -416,14 +465,16 @@ class DraftsCheck(QWidget):
                 h = QListWidgetItem(f"{g} ({sum(1 for x in self.rows if self.group(x) == g)})", self.list)
                 h.setFlags(Qt.NoItemFlags)
                 fn = h.font(); fn.setBold(True); h.setFont(fn)
-            it = QListWidgetItem(f"    {f['term']} · paragraph {f['para']}"
-                                 + ("  · Fix (changed)" if f.get("changed") else "")
+            it = QListWidgetItem(f"    {f['term']}" + (f" · paragraph {f['para']}" if f["para"] or f["kind"] != PB.GONE else "")
+                                 + ("  · Fix (changed)" if f.get("changed") and f["kind"] != PB.UNDONE else "")
                                  + ("  · fixed in Word" if id(f) in fixed else ""), self.list)
             it.setData(Qt.UserRole, i)
         self.list.blockSignals(False)
         if self.rows:
-            self.select(0)
+            self.select(min(at, len(self.rows) - 1) if isinstance(at, int)
+                        else next((i for i, f in enumerate(self.rows) if f is at), 0))
         self.show_card()
+        self.pages.draw()
         st = (self.report or {}).get("start")
         self.counted.setVisible(st is not None)
         if st is not None:
@@ -432,7 +483,7 @@ class DraftsCheck(QWidget):
                                  + f"<br>{html.escape(FS.need_line(self._ws(), self.vol()))} &nbsp; <a href='need'>{NEED}</a>")
         self.not_counted.setText(self.not_counted_html())
         self.not_counted.setVisible(bool(self.not_counted.text()))
-        ch = sum(1 for x in self.taken if x.get("changed"))   # FT-B (FT5): a changed fix says so once answered
+        ch = sum(1 for x in self.taken if x.get("changed") and x["kind"] != PB.UNDONE)   # FT-B (FT5): a changed fix says so once answered
         self.copy_line.setText(f"Answered: {len(self.taken)} accepted" + (f" ({ch} Fix (changed))" if ch else "")
                                + f", {len(self.left)} denied."
                                + (f" {len(self.fixed)} fixed in Word." if getattr(self, "fixed", None) else "")
@@ -448,9 +499,12 @@ class DraftsCheck(QWidget):
         f = self.current()
         if callable(self.on_current):
             self.on_current(f)
+        self.pages.select(f)
         if f is None:
             self.card.setHtml("<p style='color:gray'>Nothing to fix here.</p>" if self.report else "")
             return
+        if f["kind"] in PB.KINDS:                              # 4.315.0 (BD-E)
+            return self.card.setHtml(self.purpose.card(f))
         t, dfn = html.escape(f["term"]), html.escape(f["definition"])
         if f["kind"] == "before":
             fix = (f"<p>At its first use (paragraph {f['para']}): <span style='color:{D.tokens()['accent']};text-decoration:underline'>{dfn} (</span>"
@@ -474,7 +528,7 @@ class DraftsCheck(QWidget):
             fix = ""                                         # FT-B (FT5): the now and after below say it
         self.card.setHtml(f"<h2>{t}</h2><p><b>{self.group(f)}</b>{' &nbsp; Fix (changed)' if f.get('changed') else ''}</p>"
                           f"<p style='color:gray'>…{html.escape(f['where'])}…</p>"
-                          f"<h3>The fix</h3>{fix}{self.before_after(f)}"
+                          f"<h3>The fix</h3>{fix}{self.before_after(f)}{self.purpose.note(f)}"
                           f"<p style='color:gray'>Export copy with first-use changes puts every accepted fix in a copy as tracked "
                           f"changes: accept or reject them in Word.</p>")
 
@@ -503,6 +557,8 @@ class DraftsCheck(QWidget):
         h = url.toString() if hasattr(url, "toString") else str(url)
         if h == "change":
             return self.change_fix()
+        if h == "purpose":
+            return self.purpose.mark()
         if h == "suggested":
             return self.back_to_suggested()
         return None
@@ -536,8 +592,12 @@ class DraftsCheck(QWidget):
                 f"Write it out there, or keep the acronym.</p><p>{out}</p><p>{keep}</p>")
 
     # ------------------------------------------------------------ fixes
+    def kept_once(self):
+        """Used once, Keep the acronym: spelled out in the copy, but never at a choice made on purpose (4.315.0, BD-E)."""
+        return [f for f in self.left if f["kind"] == "once" and f.get("bare") and not self.purpose.touches(f)]
+
     def write(self):
-        kept = [dict(f, keep=True) for f in self.left if f["kind"] == "once" and f.get("bare")]   # UO-A: Keep the acronym
+        kept = [dict(f, keep=True) for f in self.kept_once()]   # UO-A: Keep the acronym
         if self.taken or kept:
             F.fix(self.path, self.copy_path(), list(self.taken) + kept)
         elif os.path.exists(self.copy_path()):
@@ -545,6 +605,8 @@ class DraftsCheck(QWidget):
         return self.copy_path()
 
     def _answer_of(self, f):
+        if f["kind"] in PB.KINDS:                              # 4.315.0 (BD-E): as listed now, never an answer of an earlier mark
+            return {ACCEPTED: FX.FIX, DENIED: FX.LEAVE}.get(self.state_of(f))
         return FX.answers(self._ws(), self.vol()).get(FX.key(f))
 
     def _place(self, f, what):
@@ -563,14 +625,15 @@ class DraftsCheck(QWidget):
     def _decide(self, fs, what):
         """AM5 (C41): one decision on one finding or several (Accept all), kept so Undo can take it back."""
         self.history.append([(f, self._answer_of(f)) for f in fs])
+        at = next((i for i, x in enumerate(self.rows) if any(x is f for f in fs)), 0)
         for f in fs:
             self._place(f, what)
-        self.fill()
+        self.fill(at)
 
     def take(self, f=None):
         """Accept (was Fix): the finding's fix goes in the copy at Export."""
         f = f or self.current()
-        if f is None or f["kind"] == "unlisted":
+        if f is None or f["kind"] in ("unlisted", PB.KEPT, PB.GONE):
             return None
         self._decide([f], FX.FIX)                            # FT-B (FT4): no file is written until Export copy
         return f
@@ -580,7 +643,7 @@ class DraftsCheck(QWidget):
         f = self.current()
         if f is None:
             return 0
-        if f["kind"] in WRITE_KINDS or f["kind"] == "differs":   # UO-A (UO2), FT-A (FT1): each place is his to decide
+        if f["kind"] in (*WRITE_KINDS, *PB.KINDS, "differs"):   # UO-A (UO2), FT-A (FT1): each place is his to decide
             return 0
         g = self.group(f)
         done = {id(x) for x in self.fixed}                   # fixed in Word stays so (review: never back to Accept)
@@ -603,7 +666,7 @@ class DraftsCheck(QWidget):
         last = self.history.pop()
         for f, was in reversed(last):
             self._place(f, was)
-        self.fill()
+        self.fill(last[0][0] if last else 0)
         return last[0][0] if len(last) == 1 else [f for f, _w in last]
 
     # ------------------------------------------------------------ FT-B: the copy, and a changed fix
@@ -612,7 +675,7 @@ class DraftsCheck(QWidget):
         beside the draft and opened in Word. Nothing answered Fix: nothing is written."""
         if not self.path or self.report is None:
             return None
-        kept = [f for f in self.left if f["kind"] == "once" and f.get("bare")]
+        kept = self.kept_once()
         if not self.taken and not kept:
             self.host.status("Nothing is answered Fix yet, so there is no copy to export.")
             return None
@@ -634,7 +697,7 @@ class DraftsCheck(QWidget):
         """Change the fix... (his answer FT5): what he types at each place becomes the fix, kept for the volume by the
         finding, answered Fix, and written for Word as its edits. typed: the after words, one per edit (None asks)."""
         f = f or self.current()
-        if f is None or not f.get("edits"):
+        if f is None or not f.get("edits") or f["kind"] in PB.KINDS:
             return None
         if typed is None:
             typed = ask_typed(self, f)

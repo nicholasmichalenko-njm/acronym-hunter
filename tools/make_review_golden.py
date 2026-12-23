@@ -5,6 +5,7 @@ never change a saved set. tests/test_graphicsreview_golden.py opens every set.""
 import json, os, shutil, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+import grjoin as J
 import grmodel as M
 import grstore
 
@@ -27,10 +28,18 @@ def make():
     b = M.add_picture(st, f3["name"], f3["file"], f3["w"], f3["h"], "Avery Kestrel")
     box = M.add_mark(st, a, 1, "box", [40, 40, 120, 80], "Avery Kestrel", "Use the 2026 logo.")
     M.add_mark(st, a, 1, "pin", [300, 200], "Avery Kestrel", "Check this label.")
+    if M.FORMAT >= 4:                             # format 4: two threads checked on v2
+        yes = M.add_mark(st, a, 1, "pin", [340, 220], "Avery Kestrel", "Spell out the site.")
+        no = M.add_mark(st, a, 1, "pin", [380, 240], "Avery Kestrel", "Move the arrow.")
     M.add_comment(st, a, 1, box, "Jordan Pike", "Done in v2.")
     M.resolve(st, a, 1, box, "Jordan Pike")
     M.decide(st, a, 1, "Avery Kestrel", M.NOT_APPROVED)
     M.add_version(st, a, f2["name"], f2["file"], f2["w"], f2["h"], "Jordan Pike")
+    if M.FORMAT >= 4:
+        J.answer(st, a, yes, "Avery Kestrel", True)
+        J.answer(st, a, no, "Avery Kestrel", False)
+        M.add_comment(st, a, 1, no, "Jordan Pike", "It moves in v3.")
+        J.set_printed(st, a, "half")
     t = M.add_mark(st, a, 2, "replace", [100, 300, 160, 30], "Avery Kestrel", "Wrong word.", "Ground segment")
     M.add_mark(st, a, 2, "text", [400, 300, 200, 40], "Avery Kestrel", "", "Move up", {"size": 20, "italic": True})
     if "scribble" in M.KINDS:                     # format 3: a freehand line
@@ -49,7 +58,10 @@ def make():
               "decisions": [[v["decisions"] for v in p["versions"]] for p in st["pics"]],
               "comments": sorted(c["text"] for p in st["pics"] for v in p["versions"] for m in v["marks"]
                                  for c in m["comments"]),
-              "resolved": 1, "replace_text": "Ground segment", "people": {"Avery Kestrel": "Author",
+              "resolved": sum(M.is_resolved(m) for p in st["pics"] for v in p["versions"] for m in v["marks"]),
+              "answers": sorted([a["by"], a["fixed"]] for p in st["pics"] for v in p["versions"] for m in v["marks"]
+                                for a in m.get("answers", [])),
+              "open": [J.open_in(p) for p in st["pics"]], "printed": [J.printed(p) for p in st["pics"]], "replace_text": "Ground segment", "people": {"Avery Kestrel": "Author",
                                                                           "Jordan Pike": "Designer"}}
     json.dump(expect, open(os.path.join(out, "review_expect.json"), "w", encoding="utf-8"), indent=1)
     shutil.rmtree(tmp)

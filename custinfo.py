@@ -171,7 +171,7 @@ def set_fact(rec, label, value, how="typed", who="", source=None, replace=None, 
             return why
         if not value:
             _store(rec)[label] = {"value": "", "how": "", "by": "", "on": "", "source": {}}
-            rec.log("effort", f"Customer information: {label} cleared", who=who or None, save=True)
+            rec.log("effort", f"Customer profile: {label} cleared", who=who or None, save=True)
             return "cleared"
         src = {k: _clean((source or {}).get(k), 200) for k in ("doc", "page", "loc", "sid") if (source or {}).get(k)}
         _store(rec)[label] = {"value": _live(rec, label, effort) or value, "how": "captured" if how == "captured" else "typed",
@@ -185,7 +185,7 @@ def set_fact(rec, label, value, how="typed", who="", source=None, replace=None, 
         if not cur["value"]:
             return "same"
         _store(rec)[label] = {"value": "", "how": "", "by": "", "on": "", "source": {}}
-        rec.log("effort", f"Customer information: {label} cleared", who=who or None, save=True)
+        rec.log("effort", f"Customer profile: {label} cleared", who=who or None, save=True)
         return "cleared"
     if cur["value"] and _same(cur["value"], value):
         return "same"
@@ -196,7 +196,7 @@ def set_fact(rec, label, value, how="typed", who="", source=None, replace=None, 
     src = {k: _clean((source or {}).get(k), 200) for k in ("doc", "page", "loc", "sid") if (source or {}).get(k)}
     _store(rec)[label] = {"value": value, "how": "captured" if how == "captured" else "typed", "by": _clean(who, 80),
                           "on": datetime.date.today().isoformat(), "source": src}
-    rec.log("effort", f"Customer information: {label} {'captured' if how == 'captured' else 'typed'}", who=who or None, save=True)
+    rec.log("effort", f"Customer profile: {label} {'captured' if how == 'captured' else 'typed'}", who=who or None, save=True)
     return "set"
 
 
@@ -264,7 +264,7 @@ def set_role(rec, cid, role, who=""):
     if c is None or c.get("role", "") == _clean(role, 60):
         return False
     c["role"] = _clean(role, 60)
-    rec.log("effort", f"Customer information: {c.get('name') or 'a contact'} is {c['role'] or 'no role'}", who=who or None, save=True)
+    rec.log("effort", f"Customer profile: {c.get('name') or 'a contact'} is {c['role'] or 'no role'}", who=who or None, save=True)
     return True
 
 
@@ -281,3 +281,113 @@ def add_contact(rec, name, role="", title="", org="", email="", phone="", who=""
     if cid and role:
         set_role(rec, cid, role, who)
     return cid
+
+
+def change_contact(rec, cid, name="", role="", title="", org="", email="", phone="", who=""):
+    """What a person typed over a contact (4.327.0): each value given is the value now, an empty one is cleared, and a
+    changed one no longer says a document it did not come from. A contact's further e-mails and phones stay. True when
+    something changed; a name is needed."""
+    import contactcard as CC
+    c = rec.contact(cid)
+    if c is None or not _clean(name):
+        return False
+    many = CC._lists(c)
+    changed = []
+    for f, v, n in (("name", name, 120), ("title", title, 120), ("org", org, 160)):
+        if _clean(v) != _clean(c.get(f)):              # one longer than a typed one may be stays whole until it is changed
+            c[f] = _clean(v, n); c["field_sources"].pop(f, None); changed.append(f)
+    for f, v, n in (("email", email, 160), ("phone", phone, 60)):
+        v = _clean(v, n)
+        if v == (c.get(f) or ""):
+            continue
+        first = many[f][0] if many[f] else {"label": "Main"}
+        many[f][:1] = [{"label": first.get("label") or "Main", "value": v, "source": None}] if v else []
+        changed.append(f)
+    CC._mirror(c)
+    if changed:
+        rec.log("customer", f"Contact updated: {c['name']} ({', '.join(CC.NAMES[f].lower() for f in changed)})", who=who or None, save=True)
+    return set_role(rec, cid, role, who) or bool(changed)
+
+
+# ------------------------------------------------------------------ the profile (4.327.0, OS-2)
+HEAD = ("Customer", "Department", "Agency or sub-agency", "Buying office")       # large, at the top; every other fact is a row
+SECTIONS = (
+    ("The buy", ("Solicitation number", "Solicitation type", "Issue date", "Contract type", "NAICS", "Set-aside", "Period of performance",
+                 "Place of performance", "Security clearance")),
+    ("Dates and delivery", ("Proposal due", "Questions due", "Submit to", "Deliver to")),
+    ("Their other offices", ("Buying office address", "Office that manages the contract", "Paying office", "Program office or end user")),
+)
+# What in the app reads a fact. Nothing here means only the profile, the effort workbook and the backup's copy have it.
+USES = {
+    "Customer": "Author files, reports and lists",
+    "Solicitation number": "Word headers and covers",
+    "Proposal due": "Countdown, calendar, author files",
+    "Questions due": "Calendar",
+    "Contract type": "Author files", "Period of performance": "Author files", "Place of performance": "Author files", "Security clearance": "Author files",
+    "Submit to": "Submission Check", "Deliver to": "Submission Check",
+}
+PACKET = ("Contract type", "Period of performance", "Place of performance", "Security clearance")      # 4.328.0 (OS-3): what an author's file says too
+
+
+def profile(rec, effort=None):
+    """The customer as a profile: {"head": rows, "number", "about", "sections": [(title, rows)], "missing": rows}. A row is
+    {"label", "value", "from", "hint", "uses"}. An empty fact is only in "missing"; a section with none filled is left out."""
+    import saydate as SD
+    by = {r["label"]: {"label": r["label"], "value": r["value"], "from": r["from"] if r["how"] == "captured" else SD.words(r["from"]),
+                       "hint": r["hint"], "uses": USES.get(r["label"], "")} for r in rows(rec, effort)}
+    if not by["Proposal due"]["value"]:                       # 4.312.0 (G3): the documents' own date until somebody sets one
+        import duedate as DD
+        d = DD.of(rec)
+        if d.iso:
+            by["Proposal due"].update({"value": DD.say(d.iso, d.zone), "from": ", ".join(x for x in (d.doc, DD.READ if d.read else "") if x)})
+    full = lambda labels: [by[x] for x in labels if by[x]["value"]]
+    kind, issued = by["Solicitation type"]["value"], by["Issue date"]["value"]
+    order = HEAD + tuple(x for _t, labels in SECTIONS for x in labels)
+    return {"head": full(HEAD), "number": by["Solicitation number"]["value"],
+            "about": ", ".join(x for x in (kind, ("issued " + issued) if issued else "") if x),
+            "sections": [(t, full(labels)) for t, labels in SECTIONS if full(labels)], "missing": [by[x] for x in order if not by[x]["value"]]}
+
+
+def delivery(rec):
+    """What Submission Check asks a person to confirm: [{"label", "value", "from", "hint"}], Submit to always, Deliver to
+    when it is filled in."""
+    import saydate as SD
+    out = []
+    for lab in ("Submit to", "Deliver to"):
+        f = fact(rec, lab)
+        if f["value"] or lab == "Submit to":
+            out.append({"label": lab, "value": f["value"], "from": where(f) if f.get("how") == "captured" else SD.words(where(f)), "hint": HINT[lab]})
+    return out
+
+
+def stressed(rec):
+    """What they stress: the hot buttons marked in Shred, [(words, where)]."""
+    import custfocus as F
+    return [(h.get("text", ""), ", ".join(x for x in (h.get("doc", ""), h.get("loc", "")) if x)) for h in F.hot_buttons(rec) if h.get("text")]
+
+
+# ------------------------------------------------------------------ the card on Where Things Stand (4.326.0, OS-1)
+ASK = ("Questions go to", "Contracting Officer", "Contract Specialist")     # who a question goes to: the first of these there is
+
+
+def questions_to(rec):
+    """The contact questions go to, or None: the one with that role, else the contracting officer, else the specialist."""
+    people = contacts(rec)
+    return next((c for role in ASK for c in people if c["name"] and _has(c["role"], role)), None)
+
+
+def _has(said, role):
+    """A person can hold two: "Contracting Officer, questions go to"."""
+    return any(_same(x, role) for x in _clean(said).split(","))
+
+
+def card(rec, effort=None):
+    """{"name", "rows": [(label, value)]}: the customer at a glance. An empty fact is no row. The person shows under
+    Questions go to only when somebody gave them that role; else under their own."""
+    v = lambda label: fact(rec, label, effort)["value"]
+    rows = [("Solicitation", ", ".join(x for x in (v("Solicitation number"), v("Solicitation type")) if x)), ("Contract type", v("Contract type"))]
+    c = questions_to(rec)
+    if c is not None:
+        rows.append((next(r for r in ASK if _has(c["role"], r)), "\n".join(x for x in (c["name"], c["email"] or c["phone"]) if x)))
+    rows.append(("Submit to", v("Submit to")))
+    return {"name": v("Customer"), "rows": [(a, b) for a, b in rows if b]}

@@ -7,12 +7,17 @@ have out is a data call; the author packet (A2 to A4) adds storyboards and quest
 Ready for review or Approved (authorback.py sets the first when a filled one is read back), then Back; Late when the
 section's due date is a date that has passed. A storyboard never sent is on no row: the send is what makes it.
 
+4.319.0 (AU-1, open item 251; his card pick of 2026-12-23, "Add people first"): the Authors tab hands rows() the effort's
+people, so everyone has a row. Someone with no section and nothing owed (waiting()) comes last and is not counted as an
+author; the Overview's line does not hand them in.
+
 Reads the effort record and the open matrix; writes nothing and no file. Rules only (No AI); nothing leaves the PC."""
 import datetime
 
 import datacalls as DC
 
 OPEN = ("Draft", "Sent")
+NO_SECTION = "No Section Yet"
 ORDER = {"Sent": 1, "Draft": 2, "Answered": 3, "Placed": 4}
 
 
@@ -37,10 +42,11 @@ def is_late(c, today=None):
     return c.get("status") == "Sent" and bool(c.get("due")) and c["due"][:10] < t
 
 
-def rows(rec, M=None, today=None):
+def rows(rec, M=None, today=None, people=()):
     """One row per author: {"name", "lead", "with", "out", "back", "late", "tosend", "next", "calls", "sbs"}, late
     first, then whoever has something out (soonest due first), then by name. "out" counts every Sent call and every
-    storyboard that went out and is not ready yet (4.101.0), the late ones included."""
+    storyboard that went out and is not ready yet (4.101.0), the late ones included. people (4.319.0): names that have a
+    row whatever they lead or owe, after everyone else while they have neither."""
     by = {}
 
     def row(name):
@@ -66,6 +72,9 @@ def rows(rec, M=None, today=None):
             r["back"] += 1
         if st in OPEN and c.get("due") and (not r["next"] or c["due"][:10] < r["next"]):
             r["next"] = c["due"][:10]
+    for name in people:
+        if key(name):
+            row(name)
     for r in by.values():
         r["sbs"] = storyboards(rec, M, r, today)
         for x in r["sbs"]:
@@ -74,8 +83,17 @@ def rows(rec, M=None, today=None):
             if not x["back"] and x["date"] and (not r["next"] or x["date"] < r["next"]):
                 r["next"] = x["date"]
         r["calls"] = items(r["calls"], today)
-    return sorted(by.values(), key=lambda r: (0 if r["late"] else 1, -r["late"], 0 if r["out"] else 1, r["next"] or "9999",
+    return sorted(by.values(), key=lambda r: (1 if waiting(r) else 0, 0 if r["late"] else 1, -r["late"], 0 if r["out"] else 1, r["next"] or "9999",
                                               r["name"].casefold()))
+
+
+def has_section(r):
+    return bool(r["lead"] or r["with"])
+
+
+def waiting(r):
+    """4.319.0: on the effort's people, with no section yet and nothing out, back or to send."""
+    return not (has_section(r) or r["calls"])
 
 
 def storyboards(rec, M, r, today=None):
@@ -120,6 +138,11 @@ def line(rs, loose=0):
     """The line for the whole effort, above the rows."""
     if not rs:
         return "No authors yet." + (f" {_n(loose, 'data call has', 'data calls have')} no owner." if loose else "")
+    more = sum(1 for r in rs if waiting(r))
+    rs = [r for r in rs if not waiting(r)]
+    if not rs:
+        return ("1 person, with no section yet." if more == 1 else f"{more} people, none with a section yet.") + \
+               (f" {_n(loose, 'data call has', 'data calls have')} no owner." if loose else "")
     out, back, late, tosend = (sum(r[k] for r in rs) for k in ("out", "back", "late", "tosend"))
     who = [r["name"] for r in rs if r["late"]]
     s = f"{_n(len(rs), 'author')}: {out} out, {back} back, {late} late"
@@ -128,11 +151,15 @@ def line(rs, loose=0):
         s += f" {tosend} not sent yet."
     if loose:
         s += f" {_n(loose, 'data call has', 'data calls have')} no owner."
+    if more:
+        s += f" {more} more {'has' if more == 1 else 'have'} no section yet."
     return s
 
 
 def sections_text(r):
     """What a row says of the author's sections ("Leads 2, writes in 1"), and the labels for its hover."""
+    if not has_section(r):                                        # 4.319.0
+        return NO_SECTION, "Nobody has given them a section. A section's lead is set in Matrix, in its Lead column."
     parts = ([f"Leads {len(r['lead'])}"] if r["lead"] else []) + ([("Writes" if not r["lead"] else "writes") + f" in {len(r['with'])}"] if r["with"] else [])
     tip = "\n".join(([("Leads: " + "; ".join(r["lead"]))] if r["lead"] else []) + ([("Writes in: " + "; ".join(r["with"]))] if r["with"] else []))
     return ", ".join(parts), tip

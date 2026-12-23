@@ -792,7 +792,9 @@ def review_bins(root):
     try:
         import effortrec as R
         r = R.Record(root)
-        return {k: r.data.get(k) or ([] if k != "topic_tags" else {}) for k in ("topics", "topic_tags", "excerpts", "bins")}
+        import qachanges as QC                               # 4.322.0 (QA-3): new direction from the customer's answers, by requirement
+        return dict({k: r.data.get(k) or ([] if k != "topic_tags" else {}) for k in ("topics", "topic_tags", "excerpts", "bins")},
+                    directions=QC.by_requirement(r))
     except Exception:  # noqa: BLE001
         return None
 
@@ -960,6 +962,8 @@ def _doc_for(M, name, entries, P, inh, stamp, context=None, rules=None, styles=N
             note = S["notes"].get(iid, "").strip()
             if note:
                 d.para(note, color=GREEN, kind="pm")
+            for t in ((bins or {}).get("directions") or {}).get(iid, []):   # 4.322.0
+                d.para(t, color=GREEN, kind="pm")
             for x in xs:                                          # 3.29.0: key points and the effort's own bins taken here
                 if x.get("sections") or not any(pt.get("sid") == iid for pt in x.get("parts", [])):
                     continue                                       # 3.29.1: one placed in a section shows there

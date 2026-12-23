@@ -1,6 +1,6 @@
 """The formal customer Q&A list (2.98.0): the questions we submit to the customer, each with the customer's exact
 wording quoted, where it is (document, section, page, paragraph), our question kept separate from the quote, a
-category, a status (Draft, Approved, Submitted, Answered) and, once it comes back, the customer's answer with the
+category, a status (Draft, Approved, Submitted, Answered, or Not Sending: kept, but it holds nothing open, 4.320.0) and, once it comes back, the customer's answer with the
 document it came in (usually an amendment).
 
 Kept in the effort record (record.json, "customer_qa"), numbered in the order they will be submitted. Exports:
@@ -16,7 +16,8 @@ import datetime, getpass, os, re, uuid
 import zipfile
 from counted import s as _pl
 
-STATUSES = ("Draft", "Approved", "Submitted", "Answered")
+NOT_SENDING = "Not Sending"                               # 4.320.0 (QA-1, call c)
+STATUSES = ("Draft", "Approved", "Submitted", "Answered", NOT_SENDING)
 CATEGORIES = ("Technical", "Management", "Contractual", "Pricing", "Format and submission", "Schedule", "Other")
 FIELDS = ("question", "quote", "doc", "section", "page", "para", "category", "status", "answer", "answer_doc", "note", "owner")
 KEY = "customer_qa"
@@ -82,6 +83,9 @@ def update(rec, qid, who=None, **f):
     q = get(rec, qid)
     if q is None:
         return False
+    new = _clean(f["answer"], 8000) if "answer" in f else q.get("answer", "")
+    if new != q.get("answer", ""):                       # 4.321.0 (QA-2): a new answer waits for its review
+        q["to_review"] = bool(new)
     for k in FIELDS:
         if k not in f:
             continue
@@ -102,6 +106,14 @@ def update(rec, qid, who=None, **f):
         update(rec, qid, who=who, status="Answered")
     rec.save()
     return True
+
+
+def answered(rec, q, who=None):
+    """The question got its answer: the status follows, in its history."""
+    if q.get("status") != "Answered":
+        q.setdefault("history", []).append({"status": "Answered", "was": q.get("status", ""), "who": who or getpass.getuser(), "at": _now()})
+        q["status"] = "Answered"
+        rec.log("qa", f"Customer question {q['n']}: answered", who=who)
 
 
 def remove(rec, qid, who=None):
@@ -143,13 +155,30 @@ def summary(rec):
     return f"{total} question{_pl(total)}: " + ", ".join(f"{n} {s.lower()}" for s, n in c.items() if n)
 
 
+def unsent(rec):
+    """Those still to go to the customer."""
+    return [q for q in items(rec) if q.get("status", "Draft") in ("Draft", "Approved")]
+
+
+def sent(rec):
+    """Those that went, answered or not."""
+    return [q for q in items(rec) if q.get("status") in ("Submitted", "Answered")]
+
+
+def waiting(rec):
+    """Those that went and have no answer yet."""
+    return [q for q in items(rec) if q.get("status") == "Submitted"]
+
+
 def chosen(rec, statuses=None, ids=None):
-    """The questions to export: those with the statuses given (all when None), or the ids given."""
+    """The questions to export: those with the statuses given (when None, all but Not Sending), or the ids given."""
     out = items(rec)
     if ids:
         out = [q for q in out if q["id"] in ids]
     elif statuses:
         out = [q for q in out if q.get("status") in statuses]
+    else:
+        out = [q for q in out if q.get("status") != NOT_SENDING]
     return out
 
 
