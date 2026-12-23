@@ -101,7 +101,7 @@ def places(skip=()):
             out.append(f'  File "{frame.f_code.co_filename}", line {frame.f_lineno or 0} in {frame.f_code.co_name}')
             frame = frame.f_back
         out.append("")
-    return "\n".join(out) + "\n"
+    return "\n".join(out) + "\n" if out else ""
 
 
 def hang_where(raw, threads=8, frames=8):
@@ -161,7 +161,8 @@ def _watch(stop):
         with _lock:
             if stop.is_set():
                 return
-            if _state["last"] == last:               # still away: no beat came while the places were read
+            if text and _state["last"] == last:      # still away: no beat came while the places were read (no text: the
+                # program is on its way out and has no thread left)
                 try:
                     _state["fh"].write(text); _state["fh"].flush()
                 except (OSError, ValueError, AttributeError):

@@ -84,6 +84,23 @@ check("stopped: the thread is gone and so is the empty file", threading.active_c
 check("it can start again", DW.start()); DW.stop()
 DW.HANG = old
 
+# a program on its way out has no thread left to tell of: nothing is written, so the next start records nothing
+every = tuple(sys._current_frames())
+check("no thread to tell of is nothing to write", DW.places(skip=every) == "", repr(DW.places(skip=every)))
+n = len(hangs())
+END = '''
+import sys, time
+sys.path.insert(0, sys.argv[1])
+import diag, diagwatch as DW
+diag.OFF = False; diag.LOG_DIR = sys.argv[2]; DW.HANG = 0.05
+real = DW.places
+DW.places = lambda skip=(): real(skip=tuple(sys._current_frames()))
+DW.start(); time.sleep(0.4)
+'''
+subprocess.run([sys.executable, "-c", END, ROOT, logs], timeout=60)
+DW.start(); DW.stop()
+check("... and the next start has no empty record", len(hangs()) == n, hangs()[n:])
+
 # a program that never answered again: its next start records it
 with open(raw, "w", encoding="utf-8") as f:
     f.write(DW.places())
