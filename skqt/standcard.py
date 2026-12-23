@@ -168,9 +168,13 @@ class StandCard(D.Card):
         mine = SB.pick(board, lambda k: JP.mine(self.given, k, me, may)) if board else None
         self.shown = mine if self.whose == "me" else board
         self.next = SB.next_key(mine, stop) or (SB.next_key(board, stop, may) if self.whose != "me" else "") if board else ""
-        nothing = bool(board) and not self.shown["jobs"]
-        self.none.setText("" if not nothing and (me or self.whose != "me") else
-                          "Put your name in Settings to see the jobs given to you." if not me else "No job here is yours. Everyone shows them all.")
+        words = ""
+        if board and self.whose == "me":
+            words = ("Put your name in Settings to see the jobs given to you." if not me else
+                     "" if self.shown["jobs"] else "No job here is yours. Everyone shows them all.")
+        elif board and not self.shown["jobs"]:
+            words = "Every line of every job is left out."
+        self.none.setText(words)
         self.none.setVisible(bool(self.none.text()))
         self.draw()
         return self.next
