@@ -15,6 +15,8 @@ The register's state is saved in the effort's folder: documents\\register.json.
 """
 import datetime, getpass, re
 
+import formatread as FT
+
 KINDS = ("Due", "Questions due", "Page limit", "Format", "File", "Copies", "Delivery", "Contact", "Deliverable")   # Contact: 2.49.0
 ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8}
 MONTHS = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
@@ -24,19 +26,9 @@ ZONE = r"(?:\s*\(?(?:(?:Mountain|Eastern|Central|Pacific|Alaska|Hawaii)(?:\s+(?:
 TIME = re.compile(r"\b\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)" + ZONE + r"|\b\d{3,4}\s*(?:hours|hrs)\b" + ZONE, re.I)
 DUE = re.compile(r"\b(?:due|no later than|nlt|deadline|must be received|shall be received|submitted by|closing date)\b", re.I)
 QUESTIONS = re.compile(r"\b(?:questions?|clarifications?|inquir(?:y|ies))\b", re.I)
-PAGES = re.compile(r"\b(?:not\s+(?:to\s+)?exceed|limited\s+to|maximum\s+of|no\s+more\s+than|up\s+to|shall\s+not\s+be\s+more\s+than)\s+"
-                   r"(?:\w+\s+)?\(?(\d{1,3})\)?\s*(?:-\s*)?(?:single[- ]sided\s+)?pages?\b|\b(\d{1,3})[- ]page\s+(?:limit|maximum)\b", re.I)
 VOLUME = re.compile(r"\bvolume\s+(viii|vii|vi|iv|v|iii|ii|i|[1-8])\b(?:\s*[-–—:,(]?\s*((?-i:(?!Volume\b)[A-Z][a-z]+)(?:\s(?-i:(?!Volume\b)[A-Z][a-z]+)){0,2}))?|"
                     r"\b(technical|management|cost|price|past performance|small business|executive summary|oral)\s+(?:volume|proposal)\b", re.I)
-FONT = re.compile(r"\b(\d{1,2})[- ]?(?:point|pt)\b[^.]{0,40}?\b(Times New Roman|Arial|Calibri|Helvetica|Garamond|Cambria|Courier(?: New)?|Verdana|Tahoma)?|"
-                  r"\b(Times New Roman|Arial|Calibri|Helvetica|Garamond|Cambria|Courier(?: New)?)\b", re.I)
-FACE = re.compile(r"\b(?:Times New Roman|Arial|Calibri|Helvetica|Garamond|Cambria|Courier(?: New)?|Verdana|Tahoma)\b", re.I)
-MARGIN = re.compile(r"\b(\d(?:\.\d+)?|one|one-half)[- ]?inch(?:es)?\s+margins?|\bmargins?\s+(?:of|shall be)\s+(?:at least\s+)?(\d(?:\.\d+)?)[- ]?inch", re.I)
-PAGESIZE = re.compile(r"\b8[.,]5\s*(?:x|by|×)\s*11\b|\bletter[- ]size\b|\bA4\b", re.I)
-SPACING = re.compile(r"\b(single|double|1\.5)[- ]spaced\b|\b(single|double)\s+spacing\b", re.I)
-PARA_SPACE = re.compile(r"\b(\d{1,2}(?:\.\d)?)[- ]?(?:points?|pts?)\b[^.;]{0,30}?\b(?:between|before|after)\s+(?:each\s+)?paragraphs?\b|"
-                        r"\b(?:spac(?:e|ing)\s+between\s+paragraphs?|paragraph\s+spacing)\b[^.;]{0,40}?\b(\d{1,2}(?:\.\d)?)[- ]?(?:points?|pts?)\b", re.I)
-LINES_TABLES, BETWEEN = "Line spacing in tables and figures", "Space between paragraphs"   # 4.299.0 (BD-B): two rules the app lacked
+from formatread import BETWEEN, LINES_TABLES  # noqa: E402,F401  the two rules 4.299.0 added, named here for their readers
 FILEFMT = re.compile(r"\bsearchable\s+PDF\b|\b(?:in|as)\s+(?:a\s+)?(?:PDF|Adobe PDF|Microsoft Excel|Excel|Microsoft Word|Word)\b(?:\s+(?:format|files?))?|"
                      r"\.(?:pdf|xlsx|docx)\b", re.I)
 FILESIZE = re.compile(r"\b(?:files?|uploads?|attachments?|volumes?|PDFs?)\b[^.;]{0,60}?\b(?:not\s+(?:to\s+)?exceed|no\s+(?:larger|more|greater)\s+than|"
@@ -76,43 +68,12 @@ def find(sentence):
     out = []
     if not s:
         return out
-    low = s.lower()
     if DUE.search(s) and DATE.search(s):
         when = DATE.search(s).group(0)
         t = TIME.search(s)
         val = when + (f", {t.group(0)}" if t else "")
         out.append(("Questions due" if QUESTIONS.search(s) else "Due", "Questions" if QUESTIONS.search(s) else "Proposal", val))
-    for m in PAGES.finditer(s):
-        n = m.group(1) or m.group(2)
-        # the volume named closest before the limit, else anywhere in the sentence
-        vk = volume_key(s[:m.start()][::-1][:120][::-1]) or volume_key(s) or "Proposal"
-        out.append(("Page limit", vk, f"{n} pages"))
-    f = FONT.search(s)
-    if f and PARA_SPACE.search(s) and "font" not in low and not FACE.search(s):
-        f = None                                          # 4.299.0: the points are between paragraphs, not a type size
-    if f and ("font" in low or "point" in low or "pt" in low or f.group(3)):
-        size = f.group(1)
-        fm = FACE.search(s)
-        face = fm.group(0) if fm else ""
-        tables = re.search(r"\b(tables?|figures?|graphics?|captions?|footnotes?|charts?)\b", s, re.I)
-        subj = "Font in tables and figures" if tables and size and re.search(r"\b(?:may|can|allowed)\b", s, re.I) else "Font"
-        val = " ".join(x for x in ((size + "-point") if size else "", face) if x)
-        if val:
-            out.append(("Format", subj, val))
-    m = MARGIN.search(s)
-    if m:
-        out.append(("Format", "Margins", (m.group(1) or m.group(2)).replace("one-half", "0.5").replace("one", "1") + "-inch margins"))
-    m = PAGESIZE.search(s)
-    if m:
-        out.append(("Format", "Page size", "8.5 x 11" if "8" in m.group(0) else m.group(0)))
-    m = SPACING.search(s)
-    if m:
-        tables = re.search(r"\b(?:tables?|figures?|graphics?|charts?)\b", s, re.I) and (
-            re.search(r"\b(?:may|can|allowed)\b", s, re.I) or re.match(r"\W*(?:(?:all\s+)?text\s+(?:in|within)\s+)?(?:the\s+|all\s+)?(?:tables?|figures?|graphics?|charts?)\b", s, re.I))
-        out.append(("Format", LINES_TABLES if tables else "Line spacing", (m.group(1) or m.group(2)).lower() + "-spaced"))   # 4.299.0: the tables' own
-    m = PARA_SPACE.search(s)
-    if m:
-        out.append(("Format", BETWEEN, next(g for g in m.groups() if g) + " points"))
+    out += FT.find(s)                                     # 4.303.0 (SF-1): page limits and formatting, read in formatread
     if FILEFMT.search(s) and SUBMIT.search(s) or re.search(r"\bsearchable\s+PDF\b", s, re.I):
         names = {"pdf": "PDF", "searchable pdf": "Searchable PDF", "excel": "Excel", "word": "Word", "xlsx": "Excel", "docx": "Word"}
         fmts = sorted({names.get(" ".join(x.strip(".").lower().split()), x) for x in
@@ -169,8 +130,10 @@ def key_of(kind, subject):
 
 
 # ------------------------------------------------------------------ the register
-RULES = 2                      # 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0, spacing in tables and between paragraphs
+RULES = 3                      # 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
 _FOUND = {}                    # (library folder, version id, fingerprint) -> what that version's text sets
+_MOVED = {}                    # the same key -> {old key: new key}, where a newer reader gave a sentence another subject
+GATED = ("Page limit", "Format", "File")   # SF-1, his card of 2026-12-22 19:37 MT, "Show it, but hold nothing": until confirmed
 _BUILT = {}                    # (library folder, library signature) -> build(lib)
 
 
@@ -184,8 +147,10 @@ def _found_for(lib, v):
         return _FOUND[key]
     p = os.path.join(lib.folder, "found", v["id"] + ".json")
     d = W.read_json(p, None)
-    if isinstance(d, dict) and d.get("rules") == RULES and d.get("sha") == v.get("sha256", "") and isinstance(d.get("found"), dict):
-        found = {k: tuple(x) for k, x in d["found"].items()}
+    kept = isinstance(d, dict) and d.get("sha") == v.get("sha256", "") and isinstance(d.get("found"), dict)
+    moved = {}
+    if kept and d.get("rules") == RULES:
+        found, moved = {k: tuple(x) for k, x in d["found"].items()}, dict(d.get("moved") or {})
     else:
         found = {}
         for s in lib.text(v):
@@ -193,13 +158,31 @@ def _found_for(lib, v):
                 k = key_of(kind, subj)
                 if k not in found:
                     found[k] = (kind, subj, val, s["x"], s.get("l", ""))
+        if kept:
+            moved = _moved(d["found"], found)
         try:
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            W.write_json(p, {"rules": RULES, "sha": v.get("sha256", ""), "found": {k: list(x) for k, x in found.items()}})
+            W.write_json(p, {"rules": RULES, "sha": v.get("sha256", ""), "found": {k: list(x) for k, x in found.items()},
+                             **({"moved": moved} if moved else {})})
         except OSError:
             pass
-    _FOUND[key] = found
+    _FOUND[key], _MOVED[key] = found, moved
     return found
+
+
+def _moved(old, new):
+    """{old key: new key or ""} where the sentence that set a requirement now sets another one: a section's page limit
+    once read as the whole proposal's (4.303.0). What a person decided about it goes with its sentence. "": its sentence
+    sets nothing now."""
+    out = {}
+    for k, x in old.items():
+        kind, _subj, val, sent = x[0], x[1], x[2], x[3]
+        if kind not in GATED or k in new and new[k][3] == sent:
+            continue
+        num = re.search(r"\d+(?:\.\d+)?", val or "")
+        same = [j for j, y in new.items() if y[3] == sent and y[0] == kind and (num is None or num.group(0) in y[2])]
+        out[k] = next((j for j in same if j not in old), same[0] if same else "")
+    return out
 
 
 def build(lib):
@@ -239,6 +222,23 @@ def build(lib):
     return reqs
 
 
+NOT_CONFIRMED = "Read, Not Confirmed"
+
+
+def holding(rows):
+    """The rows that count as the customer's limits: what holds Submit, sets a template or reaches the macros. A rule the
+    app only read is left out until a person confirms it (4.303.0). A row with no flag was made by hand: it counts."""
+    return [r for r in rows or () if r.get("holds", True)]
+
+
+def unconfirmed(r):
+    return not r.get("holds", True)
+
+
+def read_only(r):
+    return " (read, not confirmed)" if unconfirmed(r) else ""
+
+
 class Register:
     """The requirements of the open effort with the person's decisions (saved in documents\\register.json)."""
 
@@ -258,7 +258,24 @@ class Register:
                     _BUILT.clear()
                 _BUILT[key] = build(self.lib)
             self._built = (sig, _BUILT[key])
+            self._follow()
         return self._built[1]
+
+    def _follow(self):
+        """4.303.0: a person's decision goes with its sentence when a newer reader gives the sentence another subject.
+        Kept with the next save, and never done twice."""
+        if self.state.get("read") == RULES:
+            return
+        moves = {}
+        for v in sorted((v for d in self.lib.docs for v in d["versions"]), key=lambda v: v.get("added", "")):
+            key = (self.lib.folder, v["id"], v.get("sha256", ""))
+            moves.update({k: "" for k in _FOUND.get(key, {}) if k in moves})     # a later version says it as before
+            moves.update(_MOVED.get(key, {}))
+        items = self.state["items"]
+        for old, new in moves.items():
+            if new and old in items and new not in items:
+                items[new] = items.pop(old)
+        self.state["read"] = RULES
 
     @property
     def path(self):
@@ -268,7 +285,8 @@ class Register:
     def load(self):
         import workspace as W
         d = W.read_json(self.path, None) or {}
-        self.state = {"items": d.get("items", {}), "manual": d.get("manual", [])}
+        self.state = {"items": d.get("items", {}), "manual": d.get("manual", []), **({"read": d["read"]} if d.get("read") else {})}
+        self._built = (None, {})
         return self
 
     def save(self):
@@ -276,6 +294,7 @@ class Register:
         W.write_json(self.path, {"v": 1, **self.state})
 
     def _st(self, key):
+        self.found()                                       # 4.303.0: older decisions follow their sentences first
         return self.state["items"].setdefault(key, {})
 
     def rows(self, include_hidden=False):
@@ -295,6 +314,7 @@ class Register:
             row["to_review"] = bool(last_change) and st.get("reviewed_version") != last_change["version_id"]
             row["reviewed"] = st.get("reviewed", "")
             row["manual"] = False
+            row["holds"] = r["kind"] not in GATED or bool(row["confirmed"] or st.get("edit"))
             out.append(row)
         for m in self.state["manual"]:
             src = m.get("source") or {}
@@ -302,7 +322,11 @@ class Register:
                         "sentence": src.get("text", ""), "sid": src.get("sid", ""), "doc": src.get("doc") or "Typed in", "version": "", "version_id": "",
                         "loc": src.get("loc", ""), "history": [], "captured": bool(src),
                         "changed": False, "removed": False, "confirmed": m.get("who", ""), "hidden": False,
-                        "to_review": False, "reviewed": "", "manual": True})
+                        "to_review": False, "reviewed": "", "manual": True, "holds": True})
+        said = {(r["key"], r["value"].casefold()): r["confirmed"] for r in out if r["manual"]}
+        for r in out:                                      # 4.303.0: marked on its piece with the same value: confirmed
+            if unconfirmed(r) and (r["key"], r["value"].casefold()) in said:
+                r["confirmed"], r["holds"] = said[(r["key"], r["value"].casefold())], True
         order = {k: i for i, k in enumerate(KINDS)}
         out.sort(key=lambda r: (order.get(r["kind"], 99), r["subject"]))
         return out
@@ -407,6 +431,8 @@ def match_volume(subject, name):
     a, b = (subject or "").lower(), (name or "").lower()
     if not a or a == "proposal":
         return False
+    if a == "each volume":                                 # 4.303.0
+        return bool(re.search(r"(?<![a-z])vol(?:ume)?(?![a-z])", b))
     m = re.match(r"volume\s+(\w+)", a)
     if m:
         num = ROMAN.get(m.group(1), int(m.group(1)) if m.group(1).isdigit() else 0)
@@ -461,7 +487,7 @@ def page_check(paths, rows, volumes=()):
             else:
                 lv, res = "ok", f"Within the limit ({lim - n} to spare)"
             out.append({"level": lv, "volume": name, "limit_for": r["subject"], "limit": r["value"],
-                        "pages": "" if n is None else n, "result": res, "source": f"{r['doc']}, {r['version']}".strip(", ")})
+                        "pages": "" if n is None else n, "result": res, "source": f"{r['doc']}, {r['version']}".strip(", ") + read_only(r)})
     for r in limits:
         if r["subject"].lower() != "proposal":
             continue
@@ -473,7 +499,7 @@ def page_check(paths, rows, volumes=()):
         else:
             lv, res = "ok", f"Within the limit ({lim - total} to spare, all volumes together)"
         out.append({"level": lv, "volume": "All volumes", "limit_for": "Proposal", "limit": r["value"], "pages": total if counted else "",
-                    "result": res, "source": f"{r['doc']}, {r['version']}".strip(", ")})
+                    "result": res, "source": f"{r['doc']}, {r['version']}".strip(", ") + read_only(r)})
     return out
 
 
@@ -510,7 +536,7 @@ def export_excel(path, rows, effort_name=""):
             return "Hidden (not a requirement)"
         if r["removed"]:
             return "No longer in the documents"
-        return ("Confirmed " + r["confirmed"]) if r["confirmed"] else "Found"
+        return ("Confirmed " + r["confirmed"]) if r["confirmed"] else NOT_CONFIRMED if unconfirmed(r) else "Found"
 
     ws = wb.active; ws.title = "Submission requirements"
     sheet(ws, ["Kind", "Requirement", "Says", "Status", "Document", "Version", "Where", "Sentence", "Documents say (when edited)", "Reviewed"],

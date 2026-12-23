@@ -204,11 +204,12 @@ class EffortFormatPage(QWidget):
         row["team"].setText(self._label(kind, g["team"]))
         f = ed.font(); f.setBold(g["effort"] is not None); ed.setFont(f)
         rv = self.rfp_map.get(key)
-        bad = EFM.breaks(g["shown"], key, self.rfp_map)
+        waiting = rv[2] if rv and len(rv) > 2 else ""
+        bad = not waiting and EFM.breaks(g["shown"], key, self.rfp_map)
         t = D.tokens()
         if rv:
             row["rfp"].setText(f"<span style='color:{t['crit'] if bad else t['muted']}'>{rv[1]}"
-                               + (" (this value breaks it)" if bad else "") + "</span>")
+                               + (" (this value breaks it)" if bad else f" ({waiting})" if waiting else "") + "</span>")
             row["rfp"].setTextFormat(Qt.RichText)
         else:
             row["rfp"].setText("")
@@ -372,7 +373,11 @@ class EffortFormatPage(QWidget):
             return
         try:
             from .custdocs import Ctx
-            self.rfp_map = EFM.rfp(Ctx(self.host).reg.rows())
+            import subreq as SR
+            rows = Ctx(self.host).reg.rows()
+            self.rfp_map = EFM.rfp(SR.holding(rows))
+            for k, (val, said) in EFM.rfp([r for r in rows if SR.unconfirmed(r)]).items():     # 4.303.0 (SF-1): shown, never red
+                self.rfp_map.setdefault(k, (val, said, SR.NOT_CONFIRMED))
         except Exception:  # noqa: BLE001
             diag.swallowed()
             self.rfp_map = {}

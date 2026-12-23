@@ -110,11 +110,14 @@ def sync_effort(ws, rows, page_limited):
         return False
     from ruleset import EFFORT_KEY
     d = dict(ws.get(EFFORT_KEY) or {})
-    lim = {k: list(v) for k, v in customer_limits(rows).items()}
+    import subreq as SR
+    lim = {k: list(v) for k, v in customer_limits(SR.holding(rows)).items()}
+    # 4.303.0 (SF-1; his card of 2026-12-22 19:37 MT, "Show it, but hold nothing"): what was read and not confirmed, apart
+    read = {k: list(v) for k, v in customer_limits([r for r in rows or () if SR.unconfirmed(r)]).items() if k not in lim}
     pl = page_limited is True
-    if (d.get("limits") or {}) == lim and bool(d.get("page_limited")) == pl:
+    if (d.get("limits") or {}) == lim and (d.get("limits_read") or {}) == read and bool(d.get("page_limited")) == pl:
         return False
-    d["limits"] = lim
+    d["limits"], d["limits_read"] = lim, read
     if pl:
         d["page_limited"] = True
     else:
@@ -150,6 +153,27 @@ def limit_of(ws, key):
     d = (ws.get(EFFORT_KEY) if ws is not None else None) or {}
     lim = (d.get("limits") or {}).get(key)
     return tuple(lim) if lim else None
+
+
+def limit_read(ws, key):
+    """What the app read for this value and nobody confirmed: (value, what the customer says, where), or None."""
+    from ruleset import EFFORT_KEY
+    lim = (((ws.get(EFFORT_KEY) if ws is not None else None) or {}).get("limits_read") or {}).get(key)
+    return tuple(lim) if lim else None
+
+
+def confirm(ws, keys):
+    """A person says what the app read is right: it counts as the customer's rule from now on. Returns how many."""
+    import docversions as DV
+    import subreq as SR
+    if ws is None or not keys:
+        return 0
+    reg = SR.Register(DV.Library(ws.p("documents")).load())
+    have = {r["key"] for r in reg.rows() if SR.unconfirmed(r)}
+    n = sum(1 for k in dict.fromkeys(keys) if k in have and reg.confirm(k))
+    if n:
+        refresh_effort(ws)
+    return n
 
 
 def fit_to(r):

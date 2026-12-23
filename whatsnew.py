@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.303.0": ["The app reads the customer's formatting rules more exactly: whose page limit it is (the proposal, a volume, a section "
+                "or each resume), table text apart from body text, every font of a list, what a limit leaves out, foldouts, headers and "
+                "footers, and fonts that are not allowed.",
+                "A formatting rule the app only read now says Read, Not Confirmed. It shows on Rules and the Submission Checklist, and "
+                "holds nothing until you confirm it: not Submit, the template or the macros. Rules you confirmed or marked stay as they were.",
+                "In Shred, a piece that only sets formatting is suggested as a Formatting Requirement, never as a Response Instruction. "
+                "Take the suggestion files the rule with its values."],
     "4.301.0": ["For the Page Limit window in Word (Stationkeeper Macros 1.56.0): the app now sends Word which pages each volume's limit leaves out, the customer's smallest type, spacing and margins beside your page-limited values on Rules, and the pages each section was given in the response structure.",
                 "Rules shows the customer's space between paragraphs beside Body text's space after, in red with Fit when ours is closer than they allow, and the customer's line spacing in tables under Submission."],
     "4.299.0": ["What done looks like, in every tool (your words of 2026-12-22: \"id want to know what was left and what complete looks like\"; your picks: \"Both, from one checklist per tool\", \"One line at the top, opens the list\"). Under the title of Documents, Shred, Matrix, Outline and Setup, Acronyms, Technical Editing, Drafts, Graphics Review, Redlining and Submit, one line says where the job stands: In progress: 3 of 5 done. Click it for the list, Complete means.",

@@ -416,8 +416,9 @@ def _top(page, f, rows):
     want = CM.suggested_section(M, it) if one and (CM.kinds_of(it) or sug) and M.outline and not CM.sections_of(M, it) else ""
     if one and CM.sections_of(M, it):
         f.under = QLabel("In Matrix under: " + ", ".join(CM.sections_of(M, it))); f.under.setWordWrap(True); col.addWidget(f.under)
-    if sug or want:
-        words = []
+    fmt = one and not CM.kinds_of(it) and not _on(page, "format", rows) and CP.suggests_format(page, it)      # 4.303.0 (SF-1)
+    if sug or want or fmt:
+        words = [f"{WHAT['format']} ({__import__('formatread').words(it.get('text', ''))})"] if fmt else []
         if sug:
             words.append(dict(CM.KINDS).get(sug, sug))
         if want:
@@ -451,6 +452,10 @@ def pick(page, key):
         out = __import__("skqt.delivpass", fromlist=["x"]).mark(page, cur or DM.ANY)
     elif key in ("format", "submit"):
         out = page._do_capture(key)
+        rec = (getattr(page, "sg", None) or {}).get(rows[0].get("id"))
+        if out and key == "format" and rec and rec.get("cat") == "fmt":      # 4.303.0: said by hand: no longer suggested
+            rec["state"] = "accepted"
+            __import__("suggestrules").save_store(page.host.ws, page.sg)
         CP.done(page)
     elif key == "contact":
         out = CP.capture(page, "contact")

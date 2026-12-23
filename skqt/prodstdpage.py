@@ -2157,8 +2157,9 @@ class StandardsPage(QWidget):
         if self.host.ws is None:
             return {}
         try:
+            import subreq as SR
             from .custdocs import Ctx
-            rows = Ctx(self.host).reg.rows()
+            rows = SR.holding(Ctx(self.host).reg.rows())      # 4.303.0 (SF-1): confirmed rules only
         except Exception:
             diag.swallowed()
             rows = []
@@ -2170,7 +2171,7 @@ class StandardsPage(QWidget):
         self.host.ws.set("prod_std", eff)
         diag.activity("prod_standards_from_rfp", n=len(said))
         self.host.status(f"{len(said)} formatting rule(s) read from the RFP." if said else
-                         "The RFP's formatting rules are not in Submission Checklist yet (capture them in the shred).")
+                         "No formatting rule is confirmed yet. Mark them in Shred, or confirm what the app read on Submission Checklist.")
         self.switch(force=True)
         return over
 

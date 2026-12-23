@@ -63,8 +63,10 @@ def _page_limits(ws, effort_path, rows=None, config_dir=None):
         import pagefit as PF
         import partplan as PP
         ticks, plans = ws.get("final_exclude") or {}, PP.for_effort(config_dir, ws)
-        for r in __import__("ruleguard").shred_rows(ws) if rows is None else rows:
-            if r.get("kind") == "Page limit":
+        import formatread as FT
+        import subreq as SR
+        for r in SR.holding(__import__("ruleguard").shred_rows(ws) if rows is None else rows):    # 4.303.0: confirmed only
+            if r.get("kind") == "Page limit" and not FT.inside(r.get("subject")):
                 n = next((int(t) for t in str(r.get("value", "")).split() if t.isdigit()), None)
                 if n:
                     subj = str(r.get("subject") or "")
@@ -100,7 +102,7 @@ def rules(config_dir, ws, effort_path, std=None):
     tcap, fcap = _caption(std, "Table"), _caption(std, "Figure")
     tts = std.get("table_types") or {}
     rows = std.get("row_types") or {}
-    shred = __import__("ruleguard").shred_rows(ws)
+    shred = __import__("subreq").holding(__import__("ruleguard").shred_rows(ws))     # 4.303.0 (SF-1): a rule only read never reaches the macros
     limits = _page_limits(ws, effort_path, shred, config_dir)
     out = {"schema_version": SCHEMA_VERSION, "manifest_revision": 0,
            "settings": {"StylePrefix": "", "CaptionStyle": tcap.get("style") or "Caption",

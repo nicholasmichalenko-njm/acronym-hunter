@@ -105,7 +105,7 @@ def limit_for(M, volume, rows=(), delivs=()):
                                               or (single and (r.get("subject", "").lower() in ("proposal", "technical volume") or not volume))):
             n = SR._limit_n(r.get("value", ""))
             if n:
-                return n, f"{r.get('doc', '')}, {r.get('version', '')}".strip(", ") or "Submission Rules"
+                return n, f"{r.get('doc', '')}, {r.get('version', '')}".strip(", ") + SR.read_only(r) or "Submission Rules"
     for d in delivs:
         if (volume and SR.match_volume(d.get("name", ""), volume) or d.get("name", "") == volume) and SR._limit_n(d.get("limit", "")):
             return SR._limit_n(d["limit"]), f"deliverable {d['name']}"

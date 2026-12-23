@@ -1614,6 +1614,11 @@ ACRONYMS: SEVERAL DATABASES, EACH TICKED ON OR OFF (4.252.0)
   ticked off is kept with the effort, but its meanings are not used. Add a file
   is gone from that line: customer's lists come in through Documents.
 
+READ, NOT CONFIRMED (4.303.0)
+The app reads page limits, fonts, margins and spacing from the customer's documents. A rule it only read says Read, Not
+Confirmed on Rules and the Submission Checklist, and holds nothing: not Submit, the template or the macros. Confirm it
+there, or mark the piece in Shred (Formatting Requirement), and it counts as the customer's rule.
+
 ACRONYMS: THE CUSTOMER'S DOCUMENTS BESIDE OURS ON LISTS (4.251.0)
   - Select one term on Lists: a line beside it says how the customer's documents use it and spell it out, and
     whether our meaning matches ("Ours matches.", or both meanings and "they differ"). A term the customer uses but

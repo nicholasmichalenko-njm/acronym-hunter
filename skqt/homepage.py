@@ -862,7 +862,8 @@ class HomePage(QWidget):
         head.setStyleSheet(f"font-weight:700;color:{t['warn' if pl else ('ok' if pl is False else 'muted')]};")
         lay.addWidget(head)
         lay.addWidget(D.label({"set": "Set by the proposal manager (Edit details).", "found": "Found in the customer documents. "
-                               "Edit details can set it."}.get(c["how"], "No page limit found in the customer documents yet. "
+                               "Edit details can set it.", "read": "The app read this and nobody has confirmed it, so it holds nothing yet. "
+                               "Submission Checklist confirms it."}.get(c["how"], "No page limit found in the customer documents yet. "
                                "Edit details can say the effort is page-limited or not."), "muted"))
         for x in c["limits"]:
             row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])

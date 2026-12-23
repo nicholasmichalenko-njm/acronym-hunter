@@ -470,6 +470,8 @@ class RequirementsPage(QWidget):
             return "No longer in the documents", "faint"
         if r["confirmed"]:
             return "Confirmed", "ok"
+        if SR.unconfirmed(r):                              # 4.303.0 (SF-1)
+            return SR.NOT_CONFIRMED, "warn"
         return "Found", "text"
 
     @staticmethod
@@ -517,7 +519,7 @@ class RequirementsPage(QWidget):
                 st, tone = self.state(r)
                 lc = None if r["manual"] else self.last_change(r)
                 by = ("Typed in" if r["manual"] else (f"{lc[2]}" + (" (decide in What changed)" if r["to_review"] else "")) if lc
-                      else ("Set aside" if r["hidden"] else r.get("version") or "Original"))
+                      else ("Set aside" if r["hidden"] else (f"{SR.NOT_CONFIRMED}, " if SR.unconfirmed(r) else "") + (r.get("version") or "Original")))
                 it = QTreeWidgetItem([r["subject"], "" if lc else r["value"], by, "" if r["manual"] else f"{r['doc']}, {r['version']}",
                                       USED_BY.get(r["kind"], "")])
                 it.setForeground(4, D.color("accent"))
@@ -635,8 +637,10 @@ class RequirementsPage(QWidget):
         if lc:
             row.addWidget(D.button("Open the change in What changed", "primary" if r["to_review"] else None,
                                    lambda: self.open_change(k), "The change on both versions, with its decision"))
+        if SR.unconfirmed(r) and not r["hidden"]:          # 4.303.0 (SF-1): what waiting for a person means
+            self.body.addWidget(D.label("The app read this. Until you confirm it, it holds nothing: not Submit, the template or the macros.", "muted"))
         if not r["manual"]:
-            row.addWidget(D.button("Confirm", None, lambda: self.act("confirm", k)))
+            row.addWidget(D.button("Confirm", "primary" if SR.unconfirmed(r) and not lc else None, lambda: self.act("confirm", k)))
             row.addWidget(D.button("Edit...", None, lambda: self.edit(k)))
             row.addWidget(D.button("Show again" if r["hidden"] else "Set it aside", "ghost", lambda: self.act("hide", k, not r["hidden"])))
         else:

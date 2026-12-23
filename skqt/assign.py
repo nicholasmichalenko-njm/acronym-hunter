@@ -56,9 +56,9 @@ def RI_decisions(cfg, et, show_all=False):
     return RI.decisions_for(cfg, et, show_all)
 
 
-SG_DEC = {"L": "Keep", "M": "Keep", "SOW": "Keep", "ctx": "Context", "cust": "Customer", "ignore": "Drop", "I": "Keep"}   # 3.18.0
+SG_DEC = {"L": "Keep", "M": "Keep", "SOW": "Keep", "ctx": "Context", "cust": "Customer", "ignore": "Drop", "I": "Keep", "fmt": "Rule"}   # 3.18.0; fmt 4.303.0
 SG_LM = {"L": "L", "M": "M", "SOW": "C", "I": "I"}
-SG_KEYS = {"L": "L", "M": "E", "SOW": "R", "ctx": "C", "cust": "G", "ignore": "X", "I": "I"}
+SG_KEYS = {"L": "L", "M": "E", "SOW": "R", "ctx": "C", "cust": "G", "ignore": "X", "I": "I", "fmt": "Enter"}
 
 
 def parse_area(text):
@@ -3699,6 +3699,9 @@ class AssignPage(QWidget):
                         self.R.customer(its)
                     elif cat == "ignore":                            # 3.18.1: Ignore is a decision of its own
                         self.R.ignore(its)
+                    elif cat == "fmt":                               # 4.303.0: the customer's rule, confirmed
+                        for it in its:
+                            __import__("skqt.comppass", fromlist=["x"]).take_format(self, it)
                     for it in its:
                         self.sg[it["id"]].update(state="accepted", unchecked=True)
                         self.M.log(it["id"], f"accepted the suggestion: {SR.CAT_NAME.get(cat, cat)} ({self.sg[it['id']].get('why', '')})")

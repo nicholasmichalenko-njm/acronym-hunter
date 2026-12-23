@@ -1350,5 +1350,13 @@
     "why": "grammar: sentences of prose, a line of what a complete technical edit means"
    }
   ]
+ },
+ "formatread.py": {
+  "sentence": [
+   {
+    "s": "sentence",
+    "why": "dict key of a submission requirement and its history"
+   }
+  ]
  }
 }

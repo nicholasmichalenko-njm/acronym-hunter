@@ -158,6 +158,31 @@ def _suggested_kind(page, it):
     return k if k in CM.KEYS else ""
 
 
+def suggests_format(page, it):
+    """4.303.0 (SF-1): the piece only sets formatting (a font, margins, a page limit), and nobody has said so yet."""
+    from . import typechips as TC
+    return TC.suggested(page, it) == "rule"
+
+
+def take_format(page, it):
+    """The suggestion taken: what the sentence sets is the customer's rule, confirmed, with the piece as its source.
+    A sentence whose value the app cannot read opens the window that asks for it."""
+    import formatread as FT
+    import suggestrules as SR
+    rules = FT.find(it.get("text", ""))
+    if rules:
+        from . import captureview as CV, makechecked as MC
+        got = CV.file_rules(page.host, rules, None, MC.source_of(page, it))
+        page.host.changed()
+    else:
+        got = page._do_capture("format")
+    rec = (getattr(page, "sg", None) or {}).get(it.get("id"))
+    if got and rec is not None:
+        rec["state"] = "accepted"
+        SR.save_store(page.host.ws, page.sg)
+    return got
+
+
 def heads_menu(page, parent, fn):
     M = M_of(page)
     m = QMenu(parent or page.view)
@@ -563,6 +588,12 @@ def enter(page):
         return go_next(page)
     it = rows[0]
     took = 0
+    if not CM.kinds_of(it) and suggests_format(page, it):  # 4.303.0
+        if not take_format(page, it):
+            return 0
+        done(page)
+        go_next(page)
+        return 1
     if not CM.kinds_of(it):
         k = _suggested_kind(page, it)
         if k:
