@@ -2,6 +2,13 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.310.0": ["Acronyms > Decide shows what the colors mean when you press Key, beside Filter. Its three check boxes are now in Filter.",
+                "Copy Review opens on the first finding you have not decided, and Accept or Skip goes on to the next one.",
+                "Submit > Deliverables starts with yours. What the customer's documents name is one line under them, The customer names 9 more; "
+                "click it for the list.",
+                "Setup's preview is on white paper in both looks. Calendar's month bar is quieter, and Rules and Drafts keep the same margins as "
+                "the other pages.",
+                "A solicitation number with a hyphen before its version word stays whole in a document's name."],
     "4.309.0": ["Every page has one orange button, the next thing to do. It is the last one on the right of the top bar, or in the middle of a "
                 "page with nothing on it. On Copy Review it is Review, then Accept once the draft has been reviewed.",
                 "A page with nothing on it says so in one line, with the button that starts it, on Redline Check, Exceptions, My Work, Style Sheet, "
@@ -785,10 +792,6 @@ WHATS_NEW = {
     "3.49.0": ["Production > Formatting Standards: the fundamentals as a library, each item named, tagged by effort type and fully editable. Import from a Word file keeps everything at once or nothing, and can be taken back. Your standards are brought in as library items."],
     "3.48.0": ["Quick Parts take the template's fonts unless you keep their own. Insert a field lists header and footer fields by name. Drag a library item onto a section. Effort Formatting's footer box sets Rule 7's team line."],
     "3.47.0": ["Pictures are prepared for reading by this program's own code instead of OpenCV. It reads the same words, and the program is about 86 MB smaller."],
-    "3.46.1": ["The program comes with a complete, cited record of what it is built from: every package and bundled library, its license, who maintains it and from where. Nothing you use changes."],
-    "3.46.0": ["My Work lists the data calls you owe and your sections' draft status (not started, over budget, requirements "
-               "removed). The Effort Dashboard has a Drafts and data calls card. New efforts' Author drafts stage has the gate "
-               "goal Every section drafted, from Draft Status."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
