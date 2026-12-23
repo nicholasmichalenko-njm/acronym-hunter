@@ -130,7 +130,7 @@ def key_of(kind, subject):
 
 
 # ------------------------------------------------------------------ the register
-RULES = 4                      # 4: 4.305.0, one volume's formatting apart; 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
+RULES = 5                      # 5: 4.312.0, limits in tables, questions set nothing; 4: 4.305.0, one volume's formatting apart; 2.82.0: bump when find() changes, so saved results are worked out again; 2: 4.299.0; 3: 4.303.0, formatread
 _FOUND = {}                    # (library folder, version id, fingerprint) -> what that version's text sets
 _MOVED = {}                    # the same key -> ({old key: new key}, {old key: its row}), where a newer reader gave a sentence another subject
 GATED = ("Page limit", "Format", "File")   # SF-1, his card of 2026-12-22 19:37 MT, "Show it, but hold nothing": until confirmed
@@ -154,11 +154,14 @@ def _found_for(lib, v):
         lost = dict(d.get("lost") or {})
     else:
         found = {}
-        for s in lib.text(v):
+        sents = lib.text(v)
+        for s in sents:
             for kind, subj, val in find(s["x"]):
                 k = key_of(kind, subj)
                 if k not in found:
                     found[k] = (kind, subj, val, s["x"], s.get("l", ""))
+        for kind, subj, val, words, loc in __import__("tablelimits").find(sents):   # 4.312.0 (G2): Table L-1's page limits
+            found.setdefault(key_of(kind, subj), (kind, subj, val, words, loc))
         if kept:
             moved = _moved(d["found"], found)
             lost = {k: list(d["found"][k]) for k, n in moved.items() if not n and k not in found}

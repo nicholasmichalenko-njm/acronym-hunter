@@ -119,6 +119,7 @@ def _whose(text):
     of = re.search(r"\s+(?:of|in|for|to|under|within)\s+(?:the\s+)?(?:technical|management|cost|price|past performance)?\s*(?:volume|proposal|offer|response)\b.*$", name, re.I)
     if of:
         name = name[:of.start()]
+    name = re.sub(r"\s+(?:of|for|to|in|with)$", "", name, flags=re.I)   # 4.312.0: "A resume of no more than" is the resume's
     if not name or _OPENING.match(name) or _PROPOSAL.match(name) or re.match(r"(?:the\s+)?volume\b", name, re.I) or re.search(r"\b(?:volumes?|proposals?)$", name, re.I):
         if m and m.group("each") and re.search(r"\bvolumes?$", name, re.I):
             return "Each volume"
@@ -131,7 +132,7 @@ def _whose(text):
 
 def _page_limits(s):
     out, at = [], 0
-    if _WORK.search(s):
+    if _WORK.search(s) or s.endswith("?"):                 # 4.312.0 (G2): a question asks about a limit; it sets none
         return out
     for m in PAGES.finditer(s):
         n = _number(m, *(i for i in range(1, PAGES.groups + 1) if i != PAGES.groupindex["whose"]))

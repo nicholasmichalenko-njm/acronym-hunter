@@ -541,7 +541,7 @@ class EmptyState(QFrame):
         if tip:
             t.setToolTip(tip)
         self.body_text = body
-        b = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(width)
+        b = self.line = label(line, "muted"); b.setAlignment(Qt.AlignCenter); b.setFixedWidth(width)
         b.setMinimumHeight(b.heightForWidth(width) + 4)               # a wrapped line is never cut off
         v.addWidget(b, 0, Qt.AlignCenter)
         if not line:
