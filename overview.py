@@ -3,8 +3,7 @@ claude/stationkeeper-recording-plan-2026-11-12.html). What the Overview shows, a
 from what the effort already keeps: nothing is stored here.
 
 A block is on that screen only when it changes what someone does today or this week, has a date, or is a count that
-links to where the problem is fixed. So: the next step; the path with what is left on each step; up to four counts,
-each with the page that fixes it; the deliverables, one row each; the Wall of Truth as one line; the next ten dated
+links to where the problem is fixed. So: the board Where things stand (standboard.py, 4.302.0); up to four counts, each with the page that fixes it; the deliverables, one row each; the Wall of Truth as one line; the next ten dated
 things; the customer; the last three things that happened. Standard library only; rules only."""
 import datetime
 
@@ -32,11 +31,6 @@ def numbers(f, late_tasks=0, graphics_left=0, review_open=0, questions=0):
              (int(review_open or 0), "review items open", "drafts"),
              (int(questions or 0), "questions open", "home")]
     return [(n, w, go) for n, w, go in cands if n > 0][:MOST_NUMBERS]
-
-
-def path(sts):
-    """[(key, number, name, badge, state)] for the six steps."""
-    return [(s["key"], s.get("n"), s["name"], s.get("badge", ""), s.get("state", "later")) for s in sts if s.get("key") != "home"]
 
 
 def dates(cal, today=None):

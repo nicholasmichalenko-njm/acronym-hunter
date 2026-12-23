@@ -2,7 +2,7 @@
 drop a document, the three doors as cards of one size (Acronyms, Shred to setup, Check a document) and one quiet row
 (Efforts and Programs once an effort or a program exists; 4.158.0: All tools went with Quick tools); nothing else. 4.294.0 (PB-A; his card "Menu top and empty Overview"):
 Start an effort and Start a program, of equal weight, stand over the drop box. With something open
-the doors stay as one compact row under the next step (DoorRow): a small place to drop a document and the doors of that
+the doors stay as one compact row under the board (DoorRow): a small place to drop a document and the doors of that
 kind of home.
 A drop or a door asks which door and where in one step (doorsview). Rules only (No AI); nothing leaves the PC."""
 import os
@@ -106,7 +106,7 @@ class Landing(QWidget):
 
 
 class DoorRow(QFrame):
-    """The doors as one compact row, under the next step (an effort) or the program's name (a program)."""
+    """The doors as one compact row, under the board (an effort) or the program's name (a program)."""
 
     def __init__(self, host, kind="effort"):
         super().__init__()

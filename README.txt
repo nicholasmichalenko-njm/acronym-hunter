@@ -125,7 +125,8 @@ TASKS, CALENDAR, ACTIVITY (4.27.1)
 
 THE EFFORT ON ONE SCREEN (4.27.0)
   - The Dashboard entry opens the Overview. It fits one screen:
-      Your next step, with one button, and the six steps under it with what is left on each. Click a step to open it.
+      Where Things Stand, every job with its state and one button (4.302.0, below; it took the place of Your next step
+      and the six steps).
       Up to four counts (not shredded, to place, changes to review, tasks late, acros and abs undecided, graphics not
       swept, questions open). Each opens the page that fixes it. A count that is zero is not shown.
       Deliverables, one row each: owner, status, and what changed.
@@ -352,6 +353,10 @@ THE CARD FOR A FIND TO DECIDE (4.168.0)
   selected; the page glides to it only when it is off screen. Back (or the mouse's back button) returns to the find
   just decided. Show as text switches the file to the text view; Go to page moves to a page. With no page copy yet the
   text shows until Word has made one.
+- PDFS SCROLL TOO (4.300.0): a PDF shows all its pages in the same scrolling view. Pages get their boxes as you scroll
+  to them. A box dragged on another page adds the term at that page. A scanned page that has not been read says "Not read
+  yet. Click to read it." Keep my zoom and place holds your zoom; the page moves only for a find off screen or under the
+  Decision Card. A picture file still shows as one picture, each find in the middle.
 - The card is one size for every find: the size you set with its corner (smaller too), or 410 wide by default (4.296.0; 360 before). What does
   not fit scrolls inside the card, and the meanings box is one height. Moving the card keeps its size.
 - A find with parts (LH MLG) has a tab for each part under the term, with the full find last (4.297.0). Each tab takes
@@ -1578,6 +1583,21 @@ READ, NOT CONFIRMED (4.303.0)
   - The app reads page limits, fonts, margins and spacing from the customer's documents. A rule it only read says Read,
     Not Confirmed on Rules and the Submission Checklist, and holds nothing: not Submit, the template or the macros.
   - Confirm it there, or mark the piece in Shred (Formatting Requirement), and it counts as the customer's rule.
+
+WHERE THINGS STAND, ON THE OVERVIEW (4.302.0)
+  - One board says how far every job is, in place of Your next step and the six steps. By Job lists Documents, Shred, Matrix
+    and the rest; By Document lists each volume's newest draft, each customer document sent to Shred, and the whole effort.
+    The view you pick is kept.
+  - Each row has its count, one of the five states with a bar, and one button: Start, Continue, Look Again or Open. Click a
+    name with an arrow to see the drafts or the jobs under it; each of those opens its tool on that draft.
+  - The one orange button goes to where you stopped, and the row says so ("You stopped here today on page 14."). With
+    nothing begun it starts at the first job. Looking at a page is not work and does not move it; a decision, a tick, an
+    Audit or a review does.
+  - A draft's row shows its pages against its limit, such as 33 of 30 pages, in a warning color when it is over. The count
+    comes from Submission Check's PDF, or from the Word macros when there is no PDF yet.
+  - The same counts are on the line at the top of each tool and in each menu entry's hover text.
+  - Redlining has a row once something is to redline. A program has no board. The board locks nothing.
+
 FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
   - The Page Limit window in Word counts a volume against its limit. The app sends it the limit, the pages that do not
     count (Submission Check's ticks, else Sections and numbering), each section's pages from the response structure, and
@@ -1585,6 +1605,7 @@ FIT TO THE PAGE LIMIT (4.301.0, with Stationkeeper Macros 1.56.0)
   - A value is offered in Word only down to the customer's smallest. A general font rule holds for tables and captions
     too when the customer gives them none of their own.
   - Rules shows the customer's space between paragraphs and their line spacing in tables.
+
 WHAT COMPLETE MEANS, IN EACH TOOL (4.299.0)
   - Under the page title of each tool, one line says where its job stands: Not started, In progress with how many lines
     are done, Look again, Waiting on others or Complete. Click it for the list, Complete means.

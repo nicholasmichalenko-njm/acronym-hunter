@@ -20,7 +20,7 @@ from PySide6.QtWidgets import QFrame, QGraphicsDropShadowEffect, QLabel, QToolBu
 from PySide6.QtGui import QColor
 
 import diag
-from . import cardicons as CI, cardtiles as CT, design as D
+from . import acrpdfview as PD, cardicons as CI, cardtiles as CT, design as D
 
 GAP = 6
 LINE = 5
@@ -290,7 +290,7 @@ def _fill(q, op, f):
     from . import decidecard as DD, notwhy as NW
     t = f.terms[0]
     x = op.items[op.sel[0]] if op.sel and op.sel[0] < len(op.items) else {}
-    q.third = "nottext" if x.get("conf") is not None or getattr(op, "state", "") == "picture" else "ordinary"
+    q.third = "nottext" if x.get("conf") is not None or PD.pictured(op) else "ordinary"
     f._quick_third = q.third
     third = q.btns.get("third")
     if third is not None:

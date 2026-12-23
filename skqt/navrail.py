@@ -1,9 +1,9 @@
 """The menu as the effort's path (3.96.0; canvas "Navigation", boards 1 and 3; claude/stationkeeper-navigation-3.93.md):
 the effort switcher at the top (start or switch, Efforts and Programs, My Work); the Dashboard and the steps (4.0.0: six),
-each with what is left (done, a count, next, a date); Team and Settings at the foot; Ctrl+K goes to any page or tool by
+each with where its jobs stand in its tip; Team and Settings at the foot; Ctrl+K goes to any page or tool by
 name. Inside the Shred step its tabs are a visual stepper with counts (4.0.0: Extract, Requirements, Acros & Abs, Acro List) and
-its other pages are ways to see it (Our structure, List, Sort, L to M, Coverage). Every page in a step ends with
-one next step (the bar at the bottom). navsteps holds the rules; nothing leaves the PC."""
+its other pages are ways to see it (Our structure, List, Sort, L to M, Coverage). navsteps holds the counts, standboard
+the board "Where things stand" (4.302.0; it took the place of the six steps); nothing leaves the PC."""
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
@@ -28,7 +28,7 @@ VIEW_OF = {"assign": "assign", "shredlist": "shredlist"}  # Coverage: Matrix & O
 CHIPS = (("subpass", "Submission Formatting Requirements"), ("comppass", "Compliance"), ("delivpass", "Deliverables"), ("assign", "Requirements"), ("requirements", "Submission Checklist"), ("evalcrit", "Evaluation Criteria"), ("acronyms", "Acronyms"))
 CHIP_OF = {"acrlist": "acronyms", "lists": "acronyms"}   # 4.1.0: no Extract; Rules & Dates and Evaluation moved in; the Acro List
                                                           # opens from Acros & Abs
-STEP_TITLES = {"home": ("Overview", "Where the effort is, what is left, and your next step"),
+STEP_TITLES = {"home": ("Overview", "Where the effort is, and where every job stands"),
                "library": ("Documents", "The solicitation package: complete, current and readable"),
                "assign": ("Shred", "What every piece of the customer's text is, and its acronyms"),
                "matrix": ("Matrix", "What we answer, and where in our structure"),
@@ -67,14 +67,6 @@ class ClickFrame(QFrame):
         self.clicked.emit()
 
 
-def _circle(n, state, t):
-    if state == "done":
-        return f"background:{t['rail_done']};color:{t['rail_done_text']};border:none;"
-    if state == "now":
-        return f"background:{t['rail_sel_bar']};color:{t['rail_now_text']};border:none;"
-    return f"background:transparent;color:{t['rail_text']};border:2px solid {t['rail_ring']};"
-
-
 SUB = {}   # 4.25.5: Graphics; 4.27.1           # 4.12.0: a menu entry that sits under another (Redline under Documents), indented
 
 
@@ -104,7 +96,6 @@ class StepButton(QPushButton):
         h.addWidget(self.badge, 0, Qt.AlignVCenter)
         self.stage_dot = QLabel(); self.stage_dot.setFixedSize(8, 8); self.stage_dot.setVisible(False)
         h.addWidget(self.stage_dot, 0, Qt.AlignVCenter)
-        self.set_state("later", "")
 
     def set_mini(self, on):
         """Collapsed to its icon (the name in its tip) or opened with its name."""
@@ -120,25 +111,11 @@ class StepButton(QPushButton):
         head = (f"{self.name}: {self.left}" if self.left else self.name) if self.mini else self.left
         self.setToolTip("\n".join(x for x in (head, self.beta_tip, self.role_tip, self.stage_tip) if x))
 
-    def set_state(self, state, badge):
-        t = D.tokens()
-        self.state = state
-        if self.key == "home":
-            self.circle.setStyleSheet(f"QLabel#railStepNo{{border:2px solid {t['rail_sel_bar']};border-radius:12px;color:{t['rail_sel_bar']};"
-                                      "font-size:11px;font-weight:700;background:transparent;}")
-        else:
-            self.circle.setStyleSheet("QLabel#railStepNo{border-radius:12px;font-size:11px;font-weight:700;" + _circle(self.n, state, t) + "}")
-        col = {"done": t["rail_ok"], "now": t["rail_go"]}.get(state, t["rail_dim"])    # 4.240.0: waiting on you, orange
-        # 4.29.3 (Nicholas 2026-11-13 11:06): Documents carries no count in the menu (new files are said on Documents
-        # itself), and a word that would run over the entry's name is left off; the entry's tip still says it.
-        if self.key == "library" and badge != "done":
-            badge = ""
-        # 4.258.0 (AM1, his C30 and C31 of 2026-12-16: "No other text in thes emenu items other than the menu label and
-        # its icon"): what is left goes to the entry's tip; the badge stays empty
-        self.left = badge or ""
-        self.badge.setText(""); self.badge.setVisible(False)
+    def set_left(self, words):
+        """Where the entry's jobs stand, in its tip only (4.258.0, AM1, his C30 and C31 of 2026-12-16: "No other text in thes
+        emenu items other than the menu label and its icon")."""
+        self.left = words or ""
         self.tip()
-        self.badge.setStyleSheet(f"QLabel#railBadge{{color:{col};font-size:11px;background:transparent;}}")
 
 
 def _rule(rv):
@@ -150,7 +127,7 @@ def build(w, rv, rail, beta):
     """The menu's entries into the rail's layout; w.step_btns maps each entry to its button. 4.60.0: Quick tools, a
     line, the effort switcher and the effort's pages (no numbers, no heading), a line, Standards and Formatting under
     its heading, then Settings at the bottom."""
-    w.steps_now = []
+    w.board = None
     w.group_heads, w.group_items, w.menu_line = {}, {}, None
     for group, items in rail:
         th = None
@@ -182,21 +159,21 @@ def build(w, rv, rail, beta):
     w.rail_marker = rail_marker(rv.parentWidget(), w.steps)
 
 
-NS_NUM = {k: i for i, (k, _n, _w) in enumerate(NS.STEPS, 1)}
-
-
 def refresh_steps(w, force=False):
-    """What is left on each step, in the menu (and for the bar at the bottom and the Dashboard). Worked out again at
-    most every two seconds while the same effort is open, unless forced."""
+    """The effort's counts (path_facts) and the board "Where things stand" (4.302.0, BD-C), which the Overview shows and the
+    menu's tips read. The counts are worked out again at most every two seconds while the same effort is open; the board
+    when an effort opens and when the Overview asks (force): in between, each tool's line keeps its own row in step."""
     import time
     key = (w.effort_name if w.ws is not None else "", id(w.review.M) if getattr(w, "review", None) is not None else 0)
     last = getattr(w, "_steps_at", None)
     if not force and last and last[0] == key and time.monotonic() - last[1] < 2.0:
-        return w.steps_now
+        return w.board
+    fresh = force or not last or last[0] != key
     w._steps_at = (key, time.monotonic())
-    sts = []
     w.path_facts = None
-    if w.ws is not None:
+    if w.ws is None:
+        w.board = None
+    else:
         try:
             acr = None
             ses = getattr(getattr(w, "acronym_page", None), "session", None)
@@ -207,20 +184,27 @@ def refresh_steps(w, force=False):
                 by = LT.counts(ses)
                 acr = max(0, c.get("choice", 0) + c.get("candidate", 0) - sum(by.values()))
                 w.acr_later = by
-            import menufocus as MF
-            from .modes import settings
-            f = NS.facts(w.ws, w.effort_path, w.review.M if w.review is not None else None, acr,
-                         drafts_on="drafts" not in MF.hidden(settings()))
-            sts = NS.steps(f)
-            w.path_facts = f
+            w.path_facts = NS.facts(w.ws, w.effort_path, w.review.M if w.review is not None else None, acr)
+            if fresh:
+                w.board = _board(w)
         except Exception:  # noqa: BLE001  the menu must never stop the window
             diag.swallowed()
-    w.steps_now = sts
-    by = {s["key"]: s for s in sts}
+    show_left(w)
+    return w.board
+
+
+def _board(w):
+    import standboard as SB
+    if __import__("skqt.programsview", fromlist=["x"]).is_open(w):    # a program has no proposal to finish
+        return None
+    return SB.board(w.ws, w.effort_path, w.review.M if w.review is not None else None, w.finish_line.listing(), w.path_facts.get("reqs"))
+
+
+def show_left(w):
+    """Each menu entry's tip says where its jobs stand, as the board does (call b)."""
+    import standboard as SB
     for key, b in w.step_btns.items():
-        s = by.get(key)
-        b.set_state(s["state"] if s else "later", NS.menu_badge(s) if s else "")
-    return sts
+        b.set_left(SB.of_entry(w.board, key))
 
 
 def refresh_access(w, rail_of, members):

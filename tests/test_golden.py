@@ -199,6 +199,9 @@ for ver in sets:                                            # 4.298.0 (BD-A): th
             c = {x["line"]: x for x in DNG.status("formatting", {}, rec, d1)["lines"]}["customer"]
             check(f"{ver}: a line ticked by eye keeps its name; the customer's rule keeps its words", t["done"] and "golden" in t["detail"]
                   and not c["done"] and "12" in c["says"][0], (t, c))
+            docs = (((rec.job("acronyms", DNG.EFFORT) or {}).get("lines") or {}).get("decided") or {}).get("docs")
+            if docs is not None:                            # 4.302.0 (BD-C)
+                check(f"{ver}: Decide's count for one document", docs == {"Kestrel Technical Volume.docx": [1, 5]}, docs)
 for ver in sets:                                            # DF1: the folder plan and the documents' folder types
     ex = json.load(open(os.path.join(GOLD, ver, "expect.json"), encoding="utf-8"))
     import folderplan as FPG, typemarks as TMG, foldercolors as FCG, docversions as DVG
