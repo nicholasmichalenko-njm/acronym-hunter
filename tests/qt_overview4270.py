@@ -77,12 +77,10 @@ check("the Overview entry opens the Overview, and the entry stays lit", w.stack.
 d = op.data
 check("the head: the effort, its customer and solicitation, how long is left", op.name.text() == "Osprey" and "Osprey Systems Command" in op.sub.text()
       and "OSC-26-R-0042" in op.sub.text() and op.due.text().startswith("Due in 12 days"), (op.sub.text(), op.due.text()))
-check("your next step: with no documents, add them", d["next"] is not None and op.next_title.text() == d["next"]["title"]
-      and op.next_btn.text() == d["next"]["button"] and "document" in op.next_title.text().lower(), op.next_title.text())
-check("the path under it: the six steps, each with what is left", list(op.path_btns) == ["library", "assign", "matrix", "setups", "drafts", "finalcheck"]
-      and "Documents" in op.path_btns["library"].text(), [b.text() for b in op.path_btns.values()])
-op.path_btns["assign"].click(); app.processEvents()
-check("... a step opens its page", w.stack.currentWidget() is w.assign_page)
+check("the board (4.302.0): with no documents, its orange button is Documents'", op.stand.next == "documents"
+      and [k for k, r in op.stand.rows.items() if r.btn.property("kind") == "primary"] == ["documents"], op.stand.next)
+op.stand.rows["shred"].btn.click(); app.processEvents()
+check("... a job's button opens its page", w.stack.currentWidget() is w.assign_page)
 w.rail_go("home"); app.processEvents()
 check("deliverables: one row each", "Deliverables   2" == op.deliv.title.text() and len(d["deliverables"]) == 2 and d["deliverables"][0][1] == "Pricing form",
       d["deliverables"])
@@ -97,8 +95,8 @@ check("... a fact on the wall shows in it", "412" in op.truth_body.text() and op
       op.truth_body.text())
 got = op.set_due((datetime.date.today() + datetime.timedelta(days=3)).isoformat() + "T10:00")
 check("click the due date: set here", got and op.due.text().startswith("Due in 3 days"), op.due.text())
-op.next_btn.click(); app.processEvents()
-check("the next step's button opens its page", w.stack.currentWidget() is w.pages[d["next"]["go"]])
+op.stand.rows["documents"].btn.click(); app.processEvents()
+check("the orange button opens its page", w.stack.currentWidget() is w.pages["library"])
 w.go("home"); app.processEvents()
 check("All cards is still a page, off the tabs (4.61.0)", w.stack.currentWidget() is w.home_page and w._tab_keys == [])
 w.close()

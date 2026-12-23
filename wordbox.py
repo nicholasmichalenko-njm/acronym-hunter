@@ -245,6 +245,20 @@ def page_words(pdf, pg):
     return [(bx[0], t[a:b]) for (p_, a, b), bx in sorted(got.items(), key=lambda kv: kv[0][1]) if bx]
 
 
+def words_on(pdf, pg):
+    """page_words for one page of a PDF, without reading its other pages (4.300.0: a customer's PDF can be long)."""
+    import pypdfium2 as pdfium
+    doc = pdfium.PdfDocument(pdf)
+    try:
+        tp = doc[pg].get_textpage()
+        n = tp.count_chars()
+        t = tp.get_text_range(0, n) if n else ""
+    finally:
+        doc.close()
+    got = boxes(pdf, [(pg, m.start(), m.end()) for m in re.finditer(r"\S+", t)])
+    return [(bx[0], t[a:b]) for (_p, a, b), bx in sorted(got.items(), key=lambda kv: kv[0][1]) if bx]
+
+
 def images(pdf, copy=None):
     """The pictures on the copy's pages, in order, without the ones repeated on two or more pages at the same spot (a
     logo in a header): [(page index, (l, t, r, b) in points from the top)]."""

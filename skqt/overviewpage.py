@@ -1,10 +1,10 @@
 """Overview: the effort's page on one screen (4.27.0; Nicholas's recording 2026-11-12; answer 20). It is what the
-Dashboard entry opens. Left: your next step with the path under it, up to four counts that each open the page that
+Dashboard entry opens. Left: the board Where things stand (4.302.0; until then your next step and the path), up to four counts that each open the page that
 fixes them, the deliverables one row each, and the Wall of Truth as a line that stays up. Right: the calendar's next ten
 dated things (always there), the customer, and the last three things that happened. Every block reads what the effort
 already keeps (overview.py); the cards the Dashboard had are one tab over, in All cards, until Tasks and Activity have
 pages of their own. 4.52.0: the app opens here; with nothing open it is the landing (a place to drop a document and the
-three doors, skqt/landing.py), and with an effort open the doors are a row under the next step. Rules only (No AI);
+three doors, skqt/landing.py), and with an effort open the doors are a row under the board. Rules only (No AI);
 nothing leaves the PC."""
 import datetime
 import html
@@ -15,8 +15,6 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLay
 import diag
 import overview as OV
 from . import design as D
-
-TONE = {"done": "ok", "now": "accent", "next": "muted", "later": "faint"}
 
 
 def _clear(lay):
@@ -65,20 +63,9 @@ class OverviewPage(QWidget):
         left = QVBoxLayout(); left.setSpacing(D.SPACE["m"]); cols.addLayout(left, 3)
         right = QVBoxLayout(); right.setSpacing(D.SPACE["m"]); cols.addLayout(right, 2)
         # ---- left
-        self.next_card = D.Card("Your next step", key=True)
-        self.next_title = self.next_card.add(D.label("", "title"))
-        self.next_why = self.next_card.add(D.label("", "muted"))
-        row = QHBoxLayout(); row.setSpacing(D.SPACE["s"])
-        self.next_btn = D.button("", "primary", lambda: self.open_next())
-        row.addWidget(self.next_btn); row.addStretch(1)
-        self.settings_link = QPushButton("Effort settings"); self.settings_link.setObjectName("link"); self.settings_link.setFlat(True)   # 4.61.0
-        self.settings_link.setCursor(Qt.PointingHandCursor); self.settings_link.setToolTip("What the effort is, who works on it, its stages, and where its files are")
-        self.settings_link.clicked.connect(lambda: host.go("record")); row.addWidget(self.settings_link)
-        self.next_card.body.addLayout(row)
-        self.path_row = QHBoxLayout(); self.path_row.setSpacing(D.SPACE["xs"])
-        self.next_card.body.addLayout(self.path_row)
-        left.addWidget(self.next_card)
-        self.door_row = DoorRow(host, "effort"); left.addWidget(self.door_row)   # 4.52.0 (decision 8): the doors, under the next step
+        from .standcard import StandCard                      # 4.302.0 (BD-C): in place of the next step and the six steps
+        self.stand = StandCard(host); left.addWidget(self.stand)
+        self.door_row = DoorRow(host, "effort"); left.addWidget(self.door_row)   # 4.52.0 (decision 8): the doors, under the board
         self.num_row = QHBoxLayout(); self.num_row.setSpacing(D.SPACE["m"]); self.num_row.setContentsMargins(0, 0, 0, 0)
         nw = QWidget(); nw.setLayout(self.num_row); left.addWidget(nw)
         self.authors_line = QPushButton(""); self.authors_line.setObjectName("link"); self.authors_line.setFlat(True)   # 4.117.0 (M3)
@@ -130,10 +117,9 @@ class OverviewPage(QWidget):
         import effortstate as ES
         from . import navrail as NR
         M = h.review.M if getattr(h, "review", None) is not None else None
-        sts = NR.refresh_steps(h, force=True)
+        board = NR.refresh_steps(h, force=True)
         f = getattr(h, "path_facts", None) or {}
-        import navsteps as NS
-        out = {"today": today, "steps": sts, "facts": f, "next": NS.next_step(sts, f) if sts else None, "path": OV.path(sts)}
+        out = {"today": today, "facts": f, "board": board}
         rec = RR.Record(h.ws.root)
         st = ES.State(h.ws, h.effort_path, M)
         d = {}
@@ -223,22 +209,10 @@ class OverviewPage(QWidget):
         self.due.setStyleSheet(f"QPushButton#link{{border:0;background:transparent;font-weight:600;color:{t['warn'] if late else t['text']};}}"
                                f"QPushButton#link:hover{{text-decoration:underline;}}")
         self.stage.setText(d["stage"] or "No stage"); self.stage.setVisible(bool(d["stage"]))
-        # the next step, and the path
-        nx = d["next"]
-        self.next_title.setText(nx["title"] if nx else "Add the customer's documents")
-        self.next_why.setText((nx.get("why", "") + ("  " + nx["then"].capitalize() + "." if nx.get("then") else "")) if nx else "")
-        self.next_btn.setText(nx["button"] if nx else "Open Documents")
-        _clear(self.path_row)
-        self.path_btns = {}
-        for key, n, name, badge, state in d["path"]:
-            b = QPushButton(f"{n}  {name}".replace("&", "&&") + (f"   {badge}" if badge else "")); b.setCursor(Qt.PointingHandCursor)
-            col = t[TONE.get(state, "muted")]
-            b.setStyleSheet(f"QPushButton{{border:1px solid {t['accent'] if state == 'now' else t['border']};border-radius:6px;padding:4px 8px;"
-                            f"background:{t['accent_soft'] if state == 'now' else 'transparent'};color:{col};"
-                            f"font-weight:{600 if state == 'now' else 400};text-align:left;}}")
-            b.setToolTip({"done": "Done", "now": "This is the step to work on", "next": "Next", "later": "Later"}.get(state, ""))
-            b.clicked.connect(lambda _c=False, k=key: h.rail_go(k))
-            self.path_row.addWidget(b, 1); self.path_btns[key] = b
+        import sincelast                                     # the board; its orange button goes to where this person stopped
+        import standboard as SB
+        h.finish_line.flush()
+        self.stand.fill(d["board"], SB.stopped(h.ws, h.finish_line.me() or sincelast.me()))
         # the counts
         _clear(self.num_row)
         self.num_btns = []
@@ -338,11 +312,6 @@ class OverviewPage(QWidget):
         self.open_line.setText(EB.OPEN_WORDS if EB.held_by_excel(ws) else "")
         self.open_line.setVisible(EB.held_by_excel(ws))
         return self.waiting_line.text(), self.open_line.text()
-
-    def open_next(self):
-        d = self.data or {}
-        nx = d.get("next")
-        return self.host.go(nx["go"] if nx else "library")
 
     def fold_customer(self):
         self.cust_open = not self.cust_open

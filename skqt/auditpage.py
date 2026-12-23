@@ -54,7 +54,7 @@ class AuditPage(QWidget):
             self.table.setColumnWidth(c, 64 if c == 2 else 110)
             self.table.horizontalHeaderItem(c).setToolTip(self.table.horizontalHeaderItem(c).text())
         self.table.itemSelectionChanged.connect(self.show_findings)
-        self.table.itemSelectionChanged.connect(lambda: self.host.finish_line.soon())
+        self.table.itemSelectionChanged.connect(lambda: self.host.finish_line.soon(False))
         res.add(self.table)
         split.addWidget(res)
         det = D.Card("Findings")
@@ -185,6 +185,7 @@ class AuditPage(QWidget):
         self._work = None
         self.results.update(out)
         self.note_work(out)
+        self.host.finish_line.worked("audit")
         self.fill()
         total = sum(c.count() for _n, c in out.values())
         self.status.setText(f"{len(out)} file(s) audited: {total} finding(s). Nothing was changed.")
@@ -194,16 +195,26 @@ class AuditPage(QWidget):
 
     def customer_rows(self):
         try:
-            return __import__("skqt.finishline", fromlist=["x"]).customer_rows(self.host.ws) if self.host.ws is not None else []
+            return __import__("donefacts").customer_rows(self.host.ws) if self.host.ws is not None else []
         except Exception:  # noqa: BLE001
             diag.swallowed()
             return []
 
     def shown_path(self):
         """The Word file whose findings show, else the first one listed (Formatting's line is about it)."""
-        r = self.table.currentRow()
-        mine = [p for p in ([self._rows[r]] if 0 <= r < len(getattr(self, "_rows", [])) else []) + self.paths() if p.lower().endswith((".docx", ".docm"))]
+        r, want = self.table.currentRow(), [p for p in self.paths() if p == getattr(self, "wanted", "")]
+        mine = [p for p in ([self._rows[r]] if 0 <= r < len(getattr(self, "_rows", [])) else []) + want + self.paths() if p.lower().endswith((".docx", ".docm"))]
         return mine[0] if mine else ""
+
+    def show_file(self, path):
+        """4.302.0 (BD-C): the file the board opened, listed and in view."""
+        self.add_paths([path])
+        self.wanted = next((p for p in self.paths() if os.path.normcase(p) == os.path.normcase(path)), "")
+        if self.wanted in getattr(self, "_rows", []):
+            self.table.selectRow(self._rows.index(self.wanted))
+        else:
+            self.table.clearSelection(); self.table.setCurrentItem(None)
+        return self.wanted
 
     def note_work(self, out):
         """4.299.0 (BD-B): what each Word file's Audit found, on Formatting's lines in the effort's work record."""
@@ -241,7 +252,7 @@ class AuditPage(QWidget):
         if t.rowCount():
             t.selectRow(0)
         self.show_findings()
-        self.host.finish_line.soon()
+        self.host.finish_line.soon(False)
 
     def show_findings(self):
         r = self.table.currentRow()

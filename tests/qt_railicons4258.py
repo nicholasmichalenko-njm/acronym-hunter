@@ -57,7 +57,7 @@ check("Overview keeps its name (his card: keep Overview)", btns["home"].text() =
 check("an entry shows only its name beside the icon: no count, no next",
       all(not b.badge.isVisibleTo(w) and b.badge.text() == "" for b in btns.values()),
       {k: b.badge.text() for k, b in btns.items() if b.badge.text()})
-check("what is left on an entry moves to its tip", "next" in btns["assign"].toolTip().lower() or btns["assign"].state != "now",
+check("what is left on an entry moves to its tip", "Shred: Not started" in btns["assign"].toolTip(),
       btns["assign"].toolTip())
 w.rail_effort.set("Kestrel", "Intake", "#5B9BEB"); app.processEvents()
 check("no stage label (Intake) under the effort's name", not w.rail_effort.stage.isVisibleTo(w))

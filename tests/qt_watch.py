@@ -200,6 +200,10 @@ check("the background check shows what it found", w.watch_found is not None)
 # ---- formatting requirements and page-limited
 w.go("home"); app.processEvents()
 hp = w.home_page; bn = hp.banner
+check("4.303.0 (SF-1): a limit the app read is said to be not confirmed", bn.pagelim.text() == "Page limit read, not confirmed: 30 pages", bn.pagelim.text())
+import rulelimits as RL, subreq as SR
+RL.confirm(w.ws, [r["key"] for r in SR.Register(DV.Library(w.ws.p("documents")).load()).rows() if r["kind"] == "Page limit"])
+w.go("library"); w.go("home"); app.processEvents()
 check("Effort Home: PAGE-LIMITED front and center when the documents set a limit", bn.pagelim.text().startswith("PAGE-LIMITED")
       and "30" in bn.pagelim.text() and "found" in bn.pagelim.toolTip(), bn.pagelim.text())    # 3.15.1: the amended version's 30
 if os.environ.get("SHOT_DIR"):

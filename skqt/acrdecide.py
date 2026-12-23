@@ -7,7 +7,7 @@ line with Undo says what happened, both things when there were two. Rules only (
 import acrlater as LT
 import acrpages as AG
 import diag
-from . import findgrip as _GR
+from . import acrpdfview as PD, findgrip as _GR
 
 # kind: (the words, the words once the Candidate differs, the key)
 WORDS = {"add": ("Add to effort list", "Fix and add to effort list", "Enter"),
@@ -164,7 +164,7 @@ def fix(op, term, right, box=None, sample=True):
         said = f" {term} is part of {right} here."
     else:
         said = f" {term} is read as {right} in this effort."
-        if op.state == "picture" or AX.in_pictures(d):
+        if PD.pictured(op) or AX.in_pictures(d):
             import ocrfixes as OF
             try:
                 OF.add(term, right, note="fixed on the Acronyms page")
@@ -323,7 +323,7 @@ def confirmed(op):
     import efftrain as ET
     from . import acrselbar as SB
     s = op.session
-    if op.state != "picture":
+    if not PD.pictured(op):
         return None
     root = ET._root(s)
     have = {r.get("id") for r in ET.load(root)} if root else set()

@@ -44,7 +44,7 @@ TITLES = {"team": ("Team", "The team's own tools: what every effort is built fro
           "tasks": ("Tasks", "This effort's tasks by gate, and one person's items across every effort"),
           "calendar": ("Calendar", "Every dated thing in the effort: the month, the day picked, and what is coming up"),
           "activity": ("Effort Activity", "Everything that happened in the effort, by day: who did what and when"),
-          "overview": ("Overview", "The effort on one screen: your next step, what is left, the deliverables, the dates ahead"),
+          "overview": ("Overview", "The effort on one screen: where things stand, the deliverables, the dates ahead"),
           "home": ("Overview", "Where the effort stands: the numbers, the stage and its gate, requirements, tasks and the calendar"),
           "dashboard": ("Overview", "Where the effort stands: the numbers, the stage and its gate, requirements, tasks and the calendar"),
           "record": ("Effort Settings", "What the effort is, who works on it, its stages, and where its files are"),

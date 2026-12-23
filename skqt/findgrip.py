@@ -14,6 +14,7 @@ from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtWidgets import QApplication, QGraphicsItem, QGraphicsRectItem
 
 import diag
+from . import acrpdfview as PD
 
 SIZE, NEAR, SMALL, PAD = 8, 7, 6, 3      # handle size and reach (screen pixels); smallest box read; the drawn box's margin
 RING = "#D6008F"                         # the selected find's ring (acrpageview.draw_boxes)
@@ -31,7 +32,7 @@ def card(op):
     """The open card whose find may be resized (a picture, one find selected, a card with Edit the find), or None."""
     f = getattr(op, "bar", None)
     try:
-        if f is None or op.state != "picture" or len(op.sel) != 1 or getattr(f, "fix_w", None) is None:
+        if f is None or not PD.pictured(op) or len(op.sel) != 1 or getattr(f, "fix_w", None) is None:
             return None
         if len(getattr(f, "terms", []) or []) != 1 or getattr(op.view, "pix", None) is None:
             return None
@@ -40,6 +41,8 @@ def card(op):
             return None
     except (RuntimeError, IndexError, AttributeError):
         return None
+    if PD.on(op) and x.get("conf") is None and not x.get("drawn"):    # 4.300.0: typed words: there is no reading to correct,
+        return None                                                  # and the handles covered their letters on the scrolling page
     return f if x.get("box") and not x.get("behind") else None
 
 
@@ -138,9 +141,12 @@ class Grip(QObject):
         super().__init__(op)
         self.op, self.drag, self.cursor = op, None, False
         self.worker, self.f = None, None
-        op.view.viewport().installEventFilter(self)
-        op.view.viewport().setMouseTracking(True)
+        self.watch(op.view)
         self.read.connect(self.got)
+
+    def watch(self, view):
+        view.viewport().installEventFilter(self)
+        view.viewport().setMouseTracking(True)
 
     def eventFilter(self, obj, e):           # noqa: N802 (Qt's name)
         t = e.type()

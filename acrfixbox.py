@@ -22,10 +22,11 @@ def keep(op, right, x):
         return None
     key = op.key                                     # the page now: the card moves on before an Undo
     here = sorted(set(op.terms_here()) | {right})
-    if op.state == "picture" and x.get("box"):
-        box = tuple(float(c) for c in x["box"])
+    from skqt import acrpdfview as PD
+    if PD.pictured(op) and x.get("box"):
+        box = tuple(float(c) for c in PD.to_px(op, x["box"]))
         if any(f["term"] == right and _overlaps(f["box"], box)
-               for f in AG.line_finds(op.lines, here, getattr(op, "gray", None))):
+               for f in AG.line_finds(PD.lines_px(op), here, getattr(op, "gray", None))):
             return None                              # a reading boxes it there already
         if any(d["term"] == right and _overlaps(d["box"], box) for d in AG.drawn(ws, key)):
             return None

@@ -68,7 +68,7 @@ CHECKS369 = (   # 3.69.0 and later: lines added to topics in guidetopics by key
              "door: Acronyms (the customer's document or ours), Shred to setup (the customer's; efforts only) or Check a "
              "document (ours, against the standards; it changes nothing). The door and where the work goes are asked in one "
              "step: the one open now first, another effort or program, a new effort or a new program."),
-    ("home", "With an effort open the doors are a row under your next step; a program shows Acronyms and Check a document. "
+    ("home", "With an effort open, Where Things Stand shows how far each job and each draft is; its one orange button goes to where you stopped. The doors are a row under it; a program shows Acronyms and Check a document. "
              "All tools opens Quick tools. The effort's steps show in the menu while an effort is open."),
     ("tools", "The Overview's three doors lead to what is most often done with a document; Quick tools keeps every tool."),
     ("assign", "Select a piece and its bar opens in the right margin, level with it: the suggested type first, then the other "
@@ -159,7 +159,7 @@ STYLES = ("styles", "Templates", "Styles", "Every style you keep, one row each, 
 # 3.96.0: the menu as the effort's path, and Team. 4.0.0: six steps. 4.1.0: Shred's four tabs
 PATH = ("path", "Getting started", "The effort's path",
   "The menu is the effort's path: the Overview, then 1 Documents, 2 Shred, 3 Matrix & Outline, 4 Setup, 5 Drafts and "
-  "6 Submit. Each step says what is left on it (done, a count, next, or the due date).",
+  "6 Submit. Rest the pointer on an entry to see how far its jobs are.",
   "Whenever you are not sure what to do next.",
   ["Documents: the customer's package, complete, current and readable. Click a document to see what has been done to it and "
    "its next thing; What changed shows what a new version changed.",
@@ -167,11 +167,11 @@ PATH = ("path", "Getting started", "The effort's path",
    "extracts it). See it as shows Page or List; Fix text checks that every page was read right. The Q&A button opens the Q&A log beside the page.",
    "Matrix & Outline: what we answer and where (Outline, Place, the Matrix, Crosswalk, Coverage). Setup: who writes what, when and how long, and the "
    "setup in Word. Drafts: the team writes in Word; the app reads each volume's draft back (Status) and checks it against the acronym list (Acronyms). Submission Check: the last checks.",
-   "The Overview is the map: one card per step, Your next step with one button, and this week's dates.",
-   "Every page in a step ends with a bar: what is left on this step, and the button to the next step when this one is done.",
+   "The Overview is the map: Where Things Stand has a row for each job, or for each document, with its state and one button. The orange one goes to where you stopped.",
+   "A line under each tool's title says how far its job is; click it for what complete means.",
    "Working on, at the top of the menu, starts or switches to an effort or a program. Ctrl+K goes to any page or "
    "tool by name."],
-  ["Nothing is locked: open any step in any order. A step is done when what it counts is done."])
+  ["Nothing is locked: open any step in any order. A job is complete when every line of its list is done."])
 
 TEAM = ("team", "Team", "Team",
   "The team's own tools on one page of tiles: Standards, Effort Profiles, Template Studio, Rules, Check a Draft and Global "
