@@ -9,6 +9,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import hangguard
 import app_gui as A
 import docversions as DV, docx, effort as E, subvols as SV, workspace as W
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -96,4 +97,4 @@ check("... and the deliverable's file is the newer one, once in the check", RR.R
 check("no effort: nothing is offered", SV.offers(None, None, []) == [])
 
 print(f"QT SUBVOLS 43120 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)

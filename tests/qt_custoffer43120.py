@@ -8,6 +8,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import hangguard
 import app_gui as A
 import custlistoffer as CO, docversions as DV, docx, effort as E, workspace as W
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -84,4 +85,4 @@ w.go("library"); w.go("acronyms"); app.processEvents()
 check("Not a list: it is not offered again", not line.isVisible() and CO.offers(W.Workspace(ws.root, "Kestrel")) == [], line.say.text())
 
 print(f"QT CUSTOFFER 43120 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)

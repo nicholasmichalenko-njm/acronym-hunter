@@ -8,6 +8,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
+import hangguard
 import app_gui as A
 import docversions as DV, effort as E, effortrec as RR, workspace as W
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -83,4 +84,4 @@ check("... and Save keeps it", RR.Record(ws.root).data["due"] == later.isoformat
 check("clearing the date goes back to the documents' date, read", bn.due_dialog("") and "Read, not confirmed" in bn.due.text(), bn.due.text())
 
 print(f"QT DUEDATE 43120 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
-sys.stdout.flush(); os._exit(0 if all(checks) else 1)
+hangguard.end(0 if all(checks) else 1)
