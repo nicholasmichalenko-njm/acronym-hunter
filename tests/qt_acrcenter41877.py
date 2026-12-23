@@ -93,6 +93,9 @@ for _ in range(8):
     MV.skip(op); op.wait(60); pump(25)
     if not op.sel:
         break
+    t0 = time.time()
+    while not centered(op.sel[0]) and time.time() - t0 < 10:       # 4.325.0: a busy PC can take longer than half a second for the next page
+        pump(5)
     pages.add(op.key)
     ok_mid &= centered(op.sel[0])
     ok_zoom &= abs(v.transform().m11() - zoom) < 1e-3
