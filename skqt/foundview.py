@@ -24,7 +24,6 @@ from . import design as D
 from .findtext import page_line, typed_html
 from .whereview import parse_loc
 from counted import s as _pl
-
 PENS = {"sel": ("#F59E0B", 4), "find": ("#FACC15", 3), "line": ("#22C55E", 1), "low": ("#EF4444", 1), "typed": ("#F97316", 2),
         "pick": ("#3B82F6", 3), "area": ("#3B82F6", 2), "inarea": ("#60A5FA", 2)}
 LEGEND = ("Yellow: the term (the one selected is filled). Green: the scan's other readings. Orange: typed text on a PDF page. "

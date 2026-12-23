@@ -13,6 +13,7 @@ os.environ["AH_TEST"] = "1"
 os.environ["SK_SHRED_CLASSIC"] = "1"
 os.environ["SK_SANDBOX_TEMP"] = "temp_qt"
 import app_gui as A
+import saydate
 tmp = tempfile.mkdtemp()
 A.CONFIG_DIR = os.path.join(tmp, "appconfig"); os.makedirs(A.CONFIG_DIR)
 A.SETTINGS_FILE = os.path.join(tmp, "settings.json"); A.CHOICES_FILE = os.path.join(tmp, "choices.json")
@@ -151,7 +152,7 @@ check("the send is kept in the effort record: who, when, the file and its tasks"
       and x["file"] == os.path.basename(names["Dana Ruiz"]) and len(AP.sends(rec)) == 3, x)
 check("... a section's code never changes", AP.sb_code(rec, TA) == "SB-1" and AP.sb_code(rec, RISK) == "SB-2")
 pg.select("Dana Ruiz"); app.processEvents()
-check("picking an author says when their packet was last sent", pg.who.text() == "Dana Ruiz: 2 items" and pg.sent.text() == f"Packet last sent {today}." and pg.sent.isVisibleTo(w), pg.sent.text())
+check("picking an author says when their packet was last sent", pg.who.text() == "Dana Ruiz: 2 items" and pg.sent.text() == f"Packet last sent {saydate.day(today)}." and pg.sent.isVisibleTo(w), pg.sent.text())
 
 # a returned packet: Sam's answer typed into the Your answer box
 back = os.path.join(tmp, "sam_back.docx")
