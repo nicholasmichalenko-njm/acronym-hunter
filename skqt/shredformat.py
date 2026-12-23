@@ -121,7 +121,7 @@ def take(page, iid, use, go_on=True):
     if not got:
         return []
     done = CR.settle(h.config_dir, h.ws, rows, use)
-    diag.activity("shred_format", used=bool(use))
+    diag.activity("shred_format", n=int(bool(use)))
     want = ", ".join(x["want"] for x in rows if x["want"])
     msg = f"{h.effort_name} now uses {want}." if done else \
         f"{h.effort_name} keeps its own. The rule is {CR.NOT_MET} on Formatting." if any(not x["met"] for x in rows) else "Confirmed. It is on Formatting."
