@@ -31,6 +31,7 @@ import techsheet as TS
 import xrefchanges as XC
 import xrefreview as XR
 from . import design as D, editedoffer
+from .draftfollow import follow
 from .techkeep import Keeps
 from counted import s as _pl
 
@@ -175,8 +176,13 @@ class TechEditPage(QWidget, Keeps):
         self.draft.blockSignals(True); self.draft.clear()
         for f in self.files:
             self.draft.addItem(os.path.basename(f), f)
-        i = self.draft.findData(keep)
+        new = follow(self, keep)
+        if new != keep and self.found:                       # 4.313.0 (G13): findings are open, so the draft stays until he picks
+            self.host.status(f"The next draft is in: {os.path.basename(new)}. Pick it in Draft when you are done with these findings.")
+            new = keep
+        i = self.draft.findData(new)
         self.draft.setCurrentIndex(max(0, i)); self.draft.blockSignals(False)
+        follow(self, self.draft.currentData())
         editedoffer.show(self)
         self.fill()
 

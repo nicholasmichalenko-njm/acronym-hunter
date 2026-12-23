@@ -422,4 +422,6 @@ def show_line(host, on=None):
         lay = box.parentWidget().layout()
         lay.insertWidget(lay.indexOf(box) + 1, line)
     line.refresh(on)
+    if on and of(host).worker is None:                       # 4.313.0 (G13): it said Draft 1 after Draft 2 was read
+        __import__("skqt.acrdecidetab", fromlist=["x"]).reads_again(getattr(host, "acronym_page", None))
     return line
