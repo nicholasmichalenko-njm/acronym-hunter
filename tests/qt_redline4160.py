@@ -66,13 +66,13 @@ check("Exceptions: the copy's tracked changes and comments are rows", {"Replaced
       and "comment" in ex.say.text(), (kinds, ex.say.text()))
 plain = pp.make(comments=False); app.processEvents()
 check("Prepare it without the comments: a clean copy", plain and "comments from the PDF" not in toasts[-1], toasts[-1])
-from skqt import redlinepage as RPG
-real = RPG.RP.prepare
-RPG.RP.prepare = lambda *a, **kw: {**real(*a, **kw), "slides": 3}           # the same PDF, read as slides
+import redlineprep as RP0
+real = RP0.prepare
+RP0.prepare = lambda *a, **kw: {**real(*a, **kw), "slides": 3}           # the same PDF, read as slides
 try:
     pp.make(); app.processEvents()
 finally:
-    RPG.RP.prepare = real
+    RP0.prepare = real
 check("slides: the message says what the comments became too (4.310.0)", "3 slides" in toasts[-1] and "comments from the PDF" in toasts[-1], toasts[-1])
 k = sum(checks)
 print(f"QT REDLINE 4160 {'PASS' if k == len(checks) else 'FAIL'} ({k}/{len(checks)})")
