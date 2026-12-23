@@ -12,8 +12,9 @@ import diag
 from . import design as D
 
 
-def client_lists(self, add_paths=None, paste=None, remove=None, run=True):
-    """The customer's acronym lists for this effort. add_paths, paste (name, text), remove (index) act at once (tests)."""
+def client_lists(self, add_paths=None, paste=None, remove=None, run=True, offers=None):
+    """The customer's acronym lists for this effort. add_paths, paste (name, text), remove (index) act at once (tests).
+    offers (4.312.0, G4): documents custlistoffer found, taken with one click; a newer version takes the older one's place."""
     import datetime as DT
     from PySide6.QtWidgets import QDialog, QDialogButtonBox, QInputDialog, QListWidget
     s = self.session
@@ -47,12 +48,38 @@ def client_lists(self, add_paths=None, paste=None, remove=None, run=True):
             self.host.status("No acronym and definition pairs were found. Lists work best as two columns: acronym, definition.")
         return got
 
+    def take(offers):
+        got, none = [], []
+        for o in offers:
+            try:
+                rows = A.parse_client_list(o["path"])
+            except Exception:  # noqa: BLE001
+                A.log_error("Client list could not be read", ext=os.path.splitext(o["path"])[1].lower())
+                rows = []
+            if not rows:
+                none.append(o["name"])
+                continue
+            name = os.path.basename(o["path"])
+            old = next((x for x in lists if o["instead"] and x.get("name") == o["instead"]), None)
+            if old is not None:
+                lists.remove(old)
+                __import__("effortbookacr").removed(s.ws, old)
+            lists.append({"name": name, "rows": [list(r) for r in rows], "added": stamp(), "version": o["version"]})
+            got.append(f"{name} ({len(rows)})")
+        if got:
+            save("Added: " + ", ".join(got))
+        if none:
+            self.host.status("No acronyms with meanings were found in " + ", ".join(none) + ".")
+        return got
+
     def add_text(name, text):
         rows = A.parse_client_text(text)
         if rows:
             lists.append({"name": name or f"Pasted list {stamp()}", "rows": rows, "added": stamp()})
             save(f"Added: {lists[-1]['name']} ({len(rows)})")
         return rows
+    if offers is not None:
+        return take(offers)
     if add_paths is not None:
         return add_files(add_paths)
     if paste is not None:
