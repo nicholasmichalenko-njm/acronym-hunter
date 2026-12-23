@@ -1390,5 +1390,17 @@
     "why": "a row's key 'sentence' (the submission register's data)"
    }
   ]
+ },
+ "duedate.py": {
+  "sentence": [
+   {
+    "s": "iso zone read text sentence doc now_iso now_zone",
+    "why": "field names of the due date's record"
+   },
+   {
+    "s": "sentence",
+    "why": "dict key of a submission requirement's row"
+   }
+  ]
  }
 }

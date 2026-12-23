@@ -5711,3 +5711,15 @@ THE COLOR KEY, DELIVERABLES AND COPY REVIEW (4.310.0)
   - Technical Editing > Copy Review opens on the first finding not decided yet. Accept or Skip goes on to the next one.
   - Submit > Deliverables lists yours first. Under them, one line says how many more the customer's documents name; click
     it for the list, with Add and Not ours on each.
+
+WHAT THE APP ALREADY KNOWS, CARRIED FORWARD (4.312.0)
+  - The proposal's due date is one date on Calendar, Overview, Submission Check, the kickoff packets and the printed effort.
+    Read from the customer's documents, it says read, not confirmed until you confirm it.
+  - Submission Check matches the customer's volume names to yours (Vol I and Volume I), reads page limits from the
+    customer's tables, and offers the volumes and files the effort already has.
+  - Acronyms offers the customer's own acronym list when it is on Documents: Use it as the customer's list, or Not a list.
+  - Shred suggests Key Date for due dates, and How to Submit for the portal, file sizes, file kinds and file names. They go
+    to the calendar and Submission Check, never to the outline.
+  - Technical Editing > Copy Review: Add as the next draft puts the edited copy on Documents. Until then no tool takes it
+    for a draft.
+  - Documents > Add Documents: Yes, it's a new version, on a file that looks like a document already here.

@@ -2,6 +2,15 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.312.0": ["The proposal's due date is one date everywhere: Calendar, Overview, Submission Check, the kickoff packets and the printed effort. A date "
+                "the app read in the customer's documents shows at once as read, not confirmed, and Confirm the date settles it.",
+                "Submission Check knows that the customer's Vol I is your Volume I, reads page limits from the customer's tables, and offers the "
+                "volumes and files the effort already has.",
+                "Acronyms offers the customer's own acronym list when it sees one on Documents.",
+                "In Shred, the due date, the portal, file sizes and file names are suggested as Key Date or How to Submit, so they no longer become "
+                "sections of the outline.",
+                "Copy Review offers its edited copy as the next draft, with one button.",
+                "Adding a file that looks like a document already here takes one click: Yes, it's a new version."],
     "4.310.0": ["Acronyms > Decide shows what the colors mean when you press Key, beside Filter. Its three check boxes are now in Filter.",
                 "Copy Review opens on the first finding you have not decided, and Accept or Skip goes on to the next one.",
                 "Submit > Deliverables starts with yours. What the customer's documents name is one line under them, The customer names 9 more; "
@@ -785,13 +794,6 @@ WHATS_NEW = {
     "3.56.0": ["Plan > Setup: the starting draft each author writes in. Start from headings typed, a Word outline or an RFP, no Review needed; set each section's lead, contributors, due date, pages and PM direction; choose what fills the sections; make it on each volume's template, and give authors already writing just their changes."],
     "3.55.0": ["Shred > Requirements: every requirement in one file, labelled by kind, exported as a draft matrix or filed to an effort. Compare is one space: customer versions with decisions, or any two files with the redline."],
     "3.54.0": ["Technical Edit: copy review of a Word draft by rules (Chicago with one to nine spelled out, plain language, the customer's words, leftovers, banned phrases, spelling), accept or skip each finding, and make an edited copy with tracked changes and comments. The style sheet keeps each effort's own decisions."],
-    "3.53.0": ["The menu is spaces named for the job. Home opens on Your Tools: drop any file and pick what to do with it, your pinned tools, recent files and efforts. Working on (top right) is an effort or Unfiled. Team References gathers the shared lists. Acronyms: Paste a picture and Found in pictures."],
-    "3.52.0": ["Production > Effort Profiles builds each effort type's profiles by picking from the libraries, with the RFP's size limits checked as you pick; Production > Templates lists every template the profiles make (ready, needs review, blocked) and makes one or all. Production Standards moved under Advanced. The acronym list's approver column is Approver."],
-    "3.51.0": ["The acronym toolset is back: Omit holds on every scan, the Exclusion List, Add to the database, Add a term, meaning from context, customer acronym lists, fixes for misread text, another way of writing, sorting, right-click and Details; the Acronym List's exports and imports; pick the place that is the first use (contents entries never count); Acronym Finder keeps several lists; Full Text in its own window."],
-    "3.50.0": ["Where an acronym was found is shown again: the picture or page with every find boxed, or the passage highlighted. Acronym Finder opens in its own window (its button at the foot of the menu): scan any files, export the list, check first use. First Use Check checks any Word file on its own. Symbols are back beside every definition box: Greek, subscripts, superscripts, math, accents and units.", "Production > Quick Parts and Layout: every Quick Part by its category with the pages it fills, and covers, headers and footers, sections, table looks, captions and the TOC, each with its picture and every value. Draw with Word shows items as they will print."],
-    "3.49.0": ["Production > Formatting Standards: the fundamentals as a library, each item named, tagged by effort type and fully editable. Import from a Word file keeps everything at once or nothing, and can be taken back. Your standards are brought in as library items."],
-    "3.48.0": ["Quick Parts take the template's fonts unless you keep their own. Insert a field lists header and footer fields by name. Drag a library item onto a section. Effort Formatting's footer box sets Rule 7's team line."],
-    "3.47.0": ["Pictures are prepared for reading by this program's own code instead of OpenCV. It reads the same words, and the program is about 86 MB smaller."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)
