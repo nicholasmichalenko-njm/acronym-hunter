@@ -1453,6 +1453,7 @@ class AssignPage(QWidget):
                     return lab
                 put(("topic", iid, ttxt, tcol, ttip, r.right(), r.top()), mk)
         last_y = -100.0
+        NY = __import__("skqt.shrednotyet", fromlist=["x"])
         for iid, box in sorted(self.view.boxes.items(), key=lambda kv: kv[1].boundingRect().top()):
             it = self.R.item(iid)
             if it is None:
@@ -1460,13 +1461,14 @@ class AssignPage(QWidget):
             dec = it.get("decision", "")
             if dec == "Drop" and it.get("type") == "Heading":      # an RFP heading: not a sentence to answer
                 dec = "Heading"
-            rec = self.sg.get(iid) if self.sg_on else None          # 3.18.0: a suggestion still waiting shows on the page
+            nr = not dec and NY.is_not(self, it)                     # 4.306.0 (SF-4): Not a Requirement, said beside it
+            rec = self.sg.get(iid) if self.sg_on and not nr else None          # 3.18.0: a suggestion still waiting shows on the page
             box.sg = rec["cat"] if rec and rec.get("cat") and rec.get("state") == "shown" and not dec else ""
             box.lm = (it.get("lm") or "" if dec == "Keep" else _first_piece(it) if _first_piece(it) in D.PAGE_PIECE else "")   # 4.1.0
             kinds = self.marks.get(iid) or []
             box.mark = bool(kinds)
             box.style(dec if dec in D.PAGE_DEC else "", iid == self.cur)
-            tag = {"rule": "RULE", "date": "DATE"}.get(box.lm) or D.decision(dec)[2]      # 4.1.0: a Rule or a Date says so
+            tag = {"rule": "RULE", "date": "DATE"}.get(box.lm) or ("not a requirement" if nr else D.decision(dec)[2])      # 4.1.0: a Rule or a Date says so
             if kinds:                                               # 3.18.1: what was captured from it, in the margin
                 y = max(box.boundingRect().top(), last_y + 11)
                 last_y = y
@@ -1497,7 +1499,7 @@ class AssignPage(QWidget):
             y = max(box.boundingRect().top(), last_y + (9 if kinds else 11))
             last_y = y
             hosts = C.cf_ids(it.get("context_for", "")) if dec == "Context" else []
-            txt = f"{tag} {', '.join(hosts[:2])}" if hosts else f"{tag} {iid}"
+            txt = f"{tag} {', '.join(hosts[:2])}" if hosts else tag if nr else f"{tag} {iid}"
             if dec == "Keep":                                           # 2.68.0: L or M and its volumes in the margin
                 lmv = it.get("lm") or ""
                 vols = [v.split(" ")[1] if v.lower().startswith("volume ") and len(v.split(" ")) > 1 else v[:6] for v in O.volumes_of_item(self.M, it)]

@@ -101,6 +101,7 @@ def install(page):
     esc.activated.connect(lambda: escape(page) or __import__("skqt.headlines", fromlist=["x"]).escape(page))
     page.mark_count = D.label("", "muted", wrap=False)          # the count of marks, above the page (answer 7)
     page.top_bar.addWidget(page.mark_count); page.mark_count.setVisible(False)
+    __import__("skqt.shrednotyet", fromlist=["x"]).install(page)      # 4.306.0 (SF-4)
     page.menu_on = False
     return sc
 
@@ -142,7 +143,7 @@ def off(page):
     CV.hide(page)
     __import__("skqt.shredlinks", fromlist=["x"]).off(page)
     page.menu_scroll.setVisible(False)
-    page.mark_count.setVisible(False)
+    page.mark_count.setVisible(False); page.not_yet.setVisible(False)
     page.view.setMaximumWidth(16777215)
     keys(page, False)
     for k in ("_q_ask", "_acr_ask", "_goes_ask", "_fmt_ask"):
@@ -279,6 +280,8 @@ def _on(page, key, rows):
         return all(DM.of_piece(_rec(page), x) is not None for x in rows)
     if key == "goes":
         return __import__("goeswith").goes(M, rows)
+    if key == "notreq":                                      # 4.306.0 (SF-4)
+        return all(__import__("skqt.shrednotyet", fromlist=["x"]).is_not(page, x) for x in rows)
     if key == "format":                                      # 4.304.0 (SF-2): the piece says so once it is filed
         return all(__import__("skqt.shredgoesto", fromlist=["x"]).is_format(page, x) for x in rows)
     return False
@@ -337,6 +340,7 @@ def refresh(page):
             __import__("skqt.headlines", fromlist=["x"]).clear(page)     # a piece selected puts a picked heading line down
         c = counts(page)
         page.mark_count.setText(count_line(c))
+        __import__("skqt.shrednotyet", fromlist=["x"]).refresh(page)
         _top(page, f, rows)
         folded = _folded(page)
         f.bodies = {}
@@ -357,7 +361,7 @@ def refresh(page):
             keep_col = f.col; f.col = bl                 # the options and their follow-up questions sit inside the group
             for key, words, tip in opts:
                 k = key_of(key)                          # 4.256.0 (H3): a key he set shows in the hover
-                b = _btn(words, tip + (f"  Key: {k}" if k else ""), lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable", "goes", "format"),
+                b = _btn(words, tip + (f"  Key: {k}" if k else ""), lambda _c=False, k=key: pick(page, k), checkable=key in KIND_OF or key in DATE_FACT or key in ("heading", "keydate", "deliverable", "goes", "format", "notreq"),
                          on_=_on(page, key, rows), enabled=_enabled(page, key, rows))
                 row = QWidget(); rl = QHBoxLayout(row); rl.setContentsMargins(0, 0, 0, 0); rl.setSpacing(4)
                 rl.addWidget(b, 1)
@@ -378,7 +382,7 @@ def refresh(page):
 def _top(page, f, rows):
     """What is selected: its marks so far, its reference, and the suggestion, labelled Suggested in words."""
     col = f.col
-    f.use = f.keep = f.unmark = f.selected = f.suggested = f.take = f.sec = f.every = f.goes_add = f.put = f.show = f.goes_to = None
+    f.notreq = f.use = f.keep = f.unmark = f.selected = f.suggested = f.take = f.sec = f.every = f.goes_add = f.put = f.show = f.goes_to = None
     M = _M(page)
     HL = __import__("skqt.headlines", fromlist=["x"])
     if not rows and HL.picked(page) is not None:              # a heading line picked on the page
@@ -428,6 +432,11 @@ def _top(page, f, rows):
     if sug:
         f.take = _btn("Take the suggestion", "It takes what is suggested and goes to the next piece", lambda: CP.enter(page), lead=True)
         col.addWidget(f.take)
+    NY = __import__("skqt.shrednotyet", fromlist=["x"])
+    if one and (NY.is_not(page, it) or (not marks and NY.NM.obliges(it))):               # 4.306.0 (SF-4)
+        f.notreq = _btn("Take the Mark Off" if NY.is_not(page, it) else WHAT["notreq"], "The piece is to be marked again" if NY.is_not(page, it)
+                        else "Looked at, and nothing to answer", lambda: pick(page, "notreq"))
+        col.addWidget(f.notreq)
 
 
 # ------------------------------------------------------------------ an option picked
@@ -451,6 +460,8 @@ def pick(page, key):
         out = __import__("skqt.delivpass", fromlist=["x"]).mark(page, cur or DM.ANY)
     elif key == "format":                                    # 4.305.0 (SF-3): in the menu, no window
         out = __import__("skqt.shredformat", fromlist=["x"]).pick(page, rows)
+    elif key == "notreq":
+        out = __import__("skqt.shrednotyet", fromlist=["x"]).pick(page, rows)
     elif key == "submit":
         out = page._do_capture(key)
         CP.done(page)

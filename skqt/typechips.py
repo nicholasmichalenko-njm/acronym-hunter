@@ -19,6 +19,8 @@ def suggested(page, it):
     rec = (getattr(page, "sg", None) or {}).get(it.get("id"))
     if not rec or rec.get("state") != "shown" or ST._keys(it.get(ST.FIELD)) or it.get("decision"):
         return ""
+    if getattr(page, "R", None) is not None and __import__("notmarked").is_not(page.R.M, it):      # 4.306.0 (SF-4)
+        return ""
     return SUGGESTED.get(rec.get("cat") or "", "")
 
 
