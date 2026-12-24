@@ -119,7 +119,6 @@ def not_customers(ws, lib):
     import programs as PG
     if lib is None or not PG.holds(ws) or ws.get(LABELS_DONE):
         return []
-    ws.set(LABELS_DONE, True)
     out = []
     for d in lib.all:
         v = (d.get("versions") or [{}])[0]
@@ -129,6 +128,7 @@ def not_customers(ws, lib):
             out.append(d.get("name", ""))
     if out:
         lib.save()
+    ws.set(LABELS_DONE, True)              # only once it is saved: a save that failed is tried again
     return out
 
 
