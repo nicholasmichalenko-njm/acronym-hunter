@@ -293,7 +293,7 @@ def check_acronyms(ws, M, entries, reads=None, say=None, acronyms=None, settle=N
     def one(path, volume=""):
         if say and volume:                                                    # 4.169.2: the file being read, by name
             say(f"{volume}: {os.path.basename(path)}")
-        rep = F.check(path, entries, reads, acronyms,                         # 4.150.0 (FU0): acronyms only
+        rep = F.check(path, __import__("acrdoubt").entries_for(entries, path, volume), reads, acronyms,                         # 4.150.0 (FU0): acronyms only
                       __import__("firstusestart").get(ws, volume) if volume else None,   # 4.194.0 (FU2)
                       need=__import__("firstusestart").need(ws, volume))              # FT-A (FT3)
         return FG.add_to(rep, path, listed, reads, (lambda m, v=volume: say(f"{v}: {m}")) if say and volume else None)

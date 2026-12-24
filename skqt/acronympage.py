@@ -7,6 +7,7 @@ import datetime, os
 from PySide6.QtCore import Qt, QThread, QTimer, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLineEdit, QProgressBar,
                                QScrollArea, QSizePolicy, QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+import acrdoubt as DB                                              # 4.348.0: places held though the term is on the list
 import diag
 import effortfolders as EF
 import app_gui as A
@@ -246,6 +247,7 @@ class AcronymPage(QWidget):
         if s is None:
             return []
         ftype, fstat, ffound = self.f_type.currentText(), __import__("skqt.acrwords", fromlist=["x"]).key(self.f_status.currentText()), self.f_found.currentText()
+        held = DB.terms(s) if fstat == "To decide" else {}      # 4.348.0 (HP-A): on the list, with a place to decide
         q, out, mk = " ".join(self.f_search.text().split()), [], LT.marks(s)      # 4.168.3 (SR1): the term exactly as typed
         from . import acrdecidetab as DT
         for term, d in s.results.items():
@@ -255,7 +257,7 @@ class AcronymPage(QWidget):
                 continue                                     # 3.34.1: a plural or form is decided: tied to its term, out of the list
             if ftype != A.ALL_TYPES and A.base_type(d["category"]) != ftype:
                 continue
-            if fstat != STATUS[0] and not status_ok(d, fstat, A.status_kind(d.get("status", "")), mk.get(term)):
+            if fstat != STATUS[0] and term not in held and not status_ok(d, fstat, A.status_kind(d.get("status", "")), mk.get(term)):
                 continue
             if ffound != A.FOUND_FILTERS[0] and s.found_in(d) != ffound.split()[0]:
                 continue
@@ -292,11 +294,12 @@ class AcronymPage(QWidget):
             b_ = d_.get("plural_of") or d_.get("form_of")
             if b_:
                 fmap.setdefault(b_, []).append(t_)
+        held = DB.terms(s) if s and not getattr(self, "tool", False) else {}
         for i, t in enumerate(self.terms):
             d = s.results[t]
             kind = "excluded" if d.get("excluded") else A.status_kind(d.get("status", ""))
             from .acrextras import source_text
-            vals = [t, d.get("category", ""), d.get("count", 0), AF.found_in(self, s, t, d), d.get("change", ""), SAY.decided(d, t in mk) if not getattr(self, "tool", False) else SAY.shown(A.status_text(d.get("status", ""))) + ("  (for later)" if t in mk else ""),
+            vals = [t, d.get("category", ""), d.get("count", 0), AF.found_in(self, s, t, d), d.get("change", ""), SAY.decided(d, t in mk) + (f": {held[t]} place{'' if held[t] == 1 else 's'} to decide" if t in held else "") if not getattr(self, "tool", False) else SAY.shown(A.status_text(d.get("status", ""))) + ("  (for later)" if t in mk else ""),
                     (SAY.definition(d.get("selected_definition", "")) if getattr(self, "tool", False) else SAY.decided_definition(s, t, d)), s.known_cell(t, d), SAY.decision(d.get("effort", "")), source_text(d)]
             if AF.same(self, i, (vals, kind, d.get("plural_of") or d.get("form_of"), fmap.get(t))):
                 continue

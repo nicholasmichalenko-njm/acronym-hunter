@@ -75,7 +75,7 @@ def after_fill(page):
         return None
     if s is not None and s.results and not page.tab_set:
         page.tab_set = True
-        left = AG.totals(AG.pages(s.results))["to_decide"] or getattr(page, "one_view", False)
+        left = AG.totals(__import__("acrdoubt").adjust_pages(s, AG.pages(s.results)))["to_decide"] or getattr(page, "one_view", False)
         if page.tabs.currentIndex() != (0 if left else 1):
             page.tabs.setCurrentIndex(0 if left else 1)      # switch() fills the page
             return page.tabs.currentIndex()

@@ -203,6 +203,8 @@ def export(sess, folder, scope=None, approved_only=False):
             if vname in cust:
                 continue                                   # customer documents are sources, not volumes
             rs = [r for r in rows if vname in re.split(r"\s*;\s*", r.get("Found in", ""))]
+            import acrdoubt as DB                          # 4.348.0 (HP-A): the meaning this volume uses, when one is known
+            rs = [dict(r, Definition=DB.meaning_of(sess, r["Term"], vname, f"From our drafts: {vname}") or r.get("Definition")) for r in rs]
             each("_" + _safe(os.path.splitext(vname)[0]), os.path.splitext(vname)[0], rs)
     wb = Workbook(); ws = wb.active; ws.title = "Acronym list"
     cols = ["Term", "Definition", "Type", "List", "Status", "Found in", "First found", "Last found", "Scan status", "Effort",

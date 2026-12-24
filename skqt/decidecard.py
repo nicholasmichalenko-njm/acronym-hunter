@@ -216,6 +216,9 @@ def relabel(f):
                 CT.ungrey(b, __import__("skqt.notwhy", fromlist=["x"]).SAYS["excl_only"][1])
         except RuntimeError:                                     # a card closed under it
             pass
+    if getattr(f, "held", None):
+        __import__("skqt.heldcard", fromlist=["x"]).words(f)     # 4.348.0: Same Meaning and Keep Both
+        return fixed
     n = count(f) if len(getattr(f, "terms", [])) == 1 else 0
     text = f"Add with {n} meanings" if n > 1 and not fixed else DC.label("add", fixed)
     if not fixed and len(getattr(f, "terms", [])) == 1 and getattr(f, "none_row", None) is not None and f.all_means and not picked_text(f):   # a meaning is known and none is taken
@@ -366,6 +369,8 @@ def build(op, host, items):
     f.panels, f.op, f.none_row = [], op, None
     mk = LT.marks(s)
     one = len(terms) == 1
+    from . import heldcard as HC
+    HC.prepare(op, f, terms)                               # 4.348.0 (HP-A): a place of a listed term with a doubt
     _head(op, f, v, terms, mk)
     from . import parttabs as PT
     PT.row(op, f, v)                                       # 4.297.0 (FP-A): a tab for each part of the find
@@ -382,6 +387,7 @@ def build(op, host, items):
         f.mean_scroll = getattr(f, "_scroll", None)
         f.sug_btns = [r.text for r in f.inline_rows]      # the meanings' words, where each is from, in its color
         _typed_row(f, col)
+        HC.fill_in(f)
         m.addWidget(box)
     else:
         import acrplace as AP
@@ -399,8 +405,8 @@ def build(op, host, items):
     from . import notwhy as NW
     from . import cardrows as CR
     f.review_on = DC.tagged(s, __import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host), terms)
-    fns = {"add": (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
-           "later": lambda: DC.untag(op, f) if f.review_on else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
+    fns = {"add": (lambda: HC.answer(op, f, "same")) if f.held else (lambda: SB.combine(op, f)) if not one else (lambda: DC.press(op, f, "add")),
+           "later": lambda: DC.untag(op, f) if f.review_on else HC.review(op, f) if f.held else DC.press(op, f, "later", "author")}   # SF18; 4.212.0 (C22): a toggle
     f.four["add"], f.four["later"] = CR.add_row(op, f, m, fns["add"], fns["later"], one)   # CS-A: one row, orange and purple
     f.b_keep = None
     f.main, f.b_not, f.b_later, f.b_skip = f.four["add"], None, f.four["later"], None
@@ -452,6 +458,8 @@ def _head(op, f, v, terms, mk):
     col = __import__("skqt.cardrows", fromlist=["x"]).notes(f, v)   # CS-A: one height for the lines that differ
     sl = D.label(state_line(op, t, mk), "muted"); sl.setTextFormat(Qt.PlainText)     # 4.180.0: a section's name in quotes reads as written
     col.addWidget(sl)
+    if f.held:
+        __import__("skqt.heldcard", fromlist=["x"]).line(f, col)     # 4.348.0: why this place is held
     from . import acrkeepbar as KB                         # 4.96.0: a term kept from longer finds says how it is written here
     fa = KB.found_as_line(s, t, op.key)
     if fa:
@@ -489,7 +497,8 @@ def state_line(op, t, mk):
     from . import acrselbar as SB
     m = mk.get(t)
     st = (f"For later: {LT.label(m.get('reason'))[0].lower()}" + (f" ({m['note']})" if m.get("note") else "")
-          if m else SB._state_words(op.session.results.get(t) or {}))
+          if m else "to decide" if __import__("acrdoubt").held(op.session, getattr(op, "key", None), t)
+          else SB._state_words(op.session.results.get(t) or {}))
     st = st[:1].upper() + st[1:]
     if not m and (got := __import__("skqt.findlabel", fromlist=["x"]).main(op.session, t, getattr(op, "key", None)))[0] in LEFT_OUT:
         st = got[1]                                        # 4.317.0: which list, and for which efforts

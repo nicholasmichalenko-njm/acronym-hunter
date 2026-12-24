@@ -271,6 +271,7 @@ def press(op, f, kind, reason=None, note=""):
                 sg = AS.suggestions(s.results.get(t) or {})
                 s.add([t], sg[0]["definition"] if sg else "")
         diag.activity("acronym_page_added", n=len(terms))
+        __import__("acrdoubt").added(s, terms, op.key)       # 4.348.0 (HP-A): it answers for the document he added it from
         nline, back_num = __import__("docnumbers").on_add(s, terms, getattr(s.effort, "name", "") if s.effort else "")
         line = f"{words} added to the effort list." + nline       # 4.275.0 (DN-A): and its numbers left out
         if alt and len(terms) == 1 and AM.make_alt(s, alt, terms[0]):
@@ -287,6 +288,7 @@ def press(op, f, kind, reason=None, note=""):
             AG.set_type(s, terms, typ)                    # picked, and marked for its author to confirm
         dfn = SB.definition_of(f)
         s.add(terms, dfn)
+        __import__("acrdoubt").added(s, terms, op.key)
         import acrreview as AR
         ws = __import__("skqt.programdocpick", fromlist=["x"]).ws_of(op.page.host)
         AR.mark(ws, terms[0], dfn, (s.results.get(terms[0]) or {}).get("locations") or [])

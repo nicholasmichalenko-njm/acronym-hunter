@@ -211,5 +211,44 @@ check("a new version that spells out the same is not asked about again", held(s)
 s._held_family = {}; s._held = {}
 check("... another document that does is", held(s) == ["ICD_revB 1"] or len(DB.holds(s)) == 1, DB.holds(s))
 
+# ---- the meaning a document uses: First use, the volumes' check, the exported lists
+import acrfix as F
+import acrtypelists as TL
+import docx as _docx
+import volcheck as V
+from skqt.acrlayout import list_entries
+
+s = session(); s.scan([SOW, ICD]); s.add(["PDR"], PRE)
+DB.answer(s, key(s, "PDR", "Kestrel_ICD.docx", 1), "PDR", "both")
+ent = list_entries(s)
+check("the list's entries are as before for a document that uses the first meaning", dict(DB.entries_for(ent, SOW))["PDR"] == f"{PRE}; {PAY}", DB.entries_for(ent, SOW))
+check("... and have a document's own meaning first where it uses the second", dict(DB.entries_for(ent, ICD))["PDR"] == f"{PAY}; {PRE}", DB.entries_for(ent, ICD))
+check("... plain entries stay as they are", DB.entries_for([("PDR", PRE)], ICD) == [("PDR", PRE)])
+f = [x for x in F.check(ICD, DB.entries_for(ent, ICD), None, {"PDR"})["findings"] if x["term"] == "PDR"]
+check("First use in that document spells out its own meaning", f and all(F.meanings(x["definition"])[0] == PAY for x in f), f)
+VOL = word("Kestrel_Volume.docx", ("1. BOX", "The PDR is mounted."))
+s = session()
+DVL.send_unlisted(s, "Technical", {"findings": [{"term": "PDR", "kind": "unlisted"}], "unlisted_use": {"PDR": 1}}, path=VOL)
+s.add(["PDR"], f"{PRE}; {PAY}")
+at = next((k for (k, t) in DB.holds(s) if "Technical" in k), None)
+if at:
+    DB.answer(s, at, "PDR", "same", PAY)
+check("... a draft goes by its volume's name", dict(DB.entries_for(list_entries(s), VOL, "Technical"))["PDR"] == f"{PAY}; {PRE}", (at, DB.entries_for(list_entries(s), VOL, "Technical")))
+s = session(); s.scan([SOW, ICD]); s.add(["PDR"], PRE)
+DB.answer(s, key(s, "PDR", "Kestrel_ICD.docx", 1), "PDR", "both")
+rows = dict(s.effort.rows)
+rep = V.build(s.results, rows, ["Kestrel_SOW.docx", "Kestrel_ICD.docx"], vol_defs={"Kestrel_ICD.docx": {"PDR": [{"definition": PAY, "where": "x"}]}},
+              file_of=A._file_of, vol_lists={"Kestrel_ICD.docx": {"entries": {"PDR": PAY}}}, meaning=lambda t, v: DB.meaning_of(s, t, v))
+check("the volumes' check: a definition that is one of the two is no difference", not [x for x in rep["acronym_list"] if "differs" in x["state"]], rep["acronym_list"])
+check("... and each volume's own list has the meaning it uses", [x["definition"] for x in rep["lists"]["Kestrel_ICD.docx"] if x["key"] == "PDR"] == [PAY]
+      and [x["definition"] for x in rep["lists"]["Kestrel_SOW.docx"] if x["key"] == "PDR"] == [PRE], rep["lists"])
+s.effort.rows["PDR"]["Found in"] = "Kestrel_SOW.docx; Kestrel_ICD.docx"
+out = os.path.join(tmp, "lists"); os.makedirs(out)
+TL.export(s, out, "both")
+got = {n: [c.text for r in _docx.Document(os.path.join(out, n)).tables[0].rows for c in r.cells][3] for n in os.listdir(out) if n.endswith(".docx")
+       and len(_docx.Document(os.path.join(out, n)).tables[0].rows) == 2}
+check("the exported list for one volume has its own meaning", [v for n, v in got.items() if "ICD" in n] == [PAY] and [v for n, v in got.items() if "SOW" in n] == [PRE], got)
+check("... the whole effort's list has both", any(PRE in v and PAY in v for v in got.values()), got)
+
 print(f"TEST held places {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 hangguard.end(0 if all(checks) else 1) if hasattr(hangguard, "end") else sys.exit(0 if all(checks) else 1)

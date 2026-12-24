@@ -28,7 +28,7 @@ import acrfix as F
 import acrpages as AG
 import diag
 
-KEY, STARTED = "acr_held_places", "acr_held_started"
+KEY, STARTED, COUNT = "acr_held_places", "acr_held_started", "acr_held_count"
 SPELLED = "Spelled out here as {}"
 SEVERAL = "Several meanings known, and this document does not say which"
 
@@ -287,6 +287,27 @@ def terms(s):
     return out
 
 
+def keep_count(s):
+    """How many terms are held in the program's document open now, kept with it for when another one is open."""
+    n, ws = len(terms(s)), _ws(s)
+    if ws is not None and ws.get(COUNT, 0) != n:
+        ws.set(COUNT, n)
+    return n
+
+
+def open_at(s, key, term):
+    """Whether the term is to decide at this place: its term is, or this place of a term on the list is held."""
+    return AG.state_of((s.results or {}).get(term) or {}) == "decide" or held(s, key, term) is not None
+
+
+def by_name(s):
+    """{a document's file name: the terms held in it}."""
+    out = {}
+    for (_k, t), h in holds(s).items():
+        out.setdefault(h["doc"], set()).add(t)
+    return out
+
+
 def adjust_pages(s, pgs):
     """The pages with each held place to decide, in its color and in the count, though its term is on the list."""
     hs = holds(s)
@@ -296,6 +317,17 @@ def adjust_pages(s, pgs):
                 if st == "list" and (p["key"], t) in hs:
                     p["terms"][t] = "decide"; p["to_decide"] += 1
     return pgs
+
+
+def states(s):
+    """{a document's name: {term: its state there}}, to decide when any of its places is (the Documents pages)."""
+    out = {}
+    for p in adjust_pages(s, AG.pages(s.results)):
+        mine = out.setdefault(p["name"], {})
+        for t, st in p["terms"].items():
+            if mine.get(t) != "decide":
+                mine[t] = st
+    return out
 
 
 # ------------------------------------------------------------------ the answers
@@ -392,3 +424,30 @@ def for_doc(s, term, *docs):
     if not m or norm(listed(text)[0]) == norm(m):
         return text
     return "; ".join([m] + [x for x in listed(text) if norm(x) != norm(m)])
+
+
+class Entries(list):
+    """The list's (term, definition) rows, with .by_doc {document: {term: its definition, that document's meaning first}}
+    for the terms with more than one meaning, so a check run off the window's thread needs no session."""
+    by_doc = {}
+
+
+def entries(s, rows):
+    out = Entries(rows)
+    out.by_doc = {}
+    for t, text in rows:
+        d = (s.results or {}).get(t)
+        if len(listed(text)) > 1 and isinstance(d, dict):
+            for doc in _places(d):
+                mine = for_doc(s, t, doc)
+                if mine != _definition(s, t):
+                    out.by_doc.setdefault(doc, {})[t] = mine
+    return out
+
+
+def entries_for(rows, path, volume=""):
+    """The rows with the meaning that the draft at path (volume: its name) uses first."""
+    import os
+    by = getattr(rows, "by_doc", None) or {}
+    mine = dict(by.get(os.path.basename(path or ""), {}), **by.get(f"From our drafts: {volume}", {}))
+    return [(t, mine.get(t, text)) for t, text in rows] if mine else rows

@@ -164,7 +164,7 @@ class Reader(QObject):
         from .acrlayout import list_entries, first_use_terms
         import acrkeep
         try:
-            entries, terms = list(list_entries(s)), first_use_terms(s)
+            entries, terms = list_entries(s), first_use_terms(s)
             w = _Read(job, entries, acrkeep.reads(s), list(terms) if isinstance(terms, (list, tuple, set)) else terms)
         except Exception:  # noqa: BLE001
             diag.swallowed()

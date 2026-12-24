@@ -12,7 +12,7 @@ from PySide6.QtGui import QBrush, QColor, QPen, QTextCursor
 from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsRectItem, QHBoxLayout, QListWidget, QListWidgetItem, QStackedWidget,
                                QVBoxLayout, QWidget)
 
-import acrfixbox as _FB, acrgone as GO, acrlater as LT
+import acrdoubt as DB, acrfixbox as _FB, acrgone as GO, acrlater as LT
 import acrpages as AG
 import app_gui as A
 import diag
@@ -140,7 +140,7 @@ class OnPage(QWidget):
         if s is None:
             return []
         import acrskiphere as SH                        # SF18 (4.168.1): a find skipped here is decided, counted apart
-        return LT.adjust_pages(s, SH.adjust_pages(s, AG.pages(s.results)))      # 4.56.0: no Page done marks (kept, not read); Later counted apart
+        return LT.adjust_pages(s, SH.adjust_pages(s, DB.adjust_pages(s, AG.pages(s.results))))      # 4.56.0: no Page done marks (kept, not read); Later counted apart
 
     def shown_pages(self):
         """The pages of the document picked (every document: all of them)."""
@@ -243,7 +243,7 @@ class OnPage(QWidget):
             return 0
         mk = LT.marks(s)
         return sum(1 for t in {x["term"] for x in self.items if x.get("term") and not x.get("taken")}
-                   if AG.state_of(s.results.get(t) or {}) == "decide" and t not in mk)
+                   if DB.open_at(s, self.key, t) and t not in mk)
 
     def _picked(self, item):
         """SF18 (4.168.1; his words 2026-12-09: "Some items I'm clicking on in the left list that are yellow ... sometimes I
@@ -377,6 +377,8 @@ class OnPage(QWidget):
         st = AG.shown_state(d)                             # 4.317.0: one left out is not "added"
         if st == "tied":
             st = "list"
+        if st == "list" and DB.held(self.session, self.key, x["term"]):      # 4.348.0 (HP-A): this place is held
+            st = "decide"
         if st == "decide" and __import__("acrskiphere").has(self.session, self.key, x["term"]):    # SF18: skipped here
             return "skipped"
         if st == "decide" and x["term"] in LT.marks(self.session):           # 4.56.0: marked Later

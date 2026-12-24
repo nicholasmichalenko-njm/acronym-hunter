@@ -65,7 +65,9 @@ def of(s, t, key=None):
     if key and GO.mine(s, t, key):
         return _here(s, t, key)
     st, out = AG.shown_state(d), []
-    if AG.state_of(d) == "list" and st == "list":
+    if key and __import__("acrdoubt").held(s, key, t):       # 4.348.0: on the list, and this place still to decide
+        out.append(("", "Skipped here", "here") if __import__("acrskiphere").has(s, key, t) else OPEN)
+    elif AG.state_of(d) == "list" and st == "list":
         out.append(("add", "On the effort list", "list"))
     elif st == "tied":
         to = d.get("form_of") or d.get("plural_of") or d.get("part_of")

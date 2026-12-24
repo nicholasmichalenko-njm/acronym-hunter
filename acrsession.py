@@ -567,7 +567,8 @@ class AcronymSession(AcronymRules):
         self._last_vc = vc
         import firstuse as FU                                   # 3.51.0: the first uses the person chose
         FU.apply(self.results, self.first_use_set, {os.path.basename(p): p for p in paths}.get)
-        report = VU.qa_report(self.results, self.effort, vc, A, list(reg_rows), list(volumes))
+        report = VU.qa_report(self.results, self.effort, vc, A, list(reg_rows), list(volumes),
+                              lambda t, v: __import__("acrdoubt").meaning_of(self, t, v))
         self.volume_report = report
         s = self.ws.load_session() or {}
         s["volume_report"] = report
@@ -651,7 +652,8 @@ class AcronymSession(AcronymRules):
             return None
         paths = {os.path.basename(p): p for p in vc["paths"]}
         FU.apply(self.results, self.first_use_set, paths.get)
-        report = VU.qa_report(self.results, self.effort, vc, A, list(reg_rows), list(volumes))
+        report = VU.qa_report(self.results, self.effort, vc, A, list(reg_rows), list(volumes),
+                              lambda t, v: __import__("acrdoubt").meaning_of(self, t, v))
         self.volume_report = report
         return report
 

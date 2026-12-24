@@ -42,8 +42,11 @@ def add_row(op, f, m, add_fn, review_fn, one):
     import keys as K
     add = D.button(DC.label("add"), "primary", add_fn, K.tip("acr:add").strip())   # 4.281.0: a key named only once set
     add.setFixedHeight(CT.TILE_H); add.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-    add.setIcon(__import__("skqt.cardicons", fromlist=["x"]).icon("add", D.tokens()["go_fg"], D.tokens()["faint"]))
+    if not getattr(f, "held", None):
+        add.setIcon(__import__("skqt.cardicons", fromlist=["x"]).icon("add", D.tokens()["go_fg"], D.tokens()["faint"]))
     r.addWidget(add, 1)
+    if getattr(f, "held", None):                           # 4.348.0 (HP-A): Same Meaning, then Keep Both
+        __import__("skqt.heldcard", fromlist=["x"]).buttons(op, f, r)
     words = "untag" if f.review_on else "tag"
     rev = CT.Tile("review", "review", REVIEW_WORDS[words], DC.UNTAG if f.review_on else DC.label("later"),
                   ("Takes the Author Review tag off" if f.review_on else DC.REVIEW_TIP if one else "") + K.tip("acr:review"),
