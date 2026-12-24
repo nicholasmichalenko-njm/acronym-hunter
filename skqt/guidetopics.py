@@ -6,13 +6,12 @@ TOPICS = [
   "customer's documents, helps the team decide every requirement, and makes the matrix, the setup documents, the "
   "acronym lists and the submission checks. Everything stays on this PC.",
   "You are new to Stationkeeper, or want the big picture.",
-  ["The menu on the left is the same with or without an effort open. Quick tools is first: any tool on any file, with no "
-   "effort needed. Then the effort's pages, in the usual order of the work and with no numbers: Overview, then The "
-   "customer's ask (Documents, Shred, Matrix, Outline), then Our response (Setup, Drafts, Acronyms, Deliverables, "
-   "Redlining, Submission Check). Any of them can be used at any point. With no effort open, such a page says what it is for and offers Open or create an effort.",
-   "Standards and Formatting holds what every effort is built from: Global Standards, Rules, Global Lists, Templates, "
-   "Page Layout, Styles and Quick Parts. Settings is last. Check a Draft is a Quick tool and a button on Drafts. A page's "
-   "parts are tabs under its title: Schedule, a tab of Overview, holds Calendar, Tasks and Meetings.",
+  ["The menu on the left is the same with or without an effort open. The effort's pages come first, in the usual order of the "
+   "work and with no numbers: Overview, Documents, Shred, Acronyms, Technical Editing, Rules and Graphics Review, then "
+   "Drafts, Redlining and Submit. Any of them can be used at any point. With no effort open, such a page says what it is for and offers Open or create an effort.",
+   "Under the open effort's name are its own Styles, Formatting and Quick Parts: the recipe for its Word templates. Every Effort "
+   "and Program holds the Template Sets that efforts start from, and Global Lists. Settings is last. Check a Draft is a button on "
+   "Drafts. A page's parts are tabs under its title: Schedule, a tab of Overview, holds Calendar, Tasks and Meetings.",
    "Working on, at the top of the menu, starts an effort or a program, switches to another, and opens Efforts and Programs and My Work.",
    "Your role decides which of the team's tools show.",
    "Start an effort or a program from the top of the menu or from the Overview with nothing open, or open one you already have. An effort holds a proposal's work; a program holds a program's documents.",
@@ -712,8 +711,8 @@ TOPICS = [
   ["Editing (3.25.0): two boxes, Effort type and Volume. Any and Any is the Global Standards; a volume alone is that volume "
    "everywhere; an effort type alone is every volume in it; both is that volume in that effort type. This effort only "
    "edits the open effort's values. A value set at that layer shows in bold with what it was; Reset takes it back. "
-   "3.36.0: Formatting edits the Global Standards only (a blue band says so); one effort's formatting is on "
-   "Formatting with the effort open, and its Every setting opens this editor on that effort (an amber band).",
+   "With an effort open, Formatting in the menu shows what the customer requires beside what the effort uses, and its Every "
+   "setting opens this editor on that effort (an amber band). A Global set's Formatting is this editor, opened from Template Sets.",
    "Document sections (Document parts before 3.45.0): Cover, Front matter, Response, Appendices and Back cover. Each section "
    "shows what applies to it: where it starts and how its pages are numbered, its header and footer, its page, TOC or captions, "
    "and what every section shares. Page setup and contents: the page setup the section follows, and what it starts with, in "
@@ -790,8 +789,8 @@ for _k, _line in CHECKS369:                     # 3.69.0: Formatting' sections i
 # 3.75.0, 4.20.1: the Guide reads in the menu's order (the six steps; a tab's page after its menu item)
 _ORDER = ("path tools shredacc training sort acrtool firstuse fulltext audit applyword fixcopy home custinfo calendar tasks meetings record exportall library read compare "
           "datacalls graphics assign verify requirements evalcrit custqa matrix crosswalk prove impact outline setups effortfmt storyboards authors "
-          "acronyms acrlist lists techedit stylesheet readability graphicsreview drafts reviews truth redline rcheck exceptions "
-          "deliverables finalcheck qa checks postsub keywords globalstd styles prodstd formatstd layoutstd designs qpstd studio templates profiles rules refs "
+          "acronyms acrlist lists techedit stylesheet readability rules graphicsreview drafts reviews truth redline rcheck exceptions "
+          "deliverables finalcheck qa checks postsub keywords styles prodstd formatstd layoutstd designs qpstd studio templates profiles tplsets refs "
           "team activity backup settings efforts mywork safe keys").split()     # 4.60.0: the menu's order; 4.175.0: the standards' order; MP1: the pillars, then Drafts, Redlining, Submit
 _pos, _last = {}, -1.0
 for _n, _t in enumerate(TOPICS):

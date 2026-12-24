@@ -42,9 +42,9 @@ w.go("home"); app.processEvents()
 check("no bar on a page that is not a standards page", not vis(bar))
 w.go("styles"); app.processEvents()
 check("Styles has the bar at its top", vis(bar) and bar.step == "styles")
-check("with no effort open only Global Standards shows on the switch", vis(bar.b_global) and bar.b_global.text() == "Global Standards"
-      and bar.b_global.isChecked() and not vis(bar.b_effort))
-check("... and the bar names the workbook a change goes to", "Global Standards.xlsx" in bar.where.text() and "shared with everyone" in bar.where.text(),
+check("with no effort open the first Global set shows, with its three pages as tabs and the way to every set (4.333.0)", vis(bar.b_all)
+      and [b.text() for b in bar.tabs.values() if vis(b)] == ["Styles", "Formatting", "Quick Parts"] and bar.tabs["styles"].isChecked() and not vis(bar.b_from))
+check("... and the bar names the workbook a change goes to", "Global Standards.xlsx" in bar.where.text() and "and to everyone" in bar.where.text(),
       bar.where.text())
 check("the three buttons, in the same words on every page", (SB.ADD, SB.BRING, SB.EXCEL) == ("Add...", "Bring in from a Word file...", "Open in Excel")
       and [b.text() for b in (bar.b_add, bar.b_bring, bar.b_excel)] == ["Add...", "Bring in from a Word file...", "Open in Excel"])
@@ -60,32 +60,34 @@ check("the page's own bars no longer repeat them", not hasattr(w.styles_page, "b
       and w.formatstd_page.import_btn.isHidden() and w.designs_page.bar.main is None)
 check("with no version yet the line says so", "Global Standards" in bar.b_version.text(), bar.b_version.text())
 
-# ------------------------------------------------------------------ an effort open: the switch
+# ------------------------------------------------------------------ an effort open: its own set, and the way to the Global one
 w.open_effort("Kestrel"); app.processEvents()
 w.go("styles"); app.processEvents()
-check("with an effort open a standards page opens on This effort", vis(bar.b_effort) and bar.b_effort.isChecked() and not bar.b_global.isChecked()
+check("with an effort open a standards page is the effort's own, with no tabs of a Global set", vis(bar.b_from) and not vis(bar.b_all) and not vis(bar.tabs["styles"])
       and bar.side() == "effort" and not ES.viewing_global())
-check("... and names the effort's workbook", "Kestrel_Effort_Standards.xlsx" in bar.where.text() and "Kestrel's own standards" in bar.where.text(),
+check("... and names the effort's workbook", "Kestrel_Effort_Standards.xlsx" in bar.where.text() and "everyone" not in bar.where.text(),
       bar.where.text())
 calls = []
 real = w.styles_page.refresh
 w.styles_page.refresh = lambda: (calls.append(ES.viewing_global()), real())[1]
-bar.b_global.click(); app.processEvents()
-check("Global Standards on the switch puts them in view and the page reads again", ES.viewing_global() and bar.side() == "shared"
-      and bar.b_global.isChecked() and not bar.b_effort.isChecked() and calls == [True], calls)
+bar.b_from.click(); app.processEvents()
+check("the Global set it starts from opens from the bar and the page reads again", ES.viewing_global() and bar.side() == "shared"
+      and vis(bar.b_all) and not vis(bar.b_from) and calls == [True], calls)
 check("... the bar names the Global Standards workbook", "Global Standards.xlsx" in bar.where.text(), bar.where.text())
 w.go("formatstd"); app.processEvents()
-check("the side stays while moving between standards pages", ES.viewing_global() and bar.step == "formatstd" and bar.b_global.isChecked())
+check("the set stays in view on its Page Layout, part of Formatting", ES.viewing_global() and bar.step == "formatstd" and bar.tabs["prodstd"].isChecked() and vis(bar.b_back))
 w.go("refs"); app.processEvents()
-check("Global Lists is the team's one set: no This effort there", vis(bar) and not vis(bar.b_effort) and bar.side() == "shared")
+check("Global Lists is one for everyone: no set's tabs and no effort there", vis(bar) and not vis(bar.b_from) and not vis(bar.b_all) and bar.side() == "shared")
 w.go("rules"); app.processEvents()
-bar.b_effort.click(); app.processEvents()
-check("This effort on the switch puts the effort's own back", not ES.viewing_global() and bar.side() == "effort" and bar.b_effort.isChecked())
+if bar.side() == "shared":
+    bar.b_rules.click(); app.processEvents()
+check("Rules goes back to the effort's own from its bar", not ES.viewing_global() and bar.side() == "effort"
+      and bar.b_rules.text() == "Rules for Every Effort and Program")
 bar.pick("shared"); app.processEvents()
 w.go("home"); app.processEvents()
-check("leaving the standards pages puts This effort back in view", not ES.viewing_global() and not vis(bar))
+check("leaving the standards pages puts the effort's own back in view", not ES.viewing_global() and not vis(bar))
 w.go("styles"); app.processEvents()
-check("... so the next standards page opens on This effort again", bar.side() == "effort" and bar.b_effort.isChecked())
+check("... so the next standards page is the effort's own again", bar.side() == "effort" and vis(bar.b_from))
 w.styles_page.refresh = real
 
 # ------------------------------------------------------------------ a save to the Global Standards is still shared at once
@@ -185,18 +187,18 @@ w.go("prodstd"); app.processEvents()
 check("Formatting lists its own tabs' cell", vis(bar.b_refused) and bar.b_refused.text() == "1 cell in the workbook could not be used"
       and bar.own.text() == "1 column of your own", (bar.b_refused.text(), bar.own.text()))
 bar.pick("effort"); app.processEvents()
-check("on This effort the notice is the effort workbook's own (none here)", bar.side() == "effort" and not vis(bar.b_refused))
+check("on the effort's own page the notice is the effort workbook's own (none here)", bar.side() == "effort" and not vis(bar.b_refused))
 book = bar.open_excel()
 check("... and Open in Excel opens the effort's workbook", os.path.basename(book or "") == "Kestrel_Effort_Standards.xlsx" and os.path.isfile(book), book)
 
 # ------------------------------------------------------------------ one effort's formatting keeps its own band
 w.go("effortfmt"); app.processEvents()
-check("the effort's Formatting page has the bar, on the effort's side (4.305.0)", vis(bar) and bar.side() == "effort" and bar.b_effort.text() == w.effort_name)
+check("the effort's Formatting page has the bar, on the effort's side (4.305.0)", vis(bar) and bar.side() == "effort" and vis(bar.b_from) and vis(bar.b_layout))
 w.prodstd_page.edit_effort(); app.processEvents()
-check("the full editor on one effort's formatting keeps its amber band and has no switch", w.stack.currentWidget() is w.prodstd_page
+check("the full editor on one effort's formatting keeps its amber band and has no bar", w.stack.currentWidget() is w.prodstd_page
       and w.prodstd_page.mode == "effort" and not vis(bar) and not w.prodstd_page.band.isHidden())
 w.go("prodstd"); app.processEvents()
-check("from the menu Formatting has the switch and no band", vis(bar) and w.prodstd_page.band.isHidden())
+check("the page itself has the bar and no band", vis(bar) and w.prodstd_page.band.isHidden())
 w.close()
 print(f"QT STDBAR 41750 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")
 sys.exit(0 if all(checks) else 1)

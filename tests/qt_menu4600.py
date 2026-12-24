@@ -1,5 +1,5 @@
 """4.60.0 offscreen (Nicholas 2026-11-23, Layout 1): the menu is Quick tools, the effort's pages with no numbers,
-Standards and Formatting, Settings; the same with and without an effort open. With nothing open an effort's page is one
+the Template pages, Template Sets, Settings; the same with and without an effort open. With nothing open an effort's page is one
 sentence and one button. Calendar and Tasks are tabs of Overview; Matrix and Outline are apart; Deliverables holds
 Redlining; Team defaults is on Settings. Quick tools pins Redline a document. A file the watch adds by itself is never
 a version of another document because it is like it, and a redline copy Prepare made is not added. Fictional (Kestrel)."""
@@ -27,8 +27,8 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-MENU = ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Graphics Review", "Drafts", "Redlining", "Submit",   # MP1: the pillars first
-        "Styles", "Formatting", "Page Layout", "Quick Parts", "Templates", "Rules", "Global Lists", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
+MENU = ["Overview", "Documents", "Shred", "Acronyms", "Technical Editing", "Rules", "Graphics Review", "Drafts", "Redlining", "Submit",   # MP1: the pillars first
+        "Styles", "Formatting", "Quick Parts", "Template Sets", "Global Lists", "Effort Activity", "Effort Backup", "Settings"]   # 4.61.0
 tmp = tempfile.mkdtemp()
 cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 ED = os.path.join(tmp, "Kestrel"); CD = os.path.join(ED, "Customer documents"); os.makedirs(CD)
@@ -56,7 +56,7 @@ check("the menu, in order", menu() == MENU, menu())
 check("nothing is hidden with no effort open", w.ws is None and hidden() == [], hidden())
 check("no entry carries a number", all(b.n is None and not b.circle.isVisibleTo(w) for b in w.step_btns.values()))
 check("no heading says the effort's path", not any("PATH" in (h.text() if h is not None else "") for h in w.group_heads.values()))
-check("Standards and Formatting is the one heading (MP1)", [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
+check("the two headings (4.333.0): Template, and what every effort and program shares", [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "EVERY EFFORT AND PROGRAM"])
 check("no Team, Calendar or Tasks entry", not {"team", "calendar", "tasks"} & set(w.step_btns))
 
 w.go("assign"); app.processEvents()
@@ -66,16 +66,17 @@ check("Shred with no effort open: one sentence and one button, no tabs", w.stack
 check("... the entry stays lit and the page is named", w.step_btns["assign"].isChecked() and w.page_title.text() == "Shred", w.page_title.text())
 for k in NE.SAY:
     w.go(k); app.processEvents()
-check("every effort page but Overview says so with nothing open", all(NE.wanted(w, k) for k in NE.SAY) and not NE.wanted(w, "home")
-      and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home", "techedit"}) | {"activity", "authors", "graphics", "stylesheet",
+check("every effort page but Overview says so with nothing open", all(NE.wanted(w, k, menu=k in NE.FROM_MENU) for k in NE.SAY) and not NE.wanted(w, "home")
+      and set(NE.SAY) == ({k for k, _t in MW.RAIL[0][1]} - {"home", "techedit", "rules"}) | {"styles", "prodstd", "designs"} | {"activity", "authors", "graphics", "stylesheet",
                                                                    "matrix", "outline", "setups", "finalcheck"})   # 4.229.0 (TE1): Style sheet; MP1: tabs now
 pg.btn.click(); app.processEvents()
 check("the button goes to the efforts", w.stack.currentWidget() is w.efforts_page)
 w.go("styles"); app.processEvents()
-check("a standards page needs no effort (4.175.0: Global Standards is no entry; Styles is the first)", w.stack.currentWidget() is w.styles_page)
+check("a page of a set opened by a link needs no effort: the first Global set shows (4.333.0)", w.stack.currentWidget() is w.styles_page)
 
 w.open_effort("Kestrel"); app.processEvents()
 check("with an effort open: the same menu, nothing hidden", menu() == MENU and hidden() == [], hidden())
+check("... and the Template heading has the effort's name", w.group_heads["Template"].text() == "KESTREL TEMPLATE")
 w.go("assign"); app.processEvents()
 check("Shred opens with an effort", w.stack.currentWidget() is not w.noeffort_page)
 w.rail_go("home"); app.processEvents()

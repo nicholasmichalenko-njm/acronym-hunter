@@ -35,8 +35,8 @@ import pagelayouts as PGL, prodrules as PRL
 from skqt import tplbuilder as TB
 app = QApplication([]); D.apply(app)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
-check("the menu reads Styles, Formatting, Page Layout, Quick Parts, Templates (4.175.0)", [t for _k, t in dict(MW.RAIL)["Standards and Formatting"]][:5] == ["Styles", "Formatting", "Page Layout", "Quick Parts", "Templates"])
-w.rail_go("templates"); app.processEvents()
+check("the menu reads Styles, Formatting, Quick Parts (4.333.0)", [t for _k, t in dict(MW.RAIL)["Template"]] == ["Styles", "Formatting", "Quick Parts"])
+w.go("templates"); app.processEvents()
 pg = w.named_page
 check("Templates opens the gallery; 4.175.0 (RA1): Add... at the top of the page is New template", w.stack.currentWidget() is pg and pg.bar.main is None
       and w.std_bar.b_add.isVisibleTo(w) and w.std_bar.actions.get("add") == pg.new and len(pg.bar.commands) <= 5 and pg.b_arch.isHidden())

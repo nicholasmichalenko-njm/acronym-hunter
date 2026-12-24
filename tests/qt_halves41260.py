@@ -1,7 +1,7 @@
 """4.126.0 offscreen, reworded for 4.175.0 (RA1 took the two labels away at his words of 2026-12-10) (S1 of claude/stationkeeper-effort-menu-direction.md, section 5; Nicholas's card of 2026-12-05
 17:37 MT, "Two halves plus small moves"): the Effort group has two labels under Overview, The customer's ask (Documents,
 Shred, Matrix, Outline) and Our response (Setup, Drafts, Acronyms, Deliverables, Redlining, Submission Check);
-Deliverables and Redlining sit after Acronyms; Check a Draft is off Standards and Formatting, stays in Quick tools and
+Deliverables and Redlining sit after Acronyms; Check a Draft is off the standards' group, stays in Quick tools and
 has a button on Drafts. Fictional (Kestrel)."""
 import os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,17 +33,17 @@ app = QApplication([]); theme.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
 
 effort = [k for k, _t in MW.RAIL[0][1]]
-check("the Effort group in the direction's order (MP1)", effort == ["home", "library", "assign", "acronyms", "techedit", "graphicsreview", "drafts",
+check("the Effort group in the direction's order (MP1)", effort == ["home", "library", "assign", "acronyms", "techedit", "rules", "graphicsreview", "drafts",
                                                                     "redline", "deliverables"], effort)
 # 4.175.0 (RA1; his words of 2026-12-10 16:07 MT): the two labels are gone; Documents sits under Overview with a thin
 # line below it (tests/qt_menu41750.py holds the new menu). What is left here: the order, and Check a Draft's home
 check("4.175.0: no halves and no labels; a thin line (MP1: above Drafts)", not hasattr(NR, "HALVES") and not hasattr(w, "half_heads")
       and w.menu_line is not None and not w.menu_line.isHidden())
-check("the one group heading is Standards and Formatting (MP1: Technical Editing is an Effort entry)",
-      [h.text() for h in w.group_heads.values() if h is not None] == ["STANDARDS AND FORMATTING"])
+check("the group headings are Template and Every Effort and Program (4.333.0)",
+      [h.text() for h in w.group_heads.values() if h is not None] == ["TEMPLATE", "EVERY EFFORT AND PROGRAM"])
 
 standards = list(MW.STANDARDS)   # 4.229.0: Technical Editing is RAIL[1]
-check("Check a Draft is off Standards and Formatting", "audit" not in standards and "audit" not in w.step_btns, standards)
+check("Check a Draft is no entry of the Template group", "audit" not in standards and "audit" not in w.step_btns, standards)
 check("... it is still a Quick tool", any(u[0] == "audit" for u in TH.USES))
 check("... its pages light Drafts (4.158.0: Quick tools retired) and carry no Standards crumb",
       all(MW.RAIL_OF[k] == "drafts" and MW.GROUP_OF.get(k, "") == "" for k in ("audit", "applyword", "fixcopy")))

@@ -19,7 +19,7 @@ def add_card(page, v):
     """The Global Standards page's own card (4.34.0, ST20 to ST23): what this PC is on, how a change travels, a newer
     version to choose, and the count of who has it. No setup here: that is Settings."""
     page.gs_card = D.Card("Global Standards", "The foundation every effort starts from: formatting, styles, Quick Parts, page "
-                          "layout, templates and rules, with the lists every effort shares. One set, with a version number.")
+                          "layout, templates and rules, with the lists every effort shares. Several template sets, one version number.")
     page.gs_text = page.gs_card.add(D.label("", None)); page.gs_text.setWordWrap(True)
     page.gs_folder = page.gs_card.add(D.label("", "muted")); page.gs_folder.setWordWrap(True)
     page.gs_setup = page.gs_card.add(D.button("Connect this PC in Settings", None, lambda: page.host.go("settings"),
@@ -37,7 +37,7 @@ def add_link(page, v):
     page.gsl_card = D.Card("Where the Production Datum comes from", "The Production Datum holds the Global Standards, the acronym "
                            "database and the custom dictionaries. Connect to the folder it is kept in (OneDrive, SharePoint or a "
                            "network drive) and this PC stays current by itself. With no folder, it travels as a file.",
-                           actions=[D.button("Open Global Standards", None, lambda: page.host.go("globalstd"))])
+                           actions=[D.button("Open Template Sets", None, lambda: page.host.go("tplsets"))])
     page.gsl_text = page.gsl_card.add(D.label("", None)); page.gsl_text.setWordWrap(True)
     page.gsl_folder = page.gsl_card.add(D.label("", "muted")); page.gsl_folder.setWordWrap(True)
     row = QWidget(); h = QHBoxLayout(row); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(D.SPACE["s"])

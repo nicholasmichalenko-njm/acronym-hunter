@@ -26,12 +26,12 @@ def check(name, ok, info=""):
     checks.append(bool(ok)); print("PASS" if ok else "FAIL", name, "" if ok else info)
 
 
-check("the menu's groups (4.60.0): Effort, Standards and Formatting, Settings (4.158.0: Tools left)", [g for g, _i in MW.RAIL] == ["Effort", "Standards and Formatting", "Settings"])
-check("4.175.0 (RA1): Styles, Formatting, Page Layout, Quick Parts, then Templates", dict(MW.RAIL)["Standards and Formatting"][:5] == [
-    ("styles", "Styles"), ("prodstd", "Formatting"), ("formatstd", "Page Layout"), ("designs", "Quick Parts"), ("templates", "Templates")])
+check("the menu's groups (4.333.0): Effort, Template, Every Effort and Program, Settings", [g for g, _i in MW.RAIL] == ["Effort", "Template", "Every Effort and Program", "Settings"])
+check("4.333.0 (TS-2): Styles, Formatting, Quick Parts; Page Layout is part of Formatting and Templates of the set", dict(MW.RAIL)["Template"] == [
+    ("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts")])
 check("Template holds Templates, From profiles (4.28.2) and Effort Profiles (4.29.1: Template Studio is Setup's)", [k for k, _t in MW.TABS["templates"]] == ["templates", "tplprofiles", "profiles"])
-check("4.60.0: Rules and Global Lists are menu entries (4.126.0: Check a Draft is a Quick tool)", {"rules", "refs"} <= {k for k, _t in dict(MW.RAIL)["Standards and Formatting"]})
-check("each of the pages says it is in Templates", all(MW.GROUP_OF.get(k) == "Standards and Formatting" for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")),
+check("4.60.0: Rules and Global Lists are menu entries (4.126.0: Check a Draft is a Quick tool)", {"rules", "refs", "tplsets"} <= {k for _g, items in MW.RAIL for k, _t in items})
+check("each of the pages says it is in Templates", all(MW.GROUP_OF.get(k) == "Template" for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")),
       {k: MW.GROUP_OF.get(k) for k in ("styles", "designs", "formatstd", "layoutstd", "templates", "profiles", "qpstd")})
 check("the titles: Page Layout and Quick Parts", TITLES["formatstd"][0] == "Page Layout" and TITLES["designs"][0] == "Quick Parts")
 check("no page of these needs an effort but Template Studio", {"styles", "designs", "formatstd", "templates", "profiles"} <= MW.MainWindow.NO_EFFORT)
@@ -42,19 +42,19 @@ LIST = os.path.join(ED, "Osprey_Effort_List.xlsx"); L = E.EffortList(LIST, "Ospr
 E.Registry(os.path.join(cfg, "efforts.json")).put("Osprey", path=LIST)
 app = QApplication([]); D.apply(app)
 w = MW.MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
-check("the four entries are in the menu with no effort open", all(k in w.step_btns and w.step_btns[k].isVisible() for k in ("styles", "designs", "formatstd", "templates")))
-check("... under their own heading", w.group_heads["Standards and Formatting"] is not None and w.group_heads["Standards and Formatting"].text() == "STANDARDS AND FORMATTING")
+check("the three entries are in the menu with no effort open", all(k in w.step_btns and w.step_btns[k].isVisible() for k in ("styles", "designs", "prodstd")))
+check("... under their own heading", w.group_heads["Template"] is not None and w.group_heads["Template"].text() == "TEMPLATE")
 for k, page in (("styles", "styles_page"), ("designs", "designs_page"), ("formatstd", "formatstd_page"), ("templates", "named_page")):   # 4.28.2: the templates you name
-    w.rail_go(k); app.processEvents()
-    check(f"{k} opens from the menu with no effort open, and lights its entry", w.stack.currentWidget() is getattr(w, page) and w.step_btns[k].isChecked() and w.ws is None,
+    w.go(k); app.processEvents()
+    check(f"{k} opens with no effort open on the first Global set, and lights Template Sets", w.stack.currentWidget() is getattr(w, page) and w.step_btns["tplsets"].isChecked() and w.ws is None,
           (type(w.stack.currentWidget()).__name__, w.ws is None))
-w.rail_go("templates"); app.processEvents()
+w.go("templates"); app.processEvents()
 check("Template shows its tabs", w._tab_keys == ["templates", "tplprofiles", "profiles"], w._tab_keys)
-w.rail_go("styles"); app.processEvents()
+w.go("styles"); app.processEvents()
 check("Styles, Quick Parts and Page Layout have no tabs: each is a screen", not w._tab_keys or w._tab_keys == ["styles"], w._tab_keys)
 
 # ---- Page Layout: one list
-w.rail_go("formatstd"); app.processEvents()
+w.go("formatstd"); app.processEvents()
 pg = w.formatstd_page
 rows = [(pg.cats.item(r).text(), pg.cats.item(r).data(Qt.UserRole), pg.cats.item(r).data(pg.LIB)) for r in range(pg.cats.count())]
 heads = [t for t, k, _l in rows if k is None]
@@ -89,7 +89,7 @@ keys2 = [pg.cats.item(r).data(Qt.UserRole) for r in range(pg.cats.count())]
 check("a style opened with Every value... shows its category while it is open", "para_styles" in keys2 and pg.category() == "para_styles", keys2)
 
 # ---- Team
-w.rail_go("team"); app.processEvents()
+w.go("team"); app.processEvents()
 shown = [k for k, b in w.team_page.tiles.items() if b.isVisible()] if hasattr(w, "team_page") else []
 check("Team shows three tiles", set(shown) <= {"rules", "audit", "refs"} and len(w.team_page.tiles) == 3, shown)
 w.close()

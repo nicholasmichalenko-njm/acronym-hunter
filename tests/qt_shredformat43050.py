@@ -61,7 +61,7 @@ EFM.set_value(cfg, w.ws, "body_size", 11)
 w.rail_go("prodstd"); settle(); ep = w.effortfmt_page
 check("Formatting in the menu opens the effort's page, titled Kestrel Formatting", w.stack.currentWidget() is ep and w.page_title.text() == "Kestrel Formatting"
       and w.step_btns["prodstd"].isChecked(), w.page_title.text())
-check("the switch says Kestrel, never This effort", w.std_bar.isVisible() and w.std_bar.b_effort.text() == "Kestrel" and w.std_bar.b_effort.isChecked())
+check("the bar names the Global set Kestrel starts from (4.333.0)", w.std_bar.isVisible() and w.std_bar.b_from.text() == "Starts from the Global set Efforts" and w.std_bar.side() == "effort")
 sts = [x["status"] for x in ep.cr_rows]
 check("it opens on What the Customer Requires, what is not met first", ep.cr_card.isVisible() and ep.cr_card.mapTo(ep, ep.cr_card.rect().topLeft()).y() < 160
       and sts == sorted(sts, key=CR.ORDER.get) and sts[0] == CR.NOT_MET and CR.READ in sts, sts)
@@ -77,12 +77,12 @@ b = ep.cr_buttons[r["key"]]; (b.get("confirm") or b.get("keep")).click(); settle
 check("Confirm on a row the app read", next(x for x in ep.cr_rows if x["key"] == r["key"])["status"] != CR.READ)
 from skqt.custreqview import show_piece
 check("From opens the sentence in Shred", show_piece(ep, font["id"]) and w.stack.currentWidget() is pg and pg.selected()[0]["id"] == font["id"])
-w.rail_go("prodstd"); settle(); w.std_bar.b_global.click(); settle()
-check("the switch to Global Standards opens their Formatting", w.stack.currentWidget() is w.prodstd_page and w.std_bar.side() == "shared")
+w.rail_go("prodstd"); settle(); w.std_bar.open_from(); settle()
+check("that link opens the Global set's Formatting", w.stack.currentWidget() is w.prodstd_page and w.std_bar.side() == "shared")
+w.std_bar.open_tab("styles"); settle(); w.std_bar.open_tab("prodstd"); settle()
+check("... and it stays there while the set is in view", w.stack.currentWidget() is w.prodstd_page and w.std_bar.side() == "shared")
 w.rail_go("prodstd"); settle()
-check("... and it stays there while Global is in view", w.stack.currentWidget() is w.prodstd_page)
-w.std_bar.b_effort.click(); settle()
-check("... and back to Kestrel", w.stack.currentWidget() is ep and w.std_bar.side() == "effort")
+check("... and the menu's Formatting is Kestrel's again", w.stack.currentWidget() is ep and w.std_bar.side() == "effort")
 
 # ------------------------------------------------------------------ the matrix
 before = pg.R.M.counts()

@@ -38,7 +38,7 @@ set_font("Global One")
 w.go("prodstd"); app.processEvents()
 check("no effort open: a standards page says a change is a Global change (4.175.0, RA1: on the bar at its top, naming the workbook)",
       w.std_bar.isVisibleTo(w) and w.std_bar.side() == "shared" and "Global Standards.xlsx" in w.std_bar.where.text()
-      and "shared with everyone" in w.std_bar.where.text(), w.std_bar.where.text())
+      and "and to everyone" in w.std_bar.where.text(), w.std_bar.where.text())
 lib_page = TL.Library(cfg)                                      # a library held from before the effort opened, as the pages hold one
 w.go("home"); app.processEvents()
 f = w.home_page.start; f.name.setText("Osprey"); f.saved.choose(tmp); f.create(); app.processEvents()
@@ -46,7 +46,7 @@ root = w.ws.root
 check("a new effort has its own set as it opens", ES.has(root) and ES.active() == ES.set_dir(root))
 w.go("prodstd"); app.processEvents()
 check("effort open: the page says the change is this effort's own (4.175.0: on the bar, naming the effort's workbook)",
-      w.std_bar.side() == "effort" and "Osprey_Effort_Standards.xlsx" in w.std_bar.where.text() and "Osprey's own standards" in w.std_bar.where.text(),
+      w.std_bar.side() == "effort" and "Osprey_Effort_Standards.xlsx" in w.std_bar.where.text() and "everyone" not in w.std_bar.where.text(),
       w.std_bar.where.text())
 w.go("home"); app.processEvents()
 check("a page that is not a standards page keeps its line and the effort's name", w.page_sub.text().endswith("Osprey") and "Effort Standards" not in w.page_sub.text(), w.page_sub.text())

@@ -37,12 +37,14 @@ cfg = os.path.join(tmp, "cfg"); os.makedirs(cfg)
 F = os.path.join(tmp, "Shared", "Global Standards"); os.makedirs(F)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show(); app.processEvents()
-check("4.175.0 (RA1; his words of 2026-12-10): Global Standards is no entry in the menu", all(k != "globalstd" for k, _t in dict(RAIL)["Standards and Formatting"]))
+check("4.175.0 (RA1; his words of 2026-12-10): Global Standards is no entry in the menu", all(k != "globalstd" for k, _t in [e for _g, items in RAIL for e in items]))
 w.go("globalstd"); app.processEvents()
+check("its old key opens Template Sets (4.333.0)", w.stack.currentWidget() is w.tplsets_page)
+w.go("styles"); app.processEvents()
 gp = w.std_bar.open_version(run=False).page          # the version line on every standards page opens the card and who has it
 vis = lambda b: not b.isHidden()
-check("its old key opens Styles; the card is in the window the version line opens", w.stack.currentWidget() is w.styles_page
-      and w.page_title.text() == "Styles" and gp.gs_card.title.text() == "Global Standards" and gp.edit_card.isHidden(), w.page_title.text())
+check("the card is in the window the version line opens", w.stack.currentWidget() is w.styles_page
+      and w.page_title.text() == "Efforts" and gp.gs_card.title.text() == "Global Standards" and gp.edit_card.isHidden(), w.page_title.text())
 check("not connected: one sentence and one way to Settings; no setup buttons, no count", "No Production Datum is installed" in gp.gs_folder.text()
       and vis(gp.gs_setup) and not hasattr(gp, "gs_link") and not vis(gp.who_count) and not vis(gp.who_card), gp.gs_folder.text())
 check("there is no Update button and no Put back (ST14)", not hasattr(gp, "gs_update") and not hasattr(GV, "update_dialog"))
@@ -87,11 +89,11 @@ root = w.ws.root
 w.go("styles"); app.processEvents()
 check("in the effort, a standards page changes the effort's own set", w.std_bar.side() == "effort" and "Osprey" in w.std_bar.where.text()
       and ES.base(cfg) == ES.set_dir(root), w.std_bar.where.text())
-w.std_bar.b_global.click(); app.processEvents()
-check("Global Standards on the page's switch puts them in view with the effort still open (4.175.0)", w.stack.currentWidget() is w.styles_page
+w.std_bar.open_from(); app.processEvents()
+check("the set the effort starts from opens from the bar, with the effort still open (4.333.0)", w.stack.currentWidget() is w.styles_page
       and w.effort_name == "Osprey" and ES.base(cfg) == cfg)
 w.go("rules"); app.processEvents()
-check("the next standards page says Global Standards and changes the Global Standards", w.stack.currentWidget() is w.rules_page
+check("Rules on the Global side says so and changes the Global Standards", w.stack.currentWidget() is w.rules_page
       and w.std_bar.side() == "shared" and "Global Standards.xlsx" in w.std_bar.where.text() and ES.base(cfg) == cfg, w.std_bar.where.text())
 d = PRL.load(cfg); d["company"]["variables"]["body_font"] = "Global Font"; PRL.save(cfg, d)
 n_before = len(GF.versions(F))

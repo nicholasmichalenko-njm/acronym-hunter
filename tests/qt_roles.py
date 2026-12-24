@@ -42,7 +42,7 @@ w.open_effort("Kestrel"); app.processEvents()
 
 # ---------------------------------------------------------------- the menu
 heads = [g for g, _i in RAIL]
-check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Effort", "Standards and Formatting", "Settings"], heads)
+check("the menu is the effort's path, then Team and Settings (3.96.0)", heads == ["Effort", "Template", "Every Effort and Program", "Settings"], heads)
 r = RR.Record(w.ws.root)
 # 3.15.0: no separate stage group: each tool is in the menu once (4.309.0: and no dot for the stage)
 cur_stage = r.stages[r.index()]["name"]

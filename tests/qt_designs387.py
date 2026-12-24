@@ -47,7 +47,7 @@ LIST = os.path.join(ED, "Kestrel_Effort_List.xlsx"); L = E.EffortList(LIST, "Kes
 E.Registry(os.path.join(cfg, "efforts.json")).put("Kestrel", path=LIST)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-check("Parts (3.95.0, was Section designs) is a tab beside Layout", ("designs", "Quick Parts") in dict(__import__("skqt.mainwin", fromlist=["x"]).RAIL)["Standards and Formatting"])   # 4.28.0: a menu entry, named Quick Parts
+check("Parts (3.95.0, was Section designs) is a tab beside Layout", ("designs", "Quick Parts") in dict(__import__("skqt.mainwin", fromlist=["x"]).RAIL)["Template"])   # 4.28.0: a menu entry, named Quick Parts
 w.go("designs"); app.processEvents()
 dp = w.designs_page
 check("empty: the ways in are at the top of the page (4.175.0)", dp.empty.isVisibleTo(w) and dp.bar.main is None and w.std_bar.b_bring.text() == "Bring in from a Word file...")

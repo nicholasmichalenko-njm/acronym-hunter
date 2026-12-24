@@ -47,8 +47,8 @@ app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
 
 entries = [k for k, _t in RAIL[0][1]]
-check("Graphics Review is a menu entry after Technical Editing, before the line above Drafts",
-      entries[entries.index("techedit") + 1] == "graphicsreview" and entries.index("graphicsreview") < entries.index("drafts")
+check("Graphics Review is a menu entry after Technical Editing and Rules, before the line above Drafts",
+      entries[entries.index("techedit") + 1:][:2] == ["rules", "graphicsreview"] and entries.index("graphicsreview") < entries.index("drafts")
       and "graphicsreview" in w.step_btns)
 check("Drafts, Redlining and Submit stay in the menu after it, in that order",
       entries[entries.index("drafts"):] == ["drafts", "redline", "deliverables"] and "redline" in w.step_btns, entries)
