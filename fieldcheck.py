@@ -261,5 +261,5 @@ def findings(path, on=lambda _rule: True):
             out.append(f)
     for (_rule, place, _c), (f, n) in away.items():
         note = place.endswith("notes")
-        f["why"] = (f"In the {place.lower()}. " if note or n == 1 else f"In {n} {place.lower()}s. ") + f["why"]
+        f["why"] = (f"In {n} {place.lower()}s. " if n > 1 and not note else f"In the {place.lower()}{f', {n} times' if n > 1 else ''}. ") + f["why"]
     return out

@@ -154,6 +154,9 @@ f = one("Terms are in Appendix B.", extra=lambda b: b.p("Appendix B. Terms", "He
 check("... or a heading that says so", f["rule"] == "xref_typed" and f["xref"]["target"]["text"] == "Appendix B. Terms", f)
 f = one("The cost is in Volume II.", extra=lambda b: b.p("Volume II: Cost", "Heading 1"))
 check("Volume II, one of this draft's headings", f["rule"] == "xref_typed" and f["hit"] == "Volume II", f)
+only_b = lambda b: b.p("Appendix B: Costs", "Heading 7")
+check("a heading that names its own letter is not found under another (review of PR 165)", seen("Terms are in Appendix A.", extra=only_b) == [] and
+      one("Costs are in Appendix B.", extra=only_b)["xref"].get("target", {}).get("text") == "Appendix B: Costs", seen("Terms are in Appendix A.", extra=only_b))
 check("an appendix or a volume of another document is left alone", seen("See Appendix C and Volume IV.", extra=appendix) == [])
 
 # ------------------------------------------------------------ Choose target: words before number

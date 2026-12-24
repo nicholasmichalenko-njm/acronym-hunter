@@ -246,11 +246,11 @@ def _parts_of(dm, tg):
         if t["kind"] != "heading":
             continue
         m = _PART.match(t["text"])
-        if t["level"] == 7:
+        if m:                                        # its letter is typed, so Word does not count it
+            out[(m.group(1), m.group(2))] = t
+        elif t["level"] == 7:
             n += 1
             out.setdefault(("Appendix", to_alpha(n)), t)
-        if m:
-            out[(m.group(1), m.group(2))] = t
     return out
 
 
@@ -286,7 +286,7 @@ def findings(path, std=None, join=XG.THROUGH, on=lambda _rule: True):
         bm = dm.bookmarks.get(x.target)
         t = by_para.get(bm.start_para) if bm is not None else None
         if slot is not None:
-            live[(x.para, slot)] = t if x.status not in ("broken", "error_shown") else None
+            live[(x.para, slot)] = t if x.status != "broken" else None
         how = _as(instr, t["kind"] if t else "caption")
         shown = x.shown
         word = _words_kind(text, a, shown)

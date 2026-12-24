@@ -126,6 +126,16 @@ def header(b):
 fs = F.findings(draft(extra=header))
 check("a header and a footer are read; the same field in two headers is one finding", [(f["rule"], f["section"]) for f in fs] == [("field_style", "Header"), ("field_missing", "Footer")], fs)
 check("... that says so, and is put on the first words of the draft", "2 headers" in fs[0]["why"] and fs[0]["para"] == 0 and fs[0]["start"] == fs[0]["end"] == 0, fs[0])
+def footnotes(b):
+    from docx.opc.packuri import PackURI
+    from docx.opc.part import Part
+    w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    one_ = '<w:footnote w:id="%d"><w:p><w:fldSimple w:instr=" STYLEREF &quot;AA Volume Title&quot; "><w:r><w:t>Volume I</w:t></w:r></w:fldSimple></w:p></w:footnote>'
+    x = f'<w:footnotes xmlns:w="{w}">{one_ % 1}{one_ % 2}</w:footnotes>'.encode()
+    b.doc.part.relate_to(Part(PackURI("/word/footnotes.xml"), "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml", x, b.doc.part.package),
+                         "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes")
+f = one(extra=footnotes)
+check("the same field in two footnotes is one finding that says how many", f["why"].startswith("In the footnotes, 2 times. "), f)
 def cell(b):
     t = b.doc.add_table(1, 1); b.field(t.rows[0].cells[0].paragraphs[0], "FILENAME", "Vol1.docx")
 check("a table is read", rules(extra=cell) == ["field_name"])
