@@ -7,7 +7,7 @@ WHATS_NEW = {
                 "A place is held when the document spells out another meaning, when several meanings are known and the document does not say which, or "
                 "when the term was read from a picture with low confidence.",
                 "The rest of the document is evidence too, for terms of three letters or more. Your list's meaning written anywhere in it clears the "
-                "document. A different phrase with the same first letters holds the term once there, and the card offers the phrase as a meaning, tagged In This Document. A "
+                "document. A different phrase with the same first letters holds the term once there, and the card offers the phrase as a meaning, tagged with its place (Found in 2. PLAN). A "
                 "phrase counts when it is written with capitals, or at least twice in small letters.",
                 "A held place asks what the term means in that document. Pick one of the meanings it may have, each tagged with where it is from (In Effort "
                 "List in green), or type another. The button then says Assign to that meaning, or Add as Another Meaning when it is new. One answer settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered "

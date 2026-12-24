@@ -6015,7 +6015,7 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
   - The meaning on your list, written anywhere in the document, clears it. A meaning beside the term counts before any
     phrase. A phrase counts when it is written with capitals, or at least twice in small letters.
   - The card asks what the term means in that document. Pick one of the meanings it may have, or type another. A tag says
-    where each is from: In Effort List (green), In This Document (its place on hover), In Database and so on.
+    where each is from: In Effort List (green), Found in 2. PLAN (its place in the document), In Database.
   - The main button follows your pick. For a meaning on your list it says Assign to that meaning, and the list stays as it
     is. For a new one it says Add as Another Meaning, and adds it beside the ones there. With only one possible meaning,
     nothing needs picking. Undo takes it back.

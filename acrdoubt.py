@@ -283,7 +283,7 @@ def _meant(s, t, d, doc, pages, means):
         line += f" ({TX.place(where)})" if why == "phrase" else ""
         return dict({"term": t, "key": key, "doc": doc, "why": why, "other": other, "line": line,
                      "tip": f"{TX.why(where)}: {other}" if where else line, "listed": why == "several" and len(means) > 1,
-                     "id": None}, **more)
+                     "id": None, "at": TX.place(where)}, **more)
 
     others = [(i, m, k) for i, m, k in sp if norm(m) not in mine]
     if others:

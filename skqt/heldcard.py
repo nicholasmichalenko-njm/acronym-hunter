@@ -9,6 +9,8 @@ what was already been added, the button should say add as another meaning"): Ass
 Meaning for a new one. One pick at a time, since the question has one answer. The app never picks one of several; with only
 one possible, it is the button's. The Quick Bar has the same button, or Choose Meaning, which opens the card. Author Review keeps the
 list as it is, marks the term and settles the place. Rules only (No AI); nothing leaves the PC."""
+import re
+
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QRadioButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
@@ -17,7 +19,7 @@ import acrdoubt as DB
 import diag
 from . import design as D
 
-ON_LIST, HERE, NEW = "In Effort List", "In This Document", "New"       # the tags, by his words 2026-12-24 14:54 MT
+ON_LIST, NEW, TEXT = "In Effort List", "New", "Found in Text"       # the tags, by his words 2026-12-24 14:54 MT
 SAID = "Found in this document"
 PICK, CHOOSE, ANOTHER = "Pick a Meaning Above", "Choose Meaning", "Add as Another Meaning"
 SHOWN = 3               # past this many the choices scroll
@@ -61,7 +63,7 @@ class Small(QLabel):
 
 class Choice(QFrame):
     """One meaning to pick: a round mark, the meaning, and a bold tag that says where it is from: In Effort List in green, as the row is,
-    In This Document in amber, the others quiet. The one
+    Found in 2. PLAN in amber, the others quiet. The one
     picked has a thick outline, so the green only ever says that it is on the list."""
 
     def __init__(self, f, mean, src):
@@ -71,7 +73,7 @@ class Choice(QFrame):
         self.setObjectName("heldRow"); self.setCursor(Qt.PointingHandCursor); self.setToolTip(tip(f, mean, src))
         h = QHBoxLayout(self); h.setContentsMargins(7, 5, 7, 5); h.setSpacing(6)
         self.mark = QRadioButton(); self.mark.setAutoExclusive(False); self.mark.setFocusPolicy(Qt.NoFocus)
-        self.tag = QLabel(tag(src))
+        self.tag = QLabel(tag(src, f.held.get("at", "")))
         self.mark.setAccessibleName(f"{mean}, {self.tag.text()}")
         self.mark.clicked.connect(lambda _c=False: self.take())
         self.text = QLabel(mean); self.text.setTextFormat(Qt.PlainText); self.text.setWordWrap(True)
@@ -108,12 +110,22 @@ def prepare(op, f, terms):
     return f.held
 
 
-def tag(src):
+def found(at):
+    """The tag of a meaning read in the document: its place, short (his words 2026-12-24 14:59 MT: "In this document is confusing.
+    What is this referring to?"). at: acrtextdef.place's words ("under 2. PLAN", "p. 3", "slide 4")."""
+    if at.startswith("under "):
+        name = at[6:]
+        number = re.match(r"\d+(\.\d+)*", name)
+        return f"Found in {name}" if len(name) <= 14 else f"Found in {number[0]}" if number else TEXT
+    return f"Found on {at}" if re.match(r"(p\.|slide|sheet) \d", at) else TEXT
+
+
+def tag(src, at=""):
     """The short word on a meaning: where it is from."""
     if src in (ON_LIST, SAID):
-        return ON_LIST if src == ON_LIST else HERE
+        return ON_LIST if src == ON_LIST else found(at)
     low = src.casefold()
-    return next((w for k, w in (("acronym database", "In Database"), ("customer", "From Customer"), ("text", "In the Text")) if k in low), NEW)
+    return next((w for k, w in (("acronym database", "In Database"), ("customer", "From Customer"), ("text", TEXT)) if k in low), NEW)
 
 
 def where(f):
@@ -177,7 +189,8 @@ def tip(f, mean, src=ON_LIST):
     if src == ON_LIST:
         return f"{t} means {mean} {where(f)}. Your list stays as it is."
     if src == SAID:
-        src = f.held["line"] + (f" ({f.held['tip']})" if f.held["tip"] and f.held["tip"] != f.held["line"] else "")
+        src = (f"{f.held['line']}. " + (f"These words start with the letters of {t}, so they may be what it means" if f.held["why"] == "phrase"
+                                        else f"{f.held['tip'].split(':')[0]}") + ". Not on your list yet")
     return (f"{src}. " if src != NEW else "") + f"{t} means {mean} {where(f)}, and {mean} is added to {t} on the effort list, beside the meanings there."
 
 

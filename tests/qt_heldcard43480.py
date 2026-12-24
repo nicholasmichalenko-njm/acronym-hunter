@@ -154,10 +154,13 @@ def press(b, mean):
 check("it asks what the term means, with each meaning it may have (his words 2026-12-24 14:47 MT: \"very clear that the decision is to assign it to the meaning\")",
       b.asks.text() == "What does PDR mean in this document?" and offers(b) == [PRE, PAY] and all(x.isVisibleTo(b) for x in b.choices_held), offers(b))
 check("... a bold tag says which is on the list (his words 14:54 MT: \"a colored tag in there that says In Effort List. Shorter text and more visible maybe bold\")",
-      tags(b) == ["In Effort List", "In This Document"] and all(x.tag.font().bold() or "font-weight:700" in x.tag.styleSheet() for x in b.choices_held), tags(b))
+      tags(b) == ["In Effort List", "Found in 2. PARTS"] and all(x.tag.font().bold() or "font-weight:700" in x.tag.styleSheet() for x in b.choices_held), tags(b))
+from skqt import heldcard as HC
+check("the place on a tag is short (his words 14:59 MT: \"What is this referring to?\")", [HC.found(x) for x in ("under 2. PLAN", "p. 3", "slide 4", "under 3.2.1 Recorder Interface Requirements", "under Recorder Interface Requirements", "")]
+      == ["Found in 2. PLAN", "Found on p. 3", "Found on slide 4", "Found in 3.2.1", "Found in Text", "Found in Text"])
 check("... in its own color, as the row is", D.tokens()["ok"] in b.choices_held[0].tag.styleSheet() and D.tokens()["ok_soft"] in b.choices_held[0].styleSheet() and D.tokens()["ok"] not in b.choices_held[1].tag.styleSheet()
       and D.tokens()["ok_soft"] not in b.choices_held[1].styleSheet(), b.choices_held[0].styleSheet())
-check("... where a new one is from, and what it does, on hover", f"Spelled out here as {PAY}" in b.choices_held[1].toolTip() and "added" in b.choices_held[1].toolTip() and "stays as it is" in b.choices_held[0].toolTip(), b.choices_held[1].toolTip())
+check("... where a new one is from, and what it does, on hover", f"Spelled out here as {PAY}" in b.choices_held[1].toolTip() and "added" in b.choices_held[1].toolTip() and "Not on your list yet" in b.choices_held[1].toolTip() and "stays as it is" in b.choices_held[0].toolTip(), b.choices_held[1].toolTip())
 check("... none is taken for him: Enter does nothing yet", not picked(b) and not b.main.isEnabled() and b.main.text() == "Pick a Meaning Above", b.main.text())
 take(b, PAY)
 check("a new one picked: the button says it is added (his words 14:53 MT: \"the button should say add as another meaning\")", picked(b) == [PAY] and b.main.isEnabled() and b.main.text() == "Add as Another Meaning"
@@ -291,6 +294,7 @@ show("SOW", "SCOPE")
 check("a phrase elsewhere holds the document's first place", kind("PDR") == "decide", kind("PDR"))
 b = pick("PDR")
 check("... its card says which and where", b.held is not None and b.why_held.text().startswith("This document also says Pressure Drop Ratio (under "), b.why_held.text())
+check("... its tag names the place, and the hover says why it is offered", tags(b)[2] == "Found in 2. PLAN" and "start with the letters of PDR" in b.choices_held[2].toolTip(), (tags(b), b.choices_held[2].toolTip()))
 check("... it offers the phrase after the list's two, and takes none", offers(b) == [PRE, PAY, "Pressure Drop Ratio"] and not b.main.isEnabled(), offers(b))
 if os.environ.get("SHOT"):
     b.grab().save(os.path.join(os.environ["SHOT"], "phrase-card.png"))
