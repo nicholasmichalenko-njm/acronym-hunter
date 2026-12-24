@@ -142,9 +142,9 @@ check("a role that may not open Shred Accuracy or the Training Library is not of
       and not w.settings_page.train_btn.isVisibleTo(w.settings_page.tr), acts)
 RA.allowed = was
 kept = NB.add(rec(), "Bring two IDs to the gate.", name="Gate", who="R. Diaz", config_dir=cfg)
-w.go("notes"); pump(); p.select(kept["id"]); pump()
+w.go("notes"); pump(); p.select(kept); pump()
 p.text.setPlainText("  "); p.keep_changes()
-check("a note emptied by accident keeps its words, and the page shows them again", NB.get(rec(), kept["id"])["text"] == "Bring two IDs to the gate."
+check("a note emptied by accident keeps its words, and the page shows them again", NB.get(rec(), kept)["text"] == "Bring two IDs to the gate."
       and p.text.toPlainText() == "Bring two IDs to the gate." and p.keep_changes() is False, p.text.toPlainText())
 if os.environ.get("SHOT_DIR"):
     for i, (t, nm, tp) in enumerate((("Gate 3 is closed on Fridays, so the site visit starts at Gate 1. Bring two IDs.", "Site visit call", ["customer", "risk"]),
