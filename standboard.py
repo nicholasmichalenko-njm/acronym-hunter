@@ -64,7 +64,11 @@ def last_says(last, label, what="checked"):
 
 def job_row(s, key=None, name=None, level="job"):
     last = dict(s["last"], now=s["label"]) if s.get("last") else None
-    row = _row(key or s["job"], name or s["name"], s["state"], (last_says(last, s["label"]) if last else says_of(s)) + (f" {s['word']}" if s.get("word") else ""), s["part"], PAGE[s["job"]], level, last=last)
+    says = last_says(last, s["label"]) if last else says_of(s)
+    if s.get("word"):                                                     # 4.341.0 (TW-3): before what is next, or a long line hides it
+        done, sep, then = says.partition(" Next: ")
+        says = f"{done} {s['word']}{sep}{then}"
+    row = _row(key or s["job"], name or s["name"], s["state"], says, s["part"], PAGE[s["job"]], level, last=last)
     line = (_next(s) or {}).get("line", "") if _left(s) else ""            # 4.313.0 (G11): the button opens what the line names
     row["go"].update(page=LINE_PAGE.get((s["job"], line), row["go"]["page"]), line=line)
     return row
