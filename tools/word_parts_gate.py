@@ -1,4 +1,8 @@
-"""The look in Word at Quick Parts and the template link (QP-1, QP-2). Run on a PC with Word: python tools/word_parts_gate.py [FOLDER]
+"""The look in Word at Quick Parts and the template link (QP-1, QP-2). Run on a PC with Word, in two steps, since the app's
+Python has no pywin32: the app's Python makes the files, then any Python with pywin32 asks Word (it needs nothing of ours):
+    python tools/word_parts_gate.py FOLDER --make-only
+    OTHER\\python tools/word_parts_gate.py FOLDER --look-only
+With one Python that has both, FOLDER alone does the two.
 
 Makes a template with the app's own maker from made-up Kestrel parts (one renamed, moved to another category and given
 another caption separator), and documents attached to it, then asks Word what each one sees: the attached template, the
@@ -6,7 +10,7 @@ Quick Parts it holds, and what the renamed part looks like put into the document
 author on another PC sees: a document whose template is no longer at the address but lies beside it, or in a Templates
 folder beside it, or nowhere. Word is started for this alone, hidden, and closed. Prints one line per check and
 WORD_PARTS_OK or WORD_PARTS_FAIL; the lines marked LOOK are findings, not pass or fail."""
-import os, shutil, sys, tempfile
+import json, os, shutil, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tests")); sys.path.insert(0, ROOT)
 os.environ.setdefault("AH_TEST", "1")
@@ -78,10 +82,17 @@ def look(word, path):
 
 def main():
     out = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="sk_word_parts_")
-    if os.path.isdir(out) and os.listdir(out):
-        print("Pick an empty or a new folder."); return 2
-    os.makedirs(out, exist_ok=True)
-    got, bad = make(out), []
+    made, bad = os.path.join(out, "made.json"), []
+    if "--look-only" in sys.argv:
+        with open(made, encoding="utf-8") as f:
+            got = json.load(f)
+    else:
+        if os.path.isdir(out) and os.listdir(out):
+            print("Pick an empty or a new folder."); return 2
+        os.makedirs(out, exist_ok=True)
+        got = make(out)
+        with open(made, "w", encoding="utf-8") as f:
+            json.dump(got, f, indent=1)
 
     def check(name, ok, info=""):
         print("PASS" if ok else "FAIL", name, "" if ok else info)
