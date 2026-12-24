@@ -6011,8 +6011,8 @@ RANGES OF TABLES AND FIGURES (4.345.0)
     one number is typed by hand. Range wording: it is joined another way than Rules says, or says Table for two.
   - The joining word is on Rules, Technical Editing: through to start with, or to, or an en dash. An effort can change it.
     After from or between, the sentence keeps its own word.
-  - Accept sends the range to Word with each number's target. The next Stationkeeper Macros release makes them live; until
-    then Apply Cross-reference Fixes lists a range as skipped.
+  - Accept sends the range to Word with each number's target. Apply Cross-reference Fixes, in Stationkeeper Macros 1.67.0,
+    makes every number live.
   - Fig. 2-1, Table A-1, and an appendix or volume that is one of the draft's own headings are found as typed references.
 
 THE FIELD CHECK (4.346.0)
