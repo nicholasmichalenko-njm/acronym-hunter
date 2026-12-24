@@ -858,7 +858,7 @@ ACRONYMS: THE LIST AND WHERE EACH TERM IS FOUND (4.121.0)
 ACRONYMS: CHECKED AGAINST YOUR DATABASE (4.120.0)
 - Load your acronym database once: Words and Terms > Load a database... A CSV keeps symbols and units (µm, Ω,
   °C, ±); save it from Excel as "CSV UTF-8 (Comma delimited)". Scan again to use it.
-- Under the filters on the acronym page, a line says "Add N with one meaning in your database" and names them: the
+- In the Acronym Finder (an effort has Suggest Meanings instead, 4.351.0), a line under the filters says "Add N with one meaning in your database" and names them: the
   terms still to decide that your database holds exactly one meaning for, that the customer does not spell out
   (the customer's meaning wins) and that nothing else contradicts. One click adds each with that meaning.
 - The same line says "N meaning(s) differ from your database": terms whose meaning in the list (or the customer's
@@ -6030,10 +6030,13 @@ SUGGEST MEANINGS (4.351.0)
   - Decide > Suggest Meanings, after a scan. It never runs by itself. It lists every term still to decide with the meaning
     it proposes. Nothing is added until you accept it.
   - It compares three sources: your Acronym Databases, the customer's lists, and the text of every document Acronyms reads
-    (a meaning written beside the term, then words in a row with the same first letters).
+    (a meaning written beside the term, then words in a row with the same first letters, then the labels in pictures).
   - Strong: one meaning, on a list or written beside the term, and nothing disagrees. Accept All Strong adds them together,
     and one Undo takes them all back.
-  - Check Each One: only the first letters match, there are several meanings, or the sources disagree. The row says which.
+  - A label in a picture counts when its first letters match the term and the reader was sure of it. A label on several
+    lines is read as one. It is always under Check Each One unless your list has the same single meaning. The scan's own
+    readings are used, so no picture is read again.
+  - Check Each One: only the first letters match, the words are in a picture, there are several meanings, or the sources disagree. The row says which.
     Pick a meaning or correct it, then Accept. Skip leaves the term to decide, and the next run offers it again.
   - No Meaning Found: no list and no document has one. Type it, or leave the term to decide.
   - Each meaning names its document and place, or its list, and shows the sentence with the matching words marked. Click the

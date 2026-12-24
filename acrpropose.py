@@ -5,13 +5,13 @@ the customer acronym lists. And it should look at the text too".
 
 Three sources are compared: the customer's lists, the acronym databases and the text of the documents. In the text a
 meaning is looked for beside the term, then a list's meaning anywhere, then words in a row whose first letters are the
-term's (acrphrase, three letters or more). The app never makes a meaning up, and nothing is added here.
+term's (acrphrase, three letters or more), and in a picture's labels the same way (picmeaning, 4.351.0). The app never makes a meaning up, and nothing is added here.
 
   strong   one meaning, on a list or written beside the term, and nothing disagrees
   check    several meanings, a disagreement, first letters only, or words read from a picture
   none     no source has one
 
-sweep(finds, texts) -> what the text says. finds: {term: its find}; texts: [(place, text)], each document's places together
+sweep(finds, texts, pics) -> what the documents say. finds: {term: its find}; texts: [(place, text)], each document's places together
 rows(finds, swept, left_out) -> [{"term", "group", "note", "meanings": [{"definition", "sources"}]}], strong first; a source
     is {"kind", "name", "where", "said", "words", "marks"}: marks are the matching words in the sentence, said is those words
 read(files, say, stop) -> ([(place, text)], [the names of files that could not be read]); files: [(a draft's volume or "", path)]
@@ -35,6 +35,7 @@ _END = re.compile(r"(?<!\b[A-Z])[.!?](?=[\"')\u201d]?\s+[\"'(\u201c]?[A-Z0-9])|\
 AGREE, UNSAID, NEW = "Your lists and the text agree", "The text never spells it out", "New to your lists"
 SEVERAL, DISAGREE = "Several meanings, and the text does not say which", "The sources give different meanings"
 ONE, TWO = "Several meanings on your lists, and the text has the first", "Several meanings on your lists, and the text has more than one"
+DRAWN, PIC_ONE = "Your lists and a picture agree", "Several meanings on your lists, and a picture has the first"
 LETTERS, PICTURE = "First letters match", "Read from a picture"
 
 
@@ -55,7 +56,6 @@ def _flat(text):
 # ------------------------------------------------------------------ the documents
 def read(files, say=None, stop=None):
     import app_gui as A
-    import draftvols as DV
     texts, missed = [], []
     for k, (volume, path) in enumerate(files, 1):
         if stop is not None and stop():
@@ -71,11 +71,16 @@ def read(files, say=None, stop=None):
             __import__("diag").swallowed()
             missed.append(base)
             continue
-        for lbl, text in chunks:
-            lbl = str(lbl)
-            inner = lbl[len(base):].strip()[1:-1] if lbl.startswith(base + " (") and lbl.endswith(")") else lbl
-            texts.append((f"{DV.FROM}: {volume}{DV.SEP}{inner}" if volume else lbl, text))
+        texts += [(placed(volume, base, lbl), text) for lbl, text in chunks]
     return texts, missed
+
+
+def placed(volume, base, lbl):
+    """A passage's place as its find has it: a draft's says its volume."""
+    import draftvols as DV
+    lbl = str(lbl)
+    inner = lbl[len(base):].strip()[1:-1] if lbl.startswith(base + " (") and lbl.endswith(")") else lbl
+    return f"{DV.FROM}: {volume}{DV.SEP}{inner}" if volume else lbl
 
 
 def place(where):
@@ -132,8 +137,9 @@ def _listed(d):
 
 
 # ------------------------------------------------------------------ what the text says
-def sweep(finds, texts):
-    """{"texts": {place: text}, "docs": the documents read, "written": {term: [(meaning, place)]}, "letters": the same}."""
+def sweep(finds, texts, pics=()):
+    """{"texts": {place: text}, "docs": the documents read, "written": {term: [(meaning, place)]}, "letters": the same,
+    "drawn": {term: [(meaning, place, the label it is in)]}}. pics: [(place, a picture's readings)] (picmeaning.read)."""
     import acrplace as AP
     flat, docs = {}, {}
     for where, text in texts:
@@ -161,7 +167,11 @@ def sweep(finds, texts):
     for part in docs.values() if terms else ():
         for t, got in PH.of(part, terms).items():
             letters.setdefault(t, []).extend((r["definition"], r["where"]) for r in got if r["sure"])
-    return {"texts": flat, "docs": set(docs), "written": written, "letters": letters}
+    drawn, known = {}, {t: [m for _k, _n, m in _listed(finds[t])] for t in terms}
+    for where, readings in pics if terms else ():
+        for t, got in __import__("picmeaning").of(readings, known).items():
+            drawn.setdefault(t, []).extend((r["definition"], where, r["label"]) for r in got)
+    return {"texts": flat, "docs": set(docs), "written": written, "letters": letters, "drawn": drawn}
 
 
 def _beside(d, swept):
@@ -213,6 +223,8 @@ def row(term, d, swept, left_out=()):
         for m, where in swept["letters"].get(term, ()):
             if not any(x["kind"] in LISTS for x in got.get(norm(m), {}).get("sources", ())):
                 add(m, _source("letters", "", where, m, texts[where]))
+        for m, where, label in swept["drawn"].get(term, ()):
+            add(m, _source("picture", "", where, m, label))
     means = sorted(got.values(), key=_rank)
     group, note = _judge(means)
     return {"term": term, "group": group, "note": note, "meanings": means}
@@ -227,7 +239,7 @@ def _both(m):
 
 
 def _rank(m):
-    return (not _both(m), min(ORDER.index(k) for k in _kinds(m)))
+    return (not _both(m), not (_kinds(m) & set(LISTS) and "picture" in _kinds(m)), min(ORDER.index(k) for k in _kinds(m)))
 
 
 def _judge(means):
@@ -237,14 +249,15 @@ def _judge(means):
     if len(means) > 1:
         if any(not _kinds(m) & set(LISTS) for m in means):
             return "check", DISAGREE
-        return "check", (SEVERAL, ONE, TWO)[min(2, sum(_both(m) for m in means))]
+        n = sum(_both(m) for m in means)
+        return "check", PIC_ONE if not n and "picture" in kinds else (SEVERAL, ONE, TWO)[min(2, n)]
     if _both(means[0]):
         return "strong", AGREE
     if kinds & set(LISTS):
-        return "strong", UNSAID if kinds <= set(LISTS) else ""
+        return "strong", UNSAID if kinds <= set(LISTS) else DRAWN if "picture" in kinds else ""
     if "beside" in kinds and any(x["kind"] == "beside" and x["marks"] for x in means[0]["sources"]):
         return "strong", NEW
-    return "check", f"{LETTERS}. {NEW}" if kinds == {"letters"} else f"{PICTURE}. {NEW}" if kinds == {"picture"} else NEW
+    return "check", f"{LETTERS}. {NEW}" if "letters" in kinds else f"{PICTURE}. {NEW}" if kinds == {"picture"} else NEW
 
 
 def rows(finds, swept, left_out=None):

@@ -22,6 +22,7 @@ import acrdoubt as DB
 import acrpages as AG
 import acrpropose as SM
 import diag
+import picmeaning as PM
 from counted import s as _pl
 from . import design as D
 
@@ -29,7 +30,7 @@ TITLE = "Suggest Meanings"
 TIP = "Proposes a meaning for every term still to decide, from your databases, the customer's lists and the documents, for you to review"
 HEADS = {"strong": "Strong", "check": "Check Each One", "none": "No Meaning Found"}
 WHY = {"strong": "One meaning, on a list or written beside the term, and nothing disagrees",
-       "check": "First letters only, several meanings, or sources that disagree. Accept these one at a time",
+       "check": "First letters only, words in a picture, several meanings, or sources that disagree. Accept these one at a time",
        "none": "No list and no document has a meaning. Type one, or leave it to decide"}
 SAYS = {"beside": "Beside the term", "written": "In the text", "letters": "First letters match", "picture": "In a picture"}
 WAIT = "Wait until the scan is done, then press Suggest Meanings."
@@ -86,15 +87,16 @@ def job(todo, docs, left_out):
     from .foundview import one_at_a_time
 
     def run(progress, stop):
-        texts, missed = [], []
+        texts, missed, pics = [], [], []
         for k, one in enumerate(docs, 1):                       # a file at a time: the Preview uses the same PDF reader
             if stop():
                 return None
             progress((k - 1) / len(docs), f"Reading {k} of {len(docs)}: {SM.os.path.basename(one[1])}")
             got, bad = one_at_a_time(SM.read)([one])
             texts += got; missed += bad
+            pics += one_at_a_time(PM.read)([one], got, stop)
         progress(1.0, "Comparing the meanings")
-        return None if stop() else (SM.rows(todo, SM.sweep(todo, texts), left_out), missed)
+        return None if stop() else (SM.rows(todo, SM.sweep(todo, texts, pics), left_out), missed)
     return run
 
 
@@ -127,6 +129,9 @@ def marked(src):
 
 
 def said(src):
+    """Where a source is, in words: a list's name, or how it was found and the place."""
+    if src["kind"] == "picture" and "picture" in SM.place(src["where"]):
+        return SM.place(src["where"])
     return src["name"] or f"{SAYS[src['kind']]}: {SM.place(src['where'])}"
 
 
@@ -383,6 +388,7 @@ class Suggest(QDialog):
         copies = lambda: copies_dir(self.page)
         self.fv = US.install(FoundView(term, list(dict.fromkeys(locs)), self.page.path_of, big=True, on_meaning=self.edit.setText, copies=copies),
                              self.page.path_of, copies)
+        self.fv.stack.setMinimumHeight(220)                     # the window's height is shared with the meanings
         if mode == "written":                                   # one place: nothing to step through
             self.fv.b_fprev.hide(); self.fv.b_fnext.hide()
         self.hold.addWidget(self.fv, 1)

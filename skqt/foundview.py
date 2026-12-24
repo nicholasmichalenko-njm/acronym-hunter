@@ -718,9 +718,9 @@ class FoundView(QWidget):
             for k, e in (AG.spans(text, self.term) if ft else []):          # 4.141.1: whole words only (not ss in addressed)
                 finds.append(__import__("inkbox").tighten(gray, (x0, y0, x1, y1), text, k, e))
             others.append(((x0, y0, x1, y1), "low" if conf < cutoff else "line"))
+        finds = finds or (__import__("picmeaning").where(lines, self.term) if " " in self.term.strip() else [])     # 4.351.0: a label on two lines
         finds.sort(key=lambda b: (round(b[1] / 12), b[0]))
-        self.finds = finds
-        self.lines = list(lines)
+        self.finds, self.lines = finds, list(lines)
         if self.find_k < 0:
             self.find_k = len(finds) - 1
         self.find_k = max(0, min(self.find_k, len(finds) - 1)) if finds else 0
