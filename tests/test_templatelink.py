@@ -69,6 +69,18 @@ check("a template made elsewhere goes by its file name", TL.name_of(bare) == "Ho
 TL.link(doc, bare)
 check("and the document says that name, not the old one", TL.name_in(doc) == "House Look" and TL.linked(doc) == bare, TL.name_in(doc))
 
+# ---------------------------------------------------------------- a copy beside the document, for an author on another PC
+far = os.path.join(d, "Templates"); os.makedirs(far)
+from_ = os.path.join(far, "Kestrel far.dotx"); shutil.copyfile(tpl, from_)
+got = TL.beside(doc, from_)
+check("the template is kept beside the document too, whole", got == os.path.join(os.path.dirname(doc), "Kestrel far.dotx") and open(got, "rb").read() == open(from_, "rb").read(), got)
+check("one already there is used as it is", TL.beside(doc, from_) == got and TL.beside(doc, got) == got)
+with open(got, "wb") as f:
+    f.write(b"someone's own file")
+check("another file of that name is never written over", TL.beside(doc, from_) == "" and open(got, "rb").read() == b"someone's own file")
+os.remove(got)
+check("a Word document used as the template is not copied", TL.beside(os.path.join(far, "x.docx"), w) == "" and os.listdir(far) == ["Kestrel far.dotx"])
+check("a template that is not there leaves nothing", TL.beside(doc, os.path.join(far, "gone.dotx")) == "" and not [f for f in os.listdir(d) if f.endswith(".part")])
 # ---------------------------------------------------------------- the setups the app makes
 print(f"{sum(checks)}/{len(checks)} passed")
 sys.exit(0 if all(checks) else 1)
