@@ -119,6 +119,10 @@ def part_body(path, name):
 
 
 a, b = part_body(QP_SRC, "Table header"), part_body(job.copy, "Table header")
+marks = re.findall(r'<w:bookmarkStart [^>]*w:id="(\d+)"[^>]*w:name="_SKP_[^"]*"/>', b or "")          # 4.344.0 (QP-4): the one hidden bookmark that says which part it is
+check("... and carries the one hidden bookmark that says which part it is", len(marks) == 1 and "_SKP_" not in (a or ""), marks)
+for i in marks:
+    b = re.sub(rf'<w:bookmark(?:Start|End)\b[^>]*w:id="{i}"[^>]*/>', "", b)
 check("a Quick Part kept as built reaches the template whole: its table, widths and field", a and b and
       re.sub(r"\s+", "", a) == re.sub(r"\s+", "", b), (a or "")[:200] + " | " + (b or "")[:200])
 
