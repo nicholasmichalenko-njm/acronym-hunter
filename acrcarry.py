@@ -26,7 +26,7 @@ WHAT = (("customer", "Customer document", "customer", "matrix"),
         ("ours", "One of our drafts", "ours", "reference"))
 KEEP = {"lists", "last_list.txt"}                       # of the Finder's own folder: the other lists, and which was open
 LAID = ("manual_items", "session_decisions", "plurals", "forms", "omitted", "parts", "first_use_set", "pictures")
-SETTINGS = ("acronym_later", "picked_definitions", "seen_terms")
+SETTINGS = ("acronym_later", "picked_definitions", "seen_terms", "acr_held_places")   # 4.348.0: acrdoubt.KEY
 
 
 def _json(path, default=None):
@@ -195,6 +195,8 @@ def lay_finds(ours, theirs, files):
         if not isinstance(d, dict):
             continue
         d = dict(d, locations=[_rename(x, files) for x in d.get("locations") or []])
+        if d.get("spelled"):                                    # 4.348.0 (HP-A): the places a meaning is spelled out
+            d["spelled"] = [dict(x, where=_rename(x.get("where"), files)) for x in d["spelled"]]
         o = ours.get(t)
         if o is None:
             ours[t] = copy.deepcopy(d); n["added"] += 1
@@ -205,6 +207,10 @@ def lay_finds(ours, theirs, files):
             o["locations"] = have + new
             o["count"] = int(o.get("count") or 0) + len(new)
             n["joined"] += 1
+        if d.get("spelled"):
+            TX = __import__("acrtextdef")
+            for x in d["spelled"]:
+                TX.spell(o, x["definition"], x["where"])
         defs = list(o.get("definitions") or [])
         o["definitions"] = defs + [x for x in d.get("definitions") or [] if x not in defs]
         for k in ("selected_definition", "plural_of", "form_of", "part_of", "alt_of"):
@@ -247,7 +253,7 @@ def lay_session(src, dst, files, where, pics_to=None):
     for k in SETTINGS:
         if isinstance(sset.get(k), dict) and sset[k]:
             got = dset.get(k) if isinstance(dset.get(k), dict) else {}
-            changed += lay(got, sset[k]); dset[k] = got
+            changed += lay(got, _places(sset[k], files) if k == "acr_held_places" else sset[k]); dset[k] = got
     if changed:
         W.write_json(os.path.join(dst, "settings.json"), dset)
     pics_to = pics_to or dst

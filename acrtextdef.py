@@ -9,17 +9,27 @@ The same rules read the customer's documents (custdefs, Schwartz and Hearst 2003
 letters. It is shown as a suggestion (acrsuggest), never taken on its own.
 
 note(findings, label, text) -> None: adds to the finds this passage spells out (at most MOST meanings a term)
+4.348.0 (HP-A): every place that spells a meaning out is kept too (d["spelled"]), so a document that uses another meaning
+than the list's is held for a look (acrdoubt).
 place(label) -> the place in short words: "p. 3", "slide 4", "under 1. SCOPE OF WORK", or the file
 why(label) -> "From the text, p. 3"
 Rules only (No AI); nothing leaves the PC."""
 import re
 
 MOST = 5
+PLACES = 200                                                    # 4.348.0: the places one term's meanings are kept for
 SOURCE = "Text"
 
 
 def _same(a, b):
     return " ".join(str(a).split()).casefold() == " ".join(str(b).split()).casefold()
+
+
+def spell(d, definition, where):
+    """This place spells out this meaning for the term (each meaning once a place)."""
+    rows = d.setdefault("spelled", [])
+    if len(rows) < PLACES and not any(x["where"] == where and _same(x["definition"], definition) for x in rows):
+        rows.append({"definition": definition, "where": where})
 
 
 def note(findings, label, text):
@@ -34,6 +44,8 @@ def note(findings, label, text):
         d = findings.get(sf)
         if d is None:
             continue
+        for h in hits:
+            spell(d, h["definition"], label)
         mine = d.setdefault("text_defs", [])
         for h in hits:
             if len(mine) >= MOST:

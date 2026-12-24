@@ -222,11 +222,13 @@ class AcronymSession(AcronymRules):
             if t in self.results:
                 self.results[t]["excluded"] = True
         SO = __import__("acrsought"); SO.drop_open(self); SO._stamp_splits(self)      # 4.297.0 (FP-A)
+        __import__("acrdoubt").drop_cache(self)
         if self.results:
             self.apply_effort()
             self.apply_plurals()
             self.apply_forms()
             self.omitted_to_list()
+        __import__("acrdoubt").start(self)                      # 4.348.0 (HP-A)
         return len(self.results)
 
     def omitted_to_list(self):
@@ -403,6 +405,7 @@ class AcronymSession(AcronymRules):
         import acrpage
         acrpage.join_hyphenated(self)                           # 3.92.0: the effort's hyphen rule, on every scan
         rec = self.effort_after_scan(self.queued_files) if self.effort is not None else None
+        __import__("acrdoubt").scanned(self)                    # 4.348.0 (HP-A)
         self.save()
         return rec
 

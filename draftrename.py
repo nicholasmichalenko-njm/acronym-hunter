@@ -49,6 +49,8 @@ def _find(d, old, new):
         if moved != locs:
             d["locations"] = list(dict.fromkeys(moved))
             hit = True
+    for x in d.get("spelled") or []:                      # 4.348.0 (HP-A)
+        x["where"] = _place(x.get("where"), old, new)
     return hit
 
 
@@ -99,6 +101,22 @@ def acts(ws, old, new):
     return 1
 
 
+def held(ws, s, old, new):
+    """4.348.0 (HP-A): the answers at the draft's held places (acrdoubt) under the new name."""
+    import acrdoubt as DB
+    got, a, b = ws.get(DB.KEY, {}) or {}, f"{FROM}: {old}", f"{FROM}: {new}"
+    n = 0
+    for docs in got.values():
+        if a in docs:
+            docs.setdefault(b, docs.pop(a))
+            n += 1
+    if n:
+        ws.set(DB.KEY, got)
+    if s is not None:
+        DB.drop_cache(s)
+    return n
+
+
 def rename(ws, s, old, new):
     """Everything kept by the draft's old name, kept by its new name. Returns {"checks", "finds", "flags", "acts"}."""
     out = {"checks": 0, "finds": 0, "flags": 0, "acts": 0}
@@ -107,6 +125,7 @@ def rename(ws, s, old, new):
     out["checks"] = checks(ws, old, new)
     out["flags"] = flags(ws, old, new)
     out["acts"] = acts(ws, old, new)
+    held(ws, s, old, new)
     if s is not None:
         out["finds"] = finds(s.results, getattr(s, "manual_items", None), old, new)
         if out["finds"]:
