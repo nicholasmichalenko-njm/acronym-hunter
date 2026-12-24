@@ -546,14 +546,21 @@ def volume_docs(M, vname, entries, std, config_dir, ws=None, info=None, context=
 
 def make_all(M, folder, config_dir, ws=None, effort_name="", info=None, when=None, context=None, word=None, progress=None,
              starts=None, volumes=None, record=True):
-    """For each planned volume: its template (named "<effort> <volume>", next version) and the setup written on it.
+    """For each planned volume: its template (named "<effort> <volume>", next version) and the setup written on it, from
+    the effort's own set. 4.344.0: the template holds every style and Quick Part of that set, as Make the Template's does.
     Returns [{"volume", "template", "setup", "version", "validation"}]. 3.32.0: volumes: only these; record False (the
     exact preview) makes the files without recording a template version or an export."""
+    import effortset as ES
+    with ES.own(ws):
+        return _make_all(M, folder, config_dir, ws, effort_name, info, when, context, word, progress, starts, volumes, record)
+
+
+def _make_all(M, folder, config_dir, ws, effort_name, info, when, context, word, progress, starts, volumes, record):
     import compliance as C
     import prodrules as PRL
     import prodtemplate as PT
+    import settemplate as SET
     import setupdoc as SD
-    import structparts as SP
     import templatereg as TR
     import fillins as FI
     say = progress or (lambda *a: None)
@@ -573,13 +580,12 @@ def make_all(M, folder, config_dir, ws=None, effort_name="", info=None, when=Non
             continue
         say(f"Template for {vname}")
         p = planned[vname]
-        std, tname, ver = p["std"], p["template_name"], p["version"]
+        std, tname, ver = SET._whole(p["std"], config_dir), p["template_name"], p["version"]
         st = (starts or {}).get(vname) or {}
         if st:                                         # 3.27.0: this volume continues the one before
             std = with_starts(std, st.get("page"), st.get("chapter"))
         std["_template_name"], std["_template_version"] = tname, ver
         std["name"] = f"{tname} v{ver}"
-        std.setdefault("_parts_dir", os.path.join(__import__("effortset").base(config_dir), "production_parts"))
         job = PT.make(std, tfolder, "", word=word, parts_dir=std["_parts_dir"])
         if record:
             e = TR.record(config_dir, tname, ver, job.copy, "", getattr(job, "validation", None), effort_name)

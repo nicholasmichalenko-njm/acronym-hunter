@@ -430,9 +430,10 @@ class PartsPage(QWidget):
         p = SDZ.path_of(self.cfg(), SDZ.get(self.cfg(), pid[2:]))
         if os.environ.get("AH_TEST"):
             return p
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        QDesktopServices.openUrl(QUrl.fromLocalFile(p))
+        import wordedit as WE
+        if not WE.open_in_word(p):
+            self.host.status(f"Word could not be opened. Open this file in Word: {p}")
+            return p
         self.host.status("Opened in Word. Save your changes as a new file, then Bring back as a new version.")
         return p
 
