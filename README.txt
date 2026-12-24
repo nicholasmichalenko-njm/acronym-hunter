@@ -6033,7 +6033,8 @@ FIELDS BY WHAT THEY DO (4.347.0)
     through a last, or a list.
 
 REFERENCES THAT HOLD (4.347.0, with Stationkeeper Macros 1.67.0)
-  - Update Field Codes in Word remembers, inside the document, what each cross-reference points to: the caption or heading, its
+  - Update Field Codes in Word is the new name of Fix Numbers, and Safe Update All Fields is part of it now.
+  - It remembers, inside the document, what each cross-reference points to: the caption or heading, its
     words and its section. When one is moved or typed again with the same words, its references point to it again.
   - It is put right only when exactly one has those words. Otherwise it is listed with the closest ones, for you to choose.
   - A file with no memory yet uses the newest draft of each volume filed on Documents.
