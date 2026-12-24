@@ -16,7 +16,7 @@ import partlib as PT
 import sectiondesigns as SDZ
 import stylelib as SL
 import templatelib as TL
-from . import design as D, partuses, partversions
+from . import design as D, partuses, partversions, setvaluesview as SVV
 from .adaptive import FlowLayout
 from .commandbar import CommandBar
 from .stylespage import Rows, SetList, dot
@@ -50,6 +50,7 @@ class PartsPage(QWidget):
         self.find.setMinimumWidth(220); self.find.textChanged.connect(lambda _t: self.fill_rows())
         top.addWidget(self.find)
         self.bar = CommandBar(self)
+        self.bar.more("Bring in from Another Set...", lambda: SVV.bring_others(self, "part"), "The parts other Global sets have and this one does not")
         self.bar.more("New part set...", lambda: self.new_set())
         self.bar.more("Rename this set...", lambda: self.rename_set())
         self.bar.more("This set goes with a style set...", lambda: partuses.tie(self), "The style set its Quick Parts are written in")
@@ -72,6 +73,7 @@ class PartsPage(QWidget):
         body.addLayout(left)
         mid = QVBoxLayout(); mid.setSpacing(D.SPACE["s"])
         partuses.add_fit(self, mid)                       # 4.38.0: how the picked set fits the style set it goes with
+        self.strip = SVV.ItemStrip(self, "part", lambda: self.change_item()); mid.addWidget(self.strip)     # 4.334.0 (TS-3)
         self.rows = Rows(self)
         self.rows.currentItemChanged.connect(lambda cur, _p: self.show_part(cur.data(Qt.UserRole) if cur is not None else None))
         self.rows.itemDoubleClicked.connect(lambda _it: self.open_word(self.cur))
@@ -115,7 +117,15 @@ class PartsPage(QWidget):
                 self.host.status(f"{got} cover, title page or back cover design{'s' if got != 1 else ''} moved here from Layout.")
         except Exception:  # noqa: BLE001
             diag.swallowed()
+        self.strip.reread()                                # 4.334.0: which set each comes from
         self.fill_tabs(); self.fill_sets(); self.fill_rows()
+
+    def cur_item(self):
+        return self.cur
+
+    def change_item(self):
+        """Change It Here: a page in Word, a Quick Part in its own form."""
+        return self.open_word(self.cur) if (self.cur or "").startswith("d:") else self.change(self.cur)
 
     def fill_tabs(self):
         for i in range(self.tabs.count()):
@@ -227,7 +237,9 @@ class PartsPage(QWidget):
             cv.addWidget(tabs)
         words = inf["what"] + (f" · v{inf['version']}" if len(r["versions"]) > 1 else "") + (f" · from {inf['from']}" if inf["from"] else "") \
             + (f" · {inf['at']}" if inf["at"] else "")
-        cv.addWidget(D.label(words, "muted"))
+        for t in (words, self.strip.words(r["shown"])):    # 4.334.0: and the set it comes from
+            if t:
+                cv.addWidget(D.label(t, "muted"))
         if r["shown"].startswith("q:") and inf.get("it"):   # 4.37.0: the styles it uses; one this PC's styles lack, in red
             cv.addWidget(partuses.line(self.lib, inf["it"], self.sid))
         chips = QWidget(); cf = FlowLayout(chips, 4)
@@ -278,6 +290,7 @@ class PartsPage(QWidget):
     # ------------------------------------------------------------ the selected part
     def show_part(self, pid):
         self.cur = pid
+        self.strip.show_item(pid)
         inf = self.info(pid) if pid else None
         self._guard = True
         self.fills.setRowCount(0)

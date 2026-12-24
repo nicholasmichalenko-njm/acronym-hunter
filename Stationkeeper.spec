@@ -81,6 +81,7 @@ hiddenimports += ['effortbooktabs']   # 4.182.0: its Tasks, Meetings, Topics and
 hiddenimports += ['effortbookacr', 'skqt.acrcustui']   # 4.183.0: its Acronyms, Decisions and Customer list tabs
 hiddenimports += ['effortbookov']   # 4.187.0: its Customer, Customer people, Team, Data calls, Customer Q&A, Deliverables and Wall of Truth tabs
 hiddenimports += ['matrixlive', 'outlinelive', 'skqt.matrixliveview']   # 4.185.0, 4.186.0: the matrix workbook and its Outline tab, read live
+hiddenimports += ['globalsets', 'setvalues', 'skqt.setplace', 'skqt.tplsetspage', 'skqt.setvaluesview', 'skqt.setformatpage']   # 4.332.0 to 4.335.0: template sets
 hiddenimports += ['custqaset', 'qaread', 'qaanswers', 'sendto', 'skqt.custqaline', 'skqt.custqaanswers', 'skqt.shredanswers', 'qachanges', 'skqt.custqamarks']   # 4.320.0 to 4.322.0: customer questions and answers
 hiddenimports += ['skqt.acrviewkeep']   # 4.187.7: reached by __import__ (Keep my zoom and place)
 hiddenimports += ['skia']   # Google Skia (BSD-3): draws SVG pictures for OCR

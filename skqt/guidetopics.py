@@ -123,9 +123,9 @@ TOPICS = [
   "An effort needs its own fonts, sizes, margins or header text, or the RFP sets formatting rules.",
   ["What the Customer Requires lists each rule and whether it is met. Use takes its value for the effort; Keep Ours or Confirm settles one the app read.",
    "Changes apply to: Every volume, or one volume of the effort.",
-   "Set a value, or press Use it beside what the RFP says. A value that breaks the RFP's rule shows in red.",
-   "Make it a standard writes this effort's value into the Global Standards, a volume profile or the effort type; Undo the "
-   "last Make it a standard puts it back.",
+   "Each value is a dropdown: the value another Global set has, or New Value. Beside it is where it comes from. When that "
+   "set changed since, Take uses what it has now. A value that breaks the RFP's rule shows in red.",
+   "Right-click a setting to go back to what its set gives, or to put this effort's value in a Global set (Undo takes it out).",
    "Every setting... opens Formatting on this effort (an amber band says so); Back to the Effort's Formatting returns.",
    "Footer, the team's line (Rule 7) sets the line under the marking in every Rule 7 footer of this effort. Field, beside "
    "each header and footer box, puts a field (page number, A number, volume values, your fields) where the cursor is."],
@@ -712,7 +712,7 @@ TOPICS = [
    "everywhere; an effort type alone is every volume in it; both is that volume in that effort type. This effort only "
    "edits the open effort's values. A value set at that layer shows in bold with what it was; Reset takes it back. "
    "With an effort open, Formatting in the menu shows what the customer requires beside what the effort uses, and its Every "
-   "setting opens this editor on that effort (an amber band). A Global set's Formatting is this editor, opened from Template Sets.",
+   "setting opens this editor on that effort (an amber band). Every Setting on a Global set's Formatting opens it on that set.",
    "Document sections (Document parts before 3.45.0): Cover, Front matter, Response, Appendices and Back cover. Each section "
    "shows what applies to it: where it starts and how its pages are numbered, its header and footer, its page, TOC or captions, "
    "and what every section shares. Page setup and contents: the page setup the section follows, and what it starts with, in "

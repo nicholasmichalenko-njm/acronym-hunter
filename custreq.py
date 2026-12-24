@@ -180,6 +180,23 @@ def for_ws(config_dir, ws, M=None):
     return rows(config_dir, ws, SR.Register(lib).rows(), M)
 
 
+def asked(config_dir, ws, M=None):
+    """{(look key, volume profile, "" for every volume, or "*" for one the app cannot place): the value the customer
+    asks for}: what a value of the effort's was set for (4.334.0, TS-3)."""
+    if ws is None:
+        return {}
+    import docversions as DV
+    out = {}
+    for r in SR.Register(DV.Library(ws.p("documents")).load()).rows():
+        if r.get("kind") != "Format" or r.get("removed"):
+            continue
+        want, _now, tid = _fields(config_dir, ws, r, M)
+        vol = FT.volume_in(r.get("subject", ""))
+        for k, v in want.items():
+            out[(k, (tid or "*") if vol else "")] = v[0]
+    return out
+
+
 def counts(rs):
     """{"all", "not", "read"} for the line above the table."""
     return {"all": len(rs), "not": sum(1 for x in rs if x["status"] == NOT_MET), "read": sum(1 for x in rs if x["status"] == READ)}

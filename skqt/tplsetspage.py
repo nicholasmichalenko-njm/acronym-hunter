@@ -6,7 +6,7 @@ Rules only (No AI); nothing leaves the PC."""
 import html
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QScrollArea,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QMenu, QMessageBox, QScrollArea,
                                QVBoxLayout, QWidget)
 
 import diag
@@ -14,6 +14,7 @@ import effortformat as EFM
 import effortset as ES
 import globalsets as GSS
 import prodrules as PRL
+import setvalues as SV
 from . import design as D, setplace as SP
 from .adaptive import FlowLayout
 
@@ -73,7 +74,9 @@ class SetsPage(QWidget):
         self.f_from = QComboBox(); self.f_from.setAccessibleName("Start with the values from")
         for i, (t, w) in enumerate((("Name", self.f_name), ("For", self.f_for), ("Start with the values from", self.f_from))):
             w.setFixedWidth(320); g.addWidget(D.label(t, "label", wrap=False), i, 0); g.addWidget(w, i, 1, Qt.AlignLeft)
+        self.f_from_label = g.itemAtPosition(2, 0).widget()
         g.setColumnStretch(1, 1)
+        self.f_leave = QCheckBox("Leave out what only this customer required"); self.form.add(self.f_leave)
         self.f_why = self.form.add(D.label("", None)); self.f_why.setVisible(False)
         D.themed(self.f_why, lambda t: f"color:{t['crit']}")
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); self.form.body.addLayout(row)
@@ -82,9 +85,12 @@ class SetsPage(QWidget):
         self.form.setVisible(False)
         return self.form
 
-    def ask(self, title, src=GSS.FIRST, name="", for_="efforts"):
-        """The form, for a new set or a copy of one."""
+    def ask(self, title, src=GSS.FIRST, name="", for_="efforts", effort=""):
+        """The form, for a new set or a copy of one; effort: a set from what that effort holds (4.334.0)."""
         self.form.title.setText(title)
+        self.source = effort or None
+        self.f_from.setVisible(not effort); self.f_from_label.setVisible(not effort)
+        self.f_leave.setVisible(bool(effort)); self.f_leave.setChecked(True)
         self.f_from.clear()
         for s in GSS.sets(self.host.config_dir):
             self.f_from.addItem(s["name"], s["id"])
@@ -100,7 +106,8 @@ class SetsPage(QWidget):
     def create(self):
         """Makes the set and opens it. Returns it, or None with the reason under the form."""
         try:
-            s = GSS.new(self.host.config_dir, self.f_name.text(), self.f_for.currentData(), self.f_from.currentData())
+            s = self.from_effort(self.source) if self.source else \
+                GSS.new(self.host.config_dir, self.f_name.text(), self.f_for.currentData(), self.f_from.currentData())
         except ValueError as e:
             self.f_why.setText(str(e)); self.f_why.setVisible(True); self.f_name.setFocus()
             return None
@@ -110,6 +117,30 @@ class SetsPage(QWidget):
         SP.open_set(self.host, s["id"])
         self.host.status(f"{s['name']} is made. A value you change here changes only this set.")
         return s
+
+    def _ws(self, name):
+        """An effort's own files, whether it is the one open or not."""
+        if self.host.effort_name == name and self.host.ws is not None:
+            return self.host.ws
+        import workspace as W
+        path = (self.host.efforts.get(name) or {}).get("path")
+        return W.Workspace(W.data_dir_for(path), name) if path else None
+
+    def _asked(self, ws):
+        import custreq as CR
+        try:
+            return CR.asked(self.host.config_dir, ws)
+        except Exception:  # noqa: BLE001  the set is made with every value
+            diag.swallowed()
+            return {}
+
+    def from_effort(self, name):
+        """A Global set from an effort's own (4.334.0, TS-3)."""
+        ws = self._ws(name)
+        if ws is None:
+            raise ValueError(f"{name} cannot be reached now.")
+        return GSS.from_effort(self.host.config_dir, ws, self.f_name.text(), self.f_for.currentData(),
+                               self._asked(ws) if self.f_leave.isChecked() else {})
 
     def share(self):
         __import__("skqt.globalview", fromlist=["x"]).share_now(self.host)
@@ -127,6 +158,7 @@ class SetsPage(QWidget):
         for s in GSS.sets(cfg):
             c = self.cards[s["id"]] = self.set_card(s, used.get(s["id"]) or [])
             self.flow.addWidget(c)
+        self.others = SV._others(SV.Place(cfg, ws=True), SV.FMT)       # every Global set's values, read once
         for sid, names in used.items():
             for n in names:
                 self.effort_cards[n] = self.effort_card(n, sid)
@@ -163,9 +195,26 @@ class SetsPage(QWidget):
     def effort_card(self, name, sid):
         c = self._card(name)
         c.line = c.add(D.label(f"Made from {GSS.name_of(self.host.config_dir, sid)}. Only {name} uses it.", "muted"))
+        c.own = c.add(D.label(self.own_words(name), None))
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); c.body.addLayout(row)
-        c.b_open = D.button("Open", None, lambda: self.open_effort(name)); row.addWidget(c.b_open); row.addStretch(1)
+        c.b_open = D.button("Open", None, lambda: self.open_effort(name)); row.addWidget(c.b_open)
+        kind = "programs" if sid == GSS.PROGRAMS else "efforts"
+        c.b_make = D.button("Make a Global Set from This", None, lambda: self.ask(f"Make a Global Set from {name}", name=f"{name} Set", for_=kind, effort=name))
+        row.addWidget(c.b_make); row.addStretch(1)
         return c
+
+    def own_words(self, name):
+        """How far an effort's set is from the one it started from."""
+        try:
+            ws = self._ws(name)
+            own, cust = SV.counts(SV.of_effort(self.host.config_dir, ws, name), {k: v for (k, t), v in self._asked(ws).items() if not t}, self.others)
+        except Exception:  # noqa: BLE001  the card still opens the set
+            diag.swallowed()
+            return ""
+        if not own + cust:
+            return "Every value comes from a Global set."
+        said = [f"{own} value{'s' if own != 1 else ''} of its own"] if own else []
+        return ", ".join(said + ([f"{cust} the customer requires"] if cust else [])) + "."
 
     def open_effort(self, name):
         """An effort's own set: the effort opens when another one is open, on its Formatting."""

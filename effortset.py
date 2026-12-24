@@ -25,6 +25,7 @@ is the config folder itself, so an older app reads it as it always did; another 
 SET parts under the same names. An effort's set.json names the set it started from ("starts").
 
     as_set(sid)              inside it, on this thread, base() is that Global set
+    as_effort(root)          the same for an effort's own set, open or not (4.334.0)
     dir_of(config_dir, sid)  a Global set's folder
 
 Standard library only. Rules only (No AI); nothing leaves the PC."""
@@ -70,7 +71,9 @@ def viewing_global():
 
 
 def _global_here():
-    """The Global set in use on this thread ("" the first), or None when it is the open effort's own."""
+    """The Global set in use on this thread ("" the first), or None when it is an effort's own."""
+    if getattr(_local, "dir", ""):
+        return None
     if getattr(_local, "glob", 0):
         return getattr(_local, "set", "")
     return _VIEW["set"] if _VIEW["glob"] or not _ACTIVE else None
@@ -87,30 +90,42 @@ def set_here():
 
 
 def _effort_here(config_dir):
-    return _global_here() is None and os.path.abspath(config_dir) == _ACTIVE["config"]
+    """The effort's folder in use here, "" when it is a Global set."""
+    if getattr(_local, "dir", ""):
+        return _local.dir
+    return _ACTIVE["dir"] if _global_here() is None and os.path.abspath(config_dir) == _ACTIVE["config"] else ""
 
 
 def base(config_dir):
     """Where the OWN files are now."""
-    if _effort_here(config_dir):
-        return _ACTIVE["dir"]
-    return dir_of(config_dir, set_here())
+    return _effort_here(config_dir) or dir_of(config_dir, set_here())
 
 
 def shared(config_dir):
     """Where the rules and the field recipes are now: kept once for every Global set, and with each effort."""
-    return _ACTIVE["dir"] if _effort_here(config_dir) else config_dir
+    return _effort_here(config_dir) or config_dir
 
 
 @contextlib.contextmanager
 def as_set(sid=""):
     """Inside it, on this thread, base() is that Global set ("" the first)."""
-    was = getattr(_local, "glob", 0), getattr(_local, "set", "")
-    _local.glob, _local.set = was[0] + 1, "" if sid in (None, FIRST) else sid
+    was = getattr(_local, "glob", 0), getattr(_local, "set", ""), getattr(_local, "dir", "")
+    _local.glob, _local.set, _local.dir = was[0] + 1, "" if sid in (None, FIRST) else sid, ""
     try:
         yield
     finally:
-        _local.glob, _local.set = was
+        _local.glob, _local.set, _local.dir = was
+
+
+@contextlib.contextmanager
+def as_effort(root):
+    """Inside it, on this thread, base() is that effort's own set, open or not (4.334.0)."""
+    was = getattr(_local, "dir", "")
+    _local.dir = set_dir(root)
+    try:
+        yield
+    finally:
+        _local.dir = was
 
 
 def as_global():

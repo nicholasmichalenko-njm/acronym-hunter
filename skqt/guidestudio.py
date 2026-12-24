@@ -293,6 +293,11 @@ GLOBALSTD = \
    "You pick the Global set when you start an effort. The effort then has its own set, under its own name in the menu. A change "
    "to a Global set later never changes an effort by itself.",
    "Effort and Program Sets lists the efforts' own. Open goes to that effort.",
+   "In a set, each formatting value, style and Quick Part says which set it comes from. Its dropdown has the other sets' values "
+   "and New Value. When the set it came from changes, Take uses the new one; until then nothing changes. More > Bring in from "
+   "Another Set adds a style or Quick Part this set does not have.",
+   "Make a Global Set from This, on an effort's card, keeps its values for later efforts. What only that customer required is "
+   "left out unless you untick the box.",
    "Each set has its workbook beside Global Standards.xlsx. The line at the top of a page names the workbook a change goes to; "
    "Open in Excel opens it.",
    "On a PC that can write to the shared folder, a save reaches everyone the next time they open Stationkeeper. "

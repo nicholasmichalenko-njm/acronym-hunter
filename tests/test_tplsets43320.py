@@ -47,6 +47,7 @@ PRL.save(cfg, d)
 lib = TL.Library(cfg)
 lib.add("style", "Kestrel Body", {"font": "Georgia", "size": 12}); lib.keep_file(b"a kept file", "Cover.docx")
 RL.set_preset(cfg, "caption_size", 8)
+TL.Library(cfg)                                  # any start of the app reads it, and fills in what an older version left out
 before = {m: GS._sha_file(p) for m, p in ES._members(cfg).items()}
 was = {t: PRL.resolved_type(d, t, "rfp_limited") for t in ("proposal", "cost")}
 

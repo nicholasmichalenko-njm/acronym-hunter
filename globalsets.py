@@ -6,6 +6,7 @@ Another is <config>\\template_sets\\<id>\\, holding its own formatting, styles, 
 designs (effortset.SET). The rules, the field recipes and every list are kept once and shared.
 
 <config>\\template_sets.json: {"format", "sets": [{"id", "name", "for", "base"}]}. "base" is the set it was made from.
+"from" (4.334.0, setvalues) says where each of its values came from.
 
 The first time (ensure): Efforts as it was; Page-Limited Efforts, with what the page-limited effort type and the
 page-limited values of Rules gave written into it; Programs, from the Program deliverables type; and one for any other
@@ -16,6 +17,7 @@ PCs that both make them agree.
     ensure(config_dir)                   makes them when this PC has none yet
     new(config_dir, name, for_, src)     a set with the values of another
     rename / remove / used_by            by its id
+    from_effort(config_dir, ws, name, ..) a Global set from an effort's own
     adopt(config_dir, ws, effort_path)   names the set an effort from before this release starts from
 
 Standard library only. Rules only (No AI); nothing leaves the PC."""
@@ -77,6 +79,25 @@ def get(config_dir, sid):
 
 def name_of(config_dir, sid):
     return (get(config_dir, sid) or {}).get("name", "")
+
+
+def keep_from(config_dir, sid, recs):
+    """Where a set's values came from (setvalues), in its entry."""
+    all_ = _load(config_dir)
+    s = next((x for x in all_ or [_first()] if x["id"] == (sid or FIRST)), None)
+    if s is not None and all_ is not None:
+        s["from"] = recs
+        _save(config_dir, all_)
+
+
+def _copied(config_dir, src, here=None):
+    """Where the values of a set just made come from ({} when that cannot be read: a value equal to its start's still
+    says so)."""
+    try:
+        return __import__("setvalues").copied(config_dir, src, here)
+    except Exception:  # noqa: BLE001  the set itself is made
+        __import__("diag").swallowed()
+        return {}
 
 
 def by_name(config_dir, name):
@@ -144,6 +165,52 @@ def new(config_dir, name, for_="efforts", src=FIRST):
     n = " ".join(str(name).split())
     s = {"id": _id_for(config_dir, n), "name": n, "for": for_ if for_ in dict(FOR) else "efforts", "base": src or FIRST}
     _place(config_dir, s["id"], lambda d: _copy_set(config_dir, src, d))
+    s["from"] = _copied(config_dir, s["base"])
+    _save(config_dir, (_load(config_dir) or [_first()]) + [s])
+    _dirty(config_dir, s["id"])
+    return s
+
+
+def from_effort(config_dir, ws, name, for_="efforts", drop=()):
+    """A Global set with what an effort's own set holds, its own changes written in, for every volume and for one. drop:
+    {(setting, volume or ""): value} left out while the effort still holds that value (custreq.asked: what only this
+    customer required): the set the effort started from gives it instead.
+    Returns the set. ValueError with a sentence for a name it cannot have."""
+    import effortformat as EFM
+    import ruleset as RS
+    import setvalues as SV
+    ensure(config_dir)
+    if _load(config_dir) is None:
+        raise ValueError("The Global Standards folder cannot be reached now. Try again when it is there.")
+    why = name_problem(config_dir, name)
+    if why:
+        raise ValueError(why)
+    n = " ".join(str(name).split())
+    base = ES.starts(config_dir, ws.root) or FIRST
+    start_ = SV.held(config_dir, base, SV.FMT)
+    with ES.as_effort(ws.root):
+        data, eid, default, _v = EFM.ids(config_dir, ws)
+        over, vols = EFM.layer(ws), {t: EFM.layer(ws, t) for t in EFM.eff_of(ws).get("over_vol") or {}}
+        out = set()
+        for (f, tid), v in dict(drop).items():
+            if not tid and str(EFM._dig(over, EFM.FIELD[f][3])) == str(v):
+                out.add(f)
+            for t in [t for t in vols if tid in (t, "*")]:
+                if str(EFM._dig(vols[t], EFM.FIELD[f][3])) == str(v):
+                    EFM._pop(vols[t], EFM.FIELD[f][3])
+        extra = PRL.merge(RS.preset_layer(config_dir, ws) or {}, over)
+        flat = dict(_flat(data, eid, extra, vols), default=default)
+    for f in out:
+        SV._put_company(flat["company"], f, start_[f"{SV.FMT}:{f}"]["at"])
+    s = {"id": _id_for(config_dir, n), "name": n, "for": for_ if for_ in dict(FOR) else "efforts", "base": base}
+
+    def fill(d):
+        for m, p in ES._members(ES.set_dir(ws.root)).items():
+            if ES.in_set(m):
+                ES._copy(p, os.path.join(d, m.replace("/", os.sep)))
+        PRL.save(d, flat)
+    _place(config_dir, s["id"], fill)
+    s["from"] = _copied(config_dir, base, SV.of_set(config_dir, s["id"]))
     _save(config_dir, (_load(config_dir) or [_first()]) + [s])
     _dirty(config_dir, s["id"])
     return s
@@ -200,14 +267,15 @@ def _dirty(config_dir, sid):
 
 
 # ------------------------------------------------------------------ the first time
-def _flat(data, eid, extra=None):
+def _flat(data, eid, extra=None, vols=None):
     """The standards with one effort type's values written into them: what that type's efforts got is now the set's own.
-    Every volume gives the same result as before."""
+    Every volume gives the same result as before. vols: {volume id: values for that volume only}."""
     e = PRL.effort_type_of(data, eid) or {}
     company = PRL.merge(PRL.merge(data["company"], PRL.effort_layer_of(e)), extra or {})
     types = []
     for t in data["types"]:
         was = PRL.merge(PRL.resolved_type(data, t["id"], eid if e else None), extra or {})
+        was = PRL.merge(was, (vols or {}).get(t["id"]) or {})
         was.pop("name", None)
         types.append(dict({k: t[k] for k in PRL.PROFILE_KEYS if k in t}, **PRL.diff(was, company)))
     keep = [dict({k: v for k, v in x.items() if k in PRL.EFFORT_TYPE_KEYS}, profile_over={}) for x in data["effort_types"]]
@@ -252,7 +320,8 @@ def ensure(config_dir):
         while n.casefold() in names or _RESERVED.match(n):
             n += " 2"
         names.add(n.casefold())
-        rows.append({"id": m["id"], "name": n, "for": "programs" if m["id"] == PROGRAMS else "efforts", "base": FIRST})
+        rows.append({"id": m["id"], "name": n, "for": "programs" if m["id"] == PROGRAMS else "efforts", "base": FIRST,
+                     "from": _copied(config_dir, FIRST, __import__("setvalues").of_set(config_dir, m["id"]))})
     _save(config_dir, rows)
     for m in made:
         _dirty(config_dir, m["id"])
@@ -292,6 +361,7 @@ def adopt(config_dir, ws, effort_path=""):
         now = {m: ES.GS._sha_file(p) for m, p in ES._set_members(config_dir, sid).items() if ES.in_set(m)}
         d["seen"] = dict({m: s for m, s in seen.items() if not ES.in_set(m)}, **now)
     d["format"] = ES.FORMAT
+    d["values"] = _copied(config_dir, sid, __import__("setvalues").of_effort(config_dir, ws))
     ES._save_info(ws.root, d)
     return d["starts"]
 
@@ -303,7 +373,13 @@ def start(config_dir, effort_path, sid):
     s = get(config_dir, sid)
     if s is None or _load(config_dir) is None:
         return {}
-    return ES.start(config_dir, W.data_dir_for(effort_path), sid=s["id"], name=s["name"])
+    root = W.data_dir_for(effort_path)
+    had = ES.has(root)
+    d = ES.start(config_dir, root, sid=s["id"], name=s["name"])
+    if d and not had:
+        d["values"] = _copied(config_dir, s["id"])
+        ES._save_info(root, d)
+    return d
 
 
 def starting(config_dir, root):

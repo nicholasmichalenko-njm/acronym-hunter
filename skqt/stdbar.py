@@ -69,11 +69,12 @@ class StdBar(QFrame):
         self.b_excel = D.button(EXCEL, None, lambda: self.open_excel())
         for b in (self.b_add, self.b_bring, self.b_excel):
             row.addWidget(b)
-        self.b_back = D.button("Back to Formatting", None, lambda: self.host.go("prodstd" if SP.in_set(self.host) else "effortfmt"),
+        self.b_back = D.button("Back to Formatting", None, lambda: self.host.go("setfmt" if SP.in_set(self.host) else "effortfmt"),
                                "The page this one is part of")
         self.b_layout = D.button("Page Layout", None, lambda: self.host.go("formatstd"),
                                  "Page setups, page numbers, headers and footers, sections, the contents, lists, tables and captions")
-        row.addWidget(self.b_back); row.addWidget(self.b_layout)
+        self.b_every = D.button("Every Setting", None, lambda: self.host.go("prodstd"), "The full editor on this set: every value, table and part")
+        row.addWidget(self.b_back); row.addWidget(self.b_every); row.addWidget(self.b_layout)
         row.addSpacing(D.SPACE["m"])
         self.b_refused = QPushButton(""); self.b_refused.setObjectName("stdLink")
         self.b_refused.setToolTip("The cells of the workbook the app could not use, and what each accepts. No cell is changed.")
@@ -194,8 +195,9 @@ class StdBar(QFrame):
         self.b_add.setVisible(callable(self.actions.get("add")))
         self.b_add.setToolTip(self.actions.get("add_tip") or "A new one, or a copy of the one selected to change")
         self.b_bring.setVisible(callable(self.actions.get("bring")))
-        self.b_back.setVisible((self.step in ("formatstd", "layoutstd")) or (self.step == "prodstd" and own))
-        self.b_layout.setVisible(self.step in ("prodstd", "effortfmt"))
+        self.b_back.setVisible(self.step in ("formatstd", "layoutstd", "prodstd") and (in_set or own))
+        self.b_every.setVisible(self.step == "setfmt")
+        self.b_layout.setVisible(self.step in ("prodstd", "effortfmt", "setfmt"))
         tabs = self.actions.get("tabs") or ()
         self.b_excel.setVisible(bool(tabs))
         self.b_excel.setToolTip(f"Opens {os.path.basename(self.book())}. This page's rows are on its "
@@ -212,7 +214,7 @@ class StdBar(QFrame):
     def open_tab(self, kind):
         """One of the Global set's three pages."""
         self.tabs[kind].setChecked(True)
-        return self.host.go(kind)
+        return self.host.go(SP.front(kind))
 
     def open_from(self):
         """The Global set the open effort starts from, on the page this one is part of."""
@@ -233,7 +235,7 @@ class StdBar(QFrame):
                 diag.activity("standards_side_effort")
             else:
                 diag.activity("standards_side_shared")
-            self.host.go("prodstd" if self.step == "effortfmt" else self.step)
+            self.host.go({"effortfmt": "setfmt", "setfmt": "effortfmt"}.get(self.step, self.step))
         self.fill()
         return self.side()
 

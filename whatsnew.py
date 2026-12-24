@@ -2,6 +2,19 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.334.0": ["Each value of a template set is a dropdown (your words of 2026-12-22: \"values can be assigned by a dropdown that populated the names of "
+                "other sets and the option to create a new value\"). It shows what the other sets use and says which set the value comes from.",
+                "When a set changes, the sets and efforts that took a value from it keep what they have. The row says what it is now, with Take beside it.",
+                "Styles and Quick Parts work the same way. Select one to see where it comes from. More > Bring in from Another Set adds one this set lacks.",
+                "Make a Global Set from This, on an effort's card on Template Sets, keeps an effort's values for later work. What only that "
+                "customer required is left out unless you say otherwise."],
+    "4.333.0": ["The menu's formatting group has the open effort's name, such as Kestrel Template, with Styles, Formatting and Quick Parts. They show only "
+                "that effort's values (your words of 2026-12-22: \"the title should be that of the effort name\").",
+                "The Global sets have one page of their own, Template Sets, near the foot of the menu. Open one to change it, duplicate it or start a new one.",
+                "Page Layout is part of Formatting. Rules is under Technical Editing."],
+    "4.332.0": ["There can be several Global sets: Efforts, Page-Limited Efforts and Programs to start with (your words of 2026-12-22: \"global should really "
+                "allow multiple standard sets\"). You pick one when you start an effort or a program.",
+                "What you had is Efforts, and nothing in it changed. Each other set has a workbook of its own beside Global Standards.xlsx."],
     "4.331.0": ["A note goes where it counts (your words of 2026-12-23: \"tools that allws the info to be useful across the app\"). Send all of it, or the words you "
                 "highlight, to the Wall of Truth, the Submission Checklist, a section, Customer Q&A, Tasks, an open question or a deliverable.",
                 "A note sent to a section shows in Outline, Setup and the Matrix, and in the author's setup document and packet, on a line of its own that says "
@@ -729,65 +742,6 @@ WHATS_NEW = {
                "kept with the effort and holds on every later scan.",
                "A term of nine capitals or more is found. A Roman numeral (Volume III) is not offered. A term that starts with a "
                "digit is one term, not a unit."],
-    "4.30.7": ["Acronyms, The list: the card no longer piles up as you decide (buttons and boxes from earlier cards stayed behind).",
-               "The card's two lines are Candidate and Definition. Words selected on the page show on the card, with As the candidate "
-               "and As the definition; the second text box under the page is gone.",
-               "A term clicked on the page is selected in the list too. Each suggested definition is listed once. Sources and "
-               "timeline is under More.",
-               "Styles: a paragraph style's own form (double-click it) sets line spacing, indents and tabs, and says which list "
-               "level a numbered style is."],
-    "4.30.5": ["Fixed: the program could end by itself while you decided acronyms quickly. The next term's picture is no longer "
-               "drawn ahead on a second thread.",
-               "Bringing styles into a set: where the set already has a style of that name with other values, the row says "
-               "Duplicate style with different values detected, with Keep both, Replace and Skip.",
-               "Keep both brings the file's style in under a numbered name (Body Text 2). A set never holds two styles of the same name.",
-               "Bring in waits until each flagged row is answered."],
-    "4.30.4": ["Large documents, Shred: selecting a piece, putting a type on it, typing thousands at once and Undo no longer wait "
-               "on the size of the document. Saving a large matrix is several times faster.",
-               "Acronyms, The list: click a boxed reading on the page to decide the term in it; click a row of the list to go back.",
-               "Acronyms: a search fills the list once, a moment after your last key, and no small windows flash.",
-               "If the program ever ends by itself, the record kept for support now names the part that failed."],
-    "4.30.3": ["Large documents: a decision on Acronyms no longer freezes the window, with thousands of finds. Decide one or many, "
-               "add one or many to the effort list, or switch between Undecided, Added and Ignored.",
-               "Your decisions are saved by themselves a moment after the last one: Saving your decisions, then Decisions saved, "
-               "shows beside the tabs. There is no step to take.",
-               "Reading a file says the page it is on, the picture on that page, the time so far and the time left.",
-               "Documents no longer takes the app's own published files (Stationkeeper Data) as documents."],
-    "4.30.2": ["Styles: a set owns its styles. Two sets can each have a style of the same name with its own values; neither replaces the other.",
-               "An identical style used by several sets is one style, shown once with the sets that use it.",
-               "Bringing styles into a set asks only where that set already has the name with other values: keep the set's, take the "
-               "file's, or keep both. A v1 / v2 switch shows only where a set keeps both.",
-               "Changing a style from inside a set changes it for that set only, unless you pick every set that uses it.",
-               "A set can say what it is used for (RFP, RFI, program documents): More > What this set is used for."],
-    "4.30.1": ["The app's own working folders are out of sight in File Explorer: each effort's app data folder and the program's "
-               "_local_sandbox. The folders you work in are untouched.",
-               "Effort Record > More > Open the backups folder reaches the effort's backups whatever File Explorer shows.",
-               "Hidden is not locked: File Explorer's Hidden items still shows them."],
-    "4.30.0": ["Global Standards: the foundation every effort starts from is one set with a version number (Settings > Team data).",
-               "A small window says Stationkeeper is opening while it starts, so there is no need to click again.",
-               "Styles: double-click a style to see or change it. Right-click > Duplicate. Paragraph and character styles are told apart.",
-               "Bringing styles in: every style is ticked, one box sets the set, and a style you already have joins the set."],
-    "4.29.3": ["The Overview shows the effort's picture, its name in large type and the large due date again.",
-               "Shred: the bar at the selection wraps and can be dragged by its grip. Capture and Ask a question are on it.",
-               "Acronyms: how many finds are left shows large and follows each decision. Scan again is on the bar.",
-               "Fixed: correcting a reading to a term already added no longer sends that term back to undecided."],
-    "4.29.2": ["The marks read Redlined Deliverable and Filled-in Deliverable. The mark and its tile on Deliverables stay in step.",
-               "A file dropped in the customer's folder is added by itself, For the shred. Redlines sits under 01_proposal.",
-               "Graphics lists every picture the reader saw. A graphic need links to the picture that answers it.",
-               "The Effort list shows the customer's page beside the selected term."],
-    "4.29.1": ["Acronyms: Ignore here on the page, Ignore in this effort on the lists. No Next bar under a step.",
-               "Settings > Appearance > Colors: Station navy, Slate and teal, or My colors by hex value, with Reset.",
-               "Calendar has Add a date. Template Studio is a tab of Setup. Making a template is on for everyone.",
-               "Add files once an amendment is in and one question asks which package brought them."],
-    "4.29.0": ["Names: the Dashboard is the Overview. Rules & Dates is Submission Checklist. L to M is Crosswalk.",
-               "Changes is Amendments. Acros & Abs is Acronyms. Theme tags is Themes. Evaluation is Evaluation Criteria.",
-               "Piece types: Content Instruction, Format & Submission, Key Date, Evaluation Criterion, Response Structure."],
-    "4.28.2": ["A template is its own named thing: Templates > Template. Name it, pick what goes in, make it.",
-               "An effort picks a template for each volume: Setup > More > Templates for the volumes...",
-               "Team defaults moved from Settings to the Team page."],
-    "4.28.0": ["Templates is its own group in the menu: Styles, Quick Parts, Page Layout, Template.",
-               "Formatting and Layout are one screen, Page Layout. Parts is named Quick Parts.",
-               "Team keeps Rules, Check a Draft and Team References."],
 }
 
 from whatsnew2 import OLDER  # noqa: E402  the 2.x and 3.0.x to 3.14.0 versions live in their own file (4.59.1, 4.96.0, 4.101.0, 4.107.0, 4.122.0: size limit)

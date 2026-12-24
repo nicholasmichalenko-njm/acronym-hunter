@@ -281,7 +281,7 @@ class MainWindow(QMainWindow):
                       "settings": self.settings_page, "acronyms": self.acronym_page, "acrlist": self.acrlist_page, "read": self.read_page, "assign": self.assign_page, "prove": self.assign_page, "verify": self.verify_page,
                       "crosswalk": self.assign_page, "place": self.assign_page, "structpass": self.assign_page, "comppass": self.assign_page, "delivpass": self.assign_page, "subpass": self.assign_page, "outline": self.outline_page, "matrix": self.matrix_page, "setup": self.setup_page, "storyboards": self.storyboards_page, "truth": self.truth_page, "checks": self.checks_page, "postsub": self.postsub_page,
                       "fixcopy": self.fixcopy_page, "prodstd": self.prodstd_page, "audit": self.audit_page,
-                      "effortfmt": self.effortfmt_page, "tplsets": self.tplsets_page, "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
+                      "effortfmt": self.effortfmt_page, "setfmt": __import__("skqt.setformatpage", fromlist=["x"]).SetFormatPage(self), "tplsets": self.tplsets_page, "rules": self.rules_page, "datacalls": self.datacalls_page, "redline": self.redline_page, "rcheck": self.rcheck_page,
                       "exceptions": self.exceptions_page, "markups": self.markups_page, "graphics": self.graphics_page, "overview": self.overview_page,
                       "drafts": self.drafts_page, "draftacr": self.draftacr_page, "formatstd": self.formatstd_page,
                       "qpstd": self.qpstd_page, "styles": self.styles_page, "designs": self.designs_page,
@@ -374,7 +374,7 @@ class MainWindow(QMainWindow):
             self.efforts_page.refresh()            # 3.34.1: a new effort shows in the list at once
         self.refresh_access() if getattr(self, "group_items", None) else None   # 4.52.0: an effort made or gone shows in the menu
 
-    NO_EFFORT = {"team", "tools", "mywork", "efforts", "settings", "tplsets", "globalstd", "refs", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles",
+    NO_EFFORT = {"team", "tools", "mywork", "efforts", "settings", "tplsets", "setfmt", "globalstd", "refs", "formatstd", "styles", "qpstd", "layoutstd", "designs", "profiles", "templates", "tplprofiles",
                  "rules", "prodstd", "audit", "fixcopy", "applyword", "exportall", "training"}
 
     def rail_go(self, key):

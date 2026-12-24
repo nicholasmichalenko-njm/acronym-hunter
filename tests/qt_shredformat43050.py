@@ -78,9 +78,9 @@ check("Confirm on a row the app read", next(x for x in ep.cr_rows if x["key"] ==
 from skqt.custreqview import show_piece
 check("From opens the sentence in Shred", show_piece(ep, font["id"]) and w.stack.currentWidget() is pg and pg.selected()[0]["id"] == font["id"])
 w.rail_go("prodstd"); settle(); w.std_bar.open_from(); settle()
-check("that link opens the Global set's Formatting", w.stack.currentWidget() is w.prodstd_page and w.std_bar.side() == "shared")
+check("that link opens the Global set's Formatting", w.stack.currentWidget() is w.pages["setfmt"] and w.std_bar.side() == "shared")
 w.std_bar.open_tab("styles"); settle(); w.std_bar.open_tab("prodstd"); settle()
-check("... and it stays there while the set is in view", w.stack.currentWidget() is w.prodstd_page and w.std_bar.side() == "shared")
+check("... and it stays there while the set is in view", w.stack.currentWidget() is w.pages["setfmt"] and w.std_bar.side() == "shared")
 w.rail_go("prodstd"); settle()
 check("... and the menu's Formatting is Kestrel's again", w.stack.currentWidget() is ep and w.std_bar.side() == "effort")
 

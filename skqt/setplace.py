@@ -14,12 +14,12 @@ import effortset as ES
 
 KINDS = (("styles", "Styles"), ("prodstd", "Formatting"), ("designs", "Quick Parts"))     # the three pages of a set
 # a page -> the one of the three it is part of (Page Layout is part of Formatting, 4.333.0)
-PART_OF = {"styles": "styles", "prodstd": "prodstd", "effortfmt": "prodstd", "formatstd": "prodstd", "layoutstd": "prodstd",
+PART_OF = {"styles": "styles", "prodstd": "prodstd", "setfmt": "prodstd", "effortfmt": "prodstd", "formatstd": "prodstd", "layoutstd": "prodstd",
            "designs": "designs", "qpstd": "designs"}
 # the pages that make Word templates; reached from a set, never entries of the menu
 MAKING = ("templates", "tplprofiles", "profiles")
 NAMED = {"styles": "Styles", "prodstd": "Formatting Settings", "effortfmt": "Formatting", "formatstd": "Page Layout",
-         "layoutstd": "Page Layout", "designs": "Quick Parts", "qpstd": "Quick Parts", "rules": "Rules"}
+         "layoutstd": "Page Layout", "setfmt": "Formatting", "designs": "Quick Parts", "qpstd": "Quick Parts", "rules": "Rules"}
 
 
 def effort_open(host):
@@ -49,6 +49,8 @@ def opening(host, step):
     Ctrl+K); the menu's own entries say that nothing is open instead (noeffort)."""
     if (step in PART_OF or step in MAKING) and not effort_open(host) and not ES.viewing_global():
         ES.view_global(True)
+    if step == "setfmt" and not ES.viewing_global():
+        ES.view_global(True)
     if step == "effortfmt" and ES.viewing_global():                          # the effort's own page
         leave(host)
     return step
@@ -61,7 +63,13 @@ def open_set(host, sid="", step="prodstd"):
     if was is not None and was != ES.set_here():
         __import__("skqt.globalview", fromlist=["x"]).share_now(host)
     diag.activity("template_set_opened")
-    return host.go(step)
+    return host.go(front(step))
+
+
+def front(step):
+    """A Global set's page for one of the three (4.334.0): Formatting opens on its values; the full editor (prodstd) is
+    a button there."""
+    return "setfmt" if step == "prodstd" else step
 
 
 def set_name(host):
@@ -76,7 +84,7 @@ def heading(host):
 
 def title(host, step, t):
     if in_set(host, step):
-        return set_name(host) if step in dict(KINDS) else f"{set_name(host)} {NAMED.get(step, t)}"
+        return set_name(host) if step in ("styles", "setfmt", "designs") else f"{set_name(host)} {NAMED.get(step, t)}"
     if effort_open(host) and step in NAMED and not (step == "rules" and ES.viewing_global()):
         return f"{host.effort_name} {NAMED[step]}"
     return "Rules for Every Effort and Program" if step == "rules" and ES.viewing_global() else t
