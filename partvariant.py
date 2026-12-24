@@ -253,10 +253,14 @@ def _bring_styles(data, g, want_ids, extra_xml):
 
 def _write(names, data, out):
     tmp = out + ".part"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        for n in names:
-            z.writestr(n, data[n])
-    os.replace(tmp, out)
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            for n in names:
+                z.writestr(n, data[n])
+        os.replace(tmp, out)
+    finally:
+        if os.path.exists(tmp):                    # stopped part-way: no half file left
+            os.remove(tmp)
     return out
 
 
