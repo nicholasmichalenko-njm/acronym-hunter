@@ -8,7 +8,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import effortrec as R
-import notebook as NB
+import noteslist as NB
 import notetopics as NT
 import quicknote as QN
 

@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import custqa as CQ
 import deliverables as DL
 import effortrec as R
-import notebook as NB
+import noteslist as NB
 import notesend as NS
 import quicknote as QN
 import sendto as ST

@@ -11,7 +11,7 @@ tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
 import effort as E, effortrec as R, workspace as W, deliverables as DL
-import notebook as NB, notetopics as NT
+import noteslist as NB, notetopics as NT
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 QMessageBox.information = staticmethod(lambda *a, **k: None)

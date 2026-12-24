@@ -12,7 +12,7 @@ os.environ.update(QT_QPA_PLATFORM="offscreen", AH_TEST="1", SK_SANDBOX_TEMP="tem
 tmp = tempfile.mkdtemp()
 os.environ["SK_DATA_DIR"] = os.path.join(tmp, "Stationkeeper Data")
 import app_gui as A
-import compliance as C, custqa as CQ, effort as E, effortrec as R, notebook as NB, notesend as NS, roleaccess as RA, walloftruth as WT, workspace as W
+import compliance as C, custqa as CQ, effort as E, effortrec as R, noteslist as NB, notesend as NS, roleaccess as RA, walloftruth as WT, workspace as W
 from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 QMessageBox.information = staticmethod(lambda *a, **k: None)

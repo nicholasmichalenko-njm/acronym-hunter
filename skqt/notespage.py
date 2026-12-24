@@ -3,7 +3,7 @@ note of the effort in one list. To Sort is on top, what nobody has sent or kept 
 name, topics (by name, with their color), who, when and where it went. Find looks in the words; Filter and Group By take
 topic, person, date or place. The note picked is beside the list, to read, change, send, keep or delete.
 
-A change is kept when the note is left. notebook.py, notetopics.py and quicknote.py hold the rules (No AI); nothing leaves
+A change is kept when the note is left. noteslist.py, notetopics.py and quicknote.py hold the rules (No AI); nothing leaves
 the PC."""
 import datetime
 
@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFrame, QHBoxLayout
 
 import diag
 import effortrec as R
-import notebook as NB
+import noteslist as NB
 import notetopics as NT
 import notesend as NS
 import quicknote as QN

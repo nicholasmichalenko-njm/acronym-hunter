@@ -12,7 +12,7 @@ send(rec, nid, target, part, who) -> the entry's id       again(rec, sid, part, 
 take_back(rec, sid) -> "gone", "stays" (somebody changed what it made) or ""
 by_section(rec), checklist(rec), lines(rec): what the places show. Only what is sent to a section reaches an author.
 Rules only (No AI); no Qt; nothing leaves the PC."""
-import notebook as NB
+import noteslist as NB
 import sendto as ST
 from saydate import day as say_day
 
