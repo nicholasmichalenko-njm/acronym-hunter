@@ -407,7 +407,7 @@ ACRONYMS, 4.168.2
   New effort...); it replaces the button Save to an effort.... Added as One of our drafts, the job is that draft's first
   check in the effort, so the next draft is compared with it. Inside an effort the row reads In: the effort's name.
 - 4.168.3: on Head start's page each boxed find carries its type tag at the box's top left corner, hollow until defined.
-  Global Lists, This PC's acronym database: Save a copy as... writes the whole database, with the terms added in
+  Words and Terms, This PC's Acronym Database: Save a copy as... writes the whole database, with the terms added in
   the app, to a CSV (UTF-8, read by Excel as it is). This PC's database itself is not changed.
 - 4.168.4: Head start's list opens on Term, Count and Definition. The definition is the one the term was decided
   with; a term not decided yet shows none. Right-click a heading for the other columns.
@@ -558,7 +558,7 @@ ACRONYMS: NOT IN MY DATABASE (4.154.0)
 
 UNITS: ONE HOME, THE ACRONYM DATABASE (4.153.0)
 - Units are the database's Type Unit rows (Always listed, System). Settings > Units of measurement moved in by itself;
-  Units... is on Global Lists' database card. A unit captured in Shred joins the effort's list as Type Unit.
+  Units... is on Words and Terms' database card. A unit captured in Shred joins the effort's list as Type Unit.
 - Make templates: each list fills its own table; one list puts the units in the Acronyms table.
 
 ACRONYMS: LISTS BY TYPE (4.152.0)
@@ -857,7 +857,7 @@ ACRONYMS: THE LIST AND WHERE EACH TERM IS FOUND (4.121.0)
 - Shred's menu no longer has the acronym marks. Drafts > Status > More > Acronyms in the drafts opens Our drafts.
 
 ACRONYMS: CHECKED AGAINST YOUR DATABASE (4.120.0)
-- Load your acronym database once: Global Lists > Load a database... A CSV keeps symbols and units (µm, Ω,
+- Load your acronym database once: Words and Terms > Load a database... A CSV keeps symbols and units (µm, Ω,
   °C, ±); save it from Excel as "CSV UTF-8 (Comma delimited)". Scan again to use it.
 - Under the filters on the acronym page, a line says "Add N with one meaning in your database" and names them: the
   terms still to decide that your database holds exactly one meaning for, that the customer does not spell out
@@ -5868,8 +5868,8 @@ NOTES ACROSS THE APP (4.330.0)
     to send it are optional. It opens over the page and leaves the page as it was.
   - Overview > Notes lists every note of the effort, To Sort on top. Click one to read or change it. Filter by topic,
     person, date or place, or group by one of them. Find looks in the words.
-  - Topics... names and colors the topics. The Global ones start every effort ; an effort can add
-    its own. Taking a topic away never takes it off a note that has it.
+  - Topics... names and colors the topics. The Global ones start every effort; an effort can add its
+    own. Taking a topic away never takes it off a note that has it.
   - Notes and quick notes from before are in the list. The effort workbook's Notes tab has Name, Topics and Sent To.
   - The Tools menu is gone. Its tools are on the pages they belong to: Documents, under the list, and the start page (Make a Word File from
     a PDF, Full Text), Shred (Themes, Shred Accuracy) and Settings (Training library).
@@ -5885,3 +5885,24 @@ SENDING A NOTE (4.331.0)
   - Each place says who added it and from which note. Under the note, Take Back takes it out of there, unless somebody has
     changed it since. Changed Since Sent means the note has other words now; Send Again sends them.
   - Deleting a sent note asks first. What was sent stays, with the note's name as its source.
+
+SEVERAL TEMPLATE SETS (4.332.0 to 4.335.0)
+  - A template set is the recipe for a Word template: its styles, formatting and Quick Parts. It is also what the checks
+    here and the macros in Word go by. There can be several Global sets. Efforts, Page-Limited Efforts and Programs are
+    there to start with. What you had before is Efforts, and nothing in it changed.
+  - You pick a Global set when you start an effort or a program. The effort then has a set of its own, and a change to a
+    Global set never changes an effort by itself.
+  - The menu: the open effort's own Styles, Formatting and Quick Parts are under its name. Page Layout is part of
+    Formatting, and Rules follows Technical Editing. Global, near the foot, holds Template Sets and Words and Terms.
+  - Words and Terms is what was called Global Lists, with the same lists. Topics for notes are changed from Notes > Topics...
+  - Template Sets lists every Global set and every effort's own. Open one to change it. Duplicate copies one. New Set starts
+    from another set or from a Word template you have. Make a Global Set from This, on an effort's card, keeps its values
+    for later work; what only that customer required is left out unless you say otherwise.
+  - Each formatting value is a dropdown: the other sets' values, and New Value. It says which set the value comes from. When
+    that set changes, the row says what it is now, with Take beside it. Styles and Quick Parts say the same when selected,
+    and More > Bring in from Another Set adds one this set lacks.
+  - Over a set's pages a line says whether its Word template is not made yet, up to date, or made before the set changed.
+    Make the Template makes it, and Make Again makes the next version. Click its name to open it. One made before stays.
+  - Each Global set besides Efforts has its own workbook beside Global Standards.xlsx, such as Programs Template Set.xlsx.
+    The lists stay in Global Standards.xlsx. An effort's workbook says which set it starts from on its Read me tab, and
+    Stationkeeper Macros 1.58.0 reads that set. Older macros read Global Standards.xlsx as before.

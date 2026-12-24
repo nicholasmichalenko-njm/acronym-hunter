@@ -209,30 +209,26 @@ class ValueTable(QWidget):
             self.rows[r["field"]].show(pl, r, self.broken(r))
 
     # -------------------------------------------------------------- changing
-    def _done(self, act):
-        diag.activity(act)
-        self.after()
-
     def choose(self, key, sid):
         ok = SV.choose(self.place(), f"{SV.FMT}:{key}", sid, self.tid())
-        self._done("set_value_taken")
+        diag.activity("set_value_taken"); self.after()
         return ok
 
     def put(self, key, value):
         SV.put(self.place(), key, value, self.tid())
-        self._done("set_value_typed")
+        diag.activity("set_value_typed"); self.after()
         return True
 
     def back(self, key):
         SV.back(self.place(), key, self.tid())
-        self._done("set_value_back")
+        diag.activity("set_value_back"); self.after()
 
     def give(self, key, sid):
         """An effort's value into a Global set, for the efforts that start from it later. Returns the history entry."""
         e = SV.give(self.place(), key, sid, self.tid())
         if e:
             self.host.toast(f"{e['what']} is {SV.say(key, e['now'])} in {e['set_name']} now.")
-        self._done("effort_format_kept_for_team")
+        diag.activity("effort_format_kept_for_team"); self.after()
         return e
 
     def menu(self, key):
