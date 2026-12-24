@@ -22,6 +22,7 @@ _NAME = re.compile(r"^\s*(?:REF|PAGEREF|HYPERLINK)\s.*?(_Ref\w+)", re.I | re.S)
 _NUM = r"(?:[A-Z]|\d+|[IVX]+)(?:[.\-\u2010-\u2013][A-Za-z0-9]+)*"
 _CAP = re.compile(r"^([A-Za-z]+)[ \u00a0]+" + _NUM)
 _LEAD = re.compile(r"^(?:Appendix|Attachment|Annex|Section|Volume|Chapter|Part)\s+(?:[A-Z]|\d+(?:[.\-]\d+)*)(?=[.:\s]|$)|^\d+(?:\.\d+)*(?=[.:\s])")
+_SEQ = re.compile(r"\s*SEQ\s", re.I)
 _SKIP = re.compile(r"^(?:[.:]|\s)+")
 
 
@@ -46,61 +47,74 @@ def _headings(z):
 
 
 class _Para:
-    __slots__ = ("text", "style", "num", "listed")
+    __slots__ = ("text", "style", "num")
 
-    def __init__(self, style, listed):
-        self.text, self.style, self.num, self.listed = "", style, 0, listed      # num: where the caption's own number ends
+    def __init__(self, style):
+        self.text, self.style, self.num = "", style, 0          # num: where the caption's own number ends
 
 
 def _walk(body):
-    """(paragraphs, {bookmark: [(para, at), (para, at)]}, fields' codes), as Word shows the text: what a field shows and not its code,
-    without what is marked as deleted."""
-    paras, marks, ids, codes, stack = [], {}, {}, [], []
-    for el in body.iter(W + "p", W + "t", W + "tab", W + "br", W + "noBreakHyphen", W + "fldChar", W + "instrText", W + "fldSimple",
-                        W + "hyperlink", W + "bookmarkStart", W + "bookmarkEnd"):
-        tag = el.tag[len(W):]
-        if tag == "p":
-            ps = el.find(f"{W}pPr/{W}pStyle")
-            paras.append(_Para(ps.get(W + "val") if ps is not None else "", False))
-            continue
-        at = (len(paras) - 1, len(paras[-1].text)) if paras else (0, 0)
-        if tag == "bookmarkStart":
-            ids[el.get(W + "id")] = el.get(W + "name") or ""
-            marks[el.get(W + "name") or ""] = [at, None, el.getparent().tag != W + "p"]
-        elif tag == "bookmarkEnd":
-            nm = ids.get(el.get(W + "id"))
-            if nm in marks and marks[nm][1] is None:
-                marks[nm][1] = at
-        elif tag == "fldSimple":
-            codes.append(el.get(W + "instr") or "")
-        elif tag == "hyperlink":
-            if el.get(W + "anchor"):
-                codes.append("HYPERLINK \\l " + el.get(W + "anchor"))
-        elif tag == "fldChar":
-            k = el.get(W + "fldCharType")
-            if k == "begin":
-                stack.append(["", False])
-            elif k == "separate" and stack:
-                stack[-1][1] = True
-            elif k == "end" and stack:
-                code = stack.pop()[0]
-                codes.append(code)
-                if paras and re.match(r"\s*SEQ\s", code, re.I) and not paras[-1].num:
-                    paras[-1].num = len(paras[-1].text)
-        elif tag == "instrText":
-            if stack:
-                stack[-1][0] += el.text or ""
-        elif paras and not any(not s[1] for s in stack):
-            if tag == "tab" and el.getparent().tag != W + "r":
-                continue                                        # a tab stop, not a tab
-            paras[-1].text += (el.text or "") if tag == "t" else "-" if tag == "noBreakHyphen" else "\t" if tag == "tab" else " "
+    """(paragraphs, {bookmark: [(para, at), (para, at), starts between paragraphs]}, fields' codes), as Word shows the text: what a
+    field shows and not its code, without what is marked as deleted or moved away. A text box is read once, on its own."""
+    paras, marks, ids, codes = [], {}, {}, []
+
+    def go(box, i, stack):                                      # i: the paragraph box is in, or None between paragraphs
+        for el in box:
+            if not isinstance(el.tag, str):
+                continue
+            tag = el.tag[len(W):] if el.tag.startswith(W) else ""
+            if tag in ("del", "moveFrom", "pPr", "rPr") or el.tag.endswith("}Fallback"):
+                continue
+            here = paras[i] if i is not None else None
+            if tag == "p":
+                ps = el.find(f"{W}pPr/{W}pStyle")
+                paras.append(_Para(ps.get(W + "val") if ps is not None else ""))
+                go(el, len(paras) - 1, stack)
+            elif tag == "txbxContent":
+                go(el, None, [])
+            elif tag == "bookmarkStart":
+                ids[el.get(W + "id")] = nm = el.get(W + "name") or ""
+                marks[nm] = [_at(i), None, here is None]
+            elif tag == "bookmarkEnd":
+                nm = ids.get(el.get(W + "id"))
+                if nm in marks and marks[nm][1] is None:
+                    marks[nm][1] = _at(i)
+            elif tag == "fldChar":
+                k = el.get(W + "fldCharType")
+                if k == "begin":
+                    stack.append(["", False])
+                elif k == "separate" and stack:
+                    stack[-1][1] = True
+                elif k == "end" and stack:
+                    codes.append(stack.pop()[0])
+                    if here is not None and _SEQ.match(codes[-1]) and not here.num:
+                        here.num = len(here.text)
+            elif tag == "instrText":
+                if stack:
+                    stack[-1][0] += el.text or ""
+            elif tag in ("t", "tab", "br", "noBreakHyphen"):
+                if here is not None and all(s[1] for s in stack):
+                    here.text += (el.text or "") if tag == "t" else {"tab": "\t", "br": " "}.get(tag, "-")
+            else:
+                if tag == "hyperlink" and el.get(W + "anchor"):
+                    codes.append("HYPERLINK \\l " + el.get(W + "anchor"))
+                go(el, i, stack)
+                if tag == "fldSimple":
+                    codes.append(el.get(W + "instr") or "")
+                    if here is not None and _SEQ.match(codes[-1]) and not here.num:
+                        here.num = len(here.text)
+
+    def _at(i):
+        i = len(paras) - 1 if i is None else i
+        return (i, len(paras[i].text)) if paras else (0, 0)
+    go(body, None, [])
     return paras, marks, codes
 
 
 def read(path):
     with zipfile.ZipFile(path) as z:
         heads, names = _headings(z), z.namelist()
-        paras, marks, codes = _walk(_parse(z.read("word/document.xml")))
+        paras, marks, codes = _walk(_parse(z.read("word/document.xml")).find(W + "body"))
         for n in names:
             if re.fullmatch(r"word/(?:header\d*|footer\d*|footnotes|endnotes)\.xml", n):
                 codes += _walk(_parse(z.read(n)))[2]
@@ -129,10 +143,10 @@ def read(path):
         alike[k] = alike.get(k, 0) + 1
     out = []
     for nm in sorted(wanted):
-        a, b, _o = marks.get(nm) or (None, None, None)
+        a, b, between = marks.get(nm) or (None, None, None)
         if a is None or b is None:
             continue
-        if _o or a[1] >= len(paras[a[0]].text) and a[0] < b[0]:   # it starts between two paragraphs, or at the very end of one
+        if between or a[1] >= len(paras[a[0]].text) and a[0] < b[0]:   # it starts between two paragraphs, or at the very end of one
             a = (a[0] + 1, 0)
         if b[0] > a[0] and b[1] == 0:                           # it ends where the next paragraph starts
             b = (b[0] - 1, len(paras[b[0] - 1].text))

@@ -58,6 +58,19 @@ check("one nothing points to is left out", "_Ref300000003" not in rows)
 b = Builder(); b.p("One", "Heading 1"); b.caption(b.p(), "Table", "1", 1, "Same", bookmark="_Ref1"); b.caption(b.p(), "Table", "1", 2, "Same"); b.field(b.p(), "REF _Ref1 \\h", "Table 1-1"); q2 = os.path.join(tmp, "two.docx"); b.doc.save(q2)
 check("how many have the same words is said", [r["alike"] for r in RM.read(q2)] == [2], RM.read(q2))
 
+b = Builder(); b.p("One", "Heading 1"); host = b.p("Before "); b.caption(b.p(), "Figure", "1", 1, "Boxed", bookmark="_Ref1"); b.field(b.p("See "), "REF _Ref1 \\h", "Figure 1-1")
+cap = b.doc.paragraphs[2]._p; MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+from lxml import etree
+import copy
+r = etree.SubElement(host._p, RM.W + "r"); ac = etree.SubElement(r, f"{{{MC}}}AlternateContent")
+for k in ("Choice", "Fallback"):
+    etree.SubElement(etree.SubElement(ac, f"{{{MC}}}{k}"), RM.W + "txbxContent").append(copy.deepcopy(cap))
+cap.getparent().remove(cap); host.add_run("after"); q3 = os.path.join(tmp, "box.docx"); b.doc.save(q3)
+check("a caption in a text box, which the file holds twice, counts once", [(r["words"], r["part"], r["alike"]) for r in RM.read(q3)] == [("Boxed", "label", 1)], RM.read(q3))
+b = Builder(); b.p("One", "Heading 1"); b.caption(b.p(), "Table", "1", 1, "Moved", bookmark="_Ref1"); b.caption(b.p(), "Table", "1", 2, "Moved"); b.field(b.p(), "REF _Ref1 \\h", "Table 1-1")
+old = b.doc.paragraphs[2]._p; mv = etree.Element(RM.W + "moveFrom"); [mv.append(x) for x in list(old) if x.tag == RM.W + "r"]; old.append(mv); q4 = os.path.join(tmp, "moved.docx"); b.doc.save(q4)
+check("words marked as moved away are not there", [r["alike"] for r in RM.read(q4)] == [1], RM.read(q4))
+
 # ---- to Word, from the last filed draft
 LIST = os.path.join(tmp, "Kestrel_Effort_List.xlsx")
 ws = WS.Workspace(WS.data_dir_for(LIST), "Kestrel")
