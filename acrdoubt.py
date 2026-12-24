@@ -7,14 +7,15 @@ Add settles every place of a term with no warning sign, in documents scanned now
 it stays to decide, though the term is on the list. Every sign is decided in _signs, one document at a time:
   spelled   the document spells out another meaning than the list's (compared loosely, acrfix.same_meaning)
   several   two or more meanings are known (or on the list) and the document spells out none of them
-A document is held once, at its first place; one that spells out both the list's meaning and another is held at each place
+  read      the term was read there from a picture, and the reader was not sure of it (below READ_SURE; HP-B)
+A place with the third is held and answered on its own. For the first two a document is held once, at its first place; one that spells out both the list's meaning and another is held at each place
 that spells out the other. Same Meaning settles it under the list's; Keep Both adds the other meaning to the term.
 
 What is kept, by term and document, in the effort's settings under KEY (it goes with the document, acrdocpart.SETTINGS):
   "seen"               settled before 4.348.0: what the document spelled out then (None until it is scanned again)
   "set", "use", "mean" one answer for the document, good while it spells out the same meanings
-  "at"                 {place id: {"use", "mean"}}, one answer for each place that spells out the other meaning
-A place id is the meaning and which of its places in the document it is, so a new version of the document asks again only
+  "at"                 {place id: {"use", "mean"}}, one answer for each place that spells out the other meaning, or was read
+A place id is the meaning (or the line read) and which of its places in the document it is, so a new version of the document asks again only
 when what it spells out has changed.
 
 holds(s) -> {(page, term): hold}; held(s, page, term) -> hold or None; hold: {"term", "key", "doc", "why", "line", "tip",
@@ -31,6 +32,8 @@ import diag
 KEY, STARTED, COUNT = "acr_held_places", "acr_held_started", "acr_held_count"
 SPELLED = "Spelled out here as {}"
 SEVERAL = "Several meanings known, and this document does not say which"
+READ = "Read from a picture with low confidence"
+READ_SURE = 0.80        # a reading below this is held
 
 
 # ------------------------------------------------------------------ meanings
@@ -130,7 +133,7 @@ def scanned(s):
         by = _places(d)
         for doc, r in docs.items():
             if "seen" in r and r["seen"] is None and doc in by:
-                r["seen"] = [i for i, _m, _k in _spelled(d, doc, by[doc])]
+                r["seen"] = [i for i, _m, _k in _spelled(d, doc, by[doc])] + [i for i, _l, _k in _read(d, by[doc])]
                 hit = True
     if hit:
         _save(s)
@@ -165,6 +168,26 @@ def _spelled(d, doc, pages):
     for k, m in sorted(got, key=lambda x: AG._order(x[0])):
         n[norm(m)] = n.get(norm(m), 0) + 1
         res.append((f"{norm(m)}#{n[norm(m)]}", m, k))
+    return res
+
+
+def _read(d, pages):
+    """[(id, line, page)] the document's pages that have the term only as a reading the reader was not sure of."""
+    conf = d.get("read_conf")
+    if not conf:
+        return []
+    best = {}
+    for x in d.get("locations") or []:
+        k = AG.place_of(x)
+        if k in pages:
+            c = conf.get(x) or (1.0, "")                    # typed there, or read without a confidence: nothing to doubt
+            best[k] = max(best.get(k, (0.0, "")), (float(c[0]), str(c[1])))
+    n, res = {}, []
+    for k in pages:
+        c, line = best.get(k, (1.0, ""))
+        if c < READ_SURE:
+            n[line] = n.get(line, 0) + 1
+            res.append((f"read:{line}#{n[line]}", line, k))
     return res
 
 
@@ -205,7 +228,25 @@ def _whole(s, t, doc, sp, mine):
 
 
 def _signs(s, t, d, doc, pages, means):
-    """The doubt in one document: {page: hold}. Every sign is decided here."""
+    """The doubt in one document: {page: hold}. Every sign is decided here. Where a page has two, its meaning is asked."""
+    return {**_unsure(s, t, d, doc, pages, means), **_meant(s, t, d, doc, pages, means)}
+
+
+def _unsure(s, t, d, doc, pages, means):
+    """Its places read from a picture with low confidence, each on its own."""
+    got = _read(d, pages)
+    if not got:
+        return {}
+    recs, mine = _records(s, t, doc), {norm(m) for m in means}
+    if any("seen" in r and r["seen"] is None for r in recs):
+        return {}
+    done = {i for r in recs for i in r.get("seen") or []} | {i for r in recs for i, a in (r.get("at") or {}).items() if _stands(a, mine)}
+    return {k: {"term": t, "key": k, "doc": doc, "why": "read", "other": "", "line": READ, "tip": f"{READ}: {line}",
+                "listed": len(means) > 1, "id": i} for i, line, k in got if i not in done}
+
+
+def _meant(s, t, d, doc, pages, means):
+    """Its places where the meaning is in doubt."""
     mine = {norm(m) for m in means}
     sp = _spelled(d, doc, pages)
     ids = {i for i, _m, _k in sp}
@@ -257,7 +298,7 @@ def _of(s, t):
     _store(s)
     memo = s.__dict__.setdefault("_held", {})
     sig = (id(d), text, s.__dict__.get("_held_at", 0), hash(tuple(d["locations"])), len(d.get("spelled") or ()),
-           len(d.get("definitions") or ()), len(d.get("excluded_instances") or ()))
+           len(d.get("definitions") or ()), len(d.get("excluded_instances") or ()), str(d.get("read_conf") or ""))
     got = memo.get(t)
     if got is None or got[0] != sig:
         out, means = {}, listed(text)
@@ -343,9 +384,10 @@ def _with(old, mean):
     return old + ("\n" if "\n" in old.strip() else "; ") + mean
 
 
-def answer(s, key, term, use, mean=""):
+def answer(s, key, term, use, mean="", looked=True):
     """Same Meaning ("same") or Keep Both ("both") at a held place. mean: the other meaning, when it is not the one
-    filled in; with "same", which of the list's meanings it is. Returns the function that takes it back, or None."""
+    filled in; with "same", which of the list's meanings it is. The answer covers a doubtful reading at that place too, unless
+    he has not looked at it (looked). Returns the function that takes it back, or None."""
     h = held(s, key, term)
     if h is None or use not in ("same", "both"):
         return None
@@ -363,6 +405,11 @@ def answer(s, key, term, use, mean=""):
         d = s.results[term]
         sp = _spelled(d, h["doc"], _places(d).get(h["doc"], []))
         rec.update({"set": sorted({norm(m) for _i, m, _k in sp}), "use": use, "mean": mean})
+    if looked and not str(h["id"]).startswith("read:"):
+        d = s.results[term]
+        for i, _line, k in _read(d, _places(d).get(h["doc"], [])):
+            if k == h["key"]:
+                rec.setdefault("at", {})[i] = {"use": use, "mean": mean}
     _save(s)
     grew = use == "both" and norm(mean) not in {norm(m) for m in means}
     if grew:
@@ -392,8 +439,10 @@ def added(s, terms_, key):
             if h["doc"] != doc:
                 continue
             pages = _places(d).get(doc, [])
-            if h["why"] == "several" or any(p == page for _i, _m, p in _spelled(d, doc, pages)) and (h["id"] is None or k == page):
-                n += answer(s, k, t, "same") is not None
+            if h["why"] == "read":
+                n += k == page and answer(s, k, t, "same") is not None
+            elif h["why"] == "several" or any(p == page for _i, _m, p in _spelled(d, doc, pages)) and (h["id"] is None or k == page):
+                n += answer(s, k, t, "same", looked=k == page) is not None
     return n
 
 

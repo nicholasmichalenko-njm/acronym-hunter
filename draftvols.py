@@ -440,6 +440,10 @@ def send_unlisted(s, volume, report, path=None, where=None):
                         d["locations"] = [x for x in old if not _this_volume(x, volume)] + new
                     d["spelled"] = [x for x in d.get("spelled") or [] if not _this_volume(x["where"], volume)] \
                         + [dict(x) for x in getattr(where, "spelled", {}).get(t, [])]        # 4.348.0 (HP-A)
+                    sure = {k: v for k, v in (d.get("read_conf") or {}).items() if not _this_volume(k, volume)}
+                    if f.get("read") and not where.get(t):                     # 4.348.0 (HP-B): only in a figure's picture
+                        sure[f"{FROM}: {volume}"] = list(f["read"])
+                    d["read_conf"] = sure
                 if not any(not str(x).startswith(FROM + ": ") for x in d.get("locations") or []):
                     du = dict(d.get("draft_uses") or {})  # 4.187.7: a term found only in our drafts counts its uses there
                     du[volume] = int(uses.get(t) or 0) or len(where.get(t) or []) or 1

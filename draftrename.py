@@ -51,6 +51,8 @@ def _find(d, old, new):
             hit = True
     for x in d.get("spelled") or []:                      # 4.348.0 (HP-A)
         x["where"] = _place(x.get("where"), old, new)
+    if d.get("read_conf"):                                # 4.348.0 (HP-B)
+        d["read_conf"] = {_place(k, old, new): v for k, v in d["read_conf"].items()}
     return hit
 
 
