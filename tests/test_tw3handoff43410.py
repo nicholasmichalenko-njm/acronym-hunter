@@ -63,9 +63,9 @@ def word(text=None, **more):
 check("no report from Word: nothing to say", TW.facts(folder, "techedit", draft, place) == {})
 word(); got = TW.facts(folder, "techedit", draft, place)
 check("each line's counts, its rules added up; a rule with nothing found, or not known, is not said",
-      got["word"] == {"numbers": "Done in Word, Dec 24: 7 fixed, 1 left. Copy Review checks it on the next draft.",
-                      "plain": "Done in Word, Dec 24: 1 fixed, 2 left. Copy Review checks it on the next draft."}, got)
-check("... and in all", got["word_says"] == "In Word, Dec 24: 8 fixed, 3 left.", got["word_says"])
+      got["word"] == {"numbers": "Done in Word, Dec 24, by Avery Finch: 7 fixed, 1 left. Copy Review checks it on the next draft.",
+                      "plain": "Done in Word, Dec 24, by Avery Finch: 1 fixed, 2 left. Copy Review checks it on the next draft."}, got)
+check("... and in all", got["word_says"] == "In Word, Dec 24, by Avery Finch: 8 fixed, 3 left.", got["word_says"])
 check("cross-references are on Check a draft's line", list(TW.facts(folder, "formatting", draft, place)["word"]) == ["xrefs"])
 check("acronyms have none", TW.facts(folder, "acronyms", draft, place) == {})
 word(name="Kestrel Volume II draft 2 edited.docx", draft="")
@@ -106,7 +106,7 @@ for left in (0, 1):
     check(f"done in Word changes no count and no state ({left} left)", all(a[k] == b[k] for k in ("done", "of", "part", "state", "says")) and b["word"] and not a["word"], (a["says"], b["says"]))
 row = next(x for x in b["lines"] if x["line"] == "numbers")
 check("the line carries the words, still not done", row["word"].startswith("Done in Word") and not row["done"] and not any("word" in x for x in a["lines"]))
-check("the board says it after what is done", SB.job_row(b)["says"].endswith("In Word, Dec 24: 8 fixed, 3 left.") and "Word" not in SB.job_row(a)["says"], SB.job_row(b)["says"])
+check("the board says it after what is done", SB.job_row(b)["says"].endswith("In Word, Dec 24, by Avery Finch: 8 fixed, 3 left.") and "Word" not in SB.job_row(a)["says"], SB.job_row(b)["says"])
 
 says = {r for r, m in RS.WRITING_META.items() if "Word:" in m[2]}
 check("Rules names a Word tool for just the kinds the window fixes", says == set(TW.FIXES) - {"banned"}, says ^ (set(TW.FIXES) - {"banned"}))

@@ -103,10 +103,10 @@ w.go("library"); lp = w.library_page; lp.refresh(); op = w.ours_page; op.refresh
 on = op if op.select(dI["id"]) else lp
 on.select(dI["id"]); app.processEvents()
 acts = [a.text() for a in DS.row_menu(on, run=False).actions()]
-check("Documents: a picture's right-click offers Prepare for redline", "Prepare for redline" in acts, acts)
+check("Documents: a picture's right-click is the short list; the type Redline does it (4.338.0)", "Type" in acts and "Prepare for redline" not in acts, acts)
 lp.select(dW["id"]); app.processEvents()
 acts = [a.text() for a in DS.row_menu(lp, run=False).actions()]
-check("... a Word file's too (4.228.0: it gets a working copy)", acts and "Prepare for redline" in acts, acts)
+check("... a Word file's too", "Type" in acts and "Prepare for redline" not in acts, acts)
 # Quick tools: a file outside the effort
 loose = os.path.join(tmp, "loose"); os.makedirs(loose)
 other = os.path.join(loose, "Model contract.pdf"); shutil.copy2(BASE, other)

@@ -12,7 +12,7 @@ here that was not read yet is read for its first use alone. The draft is never c
 leaves the PC."""
 import os
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal, Slot
 from PySide6.QtWidgets import QAbstractItemView, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import diag
@@ -32,11 +32,14 @@ MACRO = "First Use"                   # 4.197.0 (FU4): the Word form, Stationkee
 
 
 class DraftAcrPage(QWidget):
+    reading = Signal(str)                  # 4.329.1: the file and picture being read, from the reading thread to _say
+
     def __init__(self, host):
         super().__init__()
         self.setObjectName("page")
         self.host = host
         self.rows, self._root = [], None
+        self.reading.connect(self._say)
         v = QVBoxLayout(self)
         v.setContentsMargins(D.SPACE["xl"], D.SPACE["l"], D.SPACE["xl"], D.SPACE["l"]); v.setSpacing(D.SPACE["m"])
         from .acrdrafts import DraftsCheck
@@ -158,13 +161,20 @@ class DraftAcrPage(QWidget):
         import acrpage as P
         import draftcarry as DC                          # SF16 (4.167.4): every earlier decision holds in the next draft
         of = DC.how(s) if s is not None else None
-        try:
-            new = DV.check_acronyms(self.host.ws, M, list_entries(s) if s is not None else [],
-                                          __import__("acrkeep").reads(s) if s is not None else None,   # 4.96.0
-                                          self._say,                     # 4.119.0: the figures in the same check
-                                          first_use_terms(s) if s is not None else None,   # 4.150.0 (FU0)
-                                          (lambda rep: (DC.apply(s, rep, of), rep)[1]) if s is not None else None,   # 4.169.2
-                                          only=only)
+        ws, entries = self.host.ws, list_entries(s) if s is not None else []
+        reads = __import__("acrkeep").reads(s) if s is not None else None                    # 4.96.0
+        terms = first_use_terms(s) if s is not None else None                                # 4.150.0 (FU0)
+        settle = (lambda rep: (DC.apply(s, rep, of), rep)[1]) if s is not None else None      # 4.169.2
+
+        def read():
+            got = DV.check_acronyms(ws, M, entries, reads, self.reading.emit, terms, settle, only=only)   # 4.119.0: figures too
+            for r in got:
+                if r["report"] is not None:
+                    r["places"] = DV.places_sent(r["file"], r["volume"], r["report"])
+            return got
+        try:                                              # 4.329.1 (Nicholas 2026-12-23: "it completely froze"): never on the
+            from . import offthread as OT                 # window's thread; the window is covered and names the file being read
+            new = OT.run(self.host, "Reading for acronyms", "Opening the document", read)
         finally:
             self.review.path = None                       # the draft shown is read again below
         if only is None:
@@ -200,7 +210,7 @@ class DraftAcrPage(QWidget):
                 continue
             if s is not None:
                 held.update(DC.apply(s, rep, of))
-                added += DV.send_unlisted(s, r["volume"], rep, r.get("file"))
+                added += DV.send_unlisted(s, r["volume"], rep, r.get("file"), r.pop("places", None))
                 # each term's uses in this volume, text and figures (Where it goes; 4.121.0: Found in on The list, and
                 # the volume's earlier entries go, so a term the draft no longer uses is no longer marked for it)
                 __import__("acrfound").record(s.ws, r["volume"], rep)
@@ -247,11 +257,17 @@ class DraftAcrPage(QWidget):
         diag.activity("draft_acronyms_checked", n=got, added=added)
         return self.rows
 
+    @Slot(str)
     def _say(self, text):
         """4.119.0: what the check is reading, while it reads (a large draft's pictures move the line)."""
         self.said.setText(str(text))
+        from . import offthread as OT
+        if OT.busy(self.host):                            # 4.329.1: said from the reading thread; the cover says it, and
+            self.host.overlay.detail.setText(str(text))   # the window's own loop is running
         if getattr(self, "echo", None):                   # 4.169.2: Decide says the file being read too
             self.echo(str(text))
+        if OT.busy(self.host):
+            return
         from PySide6.QtCore import QEventLoop
         from PySide6.QtWidgets import QApplication
         QApplication.processEvents(QEventLoop.ExcludeUserInputEvents)

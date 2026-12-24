@@ -53,6 +53,7 @@ FORMATS = {
     # Word's words (stylecells); a Format 4 workbook is read as before (bookshape), and a copy before 4.109.0 refuses a 5
     "team library state": ("teamlib -> team_library_state.json in the config folder", "format", 1),   # 4.7.0
     "home folders": ("homefolders -> home.json in the data folder", "format", 1),   # 4.184.0 (ER4): where Efforts and Global Standards are
+    "own document types": ("owntypes._save -> own_types.json in the config folder", "format", 1),   # 4.337.0 (AD-1): the person's own labels, one list for efforts and one for programs
     "matrix base": ("matrixlive.keep_base -> matrix_base.json in the effort's app data folder", "format", 1),   # 4.185.0 (ER5): the matrix workbook's cells as last read or written
     "suggestion scores": ("teamlib.sync_scores -> suggestion_scores.json in the config folder and Lists, Suggestion "
                           "scores, <PC>.json in the team library", "format", 1),   # 4.10.0

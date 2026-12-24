@@ -44,7 +44,7 @@ w.open_effort("Kestrel"); app.processEvents()
 w.status = lambda msg, *a, **k: said.append(msg)
 w.go("redline"); pp = w.redline_page; pp.refresh(); app.processEvents()
 check("nothing marked: Prepare for Redline lists nothing and says how to mark one", pp.table.rowCount() == 0 and pp.empty.isVisibleTo(w)
-      and "To redline" in pp.empty.findChildren(type(pp.say))[0].text() + " ".join(x.text() for x in pp.empty.findChildren(type(pp.say))))
+      and "Redline" in pp.empty.findChildren(type(pp.say))[0].text() + " ".join(x.text() for x in pp.empty.findChildren(type(pp.say))))
 w.go("library"); lp = w.library_page; lp.refresh(); lp.select(dC["id"]); app.processEvents()
 UF.toggle(lp, "redline"); app.processEvents()
 rec = RR.Record(ws.root)
@@ -54,7 +54,7 @@ check("Redlined Deliverable makes a tile on Deliverables: a customer file, linke
       and t["form_version"] == dC["versions"][-1]["id"], t)
 # 4.29.2 (answer 4 of 2026-11-13): the mark and the tile stay in step
 tiles = lambda: [x for x in DL.items(RR.Record(ws.root)) if x.get("doc_id") == dC["id"]]   # noqa: E731
-check("the mark reads To redline (4.172.0, DH3; it was Redline to return)", dict(UF.MARKS)["redline"] == "To redline" and dict(UF.MARKS)["fill"] == "Form to fill in"
+check("the mark reads To redline (4.172.0, DH3; it was Redline to return)", dict(UF.MARKS)["redline"] == "Redline" and dict(UF.MARKS)["fill"] == "Form to Fill In"
       and UF._tiles_lost(lp, lp.lib, [dC["id"]], "redline") == ["Model contract"])
 check("untick it and answer Cancel: the mark and the tile both stay", UF.toggle(lp, "redline", answer=False) == 0
       and "redline" in lp.lib.returns_of(lp.lib.doc(dC["id"])) and len(tiles()) == 1)
@@ -79,8 +79,9 @@ if "redline" not in lp.lib.returns_of(lp.lib.doc(dC["id"])):
 rec = RR.Record(ws.root)
 t = DR.tile_of(rec, dC["id"])
 lp.select(dC["id"]); app.processEvents()
-acts = [a.text() for a in DS.row_menu(lp, run=False).actions() if a.text()]
-check("the document's right-click opens its deliverable", "Open its deliverable" in acts and UF.open_tile(lp, lp.lib.doc(dC["id"])) == t["id"]
+from skqt.docdetails import Details
+_dt = Details(lp, lp.lib.doc(dC["id"])); acts = list(_dt.doors); _dt.deleteLater()
+check("the document's Details opens its deliverable (4.338.0; a right-click before)", "Open Its Deliverable" in acts and UF.open_tile(lp, lp.lib.doc(dC["id"])) == t["id"]
       and w.stack.currentWidget() is w.deliverables_page and w.deliverables_page.picked == t["id"], acts)
 dp = w.deliverables_page; dp.refresh(); c = dp.pick(t["id"]); app.processEvents()
 from PySide6.QtWidgets import QPushButton

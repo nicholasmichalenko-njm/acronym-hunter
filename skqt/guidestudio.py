@@ -205,7 +205,7 @@ REDLINE = ("redline", "The effort", "Redlining",
   "changes and Word comments; checked word for word; and the exceptions table from the redline.",
   "When the customer issues a draft RFP, Q&A, the final RFP's terms, an amendment or a model contract to comment on, "
   "or a reviewer sends back a commented PDF.",
-  ["Prepare: every document marked To redline is a row (Documents, the Type on its row). Redlining is "
+  ["Prepare: every document marked Redline is a row (Documents, the Type on its row). Redlining is "
    "in the menu below the steps; the document's tile on Deliverables also opens it. With none marked, Choose a "
    "document... lists the effort's PDFs and pictures; the one you pick is marked. Press Prepare on its row. The Word file keeps the pictures, "
    "the headers and footers, the fonts and the tables, as text that flows; it goes to the effort's Redlines folder. "
@@ -381,7 +381,8 @@ GRAPHICSREVIEW = ("graphicsreview", "Effort", "Graphics Review",
   "Graphic designer, Production, the proposal manager and Admin are the designer side: they resolve threads and upload "
   "new versions. Authors and reviewers mark up and decide; authors outside Stationkeeper use the Graphics Review zip.",
   "When a graphic needs review rounds before it goes in the draft.",
-  ["Upload pictures with the plus beside FILES, or drop them on the page.",
+  ["Press the plus beside FILES to pick pictures from Documents, or the pictures inside a document. Add a File From This PC... uploads others; "
+   "dropping them on the page works too.",
    "Pick a tool above the picture and draw; every mark has a thread in Comments.",
    "File > Export sends a pack to authors; open the pack they send back to bring their marks into this effort.",
    "On a new version, press Fixed or Not Fixed on each comment from the version before, and use the row above the picture "

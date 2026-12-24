@@ -55,7 +55,7 @@ check("its card speaks of program documents", pg.card.title.text() == "Each prog
       and "program's Documents" in pg.card.subtitle.text(), pg.card.title.text())
 rows = DV.drafts(w.ws, None)
 check("with no documents: one row that says to add them", [r["volume"] for r in rows] == [DV.PROGRAM]
-      and DV._why_not(rows[0]) == "No program document yet: Add documents on Documents", rows)
+      and DV._why_not(rows[0]) == "No program document yet: Add Documents on Documents", rows)
 pg.check(); pump()
 check("Check the drafts says there is nothing yet, in a program's words",
       pg.said.text() == "No program documents to read yet. Add them on Documents.", pg.said.text())

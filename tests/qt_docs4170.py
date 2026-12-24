@@ -65,8 +65,11 @@ w.go("library"); lp = w.library_page; lp.refresh(); app.processEvents()
 d = lib().docs[0]
 lp.select(d["id"]); app.processEvents()
 menu = [a.text() for a in DS.row_menu(lp, run=False).actions()]
-check("the right-click offers Replace the file..., Read it again (edited) and Delete...", "Replace the file..." in menu
-      and "Read it again (the file was edited)" in menu and "Delete..." in menu, menu)
+from skqt.docversionask import AddVersion
+_av = AddVersion(lp, lp.lib.doc(d["id"])); offered = [b.text() for b in _av.choices()]; _av.deleteLater()
+check("the right-click offers Add New Version... and Delete...; that window can replace the file or read it again (4.338.0)",
+      "Add New Version..." in menu and "Delete..." in menu and any(x.startswith("Replace the file") for x in offered)
+      and any("it was edited" in x for x in offered), (menu, offered))
 plan = DI.plan(lib(), [inside], edited="replace")
 check("added again, the edited file is the same document (replace), not Amendment 1", plan[0]["choice"] == "replace", plan[0]["choice"])
 DI.apply(l2 := lib(), plan, customer_dir=CD)

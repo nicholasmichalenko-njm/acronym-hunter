@@ -28,9 +28,8 @@ check("finds left, or the newest draft not scanned: nothing said", N.after_find(
 check("then meanings, first use, the export, in that order", [N.after_find(s(**{k: False}))[2][1] for k in ("meaning", "firstuse", "exported")] == ["acrlist", "draftacr", "acrlist"]
       and N.after_find(s(meaning=False, exported=False))[0].endswith("its meaning."))
 check("everything done: no line", N.after_find(s()) is None)
-got = N.after_add({"a": [], "b": ["customer"]}, {"a", "b"})
-check("a file with no type comes first, and only it is offered", got[2] == ("type", ["a"]) and "1 has no type" in got[0], got)
-check("... said right for one and for all", "It has no type" in N.after_add({"a": []}, {"a"})[0] and "None has a type" in N.after_add({"a": [], "b": []}, {"a", "b"})[0])
+check("a file with no type says nothing, alone or beside others (4.337.0)", N.after_add({"a": []}, {"a"}) is None
+      and N.after_add({"a": [], "b": ["customer"]}, {"a", "b"})[2] == ("page", "assign"))
 check("a new customer document: Shred; a new version: what changed; a draft: acronyms; else nothing",
       [(N.after_add({"a": [t]}, n) or ("", "", ("", "")))[2][1] for t, n in (("customer", {"a"}), ("customer", set()), ("draft", {"a"}), ("reference", {"a"}))]
       == ["assign", "compare", "acronyms", ""])

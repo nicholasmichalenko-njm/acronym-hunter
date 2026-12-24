@@ -86,17 +86,21 @@ M.items[3]["decision"] = "Keep"
 keep_id, keep_text = M.items[3]["id"], M.items[3]["text"]
 w.go("library"); app.processEvents()
 
+# Each read is made to take HOLD seconds, so a window that waits for one is held at least that long. LIMIT sits just
+# under it. (4.329.0: 0.5 and 0.45 before; drawing Documents again takes 0.25 to 0.36 s of its own on the build PC, and
+# a busy moment there took it to 0.64 with nothing held.)
+HOLD, LIMIT = 1.0, 0.9
 seen = {"sents": [], "pages": [], "late": [], "cover": []}
 real_sents, real_pages = DI.read, PS.read
 
 
 def watched_sents(path, *a, **k):
-    seen["sents"].append(threading.current_thread()); time.sleep(0.5)     # long enough to tell a held window from one that is not
+    seen["sents"].append(threading.current_thread()); time.sleep(HOLD)     # long enough to tell a held window from one that is not
     return real_sents(path, *a, **k)
 
 
 def watched_pages(path, *a, **k):
-    seen["pages"].append(threading.current_thread()); time.sleep(0.5)
+    seen["pages"].append(threading.current_thread()); time.sleep(HOLD)
     return real_pages(path, *a, **k)
 
 
@@ -137,7 +141,7 @@ res = timed(lambda: DM.replace_file(lp, doc, path=NEW))
 check("replacing gives back the document and its version", isinstance(res, dict) and res.get("version", {}).get("id") == doc["versions"][-1]["id"], res)
 check("the new file's sentences were read off the window's thread", len(seen["sents"]) == 1 and seen["sents"][0] is not MAIN, seen["sents"])
 check("its pages were read off the window's thread", seen["pages"] and all(t is not MAIN for t in seen["pages"]), seen["pages"])
-check("the window answered throughout", held() < 0.45, round(held(), 2))
+check("the window answered throughout", held() < LIMIT, round(held(), 2))
 covers = [c for c in seen["cover"] if c]
 check("under a cover that says the file is being replaced", any("Replacing" in c[0] and doc["name"] in c[1] for c in covers), covers[:2])
 check("... which is gone when it is done", getattr(w, "overlay", None) is not None and not w.overlay.isVisible())
@@ -165,7 +169,7 @@ w.go("library"); app.processEvents()
 res = timed(lambda: DM.read_again(lp, lp.lib.doc(doc["id"])))
 check("reading an edited file again: off the window's thread too", isinstance(res, dict) and len(seen["sents"]) == 1 and seen["sents"][0] is not MAIN
       and all(t is not MAIN for t in seen["pages"]), (res is not None, seen["sents"], seen["pages"]))
-check("... the window answered throughout", held() < 0.45, round(held(), 2))
+check("... the window answered throughout", held() < LIMIT, round(held(), 2))
 check("... under a cover that says it is being read again", any("Reading" in c[0] for c in seen["cover"] if c), [c for c in seen["cover"] if c][:2])
 check("... and the shred reads it again", wait(lambda: not w.read_page.running())
       and wait(lambda: sum(1 for it in w.review.M.items if "revised delivery schedule" in it["text"]) == 6, 30))

@@ -135,7 +135,7 @@ def facts(folder, job, path, place):
     mine = {line: c for (j, line), c in got["lines"].items() if j == job} if got else {}
     if not mine:
         return {}
-    day = f"{got['at']:%b} {got['at'].day}"
+    day = f"{got['at']:%b} {got['at'].day}" + (f", by {got['by'][:40]}" if got["by"].strip() else "")
     total = {c: sum(x[c] for x in mine.values()) for c in ("fixed", "left")}
     return {"word": {line: f"Done in Word, {day}: {_says(c)}. Copy Review checks it on the next draft." for line, c in mine.items()},
             "word_says": f"In Word, {day}: {_says(total)}."}

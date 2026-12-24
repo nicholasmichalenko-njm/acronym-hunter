@@ -65,7 +65,7 @@ def question(info, type_change=False):
     tool = TL.NAMES[info["tool"]]
     if info["tool"] == "redline":
         return (f"Take {info['name']} off {tool}'s list? Its prepared files stay in the effort's Redlines folder."
-                if not type_change else f"{info['name']} is no longer marked To redline. Take it off {tool}'s list too? "
+                if not type_change else f"{info['name']} is no longer marked Redline. Take it off {tool}'s list too? "
                 "Its prepared files stay in the effort's Redlines folder.")
     lead = (f"{info['name']} is no longer a type {tool} works on." if type_change else f"Take {info['name']} out of {tool}?")
     if not info["words"]:

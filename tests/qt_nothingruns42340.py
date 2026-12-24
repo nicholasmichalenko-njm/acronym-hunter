@@ -114,18 +114,18 @@ from skqt import adddocs as AD
 lp = w.library_page
 T.set_folder_type(lib, "Customer documents", "customer")     # this fixture's customer folder, as Documents sets it
 dlg = AD.AddDialog(lp, plan, lib, None, put_in="")
-check("N3: Add documents starts on No type outside a folder with a type", dlg.type.currentText() == "No type" and dlg.type.currentData() == ""
-      and dlg.type_of(0) == "" and dlg.type_of(1) == "", (dlg.type.currentText(), dlg.type_of(0)))
+check("N3: Add documents starts on No Type outside a folder with a type", dlg.rows[0]["typ"].currentText() == "No Type"
+      and dlg.type_of(0) == "" and dlg.type_of(1) == "", (dlg.rows[0]["typ"].currentText(), dlg.type_of(0)))
 check("call b: the row says it looks like a version, and starts as New document", dlg.kind(0) == "new"
-      and dlg.rows[0]["what"].currentText() == "New document, looks like a version of Section L", dlg.rows[0]["what"].currentText())
+      and dlg.rows[0]["what"].currentText() == "New Document (looks like Section L)", dlg.rows[0]["what"].currentText())
 check("... the version is still there to pick", any(dlg.rows[0]["what"].itemData(k) == ("version", dL["id"]) for k in range(dlg.rows[0]["what"].count())))
 res = dlg.result_plan()
 check("No type adds the file with no mark", res[1]["role"] == "not_needed" and res[1]["choice"] == "new")
 cust = next((p for p in dlg.places if T.gives(lib, p) == "customer"), None)
 if cust is not None:
-    dlg.put.setCurrentIndex(dlg.put.findData(cust)); app.processEvents()
-check("N3: a folder with a type gives it (the customer's folder: Customer document)", cust is not None and dlg.type.currentData() == "customer",
-      (cust, dlg.type.currentData()))
+    dlg.all_fol.pick(cust); app.processEvents()
+check("N3: a folder with a type gives it (the customer's folder: Customer document)", cust is not None and dlg.type_of(0) == "customer",
+      (cust, dlg.type_of(0)))
 dlg.close()
 src = open(os.path.join(os.path.dirname(HERE), "skqt", "watchauto.py"), encoding="utf-8").read()
 check("N3: the watch adds a file outside the customer's folder with no type", 'role="matrix" if cust else "not_needed"' in src)

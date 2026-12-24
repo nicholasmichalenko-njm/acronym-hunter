@@ -92,8 +92,8 @@ def window(paths, several, vols=None):
 dlg = window([P_T], True); dlg.show(); pump()
 vol = dlg.rows[0]["vol"]
 check("several volumes: a new draft's Draft of starts on Pick a volume, with the whole response, each volume and New volume...",
-      vol.isVisibleTo(dlg) and [vol.itemText(i) for i in range(vol.count())] == [DO.PICK, "Draft of: the whole response", "Draft of: Volume I Technical",
-                                                                              "Draft of: Volume II Management", "New volume..."], [vol.itemText(i) for i in range(vol.count())])
+      vol.isVisibleTo(dlg) and [vol.itemText(i) for i in range(vol.count())] == [DO.PICK, "The Whole Response", "Volume I Technical",
+                                                                              "Volume II Management", "New Volume..."], [vol.itemText(i) for i in range(vol.count())])
 check("... and Add stays off until it is picked, saying why", not dlg.ok.isEnabled() and "Pick the volume" in dlg.ok.toolTip()
       and any("pick the volume" in p for p in dlg.problems()), dlg.problems())
 vol.setCurrentIndex(vol.findData("Volume II Management")); pump()
@@ -104,7 +104,7 @@ dlg.close()
 dlg = window([P_T], False, ["Kestrel Proposal"]); dlg.show(); pump()
 vol = dlg.rows[0]["vol"]
 check("one volume (or none): Draft of starts on the whole response and Add is on", vol.currentData() == DO.WHOLE and dlg.ok.isEnabled()
-      and vol.itemText(0) == "Draft of: the whole response")
+      and vol.itemText(0) == "The Whole Response")
 check("... saved as the whole response's own answer, not as nothing", dlg.result_plan()[0]["volume"] == DO.WHOLE)
 dlg.close()
 check("Add documents on Documents reads the structure from the open effort's review (it read a missing host.M before)",
@@ -160,7 +160,10 @@ for r in range(pg.table.rowCount()):
 pump()
 m = DS.row_menu(pg, None, False)
 acts = [a.text() for a in m.actions()]
-check("a draft's right-click has Draft of...", DOA.ITEM in acts, acts)
+from skqt.docdetails import Details
+_dt = Details(pg, lib.doc(cost["id"]))
+check("a draft's Draft Of is in Details... (4.338.0)", "Details..." in acts and "Draft Of" in _dt.shown(), (acts, _dt.shown()))
+_dt.deleteLater()
 OLD = "Volume I Technical"
 AK.add(w.ws, OLD, {"at": "2026-12-10T10:00:00", "file": "Kestrel Cost draft.docx", "terms": {"KCD": {}}}, doc=cost["id"], version=cost["versions"][0]["id"])
 FL.add(w.ws, "KCD", f"{DVL.FROM}: {OLD} | section '1', para 1", "Other", "", volume=OLD)
@@ -227,7 +230,7 @@ except AC.Closed:
 import docversions as DVS
 lib3 = DVS.Library(os.path.join(W.data_dir_for(L.path), "documents")).load()
 check("V1: one of our drafts is handed to Add documents, on a row of type Draft; closed, nothing is added",
-      closed and seen and seen[-1].type.currentData() == "draft" and not any(x.get("name") == "Kestrel Past Performance" for x in lib3.all))
+      closed and seen and seen[-1].type_of(0) == "draft" and not any(x.get("name") == "Kestrel Past Performance" for x in lib3.all))
 drafts = {}
 AC.add_documents(info, [P_F], "ours", ask=ask_with("Volume I Technical"), drafts=drafts)
 lib3 = DVS.Library(os.path.join(W.data_dir_for(L.path), "documents")).load()

@@ -3,7 +3,7 @@
  "volumes": {
   "Technical Volume": {
    "draft": "Kestrel Technical Volume.docx",
-   "checked": "2026-12-24 04:10",
+   "checked": "2026-12-24 04:37",
    "findings": [
     {
      "key": "before|KTV|the ktv flies at dawn",
@@ -22,10 +22,10 @@
       }
      ],
      "answer": "fix",
-     "answered": "2026-12-24 04:10:42"
+     "answered": "2026-12-24 04:37:19"
     }
    ]
   }
  },
- "written": "2026-12-24 04:10"
+ "written": "2026-12-24 04:37"
 }

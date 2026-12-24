@@ -144,9 +144,9 @@ lp.lib = lib; lp.refresh(); app.processEvents()
 txt = [lp.table.item(r, 0).text() + " | " + lp.table.item(r, 5).text() for r in range(lp.table.rowCount())]
 lp.grab().save(os.path.join(tmp, "documents.png"))
 check("Documents says so on its row", any(x.startswith("PWS") and x.endswith("| No longer in force with Amendment 0001") for x in txt), txt)
-mm = QMenu(); DG.menu(lp, mm, lib.doc(dP["id"]))
-acts = [a.text() for a in mm.actions()]
-check("right-click: Back in force", "Back in force" in acts, acts)
+from skqt.docdetails import Details
+acts = Details(lp, lib.doc(dP["id"])).doors
+check("Details...: Back in Force (4.338.0; a right-click before)", "Back in Force" in acts, acts)
 check("Back in force undoes it, with the purpose it had", DG.back_in_force(lp, dP["id"]) and not DV.Library(ws.p("documents")).load().doc(dP["id"]).get("withdrawn")
       and DV.Library(ws.p("documents")).load().role_of(DV.Library(ws.p("documents")).load().doc(dP["id"])) == "matrix")
 

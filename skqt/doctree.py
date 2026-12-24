@@ -40,9 +40,11 @@ def place_of_key(key):
     return key[2:] if (key or "").startswith("p:") else None
 
 
-def name_of(place):
+def name_of(place, lib=None):
+    """The folder in words (lib: whose; a program's top folder says program, 4.337.0, call i)."""
     if place in (None, ""):
-        return "All folders" if place is None else ROOT_NAME
+        program = lib is not None and __import__("typemarks").side(lib) == "program"
+        return "All folders" if place is None else "The program's folder" if program else ROOT_NAME
     return "Kept elsewhere on this PC" if place == F.ELSEWHERE else place.replace("/", " > ")
 
 
@@ -106,7 +108,7 @@ def fill(page):
         for p in ("", F.ELSEWHERE):                       # only while something is there
             n = F.count(at, p)
             if n:
-                t.addTopLevelItem(_node(name_of(p), n, "p:" + p))
+                t.addTopLevelItem(_node(name_of(p, lib), n, "p:" + p))
         line = QTreeWidgetItem([""]); line.setFlags(Qt.NoItemFlags); line.setSizeHint(0, line.sizeHint(0).expandedTo(
             __import__("PySide6.QtCore", fromlist=["QSize"]).QSize(0, 8)))
         t.addTopLevelItem(line)
@@ -203,8 +205,8 @@ def after_fill(page, n):
         return
     place = place_of_key(page.place_key)
     empty = place is not None and not n and bool(page.lib.all) and not page.search.text().strip()
-    page.folder_empty.setText("Nothing in this folder yet. Drag documents onto it, select some and press Move to..., "
-                              "or press Add documents..." if empty else "")
+    page.folder_empty.setText("Nothing in this folder yet. Drag documents onto it, select some and press Move To..., "
+                              "or press Add Documents..." if empty else "")
     page.folder_empty.setVisible(empty)
     if empty:
         page.table.setVisible(False)
@@ -239,7 +241,7 @@ def new_folder(page, name=None, place=None):
         return ""
     parent = open_place(page) if place is None else place
     if name is None:
-        name, ok = QInputDialog.getText(page, "New folder", f"A folder in {name_of(parent)}:")
+        name, ok = QInputDialog.getText(page, "New Folder", f"A folder in {name_of(parent, lib)}:")
         if not ok:
             return ""
     got = F.new_folder(lib, parent, name)
@@ -252,21 +254,15 @@ def new_folder(page, name=None, place=None):
     return got
 
 
-OTHER, OTHER_KEY = "Another effort...", "\x00another effort"
-
-
 class PlaceDialog(QDialog):
     """Move to...: pick the folder."""
-    def __init__(self, page, title, where, choices, first, other=False):
+    def __init__(self, page, title, where, choices, first):
         super().__init__(page)
         self.setWindowTitle(title)
         form = QFormLayout(self)
         self.place = QComboBox()
         for p in choices:
-            self.place.addItem(name_of(p), p)
-        if other:                                  # 4.181.0 (DC5): one document can also go to another effort
-            self.place.insertSeparator(self.place.count())
-            self.place.addItem(OTHER, OTHER_KEY)
+            self.place.addItem(name_of(p, page.lib), p)
         self.place.setCurrentIndex(max(0, self.place.findData(first)))
         form.addRow(where, self.place)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -284,22 +280,16 @@ def choices(page, but=None):
 
 
 def move_to(page, place=None, ids=None):
-    """The selected documents, and their files on disk, move to a folder. Returns how many moved."""
+    """The selected documents, and their files on disk, move to a folder (place None: Move To... asks where). Returns how
+    many moved."""
     lib = page.lib
     ids = [i for i in (ids if ids is not None else page.selected_ids()) if i] if lib is not None else []
     if not ids:
         page.host.status("Select the documents to move first.")
         return 0
     if place is None:
-        d = lib.doc(ids[0])
-        dlg = PlaceDialog(page, "Move to...", f"Move {len(ids)} document" + ("" if len(ids) == 1 else "s") + " to",
-                          choices(page), F.place_of(lib, d) if d else "", other=len(ids) == 1 and d is not None)
-        if dlg.exec() != QDialog.Accepted:
-            return 0
-        place = dlg.value()
-        if place == OTHER_KEY:
-            from . import docmoveeffort as DME
-            return 1 if DME.run(page, d) else 0
+        from . import movedoc as MD                 # 4.338.0 (AD-2): one window for a folder, an effort, a program, the Finder
+        return MD.run(page, ids)
     if place in (None, F.ELSEWHERE):
         return 0
     n, stuck = 0, 0
@@ -314,7 +304,7 @@ def move_to(page, place=None, ids=None):
     if n:
         diag.activity("library_moved", n=n)
         refill(page)
-        page.host.toast(f"{n} document" + ("" if n == 1 else "s") + f" moved to {name_of(place)}")
+        page.host.toast(f"{n} document" + ("" if n == 1 else "s") + f" moved to {name_of(place, lib)}")
     if stuck:
         page.host.status(f"{stuck} could not be moved (open in another program?). Close the file, then try again.")
     return n
@@ -350,7 +340,7 @@ def move_folder(page, place, parent=None):
             return ""
         parent = dlg.value()
     got = F.move_folder(page.lib, place, parent)
-    return _folder_done(page, place, got, f"Folder moved to {name_of(got)}" if got else "")
+    return _folder_done(page, place, got, f"Folder moved to {name_of(got, page.lib)}" if got else "")
 
 
 def delete_folder(page, place):
@@ -373,10 +363,10 @@ def folder_menu(page, it, at=None, run=True):
     if place is None or place == F.ELSEWHERE or page.lib is None:
         return None
     m = QMenu(page)
-    m.addAction("New folder inside...", lambda: new_folder(page, None, place))
+    m.addAction("New Folder Inside...", lambda: new_folder(page, None, place))
     if place:
         why = F.fixed(page.lib, place)
-        for text, fn in (("Rename...", lambda: rename_folder(page, place)), ("Move to...", lambda: move_folder(page, place)),
+        for text, fn in (("Rename...", lambda: rename_folder(page, place)), ("Move To...", lambda: move_folder(page, place)),
                          ("Delete", lambda: delete_folder(page, place))):
             a = m.addAction(text, fn)
             a.setEnabled(not why)
@@ -477,13 +467,14 @@ class MadePanel(QWidget):
         self.table.setRowCount(len(self.rows))
         for r, e in enumerate(self.rows):
             n = len(e["earlier"])
-            for c, val in enumerate((e["name"], name_of(e["place"]), e["when"], (f"{n} earlier" if n else ""))):
+            for c, val in enumerate((e["name"], name_of(e["place"], self.page.lib), e["when"], (f"{n} earlier" if n else ""))):
                 it = QTableWidgetItem(val)
                 it.setToolTip(e["path"] if c < 3 else "\n".join(os.path.basename(p) for p in e["earlier"]))
                 self.table.setItem(r, c, it)
-        self.say.setText("What Stationkeeper wrote for this effort: setups, exports, redline copies and the effort's "
-                         "workbooks. Double-click one to open it." if self.rows else "Nothing made yet. Exports, setups, "
-                         "redline copies and the effort's workbooks show here.")
+        self.say.setText(("What Stationkeeper wrote for this program: exports and workbooks. " if lib is not None and DTY.T.side(lib) == "program" else
+                          "What Stationkeeper wrote for this effort: setups, exports, redline copies and the effort's workbooks. ")
+                         + "Double-click one to open it." if self.rows else
+                         "Nothing made yet. Exports and workbooks show here.")
         return len(self.rows)
 
     def open(self, r):

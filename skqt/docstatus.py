@@ -142,8 +142,8 @@ def status(page, d, st=None):
     marks = ", ".join(lib.marks_of(d))
     if getattr(page, "focus", False):                 # 4.172.0 (DH3): the document's type, in the row's words
         import typemarks as TM
-        marks = ", ".join(TM.NAMES[k] for k in TM.of(lib, d))
-        out.append(("Type", marks or "No type: no tool reads it", OK if marks else NONE))
+        marks = ", ".join(TM.names(lib, d))
+        out.append(("Type", marks or "No Type", OK if marks else NONE))
     else:
         out.append(("Purpose", marks or "No mark: left out", OK if marks else NONE))
     try:
@@ -160,7 +160,8 @@ def status(page, d, st=None):
         from . import redlinepage as RLP
         import redlineprep as RP
         p = path_of(page, d)
-        st = RP.state(RLP.folder(page.host), p) if RP.kind(p) and RLP.folder(page.host) else None
+        at = RLP.folder(page.host, make=False) if RP.kind(p) else ""      # 4.337.0: looking makes no folder
+        st = RP.state(at, p) if at else None
         if st and st["copy"]:
             out.append(("For redline", RP.said(st), OK))
     except Exception:  # noqa: BLE001
@@ -212,7 +213,9 @@ def go_next(page, d, key):
 
 # ------------------------------------------------------------------ the right-click menu: five things about the file
 def row_menu(page, at=None, run=True):
-    """Open, Set type, Add a newer version, Leave out (or Put back), Show in folder. Returns the menu."""
+    """4.338.0 (AD-2; his card of 2026-12-23, "Short"): the same few lines on every document. What only some have is in
+    Details... (skqt/docdetails), Move To... (skqt/movedoc) and Add New Version... (skqt/docversionask). Returns the menu."""
+    import typemarks as T
     from PySide6.QtWidgets import QMenu
     from . import dochub as DH
     if at is not None:                                            # 4.87.0: a group line has a menu of its own
@@ -231,62 +234,27 @@ def row_menu(page, at=None, run=True):
     if not ids or page.lib is None:
         return m
     d = page.lib.doc(ids[0])
+    from . import docmanage as DM
+    from . import movedoc as MD
+    from . import typetags as DTY
     m.addAction("Open", lambda: open_file(page, d))
-    from . import makedeliv as MK                                 # 4.114.0: his words of 2026-12-05
-    MK.menu_item(page, m, ids)
-    from . import usedfor as UF                                   # 4.25.2: Used for (the marks) and Source
-    UF.menu(page, m, d)
-    if not getattr(page, "focus", False):                          # 4.172.0 (DH3): Draft is one of Type's eight
-        _draft_item(page, m, d)                                    # 4.149.2: Read as a draft (Our Documents)
-    if getattr(page, "focus", False):                             # 4.170.0 (DH1): the right-click repeats the row
-        m.addAction("Rename...", lambda: page.rename())
-        m.addAction("Move to...", lambda: DH.move_to(page))
-        from . import docmoveeffort as DME                            # 4.181.0 (DC5): Move to another effort...
-        DME.menu_item(page, m, d)
-        from . import docfinderout as DFO                             # 4.190.0 (EF2, his pick 2026-12-14): Take out to the Acronym Finder...
-        DFO.menu_item(page, m, d)
-        DH.menu_items(page, m, d)
-        __import__("skqt.draftofask", fromlist=["x"]).menu_item(page, m, d)     # 4.193.0 (DV2): Draft of...
-    m.addAction("Add a newer version...", lambda: newer_version(page, d))
-    from . import docmanage as DM                                 # 4.17.0: the same version, its file replaced
-    m.addAction("Replace the file...", lambda: DM.replace_file(page, d))
-    if _edited(page, d):
-        m.addAction("Read it again (the file was edited)", lambda: DM.read_again(page, d))
-    m.addAction("Show in folder", lambda: show_in_folder(page, d))
-    if __import__("redlineprep").kind(path_of(page, d)):          # 4.22.0: a PDF or a picture (4.8.0: a PDF; 4.228.0: or a Word file)
-        m.addAction("Prepare for redline", lambda: prepare_redline(page, d))
-    __import__("skqt.docfocus", fromlist=["x"]).more_items(page, m, d)     # 4.6.0: what left the panel
-    __import__("skqt.docclean", fromlist=["x"]).menu_item(page, m)      # 4.62.0: the panel on the right, when wanted
+    m.addAction("Show in Folder", lambda: show_in_folder(page, d))
+    m.addSeparator()
+    DTY.menu(page, m, d)
+    m.addAction("Rename...", lambda: page.rename())
+    m.addAction("Move To...", lambda: MD.run(page))
+    m.addSeparator()
+    m.addAction("Add New Version...", lambda: __import__("skqt.docversionask", fromlist=["x"]).run(page, d))
+    if len(d.get("versions") or []) > 1:
+        m.addAction("Compare with Last Version", lambda: DH.compare(page, d=d))
+    if T.side(page.lib) == "effort":
+        m.addAction("Details...", lambda: __import__("skqt.docdetails", fromlist=["x"]).run(page, d))
     m.addSeparator()
     m.addAction("Delete...", lambda: DM.delete(page, d))                 # 4.17.0: into the effort's Trash
     page._menu = m
     if run and at is not None:
         m.exec(at)
     return m
-
-
-def _draft_item(page, m, d):
-    """4.149.2 (Nicholas 2026-12-07, "build both"): on a Word file in Our Documents, Read as a draft, ticked when on:
-    Drafts > Read the drafts and Acronyms > Our drafts read it (draftvols.marked)."""
-    import draftvols as DVL
-    if not DVL.can_mark(page.lib, d):
-        return None
-    a = m.addAction("Read as a draft")
-    a.setCheckable(True); a.setChecked(bool(d.get("draft")))
-    a.toggled.connect(lambda on: _set_draft(page, d, on))
-    return a
-
-
-def _set_draft(page, d, on, volume=None):
-    import draftvols as DVL
-    if on:                                                         # 4.193.0 (DV2): Draft of is asked first
-        if not __import__("skqt.draftofask", fromlist=["x"]).tick(page, d, volume):
-            return False
-    else:
-        DVL.set_draft(page.lib, d, on)
-    page.host.status(f"{d.get('name') or 'The document'}: " + ("read as a draft on Drafts and Acronyms > Our drafts."
-                                                               if on else "no longer read as a draft."))
-    return bool(on)
 
 
 def prepare_redline(page, d):

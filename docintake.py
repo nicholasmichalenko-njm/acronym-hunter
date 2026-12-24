@@ -217,6 +217,7 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
     """Add the planned files: copy each into the customer documents folder (2.83.0: other categories into the effort's
     library folder), then record it. log(kind, text, ref): the effort's timeline. Returns [(doc, version)]."""
     made, batch_doc = [], {}
+    program = bool(customer_dir) and __import__("typemarks").side(lib) == "program"
     todo = [e for e in entries if not (e.get("dup") or e["choice"] == "skip")]
     for k, e in enumerate(entries):
         if e.get("dup") or e["choice"] == "skip":
@@ -237,12 +238,15 @@ def apply(lib, entries, customer_dir="", log=None, progress=None):
         cat = e.get("category", "customer")
         if e["choice"] == "version" and e.get("doc") and not str(e["doc"]).startswith("batch:"):
             cat = (lib.doc(e["doc"]) or {}).get("category", cat)           # a new version goes where its document is
-        if cat != "customer" and getattr(lib, "library_root", ""):     # 3.78.0: the folder as it is on disk
+        if program:                                        # 4.337.0 (AD-1): a program's file goes to Program Documents, and no
+            cd = customer_dir                              # folder is made beside it
+        elif cat != "customer" and getattr(lib, "library_root", ""):     # 3.78.0: the folder as it is on disk
             import effortlib as EL
             tags0 = DV.folder_tags(e.get("folder", ""))
             e = dict(e, folder=EL.clean_folder(lib, cat, e.get("folder", "")), tags=list(dict.fromkeys(list(e.get("tags", [])) + tags0)))
-        cd = customer_dir if cat == "customer" else library_dir(lib, cat, e.get("folder", ""))
-        if cat != "customer" and not in_effort(lib, src):
+        if not program:
+            cd = customer_dir if cat == "customer" else library_dir(lib, cat, e.get("folder", ""))
+        if cat != "customer" and not in_effort(lib, src) and cd:
             os.makedirs(cd, exist_ok=True)
         inside = cd and os.path.normcase(os.path.abspath(src)).startswith(os.path.normcase(os.path.abspath(cd)) + os.sep)
         inside = inside or in_effort(lib, src)             # 4.25.1: a file already in the effort's folder stays where it sits
@@ -345,7 +349,7 @@ def link(M, rows, owner_of=None, files=()):
 
 def settle(lib, plan):
     """After Add documents' plan is applied: each new document's file goes to its folder and gets the marks its type
-    needs (draft, outline, template, volume); a new version's file goes to the folder its row said (4.193.0, DV2: moved
+    needs (draft, own_type, volume); a new version's file goes to the folder its row said (4.193.0, DV2: moved
     here from skqt/adddocs.finish, so the Acronym Finder's add sets them too). Returns how many were touched."""
     import docfolders as F
     n = 0
@@ -360,9 +364,10 @@ def settle(lib, plan):
             if e["place"] is not None and v.get("id") and F.place_of(lib, d) != e["place"]:
                 n += bool(F.move(lib, d["id"], e["place"], only=[v["id"]]))
             continue
-        for k in ("draft", "outline", "template"):
-            if e.get(k):
-                d[k] = True
+        if e.get("draft"):
+            d["draft"] = True
+        if e.get("own_type"):                            # 4.337.0 (AD-1): the person's own label
+            d["own_type"] = e["own_type"]
         if d.get("draft"):
             VL.draft_labels(d)                           # 4.203.0: its versions read Draft N
         if "volume" in e:

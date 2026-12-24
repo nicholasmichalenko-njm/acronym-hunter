@@ -86,7 +86,7 @@ class ProgramPanel(QWidget):
         self.pill = D.Pill("Program", "head"); head.addWidget(self.pill); head.addStretch(1)
         self.count = D.label("", "muted"); v.addWidget(self.count)
         row = QHBoxLayout(); row.setSpacing(D.SPACE["s"]); v.addLayout(row)
-        self.add_btn = D.button("Add documents", "primary", lambda: host.go("library"), "The program documents: add, read and keep their versions")
+        self.add_btn = D.button("Add Documents", "primary", lambda: host.go("library"), "The program documents: add, read and keep their versions")
         row.addWidget(self.add_btn); row.addStretch(1)
         from .landing import DoorRow                             # 4.52.0: the doors a program has, as a row (decision 80)
         self.doors = DoorRow(host, "program"); v.addWidget(self.doors)

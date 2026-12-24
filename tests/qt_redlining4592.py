@@ -1,5 +1,5 @@
 """4.59.2 offscreen (decisions 189 and 226; Nicholas 2026-11-23 08:59, "Yes"): Redlining is a menu entry of its own,
-below the steps, with no number. With no document marked it shows one line and one button, Choose a document..., and
+below the steps, with no number. With no document marked it shows one line and one button, Select a Document..., and
 none of its parts; picking a PDF marks it Redlined Deliverable, gives it its tile on Deliverables, lists it and shows
 the parts. Redlining can be pinned in Quick tools. Fictional content (Kestrel)."""
 import os, shutil, sys, tempfile
@@ -46,15 +46,15 @@ check("... not indented under Documents any more", "redline" not in __import__("
 
 w.go("redline"); app.processEvents()
 pg = w.redline_page
-check("with nothing marked: one line and one button, Choose a document...", pg.empty.isVisibleTo(w) and not pg.table.isVisibleTo(w)
-      and "No document is on Redlining's list, and none is marked To redline." in [l.text() for l in pg.empty.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QLabel)]
-      and any(b.text() == "Choose a document..." for b in pg.empty.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QPushButton)))
+check("with nothing marked: one line and one button, Select a Document...", pg.empty.isVisibleTo(w) and not pg.table.isVisibleTo(w)
+      and "No document is on Redlining's list, and none is marked Redline." in [l.text() for l in pg.empty.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QLabel)]
+      and any(b.text() == "Select a Document..." for b in pg.empty.findChildren(__import__("PySide6.QtWidgets", fromlist=["x"]).QPushButton)))
 check("... and not its other parts: only the list and the way in", w._tab_keys == [], w._tab_keys)
 check("the page is Redlining, its menu entry lit (4.61.0)", w.page_title.text() == "Redlining" and w.step_btns["redline"].isChecked(),
       w.page_title.text())
 
 rows = RC.candidates(w)
-check("Choose a document... offers the effort's PDF", [r[0] for r in rows] == [dL], rows)
+check("Select a Document... offers the effort's PDF", [r[0] for r in rows] == [dL], rows)
 got = RC.choose(pg, pick="add")
 check("Add a file goes to Documents", got is None and w.stack.currentWidget() is w.library_page)
 w.go("redline"); app.processEvents()

@@ -1,7 +1,5 @@
 """The one line with the next step (4.313.0; UF-2, G12), above the page: shown only once the job there has nothing left, and
 gone as soon as something is. What it says is nextstep's. Plain Qt; no AI."""
-from PySide6.QtWidgets import QMenu
-
 import diag
 import nextstep as NS
 from .offerline import Offer
@@ -42,22 +40,7 @@ def take(main):
         return main.go(what)
     if kind == "file":
         return main.assign_page.files.setCurrentText(what)
-    return pick_type(main, what)
-
-
-def pick_type(main, ids, run=True):
-    """The eight types, for every document added without one. run False (tests): the menu, not shown."""
-    from . import typetags as TT
-    pg, b = main.library_page, main.next_line.button
-    d = pg.lib.doc(ids[0])
-    if d is None:
-        return None
-    m = pg._tmenu = QMenu(pg)
-    TT._items(pg, m, d, list(ids))
-    if run:
-        m.exec(b.mapToGlobal(b.rect().bottomLeft()))
-        show(main)
-    return m
+    return None
 
 
 def added(main, plan, made):

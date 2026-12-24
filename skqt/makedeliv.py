@@ -100,11 +100,3 @@ def make(page, ids=None, mark=None, deliverable=None, run=True):
     n = UF.toggle(page, mark, ids=todo, deliverable=deliverable if len(todo) == 1 else None)
     diag.activity("documents_made_deliverable", n=n)
     return n
-
-
-def menu_item(page, m, ids):
-    """The first line after Open on a document's right-click menu."""
-    words = "Make it a deliverable..." if len(ids) == 1 else f"Make these {len(ids)} deliverables..."
-    a = m.addAction(words, lambda: make(page, ids))
-    a.setToolTip("Say what has to happen to it (fill in, hand in, redline) and which deliverable it is")
-    return a

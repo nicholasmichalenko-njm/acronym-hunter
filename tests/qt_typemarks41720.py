@@ -49,20 +49,13 @@ def docx(path, lines):
 
 
 # ------------------------------------------------------------------ the rules, with no window
-check("the eight types, in the page's order", [n for _k, n in T.TYPES] == ["Customer document", "Draft", "To redline", "Form to fill in",
-      "File to submit", "Effort outline", "Effort template", "Reference"])
-check("each type feeds one tool, and Reference none", T.used_by(["customer"]) == [("Shred", "assign")] and T.used_by(["redline"]) == [("Redlining", "redline")]
-      and T.used_by(["fill", "submit"]) == [("Deliverables", "deliverables")] and T.used_by(["outline"]) == [("Outline", "outline")]
-      and T.used_by(["template"]) == [("Setup", "setups")] and T.used_by(["reference"]) == []
-      and [n for n, _p in T.used_by(["draft"])] == ["Acronyms", "Drafts"])
+SIX = ["Customer Doc", "Deliverable Draft", "Redline", "Form to Fill In", "File to Submit", "Reference"]
+check("the six types, in the page's order (4.337.0)", [n for _k, n in T.TYPES] == SIX)
+check("no type names a tool (4.337.0: Used By is gone)", not hasattr(T, "used_by") and not hasattr(T, "USED_BY"))
 
 cfg = os.path.join(tmp, "config"); os.makedirs(cfg)
 app = QApplication([]); D.apply(app)
 w = MainWindow(app, cfg, A.APP_VERSION); w.resize(1500, 950); w.show()
-_MW = __import__("skqt.mainwin", fromlist=["RAIL"])
-_pages = dict(_MW.RAIL[0][1]); _pages.update({k: t for tabs in _MW.TABS.values() for k, t in tabs})   # MP1: a menu entry or one of its tabs
-check("every tool a type names is a page of the menu", all(p in _pages for ts in T.USED_BY.values() for _n, p in ts),
-      [p for ts in T.USED_BY.values() for _n, p in ts])
 LIST = os.path.join(tmp, "Efforts", "Heron", "Heron_Effort_List.xlsx")
 w.settings_page.new_effort({"name": "Heron", "path": LIST, "first_use": "volume"}); app.processEvents()
 root = EF.root(w.effort_path)
@@ -116,50 +109,48 @@ check("... the file to submit and the one to redline have their deliverables, as
 
 # ------------------------------------------------------------------ the row
 heads = [t.horizontalHeaderItem(c).text() for c in range(t.columnCount())]
-check("the columns: Type is the document's type, the customer's kind of document is Kind, Used by is last",
-      heads == ["Document", "Kind", "Source", "Version", "Type", "Status", "Used by"] and "Purpose" not in heads, heads)
+check("the columns: Type is the document's type, the customer's kind of document is Kind, Status is last",
+      heads == ["Document", "Kind", "Source", "Version", "Type", "Status"] and "Purpose" not in heads, heads)
 rv, rt, rr = row(doc("Heron Volume I")), row(doc("Heron teaming")), row(doc("Relay handbook"))
-check("a row's Type cell says the type in words (never color alone)", t.item(rv, 4).text() == "Draft" and t.item(rt, 4).text() == "To redline"
+check("a row's Type cell says the type in words (never color alone)", t.item(rv, 4).text() == "Deliverable Draft" and t.item(rt, 4).text() == "Redline"
       and t.item(rr, 4).text() == "Reference", [t.item(r, 4).text() for r in range(t.rowCount())])
 check("... and is drawn as a tag", isinstance(t.itemDelegateForColumn(4), DTY.Tags) and t.item(rv, 4).data(DTY.KEYS) == ["draft"])
 pm = t.viewport().grab(t.visualItemRect(t.item(rt, 4))).toImage()
 tone = D.color(T.TONES["redline"] + "_soft")
 check("... the tag is filled in its type's color", any(pm.pixelColor(x, pm.height() // 2) == tone for x in range(pm.width())),
       pm.pixelColor(12, pm.height() // 2).name())
-check("Used by names the tool that reads the file; Reference has none", t.item(rv, 6).text() == "Acronyms, Drafts"
-      and t.item(rt, 6).text() == "Redlining" and t.item(rr, 6).text() == "" and t.item(rt, 6).font().underline()
-      and "No tool" in t.item(rr, 6).toolTip(), [t.item(r, 6).text() for r in range(t.rowCount())])
-DTY.clicked(pg, rt, 6, anywhere=True); app.processEvents()
-check("a click on Used by opens that tool", w.current_key() == "redline" if hasattr(w, "current_key") else w.stack.currentWidget() is w.redline_page)
-w.go("library"); app.processEvents()
-um = DTY.used(pg, row(doc("Heron Volume I")), run=False)
-check("... a type read by two tools offers the two", um is not None and [a.text() for a in um.actions()] == ["Open Acronyms", "Open Drafts"])
-
 # ------------------------------------------------------------------ the tag's menu
 DTY.set_type(pg, "reference", [doc("Heron rates")["id"]]); app.processEvents()   # 4.234.0 (N3): it came in with no type
 m = DTY.tag_menu(pg, row(doc("Heron rates")), run=False)
 acts = {a.text(): a for a in m.actions() if a.text()}
-check("a click on the tag lists the eight types, the document's ticked", list(acts) == [n for _k, n in T.TYPES]
+check("a click on the tag lists the six types, the document's ticked, then New Type...", list(acts) == SIX + ["New Type..."]
       and [n for n, a in acts.items() if a.isChecked()] == ["Reference"], [(n, a.isChecked()) for n, a in acts.items()])
-check("... Draft is for a Word file of your own, and says so on a PDF", not acts["Draft"].isEnabled() and "Word file" in acts["Draft"].toolTip())
-acts["Effort outline"].trigger(); app.processEvents()
+check("... Deliverable Draft is for a Word file of your own, and says so on a PDF", not acts["Deliverable Draft"].isEnabled() and "Word file" in acts["Deliverable Draft"].toolTip())
+key = DTY.new_type(pg, [doc("Heron rates")["id"]], "Pricing Aid"); app.processEvents()
 d = doc("Heron rates")
-check("ticking Effort outline: the row says so, Outline is its tool, and the document keeps a new key", T.of(pg.lib, d) == ["outline"]
-      and d.get("outline") is True and t.item(row(d), 4).text() == "Effort outline" and t.item(row(d), 6).text() == "Outline", (T.of(pg.lib, d), d.get("outline")))
+check("New Type... puts a type of your own on the document", key == "own:Pricing Aid" and T.of(pg.lib, d) == [key] and d.get("own_type") == "Pricing Aid"
+      and t.item(row(d), 4).text() == "Pricing Aid", (T.of(pg.lib, d), t.item(row(d), 4).text()))
 m = DTY.tag_menu(pg, row(d), run=False); acts = {a.text(): a for a in m.actions() if a.text()}
-check("... Reference waits while the document has another type, and says why", not acts["Reference"].isEnabled() and "Untick" in acts["Reference"].toolTip())
-acts["Effort template"].trigger(); app.processEvents()
-check("a document may carry two types", T.of(pg.lib, doc("Heron rates")) == ["outline", "template"]
-      and t.item(row(doc("Heron rates")), 4).text() == "Effort outline, Effort template" and t.item(row(doc("Heron rates")), 6).text() == "Outline, Setup")
-DTY.set_type(pg, "outline", [d["id"]]); DTY.set_type(pg, "template", [d["id"]]); app.processEvents()
-check("unticking both: Reference again, and the keys are gone from the file", T.of(pg.lib, doc("Heron rates")) == ["reference"]
-      and "outline" not in doc("Heron rates") and "template" not in doc("Heron rates"))
+check("... it is offered from then on, ticked here, with Edit My Types...", list(acts) == SIX + ["Pricing Aid", "New Type...", "Edit My Types..."]
+      and [n for n, a in acts.items() if a.isChecked()] == ["Pricing Aid"], list(acts))
+ed = DTY.edit_types(pg, run=False)
+check("Edit My Types: renamed there, renamed on the document", ed.rename("Pricing Help") and T.names(pg.lib, doc("Heron rates")) == ["Pricing Help"])
+check("... a name that is taken is said and not used", not ed.rename("Reference") and "already" in ed.say.text(), ed.say.text())
+check("... removed: off the list, still on the document", ed.remove() and T.names(pg.lib, doc("Heron rates")) == ["Pricing Help"]
+      and "Pricing Help" not in [n for _k, n in T.offered(pg.lib)])
+ed.reject()
+doc("Heron rates").pop("own_type"); doc("Heron rates")["outline"] = True; doc("Heron rates")["template"] = True
+check("a document marked Effort outline before reads as a type of your own of that name", T.names(pg.lib, doc("Heron rates")) == ["Effort Outline", "Effort Template"],
+      T.names(pg.lib, doc("Heron rates")))
+for k in ("outline", "template"):
+    doc("Heron rates").pop(k)
+pg.lib.save(); pg.fill(); app.processEvents()
 n = DTY.set_type(pg, "customer", [d["id"]]); app.processEvents()
-check("Customer document takes Reference's place: Shred reads it", n == 1 and T.of(pg.lib, doc("Heron rates")) == ["customer"]
-      and pg.lib.role_of(doc("Heron rates")) == "matrix" and t.item(row(doc("Heron rates")), 6).text() == "Shred")
+check("Customer Doc takes Reference's place", n == 1 and T.of(pg.lib, doc("Heron rates")) == ["customer"]
+      and pg.lib.role_of(doc("Heron rates")) == "matrix")
 DTY.set_type(pg, "customer", [d["id"]]); app.processEvents()
 check("unticking a document's only type leaves No type, said on the row", T.of(pg.lib, doc("Heron rates")) == []
-      and t.item(row(doc("Heron rates")), 4).text() == "No type" and "no tool reads" in t.item(row(doc("Heron rates")), 4).toolTip())
+      and t.item(row(doc("Heron rates")), 4).text() == "No Type" and "tool" not in t.item(row(doc("Heron rates")), 4).toolTip())
 DTY.set_type(pg, "reference", [d["id"]]); app.processEvents()
 dv = doc("Heron Volume I")
 DTY.set_type(pg, "draft", [dv["id"]]); app.processEvents()
@@ -179,19 +170,19 @@ pg.select(dt["id"]); app.processEvents()
 rm = DS.row_menu(pg, run=False)
 top = [a.text() for a in rm.actions() if a.text()]
 sub = next(a.menu() for a in rm.actions() if a.text() == "Type")
-check("the right-click has Type, with the same eight; Purpose and Read as a draft are gone", "Type" in top and "Purpose" not in top
-      and "Read as a draft" not in top and [a.text() for a in sub.actions() if a.text()][:8] == [n for _k, n in T.TYPES], top)
-check("... and under them the Used by link, for the keyboard", [a.text() for a in sub.actions() if a.text()][8:] == ["Open Redlining"])
+check("the right-click has Type, with the same list; Purpose and Read as a draft are gone", "Type" in top and "Purpose" not in top
+      and "Read as a draft" not in top and [a.text() for a in sub.actions() if a.text()][:6] == SIX, top)
+check("... and no tool under them", not any(a.text().startswith("Open") for a in sub.actions()))
 from PySide6.QtGui import QCursor
 QCursor.setPos(t.viewport().mapToGlobal(t.visualItemRect(t.item(row(dt), 4)).topRight()) - __import__("PySide6.QtCore", fromlist=["QPoint"]).QPoint(3, -3))
 check("a click beside the tag only selects the row", DTY.clicked(pg, row(dt), 4) is None)
-check("... To redline is the word, here and where Redlining says it", [a.text() for a in sub.actions() if a.isChecked()] == ["To redline"]
-      and __import__("docmarks").RETURN_NAMES["redline"] == "To redline")
+check("... To redline is the word, here and where Redlining says it", [a.text() for a in sub.actions() if a.isChecked()] == ["Redline"]
+      and __import__("docmarks").RETURN_NAMES["redline"] == "Redline")
 
 # ------------------------------------------------------------------ Show
 cb = pg.type_f
 shows = [cb.itemText(i) for i in range(cb.count()) if cb.itemText(i)]
-check("Show: Every type, the eight types, then whose", shows == ["Every type"] + [n for _k, n in T.TYPES] + ["From the customer", "Internal"], shows)
+check("Show: Every type, the six types, then whose", shows == ["Every Type"] + SIX + ["From the customer", "Internal"], shows)
 
 
 def listed():
@@ -202,7 +193,7 @@ cb.setCurrentIndex(cb.findData("type:redline")); app.processEvents()
 one = listed()
 cb.setCurrentIndex(cb.findData("type:reference")); app.processEvents()
 refs = listed()
-cb.setCurrentIndex(cb.findData("type:outline")); app.processEvents()
+cb.setCurrentIndex(cb.findData("type:fill")); app.processEvents()
 none = listed()
 cb.setCurrentIndex(0); app.processEvents()
 check("Show lists one type's documents; Every type brings them all back", one == ["Heron teaming agreement"] and refs == ["Heron rates", "Relay handbook"]
@@ -212,14 +203,14 @@ check("the row is still five things and no More", len(pg.bar.commands) <= 5 and 
 # ------------------------------------------------------------------ a folder's type
 node = DT.find(pg, "p:06_Cost and Pricing")
 fm = DT.folder_menu(pg, node, run=False)
-files = next(a.menu() for a in fm.actions() if a.text() == "Files here are...")
+files = next(a.menu() for a in fm.actions() if a.text() == "Files Here Are...")
 fa = {a.text(): a for a in files.actions() if a.text()}
-check("a folder's right-click has Files here are..., with No type and the eight; a folder of his own starts with none",
-      list(fa) == ["No type"] + [n for _k, n in T.TYPES] and [n for n, a in fa.items() if a.isChecked()] == ["No type"], [(n, a.isChecked()) for n, a in fa.items()])
+check("a folder's right-click has Files here are..., with No Type and the six; a folder of his own starts with none",
+      list(fa) == ["No Type"] + SIX and [n for n, a in fa.items() if a.isChecked()] == ["No Type"], [(n, a.isChecked()) for n, a in fa.items()])
 check("... Trash and Made by the app have no such menu", DT.folder_menu(pg, DT.find(pg, DT.TRASH), run=False) is None)
-fa["File to submit"].trigger(); app.processEvents()
+fa["File to Submit"].trigger(); app.processEvents()
 check("setting it: the folder gives File to submit, and its tooltip says so", T.gives(pg.lib, "06_Cost and Pricing") == "submit"
-      and "A file put here is: File to submit" in DT.find(pg, "p:06_Cost and Pricing").toolTip(0), DT.find(pg, "p:06_Cost and Pricing").toolTip(0))
+      and "A file put here is: File to Submit" in DT.find(pg, "p:06_Cost and Pricing").toolTip(0), DT.find(pg, "p:06_Cost and Pricing").toolTip(0))
 check("... the files already there keep their types", T.of(pg.lib, doc("Heron rates")) == ["reference"])
 pdf(os.path.join(root, "06_Cost and Pricing", "Heron price sheet.pdf"), ["Price sheet", "Prices by line item."])
 w.watch_now()

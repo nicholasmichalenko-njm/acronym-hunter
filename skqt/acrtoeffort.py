@@ -219,7 +219,7 @@ def add_documents(tool, ddata, mpath, answer):
             diag.swallowed()
         put = "Drafts" if "Drafts" in F.places(lib) else None
         dlg = AD.AddDialog(tool, entries, lib, None, put, DO.options(M, lib), DO.several(M), kind="draft")
-        dlg.setWindowTitle(f"Add documents: {answer.get('into') or answer.get('name') or ''}".rstrip(": "))
+        dlg.set_home(answer.get("into") or answer.get("name") or "")
         tool._adddocs = dlg
         if answer.get("close"):
             return None

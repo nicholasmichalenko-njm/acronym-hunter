@@ -73,26 +73,19 @@ def window(paths, put_in=None):
 
 
 dlg = window([P1, P2], "")
-check("no type picked: the top line says no tool will read them", dlg.no_tool.isVisibleTo(dlg) and dlg.type.currentData() == "", dlg.no_tool.text())
-check("... and they can still be added", dlg.ok.isEnabled() and dlg.ok.text() == "Add 2 documents", dlg.ok.text())
-dlg.type.setCurrentIndex(dlg.type.findData("customer"))
-check("a type picked: the words go", not dlg.no_tool.isVisibleTo(dlg))
-dlg.rows[1]["typ"].pick("")
-check("one file set to No type says it on its own row", dlg.rows[1]["says"].text() == "No tool will read it." and dlg.rows[1]["says"].isVisibleTo(dlg)
-      and not dlg.no_tool.isVisibleTo(dlg) and not dlg.rows[0]["says"].isVisibleTo(dlg), dlg.rows[1]["says"].text())
-dlg.type.setCurrentIndex(dlg.type.findData("")); dlg.rows[0]["typ"].pick("customer"); dlg.rows[1]["typ"].pick("reference")
-check("every file has its own type: nothing is said on top", not dlg.no_tool.isVisibleTo(dlg))
+check("no type picked: nothing warns about it (4.337.0)", dlg.type_of(0) == "" and not any(r["says"].isVisibleTo(dlg) for r in dlg.rows))
+check("... and they can be added", dlg.ok.isEnabled() and dlg.ok.text() == "Add 2 Documents", dlg.ok.text())
 dlg.reject()
 
 dlg = window([P1, BAD], "")
 r = dlg.rows[1]
-check("an empty file is named at the door", r["what"].currentText() == "Cannot be read" and r["says"].text() == "Not read: it is empty.", (r["what"].currentText(), r["says"].text()))
-check("... and left out unless asked", dlg.ok.text() == "Add 1 document" and dlg.result_plan()[1]["choice"] == "skip", dlg.ok.text())
+check("an empty file is named at the door", r["what"].currentText() == "Cannot Be Read" and r["says"].text() == "Not read: it is empty.", (r["what"].currentText(), r["says"].text()))
+check("... and left out unless asked", dlg.ok.text() == "Add 1 Document" and dlg.result_plan()[1]["choice"] == "skip", dlg.ok.text())
 r["what"].setCurrentIndex(1)
-check("Add it anyway keeps the file, its reason still said", dlg.ok.text() == "Add 2 documents" and dlg.result_plan()[1]["choice"] == "new" and "empty" in r["says"].text(), dlg.ok.text())
+check("Add It Anyway keeps the file, its reason still said", dlg.ok.text() == "Add 2 Documents" and dlg.result_plan()[1]["choice"] == "new" and "empty" in r["says"].text(), dlg.ok.text())
 dlg.reject()
 dlg = window([BAD], "")
-check("only an unreadable file: Add waits, and nothing says pick a type", not dlg.ok.isEnabled() and not dlg.no_tool.isVisibleTo(dlg))
+check("only an unreadable file: Add waits", not dlg.ok.isEnabled())
 dlg.reject()
 
 print(f"AT THE DOOR 43130 {'PASS' if all(checks) else 'FAIL'} ({sum(checks)}/{len(checks)})")

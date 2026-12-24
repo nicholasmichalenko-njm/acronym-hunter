@@ -97,7 +97,7 @@ def folders(root):
     """The effort's or program's app data folder, then each program document's own."""
     top = os.path.join(root, FOLDER)
     try:
-        return [root] + [os.path.join(top, n) for n in sorted(os.listdir(top)) if n != NONE and os.path.isdir(os.path.join(top, n))]
+        return [root] + [os.path.join(top, n) for n in sorted(os.listdir(top)) if n != NONE and "_coming" not in n and os.path.isdir(os.path.join(top, n))]
     except OSError:
         return [root]
 
@@ -164,6 +164,8 @@ def open_session(ws, home, efforts, settings=None, doc=None):
     root = folder(ws, d["id"] if d else NONE)
     name = d["name"] if d else home[1]
     slot = os.path.join(root, SLOT)
+    if d is not None:                             # 4.329.1: work left under the number it had before, copied
+        __import__("programback").bring_back(ws, d)
     was = W.read_json(slot, None)
     s = S.AcronymSession(DocWorkspace(ws, root, name), list_path(root, name), efforts, settings)
     s.doc, s.home = d, tuple(home)
@@ -180,7 +182,7 @@ def open_session(ws, home, efforts, settings=None, doc=None):
             s.effort.name = name
             s._save_list_now(s.effort, backup=False)
     if not isinstance(was, dict) or was.get("name") != name:
-        W.write_json(slot, {"format": FORMAT, "name": name})
+        W.write_json(slot, dict(was if isinstance(was, dict) else {}, format=FORMAT, name=name))
     s.effort.name = name
     sync(s)
     return s

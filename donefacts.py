@@ -51,13 +51,12 @@ def customer_rows(ws):
 # ------------------------------------------------------------------ the customer's side
 def _documents(ws, effort_path, M):
     import navsteps as NS
-    import typemarks as T
     lib = _lib(ws)
     docs = [d for d in lib.all if d.get("versions")]
     if not docs:
         return {}
     unsure = {d["id"] for d in lib.undecided()}
-    left = sum(1 for d in docs if d["id"] in unsure or not T.of(lib, d))
+    left = sum(1 for d in docs if d["id"] in unsure)
     changes = NS.changes_left(ws)
     more = sum(len(d["versions"]) - 1 for d in lib.docs)
     return {"typed": {"left": left, "total": len(docs)},

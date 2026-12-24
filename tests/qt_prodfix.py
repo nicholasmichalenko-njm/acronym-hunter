@@ -252,6 +252,7 @@ w.go("record"); app.processEvents(); w.record_page.types.type_picked("white_pape
 check("3.8 (4.79.0: on Effort Settings): the effort type is set, with that type's default profile",
       (w.ws.get("prod_std", {}) or {}).get("effort_type") == "white_paper" and (w.ws.get("prod_std", {}) or {}).get("type"))
 # ------------------------------------------------------------------ 3.9.0: every draft at once, findings workbook
+w.open_effort("Osprey"); app.processEvents()                 # 4.338.0: the page lists the open effort's own drafts only
 w.go("fixcopy"); app.processEvents()
 pg.refresh(); app.processEvents()
 before_all = {pg.files.item(i).data(Qt.UserRole): sha(pg.files.item(i).data(Qt.UserRole)) for i in range(pg.files.count())}

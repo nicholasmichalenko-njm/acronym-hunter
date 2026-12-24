@@ -10,6 +10,20 @@ WHATS_NEW = {
                 "Feet and inches has its own rule (your pick of 2026-12-23, \"Set it on Rules\"): straight marks, such as 6'2\", or words, such as 6 ft 2 in. "
                 "It starts on straight marks, and each effort can change it.",
                 "Rules now names the right Word tool on every row, and the 1990s is no longer read as a number touching its unit."],
+    "4.338.0": ["A document's right-click is short, the same few lines each time. What only some documents have is in Details... (source, short name, kind, date, draft of, tags).",
+                "Move To... takes a document, or several, to another effort or a program, with its versions and its acronym work; or to a folder here, or the Acronym Finder.",
+                "Add New Version... also replaces the file of the version you have.",
+                "Every tool has the same Select a Document list, read from Documents. The document you were just working on is ready to pick in the next tool; nothing runs by itself.",
+                "Graphics Review takes pictures from Documents, and the pictures inside a Word or PowerPoint document.",
+                "Fixed: after you opened another effort or a program, Copy Review, Readability, Check a Draft and Fix a Copy still listed the drafts of the one before."],
+    "4.337.0": ["Add Documents shows each file's own Type and Folder (your pick of 2026-12-23: \"Each file shows its own\"). With two or more files, Set All Files To fills in "
+                "every row. The line at the top that every row followed is gone.",
+                "Documents of a program go to Program Documents. No folder is asked, and a program has its own types: ECN Report, Engineering Report, Test Document, "
+                "Specification, Briefing and Reference.",
+                "An effort has six types: Customer Doc, Deliverable Draft, Redline, Form to Fill In, File to Submit and Reference. Type a name in the Type list to make your own, for "
+                "efforts or for programs. Edit My Types... renames and removes them. Effort outline and Effort template are now types of your own.",
+                "A Customer Doc has its stage beside it: Draft, Final or Amendment with its number. Each can be a version of the same document, ready to compare.",
+                "The Used By column is gone, and nothing says that no tool will read a file."],
     "4.336.0": ["Words and Terms is one page and one table (your pick of 2026-12-23). The lists are at the left, with how many each holds: Banned Phrases, "
                 "Wall of Truth, Custom Dictionaries, Acronym Database, Exclusion Lists, Ordinary Words and Misread Text Fixes. Pick one and change it at the right.",
                 "Every list has the same buttons: Search, Add, Remove, Undo, Open in Excel and More. Click a cell to change it, and it is saved at once. Undo "
@@ -48,6 +62,10 @@ WHATS_NEW = {
                 "Topics are yours to name and color. Six start every effort, kept under Global Lists; an effort can add its own.",
                 "The Tools menu is gone. Make a Word File from a PDF and Full Text are on Documents and on the start page, Themes and Shred Accuracy are "
                 "on Shred, and the Training library is in Settings."],
+    "4.329.1": ["Fixed: a program's documents stay as you labeled them. The app's folder check took them for its own files, dropped them, and added them back as "
+                "Customer documents with Shred on them. The ones it changed have no type again.",
+                "Fixed: the acronym work on those documents comes back when you open the document on Acronyms. It was still saved. A decision you made since stays.",
+                "Fixed: Select a file on Acronyms no longer freezes the window. A large document is read much faster, and the window says which file and picture it is reading."],
     "4.329.0": ["On Where Things Stand, a new draft's row now says how far the last draft got, such as Draft 1 was 100%. Draft 2 is not checked yet.",
                 "It shows for Technical Edit, Formatting and Acronyms, and for the draft itself under By Document, until you run the tool on the new draft."],
     "4.328.0": ["What you know about the customer now goes where it is needed (your pick of 2026-12-23: \"Author files and Submission Check\"). An author's file says the contract "

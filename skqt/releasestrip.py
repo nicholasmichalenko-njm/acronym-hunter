@@ -17,7 +17,7 @@ NEW_PACKAGE = "New package..."
 STRIP = "strip"
 
 
-class _Number(QSpinBox):
+class Number(QSpinBox):
     """A release's number; an amendment's shows its four digits (0002)."""
 
     four = False
@@ -52,7 +52,7 @@ class ReleaseStrip(QWidget):
         for k in DP.KINDS:
             self.kind.addItem(k)
         h.addWidget(self.kind)
-        self.num = _Number(); h.addWidget(self.num)
+        self.num = Number(); h.addWidget(self.num)
         h.addWidget(D.label("on", "label", wrap=False))
         self.date = QDateEdit(QDate.currentDate()); self.date.setCalendarPopup(True); self.date.setDisplayFormat("MMM d, yyyy")
         self.date.setToolTip("The date the customer issued it")
