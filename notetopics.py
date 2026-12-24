@@ -128,7 +128,8 @@ def _add(rows, name, color):
     name = _clean(name)
     if not name or rows is None:
         return None, None
-    t = next((x for x in rows if x["name"].casefold() == name.casefold()), None)
+    same = [x for x in rows if x["name"].casefold() == name.casefold()]
+    t = next((x for x in same if not x.get("gone")), same[0] if same else None)     # a live one counts before one taken away
     if t is not None and not t.get("gone"):
         return None, None
     if t is None:
