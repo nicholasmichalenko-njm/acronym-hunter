@@ -514,6 +514,7 @@ def make(M, folder, config_dir, ws=None, effort_name="", info=None, when=None, c
     "check", "plan"}]; a volume without a template file is left out (Make the setup makes it as before)."""
     import setupdoc as SD
     import setuptemplate as ST
+    import templatelink as TK
     when = when or datetime.datetime.now()
     tag, stamp = when.strftime("%Y-%m-%d_%H%M"), when.strftime("%Y-%m-%d %H:%M")
     P, inh, B = SD.placed_in(M), SD.inherited_sections(M), SD.by_id(M)
@@ -536,7 +537,8 @@ def make(M, folder, config_dir, ws=None, effort_name="", info=None, when=None, c
         part = "" if len(groups) == 1 else "_" + SD._safe(vname)
         path = os.path.join(folder, f"{stem}_Response_Setup{part}_{tag}.docx")
         res = write(tpath, path, dm, da, df, opts, picks, {"StationkeeperMatrix": M.name or "", "StationkeeperSetupExported": stamp,
-                                                          "StationkeeperSetupPart": vname, "SK Template": os.path.basename(tpath)})
+                                                          "StationkeeperSetupPart": vname, "SK Template": TK.name_of(tpath)})
+        TK.link(path, tpath)                           # QP-2: its author sees the template's Quick Parts in Word
         req = []
         skip = ST.skip_kinds(opts)
         if "rfp" not in skip:

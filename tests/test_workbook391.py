@@ -132,6 +132,12 @@ for k, v in list(pg["chars"].items()):
 pg["looks"]["AA Compliance"] = {"bold": True}
 paras = WB.paragraphs(book, prof, pg)
 out2 = WB.write(paras, pg, os.path.join(tmp, "out", "Setup on template.docx"), template=tpl)
+import templatelink as TK, prodtemplate as PT, prodrules as PRL
+dotx = PT.make(dict(PRL.for_effort(tempfile.mkdtemp()), _template_name="Kestrel Volume I"), os.path.join(tmp, "Templates")).copy
+out3 = WB.write(paras, pg, os.path.join(tmp, "out", "Setup on a dotx.docx"), template=dotx)
+check("QP-2: the setup is attached to its template and holds its name", TK.linked(out3) == os.path.abspath(dotx) and TK.name_in(out3) == "Kestrel Volume I",
+      (TK.linked(out3), TK.name_in(out3)))
+check("QP-2: one made on a Word document or on nothing is not (Word attaches only templates)", TK.linked(out) == TK.linked(out2) == "")
 with zipfile.ZipFile(out2) as z:
     doc = z.read("word/document.xml").decode(); sty = z.read("word/styles.xml").decode()
 check("the template's own style is used by name", '<w:rStyle w:val="TeamCompliance"/>' in doc and sty.count("AA Compliance") == 1)

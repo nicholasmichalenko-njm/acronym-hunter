@@ -82,7 +82,7 @@ TEMPLATES IN THE MENU (4.28.0)
     None of them needs an effort open.
   - Page Layout is Formatting and Layout on one screen, with one list at the left. The page first: page setups,
     pagination, headers and footers, sections, the contents. Then text and tables: theme, font sets, heading
-    numbering, lists, table styles, table looks, captions.
+    numbering, lists, table looks, captions.
   - Page Layout has one Save on its face. Right-click an item for the rest: Rename, Effort types, Status, Compare,
     Put in a standard, Take out, Draw with Word, Allowed styles, Save as a new version, Undo changes.
   - Quick Parts is the page that was Parts: covers, marking pages, title pages, front matter, back covers and
@@ -2624,7 +2624,7 @@ CHANGE A PART (3.98.0)
   - Right-click a Quick Part, Change it...: three ways, each saved as a new version (the one before stays).
     1. The style first: the styles it names (change them on Styles and every part follows) and any formatting typed
        into it, which the styles cannot change: Let the styles decide takes it out.
-    2. Make a variant: cell padding, the table's width, its column widths, its rows' height, its table style, a
+    2. Make a variant: cell padding, the table's width, its column widths, its rows' height, a
        paragraph style swapped for another; named, and into a part set.
     3. In Word: Open in Word opens the part on its own; Bring back as a new version reads what Word saved.
   - Paragraph and character styles are on Styles only: right-click a style, Every value..., to see and change every
@@ -3756,8 +3756,7 @@ MAKE TEMPLATES BUILDS THE STRUCTURE (3.30.1)
   - Divider pages (page breaks around a centered title), placeholders (an unnumbered heading and its planned pages),
     unnumbered headings (numbering off), and Word sections of their own: a section break with the template's page
     setup, turned for landscape.
-  - Quick Parts placed in a section go in as AUTOTEXT fields (Word fills them when fields update); table styles as a
-    sample table in the style.
+  - Quick Parts placed in a section go in as AUTOTEXT fields (Word fills them when fields update).
   - Appendices go on their own heading styles, Appendix Heading 1 to 9 (added to the template when it has none), so
     the response keeps all nine heading levels.
   - Export the setup builds the same in the plain documents.
@@ -5988,6 +5987,22 @@ NUMBERS SUCH AS TABLE 2-7 (4.342.0)
   - Copy Review leaves those numbers alone: no en dash in Table 2-1, Figures 2-1 and 2-2, or Tables 2-1 to 2-6. Word does the
     same from Stationkeeper Macros 1.65.0.
 
+QUICK PARTS YOU CAN DEPEND ON (4.343.0 and 4.344.0)
+  - On Quick Parts each row shows the part's picture, name, category and the menu it has in Word. Rename changes the name
+    everywhere: the list, the part sets and every template made from then on.
+  - Edit in Word opens the part itself. Save it there, then press Save Back: the styles, lists, headers and pictures come
+    with it. The version before is kept.
+  - A template gets each Quick Part with the styles it needs. Captions and page numbers inside a part follow Formatting.
+  - A setup is attached to the template it was made from, so its authors find the effort's Quick Parts in Word. Moving or
+    deleting that template breaks the link; Word then shows its own Quick Parts only.
+  - A table's design is its Quick Part, kept as you drew it. Word's own table styles are not used, asked for or checked.
+  - Stationkeeper Macros 1.66.0 works from the same list. Quick Parts finds one, puts it in, saves the selection as one and
+    updates the ones in a document that have changed. Fix This Table gives a table a table Quick Part's look. Fix Numbers
+    makes caption and page numbers follow Formatting.
+  - Word changes a document only when the template it is attached to and the template named in the file are both the
+    effort's. On any other template it changes nothing on its own and says why.
+  - A Quick Part saved in Word comes to this effort's list the next time the effort is open here, marked Added from Macro.
+
 RANGES OF TABLES AND FIGURES (4.345.0)
   - Technical Editing > Copy Review, kind Cross-references, checks a range or list as one: Tables 2-1 through 2-6, or
     Tables 2-1, 2-3, and 2-4. Figures, exhibits and this draft's own sections are checked the same way.
@@ -6006,3 +6021,11 @@ THE FIELD CHECK (4.346.0)
   - It reads the text, tables, text boxes, headers, footers and notes. The same field in several headers is one finding.
   - It only reports. Accept puts a comment in the edited copy; you correct the field in Word.
   - Each of the six is a switch on Rules, Technical Editing.
+
+FIELDS BY WHAT THEY DO (4.347.0)
+  - Rules > Field recipes > Field by What It Does... lists fields in plain words. Pick one, answer what it asks (which
+    heading, which word, which number to start at), and see what it shows. See the code shows the code.
+  - Add to Quick Parts keeps it on the open effort's Quick Parts, in the category Fields, and on Field recipes. With no
+    effort open it goes on the Global ones. The next template made has it.
+  - A range of tables, and a reference with its page, are made in Word, where the tables are.
+  - Word reads the same list from the effort's Stationkeeper Data folder.

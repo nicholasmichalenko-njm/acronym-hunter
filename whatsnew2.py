@@ -1,6 +1,48 @@
-"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.31.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
+"""What changed in the 2.x, 3.0.x to 3.14.0, 3.24.0 to 3.29.1 (moved in 4.262.0), 3.30.0 to 3.32.0 (moved in 4.274.0), 3.33.0 to 3.36.0 (moved in 4.293.0), 3.37.0 to 3.98.0 (moved in 4.303.0 to 4.328.0), 4.0.0 to 4.10.0 (4.139.0 and 4.140.0 moved those here) and 4.24.0 to 4.36.0 versions, in the user's words; whatsnew.py adds them after the later ones (4.59.1). Text only."""
 
 OLDER = {
+    "4.36.0": ["Effort Formatting shows where the effort's standards differ from the Global Standards: each difference on "
+               "its own row, in color, with this effort's value and the Global value side by side.",
+               "The effort's own value is the one in use. Choose Global on a row to use the Global value there, and "
+               "This effort to go back. Neither value is lost, so each choice is made and unmade in one click.",
+               "See the changes..., Take for this effort and Send to the Global Standards are gone from the effort."],
+    "4.35.1": ["Create another version... on a style's row makes another style of the same name for the sets you tick, "
+               "such as a tighter Body for Page-limited RFP. A set holds one style of a name, and the two are told apart "
+               "by their sets. Each has its own history; a change reaches the sets on that version and only those.",
+               "Bring in from a file on Styles shows each value a document would change in a style you have, before "
+               "anything changes. Two ways: Only what differs (your style keeps everything else) or Everything the "
+               "document has (your style becomes the document's).",
+               "A style brought in over one you have is that style's new latest version, for every set that uses it. "
+               "Keep both and Skip stay on the row; Bring in no longer waits for an answer on each."],
+    "4.35.0": ["A style has one history. Each saved change is a new version, and the latest is the one in use in every "
+               "set that uses the style. For a different look in one set, use Duplicate...",
+               "Versions... on a style's row lists every version, latest first, with when, who and what changed. "
+               "Restore this version puts an earlier one on top as a new version; nothing is removed.",
+               "More > Restore every style as of... takes every style back to a time you pick, after showing which "
+               "would change. More > Undo the restore puts back what was latest."],
+    "4.34.0": ["Global Standards has its own page, in the menu beside Settings. It opens whether or not an effort is open "
+               "and always changes the Global Standards; an open effort keeps its own standards.",
+               "A change saved there reaches everyone at once: no Update button. Other PCs get it the next time they "
+               "open Stationkeeper. The number is in the window's title on every PC.",
+               "Who has it: each PC that reads the linked folder leaves its own line, with the version it is on.",
+               "Save a file to share... writes the Global Standards in one file for a PC with no shared folder."],
+    "4.33.1": ["A style's form names its numbering: a heading level's style says Heading numbering and its level, a list "
+               "level's style says which list. Change the numbering... opens that scheme in the standards, where every "
+               "level of it is set; your saved schemes stay in the library."],
+    "4.33.0": ["Global Standards: Install a file... on Settings > Global Standards takes a version on a PC with no linked "
+               "folder. Each update writes the version's file (Global Standards version N.skgs) beside its folder. The "
+               "file is checked whole before anything on the PC changes.",
+               "After a version is taken, the card says what it changed on this PC. What changed... lists each change "
+               "with who updated and when; Mark as seen closes it.",
+               "A PC with no linked folder and no version says it runs on the built-in starter, with the two ways in."],
+    "4.32.0": ["An effort's standards are its own set. The first time an effort opens it is given the Global Standards as "
+               "they are on this PC; from then on a change on a standards page while the effort is open changes that "
+               "effort only. The line under the page's title says which set a change goes to.",
+               "Effort Formatting has an Effort Standards card: where the set came from, what the effort changed, and "
+               "when the Global Standards have changed since. See the changes... lists each value; Take for this effort takes "
+               "them, and nothing is taken until you say so.",
+               "A change made in an effort reaches the Global Standards only by name: See the changes... > Send to the Global "
+               "Standards. With no effort open, the standards pages change the Global Standards as before."],
     "4.31.0": ["Global Standards, step 2: Settings > Global Standards has Link a folder... (a SharePoint library synced to this PC, "
                "or any folder). A PC takes a newer version when the app opens, or at once with Use it now. What the PC itself "
                "had changed is kept in a dated backup and named once.",

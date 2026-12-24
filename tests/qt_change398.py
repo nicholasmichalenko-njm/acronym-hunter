@@ -1,7 +1,7 @@
 """3.98.0 offscreen: Change a part (canvas "Libraries and Sets", board 5). On Parts, a Quick Part's row: Change it... opens
 the three ways: the style first (the styles it names; typed formatting and Let the styles decide), Make a variant
-(padding, widths, row height, a paragraph style swapped, named, into a set), and in Word (Open in Word, Bring back as a
-new version). Each is a new version on the part's row; the one before stays. Quick Parts are by kind (Tables, Callouts,
+(padding, widths, row height, a paragraph style swapped, named, into a set), and in Word (Edit in Word, then Save Back on
+its row). Each is a new version on the part's row; the one before stays. Quick Parts are by kind (Tables, Callouts,
 Headers and footers); the Quick Parts tab is gone from Standards. Styles: Every value... opens Formatting on the style.
 Fictional (Kestrel)."""
 import os, sys, tempfile, zipfile
@@ -60,10 +60,16 @@ cd2 = pp.change("q:" + new["id"], run=False)
 check("Nothing different: nothing saved", cd2.save_variant() is None)
 out = cd2.open_word()
 check("3 Open in Word: the part on its own", out and out.endswith(".docx") and os.path.isfile(out))
-back = cd2.bring_back(out); app.processEvents()
-check("... Bring back as a new version", back is not None and back["family"] == th["family"] and int(back["version"]) == 3)
+import zipfile as _z
+_f = {n: _z.ZipFile(out).read(n) for n in _z.ZipFile(out).namelist()}
+with _z.ZipFile(out, "w") as _o:
+    for _n, _b in _f.items():
+        _o.writestr(_n, _b.replace(b"RFP 123", b"RFP 456"))
+from skqt import partrow
+back = partrow.save_back(pp, "q:" + new["id"]); app.processEvents()
+check("... Save Back keeps it as a new version", back is not None and back["family"] == th["family"] and int(back["version"]) == 3)
 pp.rows.clearSelection(); pp.rows.item(pp.row_ids.index(pp.cur)).setSelected(True)
-check("the row's menu", [a.text() for a in pp.row_menu(run=False).actions()][:2] == ["Change it...", "Open in Word"])
+check("the row's menu", [a.text() for a in pp.row_menu(run=False).actions()][:2] == ["Change it...", "Draw with Word"])
 # Styles: Every value...
 w.go("styles"); app.processEvents()
 st = w.styles_page

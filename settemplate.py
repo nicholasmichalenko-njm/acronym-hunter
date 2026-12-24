@@ -67,7 +67,9 @@ def fingerprint(place, rows):
                 {str(e.get("file")) for e in (std.get("quick_parts") or {}).get("entries") or [] if e.get("file")}
         blob.append([name, {k: std.get(k) for k in keys}, sorted((f, _sha(os.path.join(std["_parts_dir"], f))) for f in files)])
     with place.here():
-        held = sorted((i["kind"], i["id"], str(i.get("hash") or "")) for i in TL.Library(place.config_dir).items if i["kind"] in ("style", "quickpart"))
+        lib = TL.Library(place.config_dir)
+        held = sorted((i["kind"], i["id"], str(i.get("hash") or "")) for i in lib.items if i["kind"] in ("style", "quickpart"))
+        held += lib.placed()
     return hashlib.sha256(json.dumps([blob, held], sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
 

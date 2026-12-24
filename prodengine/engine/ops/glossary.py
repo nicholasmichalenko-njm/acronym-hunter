@@ -40,7 +40,7 @@ def entries(pkg):
 
 
 def find(pkg, name, category=None):
-    hits = [e for e in entries(pkg) if e["name"] == name and (category is None or e["category"] == category)]
+    hits = [e for e in entries(pkg) if e["name"] == name and (category is None or (e["category"] or "") == category)]
     if len(hits) != 1:
         raise Refused(f"Quick Part {name!r} found {len(hits)} times; give the category too.")
     return hits[0]
@@ -213,7 +213,7 @@ def _numbering_part(pkg, part):
     return next((t for (typ, t, mode) in pkg.rels_of(part).values() if typ.endswith("/numbering") and mode != "External"), None)
 
 
-def _copy_numbering(src, sg, dst, dg, dp):
+def _copy_numbering(src, sg, dst, dg, dp, idmap=None):
     """3.24.0: the list definitions an entry uses (w:num and its w:abstractNum) copied into the destination glossary's
     numbering part under new ids, and the entry's numId values changed to them. Returns '' or why it could not."""
     sn = _numbering_part(src, sg) or src.word_part("/numbering")
@@ -253,6 +253,7 @@ def _copy_numbering(src, sg, dst, dg, dp):
             na = max(used_abs | {-1}) + 1; used_abs.add(na)
             nn = max(used_num | {0}) + 1; used_num.add(nn)
             ab2 = copy.deepcopy(ab); ab2.set(q("abstractNumId"), str(na))
+            _swap_ids(ab2, idmap or {})                # a level names its style by id
             for x in ab2.findall("w:nsid", NS) + ab2.findall("w:tmpl", NS):
                 ab2.remove(x)
             first_num = droot.find("w:num", NS)
@@ -266,8 +267,93 @@ def _copy_numbering(src, sg, dst, dg, dp):
     return ""
 
 
+# ---------------------------------------------------------------- styles by name (QP-1)
+STYLE_REFS = (q("pStyle"), q("rStyle"), q("tblStyle"))
+_IN_STYLES = (q("basedOn"), q("next"), q("link"))
+
+
+def style_key(el):
+    """What tells one style from another in Word: its kind and its name, whatever its case."""
+    nm = el.find("w:name", NS)
+    return el.get(q("type")) or "paragraph", ((nm.get(q("val")) if nm is not None else None) or el.get(q("styleId")) or "").casefold()
+
+
+def _swap_ids(root, idmap):
+    n = 0
+    for el in root.iter(*STYLE_REFS, *_IN_STYLES, q("styleLink"), q("numStyleLink")):
+        new = idmap.get(el.get(q("val")))
+        if new and new != el.get(q("val")):
+            el.set(q("val"), new); n += 1
+    return n
+
+
+def _style_map(sroot, *droots):
+    """{style id in sroot: the id it has in the first of droots that has its name}. An id that means another style there
+    is replaced by a new one. Only ids that change are in it."""
+    taken, by_key, out = set(), {}, {}
+    for d in droots:
+        for s in d.findall("w:style", NS):
+            taken.add(s.get(q("styleId")))
+            by_key.setdefault(style_key(s), s.get(q("styleId")))
+    mine = {s.get(q("styleId")) for s in sroot.findall("w:style", NS)}
+    for s in sroot.findall("w:style", NS):
+        sid, hit = s.get(q("styleId")), by_key.get(style_key(s))
+        if hit is None and sid in taken:
+            k = 1
+            while f"{sid}SK{k}" in taken | mine:
+                k += 1
+            hit = f"{sid}SK{k}"; taken.add(hit)
+        if hit and hit != sid:
+            out[sid] = hit
+    return out
+
+
+def stories_of(pkg, g):
+    """The Quick Parts' own part and the headers and footers their sections use."""
+    return [pkg.tree(g)] + [pkg.tree(t) for (typ, t, mode) in pkg.rels_of(g).values()
+                            if mode != "External" and typ.endswith(("/header", "/footer")) and pkg.has(t)]
+
+
+def match_styles(pkg, g, gstyles, mroot):
+    """The Quick Parts' styles take the ids the template (mroot) has for the same names, and a name is there once."""
+    groot = pkg.tree(gstyles)
+    idmap = _style_map(groot, mroot)
+    seen = set()
+    for s in list(groot.findall("w:style", NS)):
+        new = idmap.get(s.get(q("styleId")), s.get(q("styleId")))
+        if new in seen:
+            groot.remove(s); pkg.mark_part(gstyles)
+            continue
+        seen.add(new)
+        if new != s.get(q("styleId")):
+            pkg.mark(s); s.set(q("styleId"), new)
+        if any(idmap.get(x.get(q("val"))) for x in s.iter(*_IN_STYLES)):
+            pkg.mark(s); _swap_ids(s, idmap)
+    if not idmap:
+        return idmap
+    for name in [g] + [t for (typ, t, mode) in pkg.rels_of(g).values() if mode != "External" and typ.endswith(("/header", "/footer", "/numbering"))]:
+        if pkg.has(name) and any(idmap.get(x.get(q("val"))) for x in pkg.tree(name).iter(*STYLE_REFS, q("styleLink"), q("numStyleLink"))):
+            pkg.touch(name)
+            for x in pkg.tree(name).iter(*STYLE_REFS, q("styleLink"), q("numStyleLink")):
+                if idmap.get(x.get(q("val"))):
+                    pkg.mark(x)
+            _swap_ids(pkg.tree(name), idmap)
+    return idmap
+
+
+def copy_list_of_style(src, sg, dg, st, dst=None, idmap=None):
+    """A style that numbers its paragraphs brings the list it uses, under a new number; one whose list cannot be found
+    loses the reference, so it never takes another list's numbers."""
+    np = st.find("w:pPr/w:numPr", NS)
+    if np is None or np.find("w:numId", NS) is None:
+        return
+    if _copy_numbering(src, sg, dst if dst is not None else src, dg, st, idmap):
+        np.getparent().remove(np)
+
+
 def op_provision(dst, src_path, names):
-    """Copy Quick Parts from a source template into dst, with their pictures and styles.
+    """Copy Quick Parts from a source template into dst, with their pictures and styles (matched by name, QP-1).
+    names: entry names, or {"entry", "entry_category", "name", "category", "gallery"} to give one another name or place.
     Never replaces: an entry with the same name+category+gallery stops the copy of that entry."""
     src = Package(src_path)
     sg = gloss_part(src)
@@ -285,21 +371,32 @@ def op_provision(dst, src_path, names):
     dstyles_part = next((v[1] for v in dst.rels_of(dg).values() if v[0].endswith("/styles")), None)
     copied, skipped, media = [], [], []
     RNS = f"{{{R}}}"
+    idmap = _style_map(src.tree(sstyles_part), dst.tree(dstyles_part)) if sstyles_part and dstyles_part else {}
     for n in names:
-        e = find(src, n)
-        key = (e["name"], e["category"], e["gallery"])
+        want = n if isinstance(n, dict) else {"entry": n}
+        cat = want.get("entry_category")
+        if cat is not None and not any(x["name"] == want["entry"] and (x["category"] or "") == cat for x in entries(src)):
+            cat = None                                 # its category was changed in the app before QP-1: by its name alone
+        e = find(src, want["entry"], cat)
+        n = want.get("name") or e["name"]
+        key = (n, want.get("category") or e["category"], want.get("gallery") or e["gallery"])
         if key in have:
             skipped.append((n, "name conflict"))
             continue
         dp = copy.deepcopy(e["el"])
+        dpr = dp.find("w:docPartPr", NS)               # QP-1: the name, category and menu it has in this template
+        _set(dpr, ["name"], key[0])
+        for tag, v in (("name", key[1]), ("gallery", key[2])):
+            if v:
+                _set(dpr, ["category", tag], v)
         if dp.find(".//w:numPr", NS) is not None:      # 3.24.0: its list numbering comes along, renumbered
-            why = _copy_numbering(src, sg, dst, dg, dp)
+            why = _copy_numbering(src, sg, dst, dg, dp, idmap)
             if why:
                 skipped.append((n, why))
                 continue
         # every relationship the entry uses (r:id, r:embed, r:link ...) is copied and renumbered
         unsupported = None
-        remap = {}
+        remap, stories = {}, []
         for el in dp.iter():
             for attr, old in list(el.attrib.items()):
                 if not attr.startswith(RNS):
@@ -325,8 +422,8 @@ def op_provision(dst, src_path, names):
                     elif typ.endswith(("/header", "/footer")):
                         # 3.22.0: a part that carries its own section (a landscape or tabloid page) keeps its headers and
                         # footers: each is copied with the pictures it uses
-                        rr.set("Target", posixpath.relpath(_copy_story(src, dst, tgt, typ.rsplit("/", 1)[-1], media),
-                                                           posixpath.dirname(dg)))
+                        stories.append(_copy_story(src, dst, tgt, typ.rsplit("/", 1)[-1], media))
+                        rr.set("Target", posixpath.relpath(stories[-1], posixpath.dirname(dg)))
                     else:
                         grels.remove(rr)
                         unsupported = f"embedded {typ.rsplit('/', 1)[-1]} part; not supported by provision yet"; break
@@ -346,18 +443,23 @@ def op_provision(dst, src_path, names):
             ss, ds = src.tree(sstyles_part), dst.tree(dstyles_part)
             have_ids = {s_.get(q("styleId")) for s_ in ds.findall("w:style", NS)}
             by_id = {s_.get(q("styleId")): s_ for s_ in ss.findall("w:style", NS)}
-            need = {el.get(q("val")) for el in dp.iter(q("pStyle"), q("rStyle"), q("tblStyle"))}
-            todo = list(need)
+            roots = [dp] + [dst.tree(t) for t in stories if dst.has(t)]
+            todo = [el.get(q("val")) for x in roots for el in x.iter(*STYLE_REFS)]
+            for x in roots:
+                _swap_ids(x, idmap)
             while todo:  # follow basedOn, next and link chains
                 sid_ = todo.pop()
                 st_ = by_id.get(sid_)
-                if st_ is None or sid_ in have_ids:
+                if st_ is None or idmap.get(sid_, sid_) in have_ids:
                     continue
                 dst.touch(dstyles_part)
                 new_st = copy.deepcopy(st_)
+                copy_list_of_style(src, sg, dg, new_st, dst, idmap)
+                new_st.set(q("styleId"), idmap.get(sid_, sid_))
+                _swap_ids(new_st, idmap)
                 ds.append(new_st)
                 dst.mark(new_st)
-                have_ids.add(sid_)
+                have_ids.add(idmap.get(sid_, sid_))
                 for tag in ("basedOn", "next", "link"):
                     x = st_.find(f"w:{tag}", NS)
                     if x is not None:

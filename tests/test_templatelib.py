@@ -75,8 +75,8 @@ check("an item goes into the standard being edited: a style, a Quick Part with i
 s2 = PRL.merge(std, work); s2["_parts_dir"] = PP.parts_dir(cfg)
 tj = PT.make(s2, os.path.join(tmp, "out"))
 got = {(e["name"], e["category"], e["gallery"]) for e in QP.read(tj.copy)}
-check("the standard's template carries them", ("01 Volume cover" if False else qps[0]["base_name"], "01 Covers", "docParts") in got
-      or any(e[1] == "01 Covers" and e[2] == "docParts" for e in got), got)
+check("the standard's template carries them", ("01 Volume cover" if False else qps[0]["base_name"], "01 Covers", "coverPg") in got
+      or any(e[1] == "01 Covers" and e[2] == "coverPg" for e in got), got)
 
 # ---------------------------------------------------------------- hidden text styles and documents
 std3 = PRL.for_effort(tempfile.mkdtemp())

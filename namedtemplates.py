@@ -157,7 +157,8 @@ def fingerprint(config_dir, t, data=None, lib=None):
     rec = TS.recipe(std)
     held = {sid: list((SL.get_set(lib, sid) or {}).get("items") or []) for sid in rec["style_sets"] + [rec["setup_set"], rec["part_set"]] if sid}
     keep = {k: v for k, v in std.items() if not str(k).startswith("_") and k != "name"}
-    return hashlib.sha256(json.dumps([keep, held], sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
+    moved = lib.placed([x[2:] if str(x).startswith("q:") else x for its in held.values() for x in its])
+    return hashlib.sha256(json.dumps([keep, held] + ([moved] if moved else []), sort_keys=True, default=str).encode("utf-8")).hexdigest()[:16]
 
 
 def words(config_dir, t, lib=None):

@@ -601,6 +601,8 @@ def make_all(M, folder, config_dir, ws=None, effort_name="", info=None, when=Non
             import diag
             diag.swallowed()
         designs = section_designs(M, config_dir, std, vname, path)        # 3.87.0: the picked Section designs, filled
+        import templatelink as TK
+        TK.link(path, job.copy, ver)                   # QP-2: last, so what writes the file again above cannot lose it
         out.append({"volume": vname, "template": job.copy, "setup": path, "version": ver, "validation": getattr(job, "validation", None),
                     "template_name": tname, "designs": designs})
     if not record:
