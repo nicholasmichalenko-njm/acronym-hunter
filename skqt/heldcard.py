@@ -13,7 +13,7 @@ import re
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QRadioButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QRadioButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 import acrdoubt as DB
 import diag
@@ -23,7 +23,7 @@ ON_LIST, NEW, TEXT = "In Effort List", "New", "Found in Text"       # the tags, 
 SAID = "Found in this document"
 PICK, CHOOSE, ANOTHER = "Pick a Meaning Above", "Choose Meaning", "Add as Another Meaning"
 SHOWN = 3               # past this many the choices scroll
-WIDE, TALL = 340, 170   # a row's width on the card; the tallest the choices get before they scroll
+WIDE, TALL = 356, 170   # a row's width on the card; the tallest the choices get before they scroll
 
 
 class Small(QLabel):
@@ -81,7 +81,15 @@ class Choice(QFrame):
         self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         fg, bg = (t["surface"], t["ok"]) if self.mine else (t["warn"], t["warn_soft"]) if src == SAID else (t["head"], t["head_soft"])
         self.tag.setStyleSheet(f"background:{bg};color:{fg};border-radius:4px;padding:2px 7px;font-size:8pt;font-weight:700")
-        h.addWidget(self.mark); h.addWidget(self.text, 1); h.addWidget(self.tag)
+        h.addWidget(self.mark); h.addWidget(self.text, 1)
+        self.x, self.edit = {"definition": mean, "decided": self.mine}, None
+        if self.mine:                                      # a misspelling on the list is corrected here, as on every card
+            from . import decidecard as DD
+            self.edit = QPushButton("Edit"); self.edit.setCursor(Qt.PointingHandCursor); self.edit.setFlat(True)
+            self.edit.setStyleSheet(f"QPushButton{{border:0;background:transparent;color:{t['accent']};font-size:8pt;padding:0 4px;min-height:0;max-height:15px}}")
+            self.edit.setToolTip("Correct this meaning in this effort's list (a misspelling)"); self.edit.ensurePolished()
+            self.edit.clicked.connect(lambda: DD.edit(f.op, f, self)); h.addWidget(self.edit)
+        h.addWidget(self.tag)
         f.mean_rows.append(self); self.show_on()
 
     def show_on(self, _on=None):
@@ -169,6 +177,7 @@ def meanings(op, f, m):
         sa.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         many = len(f.offers) > SHOWN                          # the next one is cut in half, so the scroll is seen
         sa.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn if many else Qt.ScrollBarAsNeeded)
+        inner.ensurePolished(); [x.ensurePolished() for b in f.choices_held for x in b.findChildren(QWidget)]      # its own type, or the rows measure tall
         high = [b.heightForWidth(WIDE) + 4 for b in f.choices_held[:SHOWN]]
         sa.setFixedHeight(max(CR.MEANS_H, min(TALL, sum(high) - (high[-1] // 2 if many else 0) + 8))); col.addWidget(sa)
         f.mean_scroll = f._scroll = sa

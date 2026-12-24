@@ -162,6 +162,10 @@ check("... in its own color, as the row is", D.tokens()["ok"] in b.choices_held[
       and D.tokens()["ok_soft"] not in b.choices_held[1].styleSheet(), b.choices_held[0].styleSheet())
 check("... where a new one is from, and what it does, on hover", f"Spelled out here as {PAY}" in b.choices_held[1].toolTip() and "added" in b.choices_held[1].toolTip() and "Not on your list yet" in b.choices_held[1].toolTip() and "stays as it is" in b.choices_held[0].toolTip(), b.choices_held[1].toolTip())
 check("... none is taken for him: Enter does nothing yet", not picked(b) and not b.main.isEnabled() and b.main.text() == "Pick a Meaning Above", b.main.text())
+check("a meaning on the list has its Edit, as on every card", b.choices_held[0].edit is not None and b.choices_held[0].edit.isVisibleTo(b) and b.choices_held[1].edit is None)
+DD.edit(op, b, b.choices_held[0], new=PRE + "s"); app.processEvents(); b = op.bar
+check("... it corrects the list's meaning and the card is drawn again", DB._definition(s, "PDR") == PRE + "s" and offers(b)[0] == PRE + "s", offers(b))
+DD.edit(op, b, b.choices_held[0], new=PRE); app.processEvents(); b = op.bar
 take(b, PAY)
 check("a new one picked: the button says it is added (his words 14:53 MT: \"the button should say add as another meaning\")", picked(b) == [PAY] and b.main.isEnabled() and b.main.text() == "Add as Another Meaning"
       and b.main.small.says == f"Adds {PAY} to PDR, used in this document", (b.main.text(), b.main.small.says))
