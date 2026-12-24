@@ -2,6 +2,15 @@
 Moved out of supportfile.py in 4.30.1 to keep that file under its size limit. Text only."""
 
 WHATS_NEW = {
+    "4.349.0": ["Page Numbers is a new page, a button beside Page Layout in Formatting. For each part of the volume you pick how its pages count, the section number in front "
+                "(4-39 or I-4), the mark between and where it starts again. Sample pages and the contents lines show it as you change it.",
+                "Check a Draft on that page lists what each section should read, what it reads and why. Fix Page Numbers in a Copy puts it right and leaves the draft alone.",
+                "The page number checks see a section number that is there twice, one put in the footer by hand, and one that takes another heading's number.",
+                "Cross-reference ranges on Rules takes your own joining word or mark, beside through, to and the en dash.",
+                "Word has one Cross-references window, in Stationkeeper Macros 1.68.0: every reference, what it points to, and Point It Elsewhere, Make It Live, Fix the Sure Ones and "
+                "Insert.",
+                "Update Field Codes in Word shows its list in a window, with Choose Now for the references it could not place. It takes out a section number put in the footer by hand, so "
+                "the table of contents reads the same as the page."],
     "4.347.0": ["Rules > Field recipes has Field by What It Does...: a list in plain words, such as Page 3 of 12 for this volume, The heading this page is in, "
                 "First and last term on this page, and Table number by chapter.",
                 "Each one shows a sample and asks only what it needs. The code is written for you; See the code shows it.",

@@ -90,6 +90,7 @@ def read(numbers, n, chapter=1, hd=None):
 # ------------------------------------------------------------------ built by hand
 MARKS = "[.\\-\u2010\u2011\u2012\u2013\u2014:]"
 _BY_FIELD = re.compile(rf"(\ufffc)( ?{MARKS} ?)(\ufffc)")
+_NAMED = re.compile(r"\b(?:Volume|Vol\.?|Book|Part|Tab)\s+$", re.I)      # "Volume II-39" numbers a volume, not a section
 _BY_TYPING = re.compile(rf"(?:^|(?<=[\s\ufffd]))(\d{{1,3}}|[IVXLC]{{1,7}}|[A-Z])({MARKS})(\ufffc)")
 
 
@@ -110,7 +111,7 @@ def hand(p):
         if tx.word(m.start(3)) == "PAGE" and _is_number_ref(f["instr"]):
             return m.start(1), m.start(3), "field", f["shown"] + m.group(2), f["instr"]
     for m in _BY_TYPING.finditer(tx.s):
-        if tx.word(m.start(3)) == "PAGE":
+        if tx.word(m.start(3)) == "PAGE" and not _NAMED.search(tx.s[:m.start(1)]):
             return m.start(1), m.start(3), "typed", m.group(1) + m.group(2), ""
     return None
 

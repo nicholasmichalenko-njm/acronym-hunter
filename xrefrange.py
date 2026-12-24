@@ -159,6 +159,9 @@ def _between(a, b):
     return [f"{s}{k}" for k in range(int(x) + 1, int(y))] if s == t and int(y) - int(x) < MOST else []
 
 
+OWN_WORD = re.compile(r"(?!(?:and|or|thru)$)[^\W\d_](?:[^\W\d_ ]| (?! )){0,18}[^\W\d_]|[-\u2014/~:+>\u2192]{1,3}", re.I)   # 4.349.0: a joining word or mark of his own
+
+
 def joined(join):
     """What stands between the ends of a range: a word with its spaces, a mark against the numbers (4.349.0)."""
     return "\u2013" if join == EN_DASH else f" {join} " if join[:1].isalpha() else join
@@ -247,3 +250,14 @@ def judge(m, text, live, nums, join=THROUGH, on=lambda _rule: True):
             "fix": (("Link every number: " if typed else "Write it as ") + will) if fixable else "Correct it in Word",
             "points": "; ".join(n["target"]["text"] if n["target"] else f"{n['n']} (not found)" for n in every),
             "parts": parts if fixable else []}
+
+
+def said(v):
+    """His own joining word as the Rules row says it, with its example."""
+    return f"with {v} (Tables 2-1{joined(v)}2-6)"
+
+
+def own_word(t):
+    """A joining word or mark of his own as Rules keeps it, None when it cannot join a range (his words of 2026-12-24: "change
+    through to a word or - or something")."""
+    return "En dash" if t == "\u2013" else t if OWN_WORD.fullmatch(t) else None

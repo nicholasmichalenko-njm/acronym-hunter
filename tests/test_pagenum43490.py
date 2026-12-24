@@ -78,6 +78,9 @@ check("and the headings are named as the cause", f and "headings" in f[0].what a
 title = draft(("Management", "Heading 1", [("STYLEREF \"Heading 1\"", "Management"), " \u2013 ", PAGE], RIGHT))
 check("the section's title beside the number is left alone", not [x for x in S.audit(S.map_sections(Package(title), std), std) if x.rule in ("P14", "P15")])
 
+vol = draft(("Management", "Heading 1", ["Volume II-", PAGE], {}))
+check("a volume's own number typed beside the page number is not a section number", not [x for x in S.audit(S.map_sections(Package(vol), std), std) if x.rule in ("P14", "P15")])
+
 # ------------------------------------------------------------------ the fix
 fixed = three.replace(".docx", " fixed.docx"); shutil.copyfile(three, fixed)
 r = safewrite.apply(fixed, S.op_page_by_hand, allowed=S.BY_HAND_ALLOWED, op_args={"std": std})
