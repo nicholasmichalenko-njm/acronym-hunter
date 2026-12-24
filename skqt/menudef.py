@@ -70,7 +70,7 @@ RAIL_OF.update({k: "assign" for k in TOOL_PAGES})                       # 4.158.
 RAIL_OF.update({k: "drafts" for k in ("audit", "applyword", "fixcopy")})   # 4.126.0 (S1): Check a Draft; 4.158.0: a button on Drafts
 RAIL_OF.update({"storyboards": "assign", "setup": "assign", "structure": "assign", "exportall": "home", "lists": "acronyms",
                 "acrlist": "acronyms", "verify": "assign", "record": "home", "home": "home", "place": "assign", "prove": "assign"})   # 4.1.0: the Acro List is part of Acros & Abs; 4.2.0: page by page check
-RAIL_OF.update({"effortfmt": "prodstd", "setfmt": "tplsets", "globalstd": "tplsets", "qpstd": "designs", "layoutstd": "prodstd", "formatstd": "prodstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
+RAIL_OF.update({"effortfmt": "prodstd", "setfmt": "tplsets", "globalstd": "tplsets", "qpstd": "designs", "layoutstd": "prodstd", "formatstd": "prodstd", "pagenums": "prodstd", "team": "settings"})   # 4.60.0: Team defaults opens from Settings
 RAIL_OF.update({k: "prodstd" for k in ("templates", "tplprofiles", "profiles")})   # 4.333.0: reached from a set
 MATRIX_UNDO = {"home", "reviews", "docs", "compare", "impact", "structure", "prove", "crosswalk", "matrix", "setup", "setups", "outline"}   # 3.18.2:
 # pages that change the matrix (decisions, the structure, placements, setup) share its Undo steps; Review has its own
