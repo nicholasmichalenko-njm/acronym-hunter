@@ -6,6 +6,7 @@ at the top of each tool (skqt/finishline.py) shows it; nothing here locks anythi
 status(job, facts, rec, place, out) -> {"job", "name", "lines", "done", "of", "part", "state", "says", "label", "last"}
     part (4.325.0): 0 to 1, how much is done, where a line half done counts as half
     last (4.329.0): {"label", "state", "part"}, where the last draft stood, while nothing is recorded on this one; else None
+    word (4.341.0): what was done in Word since the draft was read, in words (techword.facts); it changes no count and no state
     facts {line: {"left", "total", "detail", "wait", "none", "parts", "says"}, "basis": {line: what a tick is given on}, "last": the last draft's own facts}
         left 0 is done; wait: how many are with other people; none: why the line does not apply (it is not counted);
         begun: the work was started, whatever is done; parts [{"key", "name", "basis", "marked"}]: one tick each (marked: when it was ticked on the tool's own page); says: what is wrong, in words. A line the facts do not name is read from the record.
@@ -194,6 +195,8 @@ def status(job, facts, rec, place=None, out=None):
                 row.update(again=True, detail=f"{'Done' if o.get('done') else 'Checked'} on {was.get('label') or 'the last draft'}, look again")
         if f and f.get("says"):
             row["says"] = f["says"]
+        if (facts.get("word") or {}).get(line):          # 4.341.0 (TW-3): said beside the line, never counted as done
+            row["word"] = facts["word"][line]
         if line in off:
             row.update(counts=False, done=False, again=False, wait=0, detail=OUT_SAYS)
     mine = [r for r in rows if r["counts"]]
@@ -209,5 +212,5 @@ def status(job, facts, rec, place=None, out=None):
         state = IN_PROGRESS if of and (n or begun) else NOT_STARTED
     label = place.get("label") or facts.get("label") or ""
     says = f"{state}: {n} of {of} done" + (f" on {label}" if label else "") if of else f"{state}: no lines apply"
-    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "part": sum(map(_share, mine)) / of if of else 0.0, "state": state, "says": says, "label": label,
+    return {"job": job, "name": NAME[job], "lines": rows, "done": n, "of": of, "part": sum(map(_share, mine)) / of if of else 0.0, "state": state, "says": says, "label": label, "word": facts.get("word_says") or "",
             "last": _last(job, facts, rec, place, was, out) if was and not entry else None}

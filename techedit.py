@@ -408,7 +408,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
             for m in re.finditer(r"\bthe government\b", t):
                 _f(out, "government", p, m.start() + 4, m.end(), "Government", "Capitalized elsewhere for the customer.", section=sec)
         if on("unit_space"):
-            for m in re.finditer(r"\b(\d+(?:\.\d+)?)(" + UNITS + r")\b", t):
+            for m in re.finditer(r"\b(?!(?:\d0|[12]\d\d0)s\b)(\d+(?:\.\d+)?)(" + UNITS + r")\b", t):   # 4.341.0: not the 1990s or the '90s
                 _f(out, "unit_space", p, m.start(), m.end(), f"{m.group(1)} {m.group(2)}", "A space between a number and its unit.", section=sec)
         # Chicago (with numbers one to nine spelled out)
         if on("numbers_small") and not p["table"] and not p["heading"]:

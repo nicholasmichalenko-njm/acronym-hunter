@@ -228,6 +228,7 @@ class TechEditPage(QWidget, Keeps):
         self.cur, self.read_level, self.root = path, level, self._ws_root()
         self.compare_earlier(path, back, old)
         self.compare_work()
+        self.just_read = True
         self.note_work()
         self.fill()
         diag.activity("techedit_reviewed", n=len(self.found))
@@ -686,6 +687,7 @@ class TechEditPage(QWidget, Keeps):
             except OSError:
                 diag.swallowed()
                 word = " The cross-reference fixes could not be written for Word."
+        self.copy_made = out
         self.keep(made, made=True)
         editedoffer.show(self)
         diag.activity("techedit_copy_made", n=got["changes"] + got["comments"])

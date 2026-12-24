@@ -116,6 +116,8 @@ for text, want in (("We keep twelve crews.", [("twelve", "12")]), ("We keep one 
 for text, want in (("We keep 7 engineers here.", [("7", "seven")]), ("The mast is 6' tall and 5\u201d wide.", []), ("It turns 5\u00b0 left.", []), ("It turns 5 \u00b0 left at 3 % power.", []), ("We fly 3\u20135 hours.", []), ("We fly 3\u2014at most\u2014hours.", [])):
     check(f"Numbers one to nine: {text}", says("numbers_small", text) == want, says("numbers_small", text))
 check("A space before punctuation: spaced dots are left", says("space_punct", "and so on . . . then it ends .") == [(" .", ".")], says("space_punct", "and so on . . . then it ends ."))
+check("A number touching its unit: 5kg, never the 1990s or the '90s", [h for h, _x in says("unit_space", "In the 1990s and the '90s it held 5kg for 30ms and 45s.")] == ["5kg", "30ms", "45s"],
+      says("unit_space", "In the 1990s and the '90s it held 5kg for 30ms and 45s."))
 
 print(f"{sum(checks)}/{len(checks)} checks passed")
 sys.exit(0 if all(checks) else 1)

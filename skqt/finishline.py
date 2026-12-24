@@ -14,7 +14,9 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QFrame, QGridLay
 import diag
 import donefacts as DF
 import donelist as DL
+import effortdata as ED
 import roleaccess as RA
+import techword as TW
 import workrecord as WR
 from . import design as D
 from .titlecase import keep
@@ -89,6 +91,8 @@ class FinishLine(QPushButton):
                 return None
             place = WR.where(ws, path)
             facts = DF.by_draft(job, ws, rec, place, path, DF.customer_rows(ws)) if job == "formatting" else {}
+            if getattr(h, "effort_path", None):             # 4.341.0 (TW-3): what was done in Word since the draft was read
+                facts = dict(facts, **TW.facts(ED.folder(h.effort_path), job, path, place))
         else:
             facts = DF.facts(job, ws, getattr(h, "effort_path", "") or "", h.review.M if h.review is not None else None,
                              self.listing() if job == "acronyms" else None)
@@ -267,7 +271,7 @@ class Panel(QDialog):
             self._row(g, x["line"], x["words"], x, tick=x["eye"] and x["counts"] and parts is None)
             for p in parts or [] if x["counts"] else []:
                 self._row(g, f"{x['line']}:{p['key']}", p["name"], p, tick=True, part=p, line=x["line"])
-            for says in (x.get("says") or [])[:4]:
+            for says in (x.get("says") or [])[:4] + ([x["word"]] if x.get("word") and x["counts"] else []):
                 g.addWidget(D.label(says, "muted"), g.rowCount(), 1, 1, 2)
         was = self.scroll.takeWidget()                   # the box just ticked is in it: let its click finish first
         if was is not None:
