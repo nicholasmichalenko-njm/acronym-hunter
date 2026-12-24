@@ -324,6 +324,10 @@ ap.fill(); app.processEvents()
 ap.f_status.setCurrentIndex(1); ap.fill(); app.processEvents()
 check("the Term List's To decide has the held term", "KQV" in ap.terms, ap.terms)
 row = ap.terms.index("KQV") if "KQV" in ap.terms else 0
+from skqt import acrdecidetab as DT
+where = next(k for k, t in DB.holds(s) if t == "KQV")
+DT.go_term(ap, "KQV"); app.processEvents()
+check("... a click on it goes to the place that is held, not to its first", op.key == where and op.bar is not None and op.bar.held is not None and where != DB.AG.place_of(s.results["KQV"]["locations"][0]), (op.key, where))
 check("... its Status says it is on the list with a place to decide", "1 place to decide" in ap.table.item(row, 5).text(), ap.table.item(row, 5).text())
 ap.f_status.setCurrentIndex(0); ap.fill(); app.processEvents()
 check("Next to decide finds the held place", op.next_page() is not None or op.left_here() > 0)

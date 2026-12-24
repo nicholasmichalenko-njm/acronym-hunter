@@ -757,6 +757,8 @@ class OnPage(QWidget):
         locs = [AG.place_of(x) for x in (s.results.get(term) or {}).get("locations") or []]
         if not locs:
             return None
+        held = [k for k in locs if DB.held(s, k, term)]   # 4.348.0: a term on the list with a doubtful place opens there
+        locs = held[:1] or locs
         self.go(locs[0])
         if self.state == "reading":
             self.wait()
