@@ -16,7 +16,7 @@ RULES = {   # RULE_TEXT's codes (prodfix). Not here: styles only defined and nev
     "captions": ("C1", "C2", "C3", "C4", "C5", "C6", "C7"),
     "xrefs": ("X1", "X2", "X3"),
     "headers": ("P4", "P8", "P10", "P11", "RU1", "RU3", "RU7"),
-    "numbering": ("P1", "P2", "P5", "P6", "P7"),
+    "numbering": ("P1", "P2", "P5", "P6", "P7", "P14", "P15", "P16"),
     "toc": ("T1", "T2", "T3", "T4", "T5", "T6", "T7")}
 _UNREAD = {"Captions and references": ("captions", "xrefs", "toc"), "Pages and sections": ("headers", "numbering"), "Lists could": ("styles",),
            "Fonts could": ("styles",), "Styles could": ("styles",), "Style definitions": ("styles",), "List numbering": ("styles",)}

@@ -46,6 +46,7 @@ RULE_TEXT = {
     "P5": "PAGE field with a format switch", "P6": "No page number field", "P7": "Page number where the scheme has none",
     "P8": "Placed landscape page with its own header or footer", "P9": "Margins or page size off the page setup",
     "P10": "Restriction marking missing", "P11": "Header value not set (volume name, solicitation)",
+    "P14": "Section number there twice in a page number", "P15": "Page number built by hand", "P16": "Page number takes another heading number",
     "L1": "Typed bullets", "L2": "Typed numbers or letters", "L3": "Numbering pasted from another document",
     "L4": "Hand indents on list paragraphs", "L5": "List continues the numbering before it", "L5?": "List restart to decide",
     "L6": "Typed number inside a numbered heading", "L9": "List numbering differs from the volume standard",
@@ -128,7 +129,7 @@ FIXES = [
          help="A style based on Heading 1 with no numbering of its own takes Heading 1's number: the Table of Contents title "
          "then reads as chapter 1 and every chapter and caption number after it is off by one."),
     _fix("heading_numbering", "styles", "Set heading numbering from the standard", WO.op_heading_numbering, (),
-         lambda std, plan: {"levels": _heading_levels(std)}, rules=("S5",)),
+         lambda std, plan: {"levels": _heading_levels(std)}, rules=("S5", "P16")),
     _fix("heading_positions", "styles", "Put every heading level's number at 0 and its text at one position (Rule 6)",
          WO.op_heading_positions, (), lambda std, plan: {"text_at": _rule6_text_at(std)}, rules=("RU6",),
          help="Only the positions change: number formats and restarts stay as the document has them."),
@@ -165,6 +166,8 @@ FIXES = [
          lambda std, plan: {"std": std}, rules=("B1", "B2")),
     _fix("chapter_breaks", "pages", "Start each chapter in its own section", S.op_chapter_breaks, S.CHAPTER_ALLOWED,
          lambda std, plan: {"std": std}, rules=("P3",)),
+    _fix("page_by_hand", "pages", "Take out section numbers put beside the page number by hand; the section numbers its pages",
+         S.op_page_by_hand, S.BY_HAND_ALLOWED, lambda std, plan: {"std": std}, rules=("P14", "P15")),
     _fix("page_numbers", "pages", "Set page number format and restarts from the page scheme", S.op_page_numbers,
          S.NUMBERS_ALLOWED, lambda std, plan: {"std": std}, rules=("P1", "P2")),
     _fix("page_setup", "pages", "Set paper, orientation and margins from the page setups", S.op_page_setup, S.SETUP_ALLOWED,
@@ -533,7 +536,7 @@ def default_plan(chk):
     if getattr(chk, "missing", None):
         on.discard("hf_build")            # never type a blank volume name or solicitation into headers
     return {"on": [f["key"] for f in FIXES if f["key"] in on], "word_update": any(f["fix"] == "word_update" for f in chk.findings) or
-            bool(on & {"caption_typed", "caption_fields", "toc_field", "toc_list_identifiers", "page_numbers", "chapter_breaks", "hf_build",
+            bool(on & {"caption_typed", "caption_fields", "toc_field", "toc_list_identifiers", "page_by_hand", "page_numbers", "chapter_breaks", "hf_build",
                        "unnumber_inheriting", "heading_numbering", "list_numbering"}),
             "table_answers": {}, "table_roles": {}, "table_types": {}, "list_answers": {}, "xref_mapping": {},
             "styles_unused": list(chk.styles.get("unused_custom", [])), "styles_hide": list(chk.styles.get("hide", []))}

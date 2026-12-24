@@ -11,8 +11,6 @@ import prodrules as PRL
 SAMPLE = {"volume_name": "Volume I: Technical", "solicitation": "Solicitation number", "company": "Company",
           "classification": "", "project": "Project", "marking": "Restriction marking", "team_line": "", "a_number": "",
           "date": "Month Day, Year", "title": "Proposal title", "customer": "Customer"}
-_SEP = {"hyphen": "-", "period": ".", "colon": ":", "emDash": "-", "enDash": "-"}
-_ROMAN = {"lowerRoman": "i", "upperRoman": "I", "lowerLetter": "a", "upperLetter": "A"}
 
 
 def _num(v, variables, default):
@@ -31,17 +29,10 @@ def _fill(text):
     return out.strip()
 
 
-def page_number(numbers):
-    """The number a part's first page shows: 'i', '1', '1-1', 'A-1'; '' for a part with no numbers."""
-    if not numbers:
-        return ""
-    fmt = numbers.get("fmt") or "decimal"
-    one = _ROMAN.get(fmt, "1")
-    lvl = numbers.get("chapter_level")
-    if not lvl:
-        return one
-    sep = _SEP.get(numbers.get("separator") or "hyphen", "-")
-    return ("A" if int(lvl) >= 7 else "1") + sep + one
+def page_number(numbers, heads=None):
+    """The number a part's first page shows: 'i', '1', '1-1', 'I-1', 'A-1'; '' for a part with no numbers."""
+    from prodengine.pe import pagenum as PN
+    return PN.read(dict(numbers, fmt=numbers.get("fmt") or "decimal"), 1, 1, heads) if numbers else ""
 
 
 def _setup(std, key):
@@ -101,7 +92,8 @@ def pages(std, config_dir=None, starts=()):
     A block is a tuple: ("title", text), ("toc",), ("h", level, number), ("text", lines), ("list", [(level, mark)]),
     ("table", caption or None), ("figure", caption or None), ("built", name). starts: the names of the starting pages."""
     port, land = _setup(std, "portrait"), _setup(std, "landscape")
-    out = []
+    from prodengine.pe import pagenum as PN
+    out, heads = [], PN.heads(std)
 
     def page(key, label, setup, part, blocks):
         p = _part(std, part)
@@ -110,7 +102,7 @@ def pages(std, config_dir=None, starts=()):
         if not any(head):
             head = (_fill(p.get("header")), "", "")
         out.append(dict(setup, key=key, label=label, header=head, footer=SAMPLE["marking"] if p.get("footer_marking") else "",
-                        number=page_number(p.get("numbers")), blocks=blocks))
+                        number=page_number(p.get("numbers"), heads), blocks=blocks))
 
     for i, name in enumerate(starts):
         page(f"start{i}", name, port, "cover", [("built", name)])
