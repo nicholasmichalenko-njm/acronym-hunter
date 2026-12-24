@@ -96,20 +96,30 @@ def counts(subject, ticks, plans):
     return out
 
 
-_KEPT = {}                                                 # the matrix file's stamp -> its budgets: read again only when it changes
+_KEPT = {}                                                 # the matrix file's stamp -> (its budgets, its sections): read again only when it changes
 
 
 def budgets(ws):
     """[{"volume", "heading", "pages"}] the pages each section was given (Page budget), for the volume lead's list in Word."""
+    return [dict(x) for x in _of_matrix(ws)[0]]
+
+
+def sections(ws):
+    """[{"id", "words", "number", "volume"}] our outline's headings, for Update Field Codes in Word (4.356.0, HT-4). What
+    Stationkeeper builds (the contents, the lists, dividers) is not among them: Word's tools make those again."""
+    return [dict(x) for x in _of_matrix(ws)[1]]
+
+
+def _of_matrix(ws):
     path = (ws.get("compliance_path") if ws is not None else "") or ""
     try:
         st = os.stat(path)
     except OSError:
-        return []
+        return [], []
     key = (path, st.st_size, st.st_mtime_ns)
     if key in _KEPT:
-        return [dict(x) for x in _KEPT[key]]
-    out = []
+        return _KEPT[key]
+    out, heads = [], []
     try:
         import compliance as C
         import pagebudget as PB
@@ -119,9 +129,13 @@ def budgets(ws):
                 n = PB.pages(M, label)
                 if n:
                     out.append({"volume": vol, "heading": label, "pages": int(n) if n.is_integer() else n})
+        import setupdoc as SD
+        for vol, entries in SD.volume_groups(M):
+            heads += [{"id": o["oid"], "words": " ".join((o.get("title") or "").split()), "number": o.get("num") or "", "volume": vol}
+                      for o in entries if o.get("oid") and o.get("title") and o.get("kind") not in ("element", "divider")]
     except Exception:  # noqa: BLE001
         diag.swallowed()
-        return []
+        return [], []
     _KEPT.clear()
-    _KEPT[key] = out
-    return [dict(x) for x in out]
+    _KEPT[key] = (out, heads)
+    return out, heads

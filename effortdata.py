@@ -271,7 +271,8 @@ def build_template(std, out_path):
 
 def _designs_hash(ws, std):
     import partdata
-    return hashlib.sha256(json.dumps([1, partdata.template_names(ws), partdata.captions(std), partdata.page_numbers(std), partdata.references_print(ws)],
+    return hashlib.sha256(json.dumps([1, partdata.template_names(ws), partdata.captions(std), partdata.page_numbers(std), partdata.references_print(ws),
+                                       __import__("pagefit").sections(ws)],
                                      sort_keys=True, default=str).encode()).hexdigest()
 
 
