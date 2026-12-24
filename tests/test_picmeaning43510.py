@@ -74,6 +74,9 @@ r = run({"PIM": {"locations": [SOW], "text_defs": [{"definition": "Plan Impact M
 check("a meaning written beside the term outranks a picture's phrase", [m["definition"] for m in r["meanings"]] == ["Plan Impact Memo"] and r["group"] == "strong", r)
 r = run({"PIM": {"locations": [SOW]}}, texts=[(SOW, "The Payload Interface Module is moved.")])["PIM"]
 check("the text and a picture both have the phrase: both named, still to check", r["group"] == "check" and set(kinds(r)) == {"letters", "picture"} and r["note"].startswith(SM.LETTERS), r)
+PAGE = "Kestrel_Scan.pdf (p.1)"
+r = run({"PIM": {"locations": [PAGE], "text_defs": [{"definition": "Payload Interface Module", "where": PAGE}]}}, pics=(), texts=[(PAGE, "\n")])["PIM"]
+check("a meaning beside the term on a scanned page is a picture's reading", kinds(r) == ["picture"] and r["group"] == "check", r)
 check("no pictures: as before", run({"PIM": {"locations": [SOW]}}, pics=())["PIM"]["group"] == "none")
 
 # from a file: the words kept with the scan, no picture read again

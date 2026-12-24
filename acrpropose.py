@@ -187,7 +187,7 @@ def _beside(d, swept):
         if not m or (norm(m), doc) in seen:
             continue
         seen.add((norm(m), doc))
-        pic = not said and where not in swept["texts"] and (doc in swept["docs"] or A.loc_kind(where) == "figure")
+        pic = not said and not swept["texts"].get(where, "").strip() and (doc in swept["docs"] or A.loc_kind(where) == "figure")
         out.append(("picture" if pic else "beside", m, where, said))
     return out
 

@@ -115,6 +115,8 @@ def open_(page, run=True):
     diag.activity("acronym_suggest_meanings", n=len(todo))
     if run:
         dlg.exec()
+        if dlg.worker is None:                                  # else once its reading has stopped (_read)
+            dlg.deleteLater()
     return dlg
 
 
@@ -242,7 +244,9 @@ class Suggest(QDialog):
     def _read(self, res):
         from .progress import let_go
         self.worker, self.reading = let_go(self.worker), False
-        if self.closed or res is None:
+        if self.closed:
+            return self.deleteLater()
+        if res is None:
             return
         if isinstance(res, Exception):
             self.head.setText(f"The meanings could not be looked for ({type(res).__name__}). Nothing was changed.")
