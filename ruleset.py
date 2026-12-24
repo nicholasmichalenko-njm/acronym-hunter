@@ -68,6 +68,7 @@ WRITING_META = {
     "eg_comma": (FIXED, "6.51", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
     "quote_punct": (FIXED, "6.9", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
     "quotes": (CHOICE, "6.117", "Copy Review fixes it; Word: Technical Edit window"),   # TW-1 (4.339.0)
+    "feet_inches": (CHOICE, "", "Copy Review fixes it; Word: Technical Edit window"),   # his pick 2026-12-23 21:19 MT
     "us_form": (CHOICE, "10.33", "Copy Review fixes it; Word: Fix Dashes and Numbers"),
     # 4.263.0 (TE6, his cards G7 14:58 and G8 15:00 MT): prefixes and compounds, vertical lists, units (G7 to G9)
     "prefix_closed": (CHOICE, "7.96", "Copy Review fixes it; Word: Fix Dashes and Numbers (Hyphens)"),
@@ -108,6 +109,7 @@ VALUES = {
     "dash_break": ("Closed em dash", ("Closed em dash", "Spaced en dash"),
                    "A break in a sentence takes {w}."),
     "quotes": ("Smart", ("Smart", "Straight"), "Quotation marks and apostrophes are {w}."),
+    "feet_inches": ("Straight marks", ("Straight marks", "Words"), "Feet and inches after a numeral are written with {w}."),
     "us_form": ("US", ("US", "U.S.", "US; U.S."), "The United States, as a modifier, is written {w}."),
     "prefix_closed": ("Closed", ("Closed", "Hyphenated"),
                       "Words with prefixes such as non, re, multi, pre and co are {w}."),
@@ -142,7 +144,7 @@ PCT_WORDS = {"%": "% (15%)", "percent": "percent spelled out (15 percent)",
              "%; percent": "% or percent, one way through the draft"}
 FORM_WORDS = {"Closed em dash": "an em dash, closed up (the bus\u2014not the car\u2014left)",
               "Spaced en dash": "an en dash with a space each side (the bus \u2013 not the car \u2013 left)",
-              "Smart": "smart (\u201cready\u201d, the crew\u2019s, the \u201990s), with feet and inches straight (12\")", "Straight": "straight (\"ready\", the crew's)",
+              "Smart": "smart (\u201cready\u201d, the crew\u2019s, the \u201990s)", "Straight marks": "straight marks (6'2\", a 12\" pipe)", "Words": "words, ft and in (6 ft 2 in, a 12 in pipe)", "Straight": "straight (\"ready\", the crew's)",
               "US": "US", "U.S.": "U.S.", "US; U.S.": "US or U.S., one way through the draft",
               "Closed": "closed up, with a hyphen before a capital or a numeral (noncompliant, non-US)",
               "Hyphenated": "hyphenated (non-compliant)",

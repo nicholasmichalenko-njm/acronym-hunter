@@ -6,7 +6,9 @@ WHATS_NEW = {
                 "macro can fix. Word's new Technical Edit window (Stationkeeper Macros 1.59.0) lists them under By Hand.",
                 "What was fixed in that window shows in Complete means and on the Overview, such as \"Done in Word, Dec 23, by Avery Finch: 41 fixed, 2 "
                 "left.\" It never marks a line complete. Copy Review does that when it reads the next draft.",
-                "Quotation marks is a new rule on Rules: Smart or Straight. Copy Review finds the marks that do not match it. Feet and inch marks stay straight.",
+                "Quotation marks is a new rule on Rules: Smart or Straight. Copy Review finds the marks that do not match it.",
+                "Feet and inches has its own rule (your pick of 2026-12-23, \"Set it on Rules\"): straight marks, such as 6'2\", or words, such as 6 ft 2 in. "
+                "It starts on straight marks, and each effort can change it.",
                 "Rules now names the right Word tool on every row, and the 1990s is no longer read as a number touching its unit."],
     "4.336.0": ["Words and Terms is one page and one table (your pick of 2026-12-23). The lists are at the left, with how many each holds: Banned Phrases, "
                 "Wall of Truth, Custom Dictionaries, Acronym Database, Exclusion Lists, Ordinary Words and Misread Text Fixes. Pick one and change it at the right.",

@@ -145,12 +145,17 @@ def punctuation(p, on, add, values, us):
             if m.group(0) == want:
                 continue
             add("dash_break", p["i"], m.start(), m.end(), want, why)
+    sized = []
+    if on("feet_inches"):                                    # 4.341.0 (his pick 2026-12-23 21:19 MT, "Set it on Rules")
+        import techquotes as TQ
+        for a, b, fix, why in TQ.measures(t, values.get("feet_inches") or TQ.STRAIGHT_MARKS, p.get("hide") or (), p.get("gaps") or ()):
+            sized.append((a, b)); add("feet_inches", p["i"], a, b, fix, why)
     way = (values.get("quotes") or "Smart") if on("quotes") else ""            # 4.339.0 (TW-1): Smart or Straight
     if way:
         import techquotes as TQ
         moved = {m.start() for m in PUNCT_OUT.finditer(t)} if on("quote_punct") and not p.get("heading") and not p.get("table") else ()
         for a, b, fix, why in TQ.marks(t, way, p.get("hide") or (), p.get("gaps") or ()):
-            if a not in moved:                             # quote_punct makes that one right as it moves it
+            if a not in moved and not any(s <= a < e for s, e in sized):   # quote_punct makes that one right as it moves it
                 add("quotes", p["i"], a, b, fix, why)
     if p.get("heading") or p.get("table"):
         return

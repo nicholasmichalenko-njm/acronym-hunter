@@ -127,6 +127,13 @@ def _gaps(p):
     return out
 
 
+def _unmatched(t, gaps):
+    """A parenthesis or quotation mark with no partner, a mark for feet or inches (12") not counted (4.341.0)."""
+    import techquotes as TQ
+    size = [t[i] for i in TQ.sizes(t, gaps)]
+    return t.count("(") != t.count(")") or t.count("\u201c") != t.count("\u201d") - size.count("\u201d") or (t.count('"') - size.count('"')) % 2
+
+
 def _ptext(p):
     """A paragraph's text as its w:t pieces, a run set Superscript right after a unit read raised (in³, same length)."""
     import unitpower as UP
@@ -220,6 +227,7 @@ def rules():
         ("eg_comma", "Punctuation", "e.g. or i.e. with no comma after it", FIX, "e.g. a sensor"),
         ("quote_punct", "Punctuation", "A period or comma outside the closing quotation mark", FIX, "\u201cready\u201d."),
         ("quotes", "Punctuation", "A quotation mark or apostrophe another way than Rules says", FIX, "\"ready\", the crew's"),   # TW-1 (techquotes)
+        ("feet_inches", "Punctuation", "Feet or inches written another way than Rules says", FIX, "a curly mark after 12"),
         ("us_form", "Punctuation", "US or U.S. written another way than Rules says", FIX, "U.S. for US"),
         # 4.263.0 (TE6): prefixes, compounds, vertical lists and units, G7 to G9 (techforms.py)
         ("prefix_closed", "Hyphens", "A prefix written another way than Rules says", FIX, "non-linear"),
@@ -373,7 +381,7 @@ def review(source, level="full", sheet=None, refs=None, path=None):
         if on("space_punct"):
             for m in re.finditer(r"(?<=\w)\s+([,.;:])(?=\s|$)(?!\s\.)", t):
                 _f(out, "space_punct", p, m.start(), m.end(), m.group(1), "No space before punctuation.", section=sec)
-        if on("unmatched") and (t.count("(") != t.count(")") or t.count("“") != t.count("”") or t.count('"') % 2):
+        if on("unmatched") and _unmatched(t, p.get("gaps") or ()):
             _f(out, "unmatched", p, 0, min(len(t), 40), "Close it", "A parenthesis or quote opens and does not close.", hit=t[:40])
         # range_dash: every number range, not only years (4.262.0, TE5): techlater.numbers
         if on("spelling") and not p["heading"]:

@@ -119,5 +119,42 @@ check("A space before punctuation: spaced dots are left", says("space_punct", "a
 check("A number touching its unit: 5kg, never the 1990s or the '90s", [h for h, _x in says("unit_space", "In the 1990s and the '90s it held 5kg for 30ms and 45s.")] == ["5kg", "30ms", "45s"],
       says("unit_space", "In the 1990s and the '90s it held 5kg for 30ms and 45s."))
 
+# ---- feet and inches (his pick 2026-12-23 21:19 MT, "Set it on Rules"): straight marks or words
+SIZES = (                                                  # the text, with straight marks, in words
+    ('A 12" pipe.', 'A 12" pipe.', "A 12 in pipe."),
+    ("A 12\u201d pipe and 6\u2019 of cable.", "A 12\" pipe and 6' of cable.", "A 12 in pipe and 6 ft of cable."),
+    ("The mast is 6\u20192\u201d tall.", "The mast is 6'2\" tall.", "The mast is 6 ft 2 in tall."),
+    ("It is 6' 2\" or 6'-2\" tall.", "It is 6' 2\" or 6'-2\" tall.", "It is 6 ft 2 in or 6 ft 2 in tall."),
+    ('A 5 1/2" bolt, 3/4" thick, 1,200\' away.', 'A 5 1/2" bolt, 3/4" thick, 1,200\' away.', "A 5 1/2 in bolt, 3/4 in thick, 1,200 ft away."),
+    ("Panels are 12\u2033 by 8\u2032.", "Panels are 12\" by 8'.", "Panels are 12 in by 8 ft."),
+    ('A 12"x14" plate.', 'A 12"x14" plate.', "A 12 in x14 in plate."),
+    ("The \u201c12\u201d pipe\u201d is here.", "The \u201c12\" pipe\u201d is here.", "The \u201c12 in pipe\u201d is here."),
+    ("See \u201cBlock 12\u201d and \u201cBlock 14\u201d here.",) * 3,
+    ("We call it \u2018Phase 3\u2019 now.",) * 3,
+    ("They wrote it \u201cin 2024\u201d and left in 2025\u201d again.",) * 3,
+    ("Point it at 45\u00b030'15\" north.",) * 3,
+    ("The 1990's and the '90s and A12\" too.",) * 3,
+)
+
+
+def sized(text, way):
+    out = text
+    for a, b, new, _why in reversed(TQ.measures(text, way)):
+        out = out[:a] + new + out[b:]
+    return out
+
+
+for text, marks, words in SIZES:
+    check(f"Feet and inches, straight marks: {text}", sized(text, "Straight marks") == marks, sized(text, "Straight marks"))
+    check(f"Feet and inches, words: {text}", sized(text, "Words") == words, sized(text, "Words"))
+r = {x["id"]: x for x in RS.writing(cfg)}["feet_inches"]
+check("Feet and inches is a row of ours that starts on straight marks", r["shown"] == RS.OURS and next(x for x in RS.sheet_rows(cfg) if x["ID"] == "feet_inches")["Value"] == "Straight marks", r)
+two = [(x["rule"], x["hit"], x["fix"]) for x in run([para(0, "\u201cReady\u201d on a 12\u201d pipe.")], {"quotes": "Straight", "feet_inches": "Words"}) if x["rule"] in ("quotes", "feet_inches")]
+check("one place has one finding, whichever way quotes are", sorted(two) == [("feet_inches", "12\u201d", "12 in"), ("quotes", "\u201c", '"'), ("quotes", "\u201d", '"')], two)
+check("off means off", not [x for x in run([para(0, "A 12\u201d pipe.")], off=("feet_inches",)) if x["rule"] == "feet_inches"])
+check("hidden words are left", TQ.measures("A 12\u201d pipe", hide=[(0, 13)]) == [])
+opened = lambda t: [x for x in run([para(0, t)]) if x["rule"] == "unmatched"]
+check("an inch mark is no open quotation", not opened('A 12" pipe.') and not opened("\u201cGo\u201d on a 12\u201d pipe.") and opened('A 12" pipe is "ready.') and opened("\u201cGo on."))
+
 print(f"{sum(checks)}/{len(checks)} checks passed")
 sys.exit(0 if all(checks) else 1)

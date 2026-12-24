@@ -5921,7 +5921,8 @@ WORDS AND TERMS ON ONE PAGE (4.336.0)
 
 ONE TECHNICAL EDIT, IN THE APP AND IN WORD (4.339.0 to 4.341.0)
   - Quotation marks is a rule on Rules, Smart (curly) or Straight. Copy Review finds each mark that does not match it.
-    Feet and inch marks stay straight, and hidden text and field codes are never read.
+    Hidden text and field codes are never read.
+  - Feet and inches is a rule too: straight marks (6'2") to start with, or words (6 ft 2 in). An effort can change it.
   - Stationkeeper Macros 1.59.0 has one window for the whole job: Technical Edit > Technical Edit Window. It lists every
     kind of problem with its count, and Fix puts right what is ticked. Nothing is ticked at the start.
   - What needs a person's judgment is under By Hand there: the open findings from the last Review in Copy Review.

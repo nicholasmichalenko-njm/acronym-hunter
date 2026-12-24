@@ -22,7 +22,7 @@ import worklines as WL
 import xrefreview as XR
 
 OPEN, WORD, FORMAT = "tech_edit_open.json", "tech_edit_word.json", 1
-FIXES = {r: r for r in ("doubled", "spaces", "space_punct", "quotes", "serial_comma", "numbers_small", "numbers_large", "dash_break", "range_from",
+FIXES = {r: r for r in ("doubled", "spaces", "space_punct", "quotes", "feet_inches", "serial_comma", "numbers_small", "numbers_large", "dash_break", "range_from",
          "range_dash", "eg_comma", "quote_punct", "us_form", "prefix_closed", "ly_hyphen", "compound_mod", "unit_symbol", "unit_numeral",
          "data_rate", "unit_power", "unit_space", "keep_together", "capitals", "list_lead", "list_caps", "list_punct", "heading_case", "banned")}
 LINE = {r: (job, line) for job, line, _w, rules in WL.CHECKED for r in rules}
