@@ -34,7 +34,7 @@ SPELLED = "Spelled out here as {}"
 SEVERAL = "Several meanings known, and this document does not say which"
 READ = "Read from a picture with low confidence"
 READ_SURE = 0.75        # a reading below this is held. tools/read_sure.py on the build PC with the shipped reader, 2026-12-24:
-                        # below it 7 of 13 wrong reads and 10 of 706 right ones; no more wrong ones are caught before 0.90
+                        # below it 7 of 13 wrong reads and 10 of 706 right ones; 0.85 catches no more wrong ones
 
 
 # ------------------------------------------------------------------ meanings

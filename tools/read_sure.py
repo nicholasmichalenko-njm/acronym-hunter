@@ -6,6 +6,7 @@ made of them with its line's confidence, and calls it right when the Kestrel doc
 drawn (DRAWN, ground_truth.csv) and wrong when they do not.
 
 python tools/read_sure.py out.json [--hard] [--every N] [--workers N]     --every 8 reads one picture in eight. Prints
+a table by confidence, each wrong word, and for each
 cutoff how many wrong reads it would hold and how many right ones it would ask about. No network."""
 import collections, csv, json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
