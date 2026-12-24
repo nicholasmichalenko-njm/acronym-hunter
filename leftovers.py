@@ -1,6 +1,6 @@
 """Leftovers check (3.57.0, claude/stationkeeper-direction-decisions-2026-11-05.md): what must not go out in a Word
 volume. The setup's reference text (the SK styles Make the setup writes: the RFP's words, PM direction, captures, notes)
-and the setup's file properties; hidden text; white text on a light background; comments; tracked changes; and
+and the setup's file properties; Stationkeeper's own hidden tags (sktags, 4.353.0); hidden text; white text on a light background; comments; tracked changes; and
 placeholders (TBD, [insert], XXX). Reads the .docx; changes nothing. Rules only; nothing leaves the PC.
 
 check(path) -> {"items": [{"kind", "where", "text"}], "counts": {kind: n}, "authors": {name: n}}"""
@@ -18,7 +18,7 @@ TRACKED = "Tracked change"
 PLACE = "Placeholder"
 KINDS = (SETUP, PROPS, REFS, CHOICE, HIDDEN, WHITE, COMMENT, TRACKED, PLACE)
 WHY = {SETUP: "The setup's reference text (the RFP's words, PM direction, notes) left in the volume. Plan > Setup > Strip setup... makes a clean copy.",
-       PROPS: "Something Stationkeeper wrote in the file. Strip setup... takes it out (or File > Info > Properties, or Metadata Clean Copy in Word).",
+       PROPS: "Something Stationkeeper wrote in the file. Strip setup... takes it out of the copy you send, and so does Metadata Clean Copy in Word.",
        HIDDEN: "Hidden text prints into a PDF when Print hidden text is on, and Document Inspector shows it to anyone.",
        WHITE: "White text on a light page is invisible, but it is still in the file and the PDF.",
        COMMENT: "A comment still in the file.",
@@ -110,9 +110,12 @@ def check(path):
                         said_ = re.sub(rb"<[^>]+>", b"", m_.group(2)).strip()
                         (choice if said_.startswith(b"On purpose: ") else ours).add(got_.group(1).decode())
         custom = z.read("docProps/custom.xml").decode("utf-8", "replace") if "docProps/custom.xml" in names else ""
-    for m in re.finditer(r'name="(Stationkeeper[^"]*)"', custom):
-        items.append({"kind": PROPS, "where": "File properties", "text": m.group(1)})
-    import refmemory
+    import refmemory, sktags
+    for nm in re.findall(r'name="([^"]*)"', custom):
+        if sktags.PROPERTY.match(nm):
+            items.append({"kind": PROPS, "where": "File properties", "text": nm})
+    for line in sktags.say(sktags.found(path)):            # 4.353.0 (HT-1)
+        items.append({"kind": PROPS, "where": "Kept in the file", "text": line})
     if refmemory.kept(path):                               # 4.347.0 (RF-3)
         items.append({"kind": PROPS, "where": "Kept in the file", "text": "What the cross-references point to, kept by Update Field Codes in Word"})
     head = "(before the first heading)"
