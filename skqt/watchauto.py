@@ -56,6 +56,8 @@ def tidy(win):
         win._wa_tidied = win.ws.root
         import watch as WA
         gone = WA.drop_app_data(page.lib)
+        if WA.not_customers(win.ws, page.lib):           # 4.329.1
+            page.refresh()
         if gone:
             diag.activity("documents_app_files_removed", n=len(gone))
             page.refresh()
@@ -110,6 +112,9 @@ def came_in(win, found):
     if page.lib is None or page.running():
         return []
     import watch as WA
+    prog = __import__("programs").holds(win.ws)          # 4.329.1: a program's folder holds its own documents, never the customer's
+    if prog:
+        fresh = [(p, WA.AUTO) for p, _c in fresh]
     cust = [p for p, c in fresh if c == WA.CUSTOMER]     # 4.29.2 (answer 2): the customer's folder, For the shred
     paths = cust or [p for p, _c in fresh]
     if cust and len(cust) < len(fresh):                  # one kind at a time: the rest is found again at the next check
@@ -117,7 +122,7 @@ def came_in(win, found):
     tried.update(os.path.normcase(p) for p in paths)
     rel = WA.relative_folders(paths, win.ws.root, win.watch_customer_dir(), where(win).get("effort_root", ""))
     names = ", ".join(os.path.basename(p) for p in paths[:4]) + ("..." if len(paths) > 4 else "")
-    win.last_came_in = (f"{len(paths)} file{_pl(len(paths))} came into the " + ("customer's" if cust else "effort's") + " folder and "
+    win.last_came_in = (f"{len(paths)} file{_pl(len(paths))} came into the " + ("customer's" if cust else "program's" if prog else "effort's") + " folder and "
                         + ("was" if len(paths) == 1 else "were") + " added to Documents "
                         + ("as the customer's documents" if cust else "with no type yet") + f": {names}")   # 4.234.0 (NR1): nothing runs
     win.status(win.last_came_in)
