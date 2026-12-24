@@ -49,7 +49,7 @@ def _find(d, old, new):
         if moved != locs:
             d["locations"] = list(dict.fromkeys(moved))
             hit = True
-    for x in d.get("spelled") or []:                      # 4.348.0 (HP-A)
+    for x in (d.get("spelled") or []) + (d.get("phrases") or []):      # 4.348.0 (HP-A, HP-C)
         x["where"] = _place(x.get("where"), old, new)
     if d.get("read_conf"):                                # 4.348.0 (HP-B)
         d["read_conf"] = {_place(k, old, new): v for k, v in d["read_conf"].items()}

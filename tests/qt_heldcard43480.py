@@ -234,6 +234,32 @@ check("... Undo holds it again", DB.held(s, op.key, "PDR") is not None or any(h[
 s.results["PDR"].pop("read_conf")
 ap.fill(); app.processEvents()
 
+# ------------------------------------------------------------------ HP-C: a matching phrase elsewhere in the document
+s.results["PDR"]["phrases"] = [{"definition": "Pressure Drop Ratio", "where": x, "sure": 1} for x in s.results["PDR"]["locations"] if "SOW" in x and "PLAN" in x]
+said = s.results["PDR"].pop("spelled"), s.results["PDR"].pop("text_defs", None)
+s.results["PDR"]["spelled"] = []
+ap.fill(); app.processEvents()
+show("SOW", "SCOPE")
+check("a phrase elsewhere holds the document's first place", kind("PDR") == "decide", kind("PDR"))
+b = pick("PDR")
+check("... its card says which and where", b.held is not None and b.why_held.text().startswith("This document also says Pressure Drop Ratio (under "), b.why_held.text())
+check("... Keep Both is ready with the phrase, Same Meaning is for the whole document", b.b_both.isEnabled() and "Pressure Drop Ratio" in b.b_both.toolTip()
+      and "whole document" in b.main.toolTip(), (b.b_both.toolTip(), b.main.toolTip()))
+if os.environ.get("SHOT"):
+    b.grab().save(os.path.join(os.environ["SHOT"], "phrase-card.png"))
+q = QB.place(op)
+check("... the Quick Bar says it too", q is None or "also says Pressure Drop Ratio" in q.line, getattr(q, "line", ""))
+CM.expand(op); app.processEvents()
+show("SOW", "SCOPE"); b = pick("PDR")
+b.b_both.click(); app.processEvents()
+check("... Keep Both adds it", "Pressure Drop Ratio" in DB._definition(s, "PDR"), DB._definition(s, "PDR"))
+undo()
+check("... Undo takes it off", "Pressure Drop Ratio" not in DB._definition(s, "PDR"), DB._definition(s, "PDR"))
+s.results["PDR"].pop("phrases"); s.results["PDR"]["spelled"] = said[0]
+if said[1] is not None:
+    s.results["PDR"]["text_defs"] = said[1]
+ap.fill(); app.processEvents()
+
 # ------------------------------------------------------------------ the Term List and the counts
 ap.f_status.setCurrentIndex(1); ap.fill(); app.processEvents()
 check("the Term List's To decide has the held term", "KQV" in ap.terms, ap.terms)

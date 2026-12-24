@@ -197,6 +197,8 @@ def lay_finds(ours, theirs, files):
         d = dict(d, locations=[_rename(x, files) for x in d.get("locations") or []])
         if d.get("spelled"):                                    # 4.348.0 (HP-A): the places a meaning is spelled out
             d["spelled"] = [dict(x, where=_rename(x.get("where"), files)) for x in d["spelled"]]
+        if d.get("phrases"):                                    # 4.348.0 (HP-C): the phrases that match its letters
+            d["phrases"] = [dict(x, where=_rename(x.get("where"), files)) for x in d["phrases"]]
         if d.get("read_conf"):                                  # 4.348.0 (HP-B): how sure the reader was at each place
             d["read_conf"] = {_rename(k, files): v for k, v in d["read_conf"].items()}
         o = ours.get(t)
@@ -213,6 +215,8 @@ def lay_finds(ours, theirs, files):
             TX = __import__("acrtextdef")
             for x in d["spelled"]:
                 TX.spell(o, x["definition"], x["where"])
+        if d.get("phrases"):
+            __import__("acrphrase").keep(o, d["phrases"])
         if d.get("read_conf"):
             o["read_conf"] = dict(o.get("read_conf") or {}, **copy.deepcopy(d["read_conf"]))
         defs = list(o.get("definitions") or [])

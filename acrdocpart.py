@@ -61,6 +61,8 @@ def part(s, ws, files, vol="", doc="", versions=None, whole=True):
         c["locations"] = locs
         if c.get("spelled"):                                    # 4.348.0 (HP-A)
             c["spelled"] = [x for x in c["spelled"] if mine(x.get("where"))]
+        if c.get("phrases"):                                    # 4.348.0 (HP-C)
+            c["phrases"] = [x for x in c["phrases"] if mine(x.get("where"))]
         if c.get("read_conf"):                                  # 4.348.0 (HP-B)
             c["read_conf"] = {k: v for k, v in c["read_conf"].items() if mine(k)}
         if not d.get("manual") and len(locs) < len(d.get("locations") or []):   # 4.222.0: all its places, all its uses

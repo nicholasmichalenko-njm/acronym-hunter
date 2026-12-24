@@ -5993,7 +5993,11 @@ DOUBTFUL PLACES OF AN ACRONYM (4.348.0)
     To Decide, in its color and in the count, and its card says why:
       Spelled out here as ...         the document gives the term another meaning than the list
       Several meanings known          the Acronym Database has more than one, and the document does not say which
+      This document also says ...     another phrase in the document has the same first letters (terms of three letters
+                                      or more)
       Read from a picture             the reader was not sure of the word
+  - The meaning on your list, written anywhere in the document, clears it. A meaning beside the term counts before any
+    phrase. A phrase counts when it is written with capitals, or at least twice in small letters.
   - Same Meaning keeps the meaning on the list. Keep Both adds the other meaning to the term. Undo takes either back.
   - One answer settles the whole document. A document that spells out both meanings, and a doubtful reading, are answered
     place by place.

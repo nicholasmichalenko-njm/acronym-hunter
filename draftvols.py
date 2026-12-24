@@ -343,7 +343,7 @@ class Places(dict):
 
     def __init__(self):
         super().__init__()
-        self.spelled = {}
+        self.spelled, self.phrases = {}, {}                # 4.348.0 (HP-C): .phrases, those that match the term's letters
 
 
 def places(path, volume, terms):
@@ -355,7 +355,7 @@ def places(path, volume, terms):
     if not path or not terms or not os.path.isfile(path):
         return {}
     base = os.path.basename(path)
-    out, TX = Places(), __import__("acrtextdef")
+    out, said, TX = Places(), [], __import__("acrtextdef")
     try:
         chunks = A.typed_chunks(path)
     except Exception:  # noqa: BLE001  the volume's name alone, as before
@@ -374,6 +374,8 @@ def places(path, volume, terms):
         for t, d in here.items():
             if d.get("spelled"):
                 out.spelled.setdefault(t, []).extend(d["spelled"])
+        said.append((f"{FROM}: {volume}{SEP}{inner}", text))
+    out.phrases = __import__("acrphrase").of(said, {t: [] for t in out})
     return out
 
 
@@ -440,6 +442,8 @@ def send_unlisted(s, volume, report, path=None, where=None):
                         d["locations"] = [x for x in old if not _this_volume(x, volume)] + new
                     d["spelled"] = [x for x in d.get("spelled") or [] if not _this_volume(x["where"], volume)] \
                         + [dict(x) for x in getattr(where, "spelled", {}).get(t, [])]        # 4.348.0 (HP-A)
+                    d["phrases"] = [x for x in d.get("phrases") or [] if not _this_volume(x["where"], volume)] \
+                        + [dict(x) for x in getattr(where, "phrases", {}).get(t, [])]        # 4.348.0 (HP-C)
                     sure = {k: v for k, v in (d.get("read_conf") or {}).items() if not _this_volume(k, volume)}
                     if f.get("read") and not where.get(t):                     # 4.348.0 (HP-B): only in a figure's picture
                         sure[f"{FROM}: {volume}"] = list(f["read"])

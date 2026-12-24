@@ -6,6 +6,9 @@ WHATS_NEW = {
                 "if all the found items for that acronym are accurate\"). A held place stays To Decide, and its card says why.",
                 "A place is held when the document spells out another meaning, when several meanings are known and the document does not say which, or "
                 "when the term was read from a picture with low confidence.",
+                "The rest of the document is evidence too, for terms of three letters or more. Your list's meaning written anywhere in it clears the "
+                "document. A different phrase with the same first letters holds the term once there, and the card shows the phrase and its page. A "
+                "phrase counts when it is written with capitals, or at least twice in small letters.",
                 "A held place has two answers first. Same Meaning keeps the meaning on the list. Keep Both adds the other meaning to the term. One answer "
                 "settles the whole document, except where it spells out both meanings or the reading is in doubt, which are answered place by place.",
                 "Your answers are remembered. Scan Again does not ask again, and a new version asks only if what it says about the term changed. Terms already "

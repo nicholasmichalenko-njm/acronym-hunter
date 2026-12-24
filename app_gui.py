@@ -2375,6 +2375,7 @@ def match_chunks(findings, chunks, m):
         _HITS = None
         note_first_use(findings, hits, loc_label, text, m.get("held_cats"))
         __import__("acrtextdef").note(findings, loc_label, text)      # 4.168.3 (TX1)
+    __import__("acrphrase").note(findings, chunks)                    # 4.348.0 (HP-C)
 
 
 CANCEL = threading.Event()   # set by the Cancel Scan button
